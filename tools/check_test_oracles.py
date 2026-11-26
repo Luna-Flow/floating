@@ -27,17 +27,22 @@ Keys (a value may continue on the following comment lines):
     underneath:  E: the level A or B oracle of the previous implementation on the same input
                  class (a file, corpus or test), naming the level.
 
-A block (or the first 60 lines of its file) that states its level in plain words is accepted as
-well and counted as `prose`: the word "oracle" and `level A|B|E|S` (`Oracle (level A): ...`,
-`ORACLE level A`, `Oracle, level A`); a statement whose first level is C is refused. Convert such blocks to the
-key form when you touch them.
+A block whose own comment lines (the comment directly above its `test`) state the level in plain
+words is accepted as well and counted as `prose`: the word "oracle" and `level A|B|E|S`
+(`Oracle (level A): ...`, `ORACLE level A`, `Oracle, level A`); a statement whose first level is C is
+refused. Convert such blocks to the key form when you touch them. A sentence anywhere else, in the
+head of the file or above another block, declares nothing: the declaration is made at the block.
 
-A file made of generated tables takes one block in its first 60 lines instead:
+A file made of generated tables takes one comment block in its first 60 lines that begins with the
+line `// oracle-file:` and goes on with the keys:
 
     // oracle-file: A
     // producer: tools/generate_hex_ctx_rows.py
     // input: ...
     // library-ran: no
+
+It declares only the blocks that say so themselves, with the single line `// oracle: as the file`
+above the block. Plain prose in the head of a file never declares a block.
 
 The blocks that existed when the rule started are in `tools/oracle_debt.txt` (path::name and
 the level the audit of 2026-11-21 gave them). The list can only shrink: an entry leaves it
@@ -69,6 +74,7 @@ DEBT_LIMIT = 0
 ROOTS = ("library/src", "tooling/src")
 LEVELS = ("A", "B", "E", "S")
 KEYS = ("oracle", "source", "shares", "primitives", "underneath")
+AS_THE_FILE = "as the file"
 FILE_KEYS = ("oracle-file", "producer", "input", "library-ran")
 TEST_RE = re.compile(r'^(?:async\s+)?test\s+"((?:[^"\\]|\\.)*)"')
 PLACEHOLDER_RE = re.compile(r"^(see\b|same\b|as above|n/?a\b|todo|tbd|-+$|none$|\.\.\.)", re.IGNORECASE)
@@ -129,16 +135,6 @@ def parse_keys(comment: list[str]) -> dict[str, str]:
     return values
 
 
-def head_comment(head: list[str]) -> list[str]:
-    """The comment lines of the first 60 lines of a file, without the `///|` markers."""
-    comment: list[str] = []
-    for line in head:
-        text = line.strip()
-        if text.startswith("//") and text != "///|":
-            comment.append(text)
-    return comment
-
-
 PROSE_LEVEL_RE = re.compile(r"\blevels?\s+([A-Z])\b")
 PROSE_ORACLE_RE = re.compile(r"\boracles?\b", re.IGNORECASE)
 
@@ -159,9 +155,28 @@ def prose_levels(comment: list[str]) -> list[str]:
 
 
 def file_declaration(path: Path, root: Path = REPO) -> dict[str, str] | None:
+    """The keys of the comment block of the first 60 lines that begins with `// oracle-file:`.
+    The block ends at the first line that is not a comment (a blank line, `///|`, code)."""
     head = path.read_text(encoding="utf-8").splitlines()[:60]
-    values = parse_keys(head_comment(head))
-    return values if "oracle-file" in values else None
+    start = None
+    for index, line in enumerate(head):
+        match = KEY_RE.match(line.strip())
+        if match is not None and match.group(1) == "oracle-file":
+            start = index
+            break
+    if start is None:
+        return None
+    block: list[str] = []
+    for line in head[start:]:
+        text = line.strip()
+        if not text.startswith("//") or text == "///|":
+            break
+        block.append(text)
+    return parse_keys(block)
+
+
+def says_as_the_file(values: dict[str, str]) -> bool:
+    return values.get("oracle", "").strip().lower() == AS_THE_FILE
 
 
 def levels_of(value: str) -> list[str]:
@@ -243,7 +258,6 @@ def check(root: Path = REPO, debt_file: Path | None = None, debt_limit: int | No
         file_values = file_declaration(path, root)
         if file_values is not None:
             problems.extend(check_file_declaration(relative, file_values, root))
-        file_prose = prose_levels(head_comment(path.read_text(encoding="utf-8").splitlines()[:60]))
         names: Counter = Counter()
         for block in parse_blocks(path, root):
             names[block.name] += 1
@@ -252,7 +266,10 @@ def check(root: Path = REPO, debt_file: Path | None = None, debt_limit: int | No
             seen.add(block.key)
             values = parse_keys(block.comment)
             has_declaration = "oracle" in values
-            if file_values is not None and not has_declaration:
+            if says_as_the_file(values):
+                if file_values is None:
+                    problems.append(f"{block.path}:{block.line}: test {block.name!r}: `oracle: {AS_THE_FILE}` but the file has no `// oracle-file:` comment block in its first 60 lines")
+                    continue
                 for level in levels_of(file_values["oracle-file"]):
                     declared[level] += 1
                 if block.key in debt:
@@ -263,7 +280,7 @@ def check(root: Path = REPO, debt_file: Path | None = None, debt_limit: int | No
                     problems.append(f"{block.key}: has a valid declaration, remove it from tools/oracle_debt.txt")
                 continue
             if not has_declaration:
-                stated = prose_levels(block.comment) or file_prose
+                stated = prose_levels(block.comment)
                 if stated:
                     if stated[0] == "C":
                         problems.append(f"{block.path}:{block.line}: test {block.name!r}: the comment states level C, which is refused: repair the test")
