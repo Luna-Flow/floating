@@ -135,7 +135,7 @@ class OracleCheckTest(unittest.TestCase):
             "tools/gen.py": "",
             "library/src/p/t_wbtest.mbt": (
                 "// oracle-file: A\n// producer: tools/gen.py\n// input: 110 strings and Random(1788)\n"
-                '// library-ran: no\n\n///|\ntest "table" { }\n'
+                '// library-ran: no\n\n///|\n// oracle: as the file\ntest "table" { }\n'
             ),
         }
         problems, declared, _ = self.run_check(files)
@@ -159,12 +159,68 @@ class OracleCheckTest(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertEqual(declared["prose A"], 1)
 
-    def test_a_file_head_statement_covers_the_blocks_of_the_file(self) -> None:
+    def test_a_file_head_statement_declares_no_block(self) -> None:
         problems, declared, _ = self.one(
             '// ORACLE level A: every expected bound is worked out by hand\n\n///|\ntest "x" { }\n\n///|\ntest "y" { }\n'
         )
+        self.assertEqual(len(problems), 2)
+        self.assertEqual(declared["prose A"], 0)
+
+    def test_a_sentence_about_another_block_declares_nothing(self) -> None:
+        # the real case of PR 853: coeff_words_mul_nonjs_wbtest.mbt cleared five blocks by one sentence
+        text = (
+            "// the oracle of the first block is level A: the product is written out by hand\n\n"
+            '///|\n// oracle: A\n// source: products written out by hand from the schoolbook rule\n// shares: nothing\n'
+            'test "first" { }\n\n///|\ntest "second" { }\n\n///|\n// a note on carries\ntest "third" { }\n'
+        )
+        problems, declared, _ = self.one(text)
+        self.assertEqual(declared["A"], 1)
+        self.assertEqual(len(problems), 2)
+        self.assertTrue(all("second" in p or "third" in p for p in problems))
+
+    def test_a_comment_above_the_previous_block_does_not_reach_the_next(self) -> None:
+        text = '///|\n// Oracle (level A): written out from the standard\ntest "a" { }\n\n///|\ntest "b" { }\n'
+        problems, declared, _ = self.one(text)
+        self.assertEqual(declared["prose A"], 1)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("'b'", problems[0])
+
+    def test_a_block_may_say_as_the_file(self) -> None:
+        files = {
+            "tools/gen.py": "",
+            "library/src/p/t_wbtest.mbt": (
+                "// oracle-file: A\n// producer: tools/gen.py\n// input: rows\n// library-ran: no\n\n"
+                '///|\n// oracle: as the file\ntest "t" { }\n\n///|\ntest "u" { }\n'
+            ),
+        }
+        problems, declared, _ = self.run_check(files)
+        self.assertEqual(declared["A"], 1)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("'u'", problems[0])
+
+    def test_as_the_file_needs_a_file_declaration(self) -> None:
+        problems, _, _ = self.one('///|\n// oracle: as the file\ntest "t" { }\n')
+        self.assertTrue(any("has no `// oracle-file:` comment block" in p for p in problems))
+
+    def test_a_file_declaration_must_begin_its_comment_block(self) -> None:
+        # `oracle-file:` in the middle of a block, after plain prose, still starts the block at its own line
+        files = {
+            "tools/gen.py": "",
+            "library/src/p/t_wbtest.mbt": (
+                "// some prose\n// oracle-file: A\n// producer: tools/gen.py\n// input: rows\n// library-ran: no\n\n"
+                '///|\n// oracle: as the file\ntest "t" { }\n'
+            ),
+        }
+        problems, declared, _ = self.run_check(files)
         self.assertEqual(problems, [])
-        self.assertEqual(declared["prose A"], 2)
+        self.assertEqual(declared["A"], 1)
+        # keys after a blank line are not part of the block
+        files["library/src/p/t_wbtest.mbt"] = (
+            "// oracle-file: A\n// producer: tools/gen.py\n\n// input: rows\n// library-ran: no\n\n"
+            '///|\n// oracle: as the file\ntest "t" { }\n'
+        )
+        problems, _, _ = self.run_check(files)
+        self.assertTrue(any("without `input:`" in p for p in problems))
 
     def test_a_plain_words_statement_of_level_c_is_refused_but_history_is_not(self) -> None:
         problems, _, _ = self.one('///|\n// Oracle (level C): the plain tier\ntest "x" { }\n')
