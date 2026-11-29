@@ -276,7 +276,7 @@ let binary_decimal_digits_range_rows : Array[(UInt64, Int32, Int32, String)] = [
 ///|
 // oracle: A
 // source: expected digit strings from CPython decimal (exact 2^e, 60 guard digits), tools/generate_decimal_digits_rows.py
-// shares: nothing
+// shares: binary_decimal_digits_range_rows supplies the rows (the generated table); BinaryContext::new builds the context; Binary::make with BinCoeff::from_uint64 builds the value; to_decimal_string_ctx is the code under test
 test "to_decimal_string_ctx at both ends of the exponent range (issue 677)" {
   let context = BinaryContext::new(precision=53)
   for row in binary_decimal_digits_range_rows {
@@ -288,9 +288,9 @@ test "to_decimal_string_ctx at both ends of the exponent range (issue 677)" {
 }
 
 ///|
-// oracle: A
-// source: the twelve last rows were placed by the generator (CPython decimal) at |scale| = 2^28 - 1, 2^28 and 2^28 + 1; this test only checks that the library asks for those scales, so that both sides of `decimal_format_split_power` are exercised
-// shares: nothing for the expected strings; `binary_decimal_exponent` is read only to place the rows
+// oracle: S
+// source: the twelve last rows were placed by the generator (CPython decimal) at |scale| = 2^28 - 1, 2^28 and 2^28 + 1; this test only counts, with the library's own binary_decimal_exponent, how many rows sit below, at and above decimal_format_split_power, so that both sides of `decimal_format_split_power` are exercised; no expected value is stated, level S
+// shares: binary_decimal_digits_range_rows supplies the rows; Binary::make with BinCoeff::from_uint64 builds the values; binary_decimal_exponent (the library's own decimal exponent, whose scale is counted) and decimal_format_split_power (the library's threshold constant) are read; the expected strings are not involved
 test "the threshold rows of issue 677 sit at the split threshold" {
   let rows = binary_decimal_digits_range_rows
   let mut below = 0
