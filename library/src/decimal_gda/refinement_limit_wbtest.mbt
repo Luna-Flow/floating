@@ -114,7 +114,7 @@ test "refinement limit: 0, 1 and negative limits are one step" {
 ///|
 // oracle: S
 // source: equality and accessors of the context, no computed value; the constant 12 is the documented default
-// shares: nothing
+// shares: DecimalContext::decimal64 (builds the context), precision, rounding and refinement_limit (read it); with_refinement_limit and the equality of contexts are the code under test
 test "refinement limit: contexts that differ only in the limit are different" {
   let a = DecimalContext::decimal64()
   let b = a.with_refinement_limit(Some(3))

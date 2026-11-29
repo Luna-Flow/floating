@@ -76,7 +76,7 @@ test "GDA huge remainders report DivisionImpossible" {
 // oracle: S
 // source: bookkeeping of an internal cache of exp rounding boundaries (bounded length, first entry evicted); no
 //   numeric value is computed
-// shares: nothing
+// shares: DecimalContext::new (builds the contexts), the cache array operations copy, clear, push and length and the entry fields precision, e_min, e_max and clamp (read and restore the cache), compare_total (compares the stored bounds); decimal_exp_boundary_entry is the code under test
 test "GDA exp boundary cache stays bounded and preserves hits" {
   let saved_cache = decimal_exp_boundary_cache.copy()
   let saved_next = decimal_exp_boundary_cache_next.val

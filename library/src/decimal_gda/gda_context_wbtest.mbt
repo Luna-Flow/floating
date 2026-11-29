@@ -1,7 +1,7 @@
 ///|
 // oracle: A
 // source: GDA 1.70: 1/0 is Infinity with Division_by_zero; trap enabled leads to Trapped
-// shares: Decimal::one and Decimal::zero (build the operands), GdaContext::new, GdaContext::basic_default, GdaRoundingMode::HalfUp and GdaSignal::DivisionByZero (build the contexts and name the signal), trap, flags, contains and is_infinite (read the outcome); divide is the code under test
+// shares: Decimal::one and Decimal::zero (build the operands), GdaContext::new, GdaContext::basic_default, GdaRoundingMode::HalfUp and GdaSignal::DivisionByZero (build the contexts and name the signal), the variants GdaOutcome::Completed and GdaOutcome::Trapped (read the outcome), trap, flags, contains and is_infinite; divide is the code under test
 test "GDA outcomes retain sticky status and defined trap results" {
   let operand = Decimal::one(precision=9)
   let divisor = Decimal::zero(precision=9)
@@ -50,7 +50,7 @@ test "GDA context exposes radix ten" {
 ///|
 // oracle: S
 // source: field pass-through of try_new; the expected values are those passed in
-// shares: nothing
+// shares: GdaTrapSet::new, with_signal, GdaSignal::Inexact, GdaRoundingMode::Floor and GdaFlags::new (build the inputs and the expected flags), precision, rounding, e_min, e_max, clamp, extended, flags and traps (read the context); GdaContext::try_new is the code under test
 test "GDA try_new preserves validated context fields" {
   let traps = GdaTrapSet::new().with_signal(GdaSignal::Inexact)
   let context = GdaContext::try_new(
@@ -75,7 +75,7 @@ test "GDA try_new preserves validated context fields" {
 ///|
 // oracle: S
 // source: field pass-through of the conversion; the expected values are those put into the context
-// shares: nothing
+// shares: ArithmeticContext::new (builds the input) and precision, e_min, e_max and clamp (read the context); DecimalContext::from_arithmetic_context is the code under test
 test "GDA Decimal contextual conversion preserves exponent bounds and clamp" {
   let arithmetic = @lf_arith.ArithmeticContext::new(
     16,
@@ -133,7 +133,7 @@ test "GDA exact outcomes preserve sticky status without raising flags" {
 // oracle: A, S
 // source: GDA 1.70 (Conditions, precedence): Subnormal, Inexact, Rounded and Clamped traps come after every other
 //   condition; the order Invalid operation before Division by zero asserted here is the library's choice (S)
-// shares: nothing
+// shares: GdaFlags::new, GdaTrapSet::new, with_signal and the GdaSignal constants (build the raised flags, the traps and the expected signals); trapped_signal is the code under test
 test "GDA trap selection preserves signal precedence" {
   let raised = {
     ..GdaFlags::new(),
@@ -327,7 +327,7 @@ test "the four conditions that signal invalid-operation are raised, read and tra
 // source: the nine signals of GDA 1.70 (Clamped, Division by zero, Inexact, Invalid operation, Lost digits,
 //   Overflow, Rounded, Subnormal, Underflow) and the 9 x 9 truth table written out; the enable and disable round
 //   trip is an identity (S)
-// shares: nothing
+// shares: GdaTrapSet::new, with_signal and the GdaSignal constants (build the trap sets), contains (reads them); with_signal is the code under test
 test "a trap-enabler exists for each of the nine signals and nothing else traps" {
   let all : Array[GdaSignal] = [
     Clamped,

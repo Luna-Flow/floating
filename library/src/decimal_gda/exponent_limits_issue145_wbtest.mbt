@@ -115,7 +115,7 @@ test "p=1 extreme division overflows without aborting" {
 // oracle: A
 // source: CPython prec 1 Emin/Emax +-999,999,999 with operand 1E-2147483648: quantize to 1E+999999999 =
 //   0E+999999999 xr; to_integral_exact 0 xr; to_integral_value 0 no flags
-// shares: Decimal::make and DecimalContext::new (build the operands and the context) and is_zero (reads the results); quantize, to_integral_exact and to_integral_value are the code under test
+// shares: Decimal::make, decimal_unchecked and DecimalContext::new (build the operands and the context), is_zero, exponent10 and the flag fields inexact, rounded and invalid_operation (read the results); quantize, to_integral_exact and to_integral_value are the code under test
 test "huge quantize and to-integral shifts round to zero" {
   let ctx = DecimalContext::new(
     precision=1,
