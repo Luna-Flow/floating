@@ -9,7 +9,7 @@
 ///|
 // oracle: A
 // source: the rows of the table, see the header of the file
-// shares: nothing
+// shares: Decimal::from_string_ctx and DecimalContext::decimal128 (build the operands and the context), DecimalFlags::new (the expected flags), to_string, is_sign_minus and invalid_operation (read the results); quantum_ctx is the code under test
 test "quantum_ctx of a finite operand is 1E+q with the exponent q of the operand (5.3.2)" {
   let ctx = DecimalContext::decimal128()
   let mut count = 0
@@ -34,7 +34,7 @@ test "quantum_ctx of a finite operand is 1E+q with the exponent q of the operand
 ///|
 // oracle: A
 // source: IEEE 754-2019 5.3.2 written out: quantum(x) for an infinite x is +inf with no exception, whatever the sign of x; 6.2: a quiet NaN is propagated with its payload and signals nothing, a signaling NaN signals invalid and gives a quiet NaN with the payload of the operand (6.2.2: quieting leaves the digits unchanged); the accessor of the exponent is `exponent10`, unchanged
-// shares: nothing
+// shares: Decimal::from_string and DecimalContext::decimal128 (build the operands and the context), DecimalFlags::new (the expected flags), to_string, exponent10, is_quiet_nan, is_sign_minus, nan_payload, invalid_operation and not_computed (read the results); quantum_ctx is the code under test
 test "quantum_ctx of infinities and NaNs (5.3.2, 6.2)" {
   let ctx = DecimalContext::decimal128()
   let d = fn(s : String) { Decimal::from_string(s).unwrap() }
@@ -60,7 +60,7 @@ test "quantum_ctx of infinities and NaNs (5.3.2, 6.2)" {
 ///|
 // oracle: A
 // source: by hand from 5.3.2: quantum(x) has the preferred exponent Q(x), and its value is 10^q, so quantum(1.2300) is 0.0001, quantum(12) is 1, quantum(1E+3) is 1000 written 1E+3; two operands of the same value and different cohorts have different quanta
-// shares: nothing
+// shares: Decimal::from_string and DecimalContext::decimal128 (build the operands and the context) and to_string (reads the results); quantum_ctx is the code under test
 test "quantum_ctx tells the cohort members apart" {
   let ctx = DecimalContext::decimal128()
   let d = fn(s : String) { Decimal::from_string(s).unwrap() }

@@ -39,7 +39,7 @@ fn sweep_676_check(from : Int32, to : Int32) -> String {
 ///|
 // oracle: A
 // source: issue 676 table, values from CPython decimal (libmpdec)
-// shares: nothing
+// shares: sweep_676_check (parses the operands with Decimal::from_string and prints the result with to_string, both input and output only; the expected text is the generator's); the plain division is the code under test
 test "issue 676: plain division at the bottom of the stored exponent range" {
   inspect(sweep_676_check(0, 8), content="mismatches: 0\n")
 }
@@ -47,7 +47,7 @@ test "issue 676: plain division at the bottom of the stored exponent range" {
 ///|
 // oracle: A
 // source: seeded sweep of plain operators against CPython decimal (libmpdec), see the file header
-// shares: nothing
+// shares: sweep_676_check (parses the operands with Decimal::from_string and prints the result with to_string, input and output only) and the array length; the plain operators are the code under test
 test "issue 676: plain operators over the ends of the stored exponent range" {
   inspect(
     sweep_676_check(8, sweep_676_rows.length()),

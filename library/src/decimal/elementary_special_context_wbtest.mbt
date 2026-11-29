@@ -197,7 +197,7 @@ fn special_rows() -> Array[(String, String, String, String)] {
 ///|
 // oracle: A
 // source: IEEE 754-2019 9.2.1 and Table 9.1 written out in `special_rows`, see the file header
-// shares: nothing
+// shares: special_rows and special_call (build the operand with pm1_exact, that is Decimal::from_string, call the function and print value and flags through to_string and pm1_flags_text), DecimalContext::new (builds the contexts); the functions of special_call are the code under test
 test "special operands and exact points are values beyond the limits of the kernels (#478)" {
   let a = DecimalContext::new(precision=1_000_000, e_max=999_999)
   let b = DecimalContext::new(precision=34, e_max=999_999_999)
@@ -224,9 +224,9 @@ test "special operands and exact points are values beyond the limits of the kern
 }
 
 ///|
-// oracle: A
+// oracle: A, S
 // source: the ordinary operand 0.5 is not a special operand or an exact point of any function of the table, so the outcome is the limit of the context (Err, not_computed) that issue 478 leaves in place for this round
-// shares: nothing
+// shares: special_call (builds the operand with pm1_exact, that is Decimal::from_string, calls the function and prints value and flags through to_string and pm1_flags_text), DecimalContext::new (builds the contexts); the functions of special_call are the code under test
 test "an ordinary operand in a restricted context is still not computed (#478)" {
   let a = DecimalContext::new(precision=1_000_000, e_max=999_999)
   assert_eq(special_call("exp", "0.5", "", a), "certification-failure")
