@@ -32,7 +32,7 @@ test "pow family refuses a precision beyond the kernel at once (#700)" {
 ///|
 // oracle: A
 // source: written out from IEEE 754-2019 9.2.1 (pow): pow(x, +-0) is 1 if x is not a signaling NaN; pow(+1, y) is 1; pow(+-0, y) is +-inf with divideByZero for an odd negative integer y; pow(x, +inf) is +0 for -1 < x < 1 and +inf for 1 < x; pow(x, -inf) is +inf for -1 < x < 1; pow(-1, n) is -1 for an odd integer n; a signaling NaN gives a quiet NaN with invalid_operation (6.2)
-// shares: nothing
+// shares: Decimal::from_string and DecimalContext::new (build the operands and the context), division_by_zero, invalid_operation and to_string (read the results); try_pow_ctx is the code under test
 test "pow special cases of 9.2.1 stay values beyond the kernel (#700)" {
   let d = fn(s : String) { Decimal::from_string(s).unwrap() }
   let huge = DecimalContext::new(
@@ -61,7 +61,7 @@ test "pow special cases of 9.2.1 stay values beyond the kernel (#700)" {
 ///|
 // oracle: A
 // source: written out by hand: 2^3 = 8 and 4^(1/2) = 2 are exact; at the limit itself (999,999 digits) the `pow` family still computes: the limit refuses only a precision above `decimal_elementary_precision_limit`
-// shares: nothing
+// shares: Decimal::from_string and DecimalContext::new (build the operands and the context) and to_string (reads the results); pow_ctx and pown_ctx are the code under test
 test "pow family computes at the limit itself (#700)" {
   let d = fn(s : String) { Decimal::from_string(s).unwrap() }
   let at_limit = DecimalContext::new(
