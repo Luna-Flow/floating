@@ -302,7 +302,7 @@ test "add and subtract plain path, chained contexts" {
 ///|
 // oracle: S
 // source: the equality of flag sets after operations that raise flags: the shared empty value must stay equal to a freshly built empty set; no expected value comes from outside
-// shares: GdaFlags::new, DecimalFlags::new and GdaContext::new (build the empty flag sets and the context), clear_flags, combine, next_context, trap, reset, raised, value, rounded and inexact (the operations that build changed copies and read them); the equality of the flag sets is what is under test
+// shares: GdaFlags::new, DecimalFlags::new and GdaContext::new (build the empty flag sets and the contexts), to_number (builds the operands a and b), the constants gda_flags_rounded_only and gda_flags_rounded_inexact, trap, clear_flags, reset, combine, next_context, raised, value, rounded, inexact, gda_flags_are_clear and decimal_flags_are_clear (read and build the flag sets and outcomes); add, subtract, multiply and divide are the operations that raise flags and the equality of the flag sets is what is under test
 test "shared empty flag sets are never written" {
   let none = GdaFlags::new()
   let decimal_none = DecimalFlags::new()

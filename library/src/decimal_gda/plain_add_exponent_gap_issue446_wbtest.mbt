@@ -176,7 +176,7 @@ test "issue 446: a gap above 2^31 - 1 between a small and a large exponent" {
 // oracle: S
 // source: design rule of the library, not a clause of GDA 1.70: the exact context refuses a sum whose alignment
 //   exceeds the stored exponent range with a NaN and invalid_context (written out, no computed value)
-// shares: gap_value (Decimal::make, builds the operands), DecimalContext::exact (builds the context), is_nan, not_computed and invalid_operation (read the results); add_ctx and sub_ctx are the code under test
+// shares: gap_value (Decimal::make, builds the operands), DecimalContext::exact (builds the context), is_nan and the flag field invalid_context (read the results); add_ctx and sub_ctx are the code under test
 test "issue 446: the exact context cannot panic through the exponent gap" {
   let a = gap_value(1N, 1_100_000_000, 34)
   let b = gap_value(1N, -1_100_000_000, 34)
