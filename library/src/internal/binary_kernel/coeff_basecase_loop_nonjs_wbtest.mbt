@@ -52,6 +52,33 @@ test "high word of a word product equals the previous form and the exact product
 }
 
 ///|
+// oracle: A
+// source: the high 64 bits of the product of twelve word pairs, computed by CPython integers ((a * b) >> 64) and written as literals; the pairs put the cross term of the 32-bit form above 2^32 (all-ones, 2^63 squared, 0xFFFFFFFF00000000 squared, 0x8000000080000000 squared, 0xC000000000000000 squared) and below it
+// shares: nothing (word literals only, no constructor or printer of the library)
+// primitives: nothing proven: the kernel computes only the word product under test
+test "high word of a word product on twelve literal pairs" {
+  let rows : Array[(UInt64, UInt64, UInt64)] = [
+    (0xFFFFFFFFFFFFFFFFUL, 0xFFFFFFFFFFFFFFFFUL, 0xFFFFFFFFFFFFFFFEUL),
+    (0xFFFFFFFFFFFFFFFFUL, 0x0000000000000002UL, 0x0000000000000001UL),
+    (0x8000000000000000UL, 0x8000000000000000UL, 0x4000000000000000UL),
+    (0x0000000100000001UL, 0x00000000FFFFFFFFUL, 0x0000000000000000UL),
+    (0x00000000FFFFFFFFUL, 0x00000000FFFFFFFFUL, 0x0000000000000000UL),
+    (0x0000000100000000UL, 0x0000000100000000UL, 0x0000000000000001UL),
+    (0xFFFFFFFF00000000UL, 0xFFFFFFFF00000000UL, 0xFFFFFFFE00000001UL),
+    (0x8000000080000000UL, 0x8000000080000000UL, 0x4000000080000000UL),
+    (0x123456789ABCDEF0UL, 0x0FEDCBA987654321UL, 0x0121FA00AD77D742UL),
+    (0x00000000FFFFFFFFUL, 0x0000000100000000UL, 0x0000000000000000UL),
+    (0xFFFFFFFFFFFFFFFFUL, 0x0000000100000001UL, 0x0000000100000000UL),
+    (0xC000000000000000UL, 0xC000000000000000UL, 0x9000000000000000UL),
+  ]
+  for row in rows {
+    let (left, right, expected) = row
+    assert_eq(bin_coeff_mul_high(left, right), expected)
+    assert_eq(bin_coeff_mul_high(right, left), expected)
+  }
+}
+
+///|
 fn bin_coeff_basecase_value(limbs : Int32, pattern : Int32) -> BigInt {
   let words = bin_coeff_basecase_words(limbs + 11)
   let mut value = 0N
