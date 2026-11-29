@@ -42,6 +42,11 @@ gate scope jobs='' *flags:
 verify scope jobs='':
     @python3 tools/verify.py {{ scope }} {{ jobs }}
 
+# The `--check` of every oracle table generator, one after the other (the nightly; about 20
+# minutes, not part of `just pr`). Flags: --strict (a skipped check fails), --only NAME, --list.
+oracle-tables *flags:
+    @python3 tools/check_oracle_tables.py {{ flags }}
+
 # Run the fast pull-request gate.
 pr jobs='':
     @just gate quick {{ jobs }}
