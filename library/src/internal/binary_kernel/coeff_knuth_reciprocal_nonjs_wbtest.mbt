@@ -202,7 +202,7 @@ fn knuth_model_reciprocal8(
 ///|
 // oracle: A
 // source: exhaustive over all 32,768 normalised two-digit divisors of base 256: the reciprocal plus 256 equals 16,777,215 / divisor in Int arithmetic (the definition); the branch counters (the carry of line 4 and line 12 with p equal to d1 reached, the tie of line 14 not reached) are written out
-// shares: nothing: the code under test is knuth_model_reciprocal8, the transliteration of the algorithm in the test file, not the kernel
+// shares: nothing: the expected value is Int division 16777215 / divisor (the definition of the reciprocal), and the code under test is knuth_model_reciprocal8, the transliteration of the algorithm in the test file, not the kernel; the loop only draws the divisors
 test "Algorithm 6 on 8-bit words is exact for every divisor, and reaches its equality cases" {
   let hits = [0, 0, 0]
   for d1 in 128..<256 {

@@ -59,7 +59,7 @@ fn fwd_find(op : String, x : @binary.Binary, y? : @binary.Binary) -> FwdRow {
 ///|
 // oracle: A
 // source: the two directed roundings of the exact result to 200 bits computed by MPFR (tools/interval_forward_oracle.py); tightness: the interval of an exact operand must equal them
-// shares: nothing (Binary::from_hex reads the table)
+// shares: fwd_rows supplies the table (Binary::from_hex reads its operands and endpoints exactly: level A through hex_ctx_rows); Interval::exact builds the operands; asin, acos, atan, tan, pow and atan2 are the code under test; compare and to_string read the result
 test "asin, acos, atan, atan2, tan and pow of an exact operand are the MPFR enclosure at 200 bits" {
   let mut count = 0
   for row in fwd_rows() {

@@ -412,7 +412,7 @@ test "the window row of the active tier (C rows, assembly tier or portable) equa
 ///|
 // oracle: E
 // source: the previous loop of the window row, `window_combine_reference` of this file, on xorshift operands and special limbs; word shifts -2^28, -2^28 + 1, -1, 0, 1, 2^28 - 1, 2^28
-// shares: nothing between the row under test and the reference loop; the operand generators only choose inputs
+// shares: window_test_array and FixedArray::make build the inputs of both sides; window_combine_reference is the reference loop; bin_limbs_window_combine_portable and bin_limbs_window_combine are the code under test; nothing is shared between the row under test and the reference loop
 // underneath: `oracle: window rows equal x + (y xor mask) + carry on the shifted windows` in coeff_limbs_oracle_wbtest.mbt (level A: CPython integers, rows of coeff_window_oracle_rows_wbtest.mbt, word shifts up to 2^28 in magnitude and bit shifts 0 to 63, subtraction with and without borrow, run in the portable, C and assembly states of the binary gate)
 test "the window row at the limits of its contract: word shifts of magnitude 2^28, both bodies" {
   let random = { words_state: 0x2545F4914F6CDD1DUL, }
@@ -722,7 +722,7 @@ test "the array forms of the short product, the short and the exact scaled divis
 ///|
 // oracle: A
 // source: written out in the test: the limbs above the value are zero, the first limbs and the length are the literals, small values give exact-size arrays [5] and [9, 3] from the definition of the inline form
-// shares: nothing
+// shares: Coeff::from_uint64, bin_coeff_from_words and bin_coeff_inline build the values; bin_coeff_owned_words is the code under test; physical_equal and the array comparison read the result
 test "bin_coeff_owned_words clears the limbs above a heap value: the array form never exposes scratch" {
   // a heap coefficient over a longer array with a dirty tail, as
   // `bin_coeff_mul_short` builds one (H in the first limbs, scratch above)

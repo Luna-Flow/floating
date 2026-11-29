@@ -96,7 +96,7 @@ test "gda interpreter judges a recorded deviation against the held value" {
 ///|
 // oracle: A
 // source: expected verdicts written by hand from the definition of the column: a row recorded with held flags is judged by them and not by the conditions of the row (the corpus gives `d1 add 1 1 -> 2 Rounded`; 1 + 1 at precision 9 raises no flag, so the row fails without a record, passes with the held flags "" (none) and fails with the held flags "Rounded")
-// shares: nothing
+// shares: @gda_expr.parse_dectest builds the document and RunOptions::new the deviations; execute_documents is the code under test; results, message, passed_cases and failed_cases read the summary
 test "gda interpreter judges a recorded deviation against the held flags" {
   let source =
     #|precision: 9
