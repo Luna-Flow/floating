@@ -1,7 +1,7 @@
 ///|
 // oracle: A
 // source: GDA 1.70: 1/0 is Infinity with Division_by_zero; trap enabled leads to Trapped
-// shares: nothing
+// shares: Decimal::one and Decimal::zero (build the operands), GdaContext::new, GdaContext::basic_default, GdaRoundingMode::HalfUp and GdaSignal::DivisionByZero (build the contexts and name the signal), trap, flags, contains and is_infinite (read the outcome); divide is the code under test
 test "GDA outcomes retain sticky status and defined trap results" {
   let operand = Decimal::one(precision=9)
   let divisor = Decimal::zero(precision=9)
@@ -42,7 +42,7 @@ test "GDA outcomes retain sticky status and defined trap results" {
 ///|
 // oracle: A
 // source: GDA 1.70 radix operation: result 10
-// shares: nothing
+// shares: GdaContext::basic_default (builds the context); radix is the code under test
 test "GDA context exposes radix ten" {
   assert_eq(GdaContext::basic_default().radix(), 10)
 }
@@ -93,7 +93,7 @@ test "GDA Decimal contextual conversion preserves exponent bounds and clamp" {
 ///|
 // oracle: A
 // source: hand: 2^10 = 1.024E+3 has adjusted exponent 3 > Emax 2
-// shares: nothing
+// shares: ArithmeticContext::new and Decimal::from_int (build the context and the operand), classify and FpClass::Infinity (read the result); pow_nat_checked is the code under test
 test "GDA Decimal checked powers preserve arithmetic exponent bounds" {
   let context = @lf_arith.ArithmeticContext::new(7, e_min=-95, e_max=2)
   let result = @lf_arith.PowNatChecked::pow_nat_checked(
@@ -157,7 +157,7 @@ test "GDA trap selection preserves signal precedence" {
 ///|
 // oracle: A
 // source: GDA 1.70 default contexts: decimal32/64/128 precisions 7, 16, 34; hand: 1/0 raises DivisionByZero
-// shares: nothing
+// shares: Decimal::one and Decimal::zero (build the operands), GdaContext::decimal32, decimal64, decimal128 and basic_default (the presets), GdaSignal::DivisionByZero, trap, next_context, flags, traps, precision and contains (read the contexts); the presets and divide are the code under test
 test "GDA cached presets do not share sticky status or traps" {
   let configured = GdaContext::basic_default().trap(GdaSignal::DivisionByZero)
   let outcome = divide(
@@ -180,7 +180,7 @@ test "GDA cached presets do not share sticky status or traps" {
 // oracle: A
 // source: GDA 1.70 Basic default context (precision 9, half-up, traps all but inexact/rounded/subnormal, lost
 //   digits 0), checked in the spec text
-// shares: nothing
+// shares: GdaRoundingMode::HalfUp, GdaFlags::new and the GdaSignal constants (the expected values), extended, flags, precision, rounding, traps and contains (read the context); GdaContext::basic_default is the code under test
 test "GDA basic context matches the 1.70 defaults" {
   let ctx = GdaContext::basic_default()
   assert_eq(ctx.precision(), 9)
@@ -202,7 +202,7 @@ test "GDA basic context matches the 1.70 defaults" {
 ///|
 // oracle: A
 // source: GDA 1.70: a syntax error in a conversion is Invalid_operation
-// shares: nothing
+// shares: GdaContext::new (builds the context), GdaSignal::InvalidOperation (the expected signal), trap, flags, contains and is_qnan (read the outcome); conversion_syntax is the code under test
 test "GDA invalid conditions signal InvalidOperation" {
   let outcome = to_number(
     "not-a-number",

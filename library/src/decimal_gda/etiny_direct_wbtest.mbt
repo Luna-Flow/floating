@@ -3,7 +3,7 @@
 // source: Etiny = Emin - precision + 1 and Etop = Emax - digits + 1 (GDA 1.70, Context): 30 etiny rows and 16 etop rows
 //   written out as integers computed with Python, and five rows for precision 0 (the unlimited work context, whose
 //   default precision is 1, so Etiny = Emin)
-// shares: nothing
+// shares: DecimalContext::try_new and decimal_exact_work_context (build the contexts the rows are read from); etiny and etop are the code under test
 test "etiny and etop equal the exponent bounds they replace" {
   let etiny_rows : Array[(Int32, Int32, Int32)] = [
     (1, 0, 0),

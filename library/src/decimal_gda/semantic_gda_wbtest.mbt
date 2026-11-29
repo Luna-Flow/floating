@@ -122,7 +122,7 @@ test "GDA exp boundary cache stays bounded and preserves hits" {
 // oracle: A
 // source: library contract, emax above 999999999 is rejected (decNumber decContext.h limit, not a GDA 1.70
 //   clause); no computed value
-// shares: nothing
+// shares: ArithmeticContext::new (builds the context), Decimal::one (builds the operand) and the error value (read); DecimalContext::from_arithmetic_context and add_contextual are the code under test
 test "GDA decimal context translation rejects out of range bounds" {
   let invalid = @lf_arith.ArithmeticContext::new(7, e_max=1_000_000_000)
   assert_true(DecimalContext::from_arithmetic_context(invalid) is Err(_))

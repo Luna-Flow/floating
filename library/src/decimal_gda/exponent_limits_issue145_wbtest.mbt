@@ -23,7 +23,7 @@ test "extreme e_min preserves exact parse and addition" {
 // oracle: A
 // source: CPython prec 3 Emax 999999999 clamp 1: 999E+999999997 doubled -> Infinity xr..o...; next_plus ->
 //   Infinity no flags; /1E-1 -> Infinity xr..o
-// shares: nothing
+// shares: Decimal::make and DecimalContext::new (build the operands and the context), DecimalFlags::new and the flag fields (the expected flags), is_infinite (reads the results); add_ctx, next_plus and div_ctx are the code under test
 test "extreme e_max reports overflow without adjusted exponent wrap" {
   let ctx = DecimalContext::new(
     precision=3,
@@ -59,7 +59,7 @@ test "extreme e_max reports overflow without adjusted exponent wrap" {
 /// InvalidOperation, without wrapping the exponent distance or aborting.
 // oracle: A
 // source: CPython quantize prec 5: NaN with InvalidOperation only
-// shares: nothing
+// shares: Decimal::make and DecimalContext::new (build the operands and the context), DecimalFlags::new (the expected flags), is_qnan (reads the result); quantize is the code under test
 test "quantize with extreme exponent distance returns invalid operation" {
   let ctx = DecimalContext::new(
     precision=5,
@@ -94,7 +94,7 @@ test "GDA decimal context rejects out of range fields without aborting" {
 /// GDA division must not wrap the distance from a p=1 quotient to Etiny.
 // oracle: A
 // source: CPython divide prec 1: 9E+999999999 / 5E-999999999 = Infinity xr..o
-// shares: nothing
+// shares: Decimal::make and DecimalContext::new (build the operands and the context) and is_infinite (reads the result); div_ctx is the code under test
 test "p=1 extreme division overflows without aborting" {
   let ctx = DecimalContext::new(
     precision=1,
@@ -115,7 +115,7 @@ test "p=1 extreme division overflows without aborting" {
 // oracle: A
 // source: CPython prec 1 Emin/Emax +-999,999,999 with operand 1E-2147483648: quantize to 1E+999999999 =
 //   0E+999999999 xr; to_integral_exact 0 xr; to_integral_value 0 no flags
-// shares: nothing
+// shares: Decimal::make and DecimalContext::new (build the operands and the context) and is_zero (reads the results); quantize, to_integral_exact and to_integral_value are the code under test
 test "huge quantize and to-integral shifts round to zero" {
   let ctx = DecimalContext::new(
     precision=1,

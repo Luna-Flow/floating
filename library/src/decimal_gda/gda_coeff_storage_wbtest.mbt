@@ -20,7 +20,7 @@ test "GDA coefficient stores one through eighteen digits inline" {
 // oracle: A
 // source: hand derivation: 999999999999999998 + 1 and +1 again, 10^18 minus 1; Small versus Limbs tag at the
 //   18/19 digit boundary
-// shares: nothing
+// shares: dec_coeff_from_bigint_repr and dec_coeff_from_int (build the operands) and to_bigint (reads the results); dec_coeff_magnitude_add_repr and dec_coeff_magnitude_sub_repr are the code under test
 test "GDA coefficient scalar and limb paths remain canonical" {
   let left = dec_coeff_from_bigint_repr(999999999999999998N)
   let one = dec_coeff_from_int(1)
