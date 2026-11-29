@@ -335,9 +335,9 @@ test "binary basic arithmetic stays exact on small dyadics" {
 }
 
 ///|
-// oracle: A
-// source: IEEE 754-2019 7.3: finite nonzero over zero is divisionByZero; the error kind is written
-// shares: nothing
+// oracle: A, S
+// source: IEEE 754-2019 7.3: finite nonzero over zero is divisionByZero; the error kind is written; S: the mapping of the IEEE condition to the error kind of the checked type is the library's own contract
+// shares: @binary.Binary::from_int and zero build the operands and @lf_arith.ArithmeticContext::new the context; DivChecked::div_checked is the code under test; is_division_by_zero reads the error kind
 test "binary checked division reports division by zero" {
   let result = @lf_arith.DivChecked::div_checked(
     @binary.Binary::from_int(1, precision=16),
@@ -529,10 +529,10 @@ test "decimal preserves signed zero through GDA-ready observers" {
 }
 
 ///|
-// oracle: A
+// oracle: A, S
 // source: IEEE 754-2019 5.7.2 (isSignMinus applies to zeros and NaNs; the ten classes of class); the signum of a NaN
 //   as zero is the library's definition, IEEE 754-2019 has no signum; written by hand.
-// shares: nothing
+// shares: @decimal.DecimalContext::new builds the context; @decimal.Decimal::negative_zero, inf, quiet_nan and signaling_nan build the operands; signum, is_sign_minus and class_of are the code under test
 test "decimal observers distinguish sign from signedness on specials" {
   let ctx = @decimal.DecimalContext::new(precision=8)
   let neg_zero = @decimal.Decimal::negative_zero(precision=8)
@@ -559,7 +559,7 @@ test "decimal observers distinguish sign from signedness on specials" {
 // oracle: A
 // source: IEEE 754-2019 6.3: the sign of a product or quotient is the exclusive OR of the signs, x + x has the sign
 //   of x for a zero x, and an exact zero sum of opposite signs is +0 (not under roundTowardNegative).
-// shares: nothing
+// shares: @decimal.Decimal::zero, negative_zero and from_int build the operands; the operators +, * and / are the code under test; is_negative_zero reads the result
 test "decimal zero arithmetic preserves meaningful result signs" {
   let pos = @decimal.Decimal::zero(precision=12)
   let neg = @decimal.Decimal::negative_zero(precision=12)
@@ -1547,7 +1547,7 @@ test "IEEE decimal fma preserves first nan payload and signals snans" {
 // source: IEEE 754-2019 6.1 (an operation with an infinite operand is exact and signals nothing) and 7.2 d (the
 //   magnitude subtraction of infinities in fusedMultiplyAdd is invalid operation): inf x 2 + inf = inf, 1 x -inf +
 //   inf is a NaN with invalid operation.
-// shares: nothing
+// shares: @decimal.DecimalContext::new builds the context; @decimal.Decimal::inf, one and from_int build the operands; fma_ctx is the code under test; is_infinite, is_sign_minus, invalid_operation and is_nan read the result
 test "decimal fma handles infinite addends with direct infinity semantics" {
   let ctx = @decimal.DecimalContext::new(precision=9, e_max=999999)
   let pos_inf = @decimal.Decimal::inf(precision=16)
@@ -1619,10 +1619,10 @@ test "decimal arithmetic and display stay aligned" {
 }
 
 ///|
-// oracle: A
+// oracle: A, S
 // source: IEEE 754-2019 7.2 and 7.3: 1/0 divisionByZero, 0/0 and an sNaN operand invalid; the error classes are
-//   written (the mapping to the error type is a library choice)
-// shares: nothing
+//   written (the mapping to the error type is a library choice); S: the mapping of the IEEE condition to the error kind of the checked type is the library's own contract
+// shares: @decimal.Decimal::from_int and zero build the operands and ArithmeticContext::new the context; div_checked_generic (DivChecked::div_checked) is the code under test; is_division_by_zero reads the error kind
 test "decimal checked division reports division by zero" {
   let result = div_checked_generic(
     @decimal.Decimal::from_int(1, precision=20),
@@ -1636,10 +1636,10 @@ test "decimal checked division reports division by zero" {
 }
 
 ///|
-// oracle: A
+// oracle: A, S
 // source: IEEE 754-2019 7.2 and 7.3: 1/0 divisionByZero, 0/0 and an sNaN operand invalid; the error classes are
-//   written (the mapping to the error type is a library choice)
-// shares: nothing
+//   written (the mapping to the error type is a library choice); S: the mapping of the IEEE condition to the error kind of the checked type is the library's own contract
+// shares: @decimal.Decimal::zero, one and signaling_nan build the operands and ArithmeticContext::new the context; div_checked_generic (DivChecked::div_checked) is the code under test; is_domain_error reads the error kind
 test "decimal checked division maps zero-zero and signaling nan to domain errors" {
   let zero = @decimal.Decimal::zero(precision=20)
   let snan = @decimal.Decimal::signaling_nan(payload=7N, precision=20)
@@ -1659,9 +1659,9 @@ test "decimal checked division maps zero-zero and signaling nan to domain errors
 }
 
 ///|
-// oracle: A
-// source: 0/0 is a domain error (IEEE 754-2019 7.2); written
-// shares: nothing
+// oracle: A, S
+// source: 0/0 is a domain error (IEEE 754-2019 7.2); written; S: the mapping of the IEEE condition to the error kind of the checked type is the library's own contract
+// shares: @decimal.Decimal::zero builds the operand and checked_ctx (defined in this file) is the context; div_checked_generic (DivChecked::div_checked) is the code under test; is_domain_error reads the error kind
 test "decimal generic checked division projects context flags to arithmetic errors" {
   let zero = @decimal.Decimal::zero(precision=20)
   match div_checked_generic(zero, zero, checked_ctx) {
@@ -1839,7 +1839,7 @@ test "decimal from_double and from_float preserve negative zero" {
 ///|
 // oracle: A
 // source: the sign bit of a NaN and of a zero is preserved: IEEE 754-2019 5.4.1, 6.3; the printed forms written
-// shares: nothing
+// shares: UInt64.reinterpret_as_double and Float::from_double build the NaN inputs; @decimal.Decimal::from_double and from_float are the code under test; is_quiet_nan and is_sign_minus read the result
 test "decimal from_double and from_float preserve nan sign bit" {
   let positive_nan = 0x7ff8_0000_0000_0000UL.reinterpret_as_double()
   let negative_nan = 0xfff8_0000_0000_0000UL.reinterpret_as_double()
@@ -2822,7 +2822,7 @@ test "decimal interchange wrapper decodes special values through to_decimal" {
 ///|
 // oracle: A
 // source: the result word is the input word with the sign bit changed, written
-// shares: nothing
+// shares: @decimal.DecimalInterchange::from_hex builds the words from the hex text and to_hex prints them (the codec is also under test; the input and output words are written by hand, so a symmetric codec error shows as a mismatch); abs, neg, copy_sign, is_canonical and canonical are the code under test
 test "decimal interchange wrapper sign-copy operations preserve representation bits" {
   let finite = @decimal.DecimalInterchange::from_hex(
     "#77FFFF3FCFF3FCFF",
@@ -2976,7 +2976,7 @@ test "decimal interchange sign transforms preserve bits across decimal32 and dec
 // oracle: A
 // source: canonical and non-canonical words written for NaN and infinity in three formats; the canonical forms follow
 //   IEEE 754-2019 3.5.2 (the unused bits of the combination field and of the trailing field are zero)
-// shares: nothing
+// shares: @decimal.DecimalInterchange::from_hex builds the words from the hex text and to_hex prints them (the codec is also under test; the input and output words are written by hand, so a symmetric codec error shows as a mismatch); is_canonical and canonical are the code under test
 test "decimal interchange wrapper canonical predicate covers special values" {
   let raw_qnan = @decimal.DecimalInterchange::from_hex(
     "#7C03FF3FCFF3FCFF",
@@ -3832,7 +3832,7 @@ test "decimal sqrt exact results preserve cohort-only input rounding" {
 // oracle: A
 // source: IEEE 754-2019 6.2 and 7.2 a: a signaling NaN operand signals invalid operation and the default result is a
 //   quiet NaN.
-// shares: nothing
+// shares: @decimal.DecimalContext::new builds the context; @decimal.Decimal::signaling_nan and one build the operands; add_ctx is the code under test; classify and invalid_operation read the result
 test "decimal context flags signaling nan as invalid operation" {
   let ctx = @decimal.DecimalContext::new(precision=8)
   let snan = @decimal.Decimal::signaling_nan(payload=9N, precision=8)
@@ -4256,13 +4256,13 @@ test "decimal quantize invalid precision overflow suppresses rounded flags" {
 }
 
 ///|
-// oracle: A
+// oracle: A, S
 // source: IEEE 754-2019 5.3.2 (infinities: both infinite gives the canonical infinity with the sign of x), 6.2 and
 //   7.2 a (a signaling NaN operand is invalid and the result a quiet NaN), 6.2.3 (the payload of the NaN operand is
 //   kept); the sign of a NaN result is not specified (6.3), the rows assert the sign of the NaN operand as the
 //   library's rule. No text is read: the values are built with constructors; no expected text is read: the results
 //   are checked by predicates, nan_payload and the flags.
-// shares: nothing
+// shares: @decimal.DecimalContext::new builds the context; @decimal.Decimal::one, quiet_nan, signaling_nan and inf build the operands; quantize_ctx is the code under test; is_quiet_nan, is_sign_minus, nan_payload, invalid_operation, is_infinite and has_error read the result
 test "decimal quantize propagates special operands with quieting semantics" {
   let ctx = @decimal.DecimalContext::new(precision=8)
   let finite = @decimal.Decimal::one(precision=16)
@@ -5343,7 +5343,7 @@ test "interval arithmetic keeps exact scalar results enclosed" {
 // oracle: A
 // source: the verdicts written by hand for [-0.75, 0.25] and [1.75, 2.25] (disjoint, definitely less); the trait
 //   calls and the direct calls are both checked against the written booleans
-// shares: nothing
+// shares: @interval.Interval::from_midpoint_radius, @binary.Binary::from_int and binary_test_make build the intervals; DefinitelyLt::definitely_lt, DefinitelyLe::definitely_le, MaybeEq::maybe_eq, disjoint and enclosure_summary are the code under test
 test "interval enclosure relations stay partial-order based" {
   let cross = @interval.Interval::from_midpoint_radius(
     binary_test_make(1N, -2, 8),
@@ -5373,7 +5373,7 @@ test "interval enclosure relations stay partial-order based" {
 // oracle: A
 // source: 1 / [-1, 1] is the whole real line: IEEE 1788-2015 division by an interval containing zero; the verdict is
 //   written
-// shares: nothing
+// shares: @interval.Interval::exact and from_midpoint_radius and @binary.Binary::from_int, zero and one build the operands; the operator / is the code under test; is_entire reads the result
 test "interval division by a divisor containing zero returns whole real enclosure" {
   let numerator = @interval.Interval::exact(
     @binary.Binary::from_int(1, precision=16),
@@ -5392,7 +5392,7 @@ test "interval division by a divisor containing zero returns whole real enclosur
 // oracle: A, S
 // source: the bounds are compared with the written value 12 (the coefficient constructor of an exact integer
 //   must give the point interval [12, 12]); is_common_interval is a consistency check
-// shares: nothing
+// shares: @interval.Interval::from_coefficient with @binary.BinCoeff::from_uint64 and normalized are the code under test; @binary.Binary::from_int builds the expected 12; lower_bound, upper_bound, compare, is_common_interval and identical read the result
 test "interval coefficient constructor keeps exact bounded interval" {
   let value = @interval.Interval::from_coefficient(
     @binary.BinCoeff::from_uint64(12UL),
@@ -5436,7 +5436,7 @@ test "interval implements checked enclosure-preserving power and division" {
 ///|
 // oracle: A, S
 // source: the error kind of 1/0 written (IEEE 754-2019 7.3); the success path asserts only a positive result (S)
-// shares: nothing
+// shares: @binary_checked.BinaryChecked::from_int and @binary.Binary::zero build the operands; the operators +, * and /, pow_nat, sqrt and abs are the code under test; result, compare and is_division_by_zero read the result
 test "binary_checked keeps arithmetic closed and propagates errors" {
   let one = @binary_checked.BinaryChecked::from_int(1, precision=16)
   let two = @binary_checked.BinaryChecked::from_int(2, precision=16)
@@ -5456,7 +5456,7 @@ test "binary_checked keeps arithmetic closed and propagates errors" {
 // oracle: A, S
 // source: NaN for malformed text and the infinity with divisionByZero flag written (IEEE 754-2019 7.3); sqrt 9.0 / 3
 //   is compared numerically with 1 (hand)
-// shares: nothing
+// shares: @decimal.DecimalContext::new, @decimal.Decimal::from_int, one and zero and @decimal_checked.DecimalChecked::parse, from_decimal and from_int build the operands; sqrt and div are the code under test; value, is_nan, flags, invalid_operation, is_infinite and division_by_zero read the result
 test "decimal_checked preserves IEEE values and accumulated flags" {
   let context = @decimal.DecimalContext::new(precision=20)
   let result = @decimal_checked.DecimalChecked::parse("9.0", context)
@@ -5485,7 +5485,7 @@ test "decimal_checked preserves IEEE values and accumulated flags" {
 // oracle: S
 // source: is_err and the class of the value of a trapped DivisionByZero (the value is infinite): written booleans, no
 //   numeric value
-// shares: nothing
+// shares: @decimal_gda.GdaContext::decimal64 with trap and GdaSignal::DivisionByZero builds the context; @decimal_gda.Decimal::one and zero and GdaDecimalChecked::from_decimal build the operands; divide, add and resume_defined are the code under test; is_err, value and is_infinite read the result
 test "decimal_gda_checked threads context and short-circuits traps" {
   let context = @decimal_gda.GdaContext::decimal64().trap(
     @decimal_gda.GdaSignal::DivisionByZero,
@@ -5502,9 +5502,9 @@ test "decimal_gda_checked threads context and short-circuits traps" {
 }
 
 ///|
-// oracle: A
-// source: the whole-real fallback and the domain error for an invalid (NaN) source, written
-// shares: nothing
+// oracle: A, S
+// source: the whole-real fallback and the domain error for an invalid (NaN) source, written; S: the domain error category of the checked type is the library's own contract
+// shares: @interval_checked.IntervalChecked::from_int, from_bounds and from_double and @binary.Binary::one and binary_test_make build the operands; the operators / and +, pown and result are the code under test; is_entire and is_domain_error read the result
 test "interval_checked keeps interval operations in one result category" {
   let one = @interval_checked.IntervalChecked::from_int(1, precision=12)
   let zero_crossing = @interval_checked.IntervalChecked::from_bounds(
@@ -5687,10 +5687,10 @@ test "decimal official dectest math subsets stay aligned after gda fixes" {
 }
 
 ///|
-// oracle: A
+// oracle: A, S
 // source: 1^n = 1 and (-1)^odd = -1 for n = 2^32 - 1 (math); the unsupported verdict for the decimal row is a library
-//   contract
-// shares: nothing
+//   contract; S: the unsupported verdict is already named a library contract above
+// shares: @lf_arith.ArithmeticContext::new builds the contexts; @binary.Binary::one and from_int, @interval.Interval::from_int and @decimal.Decimal::from_int build the operands; PowNatChecked::pow_nat_checked is the code under test; compare, is_singleton, is_member and is_unsupported read the result
 test "checked natural powers preserve unsigned exponent boundaries" {
   let maximum = 0xffff_ffffU
   let binary_context = @lf_arith.ArithmeticContext::new(53)
@@ -5730,7 +5730,7 @@ test "checked natural powers preserve unsigned exponent boundaries" {
 ///|
 // oracle: S
 // source: Err for a minimum above the maximum and for a NaN bound: error kinds only; no value is checked
-// shares: nothing
+// shares: @binary_checked.BinaryChecked::from_int and ok and @binary.Binary::nan build the operands; clamp is the code under test; result reads the result
 test "binary checked clamps reject external invalid bounds without aborting" {
   let binary_value = @binary_checked.BinaryChecked::from_int(2)
   let binary_reversed = binary_value
@@ -5770,7 +5770,7 @@ test "context try constructors totalize invalid and optional parameters" {
 // source: 1^n is 1 for every n, including the Int minimum (a math identity); is_entire for the zero-crossing interval
 //   is IEEE 1788-2015 9.3 (power of an interval containing zero with a negative exponent); membership of 1 is an
 //   inclusion check
-// shares: nothing
+// shares: @interval.Interval::from_int and from_bounds and @binary.Binary::one and from_int build the operands; pown is the code under test; is_singleton, is_member and is_entire read the result
 test "Interval signed powers handle Int minimum" {
   let minimum = -2147483647 - 1
   let one = @interval.Interval::from_int(1, precision=53).pown(minimum)

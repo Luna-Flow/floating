@@ -7,7 +7,7 @@ let audit_ctx : @lf_arith.ArithmeticContext = @lf_arith.ArithmeticContext::new(
 ///|
 // oracle: S
 // source: booleans of values built by the constructor of the class asked about (the constructor defines the class)
-// shares: nothing
+// shares: @binary.Binary::from_int and nan and @decimal.Decimal::inf build the values (the constructor defines the class asked about); @def.is_finite, is_nan, is_infinite and is_zero are the code under test
 test "def predicates classify finite and nan consistently" {
   let finite = @binary.Binary::from_int(3, precision=8)
   let nan = @binary.Binary::nan(precision=8)
@@ -317,7 +317,7 @@ test "decimal interchange facade decodes specials through to_decimal" {
 // oracle: A
 // source: #7C00016E and its canonical word #7C00006E: the declet 0x16E and 0x06E differ in a bit that the canonical
 //   form clears (3.5.2); written
-// shares: nothing
+// shares: @decimal.DecimalInterchange::from_hex builds the words from the hex text and to_hex prints them (the codec is also under test; the input and output words are written by hand, so a symmetric codec error shows as a mismatch); is_canonical, canonical and to_decimal are the code under test; is_quiet_nan reads the decoded value
 test "decimal interchange facade exposes decimal32 non-canonical qnan witness" {
   let raw = @decimal.DecimalInterchange::from_hex(
     "#7C00016E",
@@ -384,7 +384,7 @@ test "decimal interchange facade sign transforms preserve observable special mea
 // oracle: A
 // source: the result words (#7C0049C5, #F8000000, #7E00...49C5) are the input words with the sign bit changed:
 //   written
-// shares: nothing
+// shares: @decimal.DecimalInterchange::from_hex builds the words from the hex text and to_hex prints them (the codec is also under test; the input and output words are written by hand, so a symmetric codec error shows as a mismatch); abs, neg and copy_sign are the code under test
 test "decimal interchange facade sign transforms preserve special raw bits" {
   let neg_qnan32 = @decimal.DecimalInterchange::from_hex(
     "#FC0049C5",
@@ -574,7 +574,7 @@ test "decimal interchange facade copy preserves finite raw bits and format" {
 // oracle: A
 // source: canonical and non-canonical words written for NaN and finite maxima in the three formats (the unused bits
 //   of IEEE 754-2019 3.5.2 zero); the maxima words are reproduced by tools/decimal_interchange_oracle.py
-// shares: nothing
+// shares: @decimal.DecimalInterchange::from_hex builds the words from the hex text and to_hex prints them (the codec is also under test; the input and output words are written by hand, so a symmetric codec error shows as a mismatch); is_canonical and canonical are the code under test
 test "decimal interchange facade canonical predicate covers decimal64 special raw bits" {
   let raw_qnan64 = @decimal.DecimalInterchange::from_hex(
     "#7C03FF3FCFF3FCFF",
@@ -594,7 +594,7 @@ test "decimal interchange facade canonical predicate covers decimal64 special ra
 // oracle: A
 // source: canonical and non-canonical words written for NaN and finite maxima in the three formats (the unused bits
 //   of IEEE 754-2019 3.5.2 zero); the maxima words are reproduced by tools/decimal_interchange_oracle.py
-// shares: nothing
+// shares: @decimal.DecimalInterchange::from_hex builds the words from the hex text and to_hex prints them (the codec is also under test; the input and output words are written by hand, so a symmetric codec error shows as a mismatch); is_canonical and canonical are the code under test
 test "decimal interchange facade canonical predicate covers decimal32 special raw bits" {
   let raw_qnan32 = @decimal.DecimalInterchange::from_hex(
     "#7C00016E",
@@ -613,7 +613,7 @@ test "decimal interchange facade canonical predicate covers decimal32 special ra
 // oracle: A
 // source: canonical and non-canonical words written for NaN and finite maxima in the three formats (the unused bits
 //   of IEEE 754-2019 3.5.2 zero); the maxima words are reproduced by tools/decimal_interchange_oracle.py
-// shares: nothing
+// shares: @decimal.DecimalInterchange::from_hex builds the words from the hex text and to_hex prints them (the codec is also under test; the input and output words are written by hand, so a symmetric codec error shows as a mismatch); is_canonical and canonical are the code under test
 test "decimal interchange facade canonical predicate covers decimal128 special raw bits" {
   let raw_snan128 = @decimal.DecimalInterchange::from_hex(
     "#FE020000000000000000000000003039",
@@ -636,7 +636,7 @@ test "decimal interchange facade canonical predicate covers decimal128 special r
 // oracle: A
 // source: canonical and non-canonical words written for NaN and finite maxima in the three formats (the unused bits
 //   of IEEE 754-2019 3.5.2 zero); the maxima words are reproduced by tools/decimal_interchange_oracle.py
-// shares: nothing
+// shares: @decimal.DecimalInterchange::from_hex builds the words from the hex text and to_hex prints them (the codec is also under test; the input and output words are written by hand, so a symmetric codec error shows as a mismatch); is_canonical and canonical are the code under test
 test "decimal interchange facade canonical predicate covers finite raw bits across formats" {
   let raw32 = @decimal.DecimalInterchange::from_hex(
     "#77F3FFFF",
@@ -675,9 +675,9 @@ test "decimal interchange facade canonical predicate covers finite raw bits acro
 }
 
 ///|
-// oracle: A
-// source: IEEE 754-2019 5.11: a comparison with a NaN is unordered; the error kind is written
-// shares: nothing
+// oracle: A, S
+// source: IEEE 754-2019 5.11: a comparison with a NaN is unordered; the error kind is written; S: the mapping of the unordered result to the error kind of the checked type is the library's own contract
+// shares: @binary.Binary::nan and zero build the operands; compare_checked is the code under test; is_unordered_comparison reads the error kind
 test "binary checked compare rejects nan" {
   let result = @binary.Binary::nan(precision=8).compare_checked(
     @binary.Binary::zero(precision=8),
