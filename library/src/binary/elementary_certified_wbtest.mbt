@@ -620,12 +620,12 @@ fn certified_rounding_endpoint(coefficient : UInt64) -> Binary {
 }
 
 ///|
-// oracle: A
+// oracle: A, S
 // source: expected values written out from arithmetic on the grid of a 3-bit significand in [1, 2), spacing
 //   2^-2 (1, 1.25, 1.5, 1.75); the endpoints are k/16 (17/16 and 18/16 round to 1, 18/16 is the midpoint of
 //   1 and 1.25 and ties to even; 19/16 rounds to 1.25); the rule under test is that a witness is unique only
-//   if both endpoints round to the same value with the same flags
-// shares: nothing (only the call under test and Binary::make for the endpoints)
+//   if both endpoints round to the same value with the same flags; S: the uniqueness rule (a witness is unique only if both endpoints round to the same value with the same flags) is the library's own definition
+// shares: certified_rounding_endpoint builds the endpoints k/16 with Binary::make; BinaryContext::new builds the context and Binary::one the expected 1; binary_certified_target_rounding is the code under test; assert_identical and the flag accessor read the result
 // (These blocks replace tests of a local copy of the function in interval/certified_rounding_wbtest.mbt,
 // which ignored the flags.)
 test "certified target rounding accepts one rounded value with equal flags" {
@@ -657,11 +657,11 @@ test "certified target rounding accepts one rounded value with equal flags" {
 }
 
 ///|
-// oracle: A
+// oracle: A, S
 // source: values written out on the 3-bit grid of the block above: 17/16 and 19/16 lie strictly between 1 and
 //   1.25 and are inexact, so downward both give 1 and upward both give 1.25; 16/16 is exact and 17/16 is not, so
-//   the flags differ in either direction
-// shares: nothing (only the call under test and Binary::make for the endpoints)
+//   the flags differ in either direction; S: the uniqueness verdict is the library's own definition of a witness
+// shares: certified_rounding_endpoint builds the endpoints k/16 with Binary::make and BinaryContext::new the directed contexts; Binary::one and Binary::make with BinCoeff::from_uint64 build the expected 1 and 1.25; binary_certified_target_rounding is the code under test; assert_identical reads the result
 test "certified target rounding respects directed modes" {
   let downward = BinaryContext::new(
     precision=3,

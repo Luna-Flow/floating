@@ -109,7 +109,7 @@ test "the operand is rounded in the rounding direction of the context (#448)" {
 ///|
 // oracle: A
 // source: flags written out from IEEE 754-2019 7.4 (overflow, with inexact) and 7.5 (underflow is raised for a tiny inexact result), 5.12; the strings are the 0.11 results of the cases above
-// shares: nothing
+// shares: BinaryContext::binary64 and new build the contexts; Binary::from_double, from_int, make with BinCoeff::one and nan build the operands and div_ctx forms 1/3 at 113 bits (level A through the arith rows); to_shortest_string_ctx is the code under test; inexact, overflow, underflow and invalid_operation read the flags
 test "to_shortest_string_ctx returns the flags of the rounding into the context" {
   let b64 = BinaryContext::binary64()
   // A value of the format: no flag.

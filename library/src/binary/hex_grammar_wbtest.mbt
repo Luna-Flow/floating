@@ -172,7 +172,7 @@ test "§5.12.1 infinities and NaNs in any case with an optional sign" {
 ///|
 // oracle: A
 // source: a written list of malformed strings, each an error by the grammar of 5.12.3
-// shares: nothing
+// shares: nothing: the expected result is Err for each written string; Binary::from_hex and from_hex_ctx are the code under test and BinaryContext::new only builds the context of from_hex_ctx
 test "§5.12.3 rejected forms" {
   let rejected = [
     "", "+", "-", // nothing to read

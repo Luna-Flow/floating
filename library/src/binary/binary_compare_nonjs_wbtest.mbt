@@ -130,9 +130,9 @@ test "word comparison: equal values, neighbours and the exponent differences aro
 }
 
 ///|
-// oracle: A
-// source: the return code 2 (declined) of binary_compare_pair_magnitude and the orders 1 and -1 for 5 * 2^200 + 1 against 3 are written out
-// shares: nothing
+// oracle: A, S
+// source: the return code 2 (declined) of binary_compare_pair_magnitude and the orders 1 and -1 for 5 * 2^200 + 1 against 3 are written out; S: the return code 2 (declined) is the library's own convention; the orders 1 and -1 are arithmetic
+// shares: Coeff::from_uint64, one, shift_left and add and finite_normalized build the wide operand and Binary::from_int the small one; binary_compare_pair_magnitude and binary_compare_magnitude are the code under test
 test "word comparison leaves a wider operand to the general path" {
   let wide = finite_normalized(
     false,

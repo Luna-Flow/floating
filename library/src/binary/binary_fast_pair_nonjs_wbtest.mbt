@@ -189,9 +189,9 @@ test "pair mul equals the general path" {
 }
 
 ///|
-// oracle: A
-// source: every declined case is written out (is None) from the entry guards of the pair routes: zero, NaN, infinity, wide operands, exact cancellation, far operands, exponents near the implementation limits
-// shares: nothing
+// oracle: S
+// source: the written contract of the pair routes: each case (a zero, a NaN, an infinity, a wide operand, an exact cancellation, far operands, exponents near the implementation limits) is declined (None) by an entry guard of the route; a rule of this library, no value is stated
+// shares: Binary::from_int, make_coeff, zero, nan and inf and Coeff::one, shift_left, add and neg build the operands; binary_pair_add and binary_pair_mul are the code under test
 test "pair paths decline what they do not cover" {
   let one = Binary::from_int(1, precision=100)
   let wide = Binary::make_coeff(
