@@ -53,7 +53,7 @@ test "midpoint, radius and their text agree with the independent oracle on every
 ///|
 // oracle: A
 // source: written out from the definitions (12.12.8): the cases that are not a bounded interval; [-1, 2] has mid 1/2 and rad 3/2 worked out by hand
-// shares: Interval::empty, entire and from_bounds and DecoratedInterval::new build the inputs, @binary.Binary::one, inf, from_int and neg the bounds; to_midpoint_radius_string is the code under test; the expected texts are literals
+// shares: Interval::empty, entire and from_bounds and DecoratedInterval::new (with the decoration Com) build the inputs, @binary.Binary::one, inf, from_int and neg the bounds; to_midpoint_radius_string is the code under test; the expected texts are literals
 test "to_midpoint_radius_string of an empty, entire and unbounded interval and of a decorated one" {
   inspect(Interval::empty().to_midpoint_radius_string(), content="[empty]")
   inspect(Interval::entire().to_midpoint_radius_string(), content="[-inf, inf]")

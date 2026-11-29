@@ -44,7 +44,7 @@ fn text_interval(
 ///|
 // oracle: A, S
 // source: the forms of 13.3 written out ([empty], [entire], [1, 1], [0, inf], [-inf, 1]); for the literal [0.1] the doubles on both sides of 0.1 written with the fewest digits within one unit in the last place, worked out by hand (A: the forms of 13.3 and the bounds 9.999999999999999e-2 and 0.1 read as the lower double; S: the upper bound text 1.0000000000000001e-1 is the library's own outward digit rule, not the shortest text of the upper double, which prints as 1e-1)
-// shares: Interval::empty, entire, exact, from_bounds and from_string and @binary.Binary::one, zero and inf build the inputs, DecoratedInterval::new and nai the decorated ones; to_string is the code under test; the expected texts are literals
+// shares: Interval::empty, entire, exact, from_bounds and from_string and @binary.Binary::one, zero and inf build the inputs, DecoratedInterval::new (with the decoration Def) and nai the decorated ones; to_string is the code under test; the expected texts are literals
 test "Show: the portable literal of the standard's cases" {
   inspect(Interval::empty().to_string(), content="[empty]")
   inspect(Interval::entire().to_string(), content="[entire]")
@@ -185,7 +185,7 @@ test "to_exact_string and from_exact_string recover the datum" {
 ///|
 // oracle: A
 // source: the hexadecimal texts written out ([0x1p-1, 0x3p4], [-0x1p0, 0x0p0]_com, [0x1p1, 0x1fffffp0]) and the refusals (decimal bounds, no brackets, a point, a bound of 21 bits at precision 8) worked out from the format rule
-// shares: text_bound (Binary::make) builds the bounds and Interval::from_bounds and DecoratedInterval::new the inputs; to_exact_string, Interval::from_exact_string and DecoratedInterval::from_exact_string are the code under test; the expected texts are literals
+// shares: text_bound (Binary::make) builds the bounds and Interval::from_bounds and DecoratedInterval::new (with the decoration Com) the inputs; to_exact_string, Interval::from_exact_string and DecoratedInterval::from_exact_string are the code under test; the expected texts are literals
 test "exact text: hexadecimal bounds, refused when reading would round" {
   inspect(
     Interval::from_bounds(
@@ -228,7 +228,7 @@ test "exact text: hexadecimal bounds, refused when reading would round" {
 ///|
 // oracle: A
 // source: worked out by hand: [1, 3] has midpoint 2 = 1p1 and radius 1 = 1p0; the empty interval is [empty]; the decoration is appended; the view is not a literal, so the reader refuses it
-// shares: text_bound (Binary::make) builds the bounds and Interval::from_bounds, empty and DecoratedInterval::new the inputs; to_midpoint_radius_string and Interval::from_string are the code under test; the expected texts are literals
+// shares: text_bound (Binary::make) builds the bounds and Interval::from_bounds, empty and DecoratedInterval::new (with the decoration Com) the inputs; to_midpoint_radius_string and Interval::from_string are the code under test; the expected texts are literals
 test "to_midpoint_radius_string keeps the midpoint-radius view and is not a literal" {
   let x = Interval::from_bounds(
     text_bound(1UL, 0, 53, false),
@@ -251,7 +251,7 @@ test "to_midpoint_radius_string keeps the midpoint-radius view and is not a lite
 /// so one value has one text whatever the way it was made.
 // oracle: A, S
 // source: the exact texts of the twelve values written out by hand (0x1p1, 0x1p10, 0x3p1, ... -0x13p-5); the oddness of the stored coefficient is checked again in the body by its binary text ending in 1
-// shares: @binary.BinaryContext::new and the constructors from_int, from_double, from_hex, from_hex_ctx, from_string_ctx and make with BinCoeff::from_uint64, and mul_ctx, sub_ctx, with_precision and inf, build the values and Interval::from_bounds the intervals (the code under test is the exact text, to_exact_string); coefficient and to_radix_string serve the oddness check; the expected texts are literals
+// shares: @binary.BinaryContext::new, @binary.BinaryRoundingMode::RoundTiesToEven and the constructors from_int, from_double, from_hex, from_hex_ctx, from_string_ctx and make with BinCoeff::from_uint64, and mul_ctx, sub_ctx, with_precision and inf, build the values and Interval::from_bounds the intervals (the code under test is the exact text, to_exact_string); coefficient and to_radix_string serve the oddness check; the expected texts are literals
 test "the stored coefficient is odd, so the exact text is the value's" {
   let ctx = @binary.BinaryContext::new(precision=53)
   let values : Array[(@binary.Binary, String)] = [
