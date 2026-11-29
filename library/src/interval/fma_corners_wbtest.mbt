@@ -280,7 +280,7 @@ fn fc_sweep(divisor : Int32) -> Unit raise {
 // oracle: B
 // source: all four corners tried in no particular sign class: the exact x * y + z in a context of 600 bits (exact for these operands), rounded once to the precision in the direction by with_precision, the minimum for the lower bound and the maximum for the upper one; 6,000 random intervals in 24, 53 and 113 bits
 // shares: Binary::make and BinCoeff::from_uint64 build the operands; mul_ctx, add_ctx and with_precision form and round the reference; compare picks the extremes; Interval::fma is the code under test
-// primitives: Binary::make, mul_ctx, add_ctx and with_precision: the binary gate (TestFloat and MPFR rows, level A)
+// primitives: Binary::make, mul_ctx, add_ctx and with_precision: the binary gate (TestFloat and MPFR rows, level A; for with_precision only through make_coeff, which it calls)
 test "fma against the four corners tried in full (6,000 cases, about 1 s)" {
   fc_sweep(1)
 }

@@ -42,8 +42,8 @@ fn text_interval(
 }
 
 ///|
-// oracle: A
-// source: the forms of 13.3 written out ([empty], [entire], [1, 1], [0, inf], [-inf, 1]); for the literal [0.1] the doubles on both sides of 0.1 written with the fewest digits within one unit in the last place, worked out by hand
+// oracle: A, S
+// source: the forms of 13.3 written out ([empty], [entire], [1, 1], [0, inf], [-inf, 1]); for the literal [0.1] the doubles on both sides of 0.1 written with the fewest digits within one unit in the last place, worked out by hand (A: the forms of 13.3 and the bounds 9.999999999999999e-2 and 0.1 read as the lower double; S: the upper bound text 1.0000000000000001e-1 is the library's own outward digit rule, not the shortest text of the upper double, which prints as 1e-1)
 // shares: nothing on the expected side (literal texts); Interval::from_string only builds the [0.1] input, and Binary::one, zero, inf and Interval::exact, from_bounds the others
 test "Show: the portable literal of the standard's cases" {
   inspect(Interval::empty().to_string(), content="[empty]")

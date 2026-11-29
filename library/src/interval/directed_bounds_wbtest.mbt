@@ -412,10 +412,11 @@ fn db_interval_check(
 }
 
 ///|
-// oracle: B
+// oracle: B, S
 // source: the exact endpoint sums of the two intervals (db_ref_sum over exact_sum_rounded: aligned BinCoeff sums, no rounding, an infinite addend is the result) rounded once outward to the precision by Binary::make; width and radius from the same exact sums; 2,500 random intervals (infinite bounds, points, near and far operands)
 // shares: Binary::make rounds the reference; BinCoeff arithmetic aligns; store_interval builds the expected interval and bin_max and midpoint are used by the reference radius as by Interval::radius; Interval::add, sub, width and radius are the code under test
 // primitives: BinCoeff arithmetic and Binary::make: the binary gate (TestFloat and MPFR rows, level A)
+// (B, S: the add, sub and width parts are B; the radius reference shares midpoint and bin_max with Interval::radius and no level A oracle covers those two, so the radius part is S)
 test "interval add, sub, radius and width equal the exact reference rounded outward" {
   let state = Ref(0x2545f4914f6cdd1dUL)
   let mut cases = 0

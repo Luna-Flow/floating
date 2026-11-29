@@ -45,7 +45,7 @@ fn ne_expected(
 // oracle: B
 // source: ne_expected: the exact c - r and c + r formed in a context of 600 bits (sub_ctx, add_ctx; checked exact by the flag inexact) and rounded once to p bits, down for the lower end and up for the upper end, by with_precision; xorshift operands, 4000 cases, p in 24, 53, 113
 // shares: ne_value (Binary::make) builds c and r for both sides; Binary::compare; add_ctx, sub_ctx and with_precision are used by ne_expected and by from_midpoint_radius
-// primitives: Binary::add_ctx, Binary::sub_ctx and Binary::with_precision (level A through the TestFloat and MPFR rows of the binary gate)
+// primitives: Binary::add_ctx, Binary::sub_ctx and Binary::with_precision (level A through the TestFloat and MPFR rows of the binary gate; for with_precision only through make_coeff, which it calls)
 test "the endpoints of Interval::from_midpoint_radius are the hull of the exact center minus and plus the radius, rounded outward" {
   let state = Ref(0x2545f4914f6cdd1dUL)
   let e_min = @binary.binary_value_e_min
