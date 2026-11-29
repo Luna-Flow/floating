@@ -661,7 +661,7 @@ test "certified target rounding accepts one rounded value with equal flags" {
 // source: values written out on the 3-bit grid of the block above: 17/16 and 19/16 lie strictly between 1 and
 //   1.25 and are inexact, so downward both give 1 and upward both give 1.25; 16/16 is exact and 17/16 is not, so
 //   the flags differ in either direction; S: the uniqueness verdict is the library's own definition of a witness
-// shares: certified_rounding_endpoint builds the endpoints k/16 with Binary::make and BinaryContext::new the directed contexts; Binary::one and Binary::make with BinCoeff::from_uint64 build the expected 1 and 1.25; binary_certified_target_rounding is the code under test; assert_identical reads the result
+// shares: certified_rounding_endpoint builds the endpoints k/16 with Binary::make and BinaryContext::new the directed contexts (with the tags BinaryRoundingMode::RoundTowardNegative and RoundTowardPositive); Binary::one and Binary::make with BinCoeff::from_uint64 build the expected 1 and 1.25; binary_certified_target_rounding is the code under test; assert_identical reads the result
 test "certified target rounding respects directed modes" {
   let downward = BinaryContext::new(
     precision=3,
