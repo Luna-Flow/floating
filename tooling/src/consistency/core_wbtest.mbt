@@ -2026,7 +2026,7 @@ test "decimal interchange decodes official finite encodings" {
 // oracle: A, S
 // source: IEEE 754-2019 Table 3.6 (p 7, 16, 34; emax 96, 384, 6144, read in the extracted text of the standard) and
 //   emin = 1 - emax (3.3), written; the equality with DecimalContext::decimalNN() stays as S
-// shares: nothing
+// shares: @decimal.DecimalInterchangeFormat::context and @decimal.DecimalContext::decimal32, decimal64 and decimal128 are two library routes to the same presets, compared with each other (the S part); precision, e_max and e_min read the result and are compared with the written values of Table 3.6
 test "decimal interchange formats expose the expected preset contexts" {
   let decimal32 = @decimal.DecimalInterchangeFormat::Decimal32.context()
   let decimal64 = @decimal.DecimalInterchangeFormat::Decimal64.context()
@@ -5753,7 +5753,7 @@ test "binary checked clamps reject external invalid bounds without aborting" {
 // oracle: S
 // source: accept or reject verdicts only; the boundary verdicts are checked against testdata/context_vectors.txt in
 //   context_vectors_wbtest.mbt (written from IEEE 754-2019 3.3 and GDA page 10)
-// shares: nothing
+// shares: nothing: the arguments are literals and the Ok and Err verdicts are written; @interval.IntervalContext::try_new, @binary.BinaryContext::try_new and @decimal.DecimalContext::try_new are the code under test
 test "context try constructors totalize invalid and optional parameters" {
   assert_true(@interval.IntervalContext::try_new(precision=0) is Err(_))
   assert_true(@interval.IntervalContext::try_new(e_max=0) is Err(_))
