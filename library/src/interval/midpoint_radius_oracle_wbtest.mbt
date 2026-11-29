@@ -9,7 +9,7 @@
 ///|
 // oracle: A, S
 // source: expected mid and rad computed with Python integers (tools/interval_mid_oracle.py, rows of midpoint_radius_table_wbtest.mbt); the enclosure of the interval by the printed pair is checked again in the body (level S) by integer arithmetic
-// shares: nothing on the expected side (mid and rad are literal strings of the table); Binary::from_hex and Interval::from_bounds only build the input; exact_add_full and compare serve the enclosure check only and are not called by the code under test
+// shares: mid_rad_tables supplies the rows; @binary.Binary::from_hex builds the bounds and Interval::from_bounds the interval; midpoint, radius, to_string and to_midpoint_radius_string are the code under test; exact_add_full, compare, neg, lower_bound and upper_bound serve the enclosure check (S) only and are not called by the code under test
 test "midpoint, radius and their text agree with the independent oracle on every row of the table" {
   let mut count = 0
   for table in mid_rad_tables() {
@@ -53,7 +53,7 @@ test "midpoint, radius and their text agree with the independent oracle on every
 ///|
 // oracle: A
 // source: written out from the definitions (12.12.8): the cases that are not a bounded interval; [-1, 2] has mid 1/2 and rad 3/2 worked out by hand
-// shares: nothing on the expected side (literal texts); Binary::one, Binary::inf, Binary::from_int and neg only build the input
+// shares: Interval::empty, entire and from_bounds and DecoratedInterval::new build the inputs, @binary.Binary::one, inf, from_int and neg the bounds; to_midpoint_radius_string is the code under test; the expected texts are literals
 test "to_midpoint_radius_string of an empty, entire and unbounded interval and of a decorated one" {
   inspect(Interval::empty().to_midpoint_radius_string(), content="[empty]")
   inspect(Interval::entire().to_midpoint_radius_string(), content="[-inf, inf]")

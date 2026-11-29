@@ -54,7 +54,7 @@ test "the assembly tier is active on Apple arm64 unless an override is set" {
 ///|
 // oracle: S
 // source: no expected value: the block prints the build facts of the limb tier (compiler, architecture, tier) for the log and asserts nothing
-// shares: nothing
+// shares: println prints the build facts that luna_limbs_cc_id, luna_limbs_arch_id, luna_limbs_has_int128, luna_limbs_cpu_features and bin_limbs_tier_name return; nothing is asserted, so there is no oracle and nothing is shared
 test "the log names the compiler and the product branch of the stub" {
   println(
     "luna_limbs: cc_id=\{luna_limbs_cc_id()} (1 clang, 2 gcc, 3 msvc, 4 tcc) arch_id=\{luna_limbs_arch_id()} (1 x86-64, 2 arm64) int128=\{luna_limbs_has_int128()} cpu_features=\{luna_limbs_cpu_features()} (bit 0 BMI2, bit 1 ADX) tier=\{bin_limbs_tier_name()} (mode \{bin_limbs_mode}) asm_compiled_in=\{luna_limbs_tier()} override=\{luna_limbs_override_set()}",

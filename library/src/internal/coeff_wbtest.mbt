@@ -104,7 +104,7 @@ fn coeff_assert_medium_bigint_split(value : BigInt) -> Unit raise {
 ///|
 // oracle: A, S
 // source: A: the representation class at 2^64 - 1, 2^64, 2^128 - 1, 2^128 by definition of the three forms, and the limbs of four values as literals (little-endian digits in base 2^30 computed with Python integers); S: the round trip through core BigInt and the bit length
-// shares: nothing for the A rows; the S rows use both conversions
+// shares: coeff_reference_values supplies the values; coeff_from_nonnegative_bigint and coeff_to_bigint (the conversions under test) and coeff_bits are used on both the A rows (the class and the limb literals) and the S rows (the round trip) and BigInt.bit_length is the core operation compared with coeff_bits
 test "coefficient conversion preserves inline and limb values" {
   for value in coeff_reference_values() {
     let coefficient = coeff_from_nonnegative_bigint(value)

@@ -100,9 +100,9 @@ fn checked_invalid_table() -> Array[(String, (BinaryChecked) -> BinaryChecked)] 
 }
 
 ///|
-// oracle: A
-// source: the table checked_invalid_table is written out: a signaling NaN operand is an invalid operation (IEEE 754-2019 7.2 a)), so each operation must return a domain error whose message begins with its own name; 85 rows
-// shares: nothing (the signaling NaN operand is the input; the expected names are literals of the table)
+// oracle: A, S
+// source: the table checked_invalid_table is written out: a signaling NaN operand is an invalid operation (IEEE 754-2019 7.2 a)), so each operation must return a domain error whose message begins with its own name; 85 rows; S: that the message begins with the operation name is the library's own naming contract
+// shares: checked_invalid_table lists the 85 operations (each runs one BinaryChecked operation under test); BinaryChecked::ok and @binary.Binary::signaling_nan build the operand; result, is_domain_error and has_prefix read the error; the expected names are the literals of the table
 test "every failing BinaryChecked operation names itself in its error" {
   let table = checked_invalid_table()
   assert_eq(table.length(), 85)
