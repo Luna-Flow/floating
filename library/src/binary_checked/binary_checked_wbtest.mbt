@@ -90,7 +90,7 @@ test "constructors return Err for a precision outside 1..=binary_precision_max" 
 /// expected texts and kinds are written out.
 // oracle: A, S
 // source: the expected messages ("ln: invalid operation", "ln: division by zero", "asin: invalid operation") and error kinds are written out from the naming contract of S4 and IEEE 754-2019 7.2, 7.3; the certification failure names "exp"; S: the naming contract of the checked tier (the message text and the operation name in the detail) is the library's own
-// shares: BinaryChecked::from_int and ok and @binary.BinaryContext::new, Binary::from_int, add_ctx, scaleb_ctx and try_ln_ctx (with_refinement_limit) build the inputs and the forced failure; ln, sqrt, asin and exp_ctx are the code under test; result, is_domain_error, is_division_by_zero, certification_failure_detail and operation read the error; the expected texts are literals
+// shares: BinaryChecked::from_int and ok and @binary.BinaryContext::new, Binary::from_int, add_ctx, scaleb_ctx and try_ln_ctx (with_refinement_limit) build the inputs and the forced failure; ln, sqrt, asin and exp_ctx are the code under test; result, is_domain_error, is_division_by_zero, is_certification_failure, certification_failure_detail and operation read the error; the expected texts are literals
 test "checked tier errors name the operation" {
   // a domain case: the domain error of `ln`
   match BinaryChecked::from_int(-4).ln().result() {
