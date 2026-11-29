@@ -64,6 +64,9 @@ test "gda interpreter reports the rows whose value is not checked" {
 }
 
 ///|
+// oracle: A
+// source: expected verdicts written by hand from the definition of the deviation record (corpus value, held value, held flags): a row whose result is the held value 2 passes as "deviation" when the record names the corpus value 3, a record that does not match the row fails with a message naming the recorded corpus value 4, and an unrecorded correct row passes as "text"
+// shares: @gda_expr.parse_dectest and @gda_expr.execute_documents (build the rows and judge them), RunOptions::new, and the message() reader used on the results
 test "gda interpreter judges a recorded deviation against the held value" {
   let source =
     #|precision: 9

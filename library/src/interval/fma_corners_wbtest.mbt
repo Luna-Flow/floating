@@ -1,8 +1,5 @@
 // `Interval::fma` is the directed `fma_ctx` of the corners that the signs select
-// (the replacement of the exact route, #657). ORACLE level A: every expected bound is
-// worked out by hand from the product and the sum of integers (the corners of
-// `a * b + c`) or written out as `m * 2^e` at the two ends of the exponent range
-// (e_max = 1073741823); the code under test is compared by `compare` only.
+// (the replacement of the exact route, #657). Each block states its oracle above it.
 
 ///|
 fn fc_range(lo : Int32, hi : Int32) -> Interval {
@@ -21,6 +18,9 @@ fn fc_is(x : Interval, lo : Int32, hi : Int32) -> Bool {
 }
 
 ///|
+// oracle: A
+// source: corners of a * b + c worked out by hand from the product and the sum of small integers, written in the comments of each case (the sum is exact in 53 bits)
+// shares: Binary::from_int and compare build and compare the expected bounds (fc_range, fc_is); Interval::fma is the code under test
 test "fma: the nine sign cases of the factors, corners worked out by hand" {
   let c = fc_range(1, 2)
   // a >= 0, b >= 0: [a1 b1, a2 b2] = [2 * 4, 3 * 5] = [8, 15], plus [1, 2]
@@ -48,6 +48,9 @@ test "fma: the nine sign cases of the factors, corners worked out by hand" {
 }
 
 ///|
+// oracle: A
+// source: bounds worked out by hand from the product and the sum of integers and the rules for zero, infinity and empty operands, written in the comments of each case
+// shares: Binary::from_int, from_bounds, zero, inf and compare build and compare the expected bounds; Interval::add builds one addend; Interval::fma is the code under test
 test "fma: zeros of either sign, 0 times infinity, infinite addends, unbounded and empty operands" {
   let zero_pair = Interval::from_bounds(
     @binary.Binary::negative_zero(precision=53),
@@ -116,6 +119,9 @@ fn fc_hex(text : String, exponent : Int32, precision : Int32) -> @binary.Binary 
 }
 
 ///|
+// oracle: A
+// source: exact results written out by hand as m * 2^e at the top of the exponent range (e_max = 1073741823): 3 * 2^e_max - 3 * 2^(e_max - 1) = 3 * 2^(e_max - 1), 2 bits and inside the range, in 53, 128 and 512 bits
+// shares: Binary::make and BinCoeff::from_uint64 build the operands and the expected value (c_value); neg and sub_ctx build the wide addend; Interval::fma is the code under test
 test "fma: a product beyond the range brought back by the addend (#657)" {
   let e_max = 1073741823
   for precision in [53, 128, 512] {
@@ -168,6 +174,9 @@ test "fma: a product beyond the range brought back by the addend (#657)" {
 }
 
 ///|
+// oracle: A
+// source: the largest finite number M = (2^p - 1) * 2^(e_max + 1 - p) written out as hexadecimal digits of ones; M + M exceeds the range, so the result is [M, +inf) (IEEE 754-2019 4.3.2 directed rounding)
+// shares: Binary::make and BinCoeff::parse build the operands and the expected bound M; Interval::fma is the code under test
 test "fma: the product finite and the sum beyond the range, the largest finite number of the precision as the bound" {
   // 2 * (2^p - 1) * 2^(e_max + 1 - p) is the largest finite number M plus M: [M, +inf)
   let e_max = 1073741823
@@ -224,11 +233,8 @@ fn fc_interval(state : Ref[UInt64], precision : Int32) -> Interval {
 }
 
 ///|
-/// ORACLE (level B): all four corners tried, in no particular sign class (so the
-/// corner selection of `fma` is not shared): the exact `x * y + z` in a context of 600
-/// bits (exact for these operands), rounded once to `precision` bits in the direction
-/// with `with_precision`, the minimum for the lower bound and the maximum for the
-/// upper one. Shared primitives: `make`, `mul_ctx`, `add_ctx`, `with_precision`.
+/// All four corners tried, in no particular sign class (so the corner selection of `fma` is
+/// not shared), see the oracle of the test below.
 fn fc_sweep(divisor : Int32) -> Unit raise {
   let state = Ref(0x9e3779b97f4a7c15UL)
   let wide = @binary.BinaryContext::new(precision=600)
@@ -271,6 +277,10 @@ fn fc_sweep(divisor : Int32) -> Unit raise {
 }
 
 ///|
+// oracle: B
+// source: all four corners tried in no particular sign class: the exact x * y + z in a context of 600 bits (exact for these operands), rounded once to the precision in the direction by with_precision, the minimum for the lower bound and the maximum for the upper one; 6,000 random intervals in 24, 53 and 113 bits
+// shares: Binary::make and BinCoeff::from_uint64 build the operands; mul_ctx, add_ctx and with_precision form and round the reference; compare picks the extremes; Interval::fma is the code under test
+// primitives: Binary::make, mul_ctx, add_ctx and with_precision: the binary gate (TestFloat and MPFR rows, level A)
 test "fma against the four corners tried in full (6,000 cases, about 1 s)" {
   fc_sweep(1)
 }

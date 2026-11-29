@@ -1,7 +1,8 @@
 ///|
-/// Oracle of the limb rows (`bin_limbs_mul_1`, `bin_limbs_addmul_1`,
+/// Test of the limb rows (`bin_limbs_mul_1`, `bin_limbs_addmul_1`,
 /// `bin_limbs_submul_1`, `bin_limbs_product`, `bin_limbs_sqr_school`) and of the
-/// window row (`bin_limbs_window_combine`): level A. The expected arrays are
+/// window row (`bin_limbs_window_combine`); each block states its oracle above
+/// it. The expected arrays are
 /// computed by `tools/kernel_oracle.py` (CPython integers: the mathematical
 /// statement of each row, restated in the header of its rows file, not the
 /// loop of a portable row) and folded into digests; the whole array is hashed,
@@ -13,9 +14,9 @@
 /// The test calls the wrappers, which select the row implementation by
 /// `bin_limbs_mode`: it covers the portable loops, the C rows and the assembly
 /// rows when run in each state (`LUNA_FLOATING_PORTABLE=1`, `LUNA_FLOATING_LIMBS=c`,
-/// the default on Apple arm64), as the binary gate does. Before this oracle the
-/// C rows were compared with the portable rows (level C: a contract wrong in
-/// both was invisible).
+/// the default on Apple arm64), as the binary gate does. Before these tests the
+/// C rows were compared with the portable rows only, where a contract wrong in
+/// both was invisible.
 
 ///|
 fn limbs_oracle_array(
@@ -113,6 +114,12 @@ fn limbs_oracle_run(row : Array[String]) -> Unit raise {
 }
 
 ///|
+// oracle: A
+// source: digests of the expected arrays computed by tools/kernel_oracle.py with CPython integers (the mathematical
+//   statement of each row, restated in the header of the rows file), not by a loop of the library
+// shares: regression_value and bin_coeff_word (regenerate the operands from the seed of the row; the generator is
+//   restated in tools/kernel_oracle.py), regression_mix and bin_coeff_from_words (the digest folded over the whole array,
+//   restated in the script), oracle_rows, oracle_int, oracle_u64 and oracle_signed (read the row)
 test "oracle: limb rows equal the mathematical statement of each row" {
   let rows = oracle_rows(limbs_oracle_table)
   for row in rows {
@@ -177,6 +184,12 @@ fn window_oracle_run_with(
 }
 
 ///|
+// oracle: A
+// source: digests of the expected arrays computed by tools/kernel_oracle.py with CPython integers (x + (y xor mask) +
+//   carry on the shifted windows, as restated in the header of the window rows file)
+// shares: regression_value and bin_coeff_word (regenerate the operands from the seed of the row; the generator is
+//   restated in tools/kernel_oracle.py), regression_mix and bin_coeff_from_words (the digest folded over the whole array,
+//   restated in the script), oracle_rows, oracle_int, oracle_u64 and oracle_signed (read the row)
 test "oracle: window rows equal x + (y xor mask) + carry on the shifted windows" {
   let rows = oracle_rows(window_oracle_table)
   for row in rows {

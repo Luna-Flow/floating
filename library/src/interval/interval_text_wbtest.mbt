@@ -1,16 +1,13 @@
 // Text output (IEEE 1788-2015 13.3, 13.4): the portable literal of `Show`, the exact text,
 // and the midpoint-radius view.
 //
-// Oracles (level as in the oracle rule of the repository):
-// - the tables of interval_text_oracle_wbtest.mbt (2,312 rows, `tools/interval_text_oracle.py`):
-//   level A, expected texts computed with exact fractions, containment checked there;
-// - the written-out texts below (the standard's forms, 0.1, the hexadecimal fallback, the
-//   refusals of `from_exact_string`): level A, expected values written out;
-// - the two round-trip tests (Show read back by `from_string`, exact text read back by
-//   `from_exact_string`) use the library's own reader: level S, consistency only; they are
-//   there to catch a printer that the written-out tables do not reach (other precisions and
-//   exponents), and the containment bound is checked against endpoints that the printer does not
-//   compute (`next_up_ctx` of the reader's result against the original endpoint).
+// Each block states its oracle above it. The tables of interval_text_oracle_wbtest.mbt
+// (`tools/interval_text_oracle.py`) give the generated rows; the blocks below write out the
+// standard's forms, 0.1, the hexadecimal fallback and the refusals of `from_exact_string`, and
+// the round-trip blocks (Show read back by `from_string`, exact text read back by
+// `from_exact_string`) catch a printer that the written-out texts do not reach (other precisions
+// and exponents); the containment bound is checked against endpoints that the printer does not
+// compute (`next_up_ctx` of the reader's result against the original endpoint).
 
 ///|
 fn text_bound(
@@ -45,6 +42,9 @@ fn text_interval(
 }
 
 ///|
+// oracle: A
+// source: the forms of 13.3 written out ([empty], [entire], [1, 1], [0, inf], [-inf, 1]); for the literal [0.1] the doubles on both sides of 0.1 written with the fewest digits within one unit in the last place, worked out by hand
+// shares: nothing on the expected side (literal texts); Interval::from_string only builds the [0.1] input, and Binary::one, zero, inf and Interval::exact, from_bounds the others
 test "Show: the portable literal of the standard's cases" {
   inspect(Interval::empty().to_string(), content="[empty]")
   inspect(Interval::entire().to_string(), content="[entire]")
@@ -75,6 +75,9 @@ test "Show: the portable literal of the standard's cases" {
 }
 
 ///|
+// oracle: S
+// source: round trip: the text printed by Show is read back by Interval::from_string at the same precision and must contain the interval with the same decoration; the bounds of the read-back are checked to be no more than one unit in the last place away by next_up_ctx and next_down_ctx
+// shares: Interval::to_string and Interval::from_string (printer and reader, both under test); Binary::make through text_bound builds the input; Interval::subset, Binary::compare, next_up_ctx and next_down_ctx on the checking side
 test "Show reads back, at its precision, to an interval that contains it with the same decoration" {
   let precisions = [2, 8, 11, 24, 53, 64, 113]
   let mut state = 0x9e3779b97f4a7c15UL
@@ -120,6 +123,9 @@ test "Show reads back, at its precision, to an interval that contains it with th
 }
 
 ///|
+// oracle: A, S
+// source: the form is written out (a bound far down the exponent range is a hexadecimal literal, so the text starts with [0x); the read back by Interval::from_string must be identical (round trip)
+// shares: Interval::from_string (reader) and Interval::identical serve the round trip; Binary::make through text_bound builds the input
 test "Show: a bound far down the exponent range is written in hexadecimal, not expanded" {
   let e_max = @binary.binary_value_e_max
   let x = Interval::from_bounds(
@@ -133,6 +139,9 @@ test "Show: a bound far down the exponent range is written in hexadecimal, not e
 }
 
 ///|
+// oracle: S
+// source: round trip: the exact text of each interval (1500 xorshift cases, precisions 2 to 113, decorated and undecorated, empty, entire, [0, inf], [nai]) is read back by from_exact_string and must be identical
+// shares: Interval::to_exact_string and Interval::from_exact_string (printer and reader, both under test); Interval::identical; Binary::make through text_bound builds the input
 test "to_exact_string and from_exact_string recover the datum" {
   let precisions = [2, 8, 11, 24, 53, 64, 113]
   let mut state = 0xd1b54a32d192ed03UL
@@ -174,6 +183,9 @@ test "to_exact_string and from_exact_string recover the datum" {
 }
 
 ///|
+// oracle: A
+// source: the hexadecimal texts written out ([0x1p-1, 0x3p4], [-0x1p0, 0x0p0]_com, [0x1p1, 0x1fffffp0]) and the refusals (decimal bounds, no brackets, a point, a bound of 21 bits at precision 8) worked out from the format rule
+// shares: nothing (the expected values are literals; Binary::make through text_bound only builds the input)
 test "exact text: hexadecimal bounds, refused when reading would round" {
   inspect(
     Interval::from_bounds(
@@ -214,6 +226,9 @@ test "exact text: hexadecimal bounds, refused when reading would round" {
 }
 
 ///|
+// oracle: A
+// source: worked out by hand: [1, 3] has midpoint 2 = 1p1 and radius 1 = 1p0; the empty interval is [empty]; the decoration is appended; the view is not a literal, so the reader refuses it
+// shares: nothing (the expected values are literals; Binary::make through text_bound only builds the input)
 test "to_midpoint_radius_string keeps the midpoint-radius view and is not a literal" {
   let x = Interval::from_bounds(
     text_bound(1UL, 0, 53, false),
@@ -230,10 +245,13 @@ test "to_midpoint_radius_string keeps the midpoint-radius view and is not a lite
 
 ///|
 /// The exact text is written from the stored coefficient and exponent, which is sound because
-/// the stored coefficient of a nonzero finite `Binary` is odd (level A: written-out
-/// expectations). `make` and `from_hex` of an even coefficient, reading at a precision,
+/// the stored coefficient of a nonzero finite `Binary` is odd (the expectations are written
+/// out). `make` and `from_hex` of an even coefficient, reading at a precision,
 /// `with_precision`, an integer, a double and the results of operations all give the odd form,
 /// so one value has one text whatever the way it was made.
+// oracle: A, S
+// source: the exact texts of the twelve values written out by hand (0x1p1, 0x1p10, 0x3p1, ... -0x13p-5); the oddness of the stored coefficient is checked again in the body by its binary text ending in 1
+// shares: nothing on the expected side (literal texts); the constructors (from_int, from_double, from_hex, from_hex_ctx, from_string_ctx, make, mul_ctx, sub_ctx, with_precision) only build the input; coefficient().to_radix_string serves the oddness check
 test "the stored coefficient is odd, so the exact text is the value's" {
   let ctx = @binary.BinaryContext::new(precision=53)
   let values : Array[(@binary.Binary, String)] = [
@@ -288,8 +306,11 @@ test "the stored coefficient is odd, so the exact text is the value's" {
 }
 
 ///|
-/// `from_exact_string` reads exactly or refuses; the texts and verdicts are written out
-/// (level A), the oracle table covers many more (interval_text_oracle_wbtest.mbt).
+/// `from_exact_string` reads exactly or refuses; the texts and verdicts are written out, the
+/// oracle table covers many more (interval_text_oracle_wbtest.mbt).
+// oracle: A
+// source: the texts and verdicts written out by hand from the format rule (bit count of the text against the precision, exponent range and grid floor of the library)
+// shares: nothing (the expected values are literals; Interval::to_exact_string only prints the result read, and is checked by interval_text_oracle_wbtest.mbt)
 test "from_exact_string: read exactly at the bit count of the text, never widened" {
   let read = fn(text : String, precision : Int32) -> String {
     Interval::from_exact_string(text, precision~)
@@ -346,9 +367,12 @@ test "from_exact_string: read exactly at the bit count of the text, never widene
 ///|
 /// The round trip of the exact text (13.4: every interval of the type), for intervals made from
 /// a value with more bits than the precision: the ends are numbers of the format. The texts are
-/// written out (level A, worked out from the definition of the outward rounding: the hull of the
+/// written out (worked out from the definition of the outward rounding: the hull of the
 /// point `1 + 2^-56` in 53 bits is `[1, 1 + 2^-52]`); the identical round trip uses the reader
 /// that the oracle table checks.
+// oracle: A, S
+// source: the texts written out from the definition of the outward rounding (hull of 1 + 2^-56 in 53 bits is [1, 1 + 2^-52]; the cancel_minus result [1 - 2^-60, 2 - 2^-59] at 60 bits); the identical read back of the exact text is a round trip (level S)
+// shares: Interval::to_exact_string and Interval::from_exact_string for the round trip; Binary::from_hex, from_int and mul_ctx only build the input
 test "the exact text of an interval made from a wide value reads back identical" {
   let wide = @binary.Binary::from_hex("0x1.00000000000001p0", 60).unwrap()
   let zero = @binary.Binary::zero(precision=53)
@@ -397,6 +421,9 @@ test "the exact text of an interval made from a wide value reads back identical"
 ///|
 /// `Show` of such intervals: the literal contains the interval and reads back containing it
 /// (written-out texts; the generated rows are in the oracle table above).
+// oracle: A, S
+// source: the text [1, 2] written out (the lower end 1 + 2^-56 is rounded outward to 1, the upper end 2 is exact); the read back by from_string containing the interval is a round trip (level S)
+// shares: Interval::to_string and Interval::from_string (printer and reader, round trip); Interval::subset; Binary::from_hex builds the input
 test "Show of an interval made from a wide end contains it" {
   let x = Interval::from_bounds(
     @binary.Binary::from_hex("0x1.00000000000001p0", 57).unwrap(),
@@ -420,6 +447,9 @@ test "Show of an interval made from a wide end contains it" {
 /// A zero bound is written without a sign in `Show` and in the exact text, whatever sign it
 /// has on input and whatever sign the observers give it after 12.12.8 (`lower_bound` of a zero
 /// is -0): the literal of [0, 0] does not carry signs (13.3 does not ask for them).
+// oracle: A
+// source: the texts written out ([0, 1], [0x0p0, 0x1p0], [-1, 0], [-0x1p0, 0x0p0]: no sign on a zero bound, 13.3); the sign of the observer lower_bound is the one of 12.12.8
+// shares: nothing (the expected values are literals; Binary::zero, negative_zero, one and neg only build the input)
 test "a zero bound has no sign in the texts" {
   let negative_zero = @binary.Binary::negative_zero(precision=53)
   let zero = @binary.Binary::zero(precision=53)
@@ -438,11 +468,14 @@ test "a zero bound has no sign in the texts" {
 }
 
 ///|
-/// Level S (consistency, the reader and the printer are ours): intervals made by `from_midpoint_radius` with a
+/// Consistency (the reader and the printer are ours): intervals made by `from_midpoint_radius` with a
 /// center wider than the precision give back an identical interval from their exact text, every
 /// bound is a number of the format (labelled with the precision), and their `Show` literal contains
-/// them and reads back containing them. The evidence for the texts themselves is the oracle table
-/// (level A); this adds reach over other precisions and exponents.
+/// them and reads back containing them. The evidence for the texts themselves is the oracle table;
+/// this adds reach over other precisions and exponents.
+// oracle: S
+// source: round trip: the exact text of the interval made by from_midpoint_radius is read back identical, the Show literal read back contains it, and the bound labels equal the precision
+// shares: Interval::from_midpoint_radius (code under test, builds the interval), Interval::to_exact_string, from_exact_string, to_string, from_string (printers and readers, both under test); Binary::make builds the center; Interval::identical and subset
 test "a center wider than the precision: exact text identical, Show contains (consistency)" {
   let precisions = [2, 8, 11, 24, 53, 64, 113]
   let mut state = 0x2545f4914f6cdd1dUL
@@ -487,6 +520,9 @@ test "a center wider than the precision: exact text identical, Show contains (co
 /// The label of a bound read from an exact text is the precision of the interval (a bound with more
 /// bits is refused, so no bound has the label of its own bit count). Written out: `0x1.00000000000001p0`
 /// has 57 bits, with any number of trailing zero digits, and is refused at 53 bits.
+// oracle: A
+// source: worked out by hand: 0x1.00000000000001p0 has 57 bits, so it is refused at 53 and read at 57; the labels of the bounds equal the precision of the interval
+// shares: nothing (the expected values are literals; the reader and the observers are the code under test)
 test "from_exact_string: a wide bound is refused and a bound of the format carries the precision" {
   for
     text in [
@@ -510,6 +546,9 @@ test "from_exact_string: a wide bound is refused and a bound of the format carri
 
 ///|
 /// The reason of a refusal is the one of the interval rules, true for the infinite cases too.
+// oracle: A
+// source: the phrases of the refusal reasons written out from the interval rules (positive infinity, negative infinity, must not exceed, exponent range)
+// shares: nothing (the expected values are literals)
 test "from_exact_string: the refusal names the broken rule" {
   let reason = fn(text : String) -> String {
     match Interval::from_exact_string(text) {

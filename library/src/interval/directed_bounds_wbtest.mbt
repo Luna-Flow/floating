@@ -1,14 +1,11 @@
 // The endpoint operations (`directed_add`, `directed_sub`, `directed_mul`, `extended_mul_both`
 // and their interval users: `add`, `sub`, `radius`, `width`) against an exact reference.
 //
-// ORACLE (level B): the exact sum or product of the two operands formed by integer arithmetic
-// (`exact_sum_rounded`, `exact_product_rounded`: aligned `BinCoeff` sums and products, no rounding,
-// no surrogate for a far addend) and then rounded once to the precision in the direction by
-// `Binary::make`. The shared primitives are
-// `BinCoeff` arithmetic and `Binary::make`, which have level A oracles in
-// the binary gate (TestFloat, MPFR rows); the code under test is `add_ctx`, `sub_ctx` and `mul_ctx`
-// reached through `directed_*`. The new value must EQUAL the reference (a zero of either sign
-// counts as the same value).
+// Each block states its oracle above it. The reference used by the random blocks is the exact
+// sum or product of the two operands formed by integer arithmetic (`exact_sum_rounded`,
+// `exact_product_rounded`: aligned `BinCoeff` sums and products, no rounding, no surrogate for a
+// far addend), rounded once to the precision in the direction by `Binary::make`. The new value
+// must EQUAL the reference (a zero of either sign counts as the same value).
 // Before the change the code under test was a route that made the exact value itself; its results
 // were compared with this reference in this file for the 6,000 random endpoint cases, the 672
 // range-edge cases and the 2,500 interval cases below, with no difference except the sign of a
@@ -170,6 +167,10 @@ fn db_endpoint_case(
 }
 
 ///|
+// oracle: B
+// source: the exact sum, difference or product of the two operands formed by integer arithmetic (exact_sum_rounded, exact_product_rounded: aligned BinCoeff sums and products, no rounding) and then rounded once to the precision in the direction by Binary::make; 6,000 random operand pairs (random, negation, scaled copy, far tiny value) in 24 to 200 bits
+// shares: Binary::make builds the operands and rounds the reference once; BinCoeff arithmetic aligns and multiplies; scaleb_ctx, neg, from_int, classify and identical build and compare; directed_add, directed_sub, extended_mul and extended_mul_both are the code under test (extended_mul_both is also compared with two extended_mul calls)
+// primitives: BinCoeff arithmetic and Binary::make: the binary gate (TestFloat and MPFR rows, level A)
 test "directed endpoint sums, differences and products equal the exact reference rounded once" {
   let state = Ref(0x9e3779b97f4a7c15UL)
   let mut cases = 0
@@ -411,6 +412,10 @@ fn db_interval_check(
 }
 
 ///|
+// oracle: B
+// source: the exact endpoint sums of the two intervals (db_ref_sum over exact_sum_rounded: aligned BinCoeff sums, no rounding, an infinite addend is the result) rounded once outward to the precision by Binary::make; width and radius from the same exact sums; 2,500 random intervals (infinite bounds, points, near and far operands)
+// shares: Binary::make rounds the reference; BinCoeff arithmetic aligns; store_interval builds the expected interval and bin_max and midpoint are used by the reference radius as by Interval::radius; Interval::add, sub, width and radius are the code under test
+// primitives: BinCoeff arithmetic and Binary::make: the binary gate (TestFloat and MPFR rows, level A)
 test "interval add, sub, radius and width equal the exact reference rounded outward" {
   let state = Ref(0x2545f4914f6cdd1dUL)
   let mut cases = 0

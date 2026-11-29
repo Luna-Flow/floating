@@ -1,5 +1,5 @@
 ///|
-/// Oracle: level A. The expected outcomes are written out: a signaling NaN operand is
+/// The expected outcomes are written out: a signaling NaN operand is
 /// an invalid operation for every operation below (IEEE 754-2019 7.2 a)), so the
 /// checked tier returns a `domain_error`, and its message begins with the name of the
 /// operation (`name: invalid operation`). The walk covers every `BinaryChecked`
@@ -100,6 +100,9 @@ fn checked_invalid_table() -> Array[(String, (BinaryChecked) -> BinaryChecked)] 
 }
 
 ///|
+// oracle: A
+// source: the table checked_invalid_table is written out: a signaling NaN operand is an invalid operation (IEEE 754-2019 7.2 a)), so each operation must return a domain error whose message begins with its own name; 85 rows
+// shares: nothing (the signaling NaN operand is the input; the expected names are literals of the table)
 test "every failing BinaryChecked operation names itself in its error" {
   let table = checked_invalid_table()
   assert_eq(table.length(), 85)

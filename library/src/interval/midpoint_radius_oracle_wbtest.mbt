@@ -1,16 +1,15 @@
-// `midpoint`, `radius` and `to_midpoint_radius_string` against the independent oracle
-// `tools/interval_mid_oracle.py` (level A: Python integers from IEEE 1788-2015 12.12.8, no
-// `interval` code). The table is `midpoint_radius_table_wbtest.mbt`: random intervals, centers
+// `midpoint`, `radius` and `to_midpoint_radius_string` against the independent program
+// `tools/interval_mid_oracle.py` (Python integers from IEEE 1788-2015 12.12.8, no `interval`
+// code). Each block states its oracle above it. The table is `midpoint_radius_table_wbtest.mbt`: random intervals, centers
 // that need p + 1 bits, gaps of more than 65,536 places, the bottom of the exponent range, point
 // intervals. For every row the test also asserts, exactly, that the printed pair encloses the
 // interval: `mid - rad <= lower` and `mid + rad >= upper` (a sum of exact values formed by integer
 // arithmetic: `exact_add_full`, which the code under test does not call).
 
-// oracle: A
-// source: expected mid and rad computed with Python integers (tools/interval_mid_oracle.py), the exact enclosure checked again in the test by integer arithmetic
-// shares: nothing for the expected values; Binary::from_hex reads the bounds
-
 ///|
+// oracle: A, S
+// source: expected mid and rad computed with Python integers (tools/interval_mid_oracle.py, rows of midpoint_radius_table_wbtest.mbt); the enclosure of the interval by the printed pair is checked again in the body (level S) by integer arithmetic
+// shares: nothing on the expected side (mid and rad are literal strings of the table); Binary::from_hex and Interval::from_bounds only build the input; exact_add_full and compare serve the enclosure check only and are not called by the code under test
 test "midpoint, radius and their text agree with the independent oracle on every row of the table" {
   let mut count = 0
   for table in mid_rad_tables() {
@@ -51,11 +50,10 @@ test "midpoint, radius and their text agree with the independent oracle on every
   assert_eq(count, 1495)
 }
 
-// oracle: A
-// source: written out from the definitions (12.12.8): the cases that are not a bounded interval
-// shares: nothing
-
 ///|
+// oracle: A
+// source: written out from the definitions (12.12.8): the cases that are not a bounded interval; [-1, 2] has mid 1/2 and rad 3/2 worked out by hand
+// shares: nothing on the expected side (literal texts); Binary::one, Binary::inf, Binary::from_int and neg only build the input
 test "to_midpoint_radius_string of an empty, entire and unbounded interval and of a decorated one" {
   inspect(Interval::empty().to_midpoint_radius_string(), content="[empty]")
   inspect(Interval::entire().to_midpoint_radius_string(), content="[-inf, inf]")

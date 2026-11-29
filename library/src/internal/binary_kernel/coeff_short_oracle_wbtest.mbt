@@ -1,12 +1,13 @@
 ///|
-/// Oracle of the short product `bin_coeff_mul_short`: level A. The expected
+/// Test of the short product `bin_coeff_mul_short`; each block states its
+/// oracle above it. The expected
 /// value of a row is computed by `tools/kernel_oracle.py` (CPython integers: the
 /// exact product `a * b`, rounded to `precision` bits to nearest even, down and
 /// up by the definitions of the roundings) and folded into a digest. The kernel
 /// returns an approximation `H` of the product or declines; a returned `H`
 /// must round, in the three ways, as the exact product does (rounding of `H`
-/// written out in this file with `Coeff` shifts and bit tests, which have the
-/// level A oracle of the regression digests), and the kernel must return when
+/// written out in this file with `Coeff` shifts and bit tests, whose
+/// results are checked by the regression digests), and the kernel must return when
 /// the exact product is farther than `2 (m + 2)` units of the last limb from
 /// every rounding boundary (the `must_return` field: the oracle's own bound, not
 /// the kernel's test). Operands are regenerated from the seed with
@@ -85,6 +86,13 @@ fn short_oracle_run_where(where_ : String) -> (Int32, Int32) raise {
 }
 
 ///|
+// oracle: A
+// source: digests of the exact product a * b rounded to `precision` bits (to nearest even, down, up by the definitions) computed by
+//   tools/kernel_oracle.py with CPython integers (rows marked `pr`); the must_return field is the script's own bound
+// shares: regression_value (regenerates the operands from the seed of the row; the generator is restated in
+//   tools/kernel_oracle.py), regression_mix and regression_mix_int (the digest, restated in the script), bin_coeff_short_product_limbs
+//   (the limb count of the precision, which the oracle also needs), Coeff::shift_right, test_bit, add, ctz, bit_length and
+//   one (round H, written out in this file), oracle_rows, oracle_int and oracle_u64 (read the row)
 test "oracle: short product rounds like the exact product, precisions up to 4,033 bits" {
   let (total, returned) = short_oracle_run_where("pr")
   assert_true(total > 100)
@@ -93,6 +101,13 @@ test "oracle: short product rounds like the exact product, precisions up to 4,03
 }
 
 ///|
+// oracle: A
+// source: digests of the exact product a * b rounded to `precision` bits (to nearest even, down, up by the definitions) computed by
+//   tools/kernel_oracle.py with CPython integers (rows marked `gate`); the must_return field is the script's own bound
+// shares: regression_value (regenerates the operands from the seed of the row; the generator is restated in
+//   tools/kernel_oracle.py), regression_mix and regression_mix_int (the digest, restated in the script), bin_coeff_short_product_limbs
+//   (the limb count of the precision, which the oracle also needs), Coeff::shift_right, test_bit, add, ctz, bit_length and
+//   one (round H, written out in this file), oracle_rows, oracle_int and oracle_u64 (read the row)
 #skip("binary gate stage: precisions up to 24,513 bits, the C and assembly windows")
 test "oracle: short product rounds like the exact product, precisions from 6,000 to 24,513 bits" {
   let (total, returned) = short_oracle_run_where("gate")
