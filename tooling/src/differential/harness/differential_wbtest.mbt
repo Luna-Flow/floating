@@ -110,7 +110,7 @@ test "the shrinker splits an odd batch at the lower middle" {
 ///|
 // oracle: A
 // source: verdicts written out: a text without a corpus header is not a corpus, and a batch size of 0 is invalid
-// shares: nothing
+// shares: nothing: split_corpus is the code under test; the texts are literals (binary_corpus is a text constant of the file)
 test "a non-corpus file and a bad batch size are rejected" {
   assert_true(split_corpus("nothing here", 10) is Err(_))
   assert_true(split_corpus(binary_corpus, 0) is Err(_))
@@ -120,7 +120,7 @@ test "a non-corpus file and a bad batch size are rejected" {
 // oracle: A
 // source: the expected text is written out character by character: the count of differing cases out of the total, then
 //   the id: message pairs joined by ' | '; an all-pass list reads 'all cases agree'
-// shares: nothing
+// shares: nothing: failure_text is the code under test; the case ids, the messages and the expected text are literals
 test "failure text names the first failing cases" {
   let text = failure_text(["a", "b", "c"], ["", "boom", "bang"])
   assert_eq(text, "2 of 3 cases differ; b: boom | c: bang")

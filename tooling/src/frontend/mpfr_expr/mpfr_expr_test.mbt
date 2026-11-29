@@ -26,7 +26,7 @@ test "MPFR sqrt parser and executor retain hexadecimal precision semantics" {
 ///|
 // oracle: A
 // source: written out: a row with four fields instead of five is one diagnostic with the message and the line number 1
-// shares: nothing
+// shares: nothing: @mpfr_expr.parse_sqrt_data is the code under test; the row is a literal and source, line and message read the diagnostic
 test "MPFR sqrt parser rejects incomplete data_check rows" {
   match @mpfr_expr.parse_sqrt_data("bad.sqrt", "53 53 n 0x0p0\n") {
     Err([diagnostic]) => {
@@ -92,7 +92,7 @@ test "MPFR elementary parser executes certified exact identities" {
 // oracle: A
 // source: written out: pow, hypot and atan2 take two operands, so a row with '-' for the second operand is one
 //   diagnostic with this message
-// shares: nothing
+// shares: nothing: @mpfr_expr.parse_elementary_data is the code under test; the rows are literals and message reads the diagnostic
 test "MPFR elementary parser rejects a missing second operand" {
   for
     row in [
@@ -156,7 +156,7 @@ test "MPFR strtofr parser executes literals, halfway points and the range limits
 // oracle: A
 // source: written out: a row with six fields, an unknown rounding letter q, a non hexadecimal digit and a flag 2 each
 //   give one diagnostic
-// shares: nothing
+// shares: nothing: @mpfr_expr.parse_strtofr_data is the code under test; the rows are literals and the expected result is one diagnostic
 test "MPFR strtofr parser rejects malformed rows" {
   for
     row in [
@@ -201,7 +201,7 @@ test "MPFR decimal output parser executes fixed digits, ties and shortest forms"
 // oracle: A
 // source: written out: a row with a missing field, a shortest row without a count, an unknown kind and a non numeric
 //   digit count each give one diagnostic
-// shares: nothing
+// shares: nothing: @mpfr_expr.parse_decimal_output_data is the code under test; the rows are literals and the expected result is one diagnostic
 test "MPFR decimal output parser rejects malformed rows" {
   for
     row in [

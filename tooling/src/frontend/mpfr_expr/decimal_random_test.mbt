@@ -55,7 +55,7 @@ test "decimal random executor reports a value, cohort or flag difference" {
 // source: the expected 50-digit logarithm of the 40-digit operand was computed by Python 3 decimal (libmpdec,
 //   prec 50, round-half-even): Decimal("1.234567890123456789012345678901234567891").ln(); this library did not
 //   produce it; the row passes only if the parser kept all 40 digits (7 digits give 0.2107210)
-// shares: nothing
+// shares: nothing: @mpfr_expr.parse_decimal_random_data and execute_decimal_random_data are the code under test; the row text is written and the expected logarithm is a literal computed with Python decimal; case_count, results and passed read the result
 test "decimal random parser keeps every digit of an operand" {
   let digits = "1.234567890123456789012345678901234567891"
   let expected = "0.21072102231565256105500171048862388223893826533084"
@@ -71,7 +71,7 @@ test "decimal random parser keeps every digit of an operand" {
 // source: written out: each of eleven rows breaks the format (a missing flag field, unknown operation, unknown
 //   rounding name, unsupported rounding names up and half_down, precision 0, a non numeric operand, an unknown
 //   flag letter, a missing operand for pow, emax 0) and gives one diagnostic
-// shares: nothing
+// shares: nothing: @mpfr_expr.parse_decimal_random_data is the code under test; the rows are literals and the expected result is one diagnostic
 test "decimal random parser rejects malformed rows" {
   for
     row in [

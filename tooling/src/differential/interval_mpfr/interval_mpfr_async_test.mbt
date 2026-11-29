@@ -345,7 +345,7 @@ test "bound_verdict: enclosing, equal, a little wider, too wide, zero and infini
 // Oracle: level A (written-out texts).
 // oracle: A
 // source: the three input and output texts are written out: -0 in the echo reads as 0, other texts do not change
-// shares: nothing
+// shares: nothing: identify_zeros is the code under test; the texts are literals
 test "identify_zeros: -0 is 0 in the echo of the operands, nothing else changes" {
   assert_eq(identify_zeros("-0:0,0b1p0:-0"), "0:0,0b1p0:0")
   assert_eq(identify_zeros("-0b1p0:0b11p1"), "-0b1p0:0b11p1")

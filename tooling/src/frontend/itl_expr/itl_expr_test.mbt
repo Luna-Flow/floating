@@ -133,7 +133,7 @@ test "ITL reads a decimal constant once: 1 + 2^-53 + 1e-130 is above the tie (do
 ///|
 // oracle: A
 // source: written out: the malformed literal 1.2.3 is not a number, so the case fails and the message names it
-// shares: nothing
+// shares: nothing: @itl_expr.parse_itl and execute_case are the code under test; the source text is a literal and passed, message and contains read the result
 test "ITL names the literal the library rejects" {
   let source = "testcase bad {\n  inf [1.2.3,4] = 1.0;\n}\n"
   let cases = @itl_expr.parse_itl(source).unwrap()

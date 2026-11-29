@@ -58,7 +58,7 @@ test "MPFR random executor reports a flag or value difference" {
 // source: written out: each of nine rows breaks the format (a missing flag field, unknown operation, unknown rounding
 //   letter, unknown tininess letter, unknown flag letter, a bad hexadecimal digit, emin /= 1 - emax, emax = 0, a
 //   precision above the limit) and gives one diagnostic
-// shares: nothing
+// shares: nothing: @mpfr_expr.parse_random_data is the code under test; the rows are literals and the expected result is one diagnostic
 test "MPFR random parser rejects malformed rows" {
   for
     row in [

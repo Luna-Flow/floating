@@ -1,7 +1,7 @@
 ///|
 // oracle: A
 // source: written out: the argument list names --json, --shard-count=3 and --shard-index 1 and leaves the word input
-// shares: nothing
+// shares: nothing: parse_common_options is the code under test; the argument list is a literal and json, shard_count, shard_index and remaining read the result
 test "common runner options parse JSON and shard flags" {
   let options = parse_common_options([
     "runner", "--json", "--shard-count=3", "--shard-index", "1", "input",
@@ -16,7 +16,7 @@ test "common runner options parse JSON and shard flags" {
 // oracle: A
 // source: the expected JSON text is written out character by character: a quote inside a string is escaped with a
 //   backslash (RFC 8259) and the integer 2 is a bare number
-// shares: nothing
+// shares: nothing: json_object, json_string, json_int and json_stringify are the code under test; the expected JSON text is a literal
 test "JSON helpers escape string values" {
   let value = json_object([
     ("message", json_string("quote: \"")),
@@ -29,7 +29,7 @@ test "JSON helpers escape string values" {
 // oracle: A
 // source: written out: the option that follows is --json, so --shard-count and --shard-index each lack a value and the
 //   message is the option name followed by requires a value
-// shares: nothing
+// shares: nothing: parse_common_options is the code under test; the argument lists and the expected messages are literals
 test "separated shard options do not take the next option as their value" {
   for option in ["--shard-count", "--shard-index"] {
     match parse_common_options(["runner", option, "--json"]) {

@@ -444,7 +444,7 @@ fn decimal_spec(
 // source: grouping written out from the three-row input text: two cases (binary/add/53 with rows 0 and 1,
 //   decimal_gda/sqrt/16 with one row and an empty second operand), and the case id binary/add/53 reads as
 //   (binary, add, 53)
-// shares: nothing
+// shares: nothing: parse_cases and parse_case_id are the code under test; the input text and the expected groups are literals
 test "external input rows group by case" {
   let text =
     #|# external-baseline inputs
