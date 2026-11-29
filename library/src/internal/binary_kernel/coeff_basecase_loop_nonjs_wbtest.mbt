@@ -34,7 +34,7 @@ fn bin_coeff_basecase_words(count : Int32) -> Array[UInt64] {
 ///|
 // oracle: B, E
 // source: B: core BigInt product of the two words shifted right by 64, for every pair of 400 words (edge words and a fixed-seed generator); E: the previous 32-bit form bin_coeff_mul_high_reference
-// shares: nothing
+// shares: bin_coeff_basecase_words builds the 400 words; bin_coeff_mul_high_reference is the previous form; bin_coeff_mul_high and binary_fast_mul_high are the code under test; the exact product is core BigInt::from_uint64, multiplication and shift, independent of the kernel
 // primitives: core BigInt multiplication and shift, independent of the kernel
 // underneath: the high word is level B against core BigInt for every pair, so the E reference adds nothing the BigInt does not
 test "high word of a word product equals the previous form and the exact product" {

@@ -62,7 +62,7 @@ fn point_pair_end(coefficient : UInt64, exponent : Int32) -> @binary.Binary {
 //   ln(3) and ln(3 + 2^-40), computed with Python 3 decimal (libmpdec, correctly rounded) at 120 digits and
 //   rounded down (lower end) and up (upper end) on exact fractions; the values are irrational, so the upward
 //   bound is the floor plus one unit; this library did not produce them
-// shares: nothing
+// shares: @binary.Binary::from_int and make with BinCoeff::one and Interval::from_bounds build the interval; point_pair_end builds the four expected endpoints from their written integers; try_exp and try_ln are the code under test; compare reads the result
 test "exp and ln of an interval with two ends are the directed bounds of the ends" {
   let a = @binary.Binary::from_int(3, precision=53)
   let b = a.add(@binary.Binary::make(@binary.BinCoeff::one(), -40, 53))

@@ -224,7 +224,7 @@ test "word slices of 64-bit storage equal the limb-by-limb view" {
 ///|
 // oracle: B, E
 // source: B: the exact product from core BigInt on the integers of the limbs (bin_limbs_big, shifts and sums of core BigInt), and the schoolbook product bin_coeff_words_school, a different algorithm from the Karatsuba under test; the guard limbs around the result stay unchanged; E: the allocating Karatsuba reference ref_words_mul
-// shares: nothing between the Karatsuba and core BigInt; the limb operands are read through bin_limbs_big
+// shares: words_test_array and FixedArray::make build the operands and the buffers; bin_coeff_words_school and ref_words_mul are the references; bin_coeff_words_mul is the code under test; bin_limbs_big reads the limbs of the operands and of the result on both sides, and the product of the two integers is core BigInt multiplication
 // primitives: bin_limbs_big, a pure core BigInt loop, with its own level A block in coeff_test_support_wbtest.mbt
 // underneath: the product oracle table coeff_product_oracle_wbtest.mbt, route words (level A, CPython products)
 test "scratch-buffer Karatsuba equals the allocating Karatsuba of #326 and the schoolbook" {

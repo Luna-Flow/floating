@@ -151,7 +151,7 @@ test "decorated composed functions lower partial domains" {
 ///|
 // oracle: A
 // source: written out from Table 10.5 of IEEE 1788-2015 (rootn(x, q) is defined for a nonzero integer q only, so degree 0 has no point of the domain and the interval extension is empty)
-// shares: nothing
+// shares: Interval::from_double and empty build the operands; rootn and try_rootn are the code under test; is_empty and precision read the result
 test "rootn of degree 0 and of an empty interval is empty, with the precision of the operand" {
   for p in [24, 53, 113] {
     let x = Interval::from_double(2.0, precision=p)

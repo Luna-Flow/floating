@@ -1,7 +1,7 @@
 ///|
 // oracle: A
 // source: written out by hand: 5/2 = 2.5 ties to even 2; 7/2 = 3.5 ties to even 4; 3/2 toward zero 1; negative 3/2 toward negative 2 (magnitude); 7 >> 1 = 3.5 away from zero 4; 10^n and 5^n literals (5^18 = 3814697265625, 5^19 = 19073486328125, recomputed with Python integers)
-// shares: nothing
+// shares: round_positive_div, round_shift, compare_abs, pow10 and pow5 are the code under test; to_string prints the result; the operands are BigInt literals and @lf_arith.RoundingMode values
 test "internal rounding helpers honor tie and directed modes" {
   assert_eq(
     round_positive_div(5N, 2N, false, @lf_arith.RoundingMode::ToNearestEven).to_string(),

@@ -275,7 +275,7 @@ test "atan2_rev1 and atan2_rev2: extreme operands return at once" {
 ///|
 // oracle: A
 // source: decorations written out from 1788-2015 11.7.1 (reverse functions give trv) and NaI propagation
-// shares: nothing
+// shares: pw_ival builds the intervals and DecoratedInterval::new and nai the decorated operands; atan2_rev1 and atan2_rev2 are the code under test; decoration and is_nai read the result
 test "atan2_rev1 and atan2_rev2: decorated forms are trv and NaI propagates" {
   let p = 53
   let b = DecoratedInterval::new(pw_ival(1.0, 2.0, p), decoration=Com)

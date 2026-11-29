@@ -273,7 +273,7 @@ test "decimal checked elementary: domain case, could-not-compute case and ordina
 ///|
 // oracle: A
 // source: written out by hand: 1 / 0 is infinity with division_by_zero (IEEE 754-2019 7.3), so 1 + inf is infinity; 1 + 1.2345 in three digits is 2.23 (the right pipeline is converted at decimal64, the sum is rounded in the left context)
-// shares: nothing
+// shares: @decimal.DecimalContext::decimal64 and new build the contexts; DecimalChecked::from_int and parse build the pipelines; div, add, raised, value, flags and context are the code under test; is_infinite, division_by_zero and precision read the result
 test "decimal checked right operand: conditions of the right pipeline join the result (S9)" {
   let context = @decimal.DecimalContext::decimal64()
   // the right pipeline raised division_by_zero (1 / 0 = inf); 1 + inf = inf
@@ -294,9 +294,9 @@ test "decimal checked right operand: conditions of the right pipeline join the r
 }
 
 ///|
-// oracle: A
-// source: by hand: a pipeline in error keeps its error (left first, else right); the value of the left pipeline is kept when the right one failed
-// shares: nothing
+// oracle: S
+// source: the written contract of the checked type of this library: a pipeline in error keeps its error (the left one first, else the right one) and the value of the left pipeline when the right one failed, and fma takes the first error among its operands; a rule of this library, not of the standard
+// shares: @decimal.DecimalContext::decimal64 and new build the contexts; DecimalChecked::from_int builds the pipelines; exp (beyond the limit of the elementary functions), add, mul and fma are the code under test; is_err and value read the result
 test "decimal checked right operand: an error of either pipeline stops the operation (S9)" {
   let context = @decimal.DecimalContext::decimal64()
   // an Err pipeline: an ordinary operand in a context beyond the limit of the
@@ -326,7 +326,7 @@ test "decimal checked right operand: an error of either pipeline stops the opera
 ///|
 // oracle: A
 // source: written out by hand at three digits, half-even: the exact sum 1.00 + 0.24500001 = 1.24500001 is above the tie 1.245, so it rounds to 1.25; the operand lifted at three digits becomes 0.245 (inexact), and 1.00 + 0.245 = 1.245 is a tie that rounds to the even digit, 1.24
-// shares: nothing
+// shares: @decimal.DecimalContext::new and decimal128 build the contexts; @decimal.Decimal::from_string reads the operands; DecimalChecked::from_decimal, add, value, raised and flags are the code under test; to_string and inexact read the result
 test "decimal checked right operand: a wide lift is exact, a narrow lift rounds twice (S9)" {
   let narrow = @decimal.DecimalContext::new(precision=3)
   let wide = @decimal.DecimalContext::decimal128()
@@ -348,7 +348,7 @@ test "decimal checked right operand: a wide lift is exact, a narrow lift rounds 
 ///|
 // oracle: A
 // source: by hand from IEEE 754-2019 5.3.2 and 6.2: quantum(1.2300) is 0.0001, a signaling NaN signals invalid and gives a quiet NaN, infinity gives +infinity with no exception
-// shares: nothing
+// shares: @decimal.DecimalContext::decimal128 builds the context; @decimal.Decimal::from_string reads the operands and DecimalFlags::new builds the flags; DecimalChecked::from_decimal, from_outcome and quantum are the code under test; value, to_string, is_ok, is_quiet_nan, raised and invalid_operation read the result
 test "decimal checked quantum is the operation of 5.3.2" {
   let context = @decimal.DecimalContext::decimal128()
   let d = fn(s : String) { @decimal.Decimal::from_string(s).unwrap() }

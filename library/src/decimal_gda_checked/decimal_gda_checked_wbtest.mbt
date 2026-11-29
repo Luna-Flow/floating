@@ -1,7 +1,7 @@
 ///|
-// oracle: A
-// source: spec: result inexact unless exact within precision; 0.01**0.5 = 0.1 padded to 0.1000
-// shares: nothing
+// oracle: A, S
+// source: written out: 1.2345 at three digits is rounded (GDA 1.70, the Rounded condition) and adding the exact zero does not round again; S: that the signal stays in the accumulated flags and not in the raised conditions of the sum is the library's own design of the checked wrapper
+// shares: @decimal_gda.GdaContext::new builds the context and @decimal_gda.Decimal::zero the addend; GdaDecimalChecked::to_number and from_decimal build the pipelines; add, raised and flags are the code under test; contains reads the signals
 test "gda checked threads sticky status" {
   let context = @decimal_gda.GdaContext::new(precision=3)
   let parsed = GdaDecimalChecked::to_number("1.2345", context)
@@ -14,9 +14,9 @@ test "gda checked threads sticky status" {
 }
 
 ///|
-// oracle: A
-// source: literal operations; exponent gap over 2^31-1; operands equal to the large one after rounding
-// shares: nothing
+// oracle: A, S
+// source: written out: 1 / 0 is infinity with the DivisionByZero condition (GDA 1.70 divide); S: that a trapped condition short-circuits (is_err, the error, no further operation) and that resume_defined keeps the defined value and the flag is the library's own contract of the checked wrapper
+// shares: @decimal_gda.GdaContext::decimal64 with trap and GdaSignal::DivisionByZero builds the context; @decimal_gda.Decimal::one and zero and GdaDecimalChecked::from_decimal build the operands; divide, add and resume_defined are the code under test; is_err, is_ok, value, is_infinite, error, result and flags read the result
 test "gda checked traps short circuit and preserve defined results" {
   let context = @decimal_gda.GdaContext::decimal64().trap(
     @decimal_gda.GdaSignal::DivisionByZero,

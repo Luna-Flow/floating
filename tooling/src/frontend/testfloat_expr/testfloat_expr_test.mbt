@@ -76,7 +76,7 @@ test "TestFloat format conversions read the operand in the source format and the
 // oracle: A
 // source: written out: a row with three fields where binary16 addition needs four (two operands, result, flags) is one
 //   diagnostic with the message and line 1
-// shares: nothing
+// shares: @testfloat_expr.TestFloatSpec::parse builds the spec; parse_testfloat is the code under test; source, line and message read the diagnostic
 test "TestFloat parser reports malformed vector rows with source positions" {
   let spec = @testfloat_expr.TestFloatSpec::parse("f16_add", "rnear_even").unwrap()
   match

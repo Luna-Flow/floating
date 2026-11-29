@@ -23,7 +23,7 @@ fn bin_limbs_big(
 ///|
 // oracle: A
 // source: the integers 1, 7, 7 2^64 + 1 and 2^128 - 1 written out from their limbs, and the all-zero row
-// shares: nothing (BigInt shift and addition of core)
+// shares: core BigInt::from_int, shift and addition build the expected integers (the code under test, bin_limbs_big, is a loop of the same core operations)
 test "bin_limbs_big reads the limbs least significant first" {
   let words : FixedArray[UInt64] = [
     9UL, 1UL, 7UL, 0xffff_ffff_ffff_ffffUL, 0xffff_ffff_ffff_ffffUL,
