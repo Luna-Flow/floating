@@ -4,6 +4,17 @@ on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
+    inputs:
+      jobs:
+        description: "The job to run by hand: all, conformance, unit-tests, arm64-native or oracle-tables"
+        default: all
+        type: choice
+        options:
+          - all
+          - conformance
+          - unit-tests
+          - arm64-native
+          - oracle-tables
 
 permissions:
   contents: read
@@ -21,6 +32,7 @@ env:
 
 jobs:
   conformance:
+    if: github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || inputs.jobs == 'conformance'
     name: ${{ matrix.scope }}
     runs-on: ubuntu-26.04
     timeout-minutes: 90
@@ -106,6 +118,7 @@ jobs:
   # `targets` option of their `moon.pkg`, so the plain command below is the whole of what
   # wasm-gc can run. See #544.
   unit-tests:
+    if: github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || inputs.jobs == 'unit-tests'
     name: unit tests ${{ matrix.target }}
     runs-on: ubuntu-26.04
     timeout-minutes: 60
@@ -151,6 +164,7 @@ jobs:
   # runner is not arm64 or when a state reports another tier than it should (the expected
   # tier of the default state is `EXPECTED_DEFAULT_TIER` at the top of this file).
   arm64-native:
+    if: github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || inputs.jobs == 'arm64-native'
     name: arm64 native ${{ matrix.state }}
     runs-on: macos-latest
     timeout-minutes: 90
@@ -201,3 +215,36 @@ jobs:
       - name: tier of the row primitives
         run: python3 tools/check_limbs_tier.py --log tier.log --state ${{ matrix.state }} --expected "$EXPECTED_DEFAULT_TIER"
 
+  # The level A tables are files that a program of `tools/` wrote from values that do not come
+  # from this library (`// oracle-file: A`). A table is only worth its level while its generator
+  # still writes the same bytes, so every generator runs with `--check`, one after the other
+  # (`tools/check_oracle_tables.py`, 43 of them; 21 minutes on a busy workstation, the slowest
+  # three are the reciprocal, enclosure and decimal-to-binary rows at 4 to 6 minutes each). It is not in the pull-request gate. A generator with a `--check` option that is in
+  # neither the list nor the exemptions fails the run, so a new one cannot be forgotten. The
+  # interval oracles compile a C program against MPFR: with no MPFR they print "skipped" and
+  # return 0, which `--strict` counts as a failure, so the runner gets the headers and the
+  # library and `EXTBENCH_PREFIX` points at them.
+  oracle-tables:
+    if: github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || inputs.jobs == 'oracle-tables'
+    name: oracle tables
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    env:
+      EXTBENCH_PREFIX: /usr
+    steps:
+      - name: git initial branch
+        run: git config --global init.defaultBranch main
+
+      - name: checkout
+        uses: actions/checkout@v7
+
+      - name: install just
+        uses: extractions/setup-just@v4
+
+      - name: install the C compiler and MPFR
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential libmpfr-dev libgmp-dev
+
+      - name: check the generators
+        run: just oracle-tables --strict
