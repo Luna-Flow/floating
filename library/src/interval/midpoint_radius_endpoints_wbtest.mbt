@@ -2,13 +2,11 @@
 // `[c - r, c + r]` in the format of `p` bits (IEEE 1788-2015 12.12.7): the exact `c - r`
 // rounded down and the exact `c + r` rounded up, once each, and numbers of the format.
 //
-// ORACLE of the random tests (level B): the exact sum formed in a context of 600 bits
-// (`add_ctx`, `sub_ctx`; exact for these operands, whose exponents lie within 160 places of
-// each other, which the test states by checking the flag `inexact`) and then one directed
-// rounding by `with_precision`; the primitives shared with the code under test are those
-// two, which have the level A oracles of the binary gate (TestFloat and MPFR rows).
-// ORACLE of the written-out case (level A): `Fraction` arithmetic in CPython (the script
-// is the comment of the case).
+// The random test reference: the exact sum formed in a context of 600 bits (`add_ctx`,
+// `sub_ctx`; exact for these operands, whose exponents lie within 160 places of each other,
+// which the test states by checking the flag `inexact`) and then one directed rounding by
+// `with_precision`. The written-out case uses `Fraction` arithmetic in CPython (the script is
+// the comment of the case). Each block states its oracle above it.
 
 ///|
 fn ne_next(state : Ref[UInt64]) -> UInt64 {
@@ -44,6 +42,10 @@ fn ne_expected(
 }
 
 ///|
+// oracle: B
+// source: ne_expected: the exact c - r and c + r formed in a context of 600 bits (sub_ctx, add_ctx; checked exact by the flag inexact) and rounded once to p bits, down for the lower end and up for the upper end, by with_precision; xorshift operands, 4000 cases, p in 24, 53, 113
+// shares: ne_value (Binary::make) builds c and r for both sides; Binary::compare; add_ctx, sub_ctx and with_precision are used by ne_expected and by from_midpoint_radius
+// primitives: Binary::add_ctx, Binary::sub_ctx and Binary::with_precision (level A through the TestFloat and MPFR rows of the binary gate)
 test "the endpoints of Interval::from_midpoint_radius are the hull of the exact center minus and plus the radius, rounded outward" {
   let state = Ref(0x2545f4914f6cdd1dUL)
   let e_min = @binary.binary_value_e_min

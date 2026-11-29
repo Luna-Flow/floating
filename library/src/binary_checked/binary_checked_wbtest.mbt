@@ -87,7 +87,10 @@ test "constructors return Err for a precision outside 1..=binary_precision_max" 
 ///|
 /// Follow-up of S4: the errors of the checked tier name the operation, so that in a
 /// chain of `BinaryChecked` operations the message says which step failed. The
-/// expected texts and kinds are written out (oracle level A).
+/// expected texts and kinds are written out.
+// oracle: A
+// source: the expected messages ("ln: invalid operation", "ln: division by zero", "asin: invalid operation") and error kinds are written out from the naming contract of S4 and IEEE 754-2019 7.2, 7.3; the certification failure names "exp"
+// shares: nothing (BinaryChecked::from_int, ln, sqrt, asin, exp_ctx and Binary::try_ln_ctx build the inputs and are the code under test; the expected texts are literals)
 test "checked tier errors name the operation" {
   // a domain case: the domain error of `ln`
   match BinaryChecked::from_int(-4).ln().result() {

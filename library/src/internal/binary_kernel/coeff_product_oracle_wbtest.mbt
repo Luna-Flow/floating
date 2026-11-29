@@ -1,5 +1,6 @@
 ///|
-/// Oracle of the product routes of `Coeff`: level A. The expected value of a
+/// Test of the product routes of `Coeff`; each block states its oracle above
+/// it. The expected value of a
 /// row is computed by `tools/kernel_oracle.py` (CPython integers, `a * b` and
 /// `a * a`, no library of this repository) and folded into the FNV-1a digest
 /// of its big-endian bytes; for the overlap-add rows, which are too large for
@@ -70,6 +71,12 @@ fn product_oracle_rows_where(where_ : String) -> Array[Array[String]] {
 }
 
 ///|
+// oracle: A
+// source: digests of a * b and a * a computed by tools/kernel_oracle.py with CPython integers (rows marked `pr`), no library of
+//   this repository
+// shares: regression_value (oracle_value: regenerates the operands from the seed of the row; the generator is restated in
+//   tools/kernel_oracle.py), the FNV-1a digest of the big-endian bytes (oracle_digest, oracle_residues), oracle_rows,
+//   oracle_int and oracle_u64 (read the row)
 test "oracle: product routes equal the oracle, rows up to 600 limbs" {
   let rows = product_oracle_rows_where("pr")
   for row in rows {
@@ -79,6 +86,12 @@ test "oracle: product routes equal the oracle, rows up to 600 limbs" {
 }
 
 ///|
+// oracle: A
+// source: digests of a * b and a * a computed by tools/kernel_oracle.py with CPython integers (rows marked `gate`, without the
+//   overlap-add rows), no library of this repository
+// shares: regression_value (oracle_value: regenerates the operands from the seed of the row; the generator is restated in
+//   tools/kernel_oracle.py), the FNV-1a digest of the big-endian bytes (oracle_digest, oracle_residues), oracle_rows,
+//   oracle_int and oracle_u64 (read the row)
 #skip("full list: the binary gate runs it with --include-skipped, in the three states")
 test "oracle: product routes equal the oracle, the NTT, Toom-3, squares and blocks at production sizes" {
   let rows = product_oracle_rows_where("gate")
@@ -91,6 +104,12 @@ test "oracle: product routes equal the oracle, the NTT, Toom-3, squares and bloc
 }
 
 ///|
+// oracle: A
+// source: residues of the product modulo 2^64 - 1, 2^61 - 1, 2147483587 and 2147483629 computed by tools/kernel_oracle.py
+//   with CPython integers (the product of about 2^21 limbs is too large for CPython to multiply quickly)
+// shares: regression_value (oracle_value: regenerates the operands from the seed of the row; the generator is restated in
+//   tools/kernel_oracle.py), the residues of the product (oracle_residues), oracle_rows,
+//   oracle_int and oracle_u64 (read the row)
 #skip("overlap-add: product of about 2^21 limbs; run by the binary gate in the three states")
 test "oracle: the overlap-add product equals the oracle (residues)" {
   for row in product_oracle_rows_where("gate") {

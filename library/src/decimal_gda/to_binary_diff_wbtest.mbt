@@ -1,9 +1,7 @@
 ///|
-// Oracle (level E, equivalence with the previous implementation, which has
-// a level A oracle on these input classes through the decTest and libmpdec
-// rows of the certified exp/ln/log10; level B for the checks of the helper
-// against BigInt arithmetic) for the differential tests; the written-out
-// tests at the end are level A.
+// Each block states its oracle above it. The differential blocks compare
+// `to_binary_raw` with the reference below; the written-out blocks at the end
+// compare it with literals.
 //
 // `Decimal::to_binary_raw` against its previous implementation, which went
 // through host big integers (and two divisions by 10^k for a negative exponent); the
@@ -86,6 +84,14 @@ fn to_binary_check(
 }
 
 ///|
+// oracle: E
+// source: to_binary_reference in this file, the previous implementation through host big integers (c * 5^e, or the quotient
+//   shifted by precision + 4 * scale + 2 bits with a sticky bit), on 1500 pseudo-random coefficients, exponents and modes
+// shares: finite_with_exponent_repr, dec_coeff_from_bigint_repr and to_binary_same (build the input and compare); for
+//   exponent10 >= 0 the code under test and the reference both use coeff_bigint, pow5, BinCoeff::from_bytes_be and
+//   Binary::make, and for exponent10 < 0 both end in Binary::make and BinCoeff::from_bytes_be
+// underneath: level A: the previous implementation had level A oracles on these input classes (the decTest and
+//   libmpdec rows of the certified exp/ln/log10, which pass through the conversion of decimal operands)
 test "to_binary_raw equals the big integer reference" {
   let state = Ref(0x3C6EF372FE94F82BUL)
   let precisions = [1, 2, 11, 24, 53, 64, 113, 200, 1000]
@@ -127,6 +133,14 @@ test "to_binary_raw equals the big integer reference" {
 }
 
 ///|
+// oracle: E
+// source: to_binary_reference in this file (the previous implementation through host big integers) on 5^j * 2^i and 10^j with
+//   neighbours, where the quotient is exact
+// shares: finite_with_exponent_repr, dec_coeff_from_bigint_repr and to_binary_same (build the input and compare); for
+//   exponent10 >= 0 the code under test and the reference both use coeff_bigint, pow5, BinCoeff::from_bytes_be and
+//   Binary::make, and for exponent10 < 0 both end in Binary::make and BinCoeff::from_bytes_be
+// underneath: level A: the previous implementation had level A oracles on these input classes (the decTest and
+//   libmpdec rows of the certified exp/ln/log10, which pass through the conversion of decimal operands)
 test "to_binary_raw of exact quotients and powers, in every mode" {
   // c * 10^-k is a dyadic rational (exact quotient, the sticky bit decides)
   // when 5^k divides c: c = 5^j * 2^i, and powers of ten, with neighbours
@@ -186,6 +200,11 @@ test "to_binary_raw of exact quotients and powers, in every mode" {
 }
 
 ///|
+// oracle: B
+// source: the remainder of the host BigInt division (n % 5^k is zero), computed in the block
+// shares: dec_coeff_from_bigint_repr (builds the argument); BigInt::from_int and BigInt::pow build the inputs and the divisor
+// primitives: BigInt::pow, BigInt `*`, `+`, `%` and BigInt::is_zero of the moonbit core library (outside this repository, not
+//   a library function of floating); level A on the inputs used: 5^j * m + delta is a small exact integer product
 test "5^k divides a coefficient exactly when the big integer remainder is zero" {
   let five = BigInt::from_int(5)
   for j in [0, 1, 2, 12, 13, 25, 26, 27, 40, 80] {
@@ -217,6 +236,14 @@ test "5^k divides a coefficient exactly when the big integer remainder is zero" 
 }
 
 ///|
+// oracle: E
+// source: to_binary_reference in this file (the previous implementation through host big integers) on coefficients 1..299, scales
+//   1..12
+// shares: finite_with_exponent_repr, dec_coeff_from_bigint_repr and to_binary_same (build the input and compare); for
+//   exponent10 >= 0 the code under test and the reference both use coeff_bigint, pow5, BinCoeff::from_bytes_be and
+//   Binary::make, and for exponent10 < 0 both end in Binary::make and BinCoeff::from_bytes_be
+// underneath: level A: the previous implementation had level A oracles on these input classes (the decTest and
+//   libmpdec rows of the certified exp/ln/log10, which pass through the conversion of decimal operands)
 test "to_binary_raw of short coefficients with a small scale, where the sticky bit decides" {
   // The quotient keeps `precision + 2 + bits(c) + 0.68 * scale` bits, so a
   // short coefficient with a small scale leaves only a few bits below the
@@ -244,6 +271,14 @@ test "to_binary_raw of short coefficients with a small scale, where the sticky b
 }
 
 ///|
+// oracle: E
+// source: to_binary_reference in this file (the previous implementation through host big integers) on coefficients 1..39, scales
+//   1..8, precisions 1..140
+// shares: finite_with_exponent_repr, dec_coeff_from_bigint_repr and to_binary_same (build the input and compare); for
+//   exponent10 >= 0 the code under test and the reference both use coeff_bigint, pow5, BinCoeff::from_bytes_be and
+//   Binary::make, and for exponent10 < 0 both end in Binary::make and BinCoeff::from_bytes_be
+// underneath: level A: the previous implementation had level A oracles on these input classes (the decTest and
+//   libmpdec rows of the certified exp/ln/log10, which pass through the conversion of decimal operands)
 test "to_binary_raw of tiny coefficients at every precision to 140 bits" {
   // quotients of more than one machine word, for which the sticky bit is set
   // on the byte string (the word route is the test above); the position of the
@@ -269,6 +304,14 @@ test "to_binary_raw of tiny coefficients at every precision to 140 bits" {
 }
 
 ///|
+// oracle: E
+// source: to_binary_reference in this file (the previous implementation through host big integers) on (2^p + 1) * 5^p * 10^t
+//   moved by -2..2 units
+// shares: finite_with_exponent_repr, dec_coeff_from_bigint_repr and to_binary_same (build the input and compare); for
+//   exponent10 >= 0 the code under test and the reference both use coeff_bigint, pow5, BinCoeff::from_bytes_be and
+//   Binary::make, and for exponent10 < 0 both end in Binary::make and BinCoeff::from_bytes_be
+// underneath: level A: the previous implementation had level A oracles on these input classes (the decTest and
+//   libmpdec rows of the certified exp/ln/log10, which pass through the conversion of decimal operands)
 test "to_binary_raw just above and below a binary midpoint, in every mode" {
   // 1 + 2^-p is the midpoint of two p-bit numbers near 1: the decimal
   // (2^p + 1) * 5^p * 10^t / 10^(p + t), moved by a few units in the last
@@ -305,16 +348,8 @@ test "to_binary_raw just above and below a binary midpoint, in every mode" {
 }
 
 ///|
-// Oracle (level A): expected values written out by hand, independent of the
-// code under test and of the previous implementation: the IEEE 754 binary32
-// and binary64 constants of 0.1, 0.2 and 0.3 (the well-known bit patterns
-// 0x3DCCCCCD, 0x3FB999999999999A, 0x3FC999999999999A, 0x3FD3333333333333 with
-// their odd coefficients), dyadic values 5^k * 10^-k = 2^-k at the limb
-// boundaries of the decimal representation (5^9, 5^13, 5^18, 5^26 and 5^27
-// are 1953125, 1220703125, 3814697265625, 1490116119384765625 and
-// 7450580596923828125), and a two-bit precision, where the nearest values to
-// 0.3125 = 5/16 are 0.25 and 0.375 and the neighbours of 2^-13 are 3 * 2^-15
-// and 3 * 2^-14.
+// The written-out values below: IEEE 754 binary32 and binary64 constants, dyadic values at the limb
+// boundaries of the decimal representation, and a two-bit precision.
 
 ///|
 fn written_expect(
@@ -335,6 +370,13 @@ fn written_expect(
 }
 
 ///|
+// oracle: A
+// source: expected coefficients and exponents written out: the IEEE 754 binary32 and binary64 constants of 0.1, 0.2, 0.3
+//   (bit patterns 0x3DCCCCCD, 0x3FB999999999999A, 0x3FC999999999999A, 0x3FD3333333333333 with their odd
+//   coefficients), dyadic values 5^k * 10^-k = 2^-k at the limb boundaries of the decimal representation (5^9, 5^13,
+//   5^18, 5^26, 5^27), and a two-bit precision
+// shares: Decimal::from_string (builds the input) and the readers Binary::coefficient, to_uint64, exponent2 and is_sign_minus used in
+//   written_expect; the expected coefficient and exponent are literals
 test "to_binary_raw: written-out values (level A)" {
   let rne = @binary.BinaryRoundingMode::RoundTiesToEven
   // the IEEE 754 constants
@@ -363,6 +405,11 @@ test "to_binary_raw: written-out values (level A)" {
 }
 
 ///|
+// oracle: A
+// source: expected values written out by hand: 0.3125 = 5/16 is the midpoint of 0.25 and 0.375, the neighbours of 2^-13
+//   are 3 * 2^-15 and 3 * 2^-14, each rounding mode applied by its definition
+// shares: Decimal::from_string (builds the input) and the readers Binary::coefficient, to_uint64, exponent2 and is_sign_minus used in
+//   written_expect; the expected coefficient and exponent are literals
 test "to_binary_raw: ties and their neighbours at two bits (level A)" {
   // 0.3125 is the exact midpoint of 0.25 = 1 * 2^-2 and 0.375 = 3 * 2^-3
   written_expect("0.3125", 2, RoundTiesToEven, 1UL, -2)
@@ -391,10 +438,11 @@ test "to_binary_raw: ties and their neighbours at two bits (level A)" {
 }
 
 ///|
-// Oracle (level A, written out): the value 10^d * 10^-d is exactly 1 and
-// 5^d * 10^-d is exactly 2^-d, at every size (the shapes of a value with a long
-// run of trailing zeros under a matching negative exponent, and of a dyadic
-// rational written in decimal, whose divisibility test is the long one).
+// oracle: A
+// source: written out: 10^d * 10^-d is exactly 1 and 5^d * 10^-d is exactly 2^-d at every size, so the expected coefficient
+//   is 1 and the exponent 0 or -d
+// shares: Decimal::from_string (builds the input), BigInt::pow and BigInt::to_string (write the digits of 5^d), and the readers of
+//   written_expect
 test "to_binary_raw of 10^d * 10^-d and 5^d * 10^-d is exact (level A)" {
   for d in [1, 8, 9, 10, 18, 19, 27, 40, 100, 1000, 2500] {
     let ten = "1" + "0".repeat(d)

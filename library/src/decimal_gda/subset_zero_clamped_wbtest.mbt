@@ -1,12 +1,12 @@
 ///|
 /// Add and subtract of operands far below the range whose result is an exact zero
-/// (`x - x`, `x + (-x)`) and of operands in and above the subnormal range. Oracle
-/// (level A): decNumber 3.68 (https://speleotrove.com/decimal/decNumber-icu-368.zip,
-/// sha256 14ec2cf30b58758493a7661b78b80abfb281652b61a425b85cda83173518fe25) built
-/// with DECSUBSET=1 and run on each row (half-even); written out. In the subset an
+/// (`x - x`, `x + (-x)`) and of operands in and above the subnormal range. In the subset an
 /// exact zero is `0` with no flag (its exponent is 0, nothing is altered to fit the
 /// range); the extended arithmetic keeps the clamped zero `0E-Etiny` with Clamped
 /// when the operands are below Etiny, as decNumber does.
+// oracle: A
+// source: decNumber 3.68 (https://speleotrove.com/decimal/decNumber-icu-368.zip, sha256 14ec2cf30b58758493a7661b78b80abfb281652b61a425b85cda83173518fe25) built with DECSUBSET=1 and run on each row (half-even); the results and flags are written out in the rows
+// shares: to_number (parses the operands) and to_string (renders the actual result to compare with the literal)
 test "subset add and subtract of a pair whose result is an exact zero raise no Clamped" {
   let rows = [
     ("add", 9, -999, 999, false, "1E-1010", "1E-1010", "0", "xrsu."),
