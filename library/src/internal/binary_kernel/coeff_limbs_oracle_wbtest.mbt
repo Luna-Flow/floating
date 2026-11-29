@@ -119,7 +119,7 @@ fn limbs_oracle_run(row : Array[String]) -> Unit raise {
 //   statement of each row, restated in the header of the rows file), not by a loop of the library
 // shares: regression_value and bin_coeff_word (regenerate the operands from the seed of the row; the generator is
 //   restated in tools/kernel_oracle.py), regression_mix and bin_coeff_from_words (the digest folded over the whole array,
-//   restated in the script), oracle_rows, oracle_int, oracle_u64 and oracle_signed (read the row)
+//   restated in the script), oracle_rows, oracle_int and oracle_u64 (read the row)
 test "oracle: limb rows equal the mathematical statement of each row" {
   let rows = oracle_rows(limbs_oracle_table)
   for row in rows {

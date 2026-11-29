@@ -239,7 +239,7 @@ test "5^k divides a coefficient exactly when the big integer remainder is zero" 
 // oracle: E
 // source: to_binary_reference in this file (the previous implementation through host big integers) on coefficients 1..299, scales
 //   1..12
-// shares: finite_with_exponent_repr, dec_coeff_from_bigint_repr and to_binary_same (build the input and compare); for
+// shares: finite_with_exponent_repr and to_binary_same (build the input and compare); for
 //   exponent10 >= 0 the code under test and the reference both use coeff_bigint, pow5, BinCoeff::from_bytes_be and
 //   Binary::make, and for exponent10 < 0 both end in Binary::make and BinCoeff::from_bytes_be
 // underneath: level A: the previous implementation had level A oracles on these input classes (the decTest and
@@ -274,7 +274,7 @@ test "to_binary_raw of short coefficients with a small scale, where the sticky b
 // oracle: E
 // source: to_binary_reference in this file (the previous implementation through host big integers) on coefficients 1..39, scales
 //   1..8, precisions 1..140
-// shares: finite_with_exponent_repr, dec_coeff_from_bigint_repr and to_binary_same (build the input and compare); for
+// shares: finite_with_exponent_repr and to_binary_same (build the input and compare); for
 //   exponent10 >= 0 the code under test and the reference both use coeff_bigint, pow5, BinCoeff::from_bytes_be and
 //   Binary::make, and for exponent10 < 0 both end in Binary::make and BinCoeff::from_bytes_be
 // underneath: level A: the previous implementation had level A oracles on these input classes (the decTest and
