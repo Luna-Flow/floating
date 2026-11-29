@@ -394,7 +394,7 @@ fn window_check_all(
 ///|
 // oracle: E
 // source: the previous loop of the window row, `window_combine_reference` of this file, on xorshift operands and special limbs
-// shares: nothing between the row under test and the reference loop; the operand generators only choose inputs
+// shares: window_check_all draws the xorshift operands (window_test_array) and runs bin_limbs_window_combine_portable (the code under test) against window_combine_reference (the previous loop); nothing is shared between the row under test and the reference loop
 // underneath: `oracle: window rows equal x + (y xor mask) + carry on the shifted windows` in coeff_limbs_oracle_wbtest.mbt (level A: CPython integers, rows of coeff_window_oracle_rows_wbtest.mbt, word shifts up to 2^28 in magnitude and bit shifts 0 to 63, subtraction with and without borrow, run in the portable, C and assembly states of the binary gate)
 test "the portable window row equals the previous loop: every bit shift, word shifts, subtraction with and without borrow, short and empty second operand, lengths 1 to 40, special limbs" {
   window_check_all(bin_limbs_window_combine_portable, 0x1B873593CC9E2D51UL)
@@ -403,7 +403,7 @@ test "the portable window row equals the previous loop: every bit shift, word sh
 ///|
 // oracle: E
 // source: the previous loop of the window row, `window_combine_reference` of this file, on xorshift operands and special limbs; the tier is the one the build selects
-// shares: nothing between the row under test and the reference loop; the operand generators only choose inputs
+// shares: window_check_all draws the xorshift operands (window_test_array) and runs bin_limbs_window_combine (the code under test, the tier the build selects) against window_combine_reference (the previous loop); nothing is shared between the row under test and the reference loop
 // underneath: `oracle: window rows equal x + (y xor mask) + carry on the shifted windows` in coeff_limbs_oracle_wbtest.mbt (level A: CPython integers, rows of coeff_window_oracle_rows_wbtest.mbt, word shifts up to 2^28 in magnitude and bit shifts 0 to 63, subtraction with and without borrow, run in the portable, C and assembly states of the binary gate)
 test "the window row of the active tier (C rows, assembly tier or portable) equals the previous loop" {
   window_check_all(bin_limbs_window_combine, 0x85EBCA6B27D4EB2FUL)

@@ -37,7 +37,7 @@ test "internal rounding helpers honor tie and directed modes" {
 ///|
 // oracle: A
 // source: written out by hand: 12.340e-1 has digits 12340, three fraction digits and exponent -1, so -4; -0.05E+3 has digits 005, two fraction digits and exponent +3, so 1; malformed text is None
-// shares: nothing
+// shares: nothing: the arguments are literals and the results are written; split_decimal_string is the code under test
 test "internal decimal parser accepts scientific notation and rejects malformed strings" {
   match split_decimal_string("12.340e-1") {
     Some((negative, digits, exponent10)) => {
@@ -80,7 +80,7 @@ test "internal digits10 tracks power-of-ten boundaries without string conversion
 ///|
 // oracle: A
 // source: written out by hand: 123450000 with exponent -7 loses four zeros, giving 12345 and -3; 120000 with exponent -4 limited to three drops gives 120 and -1
-// shares: nothing
+// shares: nothing: the arguments are BigInt literals and the results are written; remove_factor10 and trim_trailing_decimal_zeros are the code under test
 test "internal decNumber-style coefficient trim matches trailing-zero shifts" {
   let (trimmed, exponent) = remove_factor10(123450000N, -7)
   assert_eq(trimmed, 12345N)
@@ -99,7 +99,7 @@ test "internal decNumber-style coefficient trim matches trailing-zero shifts" {
 ///|
 // oracle: A
 // source: written out by hand: 12345000 / 10^3 = 12345; -5000 / 10^2 = -50; 12345 is not divisible by 10
-// shares: nothing
+// shares: nothing: the arguments are BigInt literals and the results are written; exact_divide_by_power_of_ten is the code under test
 test "internal coefficient exact power-of-ten division uses unit shifts" {
   match exact_divide_by_power_of_ten(12345000N, 3) {
     Some(value) => assert_eq(value, 12345N)

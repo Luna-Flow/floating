@@ -251,7 +251,7 @@ fn div_oracle_run_where(where_ : String) -> Array[Int32] raise {
 ///|
 // oracle: A
 // source: quotient, remainder, packed quotient and roundings computed by tools/kernel_oracle.py with CPython integers (divmod), rows in coeff_div_oracle_rows_wbtest.mbt
-// shares: nothing (the kernel's own multiplication is not used to build the operands: shifts, additions and subtractions of regression_value operands, which have the level A digests of coeff_regression_wbtest.mbt)
+// shares: div_oracle_run_where runs the division routes under test on the rows of coeff_div_oracle_rows_wbtest.mbt (CPython divmod), the operands being shifts, additions and subtractions of regression_value operands (not the kernel's own multiplication; those operands have the level A digests of coeff_regression_wbtest.mbt)
 test "oracle: division routes against CPython, divisors up to 130 limbs" {
   let counts = div_oracle_run_where("pr")
   assert_true(counts[0] > 1000)
@@ -264,7 +264,7 @@ test "oracle: division routes against CPython, divisors up to 130 limbs" {
 ///|
 // oracle: A
 // source: quotient, remainder and roundings computed by tools/kernel_oracle.py with CPython integers (divmod), rows in coeff_div_oracle_rows_wbtest.mbt
-// shares: nothing (operands are shifts, additions and subtractions of regression_value operands)
+// shares: div_oracle_run_where runs the division routes under test on the rows of coeff_div_oracle_rows_wbtest.mbt (CPython divmod), the operands being shifts, additions and subtractions of regression_value operands
 #skip("binary gate stage: divisors of 192 to 1,025 limbs, both sides of the Burnikel-Ziegler threshold of each state of the limb tier")
 test "oracle: division routes against CPython, divisors from 192 to 1,025 limbs" {
   let counts = div_oracle_run_where("gate")

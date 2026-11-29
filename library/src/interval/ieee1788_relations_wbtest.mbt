@@ -58,7 +58,7 @@ test "IEEE 1788 interior permits shared infinite endpoints" {
 // oracle: A
 // source: the sixteen overlapping states of IEEE 1788-2015 (10.5.14, Table 10.2), each with one pair of
 //   integer intervals written out against the reference interval [4, 8]
-// shares: nothing (only the call under test, overlap)
+// shares: Interval::empty and relation_interval build the operands; overlap is the code under test; the expected relations are the written constructors of the overlapping states
 test "IEEE 1788 overlap classification covers all sixteen states" {
   let empty = Interval::empty(precision=32)
   let reference = relation_interval(4, 8)
