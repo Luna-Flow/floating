@@ -36,7 +36,7 @@ fn out_of_range_values() -> Array[(BigInt, Int32)] {
 ///|
 // oracle: A
 // source: written out from the rounding directions of IEEE 754-2019 4.3 and the exceptions of 7.4 and 7.5: every value of `out_of_range_values` has |exponent| of at least 330,000,000, so 10^e is above 2^1,073,741,823 or below the smallest subnormal 2^-1,073,741,874 (10^330000000 is about 2^1.096e9); an overflowing value gives infinity, or the largest finite number when the direction points toward zero; an underflowing value gives zero, or the smallest subnormal when the direction points away from zero; the sign is that of the operand
-// shares: nothing
+// shares: Decimal::make builds the operand; the test helpers out_of_range_modes, out_of_range_values and bin_mode (the mapping of the rounding mode and the sign to the binary rounding direction) choose the inputs and the mode; the result is read through is_zero, @def.is_infinite, exponent2 and is_sign_minus (accessors, nothing is printed)
 test "issue 447: to_binary at both ends of the exponent range, every rounding mode" {
   for mode in out_of_range_modes() {
     for pair in out_of_range_values() {
@@ -101,7 +101,7 @@ test "issue 447: to_binary at both ends of the exponent range, every rounding mo
 ///|
 // oracle: A
 // source: written out: 1E-2147483645 is below the smallest subnormal, so rounding to nearest gives zero and rounding toward positive gives a nonzero positive number (IEEE 754-2019 4.3, 7.5); 1E+2147483646 is above the largest finite number, so rounding to nearest gives infinity (4.3, 7.4); the cases are the ones that panicked in issue 447
-// shares: nothing
+// shares: Decimal::make builds the operand; the result is read through is_zero, @def.is_infinite and is_sign_minus (accessors); `inspect` prints only the Bool of each check
 test "issue 447: the reported cases do not panic" {
   let tiny = Decimal::make(1N, -2147483645, 34).to_binary(precision=53)
   inspect(tiny.is_zero(), content="true")
