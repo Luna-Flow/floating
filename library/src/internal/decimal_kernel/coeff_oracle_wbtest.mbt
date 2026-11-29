@@ -627,7 +627,6 @@ test "decimal kernel oracle: integer square root, powers of ten" {
 //   random single-word values below 10^18, squares of random roots below 10^9, one below and one
 //   above them; `math.isqrt` of CPython
 // shares: OracleDigest::new and oracle_finish (the comparison with the Python digest of the source line), oracle_sqrt_add (which computes the root with the kernel under test and digests its text through DecCoeff::to_string), dec_coeff_from_int and DecCoeff::Small (the radicands) and sqrt_diff_next (the drawn values)
-//   or `dec_coeff_from_int`; the digest reads their text)
 test "decimal kernel oracle: integer square root, the small range" {
   let digest = OracleDigest::new()
   for value in 0..<2000 {

@@ -185,7 +185,7 @@ test "atan2_rev1 and atan2_rev2: c = Entire, and Entire operands with a thin c" 
 /// The branch cut: the angle pi is attained on y = 0, x < 0, and -pi never.
 // oracle: A
 // source: empty or non-empty verdicts and the bounds 0 written out by hand from the range (-pi, pi] of atan2 (1788-2015) and y = -tan(theta) at the cut
-// shares: nothing
+// shares: a2_iv builds the intervals (through pw_ival); atan2_rev1 and atan2_rev2 are the code under test; pw_same compares an endpoint pair with written doubles (through Binary::from_double), and is_empty, is_zero, hi_, lo_ and classify read the result
 test "atan2: the branch cut and the half-open range" {
   // Rev1, b = {-1}: c = [3.1, 4] has Theta = [3.1, pi], and y = -tan(theta) runs from
   // about 0.0416 down to 0, attained at pi
@@ -275,7 +275,7 @@ test "atan2_rev1 and atan2_rev2: extreme operands return at once" {
 ///|
 // oracle: A
 // source: decorations written out from 1788-2015 11.7.1 (reverse functions give trv) and NaI propagation
-// shares: pw_ival builds the intervals and DecoratedInterval::new and nai the decorated operands; atan2_rev1 and atan2_rev2 are the code under test; decoration and is_nai read the result
+// shares: pw_ival builds the intervals and DecoratedInterval::new and nai the decorated operands; atan2_rev1 and atan2_rev2 are the code under test; decoration and is_nai read the result (the decorations Com and Trv are the tags)
 test "atan2_rev1 and atan2_rev2: decorated forms are trv and NaI propagates" {
   let p = 53
   let b = DecoratedInterval::new(pw_ival(1.0, 2.0, p), decoration=Com)

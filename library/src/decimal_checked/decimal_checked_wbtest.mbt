@@ -273,7 +273,7 @@ test "decimal checked elementary: domain case, could-not-compute case and ordina
 ///|
 // oracle: A
 // source: written out by hand: 1 / 0 is infinity with division_by_zero (IEEE 754-2019 7.3), so 1 + inf is infinity; 1 + 1.2345 in three digits is 2.23 (the right pipeline is converted at decimal64, the sum is rounded in the left context)
-// shares: @decimal.DecimalContext::decimal64 and new build the contexts; DecimalChecked::from_int and parse build the pipelines; div, add, raised, value, flags and context are the code under test; is_infinite, division_by_zero and precision read the result
+// shares: @decimal.DecimalContext::decimal64 and new build the contexts; DecimalChecked::from_int and parse build the pipelines; div, add, raised, value, flags and context are the code under test; is_infinite, division_by_zero, to_string and precision read the result
 test "decimal checked right operand: conditions of the right pipeline join the result (S9)" {
   let context = @decimal.DecimalContext::decimal64()
   // the right pipeline raised division_by_zero (1 / 0 = inf); 1 + inf = inf
@@ -296,7 +296,7 @@ test "decimal checked right operand: conditions of the right pipeline join the r
 ///|
 // oracle: S
 // source: the written contract of the checked type of this library: a pipeline in error keeps its error (the left one first, else the right one) and the value of the left pipeline when the right one failed, and fma takes the first error among its operands; a rule of this library, not of the standard
-// shares: @decimal.DecimalContext::decimal64 and new build the contexts; DecimalChecked::from_int builds the pipelines; exp (beyond the limit of the elementary functions), add, mul and fma are the code under test; is_err and value read the result
+// shares: @decimal.DecimalContext::decimal64 and new build the contexts; DecimalChecked::from_int builds the pipelines; exp (beyond the limit of the elementary functions), add, mul and fma are the code under test; is_err, value and to_string read the result
 test "decimal checked right operand: an error of either pipeline stops the operation (S9)" {
   let context = @decimal.DecimalContext::decimal64()
   // an Err pipeline: an ordinary operand in a context beyond the limit of the
