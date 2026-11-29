@@ -75,7 +75,7 @@ test "certified interval rejects reversed bounds" {
 ///|
 // oracle: S
 // source: the written growth rule of the certified refinement budget of this library (one half more per refinement: 64, 96, 144) and the failure detail fields that equal the literals passed in; a rule of this library, not of the standard
-// shares: CertifiedRefinementBudget::new, next, precision and refinements and certified_failure are the code under test; certification_failure_detail, operation, target_precision and work_precision read the failure
+// shares: CertifiedRefinementBudget::new, next, precision and refinements and certified_failure are the code under test (with the tags @def.CertificationStage::TargetRounding and @def.CertificationFailureReason::RefinementBudgetExhausted); certification_failure_detail, operation, target_precision and work_precision read the failure
 test "certified refinement budget grows and retains failure details" {
   let initial = CertifiedRefinementBudget::new(64)
   let next = initial.next()

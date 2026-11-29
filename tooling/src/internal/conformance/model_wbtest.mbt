@@ -2,7 +2,7 @@
 // oracle: A
 // source: counts written out from the four results of the block: two executable (one pass, one fail), one unsupported,
 //   one diagnostic; skipped is unsupported plus diagnostic, so 2
-// shares: CaseResult::executable and new build the inputs; RunSummary::from_results, its count accessors and success are the code under test
+// shares: CaseResult::executable and new build the inputs (with the dispositions Unsupported and Diagnostic); RunSummary::from_results, its count accessors and success are the code under test
 test "shared conformance summary folds dispositions" {
   let summary = RunSummary::from_results(4, [
     CaseResult::executable("pass", true),
@@ -25,7 +25,7 @@ test "shared conformance summary folds dispositions" {
 // oracle: A
 // source: the counts are written out from the construction of the summary below (one passing case, one
 //   unsupported, one diagnostic, one legacy case); nothing is computed by a second implementation of the folding
-// shares: CaseResult::executable and new build the inputs; RunSummary::from_results, failed_cases, skipped_cases, success and success_with_counts are the code under test
+// shares: CaseResult::executable and new build the inputs (with the dispositions Unsupported, Diagnostic and Legacy); RunSummary::from_results, failed_cases, skipped_cases, success and success_with_counts are the code under test
 test "success ignores skipped cases and success_with_counts does not" {
   let summary = RunSummary::from_results(4, [
     CaseResult::executable("pass", true),

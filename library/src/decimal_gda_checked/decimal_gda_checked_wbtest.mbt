@@ -1,7 +1,7 @@
 ///|
 // oracle: A, S
-// source: written out: 1.2345 at three digits is rounded (GDA 1.70, the Rounded condition) and adding the exact zero does not round again; S: that the signal stays in the accumulated flags and not in the raised conditions of the sum is the library's own design of the checked wrapper
-// shares: @decimal_gda.GdaContext::new builds the context and @decimal_gda.Decimal::zero the addend; GdaDecimalChecked::to_number and from_decimal build the pipelines; add, raised and flags are the code under test; contains reads the signals
+// source: hand derivation: to_number rounds 1.2345 at three digits to 1.23 (GDA 1.70, the Rounded condition) and adding the exact zero does not round again; S: that the signal stays in the accumulated flags and not in the raised conditions of the sum is the library's own design of the checked wrapper
+// shares: @decimal_gda.GdaContext::new builds the context and @decimal_gda.Decimal::zero the addend; GdaDecimalChecked::to_number and from_decimal build the pipelines; add, raised and flags are the code under test; contains reads the signals (GdaSignal::Rounded is the tag asserted)
 test "gda checked threads sticky status" {
   let context = @decimal_gda.GdaContext::new(precision=3)
   let parsed = GdaDecimalChecked::to_number("1.2345", context)
@@ -16,7 +16,7 @@ test "gda checked threads sticky status" {
 ///|
 // oracle: A, S
 // source: written out: 1 / 0 is infinity with the DivisionByZero condition (GDA 1.70 divide); S: that a trapped condition short-circuits (is_err, the error, no further operation) and that resume_defined keeps the defined value and the flag is the library's own contract of the checked wrapper
-// shares: @decimal_gda.GdaContext::decimal64 with trap and GdaSignal::DivisionByZero builds the context; @decimal_gda.Decimal::one and zero and GdaDecimalChecked::from_decimal build the operands; divide, add and resume_defined are the code under test; is_err, is_ok, value, is_infinite, error, result and flags read the result
+// shares: @decimal_gda.GdaContext::decimal64 with trap and GdaSignal::DivisionByZero builds the context; @decimal_gda.Decimal::one and zero and GdaDecimalChecked::from_decimal build the operands; divide, add and resume_defined are the code under test; is_err, is_ok, value, is_infinite, error, result, flags and contains read the result (GdaSignal::DivisionByZero is the tag asserted)
 test "gda checked traps short circuit and preserve defined results" {
   let context = @decimal_gda.GdaContext::decimal64().trap(
     @decimal_gda.GdaSignal::DivisionByZero,
@@ -46,9 +46,8 @@ test "gda checked traps short circuit and preserve defined results" {
 
 ///|
 // oracle: A
-// source: hand derivation: to_number rounds 1.2345 at p3 to 1.23; 1 + 1.23 = 2.23; Python agrees (2.23); trap
-//   short circuit rules of the pipeline
-// shares: Decimal::from_string and to_string (reading the inputs, printing the result)
+// source: 10^-6 padded in 4 directed modes; value from spec; same row as the core test
+// shares: @decimal_gda.GdaContext::new with GdaRoundingMode::Floor, Ceiling, Down and Up builds the contexts and @decimal_gda.Decimal::from_string the operands; GdaDecimalChecked::from_decimal builds the pipelines; power is the code under test; is_ok, value, to_string, raised and contains read the result (GdaSignal::Inexact, Rounded and InvalidOperation are the tags asserted)
 test "gda checked power of a power of ten with an integral k*y is exact in the directed modes (issue 351)" {
   for
     mode in [
@@ -81,8 +80,8 @@ test "gda checked power of a power of ten with an integral k*y is exact in the d
 
 ///|
 // oracle: A
-// source: 10^-6 padded in 4 directed modes; value from spec; same row as the core test
-// shares: Decimal::from_string and to_string (reading the inputs, printing the result)
+// source: spec: x**0 is exactly 1; literal 1 and no Clamped
+// shares: @decimal_gda.GdaContext::new builds the contexts and @decimal_gda.Decimal::from_string and zero the operands; GdaDecimalChecked::from_decimal builds the pipelines; power is the code under test; is_ok, value, to_string, raised and contains read the result (GdaSignal::Clamped is the tag asserted absent)
 test "gda checked power to a zero exponent is exactly 1 in a clamped context (issue 405)" {
   let context = @decimal_gda.GdaContext::new(
     precision=5,
@@ -104,8 +103,8 @@ test "gda checked power to a zero exponent is exactly 1 in a clamped context (is
 
 ///|
 // oracle: A
-// source: spec: x**0 is exactly 1; literal 1 and no Clamped
-// shares: Decimal::from_string and to_string (reading the inputs, printing the result)
+// source: spec: result inexact unless exact within precision; 0.01**0.5 = 0.1 padded to 0.1000
+// shares: @decimal_gda.GdaContext::new with GdaRoundingMode::Down builds the contexts and @decimal_gda.Decimal::from_string the operands; GdaDecimalChecked::from_decimal builds the pipelines; power is the code under test; is_ok, value, to_string, raised and contains read the result (GdaSignal::Inexact, Rounded and Clamped are the tags asserted)
 test "gda checked power to one half is the padded inexact result without Clamped (issue 397)" {
   let context = @decimal_gda.GdaContext::new(
     precision=4,
@@ -132,8 +131,8 @@ test "gda checked power to one half is the padded inexact result without Clamped
 /// S9: the right operand is a pipeline; its conditions join the result and its
 /// trap short-circuits, the context of the left pipeline decides the operation.
 // oracle: A
-// source: literal strings for 17 checked operations (decTest-like values), hand derived
-// shares: Decimal::to_string (printing the result)
+// source: hand derivation: to_number rounds 1.2345 at p3 to 1.23; 1 + 1.23 = 2.23; Python agrees (2.23); trap short circuit rules of the pipeline
+// shares: @decimal_gda.GdaContext::new and decimal64 with trap build the contexts; @decimal_gda.Decimal::from_int, one and zero and GdaDecimalChecked::from_decimal and to_number build the pipelines; add and divide are the code under test; raised, flags, context, precision, traps, is_ok, is_err, error, value, to_string and contains read the result (GdaSignal::Inexact and DivisionByZero are the tags asserted)
 test "gda checked merges the conditions and the trap of the right operand" {
   let left_context = @decimal_gda.GdaContext::new(precision=5)
   let right_context = @decimal_gda.GdaContext::new(precision=3)

@@ -42,7 +42,7 @@ test "numeric expression evaluates nested invocations" {
 // oracle: A
 // source: written out: the failing literal keeps the source name bad.expr and the line 7 and the column 3 it was built
 //   with
-// shares: @numeric_expr.SourceSpan::new, Expr::literal and Literal::new build the failing expression; evaluate is the code under test; span, source, line and column read the failure
+// shares: @numeric_expr.SourceSpan::new, Expr::literal and Literal::new build the failing expression; evaluate is the code under test (the result is matched against the LiteralFailure tag); span, source, line and column read the failure
 test "numeric expression preserves literal source failures" {
   let span = @numeric_expr.SourceSpan::new("bad.expr", line=7, column=3)
   let result : Result[Int32, @numeric_expr.EvalError[String]] = @numeric_expr.evaluate(

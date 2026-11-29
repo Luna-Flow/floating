@@ -38,7 +38,7 @@ fn sqrt_check(
 //   irrational roots of 2, 3 and 5/2 at 24 and 128 bits as p-bit integers computed outside this repository
 //   by Python 3 math.isqrt on exact integers (floor, and floor + 1 for an irrational root); this library
 //   produced none of them
-// shares: sqrt_point_interval builds the operands and sqrt_expected_end the expected endpoints from their written integers; @binary.Binary::from_int, from_double and zero and Interval::empty build the exact cases; sqrt is the code under test; sqrt_check compares and is_empty reads the result
+// shares: sqrt_point_interval builds the operands and sqrt_expected_end the expected endpoints from their written integers; @binary.Binary::from_int, from_double and zero and Interval::empty build the exact cases; sqrt is the code under test; sqrt_check compares the endpoints lo_ and hi_ and is_empty reads the result
 test "interval basics: sqrt endpoints are the directed square roots" {
   for precision in [24, 128] {
     // exact squares, both ends
