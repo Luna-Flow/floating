@@ -61,7 +61,7 @@ test "plain sqrt returns the value, NaN outside the domain" {
 ///|
 // oracle: A
 // source: written out from GDA 1.70: 1 / 0 is Infinity, 0 / 0 and inf - inf and inf * 0 are NaN (Invalid operation), a NaN operand gives NaN, a signaling NaN operand gives a quiet NaN
-// shares: nothing
+// shares: the constructors Decimal::one, zero, inf, nan and signaling_nan build the operands; the result is read through the predicates is_infinite, is_nan and is_qnan (accessors, nothing is printed)
 test "plain operators on special values and zero divisors" {
   let one = Decimal::one()
   assert_true((one / Decimal::zero()).is_infinite())
@@ -77,7 +77,7 @@ test "plain operators on special values and zero divisors" {
 /// the quotient lies in the range, so it is rounded, not lost to infinity.
 // oracle: A
 // source: written out: the quotient 1.2345E-2147483646 is below Etiny = -2147483645 and rounds to 0E-2147483645, 9.9999E-2147483646 rounds up to one unit 1E-2147483645 (GDA 1.70 underflow, half even), both signs
-// shares: nothing
+// shares: decimal_text_unchecked builds the operands beyond the stored range; `inspect` prints the result through the Decimal printer; the expected texts are written out
 test "plain division with an exponent difference below Int" {
   // the operands are beyond the stored range: no public constructor makes them,
   // the engine must still not wrap
