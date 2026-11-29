@@ -82,7 +82,7 @@ test "paired hotspot analysis preserves balanced block pairing" {
 // source: the verdict is read off the written samples: every candidate time (109 to 111) lies above every baseline
 //   time (99 to 101), a slowdown of about 10 percent against a spread of about 1 percent, which any sound test
 //   reports as a significant regression; the bootstrap itself is not recomputed
-// shares: nothing
+// shares: nothing: the samples are literals and @bench.confirmatory_regression and is_significant_regression are the code under test
 test "immutable baseline comparison rejects a significant regression" {
   let comparison = @bench.confirmatory_regression(
     [100.0, 101.0, 99.0, 100.5, 99.5, 100.0, 101.0, 99.0, 100.0, 100.5],
@@ -96,7 +96,7 @@ test "immutable baseline comparison rejects a significant regression" {
 // oracle: A
 // source: bounds from hand arithmetic on the ten paired differences (-18 to -3, median -8); the bootstrap itself is
 //   not recomputed
-// shares: nothing
+// shares: observation (a helper of the file that builds the paired observations from the written samples) feeds @bench.paired_hotspot, the code under test; the samples and the bounds are literals
 test "paired hotspot reports a 95 percent interval" {
   let baseline = [
     100.0, 104.0, 98.0, 110.0, 101.0, 97.0, 105.0, 99.0, 103.0, 100.0,

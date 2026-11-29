@@ -25,7 +25,7 @@ test "gda parser snapshots directives and lowers calls" {
 ///|
 // oracle: A
 // source: written out: the text x add '1 2 -> 3 has an unterminated quote on line 1 of bad.decTest, one diagnostic
-// shares: nothing
+// shares: nothing: @gda_expr.parse_dectest is the code under test; the text is a literal and span, source and line read the diagnostic
 test "gda parser reports malformed quotes with source" {
   let result = @gda_expr.parse_dectest("bad.decTest", "x add '1 2 -> 3\n")
   match result {
@@ -78,7 +78,7 @@ test "gda parser reads a doubled quote inside a quoted token (issue #63)" {
 ///|
 // oracle: A
 // source: written out: '1'' leaves the quote open (the doubled quote is an escape), so the row is a parse error
-// shares: nothing
+// shares: nothing: @gda_expr.parse_dectest is the code under test; the text is a literal and the expected result is Err
 test "gda parser rejects a quoted token ended by a doubled quote" {
   let result = @gda_expr.parse_dectest("bad.decTest", "x toSci '1'' -> NaN\n")
   assert_true(result is Err(_))

@@ -226,7 +226,7 @@ fn canonical_decimal(text : String) -> String? {
 //   0b101111110010000111100100010000000000001110101100111p946 of 0x1.7e43c8800759cp+996 is 0x17e43c8800759c
 //   shifted right by 2 bits with exponent 944+2, recomputed with Python integers per the evidence header (51 bits, last
 //   bit 1); the parser under test reads no library function
-// shares: nothing
+// shares: nothing: canonical_binary is the code under test (a text parser that reads no library function) and the texts are literals
 test "canonical binary text: the formats of MPFR and of to_hex agree on one value" {
   // 3/2: MPFR prints 0x1.8p+0, the library 0x3p-1
   assert_eq(canonical_binary("0x1.8p+0"), Some("0b11p-1"))
@@ -276,7 +276,7 @@ test "canonical binary text: the formats of MPFR and of to_hex agree on one valu
 // source: expected texts written out, for the libmpdec to-scientific text and the text of the library: the coefficient
 //   digits are kept with trailing zeros (cohort) and the sign of zero is kept; the parser under test reads no
 //   library function
-// shares: nothing
+// shares: nothing: canonical_decimal is the code under test (a text parser that reads no library function) and the texts are literals
 test "canonical decimal text: one value, the cohort and the sign of zero are kept" {
   assert_eq(canonical_decimal("1.234E+5"), Some("1234E2"))
   assert_eq(canonical_decimal("123400"), Some("123400E0"))
