@@ -2,7 +2,7 @@
 // oracle: S
 // source: accessors of the context: the default limit 12 is the documented constant of the context (#15),
 //   the other values are those passed in; no computed value
-// shares: nothing
+// shares: GdaContext::new (builds the context); refinement_limit, with_refinement_limit and mathematical_decimal_context are the code under test
 test "GdaContext carries the refinement limit of the elementary functions" {
   let ctx = GdaContext::new(precision=20)
   inspect(ctx.refinement_limit() == Some(12), content="true")
