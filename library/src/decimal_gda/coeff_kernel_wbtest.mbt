@@ -290,7 +290,7 @@ test "decimal half-power comparison uses decimal leading digits" {
 ///|
 // oracle: A
 // source: written out: carry and borrow cases in base 10^9 units, derived by hand
-// shares: nothing
+// shares: dec_coeff_base (the unit base used to build the operand units) and reinterpret_as_uint (Int32 to UInt32 conversion of that constant); dec_coeff_unit_add_sub is the code under test
 test "decimal decNumber-style unit add/sub matches carry and borrow cases" {
   let acc1 : Array[UInt32] = [0U, 0U, 0U, 0U]
   let lhs1 : Array[UInt32] = [

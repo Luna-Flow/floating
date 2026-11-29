@@ -30,7 +30,7 @@ fn context_bounds_row(value : Decimal, raised : GdaFlags) -> String {
 // oracle: A
 // source: decNumber decContext.h limits (precision 1..999999999, emin -999999999..0, emax 0..999999999) written
 //   out
-// shares: nothing
+// shares: ArithmeticContext::new (builds the input of from_arithmetic_context) and precision (reads a result); DecimalContext::try_new, GdaContext::try_new and DecimalContext::from_arithmetic_context are the code under test, the error text is read from the error value
 test "GDA DecimalContext rejects exponent bounds with invalid signs" {
   assert_true(DecimalContext::try_new(precision=1) is Ok(_))
   assert_true(DecimalContext::try_new(precision=0) is Err(_))
@@ -393,7 +393,7 @@ test "an ArithmeticContext without exponent bounds is an invalid context for exp
 // oracle: A
 // source: hand: 7^1000000000 is far beyond Emax 999999, so Infinity; the error kind and the invalid-context
 //   message are literals of the library contract of issue 111, not from the standard
-// shares: nothing
+// shares: Decimal::from_int (builds the operand), ArithmeticContext::new (builds the context), classify, is_unsupported and the error message (read the results); pow_int_checked is the code under test
 test "checked integer powers report an invalid context, not a domain error (#111)" {
   let seven = Decimal::from_int(7, precision=9)
   let error = @lf_arith.PowIntChecked::pow_int_checked(

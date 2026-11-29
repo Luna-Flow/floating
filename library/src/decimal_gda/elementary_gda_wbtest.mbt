@@ -64,7 +64,7 @@ test "GDA transcendental operations finalize with half even" {
 // oracle: A
 // source: GDA rule 'exp rounded half-even' (spec text), flags hand-derived; CPython exp(-1E8) p7 range
 //   -383..384 Up gives 0E-389 with Underflow Subnormal Inexact Rounded Clamped (agrees)
-// shares: nothing
+// shares: Decimal::from_int and GdaContext::new (build the operand and the context), GdaRoundingMode::Up and the GdaSignal constants (the expected values), value, raised, contains and is_zero (read the outcome); the exp function of the outcome is the code under test
 test "GDA extreme exp uses HalfEven without endpoint expansion" {
   let context = GdaContext::new(
     precision=7,
@@ -207,7 +207,7 @@ test "ln of the subset is correctly rounded, as the extended arithmetic (ln116, 
 //   Emin -383, Emax 384 raises Underflow and Clamped (flags xr---usc); power(7, 1000000001) at precision 9 with the
 //   exponent range of +-999999999 is NaN with Inexact, Rounded, Invalid context and Lost digits; the
 //   InvalidOperation flag follows the Invalid context condition of GDA 1.70 ("occurs and signals invalid-operation")
-// shares: nothing
+// shares: Decimal::from_int and GdaContext::new (build the operand and the context), GdaRoundingMode::HalfUp and the GdaSignal constants (the expected values), raised, contains and invalid_context (read the outcome); the math functions are the code under test
 test "GDA classic subset retains legacy math flags" {
   let exp_subset = GdaContext::new(
     precision=7,

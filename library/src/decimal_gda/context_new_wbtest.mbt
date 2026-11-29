@@ -184,7 +184,7 @@ test "panic GdaContext::new aborts on an exponent range outside GDA 1.70 page 10
 // oracle: A
 // source: literal accessors after the setters (20, Floor, -98, 99, status/traps/refinement limit kept); -98/99
 //   is e_min = 1 - e_max, inside the rule
-// shares: nothing
+// shares: GdaContext::new, GdaTrapSet::new, GdaSignal::Overflow and GdaRoundingMode::Floor (build the inputs), e_max, e_min, precision, refinement_limit, rounding and traps (read the results); the with_ setters are the code under test
 test "GdaContext setters rebuild a valid context and keep status, traps and the refinement limit" {
   let traps = GdaTrapSet::new().with_signal(GdaSignal::Overflow)
   let base = GdaContext::new(precision=9, traps~).with_refinement_limit(Some(7))
@@ -204,7 +204,7 @@ test "GdaContext setters rebuild a valid context and keep status, traps and the 
 ///|
 // oracle: A
 // source: expected abort for with_exponent_range(-5, 50) outside the GDA rule
-// shares: nothing
+// shares: GdaContext::new (builds the receiver); with_exponent_range is the code under test
 test "panic GdaContext::with_exponent_range aborts outside the GDA 1.70 rule" {
   ignore(GdaContext::new().with_exponent_range(e_min=-5, e_max=50))
 }
@@ -213,7 +213,7 @@ test "panic GdaContext::with_exponent_range aborts outside the GDA 1.70 rule" {
 // oracle: A
 // source: literals: decimal32/64/128 formats of IEEE 754-2019 (p7 emin -95, p16 emax 384, p34) and the GDA
 //   default context (p9 HalfUp, non-extended); the rounding argument checked
-// shares: nothing
+// shares: GdaRoundingMode::HalfEven, HalfUp, Floor, Ceiling and Up (the inputs) and clamp, e_max, e_min, extended, precision and rounding (read the results); the presets basic_default, decimal32, decimal64 and decimal128 are the code under test
 test "the presets take a rounding mode and keep the extended default otherwise" {
   assert_true(GdaContext::decimal64().rounding() == GdaRoundingMode::HalfEven)
   let up = GdaContext::decimal64(rounding=GdaRoundingMode::Up)

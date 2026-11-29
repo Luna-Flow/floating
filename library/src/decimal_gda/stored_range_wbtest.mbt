@@ -58,7 +58,7 @@ fn stored_range_values() -> Array[Decimal] {
 // source: e_min = Etiny + precision - 1 with Etiny = Emin - precision + 1 (GDA 1.70, Context), the six rows
 //   written out as integers computed with Python; the stored limits -2147483645 and 2147483646 are the
 //   documented design range of the library (Int32 minimum + 3, Int32 maximum - 1), not a clause of GDA
-// shares: nothing
+// shares: etiny and gda_value_e_max (read the limits of the context) and the fields e_max_ and e_min_; gda_plain_working_context is the code under test
 test "the limits are the range of the working context of the plain operators" {
   // (precision, e_min) written out: e_min = Etiny + precision - 1 with Etiny = -2147483645 (GDA 1.70, Etiny =
   // Emin - precision + 1), computed with Python integers

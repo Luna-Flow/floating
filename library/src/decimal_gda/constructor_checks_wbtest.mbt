@@ -61,7 +61,7 @@ test "panic Decimal::inf aborts on precision 0" {
 ///|
 // oracle: A
 // source: library contract: precision outside 1..999,999,999 aborts (decNumber DEC_MAX_DIGITS limit adopted by the library, not a GDA 1.70 clause); no computed value
-// shares: nothing
+// shares: Decimal::from_int (builds the receiver); with_precision is the code under test
 test "panic Decimal::with_precision aborts on precision 0" {
   ignore(Decimal::from_int(5).with_precision(0, GdaRoundingMode::HalfEven))
 }
@@ -69,7 +69,7 @@ test "panic Decimal::with_precision aborts on precision 0" {
 ///|
 // oracle: A
 // source: hand: precision 1 and 999,999,999 accepted
-// shares: nothing
+// shares: precision, is_infinite and is_signed (accessors that read the constructed values); Decimal::zero and Decimal::inf are the code under test
 test "the limits of the precision are accepted" {
   assert_eq(Decimal::zero(precision=1).precision(), 1)
   assert_eq(Decimal::zero(precision=999_999_999).precision(), 999_999_999)
@@ -206,7 +206,7 @@ test "to_binary takes the rounding modes of the radix of the result" {
 // oracle: A
 // source: library contract, precision outside 1..999,999,999 aborts (decNumber DEC_MAX_DIGITS limit, not a GDA
 //   1.70 clause); no computed value
-// shares: nothing
+// shares: Decimal::from_int (builds the receiver); to_binary is the code under test
 test "panic to_binary aborts on precision 0" {
   ignore(Decimal::from_int(3).to_binary(precision=0))
 }

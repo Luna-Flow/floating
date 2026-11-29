@@ -17,7 +17,7 @@ fn gap_value(
 // source: expected values derived by hand from the definition of addition at 34 digits (GDA 1.70, Arithmetic
 //   operations, add): an operand 2.2E+9 orders of magnitude smaller only decides the sticky digit, so the
 //   sum is the larger operand, and the negated cases follow by sign.
-// shares: nothing
+// shares: gap_value (Decimal::make, builds the operands), equality, neg and digits10 (compare and read the results); the plain + and - are the code under test
 test "issue 446: plain add and sub with an exponent gap above 2^31 - 1 do not panic" {
   let a = gap_value(1N, 1_100_000_000, 34)
   let b = gap_value(1N, -1_100_000_000, 34)
