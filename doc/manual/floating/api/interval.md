@@ -1352,7 +1352,7 @@ pub fn Interval::try_log1p(Self) -> Result[Self, @arithmetic.ArithmeticError]
 When the interval reaches the domain boundary ($\underline{x} \le 0$, or
 $\underline{x} \le -1$ for `log1p`) the lower bound is $-\infty$; when it
 lies entirely outside the domain ($\overline{x} \le 0$, or
-$\overline{x} < -1$ for `log1p`) the result is Empty. `log10`
+$\overline{x} \le -1$ for `log1p`) the result is Empty. `log10`
 returns exact integers at bounds $10^k$ that are numbers of the precision ($k \le 22$ at 53 bits). The fallback of
 the total forms is Entire (a bound at or below the domain boundary is
 decided before the kernel runs and is not a failure).

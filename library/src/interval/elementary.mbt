@@ -314,7 +314,7 @@ pub fn Interval::try_log1p(
     return Ok(self)
   }
   let minus_one = @binary.Binary::from_int(-1, precision=self.precision_)
-  if self.hi_.compare(minus_one) < 0 {
+  if self.hi_.compare(minus_one) <= 0 {
     return Ok(empty_interval(self.precision_))
   }
   let downward = @binary.BinaryContext::new(

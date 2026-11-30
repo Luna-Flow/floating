@@ -20136,8 +20136,8 @@ msgid "These return enclosures of $\\ln \\xi$, $\\log_2 \\xi$, $\\log_{10} \\xi$
 msgstr "这些函数分别在其定义域 $(0, \\infty)$ 和 $(-1, \\infty)$ 上返回 $\\ln \\xi$、$\\log_2 \\xi$、$\\log_{10} \\xi$ 和 $\\ln(1 + \\xi)$ 的包络。"
 
 #: manual/floating/api/interval.md:1352
-msgid "When the interval reaches the domain boundary ($\\underline{x} \\le 0$, or $\\underline{x} \\le -1$ for `log1p`) the lower bound is $-\\infty$; when it lies entirely outside the domain ($\\overline{x} \\le 0$, or $\\overline{x} < -1$ for `log1p`) the result is Empty. `log10` returns exact integers at bounds $10^k$ that are numbers of the precision ($k \\le 22$ at 53 bits). The fallback of the total forms is Entire (a bound at or below the domain boundary is decided before the kernel runs and is not a failure)."
-msgstr "当区间到达定义域边界（$\\underline{x} \\le 0$，对 `log1p` 为 $\\underline{x} \\le -1$）时，下界为 $-\\infty$；当区间完全位于定义域之外（$\\overline{x} \\le 0$，对 `log1p` 为 $\\overline{x} < -1$）时，结果为 Empty。`log10` 在是该精度下的数的界 $10^k$ 处返回精确整数（53 位下 $k \\le 22$）。全函数形式的回退为 Entire（界位于定义域边界或其外在内核运行之前就已判定，不算失败）。"
+msgid "When the interval reaches the domain boundary ($\\underline{x} \\le 0$, or $\\underline{x} \\le -1$ for `log1p`) the lower bound is $-\\infty$; when it lies entirely outside the domain ($\\overline{x} \\le 0$, or $\\overline{x} \\le -1$ for `log1p`) the result is Empty. `log10` returns exact integers at bounds $10^k$ that are numbers of the precision ($k \\le 22$ at 53 bits). The fallback of the total forms is Entire (a bound at or below the domain boundary is decided before the kernel runs and is not a failure)."
+msgstr "当区间到达定义域边界（$\\underline{x} \\le 0$，对 `log1p` 为 $\\underline{x} \\le -1$）时，下界为 $-\\infty$；当区间完全位于定义域之外（$\\overline{x} \\le 0$，对 `log1p` 为 $\\overline{x} \\le -1$）时，结果为 Empty。`log10` 在是该精度下的数的界 $10^k$ 处返回精确整数（53 位下 $k \\le 22$）。全函数形式的回退为 Entire（界位于定义域边界或其外在内核运行之前就已判定，不算失败）。"
 
 #: manual/floating/api/interval.md:1378
 msgid "`Interval::pow` and `Interval::try_pow`"
