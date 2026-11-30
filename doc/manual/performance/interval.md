@@ -31,7 +31,7 @@ just bench all --target native
 ```
 
 Artifacts are comparable only under the conditions on the
-[performance index](index.md#method), which also says that normal benchmark
+[performance index](index.md#measurement-method), which also says that normal benchmark
 tests skip timing.
 
 ## Semantic gate
