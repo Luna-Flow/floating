@@ -9661,7 +9661,7 @@ msgid "Quick start"
 msgstr ""
 
 #: manual/floating-tools/tutorial/bench.md:19
-msgid "To use the reduction functions in your own module, import the package in `moon.pkg`. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or, once the tools module is published, run `moon add Luna-Flow/floating-tools@0.12.0`."
+msgid "To use the reduction functions in your own module, import the package in `moon.pkg`. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`."
 msgstr ""
 
 #: manual/floating-tools/tutorial/bench.md:28
@@ -10644,7 +10644,7 @@ msgid "From MoonBit code"
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/gda_expr_cli.md:47
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or, once the tools module is published, run `moon add Luna-Flow/floating-tools@0.11.0`. Import it and pass the argument vector, program name first:"
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`. Import it and pass the argument vector, program name first:"
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/gda_expr_cli.md:67
@@ -10762,7 +10762,7 @@ msgid "With no path the runner executes `testdata/interval/smoke.itl` and prints
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:33
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or, once the tools module is published, run `moon add Luna-Flow/floating-tools@0.11.0`. Import `\"Luna-Flow/floating-tools/cli/itl_expr_cli\"` in `moon.pkg` and call `run` with the argument vector, program name first:"
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`. Import `\"Luna-Flow/floating-tools/cli/itl_expr_cli\"` in `moon.pkg` and call `run` with the argument vector, program name first:"
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:49
@@ -10855,7 +10855,7 @@ msgid "run all binary corpora"
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:34
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or, once the tools module is published, run `moon add Luna-Flow/floating-tools@0.11.0`. Import `\"Luna-Flow/floating-tools/cli/mpfr_expr_cli\"` in `moon.pkg` and call `run`:"
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`. Import `\"Luna-Flow/floating-tools/cli/mpfr_expr_cli\"` in `moon.pkg` and call `run`:"
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:51
@@ -10944,7 +10944,7 @@ msgid "Generate vectors with TestFloat's `testfloat_gen` and run them. `just con
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:45
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or, once the tools module is published, run `moon add Luna-Flow/floating-tools@0.11.0`. Import `\"Luna-Flow/floating-tools/cli/testfloat_expr_cli\"` in `moon.pkg` and call `run` with the same arguments:"
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`. Import `\"Luna-Flow/floating-tools/cli/testfloat_expr_cli\"` in `moon.pkg` and call `run` with the same arguments:"
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:64
@@ -11535,7 +11535,7 @@ msgstr ""
 #: manual/floating-tools/tutorial/frontend/testfloat_expr.md:23
 #: manual/floating-tools/tutorial/numeric_expr.md:21
 #: manual/floating-tools/tutorial/semantic.md:24
-msgid "The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or, once the tools module is published, run `moon add Luna-Flow/floating-tools@0.11.0`."
+msgid "The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`."
 msgstr ""
 
 #: manual/floating-tools/tutorial/frontend/gda_expr.md:24

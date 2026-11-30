@@ -18,7 +18,7 @@ conformance frontend `frontend/gda_expr` uses to run `.decTest` corpora.
 
 ## Quick start
 
-The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or, once the tools module is published, run `moon add Luna-Flow/floating-tools@0.11.0`.
+The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`.
 
 Add the package to `moon.pkg`:
 

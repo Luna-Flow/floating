@@ -42,7 +42,7 @@ failed cases: 0
 
 ### From MoonBit code
 
-The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or, once the tools module is published, run `moon add Luna-Flow/floating-tools@0.11.0`. Import
+The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`. Import
 `"Luna-Flow/floating-tools/cli/testfloat_expr_cli"` in `moon.pkg` and call `run`
 with the same arguments:
 
