@@ -70,7 +70,7 @@ class RegistryTest(unittest.TestCase):
 
     def test_every_problem_is_named_with_its_id(self) -> None:
         for change, text in (
-            ({"concern": "vibes"}, "concern"), ({"file": "library/src/x.mbt"}, "tools/*.py"), ({"file": "tools/../x.py"}, "tools/*.py"),
+            ({"concern": "vibes"}, "concern"), ({"file": "library/src/x.mbt"}, "tools/*.py"), ({"file": "library/src/x.py"}, "tools/*.py"), ({"file": "tools/x.txt"}, "tools/*.py"), ({"file": "tools/../x.py"}, "tools/*.py"),
             ({"replacement": 'if exit_status != 0:'}, "equals the site"), ({"killers": []}, "killers"), ({"killers": ["nodots"]}, "killers"),
             ({"description": ""}, "invalid fields"), ({"extra": 1}, "unknown fields"),
         ):
@@ -181,6 +181,10 @@ class RunTest(unittest.TestCase):
         first, second = self.run_one(raw(), raw(id="v-2", site='return "pass" if passed else "none"', replacement='return "pass"', killers=["toy_test.ToyTest.test_a_pass_needs_tests"]))
         self.assertEqual((first["status"], second["status"]), ("KILLED", "KILLED"))
         self.assertEqual((self.toy.tools / "toy.py").read_text(), TOY)
+
+    def test_two_mutants_of_the_same_site_both_find_the_original_text(self) -> None:
+        first, second = self.run_one(raw(), raw(id="v-2", replacement="if exit_status == 0:"))
+        self.assertEqual((first["status"], second["status"]), ("KILLED", "KILLED"))  # the site would be gone if the first had not been undone
 
     def test_an_equivalent_mutant_that_is_killed_is_a_contradiction(self) -> None:
         held, contradicted = self.run_one(
