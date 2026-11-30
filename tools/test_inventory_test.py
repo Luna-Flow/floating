@@ -181,6 +181,18 @@ class InventoryTest(unittest.TestCase):
         self.assertTrue(signals["roundtrip_on_one_line"])
         self.assertEqual(2, signals["body_lines"])
 
+    def test_continuation_lines_of_other_keys_survive_with_and_without_an_obligation(self) -> None:
+        for obligation in (["// obligation: rounding"], []):
+            comment = ["// oracle: A", "// source: first half", "// second half", "// shares: x", "// and y"] + obligation
+            rest, kind = inv.split_obligation(comment)
+            self.assertEqual(comment[:5], rest)
+            values = oracles.parse_keys(rest)
+            self.assertEqual("first half second half", values["source"])
+            self.assertEqual("x and y", values["shares"])
+            self.assertEqual("rounding" if obligation else "unknown", kind)
+        rest, kind = inv.split_obligation(["// source: s", "// obligation: k", "// more", "// shares: z", "// zz"])
+        self.assertEqual((["// source: s", "// shares: z", "// zz"], "k more"), (rest, kind))
+
     def test_a_parse_and_a_format_on_different_lines_is_not_a_round_trip(self) -> None:
         text = 'test "p" {\n  let x = Decimal::from_string("1").unwrap()\n  assert_eq(x.to_string(), "1")\n}\n'
         _, records, _ = self.scan({"library/src/p/a_wbtest.mbt": text})
