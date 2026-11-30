@@ -924,7 +924,7 @@ def main(argv: list[str] | None = None) -> int:
     except incremental.SystemDefect as error:
         print(f"INCREMENTAL SYSTEM DEFECT (not a verification failure): {error}", file=sys.stderr)
         return incremental.EXIT_DEFECT
-    except (OSError, ValueError, RuntimeError, KeyError, json.JSONDecodeError) as error:
+    except (OSError, ValueError, RuntimeError, KeyError) as error:  # JSONDecodeError is a ValueError
         print(f"binary interpreter runner failed: {error}", file=sys.stderr)
         return 2
 
