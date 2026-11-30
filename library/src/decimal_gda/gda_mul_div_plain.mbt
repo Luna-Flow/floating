@@ -25,8 +25,8 @@
 // flags do not depend on the number of guard digits beyond `p + 2`.
 
 ///|
-fn gda_plain_context_ok(ctx : GdaContext) -> Bool {
-  ctx.extended_ && ctx.precision_ >= 1 && !ctx.clamp_
+fn gda_plain_context_ok(ctx : GdaContext, subset~ : Bool = false) -> Bool {
+  (ctx.extended_ || subset) && ctx.precision_ >= 1 && !ctx.clamp_
 }
 
 ///|
@@ -71,8 +71,9 @@ fn gda_mul_plain(
   lhs : Decimal,
   rhs : Decimal,
   ctx : GdaContext,
+  subset~ : Bool = false,
 ) -> GdaOutcome[Decimal]? {
-  guard gda_plain_context_ok(ctx) &&
+  guard gda_plain_context_ok(ctx, subset~) &&
     lhs.class == FpClass::Finite &&
     rhs.class == FpClass::Finite &&
     !lhs.coefficient.is_zero() &&
