@@ -49,51 +49,47 @@ fn binary_sin_cos_fixed_series(
   guard fractional + exponent >= 0 else { return None }
   let x_fixed = coefficient.shift_left(fractional + exponent)
   let square = x_fixed.mul(x_fixed).shift_right(fractional)
-  let stop = Coeff::one().shift_left(4)
-  let mut term = if cosine {
-    Coeff::one().shift_left(fractional)
-  } else {
-    x_fixed
-  }
-  let mut positive_sum = term
-  let mut negative_sum = Coeff::zero()
-  let mut index = 0
-  while index < 10000 {
-    index += 1
-    let k = index.to_uint64()
-    let divisor = if cosine {
-      (2UL * k - 1UL) * (2UL * k)
-    } else {
-      2UL * k * (2UL * k + 1UL)
-    }
-    term = term.mul(square).shift_right(fractional)
-    term = term.div_rem_checked(Coeff::from_uint64(divisor)).unwrap().0
-    if term.compare(stop) < 0 {
-      let slack = Coeff::from_uint64((4 * index + 24).to_uint64())
-      let signed_sum = positive_sum.sub_checked(negative_sum).unwrap()
-      let lower = Binary::make_coeff(
-        signed_sum.sub_checked(slack).unwrap(),
-        -fractional,
-        work_precision,
-        mode=BinaryRoundingMode::RoundTowardNegative,
-      )
-      let upper = Binary::make_coeff(
-        signed_sum.add(slack),
-        -fractional,
-        work_precision,
-        mode=BinaryRoundingMode::RoundTowardPositive,
-      )
-      return if cosine || !value.is_sign_minus() {
-        Some((lower, upper))
+  guard fixed_series_run(
+      if cosine {
+        Coeff::one().shift_left(fractional)
       } else {
-        Some((upper.neg(), lower.neg()))
-      }
-    }
-    if index % 2 == 1 {
-      negative_sum = negative_sum.add(term)
-    } else {
-      positive_sum = positive_sum.add(term)
-    }
+        x_fixed
+      },
+      square,
+      fractional,
+      2,
+      4,
+      false,
+      10000,
+      fn(index) {
+        let k = index.to_uint64()
+        if cosine {
+          (2UL * k - 1UL) * (2UL * k)
+        } else {
+          2UL * k * (2UL * k + 1UL)
+        }
+      },
+    )
+    is Some({ sums, index, .. }) else {
+    return None
   }
-  None
+  let slack = Coeff::from_uint64((4 * index + 24).to_uint64())
+  let signed_sum = sums[0].sub_checked(sums[1]).unwrap()
+  let lower = Binary::make_coeff(
+    signed_sum.sub_checked(slack).unwrap(),
+    -fractional,
+    work_precision,
+    mode=BinaryRoundingMode::RoundTowardNegative,
+  )
+  let upper = Binary::make_coeff(
+    signed_sum.add(slack),
+    -fractional,
+    work_precision,
+    mode=BinaryRoundingMode::RoundTowardPositive,
+  )
+  if cosine || !value.is_sign_minus() {
+    Some((lower, upper))
+  } else {
+    Some((upper.neg(), lower.neg()))
+  }
 }

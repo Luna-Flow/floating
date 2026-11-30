@@ -48,7 +48,7 @@ priv struct BurstRotation {
 /// series of `exp(i y)`. With `t_0 = 2^f`, `t_i = floor(floor(t_{i-1} N / 2^s) / i)`
 /// (no second floor for `i = 1`), the cosine series sums the even terms with
 /// signs `+ - + ...` and the sine series the odd ones with signs `+ - + ...`.
-/// As for `exp` (`fixed_series_step`), `t_i <= tau_i`, the deficit is below 3, and the first omitted
+/// As for `exp` (`fixed_exp_series`), `t_i <= tau_i`, the deficit is below 3, and the first omitted
 /// term of each of the two alternating series, which decrease in size, is at
 /// most `tau_n < t_n + 3`; so each sum is within `3n + t_n + 3` of its value.
 fn burst_trig_fixed_stage(
@@ -57,36 +57,30 @@ fn burst_trig_fixed_stage(
   f : Int32,
   mutation : BurstTrigMutation,
 ) -> BurstRotation? {
-  let stop = Coeff::one().shift_left(8)
-  let mut term = Coeff::one().shift_left(f)
-  let mut cos_positive = term
-  let mut cos_negative = Coeff::zero()
-  let mut sin_positive = Coeff::zero()
-  let mut sin_negative = Coeff::zero()
-  let mut index = 0
-  while index < 20000 {
-    index += 1
-    term = fixed_series_step(term, numerator, s, index)
-    match index % 4 {
-      0 => cos_positive = cos_positive.add(term)
-      1 => sin_positive = sin_positive.add(term)
-      2 => cos_negative = cos_negative.add(term)
-      _ => sin_negative = sin_negative.add(term)
-    }
-    if term.compare(stop) < 0 {
-      guard cos_positive.sub_checked(cos_negative) is Ok(cos_sum) &&
-        sin_positive.sub_checked(sin_negative) is Ok(sin_sum) else {
-        return None
-      }
-      let radius = term.add(Coeff::from_uint64((3 * index + 3).to_uint64()))
-      let bias = burst_trig_bias(mutation)
-      return Some({
-        cos: { mid: cos_sum.add(bias), rad: radius, },
-        sin: { mid: sin_sum.add(bias), rad: radius, },
-      })
-    }
+  guard fixed_series_run(
+      Coeff::one().shift_left(f),
+      numerator,
+      s,
+      4,
+      8,
+      true,
+      20000,
+      fn(index) { index.to_uint64() },
+    )
+    is Some({ sums, term, index, }) else {
+    return None
   }
-  None
+  // sums[0], sums[1], sums[2], sums[3]: cos+, sin+, cos-, sin-
+  guard sums[0].sub_checked(sums[2]) is Ok(cos_sum) &&
+    sums[1].sub_checked(sums[3]) is Ok(sin_sum) else {
+    return None
+  }
+  let radius = term.add(Coeff::from_uint64((3 * index + 3).to_uint64()))
+  let bias = burst_trig_bias(mutation)
+  Some({
+    cos: { mid: cos_sum.add(bias), rad: radius, },
+    sin: { mid: sin_sum.add(bias), rad: radius, },
+  })
 }
 
 ///|

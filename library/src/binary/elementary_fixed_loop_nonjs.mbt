@@ -7,8 +7,9 @@
 /// The state lives in five limb arrays allocated once (`power`, `multiplier` =
 /// `Q`, `scratch` for the product, `quotient`, `sum`), so a term allocates
 /// nothing. Every integer is the one the `Coeff` form computes: the product is
-/// the exact product by the limb rows (`bin_limbs_mul_1`, `bin_limbs_addmul_1`),
-/// `P` is its floor shifted right by `F` (one copy pass, `F = 64 whole + part`),
+/// the exact product (`bin_limbs_product`),
+/// `P` is its floor shifted right by `F` (one copy pass, `F = 64 whole + part`;
+/// both in `fixed_limbs_mul_shift`),
 /// and `T` is the floor of `P` by the odd divisor `2k + 1`. That divisor is at
 /// most 20001 (the loop stops at 10000 terms), below `2^15`, so the running
 /// remainder times `2^32` plus a half limb stays below `2^47`: a limb divides by
@@ -44,43 +45,10 @@ fn binary_ln_artanh_loop(
     if multiplier_limbs == 0 || product_limbs <= whole {
       return Some((bin_coeff_from_words(sum, limbs + 1), index))
     }
-    scratch.unsafe_set(
-      length,
-      bin_limbs_mul_1(scratch, 0, power, 0, length, multiplier.unsafe_get(0)),
-    )
-    for j in 1..<multiplier_limbs {
-      scratch.unsafe_set(
-        length + j,
-        bin_limbs_addmul_1(
-          scratch,
-          j,
-          power,
-          0,
-          length,
-          multiplier.unsafe_get(j),
-        ),
-      )
-    }
     // The floor lies below the old P, so it fits in `length` limbs.
-    let available = product_limbs - whole
-    for i in 0..<length {
-      let limb = if i >= available {
-        0UL
-      } else if part == 0 {
-        scratch.unsafe_get(whole + i)
-      } else {
-        let high = if whole + i + 1 < product_limbs {
-          scratch.unsafe_get(whole + i + 1)
-        } else {
-          0UL
-        }
-        (scratch.unsafe_get(whole + i) >> part) | (high << (64 - part))
-      }
-      power.unsafe_set(i, limb)
-    }
-    while length > 0 && power.unsafe_get(length - 1) == 0UL {
-      length -= 1
-    }
+    length = fixed_limbs_mul_shift(
+      power, length, multiplier, multiplier_limbs, scratch, whole, part,
+    )
     if length == 0 || (length == 1 && power.unsafe_get(0) < 64UL) {
       return Some((bin_coeff_from_words(sum, limbs + 1), index))
     }
