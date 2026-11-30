@@ -846,8 +846,10 @@ working precision, at most 1,000,000,000 bits, and the trigonometric work limit 
 refuses an argument that would need more. In either mode the loop also stops
 when the next working precision would pass the largest `Int32` (2,147,483,647
 bits): `Some(n)` then allows fewer than `n` steps, the failure reports the last
-representable working precision, and no precision is attempted twice. Only a limit
-or a start precision of hundreds of millions of bits reaches this. The default
+representable working precision, and no precision is attempted twice. A counted
+limit of about 44 steps or more reaches this stop from any start, and so does the
+default `Some(12)` from a start of about 2^24 bits (16,777,216); the time and
+memory such working precisions cost is a separate matter. The default
 changes no result.
 The field takes part in `==`: two contexts that differ only in the limit are
 different.
