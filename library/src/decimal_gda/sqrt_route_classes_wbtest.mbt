@@ -2,6 +2,10 @@
 // oracle: A
 // source: CPython 3 `decimal` (libmpdec) `Context(prec, Emin, Emax, rounding=ROUND_HALF_EVEN).sqrt(Decimal(text))`, value and flags, generated once;
 //   the rows for P and X3 with precision 8 and 9 are also the examples of GDA 1.70 square-root (page 40)
+// how the rows were made: for each row (name, text, precision, e_min, e_max) run
+//   c = decimal.Context(prec=precision, Emin=e_min, Emax=e_max, rounding=decimal.ROUND_HALF_EVEN, clamp=0, traps=[])
+//   r = c.sqrt(decimal.Decimal(text));  flags = sorted(k.__name__ for k, v in c.flags.items() if v)
+// and write str(r) and the flags into the row
 // (CPython prints NaN and Infinity where this library prints nan and inf)
 // shares: Decimal::from_string and to_string (reading the operand, printing the result), GdaContext::new
 // One row per partition class of `.tmp/plan-0.12/route-review/graph/decimal_gda-sqrt.md` (S1 to S4 special values, Z zero, T tiny, P plain, X1 to X3 squares, N1 to N4 non-squares), through the public `sqrt`.
