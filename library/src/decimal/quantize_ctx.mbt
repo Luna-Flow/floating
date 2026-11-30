@@ -51,8 +51,7 @@ pub fn Decimal::remainder_ctx(
   // remainder is the zero itself (IEEE 754-2019 5.3.1): the early branch skips
   // the general route, which scales the divisor by 10^(Q(y) - Q(x)) and so
   // costs time and memory in proportion to the exponent of the divisor.
-  if (self.class == FpClass::Finite && self.coefficient.is_zero()) ||
-    finite_nearest_integer_quotient_is_zero(self, other) {
+  if finite_nearest_integer_quotient_is_zero(self, other) {
     let (value, flags) = zero_quotient_remainder_result(self, other, ctx)
     return (value, quotient_flags.combine(flags))
   }

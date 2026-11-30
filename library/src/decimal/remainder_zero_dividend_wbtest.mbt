@@ -90,7 +90,7 @@ test "remainder of a zero dividend by a divisor of huge exponent" {
 
 ///|
 // oracle: A
-// source: written out from IEEE Std 754-2019 5.3.1 (the remainder of a zero is that zero with the sign of x and the preferred exponent min(Q(x), Q(y))) and 3.3 (a format with p digits and emax has exponents from emin - p + 1 to emax - p + 1): at p = 9 and emax = 1 (emin = 0) the exponents run from -8 to -7, so 0E+5 rem 1E+1999999998 is 0E-7 and -0 rem 1E-10 is -0E-8; at p = 1 and emax = 1 they run from 0 to 1
+// source: written out from IEEE Std 754-2019 5.3.1 (the remainder of a zero is that zero with the sign of x and the preferred exponent min(Q(x), Q(y))) 3.3 and 5.1 (the member of the cohort closest to the preferred exponent is used; a format with p digits and emax has exponents from emin - p + 1 to emax - p + 1): at p = 9 and emax = 1 (emin = 0) the exponents run from -8 to -7, so 0E+5 rem 1E+1999999998 is 0E-7 and -0 rem 1E-10 is -0E-8; at p = 1 and emax = 1 they run from 0 to 1
 // shares: Decimal::from_string reads the operands; remainder_ctx is the code under test; DecimalContext::new builds the context; to_string and the flags equality read the result
 test "remainder of a zero dividend clamps the exponent of the zero" {
   let wide = DecimalContext::new(precision=9, e_max=1)
@@ -122,7 +122,7 @@ test "remainder of a zero dividend clamps the exponent of the zero" {
 
 ///|
 // oracle: A
-// source: written out from IEEE Std 754-2019 5.3.1 and 6.2 (a quiet NaN operand gives a quiet NaN without a flag, a signaling NaN gives a quiet NaN and invalid, an infinite dividend gives invalid, remainder(x, inf) is x for finite x): 0 rem Inf is 0, NaN rem 1E+1999999998 is NaN, sNaN rem it is NaN with invalid, Inf rem it is NaN with invalid
+// source: written out from IEEE Std 754-2019 5.3.1, 6.2 and 7.2 f) (a quiet NaN operand gives a quiet NaN without a flag, 6.2; a signaling NaN gives a quiet NaN and invalid, 6.2; an infinite dividend gives invalid, 7.2 f); remainder(x, inf) is x for finite x, 5.3.1): 0 rem Inf is 0, NaN rem 1E+1999999998 is NaN, sNaN rem it is NaN with invalid, Inf rem it is NaN with invalid
 // shares: Decimal::from_string reads the operands; remainder_ctx is the code under test; DecimalContext::decimal32 builds the context; to_string and the flag reads show the result
 test "remainder keeps the special value rules over a divisor of huge exponent" {
   let context = DecimalContext::decimal32()
@@ -147,4 +147,59 @@ test "remainder keeps the special value rules over a divisor of huge exponent" {
     .remainder_ctx(Decimal::from_string("Inf").unwrap(), context)
   assert_eq(r.to_string(), "0")
   assert_true(flags == DecimalFlags::new())
+}
+
+///|
+/// The route test: whatever the exponents, a zero dividend takes the early
+/// branch, which never scales the divisor. The native gate cannot time the
+/// bug, so it pins the predicate that decides the branch.
+
+///|
+// oracle: A
+// source: written out from IEEE Std 754-2019 5.3.1 (remainder: r = x - y * n, n the integer nearest x / y): a zero x gives n = 0 whatever y, so the quotient is zero for every zero dividend (both signs, any exponent) over every finite nonzero divisor, with no scaling of y; for a nonzero x the nearest integer quotient is zero exactly when 2|x| <= |y| (1 over 7, 5 over 10, 1E-5 over 1E+5 are zero; 6 over 10, 7 over 1, 1E+5 over 1 are not); a zero divisor is not decided here (the caller returns invalid before)
+// shares: Decimal::from_string reads the operands; finite_nearest_integer_quotient_is_zero is the code under test
+test "the early branch of remainder covers every zero dividend" {
+  let dividends = [
+    "0", "-0", "0E+1", "-0E+5", "0E-5", "0E+90", "0E-90", "0E+1999999998", "-0E-1999999998",
+  ]
+  let divisors = [
+    "1", "-1", "7", "-12345", "5E-1", "1E-10", "1E+10", "1E+300000000", "-7E+999999999",
+    "1E+1999999998", "-1E-1999999998",
+  ]
+  for xs in dividends {
+    for ys in divisors {
+      let x = Decimal::from_string(xs).unwrap()
+      let y = Decimal::from_string(ys).unwrap()
+      assert_true(finite_nearest_integer_quotient_is_zero(x, y))
+    }
+  }
+  let pairs = [
+    ("1", "7", true),
+    ("5", "10", true),
+    ("1E-5", "1E+5", true),
+    ("-1", "7E+1999999998", true),
+    ("6", "10", false),
+    ("7", "1", false),
+    ("1E+5", "1", false),
+    ("12345", "-7E-3", false),
+  ]
+  for entry in pairs {
+    let (xs, ys, zero) = entry
+    let x = Decimal::from_string(xs).unwrap()
+    let y = Decimal::from_string(ys).unwrap()
+    assert_eq(finite_nearest_integer_quotient_is_zero(x, y), zero)
+  }
+  let zero_divisor = Decimal::from_string("0").unwrap()
+  assert_false(
+    finite_nearest_integer_quotient_is_zero(
+      Decimal::from_string("0").unwrap(),
+      zero_divisor,
+    ),
+  )
+  assert_false(
+    finite_nearest_integer_quotient_is_zero(
+      Decimal::from_string("7").unwrap(),
+      zero_divisor,
+    ),
+  )
 }
