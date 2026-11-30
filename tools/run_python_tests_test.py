@@ -202,7 +202,7 @@ class ShardedRunTests(unittest.TestCase):
             self.module(name, "    def test_ok(self):\n        pass\n")
         self.assertEqual(
             runner.test_modules(self.root / "tools"),
-            ["kernel_oracle_test", "interval_literal_oracle_test", "aaa_test", "zzz_test"],
+            ["interval_literal_oracle_test", "kernel_oracle_test", "aaa_test", "zzz_test"],
         )
 
 
