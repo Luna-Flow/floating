@@ -4134,7 +4134,7 @@ msgstr ""
 #: manual/floating-tools/api/internal/runner_cli.md:209
 #: manual/floating-tools/api/numeric_expr.md:342
 #: manual/floating-tools/api/semantic.md:382
-#: manual/floating/api/binary.md:2701
+#: manual/floating/api/binary.md:2712
 #: manual/floating/api/binary_checked.md:844
 #: manual/floating/api/decimal.md:2502
 #: manual/floating/api/decimal_checked.md:419
@@ -4673,7 +4673,7 @@ msgstr ""
 
 #: manual/floating-tools/api/cli/mpfr_expr_cli.md:47
 #: manual/floating-tools/design/frontend/mpfr_expr.md:49
-#: manual/floating/api/binary.md:1535
+#: manual/floating/api/binary.md:1546
 #: manual/floating/api/decimal.md:471
 #: manual/floating/design/binary.md:108
 #: manual/floating/design/decimal.md:88
@@ -5292,7 +5292,7 @@ msgstr ""
 #: manual/floating-tools/api/internal/conformance.md:301
 #: manual/floating-tools/api/numeric_expr.md:301
 #: manual/floating-tools/api/semantic.md:345
-#: manual/floating/api/binary.md:2490
+#: manual/floating/api/binary.md:2501
 #: manual/floating/api/binary_checked.md:824
 #: manual/floating/api/decimal.md:2306
 #: manual/floating/api/decimal_gda.md:1755
@@ -5666,7 +5666,7 @@ msgid "These methods return the name given to the parser and the number of rows.
 msgstr ""
 
 #: manual/floating-tools/api/frontend/mpfr_expr.md:158
-#: manual/floating/api/binary.md:1672
+#: manual/floating/api/binary.md:1683
 #: manual/floating/api/binary_checked.md:494
 #: manual/floating/api/decimal.md:1577
 #: manual/floating/api/interval.md:1265
@@ -13560,7 +13560,7 @@ msgid "signaling NaN"
 msgstr ""
 
 #: manual/floating/api/binary.md:432
-#: manual/floating/api/binary.md:2042
+#: manual/floating/api/binary.md:2053
 msgid "quiet NaN"
 msgstr ""
 
@@ -14128,685 +14128,689 @@ msgstr ""
 msgid "The output is `[-]d.ddd…e±x` with exactly `digits` significant digits (at least 1), correctly rounded in the context's rounding direction; `inexact` is raised when nonzero digits were dropped. Only the rounding direction of the context is used. Zero prints as `0.00…e+0` with its sign, infinities as `inf`/`-inf`, NaNs as `nan`/`snan` with their sign. The text parses back with `from_string_ctx`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1427
+#: manual/floating/api/binary.md:1425
+msgid "Every finite value has a terminating decimal expansion. When it has at most `digits` digits the result is those digits followed by zeros up to `digits`: the zeros are written directly, so the time is that of the expansion and the padding costs only its length. `digits` has no limit; the text of `digits` characters and the working numbers are allocated by the caller's request, and a request that does not fit in memory fails as an allocation failure does. The work precision and the power of ten of the rounding step are computed in `Int64` and stop at 2,147,483,647 where `Int32` cannot hold them. (Where the expansion is wider than $2^{20}$ bits the `inexact` flag is raised for an exact result, as before; [#938](https://github.com/Luna-Flow/floating/issues/938).)"
+msgstr ""
+
+#: manual/floating/api/binary.md:1438
 msgid "Formats the shortest decimal that reads back as the same value."
 msgstr ""
 
-#: manual/floating/api/binary.md:1434
+#: manual/floating/api/binary.md:1445
 msgid "`to_shortest_string_ctx(x, ctx)` returns the decimal with the fewest significant digits that `from_string_ctx(_, ctx)` maps back to $x$ under round-to-nearest-even (the context's own rounding direction is ignored). When two candidates of that length read back, the nearer one is chosen, then the one with an even last digit. The layout follows ECMAScript `Number#toString`: positional notation for decimal exponents in $[-6, 21)$, otherwise `d.ddde±x`; unlike ECMAScript, $-0$ prints as `-0`. For binary64 values in `BinaryContext::binary64()` the result equals the host `Double` formatter. `to_shortest_string()` uses `BinaryContext::new(precision=precision())`, so it is the shortest string that `from_string(text, precision=x.precision())` maps back to `x`. An operand that is not representable in the context is first rounded into it (`apply_ctx`, in the rounding direction of the context, with the overflow and underflow of the context), and the result is the shortest string of that rounded value: `inf` or `-inf` on overflow, `0` or `-0` when the value rounds to zero (the smallest subnormal for a direction that rounds away from zero), and the largest finite value on overflow for a direction that rounds toward zero. A value of the format prints as itself. The second component is the flags of that rounding (`inexact`, `overflow`, `underflow`); it is empty for a value of the format, a quiet NaN or an infinity; a signaling NaN is quieted with `invalid_operation`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1455
+#: manual/floating/api/binary.md:1466
 msgid "Read and write the exact value with a hexadecimal coefficient."
 msgstr ""
 
-#: manual/floating/api/binary.md:1463
+#: manual/floating/api/binary.md:1474
 msgid "The syntax is the IEEE 754-2019 5.12.3 hexSequence: an optional sign, `0x` or `0X`, hexadecimal digits with at most one point (`1.8`, `.8` or `1.`), and a required `p` or `P` exponent with an optional sign and decimal digits. The value is the hexadecimal significand times $2^{\\text{exponent}}$, so `0x3p-1` and `0x1.8p0` are both $1.5$. `from_hex(s, p)` rounds once to precision `p` with nearest-even and reports no flags; a `p` outside `1..=binary_precision_max` is an `Err`. `from_hex_ctx(s, context)` is the 5.12.3 conversion: it rounds the exact result once under the rounding direction, precision, exponent range and tininess rule of `context` and returns the `inexact`, `underflow` and `overflow` flags, like `from_string_ctx`. An exponent field of any length is a valid text: it is read with saturation at $2^{60}$, as the decimal reader does, so an exponent outside the 32-bit range overflows or underflows there (the result of the context with its flags, in every rounding direction) instead of being a parse error, and a zero significand is the zero of the sign for any exponent. `from_hex`, which stores the exact value, reports an exponent outside the 32-bit range as a parse error (a zero significand is still a zero). Both accept `inf`, `infinity`, `nan` and `snan` in any case with an optional sign (5.12.1); `snan` gives a signaling NaN. Surrounding whitespace is trimmed; any other text is a `parse_error`. `to_hex` prints the stored coefficient in lower case, `0x0p0` or `-0x0p0` for a zero, and `nan`/`inf` with a sign."
 msgstr ""
 
-#: manual/floating/api/binary.md:1505
+#: manual/floating/api/binary.md:1516
 #: manual/floating/api/decimal_gda.md:1635
 #: manual/floating/design/decimal.md:751
 #: manual/floating/tutorial/decimal_gda.md:356
 msgid "Interchange encodings"
 msgstr ""
 
-#: manual/floating/api/binary.md:1509
+#: manual/floating/api/binary.md:1520
 msgid "The four IEEE 754 binary interchange formats."
 msgstr ""
 
-#: manual/floating/api/binary.md:1523
+#: manual/floating/api/binary.md:1534
 msgid "The parameters of a format."
 msgstr ""
 
-#: manual/floating/api/binary.md:1544
+#: manual/floating/api/binary.md:1555
 msgid "Returns the `BinaryContext` of the format."
 msgstr ""
 
-#: manual/floating/api/binary.md:1552
+#: manual/floating/api/binary.md:1563
 msgid "An encoded value: a format and its bit pattern."
 msgstr ""
 
-#: manual/floating/api/binary.md:1561
+#: manual/floating/api/binary.md:1572
 msgid "Equality compares the format and the bits, so two encodings of NaN with different payloads differ and $\\pm 0$ differ."
 msgstr ""
 
-#: manual/floating/api/binary.md:1566
+#: manual/floating/api/binary.md:1577
 msgid "Return the format and the bit pattern of an encoding."
 msgstr ""
 
-#: manual/floating/api/binary.md:1573
+#: manual/floating/api/binary.md:1584
 msgid "`bits()` is the encoding as a natural number below $2^k$, $k$ = `storage_width`: the sign bit is bit $k-1$, the biased exponent field the next $w$ bits and the trailing significand field the low $p-1$ bits."
 msgstr ""
 
-#: manual/floating/api/binary.md:1579
+#: manual/floating/api/binary.md:1590
 msgid "Build or print an encoding."
 msgstr ""
 
-#: manual/floating/api/binary.md:1587
+#: manual/floating/api/binary.md:1598
 msgid "`from_bits` keeps the low `storage_width` bits. `from_hex` needs exactly `storage_width / 4` hexadecimal digits, optionally prefixed with `0x` or `#`, and returns `None` otherwise. `to_hex` prints upper-case digits padded to the full width."
 msgstr ""
 
-#: manual/floating/api/binary.md:1594
+#: manual/floating/api/binary.md:1605
 msgid "Decodes an encoding exactly."
 msgstr ""
 
-#: manual/floating/api/binary.md:1600
+#: manual/floating/api/binary.md:1611
 msgid "The result has the format precision. Normal and subnormal numbers, signed zeros and infinities decode exactly; a NaN keeps its sign and payload (the fraction without the quiet bit), and a signaling NaN stays signaling. No host `Float` or `Double` is involved."
 msgstr ""
 
-#: manual/floating/api/binary.md:1607
+#: manual/floating/api/binary.md:1618
 msgid "Convert a value to a binary interchange format and return it as a `Binary`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1613
+#: manual/floating/api/binary.md:1624
 msgid "The IEEE 754-2019 5.4.2 formatOf-convertFormat operation, with the parameters of `to_interchange` and the value instead of the encoding. A conversion to a wider precision and range is exact and raises nothing; to a narrower one the value is rounded under `rounding` and `tininess` with `inexact`, `underflow` and `overflow`. A signaling NaN gives a quiet NaN and `invalid_operation`, also when the source already has the destination's precision (the canonicalizing conversion). A NaN payload is kept when the destination holds it and truncated to its low bits otherwise (6.2.3), so the result is exactly what decoding `to_interchange` returns. `apply_ctx` and `to_interchange` stay."
 msgstr ""
 
-#: manual/floating/api/binary.md:1641
+#: manual/floating/api/binary.md:1652
 msgid "Round a value into a format and encode it."
 msgstr ""
 
-#: manual/floating/api/binary.md:1648
+#: manual/floating/api/binary.md:1659
 msgid "The two are the same operation: `apply_ctx` with the format's context, then encoding. A signaling NaN is encoded as a quiet NaN with `invalid_operation`, and a payload is truncated to the payload field."
 msgstr ""
 
-#: manual/floating/api/binary.md:1674
+#: manual/floating/api/binary.md:1685
 msgid "Each elementary function has three forms:"
 msgstr ""
 
-#: manual/floating/api/binary.md:1676
+#: manual/floating/api/binary.md:1687
 msgid "`f(x)` rounds to nearest-even at the precision of `x` (the larger precision for two operands) with the implementation exponent range;"
 msgstr ""
 
-#: manual/floating/api/binary.md:1678
+#: manual/floating/api/binary.md:1689
 msgid "`f_ctx(x, ctx)` rounds under `ctx` and returns `(value, flags)`;"
 msgstr ""
 
-#: manual/floating/api/binary.md:1679
+#: manual/floating/api/binary.md:1690
 msgid "`try_f_ctx(x, ctx)` returns the same pair in `Ok`, or an `@lf_arith.ArithmeticError`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1682
+#: manual/floating/api/binary.md:1693
 msgid ""
 "Except `hypot`, `compound`, and `rsqrt` and `rootn` of a small degree ($|n| \\le 12$ at every precision, up to 32 at precisions up to 1,024 bits), which have their own algorithms (see their sections), all three forms run the same certified algorithm. It computes an enclosure $[L, U] \\n"
 "i f(x)$ whose every internal operation is rounded downward for $L$ and upward for $U$, at a working precision $w$ that starts at $p + 64$ bits (or at the operand precision plus 16 when that is larger, for `rootn`, `pow`, the inverse trigonometric and the hyperbolic functions; for `sin`, `cos` and `tan` at the larger of $p + \\max(0, e) + 96$, with $e$ the adjusted exponent of the argument, and the operand precision plus 16; for `sinpi`, `cospi` and `tanpi` at $\\max(p + 96, q + 32)$ for the operand precision $q$). If $L$ and $U$ round to the same value with the same flags, that value is returned; otherwise $w$ grows by $\\max(32, \\lfloor w/2 \\rfloor)$, for at most as many attempts as the refinement limit of the context allows (default 12, `None` for no limit). Because rounding is monotone, a returned value is the correctly rounded result $\\circ(f(x))$, never an uncertified approximation; the [design page](../design/binary.md#certified-elementary-functions) gives the argument for the value and the flags."
 msgstr ""
 
-#: manual/floating/api/binary.md:1695
+#: manual/floating/api/binary.md:1706
 msgid "When the attempts run out, `try_f_ctx` returns a `certification_failure` error whose `CertificationFailureDetail` names the operation, the stage (`RangeReduction` or `TargetRounding`), the reason and the last working precision. An argument outside the real domain of `ln`, `log2`, `log10`, `log1p`, `log2p1`, `log10p1`, `asin`, `acos`, `acosh`, `atanh`, `asinpi` and `acospi`, and an infinite argument of the trigonometric functions (`sin`, `cos`, `tan`, `sinpi`, `cospi`, `tanpi`), is a value of `try_f_ctx`, a NaN with `invalid_operation`, as it is for the plain form, and so is a domain case of `rootn`, `pow`, `powr`, `rsqrt` and `compound`: `try_f_ctx` returns `Err` only for a result that could not be computed. The non-`try` forms turn that `Err` into a quiet NaN with `not_computed`. NaN operands propagate quietly (a signaling NaN raises `invalid_operation`), and poles return a signed infinity with `division_by_zero` (for example $\\ln 0 = -\\infty$, $\\operatorname{atanh}(1) = +\\infty$). Exactly representable results that an enclosure cannot isolate are detected before the loop, for example $\\log_2 2^k = k$, $2^n$ for integral $n$, $10^n$ for integral $n \\ge 0$, dyadic powers such as $16^{3/4} = 8$, exact roots such as $\\operatorname{rootn}(8, -3) = 1/2$, $\\sin(\\pm 0) = \\pm 0$ and $\\operatorname{sinpi}(1/2) = 1$; each function lists its own cases below. They are correctly rounded from their exact result, so their flags are right in every rounding direction."
 msgstr ""
 
-#: manual/floating/api/binary.md:1715
+#: manual/floating/api/binary.md:1726
 msgid "Every result that reaches the loop is not a rounding breakpoint, so an enclosure end that is itself representable (such as $1$ for $e^x$ or $x$ for $\\sin x$ at a tiny $x$) cannot be the result. The functions other than `rootn` and `rsqrt` move such an end just inside the enclosure before rounding it; `pow` does so once its exactness test has excluded a breakpoint. In addition, `sin`, `tan`, `asin`, `sinh`, `tanh`, `asinh` and `atanh` decide an argument with $|x|^3$ below the target spacing at $x$ directly from $|f(x) - x| \\le |x|^3$, and `cos`, `cosh`, `expm1` and `log1p` do the same with $x^2$ (around $1$ for `cos` and `cosh`, around $x$ for the others), before the loop. Tiny arguments are therefore certified in every rounding direction: `sin` of $2^{-6000}$ at 53 bits is $2^{-6000}$ with `inexact`, and $e^{2^{-20000}}$ rounded toward zero is $1$ with `inexact`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1730
+#: manual/floating/api/binary.md:1741
 msgid "The exponential $e^x$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1738
+#: manual/floating/api/binary.md:1749
 msgid "Defined on all of $\\mathbb{R}$: $e^{\\pm 0} = 1$ exactly, $e^{-\\infty} = +0$ and $e^{+\\infty} = +\\infty$. Results certainly beyond the exponent range are decided from certified bounds on $\\log_2 e$ before the main loop, so huge arguments overflow or underflow with the correct flags instead of failing."
 msgstr ""
 
-#: manual/floating/api/binary.md:1745
+#: manual/floating/api/binary.md:1756
 msgid "$e^x - 1$ without the cancellation of `exp(x) - 1` near zero."
 msgstr ""
 
-#: manual/floating/api/binary.md:1753
+#: manual/floating/api/binary.md:1764
 msgid "$\\operatorname{expm1}(\\pm 0) = \\pm 0$, $\\operatorname{expm1}(-\\infty) = -1$ and $\\operatorname{expm1}(+\\infty) = +\\infty$. For $x \\le -(p+3)\\ln 2$ the value lies within $2^{-(p+3)}$ above $-1$, and the result is decided from the rounding direction alone: $-1$, or $-(1 - 2^{-p})$ when rounding toward zero or $+\\infty$, always inexact."
 msgstr ""
 
-#: manual/floating/api/binary.md:1761
+#: manual/floating/api/binary.md:1772
 msgid "$2^x - 1$ without the cancellation of `exp2(x) - 1` near zero."
 msgstr ""
 
-#: manual/floating/api/binary.md:1769
+#: manual/floating/api/binary.md:1780
 msgid "IEEE 754-2019 9.2: $\\operatorname{exp2m1}(\\pm 0) = \\pm 0$, $\\operatorname{exp2m1}(-\\infty) = -1$ and $\\operatorname{exp2m1}(+\\infty) = +\\infty$, with no exception. An integral $x$ gives the exact integer $2^x - 1$ (or $-(1 - 2^{x})$ for $x < 0$), rounded as a dyadic: exact or a rounding tie while it has at most $p + 1$ bits, and otherwise the neighbour of $2^x$ chosen by the rounding direction without forming $2^x - 1$. For $x \\le -(p + 3)$ the value lies within $2^{-(p+3)}$ above $-1$ and the rounding direction alone decides (as for `expm1`). A result certainly beyond the exponent range is decided before the main loop, so $x$ near $e_{\\max} + 1$ overflows with the correct flags."
 msgstr ""
 
-#: manual/floating/api/binary.md:1781
+#: manual/floating/api/binary.md:1792
 msgid "$10^x - 1$ without the cancellation of `exp10(x) - 1` near zero."
 msgstr ""
 
-#: manual/floating/api/binary.md:1789
+#: manual/floating/api/binary.md:1800
 msgid "IEEE 754-2019 9.2: the special values of `exp2m1`. A positive integer $x \\le \\max(4096, p)$ gives the exact integer $10^x - 1$, rounded as a dyadic. Saturation towards $-1$ starts at $x \\le -\\lceil (p + 3)/3 \\rceil$ (since $10^{-1/3} < 1/2$), and the overflow decision follows `exp2m1`, with $\\log_2 10$ in place of 1."
 msgstr ""
 
-#: manual/floating/api/binary.md:1797
+#: manual/floating/api/binary.md:1808
 msgid "The power of two $2^x$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1805
+#: manual/floating/api/binary.md:1816
 msgid "An integral $x$ with $|x| < 2^{31}$ gives the exact $2^x$, rounded into the context only when it leaves the exponent range. The other special values are those of `exp`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1811
+#: manual/floating/api/binary.md:1822
 msgid "The power of ten $10^x$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1819
+#: manual/floating/api/binary.md:1830
 msgid "An integral $x$ in $[0, \\max(4096, p)]$ gives the exact $10^x = 5^x 2^x$, correctly rounded. For a larger integral $x$ the odd part $5^x$ has more than $p + 1$ bits, so the result is neither representable nor a midpoint, and a negative integral $x$ gives a value that is never dyadic; both are always inexact. The other special values are those of `exp`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1827
+#: manual/floating/api/binary.md:1838
 msgid "The natural logarithm $\\ln x$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1835
+#: manual/floating/api/binary.md:1846
 msgid "The domain is $x > 0$. $\\ln 1 = +0$ exactly; $\\ln(\\pm 0) = -\\infty$ with `division_by_zero`; $\\ln(+\\infty) = +\\infty$. A negative argument, finite or $-\\infty$, is a domain case: a quiet NaN with `invalid_operation`, also from `try_ln_ctx`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1842
+#: manual/floating/api/binary.md:1853
 msgid "The two directed roundings of $e^x$ or $\\ln x$ in one call, for the interval types."
 msgstr ""
 
-#: manual/floating/api/binary.md:1849
+#: manual/floating/api/binary.md:1860
 msgid ""
 "`x.try_exp_directed_pair(p)` returns the values of `x.try_exp_ctx` at precision $p$ under `RoundTowardNegative` and under `RoundTowardPositive`, as `(low, high)`, and the error of the first of the two calls that fails; `try_ln_directed_pair` is the same for `try_ln_ctx`. For every operand the result is exactly what the two calls give. Where one certified enclosure can decide both roundings (a finite $x \\n"
 "e 0$ with an in-range result for `exp`, a finite positive $x \\n"
 "e 1$ for `ln`) it costs one evaluation instead of two; every other operand is answered by the two calls themselves."
 msgstr ""
 
-#: manual/floating/api/binary.md:1853
+#: manual/floating/api/binary.md:1864
 msgid "$\\ln(1 + x)$ without the rounding of `1 + x`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1861
+#: manual/floating/api/binary.md:1872
 msgid "The domain is $x > -1$. $\\operatorname{log1p}(\\pm 0) = \\pm 0$, $\\operatorname{log1p}(-1) = -\\infty$ with `division_by_zero`, a finite $x < -1$ and $-\\infty$ are a domain case, a quiet NaN with `invalid_operation`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1868
+#: manual/floating/api/binary.md:1879
 msgid "$\\log_2(1 + x)$ without the rounding of `1 + x`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1876
+#: manual/floating/api/binary.md:1887
 msgid "The domain is $x \\ge -1$ (Table 9.1). $\\operatorname{log2p1}(\\pm 0) = \\pm 0$, $\\operatorname{log2p1}(+\\infty) = +\\infty$, $\\operatorname{log2p1}(-1) = -\\infty$ with `division_by_zero`, a finite $x < -1$ and $-\\infty$ are a domain case, a quiet NaN with `invalid_operation`. $x = 2^k - 1$ (and $x = -(1 - 2^{-k})$) gives the exact integer $k$ (and $-k$)."
 msgstr ""
 
-#: manual/floating/api/binary.md:1884
+#: manual/floating/api/binary.md:1895
 msgid "$\\log_{10}(1 + x)$ without the rounding of `1 + x`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1892
+#: manual/floating/api/binary.md:1903
 msgid "The special values of `log2p1`. $x = 10^k - 1$ for an integer $k \\ge 1$ gives the exact integer $k$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1897
+#: manual/floating/api/binary.md:1908
 msgid "The binary logarithm $\\log_2 x$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1905
+#: manual/floating/api/binary.md:1916
 msgid "Special values and domain as for `ln`. A power of two $2^k$ gives the exact integer $k$, rounded into the context."
 msgstr ""
 
-#: manual/floating/api/binary.md:1910
+#: manual/floating/api/binary.md:1921
 msgid "The decimal logarithm $\\log_{10} x$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1918
+#: manual/floating/api/binary.md:1929
 msgid "Special values and domain as for `ln`. $x = 10^k$ with $k \\ge 1$ (stored as the coefficient $5^k$ and exponent $k$) gives the exact integer $k$, rounded into the context, at any precision that holds $10^k$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1924
+#: manual/floating/api/binary.md:1935
 msgid "The real power $x^y$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1932
+#: manual/floating/api/binary.md:1943
 msgid "The cases are tried in this order, as in IEEE 754-2019 9.2.1:"
 msgstr ""
 
-#: manual/floating/api/binary.md:1934
+#: manual/floating/api/binary.md:1945
 msgid "$x^{\\pm 0} = 1$ for every $x$, and $1^y = 1$ for every $y$, a quiet NaN included (a signaling NaN operand is decided before this step: a quiet NaN with `invalid_operation`)."
 msgstr ""
 
-#: manual/floating/api/binary.md:1936
+#: manual/floating/api/binary.md:1947
 msgid "An integral $y$ with $|y| < 2^{31}$ is `pown_ctx(x, y)`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1937
+#: manual/floating/api/binary.md:1948
 msgid "A NaN operand propagates."
 msgstr ""
 
-#: manual/floating/api/binary.md:1938
+#: manual/floating/api/binary.md:1949
 msgid "An infinite $y$: $(\\pm 1)^{\\pm\\infty} = 1$; otherwise the result is $+\\infty$ when $|x| > 1$ and $y = +\\infty$ or $|x| < 1$ and $y = -\\infty$, and $+0$ in the other two cases, $x = \\pm 0$ included ($(\\pm 0)^{-\\infty} = +\\infty$). No flag is raised."
 msgstr ""
 
-#: manual/floating/api/binary.md:1942
+#: manual/floating/api/binary.md:1953
 msgid "An infinite $x$: $(\\pm\\infty)^{y < 0}$ is a zero and $(\\pm\\infty)^{y > 0}$ an infinity, negative only for $x = -\\infty$ and an odd integral $y$. No flag is raised."
 msgstr ""
 
-#: manual/floating/api/binary.md:1945
+#: manual/floating/api/binary.md:1956
 msgid "A zero $x$: $(\\pm 0)^{y < 0}$ is an infinity with `division_by_zero` and $(\\pm 0)^{y > 0}$ a zero, negative only for $x = -0$ and an odd integral $y$; so $(-0)^{3/4} = +0$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1948
+#: manual/floating/api/binary.md:1959
 msgid "A negative finite $x$ with a non-integral $y$ is a domain case, a quiet NaN with `invalid_operation`. With an integral $y$ (here $|y| \\ge 2^{31}$) the result is $|x|^y$ for an even $y$ and $-|x|^y$ for an odd one, computed for an odd $y$ with the directed rounding directions swapped."
 msgstr ""
 
-#: manual/floating/api/binary.md:1953
+#: manual/floating/api/binary.md:1964
 msgid "$y = \\pm 2^{-k}$ with $1 \\le k \\le 29$ is `try_rootn_ctx(x, n)` with $n = \\pm 2^k$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1954
+#: manual/floating/api/binary.md:1965
 msgid "A result certainly outside the exponent range is decided from certified bounds on $\\log_2 x$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1956
+#: manual/floating/api/binary.md:1967
 msgid "An exactly dyadic result is computed and correctly rounded. For $x = c \\cdot 2^e$ and $y = m / 2^k$ ($c$, $m$ odd, $1 \\le k \\le 30$) it exists exactly when $2^k$ divides $e$ and $c$ is a perfect $2^k$-th power $r$ (tested as for `rootn`, for coefficients of any size); then $x^y = r^m \\cdot 2^{me/2^k}$, which is dyadic for $m < 0$ only when $r = 1$. So $16^{3/4} = 8$ without `inexact`. A dyadic result whose odd part would need more than $2p + 64$ bits is not a rounding breakpoint and is left to the next step."
 msgstr ""
 
-#: manual/floating/api/binary.md:1964
+#: manual/floating/api/binary.md:1975
 msgid "Otherwise the value is certified from enclosures of $e^{y \\ln x}$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1966
+#: manual/floating/api/binary.md:1977
 msgid "Integrality and parity of $y$ are read from its odd coefficient: a finite nonzero $y$ is integral when `exponent2()` $\\ge 0$ and odd when it is $0$. When step 10 has shown that the result is not a rounding breakpoint, step 11 moves a representable enclosure end just inside before rounding, so an exponent so small that $x^y$ lies closer to $1$ than the target spacing is still certified: $2^{2^{-16000}}$ in `binary128()` is $1$ with `inexact`. A few results with a power-of-two base that step 10 cannot classify (an exponent of magnitude at least $2^{31}$, or a scale outside the 32-bit range) keep the plain test."
 msgstr ""
 
-#: manual/floating/api/binary.md:1978
+#: manual/floating/api/binary.md:1989
 msgid "The real $n$-th root $x^{1/n}$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1986
+#: manual/floating/api/binary.md:1997
 msgid "$n = 0$ is a domain case, an invalid operation, for every $x$, a quiet NaN and $\\pm 0$ included (IEEE 754-2019 Table 9.1, \"n = 0: invalid operation\"); it is not `division_by_zero`, which IEEE 754-2019 7.3 keeps for an exact infinite result on finite operands, here $\\operatorname{rootn}(\\pm 0, n)$ with $n < 0$. `rootn_ctx` then returns a quiet NaN with `invalid_operation`. Every other `Int` degree is supported, including `Int.min`; a NaN propagates. A negative $n$ gives $x^{-1/|n|}$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1989
+#: manual/floating/api/binary.md:2000
 msgid "odd $n > 0$"
 msgstr ""
 
-#: manual/floating/api/binary.md:1989
+#: manual/floating/api/binary.md:2000
 msgid "even $n > 0$"
 msgstr ""
 
-#: manual/floating/api/binary.md:1989
+#: manual/floating/api/binary.md:2000
 msgid "odd $n < 0$"
 msgstr ""
 
-#: manual/floating/api/binary.md:1989
+#: manual/floating/api/binary.md:2000
 msgid "even $n < 0$"
 msgstr ""
 
-#: manual/floating/api/binary.md:1992
-#: manual/floating/api/binary.md:1995
-#: manual/floating/api/binary.md:2043
+#: manual/floating/api/binary.md:2003
+#: manual/floating/api/binary.md:2006
+#: manual/floating/api/binary.md:2054
 msgid "domain case"
 msgstr ""
 
-#: manual/floating/api/binary.md:1995
+#: manual/floating/api/binary.md:2006
 msgid "finite $x < 0$"
 msgstr ""
 
-#: manual/floating/api/binary.md:1997
+#: manual/floating/api/binary.md:2008
 msgid "So $\\operatorname{rootn}(-8, 3) = -2$. $n = 1$ rounds $x$ into the context and $n = -1$ is the correctly rounded $1/x$. For any other degree an exact root is detected when $|n|$ divides the exponent of $x = c \\cdot 2^e$ and the odd coefficient $c$ (of any size) is a perfect $|n|$-th power $r$; the result is then $\\pm r \\cdot 2^{e/|n|}$ correctly rounded, or for $n < 0$ the correctly rounded reciprocal of it. So $\\operatorname{rootn}(8, -3) = 1/2$ without `inexact` in every rounding direction, and an exact square root of a 6001-bit coefficient is found as well."
 msgstr ""
 
-#: manual/floating/api/binary.md:2008
+#: manual/floating/api/binary.md:2019
 msgid "The reciprocal square root $1/\\sqrt{x}$ (`rSqrt` of IEEE 754-2019 9.2)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2016
+#: manual/floating/api/binary.md:2027
 msgid "9.2.1: $\\operatorname{rSqrt}(+\\infty) = +0$ with no exception and $\\operatorname{rSqrt}(\\pm 0) = \\pm\\infty$ with `division_by_zero`, so $\\operatorname{rSqrt}(-0) = -\\infty$ (MPFR's `mpfr_rec_sqrt` returns $+\\infty$ there by its own convention, and the oracle rows follow the standard). A negative finite $x$ and $-\\infty$ are a domain case (Table 9.1, \"$x < 0$: invalid operation\"); a signaling NaN is invalid and a quiet NaN propagates. A positive finite $x$ is `rootn_ctx(x, -2)`: a power of four $4^k$ gives the exact $2^{-k}$ without `inexact`, and an exponent far outside the range is decided without forming the root."
 msgstr ""
 
-#: manual/floating/api/binary.md:2028
+#: manual/floating/api/binary.md:2039
 msgid "The compound factor $(1 + x)^n$ for an integer $n$, with the exact sum $1 + x$ (interest and growth rates, without the rounding of `1 + x`)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2037
+#: manual/floating/api/binary.md:2048
 msgid "The special values of 9.2.1 are decided first, a signaling NaN before any of them:"
 msgstr ""
 
-#: manual/floating/api/binary.md:2043
+#: manual/floating/api/binary.md:2054
 msgid "$-\\infty$, finite $x < -1$"
 msgstr ""
 
-#: manual/floating/api/binary.md:2048
+#: manual/floating/api/binary.md:2059
 msgid "Otherwise $1 + x$ is formed exactly (for any operand up to $2^{26}$ bits) and the result is `pown_ctx(1 + x, n)`, so the exact cases, the range decision and the rounding are those of `pown`. When $|n x|$ is below $2^{-(p + 9)}$ the result is the neighbour of $1$ (or $1$) that the rounding direction chooses, always inexact and never an underflow. A wider operand (beyond $2^{26}$ bits) is not representable in the context and is certified from $n \\cdot \\operatorname{log1p}(x)$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2058
+#: manual/floating/api/binary.md:2069
 msgid "The real power $x^y$ defined as $\\exp(y \\ln x)$, so that the domain excludes a negative $x$ (`powr` of IEEE 754-2019 9.2)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2067
+#: manual/floating/api/binary.md:2078
 msgid "The cases are tried in this order, as in IEEE 754-2019 9.2.1; every domain case below is a quiet NaN with `invalid_operation`, from `powr_ctx` and `try_powr_ctx` alike:"
 msgstr ""
 
-#: manual/floating/api/binary.md:2070
+#: manual/floating/api/binary.md:2081
 msgid "A signaling NaN operand is invalid; a quiet NaN base gives a quiet NaN."
 msgstr ""
 
-#: manual/floating/api/binary.md:2071
+#: manual/floating/api/binary.md:2082
 msgid "A negative $x$ ($-\\infty$ included, a quiet NaN exponent too) is invalid: $\\operatorname{powr}(x, y)$ for $x < 0$ is never a real number."
 msgstr ""
 
-#: manual/floating/api/binary.md:2073
+#: manual/floating/api/binary.md:2084
 msgid "A quiet NaN $y$ gives a quiet NaN."
 msgstr ""
 
-#: manual/floating/api/binary.md:2074
+#: manual/floating/api/binary.md:2085
 msgid "$x = \\pm 0$: $y = \\pm 0$ is invalid; $y = -\\infty$ gives $+\\infty$ with no exception; a finite $y < 0$ gives $+\\infty$ with `division_by_zero`; $y > 0$ gives $+0$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2077
+#: manual/floating/api/binary.md:2088
 msgid "$x = +\\infty$: $y = \\pm 0$ is invalid; $y < 0$ gives $+0$; $y > 0$ gives $+\\infty$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2079
+#: manual/floating/api/binary.md:2090
 msgid "$x = +1$: $\\pm\\infty$ is invalid, any other $y$ gives $1$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2080
+#: manual/floating/api/binary.md:2091
 msgid "$y = \\pm 0$ gives $1$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2081
+#: manual/floating/api/binary.md:2092
 msgid ""
 "Otherwise $x > 0$ and $y \\n"
 "e 0$ (an infinite $y$ only with $x \\n"
 "e 1$): `try_pow_ctx(x, y)`, which owns the exact dyadic cases, the range decision and the rounding."
 msgstr ""
 
-#: manual/floating/api/binary.md:2084
+#: manual/floating/api/binary.md:2095
 msgid "So $\\operatorname{powr}(\\pm 0, \\pm 0)$, $\\operatorname{powr}(+\\infty, \\pm 0)$ and $\\operatorname{powr}(1, \\pm\\infty)$ are invalid operations, where `pow` gives $1$ for the first two and for $1^{\\pm\\infty}$ (9.2.1)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2090
+#: manual/floating/api/binary.md:2101
 msgid "$\\sqrt{x^2 + y^2}$ without intermediate overflow or underflow."
 msgstr ""
 
-#: manual/floating/api/binary.md:2098
+#: manual/floating/api/binary.md:2109
 msgid "The squares are formed exactly and one correctly rounded square root is taken, so the result is $\\circ(\\sqrt{x^2+y^2})$ and exact when the root is. $\\operatorname{hypot}(\\pm\\infty, y) = +\\infty$ even when $y$ is a NaN (`invalid_operation` is raised only for a signaling NaN). When the smaller operand $b$ is too small to move $\\sqrt{a^2 + b^2}$ past the next rounding breakpoint above $|a|$, it is replaced by a power of two that rounds the same way: for $|a| = c \\cdot 2^e$ with leading bit $2^t$ and $g = \\min(e, t - p - 1)$, every $|b| < 2^{g - 3}$ becomes $2^{g - 3}$. The exact sum stays small however far apart the exponents are: $\\operatorname{hypot}(1, 2^{-600000})$ is $1$ with `inexact`. The exact sum is refused with a `certification_failure` only when its two squares would still be shifted against each other by more than $10^6$ bits, which needs an operand or target precision near $500\\,000$ bits."
 msgstr ""
 
-#: manual/floating/api/binary.md:2114
+#: manual/floating/api/binary.md:2125
 msgid "The sine of an argument in radians."
 msgstr ""
 
-#: manual/floating/api/binary.md:2122
+#: manual/floating/api/binary.md:2133
 msgid "$\\sin(\\pm 0) = \\pm 0$ exactly; an infinite argument is a domain case. The argument is reduced by an enclosure of $\\pi/2$ computed at a working precision of at least $p + \\max(0, \\lfloor\\log_2|x|\\rfloor + 1) + 96$ bits, so the quadrant is certain for every finite input. When that starting precision exceeds 8,000,000 bits, that is for $|x| \\ge 2^{8{,}000{,}000 - p - 96}$, the result is a `certification_failure` with stage `RangeReduction` and reason `ResourceLimit`, returned at once; no attempt goes beyond 8,000,000 bits."
 msgstr ""
 
-#: manual/floating/api/binary.md:2132
+#: manual/floating/api/binary.md:2143
 msgid "The cosine of an argument in radians."
 msgstr ""
 
-#: manual/floating/api/binary.md:2140
+#: manual/floating/api/binary.md:2151
 msgid "$\\cos(\\pm 0) = 1$ exactly. Reduction, domain and limits as for `sin`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2144
+#: manual/floating/api/binary.md:2155
 msgid "The tangent of an argument in radians."
 msgstr ""
 
-#: manual/floating/api/binary.md:2152
+#: manual/floating/api/binary.md:2163
 msgid "$\\tan(\\pm 0) = \\pm 0$ exactly. Reduction, domain and limits as for `sin`. No binary argument is an odd multiple of $\\pi/2$, so there is no pole; an enclosure of the cosine that contains zero is refined like any other."
 msgstr ""
 
-#: manual/floating/api/binary.md:2166
+#: manual/floating/api/binary.md:2177
 msgid "The period is reduced exactly on the binary representation, so huge arguments cost nothing extra. For integral $n$, $\\operatorname{sinpi}(n)$ is $\\pm 0$ with the sign of $n$; at $n + \\frac12$ it is $\\pm 1$. An infinite argument is a domain case. By Niven's theorem these are the only dyadic arguments with a dyadic result."
 msgstr ""
 
-#: manual/floating/api/binary.md:2182
+#: manual/floating/api/binary.md:2193
 msgid "$\\operatorname{cospi}(n) = (-1)^n$ for integral $n$ and $\\operatorname{cospi}(n + \\frac12) = +0$. Reduction and domain as for `sinpi`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2196
+#: manual/floating/api/binary.md:2207
 msgid "For integral $n$, $\\operatorname{tanpi}(n)$ is a zero with the sign of $\\operatorname{sinpi}(n) / \\operatorname{cospi}(n)$: $-0$ for positive odd and negative even $n$ (including $-0$), $+0$ otherwise, so `tanpi(1)` is $-0$ and `tanpi(-1)` is $+0$. $\\operatorname{tanpi}(n + \\frac12)$ is $+\\infty$ for even $n$ and $-\\infty$ for odd $n$, with `division_by_zero`; $\\operatorname{tanpi}(n \\pm \\frac14) = \\pm 1$ exactly. Reduction and domain as for `sinpi`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2206
+#: manual/floating/api/binary.md:2217
 msgid "The arcsine, with values in $[-\\pi/2, \\pi/2]$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2214
+#: manual/floating/api/binary.md:2225
 msgid "The domain is $[-1, 1]$; a finite argument outside it and both infinities are a domain case. $\\operatorname{asin}(\\pm 0) = \\pm 0$ and $\\operatorname{asin}(\\pm 1) = \\pm\\pi/2$ correctly rounded."
 msgstr ""
 
-#: manual/floating/api/binary.md:2220
+#: manual/floating/api/binary.md:2231
 msgid "The arccosine, with values in $[0, \\pi]$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2228
+#: manual/floating/api/binary.md:2239
 msgid "The domain is $[-1, 1]$; a finite argument outside it and both infinities are a domain case, and a NaN propagates as for `asin`. On $[-1, 1]$ the result is $\\pi/2 - \\operatorname{asin}(x)$ evaluated as one enclosure; $\\operatorname{acos}(1) = +0$ exactly and $\\operatorname{acos}(-1) = \\pi$ correctly rounded."
 msgstr ""
 
-#: manual/floating/api/binary.md:2236
+#: manual/floating/api/binary.md:2247
 msgid "The arctangent, with values in $[-\\pi/2, \\pi/2]$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2244
+#: manual/floating/api/binary.md:2255
 msgid "Defined on all of $\\mathbb{R}$: $\\operatorname{atan}(\\pm 0) = \\pm 0$ and $\\operatorname{atan}(\\pm\\infty) = \\pm\\pi/2$ correctly rounded."
 msgstr ""
 
-#: manual/floating/api/binary.md:2249
+#: manual/floating/api/binary.md:2260
 msgid "The angle of the point $(x, y)$ for `y.atan2(x)`, in $[-\\pi, \\pi]$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2257
+#: manual/floating/api/binary.md:2268
 msgid "The receiver is the ordinate $y$. The special cases follow IEEE 754-2019 9.2.1; $x \\ge +0$ below means $+0$ or a positive $x$, $x \\le -0$ means $-0$ or a negative $x$, infinities included:"
 msgstr ""
 
-#: manual/floating/api/binary.md:2261
-#: manual/floating/api/binary.md:2345
+#: manual/floating/api/binary.md:2272
+#: manual/floating/api/binary.md:2356
 msgid "result"
 msgstr ""
 
-#: manual/floating/api/binary.md:2263
+#: manual/floating/api/binary.md:2274
 msgid "$\\pm 0$ (exact)"
 msgstr ""
 
-#: manual/floating/api/binary.md:2267
-#: manual/floating/api/binary.md:2351
+#: manual/floating/api/binary.md:2278
+#: manual/floating/api/binary.md:2362
 msgid "finite"
 msgstr ""
 
-#: manual/floating/api/binary.md:2268
-#: manual/floating/api/binary.md:2269
-#: manual/floating/api/binary.md:2270
-#: manual/floating/api/binary.md:2352
-#: manual/floating/api/binary.md:2353
-#: manual/floating/api/binary.md:2354
+#: manual/floating/api/binary.md:2279
+#: manual/floating/api/binary.md:2280
+#: manual/floating/api/binary.md:2281
+#: manual/floating/api/binary.md:2363
+#: manual/floating/api/binary.md:2364
+#: manual/floating/api/binary.md:2365
 msgid ""
 "finite $y \\n"
 "e 0$"
 msgstr ""
 
-#: manual/floating/api/binary.md:2268
+#: manual/floating/api/binary.md:2279
 msgid "$\\pm\\pi/2$ (sign of $y$)"
 msgstr ""
 
-#: manual/floating/api/binary.md:2269
+#: manual/floating/api/binary.md:2280
 msgid "$\\pm 0$ (sign of $y$, exact)"
 msgstr ""
 
-#: manual/floating/api/binary.md:2270
+#: manual/floating/api/binary.md:2281
 msgid "$\\pm\\pi$ (sign of $y$)"
 msgstr ""
 
-#: manual/floating/api/binary.md:2272
+#: manual/floating/api/binary.md:2283
 msgid "A NaN operand propagates. Multiples of $\\pi$ are correctly rounded and `inexact`. So $\\operatorname{atan2}(-0, -0) = -\\pi$ and $\\operatorname{atan2}(-0, +0) = -0$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2278
+#: manual/floating/api/binary.md:2289
 msgid "$\\operatorname{asin}(x)/\\pi$, the angle in half-revolutions (`asinPi` of IEEE 754-2019 9.2)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2286
+#: manual/floating/api/binary.md:2297
 msgid "The domain is $[-1, 1]$ (Table 9.1): $|x| > 1$ and $\\pm\\infty$ are a domain case, a quiet NaN with `invalid_operation`. $\\operatorname{asinPi}(\\pm 0) = \\pm 0$ with no exception, and $\\operatorname{asinPi}(\\pm 1) = \\pm 1/2$ exactly. $\\operatorname{asinPi}(\\pm 1/2) = \\pm 1/6$ is rational but not dyadic, so it is rounded and `inexact` like every other argument (by Niven's theorem these are the only rational values). For a tiny $x$ the result is $x/\\pi$ up to a relative error of order $x^2$ and is rounded from a certified enclosure whatever the exponent range, down to the implementation subnormal limit."
 msgstr ""
 
-#: manual/floating/api/binary.md:2306
+#: manual/floating/api/binary.md:2317
 msgid "The domain is $[-1, 1]$ as for `asinpi`. $\\operatorname{acosPi}(1) = +0$, $\\operatorname{acosPi}(-1) = 1$ and $\\operatorname{acosPi}(\\pm 0) = 1/2$, exact and without exception (9.2.1). For a tiny $|x|$ the result is $1/2 \\mp \\delta$ with $0 < \\delta < |x|/2$, so it clusters at the representable $1/2$: when $|x| < 2^{-(p + 4)}$ the rounding direction alone decides between $1/2$ and its neighbour on that side (below for $x > 0$, above for $x < 0$), before the main loop, and the result is always `inexact`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2324
+#: manual/floating/api/binary.md:2335
 msgid "Defined on all of $\\mathbb{R}$. $\\operatorname{atanPi}(\\pm 0) = \\pm 0$ with no exception, $\\operatorname{atanPi}(\\pm\\infty) = \\pm 1/2$ with no exception (9.2.1) and $\\operatorname{atanPi}(\\pm 1) = \\pm 1/4$ exactly. For $|x| \\ge 2^{p + 8}$ the result is $\\pm(1/2 - \\delta)$ with $0 < \\delta < 2^{-t}$ for $2^t \\le |x|$, so the rounding direction alone decides between $\\pm 1/2$ and its neighbour inside, without forming a value that close to $1/2$. A tiny $x$ gives $x/\\pi$ rounded from a certified enclosure (underflow with the flags of 7.5 and 7.6)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2334
+#: manual/floating/api/binary.md:2345
 msgid "$\\operatorname{atan2}(y, x)/\\pi$ for `y.atan2pi(x)`, in $[-1, 1]$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2342
+#: manual/floating/api/binary.md:2353
 msgid "The receiver is the ordinate $y$. Every special case of 9.2.1 is an exact constant that signals no exception:"
 msgstr ""
 
-#: manual/floating/api/binary.md:2352
+#: manual/floating/api/binary.md:2363
 msgid "$\\pm 1/2$ (sign of $y$)"
 msgstr ""
 
-#: manual/floating/api/binary.md:2353
+#: manual/floating/api/binary.md:2364
 msgid "$\\pm 0$ (sign of $y$)"
 msgstr ""
 
-#: manual/floating/api/binary.md:2354
+#: manual/floating/api/binary.md:2365
 msgid "$\\pm 1$ (sign of $y$)"
 msgstr ""
 
-#: manual/floating/api/binary.md:2356
+#: manual/floating/api/binary.md:2367
 msgid "For finite nonzero operands $\\operatorname{atan2Pi}(y, x)$ is $\\operatorname{atan}(|y/x|)/\\pi$ for $x > 0$ and $1 - \\operatorname{atan}(|y/x|)/\\pi$ for $x < 0$, with the sign of $y$. $|y| = |x|$ gives the exact $\\pm 1/4$ or $\\pm 3/4$. With $D$ the difference of the exponents $e$ of $y$ and $x$ (so $2^{D-1} < |y/x| < 2^{D+1}$), an extreme ratio is decided from the anchors before the main loop, from $|D| \\ge p + 8$: $D \\ge p + 8$ gives $1/2 - \\delta$ ($1/2 + \\delta$ for $x < 0$) with $0 < \\delta < 2^{-D}$, and $D \\le -(p + 8)$ with $x < 0$ gives $1 - \\delta$ with $0 < \\delta < 2^{D}$, each rounded by direction alone. With $x > 0$ and a tiny ratio the result is $\\approx t/\\pi$; when $D$ is below a quarter of the smallest subnormal ($D \\le e_{\\min} - p - 1$) it is the tiny nonzero result of the direction with `underflow` and `inexact`. The ratio $y/x$ itself is never formed outside the range where it is representable, so operands at the two ends of the exponent range are handled."
 msgstr ""
 
-#: manual/floating/api/binary.md:2372
+#: manual/floating/api/binary.md:2383
 msgid "The hyperbolic sine."
 msgstr ""
 
-#: manual/floating/api/binary.md:2380
+#: manual/floating/api/binary.md:2391
 msgid "$\\sinh(\\pm 0) = \\pm 0$ and $\\sinh(\\pm\\infty) = \\pm\\infty$. Certain overflow is decided before the loop from $|\\sinh x| \\ge e^{|x|}/4$, which holds for $|x| \\ge (\\ln 2)/2$ (and overflow needs $|x|$ far above that)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2386
+#: manual/floating/api/binary.md:2397
 msgid "The hyperbolic cosine."
 msgstr ""
 
-#: manual/floating/api/binary.md:2394
+#: manual/floating/api/binary.md:2405
 msgid "$\\cosh(\\pm 0) = 1$ and $\\cosh(\\pm\\infty) = +\\infty$; certain overflow is decided as for `sinh`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2399
+#: manual/floating/api/binary.md:2410
 msgid "The hyperbolic tangent."
 msgstr ""
 
-#: manual/floating/api/binary.md:2407
+#: manual/floating/api/binary.md:2418
 msgid "$\\tanh(\\pm 0) = \\pm 0$ and $\\tanh(\\pm\\infty) = \\pm 1$ exactly."
 msgstr ""
 
-#: manual/floating/api/binary.md:2411
+#: manual/floating/api/binary.md:2422
 msgid "The inverse hyperbolic sine."
 msgstr ""
 
-#: manual/floating/api/binary.md:2419
+#: manual/floating/api/binary.md:2430
 msgid "Defined on all of $\\mathbb{R}$; $\\operatorname{asinh}(\\pm 0) = \\pm 0$ and $\\operatorname{asinh}(\\pm\\infty) = \\pm\\infty$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2424
+#: manual/floating/api/binary.md:2435
 msgid "The inverse hyperbolic cosine."
 msgstr ""
 
-#: manual/floating/api/binary.md:2432
+#: manual/floating/api/binary.md:2443
 msgid "The domain is $x \\ge 1$; any smaller argument, $-\\infty$ included, is a domain case. $\\operatorname{acosh}(1) = +0$ and $\\operatorname{acosh}(+\\infty) = +\\infty$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2438
+#: manual/floating/api/binary.md:2449
 msgid "The inverse hyperbolic tangent."
 msgstr ""
 
-#: manual/floating/api/binary.md:2446
+#: manual/floating/api/binary.md:2457
 msgid "The domain is $|x| \\le 1$; outside it, infinities included, the result is a domain case. $\\operatorname{atanh}(\\pm 0) = \\pm 0$ and $\\operatorname{atanh}(\\pm 1) = \\pm\\infty$ with `division_by_zero`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2494
+#: manual/floating/api/binary.md:2505
 msgid "The numerical equality of `compare`, the hand-written `Eq`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2501
+#: manual/floating/api/binary.md:2512
 msgid "See [`Binary`](#binary): `==` and `!=` compare numbers, so `-0 == +0`, precisions are ignored and every NaN equals every NaN; `identical` is the structural question."
 msgstr ""
 
-#: manual/floating/api/binary.md:2507
+#: manual/floating/api/binary.md:2518
 msgid "The `Compare` methods behind `<`, `<=`, `>` and `>=`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2516
+#: manual/floating/api/binary.md:2527
 msgid "They use [`compare`](#binarycompare), so NaN is greater than every number: `nan > x` is `true`. Use the [IEEE predicates](#binarycompare_quiet_equal-binarycompare_quiet_less-binarycompare_quiet_less_equal-binarycompare_quiet_unordered-binarycompare_signaling_equal-binarycompare_signaling_less-binarycompare_signaling_less_equal) when NaN must be unordered."
 msgstr ""
 
-#: manual/floating/api/binary.md:2522
+#: manual/floating/api/binary.md:2533
 msgid "The `Show` and `Debug` methods."
 msgstr ""
 
-#: manual/floating/api/binary.md:2529
+#: manual/floating/api/binary.md:2540
 msgid "`output` writes the exact `c p e` form of [`to_string`](#binaryto_string). `to_repr` (used by `debug_inspect`) shows every private field."
 msgstr ""
 
-#: manual/floating/api/binary.md:2534
+#: manual/floating/api/binary.md:2545
 msgid "The shared floating-point vocabulary of `floating`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2540
+#: manual/floating/api/binary.md:2551
 msgid "`classify`, `signum`, `precision` and `normalized` are the inherent methods above; `with_precision` is the inherent method with `RoundTiesToEven`. Generic code uses `@def.is_finite`, `@def.is_nan`, `@def.is_infinite` and `@def.is_zero`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2546
+#: manual/floating/api/binary.md:2557
 msgid "`@lf_arith` traits whose methods return `Result`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2559
+#: manual/floating/api/binary.md:2570
 msgid "Each converts the `ArithmeticContext` with `BinaryContext::from_arithmetic_context` (an `Err` for `AwayFromZero`, a range that is not of the IEEE 754-2019 3.3 shape or a precision above `binary_precision_max`) and runs the contextual operation. The invalid flag becomes a `domain_error` and the division-by-zero flag a `division_by_zero` error; the other flags are dropped, so a NaN, an infinity, an overflow or an underflow is the IEEE 754-2019 default result in `Ok`, as for the `Double` instances of Luna-Flow/arithmetic. `sqrt_checked` is a `domain_error` for a negative nonzero argument (including $-\\infty$) and a signaling NaN; a quiet NaN of either sign is `Ok`. `DivChecked::div_checked` is a `domain_error` for $0/0$, $\\infty/\\infty$ and a signaling NaN operand, and a `division_by_zero` error for a finite non-zero dividend over a signed zero; NaN$/0$ and $\\infty/0$ are `Ok`. `pow_int_checked` is a `division_by_zero` error for a zero base with a negative exponent, and both powers are a `domain_error` for a signaling NaN base, zero exponent included. There is no inherent `div_checked`: the trait form takes the context, and `BinaryChecked::div` is the chained form at the larger precision of the operands. `CompareChecked::compare_checked` is the inherent [`compare_checked`](#binarycompare_checked)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2581
+#: manual/floating/api/binary.md:2592
 msgid "`@lf_arith` traits that return an `ArithmeticOutcome` with diagnostics."
 msgstr ""
 
-#: manual/floating/api/binary.md:2600
+#: manual/floating/api/binary.md:2611
 msgid "Each runs the matching `*_ctx` method (for `abs`, `abs` followed by `apply_ctx`; for `exp`, `try_exp_ctx`) under the converted context. A result with `division_by_zero` becomes a `division_by_zero` error and one with `invalid_operation` a `domain_error`, one with `not_computed` a `certification_failure`; a certification failure of `exp` is returned as is. Otherwise the value is returned with `ArithmeticDiagnostics` whose `inexact` and `rounded` are the inexact flag and whose `overflow` and `underflow` are the matching flags."
 msgstr ""
 
-#: manual/floating/api/binary.md:2610
+#: manual/floating/api/binary.md:2621
 msgid "The `Compare` and `Eq` methods of `BinCoeff`, behind `<`, `<=`, `>`, `>=` and `!=`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2625
+#: manual/floating/api/binary.md:2636
 msgid "They agree with [`BinCoeff::compare`](#bincoeffcompare-bincoeffequal)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2629
+#: manual/floating/api/binary.md:2640
 msgid "The `Show` and `Debug` methods of `BinCoeff`; `to_repr` is the integer value."
 msgstr ""
 
-#: manual/floating/api/binary.md:2636
+#: manual/floating/api/binary.md:2647
 msgid "`output` writes the decimal digits of [`to_string`](#bincoeffparse-bincoeffto_string-bincoeffto_radix_string)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2640
+#: manual/floating/api/binary.md:2651
 msgid "The derived `Eq` and `Debug` methods of `BinaryRoundingMode`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2650
+#: manual/floating/api/binary.md:2661
 msgid "The derived `Eq` and `Debug` methods of `TininessDetection`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2660
+#: manual/floating/api/binary.md:2671
 msgid "The derived `Eq` and `Debug` methods of `BinaryContext`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2668
+#: manual/floating/api/binary.md:2679
 msgid "Equality compares the fields, so `BinaryContext::new(precision=53)` equals `BinaryContext::new(precision=53, e_max=binary_value_e_max)`: there is one representation of every context."
 msgstr ""
 
-#: manual/floating/api/binary.md:2674
+#: manual/floating/api/binary.md:2685
 msgid "The derived `Eq` and the hand-written `Debug` methods of `BinaryFlags`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2684
+#: manual/floating/api/binary.md:2695
 msgid "The derived `Eq` and `Debug` methods of `BinaryInterchangeFormat`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2694
+#: manual/floating/api/binary.md:2705
 msgid "The derived `Eq` of `BinaryInterchange`: format and bits must agree."
 msgstr ""
 

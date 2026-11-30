@@ -1422,6 +1422,17 @@ direction of the context is used. Zero prints as `0.00…e+0` with its sign,
 infinities as `inf`/`-inf`, NaNs as `nan`/`snan` with their sign. The text
 parses back with `from_string_ctx`.
 
+Every finite value has a terminating decimal expansion. When it has at most
+`digits` digits the result is those digits followed by zeros up to `digits`:
+the zeros are written directly, so the time is that of the expansion and the
+padding costs only its length. `digits` has no limit; the text of `digits`
+characters and the working numbers are allocated by the caller's request, and a
+request that does not fit in memory fails as an allocation failure does. The
+work precision and the power of ten of the rounding step are computed in
+`Int64` and stop at 2,147,483,647 where `Int32` cannot hold them. (Where the
+expansion is wider than $2^{20}$ bits the `inexact` flag is raised for an exact
+result, as before; [#938](https://github.com/Luna-Flow/floating/issues/938).)
+
 ### `Binary::to_shortest_string`, `Binary::to_shortest_string_ctx`
 
 Formats the shortest decimal that reads back as the same value.
