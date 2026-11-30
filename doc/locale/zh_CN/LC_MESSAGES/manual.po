@@ -6677,7 +6677,7 @@ msgid "The portable literals of 12.11 are accepted, with the case ignored and no
 msgstr "接受 12.11 的可移植字面量，不区分大小写，除文法允许的括号内空格和制表符外不允许其他空白："
 
 #: manual/api/interval.md:277
-#: manual/conventions.md:186
+#: manual/conventions.md:187
 #: manual/tools/api/doc_examples.md:38
 msgid "Examples"
 msgstr "示例"
@@ -8058,8 +8058,8 @@ msgid "enclosure, decoration or NaI, optional `IntervalFlags`"
 msgstr "包络、装饰（decoration）或 NaI，可选的 `IntervalFlags`"
 
 #: manual/architecture.md:57
-msgid "The separation prevents lossy conversions such as treating a GDA trap as an IEEE flag, an IEEE infinity as a generic error, or Empty, Entire and NaI as interchangeable interval failures. [Numeric semantics](numeric_semantics.md) defines each of these states."
-msgstr "这种分离避免了有损转换，例如把 GDA 陷阱当作 IEEE 标志，把 IEEE 无穷大当作通用错误，或把 Empty、Entire 与 NaI 当作可互换的区间失败。[数值语义](numeric_semantics.md)定义了上述每一种状态。"
+msgid "The separation prevents lossy conversions such as treating a GDA trap as an IEEE flag, an IEEE infinity as a generic error, or Empty, Entire and NaI as interchangeable interval failures. [Numeric semantics](./numeric_semantics.md) defines each of these states."
+msgstr "这种分离避免了有损转换，例如把 GDA 陷阱当作 IEEE 标志，把 IEEE 无穷大当作通用错误，或把 Empty、Entire 与 NaI 当作可互换的区间失败。[数值语义](./numeric_semantics.md)定义了上述每一种状态。"
 
 #: manual/architecture.md:62
 msgid "Numeric core pipeline"
@@ -8293,8 +8293,8 @@ msgid "Add behaviour to the package that owns its semantics. Reuse the capabilit
 msgstr "把行为添加到拥有其语义的包中。在创建总括性的 trait 之前，先复用 `Luna-Flow/arithmetic` 和 `Luna-Flow/luna-generic` 的能力 trait。保持内核私有、上下文与状态显式；除非外部格式本身是稳定的交换契约，否则其解析应放在数值类型之外。当新的 trait 方法属于该类型的公开接口时，用 `pub extend` 将其提升为点语法可调用的方法。"
 
 #: manual/architecture.md:301
-msgid "Extending a conformance surface needs coordinated changes to the parser, executor, support classification, CLI schema, corpus manifest, tests, generated interfaces and documentation. Parsing a new operation is not support until strict execution has a defined comparison and reproducible evidence; see [verification](verification.md)."
-msgstr "扩展符合性测试范围需要协同修改解析器、执行器、支持分类、CLI 模式、语料清单、测试、生成的接口以及文档。能解析一个新运算并不等于支持它，除非严格执行具有明确定义的比较方式和可复现的证据；参见[验证](verification.md)。"
+msgid "Extending a conformance surface needs coordinated changes to the parser, executor, support classification, CLI schema, corpus manifest, tests, generated interfaces and documentation. Parsing a new operation is not support until strict execution has a defined comparison and reproducible evidence; see [verification](./verification.md)."
+msgstr "扩展符合性测试范围需要协同修改解析器、执行器、支持分类、CLI 模式、语料清单、测试、生成的接口以及文档。能解析一个新运算并不等于支持它，除非严格执行具有明确定义的比较方式和可复现的证据；参见[验证](./verification.md)。"
 
 #: manual/conformance/binary.md:1
 msgid "binary conformance"
@@ -10626,226 +10626,226 @@ msgid "**Performance (`performance/<package>.md`)** records reproducible measure
 msgstr "**性能（`performance/<package>.md`）** 记录可复现的测量结果和特定于目标平台的分派证据，不作 API 承诺。"
 
 #: manual/conventions.md:38
-msgid "The guides are fixed by `tools/doc_quality.py`: `index.md` (overview and package map), `getting_started.md` (package choice and first steps), `numeric_semantics.md` (shared numerical vocabulary), `architecture.md` (layers and responsibilities), `verification.md` (gates and conformance scope), `performance_audit.md` (audit of the historical performance baseline) and this page. Do not add or rename guides without updating that list."
-msgstr "指南由 `tools/doc_quality.py` 固定：`index.md`（概览与包地图）、`getting_started.md`（包的选择与入门步骤）、`numeric_semantics.md`（共享的数值术语）、`architecture.md`（分层与职责）、`verification.md`（检查关卡与符合性范围）、`performance_audit.md`（历史性能基线的审计）以及本页。未同步更新该列表时，不要新增或重命名指南。"
+msgid "The guides are fixed by `tools/doc_quality.py`: `index.md` (overview and package map), `getting_started.md` (package choice and first steps), `numeric_semantics.md` (shared numerical vocabulary), `architecture.md` (layers and responsibilities), `verification.md` (gates and conformance scope), `performance_audit.md` (audit of the historical performance baseline), this page, and `tools/index.md` for the tools section. Do not add or rename guides without updating that list."
+msgstr "指南由 `tools/doc_quality.py` 固定：`index.md`（概览与包地图）、`getting_started.md`（包的选择与入门步骤）、`numeric_semantics.md`（共享的数值术语）、`architecture.md`（分层与职责）、`verification.md`（检查关卡与符合性范围）、`performance_audit.md`（历史性能基线的审计）、本页，以及工具部分的 `tools/index.md`。未同步更新该列表时，不要新增或重命名指南。"
 
-#: manual/conventions.md:45
+#: manual/conventions.md:46
 msgid "The tools section"
 msgstr "工具部分"
 
-#: manual/conventions.md:47
+#: manual/conventions.md:48
 msgid "The pages of the packages of `Luna-Flow/floating-tools` (`tooling/src`) live in the `tools/` section, not in the library chapters. A page of the section is named like its package, and the three chapters of a tools package live under `tools/`: `tools/api/<package>.md`, `tools/tutorial/<package>.md` and `tools/design/<package>.md`. `tools/index.md` introduces the section and is a guide that `tools/doc_quality.py` lists. The chapters `api/`, `tutorial/` and `design/` hold only the packages of `library/src`."
 msgstr "`Luna-Flow/floating-tools`（`tooling/src`）各包的页面位于 `tools/` 部分，而不在库的各章中。该部分的页面以其包命名，工具包的三个章节位于 `tools/` 之下：`tools/api/<package>.md`、`tools/tutorial/<package>.md` 和 `tools/design/<package>.md`。`tools/index.md` 介绍该部分，并是 `tools/doc_quality.py` 列出的一篇指南。`api/`、`tutorial/` 和 `design/` 各章只包含 `library/src` 的包。"
 
-#: manual/conventions.md:49
+#: manual/conventions.md:50
 msgid "`library/README.md` positions the current release and points into the manual. `library/CHANGELOG.md` owns release history and migration notes."
 msgstr "`library/README.md` 说明当前发布版本的定位并指向本手册。`library/CHANGELOG.md` 负责发布历史与迁移说明。"
 
-#: manual/conventions.md:52
+#: manual/conventions.md:53
 msgid "Package pages"
 msgstr "包页面"
 
-#: manual/conventions.md:54
+#: manual/conventions.md:55
 msgid "Mirror every `moon.pkg`: the package in `library/src/<path>/moon.pkg` is documented in `api/<path>.md`, `tutorial/<path>.md` and `design/<path>.md`; the package in `tooling/src/<path>/moon.pkg` is documented in the same three chapters below `tools/`, as `tools/api/<path>.md`, `tools/tutorial/<path>.md` and `tools/design/<path>.md`. Files do not create packages; `moon.pkg` boundaries do."
 msgstr "为每个 `moon.pkg` 建立对应页面：`library/src/<path>/moon.pkg` 中的包记录在 `api/<path>.md`、`tutorial/<path>.md` 和 `design/<path>.md` 中；`tooling/src/<path>/moon.pkg` 中的包记录在 `tools/` 之下的相同三个章节中，即 `tools/api/<path>.md`、`tools/tutorial/<path>.md` 和 `tools/design/<path>.md`。文件不创建包；`moon.pkg` 的边界才创建包。"
 
-#: manual/conventions.md:60
+#: manual/conventions.md:61
 msgid "Give every package all three pages. Packages without an application API (frontends, CLIs, `internal/*`, `bench/*`, `consistency`, `doc_examples`) still document their generated interface, maintainer workflow and stability boundary."
 msgstr "为每个包提供全部三类页面。没有应用 API 的包（前端、CLI、`internal/*`、`bench/*`、`consistency`、`doc_examples`）仍需记录其生成接口、维护流程和稳定性边界。"
 
-#: manual/conventions.md:64
+#: manual/conventions.md:65
 msgid "Every package also keeps a `README.mbt.md` in its directory."
 msgstr "每个包还要在其目录中保留一个 `README.mbt.md`。"
 
-#: manual/conventions.md:65
+#: manual/conventions.md:66
 msgid "`pkg.generated.mbti` is the public-surface inventory; source and tests define behaviour. A method is documented as callable with dot syntax only if the `.mbti` lists it as `pub fn Type::name`; trait-implementation methods are not promoted implicitly and must be declared with `pub extend`."
 msgstr "`pkg.generated.mbti` 是公开接口的清单；源码和测试定义行为。只有当 `.mbti` 将某方法列为 `pub fn Type::name` 时，才能将其记录为可用点语法调用；trait 实现中的方法不会被隐式提升，必须用 `pub extend` 声明。"
 
-#: manual/conventions.md:69
+#: manual/conventions.md:70
 msgid "Do not document planned APIs as existing, and do not keep research notes as separate pages. Promote durable conclusions into design, conformance or performance pages, and move superseded history to `library/CHANGELOG.md`."
 msgstr "不要把计划中的 API 写成已存在，也不要把研究笔记保留为独立页面。将持久的结论提升到设计、符合性或性能页面中，并把已被取代的历史移入 `library/CHANGELOG.md`。"
 
-#: manual/conventions.md:72
+#: manual/conventions.md:73
 msgid "Pages name only the current release. A page may mention an older release only when it carries a `<!-- historical-performance-baseline: X.Y.Z -->` marker for that version; `tools/doc_quality.py` rejects any other historical version."
 msgstr "页面只提及当前发布版本。只有当页面带有针对该版本的 `<!-- historical-performance-baseline: X.Y.Z -->` 标记时，才可以提及更早的版本；`tools/doc_quality.py` 会拒绝其他任何历史版本。"
 
-#: manual/conventions.md:77
+#: manual/conventions.md:78
 msgid "Naming"
 msgstr "命名"
 
-#: manual/conventions.md:79
+#: manual/conventions.md:80
 msgid "An operation is named after the standard of its package, in snake_case: IEEE 754-2019 for `binary` and `decimal` and their checked tiers, and the General Decimal Arithmetic Specification, version 1.70, for `decimal_gda` and its checked tier. A package has one spelling per operation: it carries no alias and never the name of the other standard for the same thing. For example, `decimal` names the IEEE `remainder` as `remainder_ctx`, and `decimal_gda` names the GDA `remainder-near` as `remainder_near`."
 msgstr "操作按其所在包的标准命名，使用 snake_case：`binary` 和 `decimal` 及其检查层遵循 IEEE 754-2019，`decimal_gda` 及其检查层遵循通用十进制算术规范（General Decimal Arithmetic Specification）1.70 版。每个包对每个操作只有一种拼写：没有别名，也不会为同一件事使用另一标准的名字。例如，`decimal` 把 IEEE 的 `remainder` 命名为 `remainder_ctx`，而 `decimal_gda` 把 GDA 的 `remainder-near` 命名为 `remainder_near`。"
 
-#: manual/conventions.md:87
+#: manual/conventions.md:88
 msgid "**Case.** `camelCase` names split at each capital (`minimumMagnitudeNumber` is `minimum_magnitude_number`) and hyphens become underscores (`round-to-integral-exact` is `round_to_integral_exact`). Digits and the standard's own abbreviations stay attached to their word: `exp2m1`, `log2p1`, `atan2`, `sinpi`."
 msgstr "**大小写。** `camelCase` 的名字在每个大写字母处拆分（`minimumMagnitudeNumber` 变为 `minimum_magnitude_number`），连字符变为下划线（`round-to-integral-exact` 变为 `round_to_integral_exact`）。数字和标准自己的缩写与其所在的词连在一起：`exp2m1`、`log2p1`、`atan2`、`sinpi`。"
 
-#: manual/conventions.md:92
+#: manual/conventions.md:93
 msgid "**Suffixes.** `_ctx` marks a method that takes a context and returns the value with its flags. `try_` marks the form that returns a `Result` for a certification failure. `_checked` and `_contextual` are the forms of the `Luna-Flow/arithmetic` traits. The checked tiers (`binary_checked`, `decimal_checked`, `decimal_gda_checked`) keep the bare names."
 msgstr "**后缀。** `_ctx` 标记接受上下文并返回值及其标志的方法。`try_` 标记在认证失败时返回 `Result` 的形式。`_checked` 和 `_contextual` 是 `Luna-Flow/arithmetic` trait 的形式。检查层（`binary_checked`、`decimal_checked`、`decimal_gda_checked`）保留不带后缀的名字。"
 
-#: manual/conventions.md:97
+#: manual/conventions.md:98
 msgid "**No standard name.** Where the standard has no name for something, such as a constructor (`from_bigint`) or an encoding helper, the spelling with the most uses stays, and the API page documents it."
 msgstr "**没有标准名称。** 标准没有给某事物命名时，例如构造函数（`from_bigint`）或编码辅助函数，沿用使用最多的拼写，并由 API 页面记录。"
 
-#: manual/conventions.md:100
+#: manual/conventions.md:101
 msgid "**Documented exceptions.** These names are kept as they are, although the rule would spell them otherwise:"
 msgstr "**已记载的例外。** 下列名字保持原样，尽管按规则它们会有不同的拼写："
 
-#: manual/conventions.md:106
+#: manual/conventions.md:107
 msgid "`sinpi` and its family;"
 msgstr "`sinpi` 及其系列；"
 
-#: manual/conventions.md:107
+#: manual/conventions.md:108
 msgid "the flag name `division_by_zero`;"
 msgstr "标志名 `division_by_zero`；"
 
-#: manual/conventions.md:109
+#: manual/conventions.md:110
 msgid "`to_hex`, `from_hex`, `to_interchange_hex` and `from_interchange_hex`;"
 msgstr "`to_hex`、`from_hex`、`to_interchange_hex` 和 `from_interchange_hex`；"
 
-#: manual/conventions.md:110
+#: manual/conventions.md:111
 msgid "in `decimal_gda`, also `rescale`, `apply` and `trim` (decNumber operations that GDA 1.70 does not define), `class_name`, and the `logical_` prefix."
 msgstr "在 `decimal_gda` 中，还有 `rescale`、`apply` 和 `trim`（GDA 1.70 未定义的 decNumber 运算）、`class_name` 以及 `logical_` 前缀。"
 
-#: manual/conventions.md:112
+#: manual/conventions.md:113
 msgid "**Context in `decimal_gda`.** An operation that takes the context is a free function named after the GDA operation, taking a `GdaContext` last and returning a `GdaOutcome`; a quiet operation that GDA 1.70 says is unaffected by context is a method of `Decimal` (`copy`, `copy_sign`, `same_quantum`, the `is_*` predicates). `compare_total` and `compare_total_magnitude` are free functions although the total order itself uses no context: in a subset context (`extended=false`) the operands are first rounded to the precision (GDA 1.70, Appendix A), which the `Decimal` methods of the same names do not do. The design of 0.12 first took them to be context-free and quiet; the 32 `comparetotal` rows of the subset corpus `dectest0` showed that this holds only in extended contexts."
 msgstr "**`decimal_gda` 中的上下文。** 接受上下文的运算是以 GDA 运算命名的自由函数，上下文 `GdaContext` 作最后一个参数，返回 `GdaOutcome`；GDA 1.70 称不受上下文影响的静默运算是 `Decimal` 的方法（`copy`、`copy_sign`、`same_quantum`、`is_*` 谓词）。`compare_total` 和 `compare_total_magnitude` 虽然全序本身不使用上下文，却是自由函数：在子集上下文（`extended=false`）中，操作数先被舍入到该精度（GDA 1.70 附录 A），而同名的 `Decimal` 方法不这样做。0.12 的设计起初认为它们不涉及上下文且静默；子集语料 `dectest0` 的 32 行 `comparetotal` 表明，这只在扩展上下文中成立。"
 
-#: manual/conventions.md:123
+#: manual/conventions.md:124
 msgid "**Kept names with the standard's term.** These names differ from the word of the standard and are kept on purpose; the API page of each says so:"
 msgstr "**保留的名称及标准的术语。** 下列名称与标准用词不同，有意保留；每个名称的 API 页面都会说明："
 
-#: manual/conventions.md:125
+#: manual/conventions.md:126
 msgid "`coefficient` and `BinCoeff`: IEEE 754-2019 2.1 and 3.3 call the component the significand (an integer when the exponent is $q$), and the standard does not use the word coefficient. The General Decimal Arithmetic Specification does (\"coefficient – an integer which is zero or positive\"), and one word for the integer view is used in all four packages;"
 msgstr "`coefficient` 与 `BinCoeff`：IEEE 754-2019 的 2.1 和 3.3 把这一部分称为有效数（significand，指数为 $q$ 时视为整数），标准不使用 coefficient 一词。General Decimal Arithmetic 规范使用它（“coefficient – an integer which is zero or positive”），四个包里整数视图都用这一个词；"
 
-#: manual/conventions.md:130
+#: manual/conventions.md:131
 msgid "the `*RoundingMode` types: 754-2019 4.3 says rounding-direction attribute;"
 msgstr "`*RoundingMode` 类型：754-2019 的 4.3 称为舍入方向属性（rounding-direction attribute）；"
 
-#: manual/conventions.md:131
+#: manual/conventions.md:132
 msgid "`is_signaling_nan`, `is_quiet_nan` and `class_of`: 754-2019 5.7.2 has isSignaling and `class(x)`;"
 msgstr "`is_signaling_nan`、`is_quiet_nan` 与 `class_of`：754-2019 的 5.7.2 为 isSignaling 与 `class(x)`；"
 
-#: manual/conventions.md:133
+#: manual/conventions.md:134
 msgid "`DPD` and `BID`: 754-2019 3.5.2 speaks of the decimal encoding and the binary encoding of the significand (a declet is three decimal digits in ten bits, 2.1); the abbreviations are the usual names of the two encodings;"
 msgstr "`DPD` 与 `BID`：754-2019 的 3.5.2 讲的是有效数的十进制编码与二进制编码（declet 是十个比特中的三位十进制数字，2.1）；这两个缩写是这两种编码的通用名称；"
 
-#: manual/conventions.md:136
+#: manual/conventions.md:137
 msgid "`normalized`: it returns the canonical representation of a value, not the normal number of 754-2019 2.1 (a finite non-zero number of at least the smallest normal magnitude);"
 msgstr "`normalized`：它返回值的规范表示，不是 754-2019 2.1 的规格化数（正规数，幅值不小于最小正规幅值的有限非零数）；"
 
-#: manual/conventions.md:139
+#: manual/conventions.md:140
 msgid "`exponent2` and `exponent10`: the exponent of 754-2019 2.1 is $e$ or $q$ according to the view of the significand, so the suffix says the radix of the integer power."
 msgstr "`exponent2` 与 `exponent10`：754-2019 2.1 的指数是 $e$ 还是 $q$ 取决于有效数的视图，所以后缀说明整数次幂的基数。"
 
-#: manual/conventions.md:142
+#: manual/conventions.md:143
 msgid "**Names of this release that are not the standard's.** `min_num` and `max_num` (binary, `decimal`) are the minNum and maxNum of IEEE 754-2008, which 754-2019 replaced by the operations of 9.6 (see the NOTE of 5.3.1); the name says which operation it is. `signum` is the three-valued classification of the sign of a scalar (`Negative`, `Zero`, `Positive`; `Zero` for both zeros and for NaN); the sign of 754-2019 is a bit, `is_sign_minus` (5.7.2)."
 msgstr "**本版本中不是标准用语的名称。** `min_num` 与 `max_num`（binary、`decimal`）是 IEEE 754-2008 的 minNum 与 maxNum，754-2019 以 9.6 的运算取代了它们（见 5.3.1 的 NOTE）；名称说明它是哪个运算。`signum` 是标量符号的三值分类（`Negative`、`Zero`、`Positive`；两个零和 NaN 都是 `Zero`）；754-2019 的符号是一个比特，即 `is_sign_minus`（5.7.2）。"
 
-#: manual/conventions.md:148
+#: manual/conventions.md:149
 msgid "**Old names.** A renamed or removed operation keeps no alias. A name that had one meaning is not reused with another meaning in the same release. The release that renames or removes an operation lists the old name and its replacement under **Breaking** in `library/CHANGELOG.md`."
 msgstr "**旧名字。** 被改名或删除的操作不保留别名。一个曾有某种含义的名字，不会在同一版本里被用作另一种含义。改名或删除操作的版本，在 `library/CHANGELOG.md` 的 **Breaking** 下列出旧名字及其替代。"
 
-#: manual/conventions.md:153
+#: manual/conventions.md:154
 msgid "API snapshots"
 msgstr "API 快照"
 
-#: manual/conventions.md:155
+#: manual/conventions.md:156
 msgid "Every API page ends with `## Complete public interface`, whose body is an exact copy of the package's `pkg.generated.mbti` between the markers `<!-- generated-api-start -->` and `<!-- generated-api-end -->`, fenced as `mbti`. Individual signatures in the page body are `mbti` blocks too. `tools/doc_quality.py` compares the snapshot with the generated file (it also accepts the older `moonbit` fence), so regenerate it whenever `moon info` changes the interface."
 msgstr "每个 API 页面都以 `## Complete public interface` 结尾，其正文是该包 `pkg.generated.mbti` 的精确副本，位于 `<!-- generated-api-start -->` 与 `<!-- generated-api-end -->` 标记之间，并用 `mbti` 代码块围起。页面正文中的单个签名也使用 `mbti` 代码块。`tools/doc_quality.py` 会将快照与生成的文件进行比较（也接受旧的 `moonbit` 代码块），因此每当 `moon info` 改变接口时都要重新生成快照。"
 
-#: manual/conventions.md:163
+#: manual/conventions.md:164
 msgid "Numeric documentation rules"
 msgstr "数值文档规则"
 
-#: manual/conventions.md:165
-msgid "Use `precision`, `rounding`, `classify`, `signum`, `normalized`, `exponent`, `context` and `flags` as defined in [numeric semantics](numeric_semantics.md)."
-msgstr "按照[数值语义](numeric_semantics.md)中的定义使用 `precision`、`rounding`、`classify`、`signum`、`normalized`、`exponent`、`context` 和 `flags`。"
+#: manual/conventions.md:166
+msgid "Use `precision`, `rounding`, `classify`, `signum`, `normalized`, `exponent`, `context` and `flags` as defined in [numeric semantics](./numeric_semantics.md)."
+msgstr "按照[数值语义](./numeric_semantics.md)中的定义使用 `precision`、`rounding`、`classify`、`signum`、`normalized`、`exponent`、`context` 和 `flags`。"
 
-#: manual/conventions.md:168
+#: manual/conventions.md:169
 msgid "Separate the stored representation, the exact value, the rounded result, status flags, checked errors and interval enclosures."
 msgstr "区分存储表示、精确值、舍入结果、状态标志、checked 错误和区间包络。"
 
-#: manual/conventions.md:170
+#: manual/conventions.md:171
 msgid "State when parsing preserves the exponent and when normalization changes the cohort without changing the value."
 msgstr "说明解析何时保留指数，以及规范化何时在不改变值的情况下改变同值类（cohort）。"
 
-#: manual/conventions.md:172
+#: manual/conventions.md:173
 msgid "Name the order an API uses. `compare`, `<` and sorting are a total preorder that puts every NaN above every number; the IEEE partial order (with *unordered*) and `totalOrder` are separate APIs. Never imply a scalar order for interval values."
 msgstr "指明 API 所使用的序。`compare`、`<` 和排序是一个全预序，它把每个 NaN 排在所有数之上；IEEE 偏序（含 *unordered*）和 `totalOrder` 是单独的 API。切勿暗示区间值存在标量序。"
 
-#: manual/conventions.md:176
+#: manual/conventions.md:177
 msgid "For `*_ctx` APIs, document both the returned value and the flags."
 msgstr "对于 `*_ctx` API，同时说明返回值和标志。"
 
-#: manual/conventions.md:177
+#: manual/conventions.md:178
 msgid "For checked APIs and wrappers, document the domain-specific transition: a result error, IEEE flag accumulation, or a GDA trap short-circuit and its recovery."
 msgstr "对于 checked API 和包装器，说明其特定于数值域的状态转换：结果错误、IEEE 标志累积，或 GDA 陷阱短路及其恢复。"
 
-#: manual/conventions.md:180
+#: manual/conventions.md:181
 msgid "Document `decimal` and `decimal_gda` as separate contracts: IEEE operations return per-operation flags, while GDA operations thread sticky status and traps through `GdaOutcome`."
 msgstr "必须把 `decimal` 与 `decimal_gda` 写成两个独立合同：IEEE 运算返回逐 operation flags，GDA 运算通过 `GdaOutcome` 传递 sticky status 与 traps。"
 
-#: manual/conventions.md:183
+#: manual/conventions.md:184
 msgid "Write mathematics in TeX (`$…$`, `$$…$$`) and cite the standard clause or classical result a derivation relies on."
 msgstr "用 TeX（`$…$`、`$$…$$`）书写数学内容，并引用推导所依赖的标准条款或经典结果。"
 
-#: manual/conventions.md:188
+#: manual/conventions.md:189
 msgid "Runnable examples are complete top-level items, normally a `test` block, fenced `moonbit`, and they show their output with `inspect`. They must compile and pass against the current branch."
 msgstr "可运行的示例是完整的顶层项，通常是一个 `test` 块，用 `moonbit` 代码块围起，并用 `inspect` 展示输出。它们必须能在当前分支上编译并通过。"
 
-#: manual/conventions.md:191
+#: manual/conventions.md:192
 msgid "Partial snippets, signatures in prose, executable-package code and `internal/*` code that cannot be imported from outside the module, and `moon.pkg` snippets are fenced `moonbit nocheck`; shell commands are fenced `bash`. `tools/check_doc_examples.py`, run by `just docs`, compiles and runs every other `moonbit` block of the manual."
 msgstr "不完整的片段、行文中的签名、可执行包的代码、无法从模块外部导入的 `internal/*` 代码，以及 `moon.pkg` 片段，使用 `moonbit nocheck` 代码块；shell 命令使用 `bash` 代码块。由 `just docs` 运行的 `tools/check_doc_examples.py` 会编译并运行手册中其余所有 `moonbit` 代码块。"
 
-#: manual/conventions.md:196
+#: manual/conventions.md:197
 msgid "Import aliases: `@lf_alg` for `Luna-Flow/luna-generic` and `@lf_arith` for `Luna-Flow/arithmetic`; floating packages use their default aliases (`@binary`, `@decimal`, …)."
 msgstr "导入别名：`Luna-Flow/luna-generic` 使用 `@lf_alg`，`Luna-Flow/arithmetic` 使用 `@lf_arith`；floating 的各个包使用其默认别名（`@binary`、`@decimal`、…）。"
 
-#: manual/conventions.md:199
+#: manual/conventions.md:200
 msgid "Call only what the `.mbti` lists. For example, `Binary` has no `to_double` method; use `to_shortest_string`."
 msgstr "只调用 `.mbti` 中列出的内容。例如，`Binary` 没有 `to_double` 方法；请使用 `to_shortest_string`。"
 
-#: manual/conventions.md:202
+#: manual/conventions.md:203
 msgid "Translations"
 msgstr "翻译"
 
-#: manual/conventions.md:204
+#: manual/conventions.md:205
 msgid "English pages in `doc/manual` are the only source. Translations live in the gettext catalogs `doc/locale/<locale>/LC_MESSAGES/manual.po` for the locales in `doc/conf.json` and are never edited as page copies. Do not translate identifiers, package names, paths, commands, version strings or mathematics. Typst attachments live in `doc/attachments/` and are shared by all locales."
 msgstr "`doc/manual` 中的英文页面是唯一的源文本。译文存放在 gettext 目录 `doc/locale/<locale>/LC_MESSAGES/manual.po` 中，覆盖 `doc/conf.json` 所列的语言区域，绝不以页面副本的形式编辑。不要翻译标识符、包名、路径、命令、版本字符串或数学内容。Typst 附件位于 `doc/attachments/`，由所有语言区域共享。"
 
-#: manual/conventions.md:210
+#: manual/conventions.md:211
 msgid "Review checklist"
 msgstr "审核清单"
 
-#: manual/conventions.md:212
+#: manual/conventions.md:213
 msgid "Run `moon info` and compare each changed `pkg.generated.mbti` with its API page; refresh the `## Complete public interface` snapshot."
 msgstr "运行 `moon info`，将每个有改动的 `pkg.generated.mbti` 与其 API 页面进行比较，并刷新 `## Complete public interface` 快照。"
 
-#: manual/conventions.md:214
+#: manual/conventions.md:215
 msgid "Check that every `moon.pkg` still has its `api/`, `tutorial/` and `design/` pages (and the evidence pages of the four cores)."
 msgstr "检查每个 `moon.pkg` 仍有对应的 `api/`、`tutorial/` 和 `design/` 页面（以及四个核心的证据页面）。"
 
-#: manual/conventions.md:216
+#: manual/conventions.md:217
 msgid "Compile and run every changed example (`moonbit` blocks) against the current branch."
 msgstr "针对当前分支编译并运行每个有改动的示例（`moonbit` 代码块）。"
 
-#: manual/conventions.md:218
+#: manual/conventions.md:219
 msgid "Run `just docs`: `tools/doc_quality.py`, the manual examples and the `tooling/src/doc_examples` tests."
 msgstr "运行 `just docs`：它会运行 `tools/doc_quality.py`、手册示例以及 `tooling/src/doc_examples` 测试。"
 
-#: manual/conventions.md:220
+#: manual/conventions.md:221
 msgid "Run `lunadoc update` to refresh `doc/locale/manual.pot` and merge the catalogs, translate new and fuzzy entries, then check `lunadoc status` (coverage per locale) and `lunadoc check --compile` (layout, catalogs, links and Typst attachments)."
 msgstr "运行 `lunadoc update` 以刷新 `doc/locale/manual.pot` 并合并翻译目录，翻译新增和 fuzzy 条目，然后检查 `lunadoc status`（各语言区域的覆盖率）和 `lunadoc check --compile`（布局、翻译目录、链接和 Typst 附件）。"
 
-#: manual/conventions.md:224
+#: manual/conventions.md:225
 msgid "Run `moon fmt`, `moon check --target all --deny-warn`, the relevant tests, and `just pr` before submitting."
 msgstr "提交前运行 `moon fmt`、`moon check --target all --deny-warn`、相关测试以及 `just pr`。"
 
-#: manual/conventions.md:226
+#: manual/conventions.md:227
 msgid "On a release bump, update `library/moon.mod`, the version in `library/README.md`, this page and `library/CHANGELOG.md` together."
 msgstr "版本发布时，同时更新 `library/moon.mod`、`library/README.md` 中的版本号、本页以及 `library/CHANGELOG.md`。"
 
@@ -17215,8 +17215,8 @@ msgid "exact rationals, deliberately dropping metadata"
 msgstr "精确有理数，有意丢弃元数据"
 
 #: manual/getting_started.md:25
-msgid "`def` holds the small vocabulary all of them share (`Sign`, `PartialOrder`, the `Floating` trait and re-exported `arithmetic` types). `numeric_expr` and `frontend/*` are for parser and conformance tooling; `internal/*`, `cli/*`, `consistency`, `doc_examples` and `bench/*` are repository infrastructure, not application dependencies. The [manual overview](index.md) lists every package."
-msgstr "`def` 保存它们共享的少量基础词汇（`Sign`、`PartialOrder`、`Floating` trait 以及重新导出的 `arithmetic` 类型）。`numeric_expr` 和 `frontend/*` 用于解析器与符合性测试工具；`internal/*`、`cli/*`、`consistency`、`doc_examples` 和 `bench/*` 是仓库基础设施，不应作为应用的依赖。[手册概览](index.md)列出了所有包。"
+msgid "`def` holds the small vocabulary all of them share (`Sign`, `PartialOrder`, the `Floating` trait and re-exported `arithmetic` types). `numeric_expr` and `frontend/*` are for parser and conformance tooling; `internal/*`, `cli/*`, `consistency`, `doc_examples` and `bench/*` are repository infrastructure, not application dependencies. The [manual overview](./index.md) lists every package."
+msgstr "`def` 保存它们共享的少量基础词汇（`Sign`、`PartialOrder`、`Floating` trait 以及重新导出的 `arithmetic` 类型）。`numeric_expr` 和 `frontend/*` 用于解析器与符合性测试工具；`internal/*`、`cli/*`、`consistency`、`doc_examples` 和 `bench/*` 是仓库基础设施，不应作为应用的依赖。[手册概览](./index.md)列出了所有包。"
 
 #: manual/getting_started.md:32
 msgid "Install and import"
@@ -17315,8 +17315,8 @@ msgid "`compare`, `<` and sorting use a total preorder in which every NaN is equ
 msgstr "`compare`、`<` 和排序使用一个全预序：其中所有 NaN 彼此相等且排在所有数之上，并且 $-0 = +0$。如需 IEEE 语义，请使用 `compare_checked`、`binary` 的静默与信号谓词，或 `total_order*` 系列函数。"
 
 #: manual/getting_started.md:190
-msgid "`==` agrees with `compare` in the number types: on `Binary` it ignores the sign of a zero and the precision (`-0 == +0`) and treats two NaNs as equal, on `Decimal` it compares values, and on `Interval` it compares the bounds by value (two empty intervals are equal). `a.identical(b)` compares every field of a `Binary`. See [numeric semantics](numeric_semantics.md)."
-msgstr "`==` 在各数值类型上与 `compare` 一致：`Binary` 的 == 忽略零的符号和精度（`-0 == +0`），并把两个 NaN 视为相等；`Decimal` 的 == 比较数值；`Interval` 的 == 按值比较端点（两个空区间相等）。`a.identical(b)` 比较 `Binary` 的每个字段。参见[数值语义](numeric_semantics.md)。"
+msgid "`==` agrees with `compare` in the number types: on `Binary` it ignores the sign of a zero and the precision (`-0 == +0`) and treats two NaNs as equal, on `Decimal` it compares values, and on `Interval` it compares the bounds by value (two empty intervals are equal). `a.identical(b)` compares every field of a `Binary`. See [numeric semantics](./numeric_semantics.md)."
+msgstr "`==` 在各数值类型上与 `compare` 一致：`Binary` 的 == 忽略零的符号和精度（`-0 == +0`），并把两个 NaN 视为相等；`Decimal` 的 == 比较数值；`Interval` 的 == 按值比较端点（两个空区间相等）。`a.identical(b)` 比较 `Binary` 的每个字段。参见[数值语义](./numeric_semantics.md)。"
 
 #: manual/getting_started.md:195
 msgid "An `Interval` has containment and set relations (`contains`, `subset`, `strict_less`, …), not a scalar order. A result is correct when it encloses the exact result; tightness is a separate quality."
@@ -17331,20 +17331,20 @@ msgid "Continue reading"
 msgstr "继续阅读"
 
 #: manual/getting_started.md:203
-msgid "[Numeric semantics](numeric_semantics.md) defines rounding, ulp, flags, exponent, signed zero, NaN and enclosures with their derivations."
-msgstr "[数值语义](numeric_semantics.md)定义了舍入、ulp、标志、指数、带符号零、NaN 和包络，并给出其推导。"
+msgid "[Numeric semantics](./numeric_semantics.md) defines rounding, ulp, flags, exponent, signed zero, NaN and enclosures with their derivations."
+msgstr "[数值语义](./numeric_semantics.md)定义了舍入、ulp、标志、指数、带符号零、NaN 和包络，并给出其推导。"
 
 #: manual/getting_started.md:205
-msgid "[Architecture](architecture.md) explains the package layers and the certified elementary functions."
-msgstr "[架构](architecture.md)解释了包的分层以及经认证的初等函数。"
+msgid "[Architecture](./architecture.md) explains the package layers and the certified elementary functions."
+msgstr "[架构](./architecture.md)解释了包的分层以及经认证的初等函数。"
 
 #: manual/getting_started.md:207
-msgid "[Verification](verification.md) lists the gates and the exact scope of each conformance claim."
-msgstr "[验证](verification.md)列出了各项检查关卡以及每项符合性声明的确切范围。"
+msgid "[Verification](./verification.md) lists the gates and the exact scope of each conformance claim."
+msgstr "[验证](./verification.md)列出了各项检查关卡以及每项符合性声明的确切范围。"
 
 #: manual/getting_started.md:209
-msgid "Each package has a tutorial, an API reference and a design page; start with the [`binary` tutorial](tutorial/binary.md), the [`decimal` tutorial](tutorial/decimal.md) or the [`interval` tutorial](tutorial/interval.md)."
-msgstr "每个包都有教程、API 参考和设计页面；可以从 [`binary` 教程](tutorial/binary.md)、[`decimal` 教程](tutorial/decimal.md)或 [`interval` 教程](tutorial/interval.md)开始。"
+msgid "Each package has a tutorial, an API reference and a design page; start with the [`binary` tutorial](./tutorial/binary.md), the [`decimal` tutorial](./tutorial/decimal.md) or the [`interval` tutorial](./tutorial/interval.md)."
+msgstr "每个包都有教程、API 参考和设计页面；可以从 [`binary` 教程](./tutorial/binary.md)、[`decimal` 教程](./tutorial/decimal.md)或 [`interval` 教程](./tutorial/interval.md)开始。"
 
 #: manual/index.md:1
 msgid "floating"
@@ -18303,8 +18303,8 @@ msgid "Every arithmetic operation $\\circ$ first defines an **exact value**: the
 msgstr "每个算术运算 $\\circ$ 首先定义一个**精确值**：无误差计算得到的实数 $x \\circ y$（或 $\\sqrt{x}$、$\\exp x$ 等）。格式很少能恰好容纳它，因此上下文将其映射为一个可表示的**舍入结果**"
 
 #: manual/numeric_semantics.md:78
-msgid "where $\\operatorname{rnd}$ is the rounding function of the context. An operation is **correctly rounded** when its result is exactly this: the exact value rounded once. In `binary` and `decimal` every arithmetic operation, square root, fused multiply-add, remainder, conversion and parse is correctly rounded, and so are the elementary functions, by certified refinement (see [architecture](architecture.md)); where the library cannot certify a result, the `try_*_ctx` forms report the failure instead of returning a value that is not correctly rounded. Two things are not correctly rounded values. The integer `power` of `decimal_gda` is within a tolerance the General Decimal Arithmetic specification allows (about 0.55 units in the last place of the exact result with rounding to nearest, one unit from the correctly rounded result with a directed rounding direction; see the [`decimal_gda` conformance page](conformance/decimal_gda.md#known-deviations-outside-the-corpus)). And an `Interval` operation returns an enclosure, not a rounded value: the tightest enclosure in the type when its bounds are certified, a valid but wider one otherwise (see the [accuracy table](conformance/interval.md#accuracy-of-operations)). The `decimal_gda` functions `exp`, `ln` and `log10` may, by the specification, be up to one unit in the last place in error; the library returns the correctly rounded value for them, so they are not an exception."
-msgstr "其中 $\\operatorname{rnd}$ 是上下文的舍入函数。一个运算是**正确舍入**的，当且仅当其结果恰好是这个值：精确值只舍入一次。在 `binary` 和 `decimal` 中，每个算术运算、平方根、融合乘加、余数、转换和解析都是正确舍入的，初等函数也是，靠的是经认证的细化（见[架构](architecture.md)）；库无法认证某个结果时，`try_*_ctx` 形式会报告失败，而不是返回一个并非正确舍入的值。有两样东西不是正确舍入的值。`decimal_gda` 的整数 `power` 落在通用十进制算术规范允许的容差之内（就近舍入时离精确结果约 0.55 个末位单位，定向舍入方向下离正确舍入结果一个单位；见 [`decimal_gda` 一致性页](conformance/decimal_gda.md#known-deviations-outside-the-corpus)）。而 `Interval` 的运算返回的是包含区间，而不是舍入后的值：端点经认证时是该类型中最紧的包含区间，否则是有效但更宽的包含区间（见[精度表](conformance/interval.md#accuracy-of-operations)）。按规范，`decimal_gda` 的 `exp`、`ln` 和 `log10` 可以有最多一个末位单位的误差；库对它们返回正确舍入的值，所以它们不是例外。"
+msgid "where $\\operatorname{rnd}$ is the rounding function of the context. An operation is **correctly rounded** when its result is exactly this: the exact value rounded once. In `binary` and `decimal` every arithmetic operation, square root, fused multiply-add, remainder, conversion and parse is correctly rounded, and so are the elementary functions, by certified refinement (see [architecture](./architecture.md)); where the library cannot certify a result, the `try_*_ctx` forms report the failure instead of returning a value that is not correctly rounded. Two things are not correctly rounded values. The integer `power` of `decimal_gda` is within a tolerance the General Decimal Arithmetic specification allows (about 0.55 units in the last place of the exact result with rounding to nearest, one unit from the correctly rounded result with a directed rounding direction; see the [`decimal_gda` conformance page](./conformance/decimal_gda.md#known-deviations-outside-the-corpus)). And an `Interval` operation returns an enclosure, not a rounded value: the tightest enclosure in the type when its bounds are certified, a valid but wider one otherwise (see the [accuracy table](./conformance/interval.md#accuracy-of-operations)). The `decimal_gda` functions `exp`, `ln` and `log10` may, by the specification, be up to one unit in the last place in error; the library returns the correctly rounded value for them, so they are not an exception."
+msgstr "其中 $\\operatorname{rnd}$ 是上下文的舍入函数。一个运算是**正确舍入**的，当且仅当其结果恰好是这个值：精确值只舍入一次。在 `binary` 和 `decimal` 中，每个算术运算、平方根、融合乘加、余数、转换和解析都是正确舍入的，初等函数也是，靠的是经认证的细化（见[架构](./architecture.md)）；库无法认证某个结果时，`try_*_ctx` 形式会报告失败，而不是返回一个并非正确舍入的值。有两样东西不是正确舍入的值。`decimal_gda` 的整数 `power` 落在通用十进制算术规范允许的容差之内（就近舍入时离精确结果约 0.55 个末位单位，定向舍入方向下离正确舍入结果一个单位；见 [`decimal_gda` 一致性页](./conformance/decimal_gda.md#known-deviations-outside-the-corpus)）。而 `Interval` 的运算返回的是包含区间，而不是舍入后的值：端点经认证时是该类型中最紧的包含区间，否则是有效但更宽的包含区间（见[精度表](./conformance/interval.md#accuracy-of-operations)）。按规范，`decimal_gda` 的 `exp`、`ln` 和 `log10` 可以有最多一个末位单位的误差；库对它们返回正确舍入的值，所以它们不是例外。"
 
 #: manual/numeric_semantics.md:99
 msgid "Rounding once matters. The fused multiply-add `fma_ctx` rounds $xy + z$ once, while `mul_ctx` followed by `add_ctx` rounds twice. With $x = \\operatorname{fl}(0.1)$ in binary64, $10x$ is not exactly $1$, and only the fused form sees the difference:"
@@ -18718,8 +18718,8 @@ msgid "Is the conversion arbitrary-precision or a fixed interchange format?"
 msgstr "转换是任意精度的，还是固定的交换格式？"
 
 #: manual/numeric_semantics.md:695
-msgid "Which pinned conformance evidence supports the claim? See [verification](verification.md)."
-msgstr "哪些固定版本的符合性证据支持该结论？参见[验证](verification.md)。"
+msgid "Which pinned conformance evidence supports the claim? See [verification](./verification.md)."
+msgstr "哪些固定版本的符合性证据支持该结论？参见[验证](./verification.md)。"
 
 #: manual/performance/bench/external.md:2
 msgid "External baseline: floating against MPFR and libmpdec"
@@ -21469,8 +21469,8 @@ msgid "passed"
 msgstr "通过"
 
 #: manual/performance_audit.md:134
-msgid "These counts describe the audited tree. The gates have grown since (the binary gate now runs the full IEEE operation matrix); [verification](verification.md) lists the current claims."
-msgstr "这些计数描述的是被审计的代码树。此后各关卡已有扩展（二进制关卡现已运行完整的 IEEE 运算矩阵）；当前的结论见[验证](verification.md)。"
+msgid "These counts describe the audited tree. The gates have grown since (the binary gate now runs the full IEEE operation matrix); [verification](./verification.md) lists the current claims."
+msgstr "这些计数描述的是被审计的代码树。此后各关卡已有扩展（二进制关卡现已运行完整的 IEEE 运算矩阵）；当前的结论见[验证](./verification.md)。"
 
 #: manual/performance_audit.md:138
 msgid "Reviewer self-review"
@@ -32066,16 +32066,16 @@ msgid "The committed smoke fixtures that `just pr` runs are subsets of these: th
 msgstr "随 `just pr` 运行的提交冒烟数据是上述语料的子集：例如二进制冒烟数据有 8,514 行（288 个 TestFloat 向量、3 个平方根证据值、96 个整数幂证据值、1,740 个初等函数证据值、3,699 个 `strtofr` 证据值和 2,688 个十进制输出证据值）。这些数目由 `tools/check_manual_counts.py` 从清单（`testdata/binary/corpora.json` 和 `testdata/binary/smoke/manifest.json`）中读出，它随 `just pr` 的单元测试运行，页面与清单不一致时失败。"
 
 #: manual/verification.md:168
-msgid "These are finite claims. They do not imply every IEEE 754 or IEEE 1788 operation, arbitrary resource sizes, every NaN payload policy, or future corpus revisions. The per-package [binary](conformance/binary.md), [IEEE decimal](conformance/decimal.md), [GDA](conformance/decimal_gda.md) and [interval](conformance/interval.md) conformance pages state the exact matrix and its exclusions."
-msgstr "这些都是有限的结论。它们并不意味着覆盖 IEEE 754 或 IEEE 1788 的每一个运算、任意的资源规模、每一种 NaN 载荷策略，或将来的语料版本。各包的[二进制](conformance/binary.md)、[IEEE 十进制](conformance/decimal.md)、[GDA](conformance/decimal_gda.md)和[区间](conformance/interval.md)符合性页面给出了确切的矩阵及其排除项。"
+msgid "These are finite claims. They do not imply every IEEE 754 or IEEE 1788 operation, arbitrary resource sizes, every NaN payload policy, or future corpus revisions. The per-package [binary](./conformance/binary.md), [IEEE decimal](./conformance/decimal.md), [GDA](./conformance/decimal_gda.md) and [interval](./conformance/interval.md) conformance pages state the exact matrix and its exclusions."
+msgstr "这些都是有限的结论。它们并不意味着覆盖 IEEE 754 或 IEEE 1788 的每一个运算、任意的资源规模、每一种 NaN 载荷策略，或将来的语料版本。各包的[二进制](./conformance/binary.md)、[IEEE 十进制](./conformance/decimal.md)、[GDA](./conformance/decimal_gda.md)和[区间](./conformance/interval.md)符合性页面给出了确切的矩阵及其排除项。"
 
 #: manual/verification.md:175
 msgid "External performance baseline"
 msgstr "外部性能基线"
 
 #: manual/verification.md:177
-msgid "`just bench external run` times `floating` against MPFR and libmpdec on the same operands and records the ratios; every `floating` result is first compared with the result of the reference library for the same operand. The method, machine and results are on the [external baseline page](performance/bench/external.md). It is evidence about speed, not a conformance gate, and is not part of `just pr`."
-msgstr "`just bench external run` 在相同的操作数上对 `floating` 与 MPFR 和 libmpdec 计时并记录比值；每个 `floating` 结果都先与参考库对同一操作数的结果比较。方法、机器和结果见[外部基线页面](performance/bench/external.md)。它是关于速度的证据，不是一致性门禁，也不属于 `just pr`。"
+msgid "`just bench external run` times `floating` against MPFR and libmpdec on the same operands and records the ratios; every `floating` result is first compared with the result of the reference library for the same operand. The method, machine and results are on the [external baseline page](./performance/bench/external.md). It is evidence about speed, not a conformance gate, and is not part of `just pr`."
+msgstr "`just bench external run` 在相同的操作数上对 `floating` 与 MPFR 和 libmpdec 计时并记录比值；每个 `floating` 结果都先与参考库对同一操作数的结果比较。方法、机器和结果见[外部基线页面](./performance/bench/external.md)。它是关于速度的证据，不是一致性门禁，也不属于 `just pr`。"
 
 #: manual/verification.md:183
 msgid "Interval differential stage against MPFR"
@@ -32424,8 +32424,8 @@ msgid "The MoonBit frontends parse and execute numeric rows. Python orchestrates
 msgstr "MoonBit 前端负责解析并执行数值行。Python 负责编排下载、任务规划、子进程、目标选择和结果汇总。可选的判定实现（oracle）绝不会被悄悄替换为更弱的实现；缺失的前提条件会被明确报告。"
 
 #: manual/verification.md:758
-msgid "Performance evidence is separate from semantic conformance. Benchmark manifests pin the baseline source, dependencies, toolchain, target, schedule, sample count and dispersion limits, and a performance threshold never changes correctness. See [performance audit](performance_audit.md) and the per-package performance pages."
-msgstr "性能证据与语义符合性相互独立。基准测试清单固定了基线源码、依赖、工具链、目标、调度、样本数和离散度上限，且性能阈值从不改变正确性。参见[性能审计](performance_audit.md)以及各包的性能页面。"
+msgid "Performance evidence is separate from semantic conformance. Benchmark manifests pin the baseline source, dependencies, toolchain, target, schedule, sample count and dispersion limits, and a performance threshold never changes correctness. See [performance audit](./performance_audit.md) and the per-package performance pages."
+msgstr "性能证据与语义符合性相互独立。基准测试清单固定了基线源码、依赖、工具链、目标、调度、样本数和离散度上限，且性能阈值从不改变正确性。参见[性能审计](./performance_audit.md)以及各包的性能页面。"
 
 #: manual/verification.md:764
 msgid "Failure triage"
@@ -32492,8 +32492,8 @@ msgid "Conformance checklist"
 msgstr "一致性清单"
 
 #: manual/verification.md:796
-msgid "One line per row of the clause traceability tables of the conformance pages ([binary](conformance/binary.md#clause-traceability), [IEEE decimal](conformance/decimal.md#clause-traceability), [GDA](conformance/decimal_gda.md#clause-traceability), [interval](conformance/interval.md#clause-traceability)). A checked box is a `conforming` row; an unchecked box names its state (`partial`, `not implemented`, `not applicable`) and carries the clause level in brackets: `required` (the standard says \"shall\"), `recommended` (\"should\") or `optional`. The counts separate gaps in required clauses from gaps in recommended or optional ones. The block is generated by `tools/conformance_checklist.py` and `just docs` fails when it is stale."
-msgstr "条款追溯表（见各一致性页面）的每一行对应一行。已勾选的框表示状态为 `conforming` 的行；未勾选的框写明其状态（`partial`、`not implemented`、`not applicable`），并在方括号中标注条款级别：`required`（标准用 “shall”）、`recommended`（“should”）或 `optional`。计数把必须条款的缺口与推荐或可选条款的缺口分开。该块由 `tools/conformance_checklist.py` 生成，过期时 `just docs` 会失败。 ([binary](conformance/binary.md#clause-traceability), [IEEE decimal](conformance/decimal.md#clause-traceability), [GDA](conformance/decimal_gda.md#clause-traceability), [interval](conformance/interval.md#clause-traceability))"
+msgid "One line per row of the clause traceability tables of the conformance pages ([binary](./conformance/binary.md#clause-traceability), [IEEE decimal](./conformance/decimal.md#clause-traceability), [GDA](./conformance/decimal_gda.md#clause-traceability), [interval](./conformance/interval.md#clause-traceability)). A checked box is a `conforming` row; an unchecked box names its state (`partial`, `not implemented`, `not applicable`) and carries the clause level in brackets: `required` (the standard says \"shall\"), `recommended` (\"should\") or `optional`. The counts separate gaps in required clauses from gaps in recommended or optional ones. The block is generated by `tools/conformance_checklist.py` and `just docs` fails when it is stale."
+msgstr "条款追溯表（见各一致性页面）的每一行对应一行。已勾选的框表示状态为 `conforming` 的行；未勾选的框写明其状态（`partial`、`not implemented`、`not applicable`），并在方括号中标注条款级别：`required`（标准用 “shall”）、`recommended`（“should”）或 `optional`。计数把必须条款的缺口与推荐或可选条款的缺口分开。该块由 `tools/conformance_checklist.py` 生成，过期时 `just docs` 会失败。 ([binary](./conformance/binary.md#clause-traceability), [IEEE decimal](./conformance/decimal.md#clause-traceability), [GDA](./conformance/decimal_gda.md#clause-traceability), [interval](./conformance/interval.md#clause-traceability))"
 
 #: manual/verification.md:809
 #: manual/verification.md:962
@@ -32906,8 +32906,8 @@ msgid "Implementation-defined choices"
 msgstr "由实现定义的选择"
 
 #: manual/verification.md:929
-msgid "IEEE 754-2019 and IEEE 1788-2015 leave these points to the implementation, and IEEE 754 asks for them to be documented. Each entry names the clause that leaves it open and the choice made. The clause tables of the [binary](conformance/binary.md#clause-traceability), [IEEE decimal](conformance/decimal.md#clause-traceability), [GDA](conformance/decimal_gda.md#clause-traceability) and [interval](conformance/interval.md#clause-traceability) conformance pages cite them."
-msgstr "IEEE 754-2019 与 IEEE 1788-2015 把这些事项留给实现决定，IEEE 754 要求把它们写成文档。每一项都写明留下选择余地的条款和所作的选择。 [binary](conformance/binary.md#clause-traceability), [IEEE decimal](conformance/decimal.md#clause-traceability), [GDA](conformance/decimal_gda.md#clause-traceability)、[interval](conformance/interval.md#clause-traceability) 一致性页面中的条款表引用了这些项。"
+msgid "IEEE 754-2019 and IEEE 1788-2015 leave these points to the implementation, and IEEE 754 asks for them to be documented. Each entry names the clause that leaves it open and the choice made. The clause tables of the [binary](./conformance/binary.md#clause-traceability), [IEEE decimal](./conformance/decimal.md#clause-traceability), [GDA](./conformance/decimal_gda.md#clause-traceability) and [interval](./conformance/interval.md#clause-traceability) conformance pages cite them."
+msgstr "IEEE 754-2019 与 IEEE 1788-2015 把这些事项留给实现决定，IEEE 754 要求把它们写成文档。每一项都写明留下选择余地的条款和所作的选择。 [binary](./conformance/binary.md#clause-traceability), [IEEE decimal](./conformance/decimal.md#clause-traceability), [GDA](./conformance/decimal_gda.md#clause-traceability)、[interval](./conformance/interval.md#clause-traceability) 一致性页面中的条款表引用了这些项。"
 
 #: manual/verification.md:938
 msgid "Choice left open"
@@ -33070,8 +33070,8 @@ msgid "Accuracy of the elementary functions"
 msgstr "初等函数的精度"
 
 #: manual/verification.md:952
-msgid "Documented per operation in the [interval accuracy table](conformance/interval.md#accuracy-of-operations): basic arithmetic, `abs`, `minimum`, `maximum` and `pown` are tightest; certified trigonometric, arctangent and power endpoints are tightest; the other elementary functions are valid and were tightest on every ITF1788 case. When range reduction cannot be certified, `sin` and `cos` return `[-1, 1]` and `tan` returns Entire."
-msgstr "已在[区间精度表](conformance/interval.md#accuracy-of-operations)中逐个运算说明：基本算术、`abs`、`minimum`、`maximum` 和 `pown` 为最紧；通过认证的三角、反正切和幂函数端点为最紧；其余初等函数为有效，且在每个 ITF1788 用例上均为最紧。当区间约化无法认证时，`sin` 和 `cos` 返回 `[-1, 1]`，`tan` 返回 Entire。"
+msgid "Documented per operation in the [interval accuracy table](./conformance/interval.md#accuracy-of-operations): basic arithmetic, `abs`, `minimum`, `maximum` and `pown` are tightest; certified trigonometric, arctangent and power endpoints are tightest; the other elementary functions are valid and were tightest on every ITF1788 case. When range reduction cannot be certified, `sin` and `cos` return `[-1, 1]` and `tan` returns Entire."
+msgstr "已在[区间精度表](./conformance/interval.md#accuracy-of-operations)中逐个运算说明：基本算术、`abs`、`minimum`、`maximum` 和 `pown` 为最紧；通过认证的三角、反正切和幂函数端点为最紧；其余初等函数为有效，且在每个 ITF1788 用例上均为最紧。当区间约化无法认证时，`sin` 和 `cos` 返回 `[-1, 1]`，`tan` 返回 Entire。"
 
 #: manual/verification.md:953
 msgid "IEEE 1788 12.5"

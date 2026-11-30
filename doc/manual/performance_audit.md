@@ -132,7 +132,7 @@ every release, equivalence across targets, or a latency bound.
 | `python3 tools/doc_quality.py` | passed |
 
 These counts describe the audited tree. The gates have grown since (the binary
-gate now runs the full IEEE operation matrix); [verification](verification.md)
+gate now runs the full IEEE operation matrix); [verification](./verification.md)
 lists the current claims.
 
 ## Reviewer self-review
