@@ -127,6 +127,8 @@ pub fn bin_coeff_sub_normalized_odd(Coeff, Coeff) -> (Coeff, Int32)
 
 pub fn bin_coeff_word(Coeff, Int32) -> UInt64
 
+pub fn bin_coeff_words_div_small_in_place(FixedArray[UInt64], Int32, UInt64) -> UInt64
+
 pub let bin_decline_words : FixedArray[UInt64]
 
 pub fn bin_limbs_addmul_1(FixedArray[UInt64], Int32, FixedArray[UInt64], Int32, Int32, UInt64) -> UInt64

@@ -1284,7 +1284,7 @@ the kernels before the extraction.
    (constants, 6 entries per constant; `exp` tables, 24 sets; factorial
    coefficients, 64 entries). A cached value is a pure function of its key, so
    a hit returns the value a recomputation returns.
-3. *Term-by-term stage* (`fixed_series_step`, `fixed_exp_series`). With
+3. *Term-by-term stage* (`fixed_series_run`, `fixed_exp_series`). With
    $y = N / 2^{s} < 1$, $t_0 = 2^{F}$ and
    $t_i = \lfloor \lfloor t_{i-1} N / 2^{s} \rfloor / i \rfloor$, the exact
    term $\tau_i = 2^{F} y^i / i!$ satisfies $t_i \le \tau_i < t_i + 3$ (the
@@ -1293,10 +1293,12 @@ the kernels before the extraction.
    its index; the exact result is within $t_n + 3n + 3$ above the sum. The
    fixed `exp` stage and the bit-burst `exp` stage use it with their own slack
    constants (4 and 3), and the burst `sin`/`cos` stage uses the step for the
-   real and imaginary parts of $e^{iy}$. `binary_ln_unit_fixed_bounds` and
-   `binary_sin_cos_fixed_series` stay apart: their recurrences are in $z^2$ and
-   $x^2$ with different divisors and different tail proofs (an artanh series
-   with ratio $z^2 \le 1/9$, an alternating series), not the recurrence above.
+   real and imaginary parts of $e^{iy}$. `binary_sin_cos_fixed_series` runs the
+   same loop (`fixed_series_run`: $t_i = \lfloor \lfloor t_{i-1} M / 2^{s}
+   \rfloor / d_i \rfloor$ on limb arrays) with $M = x^2$ and its own divisors
+   and tail proof (an alternating series); `binary_ln_unit_fixed_bounds` stays
+   apart: its recurrence is in $z^2$ with an artanh series of ratio
+   $z^2 \le 1/9$.
 4. *Binary splitting* (`SplitState`, `split_combine`, `split_combine_t`). A
    state on $[from, to)$ is $(p, q, q\_shift, t)$ with $p = \prod p(k)$,
    $q = \prod q'(k)$, the power of two of $q(k) = q'(k) 2^{e(k)}$ kept apart in
