@@ -5,8 +5,8 @@
    "id": "certified-B01",
    "family": "certified: precision growth",
    "file": "library/src/internal/certified.mbt",
-   "site": "Int32::max(32, self.work_precision / 2)",
-   "replacement": "Int32::max(16, self.work_precision / 2)",
+   "site": "Int64::max(32L, wide / 2L)",
+   "replacement": "Int64::max(16L, wide / 2L)",
    "obligation": "strict growth of the working precision by max(32, floor(w/2))",
    "obligation_kind": "project-defined contract",
    "expected_tests": [
@@ -24,8 +24,8 @@
    "id": "certified-B02",
    "family": "certified: precision growth",
    "file": "library/src/internal/certified.mbt",
-   "site": "Int32::max(32, self.work_precision / 2)",
-   "replacement": "(self.work_precision / 2)",
+   "site": "wide + Int64::max(32L, wide / 2L)",
+   "replacement": "wide + wide / 2L",
    "obligation": "strict growth of the working precision by max(32, floor(w/2))",
    "obligation_kind": "project-defined contract",
    "expected_tests": [
