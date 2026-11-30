@@ -25,7 +25,6 @@ Flags use the letters of `generate_decimal_pm1_rows.py`.
 
 from __future__ import annotations
 
-import argparse
 import decimal
 import sys
 from decimal import Decimal
@@ -341,20 +340,15 @@ def render(rows: Rows) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="fail if the committed table differs")
-    args = parser.parse_args(argv)
+def outputs() -> list[table_io.Output]:
     rows = build()
     text = render(rows)
     print(f"{len(rows.rows)} rows, {rows.dropped} candidates not certified", file=sys.stderr)
-    if args.check:
-        if pm1.normalized(OUTPUT.read_text(encoding="utf-8")) != pm1.normalized(text):
-            print(f"{OUTPUT} is stale", file=sys.stderr)
-            return 1
-        return 0
-    OUTPUT.write_text(text, encoding="utf-8")
-    return 0
+    return [table_io.Output(OUTPUT, text)]
+
+
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

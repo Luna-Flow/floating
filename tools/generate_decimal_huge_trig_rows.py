@@ -32,7 +32,6 @@ No row comes from the library under test:
 
 from __future__ import annotations
 
-import argparse
 import decimal
 import subprocess
 import sys
@@ -232,32 +231,17 @@ def build() -> tuple[str, str]:
     )
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--check", action="store_true", help="fail if the committed tables differ")
-    args = parser.parse_args(argv)
+def outputs() -> list[table_io.Output]:
     gate, extreme = build()
-    pairs = [
-        (table.table_path(GATE_TABLE), gate),
-        (table.table_path(EXTREME_TABLE), extreme),
-        (BINARY_OUTPUT, render_binary(binary_rows())),
+    return [
+        table_io.Output(table.table_path(GATE_TABLE), gate),
+        table_io.Output(table.table_path(EXTREME_TABLE), extreme),
+        table_io.Output(BINARY_OUTPUT, render_binary(binary_rows())),
     ]
-    if args.check:
-        def same(path: Path, text: str) -> bool:
-            if path.suffix == ".mbt":  # `moon fmt` rewraps the generated test
-                squeeze = lambda value: "".join(value.split()).replace(",)", ")").replace(",]", "]")
-                return path.is_file() and squeeze(path.read_text(encoding="utf-8")) == squeeze(text)
-            return table.check_table(path, text)
 
-        bad = [str(path) for path, text in pairs if not same(path, text)]
-        if bad:
-            print("stale tables:", *bad, file=sys.stderr)
-            return 1
-        return 0
-    for path, text in pairs:
-        path.write_text(text, encoding="utf-8")
-        print(f"{path}: {table.count_rows(text)} rows")
-    return 0
+
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

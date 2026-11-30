@@ -346,30 +346,21 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{len(rows.rows)} rows, {len(sampled_indices(rows, args.sample_step))} compiled, {rows.dropped} candidates not certified", file=sys.stderr)
     if args.strata:
         print_strata(rows)
+    built = [table_io.Output(OUTPUT, text), table_io.Output(SAMPLED_OUTPUT, sampled)]
     if args.check:
-        status = 0
-        if not table.check_table(OUTPUT, text):
-            print(f"{OUTPUT} is stale", file=sys.stderr)
-            status = 1
-        # `moon fmt` re-wraps long tuples; compare the tokens, not the layout.
-        if not SAMPLED_OUTPUT.is_file():
-            print(f"{SAMPLED_OUTPUT} is missing", file=sys.stderr)
-            return 1
-        compiled = SAMPLED_OUTPUT.read_text(encoding="utf-8")
-        if pm1.normalized(compiled) != pm1.normalized(sampled):
-            print(f"{SAMPLED_OUTPUT} is stale", file=sys.stderr)
-            status = 1
+        status = table_io.check_outputs(Path(__file__).name, built)
         # Name the compiled rows that the data file does not have (a hand edit of either side).
-        missing = rows_not_in_full(sampled_tokens(compiled), full_tokens(OUTPUT.read_text(encoding="utf-8")))
-        if missing:
-            print(f"{len(missing)} compiled rows are not in {OUTPUT}, first:", file=sys.stderr)
-            for row in missing[:10]:
-                print("  " + " ".join(row), file=sys.stderr)
-            status = 1
+        if SAMPLED_OUTPUT.is_file() and OUTPUT.is_file():
+            missing = rows_not_in_full(
+                sampled_tokens(SAMPLED_OUTPUT.read_text(encoding="utf-8")), full_tokens(OUTPUT.read_text(encoding="utf-8"))
+            )
+            if missing:
+                print(f"{len(missing)} compiled rows are not in {OUTPUT}, first:", file=sys.stderr)
+                for row in missing[:10]:
+                    print("  " + " ".join(row), file=sys.stderr)
+                status = 1
         return status
-    OUTPUT.write_text(text, encoding="utf-8")
-    SAMPLED_OUTPUT.write_text(sampled, encoding="utf-8")
-    return 0
+    return table_io.write_outputs(Path(__file__).name, built)
 
 
 if __name__ == "__main__":

@@ -23,9 +23,7 @@ emitted: the generator lists such operations in `EXCLUDED`.
 
 from __future__ import annotations
 
-import argparse
 import decimal
-import sys
 from pathlib import Path
 
 import corpus_common
@@ -196,21 +194,13 @@ def render(rows: list[tuple]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args(argv)
+def outputs() -> list[table_io.Output]:
     text = render(build())
-    if args.check:
-        import re
-        norm = lambda s: re.sub(r"\s+", "", s).replace(",)", ")").replace(",]", "]")
-        if not OUTPUT.is_file() or norm(OUTPUT.read_text(encoding="utf-8")) != norm(text):
-            print(f"{OUTPUT} is stale", file=sys.stderr)
-            return 1
-        return 0
-    OUTPUT.write_text(text, encoding="utf-8")
-    print(f"{OUTPUT}: {text.count(chr(10)) - 7} rows")
-    return 0
+    return [table_io.Output(OUTPUT, text)]
+
+
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

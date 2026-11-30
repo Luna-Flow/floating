@@ -182,6 +182,24 @@ def _read(path: Path) -> str | None:
     return path.read_text(encoding="utf-8") if path.is_file() else None
 
 
+def check_outputs(tool: str, built: Sequence[Output], stdout: TextIO | None = None, stderr: TextIO | None = None) -> int:
+    """The `--check` of already built outputs: the one stale line on stderr or the one match line on stdout."""
+    stale = stale_files(built, _read)
+    if stale:
+        print(stale_message(tool, stale), file=stderr or sys.stderr)
+        return 1
+    print(match_message(tool, len(built)), file=stdout or sys.stdout)
+    return 0
+
+
+def write_outputs(tool: str, built: Sequence[Output], stdout: TextIO | None = None) -> int:
+    """The write of already built outputs and its one line."""
+    for output in built:
+        output.path.write_text(output.text, encoding="utf-8")
+    print(wrote_message(tool, built), file=stdout or sys.stdout)
+    return 0
+
+
 def run(
     tool: str,
     outputs: Callable[[], Sequence[Output]],
@@ -192,21 +210,11 @@ def run(
     stderr: TextIO | None = None,
 ) -> int:
     """The generate/check/write of one tool. `outputs` builds the files (called once)."""
-    out = stdout or sys.stdout
-    err = stderr or sys.stderr
     mode = parse_mode(sys.argv[1:] if argv is None else argv, description)
     built = list(outputs())
     if mode.check:
-        stale = stale_files(built, _read)
-        if stale:
-            print(stale_message(tool, stale), file=err)
-            return 1
-        print(match_message(tool, len(built)), file=out)
-        return 0
-    for output in built:
-        output.path.write_text(output.text, encoding="utf-8")
-    print(wrote_message(tool, built), file=out)
-    return 0
+        return check_outputs(tool, built, stdout, stderr)
+    return write_outputs(tool, built, stdout)
 
 
 # The registry: a tool that follows the contract says so when it is imported.
