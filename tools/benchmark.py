@@ -42,6 +42,12 @@ BENCHMARKS: dict[str, tuple[BenchmarkCommand, ...]] = {
             "binary elementary core and full paths",
         ),
     ),
+    "pown": (
+        BenchmarkCommand(
+            "tooling/src/bench/binary",
+            "binary pown core path",
+        ),
+    ),
 }
 BENCHMARKS["all"] = tuple(
     command
