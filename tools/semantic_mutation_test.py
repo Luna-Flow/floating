@@ -382,6 +382,19 @@ class SchedulingTest(unittest.TestCase):
         self.assertIn("contains", sm.scratch_allowed(Path("/w"), repo, main) or "")
         self.assertIsNone(sm.scratch_allowed(Path("/private/tmp/semantic-mutation-abc"), repo, main))
 
+    def test_a_case_variant_of_a_checkout_path_is_the_same_place(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d).resolve() / "Floating-Wt"
+            (repo / "inner").mkdir(parents=True)
+            variant = Path(d).resolve() / "floating-wt"
+            if not variant.exists():
+                self.skipTest("a case-sensitive file system: a case variant is another directory")
+            main = Path(d).resolve() / "main"
+            self.assertIn("this checkout", sm.scratch_allowed(variant, repo, main) or "")
+            self.assertIn("this checkout", sm.scratch_allowed(variant / "inner", repo, main) or "")
+            self.assertIn("main checkout", sm.scratch_allowed(Path(d).resolve() / "FLOATING-WT", main, repo) or "")
+            self.assertIn("contains", sm.scratch_allowed(Path(d).resolve(), repo, main) or "")
+
     def test_the_commands(self) -> None:
         self.assertEqual(sm.slot_command(Path("/s/slot.sh"), "me"), ["sh", "/s/slot.sh", "run", "heavy", "me", "--"])
         file = sm.parse_column("library/src/binary/a_wbtest.mbt::Ziv*")
