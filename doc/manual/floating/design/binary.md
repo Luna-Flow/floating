@@ -1327,7 +1327,10 @@ the kernels before the extraction.
    its deficit $\varepsilon_\beta$, in the units of the common denominator of
    the $c_i$, obeys
    $\varepsilon_\beta < 2 \sum_j c_{\beta m + j} + 2\,\mathrm{Acc}_{\beta+1} / 2^{F} +
-   1 + r^m \varepsilon_{\beta+1}$. The coefficient sequence is the parameter:
+   1 + r^m \varepsilon_{\beta+1}$. On the non-JS targets `rect_sum` computes
+   these integers on limb arrays (one product per $c_i p_j$, the Horner step in
+   place); the JS target keeps the `Coeff` form. The coefficient sequence is
+   the parameter:
    `rect_inverse_factorials` gives $c_i = N!/i!$ for $e^r$ (deficit below 8
    units of $N!$, the constant 10 of `binary_exp_taylor_fixed`); the next
    kernels pass $c_i = D/(2i+1)$ with a common multiple $D$ (the odd
