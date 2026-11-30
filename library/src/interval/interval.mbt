@@ -519,7 +519,7 @@ fn quotient_interval_nonzero_denominator(
 /// product are treated as independent, and every product is rounded outward
 /// again, so the result is valid but not tightest: it is wider than `pown` for
 /// a base containing 0 and, from some exponent on, for a sign-definite base.
-/// IEEE 1788-2015 12.10.2 requires valid for pown-class operations ("shall")
+/// IEEE 1788-2015 12.10.2 requires valid for the power functions of Table 9.1 ("shall")
 /// and asks for accurate only as "should", so the route conforms.
 ///
 /// `pown` takes an `Int32` exponent. `PowNatChecked` takes a `UInt32`, also
