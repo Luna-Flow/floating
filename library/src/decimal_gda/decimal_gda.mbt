@@ -371,11 +371,12 @@ fn gda_subset_finish(
 /// Whether a subset (`extended = false`) sum of two finite operands may be
 /// answered by a lane, and from how many exact digits: `-1` when it may not
 /// (a zero operand; an operand wider than the precision, which the subset
-/// rounds first; an addend entirely below the last retained digit, which the
-/// subset absorbs by its own rule, #898), else the least digit count of the
-/// exact sum (`0`, or the span of the aligned operands when a subtraction can
-/// lose leading digits and the span exceeds the precision: the general route
-/// rounds such a sum from the virtual digit).
+/// rounds first), else the least digit count of the exact sum (`0`, or the span
+/// of the aligned operands when a subtraction can lose leading digits and the
+/// span exceeds the precision: the general route rounds such a sum from the
+/// virtual digit, which includes the absorbed power of ten of #898; an addend
+/// below the last retained digit is declined by the range guards of the lanes
+/// or rounded exactly, as the subset absorption does).
 fn gda_subset_sum_lane(
   lhs : Decimal,
   rhs : Decimal,
@@ -391,17 +392,12 @@ fn gda_subset_sum_lane(
   guard left_digits <= precision && right_digits <= precision else {
     return -1
   }
-  let left_adjusted = lhs.exponent10.to_int64() + left_digits.to_int64() - 1L
-  let right_adjusted = rhs.exponent10.to_int64() + right_digits.to_int64() - 1L
-  let high_adjusted = Int64::max(left_adjusted, right_adjusted)
-  let low_adjusted = Int64::min(left_adjusted, right_adjusted)
-  guard low_adjusted >= high_adjusted - precision.to_int64() + 1L else {
-    return -1
-  }
   if lhs.negative == (rhs.negative != subtract_rhs) {
     return 0
   }
-  let span = high_adjusted +
+  let left_adjusted = lhs.exponent10.to_int64() + left_digits.to_int64() - 1L
+  let right_adjusted = rhs.exponent10.to_int64() + right_digits.to_int64() - 1L
+  let span = Int64::max(left_adjusted, right_adjusted) +
     1L -
     Int32::min(lhs.exponent10, rhs.exponent10).to_int64()
   if span > precision.to_int64() {

@@ -130,13 +130,13 @@ test "shift and rotate limb routes equal the digit-array routes" {
               coefficient_shift_digits_repr(coeff, count, precision),
               logical_ref_shift(coeff, count, precision),
             ) {
-            fail("shift differs: precision \\{precision} length \\{length} count \\{count} \\{coeff.to_string()}")
+            fail("shift differs: precision \{precision} length \{length} count \{count} \{coeff.to_string()}")
           }
           if !logical_same(
               coefficient_rotate_digits_repr(coeff, count, precision),
               logical_ref_rotate(coeff, count, precision),
             ) {
-            fail("rotate differs: precision \\{precision} length \\{length} count \\{count} \\{coeff.to_string()}")
+            fail("rotate differs: precision \{precision} length \{length} count \{count} \{coeff.to_string()}")
           }
           checked += 2
         }
@@ -192,7 +192,7 @@ test "logical and, or, xor, invert limb route equals the digit-array route" {
               logical_binary_digits_repr(lhs, rhs, precision, op),
               logical_ref_binary(lhs, rhs, precision, op),
             ) {
-            fail("logical differs: precision \\{precision} length \\{length}")
+            fail("logical differs: precision \{precision} length \{length}")
           }
           checked += 1
         }
