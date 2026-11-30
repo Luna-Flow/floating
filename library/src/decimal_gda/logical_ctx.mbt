@@ -32,12 +32,7 @@ fn logical_invert_digits_repr(
   ctx : DecimalContext,
 ) -> DecCoeff {
   let precision = finite_precision_for_coeff(value, ctx)
-  let digits = logical_coeff_digits_lsd(value, precision)
-  let result_digits : Array[Int32] = []
-  for index in 0..<precision {
-    result_digits.push(if digits[index] == 1 { 0 } else { 1 })
-  }
-  logical_coeff_from_digits_lsd(result_digits)
+  logical_binary_digits_repr(value, dec_coeff_zero(), precision, fn(a, _) { !a })
 }
 
 ///|
