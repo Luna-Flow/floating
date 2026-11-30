@@ -294,7 +294,8 @@ pub fn DecCoeff::to_string(self : DecCoeff) -> String {
 
 ///|
 /// Levels of the conversion tree below which a block of `2^level` units is
-/// converted by the schoolbook loop of `BigInt::to_string` (64 units, 576 digits; 5 and 6 were measured, 3 and 4 are slower on 100 to 10^4 digits).
+/// converted by the schoolbook loop of `BigInt::to_string` (64 units, 576
+/// digits: the cheapest of 16, 32, 64 and 128 units on 100 to 10^5 digits).
 let dec_coeff_radix_leaf_level : Int32 = 6
 
 ///|

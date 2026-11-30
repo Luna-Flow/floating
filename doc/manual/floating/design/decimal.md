@@ -528,16 +528,18 @@ $\lfloor \sqrt N \rfloor$, where the iteration stops.
 Since the root is irrational it is never exact and never a midpoint, so the
 increment decision needs only the comparison $\sqrt{x}\,10^{-t} \gtrless r +
 \tfrac12$, done exactly as $4M \gtrless (2r+1)^2$. In the first branch the
-kernel root returns the remainder $m = M - r^2$, so that $4M - (2r+1)^2 = 4(m - r) - 1$ is positive exactly when
-$m > r$ and never zero: the decision is one
-comparison of the remainder with the root, and no square is formed. The second
-branch compares $4c \gtrless (2r+1)^2\,10^{-(q-2t)}$ (it needs a quotient, not
-the remainder of the root). An exact root is tried first, but only for an
-operand whose low unit is a square residue modulo 512 and modulo 625 (both
-divide $10^9$, so the low unit decides): a square has square residues, so the
-test never rejects a square and about 94 % of the other operands skip the
-second root. Rounding directly at the subnormal target exponent avoids rounding
-twice for tiny roots.
+kernel root returns the remainder $m = M - r^2$, so that
+$4M - (2r+1)^2 = 4(m - r) - 1$ is positive exactly when $m > r$ and never
+zero: the decision is one comparison of the remainder with the root, and no
+square is formed. The second branch compares
+$4c \gtrless (2r+1)^2\,10^{-(q-2t)}$ (it needs a quotient, not the remainder
+of the root). An exact root is tried first, but only for an operand whose low
+unit is a square residue modulo 512 and modulo 625 (both divide $10^9$, so the
+low unit decides): a square has square residues, so the test never rejects a
+square, and since 87 of the 512 residues modulo 512 and 261 of the 625 modulo
+625 are squares, about 93 % of the other operands skip the second root.
+Rounding directly at the subnormal target exponent avoids rounding twice for
+tiny roots.
 
 A root *can* be exactly halfway when it is exact but longer than $p$ digits:
 $\sqrt{6.25} = 2.5$ at $p = 1$ gives `2` under `HalfEven` and `HalfDown` and

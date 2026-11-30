@@ -107,8 +107,9 @@ fn dec_square_residue_table(modulus : Int32) -> FixedArray[Bool] {
 }
 
 ///|
-/// `false` only when `n` is certainly not a perfect square (about 94 % of the
-/// non-squares fail), from its low unit alone; `true` says nothing.
+/// `false` only when `n` is certainly not a perfect square (about 93 % of the
+/// non-squares fail: 87 of 512 and 261 of 625 residues are squares), from its
+/// low unit alone; `true` says nothing.
 pub fn dec_coeff_may_be_square(n : DecCoeff) -> Bool {
   let low = dec_coeff_limb_at(n, 0).reinterpret_as_int()
   dec_square_residues_512[low % 512] && dec_square_residues_625[low % 625]
