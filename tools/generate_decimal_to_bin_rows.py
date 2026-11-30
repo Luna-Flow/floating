@@ -24,6 +24,9 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+import table_io
+
+table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/decimal/to_binary_rows_wbtest.mbt"

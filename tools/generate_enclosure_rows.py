@@ -30,6 +30,9 @@ from fractions import Fraction
 from pathlib import Path
 
 import generate_function_boundary_rows as boundary
+import table_io
+
+table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUESTS = ROOT / "tools/enclosure_requests.txt"

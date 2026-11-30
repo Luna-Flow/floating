@@ -20,6 +20,9 @@ import sys
 from pathlib import Path
 
 import decimal_interchange_oracle as oracle
+import table_io
+
+table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "tooling/src/consistency/interchange_rows_wbtest.mbt"

@@ -39,6 +39,9 @@ from collections import defaultdict
 from pathlib import Path
 
 import range_boundary_rows as sweep
+import table_io
+
+table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/binary/function_boundary_rows_wbtest.mbt"

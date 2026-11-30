@@ -31,6 +31,9 @@ from fractions import Fraction
 from pathlib import Path
 
 import generate_hex_ctx_rows as rounding
+import table_io
+
+table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/binary/arith_rows_wbtest.mbt"

@@ -54,6 +54,7 @@ SHA-256.
 
 | Script | Produces |
 | --- | --- |
+| `table_io.py`, `table_registry.py` | the one generate/check/write contract of the table generators (the `*_oracle.py` programs stay independent of it) (`--check`, `--write`, one comparison rule: layout-free for `.mbt`, byte-exact for the rest) and the list of the tools that follow it, which the nightly `check_oracle_tables.py` runs; a tool registers with `table_io.register(__file__)` and is listed in `table_registry.MODULES` |
 | `generate_mpfr_random_oracle.c`, `generate_mpfr_elementary_oracle.c`, `generate_mpfr_ln_wide_oracle.c`, `generate_mpfr_pow_oracle.c`, `generate_mpfr_decimal_string_oracle.c`, `generate_mpfr_decimal_interval_oracle.c`, `mpfr_decimal_enclosure.c` | MPFR 4.2.2 oracle rows (C programs) |
 | `generate_mpfr_decimal_random.py`, `generate_libmpdec_random.py`, `generate_decimal_elementary_oracle.py`, `range_boundary_rows.py`, `decimal_oracles.py` | seeded and range-boundary rows for the decimal and binary cores |
 | `generate_ieee_decimal_vectors.py`, `generate_decimal_total_order.py` | IEEE decimal vectors and the totalOrder corpus |

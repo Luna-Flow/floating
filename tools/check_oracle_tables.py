@@ -9,14 +9,14 @@ writes the same bytes, so the nightly runs every generator with `--check`
 Which tools run:
 
 - every `tools/<name>.py` that a test declaration of `library/` or `tooling/` names (the
-  `// producer:` of an `// oracle-file:` block, or a `// source:` line) and that has a
-  `--check` option;
+  `// producer:` of an `// oracle-file:` block, or a `// source:` line) and that has a `--check`: it registers
+  itself through `table_io` (`table_registry.MODULES`), or, for the oracle programs and the tools not yet
+  migrated, has the option in its text;
 - the tools of `FILE_ARGUMENTS`, which take the table file after `--check`.
 
-A tool with a `--check` option that is in neither set, and not in `EXEMPT` (with the reason),
-fails the run: a new generator cannot be forgotten. A name in `FILE_ARGUMENTS` that is not a tool
-with a `--check` option, or in `EXEMPT` that is not a file of `tools/`, fails too, so the tables
-cannot go stale.
+A tool with a `--check` that is in neither set, and not in `EXEMPT` (with the reason), fails the run:
+a new generator cannot be forgotten. A name in `FILE_ARGUMENTS` that is not such a tool,
+or in `EXEMPT` that is not a file of `tools/`, fails too, so the tables cannot go stale.
 
 Each tool prints one line: name, status, seconds. `ok` is exit code 0; `FAIL` any other; `SKIP`
 is exit code 0 with a "skipped" line in its output (an oracle that needs MPFR and a C compiler
@@ -34,6 +34,8 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+
+import table_registry
 
 REPO = Path(__file__).resolve().parent.parent
 TOOLS = Path("tools")
@@ -89,16 +91,16 @@ def named_tools(declaration_texts: list[str]) -> set[str]:
 
 
 def make_plan(
-    tools_with_check: set[str],
+    registered: set[str],
     existing: set[str],
     named: set[str],
     file_arguments: dict[str, str],
     exempt: dict[str, str],
 ) -> Plan:
-    run = {name for name in tools_with_check if name in named or name in file_arguments}
+    run = {name for name in registered if name in named or name in file_arguments}
     run -= set(exempt)
-    forgotten = tools_with_check - run - set(exempt)
-    stale = {name for name in file_arguments if name not in tools_with_check}
+    forgotten = registered - run - set(exempt)
+    stale = {name for name in file_arguments if name not in registered}
     stale |= {name for name in exempt if name not in existing}
     return Plan(tuple(sorted(run)), tuple(sorted(forgotten)), tuple(sorted(stale)))
 
@@ -130,13 +132,16 @@ def scan(repo: Path) -> tuple[set[str], set[str], set[str]]:
         for path in sorted((repo / TOOLS).glob("*.py"))
         if not path.name.endswith("_test.py")
     }
-    tools_with_check = {name for name, text in sources.items() if has_check_option(text)}
+    existing = set(sources)
+    # Migrated generators register through `table_io`; the oracle programs (and any tool not yet
+    # migrated) are found by the text of their `--check` option.
+    registered = set(table_registry.load()) | {name for name, text in sources.items() if has_check_option(text)}
     texts = [
         path.read_text(encoding="utf-8", errors="replace")
         for root in DECLARATION_ROOTS
         for path in (repo / root).rglob("*.mbt")
     ]
-    return tools_with_check, set(sources), named_tools(texts)
+    return registered, existing, named_tools(texts)
 
 
 def run_one(name: str, repo: Path) -> tuple[str, float, str]:
@@ -163,14 +168,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--only", nargs="*", default=[], help="run only these tools (by file name)")
     parser.add_argument("--list", action="store_true", help="print the plan and run nothing")
     args = parser.parse_args(argv)
-    tools_with_check, existing, named = scan(REPO)
-    plan = make_plan(tools_with_check, existing, named, FILE_ARGUMENTS, EXEMPT)
+    registered, existing, named = scan(REPO)
+    plan = make_plan(registered, existing, named, FILE_ARGUMENTS, EXEMPT)
     problems = 0
     for name in plan.forgotten:
-        print(f"FAIL  {name}: has --check, is named by no declaration and is not exempt (add it to EXEMPT or declare it)")
+        print(f"FAIL  {name}: has a --check, is named by no declaration and not exempt (add it to EXEMPT or declare it)")
         problems += 1
     for name in plan.stale:
-        print(f"FAIL  {name}: listed in FILE_ARGUMENTS (needs a --check option) or EXEMPT (needs a file of tools/) and is not")
+        print(f"FAIL  {name}: listed in FILE_ARGUMENTS (needs a tool with a --check) or EXEMPT (needs a file of tools/) and is not")
         problems += 1
     selected = [n for n in plan.run if not args.only or n in args.only]
     if args.list:
