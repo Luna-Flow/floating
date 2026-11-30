@@ -2,6 +2,15 @@
 // `cos`, `tan`, `sinpi`, `cospi`, `tanpi`) run through `binary_ziv_round`.
 // One test per class of
 // `.tmp/plan-0.12/route-review/graph/binary-ziv-budget-loops.md`.
+//
+// Not pinned by a test (accepted risk, covered by the old-against-new
+// differential run recorded in the pull request): the arguments of the two
+// trigonometric callers (`initial`, `work_limit`, `range_if_never=true`) and
+// the `initial` of the pi-scaled caller, which a call can only observe through
+// an argument whose hardness lies between two start precisions or through a
+// reduction of 8,000,000 bits; and `inexact_above=true` of the expm1 caller,
+// which decides only for an argument that is exactly on the overflow threshold,
+// which no representable argument is.
 
 ///|
 fn ziv_driver_run(
@@ -133,5 +142,174 @@ test "Ziv driver: the trigonometric resource guard is unchanged" {
           None => assert_true(false)
         }
     }
+  }
+}
+
+///|
+// oracle: S
+// source: the written contract of the driver (a rule of this library): a budget of three attempts whose enclosure never exists ends as the TargetRounding failure with the reason RefinementBudgetExhausted, and as the RangeReduction failure with the reason RangeNotCertified when `range_if_never` is set (an argument reduction that never produced an enclosure); the failure carries the operation name and the target precision
+// shares: binary_ziv_round is the code under test; certification_failure_detail and its accessors read the failure
+test "Ziv driver: no enclosure at any attempt, with and without range_if_never" {
+  let ctx = BinaryContext::new(precision=53).with_refinement_limit(Some(3))
+  match binary_ziv_round("f", ctx, fn(_work) { None }) {
+    Ok(_) => assert_true(false)
+    Err(error) =>
+      match error.certification_failure_detail() {
+        Some(detail) => {
+          assert_eq(detail.operation(), "f")
+          assert_true(detail.stage() == @def.CertificationStage::TargetRounding)
+          assert_true(
+            detail.reason() ==
+            @def.CertificationFailureReason::RefinementBudgetExhausted,
+          )
+          assert_eq(detail.target_precision(), 53)
+        }
+        None => assert_true(false)
+      }
+  }
+  match binary_ziv_round("f", ctx, fn(_work) { None }, range_if_never=true) {
+    Ok(_) => assert_true(false)
+    Err(error) =>
+      match error.certification_failure_detail() {
+        Some(detail) => {
+          assert_eq(detail.operation(), "f")
+          assert_true(detail.stage() == @def.CertificationStage::RangeReduction)
+          assert_true(
+            detail.reason() ==
+            @def.CertificationFailureReason::RangeNotCertified,
+          )
+          assert_eq(detail.target_precision(), 53)
+        }
+        None => assert_true(false)
+      }
+  }
+  // an enclosure at the last attempt only: not a range failure even with the flag
+  let seen : Array[Int32] = []
+  let result = binary_ziv_round(
+    "f",
+    ctx,
+    fn(work) {
+      seen.push(work)
+      if seen.length() == 3 {
+        Some((Binary::from_int(1), Binary::from_int(3)))
+      } else {
+        None
+      }
+    },
+    range_if_never=true,
+  )
+  assert_eq(seen.length(), 3)
+  match result {
+    Ok(_) => assert_true(false)
+    Err(error) =>
+      match error.certification_failure_detail() {
+        Some(detail) =>
+          assert_true(
+            detail.reason() ==
+            @def.CertificationFailureReason::RefinementBudgetExhausted,
+          )
+        None => assert_true(false)
+      }
+  }
+}
+
+///|
+// oracle: S
+// source: the written contract of the driver: the first working precision is `initial` (default `precision + 64`), each next one grows by max(32, work / 2), the loop stops when the working precision passes `work_limit` or the budget ends; with an unbounded budget, `initial = 100` and `work_limit = 200` the enclosure function is called at 100 and 150 only (225 is past the limit)
+// shares: binary_ziv_round is the code under test; the closure records the working precisions it is called at
+test "Ziv driver: initial precision and work limit" {
+  let ctx = BinaryContext::new(precision=53).with_refinement_limit(None)
+  let seen : Array[Int32] = []
+  let _ = binary_ziv_round(
+    "f",
+    ctx,
+    fn(work) {
+      seen.push(work)
+      None
+    },
+    initial=100,
+    work_limit=200,
+  )
+  assert_eq(seen, [100, 150])
+  let seen : Array[Int32] = []
+  let _ = binary_ziv_round(
+    "f",
+    BinaryContext::new(precision=53).with_refinement_limit(Some(3)),
+    fn(work) {
+      seen.push(work)
+      None
+    },
+  )
+  assert_eq(seen, [117, 175, 262])
+}
+
+///|
+// oracle: A
+// source: IEEE 754-2019 7.4: an enclosure whose upper end overflows the range and whose lower end is the largest finite value of the working precision. The argument is at or above the overflow threshold (side `true`): the result overflows (overflow and inexact raised; under roundTowardZero the value is the largest finite number of the format, 7.4). The argument is below the threshold (side `false`): the exact result is the finite number just below 2^(e_max + 1), which rounds toward zero to the largest finite number of the format with inexact only. Side unknown (`None`): not certified, so the budget is exhausted
+// shares: binary_ziv_round is the code under test; binary_max_finite builds the enclosure and the expected value
+test "Ziv driver: an enclosure past the range, decided by the side of the threshold" {
+  let ctx = BinaryContext::new(
+    precision=24,
+    rounding=BinaryRoundingMode::RoundTowardZero,
+  ).with_refinement_limit(Some(2))
+  let largest = binary_max_finite(false, ctx)
+  let bounds = fn(work : Int32) -> (Binary, Binary)? {
+    Some(
+      (
+        binary_max_finite(false, binary_working_context(work)),
+        Binary::inf(precision=work),
+      ),
+    )
+  }
+  match binary_ziv_round("f", ctx, bounds, edge_side=fn(_work) { Some(true) }) {
+    Ok((value, flags)) => {
+      assert_true(value.identical(largest))
+      assert_true(flags.overflow() && flags.inexact())
+    }
+    Err(_) => assert_true(false)
+  }
+  match
+    binary_ziv_round("f", ctx, bounds, edge_side=fn(_work) { Some(false) }) {
+    Ok((value, flags)) => {
+      assert_true(value.identical(largest))
+      assert_true(flags.inexact() && !flags.overflow())
+    }
+    Err(_) => assert_true(false)
+  }
+  assert_true(
+    binary_ziv_round("f", ctx, bounds, edge_side=fn(_work) { None }) is Err(_),
+  )
+  // without an edge side the same enclosure is not certified
+  assert_true(binary_ziv_round("f", ctx, bounds) is Err(_))
+}
+
+///|
+// oracle: A
+// source: IEEE 754-2019 7.4 and the definition of expm1: with t = 2^30 ln 2 (the overflow threshold of e^x for the exponent range of the library, e_max = 2^30 - 1, up to a term 2^-2^30), expm1(t - 2^-100) is finite and lies below 2^(e_max + 1), so under roundTowardZero it is the largest finite number with inexact and no overflow; expm1(t + 2^-100) exceeds 2^(e_max + 1), so it overflows (the largest finite number under roundTowardZero, with overflow and inexact)
+// shares: ln_ctx at 330 bits builds t (an error of 2^-300, far below 2^-100); expm1_ctx is the code under test and reaches the edge rounding through the expm1 call of binary_ziv_round
+test "Ziv driver: expm1 near the overflow threshold takes the side from the argument" {
+  let wide = BinaryContext::new(precision=330)
+  let two = Binary::from_int(2, precision=330)
+  let ln2 = two.ln_ctx(wide).0
+  let t = ln2.scaleb_ctx(Binary::from_int(30), wide).0
+  let delta = Binary::from_int(1, precision=330).scaleb_ctx(
+      Binary::from_int(-100),
+      wide,
+    ).0
+  let below = t.sub_ctx(delta, wide).0
+  let above = t.add_ctx(delta, wide).0
+  for
+    mode in [
+      BinaryRoundingMode::RoundTowardZero,
+      BinaryRoundingMode::RoundTowardNegative,
+    ] {
+    let ctx = BinaryContext::new(precision=53, rounding=mode)
+    let largest = binary_max_finite(false, ctx)
+    let (value, flags) = below.expm1_ctx(ctx)
+    assert_true(value.identical(largest))
+    assert_true(flags.inexact() && !flags.overflow())
+    let (value, flags) = above.expm1_ctx(ctx)
+    assert_true(value.identical(largest))
+    assert_true(flags.inexact() && flags.overflow())
   }
 }
