@@ -182,26 +182,42 @@ class RunCiTests(unittest.TestCase):
             ],
         )
         self.assertEqual(
-            lanes["checks"],
-            ["CHECK: other targets", "PACKAGE: published contents", "FORMAT: MoonBit sources"],
+            lanes["side"],
+            [
+                "CHECK: other targets",
+                "PACKAGE: published contents",
+                "FORMAT: MoonBit sources",
+                "SMOKE: DecimalGDA",
+                "SMOKE: Binary",
+                "SMOKE: Random differential",
+                "SMOKE: Interval",
+                "SMOKE: IEEE 754",
+            ],
         )
         self.assertEqual(
             lanes["python"],
             ["IMPORTS: package independence", "INSTALL: version lines", "CONTEXTS: corpus", "ORACLES: test declarations", "DOCS: manual quality", "TEST: Python tooling"],
         )
-        self.assertEqual(
-            lanes["conformance"][:2], ["SMOKE: IEEE 754", "SMOKE: DecimalGDA"]
-        )
         ci_schedule.validate_plan(stages)
-        for lane in ("conformance", "checks"):
-            first = next(stage for stage in stages if stage.lane == lane)
-            self.assertEqual(first.after, "DOCS: manual examples", lane)
+        by_name = {stage.name: stage for stage in stages}
+        self.assertEqual(by_name["CHECK: other targets"].after, "DOCS: manual examples")
+        # the IEEE smoke writes into the real tree: it starts when the native tests are done
+        self.assertEqual(by_name["SMOKE: IEEE 754"].after, "TEST: native")
 
-    def test_the_checks_lane_has_its_own_target_directory_and_nothing_else_uses_it(self) -> None:
+    def test_the_cheap_checks_have_their_own_target_directory_and_nothing_else_uses_it(self) -> None:
         for stage in run_ci.stages_for("quick", 4):
             uses = "CODEX_MOON_TARGET_DIR=" + run_ci.CHECKS_TARGET_DIR in stage.command
-            self.assertEqual(uses, stage.lane == "checks", stage.name)
+            self.assertEqual(uses, stage.name in ("CHECK: other targets", "PACKAGE: published contents", "FORMAT: MoonBit sources"), stage.name)
         self.assertNotEqual(run_ci.CHECKS_TARGET_DIR, "_build")
+
+    def test_the_ieee_smoke_waits_for_the_last_moon_stage(self) -> None:
+        from unittest.mock import patch
+
+        with patch.object(run_ci, "QUICK_TEST_TARGETS", ("js",)):
+            stages = run_ci.stages_for("quick", 4)
+        smoke = next(stage for stage in stages if stage.name == "SMOKE: IEEE 754")
+        self.assertEqual(smoke.after, "TEST: js")
+        ci_schedule.validate_plan(stages)
 
     def test_the_full_gate_keeps_the_default_target_directory(self) -> None:
         for stage in run_ci.stages_for("all", 4):
