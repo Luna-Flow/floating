@@ -1,7 +1,7 @@
 """Statistics of the external baseline: the net ratio of floating to a reference library.
 
 Pure functions only: no I/O, no clock, no process control.  The method is fixed
-in advance (see doc/manual/design/bench/external.md):
+in advance (see doc/manual/tools/design/bench/external.md):
 
 * A *pair* is a case block and a null block (the same loop without the library
   call) measured back to back, both in ns per operation.  Its *difference* is

@@ -17,6 +17,7 @@ EVIDENCE_CHAPTERS = ("conformance", "performance")
 NUMERICAL_CORES = ("binary", "decimal", "decimal_gda", "interval")
 GUIDES = (
     "index.md",
+    "tools/index.md",
     "conventions.md",
     "getting_started.md",
     "numeric_semantics.md",
@@ -54,6 +55,18 @@ def source_roots() -> tuple[Path, Path]:
 
 
 def package_paths() -> set[str]:
+    return library_package_paths() | tools_package_paths()
+
+
+def library_package_paths() -> set[str]:
+    return _package_paths(source_roots()[0])
+
+
+def tools_package_paths() -> set[str]:
+    return _package_paths(source_roots()[1])
+
+
+def _package_paths(*roots: Path) -> set[str]:
     # `tools/check_doc_examples.py` writes throwaway packages under an
     # underscore-prefixed directory and removes them again; they are not part of
     # the documented package set even if an interrupted run leaves them behind.
@@ -61,7 +74,7 @@ def package_paths() -> set[str]:
     # under an underscore-prefixed directory.
     return {
         str(path.parent.relative_to(source_root))
-        for source_root in source_roots()
+        for source_root in roots
         for path in source_root.rglob("moon.pkg")
         if not any(
             part.startswith("_") for part in path.parent.relative_to(source_root).parts
@@ -87,6 +100,9 @@ def manual_pages() -> set[str]:
 
 
 def chapter_page(chapter: str, package: str) -> Path:
+    """The page of a package in a chapter: the pages of the tools module live under `tools/`."""
+    if package in tools_package_paths() and chapter in PACKAGE_CHAPTERS:
+        return MANUAL_ROOT / "tools" / chapter / f"{package}.md"
     return MANUAL_ROOT / chapter / f"{package}.md"
 
 
@@ -299,18 +315,33 @@ def check_orphan_pages() -> list[str]:
     errors: list[str] = []
     packages = package_paths()
     chapters = (*PACKAGE_CHAPTERS, *EVIDENCE_CHAPTERS)
+    library = library_package_paths()
+    tools = tools_package_paths()
     for relative in sorted(manual_pages()):
         chapter, _, page = relative.partition("/")
         if not page:
             if relative not in GUIDES:
                 errors.append(f"doc/manual/{relative}: unlisted guide")
             continue
-        if chapter not in chapters:
+        section_packages = library
+        if chapter == "tools":
+            if relative in GUIDES:
+                continue
+            chapter, _, page = page.partition("/")
+            if chapter not in PACKAGE_CHAPTERS or not page:
+                errors.append(f"doc/manual/{relative}: tools/{chapter}/ is not a chapter of the tools section")
+                continue
+            section_packages = tools
+        elif chapter not in chapters:
             errors.append(f"doc/manual/{relative}: {chapter}/ is not a chapter")
             continue
         package = page.removesuffix(".md")
-        if package not in packages:
-            errors.append(f"doc/manual/{relative}: no {package}/moon.pkg package below src or tooling/src")
+        if chapter == "performance":
+            # The benchmark pages of the tools module sit with the evidence chapters.
+            section_packages = library | tools
+        if package not in section_packages:
+            module = "tooling/src" if section_packages is tools else "library/src"
+            errors.append(f"doc/manual/{relative}: no {package}/moon.pkg package below {module}")
     return errors
 
 

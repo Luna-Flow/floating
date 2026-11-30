@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the `pub` lines of the `mbti` blocks of the API pages with the generated interfaces.
 
-Every fenced `mbti` block of `doc/manual/api/**` shows lines of the package's
+Every fenced `mbti` block of `doc/manual/api/**` and `doc/manual/tools/api/**` shows lines of the package's
 `pkg.generated.mbti`. The package of a page follows from its path:
 `api/<name>.md` and `api/<group>/<name>.md` name the folder `<name>` or
 `<group>/<name>` under `library/src` or `tooling/src`. A `pub` line of a block is
@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-API = Path("doc/manual/api")
+APIS = (Path("doc/manual/api"), Path("doc/manual/tools/api"))
 ROOTS = (Path("library/src"), Path("tooling/src"))
 
 PUB = re.compile(
@@ -172,8 +172,12 @@ def apply_fixes(text: str, differences: list[Difference]) -> str:
 
 
 def interface_path(page: Path, root: Path) -> Path | None:
-    relative = page.relative_to(root / API).with_suffix("")
-    for base in ROOTS:
+    # A library page sits in `api/` and a tools page in `tools/api/`: each is looked up
+    # only in the source root of its own module.
+    for api, base in zip(APIS, ROOTS):
+        if not page.is_relative_to(root / api):
+            continue
+        relative = page.relative_to(root / api).with_suffix("")
         candidate = root / base / relative / "pkg.generated.mbti"
         if candidate.is_file():
             return candidate
@@ -200,7 +204,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--root", type=Path, default=REPO)
     args = parser.parse_args(argv)
     total = fixed = orphans = 0
-    for page in sorted((args.root / API).rglob("*.md")):
+    for page in sorted(page for api in APIS for page in (args.root / api).rglob("*.md")):
         diffs, text = check_page(page, args.root)
         for diff in diffs:
             total += 1
