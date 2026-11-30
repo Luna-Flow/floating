@@ -205,3 +205,38 @@ test "certified refinement budget keeps the bound it was created with" {
   assert_eq(budget.refinements(), 4)
   assert_eq(budget.next().precision(), 145)
 }
+
+///|
+// oracle: A
+// source: the growth rule by hand with the bound 150: 1, 33, 65, 97 are attempted and the work stays 145 (145 + 72 passes 150). Counted Some(4) is used up at the same moment (the count wins: not stopped by the bound), Some(100) and None are stopped by the bound; Some(2) is used up at 65 while the bound is not reached
+// shares: CertifiedRefinementBudget::new, next, available, refinements and stopped_by_bound are the code under test
+test "certified refinement budget tells a stop by the bound from a used up count" {
+  let run = fn(limit : Int32?) {
+    let mut budget = CertifiedRefinementBudget::new(1, limit~, bound=150)
+    while budget.available() {
+      budget = budget.next()
+    }
+    (budget.precision(), budget.refinements(), budget.stopped_by_bound())
+  }
+  assert_eq(run(Some(100)), (145, 4, true))
+  assert_eq(run(None), (145, 4, true))
+  assert_eq(run(Some(4)), (145, 4, false))
+  assert_eq(run(Some(2)), (65, 2, false))
+}
+
+///|
+// oracle: A
+// source: by hand: the cap of `None` from a start of 1,000,000,000 is min(256 * 1,000,000,000, 1,000,000,000) = 1,000,000,000, so the work equals the cap at the start; its next precision 1,500,000,000 passes the bound 1,200,000,000 and fits the default bound 2,147,483,647. At the cap the count-or-cap rule still allows a step (the work does not exceed the cap), so with the small bound the budget is stopped by the bound and not available, and with the default bound it is available and not stopped
+// shares: CertifiedRefinementBudget::new, available and stopped_by_bound are the code under test
+test "certified refinement budget at the unbounded cap is stopped by the bound, not by the cap" {
+  let small = CertifiedRefinementBudget::new(
+    1000000000,
+    limit=None,
+    bound=1200000000,
+  )
+  assert_eq(small.available(), false)
+  assert_eq(small.stopped_by_bound(), true)
+  let default_bound = CertifiedRefinementBudget::new(1000000000, limit=None)
+  assert_eq(default_bound.available(), true)
+  assert_eq(default_bound.stopped_by_bound(), false)
+}

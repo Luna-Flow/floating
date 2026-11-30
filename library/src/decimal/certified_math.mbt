@@ -42,12 +42,49 @@ fn decimal_certified_work_precision(
 }
 
 ///|
+/// The refinement budget of a decimal certified loop: the working precision is a
+/// binary precision, so the loop stops before it would pass
+/// `binary_precision_max`, the largest precision of an `Interval`.
+fn decimal_certified_budget(
+  initial : Int32,
+  ctx : DecimalContext,
+) -> CertifiedRefinementBudget {
+  CertifiedRefinementBudget::new(
+    initial,
+    limit=ctx.refinement_limit,
+    bound=@binary.binary_precision_max,
+  )
+}
+
+///|
+/// The enclosure of `value` at `precision` bits, or the certification failure of `certified_bound_failure` when `precision` is outside `1..=binary_precision_max`
+/// (the loops stop before that, so this is the second layer).
+fn decimal_try_certified_ball(
+  value : Decimal,
+  precision : Int32,
+) -> Result[@interval.Interval, @def.ArithmeticError] {
+  if precision < 1 || precision > @binary.binary_precision_max {
+    return Err(
+      @internal.certified_bound_failure(
+        "decimal_to_certified_ball", precision, precision, 0,
+      ),
+    )
+  }
+  let (lower, upper) = value.to_binary_bounds(precision)
+  @interval.Interval::try_from_bounds(lower, upper, precision~)
+}
+
+///|
+/// `decimal_try_certified_ball` for a precision known to be in range (a fixed
+/// small one): a failure aborts.
 fn decimal_to_certified_ball(
   value : Decimal,
   precision : Int32,
 ) -> @interval.Interval {
-  let (lower, upper) = value.to_binary_bounds(precision)
-  @interval.Interval::from_bounds(lower, upper, precision~)
+  match decimal_try_certified_ball(value, precision) {
+    Ok(ball) => ball
+    Err(error) => abort(error.message)
+  }
 }
 
 ///|
@@ -56,6 +93,15 @@ fn decimal_certified_failure(
   ctx : DecimalContext,
   budget : CertifiedRefinementBudget,
 ) -> @def.ArithmeticError {
+  if budget.stopped_by_bound() {
+    // The next working precision would pass `binary_precision_max`.
+    return @internal.certified_bound_failure(
+      operation,
+      decimal_math_target_precision(ctx),
+      budget.precision(),
+      budget.refinements(),
+    )
+  }
   @internal.certified_failure(
     operation,
     @def.CertificationStage::TargetRounding,
@@ -423,14 +469,12 @@ fn decimal_certified_unary_result(
   if decimal_certified_work_refusal(initial, operation, ctx) is Some(error) {
     return Err(error)
   }
-  let mut budget = CertifiedRefinementBudget::new(
-    initial.to_int(),
-    limit=ctx.refinement_limit,
-  )
+  let mut budget = decimal_certified_budget(initial.to_int(), ctx)
   while budget.available() {
     let evaluated = match exact_evaluate {
       Some(exact) => exact(budget.precision())
-      None => evaluate(decimal_to_certified_ball(value, budget.precision()))
+      None =>
+        decimal_try_certified_ball(value, budget.precision()).bind(evaluate)
     }
     match evaluated {
       Ok(interval) =>
@@ -469,14 +513,18 @@ fn decimal_certified_binary_result(
   if decimal_certified_work_refusal(initial, operation, ctx) is Some(error) {
     return Err(error)
   }
-  let mut budget = CertifiedRefinementBudget::new(
-    initial.to_int(),
-    limit=ctx.refinement_limit,
-  )
+  let mut budget = decimal_certified_budget(initial.to_int(), ctx)
   while budget.available() {
-    let left_interval = decimal_to_certified_ball(left, budget.precision())
-    let right_interval = decimal_to_certified_ball(right, budget.precision())
-    match evaluate(left_interval, right_interval) {
+    let evaluated = decimal_try_certified_ball(left, budget.precision()).bind(fn(
+      left_interval,
+    ) {
+      decimal_try_certified_ball(right, budget.precision()).bind(fn(
+        right_interval,
+      ) {
+        evaluate(left_interval, right_interval)
+      })
+    })
+    match evaluated {
       Ok(interval) =>
         match decimal_certified_target(interval, ctx) {
           Some(result) => return Ok(result)

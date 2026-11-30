@@ -147,6 +147,23 @@ pub fn CertifiedRefinementBudget::available(
 }
 
 ///|
+/// Whether the loop stops because of the bound and for no other reason: the
+/// next working precision (`certified_next_work`) would pass `bound`, while the
+/// count limit (or, for `None`, the unbounded cap) would still allow a step.
+/// A budget that is used up by its count or its cap is not stopped by the bound.
+pub fn CertifiedRefinementBudget::stopped_by_bound(
+  self : CertifiedRefinementBudget,
+) -> Bool {
+  guard certified_next_work(self.work_precision, bound=self.bound_) is None else {
+    return false
+  }
+  match self.limit_ {
+    Some(count) => self.refinements_ < count
+    None => self.work_precision <= self.cap_
+  }
+}
+
+///|
 pub fn CertifiedRefinementBudget::precision(
   self : CertifiedRefinementBudget,
 ) -> Int32 {
@@ -191,6 +208,32 @@ pub fn certified_failure(
       target_precision,
       budget.precision(),
       budget.refinements(),
+    ),
+  )
+}
+
+///|
+/// The failure of a loop that stops because the next working precision would
+/// pass the largest precision its enclosures can have (for `decimal` and
+/// `decimal_gda`, `binary_precision_max`), and of a request for an enclosure
+/// above it. This is the one place that chooses its stage and reason: the
+/// reason is that of a used up budget, `RefinementBudgetExhausted`, and the
+/// stage `EnclosurePropagation` tells the stop by the bound from a used up
+/// count (stage `TargetRounding`).
+pub fn certified_bound_failure(
+  operation : String,
+  target_precision : Int32,
+  work_precision : Int32,
+  refinements : Int32,
+) -> @def.ArithmeticError {
+  @def.ArithmeticError::certification_failure(
+    @def.CertificationFailureDetail::new(
+      operation,
+      @def.CertificationStage::EnclosurePropagation,
+      @def.CertificationFailureReason::RefinementBudgetExhausted,
+      target_precision,
+      work_precision,
+      refinements,
     ),
   )
 }

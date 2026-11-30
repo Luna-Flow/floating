@@ -32,7 +32,9 @@ fn decimal_certified_scaled_result(
     shift,
     ctx,
     operation,
-    fn(precision) { evaluate(decimal_to_certified_ball(scaled, precision)) },
+    fn(precision) {
+      decimal_try_certified_ball(scaled, precision).bind(evaluate)
+    },
   )
 }
 
@@ -54,10 +56,7 @@ fn decimal_certified_scaled_loop(
   }
   let wide = decimal_rcp_wide_ctx()
   let target_ctx = decimal_math_result_ctx(ctx)
-  let mut budget = CertifiedRefinementBudget::new(
-    initial,
-    limit=ctx.refinement_limit,
-  )
+  let mut budget = decimal_certified_budget(initial, ctx)
   while budget.available() {
     match evaluate(budget.precision()) {
       Ok(interval) => {

@@ -663,10 +663,23 @@ pub fn GdaContext::with_refinement_limit(Self, Int32?) -> Self
 `exp`, `ln`, `log10` and `power` refine an enclosure of the result at most `Some(12)` times by
 default. A rare argument close to a rounding boundary may need more: `with_refinement_limit(Some(24))`
 allows 24 steps, and `None` removes the count, so that the working precision stops at a resource
-bound. A limit below 1 is one step. In either mode the loop also stops when
-the next working precision would pass the largest `Int32` (2,147,483,647 bits):
-`Some(n)` then allows fewer than `n` steps, the failure reports the last
-representable working precision, and no precision is attempted twice.
+bound. A limit below 1 is one step. The working precision is a binary precision,
+so in either mode the loop also stops after the last step whose next working
+precision is at most 268,435,456 bits (2^28, `binary_precision_max`, the largest
+precision of an `Interval`): `Some(n)` then allows fewer than `n` steps. A counted limit of about 40 steps or
+more reaches this stop from any start, and so does the default `Some(12)` from a
+start of about 2^21 bits (2,097,152); the time and memory such working
+precisions cost is a separate matter. The cap
+of `None` is lowered to that bound only for a first working precision above
+1,048,576 bits (about 262,128 digits), where 256 times it passes 2^28; every such
+loop aborted at 2^28 bits before, so no result that was delivered is lost. This
+is a stop after the last representable step, not a refusal. The `try_` forms
+return `Err` with the reason `RefinementBudgetExhausted`, the stage
+`EnclosurePropagation` (a count that is used up first has the stage
+`TargetRounding`), and the last working precision of the loop, at most 2^28 bits;
+the plain functions return a positive NaN with `invalid_operation`, as for any
+count that is used up (GDA 1.70, page 52, insufficient storage). No precision is
+attempted twice.
 
 When the limit is reached, the plain functions return a NaN with `invalid_operation`, and
 [`try_exp`, `try_ln`, `try_log10`, `try_power`](#try_exp-try_ln-try_log10-try_power) return `Err`.
