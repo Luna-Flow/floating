@@ -210,7 +210,9 @@ class DocumentationQualityTests(unittest.TestCase):
         )
 
     def test_orphan_pages_need_a_moon_package(self) -> None:
-        with patch.object(doc_quality, "package_paths", return_value={"example"}):
+        with patch.object(doc_quality, "library_package_paths", return_value={"example"}), patch.object(
+            doc_quality, "tools_package_paths", return_value=set()
+        ):
             with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
                 root = Path(directory)
                 manual = root / "doc" / "manual"
@@ -221,7 +223,7 @@ class DocumentationQualityTests(unittest.TestCase):
                 self.assertEqual(
                     doc_quality.check_orphan_pages(),
                     [
-                        "doc/manual/api/gone.md: no gone/moon.pkg package below src or tooling/src",
+                        "doc/manual/api/gone.md: no gone/moon.pkg package below library/src",
                         "doc/manual/drafts/x.md: drafts/ is not a chapter",
                         "doc/manual/notes.md: unlisted guide",
                     ],
