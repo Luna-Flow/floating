@@ -1127,42 +1127,6 @@ fn binary_uint_bits(value : UInt32) -> Int32 {
 }
 
 ///|
-priv struct BinaryPowStats {
-  mut multiplications : Int32
-  mut squarings : Int32
-  mut divisions : Int32
-  mut ziv_rounds : Int32
-  mut maximum_work_precision : Int32
-  mut exact_fallback : Bool
-}
-
-///|
-fn binary_pow_stats_new() -> BinaryPowStats {
-  {
-    multiplications: 0,
-    squarings: 0,
-    divisions: 0,
-    ziv_rounds: 0,
-    maximum_work_precision: 0,
-    exact_fallback: false,
-  }
-}
-
-///|
-fn BinaryPowStats::summary(
-  self : BinaryPowStats,
-) -> (Int32, Int32, Int32, Int32, Int32, Bool) {
-  (
-    self.multiplications,
-    self.squarings,
-    self.divisions,
-    self.ziv_rounds,
-    self.maximum_work_precision,
-    self.exact_fallback,
-  )
-}
-
-///|
 fn binary_pow_exact_magnitude(
   base : Binary,
   exponent : UInt32,
@@ -1190,7 +1154,7 @@ fn binary_pow_positive_approximation(
   base : Binary,
   exponent : UInt32,
   work_precision : Int32,
-) -> (Binary, Int32, Int32) {
+) -> Binary {
   let work_context = binary_working_context(
     work_precision,
     rounding=BinaryRoundingMode::RoundTiesToEven,
@@ -1202,19 +1166,15 @@ fn binary_pow_positive_approximation(
     None => ()
   }
   let mut result = magnitude
-  let mut multiplications = 0
-  let mut squarings = 0
   let mut bit_index = exponent_bits - 2
   while bit_index >= 0 {
     result = result.mul_ctx(result, work_context).0
-    squarings += 1
     if (exponent & (1U << bit_index)) != 0U {
       result = result.mul_ctx(magnitude, work_context).0
-      multiplications += 1
     }
     bit_index -= 1
   }
-  (result, multiplications, squarings)
+  result
 }
 
 ///|
@@ -1222,7 +1182,7 @@ fn binary_pow_small_addition_chain(
   base : Binary,
   exponent : UInt32,
   context : BinaryContext,
-) -> (Binary, Int32, Int32)? {
+) -> Binary? {
   let steps = match exponent {
     3U => [(2, 1, 1), (3, 2, 1)]
     4U => [(2, 1, 1), (4, 2, 2)]
@@ -1242,26 +1202,13 @@ fn binary_pow_small_addition_chain(
   }
   let powers = FixedArray::make(17, base)
   powers.unsafe_set(1, base)
-  let mut multiplications = 0
-  let mut squarings = 0
   for step in steps {
     let value = powers
       .unsafe_get(step.1)
       .mul_ctx(powers.unsafe_get(step.2), context).0
     powers.unsafe_set(step.0, value)
-    if step.1 == step.2 {
-      squarings += 1
-    } else {
-      multiplications += 1
-    }
   }
-  Some(
-    (
-      powers.unsafe_get(exponent.reinterpret_as_int()),
-      multiplications,
-      squarings,
-    ),
-  )
+  Some(powers.unsafe_get(exponent.reinterpret_as_int()))
 }
 
 ///|
@@ -1401,9 +1348,6 @@ fn binary_pow_exact_positive_if_small(
   context : BinaryContext,
 ) -> (Binary, BinaryFlags)? {
   let odd_bits = base.coefficient_bits()
-  if odd_bits <= 1 {
-    return None
-  }
   let available = context.precision - 1
   let growth = odd_bits - 1
   if available < 0 ||
@@ -1426,18 +1370,11 @@ fn binary_pow_ziv(
   exponent : UInt32,
   reciprocal : Bool,
   context : BinaryContext,
-) -> ((Binary, BinaryFlags)?, BinaryPowStats) {
-  let stats = binary_pow_stats_new()
+) -> (Binary, BinaryFlags)? {
   let negative = base.negative() && (exponent & 1U) != 0U
   let mut work = binary_pow_initial_work_precision(context.precision, exponent)
   for _ in 0..<12 {
-    stats.ziv_rounds += 1
-    stats.maximum_work_precision = Int32::max(
-      stats.maximum_work_precision,
-      work,
-    )
     let approximation_base = if reciprocal {
-      stats.divisions += 1
       Binary::one_raw(precision=work).div_ctx(
         base.abs(),
         binary_working_context(
@@ -1448,17 +1385,15 @@ fn binary_pow_ziv(
     } else {
       base
     }
-    let (approximation, multiplications, squarings) = binary_pow_positive_approximation(
+    let approximation = binary_pow_positive_approximation(
       approximation_base, exponent, work,
     )
-    stats.multiplications += multiplications
-    stats.squarings += squarings
     let error_shift = binary_uint_bits(exponent) +
       (if reciprocal { 3 } else { 2 })
     match binary_pow_interval(approximation, error_shift) {
       Some((lower, upper)) =>
         match binary_pow_can_round_interval(lower, upper, negative, context) {
-          Some(result) => return (Some(result), stats)
+          Some(result) => return Some(result)
           None => ()
         }
       None => ()
@@ -1469,16 +1404,7 @@ fn binary_pow_ziv(
     }
     work = next_work
   }
-  stats.exact_fallback = true
-  (None, stats)
-}
-
-///|
-fn binary_pow_is_power_of_two(base : Binary) -> Bool {
-  if base.coefficient_is_zero() {
-    return false
-  }
-  base.coefficient_().shift_right(base.coefficient_().ctz()) == Coeff::one()
+  None
 }
 
 ///|
@@ -1540,48 +1466,43 @@ fn binary_pow_out_of_range(
 }
 
 ///|
+/// The finite nonzero core of `pown` and `pow_nat`: `base^(±exponent)` rounded
+/// once in `context`. The base's coefficient is odd, so `coefficient_bits() == 1`
+/// is exactly "the base is a power of two". Each test is made once, in the order
+/// of dependence: the two cheap exponents, the exact routes, the range check
+/// (the Ziv loop cannot certify a value outside the range), the exact small
+/// power, then the Ziv loop and its exact fallback.
 fn binary_pow_finite(
   base : Binary,
   exponent : UInt32,
   reciprocal : Bool,
   context : BinaryContext,
-) -> ((Binary, BinaryFlags), BinaryPowStats) {
-  let stats = binary_pow_stats_new()
+) -> (Binary, BinaryFlags) {
   if !reciprocal && exponent == 1U {
-    return (base.apply_ctx(context), stats)
+    return base.apply_ctx(context)
   }
   if !reciprocal && exponent == 2U {
-    stats.squarings = 1
-    return (base.mul_ctx(base, context), stats)
+    return base.mul_ctx(base, context)
   }
   if binary_pow_should_use_exact_fast(base, exponent, reciprocal) {
-    return (
-      binary_pow_exact_magnitude(base, exponent, reciprocal, context),
-      stats,
-    )
+    return binary_pow_exact_magnitude(base, exponent, reciprocal, context)
+  }
+  if base.coefficient_bits() == 1 {
+    return binary_pow_power_of_two(base, exponent, reciprocal, context)
   }
   match binary_pow_out_of_range(base, exponent, reciprocal, context) {
-    Some(result) => return (result, stats)
+    Some(result) => return result
     None => ()
   }
   if !reciprocal {
     match binary_pow_exact_positive_if_small(base, exponent, context) {
-      Some(result) => return (result, stats)
+      Some(result) => return result
       None => ()
     }
   }
-  let (candidate, candidate_stats) = binary_pow_ziv(
-    base, exponent, reciprocal, context,
-  )
-  match candidate {
-    Some(result) => (result, candidate_stats)
-    None => {
-      candidate_stats.exact_fallback = true
-      (
-        binary_pow_exact_magnitude(base, exponent, reciprocal, context),
-        candidate_stats,
-      )
-    }
+  match binary_pow_ziv(base, exponent, reciprocal, context) {
+    Some(result) => result
+    None => binary_pow_exact_magnitude(base, exponent, reciprocal, context)
   }
 }
 
@@ -1598,40 +1519,6 @@ fn binary_pow_should_use_exact_fast(
   coefficient_bits > 0 &&
   exponent.to_uint64() <=
   (2048 / coefficient_bits).reinterpret_as_uint().to_uint64()
-}
-
-///|
-fn binary_pow_power_of_two_normalized(
-  base : Binary,
-  exponent : UInt32,
-  reciprocal : Bool,
-  context : BinaryContext,
-) -> (Binary, BinaryFlags) {
-  let shift = base.coefficient_().ctz()
-  let normalized_exponent = binary_add_sat(base.exponent2_(), shift)
-  let normalized = finite_from_parts(
-    base.negative(),
-    Coeff::one(),
-    normalized_exponent,
-    base.precision_(),
-  )
-  binary_pow_power_of_two(normalized, exponent, reciprocal, context)
-}
-
-///|
-fn binary_pow_magnitude_with_stats(
-  base : Binary,
-  exponent : UInt32,
-  reciprocal : Bool,
-  context : BinaryContext,
-) -> ((Binary, BinaryFlags), BinaryPowStats) {
-  if binary_pow_is_power_of_two(base) {
-    return (
-      binary_pow_power_of_two_normalized(base, exponent, reciprocal, context),
-      binary_pow_stats_new(),
-    )
-  }
-  binary_pow_finite(base, exponent, reciprocal, context)
 }
 
 ///|
@@ -1655,33 +1542,34 @@ fn binary_pow_power_of_two(
 }
 
 ///|
-pub fn Binary::pown_ctx(
-  self : Binary,
-  exponent : Int32,
+/// Shared by `pown_ctx` (`magnitude = |n|`, `reciprocal = n < 0`) and
+/// `pow_nat_ctx` (`reciprocal = false`): the zero exponent, NaN, infinity and
+/// zero classes, then `binary_pow_finite`.
+fn binary_pow_ctx(
+  base : Binary,
+  magnitude : UInt32,
+  reciprocal : Bool,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags) {
   // IEEE 754-2019 9.2.1: pown(x, 0) is 1 if x is not a signaling NaN; a
   // signaling NaN is an invalid operation (7.2 a), handled below (#286).
-  if exponent == 0 && !self.signaling() {
+  if magnitude == 0U && !base.signaling() {
     return (Binary::one_raw(precision=context.precision), BinaryFlags::new())
   }
-  if self.class() == FpClass::NaN {
+  if base.class() == FpClass::NaN {
     return (
-      binary_quiet_nan(self, context.precision),
-      if self.signaling() {
+      binary_quiet_nan(base, context.precision),
+      if base.signaling() {
         binary_invalid_flags()
       } else {
         BinaryFlags::new()
       },
     )
   }
-  let magnitude = binary_exponent_magnitude(exponent)
-  let reciprocal = exponent < 0
-  let odd = (magnitude & 1U) != 0U
-  let negative = self.negative() && odd
-  match self.class() {
+  let negative = base.negative() && (magnitude & 1U) != 0U
+  match base.class() {
     FpClass::Infinity =>
-      if exponent < 0 {
+      if reciprocal {
         (
           finite_from_parts(negative, Coeff::zero(), 0, context.precision),
           BinaryFlags::new(),
@@ -1699,8 +1587,8 @@ pub fn Binary::pown_ctx(
           BinaryFlags::new(),
         )
       }
-    FpClass::Finite if self.is_zero() =>
-      if exponent < 0 {
+    FpClass::Finite if base.is_zero() =>
+      if reciprocal {
         (
           Binary::inf_raw(
             if negative {
@@ -1718,29 +1606,23 @@ pub fn Binary::pown_ctx(
           BinaryFlags::new(),
         )
       }
-    FpClass::Finite => {
-      if exponent == 1 {
-        return self.apply_ctx(context)
-      }
-      if exponent == 2 {
-        return self.mul_ctx(self, context)
-      }
-      if binary_pow_should_use_exact_fast(self, magnitude, reciprocal) {
-        return binary_pow_exact_magnitude(self, magnitude, reciprocal, context)
-      }
-      if binary_pow_is_power_of_two(self) {
-        return binary_pow_power_of_two_normalized(
-          self, magnitude, reciprocal, context,
-        )
-      }
-      let outcome = binary_pow_magnitude_with_stats(
-        self, magnitude, reciprocal, context,
-      )
-      let _ = outcome.1.summary()
-      outcome.0
-    }
-    FpClass::NaN => abort("unreachable Binary::pown_ctx NaN")
+    FpClass::Finite => binary_pow_finite(base, magnitude, reciprocal, context)
+    FpClass::NaN => abort("unreachable Binary::pow_ctx NaN")
   }
+}
+
+///|
+pub fn Binary::pown_ctx(
+  self : Binary,
+  exponent : Int32,
+  context : BinaryContext,
+) -> (Binary, BinaryFlags) {
+  binary_pow_ctx(
+    self,
+    binary_exponent_magnitude(exponent),
+    exponent < 0,
+    context,
+  )
 }
 
 ///|
@@ -1749,47 +1631,5 @@ fn Binary::pow_nat_ctx(
   exponent : UInt32,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags) {
-  // IEEE 754-2019 9.2.1: pown(x, 0) is 1 if x is not a signaling NaN; a
-  // signaling NaN is an invalid operation (7.2 a), handled below (#286).
-  if exponent == 0U && !self.signaling() {
-    return (Binary::one_raw(precision=context.precision), BinaryFlags::new())
-  }
-  if self.class() == FpClass::NaN {
-    return (
-      binary_quiet_nan(self, context.precision),
-      if self.signaling() {
-        binary_invalid_flags()
-      } else {
-        BinaryFlags::new()
-      },
-    )
-  }
-  let negative = self.negative() && (exponent & 1U) != 0U
-  match self.class() {
-    FpClass::Infinity =>
-      (
-        Binary::inf_raw(
-          if negative {
-            Sign::Negative
-          } else {
-            Sign::Positive
-          },
-          precision=context.precision,
-        ),
-        BinaryFlags::new(),
-      )
-    FpClass::Finite if self.is_zero() =>
-      (
-        finite_from_parts(negative, Coeff::zero(), 0, context.precision),
-        BinaryFlags::new(),
-      )
-    FpClass::Finite => {
-      let outcome = binary_pow_magnitude_with_stats(
-        self, exponent, false, context,
-      )
-      let _ = outcome.1.summary()
-      outcome.0
-    }
-    FpClass::NaN => abort("unreachable Binary::pow_nat_ctx NaN")
-  }
+  binary_pow_ctx(self, exponent, false, context)
 }

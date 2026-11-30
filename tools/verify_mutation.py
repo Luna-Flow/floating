@@ -103,9 +103,9 @@ MUTATIONS: list[Mutation] = [
     ),
     Mutation(
         "binary-elementary", "library/src/binary/context_arithmetic.mbt",
-        "Binary::pown_ctx (pown(x, 0), a row class of the MPFR elementary corpus)", r"binary\d+Binary\d+pown__ctx$",
-        "  if exponent == 0 && !self.signaling() {\n    return (Binary::one_raw(precision=context.precision), BinaryFlags::new())",
-        "  if exponent == 0 && !self.signaling() {\n    return (Binary::zero_raw(precision=context.precision), BinaryFlags::new())", "behavioural",
+        "binary_pow_ctx (pown(x, 0), a row class of the MPFR elementary corpus)", r"binary\d+binary__pow__ctx$",
+        "  if magnitude == 0U && !base.signaling() {\n    return (Binary::one_raw(precision=context.precision), BinaryFlags::new())",
+        "  if magnitude == 0U && !base.signaling() {\n    return (Binary::zero_raw(precision=context.precision), BinaryFlags::new())", "behavioural",
     ),
     Mutation(
         "frontend-arm", "tooling/src/frontend/testfloat_expr/testfloat_expr.mbt",

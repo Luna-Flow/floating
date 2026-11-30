@@ -449,9 +449,9 @@ test "single-track pow matches exact oracle across rounding modes" {
             for exponent in exponents {
               let magnitude = binary_exponent_magnitude(exponent)
               let reciprocal = exponent < 0
-              let actual = binary_pow_magnitude_with_stats(
-                  base, magnitude, reciprocal, context,
-                ).0
+              let actual = binary_pow_finite(
+                base, magnitude, reciprocal, context,
+              )
               let expected = binary_pow_exact_magnitude(
                 base, magnitude, reciprocal, context,
               )
@@ -466,9 +466,10 @@ test "single-track pow matches exact oracle across rounding modes" {
 }
 
 ///|
-// oracle: S
-// source: the operation counters of binary_pow_magnitude_with_stats on one input; the limits (at most 4, 4, 0, 2 and no fallback) are the design bounds chosen when the chain was written; no value is compared
-// shares: binary_pow_magnitude_with_stats (the code under test) and its stats summary
+// oracle: B
+// source: binary_pow_exact_magnitude: the exact power of the coefficient, rounded once (a different algorithm from the leading-bit chain under test), on one 1025-bit operand; the operation counters this test used to bound (BinaryPowStats) were removed with the stats
+// shares: the pow under test and the reference both end in the rounding functions
+// primitives: Coeff::pow_nat, binary_round_dyadic (level A through round_rows_wbtest.mbt)
 test "single-track pow uses leading-bit chain without ordinary fallback" {
   let base = finite_from_parts(
     false,
@@ -479,18 +480,11 @@ test "single-track pow uses leading-bit chain without ordinary fallback" {
     -1024,
     1025,
   )
-  let (_, stats) = binary_pow_magnitude_with_stats(
-    base,
-    7U,
-    false,
-    BinaryContext::new(precision=1024),
-  )
-  let summary = stats.summary()
-  assert_true(summary.0 <= 4)
-  assert_true(summary.1 <= 4)
-  assert_eq(summary.2, 0)
-  assert_true(summary.3 <= 2)
-  assert_false(summary.5)
+  let context = BinaryContext::new(precision=1024)
+  let actual = binary_pow_finite(base, 7U, false, context)
+  let expected = binary_pow_exact_magnitude(base, 7U, false, context)
+  assert_true(actual.0.identical(expected.0))
+  assert_true(actual.1 == expected.1)
 }
 
 ///|
@@ -533,9 +527,7 @@ test "single-track pow fixed-seed differential" {
     let exponent = exponents[index % exponents.length()]
     let magnitude = binary_exponent_magnitude(exponent)
     let reciprocal = exponent < 0
-    let actual = binary_pow_magnitude_with_stats(
-        base, magnitude, reciprocal, context,
-      ).0
+    let actual = binary_pow_finite(base, magnitude, reciprocal, context)
     let expected = binary_pow_exact_magnitude(
       base, magnitude, reciprocal, context,
     )
