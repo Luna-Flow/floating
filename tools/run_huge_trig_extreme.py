@@ -31,7 +31,11 @@ def run_tables(
     table_path: Callable[[str], Path] = decimal_row_table.table_path,
     run: Callable[..., "subprocess.CompletedProcess[str]"] = subprocess.run,
 ) -> tuple[list[str], int]:
-    """Run each table through the CLI; return the report lines and the exit status."""
+    """Run each table through the CLI; return the report lines and the exit status.
+
+    The caller prints the lines after every table has run (the script printed each
+    line right after its table); a table that raises loses the lines before it.
+    """
     lines = []
     status = 0
     for name in names:

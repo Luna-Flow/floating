@@ -388,6 +388,11 @@ class BinaryPureFunctionTests(unittest.TestCase):
                 (root / "m.txt").write_bytes(b"abc")
                 self.assertTrue(RUNNER.artifacts_ready(manifest))
 
+    def test_build_interpreters_builds_testfloat_then_mpfr(self):
+        with mock.patch.object(RUNNER, "build_backend") as build:
+            RUNNER.build_interpreters()
+        self.assertEqual(build.call_args_list, [mock.call("testfloat"), mock.call("mpfr")])
+
     def test_fetch_artifacts_fails_when_the_fetcher_fails(self):
         with mock.patch.object(RUNNER, "ensure_available", return_value=3):
             with self.assertRaisesRegex(RuntimeError, "failed to fetch binary conformance artifacts"):

@@ -264,8 +264,13 @@ class DecTestPureFunctionTests(unittest.TestCase):
             missing = Path(directory) / "gda"
             with self.assertRaisesRegex(RuntimeError, "was not produced"):
                 RUNNER.build_interpreter(missing)
-            missing.write_text("", encoding="utf-8")
-            RUNNER.build_interpreter(missing)  # a custom executable is never built
+            with mock.patch.object(RUNNER, "build_backend") as build:
+                missing.write_text("", encoding="utf-8")
+                RUNNER.build_interpreter(missing)  # a custom executable is never built
+                build.assert_not_called()
+                with mock.patch.object(RUNNER, "DEFAULT_EXECUTABLE", missing):
+                    RUNNER.build_interpreter(missing)
+                build.assert_called_once_with("gda")
 
     def test_run_worker_accepts_exit_0_and_1_and_rejects_the_rest(self):
         def completed(code, out):
