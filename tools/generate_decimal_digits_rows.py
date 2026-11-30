@@ -15,8 +15,8 @@ from the library under test.
 
 from __future__ import annotations
 
-import argparse
 import decimal
+import re
 import sys
 from decimal import Decimal, localcontext
 from pathlib import Path
@@ -172,20 +172,21 @@ def current_block() -> str:
     return render_block(build_rows(), sys.version.split()[0], decimal.__libmpdec_version__)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--check", action="store_true", help="compare with the committed rows")
-    args = parser.parse_args(argv)
+VERSION_LINE = re.compile(r"^// Python \S+, libmpdec \S+\n", re.MULTILINE)
+
+
+def drop_version_line(text: str) -> str:
+    """The text without the line that names the interpreter and libmpdec that wrote the rows."""
+    return VERSION_LINE.sub("", text)
+
+
+def outputs() -> list[table_io.Output]:
     text = TARGET.read_text(encoding="utf-8")
-    block = current_block()
-    if args.check:
-        if normalized_rows(block) != normalized_rows(committed_block(text)):
-            print(f"{TARGET.relative_to(ROOT)}: the committed rows differ from the regenerated ones", file=sys.stderr)
-            return 1
-        print(f"{TARGET.relative_to(ROOT)}: {len(build_rows())} rows match")
-        return 0
-    TARGET.write_text(text.replace(committed_block(text), block), encoding="utf-8")
-    return 0
+    return [table_io.Output(TARGET, text.replace(committed_block(text), current_block()), prepare=drop_version_line)]
+
+
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

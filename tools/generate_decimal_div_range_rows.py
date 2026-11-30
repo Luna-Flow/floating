@@ -9,21 +9,24 @@ context (precision 34, half-even, no clamp) and written in the text format of
 `Decimal::to_string`, so that the test compares text with text.
 
 Run:    python3 tools/generate_decimal_div_range_rows.py > rows.mbt
-Check:  python3 tools/generate_decimal_div_range_rows.py --check library/src/decimal/div_range_issue676_wbtest.mbt
-        (regenerates the row table and compares it with the one in the file; the
+Check:  python3 tools/generate_decimal_div_range_rows.py --check
+        (regenerates the row table and looks for it in the committed file; the
         generator's header line with the Python and libmpdec versions is not compared)
 """
 
 from __future__ import annotations
 
-import argparse
 import decimal
 import random
 import sys
+from pathlib import Path
 from typing import NamedTuple
 import table_io
 
 table_io.register(__file__)
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "library/src/decimal/div_range_issue676_wbtest.mbt"
 
 SEED = 676
 ROWS_PER_OPERATOR = 500
@@ -138,27 +141,13 @@ def versions_comment() -> str:
     )
 
 
-def squeeze(text: str) -> str:
-    """Whitespace removed: `moon fmt` may re-wrap the table."""
-    return "".join(text.split()).replace(",)", ")")
+def outputs() -> list[table_io.Output]:
+    return [table_io.Output(OUTPUT, table_text(), embedded=True, preface=versions_comment())]
 
 
-def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", metavar="FILE", help="compare with the rows in FILE")
-    arguments = parser.parse_args(argv)
-    text = table_text()
-    if arguments.check is None:
-        sys.stdout.write(versions_comment() + text)
-        return 0
-    with open(arguments.check, encoding="utf-8") as handle:
-        committed = handle.read()
-    if squeeze(text) in squeeze(committed):
-        print("rows match")
-        return 0
-    print("rows differ from the generator", file=sys.stderr)
-    return 1
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())

@@ -12,11 +12,9 @@ Which tools run:
   `// producer:` of an `// oracle-file:` block, or a `// source:` line) and that has a `--check`: it registers
   itself through `table_io` (`table_registry.MODULES`), or, for the oracle programs and the tools not yet
   migrated, has the option in its text;
-- the tools of `FILE_ARGUMENTS`, which take the table file after `--check`.
 
 A tool with a `--check` that is in neither set, and not in `EXEMPT` (with the reason), fails the run:
-a new generator cannot be forgotten. A name in `FILE_ARGUMENTS` that is not such a tool,
-or in `EXEMPT` that is not a file of `tools/`, fails too, so the tables cannot go stale.
+a new generator cannot be forgotten. A name in `EXEMPT` that is not a file of `tools/` fails too, so the tables cannot go stale.
 
 Each tool prints one line: name, status, seconds. `ok` is exit code 0; `FAIL` any other; `SKIP`
 is exit code 0 with a "skipped" line in its output (an oracle that needs MPFR and a C compiler
@@ -43,12 +41,6 @@ TOOLS = Path("tools")
 DECLARATION_ROOTS = (Path("library"), Path("tooling"))
 TIMEOUT_SECONDS = 2400
 
-# Tools that take the table file after `--check`.
-FILE_ARGUMENTS: dict[str, str] = {
-    "generate_decimal_div_range_rows.py": "library/src/decimal/div_range_issue676_wbtest.mbt",
-    "generate_decimal_quantum_rows.py": "library/src/decimal/quantum_ctx_wbtest.mbt",
-}
-
 # Tools with a `--check` option that this run does not call, and why.
 EXEMPT: dict[str, str] = {
     "run_ci.py": "the gate runner itself",
@@ -73,7 +65,7 @@ class Plan:
 
     run: tuple[str, ...]
     forgotten: tuple[str, ...]  # tools with a `--check` that are in no list
-    stale: tuple[str, ...]  # names of the explicit tables that name no tool (or no tool with a `--check`)
+    stale: tuple[str, ...]  # names of the explicit tables that name no tool 
 
 
 def has_check_option(text: str) -> bool:
@@ -95,22 +87,17 @@ def make_plan(
     registered: set[str],
     existing: set[str],
     named: set[str],
-    file_arguments: dict[str, str],
     exempt: dict[str, str],
 ) -> Plan:
-    run = {name for name in registered if name in named or name in file_arguments}
+    run = {name for name in registered if name in named}
     run -= set(exempt)
     forgotten = registered - run - set(exempt)
-    stale = {name for name in file_arguments if name not in registered}
-    stale |= {name for name in exempt if name not in existing}
+    stale = {name for name in exempt if name not in existing}
     return Plan(tuple(sorted(run)), tuple(sorted(forgotten)), tuple(sorted(stale)))
 
 
-def command(name: str, file_arguments: dict[str, str], python: str = sys.executable) -> list[str]:
-    argv = [python, str(TOOLS / name), "--check"]
-    if name in file_arguments:
-        argv.append(file_arguments[name])
-    return argv
+def command(name: str, python: str = sys.executable) -> list[str]:
+    return [python, str(TOOLS / name), "--check"]
 
 
 def status_of(returncode: int, output: str) -> str:
@@ -151,7 +138,7 @@ def run_one(name: str, repo: Path) -> tuple[str, float, str]:
     started = time.monotonic()
     try:
         done = subprocess.run(
-            command(name, FILE_ARGUMENTS),
+            command(name),
             cwd=repo,
             capture_output=True,
             text=True,
@@ -172,18 +159,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--list", action="store_true", help="print the plan and run nothing")
     args = parser.parse_args(argv)
     registered, existing, named = scan(REPO)
-    plan = make_plan(registered, existing, named, FILE_ARGUMENTS, EXEMPT)
+    plan = make_plan(registered, existing, named, EXEMPT)
     problems = 0
     for name in plan.forgotten:
         print(f"FAIL  {name}: has a --check, is named by no declaration and not exempt (add it to EXEMPT or declare it)")
         problems += 1
     for name in plan.stale:
-        print(f"FAIL  {name}: listed in FILE_ARGUMENTS (needs a tool with a --check) or EXEMPT (needs a file of tools/) and is not")
+        print(f"FAIL  {name}: listed in EXEMPT (needs a file of tools/) and is not")
         problems += 1
     selected = [n for n in plan.run if not args.only or n in args.only]
     if args.list:
         for name in selected:
-            print(" ".join(command(name, FILE_ARGUMENTS, python="python3")))
+            print(" ".join(command(name, python="python3")))
         return 1 if problems else 0
     statuses: list[str] = []
     total = 0.0

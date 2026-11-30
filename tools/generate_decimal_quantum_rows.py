@@ -9,18 +9,21 @@ operand text with Python integers, and the number (0, q, 1) is printed by CPytho
 is used.
 
 Run:    python3 tools/generate_decimal_quantum_rows.py
-Check:  python3 tools/generate_decimal_quantum_rows.py --check library/src/decimal/quantum_ctx_wbtest.mbt
-        (the row table is compared with the one in FILE, whitespace ignored)
+Check:  python3 tools/generate_decimal_quantum_rows.py --check
+        (the row table is looked for in the committed file, layout ignored)
 """
 
 from __future__ import annotations
 
-import argparse
 import decimal
 import sys
+from pathlib import Path
 import table_io
 
 table_io.register(__file__)
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "library/src/decimal/quantum_ctx_wbtest.mbt"
 
 # decimal128: precision 34, emax 6144, smallest exponent etiny = -6176, largest
 # exponent q = emax - p + 1 = 6111.
@@ -84,26 +87,13 @@ def versions_comment() -> str:
     )
 
 
-def squeeze(text: str) -> str:
-    return "".join(text.split()).replace(",)", ")")
+def outputs() -> list[table_io.Output]:
+    return [table_io.Output(OUTPUT, table_text(), embedded=True, preface=versions_comment())]
 
 
-def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", metavar="FILE", help="compare with the rows in FILE")
-    arguments = parser.parse_args(argv)
-    text = table_text()
-    if arguments.check is None:
-        sys.stdout.write(versions_comment() + text)
-        return 0
-    with open(arguments.check, encoding="utf-8") as handle:
-        committed = handle.read()
-    if squeeze(text) in squeeze(committed):
-        print("rows match")
-        return 0
-    print("rows differ from the generator", file=sys.stderr)
-    return 1
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())
