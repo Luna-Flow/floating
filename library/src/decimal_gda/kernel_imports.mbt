@@ -74,8 +74,6 @@ using @decimal_kernel {
   has_finite_decimal_expansion_repr,
   is_power_of_ten_coeff,
   logical_binary_digits_repr,
-  logical_coeff_digits_lsd,
-  logical_coeff_from_digits_lsd,
   remove_factor10_repr,
   signed_dec_coeff,
   signed_dec_coeff_from_int_product,
