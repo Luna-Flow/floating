@@ -75,7 +75,8 @@ def block_end(lines: list[str], start: int, next_start: int | None) -> int | Non
     """The 1-based line of the closing `}` at column 0 of the block that starts at 1-based `start`.
 
     Only a `}` found before the next block starts counts. A block that is closed on its own line
-    or whose end is not at column 0 gives None (unknown), never a guess."""
+    or whose end is not at column 0 gives None (unknown), never a guess. A block whose own closing brace
+    is indented (never after `moon fmt`) could be ended too late, at a later `}` before the next block."""
     if lines[start - 1].rstrip().endswith("}"):
         return start
     limit = len(lines) if next_start is None else next_start - 1
