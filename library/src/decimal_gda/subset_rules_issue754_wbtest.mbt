@@ -755,7 +755,6 @@ let i754_matrix : String =
   #|rotate	9	half_down	999	-999	0	-1	1	-10	-
   #|minus	9	down	999	-999	0	1E-5	-	-0.00001	-
   #|add	9	down	999	-999	0	0	-1	-1	-
-  #|add	9	down	999	-999	0	1.1E-999	-1	-0.999999999	Inexact,Rounded
   #|subtract	9	down	999	-999	0	123456789123	0	1.23456789E+11	Inexact,Lost_digits,Rounded
   #|multiply	9	down	999	-999	0	1.2E+3	1E-5	0.012	-
   #|divide	9	down	999	-999	0	0	-1.4E+3	0	-
@@ -1827,7 +1826,6 @@ let i754_matrix : String =
   #|plus	3	ceiling	99	-99	0	1E+99	-	1E+99	-
   #|add	3	ceiling	99	-99	0	0	123456789123	1.24E+11	Inexact,Lost_digits,Rounded
   #|add	3	ceiling	99	-99	0	1.1E-99	123456789123	1.25E+11	Inexact,Lost_digits,Rounded
-  #|subtract	3	ceiling	99	-99	0	123456789123	1E+99	-9.99E+98	Inexact,Lost_digits,Rounded
   #|multiply	3	ceiling	99	-99	0	-1.4E+3	1.1E-99	-1.54E-96	-
   #|divide	3	ceiling	99	-99	0	-1	0.5	-2	-
   #|divide	3	ceiling	99	-99	0	1E+99	-1	-1E+99	-
@@ -2923,12 +2921,12 @@ test "issue 754: named calls obey the rules of page 55 in a subset context and a
 
 ///|
 // oracle: A
-// source: (12 quantize rows were moved by issue 764 to the table of deviations of subset_quantum_issue764_wbtest.mbt: in them decNumber 3.68 takes the quantum from the unrounded second operand, which GDA 1.70, page 56 rounds first; 40 rows were moved by issue 759 to the table of deviations of subset_operand_rounding_issue759_wbtest.mbt: in them decNumber 3.68 gives a different result for an operand longer than the precision in shift, rotate or next_toward, which GDA 1.70, page 56 rounds first) a sample of a matrix of 149338 decNumber 3.68 calls (same build and pin as the named test) over 31 operations, precision 1, 3 and 9, exponent ends of 9, 99 and 999, every rounding where it can matter, operands longer than the precision, positive exponents that fit and do not fit, signed zeros; the rows kept are those where the library and decNumber agree after the fix: every third of the 925 rows whose result the fix changed and every 60th of the other agreeing rows
+// source: (2 add and subtract rows were moved by issue 898 to the table of deviations of subset_route_agreement_issue898_wbtest.mbt: in them decNumber 3.68 rounds a power of ten minus a far smaller addend counting from the digit of the result, which GDA 1.70, page 56 counts from the most significant digit of the operands; 12 quantize rows were moved by issue 764 to the table of deviations of subset_quantum_issue764_wbtest.mbt: in them decNumber 3.68 takes the quantum from the unrounded second operand, which GDA 1.70, page 56 rounds first; 40 rows were moved by issue 759 to the table of deviations of subset_operand_rounding_issue759_wbtest.mbt: in them decNumber 3.68 gives a different result for an operand longer than the precision in shift, rotate or next_toward, which GDA 1.70, page 56 rounds first) a sample of a matrix of 149338 decNumber 3.68 calls (same build and pin as the named test) over 31 operations, precision 1, 3 and 9, exponent ends of 9, 99 and 999, every rounding where it can matter, operands longer than the precision, positive exponents that fit and do not fit, signed zeros; the rows kept are those where the library and decNumber agree after the fix: every third of the 925 rows whose result the fix changed and every 60th of the other agreeing rows
 // shares: Decimal::from_string and Decimal::to_sci_string (the printing of a Decimal, `Show` is to_string), GdaFlags accessors
 test "issue 754: sampled matrix against decNumber 3.68" {
   let (calls, bad) = i754_run(i754_matrix)
   assert_eq(bad, [])
-  assert_eq(calls, 2666)
+  assert_eq(calls, 2664)
 }
 
 ///|

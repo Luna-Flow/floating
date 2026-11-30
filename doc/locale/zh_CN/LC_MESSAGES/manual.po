@@ -1670,7 +1670,7 @@ msgid "`just gate decimal` runs native, Wasm, Wasm-GC, and JavaScript. LLVM is e
 msgstr "`just gate decimal` 运行 native、Wasm、Wasm-GC 与 JavaScript。LLVM 因仓库不包含所需本地产物而排除。target-specific 系数调度不得改变值、编码或 flags。"
 
 #: manual/conformance/decimal.md:214
-#: manual/conformance/decimal_gda.md:224
+#: manual/conformance/decimal_gda.md:225
 #: manual/floating-tools/design/bench.md:243
 #: manual/floating-tools/design/bench/binary.md:68
 #: manual/floating-tools/design/bench/decimal.md:67
@@ -1722,7 +1722,7 @@ msgid "The matrix passes on the current branch, which has no [known deviations](
 msgstr "该矩阵在当前分支上通过，且该分支已不再有[已知偏差](../floating/design/decimal.md#known-deviations)。门禁通过仅是所覆盖各行的证据。"
 
 #: manual/conformance/decimal.md:230
-#: manual/conformance/decimal_gda.md:314
+#: manual/conformance/decimal_gda.md:315
 #: manual/conformance/interval.md:234
 #: manual/performance/decimal.md:40
 #: manual/performance/decimal_gda.md:35
@@ -2090,103 +2090,111 @@ msgstr "精度 1、`round-half-up` 下的 `quantize(0, 12)`"
 msgid "`0E+1` with `LostDigits`"
 msgstr "`0E+1`，并带 `LostDigits`"
 
-#: manual/conformance/decimal_gda.md:155
+#: manual/conformance/decimal_gda.md:154
+msgid "rounding counted from the most significant digit of the operands (page 56)"
+msgstr "舍入从操作数的最高有效数字起算（第 56 页）"
+
+#: manual/conformance/decimal_gda.md:154
+msgid "`subtract(1E+8, 1E+5)` at precision 1, `round-down`"
+msgstr "精度 1、`round-down` 下的 `subtract(1E+8, 1E+5)`"
+
+#: manual/conformance/decimal_gda.md:156
 msgid "In a subset context, the second operand of `quantize` is rounded to precision digits before use like every operand (GDA 1.70, page 56, Appendix A, \"Operation differences\", first item), and the exponent of the quantum is the exponent of the rounded operand: `quantize(0, 12)` at precision 1 is `0E+1`, and `quantize(0, 96)` is `0E+2` because 96 rounds to `1E+2`. The second operand of `rescale` (GDA 1.70, page 37, `quantize`, note 2) is an operand with a coefficient too: it is rounded first, and the rounded integer is the power of ten of the quantum, so `rescale(0, 12)` at precision 1 is `0E+10`. The first operand is rounded by the rule above, and an extended context uses the second operand as it stands (GDA 1.70, page 36, `quantize`). decNumber 3.68 (`DECSUBSET=1`) takes the quantum from the unrounded operand and gives `0` and `0E+12`. In a comparison with decNumber 3.68 over 127,296 calls of the two operations, the library gives the same value and flags in all 63,648 extended calls. In a subset context, the rule changes the result in 7,908 of the 63,648 calls, and every changed result is the one decNumber 3.68 gives for the rounded operand; the 12 rows of the sampled matrix of the comparison that differ by it are recorded in the tests. The corpus has no row for `quantize` in this case; its 3 rows for `rescale` are recorded as deviations ([Deviations of the corpus](#deviations-of-the-corpus))."
 msgstr "在子集上下文中，`quantize` 的第二个操作数像每个操作数一样在使用前先舍入到精度位数（GDA 1.70，第 56 页，Appendix A，“Operation differences”，第一项），量子的指数就是舍入后操作数的指数：精度 1 时 `quantize(0, 12)` 是 `0E+1`，`quantize(0, 96)` 是 `0E+2`（因为 96 舍入为 `1E+2`）。`rescale`（GDA 1.70，第 37 页，`quantize`，注 2）的第二个操作数也是带系数的操作数：它先被舍入，舍入后的整数就是量子的十的幂，所以精度 1 时 `rescale(0, 12)` 是 `0E+10`。第一个操作数按上述规则舍入，扩展上下文按原样使用第二个操作数（GDA 1.70，第 36 页，`quantize`）。decNumber 3.68（`DECSUBSET=1`）从未舍入的操作数取量子，给出 `0` 和 `0E+12`。在与 decNumber 3.68 对这两个运算的 127,296 次调用的比较中，全部 63,648 次扩展调用里本库给出相同的值和标志。在子集上下文中，该规则改变了 63,648 次调用中的 7,908 个结果，且每个改变的结果都等于 decNumber 3.68 对舍入后操作数给出的结果；比较的抽样矩阵中因此不同的 12 行已记录在测试中。语料库中在此情形下没有 `quantize` 的行；`rescale` 的 3 行已记录为偏差（[语料库的偏差](#deviations-of-the-corpus)）。"
 
-#: manual/conformance/decimal_gda.md:170
+#: manual/conformance/decimal_gda.md:171
 msgid "As a consequence of these rules, `reduce(1200)` is `1200` (integers remain unshortened), `scaleb(12, 2)` is `1200`, and a zero of sign 1 is not a result in a subset context, so `power(-0, 3)` is `+0`. Other differences from decNumber 3.68 remain in a subset context and are not caused by these rules: contexts of precision 1, and the sign of a zero operand that decNumber reads as `+0`. The comparison records what the library does; the API page lists what a zero and a positive exponent become in [subset arithmetic](../floating/api/decimal_gda.md#gdacontextnew-gdacontexttry_new)."
 msgstr "这些规则的结果是：`reduce(1200)` 是 `1200`（整数保持不缩短），`scaleb(12, 2)` 是 `1200`，且符号为 1 的零不再作为子集上下文中的结果出现，因此 `power(-0, 3)` 是 `+0`。子集上下文中与 decNumber 3.68 仍存在其他并非由这些规则引起的差异：精度为 1 的上下文，以及 decNumber 读作 `+0` 的零操作数的符号。这一比较记录了本库的行为；API 页面在[子集算术](../floating/api/decimal_gda.md#gdacontextnew-gdacontexttry_new)中列出了零和正指数的结果形式。"
 
-#: manual/conformance/decimal_gda.md:177
+#: manual/conformance/decimal_gda.md:178
 msgid "decTest rows behind statements of the API page"
 msgstr "API 页面各陈述所对应的 decTest 行"
 
-#: manual/conformance/decimal_gda.md:179
+#: manual/conformance/decimal_gda.md:180
 msgid "The [API page](../floating/api/decimal_gda.md) states these rules without naming the rows of the corpus that check them."
 msgstr "[API 页面](../floating/api/decimal_gda.md)陈述这些规则，但没有指出语料中检验它们的行。"
 
-#: manual/conformance/decimal_gda.md:182
+#: manual/conformance/decimal_gda.md:183
 msgid "Statement of the API page"
 msgstr "API 页面的陈述"
 
-#: manual/conformance/decimal_gda.md:182
+#: manual/conformance/decimal_gda.md:183
 msgid "decTest rows"
 msgstr "decTest 行"
 
-#: manual/conformance/decimal_gda.md:184
+#: manual/conformance/decimal_gda.md:185
 msgid "`exp`, `ln`, `log10` and `power` with a non-integer exponent accept only a context within the [implementation limit](../floating/api/decimal_gda.md#implementation-limit-of-exp-ln-log10-and-power) 999,999"
 msgstr "`exp`、`ln`、`log10` 以及指数为非整数的 `power` 只接受在[实现限制](../floating/api/decimal_gda.md#implementation-limit-of-exp-ln-log10-and-power) 999,999 以内的上下文"
 
-#: manual/conformance/decimal_gda.md:184
+#: manual/conformance/decimal_gda.md:185
 msgid "`power.decTest` rows `powx4001` to `powx4005`; `exp.decTest` rows `expx901` to `expx906`; `ln.decTest` rows `lnx901` to `lnx906`; `log10.decTest` rows `logx901` to `logx906`"
 msgstr "`power.decTest` 行 `powx4001` 至 `powx4005`；`exp.decTest` 行 `expx901` 至 `expx906`；`ln.decTest` 行 `lnx901` 至 `lnx906`；`log10.decTest` 行 `logx901` 至 `logx906`"
 
-#: manual/conformance/decimal_gda.md:185
+#: manual/conformance/decimal_gda.md:186
 msgid "`exp(-Infinity)` under a context beyond that limit is `Invalid_context`"
 msgstr "在超出该限制的上下文下，`exp(-Infinity)` 为 `Invalid_context`"
 
-#: manual/conformance/decimal_gda.md:185
+#: manual/conformance/decimal_gda.md:186
 msgid "row `expx901`"
 msgstr "行 `expx901`"
 
-#: manual/conformance/decimal_gda.md:186
+#: manual/conformance/decimal_gda.md:187
 msgid "`pow_int_checked` returns `Err(unsupported)` for a positive exponent above 999,999,999 under a context without exponent bounds within $\\pm 999\\,999$"
 msgstr "`pow_int_checked` 在指数边界不在 $\\pm 999\\,999$ 以内的上下文下，对大于 999,999,999 的正指数返回 `Err(unsupported)`"
 
-#: manual/conformance/decimal_gda.md:186
+#: manual/conformance/decimal_gda.md:187
 msgid "rows `powx1183` and `powx1184`"
 msgstr "行 `powx1183` 和 `powx1184`"
 
-#: manual/conformance/decimal_gda.md:187
+#: manual/conformance/decimal_gda.md:188
 msgid "the official decTest files use the parameters `clamp` and `extended`"
 msgstr "官方 decTest 文件使用参数 `clamp` 和 `extended`"
 
-#: manual/conformance/decimal_gda.md:187
+#: manual/conformance/decimal_gda.md:188
 msgid "`clamp:` in 30,649 rows; `extended: 0` in all 16,162 rows of `dectest0`"
 msgstr "`clamp:` 出现在 30,649 行中；`extended: 0` 出现在 `dectest0` 的全部 16,162 行中"
 
-#: manual/conformance/decimal_gda.md:188
+#: manual/conformance/decimal_gda.md:189
 msgid "a NaN payload wider than the interchange format keeps its low digits, and no flag is raised"
 msgstr "比交换格式更宽的 NaN 载荷保留其低位数字，且不引发标志"
 
-#: manual/conformance/decimal_gda.md:188
+#: manual/conformance/decimal_gda.md:189
 msgid "the decTest interchange rows have no payload wider than their format"
 msgstr "decTest 的交换格式行中没有比其格式更宽的载荷"
 
-#: manual/conformance/decimal_gda.md:190
+#: manual/conformance/decimal_gda.md:191
 msgid "The first row's `expx901` to `expx906`, `lnx901` to `lnx906`, and `logx901` to `logx906` stand in a section that decTest labels decNumber's restricted range for the mathematical functions."
 msgstr "第一行中的 `expx901` 至 `expx906`、`lnx901` 至 `lnx906` 和 `logx901` 至 `logx906` 位于 decTest 标为 decNumber 数学函数受限范围的一节中。"
 
-#: manual/conformance/decimal_gda.md:193
+#: manual/conformance/decimal_gda.md:194
 msgid "State semantics"
 msgstr "状态语义"
 
-#: manual/conformance/decimal_gda.md:195
+#: manual/conformance/decimal_gda.md:196
 msgid "Each operation returns a `GdaOutcome` containing the defined result, flags raised by that operation, and the next context with its accumulated flags. Enabling a trap changes the outcome variant without erasing the defined result."
 msgstr "每个运算返回 `GdaOutcome`，其中包含定义结果、本次运算引发的标志，以及带累计标志的下一上下文。启用陷阱会改变结果变体，但不会抹去定义结果。"
 
-#: manual/conformance/decimal_gda.md:199
+#: manual/conformance/decimal_gda.md:200
 msgid "The arithmetic `ParseChecked` adapter applies its mapped engine context to GDA parsing but returns only a value or syntax error. Use the `decimal_gda::to_number` API with `GdaContext` when accumulated flags and traps must remain observable."
 msgstr "算术 `ParseChecked` 适配器将映射后的引擎上下文用于 GDA 解析，仅返回值或语法错误。需要观察累计标志和陷阱时，应使用接受 `GdaContext` 的 `decimal_gda::to_number` API。"
 
-#: manual/conformance/decimal_gda.md:203
+#: manual/conformance/decimal_gda.md:204
 msgid "White-box coverage includes zero `divide_integer` results in clamped extended contexts for both finite and infinite divisors, and checks the folded exponent and the `Clamped` condition."
 msgstr "白盒覆盖包含钳制扩展上下文中有限除数和无穷除数的零 `divide_integer` 结果，并检查折叠后的指数和 `Clamped` 条件。"
 
-#: manual/conformance/decimal_gda.md:206
+#: manual/conformance/decimal_gda.md:207
 msgid "White-box tests of the fast paths"
 msgstr "快速路径的白盒测试"
 
-#: manual/conformance/decimal_gda.md:208
+#: manual/conformance/decimal_gda.md:209
 msgid "Each of the three plain-operation fast paths of the [design page](../floating/design/decimal_gda.md#fast-paths-that-are-proven-equivalent) is compared with the general route by a white-box test in `library/src/decimal_gda/`."
 msgstr "[设计页](../floating/design/decimal_gda.md#fast-paths-that-are-proven-equivalent)中三条普通运算快速路径的每一条，都由 `library/src/decimal_gda/` 中的白盒测试与通用路径比较。"
 
-#: manual/conformance/decimal_gda.md:212
+#: manual/conformance/decimal_gda.md:213
 msgid "Fast path"
 msgstr "快速路径"
 
-#: manual/conformance/decimal_gda.md:212
+#: manual/conformance/decimal_gda.md:213
 #: manual/floating-tools/api/frontend/testfloat_expr.md:60
 #: manual/floating/api/decimal.md:1012
 #: manual/floating/api/decimal.md:1114
@@ -2199,119 +2207,119 @@ msgstr "快速路径"
 msgid "Operands"
 msgstr "操作数"
 
-#: manual/conformance/decimal_gda.md:212
+#: manual/conformance/decimal_gda.md:213
 msgid "Parameters"
 msgstr "参数"
 
-#: manual/conformance/decimal_gda.md:214
+#: manual/conformance/decimal_gda.md:215
 msgid "plain sums (`add`, `subtract`)"
 msgstr "普通求和（`add`、`subtract`）"
 
-#: manual/conformance/decimal_gda.md:214
+#: manual/conformance/decimal_gda.md:215
 msgid "random, 1 to 120 digits, mixed signs, cancellations and exponent gaps"
 msgstr "随机，1 到 120 位，正负号混合，相消与指数间距"
 
-#: manual/conformance/decimal_gda.md:214
+#: manual/conformance/decimal_gda.md:215
 msgid "ten precisions, all eight rounding algorithms, tight and wide exponent ranges, clamping, trapped signals"
 msgstr "十种精度、全部八种舍入算法、窄与宽指数范围、钳制、被设陷阱的信号"
 
-#: manual/conformance/decimal_gda.md:215
+#: manual/conformance/decimal_gda.md:216
 msgid "plain products and quotients (`multiply`, `divide`)"
 msgstr "普通乘积与商（`multiply`、`divide`）"
 
-#: manual/conformance/decimal_gda.md:215
+#: manual/conformance/decimal_gda.md:216
 msgid "random, 1 to 120 digits; exact quotients (a product divided by one of its factors, divisors $2^a 5^b$), short divisors with repeating expansions, carries into $10^p$"
 msgstr "随机，1 到 120 位；精确商（乘积除以其一个因子，除数为 $2^a 5^b$）、带循环展开的短除数、进位到 $10^p$"
 
-#: manual/conformance/decimal_gda.md:215
+#: manual/conformance/decimal_gda.md:216
 msgid "chained contexts, all eight rounding algorithms"
 msgstr "链式上下文，全部八种舍入算法"
 
-#: manual/conformance/decimal_gda.md:216
+#: manual/conformance/decimal_gda.md:217
 msgid "plain square roots (`sqrt`)"
 msgstr "普通平方根（`sqrt`）"
 
-#: manual/conformance/decimal_gda.md:216
+#: manual/conformance/decimal_gda.md:217
 msgid "random, 1 to 130 digits; squares; near squares ($s^2 \\pm 1$, $s^2 \\pm s$); the comparison is at the public level: value, every condition and the flags of the context"
 msgstr "随机，1 到 130 位；平方数；近平方数（$s^2 \\pm 1$、$s^2 \\pm s$）；比较在公开层面进行：值、每个条件以及上下文的标志"
 
-#: manual/conformance/decimal_gda.md:216
+#: manual/conformance/decimal_gda.md:217
 msgid "all eight rounding algorithms, tight and wide exponent ranges, clamping, trapped signals"
 msgstr "全部八种舍入算法、窄与宽指数范围、钳制、被设陷阱的信号"
 
-#: manual/conformance/decimal_gda.md:218
+#: manual/conformance/decimal_gda.md:219
 msgid "Runner model"
 msgstr "运行器模型"
 
-#: manual/conformance/decimal_gda.md:220
+#: manual/conformance/decimal_gda.md:221
 msgid "Documents are parsed once, directive state is snapshotted per case, and deterministic shards execute disjoint case positions through the public `GdaContext` and `GdaOutcome` operations. Executable, diagnostic, unsupported, legacy, passed, and failed counts remain separate."
 msgstr "文档只解析一次，指令状态按用例快照保存，确定性分片通过公开的 `GdaContext` 和 `GdaOutcome` 运算执行互不重叠的用例位置。executable、diagnostic、unsupported、legacy、passed 和 failed 计数保持分离。"
 
-#: manual/conformance/decimal_gda.md:226
+#: manual/conformance/decimal_gda.md:227
 msgid "The claim covers legal scalar rows in the pinned corpora (`testdata/decimal_gda/corpora.json`). Placeholder and non-scalar invalid rows, future directives, unpinned revisions, and an unbounded universe of decimal strings remain outside it."
 msgstr "该声明覆盖固定语料库（`testdata/decimal_gda/corpora.json`）中的合法标量行。占位符和非标量非法行、未来指令、未固定修订版本以及无界的十进制字符串空间均在其外。"
 
-#: manual/conformance/decimal_gda.md:230
+#: manual/conformance/decimal_gda.md:231
 msgid "Deviations of the corpus"
 msgstr "语料的偏差"
 
-#: manual/conformance/decimal_gda.md:232
+#: manual/conformance/decimal_gda.md:233
 msgid "The pinned corpora (`testdata/decimal_gda/corpora.json`) are decNumber's test suite. A row is recorded in `testdata/decimal_gda/deviations.tsv` when its result token differs from the value this library returns. There are three kinds of row."
 msgstr "固定语料库（`testdata/decimal_gda/corpora.json`）是 decNumber 的测试套件。当某行的结果记号与本库返回的值不同时，该行会被记录在 `testdata/decimal_gda/deviations.tsv` 中。共有三类行。"
 
-#: manual/conformance/decimal_gda.md:236
+#: manual/conformance/decimal_gda.md:237
 msgid "The first kind rests on the tolerance of the mathematical functions: decNumber's mathematical functions use the tolerance the specification gives. Of `exp`, `ln`, and `log10`, GDA 1.70, pages 30 and 31 (`exp`, `ln`, `log10`) say that an inexact result is rounded with the round-half-even algorithm and that it should be correctly rounded but may be in error by up to 1 ulp. The library returns the correctly rounded value in both extended and subset arithmetic. Where a row of the corpus holds the other value, one unit in the last place away and inside the tolerance, the row is recorded with the corpus value, the held value, the value of decNumber 3.68, and what the held value rests on: the corpus value is not wrong; the row is recorded because the two texts differ. The stage judges the row against the held value, reports it as the verdict `deviation`, and fails it if the result token of the row stops being the recorded corpus value. Nothing is reported upstream."
 msgstr "第一类基于数学函数的容差：decNumber 的数学函数使用规范给出的容差。对于 `exp`、`ln` 和 `log10`，GDA 1.70 第 30 页和第 31 页（`exp`、`ln`、`log10`）规定，不精确结果用 round-half-even 算法舍入，并且应当被正确舍入，但误差可达 1 ulp。本库在扩展算术和子集算术中都返回正确舍入的值。当语料中的一行持有处于容差内、相差一个末位单位的另一个值时，该行会记录语料值、所持值、decNumber 3.68 的值以及所持值的依据：语料值并没有错；记录该行是因为两个文本不同。阶段按所持值判定该行，将其报告为 `deviation` 判定结果，并在该行的结果记号不再是所记录的语料值时判为失败。不向上游报告任何事项。"
 
-#: manual/conformance/decimal_gda.md:247
+#: manual/conformance/decimal_gda.md:248
 msgid "There is one row of this kind: `official0/ln0.decTest` row `ln116` (`ln 0.99999991000000405` at 17 digits, subset arithmetic) expects `-8.9999999999999879E-8`, decNumber's value, where the correctly rounded result is `-8.9999999999999878E-8`; the exact result is `-8.99999999999998784999918E-8`. The extended row `official/ln.decTest` `lnx116` lists the correctly rounded value, and decNumber itself returns the other one for it, as it does for `lnx732`. Every other row of `exp`, `ln`, `log10`, and `squareroot` of the two corpora (4,816 and 3,652 rows of the supported operations) equals the correctly rounded result of CPython `decimal` in its own context, apart from rows that depend on the exponent range of CPython or on the subset rules that CPython does not have."
 msgstr "这一类只有一行：`official0/ln0.decTest` 的行 `ln116`（17 位、子集算术下的 `ln 0.99999991000000405`）期望 decNumber 的值 `-8.9999999999999879E-8`，而正确舍入的结果是 `-8.9999999999999878E-8`；精确结果是 `-8.99999999999998784999918E-8`。扩展行 `official/ln.decTest` `lnx116` 列出的是正确舍入的值，而 decNumber 自身对其返回另一个值，对 `lnx732` 也是如此。两个语料库中受支持运算的其余每一行 `exp`、`ln`、`log10` 和 `squareroot`（4,816 行和 3,652 行）都等于 CPython `decimal` 在其自身上下文中的正确舍入结果，但依赖 CPython 指数范围或 CPython 所没有的子集规则的行除外。"
 
-#: manual/conformance/decimal_gda.md:257
+#: manual/conformance/decimal_gda.md:258
 msgid "The second kind of row, 64 rows, follows from rule P of page 55 (GDA 1.70, page 55, Appendix A, The X3.274 subset): in a subset context a positive exponent is reduced to 0 when the coefficient then has at most precision digits, after any operation. The corpus holds decNumber's results for `reduce`, `tointegral`, and `squareroot`, which keep the exponent, and 64 rows of `official0` differ from the library by that rule alone, with the same number and the same flags: 47 of `reduce0.decTest` (`red060` to `red144`), 9 of `squareroot0.decTest` (`sqtx2207` to `sqtx2847`), and 8 of `tointegral0.decTest` (`int067` to `int090`). The row `reduce 10.0` expects `1E+1` and the library gives `10`. Each is recorded in `testdata/decimal_gda/deviations.tsv` with the corpus value, the held value, the value of decNumber 3.68 (equal to the corpus value), and the decision that the library follows the text of page 55 for every operation; the corpus value is not wrong, and nothing is reported upstream."
 msgstr "第二类行共 64 行，源于第 55 页的规则 P（GDA 1.70，第 55 页，Appendix A, The X3.274 subset）：在子集上下文中，任何运算之后，当系数此时至多有精度位数时，正指数化为 0。语料库保存了 decNumber 对 `reduce`、`tointegral` 和 `squareroot` 保留指数的结果，`official0` 中有 64 行仅因该规则而与本库不同，其数值和标志均相同：`reduce0.decTest` 47 行（`red060` 至 `red144`）、`squareroot0.decTest` 9 行（`sqtx2207` 至 `sqtx2847`）和 `tointegral0.decTest` 8 行（`int067` 至 `int090`）。行 `reduce 10.0` 期望 `1E+1`，而本库给出 `10`。每一行都在 `testdata/decimal_gda/deviations.tsv` 中记录了语料值、所持值、decNumber 3.68 的值（等于语料值），以及本库对每个运算都遵循第 55 页文本的决定；语料值并没有错，不向上游报告任何事项。"
 
-#: manual/conformance/decimal_gda.md:269
+#: manual/conformance/decimal_gda.md:270
 msgid "The third kind, 3 rows (`res397` to `res399` of `rescale0.decTest`), follows from the rounding of the second operand of `rescale` (GDA 1.70, page 56, Appendix A, first item of \"Operation differences\"): `rescale 222 +2.000000001` at precision 9 has the second operand `2.00000000` after rounding, an integer, and the library gives `2E+2` with `Inexact`, `Lost_digits`, and `Rounded`. The corpus value is decNumber's, which refuses the unrounded operand as not being an integer (`Invalid_operation`, no value). The row is recorded with the held value `2E+2` and, in the eighth column of `deviations.tsv`, the held flags, which the stage judges instead of the flags of the row. The corpus value is not wrong, and nothing is reported upstream."
 msgstr "第三类共 3 行（`rescale0.decTest` 的 `res397` 至 `res399`），源于对 `rescale` 第二个操作数的舍入（GDA 1.70，第 56 页，Appendix A，“Operation differences”第一项）：精度 9 下的 `rescale 222 +2.000000001` 的第二个操作数舍入后为 `2.00000000`（整数），本库给出带 `Inexact`、`Lost_digits` 和 `Rounded` 的 `2E+2`。语料值是 decNumber 的结果，它认为未舍入的操作数不是整数而拒绝（`Invalid_operation`，无值）。该行记录了所持值 `2E+2`，并在 `deviations.tsv` 的第八列记录了所持标志，阶段按所持标志而非该行自身标志进行判定。语料值并没有错，不向上游报告任何事项。"
 
-#: manual/conformance/decimal_gda.md:278
+#: manual/conformance/decimal_gda.md:279
 msgid "Known deviations outside the corpus"
 msgstr "语料之外的已知偏差"
 
-#: manual/conformance/decimal_gda.md:280
+#: manual/conformance/decimal_gda.md:281
 msgid "A passing corpus is a finite claim. Review of the implementation found these behaviors, none of which has a pinned row:"
 msgstr "通过的语料库只是一个有限的声明。对实现的审查发现了以下行为，这些行为均没有对应的固定行："
 
-#: manual/conformance/decimal_gda.md:283
+#: manual/conformance/decimal_gda.md:284
 msgid "Integer `power` is not correctly rounded, as GDA 1.70, page 35 (`power`) allows: up to 1 ulp in error. Under the nearest rounding algorithms the result is within about 0.55 units in the last place of the exact result (0.6 for negative exponents). Under the directed rounding algorithms it is within one unit in the last place of the correctly rounded result, and up to 1.03 units from the exact result (measured on 8,320 random cases in both arithmetics against Python `decimal`; no case at two or more units)."
 msgstr "整数 `power` 并非正确舍入，GDA 1.70 第 35 页（`power`）允许至多 1 ulp 的误差。在就近舍入算法下，结果与精确结果相差在约 0.55 个末位单位以内（负指数为 0.6）。在定向舍入算法下，结果与正确舍入结果相差在 1 个末位单位以内，且距精确结果至多 1.03 个单位（在两种算术中对 8,320 个随机用例与 Python `decimal` 比较的实测；没有相差 2 个或更多单位的用例）。"
 
-#: manual/conformance/decimal_gda.md:290
+#: manual/conformance/decimal_gda.md:291
 msgid "An exponent of `power` with more than nine digits is not computed: the result is NaN with Invalid operation, the limit of the decNumber design (GDA 1.70 states none). Python `decimal` (libmpdec) and the IEEE `decimal` package compute these powers."
 msgstr "位数超过九位的 `power` 指数不做计算：结果为带 Invalid operation 的 NaN，这是 decNumber 设计的限制（GDA 1.70 未规定此类限制）。Python `decimal` (libmpdec) 和 IEEE `decimal` 包会计算这些幂。"
 
-#: manual/conformance/decimal_gda.md:294
+#: manual/conformance/decimal_gda.md:295
 msgid "Under the directed rounding algorithms an inexact `power` can differ from libmpdec in the last digit, because GDA 1.70, page 35 (`power`) allows an inexact `power` to be up to one unit in the last place from the correctly rounded result and libmpdec is not correctly rounded there either."
 msgstr "在定向舍入算法下，不精确的 `power` 可能在最后一位与 libmpdec 不同，因为 GDA 1.70 第 35 页（`power`）允许不精确的 `power` 与正确舍入的结果相差至多 1 个末位单位，而 libmpdec 在该处也并非正确舍入。"
 
-#: manual/conformance/decimal_gda.md:298
+#: manual/conformance/decimal_gda.md:299
 msgid "A `power` call with a zero base and a negative exponent returns an infinity with no condition raised, as in libmpdec: the Division by zero condition applies only when the dividend is not zero (GDA 1.70, page 51, Exceptional conditions; page 35, `power`). The IEEE `decimal` package signals divideByZero for it (IEEE 754-2019 9.2.1)."
 msgstr "零底数和负指数的 `power` 调用返回无穷且不引发任何条件，与 libmpdec 相同：Division by zero 条件仅在被除数不为零时适用（GDA 1.70，第 51 页，Exceptional conditions；第 35 页，`power`）。IEEE `decimal` 包对此会引发 divideByZero（IEEE 754-2019 9.2.1）。"
 
-#: manual/conformance/decimal_gda.md:303
+#: manual/conformance/decimal_gda.md:304
 msgid "Isolation and native benchmark"
 msgstr "隔离与原生基准测试"
 
-#: manual/conformance/decimal_gda.md:305
+#: manual/conformance/decimal_gda.md:306
 msgid "The dependency scan `tools/check_imports.py` requires `decimal_gda` to contain no import of the IEEE `decimal`, and `decimal` none of `decimal_gda`; `decimal_gda_checked` and `frontend/gda_expr` import `decimal_gda` and no IEEE `decimal`, which no scan enforces. IEEE tests and its independent conformance corpus are run separately."
 msgstr "依赖扫描 `tools/check_imports.py` 要求 `decimal_gda` 不含对 IEEE `decimal` 的任何导入，`decimal` 也不含对 `decimal_gda` 的任何导入；`decimal_gda_checked` 和 `frontend/gda_expr` 导入 `decimal_gda` 而不导入 IEEE `decimal`，这一点没有任何扫描强制执行。IEEE 测试及其独立的符合性语料单独运行。"
 
-#: manual/conformance/decimal_gda.md:310
+#: manual/conformance/decimal_gda.md:311
 msgid "The quick benchmark builds only the current engine in an isolated snapshot and runs three native samples per cell. It reports arithmetic, parser, context, and elementary timing observations without treating performance as a conformance requirement or comparing against a historical adapter."
 msgstr "快速 benchmark 只在隔离快照中构建当前引擎，每个 cell 运行 3 个 native sample。它报告算术、parser、context 与 elementary 的耗时观察值，不把性能作为 conformance 要求，也不与历史 adapter 比较。"
 
-#: manual/conformance/decimal_gda.md:323
+#: manual/conformance/decimal_gda.md:324
 msgid "See [the decimal_gda data guide](../../../testdata/decimal_gda/README.md) for manifests, filters, phases, JSON output, and failure triage."
 msgstr "manifest、过滤、phase、JSON 输出和失败排查见[decimal_gda 数据指南](../../../testdata/decimal_gda/README.md)。"
 
