@@ -27,7 +27,8 @@ the `Floating` trait and re-exported `arithmetic` types). `numeric_expr` and
 `frontend/*` are for parser and conformance tooling; `internal/*`, `cli/*`,
 `consistency`, `doc_examples` and `bench/*` are repository infrastructure, not
 application dependencies. The [manual overview](./index.md) lists every
-package.
+package; the pages of the tools packages are under
+[the tools section](./tools/index.md).
 
 ## Install and import
 

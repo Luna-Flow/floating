@@ -1,7 +1,7 @@
 # floating
 
 This manual documents the `main` branch of `Luna-Flow/floating`, which builds
-on the latest published stable release, `0.11.0`; the changes since that release are listed in the
+on the latest published stable release, `0.12.0`; the changes since that release are listed in the
 changelog.
 
 ## Overview
@@ -83,7 +83,19 @@ verified, and how) and a performance page (measurements and their method).
 | `decimal_gda_checked`: GDA pipelines that thread status and stop at traps | [tutorial](tutorial/decimal_gda_checked.md) | [API](api/decimal_gda_checked.md) | [design](design/decimal_gda_checked.md) |
 | `interval_checked`: interval pipelines that stop at the first error | [tutorial](tutorial/interval_checked.md) | [API](api/interval_checked.md) | [design](design/interval_checked.md) |
 
+### Library infrastructure
+
+| Part | Tutorial | API | Design |
+| --- | --- | --- | --- |
+| `internal`: big-integer, parsing, normalization and rounding helpers, dyadic enclosures | [tutorial](tutorial/internal.md) | [API](api/internal.md) | [design](design/internal.md) |
+| `internal/decimal_kernel`: exact integer arithmetic on decimal coefficients, shared by `decimal` and `decimal_gda` | [tutorial](tutorial/internal/decimal_kernel.md) | [API](api/internal/decimal_kernel.md) | [design](design/internal/decimal_kernel.md) |
+| `internal/binary_kernel`: exact integer arithmetic on the coefficients of `binary` | [tutorial](tutorial/internal/binary_kernel.md) | [API](api/internal/binary_kernel.md) | [design](design/internal/binary_kernel.md) |
+
 ### Tools module: expressions and corpus frontends
+
+The pages of the packages below live under [`tools/`](tools/index.md): the
+chapters `api/`, `tutorial/` and `design/` of the manual hold only the
+packages of the library.
 
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |
@@ -102,18 +114,10 @@ verified, and how) and a performance page (measurements and their method).
 | `cli/gda_expr_cli`: file and output adapter for `.decTest` runs | [tutorial](tools/tutorial/cli/gda_expr_cli.md) | [API](tools/api/cli/gda_expr_cli.md) | [design](tools/design/cli/gda_expr_cli.md) |
 | `cli/itl_expr_cli`: file and JSON adapter for ITF1788 runs | [tutorial](tools/tutorial/cli/itl_expr_cli.md) | [API](tools/api/cli/itl_expr_cli.md) | [design](tools/design/cli/itl_expr_cli.md) |
 | `cli/mpfr_expr_cli`: command adapter for MPFR witness runs | [tutorial](tools/tutorial/cli/mpfr_expr_cli.md) | [API](tools/api/cli/mpfr_expr_cli.md) | [design](tools/design/cli/mpfr_expr_cli.md) |
+| `cli/testfloat_expr_cli`: command adapter for TestFloat runs | [tutorial](tools/tutorial/cli/testfloat_expr_cli.md) | [API](tools/api/cli/testfloat_expr_cli.md) | [design](tools/design/cli/testfloat_expr_cli.md) |
 | `differential`: seeded random differential harness against MPFR and libmpdec | [tutorial](tools/tutorial/differential.md) | [API](tools/api/differential.md) | [design](tools/design/differential.md) |
 | `differential/harness`: the batches, specification and `run` of `differential`, as a library | [tutorial](tools/tutorial/differential/harness.md) | [API](tools/api/differential/harness.md) | [design](tools/design/differential/harness.md) |
 | `differential/interval_mpfr`: the untimed differential stage of `Interval` against MPFR | [tutorial](tools/tutorial/differential/interval_mpfr.md) | [API](tools/api/differential/interval_mpfr.md) | [design](tools/design/differential/interval_mpfr.md) |
-| `cli/testfloat_expr_cli`: command adapter for TestFloat runs | [tutorial](tools/tutorial/cli/testfloat_expr_cli.md) | [API](tools/api/cli/testfloat_expr_cli.md) | [design](tools/design/cli/testfloat_expr_cli.md) |
-
-### Library infrastructure
-
-| Part | Tutorial | API | Design |
-| --- | --- | --- | --- |
-| `internal`: big-integer, parsing, normalization and rounding helpers, dyadic enclosures | [tutorial](tutorial/internal.md) | [API](api/internal.md) | [design](design/internal.md) |
-| `internal/decimal_kernel`: exact integer arithmetic on decimal coefficients, shared by `decimal` and `decimal_gda` | [tutorial](tutorial/internal/decimal_kernel.md) | [API](api/internal/decimal_kernel.md) | [design](design/internal/decimal_kernel.md) |
-| `internal/binary_kernel`: exact integer arithmetic on the coefficients of `binary` | [tutorial](tutorial/internal/binary_kernel.md) | [API](api/internal/binary_kernel.md) | [design](design/internal/binary_kernel.md) |
 
 ### Tools module: infrastructure and evidence
 
@@ -138,6 +142,7 @@ verified, and how) and a performance page (measurements and their method).
 | [Getting started](getting_started.md) | choosing a package, installing, first values, contexts and failure models |
 | [Numeric semantics](numeric_semantics.md) | the shared vocabulary: exact value and rounded result, rounding functions, ulp and unit roundoff, flags, quantum, signed zero, NaN, enclosures |
 | [Architecture](architecture.md) | package layers, the numeric core pipeline, certified elementary functions, invariants |
+| [The tools module](tools/index.md) | what `Luna-Flow/floating-tools` holds and where its package pages are |
 | [Verification](tools/verification.md) | the gates, CI and how to reproduce a result |
 | [Conformance](conformance/index.md) | the published claims and how far they are checked, the implementation-defined choices, the known gaps and the checklist |
 | [Performance audit](performance_audit.md) | proofs and evidence for the optimized arithmetic paths |

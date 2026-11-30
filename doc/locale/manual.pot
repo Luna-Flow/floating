@@ -7972,298 +7972,298 @@ msgid "Two modules"
 msgstr ""
 
 #: manual/architecture.md:33
-msgid "The repository is a `moon.work` workspace of two modules. The published library `Luna-Flow/floating` holds the shared vocabulary, the scalar and interval domains and the checked tiers; it depends on `Luna-Flow/arithmetic` and `Luna-Flow/luna-generic` only. The tools module `Luna-Flow/floating-tools` (directory `tooling/`, versioned with the library) holds `numeric_expr`, the format frontends, the runtime adapters `internal/conformance` and `internal/runner_cli`, `cli`, `differential`, `bench`, `consistency`, `semantic` and `doc_examples`: everything that needs `mare_mark`, `async`, `x` or `type_theory`. The tools module imports the library from the same working tree, so a change to a numeric package is tested by the tools in the same commit."
-msgstr ""
-
-#: manual/architecture.md:45
-msgid "Standard boundaries"
+msgid "The repository is a `moon.work` workspace of two modules. The published library `Luna-Flow/floating` holds the shared vocabulary, the scalar and interval domains and the checked tiers; it depends on `Luna-Flow/arithmetic` and `Luna-Flow/luna-generic` only. The tools module `Luna-Flow/floating-tools` (directory `tooling/`, versioned with the library) holds `numeric_expr`, the format frontends, the runtime adapters `internal/conformance` and `internal/runner_cli`, `cli`, `differential`, `bench`, `consistency`, `semantic` and `doc_examples`: everything that needs `mare_mark`, `async`, `x` or `type_theory`. The tools module imports the library from the same working tree, so a change to a numeric package is tested by the tools in the same commit. The pages of the library packages are in the chapters `api/`, `tutorial/` and `design/` of the manual; the pages of the tools packages are in [the tools section](./tools/index.md)."
 msgstr ""
 
 #: manual/architecture.md:47
+msgid "Standard boundaries"
+msgstr ""
+
+#: manual/architecture.md:49
 msgid "There is no universal \"floating value\". Each standard keeps its own observable state:"
 msgstr ""
 
-#: manual/architecture.md:50
+#: manual/architecture.md:52
 #: manual/performance_audit.md:93
 msgid "Domain"
 msgstr ""
 
-#: manual/architecture.md:50
+#: manual/architecture.md:52
 msgid "Normative model"
 msgstr ""
 
-#: manual/architecture.md:50
+#: manual/architecture.md:52
 msgid "Operation result"
 msgstr ""
 
-#: manual/architecture.md:52
+#: manual/architecture.md:54
 msgid "IEEE 754-2019 binary arithmetic at any precision, binary16/32/64/128 interchange"
 msgstr ""
 
-#: manual/architecture.md:52
+#: manual/architecture.md:54
 msgid "value + `BinaryFlags`"
 msgstr ""
 
-#: manual/architecture.md:53
+#: manual/architecture.md:55
 msgid "IEEE 754-2019 decimal arithmetic, decimal32/64/128 DPD and BID interchange"
 msgstr ""
 
-#: manual/architecture.md:53
+#: manual/architecture.md:55
 msgid "value + `DecimalFlags`"
 msgstr ""
 
-#: manual/architecture.md:54
+#: manual/architecture.md:56
 msgid "General Decimal Arithmetic Specification 1.70, scalar operations"
 msgstr ""
 
-#: manual/architecture.md:54
+#: manual/architecture.md:56
 msgid "`GdaOutcome` with raised flags, sticky next context, optional trap"
 msgstr ""
 
-#: manual/architecture.md:55
+#: manual/architecture.md:57
 msgid "IEEE 1788-2015 bare and decorated intervals, for the declared operation set"
 msgstr ""
 
-#: manual/architecture.md:55
+#: manual/architecture.md:57
 msgid "enclosure, decoration or NaI, optional `IntervalFlags`"
 msgstr ""
 
-#: manual/architecture.md:57
+#: manual/architecture.md:59
 msgid "The separation prevents lossy conversions such as treating a GDA trap as an IEEE flag, an IEEE infinity as a generic error, or Empty, Entire and NaI as interchangeable interval failures. [Numeric semantics](./numeric_semantics.md) defines each of these states."
 msgstr ""
 
-#: manual/architecture.md:62
+#: manual/architecture.md:64
 msgid "Numeric core pipeline"
 msgstr ""
 
-#: manual/architecture.md:64
+#: manual/architecture.md:66
 msgid "All scalar cores share one decomposition, even though their representations and standards differ:"
 msgstr ""
 
-#: manual/architecture.md:75
+#: manual/architecture.md:77
 msgid "`Binary` stores a class, a sign, a non-negative binary coefficient with no trailing zero bits, an exponent, a precision, and NaN state (signaling bit and payload). `Decimal` and the GDA `Decimal` each store a sign, a package-owned base-$10^9$ coefficient, an exponent that is the quantum, a precision and the special state. `Interval` stores two `Binary` endpoints, a precision and an Empty marker; `DecoratedInterval` adds a decoration without changing the bare representation."
 msgstr ""
 
-#: manual/architecture.md:83
+#: manual/architecture.md:85
 msgid "Finalization is the semantic firewall. Kernels may compute exact sums, products, quotients, roots or guard and sticky bits, but only the finalizer decides the rounded value, the cohort, the flags, the traps, the decorations and the direction of interval endpoints. It also enforces the binary implementation exponent range $[2 - 2^{30},\\ 2^{30} - 1]$ for the leading bit: a result outside it is classified as an overflow or an underflow according to the rounding direction instead of being stored with a saturated exponent."
 msgstr ""
 
-#: manual/architecture.md:91
+#: manual/architecture.md:93
 msgid "Operations whose exact value is enormous never materialize it. A far addend collapses to a sticky bit, the IEEE remainder reduces a huge dividend modulo $2y$ by square-and-multiply on $2^k$, rounding to an integer splits the coefficient by shifting, and interval endpoint sums are the directed `add_ctx` of the binary layer, which does the same. Each shortcut feeds the finalizer exactly the round and sticky information the full computation would."
 msgstr ""
 
-#: manual/architecture.md:99
+#: manual/architecture.md:101
 msgid "Algorithm selection"
 msgstr ""
 
-#: manual/architecture.md:101
+#: manual/architecture.md:103
 msgid "Large-integer kernels use a staged selector rather than one algorithm:"
 msgstr ""
 
-#: manual/architecture.md:112
+#: manual/architecture.md:114
 msgid "Division likewise moves from word division and Knuth's algorithm D to Burnikel–Ziegler and reciprocal Newton iteration where target measurements justify it. Sparse and unbalanced operands have their own paths, because an algorithm chosen only by the larger length can waste more on padding than it saves asymptotically."
 msgstr ""
 
-#: manual/architecture.md:118
+#: manual/architecture.md:120
 msgid "Crossover points are private, target-specific policy. They are measured with the Maremark benchmark hierarchy (`bench/*`) on dense, sparse, square, balanced and unbalanced data, and boundary tests compare exact results below, at and above every cutoff. Native, LLVM, Wasm, Wasm-GC and JavaScript may therefore pick different algorithms but must return the same public result."
 msgstr ""
 
-#: manual/architecture.md:124
+#: manual/architecture.md:126
 #: manual/design/binary.md:814
 #: manual/design/decimal.md:824
 msgid "Certified elementary functions"
 msgstr ""
 
-#: manual/architecture.md:126
+#: manual/architecture.md:128
 msgid "Elementary functions (exponentials, logarithms, powers, roots, trigonometric, hyperbolic and inverse functions) follow one proof contract across the binary, decimal and interval stacks, in the style of Ziv's strategy:[^ziv]"
 msgstr ""
 
-#: manual/architecture.md:130
+#: manual/architecture.md:132
 msgid "Decide results that are certainly outside the context range (overflow, underflow) from certified bounds on $\\log_2$ of the result, before any refinement."
 msgstr ""
 
-#: manual/architecture.md:133
+#: manual/architecture.md:135
 msgid "Compute directed lower and upper enclosures $[\\ell, h]$ of the exact value at a working precision $w = p + 64$."
 msgstr ""
 
-#: manual/architecture.md:135
+#: manual/architecture.md:137
 msgid "Round both endpoints to the target. Because rounding is monotone, if $\\operatorname{rnd}(\\ell) = \\operatorname{rnd}(h)$ with the same flags, every value in $[\\ell, h]$, including the exact one, rounds to that result."
 msgstr ""
 
-#: manual/architecture.md:138
+#: manual/architecture.md:140
 msgid "Otherwise increase $w$ by $\\max(32, \\lfloor w/2 \\rfloor)$ and repeat, at most 12 times."
 msgstr ""
 
-#: manual/architecture.md:140
+#: manual/architecture.md:142
 msgid "If no attempt agrees, `try_*` functions return a `CertificationFailure` with the stage, reason, precision, working precision and attempt count; the non-`try` functions return a defined invalid result (a quiet NaN with *invalid operation* in binary) and never abort."
 msgstr ""
 
-#: manual/architecture.md:145
+#: manual/architecture.md:147
 msgid "Step 3 needs only monotonicity: $\\ell \\le x \\le h$ gives $\\operatorname{rnd}(\\ell) \\le \\operatorname{rnd}(x) \\le \\operatorname{rnd}(h)$, so equal outer values force the middle one. The loop can only succeed if the exact value $x$ is not a *breakpoint* of the rounding function: a representable number under directed rounding, or a midpoint between two neighbours under rounding to nearest. At a breakpoint every enclosure $\\ell < x < h$ straddles a jump of $\\operatorname{rnd}$, at every working precision. The functions therefore decide their exact cases before the loop: $e^0 = 1$, $\\log_2 2^k = k$, $2^n$ and $10^n$ for integers $n$, powers and roots that are exact, $\\operatorname{sinpi}$ and $\\operatorname{cospi}$ at multiples of $\\tfrac12$, $\\operatorname{tanpi}$ at multiples of $\\tfrac14$, and so on. Elsewhere the exact value is not a dyadic number. For example, by the Lindemann–Weierstrass theorem $e^x$ is transcendental for every nonzero algebraic $x$, so $\\exp$ and $\\ln$ never return a breakpoint at a dyadic argument other than $0$ and $1$; by Niven's theorem $\\sin \\pi x$ at a rational $x$ is rational only when it is $0$, $\\pm\\tfrac12$ or $\\pm 1$, and at a dyadic $x$ only $0$ and $\\pm 1$ occur. A non-dyadic value has a positive distance $\\delta$ to the nearest breakpoint, so the loop succeeds as soon as the enclosure is narrower than $\\delta$. The budget is still finite: once $w \\ge 64$ each refinement multiplies $w$ by $1.5$, so twelve refinements reach about $1.5^{12} \\approx 130$ times the starting precision. For binary64 the hardest known cases of $\\exp$ and $\\ln$ need a little more than $2p$ bits, far below that, but no such bound is known for every precision, so a failure remains possible in principle and is reported rather than hidden."
 msgstr ""
 
-#: manual/architecture.md:171
+#: manual/architecture.md:173
 msgid "`binary` owns the scalar dyadic certificates. `interval` lifts them over endpoints, critical points, poles and domain boundaries. `decimal` and `decimal_gda` convert exact decimal inputs to directed dyadic bounds, run the binary certificate, and convert the certified endpoints back through exact integer arithmetic; endpoints far outside the decimal range are replaced by representatives that round identically, so no huge decimal is expanded. Total interval functions may widen to a safe set such as $[-1, 1]$ or Entire, while their checked forms expose the failure. No path substitutes a host `Double` approximation."
 msgstr ""
 
-#: manual/architecture.md:181
+#: manual/architecture.md:183
 msgid "A. Ziv, \"Fast evaluation of elementary mathematical functions with correctly rounded last bit\", *ACM TOMS* 17(3), 1991. Muller et al., *Handbook of Floating-Point Arithmetic*, 2nd ed., 2018, ch. 10, discusses the table-maker's dilemma this loop resolves."
 msgstr ""
 
-#: manual/architecture.md:186
+#: manual/architecture.md:188
 msgid "Decimal text conversion"
 msgstr ""
 
-#: manual/architecture.md:188
+#: manual/architecture.md:190
 msgid "`Binary::from_string_ctx` and `to_decimal_string_ctx` are correctly rounded for every precision and exponent without expanding $10^{k}$ when $k$ is huge. Parsing first decides certain overflow or underflow from a logarithmic estimate; for small exponents it rounds the exact rational $D \\cdot 10^{k}$; for large ones it encloses $D \\cdot 10^{k}$ with directed powers of ten and widens the working precision until both ends round alike, which terminates because no tie is possible there. Formatting finds the leading decimal exponent from a binary estimate corrected by directed powers of ten, and `to_shortest_string_ctx` bisects on the digit count. Bisection is valid because the test it bisects on is monotone in the number of digits $n$. The test asks whether one of the two $n$-digit decimals that bracket $x$ reads back to $x$. The values that read back to $x$ form an interval $I(x)$ around $x$. If some $n$-digit decimal $d$ lies in $I(x)$, then $d$ is also an $(n+1)$-digit decimal, and the $(n+1)$-digit neighbour of $x$ on the side of $d$ lies between $x$ and $d$, hence in $I(x)$ as well."
 msgstr ""
 
-#: manual/architecture.md:204
+#: manual/architecture.md:206
 msgid "Context and status flow"
 msgstr ""
 
-#: manual/architecture.md:206
+#: manual/architecture.md:208
 msgid "No numerical package relies on an ambient rounding mode."
 msgstr ""
 
-#: manual/architecture.md:208
+#: manual/architecture.md:210
 msgid "Binary and IEEE decimal contexts are immutable inputs; flags are explicit outputs that callers `combine`."
 msgstr ""
 
-#: manual/architecture.md:210
+#: manual/architecture.md:212
 msgid "`decimal_gda` returns a new context whose accumulated flags include the raised ones, then selects at most one trap by fixed precedence."
 msgstr ""
 
-#: manual/architecture.md:212
+#: manual/architecture.md:214
 msgid "`IntervalContext` fixes the endpoint precision and exponent bounds and returns `IntervalFlags`."
 msgstr ""
 
-#: manual/architecture.md:214
+#: manual/architecture.md:216
 msgid "`Binary`, `Decimal` and GDA `Decimal` implement the contextual traits of `Luna-Flow/arithmetic` (`AddContextual`, …, `ExpContextual`), so generic code can run all three under one `ArithmeticContext`; `BinaryContext::from_arithmetic_context` and the decimal equivalents carry its precision, rounding, exponent bounds and clamp."
 msgstr ""
 
-#: manual/architecture.md:219
+#: manual/architecture.md:221
 msgid "`BinaryChecked` and `IntervalChecked` keep the first `ArithmeticError`."
 msgstr ""
 
-#: manual/architecture.md:220
+#: manual/architecture.md:222
 msgid "`DecimalChecked` keeps defined IEEE results, accumulates flags, and keeps certification errors separately."
 msgstr ""
 
-#: manual/architecture.md:222
+#: manual/architecture.md:224
 msgid "`GdaDecimalChecked` threads one outcome, stops on `Trapped`, and resumes only through the explicit `resume_defined` transition."
 msgstr ""
 
-#: manual/architecture.md:225
+#: manual/architecture.md:227
 msgid "These wrappers compose existing semantics; they add no arithmetic of their own and never merge incompatible status channels."
 msgstr ""
 
-#: manual/architecture.md:228
+#: manual/architecture.md:230
 msgid "Public surface and trait methods"
 msgstr ""
 
-#: manual/architecture.md:230
+#: manual/architecture.md:232
 msgid "The generated `pkg.generated.mbti` of each package is the authority for what is public. With MoonBit 0.10, methods of a trait implementation are no longer promoted to the type automatically: a method such as `Binary::to_string`, `Decimal::add_contextual` or `Binary::sqrt_checked` is callable with dot syntax only because the package declares it with `pub extend`, and the `.mbti` then lists it as `pub fn Type::name`. A trait method that is not listed that way is still reachable through the trait (for example `@def.is_finite(x)` over `Floating`), but not as `x.method()`."
 msgstr ""
 
-#: manual/architecture.md:239
+#: manual/architecture.md:241
 msgid "Parsing and execution"
 msgstr ""
 
-#: manual/architecture.md:241
+#: manual/architecture.md:243
 msgid "`numeric_expr` holds syntax data and post-order callback evaluation. It performs no IO and selects no numeric backend."
 msgstr ""
 
-#: manual/architecture.md:244
+#: manual/architecture.md:246
 msgid "Each `frontend/*` package owns one external grammar:"
 msgstr ""
 
-#: manual/architecture.md:246
+#: manual/architecture.md:248
 msgid "`gda_expr` parses `.decTest` directives and cases and executes GDA outcomes;"
 msgstr ""
 
-#: manual/architecture.md:247
+#: manual/architecture.md:249
 msgid "`testfloat_expr` parses Berkeley TestFloat vectors and binds format, operation, rounding, tininess and exactness;"
 msgstr ""
 
-#: manual/architecture.md:249
+#: manual/architecture.md:251
 msgid "`mpfr_expr` parses the pinned MPFR square-root, integer-power and elementary witnesses;"
 msgstr ""
 
-#: manual/architecture.md:251
+#: manual/architecture.md:253
 msgid "`itl_expr` parses ITF1788 interval rows and classifies the declared support set."
 msgstr ""
 
-#: manual/architecture.md:254
+#: manual/architecture.md:256
 msgid "Frontends return typed summaries. The `cli` packages own files, filters, shards, rendering and exit codes, on top of `internal/conformance` (shards, case dispositions, summaries) and `internal/runner_cli` (options, files, JSON). Python tools under `tools/` fetch checksum-pinned data, plan tasks, run isolated targets and processes, and aggregate results; they never replace the MoonBit implementation."
 msgstr ""
 
-#: manual/architecture.md:261
+#: manual/architecture.md:263
 msgid "Stability boundaries"
 msgstr ""
 
-#: manual/architecture.md:263
+#: manual/architecture.md:265
 msgid "The application surface is `def`, the four numeric packages and the four checked wrappers. `semantic` and `numeric_expr` are provisional integration surfaces. Frontends are public so that repository runners can compose them, but their compatibility promise is limited to the declared corpora."
 msgstr ""
 
-#: manual/architecture.md:268
+#: manual/architecture.md:270
 msgid "`internal` and `internal/*`, `cli` and `cli/*`, `bench` and `bench/*`, `consistency` and `doc_examples` are implementation and verification infrastructure. A symbol may appear in `pkg.generated.mbti` without becoming a long-term application contract; read the package's design page before depending on it."
 msgstr ""
 
-#: manual/architecture.md:274
+#: manual/architecture.md:276
 #: manual/design/internal/binary_kernel.md:119
 msgid "Invariants"
 msgstr ""
 
-#: manual/architecture.md:276
+#: manual/architecture.md:278
 msgid "The sign of a value is independent of its non-negative coefficient."
 msgstr ""
 
-#: manual/architecture.md:277
+#: manual/architecture.md:279
 msgid "Finite binary normalization removes only factors of two."
 msgstr ""
 
-#: manual/architecture.md:278
+#: manual/architecture.md:280
 msgid "Decimal parsing preserves the quantum until a normalizing or reducing operation is called explicitly."
 msgstr ""
 
-#: manual/architecture.md:280
+#: manual/architecture.md:282
 msgid "Context finalization is the only place where a bounded result is rounded and status is decided."
 msgstr ""
 
-#: manual/architecture.md:282
+#: manual/architecture.md:284
 msgid "Interval lower endpoints round toward $-\\infty$ and upper endpoints toward $+\\infty$."
 msgstr ""
 
-#: manual/architecture.md:284
+#: manual/architecture.md:286
 msgid "Empty, Entire, NaI, NaN, signed zero and the infinities stay explicit states."
 msgstr ""
 
-#: manual/architecture.md:286
+#: manual/architecture.md:288
 msgid "A finite result never carries an exponent outside the implementation range."
 msgstr ""
 
-#: manual/architecture.md:287
+#: manual/architecture.md:289
 msgid "Fast paths and fallbacks cannot change public values or status."
 msgstr ""
 
-#: manual/architecture.md:288
+#: manual/architecture.md:290
 msgid "Conformance summaries partition the selected cases, and sharding is deterministic."
 msgstr ""
 
-#: manual/architecture.md:290
+#: manual/architecture.md:292
 msgid "IO, downloads, process state and parallel scheduling stay in the tooling."
 msgstr ""
 
-#: manual/architecture.md:292
+#: manual/architecture.md:294
 msgid "Extension rule"
 msgstr ""
 
-#: manual/architecture.md:294
+#: manual/architecture.md:296
 msgid "Add behaviour to the package that owns its semantics. Reuse the capability traits of `Luna-Flow/arithmetic` and `Luna-Flow/luna-generic` before creating an umbrella trait. Keep kernels private, contexts and status explicit, and external-format parsing outside the numeric types unless the format is a stable interchange contract. Promote a new trait method to dot syntax with `pub extend` when it belongs to the type's public surface."
 msgstr ""
 
-#: manual/architecture.md:301
+#: manual/architecture.md:303
 msgid "Extending a conformance surface needs coordinated changes to the parser, executor, support classification, CLI schema, corpus manifest, tests, generated interfaces and documentation. Parsing a new operation is not support until strict execution has a defined comparison and reproducible evidence; see [verification](./tools/verification.md)."
 msgstr ""
 
@@ -8375,9 +8375,9 @@ msgstr ""
 #: manual/index.md:69
 #: manual/index.md:78
 #: manual/index.md:88
-#: manual/index.md:98
-#: manual/index.md:112
-#: manual/index.md:120
+#: manual/index.md:100
+#: manual/index.md:110
+#: manual/index.md:124
 #: manual/numeric_semantics.md:599
 msgid "API"
 msgstr ""
@@ -17833,134 +17833,134 @@ msgid "exact rationals, deliberately dropping metadata"
 msgstr ""
 
 #: manual/getting_started.md:25
-msgid "`def` holds the small vocabulary all of them share (`Sign`, `PartialOrder`, the `Floating` trait and re-exported `arithmetic` types). `numeric_expr` and `frontend/*` are for parser and conformance tooling; `internal/*`, `cli/*`, `consistency`, `doc_examples` and `bench/*` are repository infrastructure, not application dependencies. The [manual overview](./index.md) lists every package."
+msgid "`def` holds the small vocabulary all of them share (`Sign`, `PartialOrder`, the `Floating` trait and re-exported `arithmetic` types). `numeric_expr` and `frontend/*` are for parser and conformance tooling; `internal/*`, `cli/*`, `consistency`, `doc_examples` and `bench/*` are repository infrastructure, not application dependencies. The [manual overview](./index.md) lists every package; the pages of the tools packages are under [the tools section](./tools/index.md)."
 msgstr ""
 
-#: manual/getting_started.md:32
+#: manual/getting_started.md:33
 msgid "Install and import"
 msgstr ""
 
-#: manual/getting_started.md:34
+#: manual/getting_started.md:35
 msgid "You need the MoonBit toolchain 0.10.20 or later (`moonc` ≥ 0.10.20). Add the module, and `Luna-Flow/arithmetic` if you name its rounding modes or contexts yourself:"
 msgstr ""
 
-#: manual/getting_started.md:43
+#: manual/getting_started.md:44
 msgid "[!NOTE] The manual describes the current branch. Operations listed under \"Unreleased\" in the changelog (for example decimal string formatting) are not in a published release yet."
 msgstr ""
 
-#: manual/getting_started.md:48
+#: manual/getting_started.md:49
 msgid "Import only the packages you use in your `moon.pkg`:"
 msgstr ""
 
-#: manual/getting_started.md:59
+#: manual/getting_started.md:60
 msgid "Imports name packages, not files: each directory with a `moon.pkg` is one package, and its files share one namespace. By convention the manual imports `Luna-Flow/arithmetic` as `@lf_arith` and `Luna-Flow/luna-generic` as `@lf_alg`."
 msgstr ""
 
-#: manual/getting_started.md:64
+#: manual/getting_started.md:65
 msgid "Build values"
 msgstr ""
 
-#: manual/getting_started.md:66
+#: manual/getting_started.md:67
 msgid "A `Binary` is an exact dyadic number $c \\cdot 2^e$ with a precision; a `Decimal` is $c \\cdot 10^q$ and remembers the exponent $q$ of its literal; an `Interval` is an interval with binary endpoints."
 msgstr ""
 
-#: manual/getting_started.md:94
+#: manual/getting_started.md:95
 msgid "`Binary` prints in the exact form `<coefficient>p<exponent>`; use `to_shortest_string` or `to_decimal_string_ctx` for decimal text. Call `normalized()` on a decimal only when you want to drop its cohort."
 msgstr ""
 
-#: manual/getting_started.md:98
+#: manual/getting_started.md:99
 msgid "Other constructors: `Binary::from_int`, `from_double`, `from_string` and `from_string_ctx` (correctly rounded decimal parsing), `from_hex`; `Decimal::from_int`, `from_string` and `from_string_ctx`; `Interval::from_int`, `from_double`, `exact` and `from_bounds`. Constructors take an optional `precision`; `Interval::from_int` requires it."
 msgstr ""
 
-#: manual/getting_started.md:104
+#: manual/getting_started.md:105
 msgid "Choose a context"
 msgstr ""
 
-#: manual/getting_started.md:106
+#: manual/getting_started.md:107
 msgid "The plain operators (`+`, `-`, `*`, `/` and `add`, `mul`, …) work at the operands' precision with round-to-nearest-even and an effectively unbounded exponent range, and they discard status. When precision, exponent range, rounding direction, tininess or the status flags are part of your result, use the `*_ctx` form with an explicit context:"
 msgstr ""
 
-#: manual/getting_started.md:139
+#: manual/getting_started.md:140
 msgid "Contexts are immutable values; nothing in the library reads a global rounding mode. IEEE contexts return the flags of one operation, which you `combine` yourself. A GDA context instead travels with the result: every `GdaOutcome` returns the next context, whose flags accumulate."
 msgstr ""
 
-#: manual/getting_started.md:144
+#: manual/getting_started.md:145
 msgid "Choose a failure model"
 msgstr ""
 
-#: manual/getting_started.md:146
+#: manual/getting_started.md:147
 msgid "The library exposes several failure channels on purpose. Pick the one that matches what your caller must observe:"
 msgstr ""
 
-#: manual/getting_started.md:149
+#: manual/getting_started.md:150
 msgid "`Option` from simple constructors such as `BinaryInterchange::from_hex`, when bad input needs no diagnostic."
 msgstr ""
 
-#: manual/getting_started.md:151
+#: manual/getting_started.md:152
 msgid "`Result[T, ArithmeticError]` from checked operations (`div_checked`, `sqrt_checked`, `compare_checked`, `from_string`, the `try_*_ctx` elementary functions)."
 msgstr ""
 
-#: manual/getting_started.md:154
+#: manual/getting_started.md:155
 msgid "`BinaryFlags`, `DecimalFlags` and `IntervalFlags` beside a defined result."
 msgstr ""
 
-#: manual/getting_started.md:155
+#: manual/getting_started.md:156
 msgid "`GdaOutcome[T]`, which keeps the GDA-defined result even when a trap fires."
 msgstr ""
 
-#: manual/getting_started.md:156
+#: manual/getting_started.md:157
 msgid "The pipeline wrappers: `BinaryChecked` and `IntervalChecked` stop at the first error; `DecimalChecked` keeps defined NaN and infinity results and accumulates flags; `GdaDecimalChecked` stops at a trap and keeps its outcome."
 msgstr ""
 
-#: manual/getting_started.md:160
+#: manual/getting_started.md:161
 msgid "Empty, Entire and NaI, which are interval values, not errors."
 msgstr ""
 
-#: manual/getting_started.md:179
+#: manual/getting_started.md:180
 msgid "Do not fold these channels into one exception type or one `Result`: that erases semantics the standards make observable."
 msgstr ""
 
-#: manual/getting_started.md:182
+#: manual/getting_started.md:183
 msgid "Read results correctly"
 msgstr ""
 
-#: manual/getting_started.md:184
+#: manual/getting_started.md:185
 msgid "Signed zero, infinities, quiet and signaling NaN, and NaN payloads are observable on scalars."
 msgstr ""
 
-#: manual/getting_started.md:186
+#: manual/getting_started.md:187
 msgid "`compare`, `<` and sorting use a total preorder in which every NaN is equal to every other NaN and above every number, and $-0 = +0$. For IEEE semantics use `compare_checked`, the quiet and signaling predicates of `binary`, or the `total_order*` functions."
 msgstr ""
 
-#: manual/getting_started.md:190
+#: manual/getting_started.md:191
 msgid "`==` agrees with `compare` in the number types: on `Binary` it ignores the sign of a zero and the precision (`-0 == +0`) and treats two NaNs as equal, on `Decimal` it compares values, and on `Interval` it compares the bounds by value (two empty intervals are equal). `a.identical(b)` compares every field of a `Binary`. See [numeric semantics](./numeric_semantics.md)."
 msgstr ""
 
-#: manual/getting_started.md:195
+#: manual/getting_started.md:196
 msgid "An `Interval` has containment and set relations (`contains`, `subset`, `strict_less`, …), not a scalar order. A result is correct when it encloses the exact result; tightness is a separate quality."
 msgstr ""
 
-#: manual/getting_started.md:198
+#: manual/getting_started.md:199
 msgid "`SemanticScalar` compares mathematical values across packages and drops precision, exponent, signed zero, payloads, decorations and flags."
 msgstr ""
 
-#: manual/getting_started.md:201
+#: manual/getting_started.md:202
 msgid "Continue reading"
 msgstr ""
 
-#: manual/getting_started.md:203
+#: manual/getting_started.md:204
 msgid "[Numeric semantics](./numeric_semantics.md) defines rounding, ulp, flags, exponent, signed zero, NaN and enclosures with their derivations."
 msgstr ""
 
-#: manual/getting_started.md:205
+#: manual/getting_started.md:206
 msgid "[Architecture](./architecture.md) explains the package layers and the certified elementary functions."
 msgstr ""
 
-#: manual/getting_started.md:207
+#: manual/getting_started.md:208
 msgid "[Verification](./tools/verification.md) lists the gates and [Conformance](./conformance/index.md) states the exact scope of each claim."
 msgstr ""
 
-#: manual/getting_started.md:209
+#: manual/getting_started.md:210
 msgid "Each package has a tutorial, an API reference and a design page; start with the [`binary` tutorial](./tutorial/binary.md), the [`decimal` tutorial](./tutorial/decimal.md) or the [`interval` tutorial](./tutorial/interval.md)."
 msgstr ""
 
@@ -17969,7 +17969,7 @@ msgid "floating"
 msgstr ""
 
 #: manual/index.md:3
-msgid "This manual documents the `main` branch of `Luna-Flow/floating`, which builds on the latest published stable release, `0.11.0`; the changes since that release are listed in the changelog."
+msgid "This manual documents the `main` branch of `Luna-Flow/floating`, which builds on the latest published stable release, `0.12.0`; the changes since that release are listed in the changelog."
 msgstr ""
 
 #: manual/index.md:7
@@ -18032,27 +18032,27 @@ msgstr ""
 #: manual/index.md:69
 #: manual/index.md:78
 #: manual/index.md:88
-#: manual/index.md:98
-#: manual/index.md:112
-#: manual/index.md:120
+#: manual/index.md:100
+#: manual/index.md:110
+#: manual/index.md:124
 msgid "Part"
 msgstr ""
 
 #: manual/index.md:69
 #: manual/index.md:78
 #: manual/index.md:88
-#: manual/index.md:98
-#: manual/index.md:112
-#: manual/index.md:120
+#: manual/index.md:100
+#: manual/index.md:110
+#: manual/index.md:124
 msgid "Tutorial"
 msgstr ""
 
 #: manual/index.md:69
 #: manual/index.md:78
 #: manual/index.md:88
-#: manual/index.md:98
-#: manual/index.md:112
-#: manual/index.md:120
+#: manual/index.md:100
+#: manual/index.md:110
+#: manual/index.md:124
 msgid "Design"
 msgstr ""
 
@@ -18221,666 +18221,678 @@ msgid "[design](design/interval_checked.md)"
 msgstr ""
 
 #: manual/index.md:86
-msgid "Tools module: expressions and corpus frontends"
-msgstr ""
-
-#: manual/index.md:90
-msgid "`numeric_expr`: host-independent numeric expression syntax and evaluation"
-msgstr ""
-
-#: manual/index.md:90
-msgid "[tutorial](tools/tutorial/numeric_expr.md)"
-msgstr ""
-
-#: manual/index.md:90
-msgid "[API](tools/api/numeric_expr.md)"
-msgstr ""
-
-#: manual/index.md:90
-msgid "[design](tools/design/numeric_expr.md)"
-msgstr ""
-
-#: manual/index.md:91
-msgid "`frontend/gda_expr`: parse and execute GDA `.decTest` files"
-msgstr ""
-
-#: manual/index.md:91
-msgid "[tutorial](tools/tutorial/frontend/gda_expr.md)"
-msgstr ""
-
-#: manual/index.md:91
-msgid "[API](tools/api/frontend/gda_expr.md)"
-msgstr ""
-
-#: manual/index.md:91
-msgid "[design](tools/design/frontend/gda_expr.md)"
-msgstr ""
-
-#: manual/index.md:92
-msgid "`frontend/itl_expr`: parse and execute ITF1788 interval test rows"
-msgstr ""
-
-#: manual/index.md:92
-msgid "[tutorial](tools/tutorial/frontend/itl_expr.md)"
-msgstr ""
-
-#: manual/index.md:92
-msgid "[API](tools/api/frontend/itl_expr.md)"
-msgstr ""
-
-#: manual/index.md:92
-msgid "[design](tools/design/frontend/itl_expr.md)"
-msgstr ""
-
-#: manual/index.md:93
-msgid "`frontend/mpfr_expr`: parse and execute pinned MPFR witnesses"
-msgstr ""
-
-#: manual/index.md:93
-msgid "[tutorial](tools/tutorial/frontend/mpfr_expr.md)"
-msgstr ""
-
-#: manual/index.md:93
-msgid "[API](tools/api/frontend/mpfr_expr.md)"
-msgstr ""
-
-#: manual/index.md:93
-msgid "[design](tools/design/frontend/mpfr_expr.md)"
-msgstr ""
-
-#: manual/index.md:94
-msgid "`frontend/testfloat_expr`: parse and execute Berkeley TestFloat vectors"
-msgstr ""
-
-#: manual/index.md:94
-msgid "[tutorial](tools/tutorial/frontend/testfloat_expr.md)"
-msgstr ""
-
-#: manual/index.md:94
-msgid "[API](tools/api/frontend/testfloat_expr.md)"
-msgstr ""
-
-#: manual/index.md:94
-msgid "[design](tools/design/frontend/testfloat_expr.md)"
-msgstr ""
-
-#: manual/index.md:96
-msgid "Tools module: conformance command line"
-msgstr ""
-
-#: manual/index.md:100
-msgid "`cli`: native dispatcher for the four conformance backends"
-msgstr ""
-
-#: manual/index.md:100
-msgid "[tutorial](tools/tutorial/cli.md)"
-msgstr ""
-
-#: manual/index.md:100
-msgid "[API](tools/api/cli.md)"
-msgstr ""
-
-#: manual/index.md:100
-msgid "[design](tools/design/cli.md)"
-msgstr ""
-
-#: manual/index.md:101
-msgid "`cli/dispatch`: the argument scanning and exit code of `cli`, as a library"
-msgstr ""
-
-#: manual/index.md:101
-msgid "[tutorial](tools/tutorial/cli/dispatch.md)"
-msgstr ""
-
-#: manual/index.md:101
-msgid "[API](tools/api/cli/dispatch.md)"
-msgstr ""
-
-#: manual/index.md:101
-msgid "[design](tools/design/cli/dispatch.md)"
-msgstr ""
-
-#: manual/index.md:102
-msgid "`cli/gda_expr_cli`: file and output adapter for `.decTest` runs"
-msgstr ""
-
-#: manual/index.md:102
-msgid "[tutorial](tools/tutorial/cli/gda_expr_cli.md)"
-msgstr ""
-
-#: manual/index.md:102
-msgid "[API](tools/api/cli/gda_expr_cli.md)"
-msgstr ""
-
-#: manual/index.md:102
-msgid "[design](tools/design/cli/gda_expr_cli.md)"
-msgstr ""
-
-#: manual/index.md:103
-msgid "`cli/itl_expr_cli`: file and JSON adapter for ITF1788 runs"
-msgstr ""
-
-#: manual/index.md:103
-msgid "[tutorial](tools/tutorial/cli/itl_expr_cli.md)"
-msgstr ""
-
-#: manual/index.md:103
-msgid "[API](tools/api/cli/itl_expr_cli.md)"
-msgstr ""
-
-#: manual/index.md:103
-msgid "[design](tools/design/cli/itl_expr_cli.md)"
-msgstr ""
-
-#: manual/index.md:104
-msgid "`cli/mpfr_expr_cli`: command adapter for MPFR witness runs"
-msgstr ""
-
-#: manual/index.md:104
-msgid "[tutorial](tools/tutorial/cli/mpfr_expr_cli.md)"
-msgstr ""
-
-#: manual/index.md:104
-msgid "[API](tools/api/cli/mpfr_expr_cli.md)"
-msgstr ""
-
-#: manual/index.md:104
-msgid "[design](tools/design/cli/mpfr_expr_cli.md)"
-msgstr ""
-
-#: manual/index.md:105
-msgid "`differential`: seeded random differential harness against MPFR and libmpdec"
-msgstr ""
-
-#: manual/index.md:105
-msgid "[tutorial](tools/tutorial/differential.md)"
-msgstr ""
-
-#: manual/index.md:105
-msgid "[API](tools/api/differential.md)"
-msgstr ""
-
-#: manual/index.md:105
-msgid "[design](tools/design/differential.md)"
-msgstr ""
-
-#: manual/index.md:106
-msgid "`differential/harness`: the batches, specification and `run` of `differential`, as a library"
-msgstr ""
-
-#: manual/index.md:106
-msgid "[tutorial](tools/tutorial/differential/harness.md)"
-msgstr ""
-
-#: manual/index.md:106
-msgid "[API](tools/api/differential/harness.md)"
-msgstr ""
-
-#: manual/index.md:106
-msgid "[design](tools/design/differential/harness.md)"
-msgstr ""
-
-#: manual/index.md:107
-msgid "`differential/interval_mpfr`: the untimed differential stage of `Interval` against MPFR"
-msgstr ""
-
-#: manual/index.md:107
-msgid "[tutorial](tools/tutorial/differential/interval_mpfr.md)"
-msgstr ""
-
-#: manual/index.md:107
-msgid "[API](tools/api/differential/interval_mpfr.md)"
-msgstr ""
-
-#: manual/index.md:107
-msgid "[design](tools/design/differential/interval_mpfr.md)"
-msgstr ""
-
-#: manual/index.md:108
-msgid "`cli/testfloat_expr_cli`: command adapter for TestFloat runs"
-msgstr ""
-
-#: manual/index.md:108
-msgid "[tutorial](tools/tutorial/cli/testfloat_expr_cli.md)"
-msgstr ""
-
-#: manual/index.md:108
-msgid "[API](tools/api/cli/testfloat_expr_cli.md)"
-msgstr ""
-
-#: manual/index.md:108
-msgid "[design](tools/design/cli/testfloat_expr_cli.md)"
-msgstr ""
-
-#: manual/index.md:110
 msgid "Library infrastructure"
 msgstr ""
 
-#: manual/index.md:114
+#: manual/index.md:90
 msgid "`internal`: big-integer, parsing, normalization and rounding helpers, dyadic enclosures"
 msgstr ""
 
-#: manual/index.md:114
+#: manual/index.md:90
 msgid "[tutorial](tutorial/internal.md)"
 msgstr ""
 
-#: manual/index.md:114
+#: manual/index.md:90
 msgid "[API](api/internal.md)"
 msgstr ""
 
-#: manual/index.md:114
+#: manual/index.md:90
 msgid "[design](design/internal.md)"
 msgstr ""
 
-#: manual/index.md:115
+#: manual/index.md:91
 msgid "`internal/decimal_kernel`: exact integer arithmetic on decimal coefficients, shared by `decimal` and `decimal_gda`"
 msgstr ""
 
-#: manual/index.md:115
+#: manual/index.md:91
 msgid "[tutorial](tutorial/internal/decimal_kernel.md)"
 msgstr ""
 
-#: manual/index.md:115
+#: manual/index.md:91
 msgid "[API](api/internal/decimal_kernel.md)"
 msgstr ""
 
-#: manual/index.md:115
+#: manual/index.md:91
 msgid "[design](design/internal/decimal_kernel.md)"
 msgstr ""
 
-#: manual/index.md:116
+#: manual/index.md:92
 msgid "`internal/binary_kernel`: exact integer arithmetic on the coefficients of `binary`"
 msgstr ""
 
-#: manual/index.md:116
+#: manual/index.md:92
 msgid "[tutorial](tutorial/internal/binary_kernel.md)"
 msgstr ""
 
-#: manual/index.md:116
+#: manual/index.md:92
 msgid "[API](api/internal/binary_kernel.md)"
 msgstr ""
 
-#: manual/index.md:116
+#: manual/index.md:92
 msgid "[design](design/internal/binary_kernel.md)"
 msgstr ""
 
+#: manual/index.md:94
+msgid "Tools module: expressions and corpus frontends"
+msgstr ""
+
+#: manual/index.md:96
+msgid "The pages of the packages below live under [`tools/`](tools/index.md): the chapters `api/`, `tutorial/` and `design/` of the manual hold only the packages of the library."
+msgstr ""
+
+#: manual/index.md:102
+msgid "`numeric_expr`: host-independent numeric expression syntax and evaluation"
+msgstr ""
+
+#: manual/index.md:102
+msgid "[tutorial](tools/tutorial/numeric_expr.md)"
+msgstr ""
+
+#: manual/index.md:102
+msgid "[API](tools/api/numeric_expr.md)"
+msgstr ""
+
+#: manual/index.md:102
+msgid "[design](tools/design/numeric_expr.md)"
+msgstr ""
+
+#: manual/index.md:103
+msgid "`frontend/gda_expr`: parse and execute GDA `.decTest` files"
+msgstr ""
+
+#: manual/index.md:103
+msgid "[tutorial](tools/tutorial/frontend/gda_expr.md)"
+msgstr ""
+
+#: manual/index.md:103
+msgid "[API](tools/api/frontend/gda_expr.md)"
+msgstr ""
+
+#: manual/index.md:103
+msgid "[design](tools/design/frontend/gda_expr.md)"
+msgstr ""
+
+#: manual/index.md:104
+msgid "`frontend/itl_expr`: parse and execute ITF1788 interval test rows"
+msgstr ""
+
+#: manual/index.md:104
+msgid "[tutorial](tools/tutorial/frontend/itl_expr.md)"
+msgstr ""
+
+#: manual/index.md:104
+msgid "[API](tools/api/frontend/itl_expr.md)"
+msgstr ""
+
+#: manual/index.md:104
+msgid "[design](tools/design/frontend/itl_expr.md)"
+msgstr ""
+
+#: manual/index.md:105
+msgid "`frontend/mpfr_expr`: parse and execute pinned MPFR witnesses"
+msgstr ""
+
+#: manual/index.md:105
+msgid "[tutorial](tools/tutorial/frontend/mpfr_expr.md)"
+msgstr ""
+
+#: manual/index.md:105
+msgid "[API](tools/api/frontend/mpfr_expr.md)"
+msgstr ""
+
+#: manual/index.md:105
+msgid "[design](tools/design/frontend/mpfr_expr.md)"
+msgstr ""
+
+#: manual/index.md:106
+msgid "`frontend/testfloat_expr`: parse and execute Berkeley TestFloat vectors"
+msgstr ""
+
+#: manual/index.md:106
+msgid "[tutorial](tools/tutorial/frontend/testfloat_expr.md)"
+msgstr ""
+
+#: manual/index.md:106
+msgid "[API](tools/api/frontend/testfloat_expr.md)"
+msgstr ""
+
+#: manual/index.md:106
+msgid "[design](tools/design/frontend/testfloat_expr.md)"
+msgstr ""
+
+#: manual/index.md:108
+msgid "Tools module: conformance command line"
+msgstr ""
+
+#: manual/index.md:112
+msgid "`cli`: native dispatcher for the four conformance backends"
+msgstr ""
+
+#: manual/index.md:112
+msgid "[tutorial](tools/tutorial/cli.md)"
+msgstr ""
+
+#: manual/index.md:112
+msgid "[API](tools/api/cli.md)"
+msgstr ""
+
+#: manual/index.md:112
+msgid "[design](tools/design/cli.md)"
+msgstr ""
+
+#: manual/index.md:113
+msgid "`cli/dispatch`: the argument scanning and exit code of `cli`, as a library"
+msgstr ""
+
+#: manual/index.md:113
+msgid "[tutorial](tools/tutorial/cli/dispatch.md)"
+msgstr ""
+
+#: manual/index.md:113
+msgid "[API](tools/api/cli/dispatch.md)"
+msgstr ""
+
+#: manual/index.md:113
+msgid "[design](tools/design/cli/dispatch.md)"
+msgstr ""
+
+#: manual/index.md:114
+msgid "`cli/gda_expr_cli`: file and output adapter for `.decTest` runs"
+msgstr ""
+
+#: manual/index.md:114
+msgid "[tutorial](tools/tutorial/cli/gda_expr_cli.md)"
+msgstr ""
+
+#: manual/index.md:114
+msgid "[API](tools/api/cli/gda_expr_cli.md)"
+msgstr ""
+
+#: manual/index.md:114
+msgid "[design](tools/design/cli/gda_expr_cli.md)"
+msgstr ""
+
+#: manual/index.md:115
+msgid "`cli/itl_expr_cli`: file and JSON adapter for ITF1788 runs"
+msgstr ""
+
+#: manual/index.md:115
+msgid "[tutorial](tools/tutorial/cli/itl_expr_cli.md)"
+msgstr ""
+
+#: manual/index.md:115
+msgid "[API](tools/api/cli/itl_expr_cli.md)"
+msgstr ""
+
+#: manual/index.md:115
+msgid "[design](tools/design/cli/itl_expr_cli.md)"
+msgstr ""
+
+#: manual/index.md:116
+msgid "`cli/mpfr_expr_cli`: command adapter for MPFR witness runs"
+msgstr ""
+
+#: manual/index.md:116
+msgid "[tutorial](tools/tutorial/cli/mpfr_expr_cli.md)"
+msgstr ""
+
+#: manual/index.md:116
+msgid "[API](tools/api/cli/mpfr_expr_cli.md)"
+msgstr ""
+
+#: manual/index.md:116
+msgid "[design](tools/design/cli/mpfr_expr_cli.md)"
+msgstr ""
+
+#: manual/index.md:117
+msgid "`cli/testfloat_expr_cli`: command adapter for TestFloat runs"
+msgstr ""
+
+#: manual/index.md:117
+msgid "[tutorial](tools/tutorial/cli/testfloat_expr_cli.md)"
+msgstr ""
+
+#: manual/index.md:117
+msgid "[API](tools/api/cli/testfloat_expr_cli.md)"
+msgstr ""
+
+#: manual/index.md:117
+msgid "[design](tools/design/cli/testfloat_expr_cli.md)"
+msgstr ""
+
 #: manual/index.md:118
+msgid "`differential`: seeded random differential harness against MPFR and libmpdec"
+msgstr ""
+
+#: manual/index.md:118
+msgid "[tutorial](tools/tutorial/differential.md)"
+msgstr ""
+
+#: manual/index.md:118
+msgid "[API](tools/api/differential.md)"
+msgstr ""
+
+#: manual/index.md:118
+msgid "[design](tools/design/differential.md)"
+msgstr ""
+
+#: manual/index.md:119
+msgid "`differential/harness`: the batches, specification and `run` of `differential`, as a library"
+msgstr ""
+
+#: manual/index.md:119
+msgid "[tutorial](tools/tutorial/differential/harness.md)"
+msgstr ""
+
+#: manual/index.md:119
+msgid "[API](tools/api/differential/harness.md)"
+msgstr ""
+
+#: manual/index.md:119
+msgid "[design](tools/design/differential/harness.md)"
+msgstr ""
+
+#: manual/index.md:120
+msgid "`differential/interval_mpfr`: the untimed differential stage of `Interval` against MPFR"
+msgstr ""
+
+#: manual/index.md:120
+msgid "[tutorial](tools/tutorial/differential/interval_mpfr.md)"
+msgstr ""
+
+#: manual/index.md:120
+msgid "[API](tools/api/differential/interval_mpfr.md)"
+msgstr ""
+
+#: manual/index.md:120
+msgid "[design](tools/design/differential/interval_mpfr.md)"
+msgstr ""
+
+#: manual/index.md:122
 msgid "Tools module: infrastructure and evidence"
 msgstr ""
 
-#: manual/index.md:122
+#: manual/index.md:126
 msgid "`internal/conformance`: source locations, deterministic shards, case dispositions and summaries"
 msgstr ""
 
-#: manual/index.md:122
+#: manual/index.md:126
 msgid "[tutorial](tools/tutorial/internal/conformance.md)"
 msgstr ""
 
-#: manual/index.md:122
+#: manual/index.md:126
 msgid "[API](tools/api/internal/conformance.md)"
 msgstr ""
 
-#: manual/index.md:122
+#: manual/index.md:126
 msgid "[design](tools/design/internal/conformance.md)"
 msgstr ""
 
-#: manual/index.md:123
+#: manual/index.md:127
 msgid "`internal/runner_cli`: shared command-line options, files, diagnostics and JSON"
 msgstr ""
 
-#: manual/index.md:123
+#: manual/index.md:127
 msgid "[tutorial](tools/tutorial/internal/runner_cli.md)"
 msgstr ""
 
-#: manual/index.md:123
+#: manual/index.md:127
 msgid "[API](tools/api/internal/runner_cli.md)"
 msgstr ""
 
-#: manual/index.md:123
+#: manual/index.md:127
 msgid "[design](tools/design/internal/runner_cli.md)"
 msgstr ""
 
-#: manual/index.md:124
+#: manual/index.md:128
 msgid "`semantic`: exact, representation-independent projection for comparisons across packages"
 msgstr ""
 
-#: manual/index.md:124
+#: manual/index.md:128
 msgid "[tutorial](tools/tutorial/semantic.md)"
 msgstr ""
 
-#: manual/index.md:124
+#: manual/index.md:128
 msgid "[API](tools/api/semantic.md)"
 msgstr ""
 
-#: manual/index.md:124
+#: manual/index.md:128
 msgid "[design](tools/design/semantic.md)"
 msgstr ""
 
-#: manual/index.md:125
+#: manual/index.md:129
 msgid "`consistency`: white-box cross-package laws and API audits"
 msgstr ""
 
-#: manual/index.md:125
+#: manual/index.md:129
 msgid "[tutorial](tools/tutorial/consistency.md)"
 msgstr ""
 
-#: manual/index.md:125
+#: manual/index.md:129
 msgid "[API](tools/api/consistency.md)"
 msgstr ""
 
-#: manual/index.md:125
+#: manual/index.md:129
 msgid "[design](tools/design/consistency.md)"
 msgstr ""
 
-#: manual/index.md:126
+#: manual/index.md:130
 msgid "`doc_examples`: executable documentation examples run by `just docs`"
 msgstr ""
 
-#: manual/index.md:126
+#: manual/index.md:130
 msgid "[tutorial](tools/tutorial/doc_examples.md)"
 msgstr ""
 
-#: manual/index.md:126
+#: manual/index.md:130
 msgid "[API](tools/api/doc_examples.md)"
 msgstr ""
 
-#: manual/index.md:126
+#: manual/index.md:130
 msgid "[design](tools/design/doc_examples.md)"
 msgstr ""
 
-#: manual/index.md:127
+#: manual/index.md:131
 msgid "`bench`: shared Maremark benchmark infrastructure"
 msgstr ""
 
-#: manual/index.md:127
+#: manual/index.md:131
 msgid "[tutorial](tools/tutorial/bench.md)"
 msgstr ""
 
-#: manual/index.md:127
+#: manual/index.md:131
 msgid "[API](tools/api/bench.md)"
 msgstr ""
 
-#: manual/index.md:127
+#: manual/index.md:131
 msgid "[design](tools/design/bench.md)"
 msgstr ""
 
-#: manual/index.md:128
+#: manual/index.md:132
 msgid "`bench/binary`: binary arithmetic and elementary-function benchmarks"
 msgstr ""
 
-#: manual/index.md:128
+#: manual/index.md:132
 msgid "[tutorial](tools/tutorial/bench/binary.md)"
 msgstr ""
 
-#: manual/index.md:128
+#: manual/index.md:132
 msgid "[API](tools/api/bench/binary.md)"
 msgstr ""
 
-#: manual/index.md:128
+#: manual/index.md:132
 msgid "[design](tools/design/bench/binary.md)"
 msgstr ""
 
-#: manual/index.md:129
+#: manual/index.md:133
 msgid "`bench/decimal`: IEEE decimal benchmarks"
 msgstr ""
 
-#: manual/index.md:129
+#: manual/index.md:133
 msgid "[tutorial](tools/tutorial/bench/decimal.md)"
 msgstr ""
 
-#: manual/index.md:129
+#: manual/index.md:133
 msgid "[API](tools/api/bench/decimal.md)"
 msgstr ""
 
-#: manual/index.md:129
+#: manual/index.md:133
 msgid "[design](tools/design/bench/decimal.md)"
 msgstr ""
 
-#: manual/index.md:130
+#: manual/index.md:134
 msgid "`bench/decimal_gda`: GDA decimal benchmarks"
 msgstr ""
 
-#: manual/index.md:130
+#: manual/index.md:134
 msgid "[tutorial](tools/tutorial/bench/decimal_gda.md)"
 msgstr ""
 
-#: manual/index.md:130
+#: manual/index.md:134
 msgid "[API](tools/api/bench/decimal_gda.md)"
 msgstr ""
 
-#: manual/index.md:130
+#: manual/index.md:134
 msgid "[design](tools/design/bench/decimal_gda.md)"
 msgstr ""
 
-#: manual/index.md:131
+#: manual/index.md:135
 msgid "`bench/interval`: interval arithmetic benchmarks"
 msgstr ""
 
-#: manual/index.md:131
+#: manual/index.md:135
 msgid "[tutorial](tools/tutorial/bench/interval.md)"
 msgstr ""
 
-#: manual/index.md:131
+#: manual/index.md:135
 msgid "[API](tools/api/bench/interval.md)"
 msgstr ""
 
-#: manual/index.md:131
+#: manual/index.md:135
 msgid "[design](tools/design/bench/interval.md)"
 msgstr ""
 
-#: manual/index.md:132
+#: manual/index.md:136
 msgid "`bench/external`: timing against MPFR and libmpdec on shared operands"
 msgstr ""
 
-#: manual/index.md:132
+#: manual/index.md:136
 msgid "[tutorial](tools/tutorial/bench/external.md)"
 msgstr ""
 
-#: manual/index.md:132
+#: manual/index.md:136
 msgid "[API](tools/api/bench/external.md)"
 msgstr ""
 
-#: manual/index.md:132
+#: manual/index.md:136
 msgid "[design](tools/design/bench/external.md), [performance](performance/bench/external.md)"
 msgstr ""
 
-#: manual/index.md:134
+#: manual/index.md:138
 msgid "Guides"
 msgstr ""
 
-#: manual/index.md:136
+#: manual/index.md:140
 msgid "Guide"
 msgstr ""
 
-#: manual/index.md:136
+#: manual/index.md:140
 msgid "Read it for"
 msgstr ""
 
-#: manual/index.md:138
+#: manual/index.md:142
 msgid "[Getting started](getting_started.md)"
 msgstr ""
 
-#: manual/index.md:138
+#: manual/index.md:142
 msgid "choosing a package, installing, first values, contexts and failure models"
 msgstr ""
 
-#: manual/index.md:139
+#: manual/index.md:143
 msgid "[Numeric semantics](numeric_semantics.md)"
 msgstr ""
 
-#: manual/index.md:139
+#: manual/index.md:143
 msgid "the shared vocabulary: exact value and rounded result, rounding functions, ulp and unit roundoff, flags, quantum, signed zero, NaN, enclosures"
 msgstr ""
 
-#: manual/index.md:140
+#: manual/index.md:144
 msgid "[Architecture](architecture.md)"
 msgstr ""
 
-#: manual/index.md:140
+#: manual/index.md:144
 msgid "package layers, the numeric core pipeline, certified elementary functions, invariants"
 msgstr ""
 
-#: manual/index.md:141
+#: manual/index.md:145
+msgid "[The tools module](tools/index.md)"
+msgstr ""
+
+#: manual/index.md:145
+msgid "what `Luna-Flow/floating-tools` holds and where its package pages are"
+msgstr ""
+
+#: manual/index.md:146
 msgid "[Verification](tools/verification.md)"
 msgstr ""
 
-#: manual/index.md:141
+#: manual/index.md:146
 msgid "the gates, CI and how to reproduce a result"
 msgstr ""
 
-#: manual/index.md:142
+#: manual/index.md:147
 msgid "[Conformance](conformance/index.md)"
 msgstr ""
 
-#: manual/index.md:142
+#: manual/index.md:147
 msgid "the published claims and how far they are checked, the implementation-defined choices, the known gaps and the checklist"
 msgstr ""
 
-#: manual/index.md:143
+#: manual/index.md:148
 msgid "[Performance audit](performance_audit.md)"
 msgstr ""
 
-#: manual/index.md:143
+#: manual/index.md:148
 msgid "proofs and evidence for the optimized arithmetic paths"
 msgstr ""
 
-#: manual/index.md:144
+#: manual/index.md:149
 msgid "[External baseline](performance/bench/external.md)"
 msgstr ""
 
-#: manual/index.md:144
+#: manual/index.md:149
 msgid "`floating` timed against MPFR and libmpdec: method, machine, ratios"
 msgstr ""
 
-#: manual/index.md:145
+#: manual/index.md:150
 msgid "[Repository conventions](conventions.md)"
 msgstr ""
 
-#: manual/index.md:145
+#: manual/index.md:150
 msgid "documentation rules and the review checklist"
 msgstr ""
 
-#: manual/index.md:147
+#: manual/index.md:152
 msgid "The application surface is the numerical cores, `def` and the checked wrappers; `semantic` and `numeric_expr` are provisional integration surfaces. The other packages publish interfaces because repository tools compose them, and their design pages state narrower stability promises."
 msgstr ""
 
-#: manual/index.md:152
+#: manual/index.md:157
 msgid "Exported types"
 msgstr ""
 
-#: manual/index.md:154
+#: manual/index.md:159
 msgid "Binary floating point (`binary`)"
 msgstr ""
 
-#: manual/index.md:156
+#: manual/index.md:161
 msgid "Values: `Binary` (signed dyadic number with a precision, signed zeros, infinities and NaNs with payloads) and its exact coefficient `BinCoeff`"
 msgstr ""
 
-#: manual/index.md:158
+#: manual/index.md:163
 msgid "Contexts and status: `BinaryContext`, `BinaryRoundingMode`, `TininessDetection`, `BinaryFlags`"
 msgstr ""
 
-#: manual/index.md:160
+#: manual/index.md:165
 msgid "Interchange: `BinaryInterchange`, `BinaryInterchangeFormat` (binary16, 32, 64, 128 and wider)"
 msgstr ""
 
-#: manual/index.md:162
+#: manual/index.md:167
 msgid "Limits: `binary_value_e_min`, `binary_value_e_max`, `binary_precision_max`"
 msgstr ""
 
-#: manual/index.md:165
+#: manual/index.md:170
 msgid "Decimal floating point (`decimal`, `decimal_gda`)"
 msgstr ""
 
-#: manual/index.md:167
+#: manual/index.md:172
 msgid "IEEE 754 decimal: `Decimal`, `DecimalContext`, `DecimalRoundingMode`, `DecimalFlags`, and the DPD/BID interchange types `DecimalInterchange`, `DecimalInterchangeFormat`, `DecimalInterchangeEncoding`"
 msgstr ""
 
-#: manual/index.md:171
+#: manual/index.md:176
 msgid "General Decimal Arithmetic: `Decimal`, `GdaContext`, `GdaRoundingMode`, `GdaFlags`, `GdaSignal`, `GdaTrapSet`, `GdaOutcome`, `GdaInterchange`, `GdaInterchangeFormat`, and one free function per GDA operation (`add`, `divide`, `quantize`, `power`, ...)"
 msgstr ""
 
-#: manual/index.md:176
+#: manual/index.md:181
 msgid "Intervals (`interval`)"
 msgstr ""
 
-#: manual/index.md:178
+#: manual/index.md:183
 msgid "`Interval` (bare interval), `DecoratedInterval` with its `Decoration`, `OverlapState`"
 msgstr ""
 
-#: manual/index.md:180
+#: manual/index.md:185
 msgid "`IntervalContext` and `IntervalFlags` for intervals in a target format"
 msgstr ""
 
-#: manual/index.md:182
+#: manual/index.md:187
 msgid "Pipelines and shared vocabulary"
 msgstr ""
 
-#: manual/index.md:184
+#: manual/index.md:189
 msgid "Checked wrappers: `BinaryChecked`, `DecimalChecked`, `GdaDecimalChecked`, `IntervalChecked`"
 msgstr ""
 
-#: manual/index.md:186
+#: manual/index.md:191
 msgid "`def`: `Sign`, `PartialOrder`, the `Floating` trait, `is_finite`, `is_infinite`, `is_nan`, `is_zero`, and the re-exported `RoundingMode`, `ArithmeticContext` and `ArithmeticError` of `Luna-Flow/arithmetic`"
 msgstr ""
 
-#: manual/index.md:191
+#: manual/index.md:196
 msgid "`numeric_expr`: `Expr`, `Literal`, `Operation`, `SourceSpan`, `EvalError` and `evaluate`"
 msgstr ""
 
-#: manual/index.md:194
+#: manual/index.md:199
 msgid "Where to read next"
 msgstr ""
 
-#: manual/index.md:196
+#: manual/index.md:201
 msgid "**New to the library.** Read [getting started](getting_started.md), then the tutorial of the package you chose, for example the [`binary` tutorial](tutorial/binary.md) or the [`decimal` tutorial](tutorial/decimal.md). Keep [numeric semantics](numeric_semantics.md) open for the vocabulary."
 msgstr ""
 
-#: manual/index.md:201
+#: manual/index.md:206
 msgid "**Using it in an application or library.** Read [numeric semantics](numeric_semantics.md) once, then work from the API pages of your packages. Before you rely on a standard behaviour, check the matching conformance page; for pipelines, read the tutorial of the checked wrapper."
 msgstr ""
 
-#: manual/index.md:206
+#: manual/index.md:211
 msgid "**Contributing.** Read [architecture](architecture.md), [verification](tools/verification.md) and the [repository conventions](conventions.md), then the design page of the package you change. Changes to an optimized path also need the [performance audit](performance_audit.md) and the package's performance page."
 msgstr ""
 
-#: manual/index.md:213
+#: manual/index.md:218
 msgid "Evidence snapshot"
 msgstr ""
 
-#: manual/index.md:215
+#: manual/index.md:220
 msgid "The pinned GDA `official` corpus passes **64,986/64,986 legal executable scalar rows**, and `official0` passes 16,124/16,124. The 141 `#` placeholder or non-scalar rows are diagnostic exclusions."
 msgstr ""
 
-#: manual/index.md:218
+#: manual/index.md:223
 msgid "The binary TestFloat level-1 matrix passes 254,227,872 vectors across binary16/32/64/128, including fused multiply-add, remainder, round to integral, integer conversions and the comparison predicates, plus pinned MPFR square-root and elementary-function witnesses."
 msgstr ""
 
-#: manual/index.md:222
+#: manual/index.md:227
 msgid "The strict ITF1788 aggregate passes 6,632/6,632 selected interval cases."
 msgstr ""
 
-#: manual/index.md:223
+#: manual/index.md:228
 msgid "The IEEE decimal gate covers decimal32/64/128 DPD and BID encodings, flags and arithmetic on four targets."
 msgstr ""
 
-#: manual/index.md:226
+#: manual/index.md:231
 msgid "These finite results do not imply support for every operation, every future corpus revision or every real input. Read the conformance page of a package before turning a result into a compatibility claim."
 msgstr ""
 
-#: manual/index.md:230
+#: manual/index.md:235
 msgid "Validation"
 msgstr ""
 
-#: manual/index.md:232
+#: manual/index.md:237
 msgid "Recommended checks before a release, from the repository root:"
 msgstr ""
 
-#: manual/index.md:242
+#: manual/index.md:247
 msgid "[Verification](tools/verification.md) explains each gate and how to reproduce a published result."
 msgstr ""
 
-#: manual/index.md:245
+#: manual/index.md:250
 msgid "`pkg.generated.mbti` defines what is public, and source and tests define behaviour; if a page and the generated interface disagree, the interface wins."
 msgstr ""
 

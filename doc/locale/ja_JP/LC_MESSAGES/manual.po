@@ -8001,298 +8001,298 @@ msgid "Two modules"
 msgstr "2 つのモジュール"
 
 #: manual/architecture.md:33
-msgid "The repository is a `moon.work` workspace of two modules. The published library `Luna-Flow/floating` holds the shared vocabulary, the scalar and interval domains and the checked tiers; it depends on `Luna-Flow/arithmetic` and `Luna-Flow/luna-generic` only. The tools module `Luna-Flow/floating-tools` (directory `tooling/`, versioned with the library) holds `numeric_expr`, the format frontends, the runtime adapters `internal/conformance` and `internal/runner_cli`, `cli`, `differential`, `bench`, `consistency`, `semantic` and `doc_examples`: everything that needs `mare_mark`, `async`, `x` or `type_theory`. The tools module imports the library from the same working tree, so a change to a numeric package is tested by the tools in the same commit."
-msgstr "このリポジトリは 2 つのモジュールからなる `moon.work` ワークスペースです。公開ライブラリ `Luna-Flow/floating` は共有語彙、スカラー領域と区間領域、checked 層を含み、依存するのは `Luna-Flow/arithmetic` と `Luna-Flow/luna-generic` のみです。ツールモジュール `Luna-Flow/floating-tools`（ディレクトリ `tooling/`、ライブラリと同じバージョン）は `numeric_expr`、各形式のフロントエンド、ランタイムアダプター `internal/conformance` と `internal/runner_cli`、`cli`、`differential`、`bench`、`consistency`、`semantic`、`doc_examples` を含み、`mare_mark`、`async`、`x`、`type_theory` を必要とするものはすべてここにあります。ツールモジュールは同じ作業ツリーからライブラリをインポートするため、数値パッケージの変更は同じコミットでツールによりテストされます。"
+msgid "The repository is a `moon.work` workspace of two modules. The published library `Luna-Flow/floating` holds the shared vocabulary, the scalar and interval domains and the checked tiers; it depends on `Luna-Flow/arithmetic` and `Luna-Flow/luna-generic` only. The tools module `Luna-Flow/floating-tools` (directory `tooling/`, versioned with the library) holds `numeric_expr`, the format frontends, the runtime adapters `internal/conformance` and `internal/runner_cli`, `cli`, `differential`, `bench`, `consistency`, `semantic` and `doc_examples`: everything that needs `mare_mark`, `async`, `x` or `type_theory`. The tools module imports the library from the same working tree, so a change to a numeric package is tested by the tools in the same commit. The pages of the library packages are in the chapters `api/`, `tutorial/` and `design/` of the manual; the pages of the tools packages are in [the tools section](./tools/index.md)."
+msgstr "このリポジトリは 2 つのモジュールからなる `moon.work` ワークスペースです。公開ライブラリ `Luna-Flow/floating` は共有語彙、スカラー領域と区間領域、checked 層を含み、依存するのは `Luna-Flow/arithmetic` と `Luna-Flow/luna-generic` のみです。ツールモジュール `Luna-Flow/floating-tools`（ディレクトリ `tooling/`、ライブラリと同じバージョン）は `numeric_expr`、各形式のフロントエンド、ランタイムアダプター `internal/conformance` と `internal/runner_cli`、`cli`、`differential`、`bench`、`consistency`、`semantic`、`doc_examples` を含み、`mare_mark`、`async`、`x`、`type_theory` を必要とするものはすべてここにあります。ツールモジュールは同じ作業ツリーからライブラリをインポートするため、数値パッケージの変更は同じコミットでツールによりテストされます。ライブラリの各パッケージのページはマニュアルの章 `api/`、`tutorial/`、`design/` にあり、ツールの各パッケージのページは[ツールセクション](./tools/index.md)にあります。"
 
-#: manual/architecture.md:45
+#: manual/architecture.md:47
 msgid "Standard boundaries"
 msgstr "標準ごとの境界"
 
-#: manual/architecture.md:47
+#: manual/architecture.md:49
 msgid "There is no universal \"floating value\". Each standard keeps its own observable state:"
 msgstr "普遍的な「浮動小数点値」というものは存在しません。各標準はそれぞれ独自の観測可能な状態を保持します。"
 
-#: manual/architecture.md:50
+#: manual/architecture.md:52
 #: manual/performance_audit.md:93
 msgid "Domain"
 msgstr "ドメイン"
 
-#: manual/architecture.md:50
+#: manual/architecture.md:52
 msgid "Normative model"
 msgstr "規範モデル"
 
-#: manual/architecture.md:50
+#: manual/architecture.md:52
 msgid "Operation result"
 msgstr "演算結果"
 
-#: manual/architecture.md:52
+#: manual/architecture.md:54
 msgid "IEEE 754-2019 binary arithmetic at any precision, binary16/32/64/128 interchange"
 msgstr "任意精度の IEEE 754-2019 二進算術、binary16/32/64/128 交換形式"
 
-#: manual/architecture.md:52
+#: manual/architecture.md:54
 msgid "value + `BinaryFlags`"
 msgstr "値 + `BinaryFlags`"
 
-#: manual/architecture.md:53
+#: manual/architecture.md:55
 msgid "IEEE 754-2019 decimal arithmetic, decimal32/64/128 DPD and BID interchange"
 msgstr "IEEE 754-2019 十進算術、decimal32/64/128 の DPD および BID 交換形式"
 
-#: manual/architecture.md:53
+#: manual/architecture.md:55
 msgid "value + `DecimalFlags`"
 msgstr "値 + `DecimalFlags`"
 
-#: manual/architecture.md:54
+#: manual/architecture.md:56
 msgid "General Decimal Arithmetic Specification 1.70, scalar operations"
 msgstr "General Decimal Arithmetic Specification 1.70、スカラー演算"
 
-#: manual/architecture.md:54
+#: manual/architecture.md:56
 msgid "`GdaOutcome` with raised flags, sticky next context, optional trap"
 msgstr "raised、sticky next context、optional trap を持つ `GdaOutcome`"
 
-#: manual/architecture.md:55
+#: manual/architecture.md:57
 msgid "IEEE 1788-2015 bare and decorated intervals, for the declared operation set"
 msgstr "IEEE 1788-2015 の bare 区間および decorated 区間（宣言された演算集合について）"
 
-#: manual/architecture.md:55
+#: manual/architecture.md:57
 msgid "enclosure, decoration or NaI, optional `IntervalFlags`"
 msgstr "包含区間、装飾（decoration）または NaI、オプションの `IntervalFlags`"
 
-#: manual/architecture.md:57
+#: manual/architecture.md:59
 msgid "The separation prevents lossy conversions such as treating a GDA trap as an IEEE flag, an IEEE infinity as a generic error, or Empty, Entire and NaI as interchangeable interval failures. [Numeric semantics](./numeric_semantics.md) defines each of these states."
 msgstr "この分離により、GDA のトラップを IEEE のフラグとして扱う、IEEE の無限大を汎用エラーとして扱う、あるいは Empty、Entire、NaI を互換な区間の失敗として扱うといった、情報を失う変換を防ぎます。これらの各状態は[数値意味論](./numeric_semantics.md)で定義されています。"
 
-#: manual/architecture.md:62
+#: manual/architecture.md:64
 msgid "Numeric core pipeline"
 msgstr "数値コアのパイプライン"
 
-#: manual/architecture.md:64
+#: manual/architecture.md:66
 msgid "All scalar cores share one decomposition, even though their representations and standards differ:"
 msgstr "表現や標準は異なっていても、すべてのスカラーコアは一つの分解を共有します。"
 
-#: manual/architecture.md:75
+#: manual/architecture.md:77
 msgid "`Binary` stores a class, a sign, a non-negative binary coefficient with no trailing zero bits, an exponent, a precision, and NaN state (signaling bit and payload). `Decimal` and the GDA `Decimal` each store a sign, a package-owned base-$10^9$ coefficient, an exponent that is the quantum, a precision and the special state. `Interval` stores two `Binary` endpoints, a precision and an Empty marker; `DecoratedInterval` adds a decoration without changing the bare representation."
 msgstr "`Binary` は、クラス、符号、末尾に 0 ビットを持たない非負の二進係数、指数、精度、および NaN の状態（signaling ビットとペイロード）を保持します。`Decimal` と GDA の `Decimal` は、それぞれ符号、パッケージが所有する基数 $10^9$ の係数、量子（quantum）を表す指数、精度、および特殊状態を保持します。`Interval` は二つの `Binary` 端点、精度、Empty マーカーを保持し、`DecoratedInterval` は bare 表現を変えずに装飾を追加します。"
 
-#: manual/architecture.md:83
+#: manual/architecture.md:85
 msgid "Finalization is the semantic firewall. Kernels may compute exact sums, products, quotients, roots or guard and sticky bits, but only the finalizer decides the rounded value, the cohort, the flags, the traps, the decorations and the direction of interval endpoints. It also enforces the binary implementation exponent range $[2 - 2^{30},\\ 2^{30} - 1]$ for the leading bit: a result outside it is classified as an overflow or an underflow according to the rounding direction instead of being stored with a saturated exponent."
 msgstr "最終化（finalization）は意味論上のファイアウォールです。カーネルは厳密な和、積、商、根、あるいはガードビットやスティッキービットを計算できますが、丸められた値、コホート、フラグ、トラップ、装飾、区間端点の方向を決めるのはファイナライザだけです。ファイナライザはまた、先頭ビットについて二進実装の指数範囲 $[2 - 2^{30},\\ 2^{30} - 1]$ を強制します。この範囲外の結果は、飽和した指数で格納されるのではなく、丸め方向に応じてオーバーフローまたはアンダーフローとして分類されます。"
 
-#: manual/architecture.md:91
+#: manual/architecture.md:93
 msgid "Operations whose exact value is enormous never materialize it. A far addend collapses to a sticky bit, the IEEE remainder reduces a huge dividend modulo $2y$ by square-and-multiply on $2^k$, rounding to an integer splits the coefficient by shifting, and interval endpoint sums are the directed `add_ctx` of the binary layer, which does the same. Each shortcut feeds the finalizer exactly the round and sticky information the full computation would."
 msgstr "厳密値が巨大になる演算は、それを実体化しません。遠く離れた加数は粘着ビットに畳み込まれ、IEEE の剰余は巨大な被除数を $2^k$ の二乗乗算で $2y$ を法として縮約し、整数への丸めは係数をシフトで分割し、区間端点の和は二進層の方向付き `add_ctx` で、これも同じことを行います。どの近道も、完全な計算が与えるはずの丸めビットと粘着ビットだけを最終処理に渡します。"
 
-#: manual/architecture.md:99
+#: manual/architecture.md:101
 msgid "Algorithm selection"
 msgstr "アルゴリズムの選択"
 
-#: manual/architecture.md:101
+#: manual/architecture.md:103
 msgid "Large-integer kernels use a staged selector rather than one algorithm:"
 msgstr "多倍長整数カーネルは、単一のアルゴリズムではなく段階的なセレクタを使用します。"
 
-#: manual/architecture.md:112
+#: manual/architecture.md:114
 msgid "Division likewise moves from word division and Knuth's algorithm D to Burnikel–Ziegler and reciprocal Newton iteration where target measurements justify it. Sparse and unbalanced operands have their own paths, because an algorithm chosen only by the larger length can waste more on padding than it saves asymptotically."
 msgstr "除算も同様に、ターゲットでの計測が正当化する場合には、ワード除算と Knuth のアルゴリズム D から Burnikel–Ziegler 法と逆数の Newton 反復へと移行します。疎なオペランドや不均衡なオペランドには専用の経路があります。長い方の長さだけで選んだアルゴリズムでは、漸近的に節約できる以上の時間をパディングに浪費しかねないためです。"
 
-#: manual/architecture.md:118
+#: manual/architecture.md:120
 msgid "Crossover points are private, target-specific policy. They are measured with the Maremark benchmark hierarchy (`bench/*`) on dense, sparse, square, balanced and unbalanced data, and boundary tests compare exact results below, at and above every cutoff. Native, LLVM, Wasm, Wasm-GC and JavaScript may therefore pick different algorithms but must return the same public result."
 msgstr "切り替え点は非公開のターゲット固有ポリシーです。これらは Maremark ベンチマーク階層（`bench/*`）を用いて、密、疎、正方、均衡、不均衡なデータで計測され、境界テストではすべてのカットオフの直下・直上・その点で厳密な結果を比較します。そのため Native、LLVM、Wasm、Wasm-GC、JavaScript は異なるアルゴリズムを選ぶことがありますが、同じ公開結果を返さなければなりません。"
 
-#: manual/architecture.md:124
+#: manual/architecture.md:126
 #: manual/design/binary.md:814
 #: manual/design/decimal.md:824
 msgid "Certified elementary functions"
 msgstr "認証付き初等関数"
 
-#: manual/architecture.md:126
+#: manual/architecture.md:128
 msgid "Elementary functions (exponentials, logarithms, powers, roots, trigonometric, hyperbolic and inverse functions) follow one proof contract across the binary, decimal and interval stacks, in the style of Ziv's strategy:[^ziv]"
 msgstr "初等関数（指数関数、対数関数、べき乗、累乗根、三角関数、双曲線関数およびそれらの逆関数）は、Ziv の戦略に倣った一つの証明契約に、二進・十進・区間の各スタックで共通して従います。[^ziv]"
 
-#: manual/architecture.md:130
+#: manual/architecture.md:132
 msgid "Decide results that are certainly outside the context range (overflow, underflow) from certified bounds on $\\log_2$ of the result, before any refinement."
 msgstr "いかなる精緻化よりも前に、結果の $\\log_2$ に対する認証済みの上下界から、コンテキストの範囲外であることが確実な結果（オーバーフロー、アンダーフロー）を判定します。"
 
-#: manual/architecture.md:133
+#: manual/architecture.md:135
 msgid "Compute directed lower and upper enclosures $[\\ell, h]$ of the exact value at a working precision $w = p + 64$."
 msgstr "作業精度 $w = p + 64$ で、厳密値の方向付きの下側・上側の包含区間 $[\\ell, h]$ を計算します。"
 
-#: manual/architecture.md:135
+#: manual/architecture.md:137
 msgid "Round both endpoints to the target. Because rounding is monotone, if $\\operatorname{rnd}(\\ell) = \\operatorname{rnd}(h)$ with the same flags, every value in $[\\ell, h]$, including the exact one, rounds to that result."
 msgstr "両端点をターゲットに丸めます。丸めは単調なので、同じフラグで $\\operatorname{rnd}(\\ell) = \\operatorname{rnd}(h)$ が成り立てば、厳密値を含む $[\\ell, h]$ 内のすべての値がその結果に丸められます。"
 
-#: manual/architecture.md:138
+#: manual/architecture.md:140
 msgid "Otherwise increase $w$ by $\\max(32, \\lfloor w/2 \\rfloor)$ and repeat, at most 12 times."
 msgstr "そうでなければ $w$ を $\\max(32, \\lfloor w/2 \\rfloor)$ だけ増やして繰り返します（最大 12 回）。"
 
-#: manual/architecture.md:140
+#: manual/architecture.md:142
 msgid "If no attempt agrees, `try_*` functions return a `CertificationFailure` with the stage, reason, precision, working precision and attempt count; the non-`try` functions return a defined invalid result (a quiet NaN with *invalid operation* in binary) and never abort."
 msgstr "どの試行でも一致しなかった場合、`try_*` 関数は段階、理由、精度、作業精度、試行回数を持つ `CertificationFailure` を返します。`try` でない関数は定義済みの無効な結果（二進では *invalid operation* を伴う quiet NaN）を返し、中断することはありません。"
 
-#: manual/architecture.md:145
+#: manual/architecture.md:147
 msgid "Step 3 needs only monotonicity: $\\ell \\le x \\le h$ gives $\\operatorname{rnd}(\\ell) \\le \\operatorname{rnd}(x) \\le \\operatorname{rnd}(h)$, so equal outer values force the middle one. The loop can only succeed if the exact value $x$ is not a *breakpoint* of the rounding function: a representable number under directed rounding, or a midpoint between two neighbours under rounding to nearest. At a breakpoint every enclosure $\\ell < x < h$ straddles a jump of $\\operatorname{rnd}$, at every working precision. The functions therefore decide their exact cases before the loop: $e^0 = 1$, $\\log_2 2^k = k$, $2^n$ and $10^n$ for integers $n$, powers and roots that are exact, $\\operatorname{sinpi}$ and $\\operatorname{cospi}$ at multiples of $\\tfrac12$, $\\operatorname{tanpi}$ at multiples of $\\tfrac14$, and so on. Elsewhere the exact value is not a dyadic number. For example, by the Lindemann–Weierstrass theorem $e^x$ is transcendental for every nonzero algebraic $x$, so $\\exp$ and $\\ln$ never return a breakpoint at a dyadic argument other than $0$ and $1$; by Niven's theorem $\\sin \\pi x$ at a rational $x$ is rational only when it is $0$, $\\pm\\tfrac12$ or $\\pm 1$, and at a dyadic $x$ only $0$ and $\\pm 1$ occur. A non-dyadic value has a positive distance $\\delta$ to the nearest breakpoint, so the loop succeeds as soon as the enclosure is narrower than $\\delta$. The budget is still finite: once $w \\ge 64$ each refinement multiplies $w$ by $1.5$, so twelve refinements reach about $1.5^{12} \\approx 130$ times the starting precision. For binary64 the hardest known cases of $\\exp$ and $\\ln$ need a little more than $2p$ bits, far below that, but no such bound is known for every precision, so a failure remains possible in principle and is reported rather than hidden."
 msgstr "ステップ 3 に必要なのは単調性だけです。$\\ell \\le x \\le h$ から $\\operatorname{rnd}(\\ell) \\le \\operatorname{rnd}(x) \\le \\operatorname{rnd}(h)$ が得られるため、外側の値が等しければ中間の値もそれに決まります。ループが成功しうるのは、厳密値 $x$ が丸め関数の*ブレークポイント*でない場合に限られます。ブレークポイントとは、方向付き丸めでは表現可能な数、最近接丸めでは隣接する 2 つの数の中点です。ブレークポイントでは、どの作業精度でも、すべての包含区間 $\\ell < x < h$ が $\\operatorname{rnd}$ の跳びをまたぎます。そのため各関数はループの前に厳密なケースを判定します。$e^0 = 1$、$\\log_2 2^k = k$、整数 $n$ に対する $2^n$ と $10^n$、結果が厳密になるべき乗と累乗根、$\\tfrac12$ の倍数における $\\operatorname{sinpi}$ と $\\operatorname{cospi}$、$\\tfrac14$ の倍数における $\\operatorname{tanpi}$ などです。それ以外では、厳密値は 2 進有理数ではありません。例えば Lindemann–Weierstrass の定理により、$e^x$ はすべての非ゼロの代数的数 $x$ に対して超越数であるため、$\\exp$ と $\\ln$ は $0$ と $1$ 以外の 2 進有理数の引数でブレークポイントを返すことはありません。また Niven の定理により、有理数 $x$ における $\\sin \\pi x$ が有理数になるのは $0$、$\\pm\\tfrac12$、$\\pm 1$ のときだけであり、2 進有理数の $x$ では $0$ と $\\pm 1$ しか現れません。2 進有理数でない値は最も近いブレークポイントまで正の距離 $\\delta$ を持つため、包含区間が $\\delta$ より狭くなった時点でループは成功します。それでも予算は有限です。$w \\ge 64$ になると各精緻化は $w$ を $1.5$ 倍するため、12 回の精緻化で開始精度の約 $1.5^{12} \\approx 130$ 倍に達します。binary64 では、$\\exp$ と $\\ln$ の既知の最難ケースでも必要なのは $2p$ ビットを少し超える程度で、これをはるかに下回りますが、すべての精度についてそのような上界は知られていないため、原理的には失敗がありえ、その場合は隠されずに報告されます。"
 
-#: manual/architecture.md:171
+#: manual/architecture.md:173
 msgid "`binary` owns the scalar dyadic certificates. `interval` lifts them over endpoints, critical points, poles and domain boundaries. `decimal` and `decimal_gda` convert exact decimal inputs to directed dyadic bounds, run the binary certificate, and convert the certified endpoints back through exact integer arithmetic; endpoints far outside the decimal range are replaced by representatives that round identically, so no huge decimal is expanded. Total interval functions may widen to a safe set such as $[-1, 1]$ or Entire, while their checked forms expose the failure. No path substitutes a host `Double` approximation."
 msgstr "`binary` はスカラーの二進有理数（dyadic）証明書を所有します。`interval` はそれを端点、臨界点、極、定義域の境界へと持ち上げます。`decimal` と `decimal_gda` は、厳密な十進入力を方向付きの二進有理数の上下界に変換し、二進の証明書を実行し、認証された端点を厳密な整数演算によって十進に戻します。十進の範囲から大きく外れた端点は、同一に丸められる代表値に置き換えられるため、巨大な十進数が展開されることはありません。全域的な区間関数は $[-1, 1]$ や Entire のような安全な集合に広がることがありますが、その checked 形式は失敗を公開します。ホストの `Double` 近似で代用する経路はありません。"
 
-#: manual/architecture.md:181
+#: manual/architecture.md:183
 msgid "A. Ziv, \"Fast evaluation of elementary mathematical functions with correctly rounded last bit\", *ACM TOMS* 17(3), 1991. Muller et al., *Handbook of Floating-Point Arithmetic*, 2nd ed., 2018, ch. 10, discusses the table-maker's dilemma this loop resolves."
 msgstr "A. Ziv, \"Fast evaluation of elementary mathematical functions with correctly rounded last bit\", *ACM TOMS* 17(3), 1991. Muller ほか, *Handbook of Floating-Point Arithmetic*, 第 2 版, 2018, 第 10 章では、このループが解決するテーブルメーカーのジレンマが論じられています。"
 
-#: manual/architecture.md:186
+#: manual/architecture.md:188
 msgid "Decimal text conversion"
 msgstr "十進テキスト変換"
 
-#: manual/architecture.md:188
+#: manual/architecture.md:190
 msgid "`Binary::from_string_ctx` and `to_decimal_string_ctx` are correctly rounded for every precision and exponent without expanding $10^{k}$ when $k$ is huge. Parsing first decides certain overflow or underflow from a logarithmic estimate; for small exponents it rounds the exact rational $D \\cdot 10^{k}$; for large ones it encloses $D \\cdot 10^{k}$ with directed powers of ten and widens the working precision until both ends round alike, which terminates because no tie is possible there. Formatting finds the leading decimal exponent from a binary estimate corrected by directed powers of ten, and `to_shortest_string_ctx` bisects on the digit count. Bisection is valid because the test it bisects on is monotone in the number of digits $n$. The test asks whether one of the two $n$-digit decimals that bracket $x$ reads back to $x$. The values that read back to $x$ form an interval $I(x)$ around $x$. If some $n$-digit decimal $d$ lies in $I(x)$, then $d$ is also an $(n+1)$-digit decimal, and the $(n+1)$-digit neighbour of $x$ on the side of $d$ lies between $x$ and $d$, hence in $I(x)$ as well."
 msgstr "`Binary::from_string_ctx` と `to_decimal_string_ctx` は、$k$ が巨大な場合でも $10^{k}$ を展開することなく、あらゆる精度と指数について正しく丸められた結果を返します。パースでは、まず対数による見積もりから確実なオーバーフローまたはアンダーフローを判定します。指数が小さい場合は厳密な有理数 $D \\cdot 10^{k}$ を丸め、大きい場合は方向付きの 10 のべきで $D \\cdot 10^{k}$ を包含し、両端が同じように丸められるまで作業精度を広げます。そこではタイが起こり得ないため、この処理は必ず停止します。フォーマットでは、二進の見積もりを方向付きの 10 のべきで補正して先頭の十進指数を求め、`to_shortest_string_ctx` は桁数について二分探索を行います。二分探索が妥当なのは、その判定が桁数 $n$ について単調だからです。判定は、$x$ を挟む 2 つの $n$ 桁の 10 進数のどちらかが $x$ に読み戻されるかどうかを問います。$x$ に読み戻される値は $x$ の周りの区間 $I(x)$ をなします。ある $n$ 桁の 10 進数 $d$ が $I(x)$ に含まれるなら、$d$ は $(n+1)$ 桁の 10 進数でもあり、$d$ の側にある $x$ の $(n+1)$ 桁の隣接値は $x$ と $d$ の間にあるので、やはり $I(x)$ に含まれます。"
 
-#: manual/architecture.md:204
+#: manual/architecture.md:206
 msgid "Context and status flow"
 msgstr "コンテキストとステータスの流れ"
 
-#: manual/architecture.md:206
+#: manual/architecture.md:208
 msgid "No numerical package relies on an ambient rounding mode."
 msgstr "暗黙の丸めモードに依存する数値パッケージはありません。"
 
-#: manual/architecture.md:208
+#: manual/architecture.md:210
 msgid "Binary and IEEE decimal contexts are immutable inputs; flags are explicit outputs that callers `combine`."
 msgstr "二進および IEEE 十進のコンテキストは不変の入力であり、フラグは呼び出し側が `combine` する明示的な出力です。"
 
-#: manual/architecture.md:210
+#: manual/architecture.md:212
 msgid "`decimal_gda` returns a new context whose accumulated flags include the raised ones, then selects at most one trap by fixed precedence."
 msgstr "`decimal_gda` は、発生したフラグを累積フラグに含む新しいコンテキストを返し、固定の優先順位によって最大一つのトラップを選択します。"
 
-#: manual/architecture.md:212
+#: manual/architecture.md:214
 msgid "`IntervalContext` fixes the endpoint precision and exponent bounds and returns `IntervalFlags`."
 msgstr "`IntervalContext` は端点の精度と指数の上下限を固定し、`IntervalFlags` を返します。"
 
-#: manual/architecture.md:214
+#: manual/architecture.md:216
 msgid "`Binary`, `Decimal` and GDA `Decimal` implement the contextual traits of `Luna-Flow/arithmetic` (`AddContextual`, …, `ExpContextual`), so generic code can run all three under one `ArithmeticContext`; `BinaryContext::from_arithmetic_context` and the decimal equivalents carry its precision, rounding, exponent bounds and clamp."
 msgstr "`Binary`、`Decimal`、GDA の `Decimal` は `Luna-Flow/arithmetic` のコンテキスト付きトレイト（`AddContextual`、…、`ExpContextual`）を実装しているため、汎用コードは三つすべてを一つの `ArithmeticContext` のもとで実行できます。`BinaryContext::from_arithmetic_context` と十進の対応する関数は、その精度、丸め、指数の上下限、クランプを引き継ぎます。"
 
-#: manual/architecture.md:219
+#: manual/architecture.md:221
 msgid "`BinaryChecked` and `IntervalChecked` keep the first `ArithmeticError`."
 msgstr "`BinaryChecked` と `IntervalChecked` は最初の `ArithmeticError` を保持します。"
 
-#: manual/architecture.md:220
+#: manual/architecture.md:222
 msgid "`DecimalChecked` keeps defined IEEE results, accumulates flags, and keeps certification errors separately."
 msgstr "`DecimalChecked` は定義済みの IEEE 結果を保持し、フラグを蓄積し、認証エラーを別に保持します。"
 
-#: manual/architecture.md:222
+#: manual/architecture.md:224
 msgid "`GdaDecimalChecked` threads one outcome, stops on `Trapped`, and resumes only through the explicit `resume_defined` transition."
 msgstr "`GdaDecimalChecked` は一つの結果（outcome）を受け渡し、`Trapped` で停止し、明示的な `resume_defined` 遷移によってのみ再開します。"
 
-#: manual/architecture.md:225
+#: manual/architecture.md:227
 msgid "These wrappers compose existing semantics; they add no arithmetic of their own and never merge incompatible status channels."
 msgstr "これらのラッパーは既存の意味論を合成するものであり、独自の算術を追加することも、互換性のないステータスチャネルを統合することもありません。"
 
-#: manual/architecture.md:228
+#: manual/architecture.md:230
 msgid "Public surface and trait methods"
 msgstr "公開インターフェースとトレイトメソッド"
 
-#: manual/architecture.md:230
+#: manual/architecture.md:232
 msgid "The generated `pkg.generated.mbti` of each package is the authority for what is public. With MoonBit 0.10, methods of a trait implementation are no longer promoted to the type automatically: a method such as `Binary::to_string`, `Decimal::add_contextual` or `Binary::sqrt_checked` is callable with dot syntax only because the package declares it with `pub extend`, and the `.mbti` then lists it as `pub fn Type::name`. A trait method that is not listed that way is still reachable through the trait (for example `@def.is_finite(x)` over `Floating`), but not as `x.method()`."
 msgstr "何が公開されているかは、各パッケージで生成される `pkg.generated.mbti` が権威を持ちます。MoonBit 0.10 では、トレイト実装のメソッドは型に自動的に昇格されなくなりました。`Binary::to_string`、`Decimal::add_contextual`、`Binary::sqrt_checked` のようなメソッドがドット構文で呼び出せるのは、パッケージがそれを `pub extend` で宣言しているからであり、そのとき `.mbti` には `pub fn Type::name` として記載されます。そのように記載されていないトレイトメソッドも、トレイト経由では引き続き呼び出せます（例: `Floating` に対する `@def.is_finite(x)`）が、`x.method()` としては呼び出せません。"
 
-#: manual/architecture.md:239
+#: manual/architecture.md:241
 msgid "Parsing and execution"
 msgstr "パースと実行"
 
-#: manual/architecture.md:241
+#: manual/architecture.md:243
 msgid "`numeric_expr` holds syntax data and post-order callback evaluation. It performs no IO and selects no numeric backend."
 msgstr "`numeric_expr` は構文データと後順コールバック評価を保持します。IO は行わず、数値バックエンドも選択しません。"
 
-#: manual/architecture.md:244
+#: manual/architecture.md:246
 msgid "Each `frontend/*` package owns one external grammar:"
 msgstr "各 `frontend/*` パッケージは一つの外部文法を所有します。"
 
-#: manual/architecture.md:246
+#: manual/architecture.md:248
 msgid "`gda_expr` parses `.decTest` directives and cases and executes GDA outcomes;"
 msgstr "`gda_expr` は `.decTest` のディレクティブとケースをパースし、GDA の結果を実行します。"
 
-#: manual/architecture.md:247
+#: manual/architecture.md:249
 msgid "`testfloat_expr` parses Berkeley TestFloat vectors and binds format, operation, rounding, tininess and exactness;"
 msgstr "`testfloat_expr` は Berkeley TestFloat のベクタをパースし、形式、演算、丸め、極小性（tininess）、厳密性を結び付けます。"
 
-#: manual/architecture.md:249
+#: manual/architecture.md:251
 msgid "`mpfr_expr` parses the pinned MPFR square-root, integer-power and elementary witnesses;"
 msgstr "`mpfr_expr` は固定された MPFR の平方根、整数べき、初等関数の証拠データ（witness）をパースします。"
 
-#: manual/architecture.md:251
+#: manual/architecture.md:253
 msgid "`itl_expr` parses ITF1788 interval rows and classifies the declared support set."
 msgstr "`itl_expr` は ITF1788 の区間の行をパースし、宣言されたサポート集合を分類します。"
 
-#: manual/architecture.md:254
+#: manual/architecture.md:256
 msgid "Frontends return typed summaries. The `cli` packages own files, filters, shards, rendering and exit codes, on top of `internal/conformance` (shards, case dispositions, summaries) and `internal/runner_cli` (options, files, JSON). Python tools under `tools/` fetch checksum-pinned data, plan tasks, run isolated targets and processes, and aggregate results; they never replace the MoonBit implementation."
 msgstr "フロントエンドは型付きのサマリーを返します。`cli` パッケージは、`internal/conformance`（シャード、ケースの処理区分、サマリー）と `internal/runner_cli`（オプション、ファイル、JSON）の上で、ファイル、フィルタ、シャード、レンダリング、終了コードを担当します。`tools/` 以下の Python ツールは、チェックサムで固定されたデータを取得し、タスクを計画し、隔離されたターゲットとプロセスを実行し、結果を集約します。これらが MoonBit の実装を置き換えることはありません。"
 
-#: manual/architecture.md:261
+#: manual/architecture.md:263
 msgid "Stability boundaries"
 msgstr "安定性の境界"
 
-#: manual/architecture.md:263
+#: manual/architecture.md:265
 msgid "The application surface is `def`, the four numeric packages and the four checked wrappers. `semantic` and `numeric_expr` are provisional integration surfaces. Frontends are public so that repository runners can compose them, but their compatibility promise is limited to the declared corpora."
 msgstr "アプリケーション向けの公開面は、`def`、四つの数値パッケージ、四つの checked ラッパーです。`semantic` と `numeric_expr` は暫定的な統合用の公開面です。フロントエンドはリポジトリのランナーが合成できるように公開されていますが、その互換性の保証は宣言されたコーパスに限られます。"
 
-#: manual/architecture.md:268
+#: manual/architecture.md:270
 msgid "`internal` and `internal/*`, `cli` and `cli/*`, `bench` and `bench/*`, `consistency` and `doc_examples` are implementation and verification infrastructure. A symbol may appear in `pkg.generated.mbti` without becoming a long-term application contract; read the package's design page before depending on it."
 msgstr "`internal` と `internal/*`、`cli` と `cli/*`、`bench` と `bench/*`、`consistency`、`doc_examples` は実装および検証のための基盤です。シンボルが `pkg.generated.mbti` に現れていても、長期的なアプリケーション契約になるとは限りません。依存する前にそのパッケージの設計ページを読んでください。"
 
-#: manual/architecture.md:274
+#: manual/architecture.md:276
 #: manual/design/internal/binary_kernel.md:119
 msgid "Invariants"
 msgstr "Invariant"
 
-#: manual/architecture.md:276
+#: manual/architecture.md:278
 msgid "The sign of a value is independent of its non-negative coefficient."
 msgstr "値の符号は、その非負の係数とは独立です。"
 
-#: manual/architecture.md:277
+#: manual/architecture.md:279
 msgid "Finite binary normalization removes only factors of two."
 msgstr "有限の二進数の正規化は 2 の因数だけを取り除きます。"
 
-#: manual/architecture.md:278
+#: manual/architecture.md:280
 msgid "Decimal parsing preserves the quantum until a normalizing or reducing operation is called explicitly."
 msgstr "十進のパースは、正規化または縮約を行う演算が明示的に呼ばれるまで量子を保持します。"
 
-#: manual/architecture.md:280
+#: manual/architecture.md:282
 msgid "Context finalization is the only place where a bounded result is rounded and status is decided."
 msgstr "コンテキストの最終化だけが、有界な結果を丸め、ステータスを決定する場所です。"
 
-#: manual/architecture.md:282
+#: manual/architecture.md:284
 msgid "Interval lower endpoints round toward $-\\infty$ and upper endpoints toward $+\\infty$."
 msgstr "区間の下端は $-\\infty$ 方向に、上端は $+\\infty$ 方向に丸められます。"
 
-#: manual/architecture.md:284
+#: manual/architecture.md:286
 msgid "Empty, Entire, NaI, NaN, signed zero and the infinities stay explicit states."
 msgstr "Empty、Entire、NaI、NaN、符号付きゼロ、無限大は明示的な状態として保持されます。"
 
-#: manual/architecture.md:286
+#: manual/architecture.md:288
 msgid "A finite result never carries an exponent outside the implementation range."
 msgstr "有限の結果が実装範囲外の指数を持つことはありません。"
 
-#: manual/architecture.md:287
+#: manual/architecture.md:289
 msgid "Fast paths and fallbacks cannot change public values or status."
 msgstr "高速経路やフォールバックが公開される値やステータスを変えることはありません。"
 
-#: manual/architecture.md:288
+#: manual/architecture.md:290
 msgid "Conformance summaries partition the selected cases, and sharding is deterministic."
 msgstr "適合性のサマリーは選択されたケースを分割し、シャーディングは決定的です。"
 
-#: manual/architecture.md:290
+#: manual/architecture.md:292
 msgid "IO, downloads, process state and parallel scheduling stay in the tooling."
 msgstr "IO、ダウンロード、プロセスの状態、並列スケジューリングはツール側にとどめます。"
 
-#: manual/architecture.md:292
+#: manual/architecture.md:294
 msgid "Extension rule"
 msgstr "拡張の規則"
 
-#: manual/architecture.md:294
+#: manual/architecture.md:296
 msgid "Add behaviour to the package that owns its semantics. Reuse the capability traits of `Luna-Flow/arithmetic` and `Luna-Flow/luna-generic` before creating an umbrella trait. Keep kernels private, contexts and status explicit, and external-format parsing outside the numeric types unless the format is a stable interchange contract. Promote a new trait method to dot syntax with `pub extend` when it belongs to the type's public surface."
 msgstr "振る舞いは、その意味論を所有するパッケージに追加してください。包括的なトレイトを作る前に、`Luna-Flow/arithmetic` と `Luna-Flow/luna-generic` の能力トレイトを再利用してください。カーネルは非公開に、コンテキストとステータスは明示的に保ち、外部形式のパースは、その形式が安定した交換契約でない限り数値型の外に置いてください。新しいトレイトメソッドが型の公開面に属する場合は、`pub extend` でドット構文に昇格させてください。"
 
-#: manual/architecture.md:301
+#: manual/architecture.md:303
 msgid "Extending a conformance surface needs coordinated changes to the parser, executor, support classification, CLI schema, corpus manifest, tests, generated interfaces and documentation. Parsing a new operation is not support until strict execution has a defined comparison and reproducible evidence; see [verification](./tools/verification.md)."
 msgstr "適合性検証の対象範囲を拡張するには、パーサ、実行器、サポート分類、CLI スキーマ、コーパスのマニフェスト、テスト、生成されたインターフェース、ドキュメントを連携して変更する必要があります。新しい演算をパースできるだけではサポートとはみなされず、厳密な実行において定義された比較と再現可能な証拠が必要です。[検証](./tools/verification.md)を参照してください。"
 
@@ -8404,9 +8404,9 @@ msgstr "レベル"
 #: manual/index.md:69
 #: manual/index.md:78
 #: manual/index.md:88
-#: manual/index.md:98
-#: manual/index.md:112
-#: manual/index.md:120
+#: manual/index.md:100
+#: manual/index.md:110
+#: manual/index.md:124
 #: manual/numeric_semantics.md:599
 msgid "API"
 msgstr "API"
@@ -17961,134 +17961,134 @@ msgid "exact rationals, deliberately dropping metadata"
 msgstr "メタデータを意図的に捨てた厳密な有理数"
 
 #: manual/getting_started.md:25
-msgid "`def` holds the small vocabulary all of them share (`Sign`, `PartialOrder`, the `Floating` trait and re-exported `arithmetic` types). `numeric_expr` and `frontend/*` are for parser and conformance tooling; `internal/*`, `cli/*`, `consistency`, `doc_examples` and `bench/*` are repository infrastructure, not application dependencies. The [manual overview](./index.md) lists every package."
-msgstr "`def` は、これらすべてが共有する小さな語彙（`Sign`、`PartialOrder`、`Floating` トレイト、再エクスポートされた `arithmetic` の型）を保持します。`numeric_expr` と `frontend/*` はパーサと適合性検証ツールのためのものです。`internal/*`、`cli/*`、`consistency`、`doc_examples`、`bench/*` はリポジトリの基盤であり、アプリケーションの依存先ではありません。すべてのパッケージは[マニュアルの概要](./index.md)に一覧があります。"
+msgid "`def` holds the small vocabulary all of them share (`Sign`, `PartialOrder`, the `Floating` trait and re-exported `arithmetic` types). `numeric_expr` and `frontend/*` are for parser and conformance tooling; `internal/*`, `cli/*`, `consistency`, `doc_examples` and `bench/*` are repository infrastructure, not application dependencies. The [manual overview](./index.md) lists every package; the pages of the tools packages are under [the tools section](./tools/index.md)."
+msgstr "`def` は、これらすべてが共有する小さな語彙（`Sign`、`PartialOrder`、`Floating` トレイト、再エクスポートされた `arithmetic` の型）を保持します。`numeric_expr` と `frontend/*` はパーサと適合性検証ツールのためのものです。`internal/*`、`cli/*`、`consistency`、`doc_examples`、`bench/*` はリポジトリの基盤であり、アプリケーションの依存先ではありません。すべてのパッケージは[マニュアルの概要](./index.md)に一覧があります。ツールの各パッケージのページは[ツールセクション](./tools/index.md)の下にあります。"
 
-#: manual/getting_started.md:32
+#: manual/getting_started.md:33
 msgid "Install and import"
 msgstr "インストールとインポート"
 
-#: manual/getting_started.md:34
+#: manual/getting_started.md:35
 msgid "You need the MoonBit toolchain 0.10.20 or later (`moonc` ≥ 0.10.20). Add the module, and `Luna-Flow/arithmetic` if you name its rounding modes or contexts yourself:"
 msgstr "MoonBit ツールチェーン 0.10.20 以降（`moonc` ≥ 0.10.20）が必要です。モジュールを追加し、丸めモードやコンテキストを自分で名指しする場合は `Luna-Flow/arithmetic` も追加します。"
 
-#: manual/getting_started.md:43
+#: manual/getting_started.md:44
 msgid "[!NOTE] The manual describes the current branch. Operations listed under \"Unreleased\" in the changelog (for example decimal string formatting) are not in a published release yet."
 msgstr "[!NOTE] このマニュアルは現在のブランチを説明しています。変更履歴の \"Unreleased\" に記載されている演算（たとえば十進文字列のフォーマット）は、まだ公開リリースには含まれていません。"
 
-#: manual/getting_started.md:48
+#: manual/getting_started.md:49
 msgid "Import only the packages you use in your `moon.pkg`:"
 msgstr "`moon.pkg` では使用するパッケージだけをインポートします。"
 
-#: manual/getting_started.md:59
+#: manual/getting_started.md:60
 msgid "Imports name packages, not files: each directory with a `moon.pkg` is one package, and its files share one namespace. By convention the manual imports `Luna-Flow/arithmetic` as `@lf_arith` and `Luna-Flow/luna-generic` as `@lf_alg`."
 msgstr "インポートはファイルではなくパッケージを指定します。`moon.pkg` を持つ各ディレクトリが一つのパッケージであり、そのファイルは一つの名前空間を共有します。慣例として、このマニュアルでは `Luna-Flow/arithmetic` を `@lf_arith`、`Luna-Flow/luna-generic` を `@lf_alg` としてインポートします。"
 
-#: manual/getting_started.md:64
+#: manual/getting_started.md:65
 msgid "Build values"
 msgstr "値を構築する"
 
-#: manual/getting_started.md:66
+#: manual/getting_started.md:67
 msgid "A `Binary` is an exact dyadic number $c \\cdot 2^e$ with a precision; a `Decimal` is $c \\cdot 10^q$ and remembers the exponent $q$ of its literal; an `Interval` is an interval with binary endpoints."
 msgstr "`Binary` は精度を持つ厳密な二進有理数 $c \\cdot 2^e$ です。`Decimal` は $c \\cdot 10^q$ で、リテラルの指数 $q$ を記憶します。`Interval` は二進の端点を持つ区間です。"
 
-#: manual/getting_started.md:94
+#: manual/getting_started.md:95
 msgid "`Binary` prints in the exact form `<coefficient>p<exponent>`; use `to_shortest_string` or `to_decimal_string_ctx` for decimal text. Call `normalized()` on a decimal only when you want to drop its cohort."
 msgstr "`Binary` は厳密な形式 `<coefficient>p<exponent>` で出力されます。十進テキストには `to_shortest_string` または `to_decimal_string_ctx` を使用してください。十進数に対して `normalized()` を呼ぶのは、そのコホートを捨てたい場合だけにしてください。"
 
-#: manual/getting_started.md:98
+#: manual/getting_started.md:99
 msgid "Other constructors: `Binary::from_int`, `from_double`, `from_string` and `from_string_ctx` (correctly rounded decimal parsing), `from_hex`; `Decimal::from_int`, `from_string` and `from_string_ctx`; `Interval::from_int`, `from_double`, `exact` and `from_bounds`. Constructors take an optional `precision`; `Interval::from_int` requires it."
 msgstr "その他のコンストラクタ: `Binary::from_int`、`from_double`、`from_string` と `from_string_ctx`（正しく丸められた十進パース）、`from_hex`。`Decimal::from_int`、`from_string`、`from_string_ctx`。`Interval::from_int`、`from_double`、`exact`、`from_bounds`。コンストラクタはオプションの `precision` を取ります。`Interval::from_int` では必須です。"
 
-#: manual/getting_started.md:104
+#: manual/getting_started.md:105
 msgid "Choose a context"
 msgstr "コンテキストを選ぶ"
 
-#: manual/getting_started.md:106
+#: manual/getting_started.md:107
 msgid "The plain operators (`+`, `-`, `*`, `/` and `add`, `mul`, …) work at the operands' precision with round-to-nearest-even and an effectively unbounded exponent range, and they discard status. When precision, exponent range, rounding direction, tininess or the status flags are part of your result, use the `*_ctx` form with an explicit context:"
 msgstr "通常の演算子（`+`、`-`、`*`、`/` および `add`、`mul`、…）は、オペランドの精度で最近接偶数丸めを行い、実質的に無制限の指数範囲で動作し、ステータスを破棄します。精度、指数範囲、丸め方向、極小性、ステータスフラグが結果の一部となる場合は、明示的なコンテキストとともに `*_ctx` 形式を使用してください。"
 
-#: manual/getting_started.md:139
+#: manual/getting_started.md:140
 msgid "Contexts are immutable values; nothing in the library reads a global rounding mode. IEEE contexts return the flags of one operation, which you `combine` yourself. A GDA context instead travels with the result: every `GdaOutcome` returns the next context, whose flags accumulate."
 msgstr "コンテキストは不変の値であり、ライブラリ内でグローバルな丸めモードを読むものはありません。IEEE のコンテキストは一つの演算のフラグを返し、それを自分で `combine` します。一方、GDA のコンテキストは結果とともに受け渡されます。すべての `GdaOutcome` は次のコンテキストを返し、そのフラグが蓄積されます。"
 
-#: manual/getting_started.md:144
+#: manual/getting_started.md:145
 msgid "Choose a failure model"
 msgstr "失敗モデルを選ぶ"
 
-#: manual/getting_started.md:146
+#: manual/getting_started.md:147
 msgid "The library exposes several failure channels on purpose. Pick the one that matches what your caller must observe:"
 msgstr "ライブラリは意図的に複数の失敗チャネルを公開しています。呼び出し側が観測すべき内容に合うものを選んでください。"
 
-#: manual/getting_started.md:149
+#: manual/getting_started.md:150
 msgid "`Option` from simple constructors such as `BinaryInterchange::from_hex`, when bad input needs no diagnostic."
 msgstr "`BinaryInterchange::from_hex` のような単純なコンストラクタからの `Option`。不正な入力に診断情報が不要な場合に使います。"
 
-#: manual/getting_started.md:151
+#: manual/getting_started.md:152
 msgid "`Result[T, ArithmeticError]` from checked operations (`div_checked`, `sqrt_checked`, `compare_checked`, `from_string`, the `try_*_ctx` elementary functions)."
 msgstr "checked 演算（`div_checked`、`sqrt_checked`、`compare_checked`、`from_string`、`try_*_ctx` 初等関数）からの `Result[T, ArithmeticError]`。"
 
-#: manual/getting_started.md:154
+#: manual/getting_started.md:155
 msgid "`BinaryFlags`, `DecimalFlags` and `IntervalFlags` beside a defined result."
 msgstr "定義済みの結果に付随する `BinaryFlags`、`DecimalFlags`、`IntervalFlags`。"
 
-#: manual/getting_started.md:155
+#: manual/getting_started.md:156
 msgid "`GdaOutcome[T]`, which keeps the GDA-defined result even when a trap fires."
 msgstr "トラップが発火しても GDA で定義された結果を保持する `GdaOutcome[T]`。"
 
-#: manual/getting_started.md:156
+#: manual/getting_started.md:157
 msgid "The pipeline wrappers: `BinaryChecked` and `IntervalChecked` stop at the first error; `DecimalChecked` keeps defined NaN and infinity results and accumulates flags; `GdaDecimalChecked` stops at a trap and keeps its outcome."
 msgstr "パイプラインのラッパー: `BinaryChecked` と `IntervalChecked` は最初のエラーで停止します。`DecimalChecked` は定義済みの NaN と無限大の結果を保持し、フラグを蓄積します。`GdaDecimalChecked` はトラップで停止し、その結果を保持します。"
 
-#: manual/getting_started.md:160
+#: manual/getting_started.md:161
 msgid "Empty, Entire and NaI, which are interval values, not errors."
 msgstr "Empty、Entire、NaI。これらはエラーではなく区間の値です。"
 
-#: manual/getting_started.md:179
+#: manual/getting_started.md:180
 msgid "Do not fold these channels into one exception type or one `Result`: that erases semantics the standards make observable."
 msgstr "これらのチャネルを一つの例外型や一つの `Result` にまとめないでください。標準が観測可能にしている意味論が失われます。"
 
-#: manual/getting_started.md:182
+#: manual/getting_started.md:183
 msgid "Read results correctly"
 msgstr "結果を正しく読む"
 
-#: manual/getting_started.md:184
+#: manual/getting_started.md:185
 msgid "Signed zero, infinities, quiet and signaling NaN, and NaN payloads are observable on scalars."
 msgstr "符号付きゼロ、無限大、quiet NaN と signaling NaN、NaN のペイロードはスカラーで観測可能です。"
 
-#: manual/getting_started.md:186
+#: manual/getting_started.md:187
 msgid "`compare`, `<` and sorting use a total preorder in which every NaN is equal to every other NaN and above every number, and $-0 = +0$. For IEEE semantics use `compare_checked`, the quiet and signaling predicates of `binary`, or the `total_order*` functions."
 msgstr "`compare`、`<`、ソートは全前順序を用います。そこではすべての NaN が互いに等しく、すべての数より上にあり、$-0 = +0$ です。IEEE の意味論が必要な場合は、`compare_checked`、`binary` の quiet / signaling 述語、または `total_order*` 関数を使用してください。"
 
-#: manual/getting_started.md:190
+#: manual/getting_started.md:191
 msgid "`==` agrees with `compare` in the number types: on `Binary` it ignores the sign of a zero and the precision (`-0 == +0`) and treats two NaNs as equal, on `Decimal` it compares values, and on `Interval` it compares the bounds by value (two empty intervals are equal). `a.identical(b)` compares every field of a `Binary`. See [numeric semantics](./numeric_semantics.md)."
 msgstr "`==` はどの数値型でも `compare` と一致します。`Binary` の == はゼロの符号と精度を無視し（`-0 == +0`）、二つの NaN を等しいとみなします。`Decimal` の == は値を比較します。`Interval` の == は端点を値で比較します（空の区間どうしは等しい）。`a.identical(b)` は `Binary` のすべてのフィールドを比較します。[数値意味論](./numeric_semantics.md)を参照してください。"
 
-#: manual/getting_started.md:195
+#: manual/getting_started.md:196
 msgid "An `Interval` has containment and set relations (`contains`, `subset`, `strict_less`, …), not a scalar order. A result is correct when it encloses the exact result; tightness is a separate quality."
 msgstr "`Interval` にはスカラーの順序ではなく、包含関係と集合の関係（`contains`、`subset`、`strict_less`、…）があります。結果が正しいとは、それが厳密な結果を包含することです。区間の狭さは別の品質です。"
 
-#: manual/getting_started.md:198
+#: manual/getting_started.md:199
 msgid "`SemanticScalar` compares mathematical values across packages and drops precision, exponent, signed zero, payloads, decorations and flags."
 msgstr "`SemanticScalar` はパッケージをまたいで数学的な値を比較し、精度、指数、符号付きゼロ、ペイロード、装飾、フラグを捨てます。"
 
-#: manual/getting_started.md:201
+#: manual/getting_started.md:202
 msgid "Continue reading"
 msgstr "次に読むもの"
 
-#: manual/getting_started.md:203
+#: manual/getting_started.md:204
 msgid "[Numeric semantics](./numeric_semantics.md) defines rounding, ulp, flags, exponent, signed zero, NaN and enclosures with their derivations."
 msgstr "[数値意味論](./numeric_semantics.md)では、丸め、ulp、フラグ、指数、符号付きゼロ、NaN、包含区間を、その導出とともに定義しています。"
 
-#: manual/getting_started.md:205
+#: manual/getting_started.md:206
 msgid "[Architecture](./architecture.md) explains the package layers and the certified elementary functions."
 msgstr "[アーキテクチャ](./architecture.md)では、パッケージのレイヤーと認証付き初等関数を説明しています。"
 
-#: manual/getting_started.md:207
+#: manual/getting_started.md:208
 msgid "[Verification](./tools/verification.md) lists the gates and [Conformance](./conformance/index.md) states the exact scope of each claim."
 msgstr "[検証](./tools/verification.md)はゲートを一覧し、[適合性](./conformance/index.md)は各主張の正確な範囲を示します。"
 
-#: manual/getting_started.md:209
+#: manual/getting_started.md:210
 msgid "Each package has a tutorial, an API reference and a design page; start with the [`binary` tutorial](./tutorial/binary.md), the [`decimal` tutorial](./tutorial/decimal.md) or the [`interval` tutorial](./tutorial/interval.md)."
 msgstr "各パッケージにはチュートリアル、API リファレンス、設計ページがあります。まずは [`binary` チュートリアル](./tutorial/binary.md)、[`decimal` チュートリアル](./tutorial/decimal.md)、または [`interval` チュートリアル](./tutorial/interval.md)から始めてください。"
 
@@ -18097,8 +18097,8 @@ msgid "floating"
 msgstr "floating"
 
 #: manual/index.md:3
-msgid "This manual documents the `main` branch of `Luna-Flow/floating`, which builds on the latest published stable release, `0.11.0`; the changes since that release are listed in the changelog."
-msgstr "このマニュアルは `Luna-Flow/floating` の `main` ブランチを説明しています。これは公開済みの最新の安定版 `0.11.0` を基にしており、そのリリース以降の変更は変更履歴に記載されています。"
+msgid "This manual documents the `main` branch of `Luna-Flow/floating`, which builds on the latest published stable release, `0.12.0`; the changes since that release are listed in the changelog."
+msgstr "このマニュアルは `Luna-Flow/floating` の `main` ブランチを説明しています。これは公開済みの最新の安定版 `0.12.0` を基にしており、そのリリース以降の変更は変更履歴に記載されています。"
 
 #: manual/index.md:7
 msgid "Overview"
@@ -18160,27 +18160,27 @@ msgstr "数値コア"
 #: manual/index.md:69
 #: manual/index.md:78
 #: manual/index.md:88
-#: manual/index.md:98
-#: manual/index.md:112
-#: manual/index.md:120
+#: manual/index.md:100
+#: manual/index.md:110
+#: manual/index.md:124
 msgid "Part"
 msgstr "構成要素"
 
 #: manual/index.md:69
 #: manual/index.md:78
 #: manual/index.md:88
-#: manual/index.md:98
-#: manual/index.md:112
-#: manual/index.md:120
+#: manual/index.md:100
+#: manual/index.md:110
+#: manual/index.md:124
 msgid "Tutorial"
 msgstr "チュートリアル"
 
 #: manual/index.md:69
 #: manual/index.md:78
 #: manual/index.md:88
-#: manual/index.md:98
-#: manual/index.md:112
-#: manual/index.md:120
+#: manual/index.md:100
+#: manual/index.md:110
+#: manual/index.md:124
 msgid "Design"
 msgstr "設計"
 
@@ -18349,666 +18349,678 @@ msgid "[design](design/interval_checked.md)"
 msgstr "[設計](design/interval_checked.md)"
 
 #: manual/index.md:86
-msgid "Tools module: expressions and corpus frontends"
-msgstr "ツールモジュール: 式とコーパスのフロントエンド"
-
-#: manual/index.md:90
-msgid "`numeric_expr`: host-independent numeric expression syntax and evaluation"
-msgstr "`numeric_expr`：ホストに依存しない数値式の構文と評価"
-
-#: manual/index.md:90
-msgid "[tutorial](tools/tutorial/numeric_expr.md)"
-msgstr "[チュートリアル](tools/tutorial/numeric_expr.md)"
-
-#: manual/index.md:90
-msgid "[API](tools/api/numeric_expr.md)"
-msgstr "[API](tools/api/numeric_expr.md)"
-
-#: manual/index.md:90
-msgid "[design](tools/design/numeric_expr.md)"
-msgstr "[設計](tools/design/numeric_expr.md)"
-
-#: manual/index.md:91
-msgid "`frontend/gda_expr`: parse and execute GDA `.decTest` files"
-msgstr "`frontend/gda_expr`：GDA の `.decTest` ファイルをパースして実行する"
-
-#: manual/index.md:91
-msgid "[tutorial](tools/tutorial/frontend/gda_expr.md)"
-msgstr "[チュートリアル](tools/tutorial/frontend/gda_expr.md)"
-
-#: manual/index.md:91
-msgid "[API](tools/api/frontend/gda_expr.md)"
-msgstr "[API](tools/api/frontend/gda_expr.md)"
-
-#: manual/index.md:91
-msgid "[design](tools/design/frontend/gda_expr.md)"
-msgstr "[設計](tools/design/frontend/gda_expr.md)"
-
-#: manual/index.md:92
-msgid "`frontend/itl_expr`: parse and execute ITF1788 interval test rows"
-msgstr "`frontend/itl_expr`：ITF1788 の区間テストの行をパースして実行する"
-
-#: manual/index.md:92
-msgid "[tutorial](tools/tutorial/frontend/itl_expr.md)"
-msgstr "[チュートリアル](tools/tutorial/frontend/itl_expr.md)"
-
-#: manual/index.md:92
-msgid "[API](tools/api/frontend/itl_expr.md)"
-msgstr "[API](tools/api/frontend/itl_expr.md)"
-
-#: manual/index.md:92
-msgid "[design](tools/design/frontend/itl_expr.md)"
-msgstr "[設計](tools/design/frontend/itl_expr.md)"
-
-#: manual/index.md:93
-msgid "`frontend/mpfr_expr`: parse and execute pinned MPFR witnesses"
-msgstr "`frontend/mpfr_expr`：固定された MPFR の証拠データ（witness）をパースして実行する"
-
-#: manual/index.md:93
-msgid "[tutorial](tools/tutorial/frontend/mpfr_expr.md)"
-msgstr "[チュートリアル](tools/tutorial/frontend/mpfr_expr.md)"
-
-#: manual/index.md:93
-msgid "[API](tools/api/frontend/mpfr_expr.md)"
-msgstr "[API](tools/api/frontend/mpfr_expr.md)"
-
-#: manual/index.md:93
-msgid "[design](tools/design/frontend/mpfr_expr.md)"
-msgstr "[設計](tools/design/frontend/mpfr_expr.md)"
-
-#: manual/index.md:94
-msgid "`frontend/testfloat_expr`: parse and execute Berkeley TestFloat vectors"
-msgstr "`frontend/testfloat_expr`：Berkeley TestFloat のベクタをパースして実行する"
-
-#: manual/index.md:94
-msgid "[tutorial](tools/tutorial/frontend/testfloat_expr.md)"
-msgstr "[チュートリアル](tools/tutorial/frontend/testfloat_expr.md)"
-
-#: manual/index.md:94
-msgid "[API](tools/api/frontend/testfloat_expr.md)"
-msgstr "[API](tools/api/frontend/testfloat_expr.md)"
-
-#: manual/index.md:94
-msgid "[design](tools/design/frontend/testfloat_expr.md)"
-msgstr "[設計](tools/design/frontend/testfloat_expr.md)"
-
-#: manual/index.md:96
-msgid "Tools module: conformance command line"
-msgstr "ツールモジュール: 適合性コマンドライン"
-
-#: manual/index.md:100
-msgid "`cli`: native dispatcher for the four conformance backends"
-msgstr "`cli`：四つの適合性検証バックエンドのためのネイティブディスパッチャ"
-
-#: manual/index.md:100
-msgid "[tutorial](tools/tutorial/cli.md)"
-msgstr "[チュートリアル](tools/tutorial/cli.md)"
-
-#: manual/index.md:100
-msgid "[API](tools/api/cli.md)"
-msgstr "[API](tools/api/cli.md)"
-
-#: manual/index.md:100
-msgid "[design](tools/design/cli.md)"
-msgstr "[設計](tools/design/cli.md)"
-
-#: manual/index.md:101
-msgid "`cli/dispatch`: the argument scanning and exit code of `cli`, as a library"
-msgstr "`cli/dispatch`: `cli` の引数走査と終了コードをライブラリとして提供"
-
-#: manual/index.md:101
-msgid "[tutorial](tools/tutorial/cli/dispatch.md)"
-msgstr "[チュートリアル](tools/tutorial/cli/dispatch.md)"
-
-#: manual/index.md:101
-msgid "[API](tools/api/cli/dispatch.md)"
-msgstr "[API](tools/api/cli/dispatch.md)"
-
-#: manual/index.md:101
-msgid "[design](tools/design/cli/dispatch.md)"
-msgstr "[設計](tools/design/cli/dispatch.md)"
-
-#: manual/index.md:102
-msgid "`cli/gda_expr_cli`: file and output adapter for `.decTest` runs"
-msgstr "`cli/gda_expr_cli`：`.decTest` 実行のためのファイルおよび出力アダプタ"
-
-#: manual/index.md:102
-msgid "[tutorial](tools/tutorial/cli/gda_expr_cli.md)"
-msgstr "[チュートリアル](tools/tutorial/cli/gda_expr_cli.md)"
-
-#: manual/index.md:102
-msgid "[API](tools/api/cli/gda_expr_cli.md)"
-msgstr "[API](tools/api/cli/gda_expr_cli.md)"
-
-#: manual/index.md:102
-msgid "[design](tools/design/cli/gda_expr_cli.md)"
-msgstr "[設計](tools/design/cli/gda_expr_cli.md)"
-
-#: manual/index.md:103
-msgid "`cli/itl_expr_cli`: file and JSON adapter for ITF1788 runs"
-msgstr "`cli/itl_expr_cli`：ITF1788 実行のためのファイルおよび JSON アダプタ"
-
-#: manual/index.md:103
-msgid "[tutorial](tools/tutorial/cli/itl_expr_cli.md)"
-msgstr "[チュートリアル](tools/tutorial/cli/itl_expr_cli.md)"
-
-#: manual/index.md:103
-msgid "[API](tools/api/cli/itl_expr_cli.md)"
-msgstr "[API](tools/api/cli/itl_expr_cli.md)"
-
-#: manual/index.md:103
-msgid "[design](tools/design/cli/itl_expr_cli.md)"
-msgstr "[設計](tools/design/cli/itl_expr_cli.md)"
-
-#: manual/index.md:104
-msgid "`cli/mpfr_expr_cli`: command adapter for MPFR witness runs"
-msgstr "`cli/mpfr_expr_cli`：MPFR 証拠データ実行のためのコマンドアダプタ"
-
-#: manual/index.md:104
-msgid "[tutorial](tools/tutorial/cli/mpfr_expr_cli.md)"
-msgstr "[チュートリアル](tools/tutorial/cli/mpfr_expr_cli.md)"
-
-#: manual/index.md:104
-msgid "[API](tools/api/cli/mpfr_expr_cli.md)"
-msgstr "[API](tools/api/cli/mpfr_expr_cli.md)"
-
-#: manual/index.md:104
-msgid "[design](tools/design/cli/mpfr_expr_cli.md)"
-msgstr "[設計](tools/design/cli/mpfr_expr_cli.md)"
-
-#: manual/index.md:105
-msgid "`differential`: seeded random differential harness against MPFR and libmpdec"
-msgstr "`differential`：MPFR と libmpdec に対するシード付きランダム差分ハーネス"
-
-#: manual/index.md:105
-msgid "[tutorial](tools/tutorial/differential.md)"
-msgstr "[チュートリアル](tools/tutorial/differential.md)"
-
-#: manual/index.md:105
-msgid "[API](tools/api/differential.md)"
-msgstr "[API](tools/api/differential.md)"
-
-#: manual/index.md:105
-msgid "[design](tools/design/differential.md)"
-msgstr "[設計](tools/design/differential.md)"
-
-#: manual/index.md:106
-msgid "`differential/harness`: the batches, specification and `run` of `differential`, as a library"
-msgstr "`differential/harness`: `differential` のバッチ、仕様、`run` をライブラリとして提供"
-
-#: manual/index.md:106
-msgid "[tutorial](tools/tutorial/differential/harness.md)"
-msgstr "[チュートリアル](tools/tutorial/differential/harness.md)"
-
-#: manual/index.md:106
-msgid "[API](tools/api/differential/harness.md)"
-msgstr "[API](tools/api/differential/harness.md)"
-
-#: manual/index.md:106
-msgid "[design](tools/design/differential/harness.md)"
-msgstr "[設計](tools/design/differential/harness.md)"
-
-#: manual/index.md:107
-msgid "`differential/interval_mpfr`: the untimed differential stage of `Interval` against MPFR"
-msgstr "`differential/interval_mpfr`: `Interval` を MPFR と照合する計時なしの差分ステージ"
-
-#: manual/index.md:107
-msgid "[tutorial](tools/tutorial/differential/interval_mpfr.md)"
-msgstr "[チュートリアル](tools/tutorial/differential/interval_mpfr.md)"
-
-#: manual/index.md:107
-msgid "[API](tools/api/differential/interval_mpfr.md)"
-msgstr "[API](tools/api/differential/interval_mpfr.md)"
-
-#: manual/index.md:107
-msgid "[design](tools/design/differential/interval_mpfr.md)"
-msgstr "[設計](tools/design/differential/interval_mpfr.md)"
-
-#: manual/index.md:108
-msgid "`cli/testfloat_expr_cli`: command adapter for TestFloat runs"
-msgstr "`cli/testfloat_expr_cli`：TestFloat 実行のためのコマンドアダプタ"
-
-#: manual/index.md:108
-msgid "[tutorial](tools/tutorial/cli/testfloat_expr_cli.md)"
-msgstr "[チュートリアル](tools/tutorial/cli/testfloat_expr_cli.md)"
-
-#: manual/index.md:108
-msgid "[API](tools/api/cli/testfloat_expr_cli.md)"
-msgstr "[API](tools/api/cli/testfloat_expr_cli.md)"
-
-#: manual/index.md:108
-msgid "[design](tools/design/cli/testfloat_expr_cli.md)"
-msgstr "[設計](tools/design/cli/testfloat_expr_cli.md)"
-
-#: manual/index.md:110
 msgid "Library infrastructure"
 msgstr "ライブラリのインフラ"
 
-#: manual/index.md:114
+#: manual/index.md:90
 msgid "`internal`: big-integer, parsing, normalization and rounding helpers, dyadic enclosures"
 msgstr "`internal`：多倍長整数、パース、正規化、丸めのヘルパー、2 進有理数による包含区間"
 
-#: manual/index.md:114
+#: manual/index.md:90
 msgid "[tutorial](tutorial/internal.md)"
 msgstr "[チュートリアル](tutorial/internal.md)"
 
-#: manual/index.md:114
+#: manual/index.md:90
 msgid "[API](api/internal.md)"
 msgstr "[API](api/internal.md)"
 
-#: manual/index.md:114
+#: manual/index.md:90
 msgid "[design](design/internal.md)"
 msgstr "[設計](design/internal.md)"
 
-#: manual/index.md:115
+#: manual/index.md:91
 msgid "`internal/decimal_kernel`: exact integer arithmetic on decimal coefficients, shared by `decimal` and `decimal_gda`"
 msgstr "`internal/decimal_kernel`：10 進係数の厳密な整数演算（`decimal` と `decimal_gda` が共有）"
 
-#: manual/index.md:115
+#: manual/index.md:91
 msgid "[tutorial](tutorial/internal/decimal_kernel.md)"
 msgstr "[チュートリアル](tutorial/internal/decimal_kernel.md)"
 
-#: manual/index.md:115
+#: manual/index.md:91
 msgid "[API](api/internal/decimal_kernel.md)"
 msgstr "[API](api/internal/decimal_kernel.md)"
 
-#: manual/index.md:115
+#: manual/index.md:91
 msgid "[design](design/internal/decimal_kernel.md)"
 msgstr "[設計](design/internal/decimal_kernel.md)"
 
-#: manual/index.md:116
+#: manual/index.md:92
 msgid "`internal/binary_kernel`: exact integer arithmetic on the coefficients of `binary`"
 msgstr "`internal/binary_kernel`：`binary` の係数に対する厳密な整数演算"
 
-#: manual/index.md:116
+#: manual/index.md:92
 msgid "[tutorial](tutorial/internal/binary_kernel.md)"
 msgstr "[チュートリアル](tutorial/internal/binary_kernel.md)"
 
-#: manual/index.md:116
+#: manual/index.md:92
 msgid "[API](api/internal/binary_kernel.md)"
 msgstr "[API](api/internal/binary_kernel.md)"
 
-#: manual/index.md:116
+#: manual/index.md:92
 msgid "[design](design/internal/binary_kernel.md)"
 msgstr "[設計](design/internal/binary_kernel.md)"
 
+#: manual/index.md:94
+msgid "Tools module: expressions and corpus frontends"
+msgstr "ツールモジュール: 式とコーパスのフロントエンド"
+
+#: manual/index.md:96
+msgid "The pages of the packages below live under [`tools/`](tools/index.md): the chapters `api/`, `tutorial/` and `design/` of the manual hold only the packages of the library."
+msgstr "以下のパッケージのページは [`tools/`](tools/index.md) の下にあります。マニュアルの章 `api/`、`tutorial/`、`design/` にはライブラリのパッケージだけがあります。"
+
+#: manual/index.md:102
+msgid "`numeric_expr`: host-independent numeric expression syntax and evaluation"
+msgstr "`numeric_expr`：ホストに依存しない数値式の構文と評価"
+
+#: manual/index.md:102
+msgid "[tutorial](tools/tutorial/numeric_expr.md)"
+msgstr "[チュートリアル](tools/tutorial/numeric_expr.md)"
+
+#: manual/index.md:102
+msgid "[API](tools/api/numeric_expr.md)"
+msgstr "[API](tools/api/numeric_expr.md)"
+
+#: manual/index.md:102
+msgid "[design](tools/design/numeric_expr.md)"
+msgstr "[設計](tools/design/numeric_expr.md)"
+
+#: manual/index.md:103
+msgid "`frontend/gda_expr`: parse and execute GDA `.decTest` files"
+msgstr "`frontend/gda_expr`：GDA の `.decTest` ファイルをパースして実行する"
+
+#: manual/index.md:103
+msgid "[tutorial](tools/tutorial/frontend/gda_expr.md)"
+msgstr "[チュートリアル](tools/tutorial/frontend/gda_expr.md)"
+
+#: manual/index.md:103
+msgid "[API](tools/api/frontend/gda_expr.md)"
+msgstr "[API](tools/api/frontend/gda_expr.md)"
+
+#: manual/index.md:103
+msgid "[design](tools/design/frontend/gda_expr.md)"
+msgstr "[設計](tools/design/frontend/gda_expr.md)"
+
+#: manual/index.md:104
+msgid "`frontend/itl_expr`: parse and execute ITF1788 interval test rows"
+msgstr "`frontend/itl_expr`：ITF1788 の区間テストの行をパースして実行する"
+
+#: manual/index.md:104
+msgid "[tutorial](tools/tutorial/frontend/itl_expr.md)"
+msgstr "[チュートリアル](tools/tutorial/frontend/itl_expr.md)"
+
+#: manual/index.md:104
+msgid "[API](tools/api/frontend/itl_expr.md)"
+msgstr "[API](tools/api/frontend/itl_expr.md)"
+
+#: manual/index.md:104
+msgid "[design](tools/design/frontend/itl_expr.md)"
+msgstr "[設計](tools/design/frontend/itl_expr.md)"
+
+#: manual/index.md:105
+msgid "`frontend/mpfr_expr`: parse and execute pinned MPFR witnesses"
+msgstr "`frontend/mpfr_expr`：固定された MPFR の証拠データ（witness）をパースして実行する"
+
+#: manual/index.md:105
+msgid "[tutorial](tools/tutorial/frontend/mpfr_expr.md)"
+msgstr "[チュートリアル](tools/tutorial/frontend/mpfr_expr.md)"
+
+#: manual/index.md:105
+msgid "[API](tools/api/frontend/mpfr_expr.md)"
+msgstr "[API](tools/api/frontend/mpfr_expr.md)"
+
+#: manual/index.md:105
+msgid "[design](tools/design/frontend/mpfr_expr.md)"
+msgstr "[設計](tools/design/frontend/mpfr_expr.md)"
+
+#: manual/index.md:106
+msgid "`frontend/testfloat_expr`: parse and execute Berkeley TestFloat vectors"
+msgstr "`frontend/testfloat_expr`：Berkeley TestFloat のベクタをパースして実行する"
+
+#: manual/index.md:106
+msgid "[tutorial](tools/tutorial/frontend/testfloat_expr.md)"
+msgstr "[チュートリアル](tools/tutorial/frontend/testfloat_expr.md)"
+
+#: manual/index.md:106
+msgid "[API](tools/api/frontend/testfloat_expr.md)"
+msgstr "[API](tools/api/frontend/testfloat_expr.md)"
+
+#: manual/index.md:106
+msgid "[design](tools/design/frontend/testfloat_expr.md)"
+msgstr "[設計](tools/design/frontend/testfloat_expr.md)"
+
+#: manual/index.md:108
+msgid "Tools module: conformance command line"
+msgstr "ツールモジュール: 適合性コマンドライン"
+
+#: manual/index.md:112
+msgid "`cli`: native dispatcher for the four conformance backends"
+msgstr "`cli`：四つの適合性検証バックエンドのためのネイティブディスパッチャ"
+
+#: manual/index.md:112
+msgid "[tutorial](tools/tutorial/cli.md)"
+msgstr "[チュートリアル](tools/tutorial/cli.md)"
+
+#: manual/index.md:112
+msgid "[API](tools/api/cli.md)"
+msgstr "[API](tools/api/cli.md)"
+
+#: manual/index.md:112
+msgid "[design](tools/design/cli.md)"
+msgstr "[設計](tools/design/cli.md)"
+
+#: manual/index.md:113
+msgid "`cli/dispatch`: the argument scanning and exit code of `cli`, as a library"
+msgstr "`cli/dispatch`: `cli` の引数走査と終了コードをライブラリとして提供"
+
+#: manual/index.md:113
+msgid "[tutorial](tools/tutorial/cli/dispatch.md)"
+msgstr "[チュートリアル](tools/tutorial/cli/dispatch.md)"
+
+#: manual/index.md:113
+msgid "[API](tools/api/cli/dispatch.md)"
+msgstr "[API](tools/api/cli/dispatch.md)"
+
+#: manual/index.md:113
+msgid "[design](tools/design/cli/dispatch.md)"
+msgstr "[設計](tools/design/cli/dispatch.md)"
+
+#: manual/index.md:114
+msgid "`cli/gda_expr_cli`: file and output adapter for `.decTest` runs"
+msgstr "`cli/gda_expr_cli`：`.decTest` 実行のためのファイルおよび出力アダプタ"
+
+#: manual/index.md:114
+msgid "[tutorial](tools/tutorial/cli/gda_expr_cli.md)"
+msgstr "[チュートリアル](tools/tutorial/cli/gda_expr_cli.md)"
+
+#: manual/index.md:114
+msgid "[API](tools/api/cli/gda_expr_cli.md)"
+msgstr "[API](tools/api/cli/gda_expr_cli.md)"
+
+#: manual/index.md:114
+msgid "[design](tools/design/cli/gda_expr_cli.md)"
+msgstr "[設計](tools/design/cli/gda_expr_cli.md)"
+
+#: manual/index.md:115
+msgid "`cli/itl_expr_cli`: file and JSON adapter for ITF1788 runs"
+msgstr "`cli/itl_expr_cli`：ITF1788 実行のためのファイルおよび JSON アダプタ"
+
+#: manual/index.md:115
+msgid "[tutorial](tools/tutorial/cli/itl_expr_cli.md)"
+msgstr "[チュートリアル](tools/tutorial/cli/itl_expr_cli.md)"
+
+#: manual/index.md:115
+msgid "[API](tools/api/cli/itl_expr_cli.md)"
+msgstr "[API](tools/api/cli/itl_expr_cli.md)"
+
+#: manual/index.md:115
+msgid "[design](tools/design/cli/itl_expr_cli.md)"
+msgstr "[設計](tools/design/cli/itl_expr_cli.md)"
+
+#: manual/index.md:116
+msgid "`cli/mpfr_expr_cli`: command adapter for MPFR witness runs"
+msgstr "`cli/mpfr_expr_cli`：MPFR 証拠データ実行のためのコマンドアダプタ"
+
+#: manual/index.md:116
+msgid "[tutorial](tools/tutorial/cli/mpfr_expr_cli.md)"
+msgstr "[チュートリアル](tools/tutorial/cli/mpfr_expr_cli.md)"
+
+#: manual/index.md:116
+msgid "[API](tools/api/cli/mpfr_expr_cli.md)"
+msgstr "[API](tools/api/cli/mpfr_expr_cli.md)"
+
+#: manual/index.md:116
+msgid "[design](tools/design/cli/mpfr_expr_cli.md)"
+msgstr "[設計](tools/design/cli/mpfr_expr_cli.md)"
+
+#: manual/index.md:117
+msgid "`cli/testfloat_expr_cli`: command adapter for TestFloat runs"
+msgstr "`cli/testfloat_expr_cli`：TestFloat 実行のためのコマンドアダプタ"
+
+#: manual/index.md:117
+msgid "[tutorial](tools/tutorial/cli/testfloat_expr_cli.md)"
+msgstr "[チュートリアル](tools/tutorial/cli/testfloat_expr_cli.md)"
+
+#: manual/index.md:117
+msgid "[API](tools/api/cli/testfloat_expr_cli.md)"
+msgstr "[API](tools/api/cli/testfloat_expr_cli.md)"
+
+#: manual/index.md:117
+msgid "[design](tools/design/cli/testfloat_expr_cli.md)"
+msgstr "[設計](tools/design/cli/testfloat_expr_cli.md)"
+
 #: manual/index.md:118
+msgid "`differential`: seeded random differential harness against MPFR and libmpdec"
+msgstr "`differential`：MPFR と libmpdec に対するシード付きランダム差分ハーネス"
+
+#: manual/index.md:118
+msgid "[tutorial](tools/tutorial/differential.md)"
+msgstr "[チュートリアル](tools/tutorial/differential.md)"
+
+#: manual/index.md:118
+msgid "[API](tools/api/differential.md)"
+msgstr "[API](tools/api/differential.md)"
+
+#: manual/index.md:118
+msgid "[design](tools/design/differential.md)"
+msgstr "[設計](tools/design/differential.md)"
+
+#: manual/index.md:119
+msgid "`differential/harness`: the batches, specification and `run` of `differential`, as a library"
+msgstr "`differential/harness`: `differential` のバッチ、仕様、`run` をライブラリとして提供"
+
+#: manual/index.md:119
+msgid "[tutorial](tools/tutorial/differential/harness.md)"
+msgstr "[チュートリアル](tools/tutorial/differential/harness.md)"
+
+#: manual/index.md:119
+msgid "[API](tools/api/differential/harness.md)"
+msgstr "[API](tools/api/differential/harness.md)"
+
+#: manual/index.md:119
+msgid "[design](tools/design/differential/harness.md)"
+msgstr "[設計](tools/design/differential/harness.md)"
+
+#: manual/index.md:120
+msgid "`differential/interval_mpfr`: the untimed differential stage of `Interval` against MPFR"
+msgstr "`differential/interval_mpfr`: `Interval` を MPFR と照合する計時なしの差分ステージ"
+
+#: manual/index.md:120
+msgid "[tutorial](tools/tutorial/differential/interval_mpfr.md)"
+msgstr "[チュートリアル](tools/tutorial/differential/interval_mpfr.md)"
+
+#: manual/index.md:120
+msgid "[API](tools/api/differential/interval_mpfr.md)"
+msgstr "[API](tools/api/differential/interval_mpfr.md)"
+
+#: manual/index.md:120
+msgid "[design](tools/design/differential/interval_mpfr.md)"
+msgstr "[設計](tools/design/differential/interval_mpfr.md)"
+
+#: manual/index.md:122
 msgid "Tools module: infrastructure and evidence"
 msgstr "ツールモジュール: インフラと証拠"
 
-#: manual/index.md:122
+#: manual/index.md:126
 msgid "`internal/conformance`: source locations, deterministic shards, case dispositions and summaries"
 msgstr "`internal/conformance`：ソース位置、決定的なシャード、ケースの処理区分、サマリー"
 
-#: manual/index.md:122
+#: manual/index.md:126
 msgid "[tutorial](tools/tutorial/internal/conformance.md)"
 msgstr "[チュートリアル](tools/tutorial/internal/conformance.md)"
 
-#: manual/index.md:122
+#: manual/index.md:126
 msgid "[API](tools/api/internal/conformance.md)"
 msgstr "[API](tools/api/internal/conformance.md)"
 
-#: manual/index.md:122
+#: manual/index.md:126
 msgid "[design](tools/design/internal/conformance.md)"
 msgstr "[設計](tools/design/internal/conformance.md)"
 
-#: manual/index.md:123
+#: manual/index.md:127
 msgid "`internal/runner_cli`: shared command-line options, files, diagnostics and JSON"
 msgstr "`internal/runner_cli`：共有のコマンドラインオプション、ファイル、診断、JSON"
 
-#: manual/index.md:123
+#: manual/index.md:127
 msgid "[tutorial](tools/tutorial/internal/runner_cli.md)"
 msgstr "[チュートリアル](tools/tutorial/internal/runner_cli.md)"
 
-#: manual/index.md:123
+#: manual/index.md:127
 msgid "[API](tools/api/internal/runner_cli.md)"
 msgstr "[API](tools/api/internal/runner_cli.md)"
 
-#: manual/index.md:123
+#: manual/index.md:127
 msgid "[design](tools/design/internal/runner_cli.md)"
 msgstr "[設計](tools/design/internal/runner_cli.md)"
 
-#: manual/index.md:124
+#: manual/index.md:128
 msgid "`semantic`: exact, representation-independent projection for comparisons across packages"
 msgstr "`semantic`：パッケージ間の比較のための、厳密で表現に依存しない射影"
 
-#: manual/index.md:124
+#: manual/index.md:128
 msgid "[tutorial](tools/tutorial/semantic.md)"
 msgstr "[チュートリアル](tools/tutorial/semantic.md)"
 
-#: manual/index.md:124
+#: manual/index.md:128
 msgid "[API](tools/api/semantic.md)"
 msgstr "[API](tools/api/semantic.md)"
 
-#: manual/index.md:124
+#: manual/index.md:128
 msgid "[design](tools/design/semantic.md)"
 msgstr "[設計](tools/design/semantic.md)"
 
-#: manual/index.md:125
+#: manual/index.md:129
 msgid "`consistency`: white-box cross-package laws and API audits"
 msgstr "`consistency`：ホワイトボックスによるパッケージ横断の法則と API 監査"
 
-#: manual/index.md:125
+#: manual/index.md:129
 msgid "[tutorial](tools/tutorial/consistency.md)"
 msgstr "[チュートリアル](tools/tutorial/consistency.md)"
 
-#: manual/index.md:125
+#: manual/index.md:129
 msgid "[API](tools/api/consistency.md)"
 msgstr "[API](tools/api/consistency.md)"
 
-#: manual/index.md:125
+#: manual/index.md:129
 msgid "[design](tools/design/consistency.md)"
 msgstr "[設計](tools/design/consistency.md)"
 
-#: manual/index.md:126
+#: manual/index.md:130
 msgid "`doc_examples`: executable documentation examples run by `just docs`"
 msgstr "`doc_examples`：`just docs` で実行される実行可能なドキュメントの例"
 
-#: manual/index.md:126
+#: manual/index.md:130
 msgid "[tutorial](tools/tutorial/doc_examples.md)"
 msgstr "[チュートリアル](tools/tutorial/doc_examples.md)"
 
-#: manual/index.md:126
+#: manual/index.md:130
 msgid "[API](tools/api/doc_examples.md)"
 msgstr "[API](tools/api/doc_examples.md)"
 
-#: manual/index.md:126
+#: manual/index.md:130
 msgid "[design](tools/design/doc_examples.md)"
 msgstr "[設計](tools/design/doc_examples.md)"
 
-#: manual/index.md:127
+#: manual/index.md:131
 msgid "`bench`: shared Maremark benchmark infrastructure"
 msgstr "`bench`：共有の Maremark ベンチマーク基盤"
 
-#: manual/index.md:127
+#: manual/index.md:131
 msgid "[tutorial](tools/tutorial/bench.md)"
 msgstr "[チュートリアル](tools/tutorial/bench.md)"
 
-#: manual/index.md:127
+#: manual/index.md:131
 msgid "[API](tools/api/bench.md)"
 msgstr "[API](tools/api/bench.md)"
 
-#: manual/index.md:127
+#: manual/index.md:131
 msgid "[design](tools/design/bench.md)"
 msgstr "[設計](tools/design/bench.md)"
 
-#: manual/index.md:128
+#: manual/index.md:132
 msgid "`bench/binary`: binary arithmetic and elementary-function benchmarks"
 msgstr "`bench/binary`：二進算術と初等関数のベンチマーク"
 
-#: manual/index.md:128
+#: manual/index.md:132
 msgid "[tutorial](tools/tutorial/bench/binary.md)"
 msgstr "[チュートリアル](tools/tutorial/bench/binary.md)"
 
-#: manual/index.md:128
+#: manual/index.md:132
 msgid "[API](tools/api/bench/binary.md)"
 msgstr "[API](tools/api/bench/binary.md)"
 
-#: manual/index.md:128
+#: manual/index.md:132
 msgid "[design](tools/design/bench/binary.md)"
 msgstr "[設計](tools/design/bench/binary.md)"
 
-#: manual/index.md:129
+#: manual/index.md:133
 msgid "`bench/decimal`: IEEE decimal benchmarks"
 msgstr "`bench/decimal`：IEEE 十進ベンチマーク"
 
-#: manual/index.md:129
+#: manual/index.md:133
 msgid "[tutorial](tools/tutorial/bench/decimal.md)"
 msgstr "[チュートリアル](tools/tutorial/bench/decimal.md)"
 
-#: manual/index.md:129
+#: manual/index.md:133
 msgid "[API](tools/api/bench/decimal.md)"
 msgstr "[API](tools/api/bench/decimal.md)"
 
-#: manual/index.md:129
+#: manual/index.md:133
 msgid "[design](tools/design/bench/decimal.md)"
 msgstr "[設計](tools/design/bench/decimal.md)"
 
-#: manual/index.md:130
+#: manual/index.md:134
 msgid "`bench/decimal_gda`: GDA decimal benchmarks"
 msgstr "`bench/decimal_gda`：GDA 十進ベンチマーク"
 
-#: manual/index.md:130
+#: manual/index.md:134
 msgid "[tutorial](tools/tutorial/bench/decimal_gda.md)"
 msgstr "[チュートリアル](tools/tutorial/bench/decimal_gda.md)"
 
-#: manual/index.md:130
+#: manual/index.md:134
 msgid "[API](tools/api/bench/decimal_gda.md)"
 msgstr "[API](tools/api/bench/decimal_gda.md)"
 
-#: manual/index.md:130
+#: manual/index.md:134
 msgid "[design](tools/design/bench/decimal_gda.md)"
 msgstr "[設計](tools/design/bench/decimal_gda.md)"
 
-#: manual/index.md:131
+#: manual/index.md:135
 msgid "`bench/interval`: interval arithmetic benchmarks"
 msgstr "`bench/interval`：区間算術ベンチマーク"
 
-#: manual/index.md:131
+#: manual/index.md:135
 msgid "[tutorial](tools/tutorial/bench/interval.md)"
 msgstr "[チュートリアル](tools/tutorial/bench/interval.md)"
 
-#: manual/index.md:131
+#: manual/index.md:135
 msgid "[API](tools/api/bench/interval.md)"
 msgstr "[API](tools/api/bench/interval.md)"
 
-#: manual/index.md:131
+#: manual/index.md:135
 msgid "[design](tools/design/bench/interval.md)"
 msgstr "[設計](tools/design/bench/interval.md)"
 
-#: manual/index.md:132
+#: manual/index.md:136
 msgid "`bench/external`: timing against MPFR and libmpdec on shared operands"
 msgstr "`bench/external`：共有オペランドでの MPFR・libmpdec との計時比較"
 
-#: manual/index.md:132
+#: manual/index.md:136
 msgid "[tutorial](tools/tutorial/bench/external.md)"
 msgstr "[チュートリアル](tools/tutorial/bench/external.md)"
 
-#: manual/index.md:132
+#: manual/index.md:136
 msgid "[API](tools/api/bench/external.md)"
 msgstr "[API](tools/api/bench/external.md)"
 
-#: manual/index.md:132
+#: manual/index.md:136
 msgid "[design](tools/design/bench/external.md), [performance](performance/bench/external.md)"
 msgstr "[設計](tools/design/bench/external.md), [性能](performance/bench/external.md)"
 
-#: manual/index.md:134
+#: manual/index.md:138
 msgid "Guides"
 msgstr "ガイド"
 
-#: manual/index.md:136
+#: manual/index.md:140
 msgid "Guide"
 msgstr "ガイド"
 
-#: manual/index.md:136
+#: manual/index.md:140
 msgid "Read it for"
 msgstr "読むべき場面"
 
-#: manual/index.md:138
+#: manual/index.md:142
 msgid "[Getting started](getting_started.md)"
 msgstr "[はじめに](getting_started.md)"
 
-#: manual/index.md:138
+#: manual/index.md:142
 msgid "choosing a package, installing, first values, contexts and failure models"
 msgstr "パッケージの選択、インストール、最初の値、コンテキストと失敗モデル"
 
-#: manual/index.md:139
+#: manual/index.md:143
 msgid "[Numeric semantics](numeric_semantics.md)"
 msgstr "[数値意味論](numeric_semantics.md)"
 
-#: manual/index.md:139
+#: manual/index.md:143
 msgid "the shared vocabulary: exact value and rounded result, rounding functions, ulp and unit roundoff, flags, quantum, signed zero, NaN, enclosures"
 msgstr "共通の語彙: 厳密値と丸められた結果、丸め関数、ulp と単位丸め誤差、フラグ、量子、符号付きゼロ、NaN、包含区間"
 
-#: manual/index.md:140
+#: manual/index.md:144
 msgid "[Architecture](architecture.md)"
 msgstr "[アーキテクチャ](architecture.md)"
 
-#: manual/index.md:140
+#: manual/index.md:144
 msgid "package layers, the numeric core pipeline, certified elementary functions, invariants"
 msgstr "パッケージのレイヤー、数値コアのパイプライン、認証付き初等関数、不変条件"
 
-#: manual/index.md:141
+#: manual/index.md:145
+msgid "[The tools module](tools/index.md)"
+msgstr "[ツールモジュール](tools/index.md)"
+
+#: manual/index.md:145
+msgid "what `Luna-Flow/floating-tools` holds and where its package pages are"
+msgstr "`Luna-Flow/floating-tools` が含むものと、そのパッケージのページの場所"
+
+#: manual/index.md:146
 msgid "[Verification](tools/verification.md)"
 msgstr "[検証](tools/verification.md)"
 
-#: manual/index.md:141
+#: manual/index.md:146
 msgid "the gates, CI and how to reproduce a result"
 msgstr "ゲート、CI、結果を再現する方法"
 
-#: manual/index.md:142
+#: manual/index.md:147
 msgid "[Conformance](conformance/index.md)"
 msgstr "[適合性](conformance/index.md)"
 
-#: manual/index.md:142
+#: manual/index.md:147
 msgid "the published claims and how far they are checked, the implementation-defined choices, the known gaps and the checklist"
 msgstr "公開された主張とその検査範囲、実装定義の選択、既知のギャップ、チェックリスト"
 
-#: manual/index.md:143
+#: manual/index.md:148
 msgid "[Performance audit](performance_audit.md)"
 msgstr "[性能監査](performance_audit.md)"
 
-#: manual/index.md:143
+#: manual/index.md:148
 msgid "proofs and evidence for the optimized arithmetic paths"
 msgstr "最適化された算術経路に対する証明と証拠"
 
-#: manual/index.md:144
+#: manual/index.md:149
 msgid "[External baseline](performance/bench/external.md)"
 msgstr "[外部ベースライン](performance/bench/external.md)"
 
-#: manual/index.md:144
+#: manual/index.md:149
 msgid "`floating` timed against MPFR and libmpdec: method, machine, ratios"
 msgstr "`floating` を MPFR と libmpdec と比べた計時：手法、マシン、比"
 
-#: manual/index.md:145
+#: manual/index.md:150
 msgid "[Repository conventions](conventions.md)"
 msgstr "[リポジトリの規約](conventions.md)"
 
-#: manual/index.md:145
+#: manual/index.md:150
 msgid "documentation rules and the review checklist"
 msgstr "ドキュメントの規則とレビューのチェックリスト"
 
-#: manual/index.md:147
+#: manual/index.md:152
 msgid "The application surface is the numerical cores, `def` and the checked wrappers; `semantic` and `numeric_expr` are provisional integration surfaces. The other packages publish interfaces because repository tools compose them, and their design pages state narrower stability promises."
 msgstr "アプリケーション向けの公開面は、数値コア、`def`、checked ラッパーです。`semantic` と `numeric_expr` は暫定的な統合用の公開面です。その他のパッケージは、リポジトリのツールがそれらを合成するためにインターフェースを公開しており、その設計ページではより限定的な安定性の約束を述べています。"
 
-#: manual/index.md:152
+#: manual/index.md:157
 msgid "Exported types"
 msgstr "エクスポートされる型"
 
-#: manual/index.md:154
+#: manual/index.md:159
 msgid "Binary floating point (`binary`)"
 msgstr "二進浮動小数点（`binary`）"
 
-#: manual/index.md:156
+#: manual/index.md:161
 msgid "Values: `Binary` (signed dyadic number with a precision, signed zeros, infinities and NaNs with payloads) and its exact coefficient `BinCoeff`"
 msgstr "値：`Binary`（精度を持つ符号付き二進有理数、符号付きゼロ、無限大、ペイロード付き NaN）とその厳密な係数 `BinCoeff`"
 
-#: manual/index.md:158
+#: manual/index.md:163
 msgid "Contexts and status: `BinaryContext`, `BinaryRoundingMode`, `TininessDetection`, `BinaryFlags`"
 msgstr "コンテキストとステータス：`BinaryContext`、`BinaryRoundingMode`、`TininessDetection`、`BinaryFlags`"
 
-#: manual/index.md:160
+#: manual/index.md:165
 msgid "Interchange: `BinaryInterchange`, `BinaryInterchangeFormat` (binary16, 32, 64, 128 and wider)"
 msgstr "交換形式：`BinaryInterchange`、`BinaryInterchangeFormat`（binary16、32、64、128 およびそれより広い形式）"
 
-#: manual/index.md:162
+#: manual/index.md:167
 msgid "Limits: `binary_value_e_min`, `binary_value_e_max`, `binary_precision_max`"
 msgstr "制限値：`binary_value_e_min`、`binary_value_e_max`、`binary_precision_max`"
 
-#: manual/index.md:165
+#: manual/index.md:170
 msgid "Decimal floating point (`decimal`, `decimal_gda`)"
 msgstr "十進浮動小数点（`decimal`、`decimal_gda`）"
 
-#: manual/index.md:167
+#: manual/index.md:172
 msgid "IEEE 754 decimal: `Decimal`, `DecimalContext`, `DecimalRoundingMode`, `DecimalFlags`, and the DPD/BID interchange types `DecimalInterchange`, `DecimalInterchangeFormat`, `DecimalInterchangeEncoding`"
 msgstr "IEEE 754 十進：`Decimal`、`DecimalContext`、`DecimalRoundingMode`、`DecimalFlags`、および DPD/BID 交換形式の型 `DecimalInterchange`、`DecimalInterchangeFormat`、`DecimalInterchangeEncoding`"
 
-#: manual/index.md:171
+#: manual/index.md:176
 msgid "General Decimal Arithmetic: `Decimal`, `GdaContext`, `GdaRoundingMode`, `GdaFlags`, `GdaSignal`, `GdaTrapSet`, `GdaOutcome`, `GdaInterchange`, `GdaInterchangeFormat`, and one free function per GDA operation (`add`, `divide`, `quantize`, `power`, ...)"
 msgstr "General Decimal Arithmetic：`Decimal`、`GdaContext`、`GdaRoundingMode`、`GdaFlags`、`GdaSignal`、`GdaTrapSet`、`GdaOutcome`、`GdaInterchange`、`GdaInterchangeFormat`、および GDA の各演算に一つずつ対応する自由関数（`add`、`divide`、`quantize`、`power` など）"
 
-#: manual/index.md:176
+#: manual/index.md:181
 msgid "Intervals (`interval`)"
 msgstr "区間（`interval`）"
 
-#: manual/index.md:178
+#: manual/index.md:183
 msgid "`Interval` (bare interval), `DecoratedInterval` with its `Decoration`, `OverlapState`"
 msgstr "`Interval`（bare 区間）、`Decoration` を伴う `DecoratedInterval`、`OverlapState`"
 
-#: manual/index.md:180
+#: manual/index.md:185
 msgid "`IntervalContext` and `IntervalFlags` for intervals in a target format"
 msgstr "目標形式の区間のための `IntervalContext` と `IntervalFlags`"
 
-#: manual/index.md:182
+#: manual/index.md:187
 msgid "Pipelines and shared vocabulary"
 msgstr "パイプラインと共通語彙"
 
-#: manual/index.md:184
+#: manual/index.md:189
 msgid "Checked wrappers: `BinaryChecked`, `DecimalChecked`, `GdaDecimalChecked`, `IntervalChecked`"
 msgstr "checked ラッパー：`BinaryChecked`、`DecimalChecked`、`GdaDecimalChecked`、`IntervalChecked`"
 
-#: manual/index.md:186
+#: manual/index.md:191
 msgid "`def`: `Sign`, `PartialOrder`, the `Floating` trait, `is_finite`, `is_infinite`, `is_nan`, `is_zero`, and the re-exported `RoundingMode`, `ArithmeticContext` and `ArithmeticError` of `Luna-Flow/arithmetic`"
 msgstr "`def`：`Sign`、`PartialOrder`、`Floating` トレイト、`is_finite`、`is_infinite`、`is_nan`、`is_zero`、および `Luna-Flow/arithmetic` から再エクスポートされた `RoundingMode`、`ArithmeticContext`、`ArithmeticError`"
 
-#: manual/index.md:191
+#: manual/index.md:196
 msgid "`numeric_expr`: `Expr`, `Literal`, `Operation`, `SourceSpan`, `EvalError` and `evaluate`"
 msgstr "`numeric_expr`：`Expr`、`Literal`、`Operation`、`SourceSpan`、`EvalError`、`evaluate`"
 
-#: manual/index.md:194
+#: manual/index.md:199
 msgid "Where to read next"
 msgstr "次に読むもの"
 
-#: manual/index.md:196
+#: manual/index.md:201
 msgid "**New to the library.** Read [getting started](getting_started.md), then the tutorial of the package you chose, for example the [`binary` tutorial](tutorial/binary.md) or the [`decimal` tutorial](tutorial/decimal.md). Keep [numeric semantics](numeric_semantics.md) open for the vocabulary."
 msgstr "**ライブラリを初めて使う場合。** [はじめに](getting_started.md)を読み、次に選んだパッケージのチュートリアル、たとえば [`binary` チュートリアル](tutorial/binary.md)や [`decimal` チュートリアル](tutorial/decimal.md)を読んでください。用語については[数値意味論](numeric_semantics.md)を手元に開いておいてください。"
 
-#: manual/index.md:201
+#: manual/index.md:206
 msgid "**Using it in an application or library.** Read [numeric semantics](numeric_semantics.md) once, then work from the API pages of your packages. Before you rely on a standard behaviour, check the matching conformance page; for pipelines, read the tutorial of the checked wrapper."
 msgstr "**アプリケーションやライブラリで使う場合。** [数値意味論](numeric_semantics.md)を一度読み、その後は使用するパッケージの API ページを参照して作業してください。標準の振る舞いに依拠する前に、対応する適合性ページを確認してください。パイプラインについては、checked ラッパーのチュートリアルを読んでください。"
 
-#: manual/index.md:206
+#: manual/index.md:211
 msgid "**Contributing.** Read [architecture](architecture.md), [verification](tools/verification.md) and the [repository conventions](conventions.md), then the design page of the package you change. Changes to an optimized path also need the [performance audit](performance_audit.md) and the package's performance page."
 msgstr "**コントリビュートする場合。** [アーキテクチャ](architecture.md)、[検証](tools/verification.md)、[リポジトリの規約](conventions.md)を読み、次に変更するパッケージの設計ページを読んでください。最適化された経路を変更する場合は、[性能監査](performance_audit.md)とそのパッケージの性能ページも必要です。"
 
-#: manual/index.md:213
+#: manual/index.md:218
 msgid "Evidence snapshot"
 msgstr "証拠の概要"
 
-#: manual/index.md:215
+#: manual/index.md:220
 msgid "The pinned GDA `official` corpus passes **64,986/64,986 legal executable scalar rows**, and `official0` passes 16,124/16,124. The 141 `#` placeholder or non-scalar rows are diagnostic exclusions."
 msgstr "固定された GDA の `official` コーパスは **64,986/64,986 件の正当な実行可能スカラー行** をパスし、`official0` は 16,124/16,124 件をパスします。残る 141 件の `#` プレースホルダ行または非スカラー行は診断上の除外対象です。"
 
-#: manual/index.md:218
+#: manual/index.md:223
 msgid "The binary TestFloat level-1 matrix passes 254,227,872 vectors across binary16/32/64/128, including fused multiply-add, remainder, round to integral, integer conversions and the comparison predicates, plus pinned MPFR square-root and elementary-function witnesses."
 msgstr "二進の TestFloat レベル 1 マトリクスは、binary16/32/64/128 にわたる 254,227,872 個のベクタをパスします。これには融合積和、剰余、整数値への丸め、整数変換、比較述語が含まれ、さらに固定された MPFR の平方根および初等関数の証拠データもパスします。"
 
-#: manual/index.md:222
+#: manual/index.md:227
 msgid "The strict ITF1788 aggregate passes 6,632/6,632 selected interval cases."
 msgstr "strict ITF1788 の集計は、選択された区間ケース 6,632/6,632 件に合格します。"
 
-#: manual/index.md:223
+#: manual/index.md:228
 msgid "The IEEE decimal gate covers decimal32/64/128 DPD and BID encodings, flags and arithmetic on four targets."
 msgstr "IEEE 十進のゲートは、四つのターゲット上で decimal32/64/128 の DPD および BID エンコーディング、フラグ、算術をカバーします。"
 
-#: manual/index.md:226
+#: manual/index.md:231
 msgid "These finite results do not imply support for every operation, every future corpus revision or every real input. Read the conformance page of a package before turning a result into a compatibility claim."
 msgstr "これらの有限の結果は、あらゆる演算、将来のあらゆるコーパス改訂、あらゆる実数入力に対するサポートを意味するものではありません。結果を互換性の主張とする前に、そのパッケージの適合性ページを読んでください。"
 
-#: manual/index.md:230
+#: manual/index.md:235
 msgid "Validation"
 msgstr "検証"
 
-#: manual/index.md:232
+#: manual/index.md:237
 msgid "Recommended checks before a release, from the repository root:"
 msgstr "リリース前に、リポジトリのルートから実行することを推奨するチェック："
 
-#: manual/index.md:242
+#: manual/index.md:247
 msgid "[Verification](tools/verification.md) explains each gate and how to reproduce a published result."
 msgstr "[検証](tools/verification.md)では、各ゲートと、公開された結果を再現する方法を説明しています。"
 
-#: manual/index.md:245
+#: manual/index.md:250
 msgid "`pkg.generated.mbti` defines what is public, and source and tests define behaviour; if a page and the generated interface disagree, the interface wins."
 msgstr "何が公開されているかは `pkg.generated.mbti` が定義し、振る舞いはソースとテストが定義します。ページと生成されたインターフェースが食い違う場合は、インターフェースが優先されます。"
 
