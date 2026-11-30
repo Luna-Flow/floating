@@ -143,7 +143,9 @@ fn binary_ctx_add_coeff(
   _right : Binary,
   _flip : Bool,
   _context : BinaryContext,
+  far~ : Bool = false,
 ) -> (Binary, BinaryFlags)? {
+  ignore(far)
   None
 }
 
