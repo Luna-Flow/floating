@@ -433,15 +433,15 @@
    "id": "decimal-S08",
    "family": "rounding: square root midpoint",
    "file": "library/src/decimal/arithmetic_ctx.mbt",
-   "site": "          dec_coeff_multiply_by_unit_repr(radicand, 4),",
-   "replacement": "          dec_coeff_multiply_by_unit_repr(radicand, 3),",
-   "obligation": "the rounding position of a root is decided by comparing 4 n with (2 s + 1)^2, the exact midpoint test",
+   "site": "      } else if dec_coeff_compare_repr(remainder, root) > 0 {",
+   "replacement": "      } else if dec_coeff_compare_repr(remainder, root) >= 0 {",
+   "obligation": "the rounding position of a root is decided by the sign of 4 n - (2 s + 1)^2 = 4 (remainder - s) - 1, that is remainder > s, the exact midpoint test",
    "obligation_kind": "rounding",
    "expected_tests": [
     "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
-    "library/src/decimal/sqrt_tininess_wbtest.mbt"
+    "library/src/decimal/sqrt_route_wbtest.mbt"
    ],
-   "validity": "a radicand between the squares of s + 1/2 - and s + 1/2 + in half-up, half-down and half-even",
+   "validity": "a radicand with remainder equal to the root (below the midpoint) and remainder root + 1 (above it): half-up, half-down and half-even round them differently",
    "source": "review 901 (D7): `AboveRoot` decision mutants"
   },
   {
