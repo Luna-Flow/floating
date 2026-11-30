@@ -11,7 +11,7 @@ The comparison rule (one rule for every tool):
 
 - A file of `MOONBIT_SUFFIXES` is compared with `normalised`. `moon fmt` rewraps the long tuples
   of a generated table, adds or drops trailing commas and re-indents; nothing else changes. So
-  `normalised` ignores whitespace and trailing commas inside brackets, keeps a word break where
+  `normalised` ignores whitespace and trailing commas before `)` and `]`, keeps a word break where
   two names or numbers would otherwise fuse, keeps every string literal and every `//` or `#|` line
   verbatim, and keeps whether a gap outside any bracket holds a line break. A changed digit, a
   moved comma, a changed string or a joined line outside a bracket is a difference.
@@ -46,6 +46,8 @@ WRITE_FLAG = "--write"
 MOONBIT_SUFFIXES = frozenset({".mbt"})
 OPENERS = "([{"
 CLOSERS = ")]}"
+# `moon fmt` adds a trailing comma before `)` and `]`; no committed table has one before `}`.
+TRAILING_COMMA_CLOSERS = ")]"
 
 
 def _is_word(char: str) -> bool:
@@ -69,7 +71,7 @@ def _comma_before_closer(text: str, index: int) -> bool:
     look = index + 1
     while look < len(text) and text[look].isspace():
         look += 1
-    return look < len(text) and text[look] in CLOSERS
+    return look < len(text) and text[look] in TRAILING_COMMA_CLOSERS
 
 
 def normalised(text: str) -> str:

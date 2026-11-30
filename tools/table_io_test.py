@@ -56,7 +56,8 @@ class NormalisedTest(unittest.TestCase):
     def test_whitespace_and_trailing_commas_inside_brackets_go(self) -> None:
         self.assertEqual(table_io.normalised("(1, 2,\n)"), "(1,2)")
         self.assertEqual(table_io.normalised("[\n  1,\n  2,\n]"), "[1,2]")
-        self.assertEqual(table_io.normalised("{ a: 1, }"), "{a:1}")
+        self.assertEqual(table_io.normalised("{ a: 1 }"), "{a:1}")
+        self.assertEqual(table_io.normalised("{ a: 1, }"), "{a:1,}")  # no table has a comma before `}`: a difference
 
     def test_rewrapped_table_is_the_same_table(self) -> None:
         self.assertEqual(table_io.normalised(TABLE), table_io.normalised(REWRAPPED))
@@ -141,18 +142,20 @@ class PerturbationTest(unittest.TestCase):
         self.assertNotEqual(table_io.normalised(a), table_io.normalised(b))
 
     def test_the_new_rule_accepts_what_the_weaker_old_rules_rejected(self) -> None:
-        # `,}` is a trailing comma for the new rule; four of the old rules kept it
-        a, b = "{ x: 1, }", "{ x: 1 }"
-        self.assertEqual(table_io.normalised(a), table_io.normalised(b))
-        for name in ("join_split", "re_sub", "paren_only", "no_comma"):
-            self.assertNotEqual(OLD_RULES[name](a), OLD_RULES[name](b), name)
-        # `,]` and `,)`: the comma-free and the paren-only rules kept `,]`
+        # `,]` before a closing bracket: the comma-free and the paren-only rules kept it
         a, b = "[1, 2,]", "[1, 2]"
         self.assertEqual(table_io.normalised(a), table_io.normalised(b))
         self.assertNotEqual(old_no_comma(a), old_no_comma(b))
         self.assertNotEqual(old_paren_only(a), old_paren_only(b))
         a, b = "(1, 2,)", "(1, 2)"
         self.assertNotEqual(old_no_comma(a), old_no_comma(b))
+
+    def test_a_comma_before_a_brace_is_still_a_difference(self) -> None:
+        a, b = "{ x: 1, }", "{ x: 1 }"
+        for name, rule in OLD_RULES.items():
+            if name != "all_closers":
+                self.assertNotEqual(rule(a), rule(b), name)
+        self.assertNotEqual(table_io.normalised(a), table_io.normalised(b))
 
 
 class SameTextTest(unittest.TestCase):
