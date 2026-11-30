@@ -1705,7 +1705,7 @@ msgstr "`just gate decimal` は native、Wasm、Wasm-GC、JavaScript で実行�
 #: manual/floating/design/def.md:318
 #: manual/floating/design/internal.md:212
 #: manual/floating/design/interval.md:1188
-#: manual/floating/design/interval_checked.md:166
+#: manual/floating/design/interval_checked.md:172
 msgid "Boundaries"
 msgstr "境界"
 
@@ -1723,7 +1723,7 @@ msgstr "マトリクスは現在のブランチで合格し、そのブランチ
 
 #: manual/conformance/decimal.md:230
 #: manual/conformance/decimal_gda.md:314
-#: manual/conformance/interval.md:233
+#: manual/conformance/interval.md:234
 #: manual/performance/decimal.md:40
 #: manual/performance/decimal_gda.md:35
 #: manual/performance/interval.md:26
@@ -3412,7 +3412,7 @@ msgstr "最緊"
 #: manual/conformance/interval.md:152
 #: manual/conformance/interval.md:153
 #: manual/conformance/interval.md:155
-#: manual/conformance/interval.md:156
+#: manual/conformance/interval.md:157
 msgid "all inputs"
 msgstr "すべての入力"
 
@@ -3437,152 +3437,164 @@ msgid "ITF1788 sets"
 msgstr "ITF1788 sets"
 
 #: manual/conformance/interval.md:156
+msgid "valid, no tightest claim"
+msgstr "有効。最緊とは主張しない"
+
+#: manual/conformance/interval.md:156
+msgid "all inputs; binary powering by interval products treats the factors as independent and rounds every product outward, so the result is wider than `pown` for a base containing 0 and, from some exponent on, for a sign-definite base (12.10.2 requires valid for pown-class operations)"
+msgstr "すべての入力。区間の積による二進べき乗は因子を独立なものとして扱い、各積を再び外向きに丸めるため、0 を含む底では、また指数が十分大きければ符号の定まった底でも、結果は `pown` より広くなります（12.10.2 は pown 系の演算に有効であることを要求します）"
+
+#: manual/conformance/interval.md:156
+msgid "design; package tests"
+msgstr "設計。パッケージ内のテスト"
+
+#: manual/conformance/interval.md:157
 msgid "as 12.12.5 requires"
 msgstr "12.12.5 の要求どおり"
 
-#: manual/conformance/interval.md:156
+#: manual/conformance/interval.md:157
 msgid "ITF1788 cancellation (242)"
 msgstr "ITF1788 cancellation（242）"
 
-#: manual/conformance/interval.md:157
 #: manual/conformance/interval.md:158
 #: manual/conformance/interval.md:159
+#: manual/conformance/interval.md:160
 msgid "tightest when the evaluation of a bound is certified; valid otherwise"
 msgstr "端の評価が認証されれば最緊、そうでなければ有効"
 
-#: manual/conformance/interval.md:157
+#: manual/conformance/interval.md:158
 msgid "certified unless the trigonometric reduction of a bound needs more than 8,000,000 working bits (`p` plus the adjusted exponent of the bound plus 96) or the refinement limit of 12 work precisions runs out; then `sin` and `cos` give [−1, 1], `tan` Entire, `atan` [−π/2, π/2], `atan2` [−π, π], `pow` [0, +∞), and the `try_*` forms report the failure"
 msgstr "端の三角関数の引数還元に 8,000,000 作業ビットを超えて必要となる（`p` に端の調整指数と 96 を加えた値）か、12 段階の作業精度の精密化の上限を使い果たさない限り認証されます。そうでない場合、`sin`/`cos` は [−1, 1]、`tan` は Entire、`atan` は [−π/2, π/2]、`atan2` は [−π, π]、`pow` は [0, +∞) を返し、`try_*` 形式は失敗を報告します"
 
-#: manual/conformance/interval.md:157
+#: manual/conformance/interval.md:158
 msgid "design; ITF1788 trigonometric (176), `atan2` (375), general power (1,428), inverse trigonometric (61)"
 msgstr "設計。ITF1788 trigonometric（176）、`atan2`（375）、general power（1,428）、inverse trigonometric（61）"
 
-#: manual/conformance/interval.md:158
+#: manual/conformance/interval.md:159
 msgid "certified unless the work limit of the `binary` kernel runs out; then `exp`, `exp2`, `exp10` give [0, +∞), the logarithms Entire, `asin` [−π/2, π/2], `acos` [0, π], and the `try_*` forms report the failure"
 msgstr "`binary` カーネルの作業上限を使い果たさない限り認証されます。そうでない場合、`exp`、`exp2`、`exp10` は [0, +∞)、対数関数は Entire、`asin` は [−π/2, π/2]、`acos` は [0, π] を返し、`try_*` 形式は失敗を報告します"
 
-#: manual/conformance/interval.md:158
+#: manual/conformance/interval.md:159
 msgid "design; ITF1788 exponential and logarithmic (131), inverse trigonometric (61)"
 msgstr "設計。ITF1788 の exponential と logarithmic（131）、inverse trigonometric（61）"
 
-#: manual/conformance/interval.md:159
+#: manual/conformance/interval.md:160
 msgid "certified unless the work limit of the `binary` kernel runs out; then `sinh`, `asinh`, `atanh` give Entire, `tanh` [−1, 1], `cosh` [1, +∞), `acosh` [0, +∞), and the `try_*` forms report the failure"
 msgstr "`binary` カーネルの作業上限を使い果たさない限り認証されます。そうでない場合、`sinh`、`asinh`、`atanh` は Entire、`tanh` は [−1, 1]、`cosh` は [1, +∞)、`acosh` は [0, +∞) を返し、`try_*` 形式は失敗を報告します"
 
-#: manual/conformance/interval.md:159
+#: manual/conformance/interval.md:160
 msgid "design; ITF1788 hyperbolic (107)"
 msgstr "設計。ITF1788 hyperbolic（107）"
 
-#: manual/conformance/interval.md:160
 #: manual/conformance/interval.md:161
+#: manual/conformance/interval.md:162
 msgid "tightest when certified; valid otherwise"
 msgstr "認証されれば最緊、そうでなければ有効"
 
-#: manual/conformance/interval.md:160
+#: manual/conformance/interval.md:161
 msgid "as for the certified functions above; `expm1` falls back to [−1, +∞), `log1p` to Entire"
 msgstr "上記の認証される関数と同様です。`expm1` は [−1, +∞)、`log1p` は Entire にフォールバックします"
 
-#: manual/conformance/interval.md:160
+#: manual/conformance/interval.md:161
 msgid "design; package tests only, no ITF1788 cases"
 msgstr "設計。パッケージ内テストのみで ITF1788 のケースはありません"
 
-#: manual/conformance/interval.md:161
+#: manual/conformance/interval.md:162
 msgid "as for the certified functions above; the fallback is [0, +∞) for an even degree and Entire for an odd one"
 msgstr "上記の認証される関数と同様です。フォールバックは偶数次では [0, +∞)、奇数次では Entire です"
 
-#: manual/conformance/interval.md:161
+#: manual/conformance/interval.md:162
 msgid "design; package tests only"
 msgstr "設計。パッケージ内のテストのみ"
 
-#: manual/conformance/interval.md:163
+#: manual/conformance/interval.md:164
 msgid "Corpus values wider than the exact result"
 msgstr "厳密な結果より広いコーパスの値"
 
-#: manual/conformance/interval.md:165
+#: manual/conformance/interval.md:166
 msgid "IEEE 1788-2015 12.12.4 asks the reverse-mode operations for an enclosure of the Level 1 value, not for the tightest one (the tightest-or-accurate requirement of 12.10 is stated for the forward operations). Six statements of `libieeep1788_tests_rev.itl`, and their six decorated copies in the `_dec_` test cases, expect a value that is valid but one or two units wider than the exact hull in binary64."
 msgstr "IEEE 1788-2015 12.12.4 は、逆方向モードの演算に Level 1 の値の包含を求めており、最緊のものを求めてはいません（12.10 の最緊または accurate という要件は、前進演算に対して述べられています）。`libieeep1788_tests_rev.itl` の 6 つの文と、`_dec_` テストケース内のそれらに対応する装飾付きの 6 つの複製は、binary64 での厳密な hull よりも 1 単位または 2 単位広い、有効な値を期待します。"
 
-#: manual/conformance/interval.md:172
+#: manual/conformance/interval.md:173
 msgid "`interval` returns the exact hull, so the gate does not hold those cases to the corpus value. `testdata/interval/interpreter_refinements.json` records, for each, the corpus value and the exact hull, and the gate requires the result to equal the exact hull, which must lie inside the corpus value. The gate summary reports these cases on a line of their own; every other case keeps exact equality with the corpus."
 msgstr "`interval` は厳密な hull を返すため、ゲートはこれらのケースをコーパスの値に一致させません。`testdata/interval/interpreter_refinements.json` はそれぞれについてコーパスの値と厳密な hull を記録し、ゲートは結果が厳密な hull と等しいことを要求します。その厳密な hull はコーパスの値の内側になければなりません。ゲートのサマリはこれらのケースを専用の 1 行で報告し、それ以外のすべてのケースはコーパスとの厳密な一致を保ちます。"
 
-#: manual/conformance/interval.md:179
+#: manual/conformance/interval.md:180
 msgid "The exact hulls are computed by `tools/itl_trig_reverse_oracle.py`, which evaluates `asin`, `acos`, `atan` and $\\pi$ with Python's `decimal` and shares no code with `interval`; it also confirms that the other 124 trigonometric reverse statements equal the exact hull."
 msgstr "厳密な hull は `tools/itl_trig_reverse_oracle.py` が計算します。これは Python の `decimal` で `asin`、`acos`、`atan`、$\\pi$ を評価し、`interval` とコードを共有しません。また、残りの 124 個の三角関数の逆方向の文が厳密な hull と等しいことも確認します。"
 
-#: manual/conformance/interval.md:184
+#: manual/conformance/interval.md:185
 msgid "Statement"
 msgstr "文"
 
-#: manual/conformance/interval.md:184
+#: manual/conformance/interval.md:185
 msgid "Corpus value"
 msgstr "コーパスの値"
 
-#: manual/conformance/interval.md:184
+#: manual/conformance/interval.md:185
 msgid "Exact hull"
 msgstr "厳密な包"
 
-#: manual/conformance/interval.md:184
+#: manual/conformance/interval.md:185
 msgid "Corpus excess"
 msgstr "コーパスの超過分"
 
-#: manual/conformance/interval.md:186
 #: manual/conformance/interval.md:187
 #: manual/conformance/interval.md:188
+#: manual/conformance/interval.md:189
 msgid "upper bound, 1 unit"
 msgstr "上端、1 単位"
 
-#: manual/conformance/interval.md:187
+#: manual/conformance/interval.md:188
 msgid "`cosRevBin [-1, -1] [3.14, 3.15]` (the point $\\pi$)"
 msgstr "`cosRevBin [-1, -1] [3.14, 3.15]`（点 $\\pi$）"
 
-#: manual/conformance/interval.md:189
-#: manual/conformance/interval.md:191
+#: manual/conformance/interval.md:190
+#: manual/conformance/interval.md:192
 msgid "lower bound, 1 unit"
 msgstr "下端、1 単位"
 
-#: manual/conformance/interval.md:190
+#: manual/conformance/interval.md:191
 msgid "lower bound, 2 units"
 msgstr "下端、2 単位"
 
-#: manual/conformance/interval.md:193
+#: manual/conformance/interval.md:194
 msgid "Whether to report the six values to the corpus's authors is left to the maintainer."
 msgstr "この 6 個の値をコーパスの作者に報告するかどうかは、メンテナーの判断に委ねます。"
 
-#: manual/conformance/interval.md:196
+#: manual/conformance/interval.md:197
 msgid "Semantic oracle"
 msgstr "意味論オラクル"
 
-#: manual/conformance/interval.md:198
+#: manual/conformance/interval.md:199
 msgid "Expected results are compared by set meaning: containment of the bounds, set relations, boolean relations, overlap states, numeric observations, and decorations each use their own comparator. A conservative interval may be valid when the contract permits widening; an enclosure that excludes an exact result is never valid."
 msgstr "期待される結果は集合としての意味で比較します。端の包含、集合関係、ブール関係、重なりの状態、数値観察、装飾は、それぞれ専用の比較器を使います。契約が拡大を許す場合は、保守的な区間も有効でありえます。厳密な結果を除外する包含は、決して有効ではありません。"
 
-#: manual/conformance/interval.md:204
+#: manual/conformance/interval.md:205
 msgid "Supported phases"
 msgstr "対応フェーズ"
 
-#: manual/conformance/interval.md:206
+#: manual/conformance/interval.md:207
 msgid "The strict run covers sets, relations, observations, cancellation, add, subtract, multiply, divide, elementary core, exponential and logarithmic functions, general power, trigonometric functions, `atan2`, hyperbolic functions, inverse trigonometric functions, FMA, integer power, extrema, the integer functions, reverse multiplication (`mulRev`, `mulRevTen`, `mulRevToPair`), the algebraic reverse functions (`sqrRev`, `absRev`, `pownRev`, `coshRev`), the trigonometric reverse functions (`sinRev`, `cosRev`, `tanRev`), and `powRev1` and `powRev2`. The generated `atan2Rev1` and `atan2Rev2` cases are a phase of their own and are not part of the ITF1788 count. Phase operation sets are disjoint, so a row is never counted twice."
 msgstr "strict の実行は、集合、関係、観察、打ち消し、加算、減算、乗算、除算、初等関数コア、指数関数と対数関数、一般べき、三角関数、`atan2`、双曲線関数、逆三角関数、FMA、整数べき、極値、整数関数、逆乗算（`mulRev`、`mulRevTen`、`mulRevToPair`）、代数的な逆関数（`sqrRev`、`absRev`、`pownRev`、`coshRev`）、三角関数の逆関数（`sinRev`、`cosRev`、`tanRev`）、`powRev1` と `powRev2` を網羅します。生成された `atan2Rev1` と `atan2Rev2` のケースは別のフェーズで、ITF1788 の合計には含みません。フェーズごとの演算集合は互いに素なので、同じ行が二重に数えられることはありません。"
 
-#: manual/conformance/interval.md:217
+#: manual/conformance/interval.md:218
 msgid "Decorations and fallbacks"
 msgstr "装飾とフォールバック"
 
-#: manual/conformance/interval.md:219
+#: manual/conformance/interval.md:220
 msgid "Empty, Entire, and decorated NaI are separate states. Elementary kernels use directed dyadic certificates. When range reduction cannot be certified, `sin` and `cos` return `[-1,1]` and `tan` returns Entire; that preserves inclusion but does not promise tightness. A passing gate does not cover inputs outside the corpus."
 msgstr "Empty、Entire、装飾付きの NaI は別の状態です。初等関数のカーネルは方向付きの二進有理数の証明を使います。範囲還元を認証できない場合、`sin` と `cos` は `[-1,1]`、`tan` は Entire を返します。これは包含を保ちますが、緊密性は約束しません。ゲートを通過しても、コーパス外の入力は対象になりません。"
 
-#: manual/conformance/interval.md:225
+#: manual/conformance/interval.md:226
 msgid "Exclusions"
 msgstr "対象外"
 
-#: manual/conformance/interval.md:227
+#: manual/conformance/interval.md:228
 msgid "Reverse interval operations other than `mulRev`, `mulRevToPair`, `sqrRev`, `absRev`, `pownRev`, `coshRev`, `sinRev`, `cosRev`, `tanRev`, `powRev1`, `powRev2`, `atan2Rev1` and `atan2Rev2`, every decoration rule outside the selected phases, arbitrary bound formats, and upstream revisions not fixed by hash remain outside the claim."
 msgstr "`mulRev`、`mulRevToPair`、`sqrRev`、`absRev`、`pownRev`、`coshRev`、`sinRev`、`cosRev`、`tanRev`、`powRev1`、`powRev2`、`atan2Rev1`、`atan2Rev2` 以外の逆方向の区間演算、選択したフェーズ外のすべての装飾規則、任意の端の形式、ハッシュで固定されていない上流のリビジョンは、主張の範囲外です。"
 
-#: manual/conformance/interval.md:241
+#: manual/conformance/interval.md:242
 msgid "See [the interval data guide](../../../testdata/interval/README.md) for provenance, phase counts, strict-mode behavior, and failure triage."
 msgstr "provenance、phase count、strict mode、failure triage は[interval data guide](../../../testdata/interval/README.md)を参照してください。"
 
@@ -4124,7 +4136,7 @@ msgstr "各候補について、当該ケースとデータセットの有効な
 #: manual/floating/api/internal.md:506
 #: manual/floating/api/internal/binary_kernel.md:82
 #: manual/floating/api/internal/decimal_kernel.md:91
-#: manual/floating/api/interval.md:2256
+#: manual/floating/api/interval.md:2261
 #: manual/floating/api/interval_checked.md:531
 msgid "Complete public interface"
 msgstr "公開インターフェース全体"
@@ -5317,7 +5329,7 @@ msgstr "`equal` はシャード、厳格フラグ、フィルタのテキスト�
 #: manual/floating/api/internal.md:508
 #: manual/floating/api/internal/binary_kernel.md:84
 #: manual/floating/api/internal/decimal_kernel.md:93
-#: manual/floating/api/interval.md:2258
+#: manual/floating/api/interval.md:2263
 msgid "This snapshot is the generated `pkg.generated.mbti` of the package. It is the authority when prose and interface disagree."
 msgstr "このスナップショットは、パッケージの生成された `pkg.generated.mbti` です。説明文とインターフェースが食い違う場合は、こちらが正となります。"
 
@@ -6886,7 +6898,7 @@ msgstr "`environment` は各実行についてターゲット、プロファイ�
 #: manual/floating/design/internal.md:139
 #: manual/floating/design/internal/decimal_kernel.md:301
 #: manual/floating/design/interval.md:1110
-#: manual/floating/design/interval_checked.md:138
+#: manual/floating/design/interval_checked.md:144
 msgid "Correctness and invariants"
 msgstr "正しさと不変条件"
 
@@ -6940,7 +6952,7 @@ msgstr "**スケール不変性。** すべてのサンプルに定数 $\\lambda
 #: manual/floating/design/def.md:306
 #: manual/floating/design/internal.md:200
 #: manual/floating/design/interval.md:1169
-#: manual/floating/design/interval_checked.md:153
+#: manual/floating/design/interval_checked.md:159
 msgid "Alternatives rejected"
 msgstr "却下した代替案"
 
@@ -20517,8 +20529,8 @@ msgid "`Interval` implements `DivChecked`, `PowNatChecked` and `PowIntChecked`; 
 msgstr "`Interval` は `DivChecked`、`PowNatChecked`、`PowIntChecked` を実装し、それらのメソッドは昇格されています。"
 
 #: manual/floating/api/interval.md:2232
-msgid "Only `ctx.precision` is used: the operands are re-rounded to it with `with_precision`, the operation is applied, and the result is re-rounded outward (see [`Interval::with_precision`](#intervalwith_precision)). At the operands' own precision the result is that of the plain operation; at a lower precision it can be wider. They always return `Ok`. `div_checked` follows the division rules above (a divisor containing 0 gives an unbounded result, not an error). `pow_int_checked` uses `pown`. `pow_nat_checked` uses binary powering by repeated interval multiplication, which treats the factors as independent: for an argument containing 0 its result is wider than `pown`. An Empty base gives Empty for every exponent, including 0, as `pown` does."
-msgstr "使われるのは `ctx.precision` だけです。オペランドは `with_precision` でその精度に丸め直され、演算が適用され、結果が外向きに丸め直されます（[`Interval::with_precision`](#intervalwith_precision) を参照）。オペランド自身の精度では結果は通常の演算と同じで、より低い精度では広くなることがあります。常に `Ok` を返します。`div_checked` は上記の除算規則に従います（0 を含む除数はエラーではなく非有界な結果を与えます）。`pow_int_checked` は `pown` を用います。`pow_nat_checked` は区間の乗算の繰り返しによる二進べき乗を用い、因子を独立なものとして扱うため、0 を含む引数に対しては結果が `pown` より広くなります。`pown` と同様に、Empty の底は指数 0 を含むすべての指数で Empty を与えます。"
+msgid "Only `ctx.precision` is used: the operands are re-rounded to it with `with_precision`, the operation is applied, and the result is re-rounded outward (see [`Interval::with_precision`](#intervalwith_precision)). At the operands' own precision the result is that of the plain operation; at a lower precision it can be wider. They always return `Ok`. `div_checked` follows the division rules above (a divisor containing 0 gives an unbounded result, not an error). `pow_int_checked` uses `pown`. `pow_nat_checked` uses binary powering by repeated interval multiplication, which treats the factors as independent and rounds each product outward again. Its result is wider than `pown` for an argument containing 0 (an even exponent gives `[-1, 1]` for `[-1, 1]`, where `pown` gives `[0, 1]`) and also for a sign-definite base once the exponent is large enough: at `p = 53` `[1.1, 1.3]` from the exponent 4, at `p = 24` `[3, 3]` and `[-3, -2]` from the exponent 17. It is valid, not tightest, in the sense of IEEE 1788-2015 12.10.2. An Empty base gives Empty for every exponent, including 0, as `pown` does."
+msgstr "使われるのは `ctx.precision` だけです。オペランドは `with_precision` でその精度に丸め直され、演算が適用され、結果が外向きに丸め直されます（[`Interval::with_precision`](#intervalwith_precision) を参照）。オペランド自身の精度では結果は通常の演算と同じで、より低い精度では広くなることがあります。常に `Ok` を返します。`div_checked` は上記の除算規則に従います（0 を含む除数はエラーではなく非有界な結果を与えます）。`pow_int_checked` は `pown` を用います。`pow_nat_checked` は区間の乗算の繰り返しによる二進べき乗を用い、因子を独立なものとして扱い、各積を再び外向きに丸めます。0 を含む引数に対しては結果が `pown` より広くなり（`[-1, 1]` の偶数べきは `[-1, 1]` で、`pown` は `[0, 1]` です）、指数が十分大きければ符号の定まった底でも広くなります。`p = 53` では `[1.1, 1.3]` が指数 4 から、`p = 24` では `[3, 3]` と `[-3, -2]` が指数 17 からです。IEEE 1788-2015 12.10.2 の意味で有効ですが、最緊ではありません。`pown` と同様に、Empty の底は指数 0 を含むすべての指数で Empty を与えます。"
 
 #: manual/floating/api/interval_checked.md:1
 msgid "interval_checked API"
@@ -26738,74 +26750,74 @@ msgid "Powers go through the arithmetic traits"
 msgstr "冪は算術トレイトを経由する"
 
 #: manual/floating/design/interval_checked.md:100
-msgid "`pown` calls `PowIntChecked::pow_int_checked` of Luna-Flow/arithmetic with `ArithmeticContext::new(x.precision())`. `Interval` reads only the precision from the context (rounding direction and exponent bounds have no meaning for an outward-rounded enclosure) and re-rounds the base and the result with `with_precision`, which is sound and adds nothing when they are already representable. The two traits `Interval` implements, `PowIntChecked` and `PowNatChecked`, are implemented differently, and only one of them avoids the *dependency problem* (`IntervalChecked` offers only `pown`; `PowNatChecked` is reached through `Interval::pow_nat_checked`). $X \\cdot X$ treats the two factors as independent, so for $X = [-1, 1]$ it gives $[-1, 1]$, whereas $\\{t^2 : t \\in X\\} = [0, 1]$. `pown` uses `Interval::pown`, which evaluates $t \\mapsto t^n$ on the monotone pieces of one variable $t$ and returns $[0, 1]$. `pow_nat_checked` uses binary powering, $X^{n} = X^{\\lfloor n/2 \\rfloor} \\cdot X^{\\lfloor n/2 \\rfloor} \\cdot X^{n \\bmod 2}$ evaluated with interval products, so it encloses the larger set $\\{t_1 t_2 \\cdots t_n : t_i \\in X\\}$ and returns $[-1, 1]$; both are enclosures of $\\{t^n\\}$, but only `pown` is tight. `pow_nat_checked(0)` of a non-empty interval is $\\{1\\}$, and of an empty interval is empty."
-msgstr "`pown` は、`ArithmeticContext::new(x.precision())` を用いて Luna-Flow/arithmetic の `PowIntChecked::pow_int_checked` を呼び出します。`Interval` はコンテキストから精度だけを読み取り（丸め方向と指数の上下限は外向きに丸めた包含区間には意味を持ちません）、底と結果を `with_precision` で丸め直します。これは健全であり、すでに表現可能な場合には何も加えません。`Interval` が実装する 2 つのトレイト `PowIntChecked` と `PowNatChecked` は実装が異なり、*依存性問題*を回避するのはそのうち一方だけです（`IntervalChecked` が持つのは `pown` だけで、`PowNatChecked` は `Interval::pow_nat_checked` から使います）。$X \\cdot X$ は 2 つの因子を独立なものとして扱うので、$X = [-1, 1]$ に対して $[-1, 1]$ を与えますが、$\\{t^2 : t \\in X\\} = [0, 1]$ です。`pown` は `Interval::pown` を用い、これは 1 つの変数 $t$ の単調な各部分で $t \\mapsto t^n$ を評価して $[0, 1]$ を返します。`pow_nat_checked` は二進べき乗法 $X^{n} = X^{\\lfloor n/2 \\rfloor} \\cdot X^{\\lfloor n/2 \\rfloor} \\cdot X^{n \\bmod 2}$ を区間の積で評価するので、より大きな集合 $\\{t_1 t_2 \\cdots t_n : t_i \\in X\\}$ を包含し、$[-1, 1]$ を返します。どちらも $\\{t^n\\}$ の包含区間ですが、緊密なのは `pown` だけです。空でない区間の `pow_nat_checked(0)` は $\\{1\\}$、空の区間では空です。"
+msgid "`pown` calls `PowIntChecked::pow_int_checked` of Luna-Flow/arithmetic with `ArithmeticContext::new(x.precision())`. `Interval` reads only the precision from the context (rounding direction and exponent bounds have no meaning for an outward-rounded enclosure) and re-rounds the base and the result with `with_precision`, which is sound and adds nothing when they are already representable. The two traits `Interval` implements, `PowIntChecked` and `PowNatChecked`, are implemented differently, and only one of them avoids the *dependency problem* (`IntervalChecked` offers only `pown`; `PowNatChecked` is reached through `Interval::pow_nat_checked`). $X \\cdot X$ treats the two factors as independent, so for $X = [-1, 1]$ it gives $[-1, 1]$, whereas $\\{t^2 : t \\in X\\} = [0, 1]$. `pown` uses `Interval::pown`, which evaluates $t \\mapsto t^n$ on the monotone pieces of one variable $t$ and returns $[0, 1]$. `pow_nat_checked` uses binary powering, $X^{n} = X^{\\lfloor n/2 \\rfloor} \\cdot X^{\\lfloor n/2 \\rfloor} \\cdot X^{n \\bmod 2}$ evaluated with interval products, so it encloses the larger set $\\{t_1 t_2 \\cdots t_n : t_i \\in X\\}$ and returns $[-1, 1]$; both are enclosures of $\\{t^n\\}$, but only `pown` is tight. The loss is not limited to a base containing 0: each product is rounded outward again, so a sign-definite base is also wider once $n$ is large enough (at $p = 53$ for $[1.1, 1.3]$ from $n = 4$, at $p = 24$ for $[3, 3]$ and $[-3, -2]$ from $n = 17$). An odd power of $[-1, 1]$ equals `pown`. The route is kept on purpose (#894): it is valid, which is what 12.10.2 requires, and `PowNatChecked` takes a `UInt32` exponent, also above $2^{31}-1$, which `pown` (an `Int32`) cannot take. `pow_nat_checked(0)` of a non-empty interval is $\\{1\\}$, and of an empty interval is empty."
+msgstr "`pown` は、`ArithmeticContext::new(x.precision())` を用いて Luna-Flow/arithmetic の `PowIntChecked::pow_int_checked` を呼び出します。`Interval` はコンテキストから精度だけを読み取り（丸め方向と指数の上下限は外向きに丸めた包含区間には意味を持ちません）、底と結果を `with_precision` で丸め直します。これは健全であり、すでに表現可能な場合には何も加えません。`Interval` が実装する 2 つのトレイト `PowIntChecked` と `PowNatChecked` は実装が異なり、*依存性問題*を回避するのはそのうち一方だけです（`IntervalChecked` が持つのは `pown` だけで、`PowNatChecked` は `Interval::pow_nat_checked` から使います）。$X \\cdot X$ は 2 つの因子を独立なものとして扱うので、$X = [-1, 1]$ に対して $[-1, 1]$ を与えますが、$\\{t^2 : t \\in X\\} = [0, 1]$ です。`pown` は `Interval::pown` を用い、これは 1 つの変数 $t$ の単調な各部分で $t \\mapsto t^n$ を評価して $[0, 1]$ を返します。`pow_nat_checked` は二進べき乗法 $X^{n} = X^{\\lfloor n/2 \\rfloor} \\cdot X^{\\lfloor n/2 \\rfloor} \\cdot X^{n \\bmod 2}$ を区間の積で評価するので、より大きな集合 $\\{t_1 t_2 \\cdots t_n : t_i \\in X\\}$ を包含し、$[-1, 1]$ を返します。どちらも $\\{t^n\\}$ の包含区間ですが、緊密なのは `pown` だけです。損失は 0 を含む底に限りません。各積が再び外向きに丸められるため、$n$ が十分大きければ符号の定まった底でも広くなります（$p = 53$ では $[1.1, 1.3]$ が $n = 4$ から、$p = 24$ では $[3, 3]$ と $[-3, -2]$ が $n = 17$ から）。$[-1, 1]$ の奇数べきは `pown` と等しくなります。この経路は意図して残しています（#894）。有効であることが 12.10.2 の要求であり、`PowNatChecked` は `UInt32` の指数（$2^{31}-1$ を超えるものも）を取りますが、`pown`（`Int32`）は取れません。空でない区間の `pow_nat_checked(0)` は $\\{1\\}$、空の区間では空です。"
 
-#: manual/floating/design/interval_checked.md:119
+#: manual/floating/design/interval_checked.md:125
 msgid "No decorations and no flags"
 msgstr "装飾もフラグも持たない"
 
-#: manual/floating/design/interval_checked.md:121
+#: manual/floating/design/interval_checked.md:127
 msgid "IEEE 1788 decorations (`com`, `dac`, `def`, `trv`, `ill`) record whether a function was defined and continuous on the input; `interval` provides them in its decorated type `DecoratedInterval`. The wrapper does not carry them, because a decoration is information about a successful evaluation, not a failure, and combining it with the error channel would make every `map` responsible for decoration propagation. The same holds for `IntervalFlags`. Applications that need either use `interval` directly."
 msgstr "IEEE 1788 の装飾（`com`、`dac`、`def`、`trv`、`ill`）は、関数が入力上で定義され連続であったかどうかを記録します。`interval` はこれを装飾付きの型 `DecoratedInterval` で提供しています。ラッパーがこれを保持しないのは、装飾が失敗ではなく成功した評価についての情報であり、それをエラーチャネルと組み合わせるとすべての `map` が装飾の伝播に責任を負うことになるからです。`IntervalFlags` についても同様です。どちらかを必要とするアプリケーションは `interval` を直接使います。"
 
-#: manual/floating/design/interval_checked.md:129
+#: manual/floating/design/interval_checked.md:135
 msgid "Construction precision"
 msgstr "構築時の精度"
 
-#: manual/floating/design/interval_checked.md:131
+#: manual/floating/design/interval_checked.md:137
 msgid "The constructors use the defaults of `interval` (53 bits for integers and for `Double`, 24 for `Float`, the source precision for `exact`, the larger bound precision for `from_bounds`). All constructors round outward, so the source value is always enclosed: `from_int` and `from_coefficient` convert the integer exactly and then round the singleton outward, which gives a two-point interval when the integer needs more bits than the precision."
 msgstr "コンストラクタは `interval` のデフォルトを用います（整数と `Double` は 53 ビット、`Float` は 24、`exact` はソースの精度、`from_bounds` は大きい方の境界の精度）。すべてのコンストラクタは外向きに丸めるので、ソースの値は常に包含されます。`from_int` と `from_coefficient` は整数を厳密に変換してから単集合を外向きに丸めます。整数が精度より多くのビットを必要とする場合、これは 2 点の区間になります。"
 
-#: manual/floating/design/interval_checked.md:140
+#: manual/floating/design/interval_checked.md:146
 msgid "**Soundness.** If every leaf of an expression is a success enclosing the intended real input, and the expression evaluates to $\\mathrm{Ok}(Y)$, then $Y$ encloses the range of the real formula over the inputs. This is the composition argument above together with the fact that the wrapper applies exactly the `interval` operations on successes."
 msgstr "**健全性。** 式のすべての葉が意図した実数入力を包含する成功値であり、式が $\\mathrm{Ok}(Y)$ に評価されるならば、$Y$ は入力上の実数の式の値域を包含します。これは上記の合成の議論と、ラッパーが成功値に対して `interval` の演算をそのまま適用するという事実から従います。"
 
-#: manual/floating/design/interval_checked.md:145
+#: manual/floating/design/interval_checked.md:151
 msgid "**Error determinism.** If the expression evaluates to $\\mathrm{Err}(e)$, then $e$ is the error of the first originating node in post-order."
 msgstr "**エラーの決定性。** 式が $\\mathrm{Err}(e)$ に評価されるならば、$e$ は後行順で最初にエラーを生じたノードのエラーです。"
 
-#: manual/floating/design/interval_checked.md:147
+#: manual/floating/design/interval_checked.md:153
 msgid "**No hidden recovery.** No method turns an error into a value, and `map` never turns a value into an error ($\\texttt{map} = \\mathbin{>\\!\\!>\\!\\!=} \\circ\\, (\\eta \\circ -)$)."
 msgstr "**隠れた復帰はない。** エラーを値に変えるメソッドは存在せず、`map` が値をエラーに変えることもありません（$\\texttt{map} = \\mathbin{>\\!\\!>\\!\\!=} \\circ\\, (\\eta \\circ -)$）。"
 
-#: manual/floating/design/interval_checked.md:150
+#: manual/floating/design/interval_checked.md:156
 msgid "**Cost.** Each wrapper step adds $O(1)$ work to the interval operation it delegates to."
 msgstr "**コスト。** ラッパーの各ステップは、委譲先の区間演算に $O(1)$ の作業を加えるだけです。"
 
-#: manual/floating/design/interval_checked.md:155
+#: manual/floating/design/interval_checked.md:161
 msgid "**Empty results as errors.** Breaks set-based semantics and would report an error for $\\ln([-1, 1])$ where a sound enclosure exists."
 msgstr "**空の結果をエラーとすること。** 集合ベースの意味論を破り、健全な包含区間が存在する $\\ln([-1, 1])$ に対してエラーを報告することになります。"
 
-#: manual/floating/design/interval_checked.md:157
+#: manual/floating/design/interval_checked.md:163
 msgid "**Carrying decorations in the wrapper.** Would duplicate the decorated API of `interval` with a second propagation rule."
 msgstr "**ラッパーに装飾を持たせること。** `interval` の装飾付き API を、2 つ目の伝播規則とともに重複させることになります。"
 
-#: manual/floating/design/interval_checked.md:159
+#: manual/floating/design/interval_checked.md:165
 msgid "**Context variants (`exp_ctx`, …).** Enclosures are outward-rounded at the interval's precision; changing precision is done explicitly with `with_precision`, which always rounds outward (but may widen by one ulp per side)."
 msgstr "**コンテキスト付きの変種（`exp_ctx`、…）。** 包含区間は区間の精度で外向きに丸められます。精度の変更は `with_precision` で明示的に行い、これは常に外向きに丸めます（ただし片側あたり 1 ulp 広がることがあります）。"
 
-#: manual/floating/design/interval_checked.md:163
+#: manual/floating/design/interval_checked.md:169
 msgid "**Accumulating errors.** As for the binary wrapper, there is no combining operation on `ArithmeticError`."
 msgstr "**エラーの蓄積。** 2 進のラッパーと同様に、`ArithmeticError` を結合する演算は存在しません。"
 
-#: manual/floating/design/interval_checked.md:168
+#: manual/floating/design/interval_checked.md:174
 msgid "No interval algorithm of its own; every enclosure comes from `interval`."
 msgstr "独自の区間アルゴリズムは持たず、すべての包含区間は `interval` に由来します。"
 
-#: manual/floating/design/interval_checked.md:169
+#: manual/floating/design/interval_checked.md:175
 msgid "No decorations, `IntervalFlags`, interval contexts or interchange formats."
 msgstr "装飾、`IntervalFlags`、区間コンテキスト、交換形式は扱いません。"
 
-#: manual/floating/design/interval_checked.md:170
+#: manual/floating/design/interval_checked.md:176
 msgid "No error recovery or accumulation; only the first error is kept."
 msgstr "エラーからの復帰や蓄積は行わず、最初のエラーだけが保持されます。"
 
-#: manual/floating/design/interval_checked.md:171
+#: manual/floating/design/interval_checked.md:177
 msgid "No `Eq`, `Show`, or enclosure relations on the wrapper itself; extract the `Interval` with `result()` to test containment or ordering."
 msgstr "ラッパー自体には `Eq`、`Show`、包含関係はありません。包含や順序を判定するには、`result()` で `Interval` を取り出してください。"
 
-#: manual/floating/design/interval_checked.md:173
+#: manual/floating/design/interval_checked.md:179
 msgid "Out-of-domain parts of an argument are ignored, not reported."
 msgstr "引数のうち定義域外の部分は無視され、報告されません。"
 

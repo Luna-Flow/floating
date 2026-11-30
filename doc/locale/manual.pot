@@ -1705,7 +1705,7 @@ msgstr ""
 #: manual/floating/design/def.md:318
 #: manual/floating/design/internal.md:212
 #: manual/floating/design/interval.md:1188
-#: manual/floating/design/interval_checked.md:166
+#: manual/floating/design/interval_checked.md:172
 msgid "Boundaries"
 msgstr ""
 
@@ -1723,7 +1723,7 @@ msgstr ""
 
 #: manual/conformance/decimal.md:230
 #: manual/conformance/decimal_gda.md:314
-#: manual/conformance/interval.md:233
+#: manual/conformance/interval.md:234
 #: manual/performance/decimal.md:40
 #: manual/performance/decimal_gda.md:35
 #: manual/performance/interval.md:26
@@ -3412,7 +3412,7 @@ msgstr ""
 #: manual/conformance/interval.md:152
 #: manual/conformance/interval.md:153
 #: manual/conformance/interval.md:155
-#: manual/conformance/interval.md:156
+#: manual/conformance/interval.md:157
 msgid "all inputs"
 msgstr ""
 
@@ -3437,152 +3437,164 @@ msgid "ITF1788 sets"
 msgstr ""
 
 #: manual/conformance/interval.md:156
-msgid "as 12.12.5 requires"
+msgid "valid, no tightest claim"
 msgstr ""
 
 #: manual/conformance/interval.md:156
+msgid "all inputs; binary powering by interval products treats the factors as independent and rounds every product outward, so the result is wider than `pown` for a base containing 0 and, from some exponent on, for a sign-definite base (12.10.2 requires valid for pown-class operations)"
+msgstr ""
+
+#: manual/conformance/interval.md:156
+msgid "design; package tests"
+msgstr ""
+
+#: manual/conformance/interval.md:157
+msgid "as 12.12.5 requires"
+msgstr ""
+
+#: manual/conformance/interval.md:157
 msgid "ITF1788 cancellation (242)"
 msgstr ""
 
-#: manual/conformance/interval.md:157
 #: manual/conformance/interval.md:158
 #: manual/conformance/interval.md:159
+#: manual/conformance/interval.md:160
 msgid "tightest when the evaluation of a bound is certified; valid otherwise"
 msgstr ""
 
-#: manual/conformance/interval.md:157
+#: manual/conformance/interval.md:158
 msgid "certified unless the trigonometric reduction of a bound needs more than 8,000,000 working bits (`p` plus the adjusted exponent of the bound plus 96) or the refinement limit of 12 work precisions runs out; then `sin` and `cos` give [−1, 1], `tan` Entire, `atan` [−π/2, π/2], `atan2` [−π, π], `pow` [0, +∞), and the `try_*` forms report the failure"
 msgstr ""
 
-#: manual/conformance/interval.md:157
+#: manual/conformance/interval.md:158
 msgid "design; ITF1788 trigonometric (176), `atan2` (375), general power (1,428), inverse trigonometric (61)"
 msgstr ""
 
-#: manual/conformance/interval.md:158
+#: manual/conformance/interval.md:159
 msgid "certified unless the work limit of the `binary` kernel runs out; then `exp`, `exp2`, `exp10` give [0, +∞), the logarithms Entire, `asin` [−π/2, π/2], `acos` [0, π], and the `try_*` forms report the failure"
 msgstr ""
 
-#: manual/conformance/interval.md:158
+#: manual/conformance/interval.md:159
 msgid "design; ITF1788 exponential and logarithmic (131), inverse trigonometric (61)"
 msgstr ""
 
-#: manual/conformance/interval.md:159
+#: manual/conformance/interval.md:160
 msgid "certified unless the work limit of the `binary` kernel runs out; then `sinh`, `asinh`, `atanh` give Entire, `tanh` [−1, 1], `cosh` [1, +∞), `acosh` [0, +∞), and the `try_*` forms report the failure"
 msgstr ""
 
-#: manual/conformance/interval.md:159
+#: manual/conformance/interval.md:160
 msgid "design; ITF1788 hyperbolic (107)"
 msgstr ""
 
-#: manual/conformance/interval.md:160
 #: manual/conformance/interval.md:161
+#: manual/conformance/interval.md:162
 msgid "tightest when certified; valid otherwise"
 msgstr ""
 
-#: manual/conformance/interval.md:160
+#: manual/conformance/interval.md:161
 msgid "as for the certified functions above; `expm1` falls back to [−1, +∞), `log1p` to Entire"
 msgstr ""
 
-#: manual/conformance/interval.md:160
+#: manual/conformance/interval.md:161
 msgid "design; package tests only, no ITF1788 cases"
 msgstr ""
 
-#: manual/conformance/interval.md:161
+#: manual/conformance/interval.md:162
 msgid "as for the certified functions above; the fallback is [0, +∞) for an even degree and Entire for an odd one"
 msgstr ""
 
-#: manual/conformance/interval.md:161
+#: manual/conformance/interval.md:162
 msgid "design; package tests only"
 msgstr ""
 
-#: manual/conformance/interval.md:163
+#: manual/conformance/interval.md:164
 msgid "Corpus values wider than the exact result"
 msgstr ""
 
-#: manual/conformance/interval.md:165
+#: manual/conformance/interval.md:166
 msgid "IEEE 1788-2015 12.12.4 asks the reverse-mode operations for an enclosure of the Level 1 value, not for the tightest one (the tightest-or-accurate requirement of 12.10 is stated for the forward operations). Six statements of `libieeep1788_tests_rev.itl`, and their six decorated copies in the `_dec_` test cases, expect a value that is valid but one or two units wider than the exact hull in binary64."
 msgstr ""
 
-#: manual/conformance/interval.md:172
+#: manual/conformance/interval.md:173
 msgid "`interval` returns the exact hull, so the gate does not hold those cases to the corpus value. `testdata/interval/interpreter_refinements.json` records, for each, the corpus value and the exact hull, and the gate requires the result to equal the exact hull, which must lie inside the corpus value. The gate summary reports these cases on a line of their own; every other case keeps exact equality with the corpus."
 msgstr ""
 
-#: manual/conformance/interval.md:179
+#: manual/conformance/interval.md:180
 msgid "The exact hulls are computed by `tools/itl_trig_reverse_oracle.py`, which evaluates `asin`, `acos`, `atan` and $\\pi$ with Python's `decimal` and shares no code with `interval`; it also confirms that the other 124 trigonometric reverse statements equal the exact hull."
 msgstr ""
 
-#: manual/conformance/interval.md:184
+#: manual/conformance/interval.md:185
 msgid "Statement"
 msgstr ""
 
-#: manual/conformance/interval.md:184
+#: manual/conformance/interval.md:185
 msgid "Corpus value"
 msgstr ""
 
-#: manual/conformance/interval.md:184
+#: manual/conformance/interval.md:185
 msgid "Exact hull"
 msgstr ""
 
-#: manual/conformance/interval.md:184
+#: manual/conformance/interval.md:185
 msgid "Corpus excess"
 msgstr ""
 
-#: manual/conformance/interval.md:186
 #: manual/conformance/interval.md:187
 #: manual/conformance/interval.md:188
+#: manual/conformance/interval.md:189
 msgid "upper bound, 1 unit"
 msgstr ""
 
-#: manual/conformance/interval.md:187
+#: manual/conformance/interval.md:188
 msgid "`cosRevBin [-1, -1] [3.14, 3.15]` (the point $\\pi$)"
 msgstr ""
 
-#: manual/conformance/interval.md:189
-#: manual/conformance/interval.md:191
+#: manual/conformance/interval.md:190
+#: manual/conformance/interval.md:192
 msgid "lower bound, 1 unit"
 msgstr ""
 
-#: manual/conformance/interval.md:190
+#: manual/conformance/interval.md:191
 msgid "lower bound, 2 units"
 msgstr ""
 
-#: manual/conformance/interval.md:193
+#: manual/conformance/interval.md:194
 msgid "Whether to report the six values to the corpus's authors is left to the maintainer."
 msgstr ""
 
-#: manual/conformance/interval.md:196
+#: manual/conformance/interval.md:197
 msgid "Semantic oracle"
 msgstr ""
 
-#: manual/conformance/interval.md:198
+#: manual/conformance/interval.md:199
 msgid "Expected results are compared by set meaning: containment of the bounds, set relations, boolean relations, overlap states, numeric observations, and decorations each use their own comparator. A conservative interval may be valid when the contract permits widening; an enclosure that excludes an exact result is never valid."
 msgstr ""
 
-#: manual/conformance/interval.md:204
+#: manual/conformance/interval.md:205
 msgid "Supported phases"
 msgstr ""
 
-#: manual/conformance/interval.md:206
+#: manual/conformance/interval.md:207
 msgid "The strict run covers sets, relations, observations, cancellation, add, subtract, multiply, divide, elementary core, exponential and logarithmic functions, general power, trigonometric functions, `atan2`, hyperbolic functions, inverse trigonometric functions, FMA, integer power, extrema, the integer functions, reverse multiplication (`mulRev`, `mulRevTen`, `mulRevToPair`), the algebraic reverse functions (`sqrRev`, `absRev`, `pownRev`, `coshRev`), the trigonometric reverse functions (`sinRev`, `cosRev`, `tanRev`), and `powRev1` and `powRev2`. The generated `atan2Rev1` and `atan2Rev2` cases are a phase of their own and are not part of the ITF1788 count. Phase operation sets are disjoint, so a row is never counted twice."
 msgstr ""
 
-#: manual/conformance/interval.md:217
+#: manual/conformance/interval.md:218
 msgid "Decorations and fallbacks"
 msgstr ""
 
-#: manual/conformance/interval.md:219
+#: manual/conformance/interval.md:220
 msgid "Empty, Entire, and decorated NaI are separate states. Elementary kernels use directed dyadic certificates. When range reduction cannot be certified, `sin` and `cos` return `[-1,1]` and `tan` returns Entire; that preserves inclusion but does not promise tightness. A passing gate does not cover inputs outside the corpus."
 msgstr ""
 
-#: manual/conformance/interval.md:225
+#: manual/conformance/interval.md:226
 msgid "Exclusions"
 msgstr ""
 
-#: manual/conformance/interval.md:227
+#: manual/conformance/interval.md:228
 msgid "Reverse interval operations other than `mulRev`, `mulRevToPair`, `sqrRev`, `absRev`, `pownRev`, `coshRev`, `sinRev`, `cosRev`, `tanRev`, `powRev1`, `powRev2`, `atan2Rev1` and `atan2Rev2`, every decoration rule outside the selected phases, arbitrary bound formats, and upstream revisions not fixed by hash remain outside the claim."
 msgstr ""
 
-#: manual/conformance/interval.md:241
+#: manual/conformance/interval.md:242
 msgid "See [the interval data guide](../../../testdata/interval/README.md) for provenance, phase counts, strict-mode behavior, and failure triage."
 msgstr ""
 
@@ -4124,7 +4136,7 @@ msgstr ""
 #: manual/floating/api/internal.md:506
 #: manual/floating/api/internal/binary_kernel.md:82
 #: manual/floating/api/internal/decimal_kernel.md:91
-#: manual/floating/api/interval.md:2256
+#: manual/floating/api/interval.md:2261
 #: manual/floating/api/interval_checked.md:531
 msgid "Complete public interface"
 msgstr ""
@@ -5315,7 +5327,7 @@ msgstr ""
 #: manual/floating/api/internal.md:508
 #: manual/floating/api/internal/binary_kernel.md:84
 #: manual/floating/api/internal/decimal_kernel.md:93
-#: manual/floating/api/interval.md:2258
+#: manual/floating/api/interval.md:2263
 msgid "This snapshot is the generated `pkg.generated.mbti` of the package. It is the authority when prose and interface disagree."
 msgstr ""
 
@@ -6880,7 +6892,7 @@ msgstr ""
 #: manual/floating/design/internal.md:139
 #: manual/floating/design/internal/decimal_kernel.md:301
 #: manual/floating/design/interval.md:1110
-#: manual/floating/design/interval_checked.md:138
+#: manual/floating/design/interval_checked.md:144
 msgid "Correctness and invariants"
 msgstr ""
 
@@ -6934,7 +6946,7 @@ msgstr ""
 #: manual/floating/design/def.md:306
 #: manual/floating/design/internal.md:200
 #: manual/floating/design/interval.md:1169
-#: manual/floating/design/interval_checked.md:153
+#: manual/floating/design/interval_checked.md:159
 msgid "Alternatives rejected"
 msgstr ""
 
@@ -20461,7 +20473,7 @@ msgid "`Interval` implements `DivChecked`, `PowNatChecked` and `PowIntChecked`; 
 msgstr ""
 
 #: manual/floating/api/interval.md:2232
-msgid "Only `ctx.precision` is used: the operands are re-rounded to it with `with_precision`, the operation is applied, and the result is re-rounded outward (see [`Interval::with_precision`](#intervalwith_precision)). At the operands' own precision the result is that of the plain operation; at a lower precision it can be wider. They always return `Ok`. `div_checked` follows the division rules above (a divisor containing 0 gives an unbounded result, not an error). `pow_int_checked` uses `pown`. `pow_nat_checked` uses binary powering by repeated interval multiplication, which treats the factors as independent: for an argument containing 0 its result is wider than `pown`. An Empty base gives Empty for every exponent, including 0, as `pown` does."
+msgid "Only `ctx.precision` is used: the operands are re-rounded to it with `with_precision`, the operation is applied, and the result is re-rounded outward (see [`Interval::with_precision`](#intervalwith_precision)). At the operands' own precision the result is that of the plain operation; at a lower precision it can be wider. They always return `Ok`. `div_checked` follows the division rules above (a divisor containing 0 gives an unbounded result, not an error). `pow_int_checked` uses `pown`. `pow_nat_checked` uses binary powering by repeated interval multiplication, which treats the factors as independent and rounds each product outward again. Its result is wider than `pown` for an argument containing 0 (an even exponent gives `[-1, 1]` for `[-1, 1]`, where `pown` gives `[0, 1]`) and also for a sign-definite base once the exponent is large enough: at `p = 53` `[1.1, 1.3]` from the exponent 4, at `p = 24` `[3, 3]` and `[-3, -2]` from the exponent 17. It is valid, not tightest, in the sense of IEEE 1788-2015 12.10.2. An Empty base gives Empty for every exponent, including 0, as `pown` does."
 msgstr ""
 
 #: manual/floating/api/interval_checked.md:1
@@ -26583,74 +26595,74 @@ msgid "Powers go through the arithmetic traits"
 msgstr ""
 
 #: manual/floating/design/interval_checked.md:100
-msgid "`pown` calls `PowIntChecked::pow_int_checked` of Luna-Flow/arithmetic with `ArithmeticContext::new(x.precision())`. `Interval` reads only the precision from the context (rounding direction and exponent bounds have no meaning for an outward-rounded enclosure) and re-rounds the base and the result with `with_precision`, which is sound and adds nothing when they are already representable. The two traits `Interval` implements, `PowIntChecked` and `PowNatChecked`, are implemented differently, and only one of them avoids the *dependency problem* (`IntervalChecked` offers only `pown`; `PowNatChecked` is reached through `Interval::pow_nat_checked`). $X \\cdot X$ treats the two factors as independent, so for $X = [-1, 1]$ it gives $[-1, 1]$, whereas $\\{t^2 : t \\in X\\} = [0, 1]$. `pown` uses `Interval::pown`, which evaluates $t \\mapsto t^n$ on the monotone pieces of one variable $t$ and returns $[0, 1]$. `pow_nat_checked` uses binary powering, $X^{n} = X^{\\lfloor n/2 \\rfloor} \\cdot X^{\\lfloor n/2 \\rfloor} \\cdot X^{n \\bmod 2}$ evaluated with interval products, so it encloses the larger set $\\{t_1 t_2 \\cdots t_n : t_i \\in X\\}$ and returns $[-1, 1]$; both are enclosures of $\\{t^n\\}$, but only `pown` is tight. `pow_nat_checked(0)` of a non-empty interval is $\\{1\\}$, and of an empty interval is empty."
+msgid "`pown` calls `PowIntChecked::pow_int_checked` of Luna-Flow/arithmetic with `ArithmeticContext::new(x.precision())`. `Interval` reads only the precision from the context (rounding direction and exponent bounds have no meaning for an outward-rounded enclosure) and re-rounds the base and the result with `with_precision`, which is sound and adds nothing when they are already representable. The two traits `Interval` implements, `PowIntChecked` and `PowNatChecked`, are implemented differently, and only one of them avoids the *dependency problem* (`IntervalChecked` offers only `pown`; `PowNatChecked` is reached through `Interval::pow_nat_checked`). $X \\cdot X$ treats the two factors as independent, so for $X = [-1, 1]$ it gives $[-1, 1]$, whereas $\\{t^2 : t \\in X\\} = [0, 1]$. `pown` uses `Interval::pown`, which evaluates $t \\mapsto t^n$ on the monotone pieces of one variable $t$ and returns $[0, 1]$. `pow_nat_checked` uses binary powering, $X^{n} = X^{\\lfloor n/2 \\rfloor} \\cdot X^{\\lfloor n/2 \\rfloor} \\cdot X^{n \\bmod 2}$ evaluated with interval products, so it encloses the larger set $\\{t_1 t_2 \\cdots t_n : t_i \\in X\\}$ and returns $[-1, 1]$; both are enclosures of $\\{t^n\\}$, but only `pown` is tight. The loss is not limited to a base containing 0: each product is rounded outward again, so a sign-definite base is also wider once $n$ is large enough (at $p = 53$ for $[1.1, 1.3]$ from $n = 4$, at $p = 24$ for $[3, 3]$ and $[-3, -2]$ from $n = 17$). An odd power of $[-1, 1]$ equals `pown`. The route is kept on purpose (#894): it is valid, which is what 12.10.2 requires, and `PowNatChecked` takes a `UInt32` exponent, also above $2^{31}-1$, which `pown` (an `Int32`) cannot take. `pow_nat_checked(0)` of a non-empty interval is $\\{1\\}$, and of an empty interval is empty."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:119
+#: manual/floating/design/interval_checked.md:125
 msgid "No decorations and no flags"
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:121
+#: manual/floating/design/interval_checked.md:127
 msgid "IEEE 1788 decorations (`com`, `dac`, `def`, `trv`, `ill`) record whether a function was defined and continuous on the input; `interval` provides them in its decorated type `DecoratedInterval`. The wrapper does not carry them, because a decoration is information about a successful evaluation, not a failure, and combining it with the error channel would make every `map` responsible for decoration propagation. The same holds for `IntervalFlags`. Applications that need either use `interval` directly."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:129
+#: manual/floating/design/interval_checked.md:135
 msgid "Construction precision"
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:131
+#: manual/floating/design/interval_checked.md:137
 msgid "The constructors use the defaults of `interval` (53 bits for integers and for `Double`, 24 for `Float`, the source precision for `exact`, the larger bound precision for `from_bounds`). All constructors round outward, so the source value is always enclosed: `from_int` and `from_coefficient` convert the integer exactly and then round the singleton outward, which gives a two-point interval when the integer needs more bits than the precision."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:140
+#: manual/floating/design/interval_checked.md:146
 msgid "**Soundness.** If every leaf of an expression is a success enclosing the intended real input, and the expression evaluates to $\\mathrm{Ok}(Y)$, then $Y$ encloses the range of the real formula over the inputs. This is the composition argument above together with the fact that the wrapper applies exactly the `interval` operations on successes."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:145
+#: manual/floating/design/interval_checked.md:151
 msgid "**Error determinism.** If the expression evaluates to $\\mathrm{Err}(e)$, then $e$ is the error of the first originating node in post-order."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:147
+#: manual/floating/design/interval_checked.md:153
 msgid "**No hidden recovery.** No method turns an error into a value, and `map` never turns a value into an error ($\\texttt{map} = \\mathbin{>\\!\\!>\\!\\!=} \\circ\\, (\\eta \\circ -)$)."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:150
+#: manual/floating/design/interval_checked.md:156
 msgid "**Cost.** Each wrapper step adds $O(1)$ work to the interval operation it delegates to."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:155
+#: manual/floating/design/interval_checked.md:161
 msgid "**Empty results as errors.** Breaks set-based semantics and would report an error for $\\ln([-1, 1])$ where a sound enclosure exists."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:157
+#: manual/floating/design/interval_checked.md:163
 msgid "**Carrying decorations in the wrapper.** Would duplicate the decorated API of `interval` with a second propagation rule."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:159
+#: manual/floating/design/interval_checked.md:165
 msgid "**Context variants (`exp_ctx`, …).** Enclosures are outward-rounded at the interval's precision; changing precision is done explicitly with `with_precision`, which always rounds outward (but may widen by one ulp per side)."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:163
+#: manual/floating/design/interval_checked.md:169
 msgid "**Accumulating errors.** As for the binary wrapper, there is no combining operation on `ArithmeticError`."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:168
+#: manual/floating/design/interval_checked.md:174
 msgid "No interval algorithm of its own; every enclosure comes from `interval`."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:169
+#: manual/floating/design/interval_checked.md:175
 msgid "No decorations, `IntervalFlags`, interval contexts or interchange formats."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:170
+#: manual/floating/design/interval_checked.md:176
 msgid "No error recovery or accumulation; only the first error is kept."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:171
+#: manual/floating/design/interval_checked.md:177
 msgid "No `Eq`, `Show`, or enclosure relations on the wrapper itself; extract the `Interval` with `result()` to test containment or ordering."
 msgstr ""
 
-#: manual/floating/design/interval_checked.md:173
+#: manual/floating/design/interval_checked.md:179
 msgid "Out-of-domain parts of an argument are ignored, not reported."
 msgstr ""
 
