@@ -306,11 +306,11 @@ as the operand needs). A value $x < P_{k+1}$ is split as $x = q\,P_k + r$ with
 $q, r < P_k$, and the two halves recurse on blocks of $2^k$ units; the
 opposite direction joins two blocks of $2^k$ units as $\mathrm{high}\,P_k +
 \mathrm{low}$. The cost is $O(M(n)\log n)$ in the cost $M$ of the core
-`BigInt` product and division; the version it replaced divided by $10^9$ once
-per unit (and multiplied by $10^9$ once per unit), $O(n^2)$ with three
-temporary `BigInt`s per unit. A block of 64 units or fewer is converted by the
-`BigInt` decimal text (measured: 5 and 6 beat 3 and 4 levels on 100 to $10^4$
-digits). The white-box test keeps the quadratic version as the reference and
+`BigInt` product and division; dividing by $10^9$ once per unit (and multiplying
+by $10^9$ once per unit in the other direction) would be $O(n^2)$. A block of
+64 units or fewer is converted by the `BigInt` decimal text; the leaf size is
+the cheapest of 16, 32, 64 and 128 units on 100 to $10^5$ digits (table in the
+pull request that introduced the tree). The white-box test keeps the quadratic version as the reference and
 compares both directions on every digit count up to 400, at the block
 boundaries and at 20,000 digits.
 
