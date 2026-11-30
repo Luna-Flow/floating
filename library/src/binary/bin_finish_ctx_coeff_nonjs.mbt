@@ -49,36 +49,46 @@ fn binary_ctx_coeff_begin() -> Unit {
 }
 
 ///|
-/// Below this many bits of a coefficient the general route (inline coefficients,
-/// no window array) is as fast or faster: measured on `add_ctx`, `mul_ctx` at 113
-/// bits and `fma` of small integers.
-let binary_ctx_coeff_min_bits : Int32 = 128
+/// The length of the coefficient in 64-bit words as the representation says (a
+/// heap coefficient has at least three): the routes below are chosen on it
+/// because reading it costs a few instructions, a bit length a call.
+fn binary_ctx_coeff_words(value : Binary) -> Int32 {
+  match value.0 {
+    FinBig(coefficient~, ..) =>
+      match coefficient.0 {
+        Inline64(_) => 1
+        Inline128(_, _) => 2
+        Heap(_, length) => length
+      }
+    _ => 1
+  }
+}
 
 ///|
-/// `left + right` (`right` negated when `flip`) of two finite operands in `context`.
+/// `left + right` (`right` negated when `flip`) of two finite operands in
+/// `context`, for an operand of more than 128 bits (more than two words; below
+/// that the general route on inline coefficients is as fast) or, with `far`, for
+/// operands whose exponents are further apart than the precision plus 3 (the
+/// caller has measured the gap: the sum is the larger operand and a sticky bit).
+/// The window of the sum starts at `top - (precision + 3)`, so an operand wider
+/// than the context is left to the general route.
 fn binary_ctx_add_coeff(
   left : Binary,
   right : Binary,
   flip : Bool,
   context : BinaryContext,
+  far~ : Bool = false,
 ) -> (Binary, BinaryFlags)? {
-  // the window of the sum starts at `top - (precision + 3)`: a wider operand
-  // (narrower context) is left to the general route
-  guard binary_ctx_coeff_route_enabled.val && binary_ctx_range_default(context) else {
-    return None
-  }
-  let left_bits = left.coefficient_bits()
-  let right_bits = right.coefficient_bits()
-  guard left_bits <= context.precision && right_bits <= context.precision else {
-    return None
-  }
-  // wide operands, or exponents so far apart that the sum is the larger operand
-  // and a sticky bit
-  let gap = (left.exponent2_() + left_bits - right.exponent2_() - right_bits).to_int64()
-  let far = (context.precision + 3).to_int64()
-  guard Int32::max(left_bits, right_bits) > binary_ctx_coeff_min_bits ||
-    gap > far ||
-    gap < -far else {
+  guard binary_ctx_coeff_route_enabled.val &&
+    (
+      far ||
+      binary_ctx_coeff_words(left) > 2 ||
+      binary_ctx_coeff_words(right) > 2
+    ) &&
+    binary_ctx_range_default(context) &&
+    context.precision <= binary_coeff_fast_bits_limit &&
+    left.coefficient_bits() <= context.precision &&
+    right.coefficient_bits() <= context.precision else {
     return None
   }
   binary_ctx_coeff_begin()
@@ -94,7 +104,8 @@ fn binary_ctx_add_coeff(
 }
 
 ///|
-/// `left * right` of two finite operands in `context`.
+/// `left * right` of two finite operands in `context`, for a product of more than
+/// 128 bits (two operands of two words or more).
 fn binary_ctx_mul_coeff(
   left : Binary,
   right : Binary,
@@ -102,8 +113,8 @@ fn binary_ctx_mul_coeff(
 ) -> (Binary, BinaryFlags)? {
   guard binary_ctx_coeff_route_enabled.val &&
     binary_ctx_range_default(context) &&
-    left.coefficient_bits() + right.coefficient_bits() >
-    binary_ctx_coeff_min_bits else {
+    context.precision <= binary_coeff_fast_bits_limit &&
+    binary_ctx_coeff_words(left) + binary_ctx_coeff_words(right) >= 4 else {
     return None
   }
   binary_ctx_coeff_begin()
@@ -124,7 +135,9 @@ fn binary_ctx_div_coeff(
   right : Binary,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags)? {
-  guard binary_ctx_coeff_route_enabled.val && binary_ctx_range_default(context) else {
+  guard binary_ctx_coeff_route_enabled.val &&
+    binary_ctx_range_default(context) &&
+    context.precision <= binary_coeff_fast_bits_limit else {
     return None
   }
   binary_ctx_coeff_begin()

@@ -771,7 +771,10 @@ fn Binary::add_ctx_general(
   let top_gap = self_top.to_int64() - other_top.to_int64()
   let far_threshold = binary_add_sat(context.precision, 3).to_int64()
   if top_gap > far_threshold || top_gap < -far_threshold {
-    return binary_add_far_exponents(self, other, context)
+    return match binary_ctx_add_coeff(self, other, false, context, far=true) {
+      Some(result) => result
+      None => binary_add_far_exponents(self, other, context)
+    }
   }
   let self_exponent = self.exponent2_()
   let other_exponent = other.exponent2_()

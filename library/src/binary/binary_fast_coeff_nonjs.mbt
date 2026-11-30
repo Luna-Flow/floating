@@ -35,6 +35,21 @@ using @binary_kernel {
 let binary_coeff_fast_bits_limit : Int32 = 1048576
 
 ///|
+/// The precision of a plain operation (`result_precision` 0: the larger operand
+/// precision) or the given one.
+fn binary_coeff_result_precision(
+  result_precision : Int32,
+  left : Int32,
+  right : Int32,
+) -> Int32 {
+  if result_precision > 0 {
+    result_precision
+  } else {
+    Int32::max(left, right)
+  }
+}
+
+///|
 /// Rounds the nonzero `magnitude * 2^exponent`, plus a tiny positive amount
 /// when `inexact` (only allowed when `magnitude` has more than `precision`
 /// bits), to `precision` bits, to nearest even, and builds the result with an
@@ -193,13 +208,13 @@ fn binary_coeff_fast_add_signed(
         left_negative,
         left_coefficient,
         left_exponent,
-        left_precision,
         right_negative != flip,
         right_coefficient,
         right_exponent,
-        right_precision,
-        result_precision~,
-        mode~,
+        binary_coeff_result_precision(
+          result_precision, left_precision, right_precision,
+        ),
+        mode,
       )
     _ => {
       guard left.class() == FpClass::Finite && right.class() == FpClass::Finite else {
@@ -212,13 +227,15 @@ fn binary_coeff_fast_add_signed(
         left.negative(),
         left.coefficient_(),
         left.exponent2_(),
-        left.precision_(),
         right.negative() != flip,
         right.coefficient_(),
         right.exponent2_(),
-        right.precision_(),
-        result_precision~,
-        mode~,
+        binary_coeff_result_precision(
+          result_precision,
+          left.precision_(),
+          right.precision_(),
+        ),
+        mode,
       )
     }
   }
@@ -230,19 +247,12 @@ fn binary_coeff_fast_add_parts(
   left_negative : Bool,
   left_coefficient : Coeff,
   left_exponent : Int32,
-  left_precision : Int32,
   right_negative : Bool,
   right_coefficient : Coeff,
   right_exponent : Int32,
-  right_precision : Int32,
-  result_precision~ : Int32 = 0,
-  mode~ : BinaryRoundingMode = BinaryRoundingMode::RoundTiesToEven,
+  precision : Int32,
+  mode : BinaryRoundingMode,
 ) -> Binary? {
-  let precision = if result_precision > 0 {
-    result_precision
-  } else {
-    Int32::max(left_precision, right_precision)
-  }
   guard binary_coeff_fast_scalars_ok(precision, left_exponent, right_exponent) else {
     return None
   }
@@ -362,12 +372,12 @@ fn binary_coeff_fast_mul(
         left_negative != right_negative,
         left_coefficient,
         left_exponent,
-        left_precision,
         right_coefficient,
         right_exponent,
-        right_precision,
-        result_precision~,
-        mode~,
+        binary_coeff_result_precision(
+          result_precision, left_precision, right_precision,
+        ),
+        mode,
       )
     _ => {
       guard left.class() == FpClass::Finite && right.class() == FpClass::Finite else {
@@ -380,12 +390,14 @@ fn binary_coeff_fast_mul(
         left.negative() != right.negative(),
         left.coefficient_(),
         left.exponent2_(),
-        left.precision_(),
         right.coefficient_(),
         right.exponent2_(),
-        right.precision_(),
-        result_precision~,
-        mode~,
+        binary_coeff_result_precision(
+          result_precision,
+          left.precision_(),
+          right.precision_(),
+        ),
+        mode,
       )
     }
   }
@@ -397,18 +409,11 @@ fn binary_coeff_fast_mul_parts(
   negative : Bool,
   left_coefficient : Coeff,
   left_exponent : Int32,
-  left_precision : Int32,
   right_coefficient : Coeff,
   right_exponent : Int32,
-  right_precision : Int32,
-  result_precision~ : Int32 = 0,
-  mode~ : BinaryRoundingMode = BinaryRoundingMode::RoundTiesToEven,
+  precision : Int32,
+  mode : BinaryRoundingMode,
 ) -> Binary? {
-  let precision = if result_precision > 0 {
-    result_precision
-  } else {
-    Int32::max(left_precision, right_precision)
-  }
   guard binary_coeff_fast_scalars_ok(precision, left_exponent, right_exponent) else {
     return None
   }
@@ -482,12 +487,12 @@ fn binary_coeff_fast_div(
         left_negative != right_negative,
         dividend,
         left_exponent,
-        left_precision,
         divisor,
         right_exponent,
-        right_precision,
-        result_precision~,
-        mode~,
+        binary_coeff_result_precision(
+          result_precision, left_precision, right_precision,
+        ),
+        mode,
       )
     _ => {
       guard left.class() == FpClass::Finite && right.class() == FpClass::Finite else {
@@ -500,12 +505,14 @@ fn binary_coeff_fast_div(
         left.negative() != right.negative(),
         left.coefficient_(),
         left.exponent2_(),
-        left.precision_(),
         right.coefficient_(),
         right.exponent2_(),
-        right.precision_(),
-        result_precision~,
-        mode~,
+        binary_coeff_result_precision(
+          result_precision,
+          left.precision_(),
+          right.precision_(),
+        ),
+        mode,
       )
     }
   }
@@ -517,18 +524,11 @@ fn binary_coeff_fast_div_parts(
   negative : Bool,
   dividend : Coeff,
   left_exponent : Int32,
-  left_precision : Int32,
   divisor : Coeff,
   right_exponent : Int32,
-  right_precision : Int32,
-  result_precision~ : Int32 = 0,
-  mode~ : BinaryRoundingMode = BinaryRoundingMode::RoundTiesToEven,
+  precision : Int32,
+  mode : BinaryRoundingMode,
 ) -> Binary? {
-  let precision = if result_precision > 0 {
-    result_precision
-  } else {
-    Int32::max(left_precision, right_precision)
-  }
   guard binary_coeff_fast_scalars_ok(precision, left_exponent, right_exponent) else {
     return None
   }
