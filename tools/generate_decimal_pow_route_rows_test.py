@@ -108,7 +108,7 @@ class CheckPathTest(unittest.TestCase):
     def test_write_then_check(self) -> None:
         code, out, _ = self.run_main()
         self.assertEqual(code, 0)
-        self.assertIn(ROW_LINE, self.target.read_text(encoding="utf-8"))
+        self.assertEqual(self.target.read_text(encoding="utf-8"), HAND_TEXT)
         self.assertEqual(out, f"generate_decimal_pow_route_rows.py: wrote 1 file, {self.target.stat().st_size} bytes\n")
         self.assertEqual(self.run_main("--check"), (0, "generate_decimal_pow_route_rows.py: 1 file matches\n", ""))
 
