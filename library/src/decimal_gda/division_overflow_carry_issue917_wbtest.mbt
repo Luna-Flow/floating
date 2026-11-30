@@ -42,6 +42,11 @@ let i917_rows : Array[(Int32, String, String, String, String)] = [
   (2, "9999999999E+3", "1000000000E-2147483640", "1.0E+2147483644", "IR"),
   (1, "9999999999E-3", "1E-2147483638", "1E+2147483645", "IR"),
   (3, "1234567891E+1", "8E-2147483640", "Infinity", "IRO"),
+  (3, "1E1073741825", "1E-1073741821", "1E+2147483646", ""),
+  (20, "38E1", "1E-2147483644", "3.8E+2147483646", ""),
+  (3, "99999E+0", "1E-2147483642", "Infinity", "IRO"),
+  (3, "9995E+0", "1E-2147483643", "Infinity", "IRO"),
+  (3, "-99999E+0", "1E-2147483642", "-Infinity", "IRO"),
   (
     20, "-1E830856531", "12345678901234E-1316627112", "-8.1000000729003732561E+2147483629",
     "IR",
@@ -402,7 +407,7 @@ let i917_public_rows : Array[
 
 ///|
 // oracle: A
-// source: CPython `decimal` (libmpdec) with Context(prec=p, Emax=2147483646, Emin=-2147483645+p-1, ROUND_HALF_EVEN, clamp=0), the plain working context of `Decimal::div` (Etiny -2147483645); rows 1 to 4 are the table of issue 917, then their negatives, in-range neighbours (quotient adjusted exponent below Emax, no overflow) and a seeded sample (seed 917) of 130 rows with an exponent difference of 2147483630 to 2147483647. GDA 1.70 p.24 and p.53: a result whose adjusted exponent exceeds Emax after rounding overflows, and Overflow raises Inexact and Rounded; an overflowed quotient that is exact in the quotient digits (row 4 of the issue) is still Inexact and Rounded. Flags: I Inexact, R Rounded, S Subnormal, U Underflow, O Overflow
+// source: CPython `decimal` (libmpdec) with Context(prec=p, Emax=2147483646, Emin=-2147483645+p-1, ROUND_HALF_EVEN, clamp=0), the plain working context of `Decimal::div` (Etiny -2147483645); rows 1 to 4 are the table of issue 917, then their negatives, in-range neighbours (quotient adjusted exponent below Emax, no overflow), exact quotients in the band (`1E1073741825 / 1E-1073741821`, `38E1 / 1E-2147483644`: no flag), the carry rows `99999E+0 / 1E-2147483642` and `9995E+0 / 1E-2147483643` and a seeded sample (seed 917) of 130 rows with an exponent difference of 2147483630 to 2147483647. GDA 1.70 p.24 and p.53: a result whose adjusted exponent exceeds Emax after rounding overflows, and Overflow raises Inexact and Rounded; an overflowed quotient that is exact in the quotient digits (row 4 of the issue) is still Inexact and Rounded. Flags: I Inexact, R Rounded, S Subnormal, U Underflow, O Overflow
 // shares: Decimal::from_string, Decimal::to_sci_string, gda_plain_working_context
 test "issue 917: division whose rounded quotient reaches Emax + 1 raises Overflow in the plain context" {
   let mut checked = 0
@@ -412,7 +417,7 @@ test "issue 917: division whose rounded quotient reaches Emax + 1 raises Overflo
         checked += 1
         assert_eq(got, r.3 + " " + r.4, msg="p=\{r.0} \{r.1} / \{r.2}")
       }
-      None => ()
+      None => fail("unparsable row: p=\{r.0} \{r.1} / \{r.2}")
     }
   }
   assert_true(checked >= 100)
