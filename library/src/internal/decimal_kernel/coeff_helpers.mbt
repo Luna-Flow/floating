@@ -120,7 +120,8 @@ fn dec_coeff_sqrt_rem_newton(n : DecCoeff) -> (DecCoeff, DecCoeff) {
       let excess = dec_coeff_magnitude_sub_repr(quotient, approximation)
       let units = match excess {
         DecCoeff::Small(value) => value.to_int()
-        DecCoeff::Limbs(_, _) => abort("square-root quotient exceeds its root by more than two")
+        DecCoeff::Limbs(_, _) =>
+          abort("square-root quotient exceeds its root by more than two")
       }
       let tail = if units == 0 {
         remainder

@@ -121,7 +121,6 @@ fn unit_add_sub_reference(
   -written
 }
 
-
 ///|
 fn unit_add_sub_next(state : Ref[UInt64]) -> UInt64 {
   let mut x = state.val
@@ -133,7 +132,11 @@ fn unit_add_sub_next(state : Ref[UInt64]) -> UInt64 {
 }
 
 ///|
-fn unit_add_sub_units(state : Ref[UInt64], count : Int32, mode : Int32) -> Array[UInt32] {
+fn unit_add_sub_units(
+  state : Ref[UInt64],
+  count : Int32,
+  mode : Int32,
+) -> Array[UInt32] {
   let units : Array[UInt32] = []
   for _ in 0..<count {
     let r = unit_add_sub_next(state)
@@ -150,9 +153,15 @@ fn unit_add_sub_units(state : Ref[UInt64], count : Int32, mode : Int32) -> Array
 }
 
 ///|
+// oracle: E
+// source: the previous body of dec_coeff_unit_add_sub (the decNumber decUnitAddSub port) copied into this file, compared in full (returned length and every unit)
+// shares: dec_coeff_unit_add_sub is the code under test; the reference shares nothing
+// underneath: the previous body has level A oracles on these inputs: the hand-derived carry and borrow cases of coeff_kernel_wbtest.mbt (decimal decNumber-style unit add/sub) and the add rows of the official decTest corpus (gate stage DECIMAL_GDA)
 test "unit add/sub equals the decNumber loop on carries, borrows, shifts and multipliers" {
   let state = Ref(0xD1B54A32D192ED03UL)
-  let multipliers = [1, -1, 10, -10, 100, -1000, 100000000, -100000000, 0, 7, -7]
+  let multipliers = [
+    1, -1, 10, -10, 100, -1000, 100000000, -100000000, 0, 7, -7,
+  ]
   let mut checked = 0
   for alength in [1, 2, 3, 4, 7, 12] {
     for blength in [1, 2, 3, 5, 9, 12] {
@@ -163,10 +172,16 @@ test "unit add/sub equals the decNumber loop on carries, borrows, shifts and mul
             let b = unit_add_sub_units(state, blength, 0)
             let acc_new : Array[UInt32] = []
             let acc_old : Array[UInt32] = []
-            let n = dec_coeff_unit_add_sub(a, alength, b, blength, bshift, acc_new, m)
-            let o = unit_add_sub_reference(a, alength, b, blength, bshift, acc_old, m)
+            let n = dec_coeff_unit_add_sub(
+              a, alength, b, blength, bshift, acc_new, m,
+            )
+            let o = unit_add_sub_reference(
+              a, alength, b, blength, bshift, acc_old, m,
+            )
             if n != o || acc_new != acc_old {
-              fail("unit add/sub differs: alength \{alength} blength \{blength} bshift \{bshift} m \{m}")
+              fail(
+                "unit add/sub differs: alength \{alength} blength \{blength} bshift \{bshift} m \{m}",
+              )
             }
             checked += 1
           }
@@ -175,4 +190,47 @@ test "unit add/sub equals the decNumber loop on carries, borrows, shifts and mul
     }
   }
   assert_true(checked > 3000)
+}
+
+///|
+// oracle: A
+// source: by hand, units of 9 digits least significant first: 999999999999999999 + 1 = 1000000000000000000 (units [999999999, 999999999] + [1] = [0, 0, 1], length 3); 1000000000000000000 - 1 = 999999999999999999 (length 2); 1 - 1000000000 = -999999999 (length -1, the units hold the magnitude 999999999); 123456789 + 10 * 987654321 = 9999999999 (multiplier 10: [123456789] + 10 * [987654321] = [999999999, 9], length 2)
+// shares: nothing
+test "unit add/sub carries, borrows and a multiplier, written out" {
+  let acc1 : Array[UInt32] = []
+  let len1 = dec_coeff_unit_add_sub(
+    [999999999U, 999999999U],
+    2,
+    [1U],
+    1,
+    0,
+    acc1,
+    1,
+  )
+  assert_eq(len1, 3)
+  assert_eq(acc1[0], 0U)
+  assert_eq(acc1[1], 0U)
+  assert_eq(acc1[2], 1U)
+  let acc2 : Array[UInt32] = []
+  let len2 = dec_coeff_unit_add_sub([0U, 0U, 1U], 3, [1U], 1, 0, acc2, -1)
+  assert_eq(len2, 2)
+  assert_eq(acc2[0], 999999999U)
+  assert_eq(acc2[1], 999999999U)
+  let acc3 : Array[UInt32] = []
+  let len3 = dec_coeff_unit_add_sub([1U], 1, [0U, 1U], 2, 0, acc3, -1)
+  assert_eq(len3, -1)
+  assert_eq(acc3[0], 999999999U)
+  let acc4 : Array[UInt32] = []
+  let len4 = dec_coeff_unit_add_sub(
+    [123456789U],
+    1,
+    [987654321U],
+    1,
+    0,
+    acc4,
+    10,
+  )
+  assert_eq(len4, 2)
+  assert_eq(acc4[0], 999999999U)
+  assert_eq(acc4[1], 9U)
 }

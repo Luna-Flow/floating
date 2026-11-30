@@ -47,6 +47,10 @@ fn absorb_flag_sets() -> Array[GdaFlags] {
 }
 
 ///|
+// oracle: E
+// source: the previous body of GdaOutcome::absorb (absorb_reference) copied into this file, compared in full
+// shares: GdaFlags::combine, GdaFlags::contains
+// underneath: the previous body has the hand-derived rows of perf_bundle_oracle_wbtest.mbt (level A: the merged flags written out) and the decimal_gda_checked tests
 test "absorb equals the previous body on completed and trapped outcomes with every flag set" {
   let value = Decimal::from_int_raw(7, precision=9)
   let flags = absorb_flag_sets()

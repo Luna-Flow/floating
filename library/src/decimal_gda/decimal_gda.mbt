@@ -201,7 +201,12 @@ fn gda_exact_small_product(
     left <= (dec_coeff_small_limit - 1UL) / right else {
     return None
   }
-  gda_exact_small_result(lhs.negative != rhs.negative, left * right, ctx, subset~)
+  gda_exact_small_result(
+    lhs.negative != rhs.negative,
+    left * right,
+    ctx,
+    subset~,
+  )
 }
 
 ///|
@@ -309,9 +314,8 @@ fn gda_add_core(
         Some(outcome) => return gda_subset_finish(outcome, ctx, subset)
         None => ()
       }
-      match gda_fast_wide_sum(
-        lhs, rhs, ctx, subtract_rhs, subset~, min_digits~,
-      ) {
+      match
+        gda_fast_wide_sum(lhs, rhs, ctx, subtract_rhs, subset~, min_digits~) {
         Some(outcome) => return gda_subset_finish(outcome, ctx, subset)
         None => ()
       }
@@ -389,9 +393,7 @@ fn gda_subset_sum_lane(
   let precision = ctx.precision_
   let left_digits = lhs.coefficient.digits10()
   let right_digits = rhs.coefficient.digits10()
-  guard left_digits <= precision && right_digits <= precision else {
-    return -1
-  }
+  guard left_digits <= precision && right_digits <= precision else { return -1 }
   if lhs.negative == (rhs.negative != subtract_rhs) {
     return 0
   }
