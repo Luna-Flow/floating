@@ -1574,17 +1574,11 @@ pub fn Binary::try_exp_ctx(
 /// decide: no enclosure, a refinement budget exhausted, or an overflow or
 /// underflow flag in either end (the contexts then matter).
 fn binary_directed_pair_from_bounds(
-  precision : Int32,
+  downward : BinaryContext,
+  upward : BinaryContext,
   bounds_at : (Int32) -> (Binary, Binary)?,
 ) -> (Binary, Binary)? {
-  let downward = BinaryContext::new(
-    precision~,
-    rounding=BinaryRoundingMode::RoundTowardNegative,
-  )
-  let upward = BinaryContext::new(
-    precision~,
-    rounding=BinaryRoundingMode::RoundTowardPositive,
-  )
+  let precision = downward.precision
   let mut work = precision + 64
   let mut attempt = 0
   while @internal.certified_refinement_continues(
@@ -1620,16 +1614,16 @@ fn binary_directed_pair_from_bounds(
 }
 
 ///|
-/// `x.try_exp_directed_pair(p)` is the pair of values of `x.try_exp_ctx` at
-/// precision `p` under `RoundTowardNegative` and under `RoundTowardPositive`,
-/// with the error of the first of the two calls that fails. For a finite
-/// nonzero `x` whose result is in range it takes both values from one certified
-/// enclosure (a correctly rounded directed value does not depend on the working
-/// precision at which it was certified), so it costs one evaluation instead of
-/// two; every other operand is answered by the two calls themselves.
-pub fn Binary::try_exp_directed_pair(
+/// The shell of `try_exp_directed_pair` and `try_ln_directed_pair`: the two
+/// directed contexts are built once; an operand of the class the pair handles
+/// (exp: finite, nonzero, not certainly out of range in either direction; ln:
+/// finite, positive, nonzero, not 1) takes both values from one enclosure; every
+/// other operand, and an enclosure that does not decide, are answered by the two
+/// single-direction calls, the error being that of the first call that fails.
+fn Binary::directed_pair(
   self : Binary,
   precision : Int32,
+  is_exp : Bool,
 ) -> Result[(Binary, Binary), @def.ArithmeticError] {
   let downward = BinaryContext::new(
     precision~,
@@ -1641,23 +1635,53 @@ pub fn Binary::try_exp_directed_pair(
   )
   if self.class() == FpClass::Finite &&
     !self.is_zero() &&
-    binary_log2_linear_out_of_range(
-      self, binary_log2_e_bounds, 2, 0, true, false, downward,
-    )
-    is None &&
-    binary_log2_linear_out_of_range(
-      self, binary_log2_e_bounds, 2, 0, true, false, upward,
-    )
-    is None &&
-    binary_directed_pair_from_bounds(precision, fn(work) {
-      binary_exp_bounds(self, work)
+    (if is_exp {
+      binary_log2_linear_out_of_range(
+        self, binary_log2_e_bounds, 2, 0, true, false, downward,
+      )
+      is None &&
+      binary_log2_linear_out_of_range(
+        self, binary_log2_e_bounds, 2, 0, true, false, upward,
+      )
+      is None
+    } else {
+      !self.negative() &&
+      self.compare(Binary::one_raw(precision=self.precision())) != 0
+    }) &&
+    binary_directed_pair_from_bounds(downward, upward, fn(work) {
+      if is_exp {
+        binary_exp_bounds(self, work)
+      } else {
+        binary_ln_bounds(self, work)
+      }
     })
     is Some(pair) {
     return Ok(pair)
   }
-  self
-  .try_exp_ctx(downward)
-  .bind(fn(low) { self.try_exp_ctx(upward).map(fn(high) { (low.0, high.0) }) })
+  if is_exp {
+    self
+    .try_exp_ctx(downward)
+    .bind(fn(low) { self.try_exp_ctx(upward).map(fn(high) { (low.0, high.0) }) })
+  } else {
+    self
+    .try_ln_ctx(downward)
+    .bind(fn(low) { self.try_ln_ctx(upward).map(fn(high) { (low.0, high.0) }) })
+  }
+}
+
+///|
+/// `x.try_exp_directed_pair(p)` is the pair of values of `x.try_exp_ctx` at
+/// precision `p` under `RoundTowardNegative` and under `RoundTowardPositive`,
+/// with the error of the first of the two calls that fails. For a finite
+/// nonzero `x` whose result is in range it takes both values from one certified
+/// enclosure (a correctly rounded directed value does not depend on the working
+/// precision at which it was certified), so it costs one evaluation instead of
+/// two; every other operand is answered by the two calls themselves.
+pub fn Binary::try_exp_directed_pair(
+  self : Binary,
+  precision : Int32,
+) -> Result[(Binary, Binary), @def.ArithmeticError] {
+  self.directed_pair(precision, true)
 }
 
 ///|
@@ -1671,27 +1695,7 @@ pub fn Binary::try_ln_directed_pair(
   self : Binary,
   precision : Int32,
 ) -> Result[(Binary, Binary), @def.ArithmeticError] {
-  if self.class() == FpClass::Finite &&
-    !self.is_zero() &&
-    !self.negative() &&
-    self.compare(Binary::one_raw(precision=self.precision())) != 0 &&
-    binary_directed_pair_from_bounds(precision, fn(work) {
-      binary_ln_bounds(self, work)
-    })
-    is Some(pair) {
-    return Ok(pair)
-  }
-  let downward = BinaryContext::new(
-    precision~,
-    rounding=BinaryRoundingMode::RoundTowardNegative,
-  )
-  let upward = BinaryContext::new(
-    precision~,
-    rounding=BinaryRoundingMode::RoundTowardPositive,
-  )
-  self
-  .try_ln_ctx(downward)
-  .bind(fn(low) { self.try_ln_ctx(upward).map(fn(high) { (low.0, high.0) }) })
+  self.directed_pair(precision, false)
 }
 
 ///|
