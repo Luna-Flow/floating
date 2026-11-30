@@ -77,6 +77,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 REGISTRY_DIR = REPO_ROOT / "tools" / "mutants"
 ACCEPTED_FILE = "accepted_survivors.json"
 APPROVERS_FILE = "approvers.json"  # an ALLOW list of the persons who may approve an accepted survivor
+HISTORY_FILE = "history.json"  # the append-only record of degradations (tools/mutant_degradation.py)
 PACKAGES = ("binary", "decimal", "decimal_gda", "interval", "certified")
 
 KINDS = (  # DESIGN section 5
@@ -875,7 +876,7 @@ def load_registry(directory: Path, root: Path | None = None) -> tuple[list[Mutan
         found, errors = parse_registry_file(data, package)
         mutants += found
         problems += [f"{path.name}: {e}" for e in errors]
-    extra = sorted(p.name for p in directory.glob("*.json") if p.stem not in PACKAGES and p.name not in (ACCEPTED_FILE, APPROVERS_FILE))
+    extra = sorted(p.name for p in directory.glob("*.json") if p.stem not in PACKAGES and p.name not in (ACCEPTED_FILE, APPROVERS_FILE, HISTORY_FILE))
     problems += [f"{n}: not a registry file of a package {PACKAGES}" for n in extra]
     approvers: list[str] = []
     approvers_path = directory / APPROVERS_FILE
