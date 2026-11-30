@@ -18085,8 +18085,8 @@ msgid "[Architecture](./architecture.md) explains the package layers and the cer
 msgstr "[アーキテクチャ](./architecture.md)では、パッケージのレイヤーと認証付き初等関数を説明しています。"
 
 #: manual/getting_started.md:207
-msgid "[Verification](./tools/verification.md) lists the gates and the exact scope of each conformance claim."
-msgstr "[検証](./tools/verification.md)では、ゲートと各適合性の主張の正確な範囲を示しています。"
+msgid "[Verification](./tools/verification.md) lists the gates and [Conformance](./conformance/index.md) states the exact scope of each claim."
+msgstr "[検証](./tools/verification.md)はゲートを一覧し、[適合性](./conformance/index.md)は各主張の正確な範囲を示します。"
 
 #: manual/getting_started.md:209
 msgid "Each package has a tutorial, an API reference and a design page; start with the [`binary` tutorial](./tutorial/binary.md), the [`decimal` tutorial](./tutorial/decimal.md) or the [`interval` tutorial](./tutorial/interval.md)."
@@ -18853,8 +18853,8 @@ msgid "[Verification](tools/verification.md)"
 msgstr "[検証](tools/verification.md)"
 
 #: manual/index.md:141
-msgid "the gates, the published conformance claims and how to reproduce them"
-msgstr "ゲート、公開されている適合性の主張、およびその再現方法"
+msgid "the gates, CI and how to reproduce a result"
+msgstr "ゲート、CI、結果を再現する方法"
 
 #: manual/index.md:142
 msgid "[Conformance](conformance/index.md)"
@@ -22223,8 +22223,8 @@ msgid "passed"
 msgstr "合格"
 
 #: manual/performance_audit.md:134
-msgid "These counts describe the audited tree. The gates have grown since (the binary gate now runs the full IEEE operation matrix); [verification](./conformance/index.md) lists the current claims."
-msgstr "これらの件数は監査対象のツリーについてのものです。ゲートはその後拡大しています（二進のゲートは現在 IEEE 演算の完全なマトリクスを実行します）。現在の主張は[検証](./conformance/index.md)に列挙されています。"
+msgid "These counts describe the audited tree. The gates have grown since (the binary gate now runs the full IEEE operation matrix); [conformance](./conformance/index.md) lists the current claims."
+msgstr "これらの件数は監査対象のツリーについてのものです。ゲートはその後拡大しています（二進のゲートは現在 IEEE 演算の完全なマトリクスを実行します）。現在の主張は[適合性](./conformance/index.md)に列挙されています。"
 
 #: manual/performance_audit.md:138
 msgid "Reviewer self-review"
@@ -33212,6 +33212,9 @@ msgstr "[`interval` チュートリアル](interval.md): 装飾、コンテキ�
 #: manual/tutorial/interval_checked.md:257
 msgid "[`semantic` tutorial](../tools/tutorial/semantic.md): check an enclosure against an exact reference value."
 msgstr "[`semantic` チュートリアル](../tools/tutorial/semantic.md): 包含区間を厳密な参照値と照合する。"
+
+#~ msgid "the gates, the published conformance claims and how to reproduce them"
+#~ msgstr "ゲート、公開されている適合性の主張、およびその再現方法"
 
 #~ msgid "The repository separates fast development checks from finite, reproducible conformance claims. Passing a corpus proves only the declared formats, operations, rounding modes, targets and fixture revisions. This guide lists the gates, what each published claim covers, and how to reproduce and triage a result."
 #~ msgstr "リポジトリは、高速な開発時チェックと、有限かつ再現可能な適合性の主張とを区別しています。コーパスに合格することが証明するのは、宣言された形式、演算、丸めモード、ターゲット、フィクスチャのリビジョンだけです。このガイドでは、各ゲート、公開された各主張が何を対象とするか、そして結果をどのように再現しトリアージするかを説明します。"
