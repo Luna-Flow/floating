@@ -195,10 +195,16 @@ class IeeeDecimalCorpusTests(unittest.TestCase):
             )
 
         directory, root = self.temporary_root()
+        (root / "tooling/src").mkdir(parents=True)
+
+        def sources() -> list[str]:
+            return sorted(str(path) for base in ("library/src", "tooling/src") for path in (root / base).rglob("*"))
+
+        before = sources()
         with directory, patch.object(run_ieee_decimal.subprocess, "run", fake_run), self.no_write_to_the_real_tree():
             results = run_ieee_decimal.run_targets(["native"], generated_only=True, root=root)
-            # nothing is written into the sources of the repository: the smoke has its own workspace
-            self.assertEqual(list((root / "library/src/decimal").iterdir()), [])
+            # nothing is written below `library/src` or `tooling/src`: the smoke has its own workspace
+            self.assertEqual(sources(), before)
             scratch = root / run_ieee_decimal.SCRATCH_DIRECTORY
             files = sorted((scratch / run_ieee_decimal.SCRATCH_PACKAGE).glob("ieee_corpus_generated_*_test.mbt"))
         self.assertEqual(results[0]["failedCases"], 0)
@@ -206,6 +212,7 @@ class IeeeDecimalCorpusTests(unittest.TestCase):
         self.assertEqual(cwd, scratch)  # moon scans the scratch workspace, not the repository
         self.assertIn(run_ieee_decimal.SCRATCH_PACKAGE, command)
         self.assertNotIn("library/src/decimal", command)
+        self.assertIn("--no-parallelize", command)
         self.assertTrue(files)
 
     def test_the_smoke_fails_when_the_executed_count_differs_from_the_generated_count(self) -> None:
@@ -241,6 +248,14 @@ class IeeeDecimalCorpusTests(unittest.TestCase):
             run_ieee_decimal.qualify_public_names(source),
             'let c = @decimal.DecimalContext::decimal32()\nlet d = @decimal.Decimal::from_string("Decimal DecimalFlags \\" Decimal").unwrap()\n',
         )
+
+    def test_the_tail_after_the_last_string_literal_is_qualified_too(self) -> None:
+        source = 'let a = "text"\nlet d = Decimal::from_int(1)\nlet c = DecimalContext::decimal64()\n'
+        self.assertEqual(
+            run_ieee_decimal.qualify_public_names(source),
+            'let a = "text"\nlet d = @decimal.Decimal::from_int(1)\nlet c = @decimal.DecimalContext::decimal64()\n',
+        )
+        self.assertEqual(run_ieee_decimal.qualify_public_names("let d = Decimal::zero()"), "let d = @decimal.Decimal::zero()")
 
     def test_every_generated_type_name_is_qualified(self) -> None:
         qualified = run_ieee_decimal.qualify_public_names(run_ieee_decimal.render_moon_fixture_test())
