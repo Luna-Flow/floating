@@ -1,0 +1,1781 @@
+{
+ "package": "decimal",
+ "mutants": [
+  {
+   "id": "decimal-A01",
+   "family": "rounding: sign of a zero sum",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "      lhs_value.negative || rhs_value.negative\n    } else {",
+   "replacement": "      lhs_value.negative && rhs_value.negative\n    } else {",
+   "obligation": "an exact zero sum of two zeros under roundTowardNegative is -0 when either operand is negative (IEEE 754-2019 6.3)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal/zero_sum_sign_wbtest.mbt",
+    "library/src/decimal/add_sub_special_wbtest.mbt",
+    "library/src/decimal/add_sub_routes_wbtest.mbt"
+   ],
+   "validity": "(+0) + (-0) under Floor gives +0 instead of -0; any pair of zeros of different sign in the Floor direction shows it",
+   "source": "review 907 (D7), sibling of its zero-sign mutants"
+  },
+  {
+   "id": "decimal-A02",
+   "family": "rounding: sign of a zero sum",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "      lhs_value.negative && rhs_value.negative\n    }\n    let preferred_zero_exponent",
+   "replacement": "      lhs_value.negative || rhs_value.negative\n    }\n    let preferred_zero_exponent",
+   "obligation": "outside roundTowardNegative a sum of two zeros is -0 only when both are -0 (IEEE 754-2019 6.3)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal/zero_sum_sign_wbtest.mbt",
+    "library/src/decimal/add_sub_special_wbtest.mbt",
+    "library/src/decimal/add_sub_routes_wbtest.mbt"
+   ],
+   "validity": "(+0) + (-0) in a nearest or Ceiling direction gives -0 instead of +0",
+   "source": "review 907 (D7), sibling of its zero-sign mutants"
+  },
+  {
+   "id": "decimal-A03",
+   "family": "exponent and precision: preferred exponent",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "    let preferred_zero_exponent = Int32::min(",
+   "replacement": "    let preferred_zero_exponent = Int32::max(",
+   "obligation": "the sum of two zeros has the smaller of the two exponents (preferred exponent min(Q(a), Q(b)), IEEE 754-2019 5.4.1)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal/zero_sum_sign_wbtest.mbt",
+    "library/src/decimal/add_sub_special_wbtest.mbt",
+    "library/src/decimal/add_sub_routes_wbtest.mbt"
+   ],
+   "validity": "0E+3 + 0E-2 gives 0E+3 instead of 0.00",
+   "source": "review 907 (D7), sibling of its add-zero mutants"
+  },
+  {
+   "id": "decimal-A04",
+   "family": "exponent and precision: preferred exponent",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "      let preferred = Int32::min(zero.exponent10, nonzero.exponent10)",
+   "replacement": "      let preferred = nonzero.exponent10",
+   "obligation": "a sum with one zero operand moves the other operand towards the smaller of the two exponents (IEEE 754-2019 5.4.1)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal/add_sub_routes_wbtest.mbt",
+    "library/src/decimal/add_sub_special_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/zero_addend_clamp_wbtest.mbt"
+   ],
+   "validity": "1.5 + 0.000 keeps the exponent -1 instead of the cohort member 1.500 when the precision allows it",
+   "source": "review 907 (D7) (one-zero arm mutants)"
+  },
+  {
+   "id": "decimal-A05",
+   "family": "flags and errors: overflow of a sum",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "          high_adjusted.to_int64() >= ctx.e_max.to_int64() + 2L",
+   "replacement": "          high_adjusted.to_int64() >= ctx.e_max.to_int64() + 1L",
+   "obligation": "an opposite-sign addend can pull a sum back below Nmax unless the larger operand is two decades beyond e_max (IEEE 754-2019 7.4: overflow is for the rounded sum)",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/add_sub_routes_wbtest.mbt",
+    "library/src/decimal/overflow_rounded_result_issue264_wbtest.mbt"
+   ],
+   "validity": "9.99E+1 - 5E+0 style operands whose larger member is one decade beyond e_max: the sum is finite but the shortcut returns Overflow",
+   "source": "review 907 (D7) (overflow_is_certain mutant)"
+  },
+  {
+   "id": "decimal-A06",
+   "family": "flags and errors: overflow of a sum",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "      let overflow_is_certain = low.negative == high.negative ||",
+   "replacement": "      let overflow_is_certain = low.negative != high.negative ||",
+   "obligation": "an addend of the same sign only moves the sum away from zero, so the sum overflows whenever the larger operand does",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/add_sub_routes_wbtest.mbt",
+    "library/src/decimal/overflow_rounded_result_issue264_wbtest.mbt"
+   ],
+   "validity": "a beyond-range operand plus a tiny addend of its own sign takes the exact path instead of the certain-overflow return (the sum differs only if the exact path loses the flags), and an opposite sign addend is wrongly declared certain",
+   "source": "review 907 (D7) (overflow_is_certain mutant)"
+  },
+  {
+   "id": "decimal-A07",
+   "family": "rounding: sticky absorption",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "      let magnitude = if low.negative == high.negative {\n        dec_coeff_magnitude_add_unit(units, 1)",
+   "replacement": "      let magnitude = if low.negative != high.negative {\n        dec_coeff_magnitude_add_unit(units, 1)",
+   "obligation": "a nonzero addend below the rounding grid is the sticky unit on the side of its own sign, so every mode rounds the sum correctly",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/add_sub_routes_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt"
+   ],
+   "validity": "1E+10 + 1E-30 at precision 5 in a directed mode rounds like 1E+10 - 1E-30",
+   "source": "own (reading of add_finite_values_ctx), sibling of review 907 (D7) route mutants"
+  },
+  {
+   "id": "decimal-A08",
+   "family": "rounding: sticky absorption",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "      let sticky_exponent = sticky_limit - 1",
+   "replacement": "      let sticky_exponent = sticky_limit",
+   "obligation": "the sticky unit lies strictly below every rounding boundary (10^(sticky_limit - 1)), never on the grid of 10^sticky_limit",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/add_sub_routes_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt"
+   ],
+   "validity": "a half-even midpoint plus a tiny addend: the unit on the grid turns a tie-breaking sticky into a real digit",
+   "source": "own (reading of add_finite_values_ctx), sibling of review 907 (D7) route mutants"
+  },
+  {
+   "id": "decimal-A09",
+   "family": "flags and errors: underflow",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "      return if sticky_adjusted < ctx.e_min.to_int64() && flags.inexact {",
+   "replacement": "      return if sticky_adjusted <= ctx.e_min.to_int64() && flags.inexact {",
+   "obligation": "underflow is signalled only for an inexact result whose exact value is tiny, below 10^e_min (IEEE 754-2019 7.5)",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/add_tiny_addend_underflow_wbtest.mbt",
+    "library/src/decimal/add_sub_routes_wbtest.mbt"
+   ],
+   "validity": "1E-8 (adjusted e_min) plus a negligible addend, inexact, normal: Underflow must stay clear",
+   "source": "review 907 (D7) (underflow bump R4)"
+  },
+  {
+   "id": "decimal-A10",
+   "family": "flags and errors: underflow",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "  if exact_adjusted.to_int64() < ctx.e_min.to_int64() && flags.inexact {",
+   "replacement": "  if exact_adjusted.to_int64() <= ctx.e_min.to_int64() && flags.inexact {",
+   "obligation": "underflow is signalled only for an inexact result whose exact value is tiny, below 10^e_min (IEEE 754-2019 7.5)",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/add_tiny_addend_underflow_wbtest.mbt",
+    "library/src/decimal/add_sub_routes_wbtest.mbt"
+   ],
+   "validity": "an inexact exact sum with adjusted exponent exactly e_min is normal and must not raise Underflow",
+   "source": "review 907 (D7) (underflow bump R5)"
+  },
+  {
+   "id": "decimal-A11",
+   "family": "rounding: sign of a zero sum",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "    ctx.decimal_rounding == DecimalRound::Floor &&\n    (lhs_value.negative || rhs_value.negative)",
+   "replacement": "    ctx.decimal_rounding == DecimalRound::Ceiling &&\n    (lhs_value.negative || rhs_value.negative)",
+   "obligation": "an exact zero sum of opposite-sign nonzero operands is -0 only under roundTowardNegative (IEEE 754-2019 6.3)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal/zero_sum_sign_wbtest.mbt",
+    "library/src/decimal/add_sub_special_wbtest.mbt",
+    "library/src/decimal/add_sub_routes_wbtest.mbt"
+   ],
+   "validity": "1.5 - 1.5 under Floor must be -0; under Ceiling it must be +0",
+   "source": "own (reading of add_finite_values_ctx), zero-sign family of review 907 (D7)"
+  },
+  {
+   "id": "decimal-A12",
+   "family": "flags and errors: operand sign",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "  decimal_add_non_nan_ctx(self, other.neg(), ctx)",
+   "replacement": "  decimal_add_non_nan_ctx(self, other, ctx)",
+   "obligation": "a - b is a + (-b): the second operand is negated (IEEE 754-2019 5.4.1 subtraction)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal/add_sub_routes_wbtest.mbt",
+    "library/src/decimal/add_sub_special_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt"
+   ],
+   "validity": "any subtraction of a nonzero finite operand",
+   "source": "review 906 (D7): operand sign dropped in sub_ctx general route",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal-A13",
+   "family": "flags and errors: special values",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "    (FpClass::Infinity, FpClass::Infinity) if lhs.negative != rhs.negative =>",
+   "replacement": "    (FpClass::Infinity, FpClass::Infinity) if lhs.negative == rhs.negative =>",
+   "obligation": "the sum of infinities of opposite sign is NaN with invalid operation, of the same sign the infinity (IEEE 754-2019 7.2)",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/add_sub_special_wbtest.mbt",
+    "library/src/decimal/add_sub_routes_wbtest.mbt"
+   ],
+   "validity": "inf + inf and inf + -inf",
+   "source": "own (reading of decimal_add_non_nan_ctx), special rows of review 907 (D7)"
+  },
+  {
+   "id": "decimal-A14",
+   "family": "rounding: directed zero-five-up",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "      ctx.decimal_rounding != DecimalRound::ZeroFiveUp {\n      let (base, base_flags) = apply_finite_ctx(high, ctx)",
+   "replacement": "      ctx.decimal_rounding != DecimalRound::Down {\n      let (base, base_flags) = apply_finite_ctx(high, ctx)",
+   "obligation": "the small-addend shortcut cannot decide ZeroFiveUp, which reads the last kept digit of the exact sum, so that mode takes the exact path",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/add_sub_routes_wbtest.mbt"
+   ],
+   "validity": "ZeroFiveUp with the larger operand ending in 0 or 5 and a tiny addend: the shortcut returns the larger operand unrounded up",
+   "source": "own (reading of add_finite_values_ctx), route classes of review 907 (D7)"
+  },
+  {
+   "id": "decimal-P01",
+   "family": "exponent and precision: plain route range",
+   "file": "library/src/decimal/plain_ctx.mbt",
+   "site": "  adjusted >= ctx.e_min.to_int64() && adjusted < ctx.e_max.to_int64()",
+   "replacement": "  adjusted >= ctx.e_min.to_int64() && adjusted <= ctx.e_max.to_int64()",
+   "obligation": "the plain route handles only results whose adjusted exponent keeps a margin below e_max, so a rounding carry cannot overflow unnoticed (IEEE 754-2019 7.4)",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/add_sub_routes_wbtest.mbt",
+    "library/src/decimal/add_sub_special_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt"
+   ],
+   "validity": "a plain sum, product or quotient 99..9 x 10^e_max rounding up to 10^(e_max + 1) returns a value beyond Nmax instead of overflow",
+   "source": "own (reading of decimal_plain_adjusted_in_range), range classes of reviews 907 and 910 (D7)"
+  },
+  {
+   "id": "decimal-P02",
+   "family": "exponent and precision: plain route range",
+   "file": "library/src/decimal/plain_ctx.mbt",
+   "site": "  adjusted >= ctx.e_min.to_int64() && adjusted < ctx.e_max.to_int64()",
+   "replacement": "  adjusted >= ctx.e_min.to_int64() - 1L && adjusted < ctx.e_max.to_int64()",
+   "obligation": "a result below 10^e_min is subnormal and must be rounded on the grid of etiny with tininess and underflow, which the plain route does not do",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/add_sub_routes_wbtest.mbt",
+    "library/src/decimal/add_sub_special_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt",
+    "library/src/decimal/division_underflow_flags_wbtest.mbt"
+   ],
+   "validity": "a product, sum or quotient with adjusted exponent e_min - 1 gets p digits below etiny instead of the subnormal rounding",
+   "source": "own (reading of decimal_plain_adjusted_in_range), subnormal classes of reviews 907 and 910 (D7)"
+  },
+  {
+   "id": "decimal-P03",
+   "family": "representation: rounding carry",
+   "file": "library/src/decimal/plain_ctx.mbt",
+   "site": "    exponent += 1\n    magnitude = match exact_divide_by_power_of_ten_repr(magnitude, 1) {",
+   "replacement": "    exponent += 0\n    magnitude = match exact_divide_by_power_of_ten_repr(magnitude, 1) {",
+   "obligation": "a rounding carry into 10^p gives the coefficient 10^(p-1) at the exponent one higher, the same value",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/decimal/add_sub_routes_wbtest.mbt",
+    "library/src/decimal/add_sub_special_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt"
+   ],
+   "validity": "9.99 + 0.006 at precision 3 gives 1.00 x 10^0 = 10.0 (value kept): without the exponent step the result is 1.00",
+   "source": "own (reading of decimal_plain_finish), plain rows of reviews 907 and 910 (D7)"
+  },
+  {
+   "id": "decimal-P04",
+   "family": "flags and errors: sign of a sum",
+   "file": "library/src/decimal/plain_ctx.mbt",
+   "site": "  } else if signed_len < 0 {\n    high_negative\n  } else {\n    low_negative\n  }",
+   "replacement": "  } else if signed_len < 0 {\n    low_negative\n  } else {\n    high_negative\n  }",
+   "obligation": "the sign of a difference of two magnitudes is the sign of the larger one",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/add_sub_routes_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt"
+   ],
+   "validity": "5 - 7 and 7 - 5 with different signs of the operands",
+   "source": "own (reading of decimal_add_plain), sibling of review 906 (D7) sign mutants"
+  },
+  {
+   "id": "decimal-P05",
+   "family": "exponent and precision: plain quotient digits",
+   "file": "library/src/decimal/plain_ctx.mbt",
+   "site": "  let extra = Int32::max(0, precision + 2 + rhs_digits - lhs_digits)",
+   "replacement": "  let extra = Int32::max(0, precision + 1 + rhs_digits - lhs_digits)",
+   "obligation": "the plain quotient keeps at least p + 2 digits so the final rounding sees both a guard digit and the sticky information",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt"
+   ],
+   "validity": "a quotient just above or below a midpoint at precision p, e.g. 1 / 7 families in half-even and half-up",
+   "source": "review 910 (D7): plain `extra` p + 2 to p + 1",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "decimal-P06",
+   "family": "exponent and precision: plain quotient range",
+   "file": "library/src/decimal/plain_ctx.mbt",
+   "site": "  guard decimal_plain_adjusted_in_range(adjusted, ctx) else { return None }\n  let discard = digits - precision",
+   "replacement": "  guard adjusted >= ctx.e_min.to_int64() - 1L else { return None }\n  let discard = digits - precision",
+   "obligation": "a quotient above e_max or below e_min does not take the plain route: overflow and the subnormal grid belong to the general route",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/division_underflow_flags_wbtest.mbt",
+    "library/src/decimal/div_range_issue676_wbtest.mbt"
+   ],
+   "validity": "a quotient with adjusted exponent beyond e_max gets no overflow, or a subnormal quotient is rounded to p digits",
+   "source": "own (reading of decimal_div_plain), range classes of review 910 (D7)"
+  },
+  {
+   "id": "decimal-S01",
+   "family": "exponent and precision: square root exponent",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "  let root_adjusted = adjusted >> 1",
+   "replacement": "  let root_adjusted = adjusted / 2",
+   "obligation": "the adjusted exponent of the root is floor(adjusted / 2): the shift rounds toward negative infinity, the division toward zero",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/sqrt_tininess_wbtest.mbt"
+   ],
+   "validity": "an operand with an odd negative adjusted exponent (0.5 at precision 3, 1E-3 series)",
+   "source": "review 901 (D7): zero exponent `>> 1` mutants"
+  },
+  {
+   "id": "decimal-S02",
+   "family": "exponent and precision: preferred exponent",
+   "file": "library/src/decimal/decimal.mbt",
+   "site": "    let preferred_exponent = value.exponent10 >> 1\n    return Some(",
+   "replacement": "    let preferred_exponent = value.exponent10 / 2\n    return Some(",
+   "obligation": "the square root of a zero has the exponent floor(q / 2) (IEEE 754-2019 5.4.1)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/sqrt_tininess_wbtest.mbt"
+   ],
+   "validity": "sqrt(0E-3) must be 0.0 (exponent -2), not 0.00 or 0E-1 truncated toward zero",
+   "source": "review 901 (D7): zero exponent `>> 1` mutants"
+  },
+  {
+   "id": "decimal-S03",
+   "family": "flags and errors: sign of a zero root",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "      if self.negative && !self.coefficient.is_zero() {\n        (Decimal::nan(precision~), invalid_flags())",
+   "replacement": "      if self.negative {\n        (Decimal::nan(precision~), invalid_flags())",
+   "obligation": "sqrt(-0) is -0 and only a negative nonzero operand is invalid (IEEE 754-2019 5.4.1, 7.2)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/sqrt_tininess_wbtest.mbt"
+   ],
+   "validity": "the operand -0 and -0E3",
+   "source": "review 901 (D7): negative node mutants",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal-S04",
+   "family": "flags and errors: special values",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "    FpClass::Infinity =>\n      if self.negative {\n        (Decimal::nan(precision~), invalid_flags())",
+   "replacement": "    FpClass::Infinity =>\n      if !self.negative {\n        (Decimal::nan(precision~), invalid_flags())",
+   "obligation": "sqrt(+inf) is +inf and sqrt(-inf) is NaN with invalid operation (IEEE 754-2019 5.4.1, 7.2)",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/sqrt_tininess_wbtest.mbt"
+   ],
+   "validity": "the operands +inf and -inf",
+   "source": "own (reading of sqrt_ctx), special rows of review 901 (D7)"
+  },
+  {
+   "id": "decimal-S05",
+   "family": "flags and errors: underflow of a root",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "  let tiny = inexact && root_adjusted < ctx.e_min",
+   "replacement": "  let tiny = inexact && root_adjusted <= ctx.e_min",
+   "obligation": "an inexact root is tiny when its adjusted exponent is below e_min, detected before rounding (IEEE 754-2019 7.5)",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/sqrt_tininess_wbtest.mbt"
+   ],
+   "validity": "an inexact root with adjusted exponent exactly e_min (sqrt of 2E-2... with e_min = -1) must not raise Underflow",
+   "source": "review 901 (D7): square-below-grid exit and tininess mutants"
+  },
+  {
+   "id": "decimal-S06",
+   "family": "flags and errors: inexact of a root",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "    inexact: normalized_flags.inexact || inexact,",
+   "replacement": "    inexact: normalized_flags.inexact && inexact,",
+   "obligation": "an inexact root raises Inexact even when the normalization of the rounded coefficient is exact",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/sqrt_tininess_wbtest.mbt"
+   ],
+   "validity": "sqrt(2) at precision 5: the rounded coefficient fits the precision, the normalization alone sees no rounding",
+   "source": "review 901 (D7): `Rounded`/flag mutants of the exact result"
+  },
+  {
+   "id": "decimal-S07",
+   "family": "exponent and precision: square root carry",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "      Some(value) => (value, root_exponent + 1)",
+   "replacement": "      Some(value) => (value, root_exponent)",
+   "obligation": "a root rounded up to 10^p has the coefficient 10^(p-1) and the exponent one higher",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/sqrt_tininess_wbtest.mbt"
+   ],
+   "validity": "sqrt(99999999) at precision 4 rounds to 1.000E+4: the exponent step must not be lost",
+   "source": "own (reading of decimal_sqrt_fixed_result), carry classes of review 901 (D7)"
+  },
+  {
+   "id": "decimal-S08",
+   "family": "rounding: square root midpoint",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "          dec_coeff_multiply_by_unit_repr(radicand, 4),",
+   "replacement": "          dec_coeff_multiply_by_unit_repr(radicand, 3),",
+   "obligation": "the rounding position of a root is decided by comparing 4 n with (2 s + 1)^2, the exact midpoint test",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/sqrt_tininess_wbtest.mbt"
+   ],
+   "validity": "a radicand between the squares of s + 1/2 - and s + 1/2 + in half-up, half-down and half-even",
+   "source": "review 901 (D7): `AboveRoot` decision mutants"
+  },
+  {
+   "id": "decimal-S09",
+   "family": "exponent and precision: tiny root",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "  if adjusted_exponent64(operand) >> 1 <= etiny(ctx).to_int64() - 2L {",
+   "replacement": "  if adjusted_exponent64(operand) >> 1 <= etiny(ctx).to_int64() - 1L {",
+   "obligation": "a root with adjusted exponent at most etiny - 2 is below a tenth of the smallest subnormal and rounds to zero or the minimum by direction only",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/sqrt_tininess_wbtest.mbt"
+   ],
+   "validity": "a root of adjusted exponent etiny - 1 can round to the smallest subnormal under a nearest direction: it is not decided by direction alone",
+   "source": "review 901 (D7): tiny guard mutants"
+  },
+  {
+   "id": "decimal-V01",
+   "family": "exponent and precision: exact quotient cohort",
+   "file": "library/src/decimal/decimal.mbt",
+   "site": "  let scale = Int32::max(twos, fives)\n  let magnitude = dec_coeff_multiply_repr(\n    reduced_numerator,",
+   "replacement": "  let scale = Int32::min(twos, fives)\n  let magnitude = dec_coeff_multiply_repr(\n    reduced_numerator,",
+   "obligation": "an exact quotient is a coefficient times 10^-scale with scale = max(twos, fives), the least scale giving an integer",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/exact_division_diff_wbtest.mbt"
+   ],
+   "validity": "1/8 and 1/25 (twos and fives differ)",
+   "source": "review 910 (D7): D2c exact scale max to min",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal-V02",
+   "family": "flags and errors: sign of a quotient",
+   "file": "library/src/decimal/decimal.mbt",
+   "site": "      dividend.negative != divisor.negative,\n      magnitude,",
+   "replacement": "      dividend.negative == divisor.negative,\n      magnitude,",
+   "obligation": "the sign of a quotient is the exclusive or of the operand signs",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt"
+   ],
+   "validity": "-1 / 4 and 1 / 4 (exact quotients)",
+   "source": "review 910 (D7): exact result sign flipped",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal-V03",
+   "family": "exponent and precision: exact quotient",
+   "file": "library/src/decimal/decimal.mbt",
+   "site": "  let (reduced_numerator, _) = dec_coeff_div_rem_repr(dividend.coefficient, gcd)",
+   "replacement": "  let (reduced_numerator, _) = dec_coeff_div_rem_repr(\n    dividend.coefficient,\n    dec_coeff_from_int(1),\n  )",
+   "obligation": "the exact quotient is built from the numerator divided by the gcd of the coefficients",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/exact_division_diff_wbtest.mbt"
+   ],
+   "validity": "6 / 4 (gcd 2): the numerator is not reduced, the quotient is doubled",
+   "source": "review 910 (D7): numerator not divided by the gcd",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal-V04",
+   "family": "rounding: bounded quotient direction",
+   "file": "library/src/decimal/decimal.mbt",
+   "site": "      dividend.negative != divisor.negative,\n      ctx.decimal_rounding,\n    ) {\n    dec_coeff_magnitude_add_unit(quotient, 1)",
+   "replacement": "      dividend.negative != divisor.negative,\n      DecimalRound::Down,\n    ) {\n    dec_coeff_magnitude_add_unit(quotient, 1)",
+   "obligation": "the bounded inexact quotient is rounded in the rounding direction of the context (IEEE 754-2019 4.3)",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt"
+   ],
+   "validity": "1 / 3 in Up, Ceiling, HalfUp directions",
+   "source": "review 910 (D7): D2d rounding mode replaced by Down",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal-V05",
+   "family": "exponent and precision: bounded quotient digits",
+   "file": "library/src/decimal/decimal.mbt",
+   "site": "  let scale = precision - 1 - adjusted_coefficient",
+   "replacement": "  let scale = precision - adjusted_coefficient",
+   "obligation": "the bounded quotient is formed to exactly p digits and rounded once; one more digit rounds twice",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/division_double_rounding_wbtest.mbt"
+   ],
+   "validity": "a quotient whose p+1 digit prefix is a decimal tie but whose exact value is not",
+   "source": "own (reading of bounded_inexact_decimal_division_result), double rounding class of review 910 (D7)"
+  },
+  {
+   "id": "decimal-V06",
+   "family": "exponent and precision: bounded quotient range",
+   "file": "library/src/decimal/decimal.mbt",
+   "site": "  guard adjusted >= ctx.e_min.to_int64() else { return None }\n  let precision = finite_precision_for(bigint_one(), ctx)",
+   "replacement": "  guard adjusted > ctx.e_min.to_int64() else { return None }\n  let precision = finite_precision_for(bigint_one(), ctx)",
+   "obligation": "a quotient at adjusted exponent exactly e_min is normal and may use the bounded route",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt"
+   ],
+   "validity": "a quotient with adjusted exponent e_min: the general route must give the same value and flags",
+   "source": "review 910 (D7): D2d boundary `adjusted >= e_min` to `>`",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "decimal-V07",
+   "family": "rounding: guarded quotient",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "        self.negative != other.negative,\n        DecimalRound::ZeroFiveUp,",
+   "replacement": "        self.negative != other.negative,\n        DecimalRound::Down,",
+   "obligation": "the guarded quotient is rounded with ZeroFiveUp so that a nonzero remainder never leaves an exact midpoint digit (decNumber DEC_ROUND_05UP)",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/division_double_rounding_wbtest.mbt"
+   ],
+   "validity": "a subnormal quotient whose guarded digits end in a 5 followed by a nonzero remainder",
+   "source": "review 910 (D7): D2e ZeroFiveUp to Down",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "decimal-V08",
+   "family": "exponent and precision: guarded quotient digits",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "      let extra = precision + denominator.digits10() + 2\n      let numerator",
+   "replacement": "      let extra = precision + denominator.digits10() + 1\n      let numerator",
+   "obligation": "the guarded quotient carries at least p + 2 digits beyond the divisor length so that the sticky digit lies below the rounding digit",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/division_double_rounding_wbtest.mbt"
+   ],
+   "validity": "a subnormal or after-rounding case whose rounding digit equals the last guard digit",
+   "source": "review 910 (D7): `extra` p + 2 to p + 1 (general route sibling)"
+  },
+  {
+   "id": "decimal-V09",
+   "family": "flags and errors: division by zero",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "          div_zero_flags(false),",
+   "replacement": "          div_zero_flags(true),",
+   "obligation": "a finite nonzero operand divided by zero is an infinity with division_by_zero; only 0/0 is invalid (IEEE 754-2019 7.2, 7.3)",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt"
+   ],
+   "validity": "1 / 0 (flags must be division_by_zero, not invalid_operation)",
+   "source": "own (reading of decimal_div_ctx_general), special rows of review 910 (D7)"
+  },
+  {
+   "id": "decimal-V10",
+   "family": "flags and errors: overflow of a quotient",
+   "file": "library/src/decimal/decimal.mbt",
+   "site": "  if lower_adjusted > ctx.e_max.to_int64() {",
+   "replacement": "  if lower_adjusted >= ctx.e_max.to_int64() {",
+   "obligation": "the quotient by a power of ten overflows only when its smallest possible adjusted exponent exceeds e_max",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_wbtest.mbt",
+    "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
+    "library/src/decimal/div_range_issue676_wbtest.mbt"
+   ],
+   "validity": "a quotient whose lowest adjusted exponent is exactly e_max is finite (Nmax or one decade below)",
+   "source": "own (reading of exact_division_by_power_of_ten_result), range classes of review 910 (D7)"
+  },
+  {
+   "id": "decimal-V11",
+   "family": "flags and errors: overflow of a quotient",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "  if adjusted - 1L > ctx.e_max.to_int64() {",
+   "replacement": "  if adjusted > ctx.e_max.to_int64() {",
+   "obligation": "a quotient overflows only when even its lowest adjusted exponent (adjusted - 1) is above e_max",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/div_range_issue676_wbtest.mbt",
+    "library/src/decimal/div_route_wbtest.mbt"
+   ],
+   "validity": "a huge exponent difference whose quotient has adjusted exponent e_max (the digit comparison puts it one below)",
+   "source": "own, area of review 927 (D9) (fix of #917)"
+  },
+  {
+   "id": "decimal-V12",
+   "family": "exponent and precision: tiny quotient",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "  if adjusted <= tiny - 2L {",
+   "replacement": "  if adjusted <= tiny - 1L {",
+   "obligation": "a quotient with adjusted exponent at most etiny - 2 is below a tenth of the smallest subnormal and rounds like 10^(etiny - 2)",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/div_range_issue676_wbtest.mbt",
+    "library/src/decimal/div_route_wbtest.mbt",
+    "library/src/decimal/division_underflow_flags_wbtest.mbt"
+   ],
+   "validity": "a quotient of adjusted exponent etiny - 1 may round to the smallest subnormal in nearest directions",
+   "source": "own, area of review 927 (D9) and review 910 (D7)"
+  },
+  {
+   "id": "decimal-T01",
+   "family": "rounding: directed bounds out of range",
+   "file": "library/src/decimal/constructors.mbt",
+   "site": "          @binary.BinaryRoundingMode::RoundTowardPositive,\n        ).unwrap(),",
+   "replacement": "          @binary.BinaryRoundingMode::RoundTowardNegative,\n        ).unwrap(),",
+   "obligation": "the upper bound of an out-of-range value is rounded toward positive infinity (IEEE 754-2019 4.3.2)",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/to_binary_parts_wbtest.mbt",
+    "library/src/decimal/to_binary_rounding_wbtest.mbt",
+    "library/src/decimal/to_binary_exponent_range_issue447_wbtest.mbt"
+   ],
+   "validity": "to_binary_bounds of a value beyond the binary range returns two equal lower bounds",
+   "source": "review 908 (D7, D8): upper bound taken in RTN instead of RTP",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal-T02",
+   "family": "rounding: to_binary sticky bit",
+   "file": "library/src/decimal/constructors.mbt",
+   "site": "    truncated | bigint_one()\n  }\n  (quotient, -binary_shift)",
+   "replacement": "    truncated\n  }\n  (quotient, -binary_shift)",
+   "obligation": "an inexact quotient is made odd (sticky bit) so that Binary::make rounds the exact value once, ties-to-even included",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/to_binary_parts_wbtest.mbt",
+    "library/src/decimal/to_binary_rounding_wbtest.mbt",
+    "library/src/decimal/to_binary_exponent_range_issue447_wbtest.mbt"
+   ],
+   "validity": "a decimal just above a binary midpoint (0.1 family at small precision): without the sticky bit it ties to even",
+   "source": "own (reading of decimal_to_binary_parts), rounding-once class of review 908 (D7)"
+  },
+  {
+   "id": "decimal-T03",
+   "family": "rounding: directed power of 5 bound",
+   "file": "library/src/decimal/constructors.mbt",
+   "site": "  if up && q << drop != m {",
+   "replacement": "  if q << drop != m {",
+   "obligation": "a lower bound of 5^count is truncated, only an upper bound is rounded away",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/to_binary_parts_wbtest.mbt",
+    "library/src/decimal/to_binary_exponent_range_issue447_wbtest.mbt"
+   ],
+   "validity": "a value with decimal exponent beyond 4096: the lower bound is above the exact value so a rounding boundary between bounds is missed",
+   "source": "own (reading of decimal_binary_directed_trim), large-exponent class of review 908 (D7)"
+  },
+  {
+   "id": "decimal-T04",
+   "family": "rounding: directed quotient sticky bit",
+   "file": "library/src/decimal/constructors.mbt",
+   "site": "  let quotient = lower_quotient | bigint_one()",
+   "replacement": "  let quotient = lower_quotient",
+   "obligation": "the quotient of the directed route is inexact, so its sticky bit is set before the single rounding",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/to_binary_parts_wbtest.mbt",
+    "library/src/decimal/to_binary_exponent_range_issue447_wbtest.mbt"
+   ],
+   "validity": "a negative exponent beyond 4096 whose quotient truncates to a tie in some mode",
+   "source": "own (reading of decimal_to_binary_directed), directed class of review 908 (D7)"
+  },
+  {
+   "id": "decimal-T05",
+   "family": "flags and errors: sign of zero",
+   "file": "library/src/decimal/constructors.mbt",
+   "site": "        return if self.negative {\n          @binary.Binary::negative_zero(precision~)",
+   "replacement": "        return if !self.negative {\n          @binary.Binary::negative_zero(precision~)",
+   "obligation": "conversions keep the sign of zero (IEEE 754-2019 5.4.2, 6.3)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal/to_binary_parts_wbtest.mbt",
+    "library/src/decimal/to_binary_rounding_wbtest.mbt",
+    "library/src/decimal/to_binary_exponent_range_issue447_wbtest.mbt",
+    "library/src/decimal/binary_zero_wbtest.mbt"
+   ],
+   "validity": "to_binary of +0 and -0",
+   "source": "own (reading of Decimal::to_binary), sign of zero class"
+  },
+  {
+   "id": "decimal-T06",
+   "family": "flags and errors: sign of zero",
+   "file": "library/src/decimal/constructors.mbt",
+   "site": "        if x.is_sign_minus() {\n          Decimal::negative_zero(precision~)",
+   "replacement": "        if !x.is_sign_minus() {\n          Decimal::negative_zero(precision~)",
+   "obligation": "conversions keep the sign of zero (IEEE 754-2019 5.4.2, 6.3)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal/from_binary_bounded_issue467_wbtest.mbt",
+    "library/src/decimal/decimal_conversion_route_wbtest.mbt",
+    "library/src/decimal/binary_zero_wbtest.mbt"
+   ],
+   "validity": "from_binary of +0 and -0",
+   "source": "own (reading of Decimal::from_binary), sign of zero class"
+  },
+  {
+   "id": "decimal-T07",
+   "family": "exponent and precision: from_binary exponent",
+   "file": "library/src/decimal/constructors.mbt",
+   "site": "          let exponent = -k",
+   "replacement": "          let exponent = -k + 1",
+   "obligation": "c 2^-k = c 5^k 10^-k: the decimal exponent is -k",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/from_binary_bounded_issue467_wbtest.mbt",
+    "library/src/decimal/decimal_conversion_route_wbtest.mbt"
+   ],
+   "validity": "from_binary of 0.5 gives 0.05 times 10 wrong: any binary value with a negative exponent",
+   "source": "review 908 (D7, D8): `exponent = -k + 1` in from_binary",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal-T08",
+   "family": "exponent and precision: from_binary power of five",
+   "file": "library/src/decimal/constructors.mbt",
+   "site": "          let magnitude = coeff_from_bigint(abs_bigint(signed * pow5(k)))",
+   "replacement": "          let magnitude = coeff_from_bigint(abs_bigint(signed * pow5(k + 1)))",
+   "obligation": "c 2^-k = c 5^k 10^-k: the factor is 5^k",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/from_binary_bounded_issue467_wbtest.mbt",
+    "library/src/decimal/decimal_conversion_route_wbtest.mbt"
+   ],
+   "validity": "any binary value with a negative exponent",
+   "source": "review 908 (D7): `pow5(k + 1)`",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal-T09",
+   "family": "exponent and precision: from_binary shift",
+   "file": "library/src/decimal/constructors.mbt",
+   "site": "            signed << x.exponent2(),",
+   "replacement": "            signed << (x.exponent2() + 1),",
+   "obligation": "c 2^e with e >= 0 is the integer c shifted left by e bits",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/from_binary_bounded_issue467_wbtest.mbt",
+    "library/src/decimal/decimal_conversion_route_wbtest.mbt"
+   ],
+   "validity": "from_binary of 4 and of 1024 (positive binary exponent)",
+   "source": "review 908 (D7): `e2 >= 0` shift off by one",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal-T10",
+   "family": "flags and errors: infinity",
+   "file": "library/src/decimal/constructors.mbt",
+   "site": "      @binary.Binary::inf(negative=self.is_sign_minus(), precision~)",
+   "replacement": "      @binary.Binary::inf(negative=false, precision~)",
+   "obligation": "conversion of an infinity keeps its sign (IEEE 754-2019 5.4.2)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal/to_binary_parts_wbtest.mbt",
+    "library/src/decimal/to_binary_rounding_wbtest.mbt",
+    "library/src/decimal/to_binary_exponent_range_issue447_wbtest.mbt"
+   ],
+   "validity": "to_binary of -inf",
+   "source": "own (reading of Decimal::to_binary), special value class"
+  },
+  {
+   "id": "decimal-K01",
+   "family": "integer kernels: carry",
+   "file": "library/src/internal/decimal_kernel/coeff_kernel.mbt",
+   "site": "    if sum >= dec_coeff_wide_base {\n      dec_coeff_write_wide_unit(result, wide_index, sum - dec_coeff_wide_base)",
+   "replacement": "    if sum > dec_coeff_wide_base {\n      dec_coeff_write_wide_unit(result, wide_index, sum - dec_coeff_wide_base)",
+   "obligation": "a limb sum of exactly 10^9 carries into the next limb: limbs stay below the base",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "adding 999999999 and 1 in the same limb of multi-limb coefficients",
+   "source": "own (limb boundary of dec_coeff_magnitude_add_repr)"
+  },
+  {
+   "id": "decimal-K02",
+   "family": "integer kernels: borrow",
+   "file": "library/src/internal/decimal_kernel/coeff_kernel.mbt",
+   "site": "    if lhs_unit < subtrahend {\n      dec_coeff_write_wide_unit(",
+   "replacement": "    if lhs_unit <= subtrahend {\n      dec_coeff_write_wide_unit(",
+   "obligation": "a limb difference of zero does not borrow from the next limb",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "10^18 - 10^9 style operands: equal limbs with a higher limb present",
+   "source": "own (limb boundary of dec_coeff_magnitude_sub_repr)"
+  },
+  {
+   "id": "decimal-K03",
+   "family": "integer kernels: comparison",
+   "file": "library/src/internal/decimal_kernel/coeff_kernel.mbt",
+   "site": "    if lhs_limb > rhs_limb {\n      return 1\n    }",
+   "replacement": "    if lhs_limb > rhs_limb {\n      return -1\n    }",
+   "obligation": "comparison of equal-length coefficients is decided by the highest differing limb in its natural order",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "two coefficients of the same limb count with different top limbs",
+   "source": "own (dec_coeff_compare_repr)"
+  },
+  {
+   "id": "decimal-K04",
+   "family": "integer kernels: borrow quotient",
+   "file": "library/src/internal/decimal_kernel/coeff_kernel.mbt",
+   "site": "    -((-carry + base - 1L) / base)",
+   "replacement": "    -((-carry) / base)",
+   "obligation": "the carry of a negative limb sum is the floor division by the base, a ceiling on the magnitude",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "unit subtraction where a limb underflows by less than a full base (borrow of exactly one)",
+   "source": "own (limb boundary of dec_coeff_carry_quotient), kernel class of reviews 907 and 910 (D7)"
+  },
+  {
+   "id": "decimal-K05",
+   "family": "integer kernels: digit count",
+   "file": "library/src/internal/decimal_kernel/coeff_kernel.mbt",
+   "site": "  if value >= dec_coeff_word_powers10.unsafe_get(estimate) {",
+   "replacement": "  if value > dec_coeff_word_powers10.unsafe_get(estimate) {",
+   "obligation": "a word equal to a power of ten has one more digit than the estimate below it",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "10, 100, 10^9, 10^18 and their predecessors",
+   "source": "own (power of ten boundary of dec_coeff_small_digits)"
+  },
+  {
+   "id": "decimal-K06",
+   "family": "integer kernels: small representation",
+   "file": "library/src/internal/decimal_kernel/coeff_kernel.mbt",
+   "site": "    if value == 0UL || multiplier <= (dec_coeff_small_limit - 1UL) / value {",
+   "replacement": "    if value == 0UL || multiplier <= dec_coeff_small_limit / value {",
+   "obligation": "a Small coefficient is strictly below 10^18; a product reaching 10^18 is a Limbs value",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "shifting 1 by 18 digits and 10 by 17 digits: the product is exactly the small limit",
+   "source": "own (representation boundary of dec_coeff_shift_power10_repr)"
+  },
+  {
+   "id": "decimal-K07",
+   "family": "integer kernels: small representation",
+   "file": "library/src/internal/decimal_kernel/coeff_kernel.mbt",
+   "site": "    let sum = left + right\n    if sum < dec_coeff_small_limit {",
+   "replacement": "    let sum = left + right\n    if sum <= dec_coeff_small_limit {",
+   "obligation": "a Small coefficient is strictly below 10^18",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "adding 999999999999999999 and 1",
+   "source": "own (representation boundary of dec_coeff_magnitude_add_repr)"
+  },
+  {
+   "id": "decimal-K08",
+   "family": "integer kernels: signed step",
+   "file": "library/src/internal/decimal_kernel/coeff_kernel.mbt",
+   "site": "      } else if dec_coeff_compare_repr(magnitude, one) == 0 {\n        (false, dec_coeff_zero())\n      } else {\n        (true, dec_coeff_magnitude_sub_unit(magnitude, 1))",
+   "replacement": "      } else if dec_coeff_compare_repr(magnitude, one) == 0 {\n        (true, dec_coeff_zero())\n      } else {\n        (true, dec_coeff_magnitude_sub_unit(magnitude, 1))",
+   "obligation": "stepping -1 toward positive gives +0, never a negative coefficient zero",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "-1 stepped toward positive",
+   "source": "own (dec_coeff_signed_step_unit_repr)"
+  },
+  {
+   "id": "decimal-K09",
+   "family": "integer kernels: rounding decision",
+   "file": "library/src/internal/decimal_kernel/rounding.mbt",
+   "site": "    HalfUp => half_cmp >= 0",
+   "replacement": "    HalfUp => half_cmp > 0",
+   "obligation": "round half up increments at an exact midpoint (IEEE 754-2019 4.3.1, GDA round-half-up)",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "dividing 25 by 10 in half-up: the exact tie 2.5 must give 3",
+   "source": "own (rounding decisions of dec_coeff_pow10_round_increment)"
+  },
+  {
+   "id": "decimal-K10",
+   "family": "integer kernels: rounding decision",
+   "file": "library/src/internal/decimal_kernel/rounding.mbt",
+   "site": "    HalfDown => half_cmp > 0",
+   "replacement": "    HalfDown => half_cmp >= 0",
+   "obligation": "round half down does not increment at an exact midpoint (GDA round-half-down)",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "dividing 25 by 10 in half-down: the exact tie 2.5 must give 2",
+   "source": "own (rounding decisions of dec_coeff_pow10_round_increment)"
+  },
+  {
+   "id": "decimal-K11",
+   "family": "integer kernels: rounding decision",
+   "file": "library/src/internal/decimal_kernel/rounding.mbt",
+   "site": "    HalfEven => half_cmp > 0 || (half_cmp == 0 && (last_limb & 0x01U) == 1U)",
+   "replacement": "    HalfEven => half_cmp > 0 || (half_cmp == 0 && (last_limb & 0x01U) == 0U)",
+   "obligation": "ties go to the even neighbour (IEEE 754-2019 4.3.1, roundTiesToEven)",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "dividing 25 and 35 by 10 in half-even: 2 and 4",
+   "source": "own (rounding decisions of dec_coeff_pow10_round_increment)"
+  },
+  {
+   "id": "decimal-K12",
+   "family": "integer kernels: rounding decision",
+   "file": "library/src/internal/decimal_kernel/rounding.mbt",
+   "site": "      let last = last_limb.reinterpret_as_int() % 10\n      last == 0 || last == 5",
+   "replacement": "      let last = last_limb.reinterpret_as_int() % 10\n      last == 5",
+   "obligation": "ZeroFiveUp rounds away from zero when the last kept digit is 0 or 5 (GDA round-05up)",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "dividing 101 by 10 in ZeroFiveUp: the kept digit 0 must be incremented to 11",
+   "source": "own (rounding decisions of dec_coeff_pow10_round_increment)"
+  },
+  {
+   "id": "decimal-K13",
+   "family": "integer kernels: rounding decision",
+   "file": "library/src/internal/decimal_kernel/rounding.mbt",
+   "site": "    Floor => negative\n    Up => true\n    HalfEven => {\n      let half_cmp",
+   "replacement": "    Floor => !negative\n    Up => true\n    HalfEven => {\n      let half_cmp",
+   "obligation": "round toward negative infinity increments the magnitude of a negative inexact value only",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "a negative quotient with a remainder in Floor",
+   "source": "own (rounding decisions of dec_coeff_should_increment)"
+  },
+  {
+   "id": "decimal-K14",
+   "family": "integer kernels: round information",
+   "file": "library/src/internal/decimal_kernel/rounding.mbt",
+   "site": "  let half_cmp = if round_digit < 5 {",
+   "replacement": "  let half_cmp = if round_digit <= 5 {",
+   "obligation": "a discarded part is below half only when its leading digit is below 5",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "multi-limb numerators divided by a power of ten whose discarded part starts with 5",
+   "source": "own (round_info_bits of dec_coeff_round_div_pow10)"
+  },
+  {
+   "id": "decimal-K15",
+   "family": "integer kernels: round information",
+   "file": "library/src/internal/decimal_kernel/rounding.mbt",
+   "site": "  } else if round_digit > 5 || lower_nonzero {",
+   "replacement": "  } else if round_digit > 5 {",
+   "obligation": "a discarded part 5 followed by nonzero digits is above half, not a tie",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "multi-limb numerators with discarded part 5000...01 in half-even, half-up and half-down",
+   "source": "own (round_info_bits of dec_coeff_round_div_pow10)"
+  },
+  {
+   "id": "decimal-K16",
+   "family": "integer kernels: carry in rounding",
+   "file": "library/src/internal/decimal_kernel/rounding.mbt",
+   "site": "      if value == 1000000000U {\n        units[index] = 0U",
+   "replacement": "      if value > 1000000000U {\n        units[index] = 0U",
+   "obligation": "a limb rounded up to 10^9 carries into the next limb",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",
+    "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
+   ],
+   "validity": "a multi-limb numerator whose kept limbs end in 999999999 rounded up",
+   "source": "own (limb boundary of dec_coeff_finish_owned_units)"
+  },
+  {
+   "id": "decimal-B26",
+   "family": "flags and errors: compare NaN",
+   "file": "library/src/decimal/compare.mbt",
+   "site": "(true, true) => return 0",
+   "replacement": "(true, true) => return 1",
+   "obligation": "Compare is a total preorder: every NaN equals every other NaN and is above every number",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/compare_nan_wbtest.mbt"
+   ],
+   "validity": "nan.compare(nan) is 1: not reflexive on NaN",
+   "source": "bug #26, fix PR #42 reversed"
+  },
+  {
+   "id": "decimal-B51",
+   "family": "exponent and precision: pown exponent",
+   "file": "library/src/decimal/elementary_extensions.mbt",
+   "site": "Decimal::from_int(exponent, precision=Int32::max(ctx.precision, 10))",
+   "replacement": "Decimal::from_int(exponent, precision=ctx.precision)",
+   "obligation": "the integer exponent of pown is exact: never rounded to the context precision (which can change its value and parity)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/power_rounding_wbtest.mbt::decimal pown keeps the integer exponent exact"
+   ],
+   "validity": "(-1)^12345679 at precision 7 sees the exponent rounded to 12345680 (even) and gives 1",
+   "source": "bug #51, fix PR #113 reversed"
+  },
+  {
+   "id": "decimal-B123",
+   "family": "exponent and precision: checked power exponent",
+   "file": "library/src/decimal/traits.mbt",
+   "site": "Int32::max(ctx.precision, 10)",
+   "replacement": "ctx.precision",
+   "obligation": "the checked integer powers build their exponent at 10 digits at least: never rounded to the context precision",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/contextual_traits_wbtest.mbt"
+   ],
+   "validity": "pow_int_checked((-1), 12345679) at precision 7 is computed with an even exponent",
+   "source": "bug #123, fix PR #125 reversed"
+  },
+  {
+   "id": "decimal-B104",
+   "family": "rounding: integer power",
+   "file": "library/src/decimal/math_helpers.mbt",
+   "site": "if bounded.1.inexact {",
+   "replacement": "if bounded.1.inexact && count == 0 {",
+   "obligation": "an inexact integer power is rounded once from the exact power, not by repeated rounding",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/power_rounding_wbtest.mbt::decimal integer powers are correctly rounded"
+   ],
+   "validity": "count is never 0 here, so the repeated-rounding result is kept: 3.339434^3 at 7 digits gives 37.24076",
+   "source": "bug #104, fix PR #113 reversed"
+  },
+  {
+   "id": "decimal-B105a",
+   "family": "flags and errors: exact rootn",
+   "file": "library/src/decimal/elementary_extensions.mbt",
+   "site": "if degree > 0 {\n    Some(apply_finite_ctx(exact, ctx))",
+   "replacement": "if degree != 0 {\n    Some(apply_finite_ctx(exact, ctx))",
+   "obligation": "an exactly representable root of a negative degree is the correctly rounded reciprocal, flagged exact",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/power_rounding_wbtest.mbt::decimal rootn and hypot return exact results exactly"
+   ],
+   "validity": "rootn(-0.008, -3) returns -0.2 instead of -5",
+   "source": "bug #105, fix PR #113 reversed"
+  },
+  {
+   "id": "decimal-B105b",
+   "family": "flags and errors: exact hypot",
+   "file": "library/src/decimal/elementary_extensions.mbt",
+   "site": "guard abs_int(gap) <= target_precision + 2 else { return None }",
+   "replacement": "guard abs_int(gap) < 0 else { return None }",
+   "obligation": "an exactly representable hypot (3-4-5 triples) is returned exact, with no inexact flag (IEEE 754-2019 7.6)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/power_rounding_wbtest.mbt::decimal rootn and hypot return exact results exactly"
+   ],
+   "validity": "the exact route is never taken: hypot(0.3, 0.4) goes to the certified loop and is flagged inexact (or fails in directed modes)",
+   "source": "bug #105, fix PR #113 reversed"
+  },
+  {
+   "id": "decimal-B87",
+   "family": "exponent and precision: double rounding below Etiny",
+   "file": "library/src/decimal/normalize.mbt",
+   "site": "exponent10.to_int64() + Int32::max(0, initial_digits - precision).to_int64() <\n    tiny_limit.to_int64() {",
+   "replacement": "exponent10.to_int64() < tiny_limit.to_int64() {",
+   "obligation": "a normal result whose exact exponent is below Etiny is rounded once, to precision digits, not first to Etiny",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/subnormal_rounding_wbtest.mbt::decimal rounds normal results below Etiny once"
+   ],
+   "validity": "a long coefficient with exponent below Etiny but a normal magnitude is rounded twice (Etiny then precision)",
+   "source": "bug #87, fix PR #100 reversed"
+  },
+  {
+   "id": "decimal-B126",
+   "family": "exponent and precision: exact division by a power of ten",
+   "file": "library/src/decimal/decimal.mbt",
+   "site": "value.exponent10 + Int32::max(0, value.coefficient.digits10() - precision) <\n  etiny(ctx)",
+   "replacement": "value.exponent10 + 0 * precision <\n  etiny(ctx)",
+   "obligation": "an exact quotient is subnormal only when its magnitude is below the normal range, not when its stored exponent is below Etiny",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/subnormal_rounding_wbtest.mbt::decimal exact division by a power of ten below Etiny rounds to precision"
+   ],
+   "validity": "4826437 / 1E+24 at precision 5 keeps six digits (4.82644E-18)",
+   "source": "bug #126, fix PR #127 reversed"
+  },
+  {
+   "id": "decimal-B52",
+   "family": "rounding: scaleb overflow",
+   "file": "library/src/decimal/scaleb_ctx.mbt",
+   "site": "return decimal_overflow_result(value.negative, ctx)",
+   "replacement": "return (\n      Decimal::inf(negative=value.negative, precision=finite_precision_for_coeff(dec_coeff_from_int(1), ctx)),\n      { ..DecimalFlags::new(), overflow: true, inexact: true, },\n    )",
+   "obligation": "scaleb overflow honours the rounding direction: the largest finite value instead of infinity when the mode rounds toward zero (IEEE 754-2019 7.4)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/scaleb_rounding_wbtest.mbt::decimal scaleb overflow honours the rounding direction"
+   ],
+   "validity": "scaleb overflows to infinity in every rounding mode",
+   "source": "bug #52, fix PR #100 reversed"
+  },
+  {
+   "id": "decimal-B95",
+   "family": "exponent and precision: scaleb zero clamp",
+   "file": "library/src/decimal/scaleb_ctx.mbt",
+   "site": "let exponent64 = if target_exponent64 < lower64 {\n      lower64\n    } else if",
+   "replacement": "let exponent64 = if target_exponent64 < lower64 {\n      target_exponent64\n    } else if",
+   "obligation": "the exponent of a scaled zero is clamped into the range the context can represent",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/scaleb_rounding_wbtest.mbt::decimal scaleb rounds and clamps like other context results"
+   ],
+   "validity": "scaleb(0, -huge) keeps an exponent below Etiny",
+   "source": "bug #95, fix PR #100 reversed"
+  },
+  {
+   "id": "decimal-B88",
+   "family": "rounding: far addend",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "dec_coeff_magnitude_add_unit(units, 1)",
+   "replacement": "units",
+   "obligation": "a nonzero far smaller addend of the same sign places the sum strictly above the larger operand (sticky unit), so directed rounding sees it",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/subnormal_rounding_wbtest.mbt::decimal addition rounds sums with a far smaller addend correctly"
+   ],
+   "validity": "x + tiny under round-up (Ceiling) returns x, not the next number up",
+   "source": "bug #88, fix PR #100 (sticky unit) mutated"
+  },
+  {
+   "id": "decimal-B50",
+   "family": "rounding: division double rounding",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "DecimalRound::ZeroFiveUp,\n      )\n      // With a bounded precision",
+   "replacement": "ctx.decimal_rounding,\n      )\n      // With a bounded precision",
+   "obligation": "the guarded quotient is rounded with ZeroFiveUp so a nonzero remainder never manufactures an exact tie (single rounding)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/division_double_rounding_wbtest.mbt::decimal division rounds once near a manufactured midpoint"
+   ],
+   "validity": "rounding the guarded quotient with the target mode creates a tie that the final half-even rounding resolves wrongly",
+   "source": "bug #50, fix PR #67 reversed"
+  },
+  {
+   "id": "decimal-B118a",
+   "family": "exponent and precision: to_integral working precision",
+   "file": "library/src/decimal/quantize_ctx.mbt",
+   "site": "precision: Int32::max(ctx.precision, value.coefficient.digits10()),",
+   "replacement": "precision: ctx.precision,",
+   "obligation": "to_integral never rounds the integral part to the context precision: the working precision is widened to the operand's length",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/to_integral_wbtest.mbt::to_integral keeps integral parts longer than the precision"
+   ],
+   "validity": "an operand like 1234567.5 at precision 5 becomes invalid or loses digits",
+   "source": "bug #118, fix PR #119 reversed"
+  },
+  {
+   "id": "decimal-B118b",
+   "family": "exponent and precision: to_integral integers",
+   "file": "library/src/decimal/quantize_ctx.mbt",
+   "site": "if ctx.precision <= 0 || value.coefficient.digits10() <= ctx.precision {",
+   "replacement": "if ctx.precision <= 0 || value.coefficient.digits10() <= ctx.precision + 1000000 {",
+   "obligation": "an integer operand longer than the precision is returned unchanged, not rounded to the precision",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/to_integral_wbtest.mbt::to_integral returns integers longer than the precision unchanged"
+   ],
+   "validity": "an integer with more digits than the precision goes through apply_ctx and is rounded",
+   "source": "bug #118, fix PR #119 reversed"
+  },
+  {
+   "id": "decimal-B94a",
+   "family": "flags and errors: log of zero",
+   "file": "library/src/decimal/math_ctx.mbt",
+   "site": "      Ok(decimal_elementary_division_by_zero(Sign::Negative, ctx))\n    FpClass::Finite if self.negative =>\n      Ok((Decimal::nan(precision~), invalid_flags()))\n    // 9.2.1: log10(1) is +0.",
+   "replacement": "      Ok((Decimal::inf(negative=true, precision~), DecimalFlags::new()))\n    FpClass::Finite if self.negative =>\n      Ok((Decimal::nan(precision~), invalid_flags()))\n    // 9.2.1: log10(1) is +0.",
+   "obligation": "log10(+-0) is -inf and signals divideByZero (IEEE 754-2019 9.2.1)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/log_zero_wbtest.mbt::logarithms of zero signal division by zero (IEEE 754 9.2.1)"
+   ],
+   "validity": "log10(0) returns -inf with no division_by_zero flag",
+   "source": "bug #94, fix PR #134 reversed"
+  },
+  {
+   "id": "decimal-B94b",
+   "family": "flags and errors: log of zero",
+   "file": "library/src/decimal/math_ctx.mbt",
+   "site": "      Ok(decimal_elementary_division_by_zero(Sign::Negative, ctx))\n    FpClass::Finite if self.negative =>\n      Ok((Decimal::nan(precision~), invalid_flags()))\n    FpClass::Finite if is_finite_decimal_one(self) =>",
+   "replacement": "      Ok((Decimal::inf(negative=true, precision~), DecimalFlags::new()))\n    FpClass::Finite if self.negative =>\n      Ok((Decimal::nan(precision~), invalid_flags()))\n    FpClass::Finite if is_finite_decimal_one(self) =>",
+   "obligation": "ln(+-0) is -inf and signals divideByZero (IEEE 754-2019 9.2.1)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/log_zero_wbtest.mbt::logarithms of zero signal division by zero (IEEE 754 9.2.1)"
+   ],
+   "validity": "ln(0) returns -inf with no division_by_zero flag",
+   "source": "bug #94, fix PR #134 reversed"
+  },
+  {
+   "id": "decimal-B93a",
+   "family": "flags and errors: cosh of infinity",
+   "file": "library/src/decimal/elementary_extensions.mbt",
+   "site": "Cosh => Ok((Decimal::inf(precision~), DecimalFlags::new()))",
+   "replacement": "Cosh =>\n        Ok(\n          if self.negative {\n            decimal_elementary_invalid(ctx)\n          } else {\n            (Decimal::inf(precision~), DecimalFlags::new())\n          },\n        )",
+   "obligation": "cosh(-inf) = +inf (cosh is even), no exception (IEEE 754-2019 9.2.1)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/elementary_special_values_wbtest.mbt::decimal cosh log2 and log1p of infinities"
+   ],
+   "validity": "cosh(-inf) returns NaN with invalid",
+   "source": "bug #93, fix PR #98 reversed"
+  },
+  {
+   "id": "decimal-B93b",
+   "family": "flags and errors: log2 of infinity",
+   "file": "library/src/decimal/elementary_extensions.mbt",
+   "site": "Log2 | Log1p =>\n        Ok(\n          if self.negative {",
+   "replacement": "Log2 | Log1p =>\n        Ok(\n          if !self.negative {",
+   "obligation": "log2(+inf) = log1p(+inf) = +inf; only a negative infinity is invalid",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/elementary_special_values_wbtest.mbt::decimal cosh log2 and log1p of infinities"
+   ],
+   "validity": "log2(+inf) returns NaN with invalid and log2(-inf) returns +inf",
+   "source": "bug #93, fix PR #98 reversed"
+  },
+  {
+   "id": "decimal-B138",
+   "family": "exponent and precision: exact power search bound",
+   "file": "library/src/decimal/math_helpers.mbt",
+   "site": "coefficient.digits10().to_int64() * 33220L / 10000L,",
+   "replacement": "coefficient.digits10().to_int64() * 10000L / 10000L,",
+   "obligation": "an exact non-integral power is decided for every reduced denominator q up to 3.3220 * digits(coefficient) (r^q >= 2^q), not for a smaller bound",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/power_exact_wbtest.mbt::decimal power decides exact non-integral results"
+   ],
+   "validity": "32^0.2 = 2 (q = 5 > 2 digits) is not recognised and fails certification in directed modes",
+   "source": "bug #138, fix PR #139 (search bound) weakened"
+  },
+  {
+   "id": "decimal-B55a",
+   "family": "flags and errors: sign of zero",
+   "file": "library/src/decimal/constructors.mbt",
+   "site": "if x.is_sign_minus() {\n          Decimal::negative_zero(precision~)",
+   "replacement": "if !x.is_zero() {\n          Decimal::negative_zero(precision~)",
+   "obligation": "from_binary(-0) is -0: conversions keep the sign of zero (IEEE 754-2019 5.4.2, 6.3)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/binary_zero_wbtest.mbt"
+   ],
+   "validity": "x is zero in this branch, so negative zero is never produced",
+   "source": "bug #55, fix PR #136 reversed"
+  },
+  {
+   "id": "decimal-B55b",
+   "family": "flags and errors: sign of zero",
+   "file": "library/src/decimal/constructors.mbt",
+   "site": "return if self.negative {\n          @binary.Binary::negative_zero(precision~)",
+   "replacement": "return if !self.coefficient.is_zero() {\n          @binary.Binary::negative_zero(precision~)",
+   "obligation": "to_binary(-0) is -0: conversions keep the sign of zero (IEEE 754-2019 5.4.2, 6.3)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/binary_zero_wbtest.mbt"
+   ],
+   "validity": "the coefficient is zero here, so negative zero is never produced",
+   "source": "bug #55, fix PR #136 reversed"
+  },
+  {
+   "id": "decimal-B140",
+   "family": "flags and errors: division underflow",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "(value, { ..flags, inexact: true, })",
+   "replacement": "(value, { ..flags, underflow: false, inexact: true, })",
+   "obligation": "the flags of the guarded quotient keep the underflow of the exact quotient (a tiny quotient rounding up to the smallest normal still underflows)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/division_underflow_flags_wbtest.mbt::division reports the underflow flags of the quotient"
+   ],
+   "validity": "the underflow raised by the normalization of a tiny inexact quotient is discarded",
+   "source": "bug #140, fix PR #161 (flags of the guarded quotient) mutated"
+  },
+  {
+   "id": "decimal-B146",
+   "family": "regression",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "    if ctx.precision > 0 {\n      // The exact sum is the nonzero operand",
+   "replacement": "    if ctx.precision < 0 {\n      // The exact sum is the nonzero operand",
+   "obligation": "A sum with a zero addend is the nonzero operand moved towards the preferred exponent and normalized once, so an exact fma product does not report a clamp its own exponent needed.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/zero_addend_clamp_wbtest.mbt"
+   ],
+   "validity": "With the block skipped the nonzero operand is rounded and clamped at its own exponent first; an fma whose exact product has an exponent above Etop in a clamped context then raises a spurious clamped.",
+   "source": "bug #146, fix PR #158 reversed"
+  },
+  {
+   "id": "decimal-B149",
+   "family": "regression",
+   "file": "library/src/decimal/decimal.mbt",
+   "site": "    rounded = dec_coeff_power10_repr(precision - 1)\n    target = target + 1L",
+   "replacement": "    let (carried, extra) = remove_factor10_repr(rounded, 0)\n    rounded = carried\n    target = target + extra.to_int64()",
+   "obligation": "A rounding that carries into 10^precision keeps precision digits (10^(precision-1) at the next exponent) and stays in the cohort the rounding selected (IEEE 754-2019 5.2, 5.4.1).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/parse_format_wbtest.mbt",
+    "library/src/decimal/preferred_cohort_issue150_wbtest.mbt"
+   ],
+   "validity": "The carry result 10^p is reduced to 1 with its trailing zeros stripped, so a literal such as 9999999999999999999999999999999999999 at precision 34 loses its precision-digit cohort member.",
+   "source": "bug #149, fix PR #178 reversed"
+  },
+  {
+   "id": "decimal-B150",
+   "family": "regression",
+   "file": "library/src/decimal/constructors.mbt",
+   "site": "    exponent10.to_int64(),\n    precision,\n    round_to_precision=true,\n    reduce=false,\n    mode~,\n  )\n}",
+   "replacement": "    exponent10.to_int64(),\n    precision,\n    round_to_precision=true,\n    reduce=true,\n    mode~,\n  )\n}",
+   "obligation": "An integer converted by from_int / from_bigint / from_bin_float keeps its cohort (preferred exponent 0), it is not reduced (IEEE 754-2019 5.4.1, 5.2).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/preferred_cohort_issue150_wbtest.mbt"
+   ],
+   "validity": "With reduce=true an inexact conversion of a long integer returns the reduced cohort member (trailing zeros stripped) instead of exactly precision digits.",
+   "source": "bug #150, fix PR #208 reversed"
+  },
+  {
+   "id": "decimal-B151",
+   "family": "regression",
+   "file": "library/src/decimal/classify.mbt",
+   "site": "    BigInt::from_int(-1)",
+   "replacement": "    BigInt::from_int(0)",
+   "obligation": "getPayload of a non-NaN operand is -1 (IEEE 754-2019 9.7).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/nan_payload_issue151_152_wbtest.mbt"
+   ],
+   "validity": "get_payload of a finite or infinite operand returns 0 instead of -1; any test calling it on a non-NaN reveals it.",
+   "source": "bug #151, fix PR #207 reversed"
+  },
+  {
+   "id": "decimal-B151b",
+   "family": "regression",
+   "file": "library/src/decimal/classify.mbt",
+   "site": "(coeff_digits(coefficient) > precision - 1 && !coefficient.is_zero())",
+   "replacement": "(coeff_digits(coefficient) > precision && !coefficient.is_zero())",
+   "obligation": "setPayload accepts at most precision - 1 digits (the trailing significand of an interchange NaN); a longer payload gives +0 (IEEE 754-2019 9.7).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/nan_payload_issue151_152_wbtest.mbt"
+   ],
+   "validity": "A payload of exactly precision digits is accepted instead of replaced by +0.",
+   "source": "bug #151, fix PR #207 reversed"
+  },
+  {
+   "id": "decimal-B152",
+   "family": "regression",
+   "file": "library/src/decimal/classify.mbt",
+   "site": "  let limit = if ctx.clamp && ctx.precision > 0 {",
+   "replacement": "  let limit = if ctx.clamp && ctx.precision < 0 {",
+   "obligation": "A propagated NaN payload in a clamped (interchange) context holds at most p - 1 digits (IEEE 754-2019 3.5.2, 6.2.3).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/nan_payload_issue151_152_wbtest.mbt"
+   ],
+   "validity": "In a clamped context a NaN with a p-digit payload propagates a payload one digit too long.",
+   "source": "bug #152, fix PR #207 reversed"
+  },
+  {
+   "id": "decimal-B163",
+   "family": "regression",
+   "file": "library/src/decimal/elementary_extensions.mbt",
+   "site": "decimal_elementary_zero(!value.negative, ctx).0",
+   "replacement": "decimal_elementary_zero(value.negative, ctx).0",
+   "obligation": "tanPi at an odd integer is a zero of sign (-)(sign of x), the product of the signs of sinPi and cosPi (IEEE 754-2019 9.2.1).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/tanpi_zero_sign_wbtest.mbt"
+   ],
+   "validity": "tanpi(+3) returns +0 instead of -0 (and tanpi(-3) -0 instead of +0).",
+   "source": "bug #163, fix PR #173 reversed"
+  },
+  {
+   "id": "decimal-B164",
+   "family": "regression",
+   "file": "library/src/decimal/elementary_extensions.mbt",
+   "site": "            self.negative && degree % 2 != 0,\n            decimal_floor_div64(",
+   "replacement": "            self.negative,\n            decimal_floor_div64(",
+   "obligation": "rootn(+-0, n) is +-0 for odd n > 0 and +0 for even n > 0 (IEEE 754-2019 9.2.1).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/rootn_zero_sign_wbtest.mbt"
+   ],
+   "validity": "rootn(-0, 2) returns -0 instead of +0.",
+   "source": "bug #164, fix PR #174 reversed"
+  },
+  {
+   "id": "decimal-B165",
+   "family": "regression",
+   "file": "library/src/decimal/elementary_extensions.mbt",
+   "site": "  if degree == 1 {\n    return Some(apply_finite_ctx(value, ctx))",
+   "replacement": "  if degree == 1 && ctx.precision < 0 {\n    return Some(apply_finite_ctx(value, ctx))",
+   "obligation": "rootn(x, 1) = x is decided without a root, exactly or correctly rounded (IEEE 754-2019 9.2.1).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/rootn_unit_degree_wbtest.mbt"
+   ],
+   "validity": "Degree 1 is no longer short-cut: the exact result rootn(x, 1) misses the exact path and its flags.",
+   "source": "bug #165, fix PR #176 reversed"
+  },
+  {
+   "id": "decimal-B172",
+   "family": "regression",
+   "file": "library/src/decimal/elementary_extensions.mbt",
+   "site": "    if self.is_signaling_nan() || other.is_signaling_nan() {\n      match nan_result {",
+   "replacement": "    if self.is_signaling_nan() && other.is_signaling_nan() {\n      match nan_result {",
+   "obligation": "hypot(+-inf, sNaN) signals invalid and returns a quiet NaN, it is not +inf (IEEE 754-2019 6.2, 7.2, 9.2.1).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/hypot_signaling_nan_wbtest.mbt"
+   ],
+   "validity": "hypot(inf, sNaN) with a single signaling operand returns +inf with no invalid flag.",
+   "source": "bug #172, fix PR #175 reversed"
+  },
+  {
+   "id": "decimal-B166",
+   "family": "regression",
+   "file": "library/src/decimal/math_helpers.mbt",
+   "site": "      return Some(decimal_elementary_division_by_zero(Sign::Positive, ctx))",
+   "replacement": "      return Some((Decimal::inf(precision=finite_precision_for_coeff(dec_coeff_from_int(1), ctx)), DecimalFlags::new()))",
+   "obligation": "pow(+-0, y) for a negative non-integral y is +inf with divideByZero, not a silent infinity (IEEE 754-2019 9.2.1, 7.3).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/power_special_values_issue166_wbtest.mbt"
+   ],
+   "validity": "pow(0, -0.5) returns +Infinity without the division_by_zero flag (and without the non-extended NaN rule).",
+   "source": "bug #166, fix PR #191 reversed"
+  },
+  {
+   "id": "decimal-B168",
+   "family": "regression",
+   "file": "library/src/decimal/math_helpers.mbt",
+   "site": "  normalize_decimal_parts_ctx_repr(\n    negative,\n    dec_coeff_from_int(1),\n    etiny(ctx) - 2,\n    ctx,\n  )",
+   "replacement": "  decimal_underflow_zero_result(negative, ctx)",
+   "obligation": "A nonzero power below half of 10^Etiny rounds on the subnormal grid in the rounding direction: directed modes away from zero give +-10^Etiny, not zero (IEEE 754-2019 4.3, 7.5).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/power_underflow_rounding_issue168_wbtest.mbt"
+   ],
+   "validity": "A tiny power rounded away from zero (RoundUp / RoundDown) returns zero instead of the smallest subnormal.",
+   "source": "bug #168, fix PR #205 reversed"
+  },
+  {
+   "id": "decimal-B168b",
+   "family": "regression",
+   "file": "library/src/decimal/math_helpers.mbt",
+   "site": "      etiny(ctx) - 1,\n    ) <\n    0 {\n    return Some(decimal_power_tiny_result(negative, ctx))",
+   "replacement": "      etiny(ctx),\n    ) <\n    0 {\n    return Some(decimal_power_tiny_result(negative, ctx))",
+   "obligation": "The tiny shortcut is taken only at an adjusted exponent of Etiny - 2 or below: at Etiny - 1 a power can still reach half of 10^Etiny and round up in the nearest modes.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/power_underflow_rounding_issue168_wbtest.mbt"
+   ],
+   "validity": "9.9E-200 squared (9.801E-399, decimal64) is shortcut to zero in the nearest modes instead of rounding up to 1E-398.",
+   "source": "bug #168, fix PR #205 reversed"
+  },
+  {
+   "id": "decimal-B265",
+   "family": "regression",
+   "file": "library/src/decimal/math_helpers.mbt",
+   "site": "    return decimal_power_terminal_result(base, count, initial_flags, ctx)",
+   "replacement": "    return (factor0, initial_flags)",
+   "obligation": "An overflowing reciprocal of a power has the sign of x^n (negative only for a negative base and an odd integer exponent), not the sign of the reciprocal.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/power_overflow_sign_issue265_wbtest.mbt"
+   ],
+   "validity": "(-0.07)^-8 in a context where 1/(-0.07) overflows the work range returns -Infinity instead of +Infinity.",
+   "source": "bug #265, fix PR #281 reversed"
+  },
+  {
+   "id": "decimal-B284",
+   "family": "regression",
+   "file": "library/src/decimal/math_helpers.mbt",
+   "site": "    // towards exponent 0 moves the result away from it.\n    decimal_div_finite_work(one, base, work_ctx, keep_cohort=true)",
+   "replacement": "    // towards exponent 0 moves the result away from it.\n    decimal_div_finite_work(one, base, work_ctx)",
+   "obligation": "The reciprocal of a power keeps the cohort the division gives (1 / 5E-2 is 2E+1): an exact power takes the preferred exponent (IEEE 754-2019 5.2, 9.2.2).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/power_reciprocal_cohort_issue284_wbtest.mbt"
+   ],
+   "validity": "5E-2 ^ -1 is padded to exponent 0 and the exact result changes cohort and raises rounded.",
+   "source": "bug #284, fix PR #295 reversed"
+  },
+  {
+   "id": "decimal-B267",
+   "family": "regression",
+   "file": "library/src/decimal/math_helpers.mbt",
+   "site": "    decimal_rounding: DecimalRound::HalfEven,\n    clamp: false,\n  }\n}",
+   "replacement": "    decimal_rounding: DecimalRound::HalfEven,\n    clamp: ctx.clamp,\n  }\n}",
+   "obligation": "The working context of an integer power does not clamp: only the final rounding to the result context may fold an exponent down and raise clamped.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/power_spurious_clamped_issue267_wbtest.mbt"
+   ],
+   "validity": "A clamped context raises clamped for an intermediate product whose exponent is not altered in the result.",
+   "source": "bug #267, fix PR #296 reversed"
+  },
+  {
+   "id": "decimal-B264",
+   "family": "regression",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "      let overflow_is_certain = low.negative == high.negative ||\n        (\n          precision >= 2 &&\n          high_adjusted.to_int64() >= ctx.e_max.to_int64() + 2L\n        )",
+   "replacement": "      let overflow_is_certain = !(\n        high_adjusted.to_int64() == ctx.e_max.to_int64() + 1L &&\n        low.negative != high.negative\n      )",
+   "obligation": "Overflow is signaled for the rounded sum, not for the larger operand alone: an opposite-sign addend can pull the sum back below Nmax (IEEE 754-2019 7.4).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/overflow_rounded_result_issue264_wbtest.mbt"
+   ],
+   "validity": "An operand that rounds past Nmax with a small opposite-sign addend whose sum is in range is reported as overflow.",
+   "source": "bug #264, fix PR #270 reversed"
+  },
+  {
+   "id": "decimal-B196",
+   "family": "regression",
+   "file": "library/src/decimal/math_helpers.mbt",
+   "site": "  guard exponent_digits - 1L + q - 1L >= 12L else { return None }",
+   "replacement": "  guard exponent_digits - 1L + q - 1L >= 12L && ctx.precision < 0 else {\n    return None\n  }",
+   "obligation": "An integral exponent with more than 4096 digits decides overflow or underflow for a finite base other than +-1 (IEEE 754-2019 9.2, 7.4, 7.5), it is not an invalid context.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/power_huge_exponent_issue196_wbtest.mbt"
+   ],
+   "validity": "power(2, 10^5000) returns NaN (invalid) instead of overflow.",
+   "source": "bug #196, fix PR #216 reversed"
+  },
+  {
+   "id": "decimal-B193",
+   "family": "regression",
+   "file": "library/src/decimal/math_helpers.mbt",
+   "site": "    if adjusted_exponent64(lower) > ctx.e_max.to_int64() {\n      return Some(decimal_overflow_result(negative, ctx))",
+   "replacement": "    if adjusted_exponent64(lower) > ctx.e_max.to_int64() + 4294967296L {\n      return Some(decimal_overflow_result(negative, ctx))",
+   "obligation": "If the lower directed bound of a power enclosure is above e_max the exact power overflows, resolved before the endpoints are normalized separately (IEEE 754-2019 7.4).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/power_negative_exponent_issue193_wbtest.mbt"
+   ],
+   "validity": "A fractional base with a large negative exponent under a directed mode has one endpoint rounding to infinity and the other to the largest finite value.",
+   "source": "bug #193, fix PR #198 reversed"
+  },
+  {
+   "id": "decimal-B332",
+   "family": "regression",
+   "file": "library/src/decimal/elementary_extensions.mbt",
+   "site": "      { ..result.0, negative: self.negative, }",
+   "replacement": "      decimal_elementary_zero(self.negative, ctx).0",
+   "obligation": "An atan2 result that rounds to zero keeps the exponent of the rounding (cohort member of least possible exponent, IEEE 754-2019 5.2); only the sign is imposed.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/atan2_underflow_zero_exponent_issue332_wbtest.mbt"
+   ],
+   "validity": "An underflowing atan2 returns a zero with exponent 0 instead of the exponent of the rounding.",
+   "source": "bug #332, fix PR #335 reversed"
+  },
+  {
+   "id": "decimal-B187",
+   "family": "regression",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "        product_exponent + (product_coeff.digits10() - 1).to_int64() >\n        2147483647L {",
+   "replacement": "        product_exponent >\n        2147483647L {",
+   "obligation": "A fma product whose adjusted exponent exceeds Int is certainly beyond e_max for every finite addend: overflow (IEEE 754-2019 7.4).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/exponent_limits_issue187_wbtest.mbt"
+   ],
+   "validity": "A product with a long coefficient and an exponent just below 2^31 passes the early overflow test and wraps later.",
+   "source": "bug #187, fix PR #213 reversed"
+  },
+  {
+   "id": "decimal-B187b",
+   "family": "regression",
+   "file": "library/src/decimal/normalize.mbt",
+   "site": "    if exponent10 == 2147483647 {\n      return decimal_overflow_result(negative, ctx)\n    }\n    exponent10 += 1",
+   "replacement": "    if exponent10 == 2147483647 && ctx.precision < 0 {\n      return decimal_overflow_result(negative, ctx)\n    }\n    exponent10 += 1",
+   "obligation": "A rounding carry at the top of the Int exponent range is an overflow, not a wrapped exponent.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/exponent_limits_issue187_wbtest.mbt"
+   ],
+   "validity": "A coefficient rounding up to 10^p at exponent 2^31 - 1 wraps the exponent to Int::min.",
+   "source": "bug #187, fix PR #213 reversed"
+  },
+  {
+   "id": "decimal-B194",
+   "family": "regression",
+   "file": "library/src/decimal/math_helpers.mbt",
+   "site": "      match decimal_power_preferred_exponent(base.exponent10, exponent) {\n        Some(preferred) =>\n          Some(decimal_power_ten_cohort_result(false, 0, preferred, ctx))",
+   "replacement": "      match decimal_power_preferred_exponent(0, exponent) {\n        Some(preferred) =>\n          Some(decimal_power_ten_cohort_result(false, 0, preferred, ctx))",
+   "obligation": "pow(+1, y) is exactly 1 in the cohort of preferred exponent floor(y * Q(x)) (IEEE 754-2019 9.2.2).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/power_preferred_exponent_issue194_wbtest.mbt"
+   ],
+   "validity": "pow(1.00, 2) returns 1 instead of 1.0000.",
+   "source": "bug #194, fix PR #210 reversed"
+  },
+  {
+   "id": "decimal-B169",
+   "family": "regression",
+   "file": "library/src/decimal/elementary_extensions.mbt",
+   "site": "  match decimal_certified_saturated_unary_result(self, operation, ctx) {",
+   "replacement": "  match (None : (Decimal, DecimalFlags)?) {",
+   "obligation": "tanh and expm1 of a saturating argument are certified from the representative 1 - 10^-(p+2), with the tininess and overflow flags of normal rounding.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/elementary_extensions_wbtest.mbt"
+   ],
+   "validity": "Saturated tanh and expm1 results fail to certify and return a certification failure.",
+   "source": "bug #169, fix PR #184 reversed"
+  },
+  {
+   "id": "decimal-B170",
+   "family": "regression",
+   "file": "library/src/decimal/elementary_extensions.mbt",
+   "site": "  match decimal_tiny_unary_result(self, operation, ctx) {",
+   "replacement": "  match (None : (Decimal, DecimalFlags)?) {",
+   "obligation": "A tiny argument is certified from the first nonzero correction term, with both enclosure endpoints strictly on the known side of the anchor.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/elementary_extensions_wbtest.mbt"
+   ],
+   "validity": "sin, tan, atan, sinh, ... of a very small argument at decimal128 fail to certify.",
+   "source": "bug #170, fix PR #199 reversed"
+  },
+  {
+   "id": "decimal-B446",
+   "family": "regression",
+   "file": "library/src/decimal/decimal.mbt",
+   "site": "let gap = lhs.exponent10.to_int64() - rhs.exponent10.to_int64()",
+   "replacement": "let gap = (lhs.exponent10 - rhs.exponent10).to_int64()",
+   "obligation": "The exponent gap of two operands of a sum is taken in Int64: a gap above 2,000,000,000 digits is refused as not computable instead of wrapping.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/plain_add_exponent_gap_issue446_wbtest.mbt"
+   ],
+   "validity": "Operands with exponents more than 2^31 - 1 apart make the Int32 difference wrap to a small number, so the exact aligned route is taken and panics or gives a wrong sum.",
+   "source": "bug #446, fix PR #462 reversed"
+  },
+  {
+   "id": "decimal-B806",
+   "family": "regression",
+   "file": "library/src/decimal/arithmetic_ctx.mbt",
+   "site": "high_adjusted.to_int64() >= ctx.e_max.to_int64() + 2L",
+   "replacement": "high_adjusted >= ctx.e_max + 2",
+   "obligation": "The test that an absorbed sum certainly overflows is made in Int64: e_max + 2 must not wrap in Int32 at e_max = 2147483646.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/ctx_limit_wbtest.mbt"
+   ],
+   "validity": "At e_max = 2147483646 or 2147483647 the Int32 sum wraps negative and the certain-overflow test fires for any operand (add_ctx and sub_ctx of a context at the top of the range).",
+   "source": "bug #806, fix PR #817 reversed"
+  },
+  {
+   "id": "decimal-B806b",
+   "family": "regression",
+   "file": "library/src/decimal/decimal.mbt",
+   "site": "if rounded_value.class == FpClass::Infinity {\n    return Some(decimal_overflow_result(negative, ctx))",
+   "replacement": "if rounded_value.class == FpClass::NaN {\n    return Some(decimal_overflow_result(negative, ctx))",
+   "obligation": "At the top of the stored range a division by a power of ten that rounds to the infinity of the rounding mode is the overflow of the context, with its flags (IEEE 754-2019 7.4).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/ctx_limit_wbtest.mbt"
+   ],
+   "validity": "The guard becomes unreachable; a quotient that overflows by rounding at e_max = decimal_value_e_max returns an infinity with no Overflow flag.",
+   "source": "bug #806, fix PR #817 reversed"
+  },
+  {
+   "id": "decimal-B423",
+   "family": "regression",
+   "file": "library/src/decimal/convert_format.mbt",
+   "site": "if ctx.precision > 0 {\n          return decimal_surrogate_from_binary(x, ctx).apply_ctx(ctx)",
+   "replacement": "if ctx.precision > 0 && ctx.precision < 0 {\n          return decimal_surrogate_from_binary(x, ctx).apply_ctx(ctx)",
+   "obligation": "from_binary_ctx converts an in-range value at any binary exponent, correctly rounded, by the surrogate digits; only unlimited precision needs the whole expansion.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal/convert_format_wbtest.mbt::*423*"
+   ],
+   "validity": "Without the surrogate route a value with a binary exponent beyond 2^22 in magnitude is refused with invalid_context although it is in range for a bounded precision.",
+   "source": "bug #423, fix PR #426 reversed"
+  }
+ ]
+}

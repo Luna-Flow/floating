@@ -1,0 +1,1203 @@
+{
+ "package": "decimal_gda",
+ "mutants": [
+  {
+   "id": "decimal_gda-R01",
+   "family": "rounding: ideal exponent",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "target = Int32::max(ideal, root_exponent)",
+   "replacement": "target = root_exponent",
+   "obligation": "the exact square root is delivered with the ideal exponent (GDA 1.70, square-root: the exponent closest to the ideal one)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/sqrt_route_classes_wbtest.mbt",
+    "library/src/decimal_gda/gda_sqrt_plain_wbtest.mbt",
+    "library/src/decimal_gda/sqrt_ctx_wbtest.mbt"
+   ],
+   "validity": "the exact strip is dropped: sqrt(100) at precision 9 gives 10.0000000 instead of 10; every exact root with trailing zeros reveals it",
+   "source": "review 901 (D7): exact strip max(ideal, E) replaced by E",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal_gda-R02",
+   "family": "exponent and precision: sqrt zero",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "            operand.negative,\n            dec_coeff_zero(),\n            operand.exponent10 >> 1,",
+   "replacement": "            operand.negative,\n            dec_coeff_zero(),\n            operand.exponent10,",
+   "obligation": "the square root of a zero has the sign of the operand and exponent floor(q / 2) (GDA 1.70, square-root)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/sqrt_route_classes_wbtest.mbt",
+    "library/src/decimal_gda/sqrt_ctx_wbtest.mbt",
+    "library/src/decimal_gda/gda_sqrt_plain_wbtest.mbt"
+   ],
+   "validity": "sqrt(0E+4) must be 0E+2: the exponent of the operand is not halved",
+   "source": "review 901 (D7): zero exponent >> 1 removed",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal_gda-R03",
+   "family": "rounding: sqrt midpoint",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "        DecSqrtRemainder::AboveRoot => 1\n",
+   "replacement": "        DecSqrtRemainder::AboveRoot => -1\n",
+   "obligation": "the exact root above r + 1/2 (remainder greater than r) rounds up in the nearest modes",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal_gda/sqrt_route_classes_wbtest.mbt",
+    "library/src/decimal_gda/gda_sqrt_plain_wbtest.mbt",
+    "library/src/decimal_gda/sqrt_ctx_wbtest.mbt"
+   ],
+   "validity": "an operand whose exact root lies above r + 1/2 (remainder greater than r) rounds down instead of up",
+   "source": "review 901 (D7): AboveRoot decision inverted",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal_gda-R04",
+   "family": "flags and errors: sqrt exact Rounded",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "    value.exponent10 > ideal {\n    (value, { ..flags, rounded: true, })",
+   "replacement": "    value.exponent10 >= ideal {\n    (value, { ..flags, rounded: true, })",
+   "obligation": "Rounded is raised for an exact root only when its exponent stays above the ideal one",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal_gda/sqrt_route_classes_wbtest.mbt",
+    "library/src/decimal_gda/gda_sqrt_plain_wbtest.mbt",
+    "library/src/decimal_gda/sqrt_ctx_wbtest.mbt"
+   ],
+   "validity": "an exact root at its ideal exponent (sqrt(4) = 2) gets a spurious Rounded flag",
+   "source": "review 901 (D7): Rounded flag of the exact result (killed when dropped; here the boundary)"
+  },
+  {
+   "id": "decimal_gda-R05",
+   "family": "flags and errors: sqrt exact Rounded",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "    (value, { ..flags, rounded: true, })\n  } else {\n    (value, flags)",
+   "replacement": "    (value, flags)\n  } else {\n    (value, flags)",
+   "obligation": "an exact root whose exponent stays above the ideal one raises Rounded (the zeros that the precision cannot hold)",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal_gda/sqrt_route_classes_wbtest.mbt",
+    "library/src/decimal_gda/gda_sqrt_plain_wbtest.mbt"
+   ],
+   "validity": "sqrt of a square with more root digits than the precision loses the Rounded flag",
+   "source": "review 901 (D7): Rounded flag of the exact result dropped",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal_gda-R06",
+   "family": "exponent and precision: sqrt tiny",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "adjusted_exponent64(operand) >> 1 <= etiny(ctx).to_int64() - 2L",
+   "replacement": "adjusted_exponent64(operand) >> 1 <= etiny(ctx).to_int64() - 1L",
+   "obligation": "a root with adjusted exponent at most Etiny - 2 is below a tenth of the smallest subnormal and is tiny; others take the exact route",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/sqrt_ctx_wbtest.mbt",
+    "library/src/decimal_gda/sqrt_route_classes_wbtest.mbt",
+    "library/src/decimal_gda/gda_sqrt_plain_wbtest.mbt"
+   ],
+   "validity": "a root in [10^(Etiny - 1), 10^Etiny) is declared tiny and rounds to zero in the nearest modes although 0.6 of the subnormal unit rounds to one",
+   "source": "review 901 (D7): tiny guard, boundary"
+  },
+  {
+   "id": "decimal_gda-R07",
+   "family": "exponent and precision: sqrt tiny",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "guard ctx.precision > 0 else { return None }",
+   "replacement": "guard ctx.precision >= 0 else { return None }",
+   "obligation": "the tiny route needs a positive precision (p > 0)",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/decimal_gda/sqrt_ctx_wbtest.mbt",
+    "library/src/decimal_gda/sqrt_route_classes_wbtest.mbt"
+   ],
+   "validity": "only a context of precision 0 differs, and the public context requires precision >= 1",
+   "source": "review 901 (D7): tiny guard p > 0 removed, SURVIVED",
+   "prior": "SURVIVED",
+   "equivalence": {
+    "scope": "conditional",
+    "argument": "A p = 0 context is internal only: no public context has precision < 1, so the guard is never false through a public operation; equivalent for every reachable input"
+   }
+  },
+  {
+   "id": "decimal_gda-R08",
+   "family": "flags and errors: sqrt subnormal",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "if inexact && root_adjusted < ctx.e_min {",
+   "replacement": "if inexact && root_adjusted <= ctx.e_min {",
+   "obligation": "an inexact root is subnormal and underflows only when its adjusted exponent is below Emin (GDA 1.70, Subnormal and Underflow)",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal_gda/sqrt_ctx_wbtest.mbt",
+    "library/src/decimal_gda/sqrt_route_classes_wbtest.mbt"
+   ],
+   "validity": "an inexact root with adjusted exponent exactly Emin is normal and gets Subnormal and Underflow",
+   "source": "review 901 (D7) route classes; own reading"
+  },
+  {
+   "id": "decimal_gda-R09",
+   "family": "flags and errors: sqrt inexact",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "    rounded: normalized_flags.rounded || inexact,\n    inexact: normalized_flags.inexact || inexact,",
+   "replacement": "    rounded: normalized_flags.rounded,\n    inexact: normalized_flags.inexact || inexact,",
+   "obligation": "every inexact result is also rounded: an inexact root raises Rounded together with Inexact",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal_gda/sqrt_route_classes_wbtest.mbt",
+    "library/src/decimal_gda/gda_sqrt_plain_wbtest.mbt"
+   ],
+   "validity": "an inexact root that needs no further digit drop in the normalization (a root rounded exactly at p digits) loses Rounded",
+   "source": "review 901 (D7): Rounded flag; own reading"
+  },
+  {
+   "id": "decimal_gda-R10",
+   "family": "rounding: sqrt zero of the subset",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "if !ctx.extended && result.0.is_zero() {",
+   "replacement": "if ctx.extended && result.0.is_zero() {",
+   "obligation": "in a subset context (Appendix A) a zero result has exponent 0; in an extended context it keeps its ideal exponent",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/sqrt_ctx_wbtest.mbt",
+    "library/src/decimal_gda/sqrt_route_classes_wbtest.mbt",
+    "library/src/decimal_gda/subset_zero_clamped_wbtest.mbt"
+   ],
+   "validity": "sqrt(0E+4) in an extended context returns 0 instead of 0E+2, and the subset keeps the exponent",
+   "source": "review 901 (D7) route classes and review 798 subset zero; own reading"
+  },
+  {
+   "id": "decimal_gda-R11",
+   "family": "exponent and precision: etop",
+   "file": "library/src/decimal_gda/normalize.mbt",
+   "site": "ctx.e_max.to_int64() - precision.to_int64() + 1L,",
+   "replacement": "ctx.e_max.to_int64() - precision.to_int64() + 2L,",
+   "obligation": "Etop = Emax - precision + 1 (GDA 1.70, Context)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/etiny_direct_wbtest.mbt",
+    "library/src/decimal_gda/exponent_range_wbtest.mbt"
+   ],
+   "validity": "Etop is one too large: the clamp of a result at the top of the range lets an exponent through that is not representable",
+   "source": "review 745 (author and reviewer mutation: etop + 1L to + 2L)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal_gda-R12",
+   "family": "representation: identical",
+   "file": "library/src/decimal_gda/quantize_ctx.mbt",
+   "site": "  self.negative == other.negative &&\n  self.signaling_nan == other.signaling_nan &&",
+   "replacement": "  true &&\n  self.signaling_nan == other.signaling_nan &&",
+   "obligation": "identical(x, y) is the same datum: sign, class, signaling bit, coefficient, exponent and precision attribute (IEEE 754-2019 5.7.2 totalOrder equality of representation)",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/decimal_gda/identical_wbtest.mbt"
+   ],
+   "validity": "identical(1, -1) and identical(0, -0) return true",
+   "source": "review 745 (reviewer mutation: identical ignores the sign)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal_gda-R13",
+   "family": "representation: identical",
+   "file": "library/src/decimal_gda/quantize_ctx.mbt",
+   "site": "  self.signaling_nan == other.signaling_nan &&\n  self.exponent10 == other.exponent10 &&",
+   "replacement": "  true &&\n  self.exponent10 == other.exponent10 &&",
+   "obligation": "identical distinguishes a quiet from a signaling NaN of the same payload",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/decimal_gda/identical_wbtest.mbt"
+   ],
+   "validity": "identical(NaN, sNaN) returns true",
+   "source": "review 745 (reviewer mutation: identical ignores the signaling flag)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal_gda-R14",
+   "family": "representation: identical",
+   "file": "library/src/decimal_gda/quantize_ctx.mbt",
+   "site": "  self.precision_ == other.precision_ &&\n",
+   "replacement": "  true &&\n",
+   "obligation": "the precision attribute is part of the datum: identical(x, y) implies the same result of every function (the plain operators round to the larger attribute)",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/decimal_gda/identical_wbtest.mbt"
+   ],
+   "validity": "two equal values with different precision attributes are reported identical",
+   "source": "review 745 (doc comment of identical); own reading"
+  },
+  {
+   "id": "decimal_gda-R15",
+   "family": "flags and errors: exp zero of the subset",
+   "file": "library/src/decimal_gda/math_helpers.mbt",
+   "site": "      finish_subset_finite_result(result.0, ctx, false),\n      { ..result.1, clamped, },",
+   "replacement": "      result.0,\n      { ..result.1, clamped, },",
+   "obligation": "in a subset context the underflow zero of exp is the zero of the subset, exponent 0 (GDA 1.70 Appendix A)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/subset_zero_clamped_wbtest.mbt"
+   ],
+   "validity": "the subset zero keeps exponent Etiny: 0E-101 instead of 0",
+   "source": "review 798 (D2) mutation M5: subset zero not finalised",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal_gda-R16",
+   "family": "rounding: exp extended underflow",
+   "file": "library/src/decimal_gda/math_helpers.mbt",
+   "site": "    return decimal_power_tiny_result(false, ctx)",
+   "replacement": "    return decimal_power_underflow_zero_result(false, ctx)",
+   "obligation": "in an extended context the rounding direction decides between zero and the smallest subnormal for exp beyond the coarse guards (issue 796)",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt"
+   ],
+   "validity": "exp(-1E+6...) in Ceiling, Up and 05up gives zero instead of the smallest subnormal",
+   "source": "review 798 (D2) mutation M2: extended route switched off",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal_gda-R17",
+   "family": "rounding: exp underflow sign",
+   "file": "library/src/decimal_gda/math_helpers.mbt",
+   "site": "    return decimal_power_tiny_result(false, ctx)",
+   "replacement": "    return decimal_power_tiny_result(true, ctx)",
+   "obligation": "exp(x) is positive: an underflow result is +0 or +10^Etiny, never negative",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt"
+   ],
+   "validity": "every far-underflow row shows the sign",
+   "source": "review 798 (D2) mutation M6: underflow result negative",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal_gda-R18",
+   "family": "flags and errors: exp clamped",
+   "file": "library/src/decimal_gda/math_helpers.mbt",
+   "site": "      clamped: clamped || ctx.extended,",
+   "replacement": "      clamped: true,",
+   "obligation": "the Clamped flag of an exp underflow follows the integer-argument rule, extended or not",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt"
+   ],
+   "validity": "none: the subset path overrides clamped with the argument afterwards and the extended branch is only reached through the clamped=true case",
+   "source": "review 798 (D2) mutation M4",
+   "prior": "SURVIVED",
+   "equivalence": {
+    "scope": "proven",
+    "argument": "The extended case returns earlier (the `if ctx.extended` return of decimal_power_tiny_result), so ctx.extended is false where this literal is built; the flags of the literal are then overridden by `{ ..result.1, clamped, }` of the subset branch, so the final flags are the same for the original and for `true` (review 798, M4)."
+   }
+  },
+  {
+   "id": "decimal_gda-R19",
+   "family": "rounding: exp overflow sign",
+   "file": "library/src/decimal_gda/math_helpers.mbt",
+   "site": "    Some(decimal_overflow_result(false, ctx))\n  } else {",
+   "replacement": "    Some(decimal_overflow_result(true, ctx))\n  } else {",
+   "obligation": "the overflow of exp is positive",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/elementary_range_wbtest.mbt"
+   ],
+   "validity": "exp of a large positive argument overflows to -Infinity or the negative maximum",
+   "source": "review 798 (D2) mutation M7: overflow result negative",
+   "prior": "KILLED"
+  },
+  {
+   "id": "decimal_gda-R20",
+   "family": "flags and errors: sum of zeros",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "      lhs_value.negative && rhs_value.negative\n    }\n    let preferred_zero_exponent",
+   "replacement": "      lhs_value.negative || rhs_value.negative\n    }\n    let preferred_zero_exponent",
+   "obligation": "the sum of two zeros is negative only when both are negative, outside the Floor mode (GDA 1.70, add; IEEE 754-2019 6.3)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/plus_minus_zero_sign_wbtest.mbt",
+    "library/src/decimal_gda/gda_add_plain_wbtest.mbt",
+    "library/src/decimal_gda/semantic_gda_wbtest.mbt"
+   ],
+   "validity": "-0 + +0 gives -0 in a nearest mode; the sign of a zero sum reveals it",
+   "source": "own reading (sign of zero)"
+  },
+  {
+   "id": "decimal_gda-R21",
+   "family": "rounding: sum of zeros Floor",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "      lhs_value.negative || rhs_value.negative\n    } else {",
+   "replacement": "      lhs_value.negative && rhs_value.negative\n    } else {",
+   "obligation": "in Floor mode the sum of two zeros of opposite signs is -0 (IEEE 754-2019 6.3)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/plus_minus_zero_sign_wbtest.mbt",
+    "library/src/decimal_gda/gda_add_plain_wbtest.mbt",
+    "library/src/decimal_gda/semantic_gda_wbtest.mbt"
+   ],
+   "validity": "-0 + +0 in the Floor mode gives +0",
+   "source": "own reading (sign of zero)"
+  },
+  {
+   "id": "decimal_gda-R22",
+   "family": "exponent and precision: ideal exponent of a zero sum",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "    let preferred_zero_exponent = Int32::min(\n      lhs_value.exponent10,",
+   "replacement": "    let preferred_zero_exponent = Int32::max(\n      lhs_value.exponent10,",
+   "obligation": "the exponent of the sum of two zeros is the smaller of the two exponents (GDA 1.70, add: the ideal exponent)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/plus_minus_zero_sign_wbtest.mbt",
+    "library/src/decimal_gda/gda_add_plain_wbtest.mbt",
+    "library/src/decimal_gda/semantic_gda_wbtest.mbt"
+   ],
+   "validity": "0.00 + 0.0 gives 0.0 instead of 0.00",
+   "source": "own reading (cohort of a zero sum)"
+  },
+  {
+   "id": "decimal_gda-R23",
+   "family": "exponent and precision: ideal exponent of a zero plus a number",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "let preferred = Int32::min(zero.exponent10, nonzero.exponent10)",
+   "replacement": "let preferred = Int32::max(zero.exponent10, nonzero.exponent10)",
+   "obligation": "the exact sum of a zero and a nonzero number has the smaller exponent as its ideal exponent (GDA 1.70, add)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/addition_exponent_band_issue897_wbtest.mbt",
+    "library/src/decimal_gda/gda_add_plain_wbtest.mbt",
+    "library/src/decimal_gda/semantic_gda_wbtest.mbt"
+   ],
+   "validity": "0.00 + 1.5 gives 1.5 with the larger exponent: the ideal exponent -2 is lost, 1.50 is expected",
+   "source": "own reading, issue 897 (addition exponent band)"
+  },
+  {
+   "id": "decimal_gda-B26",
+   "family": "flags and errors: compare NaN",
+   "file": "library/src/decimal_gda/compare.mbt",
+   "site": "(true, true) => return 0",
+   "replacement": "(true, true) => return 1",
+   "obligation": "Compare is a total preorder: every NaN equals every other NaN and is above every number",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/compare_nan_wbtest.mbt"
+   ],
+   "validity": "nan.compare(nan) is 1: not reflexive on NaN",
+   "source": "bug #26, fix PR #42 reversed"
+  },
+  {
+   "id": "decimal_gda-B123",
+   "family": "exponent and precision: checked power exponent",
+   "file": "library/src/decimal_gda/traits.mbt",
+   "site": "Int32::max(ctx.precision, 10)",
+   "replacement": "ctx.precision",
+   "obligation": "the checked integer powers build their exponent at 10 digits at least: never rounded to the context precision",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/gda_context_wbtest.mbt"
+   ],
+   "validity": "(-1)^12345679 at precision 7 is computed with an even exponent",
+   "source": "bug #123, fix PR #125 reversed"
+  },
+  {
+   "id": "decimal_gda-B57a",
+   "family": "rounding: division double rounding",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "self.negative != other.negative,\n        DecimalRoundingMode::ZeroFiveUp.kernel(),",
+   "replacement": "self.negative != other.negative,\n        ctx.decimal_rounding.kernel(),",
+   "obligation": "the guarded quotient is rounded with ZeroFiveUp so a nonzero remainder never manufactures an exact tie",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/division_double_rounding_wbtest.mbt::gda divide rounds once near a manufactured midpoint"
+   ],
+   "validity": "rounding the guarded quotient with the target mode creates a tie that the final half-even rounding resolves wrongly",
+   "source": "bug #57, fix PR #67 reversed"
+  },
+  {
+   "id": "decimal_gda-B57b",
+   "family": "rounding: division double rounding",
+   "file": "library/src/decimal_gda/math_helpers.mbt",
+   "site": "lhs.negative != rhs.negative,\n    DecimalRoundingMode::ZeroFiveUp,",
+   "replacement": "lhs.negative != rhs.negative,\n    work_ctx.decimal_rounding,",
+   "obligation": "the guarded quotient of the working division is rounded with ZeroFiveUp (single rounding)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/division_double_rounding_wbtest.mbt"
+   ],
+   "validity": "a working-precision quotient near a midpoint is rounded twice",
+   "source": "bug #57, fix PR #67 reversed"
+  },
+  {
+   "id": "decimal_gda-B58a",
+   "family": "flags and errors: sign of zero",
+   "file": "library/src/decimal_gda/unary_ctx.mbt",
+   "site": "normalize_decimal_parts_ctx_repr(\n            operand.negative && ctx.rounding == TowardNegative,",
+   "replacement": "normalize_decimal_parts_ctx_repr(\n            false,",
+   "obligation": "plus(-0) is add(0, -0): -0 under round-toward-negative, +0 otherwise (IEEE 754-2019 6.3)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/plus_minus_zero_sign_wbtest.mbt::plus and minus of a zero follow the add and subtract sign rule"
+   ],
+   "validity": "plus(-0) under Floor returns +0",
+   "source": "bug #58, fix PR #131 reversed"
+  },
+  {
+   "id": "decimal_gda-B58b",
+   "family": "flags and errors: sign of zero",
+   "file": "library/src/decimal_gda/unary_ctx.mbt",
+   "site": "!operand.negative && ctx.rounding == TowardNegative,",
+   "replacement": "false,",
+   "obligation": "minus(+0) is subtract(0, +0): -0 under round-toward-negative, +0 otherwise",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/plus_minus_zero_sign_wbtest.mbt::plus and minus of a zero follow the add and subtract sign rule"
+   ],
+   "validity": "minus(+0) under Floor returns +0",
+   "source": "bug #58, fix PR #131 reversed"
+  },
+  {
+   "id": "decimal_gda-B121a",
+   "family": "exponent and precision: double rounding below Etiny",
+   "file": "library/src/decimal_gda/normalize.mbt",
+   "site": "exponent10.to_int64() + Int32::max(0, initial_digits - precision).to_int64() <\n    tiny_limit.to_int64() {",
+   "replacement": "exponent10.to_int64() < tiny_limit.to_int64() {",
+   "obligation": "a normal result whose exact exponent is below Etiny is rounded once, to precision digits",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/context_rounding_wbtest.mbt::gda rounds normal results below Etiny once"
+   ],
+   "validity": "a long coefficient with exponent below Etiny but normal magnitude is rounded twice",
+   "source": "bug #121, fix PR #124 reversed"
+  },
+  {
+   "id": "decimal_gda-B121b",
+   "family": "exponent and precision: exact division below Etiny",
+   "file": "library/src/decimal_gda/decimal.mbt",
+   "site": "value.exponent10 + Int32::max(0, value.coefficient.digits10() - precision) <\n  etiny(ctx)",
+   "replacement": "value.exponent10 + 0 * precision <\n  etiny(ctx)",
+   "obligation": "an exact quotient is subnormal only when its magnitude is below the normal range",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/context_rounding_wbtest.mbt::gda divide rounds subnormal quotients once"
+   ],
+   "validity": "a normal exact quotient with a long coefficient is rounded to Etiny instead of precision",
+   "source": "bug #121, fix PR #124 reversed"
+  },
+  {
+   "id": "decimal_gda-B120",
+   "family": "rounding: far addend",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "dec_coeff_magnitude_add_unit(units, 1)",
+   "replacement": "units",
+   "obligation": "a nonzero far smaller addend of the same sign places the sum strictly above the larger operand (sticky unit)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/context_rounding_wbtest.mbt::gda add rounds sums with a far smaller addend once"
+   ],
+   "validity": "x + tiny under round-up returns x",
+   "source": "bug #120, fix PR #124 (sticky unit) mutated"
+  },
+  {
+   "id": "decimal_gda-B122a",
+   "family": "rounding: scaleb overflow",
+   "file": "library/src/decimal_gda/scaleb_ctx.mbt",
+   "site": "return decimal_overflow_result(value.negative, ctx)",
+   "replacement": "return (\n      Decimal::inf(negative=value.negative, precision=value.precision_),\n      { ..DecimalFlags::new(), overflow: true, rounded: true, inexact: true, },\n    )",
+   "obligation": "scaleb overflow honours the rounding direction (IEEE 754-2019 7.4)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/context_rounding_wbtest.mbt::gda scaleb rounds, clamps and overflows like other operations"
+   ],
+   "validity": "scaleb overflows to infinity in every rounding mode",
+   "source": "bug #122, fix PR #124 reversed"
+  },
+  {
+   "id": "decimal_gda-B122b",
+   "family": "exponent and precision: scaleb zero clamp",
+   "file": "library/src/decimal_gda/scaleb_ctx.mbt",
+   "site": "let exponent64 = if target_exponent64 < lower64 {\n      lower64\n    } else if",
+   "replacement": "let exponent64 = if target_exponent64 < lower64 {\n      target_exponent64\n    } else if",
+   "obligation": "the exponent of a scaled zero is clamped into the representable range, with the clamped flag",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/context_rounding_wbtest.mbt::gda scaleb rounds, clamps and overflows like other operations"
+   ],
+   "validity": "scaleb(0, -huge) keeps an exponent below Etiny and misses clamped",
+   "source": "bug #122, fix PR #124 reversed"
+  },
+  {
+   "id": "decimal_gda-B109a",
+   "family": "exponent and precision: to_integral working precision",
+   "file": "library/src/decimal_gda/quantize_ctx.mbt",
+   "site": "precision: Int32::max(ctx.precision, operand.coefficient.digits10()),",
+   "replacement": "precision: ctx.precision,",
+   "obligation": "to_integral never rounds the integral part to the context precision: the working precision is widened to the operand's length",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/to_integral_wbtest.mbt::to_integral keeps integral parts longer than the precision"
+   ],
+   "validity": "an operand with a fraction and an integral part longer than the precision gives NaN (division impossible)",
+   "source": "bug #109, fix PR #114 reversed"
+  },
+  {
+   "id": "decimal_gda-B109b",
+   "family": "exponent and precision: to_integral integers",
+   "file": "library/src/decimal_gda/quantize_ctx.mbt",
+   "site": "if ctx.precision <= 0 || operand.coefficient.digits10() <= ctx.precision {",
+   "replacement": "if ctx.precision <= 0 || operand.coefficient.digits10() <= ctx.precision + 1000000 {",
+   "obligation": "an integer operand longer than the precision is returned unchanged, not rounded",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/to_integral_wbtest.mbt::to_integral keeps integral parts longer than the precision"
+   ],
+   "validity": "an integer with more digits than the precision goes through apply_ctx and is rounded",
+   "source": "bug #109, fix PR #114 reversed"
+  },
+  {
+   "id": "decimal_gda-B112",
+   "family": "flags and errors: exact power in directed modes",
+   "file": "library/src/decimal_gda/math_ctx.mbt",
+   "site": "match decimal_power_exact_rational_result(base, rounded_exponent, ctx) {\n        Some(result) => {\n          let finalized = decimal_power_finalize_result(\n            decimal_power_noninteger_gda_result(result, ctx),",
+   "replacement": "match decimal_power_exact_rational_result(base, rounded_exponent, ctx) {\n        Some(result) => {\n          let finalized = decimal_power_finalize_result(\n            result,",
+   "obligation": "an exact non-integral power is reported Rounded and Inexact with precision digits (GDA 1.70 power)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/power_exact_directed_wbtest.mbt::power decides exact non-integral results in every rounding mode"
+   ],
+   "validity": "4^1.5 = 8 comes back as exact 8 without the Inexact and Rounded signals and without padding",
+   "source": "bug #112, fix PR #116 (GDA flags of the exact route) mutated"
+  },
+  {
+   "id": "decimal_gda-B138",
+   "family": "exponent and precision: exact power search bound",
+   "file": "library/src/decimal_gda/math_helpers.mbt",
+   "site": "coefficient.digits10().to_int64() * 33220L / 10000L,",
+   "replacement": "coefficient.digits10().to_int64() * 10000L / 10000L,",
+   "obligation": "an exact non-integral power is decided for every reduced denominator q up to 3.3220 * digits(coefficient), not for a smaller bound",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/power_exact_directed_wbtest.mbt::power decides exact non-integral results in every rounding mode"
+   ],
+   "validity": "16^0.25... a power with q above the digit count (32^0.2 = 2) is not recognised and fails certification in directed modes",
+   "source": "bug #138, fix PR #139 (search bound) weakened"
+  },
+  {
+   "id": "decimal_gda-B143a",
+   "family": "flags and errors: divide_integer of zero",
+   "file": "library/src/decimal_gda/decimal.mbt",
+   "site": "// A zero dividend has a zero integer quotient whatever the exponents.\n  guard !dividend.coefficient.is_zero() else { return true }",
+   "replacement": "// A zero dividend has a zero integer quotient whatever the exponents.\n  guard !dividend.coefficient.is_zero() else { return false }",
+   "obligation": "a zero dividend has a zero integer quotient whatever the exponents, so divide_integer and remainder accept it (GDA 1.70)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/divide_integer_zero_dividend_wbtest.mbt::divide_integer and remainder accept a zero dividend"
+   ],
+   "validity": "0E+10 divide_integer 3 is rejected as division impossible",
+   "source": "bug #143, fix PR #156 reversed"
+  },
+  {
+   "id": "decimal_gda-B143b",
+   "family": "flags and errors: remainder_near of zero",
+   "file": "library/src/decimal_gda/decimal.mbt",
+   "site": "// A zero dividend has a zero nearest integer quotient whatever the exponents.\n  guard !dividend.coefficient.is_zero() else { return true }",
+   "replacement": "// A zero dividend has a zero nearest integer quotient whatever the exponents.\n  guard !dividend.coefficient.is_zero() else { return false }",
+   "obligation": "a zero dividend has a zero nearest integer quotient, so remainder_near accepts it (GDA 1.70)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/divide_integer_zero_dividend_wbtest.mbt::divide_integer and remainder accept a zero dividend"
+   ],
+   "validity": "0E+10 remainder_near 3 is rejected as division impossible",
+   "source": "bug #143, fix PR #156 (nearest variant) reversed"
+  },
+  {
+   "id": "decimal_gda-B144a",
+   "family": "flags and errors: remainder flags",
+   "file": "library/src/decimal_gda/quantize_ctx.mbt",
+   "site": "negative, exact_magnitude, target, ctx,\n      )\n      (value, operand_flags.combine(flags))",
+   "replacement": "negative, exact_magnitude, target, ctx,\n      )\n      (value, quotient_flags.combine(flags))",
+   "obligation": "the flags of the internal integer quotient (rounded, clamped, overflow, inexact) do not reach the remainder",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/remainder_internal_flags_wbtest.mbt"
+   ],
+   "validity": "a remainder whose quotient was clamped or rounded reports those flags",
+   "source": "bug #144, fix PR #159 reversed"
+  },
+  {
+   "id": "decimal_gda-B144b",
+   "family": "flags and errors: remainder",
+   "file": "library/src/decimal_gda/quantize_ctx.mbt",
+   "site": "let exact_quotient = decimal_exact_integer_quotient_repr(lhs, rhs)",
+   "replacement": "let exact_quotient = quotient.coefficient",
+   "obligation": "the remainder is taken with the exact integer quotient, not the quotient rounded to the context",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/remainder_internal_flags_wbtest.mbt"
+   ],
+   "validity": "when the context-rounded quotient differs from the exact one (overflow, clamp) the remainder is wrong",
+   "source": "bug #144, fix PR #159 reversed"
+  },
+  {
+   "id": "decimal_gda-B111",
+   "family": "flags and errors: invalid context",
+   "file": "library/src/decimal_gda/traits.mbt",
+   "site": "let mathematical = operation == \"exp\" || operation == \"power\"",
+   "replacement": "let mathematical = operation == \"exp\"",
+   "obligation": "the mathematical functions (exp, power) are only defined for precision, e_max and -e_min of at most 999,999; the error says so and names the missing bounds",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/context_bounds_wbtest.mbt::checked integer powers report an invalid context, not a domain error (#111)"
+   ],
+   "validity": "a power with an unbounded ArithmeticContext reports the 999999999 limit and names no missing bound",
+   "source": "bug #111, fix PR #137 reversed"
+  },
+  {
+   "id": "decimal_gda-B56",
+   "family": "flags and errors: conversion syntax",
+   "file": "library/src/decimal_gda/context.mbt",
+   "site": "self.conversion_syntax ||\n  self.division_by_zero ||",
+   "replacement": "false ||\n  self.division_by_zero ||",
+   "obligation": "conversion_syntax is a condition of Invalid operation: has_error reports a failed parse (GDA 1.70)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/gda_context_wbtest.mbt"
+   ],
+   "validity": "a failed parse that raises only conversion_syntax looks like a successful result",
+   "source": "bug #56, fix PR #66 reversed"
+  },
+  {
+   "id": "decimal_gda-B148",
+   "family": "regression",
+   "file": "library/src/decimal_gda/constructors.mbt",
+   "site": "      let binary_shift = precision + scale * 4 + 2\n      let numerator",
+   "replacement": "      let binary_shift = precision + scale * 4\n      let numerator",
+   "obligation": "to_bin_float truncates the quotient and sets its last bit when inexact (round to odd) with two spare bits below the target, so the exact value is rounded once (no double rounding).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/to_binary_diff_wbtest.mbt"
+   ],
+   "validity": "Without the two guard bits the sticky bit coincides with the rounding bit: a decimal just above a binary midpoint rounds the wrong way under ties-to-even.",
+   "source": "bug #148, fix PR #162 reversed"
+  },
+  {
+   "id": "decimal_gda-B152",
+   "family": "regression",
+   "file": "library/src/decimal_gda/classify.mbt",
+   "site": "  let limit = if ctx.clamp && ctx.precision > 0 {",
+   "replacement": "  let limit = if ctx.clamp && ctx.precision < 0 {",
+   "obligation": "A propagated NaN payload in a clamped (interchange) context holds at most p - 1 digits (IEEE 754-2019 3.5.2, 6.2.3).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/nan_payload_issue151_152_wbtest.mbt"
+   ],
+   "validity": "In a clamped context a NaN with a p-digit payload propagates a payload one digit too long.",
+   "source": "bug #152, fix PR #207 reversed"
+  },
+  {
+   "id": "decimal_gda-B149",
+   "family": "regression",
+   "file": "library/src/decimal_gda/decimal.mbt",
+   "site": "    rounded = dec_coeff_power10_repr(precision - 1)\n    target = target + 1L",
+   "replacement": "    let (carried, extra) = remove_factor10_repr(rounded, 0)\n    rounded = carried\n    target = target + extra.to_int64()",
+   "obligation": "A rounding that carries into 10^precision keeps precision digits and stays in the cohort the rounding selected.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/parse_format_issue180_wbtest.mbt",
+    "library/src/decimal_gda/preferred_cohort_issue150_wbtest.mbt"
+   ],
+   "validity": "The carry result 10^p is reduced to 1, so parsing a literal longer than the precision returns the reduced cohort member.",
+   "source": "bug #149, fix PR #206 reversed"
+  },
+  {
+   "id": "decimal_gda-B179",
+   "family": "regression",
+   "file": "library/src/decimal_gda/decimal.mbt",
+   "site": "          if clamp_zero && ctx.clamp && ctx.precision > 0 {\n            finalize_finite_ctx(zero, DecimalFlags::new(), ctx)",
+   "replacement": "          if clamp_zero && ctx.clamp && ctx.precision < 0 {\n            finalize_finite_ctx(zero, DecimalFlags::new(), ctx)",
+   "obligation": "A zero integer quotient of an extended clamped context has preferred exponent 0 folded down to Etop, raising clamped (GDA divide-integer).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/decimal_gda_wbtest.mbt"
+   ],
+   "validity": "divide_integer of a finite by an infinity in a clamped context returns a zero at exponent 0 without the clamp fold-down.",
+   "source": "bug #179, fix PR #182 reversed"
+  },
+  {
+   "id": "decimal_gda-B183",
+   "family": "regression",
+   "file": "library/src/decimal_gda/quantize_ctx.mbt",
+   "site": "      let exact_quotient = decimal_exact_integer_quotient_repr(lhs, rhs)\n      let (lhs_units, rhs_units, target) = decimal_division_common_magnitude_units(",
+   "replacement": "      let exact_quotient = quotient.coefficient\n      let (lhs_units, rhs_units, target) = decimal_division_common_magnitude_units(",
+   "obligation": "The remainder is taken with the exact integer quotient, not the quotient rounded or clamped to the context (GDA remainder).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/remainder_internal_flags_wbtest.mbt"
+   ],
+   "validity": "When the integer quotient has more digits than the precision or is clamped, the rounded quotient gives a wrong remainder.",
+   "source": "bug #183, fix PR #203 reversed"
+  },
+  {
+   "id": "decimal_gda-B265",
+   "family": "regression",
+   "file": "library/src/decimal_gda/math_helpers.mbt",
+   "site": "    return decimal_power_terminal_result(base, count, initial_flags, ctx)",
+   "replacement": "    return (factor0, initial_flags)",
+   "obligation": "An overflowing reciprocal of a power has the sign of x^n, not the sign of the reciprocal.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/power_overflow_sign_issue265_wbtest.mbt"
+   ],
+   "validity": "(-0.07)^-8 returns -Infinity instead of +Infinity when the reciprocal overflows the work range.",
+   "source": "bug #265, fix PR #281 reversed"
+  },
+  {
+   "id": "decimal_gda-B283",
+   "family": "regression",
+   "file": "library/src/decimal_gda/math_helpers.mbt",
+   "site": "    guard reciprocal.class == FpClass::Finite else {\n      let negative = base.negative && (abs_int(count) & 1) == 1\n      return decimal_overflow_result(negative, ctx)",
+   "replacement": "    guard reciprocal.class != FpClass::NaN else {\n      let negative = base.negative && (abs_int(count) & 1) == 1\n      return decimal_overflow_result(negative, ctx)",
+   "obligation": "A tiny power taken as a reciprocal in a subset context whose reciprocal overflows the work range is the overflow of the result with the sign of x^n (GDA Overflow).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/power_subset_overflow_issue283_wbtest.mbt"
+   ],
+   "validity": "An infinite reciprocal flows into the final rounding and aborts, instead of returning overflow.",
+   "source": "bug #283, fix PR #291 reversed"
+  },
+  {
+   "id": "decimal_gda-B284",
+   "family": "regression",
+   "file": "library/src/decimal_gda/math_helpers.mbt",
+   "site": "    // towards exponent 0 would add digits that the final rounding then drops\n    // and reports as Rounded.\n    decimal_div_finite_work(one, base, work_ctx, keep_cohort=true)",
+   "replacement": "    // towards exponent 0 would add digits that the final rounding then drops\n    // and reports as Rounded.\n    decimal_div_finite_work(one, base, work_ctx)",
+   "obligation": "The reciprocal of repeated multiplication keeps the cohort of the division, so an exact power does not report Rounded (GDA power).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/power_reciprocal_cohort_issue284_wbtest.mbt"
+   ],
+   "validity": "5E-2 ^ -1 is padded and then trimmed by the final rounding, reporting rounded for an exact result.",
+   "source": "bug #284, fix PR #295 reversed"
+  },
+  {
+   "id": "decimal_gda-B397",
+   "family": "regression",
+   "file": "library/src/decimal_gda/math_helpers.mbt",
+   "site": "      clamped: result.1.clamped && !nonzero_finite,",
+   "replacement": "      clamped: result.1.clamped,",
+   "obligation": "A non-integral power is inexact with precision digits, so a nonzero finite result is never altered to fit: a fold-down of its short exact form is not reported as clamped (GDA Clamped).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/power_half_clamped_issue397_wbtest.mbt"
+   ],
+   "validity": "power(0.01, 0.5) in a clamped context raises clamped for the inexact result 0.1.",
+   "source": "bug #397, fix PR #411 reversed"
+  },
+  {
+   "id": "decimal_gda-B351",
+   "family": "regression",
+   "file": "library/src/decimal_gda/math_ctx.mbt",
+   "site": "      match decimal_power_ten_noninteger_result(base, rounded_exponent, ctx) {",
+   "replacement": "      match (None : (Decimal, DecimalFlags)?) {",
+   "obligation": "power(10^k, y) for a non-integral y is decided exactly: 10^(k*y) is exact for integral k*y and irrational otherwise, so no refinement loop can decide it in a directed mode (GDA power).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/power_ten_noninteger_issue351_wbtest.mbt"
+   ],
+   "validity": "power(10, 0.5)-like inputs in a directed rounding mode return NaN (the refinement never converges).",
+   "source": "bug #351, fix PR #400 reversed"
+  },
+  {
+   "id": "decimal_gda-B264",
+   "family": "regression",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "      let overflow_is_certain = if ctx.extended {\n        low.negative == high.negative ||\n        (precision >= 2 && high_adjusted >= ctx.e_max + 2)\n      } else {",
+   "replacement": "      let overflow_is_certain = if ctx.extended {\n        !(high_adjusted == ctx.e_max + 1 && low.negative != high.negative)\n      } else {",
+   "obligation": "Overflow is judged on the adjusted exponent of the rounded sum, not of the larger operand alone (GDA Overflow).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/overflow_rounded_result_issue264_wbtest.mbt"
+   ],
+   "validity": "An operand rounding past Emax with a small opposite-sign addend whose sum is in range is reported as overflow.",
+   "source": "bug #264, fix PR #270 reversed"
+  },
+  {
+   "id": "decimal_gda-B187",
+   "family": "regression",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "        product_exponent + (product_coeff.digits10() - 1).to_int64() >\n        2147483647L {",
+   "replacement": "        product_exponent >\n        2147483647L {",
+   "obligation": "A fma product whose adjusted exponent exceeds Int is certainly beyond Emax for every finite addend: overflow.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/exponent_limits_issue187_wbtest.mbt"
+   ],
+   "validity": "A product with a long coefficient and an exponent just below 2^31 passes the early overflow test and wraps later.",
+   "source": "bug #187, fix PR #213 reversed"
+  },
+  {
+   "id": "decimal_gda-B187b",
+   "family": "regression",
+   "file": "library/src/decimal_gda/normalize.mbt",
+   "site": "    if exponent10 == 2147483647 {\n      return decimal_overflow_result(negative, ctx)\n    }\n    exponent10 += 1",
+   "replacement": "    if exponent10 == 2147483647 && ctx.precision < 0 {\n      return decimal_overflow_result(negative, ctx)\n    }\n    exponent10 += 1",
+   "obligation": "A rounding carry at the top of the Int exponent range is an overflow, not a wrapped exponent.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/exponent_limits_issue187_wbtest.mbt"
+   ],
+   "validity": "A coefficient rounding up to 10^p at exponent 2^31 - 1 wraps the exponent to Int::min.",
+   "source": "bug #187, fix PR #213 reversed"
+  },
+  {
+   "id": "decimal_gda-B446",
+   "family": "regression",
+   "file": "library/src/decimal_gda/decimal.mbt",
+   "site": "let gap = lhs.exponent10.to_int64() - rhs.exponent10.to_int64()",
+   "replacement": "let gap = (lhs.exponent10 - rhs.exponent10).to_int64()",
+   "obligation": "The exponent gap of two operands of a sum is taken in Int64: a gap above 2,000,000,000 digits is refused as not computable instead of wrapping.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/plain_add_exponent_gap_issue446_wbtest.mbt"
+   ],
+   "validity": "Operands with exponents more than 2^31 - 1 apart make the Int32 difference wrap to a small number, so the exact aligned route is taken and panics or gives a wrong sum.",
+   "source": "bug #446, fix PR #462 reversed"
+  },
+  {
+   "id": "decimal_gda-B405",
+   "family": "regression",
+   "file": "library/src/decimal_gda/math_ctx.mbt",
+   "site": "exponent.coefficient.is_zero() {\n    let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)",
+   "replacement": "exponent.coefficient.is_zero() &&\n    ctx.precision < 0 {\n    let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)",
+   "obligation": "GDA 1.70 power: if the right-hand operand is a zero the result is 1 and exact, with exponent 0 and no conditions, in every context (also under clamp).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/power_zero_exponent_issue405_wbtest.mbt"
+   ],
+   "validity": "The early exit is disabled; under clamp with a small e_max the later finalisation folds 1 and raises Clamped (x ** 0).",
+   "source": "bug #405, fix PR #407 reversed"
+  },
+  {
+   "id": "decimal_gda-B419",
+   "family": "regression",
+   "file": "library/src/decimal_gda/quantize_ctx.mbt",
+   "site": "let top = etop(ctx, precision)\n      if target > top {",
+   "replacement": "let top = etop(ctx, precision)\n      if target > top && ctx.precision < 0 {",
+   "obligation": "quantize and rescale of a zero under clamp fold an exponent above e_max - precision + 1 down to it and raise Clamped, like every other zero result (GDA 1.70 decFinalize).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/quantize_zero_clamp_issue419_wbtest.mbt"
+   ],
+   "validity": "A zero quantized to an exponent above Etop under clamp keeps the unfolded exponent with no Clamped flag.",
+   "source": "bug #419, fix PR #420 reversed"
+  },
+  {
+   "id": "decimal_gda-B647",
+   "family": "regression",
+   "file": "library/src/decimal_gda/parse_format.mbt",
+   "site": "if !ctx.extended {\n    // the subset has no subnormal number: a literal this far below the range",
+   "replacement": "if !ctx.extended && ctx.precision < 0 {\n    // the subset has no subnormal number: a literal this far below the range",
+   "obligation": "In a subset context a literal far below the range underflows to the zero of the subset (exponent 0), whatever the rounding mode (GDA 1.70 Appendix A).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/subset_underflow_literal_wbtest.mbt"
+   ],
+   "validity": "to_number of a literal below Etiny by more than its digits returns 0E-Etiny instead of 0.",
+   "source": "bug #647, fix PR #659 reversed"
+  },
+  {
+   "id": "decimal_gda-B656",
+   "family": "regression",
+   "file": "library/src/decimal_gda/normalize.mbt",
+   "site": "(flags.underflow || !flags.inexact) {",
+   "replacement": "flags.underflow {",
+   "obligation": "The zero of the subset has exponent 0 and nothing was altered to fit the range: no Clamped when it is exact (an operand below Etiny that cancels), as when it underflowed.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/subset_zero_clamped_wbtest.mbt"
+   ],
+   "validity": "Subset add or subtract of an operand below Etiny that cancels exactly raises Clamped on the exact zero.",
+   "source": "bug #656, fix PR #672 reversed"
+  },
+  {
+   "id": "decimal_gda-B800",
+   "family": "regression",
+   "file": "library/src/decimal_gda/math_helpers.mbt",
+   "site": "if ctx.extended {\n    result\n  } else {\n    // Appendix A: the zero of the subset has exponent 0, also when Clamped is raised.",
+   "replacement": "if ctx.extended || clamped {\n    result\n  } else {\n    // Appendix A: the zero of the subset has exponent 0, also when Clamped is raised.",
+   "obligation": "In a subset context the far-underflow result of exp is the zero of the subset (exponent 0), also when Clamped is raised (GDA 1.70 Appendix A).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt"
+   ],
+   "validity": "exp of a far-negative argument in a subset context returns 0E-101 (unfolded exponent) with Clamped.",
+   "source": "bug #800, fix PR #804 reversed"
+  },
+  {
+   "id": "decimal_gda-B796",
+   "family": "regression",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "return Some(decimal_overflow_result(false, ctx))",
+   "replacement": "return Some(decimal_overflow_result(false, decimal_math_result_ctx(ctx)))",
+   "obligation": "The overflow of exp beyond the coarse guard is reported in the rounding direction of the caller's context, not of the working math context.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt"
+   ],
+   "validity": "In a directed rounding mode (Down, Floor) the working context rounds half even and the overflow gives infinity where the caller's mode requires the largest finite value.",
+   "source": "bug #796, fix PR #798 reversed"
+  },
+  {
+   "id": "decimal_gda-B796b",
+   "family": "regression",
+   "file": "library/src/decimal_gda/math_helpers.mbt",
+   "site": "if ctx.extended {\n    return decimal_power_tiny_result(false, ctx)",
+   "replacement": "if ctx.extended && ctx.precision < 0 {\n    return decimal_power_tiny_result(false, ctx)",
+   "obligation": "The far-underflow result of exp in an extended context follows the rounding direction (zero or the smallest subnormal), through the shared finaliser (IEEE 754-2019 7.5).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt"
+   ],
+   "validity": "exp of a far-negative argument rounded upward returns the zero of the generic route instead of the smallest subnormal.",
+   "source": "bug #796, fix PR #798 reversed"
+  },
+  {
+   "id": "decimal_gda-B641",
+   "family": "regression",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "guard difference < -2147483648L || difference > 2147483647L || top_of_range else {",
+   "replacement": "guard difference < -2147483648L || top_of_range else {",
+   "obligation": "Plain division with an exponent difference above Int but a quotient in range is computed (the exact quotient keeps its trailing zeros removed) instead of aborting.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/plain_division_wide_difference_wbtest.mbt"
+   ],
+   "validity": "A dividend with a huge positive exponent divided by a divisor with many digits has exponent difference above 2^31 - 1 and falls to the general route that wraps and aborts.",
+   "source": "bug #641, fix PR #658 reversed"
+  },
+  {
+   "id": "decimal_gda-B917",
+   "family": "regression",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "let top_of_range = difference > 1073741824L &&\n    difference <= 2147483647L &&\n    adjusted >= ctx.e_max.to_int64()",
+   "replacement": "let top_of_range = false",
+   "obligation": "A quotient whose rounding carries to a power of ten above e_max overflows with Overflow, Inexact and Rounded (GDA 1.70 pages 24 and 53).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/division_overflow_carry_issue917_wbtest.mbt"
+   ],
+   "validity": "9.99... / 1 at e_max with a carry to 10^(e_max+1) loses the Overflow flag in the plain context.",
+   "source": "bug #917, fix PR #927 reversed"
+  },
+  {
+   "id": "decimal_gda-B896",
+   "family": "regression",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "let near_boundary = difference > 1073741824L || difference < -1073741824L",
+   "replacement": "let near_boundary = false",
+   "obligation": "Near the Int32 boundary a quotient above e_max is decided in Int64 here, because the exponent arithmetic of the later routes wraps.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/division_exponent_band_issue896_wbtest.mbt"
+   ],
+   "validity": "Division with an exponent difference just inside the Int32 range wraps in the later route and returns a wrong value or misses flags.",
+   "source": "bug #896, fix PR #915 reversed"
+  },
+  {
+   "id": "decimal_gda-B896b",
+   "family": "regression",
+   "file": "library/src/decimal_gda/decimal.mbt",
+   "site": "guard dividend.exponent10.to_int64() - power.to_int64() >= -2147483648L else {",
+   "replacement": "guard dividend.exponent10.to_int64() - power.to_int64() >= -9000000000000000000L else {",
+   "obligation": "An exact division by a power of ten whose quotient exponent is below the Int32 minimum goes to the guarded general route and does not wrap to a positive exponent.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/division_exponent_band_issue896_wbtest.mbt"
+   ],
+   "validity": "dividend.exponent10 - power below -2^31 wraps to a large positive exponent in the shortcut.",
+   "source": "bug #896, fix PR #915 reversed"
+  },
+  {
+   "id": "decimal_gda-B897",
+   "family": "regression",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "let shortcut_ok = high_adjusted.to_int64() - 2L * precision.to_int64() - 1L >=\n      -2147483648L",
+   "replacement": "let shortcut_ok = true",
+   "obligation": "Addition near the smallest exponent: the sub-ulp shortcuts must not run when target_exponent - precision wraps in Int32; those operands take the exact route.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/addition_exponent_band_issue897_wbtest.mbt"
+   ],
+   "validity": "Operands within about 2 * precision of the smallest exponent wrap to a large positive number and the absorb test fires for an addend that is not below the last retained digit.",
+   "source": "bug #897, fix PR #921 reversed"
+  },
+  {
+   "id": "decimal_gda-B898",
+   "family": "regression",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "(q.digits10() - 1).to_int64() <\n        ctx.e_min.to_int64() {",
+   "replacement": "(q.digits10() - 1).to_int64() <\n        ctx.e_min.to_int64() - 4294967296L {",
+   "obligation": "In the subset a subnormal quotient is an underflow giving the zero of the subset by every route (GDA 1.70 page 55), also by the guarded route.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/subset_route_agreement_issue898_wbtest.mbt"
+   ],
+   "validity": "3E-250 / 7E+1 in Up rounds to 1E-99 by the guarded route while the exact route gives 0: two routes of one class disagree.",
+   "source": "bug #898, fix PR #922 reversed"
+  },
+  {
+   "id": "decimal_gda-B898b",
+   "family": "regression",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "      ) ==\n      0 {\n      // GDA 1.70, page 56 (Appendix A): the sum is rounded counting from the",
+   "replacement": "      ) ==\n      2 {\n      // GDA 1.70, page 56 (Appendix A): the sum is rounded counting from the",
+   "obligation": "In the subset the sum is rounded counting from the most significant digit of the operands (GDA 1.70 page 56): a power of ten minus a far smaller addend loses its leading digit.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/subset_route_agreement_issue898_wbtest.mbt"
+   ],
+   "validity": "p = 1, Down: 1E+8 - 1E+6 gives 9E+7 by the absorb route where the virtual-digit route gives 0.",
+   "source": "bug #898, fix PR #922 reversed"
+  },
+  {
+   "id": "decimal_gda-B754",
+   "family": "regression",
+   "file": "library/src/decimal_gda/decimal_gda.mbt",
+   "site": "complete_gda_subset(value, context, flags, true)",
+   "replacement": "complete_gda_subset(value, context, flags, false)",
+   "obligation": "GDA 1.70 page 55: a positive exponent is reduced to 0 in the subset unless the operation is quantize; quantize, rescale and to_number keep the exponent they were asked for.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/subset_rules_issue754_wbtest.mbt"
+   ],
+   "validity": "quantize of 1.2E+3-class values to a positive exponent in a subset context is reduced to exponent 0.",
+   "source": "bug #754, fix PR #757 reversed"
+  },
+  {
+   "id": "decimal_gda-B759",
+   "family": "regression",
+   "file": "library/src/decimal_gda/decimal.mbt",
+   "site": "if rounded_magnitude.digits10() > precision {\n      // The rounding carried into a new digit (999 to 1000)",
+   "replacement": "if rounded_magnitude.digits10() > precision + 1 {\n      // The rounding carried into a new digit (999 to 1000)",
+   "obligation": "A subset operand rounded to precision digits has precision digits: a carry into a new digit (999 to 1000) is renormalised to 10^(precision-1) with the exponent one higher (GDA 1.70 page 56).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/subset_operand_rounding_issue759_wbtest.mbt"
+   ],
+   "validity": "A long operand 9.99...95 rounded at precision 3 stays 1000 (four digits) and is used with the wrong digit count.",
+   "source": "bug #759, fix PR #760 reversed"
+  },
+  {
+   "id": "decimal_gda-B761",
+   "family": "regression",
+   "file": "library/src/decimal_gda/arithmetic_ctx.mbt",
+   "site": "let (rounded, operand_flags) = round_operand_for_subset(other, ctx)\n    let (value, flags) = self.add_ctx(rounded.neg(), ctx)",
+   "replacement": "let (rounded, operand_flags) = round_operand_for_subset(other.neg(), ctx)\n    let (value, flags) = self.add_ctx(rounded, ctx)",
+   "obligation": "GDA 1.70 page 56: the operand of a subtraction is rounded with its own sign first and the sign is adjusted afterwards; negating first rounds the other way in Floor and Ceiling.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/subset_subtract_issue761_wbtest.mbt"
+   ],
+   "validity": "subtract(0, y) with a long y in Floor or Ceiling gives the result of the opposite rounding direction.",
+   "source": "bug #761, fix PR #766 reversed"
+  },
+  {
+   "id": "decimal_gda-B762",
+   "family": "regression",
+   "file": "library/src/decimal_gda/gda_operations.mbt",
+   "site": "if !ctx.extended_ && gda_operand_is_long(value, ctx) {\n    return sqrt_subset(value, ctx)",
+   "replacement": "if !ctx.extended_ && ctx.precision_ < 0 && gda_operand_is_long(value, ctx) {\n    return sqrt_subset(value, ctx)",
+   "obligation": "In a subset context sqrt rounds a long operand first with the algorithm of the context, not that of the mathematical context (GDA 1.70 page 56).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/subset_math_operand_issue762_wbtest.mbt"
+   ],
+   "validity": "A long operand in Floor or Ceiling (or Up) is rounded half even by the mathematical context, changing the square root.",
+   "source": "bug #762, fix PR #767 reversed"
+  },
+  {
+   "id": "decimal_gda-B762b",
+   "family": "regression",
+   "file": "library/src/decimal_gda/gda_operations.mbt",
+   "site": "if !ctx.extended_ && gda_operand_is_long(value, ctx) {\n    return ln_subset(value, ctx)",
+   "replacement": "if !ctx.extended_ && ctx.precision_ < 0 && gda_operand_is_long(value, ctx) {\n    return ln_subset(value, ctx)",
+   "obligation": "In a subset context ln rounds a long operand first with the algorithm of the context, not that of the mathematical context (GDA 1.70 page 56).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/subset_math_operand_issue762_wbtest.mbt"
+   ],
+   "validity": "A long operand in a directed rounding mode is rounded half even before ln.",
+   "source": "bug #762, fix PR #767 reversed"
+  },
+  {
+   "id": "decimal_gda-B763",
+   "family": "regression",
+   "file": "library/src/decimal_gda/compare.mbt",
+   "site": "self.abs(),\n      other.abs(),\n      ctx,",
+   "replacement": "self,\n      other,\n      ctx,",
+   "obligation": "compare-total-magnitude(x, y) is compare-total(copy-abs(x), copy-abs(y)): the sign goes before the operands are rounded (GDA 1.70 page 43), which matters in Floor and Ceiling.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/subset_compare_total_issue763_wbtest.mbt"
+   ],
+   "validity": "Long negative operands in Floor or Ceiling are rounded with their sign, so the magnitudes compared differ from those of the absolute values.",
+   "source": "bug #763, fix PR #768 reversed"
+  },
+  {
+   "id": "decimal_gda-B765",
+   "family": "regression",
+   "file": "library/src/decimal_gda/math_ctx.mbt",
+   "site": "reduce_positive_exponent_for_subset(prepared_base, ctx)",
+   "replacement": "prepared_base",
+   "obligation": "GDA 1.70 page 55 footnote 45: a positive exponent of an operand is reduced to 0 before the operation in the subset, so 1.2E+3 and 1200 behave alike in power.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/subset_power_exponent_issue765_wbtest.mbt"
+   ],
+   "validity": "power(1.2E+3, y) raises Rounded or differs from power(1200, y) in a subset context.",
+   "source": "bug #765, fix PR #769 reversed"
+  },
+  {
+   "id": "decimal_gda-B770",
+   "family": "regression",
+   "file": "library/src/decimal_gda/gda_operations.mbt",
+   "site": "let (result, flags) = value.next_plus(ctx.decimal_context())\n  complete_decimal_gda_next(",
+   "replacement": "let (result, flags) = value.next_plus(ctx.decimal_context())\n  complete_decimal_gda(",
+   "obligation": "GDA 1.70 page 34: no flags are set for a numeric operand of next_plus and next_minus; the subnormal rule S of page 55 turns the result into 0 but raises no underflow condition.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/subset_next_flags_issue770_wbtest.mbt"
+   ],
+   "validity": "next_plus of a value just below the smallest normal in the subset raises Underflow, Subnormal, Inexact and Rounded.",
+   "source": "bug #770, fix PR #771 reversed"
+  },
+  {
+   "id": "decimal_gda-B895",
+   "family": "regression",
+   "file": "library/src/decimal_gda/gda_operations.mbt",
+   "site": "gda_prepare_operand(value, ctx)\n  } else {\n    (value, DecimalFlags::new())\n  }\n  value\n  .try_exp_ctx(",
+   "replacement": "(value, DecimalFlags::new())\n  } else {\n    (value, DecimalFlags::new())\n  }\n  value\n  .try_exp_ctx(",
+   "obligation": "In a subset context try_exp rounds a long operand first with the rounding of the context (GDA 1.70 page 56), as exp does; the result stays half even.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/subset_try_math_operand_issue895_wbtest.mbt"
+   ],
+   "validity": "A long operand in a directed rounding mode is not rounded first by try_exp, so the result differs from exp.",
+   "source": "bug #895, fix PR #911 reversed"
+  },
+  {
+   "id": "decimal_gda-B895b",
+   "family": "regression",
+   "file": "library/src/decimal_gda/gda_operations.mbt",
+   "site": "gda_prepare_operand(value, ctx)\n  } else {\n    (value, DecimalFlags::new())\n  }\n  value\n  .try_ln_ctx(",
+   "replacement": "(value, DecimalFlags::new())\n  } else {\n    (value, DecimalFlags::new())\n  }\n  value\n  .try_ln_ctx(",
+   "obligation": "In a subset context try_ln rounds a long operand first with the rounding of the context (GDA 1.70 page 56), as ln does; the result stays half even.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/decimal_gda/subset_try_math_operand_issue895_wbtest.mbt"
+   ],
+   "validity": "A long operand in a directed rounding mode is not rounded first by try_ln, so the result differs from ln.",
+   "source": "bug #895, fix PR #911 reversed"
+  }
+ ]
+}

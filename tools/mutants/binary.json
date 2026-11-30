@@ -1,0 +1,1099 @@
+{
+ "package": "binary",
+ "mutants": [
+  {
+   "id": "binary-R01",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_range.mbt",
+   "site": "        if value.signaling() {\n          binary_invalid_flags()",
+   "replacement": "        if !value.signaling() {\n          binary_invalid_flags()",
+   "obligation": "A NaN operand raises invalid exactly when it is signaling (IEEE 754-2019 6.2, 7.2 a).",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: a NaN operand*"
+   ],
+   "validity": "A signaling NaN loses invalid and a quiet NaN gains it; any NaN operand of an older elementary function shows it.",
+   "source": "review 902 (D7)"
+  },
+  {
+   "id": "binary-R02",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_range.mbt",
+   "site": "        binary_quiet_nan(value, context.precision),",
+   "replacement": "        Binary::nan_raw(precision=context.precision),",
+   "obligation": "A NaN operand gives a quiet NaN carrying the sign and payload of the operand (IEEE 754-2019 6.2).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: a NaN operand*"
+   ],
+   "validity": "The payload and sign of the operand are dropped; an operand with a payload or a negative sign shows it.",
+   "source": "review 902 (D7)"
+  },
+  {
+   "id": "binary-R03",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "          if value.is_sign_minus() {\n            Binary::zero_raw(precision=context.precision)",
+   "replacement": "          if !value.is_sign_minus() {\n            Binary::zero_raw(precision=context.precision)",
+   "obligation": "exp(+inf) = +inf and exp(-inf) = +0 (IEEE 754-2019 9.2.1).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: exp, exp2, exp10*"
+   ],
+   "validity": "The two infinities swap results.",
+   "source": "review 902 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R04",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "      Some((Binary::one_raw(precision=context.precision), BinaryFlags::new()))\n    _ => None\n  }\n}\n\n///|\n/// The special arms of `ln`",
+   "replacement": "      Some((Binary::zero_raw(precision=context.precision), BinaryFlags::new()))\n    _ => None\n  }\n}\n\n///|\n/// The special arms of `ln`",
+   "obligation": "exp(+-0) = 1 with no exception (IEEE 754-2019 9.2.1).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: exp, exp2, exp10*"
+   ],
+   "validity": "exp of a zero operand returns 0 instead of 1.",
+   "source": "review 902 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R05",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "        if value.is_sign_minus() {\n          binary_invalid_value(context)",
+   "replacement": "        if !value.is_sign_minus() {\n          binary_invalid_value(context)",
+   "obligation": "ln(+inf) = +inf and ln(-inf) is invalid (IEEE 754-2019 9.2.1, Table 9.1).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: ln, log2, log10*"
+   ],
+   "validity": "+inf gives an invalid NaN and -inf gives +inf.",
+   "source": "review 902 (D7)"
+  },
+  {
+   "id": "binary-R06",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "          binary_division_by_zero_flags(),\n        ),\n      )\n    FpClass::Finite if value.is_sign_minus() =>",
+   "replacement": "          BinaryFlags::new(),\n        ),\n      )\n    FpClass::Finite if value.is_sign_minus() =>",
+   "obligation": "log of a zero operand is -inf and raises divideByZero (IEEE 754-2019 7.3, 9.2.1).",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: ln, log2, log10*"
+   ],
+   "validity": "The pole result carries no flag; every log of +-0 shows it.",
+   "source": "review 902 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R07",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "          Binary::inf_raw(Sign::Negative, precision=context.precision),\n          binary_division_by_zero_flags(),\n        ),\n      )\n    FpClass::Finite if value.is_sign_minus() =>",
+   "replacement": "          Binary::inf_raw(Sign::Positive, precision=context.precision),\n          binary_division_by_zero_flags(),\n        ),\n      )\n    FpClass::Finite if value.is_sign_minus() =>",
+   "obligation": "log(+-0) is -inf (IEEE 754-2019 9.2.1).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: ln, log2, log10*"
+   ],
+   "validity": "The pole has the wrong sign.",
+   "source": "review 902 (D7)"
+  },
+  {
+   "id": "binary-R08",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "    FpClass::Finite if value.is_zero() =>\n      Some(\n        (\n          Binary::inf_raw(Sign::Negative, precision=context.precision),",
+   "replacement": "    FpClass::Finite if value.is_zero() && !value.is_sign_minus() =>\n      Some(\n        (\n          Binary::inf_raw(Sign::Negative, precision=context.precision),",
+   "obligation": "In the log helper the zero arm comes before the sign test: log(-0) is -inf with divideByZero, not invalid (-0 is negative but zero).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: ln, log2, log10*"
+   ],
+   "validity": "-0 falls through to the negative arm and returns an invalid NaN.",
+   "source": "review 902 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R09",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "    FpClass::Finite if value.is_sign_minus() =>\n      Some(binary_invalid_value(context))",
+   "replacement": "    FpClass::Finite if value.is_sign_minus() && !value.is_zero() && false =>\n      Some(binary_invalid_value(context))",
+   "obligation": "log of a negative finite value is invalid (IEEE 754-2019 9.2.1, Table 9.1).",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: ln, log2, log10*"
+   ],
+   "validity": "A negative finite operand skips the domain arm and reaches the dispatch, which treats it as in domain.",
+   "source": "review 902 (D7)"
+  },
+  {
+   "id": "binary-R10",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "      0 =>\n      Some((Binary::zero_raw(precision=context.precision), BinaryFlags::new()))",
+   "replacement": "      0 =>\n      Some((Binary::one_raw(precision=context.precision), BinaryFlags::new()))",
+   "obligation": "log(1) = +0 exactly (IEEE 754-2019 9.2.1).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: ln, log2, log10*"
+   ],
+   "validity": "log(1) returns 1.",
+   "source": "review 902 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R11",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "    FpClass::Finite if value.compare(\n        Binary::one_raw(precision=value.precision()),\n      ) ==\n      0 =>",
+   "replacement": "    FpClass::Finite if value.compare(\n        Binary::one_raw(precision=value.precision()),\n      ) !=\n      0 =>",
+   "obligation": "The special arm for log(1) fires only for an operand equal to 1.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: ln, log2, log10*"
+   ],
+   "validity": "Every other positive finite operand returns +0.",
+   "source": "review 902 (D7)"
+  },
+  {
+   "id": "binary-R12",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "  guard degree != 0 else { return Ok(binary_invalid_value(context)) }",
+   "replacement": "  guard degree != 0 else {\n    return Ok((Binary::zero_raw(precision=context.precision), BinaryFlags::new()))\n  }",
+   "obligation": "rootn(x, 0) is invalid for every operand (IEEE 754-2019 9.2.1).",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: rootn*"
+   ],
+   "validity": "Degree 0 returns +0 with no flag.",
+   "source": "review 902 (D7)"
+  },
+  {
+   "id": "binary-R13",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "    FpClass::Infinity if self.negative() && !odd =>",
+   "replacement": "    FpClass::Infinity if self.negative() && odd =>",
+   "obligation": "rootn(-inf, n) is invalid for even n and -inf for odd n (IEEE 754-2019 9.2.1).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: rootn*"
+   ],
+   "validity": "Odd and even degrees swap on -inf.",
+   "source": "review 902 (D7)"
+  },
+  {
+   "id": "binary-R14",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "    FpClass::Finite if self.is_zero() => {\n      let negative = self.negative() && odd\n      if degree < 0 {\n        Ok(\n          (\n            Binary::inf_raw(",
+   "replacement": "    FpClass::Finite if self.is_zero() => {\n      let negative = self.negative() && odd\n      if degree > 0 {\n        Ok(\n          (\n            Binary::inf_raw(",
+   "obligation": "rootn(+-0, n) is a pole (divideByZero) for n < 0 and a zero for n > 0 (IEEE 754-2019 9.2.1).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: rootn*"
+   ],
+   "validity": "Negative and positive degrees swap on a zero operand.",
+   "source": "review 902 (D7)"
+  },
+  {
+   "id": "binary-R15",
+   "family": "flags and errors: special arms",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "    FpClass::Finite if self.is_zero() => {\n      let negative = self.negative() && odd\n      if degree < 0 {\n        Ok(\n          (\n            Binary::inf_raw(",
+   "replacement": "    FpClass::Finite if self.is_zero() => {\n      let negative = self.negative()\n      if degree < 0 {\n        Ok(\n          (\n            Binary::inf_raw(",
+   "obligation": "The sign of rootn(-0, n) is negative only for odd n (IEEE 754-2019 9.2.1).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/elementary_special_arms_wbtest.mbt::special arms: rootn*"
+   ],
+   "validity": "rootn(-0, 2) returns -0 and rootn(-0, -2) returns -inf.",
+   "source": "review 902 (D7)"
+  },
+  {
+   "id": "binary-R16",
+   "family": "rounding: directed pair",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "      return Some((low, high))",
+   "replacement": "      return Some((high, low))",
+   "obligation": "The pair is (value rounded toward negative, value rounded toward positive).",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/directed_pair_shell_wbtest.mbt",
+    "library/src/binary/elementary_directed_pair_wbtest.mbt"
+   ],
+   "validity": "The two ends are swapped; any inexact exp or ln operand shows it.",
+   "source": "review 904 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R17",
+   "family": "rounding: directed pair",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "    .bind(fn(low) { self.try_exp_ctx(upward).map(fn(high) { (low.0, high.0) }) })",
+   "replacement": "    .bind(fn(low) { self.try_exp_ctx(upward).map(fn(high) { (high.0, low.0) }) })",
+   "obligation": "The fallback of the exp pair returns (downward, upward).",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/directed_pair_shell_wbtest.mbt",
+    "library/src/binary/elementary_directed_pair_wbtest.mbt"
+   ],
+   "validity": "Operands that take the fallback (special values, out of range) return the ends swapped when they differ (an overflow or underflow operand).",
+   "source": "review 904 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R18",
+   "family": "rounding: directed pair",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "    .bind(fn(low) { self.try_ln_ctx(upward).map(fn(high) { (low.0, high.0) }) })",
+   "replacement": "    .bind(fn(low) { self.try_ln_ctx(upward).map(fn(high) { (high.0, low.0) }) })",
+   "obligation": "The fallback of the ln pair returns (downward, upward).",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/directed_pair_shell_wbtest.mbt",
+    "library/src/binary/elementary_directed_pair_wbtest.mbt"
+   ],
+   "validity": "Operands of ln that take the fallback and whose directed values differ show it.",
+   "source": "review 904 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R19",
+   "family": "rounding: directed pair",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "    self\n    .try_ln_ctx(downward)",
+   "replacement": "    self\n    .try_exp_ctx(downward)",
+   "obligation": "The fallback of the ln pair calls ln in both directions.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/directed_pair_shell_wbtest.mbt",
+    "library/src/binary/elementary_directed_pair_wbtest.mbt"
+   ],
+   "validity": "The downward end of an ln fallback operand is exp of it.",
+   "source": "review 904 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R20",
+   "family": "rounding: directed pair",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "        binary_ln_bounds(self, work)",
+   "replacement": "        binary_exp_bounds(self, work)",
+   "obligation": "The ln pair uses the ln enclosure.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/directed_pair_shell_wbtest.mbt",
+    "library/src/binary/elementary_directed_pair_wbtest.mbt"
+   ],
+   "validity": "Every ln operand that takes the enclosure route gets exp bounds.",
+   "source": "review 904 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R21",
+   "family": "rounding: directed pair",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "    binary_directed_pair_from_bounds(downward, upward, fn(work) {",
+   "replacement": "    binary_directed_pair_from_bounds(upward, downward, fn(work) {",
+   "obligation": "The first end is rounded under the downward context and the second under the upward one.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/directed_pair_shell_wbtest.mbt",
+    "library/src/binary/elementary_directed_pair_wbtest.mbt"
+   ],
+   "validity": "The directions are swapped; an inexact operand gives an upward value first.",
+   "source": "review 904 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R22",
+   "family": "rounding: directed pair",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "    if low_unique && high_unique {",
+   "replacement": "    if low_unique || high_unique {",
+   "obligation": "A pair is returned only when both directed values are certified unique at the working precision.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/directed_pair_shell_wbtest.mbt",
+    "library/src/binary/elementary_directed_pair_wbtest.mbt"
+   ],
+   "validity": "An end that is not yet unique is returned, so a value that a later refinement would round differently is wrong; shows on operands near a rounding boundary at the first attempt.",
+   "source": "review 904 (D7)"
+  },
+  {
+   "id": "binary-R23",
+   "family": "rounding: directed pair",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "      !self.negative() &&\n      self.compare(Binary::one_raw(precision=self.precision())) != 0",
+   "replacement": "      self.negative() &&\n      self.compare(Binary::one_raw(precision=self.precision())) != 0",
+   "obligation": "The ln pair enclosure handles a positive operand only; a negative operand is a domain case for the single calls.",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/binary/directed_pair_shell_wbtest.mbt",
+    "library/src/binary/elementary_directed_pair_wbtest.mbt"
+   ],
+   "validity": "A negative operand reaches the ln enclosure instead of the invalid result of the single calls (or, for a positive one, the single calls).",
+   "source": "review 904 (D7)"
+  },
+  {
+   "id": "binary-R24",
+   "family": "rounding: directed pair",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "      !self.negative() &&\n      self.compare(Binary::one_raw(precision=self.precision())) != 0",
+   "replacement": "      !self.negative() &&\n      self.compare(Binary::one_raw(precision=self.precision())) == 0",
+   "obligation": "ln of 1 is exactly 0 and is answered by the single calls, not by the enclosure.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/directed_pair_shell_wbtest.mbt",
+    "library/src/binary/elementary_directed_pair_wbtest.mbt"
+   ],
+   "validity": "Every operand other than 1 takes the fallback and 1 takes the enclosure; the enclosure of ln(1) cannot certify a unique value.",
+   "source": "review 904 (D7)"
+  },
+  {
+   "id": "binary-R25",
+   "family": "rounding: directed pair",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "      binary_log2_linear_out_of_range(\n        self, binary_log2_e_bounds, 2, 0, true, false, downward,\n      )\n      is None &&",
+   "replacement": "      true &&",
+   "obligation": "An exp operand certainly out of range in the downward direction goes to the single calls (resource guard of the exp pair).",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/binary/directed_pair_shell_wbtest.mbt",
+    "library/src/binary/elementary_directed_pair_wbtest.mbt"
+   ],
+   "validity": "The exit is only a speed shortcut: the enclosure declines or flags the same operands, so no value test sees it.",
+   "source": "review 904 (D7)",
+   "prior": "SURVIVED",
+   "equivalence": {
+    "scope": "conditional",
+    "argument": "Without the exit the enclosure kernel declines such operands or an overflow/underflow flag makes the loop return None, so the pair equals the single calls (review 904 tried 2^10 to 2^1000000 at p = 24 and 53); a test can see it only by counting enclosure calls."
+   }
+  },
+  {
+   "id": "binary-R26",
+   "family": "rounding: directed pair",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "      binary_log2_linear_out_of_range(\n        self, binary_log2_e_bounds, 2, 0, true, false, upward,\n      )\n      is None",
+   "replacement": "      true",
+   "obligation": "An exp operand certainly out of range in the upward direction goes to the single calls (resource guard of the exp pair).",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/binary/directed_pair_shell_wbtest.mbt",
+    "library/src/binary/elementary_directed_pair_wbtest.mbt"
+   ],
+   "validity": "Speed shortcut of the same kind as the downward exit; unobservable through values.",
+   "source": "review 904 (D7)",
+   "prior": "SURVIVED",
+   "equivalence": {
+    "scope": "conditional",
+    "argument": "Same argument as the downward exit: without it the loop returns None or a pair equal to the single calls."
+   }
+  },
+  {
+   "id": "binary-R27",
+   "family": "rounding: directed pair",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "      if low_flags.overflow() ||\n        low_flags.underflow() ||\n        high_flags.overflow() ||\n        high_flags.underflow() {",
+   "replacement": "      if false {",
+   "obligation": "A pair whose end overflows or underflows is answered by the single calls, so that the contexts decide the result and flags.",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/binary/directed_pair_shell_wbtest.mbt",
+    "library/src/binary/elementary_directed_pair_wbtest.mbt",
+    "library/src/binary/directed_pair_shell_wbtest.mbt::directed pair: a result certainly out of range*"
+   ],
+   "validity": "An operand at the range boundary returns a pair built without the overflow or underflow handling of the contexts.",
+   "source": "review 904 (D7)"
+  },
+  {
+   "id": "binary-R28",
+   "family": "exponent and precision: integer power",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "      if exponent == 2 {\n        return self.mul_ctx(self, context)",
+   "replacement": "      if exponent == 2 || exponent == -2 {\n        return self.mul_ctx(self, context)",
+   "obligation": "pown(x, -2) is 1/x^2, not x^2 (IEEE 754-2019 9.2.1).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/function_boundary_rows_check_wbtest.mbt",
+    "library/src/binary/underflow_siblings_wbtest.mbt::pown*",
+    "library/src/binary/ieee754_wbtest.mbt::pown*"
+   ],
+   "validity": "A negative exponent -2 returns the square.",
+   "source": "review 905 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R29",
+   "family": "exponent and precision: integer power",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "      if exponent == 1 {\n        return self.apply_ctx(context)",
+   "replacement": "      if exponent == 1 || exponent == -1 {\n        return self.apply_ctx(context)",
+   "obligation": "pown(x, -1) is 1/x, not x.",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/function_boundary_rows_check_wbtest.mbt",
+    "library/src/binary/underflow_siblings_wbtest.mbt::pown*",
+    "library/src/binary/ieee754_wbtest.mbt::pown*"
+   ],
+   "validity": "A negative exponent -1 returns the operand.",
+   "source": "review 905 (D7)"
+  },
+  {
+   "id": "binary-R30",
+   "family": "exponent and precision: integer power",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "    FpClass::Finite if self.is_zero() =>\n      if exponent < 0 {",
+   "replacement": "    FpClass::Finite if self.is_zero() =>\n      if exponent > 0 {",
+   "obligation": "pown(+-0, n) is a pole with divideByZero for n < 0 and a zero for n > 0.",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/function_boundary_rows_check_wbtest.mbt",
+    "library/src/binary/underflow_siblings_wbtest.mbt::pown*",
+    "library/src/binary/ieee754_wbtest.mbt::pown*",
+    "library/src/binary/checked_special_values_wbtest.mbt"
+   ],
+   "validity": "Positive and negative exponents swap on zero.",
+   "source": "review 905 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R31",
+   "family": "exponent and precision: integer power",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "    FpClass::Infinity =>\n      if exponent < 0 {",
+   "replacement": "    FpClass::Infinity =>\n      if exponent > 0 {",
+   "obligation": "pown(+-inf, n) is a zero for n < 0 and an infinity for n > 0.",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/function_boundary_rows_check_wbtest.mbt",
+    "library/src/binary/underflow_siblings_wbtest.mbt::pown*",
+    "library/src/binary/ieee754_wbtest.mbt::pown*",
+    "library/src/binary/checked_special_values_wbtest.mbt"
+   ],
+   "validity": "Positive and negative exponents swap on infinity.",
+   "source": "review 905 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R32",
+   "family": "exponent and precision: integer power",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "  if exponent == 0 && !self.signaling() {",
+   "replacement": "  if exponent == 0 {",
+   "obligation": "pown(sNaN, 0) is an invalid operation, not 1 (IEEE 754-2019 7.2 a, 9.2.1; #286).",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/binary/checked_special_values_wbtest.mbt::pown of a signaling NaN*"
+   ],
+   "validity": "A signaling NaN operand with exponent 0 returns 1 without invalid.",
+   "source": "review 905 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R33",
+   "family": "exponent and precision: integer power",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "  let negative = self.negative() && odd",
+   "replacement": "  let negative = self.negative()",
+   "obligation": "The sign of pown(x, n) is negative only for a negative x and odd n.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/function_boundary_rows_check_wbtest.mbt",
+    "library/src/binary/underflow_siblings_wbtest.mbt::pown*",
+    "library/src/binary/ieee754_wbtest.mbt::pown*"
+   ],
+   "validity": "A negative base with an even exponent gets a negative sign.",
+   "source": "review 905 (D7)"
+  },
+  {
+   "id": "binary-R34",
+   "family": "exponent and precision: integer power",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "  let odd = (magnitude & 1U) != 0U",
+   "replacement": "  let odd = (magnitude & 1U) == 0U",
+   "obligation": "The parity of the exponent decides the sign of pown(x, n).",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/function_boundary_rows_check_wbtest.mbt",
+    "library/src/binary/underflow_siblings_wbtest.mbt::pown*",
+    "library/src/binary/ieee754_wbtest.mbt::pown*"
+   ],
+   "validity": "Odd and even swap for negative bases.",
+   "source": "review 905 (D7)"
+  },
+  {
+   "id": "binary-R35",
+   "family": "exponent and precision: integer power",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "  let negative = self.negative() && (exponent & 1U) != 0U\n  match self.class() {\n    FpClass::Infinity =>\n      (\n        Binary::inf_raw(",
+   "replacement": "  let negative = self.negative()\n  match self.class() {\n    FpClass::Infinity =>\n      (\n        Binary::inf_raw(",
+   "obligation": "The sign of a natural power of a negative base is negative only for odd exponents.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/elementary_certified_wbtest.mbt::Binary pow separates*",
+    "library/src/binary/domain_values_pow_wbtest.mbt",
+    "library/src/binary/pow_rootn_wbtest.mbt"
+   ],
+   "validity": "(-2)^2 and (-inf)^2 get a negative sign.",
+   "source": "review 905 (D7)"
+  },
+  {
+   "id": "binary-R36",
+   "family": "exponent and precision: integer power",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "  if exponent == 0U && !self.signaling() {",
+   "replacement": "  if exponent == 0U {",
+   "obligation": "pow with a natural exponent 0 of a signaling NaN is invalid, not 1 (#286).",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/binary/checked_special_values_wbtest.mbt",
+    "library/src/binary/pow_signaling_nan_wbtest.mbt"
+   ],
+   "validity": "A signaling NaN base with exponent 0 returns 1 without invalid.",
+   "source": "review 905 (D7)"
+  },
+  {
+   "id": "binary-R37",
+   "family": "exponent and precision: integer power",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "  let negative = base.negative() && (exponent & 1U) != 0U\n  let mut work = binary_pow_initial_work_precision(context.precision, exponent)",
+   "replacement": "  let negative = base.negative()\n  let mut work = binary_pow_initial_work_precision(context.precision, exponent)",
+   "obligation": "The Ziv rounding of a power decides the sign by base sign and exponent parity, which matters for directed roundings.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/function_boundary_rows_check_wbtest.mbt",
+    "library/src/binary/underflow_siblings_wbtest.mbt::pown*",
+    "library/src/binary/ieee754_wbtest.mbt::pown*"
+   ],
+   "validity": "A negative base with an even exponent rounds as a negative value under a directed mode.",
+   "source": "review 905 (D7)"
+  },
+  {
+   "id": "binary-R38",
+   "family": "exponent and precision: integer power",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "  if low >= overflow_log {\n    return Some(binary_overflow_result(negative, context))",
+   "replacement": "  if low > overflow_log {\n    return Some(binary_overflow_result(negative, context))",
+   "obligation": "A power whose cheap lower bound reaches 2^(emax+1) overflows (IEEE 754-2019 7.4).",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/binary/function_boundary_rows_check_wbtest.mbt",
+    "library/src/binary/underflow_siblings_wbtest.mbt::pown*",
+    "library/src/binary/ieee754_wbtest.mbt::pown*"
+   ],
+   "validity": "A power exactly at the overflow boundary no longer takes the cheap overflow exit (it may still overflow through the general route; the case then needs the exact boundary operand).",
+   "source": "review 905 (D7)",
+   "equivalence": {
+    "scope": "conditional",
+    "argument": "When low == overflow_log the refinement by certified log2 bounds below decides the same overflow; the value is the same unless the log2 bounds fail to certify, so only a boundary operand with a failing bound could differ."
+   }
+  },
+  {
+   "id": "binary-R39",
+   "family": "exponent and precision: integer power",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "  if high < tiny_log {\n    return Some(binary_tiny_nonzero_result(negative, context))",
+   "replacement": "  if high <= tiny_log {\n    return Some(binary_tiny_nonzero_result(negative, context))",
+   "obligation": "A power certainly below the smallest representable step gives the tiny nonzero result with underflow and inexact.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/function_boundary_rows_check_wbtest.mbt",
+    "library/src/binary/underflow_siblings_wbtest.mbt::pown*",
+    "library/src/binary/ieee754_wbtest.mbt::pown*"
+   ],
+   "validity": "A power whose upper cheap bound equals the tiny limit is flushed as tiny instead of being rounded; it differs when the exact power rounds to the smallest subnormal.",
+   "source": "review 905 (D7)"
+  },
+  {
+   "id": "binary-R40",
+   "family": "exponent and precision: integer power",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "  let shift = base.coefficient_().ctz()\n  let normalized_exponent",
+   "replacement": "  let shift = 0\n  let normalized_exponent",
+   "obligation": "A power of two is normalized to coefficient 1 before the exponent is multiplied.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/function_boundary_rows_check_wbtest.mbt",
+    "library/src/binary/underflow_siblings_wbtest.mbt::pown*",
+    "library/src/binary/ieee754_wbtest.mbt::pown*"
+   ],
+   "validity": "A base such as 4p0 (coefficient 4 exponent 0) of an unnormalized power of two gets the wrong exponent.",
+   "source": "review 905 (D7)"
+  },
+  {
+   "id": "binary-R41",
+   "family": "rounding: subtraction route",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "None => self.add_ctx_general(other.neg(), context)",
+   "replacement": "None => self.add_ctx_general(other, context)",
+   "obligation": "x - y rounds the exact difference once: the subtrahend is negated on the general route.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/sub_ctx_general_route_wbtest.mbt"
+   ],
+   "validity": "The general route adds instead of subtracting.",
+   "source": "review 906 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R42",
+   "family": "rounding: subtraction route",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "None => self.add_ctx_general(other.neg(), context)",
+   "replacement": "None => self.mul_ctx_general(other.neg(), context)",
+   "obligation": "x - y rounds the exact difference once on the general route.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/sub_ctx_general_route_wbtest.mbt"
+   ],
+   "validity": "The general route multiplies.",
+   "source": "review 906 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R43",
+   "family": "rounding: subtraction route",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "match binary_ctx_add_words(self, other, true, context) {",
+   "replacement": "match binary_ctx_add_words(self, other, false, context) {",
+   "obligation": "The word route of sub_ctx takes the flip flag: the second operand is subtracted, not added.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/sub_ctx_general_route_wbtest.mbt"
+   ],
+   "validity": "The word route adds; any pair of finite one-word operands shows it.",
+   "source": "review 906 (D7)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "binary-R44",
+   "family": "rounding: subtraction route",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "        _ => self.add_ctx(other.neg(), context)\n      }\n    _ => self.add_ctx(other.neg(), context)",
+   "replacement": "        _ => self.add_ctx(other, context)\n      }\n    _ => self.add_ctx(other.neg(), context)",
+   "obligation": "A finite minus an infinity is the negated infinity (IEEE 754-2019 6.1): the subtrahend is negated.",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/binary/ieee754_wbtest.mbt",
+    "library/src/binary/checked_special_values_wbtest.mbt"
+   ],
+   "validity": "1 - inf returns +inf.",
+   "source": "review 906 (D7)"
+  },
+  {
+   "id": "binary-B85",
+   "family": "integer kernels: gcd",
+   "file": "library/src/internal/binary_kernel/coeff_advanced_nonjs.mbt",
+   "site": "let mut y = b.shift_right(shift).to_uint64().unwrap().reinterpret_as_int64()",
+   "replacement": "let mut y = b.shift_right(b.bit_length() - 63).to_uint64().unwrap().reinterpret_as_int64()",
+   "obligation": "Lehmer gcd takes the leading digits of both operands from the same bit window, so every round makes progress and gcd terminates",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/internal/binary_kernel/coeff_wbtest.mbt::Coeff gcd of operands with different lengths"
+   ],
+   "validity": "digits with unrelated scales give cofactors that remove only a small multiple of b per round: a 301-bit odd number and 2^543 need about 2^220 rounds (a hang, then wrong progress)",
+   "source": "bug #85, fix PR #97 reversed",
+   "kill_kind": "termination"
+  },
+  {
+   "id": "binary-B102a",
+   "family": "exponent and precision: tiny argument",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "guard coefficient.bit_length() <= context.precision + 1 else {\n    return endpoint\n  }",
+   "replacement": "guard coefficient.bit_length() <= 0 else {\n    return endpoint\n  }",
+   "obligation": "an enclosure endpoint that may be a rounding breakpoint is moved strictly inside the enclosure when the exact result is known to differ from it",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/tiny_argument_wbtest.mbt::Binary elementary functions certify tiny arguments"
+   ],
+   "validity": "the endpoint is never moved: exp(2^-20000), sin(2^-6000) stay uncertifiable and fail certification",
+   "source": "bug #102, fix PR #107 reversed"
+  },
+  {
+   "id": "binary-B103",
+   "family": "exponent and precision: hypot",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "guard small_top < bound - 1L && bound >= -2147483648L else { return None }",
+   "replacement": "guard small_top < bound - 1L && bound < -2147483648L else { return None }",
+   "obligation": "hypot with a negligible operand does not materialize the exponent gap (it rounds like hypot(a, tiny power of two))",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/binary/tiny_argument_wbtest.mbt::Binary hypot ignores the exponent gap of a negligible operand"
+   ],
+   "validity": "the shortcut is only taken outside the exponent range, so operands differing by more than 500000 binades go through the exact sum of squares and fail",
+   "source": "bug #103, fix PR #107 reversed"
+  },
+  {
+   "id": "binary-B102b",
+   "family": "exponent and precision: exact power of ten",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "exponent <= Int32::max(4096, context.precision) => {",
+   "replacement": "exponent <= 4096 => {",
+   "obligation": "10^n is exact for an integer n >= 0 while 5^n fits precision + 1 bits: the search bound is max(4096, precision), not 4096",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/tiny_argument_wbtest.mbt::Binary exp10 and log10 stay exact past 10^4096"
+   ],
+   "validity": "for a precision above 4096 bits the exact 10^n with n > 4096 is sent to the Ziv loop, which cannot certify an exact result",
+   "source": "bug #102, fix PR #107 reversed"
+  },
+  {
+   "id": "binary-B102c",
+   "family": "exponent and precision: exact power of ten",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "if decimal_exponent > 0 && decimal_exponent < self.coefficient_bits() {",
+   "replacement": "if decimal_exponent > 0 && decimal_exponent <= 4096 {",
+   "obligation": "log10(10^k) is exact: x = 5^k * 2^k has an odd coefficient of more than k bits, so the test is k < bits(c), without a fixed bound",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/tiny_argument_wbtest.mbt::Binary exp10 and log10 stay exact past 10^4096"
+   ],
+   "validity": "an exact power of ten with k > 4096 is not recognised and log10 cannot certify its exact integer value",
+   "source": "bug #102, fix PR #107 reversed"
+  },
+  {
+   "id": "binary-B49",
+   "family": "flags and errors: pow special values",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "let negative_result = self.is_sign_minus() && exponent_odd",
+   "replacement": "let negative_result = false",
+   "obligation": "pow(-0, odd) and pow(-inf, odd) keep the sign: -0 / -inf (IEEE 754-2019 9.2.1)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/pow_rootn_wbtest.mbt::Binary pow decides parity of large integer exponents"
+   ],
+   "validity": "pow(-inf, 2^31+1) and pow(-0, 2^31+1) lose the negative sign",
+   "source": "bug #49, fix PR #106 reversed"
+  },
+  {
+   "id": "binary-B89",
+   "family": "rounding: directed mirror",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "RoundTowardPositive => RoundTowardNegative\n        RoundTowardNegative => RoundTowardPositive\n        mode => mode",
+   "replacement": "RoundTowardPositive => RoundTowardPositive\n        RoundTowardNegative => RoundTowardNegative\n        mode => mode",
+   "obligation": "(-x)^y for an odd integer y beyond the pown range is -(|x|^y) rounded in the mirrored direction (directed modes are antisymmetric)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/pow_rootn_wbtest.mbt::Binary pow decides parity of large integer exponents"
+   ],
+   "validity": "(-1.5)^(2^31+1) toward positive infinity must be the largest finite negative value, not -inf",
+   "source": "bug #89, fix PR #106 (mirrored rounding) reversed"
+  },
+  {
+   "id": "binary-B90a",
+   "family": "rounding: exact rootn",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "if degree > 0 {\n              exact.apply_ctx(context)",
+   "replacement": "if degree != 0 {\n              exact.apply_ctx(context)",
+   "obligation": "an exact root r of a negative degree is returned as the correctly rounded 1 / r",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/pow_rootn_wbtest.mbt::Binary rootn returns exact results for negative degrees"
+   ],
+   "validity": "rootn(8, -3) returns 2 instead of 1/2",
+   "source": "bug #90, fix PR #106 reversed"
+  },
+  {
+   "id": "binary-B90b",
+   "family": "flags and errors: rootn domain",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "FpClass::Infinity if self.negative() && !odd =>",
+   "replacement": "FpClass::Infinity if self.negative() && !odd && degree == 0 =>",
+   "obligation": "rootn(-inf, even n) is invalid (a quiet NaN): an even root of a negative value, IEEE 754-2019 9.2.1",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/pow_rootn_wbtest.mbt::Binary rootn of negative infinity follows the degree parity"
+   ],
+   "validity": "degree is never 0 here, so the arm is dead and rootn(-inf, 2) returns +inf",
+   "source": "bug #90, fix PR #106 reversed"
+  },
+  {
+   "id": "binary-B129",
+   "family": "integer kernels: exact root",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "guard degree < coefficient.bit_length() else { return None }",
+   "replacement": "guard degree < coefficient.bit_length() && coefficient.bit_length() <= 4096 else {\n    return None\n  }",
+   "obligation": "exact roots of coefficients of any size are found (no 4096-bit limit)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/exact_root_wbtest.mbt::Binary rootn and pow return exact roots of coefficients over 4096 bits"
+   ],
+   "validity": "a perfect power with a coefficient over 4096 bits is sent to the Ziv loop, which cannot certify it",
+   "source": "bug #129, fix PR #130 reversed"
+  },
+  {
+   "id": "binary-B128",
+   "family": "exponent and precision: tiny exponent",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "NotBreakpoint => true",
+   "replacement": "NotBreakpoint => false",
+   "obligation": "pow certifies a result known not to be a rounding breakpoint by moving the exact end of its enclosure inside (tiny exponent: x^y within |y ln x| of 1)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/tiny_argument_wbtest.mbt::Binary pow certifies tiny exponents"
+   ],
+   "validity": "x^tiny never certifies: the end of the enclosure at 1 rounds differently from the other end",
+   "source": "bug #128, fix PR #130 reversed"
+  },
+  {
+   "id": "binary-B26",
+   "family": "flags and errors: compare NaN",
+   "file": "library/src/binary/binary.mbt",
+   "site": "(true, true) => return 0",
+   "replacement": "(true, true) => return 1",
+   "obligation": "Compare is a total preorder: every NaN equals every other NaN and is above every number (library convention, sorting never aborts)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/compare_nan_wbtest.mbt::compare orders NaN after every number instead of aborting"
+   ],
+   "validity": "nan.compare(signaling_nan) is 1 instead of 0: not reflexive on NaN",
+   "source": "bug #26, fix PR #42 reversed"
+  },
+  {
+   "id": "binary-B1a",
+   "family": "rounding: overflow direction",
+   "file": "library/src/binary/binary.mbt",
+   "site": "BinaryRoundingMode::RoundTowardPositive => !negative\n    BinaryRoundingMode::RoundTowardNegative => negative\n  }\n  if to_infinity {",
+   "replacement": "BinaryRoundingMode::RoundTowardPositive => negative\n    BinaryRoundingMode::RoundTowardNegative => !negative\n  }\n  if to_infinity {",
+   "obligation": "overflow beyond the implementation range rounds to infinity only in the direction of the sign (IEEE 754-2019 7.4)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/exponent_range_wbtest.mbt::plain construction honours the rounding mode at the range limits"
+   ],
+   "validity": "toward positive a large positive value gives the largest finite, a negative one gives -inf",
+   "source": "bug #1, fix PR #28 (implementation overflow) mutated"
+  },
+  {
+   "id": "binary-B1b",
+   "family": "exponent and precision: range limit",
+   "file": "library/src/binary/binary.mbt",
+   "site": "if top > binary_value_e_max.to_int64() {",
+   "replacement": "if top >= binary_value_e_max.to_int64() {",
+   "obligation": "a value whose leading bit is exactly at the implementation e_max is finite; overflow starts above it",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/exponent_range_wbtest.mbt::exact results inside the implementation range are unchanged"
+   ],
+   "validity": "values with top exponent e_max (the largest finite binades) become infinite",
+   "source": "bug #1, fix PR #28 (implementation overflow) mutated"
+  },
+  {
+   "id": "binary-B1c",
+   "family": "rounding: tie at the smallest subnormal",
+   "file": "library/src/binary/binary.mbt",
+   "site": "exact_top == tiny_top - 1L && bits > 1,",
+   "replacement": "exact_top == tiny_top - 1L,",
+   "obligation": "half of the smallest subnormal is a tie: round-to-nearest-even gives 0, not the smallest subnormal",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/exponent_range_wbtest.mbt::plain operations underflow to zero instead of saturating"
+   ],
+   "validity": "exactly 2^(tiny_top - 1) is treated as above half and rounds up to the smallest subnormal",
+   "source": "bug #1, fix PR #28 (underflow decided on the exact value) mutated"
+  },
+  {
+   "id": "binary-B274",
+   "family": "regression",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "        self.compare(Binary::from_int_raw(64, precision=7)) >= 0 &&",
+   "replacement": "        self.compare(Binary::from_int_raw(64, precision=7)) < 0 &&",
+   "obligation": "expm1(x) overflows when x log2(e) lies between e_max + 1 and e_max + 2: the check decides the window the next test leaves open (IEEE 754-2019 7.4).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/expm1_overflow_window_wbtest.mbt"
+   ],
+   "validity": "expm1 of an x with x log2(e) in [e_max + 1, e_max + 2) fails to certify instead of overflowing.",
+   "source": "bug #274, fix PR #302 reversed"
+  },
+  {
+   "id": "binary-B185",
+   "family": "regression",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "  if magnitude.compare(limit.mul(quarter)) < 0 {\n    return None\n  }\n  guard binary_ln2_bounds(work)",
+   "replacement": "  if magnitude.compare(limit.mul(quarter)) >= 0 {\n    return None\n  }\n  guard binary_ln2_bounds(work)",
+   "obligation": "tanh of a large finite argument rounds to +-1 or the adjacent value +-(1 - 2^-p) by the rounding direction alone; it does not fail to certify.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/tanh_saturation_issue185_wbtest.mbt"
+   ],
+   "validity": "tanh(x) for large x never takes the saturation path, so the Ziv loop computes e^(2x) outside the exponent range and fails.",
+   "source": "bug #185, fix PR #215 reversed"
+  },
+  {
+   "id": "binary-B278",
+   "family": "regression",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "        Int32::max(precision, lower.bit_length()),",
+   "replacement": "        lower.bit_length(),",
+   "obligation": "The interval endpoints of a pown enclosure keep the precision of the approximation, so an endpoint in the implementation subnormal range is not flushed.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/pown_subnormal_tininess_wbtest.mbt"
+   ],
+   "validity": "A result between half and one smallest subnormal is rounded to the wrong side because the lower endpoint is flushed.",
+   "source": "bug #278, fix PR #304 reversed"
+  },
+  {
+   "id": "binary-B278b",
+   "family": "regression",
+   "file": "library/src/binary/context_arithmetic.mbt",
+   "site": "        Int32::max(precision, upper.bit_length()),",
+   "replacement": "        upper.bit_length(),",
+   "obligation": "The interval endpoints of a pown enclosure keep the precision of the approximation, so an endpoint in the implementation subnormal range is not flushed.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/pown_subnormal_tininess_wbtest.mbt"
+   ],
+   "validity": "The upper endpoint is flushed to zero or to the smallest value of its width, narrowing the enclosure wrongly.",
+   "source": "bug #278, fix PR #304 reversed"
+  },
+  {
+   "id": "binary-B289",
+   "family": "regression",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "  if self.is_signaling_nan() || exponent.is_signaling_nan() {\n    match binary_nan_pair(self, exponent, context.precision) {",
+   "replacement": "  if self.is_signaling_nan() && exponent.is_signaling_nan() {\n    match binary_nan_pair(self, exponent, context.precision) {",
+   "obligation": "pow(x, +-0) and pow(+1, y) are 1 only for a non signaling NaN operand; a signaling NaN is an invalid operation first (IEEE 754-2019 9.2.1, 7.2).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/pow_signaling_nan_wbtest.mbt"
+   ],
+   "validity": "pow(sNaN, 0) and pow(1, sNaN) return 1 with no invalid flag.",
+   "source": "bug #289, fix PR #307 reversed"
+  },
+  {
+   "id": "binary-B293",
+   "family": "regression",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "    !self.is_signaling_nan() &&\n    !other.is_signaling_nan() {\n    return Ok(\n      (\n        Binary::inf_raw",
+   "replacement": "    !self.is_signaling_nan() ||\n    !other.is_signaling_nan() {\n    return Ok(\n      (\n        Binary::inf_raw",
+   "obligation": "hypot(+-inf, sNaN) signals invalid and returns a quiet NaN, not +inf (IEEE 754-2019 9.2, 7.2).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/hypot_signaling_nan_wbtest.mbt"
+   ],
+   "validity": "hypot(inf, sNaN) returns +inf with no flags, since the infinity operand alone satisfies the disjunction.",
+   "source": "bug #293, fix PR #310 reversed"
+  },
+  {
+   "id": "binary-B316",
+   "family": "regression",
+   "file": "library/src/binary/pi_scaled.mbt",
+   "site": "    Int32::max(value.precision(), residue.bit_length()),",
+   "replacement": "    Int32::max(1, residue.bit_length()),",
+   "obligation": "sinpi, tanpi and cospi of a tiny argument near the subnormal limit keep the result and its flags: the reduced argument is built at the width of the argument, not of the residue.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/pi_trig_tiny_argument_wbtest.mbt"
+   ],
+   "validity": "A tiny argument near the implementation subnormal limit is flushed to zero in the reduction.",
+   "source": "bug #316, fix PR #320 reversed"
+  },
+  {
+   "id": "binary-B383",
+   "family": "regression",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "  if !abscissa.is_sign_minus() {\n    let distance = binary_pi_top(self) - binary_pi_top(abscissa)",
+   "replacement": "  if abscissa.is_sign_minus() {\n    let distance = binary_pi_top(self) - binary_pi_top(abscissa)",
+   "obligation": "atan2(y, x) with x > 0 and a quotient far below the exponent range rounds as y / x does: zero or the smallest subnormal, inexact and underflow.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/atan2_tiny_quotient_wbtest.mbt"
+   ],
+   "validity": "For x > 0 and a tiny y/x the Ziv loop never separates the result from 0 and certification fails.",
+   "source": "bug #383, fix PR #396 reversed"
+  },
+  {
+   "id": "binary-B315",
+   "family": "regression",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "    offset_exponent.to_int(),\n    offset_width.to_int(),\n  )",
+   "replacement": "    offset_exponent.to_int(),\n    1,\n  )",
+   "obligation": "The offset 2^k of a tiny-argument enclosure is built wide enough to be kept, not flushed when the anchor is within a few bits of the implementation subnormal limit.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/tiny_argument_subnormal_wbtest.mbt"
+   ],
+   "validity": "expm1, log1p, sinh, ... of a tiny argument near the subnormal limit lose rounding and flags.",
+   "source": "bug #315, fix PR #318 reversed"
+  },
+  {
+   "id": "binary-B441",
+   "family": "regression",
+   "file": "library/src/binary/binary.mbt",
+   "site": "let kept = Int64::min(precision.to_int64(), exact_top - tiny_top + 1L).to_int()",
+   "replacement": "let kept = precision",
+   "obligation": "make rounds a value below the smallest quantum 2^tiny_top of the implementation range to the grid of that quantum (the kept bits are bounded by the precision and by the range).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/make_quantum_issue441_wbtest.mbt"
+   ],
+   "validity": "Without the range bound a value of more than exact_top - tiny_top + 1 bits near the bottom of the range keeps bits below the smallest quantum; any make of a wide coefficient with exponent below e_min - precision shows it.",
+   "source": "bug #441, fix PR #458 reversed"
+  },
+  {
+   "id": "binary-B445",
+   "family": "regression",
+   "file": "library/src/binary/remainder.mbt",
+   "site": "self.exponent2_().to_int64() - divisor.exponent2_().to_int64(),",
+   "replacement": "(self.exponent2_() - divisor.exponent2_()).to_int64(),",
+   "obligation": "IEEE 754-2019 5.3.1 remainder is exact: the exponent gap of the operands is taken without wrapping, so 2^gap mod 2c is right when the gap exceeds 2^31 - 1.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/remainder_gap_issue445_wbtest.mbt"
+   ],
+   "validity": "The Int32 subtraction wraps when the exponents differ by more than 2^31 - 1 (x = 2^e_max, d = c * 2^(-2^31 + k)), giving a wrong residue.",
+   "source": "bug #445, fix PR #460 reversed"
+  },
+  {
+   "id": "binary-B448",
+   "family": "regression",
+   "file": "library/src/binary/decimal_format.mbt",
+   "site": "let (self, flags) = self.apply_ctx(context)",
+   "replacement": "let (self, flags) = (self, BinaryFlags::new())",
+   "obligation": "to_shortest_string_ctx first rounds an operand not representable in the context into it, in the rounding direction of the context, with the flags of that rounding.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/shortest_string_unrepresentable_issue448_wbtest.mbt"
+   ],
+   "validity": "An operand beyond the context range or precision is no longer rounded (and no flags are returned); the shortest-digit search then aborts or prints a value the context cannot hold.",
+   "source": "bug #448, fix PR #463 reversed"
+  },
+  {
+   "id": "binary-B597",
+   "family": "regression",
+   "file": "library/src/binary/hex.mbt",
+   "site": "exponent = BINARY_HEX_EXPONENT_CLAMP\n    } else {",
+   "replacement": "return Err(\n        @def.ArithmeticError::parse_error(\"binary exponent out of range\"),\n      )\n    } else {",
+   "obligation": "from_hex_ctx reads an exponent field of any length by saturation, so a binary exponent beyond 10^12 overflows or underflows like any other value instead of being rejected.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/hex_exponent_wbtest.mbt"
+   ],
+   "validity": "A hexadecimal literal with a decimal exponent field of 13 or more digits is a valid text and now returns a parse error.",
+   "source": "bug #597, fix PR #623 reversed"
+  },
+  {
+   "id": "binary-B677",
+   "family": "regression",
+   "file": "library/src/binary/decimal_format.mbt",
+   "site": "let first = if count > decimal_format_split_power { count / 2 } else { count }",
+   "replacement": "let first = if count > decimal_format_split_power { count } else { count }",
+   "obligation": "to_decimal_string_ctx of a value at the end of the exponent range: 10^count above the split power is applied in two halves, so the power alone cannot leave the exponent range.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/binary/decimal_format_range_issue677_wbtest.mbt"
+   ],
+   "validity": "For a value near binary_value_e_min and a count above 2^28 the single power 10^count overflows and the conversion aborts.",
+   "source": "bug #677, fix PR #691 reversed"
+  }
+ ]
+}
