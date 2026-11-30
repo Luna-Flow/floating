@@ -314,28 +314,11 @@ fn Binary::try_pi_scaled_ctx(
         Some(result) => return Ok(result)
         None => ()
       }
-      let mut budget = CertifiedRefinementBudget::new(
-        Int32::max(context.precision + 96, self.precision() + 32),
-        limit=context.refinement_limit,
-      )
-      while budget.available() {
-        match binary_pi_scaled_bounds(self, operation, budget.precision()) {
-          Some(bounds) => {
-            let (result, unique, flags) = binary_certified_inexact_target_rounding(
-              bounds.0,
-              bounds.1,
-              context,
-            )
-            if unique {
-              return Ok((result, flags))
-            }
-          }
-          None => ()
-        }
-        budget = budget.next()
-      }
-      Err(
-        binary_refinement_failure_for(operation.name() + "pi", context, budget),
+      binary_ziv_round(
+        operation.name() + "pi",
+        context,
+        fn(work) { binary_pi_scaled_bounds(self, operation, work) },
+        initial=Int32::max(context.precision + 96, self.precision() + 32),
       )
     }
   }

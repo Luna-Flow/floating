@@ -192,14 +192,30 @@ fn binary_ziv_round(
   context : BinaryContext,
   bounds_at : (Int32) -> (Binary, Binary)?,
   edge_side? : (Int32) -> Bool?,
+  initial? : Int32,
+  work_limit? : Int32,
+  range_if_never~ : Bool = false,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  // `initial` is the first working precision (default `p + 64`); `work_limit`
+  // stops the loop when the working precision passes it; with `range_if_never`
+  // a loop that never obtained an enclosure fails as `RangeNotCertified`
+  // (the argument reduction did not certify) and not as an exhausted budget.
   let mut budget = CertifiedRefinementBudget::new(
-    context.precision + 64,
+    match initial {
+      Some(work) => work
+      None => context.precision + 64
+    },
     limit=context.refinement_limit,
   )
-  while budget.available() {
+  let mut enclosed = false
+  while budget.available() &&
+        (match work_limit {
+          Some(limit) => budget.precision() <= limit
+          None => true
+        }) {
     match bounds_at(budget.precision()) {
       Some(bounds) => {
+        enclosed = true
         let (result, unique, flags) = match edge_side {
           // The enclosure overflows the implementation range: the side of the
           // argument against the overflow threshold decides
@@ -228,5 +244,17 @@ fn binary_ziv_round(
     }
     budget = budget.next()
   }
-  Err(binary_refinement_failure_for(operation, context, budget))
+  if range_if_never && !enclosed {
+    Err(
+      @internal.certified_failure(
+        operation,
+        @def.CertificationStage::RangeReduction,
+        @def.CertificationFailureReason::RangeNotCertified,
+        context.precision,
+        budget,
+      ),
+    )
+  } else {
+    Err(binary_refinement_failure_for(operation, context, budget))
+  }
 }
