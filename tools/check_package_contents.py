@@ -177,8 +177,9 @@ def build_zip(root: Path, module: str = "library") -> Path:
     """Package the module (not published) and return the zip path."""
     environment = dict(os.environ)
     # `-C` makes a relative target directory relative to the module directory: keep
-    # the one `_build` of the workspace root.
-    environment["CODEX_MOON_TARGET_DIR"] = str(root / "_build")
+    # the target directory (`_build` of the workspace root unless the caller names one,
+    # as the gate's check lane does) relative to the workspace root.
+    environment["CODEX_MOON_TARGET_DIR"] = str(root / environment.get("CODEX_MOON_TARGET_DIR", "_build"))
     result = subprocess.run(
         package_command(module),
         cwd=root,

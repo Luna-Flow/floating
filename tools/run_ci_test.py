@@ -153,7 +153,7 @@ class RunCiTests(unittest.TestCase):
         self.assertEqual(by_name["CONTEXTS: corpus"][1], "tools/check_corpus_contexts.py")
         self.assertEqual(by_name["ORACLES: test declarations"][1], "tools/check_test_oracles.py")
         self.assertEqual(
-            by_name["PACKAGE: published contents"][1:],
+            by_name["PACKAGE: published contents"][-3:],
             ("tools/check_package_contents.py", "--module", "all"),
         )
         self.assertIn("--quality-only", by_name["DOCS: manual quality"])
@@ -177,22 +177,35 @@ class RunCiTests(unittest.TestCase):
             lanes["moon"],
             [
                 "DEPENDENCIES: fetch",
-                "CHECK: other targets",
-                "PACKAGE: published contents",
                 "DOCS: manual examples",
-                "FORMAT: MoonBit sources",
                 "TEST: native",
-                "SMOKE: IEEE 754",
             ],
+        )
+        self.assertEqual(
+            lanes["checks"],
+            ["CHECK: other targets", "PACKAGE: published contents", "FORMAT: MoonBit sources"],
         )
         self.assertEqual(
             lanes["python"],
             ["IMPORTS: package independence", "INSTALL: version lines", "CONTEXTS: corpus", "ORACLES: test declarations", "DOCS: manual quality", "TEST: Python tooling"],
         )
-        self.assertEqual(lanes["conformance"][0], "SMOKE: DecimalGDA")
+        self.assertEqual(
+            lanes["conformance"][:2], ["SMOKE: IEEE 754", "SMOKE: DecimalGDA"]
+        )
         ci_schedule.validate_plan(stages)
-        first = next(stage for stage in stages if stage.lane == "conformance")
-        self.assertEqual(first.after, "DOCS: manual examples")
+        for lane in ("conformance", "checks"):
+            first = next(stage for stage in stages if stage.lane == lane)
+            self.assertEqual(first.after, "DOCS: manual examples", lane)
+
+    def test_the_checks_lane_has_its_own_target_directory_and_nothing_else_uses_it(self) -> None:
+        for stage in run_ci.stages_for("quick", 4):
+            uses = "CODEX_MOON_TARGET_DIR=" + run_ci.CHECKS_TARGET_DIR in stage.command
+            self.assertEqual(uses, stage.lane == "checks", stage.name)
+        self.assertNotEqual(run_ci.CHECKS_TARGET_DIR, "_build")
+
+    def test_the_full_gate_keeps_the_default_target_directory(self) -> None:
+        for stage in run_ci.stages_for("all", 4):
+            self.assertNotIn(run_ci.CHECKS_TARGET_DIR, " ".join(stage.command), stage.name)
 
     def test_other_targets_are_checked_with_deny_warn_in_the_quick_gate(self) -> None:
         command = next(
