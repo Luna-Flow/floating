@@ -313,3 +313,61 @@ test "Ziv driver: expm1 near the overflow threshold takes the side from the argu
     assert_true(flags.inexact() && flags.overflow())
   }
 }
+
+///|
+// oracle: A
+// source: the documented growth rule (each step adds max(32, work / 2), no step past Int32 max) applied by hand in 64-bit arithmetic from 117 = 53 + 64: 41 working precisions fit, the last handed to the enclosure function is 1285020742 and its successor 1927531113 is the representable stop; the old code made 100 calls and passed negative values from the 43rd on
+// shares: binary_ziv_round is the code under test; the closure records the working precisions
+test "Ziv driver: a counted limit stops before the working precision passes Int32" {
+  let ctx = BinaryContext::new(precision=53).with_refinement_limit(Some(100))
+  let seen : Array[Int32] = []
+  let result = binary_ziv_round("f", ctx, fn(work) {
+    seen.push(work)
+    None
+  })
+  assert_eq(seen.length(), 41)
+  assert_eq(seen[0], 117)
+  assert_eq(seen[1], 175)
+  assert_eq(seen[40], 1285020742)
+  for i in 1..<seen.length() {
+    assert_true(seen[i] > seen[i - 1])
+  }
+  match result {
+    Ok(_) => assert_true(false)
+    Err(error) =>
+      match error.certification_failure_detail() {
+        Some(detail) => {
+          assert_eq(detail.refinements(), 41)
+          assert_eq(detail.work_precision(), 1927531113)
+        }
+        None => assert_true(false)
+      }
+  }
+}
+
+///|
+// oracle: A
+// source: the documented growth rule applied by hand in 64-bit arithmetic, as in the driver test above, for the hand-written loops (the directed pair loop stands for the 17 that use `certified_step_work`): from 117 the enclosure function is called at 41 working precisions, the last 1285020742, and the loop ends without a negative precision
+// shares: binary_directed_pair_from_bounds is the code under test; the closure records the working precisions and returns an enclosure that is never unique (1 to 2)
+test "hand-written Ziv loop: a counted limit stops before the working precision passes Int32" {
+  let downward = BinaryContext::new(
+    precision=53,
+    rounding=BinaryRoundingMode::RoundTowardNegative,
+  ).with_refinement_limit(Some(100))
+  let upward = BinaryContext::new(
+    precision=53,
+    rounding=BinaryRoundingMode::RoundTowardPositive,
+  ).with_refinement_limit(Some(100))
+  let seen : Array[Int32] = []
+  let result = binary_directed_pair_from_bounds(downward, upward, fn(work) {
+    seen.push(work)
+    Some((Binary::from_int(1), Binary::from_int(2)))
+  })
+  assert_true(result is None)
+  assert_eq(seen.length(), 41)
+  assert_eq(seen[0], 117)
+  assert_eq(seen[40], 1285020742)
+  for i in 1..<seen.length() {
+    assert_true(seen[i] > seen[i - 1])
+  }
+}

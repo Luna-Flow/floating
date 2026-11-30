@@ -18,7 +18,7 @@ code uses:
 | Package | Helpers it uses |
 | --- | --- |
 | `decimal`, `decimal_gda` | `split_decimal_string_wide`, `pow5`, `pow10`, `digits10`, `abs_bigint`, `bigint_zero`, `bigint_one`, `DecimalExponentBounds`, `decimal_exponent_limit`, `CertifiedRefinementBudget`, `certified_failure` |
-| `binary` | `CertifiedRefinementBudget`, `certified_failure`, `certified_refinement_continues` |
+| `binary` | `CertifiedRefinementBudget`, `certified_failure`, `certified_refinement_continues`, `certified_step_work` |
 
 The binary and decimal cores round their own coefficients with their own
 kernels. The remaining helpers (`split_decimal_string`, `round_positive_div`,
@@ -440,21 +440,27 @@ pub struct CertifiedRefinementBudget {
   refinements_ : Int32
   limit_ : Int32?
   cap_ : Int32
+  bound_ : Int32
 }
 ```
 
 ### `CertifiedRefinementBudget::new`, `CertifiedRefinementBudget::next`, `CertifiedRefinementBudget::available`, `CertifiedRefinementBudget::precision`, `CertifiedRefinementBudget::refinements`
 
-`new(p, limit?)` starts at working precision $\max(1, p)$ with zero
-refinements. `limit` is `Some(n)`, a limit of $\max(1, n)$ refinements (default
+`new(p, limit?, bound?)` starts at working precision $\max(1, p)$ with zero
+refinements; `bound` (default `CERTIFIED_WORK_BOUND`, the largest `Int32`) is
+the largest working precision the loop may reach. `limit` is `Some(n)`, a limit of $\max(1, n)$ refinements (default
 `Some(12)`), or `None`, no count limit. `next()` increases the precision by
 $\max(32, \lfloor p/2 \rfloor)$ and counts one refinement. `available()` is
 true while fewer than `n` refinements were made, and, for `None`, while the
 working precision does not exceed `certified_unbounded_work_cap` of the
-starting precision.
+starting precision; in both modes it is false as soon as the next working
+precision (`certified_next_work`) would pass `bound`. When there is no such next
+precision, `next()` counts the refinement and keeps the working precision, so
+the precision stays representable and positive, and the failure detail reports
+it as it is.
 
 ```mbti
-pub fn CertifiedRefinementBudget::new(Int32, limit? : Int32?) -> Self
+pub fn CertifiedRefinementBudget::new(Int32, limit? : Int32?, bound? : Int32) -> Self
 pub fn CertifiedRefinementBudget::next(Self) -> Self
 pub fn CertifiedRefinementBudget::available(Self) -> Bool
 pub fn CertifiedRefinementBudget::precision(Self) -> Int32
@@ -478,16 +484,28 @@ test "budget schedule" {
 }
 ```
 
-### `certified_refinement_continues`, `certified_unbounded_work_cap`
+### `certified_refinement_continues`, `certified_unbounded_work_cap`, `certified_next_work`, `certified_step_work`, `CERTIFIED_WORK_BOUND`
 
-`certified_refinement_continues(limit, attempt, work, precision)` tells a
+`certified_next_work(work, bound?)` is the one growth rule of the working
+precision: `work + max(32, work / 2)`, computed in 64 bits, or `None` when that
+sum would pass `bound` (default `CERTIFIED_WORK_BOUND`, 2,147,483,647). The
+budget and the hand-written loops use it, so no loop wraps. A loop of another
+width passes its own `bound`. `certified_step_work(work, bound?)` is the step of
+a hand-written loop: the next working precision, or `work` itself when there is
+none.
+
+`certified_refinement_continues(limit, attempt, work, precision, bound?)` tells a
 hand-written refinement loop whether it may run another step: `Some(n)` allows
 `attempt < max(1, n)`, `None` allows the step while `work` does not exceed
-`certified_unbounded_work_cap(precision)`. That cap is the larger of 8,000,000
+`certified_unbounded_work_cap(precision)`, and both modes stop when
+`certified_next_work(work, bound)` is `None`. That cap is the larger of 8,000,000
 and 256 times `precision`, at most 1,000,000,000.
 
 ```mbti
-pub fn certified_refinement_continues(Int32?, Int32, Int32, Int32) -> Bool
+pub const CERTIFIED_WORK_BOUND : Int32 = 2147483647
+pub fn certified_next_work(Int32, bound? : Int32) -> Int32?
+pub fn certified_refinement_continues(Int32?, Int32, Int32, Int32, bound? : Int32) -> Bool
+pub fn certified_step_work(Int32, bound? : Int32) -> Int32
 pub fn certified_unbounded_work_cap(Int32) -> Int32
 ```
 
@@ -518,6 +536,8 @@ import {
 }
 
 // Values
+pub const CERTIFIED_WORK_BOUND : Int32 = 2147483647
+
 pub fn abs_bigint(@bigint.BigInt) -> @bigint.BigInt
 
 pub fn bigint_one() -> @bigint.BigInt
@@ -530,7 +550,11 @@ pub fn certified_dyadic_fraction(@bigint.BigInt, @bigint.BigInt, Int32) -> Resul
 
 pub fn certified_failure(String, @arithmetic.CertificationStage, @arithmetic.CertificationFailureReason, Int32, CertifiedRefinementBudget) -> @arithmetic.ArithmeticError
 
-pub fn certified_refinement_continues(Int32?, Int32, Int32, Int32) -> Bool
+pub fn certified_next_work(Int32, bound? : Int32) -> Int32?
+
+pub fn certified_refinement_continues(Int32?, Int32, Int32, Int32, bound? : Int32) -> Bool
+
+pub fn certified_step_work(Int32, bound? : Int32) -> Int32
 
 pub fn certified_unbounded_work_cap(Int32) -> Int32
 
@@ -590,9 +614,10 @@ pub struct CertifiedRefinementBudget {
   refinements_ : Int32
   limit_ : Int32?
   cap_ : Int32
+  bound_ : Int32
 }
 pub fn CertifiedRefinementBudget::available(Self) -> Bool
-pub fn CertifiedRefinementBudget::new(Int32, limit? : Int32?) -> Self
+pub fn CertifiedRefinementBudget::new(Int32, limit? : Int32?, bound? : Int32) -> Self
 pub fn CertifiedRefinementBudget::next(Self) -> Self
 pub fn CertifiedRefinementBudget::precision(Self) -> Int32
 pub fn CertifiedRefinementBudget::refinements(Self) -> Int32
