@@ -400,7 +400,12 @@ fn count_digits(text : String) -> Int32 {
 test "trig_quotient_round: the pi bound that decides the last bit" {
   let pi_lower = pb_bin(3.0)
   let pi_upper = pb_bin(4.0)
-  let check = fn(v : Double, upper : Bool, ceil : Bool, expected : Int) raise {
+  let check = fn(
+    v : Double,
+    upper : Bool,
+    ceil : Bool,
+    expected : Int32,
+  ) raise {
     let r = trig_quotient_round(pb_bin(v), pi_lower, pi_upper, upper~, ceil~)
     assert_true(signed_coeff_compare(r, signed_coeff_from_int(expected)) == 0)
   }
