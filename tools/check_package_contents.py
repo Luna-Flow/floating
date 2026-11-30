@@ -174,7 +174,11 @@ def package_command(module: str) -> list[str]:
 
 
 def build_zip(root: Path, module: str = "library") -> Path:
-    """Package the module (not published) and return the zip path."""
+    """Package the module (not published) and return the zip path.
+
+    The target directory is `_build` of the workspace root unless the environment variable
+    `CODEX_MOON_TARGET_DIR` names another one (relative to the root), as the gate's side lane does.
+    """
     environment = dict(os.environ)
     # `-C` makes a relative target directory relative to the module directory: keep
     # the target directory (`_build` of the workspace root unless the caller names one,
