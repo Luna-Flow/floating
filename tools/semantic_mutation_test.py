@@ -31,6 +31,16 @@ def raw(**changes: object) -> dict[str, object]:
     return base
 
 
+def formal(mid: str, **more: str) -> sm.Accepted:
+    """A formally accepted survivor: a named person and the place of the approval."""
+    fields = {"status": "accepted", "approved_by": "Alex Example", "approval_reference": "https://example.org/pr/1#issuecomment-1", "approved_on": "2026-12-01"}
+    return sm.Accepted(mid, "arg", "when x", **{**fields, **more})
+
+
+def pending(mid: str) -> sm.Accepted:
+    return sm.Accepted(mid, "arg", "when x", status="pending approval", proposed_by="a worker", proposed_on="2026-12-01")
+
+
 def mutant(**changes: object) -> sm.Mutant:
     found, problems = sm.parse_mutant(raw(**changes), "binary")
     assert found is not None, problems
@@ -86,7 +96,7 @@ class RegistryTest(unittest.TestCase):
     def test_duplicate_ids_and_bad_accepted_entries_are_problems(self) -> None:
         a, b = mutant(), mutant()
         eq = mutant(id="binary-X3", equivalence={"scope": "proven", "argument": "same"})
-        accepted = [sm.Accepted("binary-X1", "arg", "me", "when X", "2026-11-30"), sm.Accepted("binary-X9", "arg", "me", "x", "d"), sm.Accepted("binary-X3", "arg", "me", "x", "d")]
+        accepted = [formal("binary-X1"), formal("binary-X9"), formal("binary-X3")]
         problems = sm.registry_problems([a, b, eq], accepted)
         self.assertEqual(
             sorted(problems),
@@ -94,9 +104,9 @@ class RegistryTest(unittest.TestCase):
         )
 
     def test_an_accepted_survivor_needs_all_its_fields(self) -> None:
-        accepted, problems = sm.parse_accepted({"accepted": [{"mutant": "m", "argument": "a", "owner": "", "look_again": "l", "accepted_on": "d"}]})
+        accepted, problems = sm.parse_accepted({"accepted": [{"mutant": "m", "status": "accepted", "argument": "a", "look_again": "l", "approved_by": "", "approval_reference": "x/y", "approved_on": "d"}]})
         self.assertEqual(accepted, [])
-        self.assertIn("missing ['owner']", problems[0])
+        self.assertIn("missing ['approved_by']", problems[0])
 
 
 class SiteTest(unittest.TestCase):
@@ -392,7 +402,7 @@ class ReportTest(unittest.TestCase):
         result("binary-7", "BUILD_FAILURE", []),
         result("binary-8", "KILLED", ["t3::c", "t1::a"], equivalence_claimed=True, prior="SURVIVED"),
     ]
-    ACCEPTED = [sm.Accepted("decimal-4", "arg", "owner", "when x", "2026-11-30")]
+    ACCEPTED = [formal("decimal-4")]
 
     def test_counts_by_package_family_and_obligation(self) -> None:
         cuts = sm.report_cuts(self.RESULTS, self.ACCEPTED)
@@ -431,7 +441,9 @@ class ReportTest(unittest.TestCase):
         for needle in ("revision: abc", "| binary-1 | binary | KILLED |", "### by package", "### Killed by none", "### Tests with unique kills", "S tests", "Equivalence claim contradicted"):
             self.assertIn(needle, text)
         table = sm.accepted_table(self.ACCEPTED, self.RESULTS)
-        self.assertIn("| decimal-4 | SURVIVED | owner | 2026-11-30 | when x | arg |", table)
+        self.assertIn("| decimal-4 | SURVIVED | accepted | Alex Example | https://example.org/pr/1#issuecomment-1 | when x | arg |", table)
+        pend = sm.accepted_table([pending("decimal-5")], self.RESULTS)
+        self.assertIn("| decimal-5 | SURVIVED | pending approval | proposed by a worker |  | when x | arg |", pend)
 
 
 class SchedulingTest(unittest.TestCase):
@@ -653,12 +665,75 @@ class WarmBaselineTest(unittest.TestCase):
         self.assertEqual(sm.warm_columns([b], plans), set())
 
 
+class AcceptedEntryTest(unittest.TestCase):
+    BASE = {"mutant": "binary-S", "argument": "a", "look_again": "l"}
+
+    def parse(self, **fields: str) -> tuple[list[sm.Accepted], list[str]]:
+        return sm.parse_accepted({"accepted": [{**self.BASE, **fields}]})
+
+    def test_a_pending_entry_names_who_proposed_it_and_has_no_approval(self) -> None:
+        ok, problems = self.parse(status="pending approval", proposed_by="a worker", proposed_on="2026-12-01")
+        self.assertEqual((problems, [(a.status, a.formal) for a in ok]), ([], [("pending approval", False)]))
+        _, problems = self.parse(status="pending approval", proposed_by="a worker")
+        self.assertIn("missing ['proposed_on']", problems[0])
+        _, problems = self.parse(status="pending approval", proposed_by="w", proposed_on="d", approved_by="Alex")
+        self.assertIn("carries approval fields", problems[0])
+
+    def test_an_accepted_entry_needs_a_person_a_place_and_a_date(self) -> None:
+        good = {"status": "accepted", "approved_by": "Alex Example", "approval_reference": "https://x.example/pr/1#c", "approved_on": "2026-12-01"}
+        ok, problems = self.parse(**good)
+        self.assertEqual((problems, [a.formal for a in ok]), ([], [True]))
+        for missing in ("approved_by", "approval_reference", "approved_on"):
+            _, problems = self.parse(**{**good, missing: ""})
+            self.assertIn(f"missing ['{missing}']", problems[0], missing)
+
+    def test_an_automated_role_cannot_approve(self) -> None:
+        good = {"status": "accepted", "approval_reference": "https://x.example/pr/1#c", "approved_on": "2026-12-01"}
+        for word in ("manager", "session", "claude", "Claude", "agent", "assistant", "worker", "reviewer", "bot", "llm", "gpt", "D7", "D12", "model", "AI"):
+            ok, problems = self.parse(approved_by=f"Pat {word}", **good)
+            self.assertEqual(ok, [], word)
+            self.assertIn("names an automated role", problems[0], word)
+        for who in ("manager of Luna-Flow/floating", "the D7 reviewer session", "Claude", "a worker agent", "AI assistant", "D8", "GPT-5 bot"):
+            ok, problems = self.parse(approved_by=who, **good)
+            self.assertEqual(ok, [], who)
+            self.assertIn("names an automated role", problems[0], who)
+        ok, problems = self.parse(approved_by="Alexandra Marie-Ai Example", **good)
+        self.assertEqual((problems, len(ok)), ([], 1))
+
+    def test_the_place_of_the_approval_is_a_link_or_a_path(self) -> None:
+        good = {"status": "accepted", "approved_by": "Alex Example", "approved_on": "2026-12-01"}
+        for ref in ("yes", "I said so", "agreed"):
+            self.assertIn("must be a link or a repository path", self.parse(approval_reference=ref, **good)[1][0], ref)
+        for ref in ("https://github.com/x/y/pull/1#issuecomment-1", "docs/decisions/2026-12-01.md", "#4"):
+            self.assertEqual(self.parse(approval_reference=ref, **good)[1], [], ref)
+
+    def test_a_status_must_be_one_of_the_two_and_unknown_fields_are_refused(self) -> None:
+        self.assertIn("status must be", self.parse(status="approved")[1][0])
+        self.assertIn("status must be", self.parse()[1][0])
+        self.assertIn("unknown fields ['owner']", self.parse(status="pending approval", proposed_by="w", proposed_on="d", owner="manager")[1][0])
+
+    def test_the_committed_entries_are_pending_and_name_no_approver(self) -> None:
+        accepted = sm.load_registry(sm.REGISTRY_DIR)[1]
+        self.assertTrue(accepted)
+        for a in accepted:
+            self.assertFalse(a.formal, f"{a.mutant}: no maintainer approval is recorded; do not mark it accepted without one")
+            self.assertEqual((a.approved_by, a.approval_reference, a.approved_on), ("", "", ""))
+        self.assertIn("termination and resource bound", next(a.note for a in accepted if a.mutant == "certified-C02"))
+
+
 class AcceptanceTest(unittest.TestCase):
-    ACCEPTED = [sm.Accepted("binary-S", "arg", "o", "w", "d")]
+    ACCEPTED = [formal("binary-S")]
 
     def test_killed_equivalent_and_accepted_survivors_are_acceptable(self) -> None:
         rs = [done("binary-K", "KILLED"), done("binary-E", "PROVEN_EQUIVALENT"), done("binary-S", "SURVIVED")]
         self.assertEqual(sm.acceptance(rs, ["binary-K", "binary-E", "binary-S"], self.ACCEPTED), [])
+
+    def test_a_pending_proposal_is_not_an_acceptance(self) -> None:
+        reasons = sm.acceptance([done("binary-S", "SURVIVED")], ["binary-S"], [pending("binary-S")])
+        self.assertEqual(reasons, ["binary-S: survivor pending approval (a proposal is not an acceptance)"])
+        self.assertEqual(sm.acceptance([done("binary-S", "SURVIVED")], ["binary-S"], [formal("binary-S")]), [])
+        cuts = sm.report_cuts([done("binary-S", "SURVIVED"), done("binary-T", "SURVIVED")], [pending("binary-S"), formal("binary-T")])
+        self.assertEqual((cuts["survivors_accepted"], cuts["survivors_pending"], cuts["survivors_unaccepted"]), (["binary-T"], ["binary-S"], ["binary-S"]))
 
     def test_no_other_status_is_acceptable(self) -> None:
         for status in ("INVALID", "BUILD_FAILURE", "TIMEOUT", "INFRASTRUCTURE_FAILURE", "UNRESOLVED"):

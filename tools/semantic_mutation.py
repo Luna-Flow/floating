@@ -6,8 +6,10 @@ replacement, applied the way `verify_mutation.py` applies its mutations, but the
 different: does a test fail? The mutants are committed data, one JSON file per package in
 `tools/mutants/` (`binary`, `decimal`, `decimal_gda`, `interval`, `certified`), each with the
 obligation it threatens, the tests expected to kill it and a note on why it is valid. The
-accepted survivors (a mutant no test kills, accepted with an argument, an owner and the
-condition to look again) are in `tools/mutants/accepted_survivors.json`.
+accepted survivors (a mutant no test kills; an argument and the condition to look again, and
+either a proposal `pending approval`, which the strict gate does NOT count as accepted, or an
+acceptance by a named person with the place of the approval) are in
+`tools/mutants/accepted_survivors.json`.
 
 A mutant is applied ONLY in a scratch git worktree (by default under `/private/tmp`, never
 inside this checkout or the main checkout), run through `moon test` on the chosen test files
@@ -245,24 +247,71 @@ def parse_registry_file(data: Mapping[str, Any], expected_package: str) -> tuple
     return mutants, problems
 
 
+ACCEPTED_STATUS = "accepted"
+PENDING_STATUS = "pending approval"
+# Words that name an automated role: such an author or reviewer can propose an acceptance, never
+# give one. The approver of an accepted survivor is a person, and the entry points at where the
+# person wrote the approval.
+AUTOMATED_ROLE = re.compile(r"(?i:\b(manager|session|claude|agent|assistant|worker|reviewer|bot|llm|gpt|d[0-9]+|model)\b)|\bAI\b")
+
+
 @dataclasses.dataclass(frozen=True)
 class Accepted:
+    """A survivor that no test kills. `pending approval` is a proposal (an argument somebody wrote):
+    the strict gate counts it as NOT accepted. `accepted` needs a person (`approved_by`), the place
+    of the approval (`approval_reference`, a link or a repository path) and its date."""
+
     mutant: str
     argument: str
-    owner: str
     look_again: str
-    accepted_on: str
+    status: str = PENDING_STATUS
+    proposed_by: str = ""
+    proposed_on: str = ""
+    approved_by: str = ""
+    approval_reference: str = ""
+    approved_on: str = ""
+    note: str = ""
+
+    @property
+    def formal(self) -> bool:
+        return self.status == ACCEPTED_STATUS
+
+
+def accepted_ids(accepted: Sequence[Accepted]) -> set[str]:
+    """The mutants whose survival is formally accepted (pending proposals are not)."""
+    return {a.mutant for a in accepted if a.formal}
 
 
 def parse_accepted(data: Mapping[str, Any]) -> tuple[list[Accepted], list[str]]:
     problems: list[str] = []
     out: list[Accepted] = []
+    known = {"mutant", "argument", "look_again", "status", "proposed_by", "proposed_on", "approved_by", "approval_reference", "approved_on", "note"}
     for raw in data.get("accepted", []):
-        missing = [f for f in ("mutant", "argument", "owner", "look_again", "accepted_on") if not str(raw.get(f, "")).strip()]
-        if missing:
-            problems.append(f"accepted survivor {raw.get('mutant', '?')}: missing {missing}")
+        name = raw.get("mutant", "?")
+        status = raw.get("status")
+        if status not in (ACCEPTED_STATUS, PENDING_STATUS):
+            problems.append(f"accepted survivor {name}: status must be '{ACCEPTED_STATUS}' or '{PENDING_STATUS}', not {status!r}")
             continue
-        out.append(Accepted(raw["mutant"], raw["argument"], raw["owner"], raw["look_again"], raw["accepted_on"]))
+        required = ["mutant", "argument", "look_again"] + (["approved_by", "approval_reference", "approved_on"] if status == ACCEPTED_STATUS else ["proposed_by", "proposed_on"])
+        missing = [f for f in required if not str(raw.get(f, "")).strip()]
+        unknown = sorted(set(raw) - known)
+        if unknown:
+            problems.append(f"accepted survivor {name}: unknown fields {unknown}")
+        if missing:
+            problems.append(f"accepted survivor {name}: missing {missing}")
+            continue
+        if status == PENDING_STATUS and any(str(raw.get(f, "")).strip() for f in ("approved_by", "approval_reference", "approved_on")):
+            problems.append(f"accepted survivor {name}: a pending entry carries approval fields; approve it by changing its status")
+            continue
+        if status == ACCEPTED_STATUS:
+            if AUTOMATED_ROLE.search(str(raw["approved_by"])):
+                problems.append(f"accepted survivor {name}: approved_by {raw['approved_by']!r} names an automated role; an approval is a person's")
+                continue
+            reference = str(raw["approval_reference"])
+            if not (reference.startswith(("http://", "https://")) or "/" in reference or "#" in reference):
+                problems.append(f"accepted survivor {name}: approval_reference must be a link or a repository path, not {reference!r}")
+                continue
+        out.append(Accepted(**{f: str(raw.get(f, "")) for f in known}))
     return out, problems
 
 
@@ -602,7 +651,8 @@ def report_cuts(results: Sequence[Mapping[str, Any]], accepted: Sequence[Accepte
     for mid, tests in kills.items():
         for t in tests:
             per_test[t].add(mid)
-    accepted_ids = {a.mutant for a in accepted}
+    formal = accepted_ids(accepted)
+    pending = {a.mutant for a in accepted if not a.formal}
     only_one = {mid: sorted(t)[0] for mid, t in sorted(kills.items()) if len(t) == 1}
     unique = {t: sorted(m for m in mids if len(kills[m]) == 1) for t, mids in sorted(per_test.items())}
     return {
@@ -610,8 +660,9 @@ def report_cuts(results: Sequence[Mapping[str, Any]], accepted: Sequence[Accepte
         "by_family": status_counts(results, lambda r: r["family"].split(":", 1)[0].strip()),
         "by_obligation": status_counts(results, lambda r: r["obligation_kind"]),
         "killed_by_none": sorted(r["id"] for r in results if r["status"] not in ("KILLED", "PROVEN_EQUIVALENT", "INVALID")),
-        "survivors_accepted": sorted(r["id"] for r in results if r["status"] == "SURVIVED" and r["id"] in accepted_ids),
-        "survivors_unaccepted": sorted(r["id"] for r in results if r["status"] == "SURVIVED" and r["id"] not in accepted_ids),
+        "survivors_accepted": sorted(r["id"] for r in results if r["status"] == "SURVIVED" and r["id"] in formal),
+        "survivors_pending": sorted(r["id"] for r in results if r["status"] == "SURVIVED" and r["id"] in pending),
+        "survivors_unaccepted": sorted(r["id"] for r in results if r["status"] == "SURVIVED" and r["id"] not in formal),
         "killed_by_one_test_only": only_one,
         "tests_with_unique_kills": {t: m for t, m in unique.items() if m},
         "tests_with_kills_but_none_unique": sorted(t for t, m in unique.items() if not m),
@@ -648,7 +699,7 @@ def format_report(results: Sequence[Mapping[str, Any]], accepted: Sequence[Accep
     lines.append("")
     lines += format_counts("by package", cuts["by_package"]) + format_counts("by family", cuts["by_family"]) + format_counts("by obligation kind", cuts["by_obligation"])
     lines += ["### Killed by none", ""] + [f"- {i}" for i in cuts["killed_by_none"]] + [""]
-    lines += ["### Survivors: accepted / not accepted", "", f"- accepted: {cuts['survivors_accepted']}", f"- not accepted: {cuts['survivors_unaccepted']}", ""]
+    lines += ["### Survivors: accepted / pending approval / not accepted", "", f"- accepted: {cuts['survivors_accepted']}", f"- pending approval (a proposal, not accepted): {cuts['survivors_pending']}", f"- not accepted: {cuts['survivors_unaccepted']}", ""]
     lines += ["### Killed by one test only", ""] + [f"- {m}: {t}" for m, t in cuts["killed_by_one_test_only"].items()] + [""]
     lines += ["### Tests with unique kills", ""] + [f"- {t}: {m}" for t, m in cuts["tests_with_unique_kills"].items()] + [""]
     lines += ["### Killed only by level S tests (counted as killed, listed apart)", ""] + [f"- {i}" for i in cuts["s_only_kills"]] + [""]
@@ -688,13 +739,14 @@ def acceptance(results: Sequence[Mapping[str, Any]], selected_ids: Sequence[str]
         reasons.append("empty selection: nothing was audited")
     seen = {r["id"] for r in results}
     reasons += [f"{i}: not executed (incomplete execution)" for i in selected_ids if i not in seen]
-    accepted_ids = {a.mutant for a in accepted}
+    formal = accepted_ids(accepted)
+    pending = {a.mutant for a in accepted if not a.formal}
     for r in results:
         status = r["status"]
         if status not in ACCEPTABLE_STATUSES:
             reasons.append(f"{r['id']}: " + (status if status in BLOCKING_STATUSES else f"unknown status {status!r}"))
-        elif status == "SURVIVED" and r["id"] not in accepted_ids:
-            reasons.append(f"{r['id']}: unaccepted survivor")
+        elif status == "SURVIVED" and r["id"] not in formal:
+            reasons.append(f"{r['id']}: " + ("survivor pending approval (a proposal is not an acceptance)" if r["id"] in pending else "unaccepted survivor"))
         elif status == "KILLED" and not r.get("killers"):
             reasons.append(f"{r['id']}: KILLED without a failing test")
         bad = sorted(c for c, s in r.get("cells", {}).items() if s in BLOCKING_CELLS)
@@ -712,9 +764,10 @@ def format_acceptance(verdict: Mapping[str, Any]) -> str:
 
 def accepted_table(accepted: Sequence[Accepted], results: Sequence[Mapping[str, Any]]) -> str:
     status = {r["id"]: r["status"] for r in results}
-    lines = ["| mutant | status now | owner | accepted on | condition to look again | argument |", "| --- | --- | --- | --- | --- | --- |"]
+    lines = ["| mutant | status now | approval | by | reference | condition to look again | argument |", "| --- | --- | --- | --- | --- | --- | --- |"]
     for a in accepted:
-        lines.append(f"| {a.mutant} | {status.get(a.mutant, 'not run')} | {a.owner} | {a.accepted_on} | {a.look_again} | {a.argument} |")
+        by = a.approved_by if a.formal else f"proposed by {a.proposed_by}"
+        lines.append(f"| {a.mutant} | {status.get(a.mutant, 'not run')} | {a.status} | {by} | {a.approval_reference} | {a.look_again} | {a.argument} |")
     return "\n".join(lines)
 
 
