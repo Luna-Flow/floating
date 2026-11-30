@@ -67,62 +67,6 @@ fn make_special_repr(
 }
 
 ///|
-fn exact_finite_sqrt(value : Decimal, precision : Int32) -> Decimal? {
-  guard value.class == FpClass::Finite else { return None }
-  if value.coefficient.is_zero() {
-    let preferred_exponent = value.exponent10 >> 1
-    return Some(
-      finite_with_exponent_repr(
-        value.negative,
-        dec_coeff_zero(),
-        preferred_exponent,
-        precision,
-      ),
-    )
-  }
-  guard !value.negative else { return None }
-  let (normalized_coeff0, normalized_exp) = remove_factor10_repr(
-    value.coefficient,
-    value.exponent10,
-  )
-  let (radicand, exponent10) = if (normalized_exp & 1) == 0 {
-    (normalized_coeff0, normalized_exp)
-  } else {
-    (dec_coeff_multiply_by_unit_repr(normalized_coeff0, 10), normalized_exp - 1)
-  }
-  let (root, state) = dec_coeff_sqrt_rounding(radicand)
-  if state == DecSqrtRemainder::Zero {
-    let exact = finite_with_exponent_repr(
-      false,
-      root,
-      exponent10 / 2,
-      precision,
-    )
-    let preferred_exponent = value.exponent10 >> 1
-    let extra_zeros = exact.exponent10 - preferred_exponent
-    let available_zeros = Int32::max(
-      0,
-      precision - exact.coefficient.digits10(),
-    )
-    let zeros_to_add = Int32::min(extra_zeros, available_zeros)
-    if zeros_to_add > 0 {
-      Some(
-        finite_with_exponent_repr(
-          false,
-          dec_coeff_shift_power10_repr(exact.coefficient, zeros_to_add),
-          exact.exponent10 - zeros_to_add,
-          precision,
-        ),
-      )
-    } else {
-      Some(exact)
-    }
-  } else {
-    None
-  }
-}
-
-///|
 fn exact_result_rounding_flags(
   value : Decimal,
   preferred_exponent : Int32,

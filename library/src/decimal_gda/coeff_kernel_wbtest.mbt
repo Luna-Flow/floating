@@ -1080,22 +1080,27 @@ test "decimal exact integer power and reciprocal keep coefficient units" {
 ///|
 // oracle: A
 // source: written out: 123456789^2 = 15241578750190521 (CPython integers), sqrt(1.4400) = 1.20, sqrt(2) is inexact (CPython sqrt agrees)
-// shares: Decimal::from_string (reads the operands), dec_coeff_from_bigint_repr and to_bigint (conversion between the test BigInt and the kernel coefficient)
+// shares: Decimal::from_string (reads the operands), dec_coeff_from_bigint_repr and to_bigint (conversion between the test BigInt and the kernel coefficient), sqrt_ctx (the code under test)
 test "decimal exact square root uses GDA Newton unit operations" {
+  let ctx = DecimalContext::new(precision=32)
   let perfect = Decimal::from_string("15241578750190521", precision=32).unwrap()
-  let exact = exact_finite_sqrt(perfect, 32).unwrap()
+  let (exact, exact_flags) = perfect.sqrt_ctx(ctx)
   assert_eq(exact.coefficient.to_bigint(), 123456789N)
   assert_eq(exact.exponent10, 0)
+  assert_false(exact_flags.inexact)
 
   let scaled = Decimal::from_string("1.4400", precision=16).unwrap()
-  let scaled_exact = exact_finite_sqrt(scaled, 16).unwrap()
+  let (scaled_exact, scaled_flags) = scaled.sqrt_ctx(
+    DecimalContext::new(precision=16),
+  )
   assert_eq(scaled_exact.coefficient.to_bigint(), 120N)
   assert_eq(scaled_exact.exponent10, -2)
+  assert_false(scaled_flags.inexact)
 
-  assert_true(
-    exact_finite_sqrt(Decimal::from_string("2", precision=16).unwrap(), 16)
-    is None,
-  )
+  let (_, two_flags) = Decimal::from_string("2", precision=16)
+    .unwrap()
+    .sqrt_ctx(DecimalContext::new(precision=16))
+  assert_true(two_flags.inexact)
 }
 
 ///|
