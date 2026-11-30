@@ -582,14 +582,24 @@ def accepted_table(accepted: Sequence[Accepted], results: Sequence[Mapping[str, 
 # ---------------------------------------------------------------------------------------
 
 
+def same_place(a: Path, b: Path) -> bool:
+    """Whether two paths are one directory (`samefile`: a case variant on a case-insensitive file
+    system, a link, a bind; paths that do not exist yet compare by their resolved text)."""
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return a.resolve() == b.resolve()
+
+
 def scratch_allowed(scratch: Path, repo_root: Path, main_checkout: Path) -> str | None:
     """Why `scratch` may not be used for mutation, or None. Never the checkout this tool runs
-    from, the main checkout, or a place inside either."""
+    from, the main checkout, or a place inside either (compared as the same directory, not as
+    text)."""
     s = scratch.resolve()
     for name, root in (("this checkout", repo_root.resolve()), ("the main checkout", main_checkout.resolve())):
-        if s == root or root in s.parents:
+        if any(same_place(p, root) for p in (s, *s.parents)):
             return f"{scratch} is {name} or inside it: a mutant is applied only in a separate scratch worktree"
-        if s in root.parents:
+        if any(same_place(p, s) for p in root.parents):
             return f"{scratch} contains {name}"
     return None
 
