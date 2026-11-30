@@ -51,6 +51,32 @@ fn fixed_limbs_mul_shift(
 }
 
 ///|
+/// `sum += term[0 ..< length]` in place, the carry running up to `capacity`
+/// limbs (the caller sized `sum` so that it cannot leave them).
+fn fixed_limbs_add(
+  sum : FixedArray[UInt64],
+  term : FixedArray[UInt64],
+  length : Int32,
+  capacity : Int32,
+) -> Unit {
+  let mut carry = false
+  for k in 0..<length {
+    let a = sum.unsafe_get(k)
+    let t = a + term.unsafe_get(k)
+    let u = if carry { t + 1UL } else { t }
+    carry = t < a || (carry && u == 0UL)
+    sum.unsafe_set(k, u)
+  }
+  let mut k = length
+  while carry && k < capacity {
+    let u = sum.unsafe_get(k) + 1UL
+    sum.unsafe_set(k, u)
+    carry = u == 0UL
+    k += 1
+  }
+}
+
+///|
 /// The recurrence shared by the fixed-point `exp`, `sin` and `cos` series
 /// (the exp kernel, the burst exp stage, the fixed trig series and the burst
 /// trig stage): `t_0 = term0`, `t_i = floor(floor(t_{i-1} M / 2^shift) / d(i))`,
@@ -111,29 +137,14 @@ fn fixed_series_run(
     length = fixed_limbs_mul_shift(
       power, length, factor, multiplier_limbs, scratch, whole, part,
     )
-    ignore(bin_coeff_words_div_small_in_place(power, length, d))
+    ignore(bin_coeff_words_div_small(power, power, length, d))
     while length > 0 && power.unsafe_get(length - 1) == 0UL {
       length -= 1
     }
     let last = length == 0 ||
       (length - 1) * 64 + (64 - power[length - 1].clz()) <= stop_bits
     if add_last || !last {
-      let sum = sums[index % classes]
-      let mut carry = false
-      for k in 0..<length {
-        let a = sum.unsafe_get(k)
-        let t = a + power.unsafe_get(k)
-        let u = if carry { t + 1UL } else { t }
-        carry = t < a || (carry && u == 0UL)
-        sum.unsafe_set(k, u)
-      }
-      let mut k = length
-      while carry && k <= limbs {
-        let u = sum.unsafe_get(k) + 1UL
-        sum.unsafe_set(k, u)
-        carry = u == 0UL
-        k += 1
-      }
+      fixed_limbs_add(sums[index % classes], power, length, limbs + 1)
     }
     if last {
       return Some({

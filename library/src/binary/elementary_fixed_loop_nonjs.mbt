@@ -10,10 +10,8 @@
 /// the exact product (`bin_limbs_product`),
 /// `P` is its floor shifted right by `F` (one copy pass, `F = 64 whole + part`;
 /// both in `fixed_limbs_mul_shift`),
-/// and `T` is the floor of `P` by the odd divisor `2k + 1`. That divisor is at
-/// most 20001 (the loop stops at 10000 terms), below `2^15`, so the running
-/// remainder times `2^32` plus a half limb stays below `2^47`: a limb divides by
-/// two hardware divisions of its 32-bit halves.
+/// and `T` is the floor of `P` by the odd divisor `2k + 1` (at most 20001, the
+/// loop stops at 10000 terms), by the word division `bin_coeff_words_div_small`.
 fn binary_ln_artanh_loop(
   z : Coeff,
   square : Coeff,
@@ -52,39 +50,17 @@ fn binary_ln_artanh_loop(
     if length == 0 || (length == 1 && power.unsafe_get(0) < 64UL) {
       return Some((bin_coeff_from_words(sum, limbs + 1), index))
     }
-    // T = floor(P / (2 index + 1)), limb by limb from the top
-    let divisor = (2 * index + 1).to_uint64()
-    let mut remainder = 0UL
-    let mut i = length - 1
-    while i >= 0 {
-      let word = power.unsafe_get(i)
-      let high = (remainder << 32) | (word >> 32)
-      let high_quotient = high / divisor
-      let low = ((high - high_quotient * divisor) << 32) | (word & 0xFFFFFFFFUL)
-      let low_quotient = low / divisor
-      remainder = low - low_quotient * divisor
-      quotient.unsafe_set(i, (high_quotient << 32) | low_quotient)
-      i -= 1
-    }
+    // T = floor(P / (2 index + 1))
+    ignore(
+      bin_coeff_words_div_small(
+        power,
+        quotient,
+        length,
+        (2 * index + 1).to_uint64(),
+      ),
+    )
     // sum += T
-    let mut carry = false
-    for k in 0..<length {
-      let a = sum.unsafe_get(k)
-      let b = quotient.unsafe_get(k)
-      let t = a + b
-      let c1 = t < a
-      let u = if carry { t + 1UL } else { t }
-      let c2 = carry && u == 0UL
-      sum.unsafe_set(k, u)
-      carry = c1 || c2
-    }
-    let mut k = length
-    while carry && k <= limbs {
-      let u = sum.unsafe_get(k) + 1UL
-      sum.unsafe_set(k, u)
-      carry = u == 0UL
-      k += 1
-    }
+    fixed_limbs_add(sum, quotient, length, limbs + 1)
   }
   None
 }
