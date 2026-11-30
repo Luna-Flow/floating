@@ -8,7 +8,7 @@
 // library-ran: no
 // shares: the operands are parsed by `Decimal::from_string` (input only); the expected result is the text of the
 //   generator, compared with `to_string` of the result as text, no library parser on the expected side
-// check: python3 tools/generate_decimal_div_range_rows.py --check library/src/decimal/div_range_issue676_wbtest.mbt
+// check: python3 tools/generate_decimal_div_range_rows.py --check
 
 ///|
 fn sweep_676_check(from : Int32, to : Int32) -> String {

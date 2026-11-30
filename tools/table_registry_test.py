@@ -174,11 +174,11 @@ class SyntheticTreeTest(unittest.TestCase):
 
     def test_the_plan_runs_the_named_tools_and_forgets_the_found_ones_that_are_in_no_list(self) -> None:
         registered, existing, named = self.scan()
-        plan = nightly.make_plan(registered, existing, named, {}, {"interval_x_oracle.py": "an oracle program"})
+        plan = nightly.make_plan(registered, existing, named, {"interval_x_oracle.py": "an oracle program"})
         self.assertEqual(plan.run, ("generate_both.py", "generate_regex_only.py", "generate_registered_only.py"))
         self.assertEqual((plan.forgotten, plan.stale), ((), ()))
         # a tool nothing names: found but forgotten; the tool found by neither way is neither run nor forgotten
-        plan = nightly.make_plan(registered, existing, named - {"generate_regex_only.py"}, {}, {"interval_x_oracle.py": "x"})
+        plan = nightly.make_plan(registered, existing, named - {"generate_regex_only.py"}, {"interval_x_oracle.py": "x"})
         self.assertEqual(plan.forgotten, ("generate_regex_only.py",))
         self.assertNotIn("generate_neither.py", plan.run + plan.forgotten)
 

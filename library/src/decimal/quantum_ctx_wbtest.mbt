@@ -4,7 +4,7 @@
 // input: operands of decimal128 (precision 34, emax 6144) with 7 coefficients (1 to 34 digits), 19 exponents from the smallest, -6176, to the largest, 6111, subnormal ones included, both signs, and zeros; expected text is the number (0, q, 1) of IEEE 754-2019 5.3.2 built from the exponent of the operand text by Python, printed by CPython decimal
 // library-ran: no
 // shares: the operands are parsed by `Decimal::from_string_ctx` (input only); the expected result is text compared with `to_string` of the result
-// check: python3 tools/generate_decimal_quantum_rows.py --check library/src/decimal/quantum_ctx_wbtest.mbt
+// check: python3 tools/generate_decimal_quantum_rows.py --check
 
 ///|
 // oracle: A
