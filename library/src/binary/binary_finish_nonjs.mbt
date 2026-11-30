@@ -33,14 +33,16 @@ fn bin_finish_round_up(
 }
 
 ///|
-/// Whether the last `bin_finish_words` call dropped a non-zero part (the result
-/// is inexact). Written by `bin_finish_words` only while `binary_finish_track` is
-/// set, which the contextual coefficient route does around its one call (one
-/// thread); the plain operations do not pay for it.
-let binary_finish_inexact : Ref[Bool] = Ref(false)
-
-///|
-let binary_finish_track : Ref[Bool] = Ref(false)
+/// The record of the contextual coefficient route (`bin_finish_ctx_coeff_nonjs.mbt`)
+/// of what `bin_finish_words` did: 0 while nobody asks (the plain operations), 1
+/// after a call that dropped nothing, 2 after a call that dropped a non-zero part
+/// (the result is inexact). The route sets it to 1 before its one call and
+/// resets it to 0 after reading it; `bin_finish_words` writes it only while it is
+/// not 0. One word of global state, read once on the plain path: the library has
+/// no thread, `bin_finish_words` has no suspension point, and the route allows
+/// none between its two writes, so no other call can see or overwrite it; an
+/// `abort` between them ends the process.
+let binary_finish_state : Ref[Int32] = Ref(0)
 
 ///|
 /// Rounds the non-zero magnitude held in `words` (little-endian, the first
@@ -78,8 +80,8 @@ fn bin_finish_words(
   let bits = 64 * top + 64 - words.unsafe_get(top).reinterpret_as_int64().clz()
   let mut increment = false
   let mut position = 0
-  if binary_finish_track.val {
-    binary_finish_inexact.val = false
+  if binary_finish_state.val != 0 {
+    binary_finish_state.val = 1
   }
   if bits <= precision {
     let mut first = 0
@@ -107,10 +109,14 @@ fn bin_finish_words(
       }
     }
     increment = bin_finish_round_up(mode, negative, round_bit, below, lsb)
-    if binary_finish_track.val {
-      binary_finish_inexact.val = round_bit ||
+    if binary_finish_state.val != 0 {
+      binary_finish_state.val = if round_bit ||
         below ||
-        bin_finish_low_nonzero(words, round_index)
+        bin_finish_low_nonzero(words, round_index) {
+        2
+      } else {
+        1
+      }
     }
     let mut index = shift / 64
     let offset = shift % 64

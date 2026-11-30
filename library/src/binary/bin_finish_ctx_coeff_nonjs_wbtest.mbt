@@ -7,7 +7,13 @@
 // 1, 2, 62, 63, 64, 65, 113, 127, 128, 129, operands of full width, all ones, a power
 // of two and a short coefficient, every exponent gap of the operands from -(p + 6)
 // to p + 6 and far apart, exact cancellation, and exponents near the limits of the
-// fast routes.
+// fast routes. Two of the properties are pinned by this comparison alone and not by
+// the rows of `arith_rows_check_wbtest.mbt`: the context precision of `div_ctx` and
+// the sign of `sub_ctx`. The route applies only in the default exponent range:
+// the tests with a bounded range check that the guard keeps it from losing
+// overflow, underflow and the subnormal rounding, and the tests at 1,048,576 and
+// 1,048,577 bits that a context above the limit of the coefficient routes gives the
+// general result.
 
 ///|
 fn cc_next(state : Ref[UInt64]) -> UInt64 {
@@ -349,6 +355,189 @@ test "coefficient route of mul_ctx and div_ctx equals the general route on the c
     }
   }
   println("mul_ctx/div_ctx cases \{cases} differences \{differences}")
+  assert_eq(differences, 0)
+  binary_ctx_coeff_route_enabled.val = true
+}
+
+///|
+/// The contexts of a bounded exponent range: a precision from 63 bits up and an
+/// `e_max` of a few hundred to a few thousand; `try_new` leaves out what it refuses.
+fn cc_bounded_contexts() -> Array[BinaryContext] {
+  let contexts : Array[BinaryContext] = []
+  for emax in [3, 8, 50, 100, 1000, 3000, 16383] {
+    for precision in [62, 63, 64, 65, 113, 129, 200, 256, 300] {
+      for mode in cc_modes {
+        for
+          tininess in [
+            TininessDetection::AfterRounding,
+            TininessDetection::BeforeRounding,
+          ] {
+          match
+            BinaryContext::try_new(
+              precision~,
+              e_max=emax,
+              rounding=mode,
+              tininess~,
+            ) {
+            Ok(context) => contexts.push(context)
+            Err(_) => ()
+          }
+        }
+      }
+    }
+  }
+  contexts
+}
+
+///|
+/// Leading-bit exponents near both ends of the range of `context`, for operands
+/// of `bits` bits: the exponent of the lowest bit `e` puts the top at `e + bits`.
+fn cc_end_exponents(context : BinaryContext, bits : Int32) -> Array[Int32] {
+  let emax = context.e_max()
+  let emin = context.e_min()
+  [
+    emin - bits - 2,
+    emin - bits,
+    emin - bits + 2,
+    emin - bits / 2,
+    emin - 1,
+    emax - bits - 3,
+    emax - bits,
+    emax - bits + 1,
+    emax - bits + 3,
+    emax - bits / 2,
+  ]
+}
+
+///|
+// oracle: E
+// source: the general route of the same operations in the same executable (route switched off), which carries the overflow, underflow and subnormal rules of IEEE 754-2019 4.3, 7.4 and 7.5 and is checked against them by arith_rows_check_wbtest.mbt (level A, the interchange formats and the bounded e_max rows)
+// underneath: arith_rows_check_wbtest.mbt "add, mul, div and sqrt are rounded once, exactly: rows from exact arithmetic" (level A)
+// shares: nothing
+test "coefficient route in bounded-range contexts equals the general route: overflow, underflow, subnormal" {
+  let state = Ref(0xA0761D6478BD642FUL)
+  let mut differences = 0
+  let mut cases = 0
+  for context in cc_bounded_contexts() {
+    let bits = Int32::min(context.precision(), 256)
+    for shape in [0, 1, 3] {
+      let exponents = cc_end_exponents(context, bits)
+      for index in 0..<exponents.length() {
+        let left = cc_operand(state, bits, shape, exponents[index], false)
+        // sums and differences: the partner within a few bits below, cancelling
+        for gap in [0, 1, 2, 3, bits / 2, bits, bits + 4] {
+          let right = cc_operand(
+            state,
+            bits,
+            (cc_next(state) % 4UL).to_int(),
+            exponents[index] - gap,
+            cc_next(state) % 2UL == 0UL,
+          )
+          for operation in [0, 1] {
+            differences += cc_case(operation, left, right, context)
+            cases += 1
+          }
+        }
+        // products and quotients: the second exponent puts the result near an end
+        for
+          other in [
+            -exponents[index],
+            -exponents[index] - bits,
+            context.e_max() - exponents[(index + 3) % exponents.length()],
+            exponents[(index + 5) % exponents.length()],
+          ] {
+          let right = cc_operand(state, bits, shape, other, index % 2 == 0)
+          for operation in [2, 3] {
+            differences += cc_case(operation, left, right, context)
+            cases += 1
+          }
+        }
+      }
+    }
+  }
+  println("bounded-range cases \{cases} differences \{differences}")
+  assert_eq(differences, 0)
+  binary_ctx_coeff_route_enabled.val = true
+}
+
+///|
+// oracle: A
+// source: hand derivation from IEEE 754-2019 7.5: a + (-0.75 a) = 0.25 a, a = c 2^-1198 with c of 198 bits (so a is about 2^-1000) and 0.75 a = 3 c 2^-1200 of at most 200 bits, e_max = 1000 (e_min = -999, subnormal spacing 2^-1198 at 200 bits): 0.25 a = c 2^-1200 has its lowest bit at 2^-1200, below the spacing, so the result is tiny and inexact, underflow and inexact are both raised, and the result is the value rounded to the spacing (a multiple of 2^-1198), where the route without the range guard returned the unrounded value with no flag
+// shares: Binary::make and Binary::mul_ctx (general route, default range) build the operand 0.75 a
+test "add_ctx, sub_ctx, mul_ctx and div_ctx of 200-bit operands near the end of an e_max = 1000 range" {
+  let state = Ref(0x1234567887654321UL)
+  let context = BinaryContext::new(precision=200, e_max=1000)
+  // a = c 2^-1198 with c of 198 bits; 0.75 a = 3 c 2^-1200 has at most 200 bits, so
+  // the sum has operands of 198 and 200 bits (more than two words) in a context
+  // of 200 bits, and the route would take it
+  let coefficient = cc_coefficient(state, 198, 0)
+  let a = Binary::make(coefficient, -1198, 200)
+  let b = Binary::make(BinCoeff::from_uint64(3UL), 0, 2).mul_ctx(
+    Binary::make(coefficient, -1200, 200),
+    BinaryContext::new(precision=200),
+  ).0.neg()
+  // the sum, both ways to write it
+  for result in [a.add_ctx(b, context), a.sub_ctx(b.neg(), context)] {
+    let (value, flags) = result
+    assert_true(flags.underflow())
+    assert_true(flags.inexact())
+    // a multiple of the subnormal spacing 2^-1198: lowest set bit at 2^-1198 or above
+    assert_true(value.exponent2() >= -1198)
+  }
+  // a product that underflows: a * a is about 2^-2000
+  let (product, product_flags) = a.mul_ctx(a, context)
+  assert_true(product_flags.underflow())
+  assert_true(product_flags.inexact())
+  assert_true(product.is_zero() || product.exponent2() >= -1198)
+  binary_ctx_coeff_route_enabled.val = false
+  let general = (
+    a.add_ctx(b, context),
+    a.mul_ctx(a, context),
+    a.div_ctx(Binary::make(coefficient, -2400, 200), context),
+  )
+  binary_ctx_coeff_route_enabled.val = true
+  let route = (
+    a.add_ctx(b, context),
+    a.mul_ctx(a, context),
+    a.div_ctx(Binary::make(coefficient, -2400, 200), context),
+  )
+  assert_eq(cc_same("sum", route.0, general.0), 0)
+  assert_eq(cc_same("product", route.1, general.1), 0)
+  assert_eq(cc_same("quotient", route.2, general.2), 0)
+}
+
+///|
+// oracle: E
+// source: the general route of the same operations in the same executable (route switched off); the operands are cheap (one to three words) and the result is exact or a long quotient
+// underneath: arith_rows_check_wbtest.mbt (level A) up to p = 4097; there is no committed A-level row above 1,048,576 bits
+// shares: nothing
+test "coefficient route at 1,048,576 bits and above equals the general route" {
+  let state = Ref(0x5851F42D4C957F2DUL)
+  let mut differences = 0
+  for precision in [1048575, 1048576, 1048577, 1048600] {
+    for
+      mode in [
+        BinaryRoundingMode::RoundTiesToEven,
+        BinaryRoundingMode::RoundTowardPositive,
+        BinaryRoundingMode::RoundTowardZero,
+      ] {
+      let context = BinaryContext::new(precision~, rounding=mode)
+      // a quotient of small operands (the route takes every quotient)
+      let three = Binary::from_int(3)
+      let five = Binary::from_int(5)
+      differences += cc_case(3, three, five, context)
+      differences += cc_case(3, five.neg(), three, context)
+      // wide operands of 130 bits whose sum is far apart (a gap above precision + 3)
+      let wide = cc_operand(state, 130, 0, 0, false)
+      let tiny = cc_operand(state, 130, 0, -(precision + 200), true)
+      differences += cc_case(0, wide, tiny, context)
+      differences += cc_case(1, wide, tiny, context)
+      // a product of two two-word operands
+      let left = cc_operand(state, 128, 0, -50, false)
+      let right = cc_operand(state, 128, 1, 7, true)
+      differences += cc_case(2, left, right, context)
+    }
+  }
   assert_eq(differences, 0)
   binary_ctx_coeff_route_enabled.val = true
 }
