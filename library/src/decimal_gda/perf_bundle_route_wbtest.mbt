@@ -128,3 +128,113 @@ test "add, subtract and multiply lanes equal the general route on the class-boun
   let checked = route_run(0xC2B2AE3D27D4EB4FUL, 90, [34, 36, 37, 40])
   assert_true(checked > 10000)
 }
+
+///|
+test "multiply decides a certain overflow or underflow from the digit counts, boundary classes" {
+  let state = Ref(0x2545F4914F6CDD1DUL)
+  let mut checked = 0
+  for precision in [1, 2, 3, 5, 9] {
+    for mode in add_plain_modes {
+      for extended in [true, false] {
+        for clamp in [false, true] {
+          let ctx = GdaContext::new(
+            precision~,
+            extended~,
+            rounding=mode,
+            e_min=-100,
+            e_max=100,
+            clamp~,
+          )
+          let etiny_value = -100 - precision + 1
+          for digits_left in [1, 2, 3, 5, 9] {
+            for digits_right in [1, 2, 3, 6] {
+              for kind_left in [0, 1, 2] {
+                for kind_right in [0, 1, 2, 3] {
+                  // exponent sums around both ends of the range, for the
+                  // digit counts of the operands
+                  for end in [100 - digits_left - digits_right, etiny_value - 1, etiny_value - digits_left - digits_right] {
+                    for shift in [-4, -3, -2, -1, 0, 1, 2, 3] {
+                      let sum = end + shift
+                      let left_exponent = sum / 2
+                      let lhs = add_plain_operand(
+                        route_digits(state, digits_left, kind_left),
+                        left_exponent,
+                        add_plain_next(state) % 2UL == 0UL,
+                      )
+                      let rhs = add_plain_operand(
+                        route_digits(state, digits_right, kind_right),
+                        sum - left_exponent,
+                        add_plain_next(state) % 2UL == 0UL,
+                      )
+                      let (value, flags) = lhs.mul_ctx(rhs, ctx.decimal_context())
+                      let expected = complete_decimal_gda(value, ctx, flags)
+                      if !add_plain_same_outcome(multiply(lhs, rhs, ctx), expected) {
+                        fail(
+                          "multiply differs: \{lhs.to_sci_string()} * \{rhs.to_sci_string()} precision \{precision} extended \{extended} clamp \{clamp}",
+                        )
+                      }
+                      checked += 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  assert_true(checked > 50000)
+}
+
+///|
+test "fma decides a certain overflow from the digit counts, boundary classes" {
+  let state = Ref(0x9E3779B97F4A7C21UL)
+  let mut checked = 0
+  for precision in [1, 2, 3, 5, 9] {
+    for mode in add_plain_modes {
+      let ctx = GdaContext::new(
+        precision~,
+        rounding=mode,
+        e_min=-100,
+        e_max=100,
+        clamp=mode == Down,
+      )
+      for digits_left in [1, 2, 4] {
+        for digits_right in [1, 3, 5] {
+          for kind in [0, 1, 2] {
+            for shift in [-6, -4, -3, -2, -1, 0, 1, 2, 4] {
+              let sum = 100 - digits_left - digits_right + 2 + shift
+              for addend_gap in [-2 * precision - 6, -precision - 4, -precision - 3, -precision - 2, -2, 0, 2, 5] {
+                let lhs = add_plain_operand(
+                  route_digits(state, digits_left, kind),
+                  sum / 2,
+                  add_plain_next(state) % 2UL == 0UL,
+                )
+                let rhs = add_plain_operand(
+                  route_digits(state, digits_right, kind),
+                  sum - sum / 2,
+                  add_plain_next(state) % 2UL == 0UL,
+                )
+                let addend = add_plain_operand(
+                  route_digits(state, 1 + (checked % 3), (kind + checked) % 3),
+                  sum + digits_left + digits_right + addend_gap,
+                  add_plain_next(state) % 2UL == 0UL,
+                )
+                let (value, flags) = lhs.fma_ctx(rhs, addend, ctx.decimal_context())
+                let expected = complete_decimal_gda(value, ctx, flags)
+                if !add_plain_same_outcome(fma(lhs, rhs, addend, ctx), expected) {
+                  fail(
+                    "fma differs: \{lhs.to_sci_string()} * \{rhs.to_sci_string()} + \{addend.to_sci_string()} precision \{precision}",
+                  )
+                }
+                checked += 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  assert_true(checked > 10000)
+}
