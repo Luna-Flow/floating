@@ -194,7 +194,7 @@ test "unit add/sub equals the decNumber loop on carries, borrows, shifts and mul
 
 ///|
 // oracle: A
-// source: by hand, units of 9 digits least significant first: 999999999999999999 + 1 = 1000000000000000000 (units [999999999, 999999999] + [1] = [0, 0, 1], length 3); 1000000000000000000 - 1 = 999999999999999999 (length 2); 1 - 1000000000 = -999999999 (length -1, the units hold the magnitude 999999999); 123456789 + 10 * 987654321 = 9999999999 (multiplier 10: [123456789] + 10 * [987654321] = [999999999, 9], length 2)
+// source: by hand, units of 9 digits least significant first: 999999999999999999 + 1 = 1000000000000000000 (units [999999999, 999999999] + [1] = [0, 0, 1], length 3); 1000000000000000000 - 1 = 999999999999999999 (units [999999999, 999999999, 0], length 3: the units written, the top one zero); 1 - 1000000000 = -999999999 (units [999999999, 0], length -2: negative, two units written); 123456789 + 10 * 987654321 = 9999999999 (multiplier 10: [123456789] + 10 * [987654321] = [999999999, 9], length 2)
 // shares: nothing
 test "unit add/sub carries, borrows and a multiplier, written out" {
   let acc1 : Array[UInt32] = []
@@ -213,13 +213,17 @@ test "unit add/sub carries, borrows and a multiplier, written out" {
   assert_eq(acc1[2], 1U)
   let acc2 : Array[UInt32] = []
   let len2 = dec_coeff_unit_add_sub([0U, 0U, 1U], 3, [1U], 1, 0, acc2, -1)
-  assert_eq(len2, 2)
+  // the length counts the units written: the top unit is zero
+  assert_eq(len2, 3)
   assert_eq(acc2[0], 999999999U)
   assert_eq(acc2[1], 999999999U)
+  assert_eq(acc2[2], 0U)
   let acc3 : Array[UInt32] = []
   let len3 = dec_coeff_unit_add_sub([1U], 1, [0U, 1U], 2, 0, acc3, -1)
-  assert_eq(len3, -1)
+  // negative: the units hold the magnitude, the length counts the units written
+  assert_eq(len3, -2)
   assert_eq(acc3[0], 999999999U)
+  assert_eq(acc3[1], 0U)
   let acc4 : Array[UInt32] = []
   let len4 = dec_coeff_unit_add_sub(
     [123456789U],
