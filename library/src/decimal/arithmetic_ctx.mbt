@@ -119,39 +119,11 @@ fn add_finite_values_ctx(
         ctx,
       )
     }
-    let (base, base_flags) = apply_finite_ctx(nonzero, ctx)
-    guard base_flags.has_error() == false &&
-      base.class == FpClass::Finite &&
-      !base.coefficient.is_zero() else {
-      return (base, base_flags)
-    }
-    let preferred_exponent = Int32::min(zero.exponent10, base.exponent10)
-    if preferred_exponent < base.exponent10 && ctx.precision > 0 {
-      let digits = base.coefficient.digits10()
-      let wanted_shift = base.exponent10 - preferred_exponent
-      if digits + wanted_shift <= ctx.precision {
-        let shifted = finite_with_exponent_repr(
-          base.negative,
-          dec_coeff_shift_power10_repr(base.coefficient, wanted_shift),
-          preferred_exponent,
-          base.precision_,
-        )
-        return finalize_finite_ctx(shifted, base_flags, ctx)
-      }
-      let available_shift = Int32::max(0, ctx.precision - digits)
-      let shifted = if available_shift > 0 {
-        finite_with_exponent_repr(
-          base.negative,
-          dec_coeff_shift_power10_repr(base.coefficient, available_shift),
-          base.exponent10 - available_shift,
-          base.precision_,
-        )
-      } else {
-        base
-      }
-      return finalize_finite_ctx(shifted, base_flags, ctx)
-    }
-    return (base, base_flags)
+    // Unlimited precision: the nonzero operand is the exact sum; applying the
+    // context only checks its range. (The moving of the exponent towards the
+    // preferred one needs a precision to pad to and is `ctx.precision > 0`
+    // above.)
+    return apply_finite_ctx(nonzero, ctx)
   }
   // The shortcut forms these exponents in `Int`, with `p` the precision and
   // `A` the larger adjusted exponent of the operands: `target_exponent =
@@ -173,7 +145,7 @@ fn add_finite_values_ctx(
     2L * ctx.precision.to_int64() -
     4L >=
     -2147483648L
-  if ctx.precision > 0 && allow_shortcuts && shortcut_exponents_fit {
+  if allow_shortcuts && shortcut_exponents_fit {
     let self_adjusted = adjusted_exponent(lhs_value)
     let other_adjusted = adjusted_exponent(rhs_value)
     let precision = finite_precision_for_default(ctx)
@@ -206,13 +178,12 @@ fn add_finite_values_ctx(
         return (base, base_flags)
       }
       // `high` is used as it is when applying the context left no trace: no
-      // flag, no rounded or clamped digit (the representation is unchanged) and
-      // no tiny value (a tiny sum raises underflow, which this path does not).
+      // flag, no rounded or clamped digit (the representation is unchanged, so
+      // `base` is finite and nonzero like `high`) and no tiny value (a tiny sum
+      // raises underflow, which this path does not).
       if base_flags == DecimalFlags::new() &&
         decimal_same_representation(base, high) &&
         !base.is_subnormal(ctx) &&
-        base.class == FpClass::Finite &&
-        !base.coefficient.is_zero() &&
         !(low.negative != base.negative &&
         dec_coeff_compare_repr(
           remove_factor10_repr(base.coefficient, 0).0,
@@ -327,15 +298,26 @@ pub fn Decimal::add_ctx(
     Some(result) => return result
     None => ()
   }
-  match (self.class, other.class) {
-    (FpClass::Infinity, FpClass::Infinity) if self.negative != other.negative =>
+  decimal_add_non_nan_ctx(self, other, ctx)
+}
+
+///|
+/// The sum of two operands of which neither is a NaN, after the plain route
+/// declined: the infinity table, then the finite sum.
+fn decimal_add_non_nan_ctx(
+  lhs : Decimal,
+  rhs : Decimal,
+  ctx : DecimalContext,
+) -> (Decimal, DecimalFlags) {
+  match (lhs.class, rhs.class) {
+    (FpClass::Infinity, FpClass::Infinity) if lhs.negative != rhs.negative =>
       (
         Decimal::nan(precision=finite_precision_for_default(ctx)),
         invalid_flags(),
       )
     (FpClass::Infinity, _) =>
       (
-        self.with_precision_round(
+        lhs.with_precision_round(
           finite_precision_for_default(ctx),
           ctx.decimal_rounding,
         ),
@@ -343,20 +325,15 @@ pub fn Decimal::add_ctx(
       )
     (_, FpClass::Infinity) =>
       (
-        other.with_precision_round(
+        rhs.with_precision_round(
           finite_precision_for_default(ctx),
           ctx.decimal_rounding,
         ),
         DecimalFlags::new(),
       )
-    (FpClass::Finite, FpClass::Finite) =>
-      add_finite_values_ctx(self, other, ctx)
+    (FpClass::Finite, FpClass::Finite) => add_finite_values_ctx(lhs, rhs, ctx)
     (FpClass::NaN, _) | (_, FpClass::NaN) =>
-      // Covered by quiet_nan_pair; keep the match total if the enum grows.
-      (
-        Decimal::nan(precision=finite_precision_for_default(ctx)),
-        invalid_flags(),
-      )
+      abort("decimal_add_non_nan_ctx expects operands that are not NaN")
   }
 }
 
@@ -383,7 +360,7 @@ pub fn Decimal::sub_ctx(
     Some(result) => return result
     None => ()
   }
-  self.add_ctx(other.neg(), ctx)
+  decimal_add_non_nan_ctx(self, other.neg(), ctx)
 }
 
 ///|

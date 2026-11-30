@@ -835,13 +835,9 @@ fn exact_base_small_addend_result(
   let (value, adjust_flags) = normalize_decimal_parts_ctx_repr(
     negative, magnitude, ulp_exponent, ctx,
   )
-  let mut flags = adjust_flags.combine({ ..DecimalFlags::new(), inexact: true, })
-  if low.negative != base.negative &&
-    adjusted_exponent(base) == ctx.e_min &&
-    is_power_of_ten_coeff(base_units_repr) {
-    flags = { ..flags, underflow: true, }
-  }
-  (value, flags)
+  // No underflow arm: the caller excludes an addend of the opposite sign to a
+  // power of ten, the only case in which the exact sum can be tiny here.
+  (value, adjust_flags.combine({ ..DecimalFlags::new(), inexact: true, }))
 }
 
 ///|
