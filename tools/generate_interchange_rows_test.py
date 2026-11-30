@@ -83,7 +83,9 @@ class CheckPathTest(unittest.TestCase):
 
     def test_write_then_check(self) -> None:
         self.assertEqual(self.run_main()[0], 0)
-        self.assertIn(ROW_LINE, self.target.read_text(encoding="utf-8"))
+        written = self.target.read_text(encoding="utf-8").split("\n")
+        self.assertEqual(written[:2], ["///|", "// oracle-file: A"])
+        self.assertIn(ROW_LINE, written)
         self.assertEqual(self.run_main("--check"), (0, "generate_interchange_rows.py: 1 file matches\n", ""))
 
     def test_a_rewrapped_file_passes_and_a_changed_value_fails(self) -> None:
