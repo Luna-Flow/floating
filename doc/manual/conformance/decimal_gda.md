@@ -102,8 +102,8 @@ $E_{\min}$ equal to -9, returns `0`. The copy operations (`copy`, `copy_abs`, `c
 exception is `quantize`, and with it `rescale` (the former name of `quantize`, GDA 1.70, page 37,
 `quantize`, note 2): they keep the exponent of a zero and a positive exponent, while a zero
 has sign 0. Appendix A does not name `reduce`, `rescale`, `scaleb`, `shift`, `rotate`, `remainder`,
-`remainder_near`, `round_to_integral_exact`, `round_to_integral_value`, or `next_toward`; the rules
-are stated for every operation, not for a list of them (page 55), so they apply to these operations too. String parsing and `to_number`
+`remainder_near`, `round_to_integral_exact`, `round_to_integral_value`, or `next_toward`; the rule
+of page 55 applies after any operation except `quantize`, with no list of operations, so it applies to these operations too. String parsing and `to_number`
 keep a positive exponent, as page 55 states the rule for operations; a zero they read is `+0` with
 exponent 0.
 

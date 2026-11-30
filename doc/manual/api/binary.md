@@ -1134,9 +1134,9 @@ propagates.
 $2^e \le |x| < 2^{e+1}$, that is $\texttt{exponent2()} +
 \texttt{coefficient().bit\_length()} - 1$, read from the value without
 building its coefficient. It is `logB` of IEEE 754-2019 5.3.3 with an integral
-`logBFormat`: the standard defines $\operatorname{logB}(x)$ as the exponent of
-$x$ taken as if $x$ were represented with an unbounded exponent range and no
-minimum exponent, so a subnormal $x$ gives the exponent of its leading bit. For
+`logBFormat`: the standard defines $\operatorname{logB}(x)$ as the exponent
+$x$ would have if the format put no limit on the exponent at either end,
+so a subnormal $x$ gives the exponent of its leading bit. For
 $\operatorname{logB}(0)$, $\operatorname{logB}(\pm\infty)$ and
 $\operatorname{logB}(\text{NaN})$ with an integer `logBFormat` the standard
 returns language-defined values outside $\pm 2 (e_{\max} + p - 1)$ and signals
