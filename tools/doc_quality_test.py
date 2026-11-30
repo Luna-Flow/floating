@@ -177,7 +177,7 @@ class DocumentationQualityTests(unittest.TestCase):
         self.assertEqual(doc_quality.mbti_items(mbti), ["run", "total"])
         # An asynchronous package is exempt from the compiled example.
         self.assertNotIn(
-            "doc/manual/tutorial/differential/harness.md: no example that compiles",
+            "doc/manual/tools/tutorial/differential/harness.md: no example that compiles",
             doc_quality.tooling_standard_errors("differential/harness", api.replace("### `run`", "### `run`, `total`"), thin_tutorial, design, mbti),
         )
 
