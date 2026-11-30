@@ -14,7 +14,7 @@ FILES = (
     "testdata/binary/mpfr-4.2.2-elementary.txt",
     "testdata/binary/mpfr-4.2.2-strtofr.txt",
     "testdata/binary/mpfr-4.2.2-decimal-output.txt",
-    "doc/manual/verification.md",
+    "doc/manual/conformance/index.md",
     "doc/manual/conformance/binary.md",
     "testdata/binary/README.md",
 )
@@ -35,7 +35,7 @@ class ManualCountsTest(unittest.TestCase):
 
     def test_a_stale_count_is_reported(self) -> None:
         root = self.copy_repository()
-        page = root / "doc/manual/verification.md"
+        page = root / "doc/manual/conformance/index.md"
         page.write_text(page.read_text().replace("3,699 `mpfr_strtofr`", "1,716 `mpfr_strtofr`"))
         problems = check.check(root)
         self.assertEqual(len(problems), 1)

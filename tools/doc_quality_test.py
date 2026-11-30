@@ -222,7 +222,8 @@ class DocumentationQualityTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
                 root = Path(directory)
                 manual = root / "doc" / "manual"
-                for relative in ("index.md", "notes.md", "api/example.md", "api/gone.md", "drafts/x.md"):
+                for relative in ("index.md", "notes.md", "api/example.md", "api/gone.md", "drafts/x.md",
+                                 "conformance/index.md", "tools/verification.md", "conformance/stray.md"):
                     (manual / relative).parent.mkdir(parents=True, exist_ok=True)
                     (manual / relative).write_text("# Page\n", encoding="utf-8")
                 use_repo(stack, root)
@@ -230,6 +231,7 @@ class DocumentationQualityTests(unittest.TestCase):
                     doc_quality.check_orphan_pages(),
                     [
                         "doc/manual/api/gone.md: no gone/moon.pkg package below library/src",
+                        "doc/manual/conformance/stray.md: no stray/moon.pkg package below library/src",
                         "doc/manual/drafts/x.md: drafts/ is not a chapter",
                         "doc/manual/notes.md: unlisted guide",
                     ],

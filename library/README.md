@@ -93,7 +93,7 @@ Chinese and Japanese; its English source is in
   flags, exponent, signed zero, NaN and enclosures.
 - [Architecture](https://github.com/Luna-Flow/floating/blob/main/doc/manual/architecture.md): layers, the numeric core
   pipeline and certified elementary functions.
-- [Verification](https://github.com/Luna-Flow/floating/blob/main/doc/manual/verification.md): gates and the scope of every
+- [Verification](https://github.com/Luna-Flow/floating/blob/main/doc/manual/conformance/index.md): gates and the scope of every
   conformance claim.
 
 Conformance evidence is finite and pinned: the GDA `official` corpus passes

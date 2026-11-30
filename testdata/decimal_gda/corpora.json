@@ -19,7 +19,7 @@
   "seededFixtures": {
     "libmpdec-random": {
       "path": "testdata/decimal_gda/random/libmpdec-random.decTest",
-      "sha256": "d5d4e5b47cf3dc7feeb49ed87ec6c863cb2bb2d387b34ea4271a05fe80ff000b",
+      "sha256": "92686d3571076d87e6db3176dc933780677664ba27fed7dc879814e74055cdc4",
       "generator": "tools/generate_libmpdec_random.py",
       "command": "python3 tools/random_differential.py fixtures",
       "seed": 20261118,

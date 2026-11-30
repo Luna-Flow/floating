@@ -156,7 +156,7 @@ test "dispositions" {
   `testdata/interval/interpreter_stages.json`. A diagnostic case fails a phase;
   an unsupported case fails it only with `--strict-supported`, which this
   command does not pass; see
-  [verification](../../../verification.md).
+  [verification](../../verification.md).
 - **Filtering by operation.** The CLI's `--operation NAME` option keeps only
   cases of that operation; in code, filter `cases` by `operation()` before
   executing.

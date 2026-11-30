@@ -52,7 +52,7 @@ MAX_ATTEMPTS = 8
 # Exponent range of the "wide" contexts. `decimal_exact_dyadic_endpoint` expands
 # every in-range endpoint to its exact decimal, so a result near 10^E costs
 # O(E^1.6) and ranges beyond 20,000 make a random campaign impractical
-# (`doc/manual/verification.md`); the boundary sweeps probe the wide ones.
+# (`doc/manual/tools/verification.md`); the boundary sweeps probe the wide ones.
 WIDE_EXPONENT = 20_000
 CHUNK = 20_000
 HEADER = "# mpfr-decimal-random-v2"

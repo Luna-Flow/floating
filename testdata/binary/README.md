@@ -157,7 +157,7 @@ sit on the edges of rounding, against GNU MPFR 4.2.2. It is driven by
 mare_mark harness in `tooling/src/differential`; see the
 [tutorial](../../doc/manual/tools/tutorial/differential.md) and
 [design](../../doc/manual/tools/design/differential.md) pages and
-[verification](../../doc/manual/verification.md) for the counts.
+[verification](../../doc/manual/tools/verification.md) for the counts.
 
 ```sh
 just random-diff smoke

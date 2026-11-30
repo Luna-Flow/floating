@@ -52,7 +52,7 @@ msgstr ""
 #: manual/tools/api/internal/runner_cli.md:3
 #: manual/tools/api/numeric_expr.md:3
 #: manual/tools/api/semantic.md:3
-#: manual/verification.md:11
+#: manual/tools/verification.md:7
 msgid "Purpose"
 msgstr ""
 
@@ -3523,9 +3523,9 @@ msgstr ""
 #: manual/performance/binary.md:284
 #: manual/performance/binary.md:296
 #: manual/performance/binary.md:310
-#: manual/verification.md:84
-#: manual/verification.md:260
-#: manual/verification.md:303
+#: manual/tools/verification.md:80
+#: manual/tools/verification.md:200
+#: manual/tools/verification.md:243
 msgid "Operation"
 msgstr ""
 
@@ -6661,7 +6661,7 @@ msgid "The portable literals of 12.11 are accepted, with the case ignored and no
 msgstr ""
 
 #: manual/api/interval.md:277
-#: manual/conventions.md:187
+#: manual/conventions.md:188
 #: manual/tools/api/doc_examples.md:38
 msgid "Examples"
 msgstr ""
@@ -7862,7 +7862,7 @@ msgid "Layer map"
 msgstr ""
 
 #: manual/architecture.md:12
-#: manual/verification.md:11
+#: manual/tools/verification.md:7
 msgid "Layer"
 msgstr ""
 
@@ -8264,7 +8264,7 @@ msgid "Add behaviour to the package that owns its semantics. Reuse the capabilit
 msgstr ""
 
 #: manual/architecture.md:301
-msgid "Extending a conformance surface needs coordinated changes to the parser, executor, support classification, CLI schema, corpus manifest, tests, generated interfaces and documentation. Parsing a new operation is not support until strict execution has a defined comparison and reproducible evidence; see [verification](./verification.md)."
+msgid "Extending a conformance surface needs coordinated changes to the parser, executor, support classification, CLI schema, corpus manifest, tests, generated interfaces and documentation. Parsing a new operation is not support until strict execution has a defined comparison and reproducible evidence; see [verification](./tools/verification.md)."
 msgstr ""
 
 #: manual/conformance/binary.md:1
@@ -8356,9 +8356,9 @@ msgstr ""
 
 #: manual/conformance/binary.md:77
 #: manual/conformance/decimal.md:68
+#: manual/conformance/index.md:207
 #: manual/conformance/interval.md:20
 #: manual/design/binary_checked.md:178
-#: manual/verification.md:938
 msgid "Clause"
 msgstr ""
 
@@ -8717,7 +8717,7 @@ msgstr ""
 
 #: manual/conformance/binary.md:97
 #: manual/conformance/decimal.md:91
-msgid "conforming; payload choice in [Implementation-defined choices](../verification.md#implementation-defined-choices)"
+msgid "conforming; payload choice in [Implementation-defined choices](./index.md#implementation-defined-choices)"
 msgstr ""
 
 #: manual/conformance/binary.md:98
@@ -9001,7 +9001,7 @@ msgid "Range-boundary sweep of `rsqrt`, `compound`, and `powr`"
 msgstr ""
 
 #: manual/conformance/binary.md:192
-msgid "precisions 2 to 300, six contexts, overflow and tiny-result thresholds; the `compound` rows use the exact rational in place of `mpfr_compound_si` (see the oracle defect in `verification.md`)"
+msgid "precisions 2 to 300, six contexts, overflow and tiny-result thresholds; the `compound` rows use the exact rational in place of `mpfr_compound_si` (see the oracle defect in `doc/manual/tools/verification.md`)"
 msgstr ""
 
 #: manual/conformance/binary.md:193
@@ -9394,7 +9394,7 @@ msgid "`library/src/decimal/elementary_pi_inverse_wbtest.mbt` and the generated 
 msgstr ""
 
 #: manual/conformance/decimal.md:188
-msgid "`library/src/decimal/exp_range_wbtest.mbt` and the generated `library/src/decimal/exp_range_rows_wbtest.mbt` (`tools/generate_decimal_exp_range_rows.py`) test exponentials at the range limits: `exp`, `exp2`, and `exp10` beyond the binary exponent range, results just inside and outside the range, and all five rounding directions. A seeded random `decimal-*` campaign checks the functions against MPFR (`doc/manual/verification.md`)."
+msgid "`library/src/decimal/exp_range_wbtest.mbt` and the generated `library/src/decimal/exp_range_rows_wbtest.mbt` (`tools/generate_decimal_exp_range_rows.py`) test exponentials at the range limits: `exp`, `exp2`, and `exp10` beyond the binary exponent range, results just inside and outside the range, and all five rounding directions. A seeded random `decimal-*` campaign checks the functions against MPFR (`doc/manual/tools/verification.md`)."
 msgstr ""
 
 #: manual/conformance/decimal.md:196
@@ -10032,6 +10032,748 @@ msgstr ""
 msgid "See [the decimal_gda data guide](../../../testdata/decimal_gda/README.md) for manifests, filters, phases, JSON output, and failure triage."
 msgstr ""
 
+#: manual/conformance/index.md:1
+msgid "Conformance"
+msgstr ""
+
+#: manual/conformance/index.md:3
+msgid "The repository separates fast development checks from finite, reproducible conformance claims. Passing a corpus proves only the declared formats, operations, rounding modes, targets and fixture revisions. This page states what the library claims and how far those claims are checked: the published claims, the conformance checklist, the choices that the standards leave to the implementation and the known gaps. How the repository verifies itself (the gates, CI, incremental verification, triage and the release gate) is described in the [verification guide of the tools section](../tools/verification.md)."
+msgstr ""
+
+#: manual/conformance/index.md:7
+msgid "Published claims"
+msgstr ""
+
+#: manual/conformance/index.md:9
+msgid "**GDA.** All 64,986 legal executable scalar rows of the 144-file `official` corpus pass, and all 16,124 legal rows of `official0`. The 141 `#` placeholder or non-scalar rows are diagnostic exclusions, not unsupported legal behaviour."
+msgstr ""
+
+#: manual/conformance/index.md:13
+msgid "**Binary.** The TestFloat level-1 matrix (seed 1) has 254,280,504 vectors in 534 tasks over binary16/32/64/128: 7,461,360 for add, subtract, multiply, divide and square root, 52,632 for the format conversions (each of the four formats to each of the other three, 66 tasks), and 246,766,512 for the IEEE operations mulAdd (245,329,920 of them), rem, roundToInt, the conversions to 32- and 64-bit signed and unsigned integers, and the comparisons eq, le, lt, eq_signaling, le_quiet and lt_quiet. It runs five rounding directions where the operation uses one, both tininess modes for the arithmetic operations, mulAdd and the narrowing format conversions, and both exact and inexact variants for roundToInt and the conversions. Invalid integer conversions are compared by flags only, because SoftFloat returns platform-specific sentinel values where the API returns `None`. The gate judges the operation, not the operation followed by a rounding of the harness: the result is packed into the bit fields of its format by the front end itself and a result that is not a number of the format fails the vector; the flags compared are the operation's own. The MPFR part adds the 1,055 executable rows of the pinned square-root data, 1,740 hash-pinned witnesses covering 29 elementary operations at binary32/64/128 precision under the five `BinaryRoundingMode` values, and the decimal character conversions of IEEE 754-2019 5.12: 3,699 `mpfr_strtofr` witnesses (decimal text to binary at 11 to 200 bits, including exact halfway points and the exponent limits) and 2,688 `mpfr_get_str` witnesses (fixed digit counts, exact ties and the shortest round-trip digit count)."
+msgstr ""
+
+#: manual/conformance/index.md:35
+msgid "**IEEE decimal.** Committed decimal32/64/128 DPD and BID fixtures cover encoding, special values, flags, core arithmetic and all 1,024 DPD declets on native, Wasm, Wasm-GC and JavaScript; LLVM is outside this gate. A committed elementary oracle adds 3,060 rows computed from 768-bit MPFR enclosures under the five IEEE decimal rounding-direction attributes."
+msgstr ""
+
+#: manual/conformance/index.md:40
+msgid "**Interval.** The strict ITF1788 phases pass 6,632/6,632 selected cases: sets, relations, numeric observations, cancellation, arithmetic, elementary-core, exponentials and logarithms, general power, trigonometric, hyperbolic, inverse trigonometric, `atan2`, FMA, integer power, extrema, the integer functions, reverse multiplication and the algebraic and trigonometric reverse functions, `powRev1` and `powRev2`. `atan2Rev1` and `atan2Rev2` have no ITF1788 cases; the gate runs 16,260 generated cases of ours (`testdata/interval/generated`, written and validated by `tools/itl_atan2_reverse_oracle.py`) as the separate `atan2-reverse` phase."
+msgstr ""
+
+#: manual/conformance/index.md:47
+msgid "The committed smoke fixtures that `just pr` runs are subsets of these: the binary smoke, for example, has 8,514 rows (288 TestFloat vectors, 3 square-root witnesses, 96 integer-power witnesses, 1,740 elementary witnesses, 3,699 `strtofr` witnesses and 2,688 decimal output witnesses). These counts are read from the manifests (`testdata/binary/corpora.json` and `testdata/binary/smoke/manifest.json`) by `tools/check_manual_counts.py`, which runs with the unit tests of `just pr` and fails when a page and a manifest disagree."
+msgstr ""
+
+#: manual/conformance/index.md:56
+msgid "These are finite claims. They do not imply every IEEE 754 or IEEE 1788 operation, arbitrary resource sizes, every NaN payload policy, or future corpus revisions. The per-package [binary](./binary.md), [IEEE decimal](./decimal.md), [GDA](./decimal_gda.md) and [interval](./interval.md) conformance pages state the exact matrix and its exclusions."
+msgstr ""
+
+#: manual/conformance/index.md:63
+msgid "Conformance checklist"
+msgstr ""
+
+#: manual/conformance/index.md:65
+msgid "One line per row of the clause traceability tables of the conformance pages ([binary](./binary.md#clause-traceability), [IEEE decimal](./decimal.md#clause-traceability), [GDA](./decimal_gda.md#clause-traceability), [interval](./interval.md#clause-traceability)). A checked box is a `conforming` row; an unchecked box names its state (`partial`, `not implemented`, `not applicable`) and carries the clause level in brackets: `required` (the standard says \"shall\"), `recommended` (\"should\") or `optional`. The counts separate gaps in required clauses from gaps in recommended or optional ones. The block is generated by `tools/conformance_checklist.py` and `just docs` fails when it is stale."
+msgstr ""
+
+#: manual/conformance/index.md:78
+#: manual/conformance/index.md:231
+msgid "Standard"
+msgstr ""
+
+#: manual/conformance/index.md:78
+msgid "Rows"
+msgstr ""
+
+#: manual/conformance/index.md:78
+msgid "Conforming"
+msgstr ""
+
+#: manual/conformance/index.md:78
+msgid "Partial"
+msgstr ""
+
+#: manual/conformance/index.md:78
+msgid "Not implemented"
+msgstr ""
+
+#: manual/conformance/index.md:78
+msgid "Not applicable"
+msgstr ""
+
+#: manual/conformance/index.md:78
+msgid "Required gaps"
+msgstr ""
+
+#: manual/conformance/index.md:78
+msgid "Recommended or optional gaps"
+msgstr ""
+
+#: manual/conformance/index.md:80
+msgid "IEEE 754-2019: binary"
+msgstr ""
+
+#: manual/conformance/index.md:81
+msgid "IEEE 754-2019: decimal"
+msgstr ""
+
+#: manual/conformance/index.md:82
+msgid "General Decimal Arithmetic 1.70: decimal_gda"
+msgstr ""
+
+#: manual/conformance/index.md:83
+msgid "IEEE 1788-2015: interval"
+msgstr ""
+
+#: manual/conformance/index.md:85
+msgid "**IEEE 754-2019: binary**"
+msgstr ""
+
+#: manual/conformance/index.md:87
+msgid "3.3 to 3.6 binary16/32/64/128 interchange formats [required]"
+msgstr ""
+
+#: manual/conformance/index.md:88
+#: manual/conformance/index.md:119
+msgid "3.7 extendable precisions [recommended]"
+msgstr ""
+
+#: manual/conformance/index.md:89
+#: manual/conformance/index.md:120
+msgid "4.3 rounding-direction attributes [required]"
+msgstr ""
+
+#: manual/conformance/index.md:90
+#: manual/conformance/index.md:122
+msgid "5.3.1 addition, subtraction, multiplication, division, squareRoot [required]"
+msgstr ""
+
+#: manual/conformance/index.md:91
+#: manual/conformance/index.md:123
+msgid "5.3.1 fusedMultiplyAdd [required]"
+msgstr ""
+
+#: manual/conformance/index.md:92
+#: manual/conformance/index.md:124
+msgid "5.3.1 remainder [required]"
+msgstr ""
+
+#: manual/conformance/index.md:93
+msgid "5.3.1, 5.9 roundToIntegral (five directions, exact) [required]"
+msgstr ""
+
+#: manual/conformance/index.md:94
+#: manual/conformance/index.md:126
+msgid "5.3.1 nextUp, nextDown [required]"
+msgstr ""
+
+#: manual/conformance/index.md:95
+#: manual/conformance/index.md:127
+msgid "5.3.1 scaleB, logB [required]"
+msgstr ""
+
+#: manual/conformance/index.md:96
+#: manual/conformance/index.md:131
+msgid "5.4.1 convertFromInt [required]"
+msgstr ""
+
+#: manual/conformance/index.md:97
+#: manual/conformance/index.md:132
+msgid "5.4.1, 5.8 convertToInteger (exact and inexact) [required]"
+msgstr ""
+
+#: manual/conformance/index.md:98
+#: manual/conformance/index.md:133
+msgid "5.4.2 convertFormat [required]"
+msgstr ""
+
+#: manual/conformance/index.md:99
+#: manual/conformance/index.md:134
+msgid "5.5 copy, negate, abs, copySign [required]"
+msgstr ""
+
+#: manual/conformance/index.md:100
+msgid "5.6, 5.11 comparison predicates, quiet and signaling [required]"
+msgstr ""
+
+#: manual/conformance/index.md:101
+msgid "5.7 class and sign predicates [required]"
+msgstr ""
+
+#: manual/conformance/index.md:102
+#: manual/conformance/index.md:137
+msgid "5.10 totalOrder, totalOrderMag [required]"
+msgstr ""
+
+#: manual/conformance/index.md:103
+msgid "5.12 decimal character conversion, both directions [required]"
+msgstr ""
+
+#: manual/conformance/index.md:104
+msgid "5.12 hexadecimal character conversion [required]"
+msgstr ""
+
+#: manual/conformance/index.md:105
+#: manual/conformance/index.md:139
+msgid "6.1 to 6.3 infinities, NaNs, sign bit [required]"
+msgstr ""
+
+#: manual/conformance/index.md:106
+msgid "7.2 to 7.6 exceptions and default handling [required]"
+msgstr ""
+
+#: manual/conformance/index.md:107
+msgid "7.5 tininess detection [required]"
+msgstr ""
+
+#: manual/conformance/index.md:108
+#: manual/conformance/index.md:142
+msgid "8 alternate exception handling [recommended] (not implemented)"
+msgstr ""
+
+#: manual/conformance/index.md:109
+#: manual/conformance/index.md:143
+msgid "9.2 recommended mathematical functions [recommended]"
+msgstr ""
+
+#: manual/conformance/index.md:110
+#: manual/conformance/index.md:145
+msgid "9.3 dynamic mode operations [recommended] (not implemented)"
+msgstr ""
+
+#: manual/conformance/index.md:111
+#: manual/conformance/index.md:146
+msgid "9.4 reduction operations [recommended] (not implemented)"
+msgstr ""
+
+#: manual/conformance/index.md:112
+msgid "9.5 augmented arithmetic [recommended] (not implemented)"
+msgstr ""
+
+#: manual/conformance/index.md:113
+msgid "9.6 minimum, maximum and magnitude variants [recommended] (not implemented)"
+msgstr ""
+
+#: manual/conformance/index.md:114
+msgid "9.7 NaN payload operations [recommended] (partial)"
+msgstr ""
+
+#: manual/conformance/index.md:116
+msgid "**IEEE 754-2019: decimal**"
+msgstr ""
+
+#: manual/conformance/index.md:118
+msgid "3.5 decimal32/64/128 interchange, DPD and BID [required]"
+msgstr ""
+
+#: manual/conformance/index.md:121
+msgid "5.2 preferred exponents [required]"
+msgstr ""
+
+#: manual/conformance/index.md:125
+msgid "5.3.1 roundToIntegral (all five, exact) [required]"
+msgstr ""
+
+#: manual/conformance/index.md:128
+msgid "5.3.2 quantize [required]"
+msgstr ""
+
+#: manual/conformance/index.md:129
+msgid "5.3.2 quantum [recommended]"
+msgstr ""
+
+#: manual/conformance/index.md:130
+msgid "5.7.3 sameQuantum [required]"
+msgstr ""
+
+#: manual/conformance/index.md:135
+msgid "5.6, 5.11 comparison, quiet and signaling [required]"
+msgstr ""
+
+#: manual/conformance/index.md:136
+msgid "5.7 class, isCanonical, radix [required]"
+msgstr ""
+
+#: manual/conformance/index.md:138
+msgid "5.12 decimal character conversion (decimal to decimal) [required]"
+msgstr ""
+
+#: manual/conformance/index.md:140
+msgid "7.2 to 7.4, 7.6 invalid operation, division by zero, overflow, inexact [required]"
+msgstr ""
+
+#: manual/conformance/index.md:141
+msgid "7.5 underflow and tininess [required]"
+msgstr ""
+
+#: manual/conformance/index.md:144
+msgid "9.2.2 preferred exponents of pow and pown [recommended]"
+msgstr ""
+
+#: manual/conformance/index.md:147
+msgid "9.5 augmented arithmetic [recommended] (not applicable)"
+msgstr ""
+
+#: manual/conformance/index.md:148
+msgid "9.6 minimum and maximum, eight variants [recommended]"
+msgstr ""
+
+#: manual/conformance/index.md:149
+msgid "9.7 NaN payload operations [recommended]"
+msgstr ""
+
+#: manual/conformance/index.md:151
+msgid "**General Decimal Arithmetic 1.70: decimal_gda**"
+msgstr ""
+
+#: manual/conformance/index.md:153
+msgid "abs, minus, plus [required]"
+msgstr ""
+
+#: manual/conformance/index.md:154
+msgid "add, subtract, multiply [required]"
+msgstr ""
+
+#: manual/conformance/index.md:155
+msgid "divide, divide-integer, remainder, remainder-near [required]"
+msgstr ""
+
+#: manual/conformance/index.md:156
+msgid "fused-multiply-add [required]"
+msgstr ""
+
+#: manual/conformance/index.md:157
+msgid "square-root [required]"
+msgstr ""
+
+#: manual/conformance/index.md:158
+msgid "power [required]"
+msgstr ""
+
+#: manual/conformance/index.md:159
+msgid "exp, ln, log10 [required]"
+msgstr ""
+
+#: manual/conformance/index.md:160
+msgid "compare, compare-signal, compare-total, compare-total-mag [required]"
+msgstr ""
+
+#: manual/conformance/index.md:161
+msgid "max, max-magnitude, min, min-magnitude [required]"
+msgstr ""
+
+#: manual/conformance/index.md:162
+msgid "next-minus, next-plus, next-toward [required]"
+msgstr ""
+
+#: manual/conformance/index.md:163
+msgid "quantize, rescale, same-quantum, reduce, trim [required]"
+msgstr ""
+
+#: manual/conformance/index.md:164
+msgid "round-to-integral-exact, round-to-integral-value [required]"
+msgstr ""
+
+#: manual/conformance/index.md:165
+msgid "scaleb, logb, rotate, shift [required]"
+msgstr ""
+
+#: manual/conformance/index.md:166
+msgid "and, or, xor, invert [required]"
+msgstr ""
+
+#: manual/conformance/index.md:167
+msgid "class, copy, copy-abs, copy-negate, copy-sign [required]"
+msgstr ""
+
+#: manual/conformance/index.md:168
+msgid "to-number, to-scientific-string, to-engineering-string [required]"
+msgstr ""
+
+#: manual/conformance/index.md:169
+msgid "canonical [required]"
+msgstr ""
+
+#: manual/conformance/index.md:170
+msgid "context: precision, rounding, clamp, exponent limits [required]"
+msgstr ""
+
+#: manual/conformance/index.md:171
+msgid "status flags and traps (Appendix and Exceptional conditions) [required]"
+msgstr ""
+
+#: manual/conformance/index.md:172
+msgid "subset arithmetic (Appendix A) [required]"
+msgstr ""
+
+#: manual/conformance/index.md:174
+msgid "**IEEE 1788-2015: interval**"
+msgstr ""
+
+#: manual/conformance/index.md:176
+msgid "4.2 set-based interval arithmetic flavor [required]"
+msgstr ""
+
+#: manual/conformance/index.md:177
+msgid "4.2.2 compressed decorated interval arithmetic [optional] (not implemented)"
+msgstr ""
+
+#: manual/conformance/index.md:178
+msgid "9.1, 10.5.3 forward-mode arithmetic and elementary functions [required]"
+msgstr ""
+
+#: manual/conformance/index.md:179
+msgid "10.5.4 reverse-mode elementary functions [required]"
+msgstr ""
+
+#: manual/conformance/index.md:180
+msgid "10.5.5, 12.12.3 two-output division [required]"
+msgstr ""
+
+#: manual/conformance/index.md:181
+msgid "9.2, 10.5.6 cancellative addition and subtraction [required]"
+msgstr ""
+
+#: manual/conformance/index.md:182
+msgid "9.3, 10.5.7 set operations [required]"
+msgstr ""
+
+#: manual/conformance/index.md:183
+msgid "9.8, 10.5.8 constructors [required]"
+msgstr ""
+
+#: manual/conformance/index.md:184
+msgid "9.4, 10.5.9 numeric functions of intervals [required]"
+msgstr ""
+
+#: manual/conformance/index.md:185
+msgid "9.5, 10.5.10 boolean functions of intervals [required]"
+msgstr ""
+
+#: manual/conformance/index.md:186
+msgid "10.6.2 slope functions [recommended] (not implemented)"
+msgstr ""
+
+#: manual/conformance/index.md:187
+msgid "10.6.4 extended interval comparisons [recommended] (partial)"
+msgstr ""
+
+#: manual/conformance/index.md:188
+msgid "9.6, 11 decoration system [required]"
+msgstr ""
+
+#: manual/conformance/index.md:189
+msgid "9.7, 12.11, 12.12.7, 13.2 interval and number literals, text input [required]"
+msgstr ""
+
+#: manual/conformance/index.md:190
+msgid "13.3 interval text output (`intervalToText`) [required]"
+msgstr ""
+
+#: manual/conformance/index.md:191
+msgid "13.4 exact text (`intervalToExact`, `exactToInterval`) [required]"
+msgstr ""
+
+#: manual/conformance/index.md:192
+msgid "12.10 accuracy of operations [required]"
+msgstr ""
+
+#: manual/conformance/index.md:193
+msgid "12.6 754-conformance of the interval types [required] (not implemented)"
+msgstr ""
+
+#: manual/conformance/index.md:196
+msgid "Implementation-defined choices"
+msgstr ""
+
+#: manual/conformance/index.md:198
+msgid "IEEE 754-2019 and IEEE 1788-2015 leave these points to the implementation, and IEEE 754 asks for them to be documented. Each entry names the clause that leaves it open and the choice made. The clause tables of the [binary](./binary.md#clause-traceability), [IEEE decimal](./decimal.md#clause-traceability), [GDA](./decimal_gda.md#clause-traceability) and [interval](./interval.md#clause-traceability) conformance pages cite them."
+msgstr ""
+
+#: manual/conformance/index.md:207
+msgid "Choice left open"
+msgstr ""
+
+#: manual/conformance/index.md:207
+msgid "Choice made"
+msgstr ""
+
+#: manual/conformance/index.md:209
+msgid "IEEE 754 7.5"
+msgstr ""
+
+#: manual/conformance/index.md:209
+msgid "Tininess detection for binary formats"
+msgstr ""
+
+#: manual/conformance/index.md:209
+msgid "`BinaryContext` defaults to after rounding; before rounding is selectable and the TestFloat gate runs both. For decimal the standard requires before rounding and `decimal` always detects tininess before rounding; `DecimalContext` has no tininess option."
+msgstr ""
+
+#: manual/conformance/index.md:210
+msgid "IEEE 754 6.2"
+msgstr ""
+
+#: manual/conformance/index.md:210
+msgid "Which NaN payload a NaN result carries"
+msgstr ""
+
+#: manual/conformance/index.md:210
+msgid "`binary`: the sign of the selected NaN operand is kept, its payload keeps the low `p - 2` bits under a context, and a signaling NaN is quieted. `decimal`: the first NaN operand's sign and payload, cut to its low `p - 1` digits (the width of the interchange payload field; a `DecimalContext` is always clamped)."
+msgstr ""
+
+#: manual/conformance/index.md:211
+msgid "IEEE 754 9.7"
+msgstr ""
+
+#: manual/conformance/index.md:211
+msgid "Admissible payloads of `setPayload`"
+msgstr ""
+
+#: manual/conformance/index.md:211
+msgid "`decimal`: non-negative integers of at most `precision - 1` digits of the receiver; anything else gives `+0`. `binary` has no setPayload."
+msgstr ""
+
+#: manual/conformance/index.md:212
+msgid "IEEE 754 3.7"
+msgstr ""
+
+#: manual/conformance/index.md:212
+msgid "Exponent range and precision of an extendable format"
+msgstr ""
+
+#: manual/conformance/index.md:212
+msgid "`binary`: the exponent $e$ in `[2 - 2^30, 2^30 - 1]` (`e_min = 1 - e_max`), precision at most `2^28` bits. `decimal`: `e_min` and `e_max` within ±999,999,999, precision within `1..999,999,999`."
+msgstr ""
+
+#: manual/conformance/index.md:213
+msgid "IEEE 754 4.3"
+msgstr ""
+
+#: manual/conformance/index.md:213
+msgid "Rounding directions beyond the five required"
+msgstr ""
+
+#: manual/conformance/index.md:213
+msgid "none in `binary` and `decimal` (the GDA modes `HalfDown`, `Up`, `ZeroFiveUp` are in `decimal_gda`)."
+msgstr ""
+
+#: manual/conformance/index.md:214
+msgid "IEEE 754 4.1, 9.3"
+msgstr ""
+
+#: manual/conformance/index.md:214
+msgid "How attributes are specified"
+msgstr ""
+
+#: manual/conformance/index.md:214
+msgid "Static: a context value passed to each operation; there are no dynamic modes and no global state."
+msgstr ""
+
+#: manual/conformance/index.md:215
+msgid "IEEE 754 7"
+msgstr ""
+
+#: manual/conformance/index.md:215
+msgid "How flags are exposed"
+msgstr ""
+
+#: manual/conformance/index.md:215
+msgid "Returned per operation (`BinaryFlags`, `DecimalFlags`) and combined by the caller; no sticky ambient flags in the IEEE packages."
+msgstr ""
+
+#: manual/conformance/index.md:216
+msgid "IEEE 754 9.2"
+msgstr ""
+
+#: manual/conformance/index.md:216
+msgid "Accuracy of recommended functions"
+msgstr ""
+
+#: manual/conformance/index.md:216
+msgid "Correctly rounded in every rounding direction (certified enclosures refined until the rounding is unique). When the refinement limit is exhausted `try_*_ctx` returns `Err` and the plain form returns NaN; for decimal contexts with a precision or an exponent bound beyond 999,999 in magnitude the functions return NaN with `not_computed`."
+msgstr ""
+
+#: manual/conformance/index.md:217
+msgid "IEEE 754 9.2.2"
+msgstr ""
+
+#: manual/conformance/index.md:217
+msgid "Preferred exponent when undefined (infinite or NaN `y` in `pow`)"
+msgstr ""
+
+#: manual/conformance/index.md:217
+msgid "`decimal`: `pow(+1, y)` is the plain `1`."
+msgstr ""
+
+#: manual/conformance/index.md:218
+msgid "IEEE 754 5.12"
+msgstr ""
+
+#: manual/conformance/index.md:218
+msgid "Character sequences accepted and produced (`binary`)"
+msgstr ""
+
+#: manual/conformance/index.md:218
+msgid "Decimal: `[+-]digits[.digits][e[+-]digits]`, `inf`, `infinity`, `nan`, `snan` (case-insensitive); output `d.ddde±x`, shortest form formatted like ECMAScript `Number#toString` with `-0` kept. Hexadecimal: `0x<hex>p<exp>`."
+msgstr ""
+
+#: manual/conformance/index.md:219
+msgid "IEEE 754 6.3"
+msgstr ""
+
+#: manual/conformance/index.md:219
+msgid "Sign of a zero `remainder` result (`decimal`)"
+msgstr ""
+
+#: manual/conformance/index.md:219
+msgid "The sign of the dividend."
+msgstr ""
+
+#: manual/conformance/index.md:220
+msgid "IEEE 1788 7, 4.2"
+msgstr ""
+
+#: manual/conformance/index.md:220
+msgid "Flavor"
+msgstr ""
+
+#: manual/conformance/index.md:220
+msgid "Set-based."
+msgstr ""
+
+#: manual/conformance/index.md:221
+msgid "IEEE 1788 12.10"
+msgstr ""
+
+#: manual/conformance/index.md:221
+msgid "Accuracy of the elementary functions"
+msgstr ""
+
+#: manual/conformance/index.md:221
+msgid "Documented per operation in the [interval accuracy table](./interval.md#accuracy-of-operations): basic arithmetic, `abs`, `minimum`, `maximum` and `pown` are tightest; certified trigonometric, arctangent and power endpoints are tightest; the other elementary functions are valid and were tightest on every ITF1788 case. When range reduction cannot be certified, `sin` and `cos` return `[-1, 1]` and `tan` returns Entire."
+msgstr ""
+
+#: manual/conformance/index.md:222
+msgid "IEEE 1788 12.5"
+msgstr ""
+
+#: manual/conformance/index.md:222
+msgid "Interval types"
+msgstr ""
+
+#: manual/conformance/index.md:222
+msgid "Inf-sup intervals with `Binary` bounds of any precision (binary32 and binary64 named formats); no mid-rad type."
+msgstr ""
+
+#: manual/conformance/index.md:223
+msgid "General Decimal Arithmetic"
+msgstr ""
+
+#: manual/conformance/index.md:223
+msgid "Exponent limit"
+msgstr ""
+
+#: manual/conformance/index.md:223
+msgid "±999,999,999 and precision up to 999,999,999, the limits of decNumber; the specification itself only requires a limit above `5 × mlength`."
+msgstr ""
+
+#: manual/conformance/index.md:225
+msgid "Known gaps and deviations"
+msgstr ""
+
+#: manual/conformance/index.md:227
+msgid "A gap is listed here when the standard asks for something the package does not provide or provides differently. Each item links the issue that tracks it or the page that documents the decision."
+msgstr ""
+
+#: manual/conformance/index.md:231
+msgid "Gap"
+msgstr ""
+
+#: manual/conformance/index.md:231
+msgid "Tracking"
+msgstr ""
+
+#: manual/conformance/index.md:233
+msgid "IEEE 754-2019 8"
+msgstr ""
+
+#: manual/conformance/index.md:233
+msgid "No alternate exception handling"
+msgstr ""
+
+#: manual/conformance/index.md:233
+msgid "by design (flags are values)"
+msgstr ""
+
+#: manual/conformance/index.md:234
+msgid "IEEE 754-2019 9.3"
+msgstr ""
+
+#: manual/conformance/index.md:234
+msgid "No dynamic mode operations in the core packages (contexts are explicit values)"
+msgstr ""
+
+#: manual/conformance/index.md:234
+msgid "by design; optional wrapper package: [#247](https://github.com/Luna-Flow/floating/issues/247)"
+msgstr ""
+
+#: manual/conformance/index.md:235
+msgid "IEEE 754-2019 9.4, 9.6"
+msgstr ""
+
+#: manual/conformance/index.md:235
+msgid "No reduction operations; `binary` has no minimum/maximum family"
+msgstr ""
+
+#: manual/conformance/index.md:236
+msgid "IEEE 754-2019 9.5"
+msgstr ""
+
+#: manual/conformance/index.md:236
+msgid "No augmented arithmetic for `binary`"
+msgstr ""
+
+#: manual/conformance/index.md:237
+msgid "IEEE 754-2019 5.3.2"
+msgstr ""
+
+#: manual/conformance/index.md:237
+msgid "decNumber folds a zero `quantize` result above `e_max - p + 1` down; `decimal` does too (every result is a member of the format)"
+msgstr ""
+
+#: manual/conformance/index.md:238
+msgid "IEEE 754-2019 3.7"
+msgstr ""
+
+#: manual/conformance/index.md:238
+msgid "The implementation exponent range is one binade above MPFR's at both ends"
+msgstr ""
+
+#: manual/conformance/index.md:238
+msgid "documented in `testdata/binary/README.md`"
+msgstr ""
+
+#: manual/conformance/index.md:239
+msgid "IEEE 1788-2015 10.6.2"
+msgstr ""
+
+#: manual/conformance/index.md:239
+msgid "No slope functions"
+msgstr ""
+
+#: manual/conformance/index.md:240
+msgid "Public API"
+msgstr ""
+
+#: manual/conformance/index.md:240
+msgid "The clause to API mapping may change when the public API is narrowed"
+msgstr ""
+
+#: manual/conformance/index.md:240
+msgid "issue [#22](https://github.com/Luna-Flow/floating/issues/22); the whole roadmap is [#245](https://github.com/Luna-Flow/floating/issues/245)"
+msgstr ""
+
 #: manual/conformance/interval.md:1
 msgid "interval conformance"
 msgstr ""
@@ -10597,226 +11339,230 @@ msgid "**Performance (`performance/<package>.md`)** records reproducible measure
 msgstr ""
 
 #: manual/conventions.md:38
-msgid "The guides are fixed by `tools/doc_quality.py`: `index.md` (overview and package map), `getting_started.md` (package choice and first steps), `numeric_semantics.md` (shared numerical vocabulary), `architecture.md` (layers and responsibilities), `verification.md` (gates and conformance scope), `performance_audit.md` (audit of the historical performance baseline), this page, and `tools/index.md` for the tools section. Do not add or rename guides without updating that list."
+msgid "The guides are fixed by `tools/doc_quality.py`: `index.md` (overview and package map), `getting_started.md` (package choice and first steps), `numeric_semantics.md` (shared numerical vocabulary), `architecture.md` (layers and responsibilities), `conformance/index.md` (published claims, implementation-defined choices, known gaps and the conformance checklist), `tools/verification.md` (how the repository verifies itself: the gates, CI, incremental verification, triage and the release gate), `performance_audit.md` (audit of the historical performance baseline), this page, and `tools/index.md` for the tools section. Do not add or rename guides without updating that list."
 msgstr ""
 
-#: manual/conventions.md:46
+#: manual/conventions.md:45
+msgid "An `index.md` inside a chapter directory is a guide of that chapter, not a package page: it states what the chapter as a whole claims or covers, it is listed in `tools/doc_quality.py` with the guides, and the checks that match a page to a package skip it. `conformance/index.md` is such a page."
+msgstr ""
+
+#: manual/conventions.md:47
 msgid "The tools section"
 msgstr ""
 
-#: manual/conventions.md:48
+#: manual/conventions.md:49
 msgid "The pages of the packages of `Luna-Flow/floating-tools` (`tooling/src`) live in the `tools/` section, not in the library chapters. A page of the section is named like its package, and the three chapters of a tools package live under `tools/`: `tools/api/<package>.md`, `tools/tutorial/<package>.md` and `tools/design/<package>.md`. `tools/index.md` introduces the section and is a guide that `tools/doc_quality.py` lists. The chapters `api/`, `tutorial/` and `design/` hold only the packages of `library/src`."
 msgstr ""
 
-#: manual/conventions.md:50
+#: manual/conventions.md:51
 msgid "`library/README.md` positions the current release and points into the manual. `library/CHANGELOG.md` owns release history and migration notes."
 msgstr ""
 
-#: manual/conventions.md:53
+#: manual/conventions.md:54
 msgid "Package pages"
 msgstr ""
 
-#: manual/conventions.md:55
+#: manual/conventions.md:56
 msgid "Mirror every `moon.pkg`: the package in `library/src/<path>/moon.pkg` is documented in `api/<path>.md`, `tutorial/<path>.md` and `design/<path>.md`; the package in `tooling/src/<path>/moon.pkg` is documented in the same three chapters below `tools/`, as `tools/api/<path>.md`, `tools/tutorial/<path>.md` and `tools/design/<path>.md`. Files do not create packages; `moon.pkg` boundaries do."
 msgstr ""
 
-#: manual/conventions.md:61
+#: manual/conventions.md:62
 msgid "Give every package all three pages. Packages without an application API (frontends, CLIs, `internal/*`, `bench/*`, `consistency`, `doc_examples`) still document their generated interface, maintainer workflow and stability boundary."
 msgstr ""
 
-#: manual/conventions.md:65
+#: manual/conventions.md:66
 msgid "Every package also keeps a `README.mbt.md` in its directory."
 msgstr ""
 
-#: manual/conventions.md:66
+#: manual/conventions.md:67
 msgid "`pkg.generated.mbti` is the public-surface inventory; source and tests define behaviour. A method is documented as callable with dot syntax only if the `.mbti` lists it as `pub fn Type::name`; trait-implementation methods are not promoted implicitly and must be declared with `pub extend`."
 msgstr ""
 
-#: manual/conventions.md:70
+#: manual/conventions.md:71
 msgid "Do not document planned APIs as existing, and do not keep research notes as separate pages. Promote durable conclusions into design, conformance or performance pages, and move superseded history to `library/CHANGELOG.md`."
 msgstr ""
 
-#: manual/conventions.md:73
+#: manual/conventions.md:74
 msgid "Pages name only the current release. A page may mention an older release only when it carries a `<!-- historical-performance-baseline: X.Y.Z -->` marker for that version; `tools/doc_quality.py` rejects any other historical version."
 msgstr ""
 
-#: manual/conventions.md:78
+#: manual/conventions.md:79
 msgid "Naming"
 msgstr ""
 
-#: manual/conventions.md:80
+#: manual/conventions.md:81
 msgid "An operation is named after the standard of its package, in snake_case: IEEE 754-2019 for `binary` and `decimal` and their checked tiers, and the General Decimal Arithmetic Specification, version 1.70, for `decimal_gda` and its checked tier. A package has one spelling per operation: it carries no alias and never the name of the other standard for the same thing. For example, `decimal` names the IEEE `remainder` as `remainder_ctx`, and `decimal_gda` names the GDA `remainder-near` as `remainder_near`."
 msgstr ""
 
-#: manual/conventions.md:88
+#: manual/conventions.md:89
 msgid "**Case.** `camelCase` names split at each capital (`minimumMagnitudeNumber` is `minimum_magnitude_number`) and hyphens become underscores (`round-to-integral-exact` is `round_to_integral_exact`). Digits and the standard's own abbreviations stay attached to their word: `exp2m1`, `log2p1`, `atan2`, `sinpi`."
 msgstr ""
 
-#: manual/conventions.md:93
+#: manual/conventions.md:94
 msgid "**Suffixes.** `_ctx` marks a method that takes a context and returns the value with its flags. `try_` marks the form that returns a `Result` for a certification failure. `_checked` and `_contextual` are the forms of the `Luna-Flow/arithmetic` traits. The checked tiers (`binary_checked`, `decimal_checked`, `decimal_gda_checked`) keep the bare names."
 msgstr ""
 
-#: manual/conventions.md:98
+#: manual/conventions.md:99
 msgid "**No standard name.** Where the standard has no name for something, such as a constructor (`from_bigint`) or an encoding helper, the spelling with the most uses stays, and the API page documents it."
 msgstr ""
 
-#: manual/conventions.md:101
+#: manual/conventions.md:102
 msgid "**Documented exceptions.** These names are kept as they are, although the rule would spell them otherwise:"
 msgstr ""
 
-#: manual/conventions.md:107
+#: manual/conventions.md:108
 msgid "`sinpi` and its family;"
 msgstr ""
 
-#: manual/conventions.md:108
+#: manual/conventions.md:109
 msgid "the flag name `division_by_zero`;"
 msgstr ""
 
-#: manual/conventions.md:110
+#: manual/conventions.md:111
 msgid "`to_hex`, `from_hex`, `to_interchange_hex` and `from_interchange_hex`;"
 msgstr ""
 
-#: manual/conventions.md:111
+#: manual/conventions.md:112
 msgid "in `decimal_gda`, also `rescale`, `apply` and `trim` (decNumber operations that GDA 1.70 does not define), `class_name`, and the `logical_` prefix."
 msgstr ""
 
-#: manual/conventions.md:113
+#: manual/conventions.md:114
 msgid "**Context in `decimal_gda`.** An operation that takes the context is a free function named after the GDA operation, taking a `GdaContext` last and returning a `GdaOutcome`; a quiet operation that GDA 1.70 says is unaffected by context is a method of `Decimal` (`copy`, `copy_sign`, `same_quantum`, the `is_*` predicates). `compare_total` and `compare_total_magnitude` are free functions although the total order itself uses no context: in a subset context (`extended=false`) the operands are first rounded to the precision (GDA 1.70, Appendix A), which the `Decimal` methods of the same names do not do. The design of 0.12 first took them to be context-free and quiet; the 32 `comparetotal` rows of the subset corpus `dectest0` showed that this holds only in extended contexts."
 msgstr ""
 
-#: manual/conventions.md:124
+#: manual/conventions.md:125
 msgid "**Kept names with the standard's term.** These names differ from the word of the standard and are kept on purpose; the API page of each says so:"
 msgstr ""
 
-#: manual/conventions.md:126
+#: manual/conventions.md:127
 msgid "`coefficient` and `BinCoeff`: IEEE 754-2019 2.1 and 3.3 call the component the significand (an integer when the exponent is $q$), and the standard does not use the word coefficient. The General Decimal Arithmetic Specification does (\"coefficient – an integer which is zero or positive\"), and one word for the integer view is used in all four packages;"
 msgstr ""
 
-#: manual/conventions.md:131
+#: manual/conventions.md:132
 msgid "the `*RoundingMode` types: 754-2019 4.3 says rounding-direction attribute;"
 msgstr ""
 
-#: manual/conventions.md:132
+#: manual/conventions.md:133
 msgid "`is_signaling_nan`, `is_quiet_nan` and `class_of`: 754-2019 5.7.2 has isSignaling and `class(x)`;"
 msgstr ""
 
-#: manual/conventions.md:134
+#: manual/conventions.md:135
 msgid "`DPD` and `BID`: 754-2019 3.5.2 speaks of the decimal encoding and the binary encoding of the significand (a declet is three decimal digits in ten bits, 2.1); the abbreviations are the usual names of the two encodings;"
 msgstr ""
 
-#: manual/conventions.md:137
+#: manual/conventions.md:138
 msgid "`normalized`: it returns the canonical representation of a value, not the normal number of 754-2019 2.1 (a finite non-zero number of at least the smallest normal magnitude);"
 msgstr ""
 
-#: manual/conventions.md:140
+#: manual/conventions.md:141
 msgid "`exponent2` and `exponent10`: the exponent of 754-2019 2.1 is $e$ or $q$ according to the view of the significand, so the suffix says the radix of the integer power."
 msgstr ""
 
-#: manual/conventions.md:143
+#: manual/conventions.md:144
 msgid "**Names of this release that are not the standard's.** `min_num` and `max_num` (binary, `decimal`) are the minNum and maxNum of IEEE 754-2008, which 754-2019 replaced by the operations of 9.6 (see the NOTE of 5.3.1); the name says which operation it is. `signum` is the three-valued classification of the sign of a scalar (`Negative`, `Zero`, `Positive`; `Zero` for both zeros and for NaN); the sign of 754-2019 is a bit, `is_sign_minus` (5.7.2)."
 msgstr ""
 
-#: manual/conventions.md:149
+#: manual/conventions.md:150
 msgid "**Old names.** A renamed or removed operation keeps no alias. A name that had one meaning is not reused with another meaning in the same release. The release that renames or removes an operation lists the old name and its replacement under **Breaking** in `library/CHANGELOG.md`."
 msgstr ""
 
-#: manual/conventions.md:154
+#: manual/conventions.md:155
 msgid "API snapshots"
 msgstr ""
 
-#: manual/conventions.md:156
+#: manual/conventions.md:157
 msgid "Every API page ends with `## Complete public interface`, whose body is an exact copy of the package's `pkg.generated.mbti` between the markers `<!-- generated-api-start -->` and `<!-- generated-api-end -->`, fenced as `mbti`. Individual signatures in the page body are `mbti` blocks too. `tools/doc_quality.py` compares the snapshot with the generated file (it also accepts the older `moonbit` fence), so regenerate it whenever `moon info` changes the interface."
 msgstr ""
 
-#: manual/conventions.md:164
+#: manual/conventions.md:165
 msgid "Numeric documentation rules"
 msgstr ""
 
-#: manual/conventions.md:166
+#: manual/conventions.md:167
 msgid "Use `precision`, `rounding`, `classify`, `signum`, `normalized`, `exponent`, `context` and `flags` as defined in [numeric semantics](./numeric_semantics.md)."
 msgstr ""
 
-#: manual/conventions.md:169
+#: manual/conventions.md:170
 msgid "Separate the stored representation, the exact value, the rounded result, status flags, checked errors and interval enclosures."
 msgstr ""
 
-#: manual/conventions.md:171
+#: manual/conventions.md:172
 msgid "State when parsing preserves the exponent and when normalization changes the cohort without changing the value."
 msgstr ""
 
-#: manual/conventions.md:173
+#: manual/conventions.md:174
 msgid "Name the order an API uses. `compare`, `<` and sorting are a total preorder that puts every NaN above every number; the IEEE partial order (with *unordered*) and `totalOrder` are separate APIs. Never imply a scalar order for interval values."
 msgstr ""
 
-#: manual/conventions.md:177
+#: manual/conventions.md:178
 msgid "For `*_ctx` APIs, document both the returned value and the flags."
 msgstr ""
 
-#: manual/conventions.md:178
+#: manual/conventions.md:179
 msgid "For checked APIs and wrappers, document the domain-specific transition: a result error, IEEE flag accumulation, or a GDA trap short-circuit and its recovery."
 msgstr ""
 
-#: manual/conventions.md:181
+#: manual/conventions.md:182
 msgid "Document `decimal` and `decimal_gda` as separate contracts: IEEE operations return per-operation flags, while GDA operations thread sticky status and traps through `GdaOutcome`."
 msgstr ""
 
-#: manual/conventions.md:184
+#: manual/conventions.md:185
 msgid "Write mathematics in TeX (`$…$`, `$$…$$`) and cite the standard clause or classical result a derivation relies on."
 msgstr ""
 
-#: manual/conventions.md:189
+#: manual/conventions.md:190
 msgid "Runnable examples are complete top-level items, normally a `test` block, fenced `moonbit`, and they show their output with `inspect`. They must compile and pass against the current branch."
 msgstr ""
 
-#: manual/conventions.md:192
+#: manual/conventions.md:193
 msgid "Partial snippets, signatures in prose, executable-package code and `internal/*` code that cannot be imported from outside the module, and `moon.pkg` snippets are fenced `moonbit nocheck`; shell commands are fenced `bash`. `tools/check_doc_examples.py`, run by `just docs`, compiles and runs every other `moonbit` block of the manual."
 msgstr ""
 
-#: manual/conventions.md:197
+#: manual/conventions.md:198
 msgid "Import aliases: `@lf_alg` for `Luna-Flow/luna-generic` and `@lf_arith` for `Luna-Flow/arithmetic`; floating packages use their default aliases (`@binary`, `@decimal`, …)."
 msgstr ""
 
-#: manual/conventions.md:200
+#: manual/conventions.md:201
 msgid "Call only what the `.mbti` lists. For example, `Binary` has no `to_double` method; use `to_shortest_string`."
 msgstr ""
 
-#: manual/conventions.md:203
+#: manual/conventions.md:204
 msgid "Translations"
 msgstr ""
 
-#: manual/conventions.md:205
+#: manual/conventions.md:206
 msgid "English pages in `doc/manual` are the only source. Translations live in the gettext catalogs `doc/locale/<locale>/LC_MESSAGES/manual.po` for the locales in `doc/conf.json` and are never edited as page copies. Do not translate identifiers, package names, paths, commands, version strings or mathematics. Typst attachments live in `doc/attachments/` and are shared by all locales."
 msgstr ""
 
-#: manual/conventions.md:211
+#: manual/conventions.md:212
 msgid "Review checklist"
 msgstr ""
 
-#: manual/conventions.md:213
+#: manual/conventions.md:214
 msgid "Run `moon info` and compare each changed `pkg.generated.mbti` with its API page; refresh the `## Complete public interface` snapshot."
 msgstr ""
 
-#: manual/conventions.md:215
+#: manual/conventions.md:216
 msgid "Check that every `moon.pkg` still has its `api/`, `tutorial/` and `design/` pages (and the evidence pages of the four cores)."
 msgstr ""
 
-#: manual/conventions.md:217
+#: manual/conventions.md:218
 msgid "Compile and run every changed example (`moonbit` blocks) against the current branch."
 msgstr ""
 
-#: manual/conventions.md:219
+#: manual/conventions.md:220
 msgid "Run `just docs`: `tools/doc_quality.py`, the manual examples and the `tooling/src/doc_examples` tests."
 msgstr ""
 
-#: manual/conventions.md:221
+#: manual/conventions.md:222
 msgid "Run `lunadoc update` to refresh `doc/locale/manual.pot` and merge the catalogs, translate new and fuzzy entries, then check `lunadoc status` (coverage per locale) and `lunadoc check --compile` (layout, catalogs, links and Typst attachments)."
 msgstr ""
 
-#: manual/conventions.md:225
+#: manual/conventions.md:226
 msgid "Run `moon fmt`, `moon check --target all --deny-warn`, the relevant tests, and `just pr` before submitting."
 msgstr ""
 
-#: manual/conventions.md:227
+#: manual/conventions.md:228
 msgid "On a release bump, update `library/moon.mod`, the version in `library/README.md`, this page and `library/CHANGELOG.md` together."
 msgstr ""
 
@@ -13548,8 +14294,8 @@ msgstr ""
 
 #: manual/design/decimal.md:1401
 #: manual/design/decimal_gda.md:1108
-#: manual/verification.md:260
-#: manual/verification.md:303
+#: manual/tools/verification.md:200
+#: manual/tools/verification.md:243
 msgid "native"
 msgstr ""
 
@@ -15529,8 +16275,8 @@ msgid "One allocation per coefficient instead of two (10 to 15% fewer instructio
 msgstr ""
 
 #: manual/design/internal/binary_kernel.md:41
-#: manual/verification.md:260
-#: manual/verification.md:303
+#: manual/tools/verification.md:200
+#: manual/tools/verification.md:243
 msgid "JavaScript"
 msgstr ""
 
@@ -17211,7 +17957,7 @@ msgid "[Architecture](./architecture.md) explains the package layers and the cer
 msgstr ""
 
 #: manual/getting_started.md:207
-msgid "[Verification](./verification.md) lists the gates and the exact scope of each conformance claim."
+msgid "[Verification](./tools/verification.md) lists the gates and the exact scope of each conformance claim."
 msgstr ""
 
 #: manual/getting_started.md:209
@@ -17975,7 +18721,7 @@ msgid "package layers, the numeric core pipeline, certified elementary functions
 msgstr ""
 
 #: manual/index.md:141
-msgid "[Verification](verification.md)"
+msgid "[Verification](tools/verification.md)"
 msgstr ""
 
 #: manual/index.md:141
@@ -17983,150 +18729,158 @@ msgid "the gates, the published conformance claims and how to reproduce them"
 msgstr ""
 
 #: manual/index.md:142
-msgid "[Performance audit](performance_audit.md)"
+msgid "[Conformance](conformance/index.md)"
 msgstr ""
 
 #: manual/index.md:142
+msgid "the published claims and how far they are checked, the implementation-defined choices, the known gaps and the checklist"
+msgstr ""
+
+#: manual/index.md:143
+msgid "[Performance audit](performance_audit.md)"
+msgstr ""
+
+#: manual/index.md:143
 msgid "proofs and evidence for the optimized arithmetic paths"
 msgstr ""
 
-#: manual/index.md:143
+#: manual/index.md:144
 msgid "[External baseline](performance/bench/external.md)"
 msgstr ""
 
-#: manual/index.md:143
+#: manual/index.md:144
 msgid "`floating` timed against MPFR and libmpdec: method, machine, ratios"
 msgstr ""
 
-#: manual/index.md:144
+#: manual/index.md:145
 msgid "[Repository conventions](conventions.md)"
 msgstr ""
 
-#: manual/index.md:144
+#: manual/index.md:145
 msgid "documentation rules and the review checklist"
 msgstr ""
 
-#: manual/index.md:146
+#: manual/index.md:147
 msgid "The application surface is the numerical cores, `def` and the checked wrappers; `semantic` and `numeric_expr` are provisional integration surfaces. The other packages publish interfaces because repository tools compose them, and their design pages state narrower stability promises."
 msgstr ""
 
-#: manual/index.md:151
+#: manual/index.md:152
 msgid "Exported types"
 msgstr ""
 
-#: manual/index.md:153
+#: manual/index.md:154
 msgid "Binary floating point (`binary`)"
 msgstr ""
 
-#: manual/index.md:155
+#: manual/index.md:156
 msgid "Values: `Binary` (signed dyadic number with a precision, signed zeros, infinities and NaNs with payloads) and its exact coefficient `BinCoeff`"
 msgstr ""
 
-#: manual/index.md:157
+#: manual/index.md:158
 msgid "Contexts and status: `BinaryContext`, `BinaryRoundingMode`, `TininessDetection`, `BinaryFlags`"
 msgstr ""
 
-#: manual/index.md:159
+#: manual/index.md:160
 msgid "Interchange: `BinaryInterchange`, `BinaryInterchangeFormat` (binary16, 32, 64, 128 and wider)"
 msgstr ""
 
-#: manual/index.md:161
+#: manual/index.md:162
 msgid "Limits: `binary_value_e_min`, `binary_value_e_max`, `binary_precision_max`"
 msgstr ""
 
-#: manual/index.md:164
+#: manual/index.md:165
 msgid "Decimal floating point (`decimal`, `decimal_gda`)"
 msgstr ""
 
-#: manual/index.md:166
+#: manual/index.md:167
 msgid "IEEE 754 decimal: `Decimal`, `DecimalContext`, `DecimalRoundingMode`, `DecimalFlags`, and the DPD/BID interchange types `DecimalInterchange`, `DecimalInterchangeFormat`, `DecimalInterchangeEncoding`"
 msgstr ""
 
-#: manual/index.md:170
+#: manual/index.md:171
 msgid "General Decimal Arithmetic: `Decimal`, `GdaContext`, `GdaRoundingMode`, `GdaFlags`, `GdaSignal`, `GdaTrapSet`, `GdaOutcome`, `GdaInterchange`, `GdaInterchangeFormat`, and one free function per GDA operation (`add`, `divide`, `quantize`, `power`, ...)"
 msgstr ""
 
-#: manual/index.md:175
+#: manual/index.md:176
 msgid "Intervals (`interval`)"
 msgstr ""
 
-#: manual/index.md:177
+#: manual/index.md:178
 msgid "`Interval` (bare interval), `DecoratedInterval` with its `Decoration`, `OverlapState`"
 msgstr ""
 
-#: manual/index.md:179
+#: manual/index.md:180
 msgid "`IntervalContext` and `IntervalFlags` for intervals in a target format"
 msgstr ""
 
-#: manual/index.md:181
+#: manual/index.md:182
 msgid "Pipelines and shared vocabulary"
 msgstr ""
 
-#: manual/index.md:183
+#: manual/index.md:184
 msgid "Checked wrappers: `BinaryChecked`, `DecimalChecked`, `GdaDecimalChecked`, `IntervalChecked`"
 msgstr ""
 
-#: manual/index.md:185
+#: manual/index.md:186
 msgid "`def`: `Sign`, `PartialOrder`, the `Floating` trait, `is_finite`, `is_infinite`, `is_nan`, `is_zero`, and the re-exported `RoundingMode`, `ArithmeticContext` and `ArithmeticError` of `Luna-Flow/arithmetic`"
 msgstr ""
 
-#: manual/index.md:190
+#: manual/index.md:191
 msgid "`numeric_expr`: `Expr`, `Literal`, `Operation`, `SourceSpan`, `EvalError` and `evaluate`"
 msgstr ""
 
-#: manual/index.md:193
+#: manual/index.md:194
 msgid "Where to read next"
 msgstr ""
 
-#: manual/index.md:195
+#: manual/index.md:196
 msgid "**New to the library.** Read [getting started](getting_started.md), then the tutorial of the package you chose, for example the [`binary` tutorial](tutorial/binary.md) or the [`decimal` tutorial](tutorial/decimal.md). Keep [numeric semantics](numeric_semantics.md) open for the vocabulary."
 msgstr ""
 
-#: manual/index.md:200
+#: manual/index.md:201
 msgid "**Using it in an application or library.** Read [numeric semantics](numeric_semantics.md) once, then work from the API pages of your packages. Before you rely on a standard behaviour, check the matching conformance page; for pipelines, read the tutorial of the checked wrapper."
 msgstr ""
 
-#: manual/index.md:205
-msgid "**Contributing.** Read [architecture](architecture.md), [verification](verification.md) and the [repository conventions](conventions.md), then the design page of the package you change. Changes to an optimized path also need the [performance audit](performance_audit.md) and the package's performance page."
+#: manual/index.md:206
+msgid "**Contributing.** Read [architecture](architecture.md), [verification](tools/verification.md) and the [repository conventions](conventions.md), then the design page of the package you change. Changes to an optimized path also need the [performance audit](performance_audit.md) and the package's performance page."
 msgstr ""
 
-#: manual/index.md:212
+#: manual/index.md:213
 msgid "Evidence snapshot"
 msgstr ""
 
-#: manual/index.md:214
+#: manual/index.md:215
 msgid "The pinned GDA `official` corpus passes **64,986/64,986 legal executable scalar rows**, and `official0` passes 16,124/16,124. The 141 `#` placeholder or non-scalar rows are diagnostic exclusions."
 msgstr ""
 
-#: manual/index.md:217
+#: manual/index.md:218
 msgid "The binary TestFloat level-1 matrix passes 254,227,872 vectors across binary16/32/64/128, including fused multiply-add, remainder, round to integral, integer conversions and the comparison predicates, plus pinned MPFR square-root and elementary-function witnesses."
 msgstr ""
 
-#: manual/index.md:221
+#: manual/index.md:222
 msgid "The strict ITF1788 aggregate passes 6,632/6,632 selected interval cases."
 msgstr ""
 
-#: manual/index.md:222
+#: manual/index.md:223
 msgid "The IEEE decimal gate covers decimal32/64/128 DPD and BID encodings, flags and arithmetic on four targets."
 msgstr ""
 
-#: manual/index.md:225
+#: manual/index.md:226
 msgid "These finite results do not imply support for every operation, every future corpus revision or every real input. Read the conformance page of a package before turning a result into a compatibility claim."
 msgstr ""
 
-#: manual/index.md:229
+#: manual/index.md:230
 msgid "Validation"
 msgstr ""
 
-#: manual/index.md:231
+#: manual/index.md:232
 msgid "Recommended checks before a release, from the repository root:"
 msgstr ""
 
-#: manual/index.md:241
-msgid "[Verification](verification.md) explains each gate and how to reproduce a published result."
+#: manual/index.md:242
+msgid "[Verification](tools/verification.md) explains each gate and how to reproduce a published result."
 msgstr ""
 
-#: manual/index.md:244
+#: manual/index.md:245
 msgid "`pkg.generated.mbti` defines what is public, and source and tests define behaviour; if a page and the generated interface disagree, the interface wins."
 msgstr ""
 
@@ -18590,7 +19344,7 @@ msgid "Is the conversion arbitrary-precision or a fixed interchange format?"
 msgstr ""
 
 #: manual/numeric_semantics.md:695
-msgid "Which pinned conformance evidence supports the claim? See [verification](./verification.md)."
+msgid "Which pinned conformance evidence supports the claim? See [verification](./conformance/index.md)."
 msgstr ""
 
 #: manual/performance/bench/external.md:2
@@ -19752,8 +20506,8 @@ msgstr ""
 #: manual/performance/binary.md:145
 #: manual/performance/binary.md:164
 #: manual/performance/binary.md:275
-#: manual/verification.md:260
-#: manual/verification.md:303
+#: manual/tools/verification.md:200
+#: manual/tools/verification.md:243
 msgid "Wasm-GC"
 msgstr ""
 
@@ -19886,8 +20640,8 @@ msgstr ""
 #: manual/performance/binary.md:146
 #: manual/performance/binary.md:147
 #: manual/performance/binary.md:150
-#: manual/verification.md:260
-#: manual/verification.md:303
+#: manual/tools/verification.md:200
+#: manual/tools/verification.md:243
 msgid "Wasm"
 msgstr ""
 
@@ -20506,7 +21260,7 @@ msgstr ""
 #: manual/performance/binary.md:245
 #: manual/performance/binary.md:246
 #: manual/performance/binary.md:247
-#: manual/verification.md:14
+#: manual/tools/verification.md:10
 msgid "Formatting"
 msgstr ""
 
@@ -21341,7 +22095,7 @@ msgid "passed"
 msgstr ""
 
 #: manual/performance_audit.md:134
-msgid "These counts describe the audited tree. The gates have grown since (the binary gate now runs the full IEEE operation matrix); [verification](./verification.md) lists the current claims."
+msgid "These counts describe the audited tree. The gates have grown since (the binary gate now runs the full IEEE operation matrix); [verification](./conformance/index.md) lists the current claims."
 msgstr ""
 
 #: manual/performance_audit.md:138
@@ -26557,7 +27311,7 @@ msgid "Running the gates"
 msgstr ""
 
 #: manual/tools/index.md:11
-msgid "`just docs` checks the manual (`tools/doc_quality.py`) and runs the documentation examples. `just pr` runs the quick pull-request gate and `just ci` runs all checks, tests and authoritative suites; see [verification](../verification.md) for what each gate covers."
+msgid "`just docs` checks the manual (`tools/doc_quality.py`) and runs the documentation examples. `just pr` runs the quick pull-request gate and `just ci` runs all checks, tests and authoritative suites; see [verification](./verification.md) for what each gate covers."
 msgstr ""
 
 #: manual/tools/tutorial/bench.md:1
@@ -27546,7 +28300,7 @@ msgid "[cli design](../design/cli.md) for the layering."
 msgstr ""
 
 #: manual/tools/tutorial/cli.md:101
-msgid "[verification](../../verification.md) for the published corpus claims."
+msgid "[verification](../../conformance/index.md) for the published corpus claims."
 msgstr ""
 
 #: manual/tools/tutorial/cli/dispatch.md:1
@@ -28123,7 +28877,7 @@ msgid "A law about one package goes into that package's own tests. A test belong
 msgstr ""
 
 #: manual/tools/tutorial/consistency.md:65
-msgid "The conformance corpora ([verification](../../verification.md)) check each core against external references; this suite checks the cores against each other and against exact arithmetic."
+msgid "The conformance corpora ([verification](../../conformance/index.md)) check each core against external references; this suite checks the cores against each other and against exact arithmetic."
 msgstr ""
 
 #: manual/tools/tutorial/consistency.md:71
@@ -28272,7 +29026,7 @@ msgid "[Binary test data](../../../../testdata/binary/README.md) and [decimal (I
 msgstr ""
 
 #: manual/tools/tutorial/differential.md:183
-msgid "[Verification](../../verification.md): what has been run, with exact counts."
+msgid "[Verification](../verification.md): what has been run, with exact counts."
 msgstr ""
 
 #: manual/tools/tutorial/differential.md:187
@@ -28292,7 +29046,7 @@ msgid "**Treating a disagreement as a bug.** The oracles are implementations. Re
 msgstr ""
 
 #: manual/tools/tutorial/differential.md:198
-msgid "Run a longer campaign on every backend, then read [verification](../../verification.md) for how the published counts were produced."
+msgid "Run a longer campaign on every backend, then read [verification](../verification.md) for how the published counts were produced."
 msgstr ""
 
 #: manual/tools/tutorial/differential/harness.md:1
@@ -28472,7 +29226,7 @@ msgid "[differential/interval_mpfr design](../../design/differential/interval_mp
 msgstr ""
 
 #: manual/tools/tutorial/differential/interval_mpfr.md:55
-msgid "[Verification](../../../verification.md#interval-differential-stage-against-mpfr)"
+msgid "[Verification](../../verification.md#interval-differential-stage-against-mpfr)"
 msgstr ""
 
 #: manual/tools/tutorial/doc_examples.md:1
@@ -28673,7 +29427,7 @@ msgid "**Your own executor.** Every `GdaCase` exposes `expression()`, a [`numeri
 msgstr ""
 
 #: manual/tools/tutorial/frontend/gda_expr.md:235
-msgid "**Whole corpora.** `just conformance run decimal_gda` downloads the pinned official corpus when it is not installed, builds the native runner and executes all phases; see [verification](../../../verification.md)."
+msgid "**Whole corpora.** `just conformance run decimal_gda` downloads the pinned official corpus when it is not installed, builds the native runner and executes all phases; see [verification](../../verification.md)."
 msgstr ""
 
 #: manual/tools/tutorial/frontend/gda_expr.md:241
@@ -28793,7 +29547,7 @@ msgid "A case the executor does not implement is `Unsupported`, whatever its ope
 msgstr ""
 
 #: manual/tools/tutorial/frontend/itl_expr.md:153
-msgid "**Corpus runs.** `just conformance run interval` fetches the pinned ITF1788 corpus when `testdata/interval/itf1788` is missing, builds the native runner and runs the phases listed in `testdata/interval/interpreter_stages.json`. A diagnostic case fails a phase; an unsupported case fails it only with `--strict-supported`, which this command does not pass; see [verification](../../../verification.md)."
+msgid "**Corpus runs.** `just conformance run interval` fetches the pinned ITF1788 corpus when `testdata/interval/itf1788` is missing, builds the native runner and runs the phases listed in `testdata/interval/interpreter_stages.json`. A diagnostic case fails a phase; an unsupported case fails it only with `--strict-supported`, which this command does not pass; see [verification](../../verification.md)."
 msgstr ""
 
 #: manual/tools/tutorial/frontend/itl_expr.md:160
@@ -28905,7 +29659,7 @@ msgid "Every malformed line is reported with its line number, and no document is
 msgstr ""
 
 #: manual/tools/tutorial/frontend/mpfr_expr.md:148
-msgid "**Corpora.** `just conformance run binary` executes the pinned MPFR `tests/data/sqrt` file and every `mpfrCorpora` entry of `testdata/binary/corpora.json` (the elementary matrix `mpfr-4.2.2-elementary.txt`, `mpfr-4.2.2-ln-wide.txt`, `mpfr-4.2.2-strtofr.txt` and `mpfr-4.2.2-decimal-output.txt`) together with TestFloat; see [verification](../../../verification.md). The generators for the elementary and power data are `tools/generate_mpfr_elementary_oracle.c` and `tools/generate_mpfr_pow_oracle.c`."
+msgid "**Corpora.** `just conformance run binary` executes the pinned MPFR `tests/data/sqrt` file and every `mpfrCorpora` entry of `testdata/binary/corpora.json` (the elementary matrix `mpfr-4.2.2-elementary.txt`, `mpfr-4.2.2-ln-wide.txt`, `mpfr-4.2.2-strtofr.txt` and `mpfr-4.2.2-decimal-output.txt`) together with TestFloat; see [verification](../../verification.md). The generators for the elementary and power data are `tools/generate_mpfr_elementary_oracle.c` and `tools/generate_mpfr_pow_oracle.c`."
 msgstr ""
 
 #: manual/tools/tutorial/frontend/mpfr_expr.md:156
@@ -29037,7 +29791,7 @@ msgid "`RunOptions` runs every `n`-th vector, starting at index `i`, so `n` proc
 msgstr ""
 
 #: manual/tools/tutorial/frontend/testfloat_expr.md:193
-msgid "**Generating vectors.** `just conformance fetch binary` downloads the pinned SoftFloat and TestFloat sources, and `just conformance run binary --level 1` builds `testfloat_gen`, then generates and executes the matrix of all formats, operations and rounding modes. Tininess defaults to after rounding; add `--tininess after --tininess before` to run both modes for the operations that can underflow. See [verification](../../../verification.md)."
+msgid "**Generating vectors.** `just conformance fetch binary` downloads the pinned SoftFloat and TestFloat sources, and `just conformance run binary --level 1` builds `testfloat_gen`, then generates and executes the matrix of all formats, operations and rounding modes. Tininess defaults to after rounding; add `--tininess after --tininess before` to run both modes for the operations that can underflow. See [verification](../../verification.md)."
 msgstr ""
 
 #: manual/tools/tutorial/frontend/testfloat_expr.md:200
@@ -29639,6 +30393,585 @@ msgstr ""
 
 #: manual/tools/tutorial/semantic.md:252
 msgid "[`interval` tutorial](../../tutorial/interval.md) for computing the enclosures you project."
+msgstr ""
+
+#: manual/tools/verification.md:1
+msgid "Verification"
+msgstr ""
+
+#: manual/tools/verification.md:3
+msgid "This page describes how the repository verifies itself, for contributors: the gates, CI, the shared conformance runner, the randomized differential campaign, incremental verification, triage and the release gate. What the library claims, and how far those claims are checked, is stated on the [conformance page](../conformance/index.md)."
+msgstr ""
+
+#: manual/tools/verification.md:5
+msgid "Verification layers"
+msgstr ""
+
+#: manual/tools/verification.md:7
+msgid "Command"
+msgstr ""
+
+#: manual/tools/verification.md:9
+msgid "Documentation"
+msgstr ""
+
+#: manual/tools/verification.md:9
+msgid "`tools/doc_quality.py` (page coverage, API snapshots, links and anchors, version and GDA claims, package `README.mbt.md` files), then `tools/check_doc_examples.py` (every runnable example of the manual), then the `tooling/src/doc_examples` tests"
+msgstr ""
+
+#: manual/tools/verification.md:10
+msgid "the MoonBit formatter"
+msgstr ""
+
+#: manual/tools/verification.md:11
+msgid "Pull request"
+msgstr ""
+
+#: manual/tools/verification.md:11
+msgid "format check, docs, native check and tests with `--deny-warn`, Python tool tests, and the four committed smoke corpora"
+msgstr ""
+
+#: manual/tools/verification.md:12
+msgid "IEEE decimal"
+msgstr ""
+
+#: manual/tools/verification.md:12
+msgid "committed decimal32/64/128 DPD and BID vectors on native, Wasm, Wasm-GC and JavaScript, and the full 9,691-row π-inverse table, read at run time by the release-built conformance CLI on each target"
+msgstr ""
+
+#: manual/tools/verification.md:13
+msgid "GDA decimal"
+msgstr ""
+
+#: manual/tools/verification.md:13
+msgid "package and frontend tests, then the pinned `official` and `official0` `.decTest` corpora"
+msgstr ""
+
+#: manual/tools/verification.md:14
+msgid "Binary"
+msgstr ""
+
+#: manual/tools/verification.md:14
+msgid "the pinned TestFloat level-1 matrix and the MPFR witnesses"
+msgstr ""
+
+#: manual/tools/verification.md:15
+msgid "Binary, incremental"
+msgstr ""
+
+#: manual/tools/verification.md:15
+msgid "the same gate with the TestFloat tasks and MPFR files whose code, input and toolchain are unchanged reused from the ledger (see Incremental verification)"
+msgstr ""
+
+#: manual/tools/verification.md:16
+msgid "Interval"
+msgstr ""
+
+#: manual/tools/verification.md:16
+msgid "every strict ITF1788 phase"
+msgstr ""
+
+#: manual/tools/verification.md:17
+msgid "Random differential"
+msgstr ""
+
+#: manual/tools/verification.md:17
+msgid "seeded random cases against MPFR (binary and IEEE `decimal`) and libmpdec (`decimal_gda`), recorded through mare_mark; `just random-diff smoke` runs the committed sample in `just pr`"
+msgstr ""
+
+#: manual/tools/verification.md:18
+msgid "Complete"
+msgstr ""
+
+#: manual/tools/verification.md:18
+msgid "format, docs, `--deny-warn` checks and tests on all four targets, generated interfaces, and every conformance gate"
+msgstr ""
+
+#: manual/tools/verification.md:20
+msgid "Run the narrowest relevant check first, then broaden before a release. Translation catalogs are checked separately by `lunadoc check`, which the `Docs` workflow runs on every change under `doc/`."
+msgstr ""
+
+#: manual/tools/verification.md:24
+msgid "Continuous integration"
+msgstr ""
+
+#: manual/tools/verification.md:26
+msgid "`ci.yml` runs `just pr` on every pull request and every push to `main`. It restores the newest verification ledger first and only a push to `main` saves one: GitHub scopes a cache to the ref that created it, so what a pull-request run would save can be restored by neither `main` nor another pull request. The native tests of the pull-request gate run as incremental units (`tools/native_units.py`)."
+msgstr ""
+
+#: manual/tools/verification.md:31
+msgid "`nightly.yml` runs `just gate` for `quick`, `decimal`, `decimal_gda`, `binary` and `interval` as parallel jobs every night and on demand. It caches the SHA-256-pinned upstream corpora by manifest hash (the hashes are still verified after download) and uploads each `summary.json` as an artifact, so the published results are reproduced outside maintainers' machines. It runs the gates with `--no-reuse` and restores no ledger. It also runs the unit tests of the whole workspace on `native`, without reuse (the audit of the native units of the pull-request gate), `js`, `wasm` and `wasm-gc` (the pull-request gate tests native and only type-checks these; `QUICK_TEST_TARGETS` in `tools/run_ci.py` is the one line that adds a target to it), and, on an arm64 macOS runner, the tests of `internal/binary_kernel` and `binary` on native with the row primitives portable (`LUNA_FLOATING_PORTABLE=1`), forced to the C tier (`LUNA_FLOATING_LIMBS=c`) and in the default state; `tools/check_limbs_tier.py` fails the job when the runner is not arm64, a state reports another tier than expected, or the switch did not take (`override=1` in the portable and C states, `override=0` in the default state). The Linux runner is x86-64, so nothing else executes the arm64 code. `wasm-gc` runs the whole workspace except what needs `moonbitlang/async`, which has no wasm-gc runtime (its module initialiser is rejected by the runtime at validation); the workflow states the reason next to the job."
+msgstr ""
+
+#: manual/tools/verification.md:52
+msgid "`docs.yml` runs the organization's `lunadoc check` workflow."
+msgstr ""
+
+#: manual/tools/verification.md:53
+msgid "`publish.yml` builds, runs the documentation gate, the format check, an all-target `--deny-warn` check and the tests, then publishes to mooncakes."
+msgstr ""
+
+#: manual/tools/verification.md:56
+msgid "Quick-gate table of the π-inverse rows"
+msgstr ""
+
+#: manual/tools/verification.md:58
+msgid "The rows of `asinpi`, `acospi`, `atanpi` and `atan2pi` are the largest table of the repository. The quick gate (`just pr`, the native test stage of CI) compiles all 9,691 of them into `library/src/decimal/elementary_pi_inverse_rows_wbtest.mbt` (1.1 MB of source), and the same rows are data (`testdata/decimal/ieee/rows/pi_inverse.txt`, `mpfr-decimal-random-v2` rows, see `tooling/src/frontend/mpfr_expr`) that `just gate decimal` and the nightly run feed to the release-built conformance CLI on native, Wasm, Wasm-GC and JavaScript. Both compare value, cohort (`total_order_compare`) and all flags exactly."
+msgstr ""
+
+#: manual/tools/verification.md:67
+msgid "This was not always so. While about 50 `atan2pi` rows with an operand of `1E-1999996` cost 90 % of a 466 s debug run, the quick gate compiled only a deterministic sample. After the `atan2pi` path for tiny operands was fixed the full table of 19,134 rows (the table before the 0.12 context restriction, 2.2 MB of source) ran in 2.4 s of a debug native build (4,416 sampled rows: 0.5 s) and added about 1.4 s to the build, under the 5 s the quick gate allows it, so the sample was dropped. The mechanism stays in the generator (`tools/generate_decimal_pi_inverse_rows.py`) as an option: `--sample-step N` compiles every row that is not the rounding of an MPFR enclosure (the exact Niven values and the other cases decided by exact rational arithmetic) and, of the MPFR rows stratified by (operation, rounding mode), one row in N, taken equidistantly in generation order (a stratum shorter than N keeps its middle row). The data file is always the full table."
+msgstr ""
+
+#: manual/tools/verification.md:80
+msgid "Exact rows"
+msgstr ""
+
+#: manual/tools/verification.md:80
+msgid "MPFR rows"
+msgstr ""
+
+#: manual/tools/verification.md:80
+#: manual/tools/verification.md:86
+msgid "Total"
+msgstr ""
+
+#: manual/tools/verification.md:88
+msgid "`python3 tools/generate_decimal_pi_inverse_rows.py --check` fails if either table is stale or if the compiled table is not a subset of the full table, and `--strata` prints the counts of every stratum. Go back to a sample (start with `--sample-step 8` and set `SAMPLE_STEP` in the generator) when the debug native run of the `pi inverse generated rows` test exceeds about 5 s again: measure it with `python3 tools/native_test_timing.py --package library/src/decimal`, not by assumption."
+msgstr ""
+
+#: manual/tools/verification.md:95
+msgid "Shared conformance runner"
+msgstr ""
+
+#: manual/tools/verification.md:97
+msgid "All suites use one dispatcher:"
+msgstr ""
+
+#: manual/tools/verification.md:104
+msgid "`decimal` is the independent IEEE decimal corpus; `decimal_gda` is the GDA `.decTest` corpus; `binary` combines TestFloat and MPFR sources; `interval` uses ITF1788."
+msgstr ""
+
+#: manual/tools/verification.md:108
+msgid "`smoke` runs committed fixtures without downloading anything. `plan` prints the deterministic task list. `fetch` verifies pinned provenance before installing ignored data below `.tmp/`. `run` executes the chosen suite. Backend-specific filters, phases, targets, strict mode, sharding and JSON output are documented in `testdata/binary/README.md`, `testdata/decimal/README.md` (IEEE `decimal`), `testdata/decimal_gda/README.md` and `testdata/interval/README.md`."
+msgstr ""
+
+#: manual/tools/verification.md:115
+msgid "External performance baseline"
+msgstr ""
+
+#: manual/tools/verification.md:117
+msgid "`just bench external run` times `floating` against MPFR and libmpdec on the same operands and records the ratios; every `floating` result is first compared with the result of the reference library for the same operand. The method, machine and results are on the [external baseline page](../performance/bench/external.md). It is evidence about speed, not a conformance gate, and is not part of `just pr`."
+msgstr ""
+
+#: manual/tools/verification.md:123
+msgid "Interval differential stage against MPFR"
+msgstr ""
+
+#: manual/tools/verification.md:125
+msgid "`python3 tools/interval_diff.py run` checks `Interval` against MPFR with no timing. A seeded generator writes rows of operand intervals for `add`, `sub`, `mul`, `div`, `sqr`, `sqrt`, `fma`, `exp` and `ln`; `tools/interval_mpfr_oracle.c` computes the tightest result of every row with MPFR directly (one directed rounding per bound, in the exponent range and with the gradual underflow of `binary`, defined once in `tools/mpfr_ours.h`); the test of `tooling/src/differential/interval_mpfr` runs the rows on `Interval` and compares both bounds as canonical text. IEEE 1788-2015 12.10.2 makes the first seven operations tightest, so the bounds must be equal; `exp` and `ln` are only required to be valid, so their result must enclose the tightest one and must not be wider than 1,024 units of the last place (the standard says \"should be accurate\"), with `exp` rows at the overflow and underflow thresholds and `ln` rows at the ends of the range. The classes of operands are ordinary values, results one unit from the overflow threshold on both sides, results and operands in the subnormal band, operands whose exponents differ by far more than the precision, operands with fewer bits than the precision, bounds with more bits than the precision (the interval rounds them outward), and intervals with a zero bound. A class that does not reach its band is an error of the generator, decided from the oracle's own flags. The stage is part of `just gate interval`. An oracle in Python integers, which shares nothing with MPFR, decides every arithmetic row with nothing but CPython and is the required one; MPFR decides all rows, `exp` and `ln` included, when its headers are found, and the two must agree on every arithmetic row. The report says which oracles ran and how many rows each decided, and on a machine without MPFR it lists the rows only MPFR decides as not checked. For `exp` and `ln` it also reports the excess over the tightest bound in units of the last place. A row that differs from MPFR today is listed with its issue in `tools/interval_diff_known.txt`; a new difference, or a listed row that agrees again, fails the run."
+msgstr ""
+
+#: manual/tools/verification.md:153
+msgid "Randomized differential testing"
+msgstr ""
+
+#: manual/tools/verification.md:155
+msgid "The fixed corpora above check rows someone chose. The randomized campaign (`just random-diff`, [tutorial](tutorial/differential.md), [design](design/differential.md)) generates seeded cases and compares the library with two independent implementations: GNU MPFR 4.2.2 (GMP 6.3.0) for `binary` and libmpdec 4.0.0 (Python 3.13 `decimal`) for `decimal_gda` (the IEEE `decimal` package is checked against MPFR, below). Both are oracles, not specifications: every disagreement was read against IEEE 754-2019 or the General Decimal Arithmetic 1.70 text before it was called a bug."
+msgstr ""
+
+#: manual/tools/verification.md:164
+msgid "**What is varied.** Binary: output precisions 2 to 10,000 (a mix of small, format-sized, log-uniform and large), operand widths independent of the output precision, all five MPFR directions plus the nearest-away wrapper, unbounded contexts and bounded ones (binary16/32/64/128 ranges and random ranges) with both tininess rules, operand exponents at the overflow threshold, the smallest normal number and in the subnormal range, exact halfway and near-halfway results (precision one bit below the exact result), cancellation, alignment gaps around the precision, zeros, infinities and NaNs, decimal text in both directions (`strtofr` with exact halfway literals, `getstr` with 1 to 1,200 digits, the shortest round-trip form) and 28 elementary functions (including `pow`, `pown`, `rootn`, `hypot` and `atan2`). Decimal: decimal32/64/128 contexts and random GDA contexts (precision up to 5,000, Emax up to 999,999,999, all eight rounding modes, clamp on and off), the same structured operands, string conversion (`apply`, `tosci`, `toeng`) and `exp`, `ln`, `log10`, `power`. Every value and every flag (inexact, overflow, underflow, invalid, division by zero; the GDA conditions for decimal) is compared."
+msgstr ""
+
+#: manual/tools/verification.md:182
+msgid "**Reproducibility.** Case `I` of family `F` under seed `S` is a pure function of `(S, F, I)`; the seed of every run below is 20261118. Each run is recorded as mare_mark JSONL (validations per batch of 1,000 cases, delta-debugged failures, replay commands) and summarized in `summary.json` next to it. The record of a backend stays in `.tmp/random-diff/<run>/records-<backend>.jsonl`."
+msgstr ""
+
+#: manual/tools/verification.md:188
+msgid "**Cases run, per operation and backend.** Native: 26,900,000 cases (28,900,000 executed, counting 2,000,000 `sqrt` cases made before the MPFR defect filter); Wasm, JavaScript and Wasm-GC: 2,730,000 each. Wasm-GC has no mare_mark runtime (the runner needs `moonbitlang/async`), so it ran the same corpora through the synchronous `floating-conformance` runner without the JSONL record. The three other backends ran the first 200,000 (binary) or 100,000 (`decimal_gda`) cases of each family of the native run, so their failing batches can be compared with it: Wasm and JavaScript fail on exactly the same batches as native within that range."
+msgstr ""
+
+#: manual/tools/verification.md:198
+msgid "**MPFR (binary)**"
+msgstr ""
+
+#: manual/tools/verification.md:239
+#: manual/tools/verification.md:258
+msgid "**total**"
+msgstr ""
+
+#: manual/tools/verification.md:241
+msgid "**libmpdec (`decimal_gda`)**"
+msgstr ""
+
+#: manual/tools/verification.md:260
+msgid "(`sqrt` on native: the table counts the 2,000,000 cases of the final run; the first run of 2,000,000 `sqrt` cases, made before the MPFR defect filter, is not counted: 2,000,000.)"
+msgstr ""
+
+#: manual/tools/verification.md:262
+msgid "**Names.** The family prefixes `dec-` (`decimal_gda` against libmpdec) and `decm-` (IEEE `decimal` against MPFR), and the option `--decm`, are now `decimal_gda-`, `decimal-` and `--decimal`; the old spellings are deprecated aliases. The run logs below quote the commands as they were run."
+msgstr ""
+
+#: manual/tools/verification.md:267
+msgid "**MPFR enclosures (decimal elementary functions)**, a third corpus (`mpfr-decimal-random-v2`, `just random-diff run --decimal`). The IEEE `decimal` package's elementary functions are checked against MPFR through certified enclosures, not single results: 2048-bit directed operand bounds, 768-bit directed results on every corner, one ulp of slack, both endpoints rounded to the context with Python `decimal`; a row exists only if the endpoints agree and the rounded value lies outside the enclosure (so exact results are not sampled here). Contexts are decimal32/64/128 and random ones (precision 1 to 120, exponent range up to ±20,000; since 0.12 only legal contexts: the five rounding directions of IEEE 754-2019 4.3, `e_min = 1 - e_max`, clamp, tininess before rounding; the campaign counts below are those of the runs before that change); operands are drawn so that results reach overflow, underflow and the subnormal range. Native: 559,979 cases, 20,000 for each of 28 functions (`exp exp2 exp10 expm1 sinh cosh ln log2 log10 log1p sin cos tan sinpi cospi tanpi atan tanh asinh asin acos atanh acosh pow hypot atan2 rootn pown`; `cospi` and `tanh` have a few candidates that never certify within eight attempts); Wasm, JavaScript and Wasm-GC: 55,996 each (the first 2,000 of every function)."
+msgstr ""
+
+#: manual/tools/verification.md:282
+msgid "**Outcome.**"
+msgstr ""
+
+#: manual/tools/verification.md:284
+msgid "*Binary arithmetic, string conversion and `shortest`*: no disagreement in 16,500,000 native cases (plus 1,650,000 on each of the other three backends) apart from the MPFR defect below. Every one of the 5 rounding directions, both tininess rules, the exponent limits and the subnormal range were exercised; a mutation check (swapping the two tininess rules, or nearest-even with nearest-away, in the executor) fails 0.15% to 2.8% of the rows, so the rows that decide those cases are present."
+msgstr ""
+
+#: manual/tools/verification.md:291
+msgid "*Decimal elementary functions against MPFR*: 26 of the 28 functions agree with MPFR in value, cohort and flags in every one of their 20,000 native cases, and the same rows pass on Wasm, JavaScript and Wasm-GC. Two disagreements, with the identical failing ids on all four backends: `atan2` returns the zero of an underflowed result with exponent 0 instead of the least exponent `e_min - p + 1` (54 of 20,000 rows, e.g. `atan2(1E-500, 9)` in decimal64 gives `0`, not `0E-398`; IEEE 754-2019 5.2: an inexact result uses the cohort member of least possible exponent), and `exp` raises no Underflow and Subnormal for a result that underflows to the smallest subnormal when `precision = 1`, the non-standard `AfterRounding` tininess option is selected and the direction is `Up`, `Ceiling` or `ZeroFiveUp` (22 of 20,000 rows; the smallest subnormal equals the smallest normal number then, and the library's own after-rounding rule says the result is tiny; the standard rule for decimal formats, tininess before rounding, was correct). Both are reported separately and become regression rows when fixed."
+msgstr ""
+
+#: manual/tools/verification.md:306
+msgid "*Decimal `exp2m1`, `exp10m1`, `log2p1` and `log10p1`* ([#236](https://github.com/Luna-Flow/floating/issues/236)): families `decm-exp2m1`, `decm-exp10m1`, `decm-log2p1` and `decm-log10p1`, seed 20261118, 250,000 native cases each (1,000,000 in all) agree with MPFR in value, cohort and all eight flags, and so do 100,000 cases each on Wasm, Wasm-GC and JavaScript (400,000 per target, 1,200,000 in all, 804 validated batches, run on 2026-11-19 with `just random-diff run --family decm-exp2m1 --family decm-exp10m1 --family decm-log2p1 --family decm-log10p1 --count 100000 --seed 20261118 --target wasm --target wasm-gc --target js`). On the final code the native 1,000,000 cases of seed 20261118 were run again (1,000 validated batches) and a second seed, 20261202, with 100,000 cases per function on native, Wasm, Wasm-GC and JavaScript (400,000 per target, 1,600,000 in all, 1,204 validated batches), both on 2026-11-19 and both without a disagreement. Exact results are not sampled here; they, the clusters near the integers and near -1, the tiny arguments and the tininess and clamp boundaries are the 7,175 rows of `library/src/decimal/elementary_pm1_rows_wbtest.mbt` (exact rational arithmetic and certified MPFR enclosures, `tools/generate_decimal_pm1_rows.py`), which pass on native, Wasm, Wasm-GC and JavaScript."
+msgstr ""
+
+#: manual/tools/verification.md:325
+msgid "*Decimal `rsqrt`, `compound` and `powr`* ([#236](https://github.com/Luna-Flow/floating/issues/236)): families `decm-rsqrt`, `decm-compound` and `decm-powr`; `compound` rows are certified from exact arithmetic (the rational $(1+x)^n$, an exact decimal $1 + nx \\pm 2(nx)^2$ for $|x| < 10^{-150}$, or libmpdec $\\exp(n\\ln(1+x))$ with a proven slack), never from `mpfr_compound_si`, which MPFR 4.2.2 rounds wrongly for $n < 0$ in the directed modes. Seed 20261118: 250,000 native cases per function (750,000) and 100,000 per function on each of Wasm, Wasm-GC and JavaScript (900,000); seed 20261202: 100,000 per function on native, Wasm, Wasm-GC and JavaScript (1,200,000); all on 2026-11-19 and all in agreement in value, cohort and flags. The 8,459 rows of `library/src/decimal/elementary_rcp_rows_wbtest.mbt` (`tools/generate_decimal_rcp_rows.py`) add the exact cases, the preferred exponents, the `Int32` minimum of `compound`, operands down to $10^{-1\\,999\\,997}$ and the range limits, on all four targets."
+msgstr ""
+
+#: manual/tools/verification.md:340
+msgid "*Decimal `exp`, `exp2` and `exp10` at the range limits* ([#363](https://github.com/Luna-Flow/floating/issues/363)): families `decimal-exp`, `decimal-exp2` and `decimal-exp10`, 100,000 native cases per function for seed 334 and for seed 20261120 (600,000) and 20,000 per function on each of Wasm, Wasm-GC and JavaScript for seed 334 (180,000), run on 2026-11-20, in agreement with MPFR in value, cohort and flags. The generator reaches the failing arguments only rarely (case `m334.exp2.30728` is one of them), so the boundaries are covered by deterministic rows: `library/src/decimal/exp_range_rows_wbtest.mbt` (`tools/generate_decimal_exp_range_rows.py`, Python `decimal` at 400 digits, a cross-check only) holds 8,305 rows for the context of the issue, decimal32, decimal64, decimal128 and a wide context, the five rounding directions, at results just inside and outside the range and at the thresholds of the decision; they also cover `expm1`, `exp2m1`, `exp10m1`, `sinh`, `cosh`, `pow`, `powr`, `pown`, `compound` and `rsqrt`, none of which failed before the change."
+msgstr ""
+
+#: manual/tools/verification.md:355
+msgid "*Decimal `asinPi`, `acosPi`, `atanPi` and `atan2Pi`* ([#236](https://github.com/Luna-Flow/floating/issues/236)): families `decimal-asinpi`, `decimal-acospi`, `decimal-atanpi` and `decimal-atan2pi`, certified by `mpfr_asinpi`, `mpfr_acospi`, `mpfr_atanpi` and `mpfr_atan2pi`. Seed 20261118: 100,000 native cases per function (400,000) and 20,000 per function on each of Wasm, Wasm-GC and JavaScript (240,000), 564 validated batches, run on 2026-11-19 with `just random-diff run --family decimal-asinpi --family decimal-acospi --family decimal-atanpi --family decimal-atan2pi --count 100000 --seed 20261118 --target native` and the same with `--count 20000 --target wasm --target wasm-gc --target js`, in agreement with MPFR in value, cohort and all eight flags. The 9,691 rows of `testdata/decimal/ieee/rows/pi_inverse.txt` (`tools/generate_decimal_pi_inverse_rows.py`) add the exact Niven values at the preferred exponent 0, the clusters next to $\\pm\\tfrac12$ and $\\pm 1$ in the five rounding directions on both sides, operands down to $10^{-1\\,999\\,996}$ and the range limits of decimal32/64/128. They run in the full gate and the nightly run on all four targets, and all of them run in the quick gate (see [Quick-gate table of the π-inverse rows](#quick-gate-table-of-the-π-inverse-rows))."
+msgstr ""
+
+#: manual/tools/verification.md:373
+msgid "*Binary elementary functions*: one finding in 1,000,000 native cases (and 300,000 on the other backends): `exp2` of exactly −2^30 returned +0 with no flags where the result 2^−1073741824 is an exact subnormal (13 cases, [#271](https://github.com/Luna-Flow/floating/issues/271)). It is fixed, and its rows are regression rows of `testdata/binary/random-regressions.txt`. After the fix two seeds (20261118 and 20261201) agree with MPFR in 1,000,000 native `elem` cases each. The random sample reaches the range limits rarely, so `tools/range_boundary_rows.py` generates the thresholds directly: for every precision from 2 to 300, six contexts (unbounded, the binary16, 32, 64 and 128 ranges, `e_min = -6`) and the thresholds log2(result) in {q − 1, q, e_min, e_max, e_max + 1}, the arguments of `exp`, `exp2`, `exp10`, `expm1`, `pow`, `pown` and `rootn` are placed on each threshold and at relative offsets of 2^−20 to 2^−64, rounding direction and tininess rule cycling (1,269,554 rows). That sweep found four more disagreements, all fixed with regression rows or tests: `pow` of an exact power of two below 2^e_min ([#272](https://github.com/Luna-Flow/floating/issues/272)), the underflow flag of `pown` under after-rounding tininess near the implementation limit ([#273](https://github.com/Luna-Flow/floating/issues/273)), `expm1` just past its overflow threshold ([#274](https://github.com/Luna-Flow/floating/issues/274)) and `pown` of a value between half and the whole smallest subnormal, rounded to the wrong neighbour ([#278](https://github.com/Luna-Flow/floating/issues/278)); after the fixes it agrees with MPFR in all 1,269,554 rows. A probe of the neighbouring `hypot` found that operands with an exponent beyond ±2^29 give 0 or infinity without flags ([#275](https://github.com/Luna-Flow/floating/issues/275), fixed): the random generator does not draw such operands and the sweep does not include that function."
+msgstr ""
+
+#: manual/tools/verification.md:401
+msgid "*`rSqrt`, `compound` and `powr`* (family `elem3` of the generator): 1,000,000 native cases and 100,000 on each of Wasm, JavaScript and Wasm-GC agree with MPFR 4.2.2, and so do 718,824 range-boundary rows (precisions 2 to 300, six contexts, both tininess rules; the thresholds of $1/\\sqrt{x}$, $(1 + x)^n$ for $n \\in \\{\\pm 3, \\pm 7, \\pm 100\\}$ and $x^y$ with $y$ placed on $\\log_2$ of each threshold). The comparison needed two corrections of the oracle, both documented in `testdata/binary/README.md`: `mpfr_compound_si` is wrong for a negative `n` in the directed modes and near the range limits (proved with exact rational arithmetic on all 2,017 boundary rows; the rows use the exact rational instead), and `mpfr_rec_sqrt(-0)` is +inf where the standard says -inf. The library had no disagreement in either case."
+msgstr ""
+
+#: manual/tools/verification.md:412
+msgid "*`asinPi`, `acosPi`, `atanPi` and `atan2Pi`* (family `elem4` of the generator): 1,000,000 native cases and 100,000 on each of Wasm, JavaScript and Wasm-GC agree with MPFR 4.2.2 (`mpfr_asinpi`, `mpfr_acospi`, `mpfr_atanpi`, `mpfr_atan2pi`), and so do 1,654,315 range-boundary rows (precisions 2 to 300, six contexts, both tininess rules): the underflow thresholds ($\\operatorname{asinPi}(x) \\approx x/\\pi$ at $x = \\pi 2^{k}$), the anchors $\\pm 1/2$ and $\\pm 1$ for $\\operatorname{atanPi}$ of a huge argument, $\\operatorname{acosPi}$ of a tiny one and $\\operatorname{atan2Pi}$ of an extreme ratio (leading-exponent difference $D$ from $\\pm(p + 4)$ to $\\pm(p + 12)$, around the point $|D| = p + 8$ where the library switches to the anchor rule), and arguments next to $\\pm 1$. 11,661 `atan2pi` rows with operands more than 100,000 binades apart are not oracle rows: `mpfr_atan2pi` of MPFR 4.2.2 slows down with the exponent difference (5 s at 2^(2*10^7)), so they are skipped and covered by `library/src/binary/pi_inverse_wbtest.mbt` against an independent model and against `atanpi` of an exact power of two. The library had no disagreement."
+msgstr ""
+
+#: manual/tools/verification.md:428
+msgid "*Decimal arithmetic*: `multiply`, `divide`, `squareroot`, `apply`, `tosci` and `toeng` agreed with libmpdec in all 6,000,000 native cases. `add`, `subtract` and `fma` disagreed in 83 of 3,000,000 (overflow reported when an operand rounds past Nmax: [#264](https://github.com/Luna-Flow/floating/issues/264)). The campaign's first run had 10 further disagreements whose operand was above Emax; decTest converts operands subject to the directives, so they are a property of the rows, not findings (the generator now keeps operands within Emax)."
+msgstr ""
+
+#: manual/tools/verification.md:436
+msgid "*Decimal `power`*: 100,000 native cases disagreed with libmpdec in at least 300 of them; four defects are filed: the sign of an overflowing result ([#265](https://github.com/Luna-Flow/floating/issues/265)), trailing zeros of inexact results ([#266](https://github.com/Luna-Flow/floating/issues/266)), a spurious Clamped ([#267](https://github.com/Luna-Flow/floating/issues/267)) and missing Subnormal and Underflow ([#268](https://github.com/Luna-Flow/floating/issues/268)). One more symptom (the exact result `power(0.05, -8) = 2.56E+10` raises Rounded) is not filed yet. `exp`, `ln` and `log10` agreed in all 300,000 native cases."
+msgstr ""
+
+#: manual/tools/verification.md:446
+msgid "**Known intentional differences, filtered where the rows are generated.** The numbers above exclude, and the test-data READMEs document, these cases: MPFR has no subnormals (emulated with `mpfr_subnormalize`; nearest-away rows that would be subnormal are drawn in nearest-even) and its range is one binade narrower than that of `Binary` at the extreme limits (the rows set MPFR's range to the row's own range, so those limits are compared); NaN payloads are not compared; the decimal elementary functions answer `Invalid_context` when |Emax| or |Emin| reaches 10^6 (the decNumber `DEC_MAX_MATH` limit the package adopts as a deliberate implementation limit, which decTest requires and GDA 1.70's Invalid context condition permits, but which the operation text does not state; opt-in `decimal_gda-*wide` families sample those contexts); libmpdec decides Subnormal and Underflow of `exp`, `ln`, `log10` and `power` after rounding where GDA 1.70 says before any rounding, so elementary rows keep Emin below 0; `apply` of a signaling NaN is not specified; `tosci` and `toeng` apply the context precision as decTest specifies."
+msgstr ""
+
+#: manual/tools/verification.md:460
+msgid "**An oracle defect.** `mpfr_sqrt` of MPFR 4.2.2 (Homebrew bottle, arm64) reports an exact result, or a result on the wrong side of the root, for some operands with an odd binary exponent whose precision is near the output precision (`tools/mpfr_sqrt_ternary_repro.c` is a standalone reproducer). The first run of 2,000,000 `sqrt` cases had 22 failing batches from it; the generator now checks each `sqrt` row with exact arithmetic and draws the case again when MPFR is wrong, and the final run of 2,000,000 `sqrt` cases agreed in all cases. This is a claim about the Homebrew build used here, not about every MPFR release."
+msgstr ""
+
+#: manual/tools/verification.md:469
+msgid "**Not covered.** Operations the oracles lack (`rem`, `roundToIntegral`, the integer conversions, `scaleB`/`logB`, decimal operations other than the thirteen families); NaN payload policy; nearest-away results in the subnormal range; decimal contexts with |Emax| or |Emin| of 10^6 or more for the elementary functions; precisions above 700 for the binary elementary functions; the LLVM backend; interval arithmetic. The campaign samples a finite space with fixed seeds: the counts are what was run, not a proof of absence."
+msgstr ""
+
+#: manual/tools/verification.md:477
+msgid "Incremental verification"
+msgstr ""
+
+#: manual/tools/verification.md:479
+msgid "A full `just gate binary` took about 19 minutes on 2026-11-21 on one development machine with 3 jobs, 17 of them the 534 TestFloat tasks. Incremental verification does not run a verification unit again when what it could depend on has not changed, and says so in the report. It is available for the binary gate (`just verify binary`, or `python3 tools/conformance.py run --backend binary --incremental`); the full gates stay, nightly and before a release, as the audit."
+msgstr ""
+
+#: manual/tools/verification.md:485
+msgid "What a unit is, and what \"reused\" means"
+msgstr ""
+
+#: manual/tools/verification.md:487
+msgid "A unit is one TestFloat task (operation, format, rounding, tininess) or one MPFR corpus file. A unit is **reused** when its key is in the ledger: the recorded result of the same unit, run on the commit the report names, is cited and the unit is not executed in this run. A reused unit is never counted as run: the report has separate lines for the units executed in this run, the sampled reruns and the reused units, and the `TOTAL` line says that it counts only what was executed."
+msgstr ""
+
+#: manual/tools/verification.md:493
+msgid "The key of a unit is the hash of:"
+msgstr ""
+
+#: manual/tools/verification.md:495
+msgid "part"
+msgstr ""
+
+#: manual/tools/verification.md:495
+msgid "what it is"
+msgstr ""
+
+#: manual/tools/verification.md:497
+msgid "frame"
+msgstr ""
+
+#: manual/tools/verification.md:497
+msgid "the fingerprint of the compiled code reachable from the entry of the frontend (`run` of the TestFloat or MPFR frontend), start-up code included, the dispatcher covered by its own text and the operation functions left out"
+msgstr ""
+
+#: manual/tools/verification.md:498
+msgid "arms"
+msgstr ""
+
+#: manual/tools/verification.md:498
+msgid "the fingerprints of the operation functions (`arm_add`, ...) that the process recorded at run time (the summary prints them as `arms`)"
+msgstr ""
+
+#: manual/tools/verification.md:499
+msgid "input"
+msgstr ""
+
+#: manual/tools/verification.md:499
+msgid "the sha256 of the data, or for TestFloat the sha256 of the generator binary with its arguments and seed"
+msgstr ""
+
+#: manual/tools/verification.md:500
+msgid "arguments"
+msgstr ""
+
+#: manual/tools/verification.md:500
+msgid "the arguments of the interpreter"
+msgstr ""
+
+#: manual/tools/verification.md:501
+msgid "toolchain"
+msgstr ""
+
+#: manual/tools/verification.md:501
+msgid "`moon`, `moonc`, the C compiler, the compile and link command lines that `moon` prints, the runtime sources, headers and objects, the native stub sources of the library and of the dependencies, and the environment variables the stubs read (`LUNA_FLOATING_PORTABLE`, `LUNA_FLOATING_LIMBS`)"
+msgstr ""
+
+#: manual/tools/verification.md:502
+msgid "verifier"
+msgstr ""
+
+#: manual/tools/verification.md:502
+msgid "the `tools/` modules the runner has imported, so a change to a judging tool reruns everything"
+msgstr ""
+
+#: manual/tools/verification.md:503
+msgid "normalisations"
+msgstr ""
+
+#: manual/tools/verification.md:503
+msgid "the set of normalisations of the fingerprint, and the version of the key"
+msgstr ""
+
+#: manual/tools/verification.md:505
+msgid "The fingerprint is taken from the C file that the native backend generates (about 18 MB, 6,300 definitions). It splits the file into definitions and hashes each one after four normalisations and nothing else: `#line` directives are deleted; names that are local to one definition are renamed by kind and order of appearance; names that carry a compiler counter (closures, records, string literals, generic instances) are renamed by where they are first referenced; and object-header layout indices are replaced by the layout entry they select. The last is the only one that rests on a fact about the runtime (the index is read only as a table position) and it is a flag of the tool (`layout=True`, `--no-layout` to compare). Whatever it cannot attribute to a definition goes into a residue that is part of every key. When in doubt a unit runs."
+msgstr ""
+
+#: manual/tools/verification.md:515
+msgid "The guards"
+msgstr ""
+
+#: manual/tools/verification.md:517
+msgid "Every run executes a random 2 % of the units it would reuse (at least one), prints the seed (`--sample-seed` fixes it) and compares the result with the ledger. A difference is a defect of the system, not a verification failure: the exit status is 70 and the line stops."
+msgstr ""
+
+#: manual/tools/verification.md:520
+msgid "The key is bound to the executable that runs: `build_backend` writes `<exe>.build.json` with the hashes of the executable and of the C file; any mismatch, or a key that cannot be formed (an entry that is not in the build, a parse error), prints `incremental disabled: <reason>`, runs every unit and records nothing."
+msgstr ""
+
+#: manual/tools/verification.md:524
+msgid "A unit is recorded only when it passed. The process says which frontend ran, and a mismatch with the unit is a defect."
+msgstr ""
+
+#: manual/tools/verification.md:526
+msgid "The system has its own mutation test (`python3 tools/verify_mutation.py`): edits to the kernel, to `binary` arithmetic and elementary functions, to `interval`, to both decimal packages, to the TestFloat frontend and to an initialiser. For every edit that a vector or corpus can see, the whole selection is also run on the mutated build, and a unit that fails there must not have been reused (the check that shares no code with the keys); comment-only and formatting-only edits must change no key. `python3 tools/verify_mutation.py --stages` does the same for the whole-stage units of the `decimal` and `decimal_gda` gates, on keys: an edit or a comment in a package a stage reaches, an edited corpus row and a comment in the oracle program must change the key of exactly the stages that read them, an edit outside every stage must change none, and the edited oracle row must make the stage fail."
+msgstr ""
+
+#: manual/tools/verification.md:533
+msgid "The ledger"
+msgstr ""
+
+#: manual/tools/verification.md:535
+msgid "`.tmp/verification-ledger/ledger.jsonl` of the main checkout, shared by all worktrees on the machine (`--ledger` or `LUNA_VERIFICATION_LEDGER` chooses another). It is append-only and not committed; a record holds the key, its components (frame, input, toolchain, verifier, arm fingerprints), the result, the commit, the date, the host and the path of the log. A result recorded from a dirty tree is as valid as any: the key is of the code that was built, the commit is information only (shown as `+dirty`), so the ledger is never cleaned by commit."
+msgstr ""
+
+#: manual/tools/verification.md:542
+msgid "What a change costs"
+msgstr ""
+
+#: manual/tools/verification.md:544
+msgid "Measured by replaying the keys over 30 consecutive commits of `main` (2026-11-21, 62ac93e0 to 95fae256, one build per commit, `tools/verify_replay.py`), by the cause of the change:"
+msgstr ""
+
+#: manual/tools/verification.md:547
+msgid "kind of change"
+msgstr ""
+
+#: manual/tools/verification.md:547
+msgid "commits"
+msgstr ""
+
+#: manual/tools/verification.md:547
+msgid "units that would run (of 538)"
+msgstr ""
+
+#: manual/tools/verification.md:549
+msgid "no key changes (documentation, tests, code no unit reaches)"
+msgstr ""
+
+#: manual/tools/verification.md:550
+msgid "only the MPFR frontend changes"
+msgstr ""
+
+#: manual/tools/verification.md:550
+msgid "4 (the MPFR files, under a second)"
+msgstr ""
+
+#: manual/tools/verification.md:551
+msgid "code that every TestFloat task reaches changes"
+msgstr ""
+
+#: manual/tools/verification.md:551
+#: manual/tools/verification.md:552
+msgid "538 (the whole stage)"
+msgstr ""
+
+#: manual/tools/verification.md:552
+msgid "the start-up code changes (the initialisers of top-level values)"
+msgstr ""
+
+#: manual/tools/verification.md:554
+msgid "The start-up code is part of every key, so one changed initialiser reruns every unit; in this window that happened once. Few commits rerun the whole stage, because most changes are in code that no TestFloat task reaches."
+msgstr ""
+
+#: manual/tools/verification.md:558
+msgid "The kernel stages"
+msgstr ""
+
+#: manual/tools/verification.md:560
+msgid "The seven kernel stages of the binary gate (the product routes and the oracles under three states of the limb tier, and the oracle tables) took about 220 s and always ran in full. The package under test, `library/src/internal/binary_kernel`, is a leaf of the module: it imports only `moonbitlang/core/...`, so nothing else of the repository is compiled into its test executable. Each stage under each state is therefore a unit of its own, keyed by the content of the package's files (sources, tests, row tables, the native stub, `moon.pkg`) and of the module files, the command line (which holds the state), the `moon test` wrapper, the build commands that `moon test --dry-run` prints, the toolchain, the variables of the environment that `moon` and the stubs read, the verifier and, for the oracle tables, `tools/kernel_oracle.py` and the Python version. The key is of file content, which is coarser than code: a comment-only edit of the package reruns all seven. The program checks the two assumptions behind it: the package imports only `moonbitlang/core/...` (otherwise no kernel unit is reused) and `tools/kernel_oracle.py` imports only the standard library (otherwise that unit runs)."
+msgstr ""
+
+#: manual/tools/verification.md:573
+msgid "A reused kernel stage is printed as `REUSED` with the commit it ran on and is not executed. A stage that ran is recorded when it passes and when its files are still those of the key (a stage runs for minutes: an edit meanwhile is reported as \"passed but not recorded\"). Each reusable stage is rerun with probability 2 %, drawn per stage (the \"at least one\" rule of the TestFloat units would rerun a stage on every run with only seven units); the seed is printed, and a sampled stage that fails although its key is recorded as passing is a defect of the system (status 70). `just verify binary` runs the stages this way; `--full-kernel` runs them in full."
+msgstr ""
+
+#: manual/tools/verification.md:581
+msgid "The stages of the interval, GDA and decimal gates"
+msgstr ""
+
+#: manual/tools/verification.md:583
+msgid "`just verify interval`, `just verify decimal_gda` and `just verify decimal` run five whole stages as units, with the same ledger, `REUSED` lines, 2 % sampling and exit status 70 as the kernel stages. Two are `moon test` stages (the reverse trigonometric reference tests of `interval`, and the package tests of `decimal_gda`): the key is the content of the packages and of everything they import inside the two modules, read from `moon.pkg`, with the module files, the command, the build commands of `moon test --dry-run`, the toolchain and the verifier. A package whose closure imports the file system, the environment or async is not keyed, because a test that cannot import them cannot read a data file at run time; and a `moon test` run that selects no test, or a package that is not found, fails instead of passing. The other two are Python stages (the oracle checks of the interval gate, about two minutes, and the table of the decimal kernel oracle of the `decimal` gate, which recomputes the committed rows of `library/src/internal/decimal_kernel` from CPython integers and compares them): its key is a declared set of files and directories written in `tools/stage_units.py`, chosen from an audit of one run and rounded up to whole directories, with the `sys.version` of the interpreter of the stage command (asked of that interpreter, not taken from the verifier) and the directory of the audit hook, which is an input of every unit. What a run happened to open is not a key, so every real run of the stage executes under an audit hook: the process of the stage reports what it opens and lists, and a read of anything below the repository outside the declared set fails the stage with exit status 70 and the path: the declaration cannot go stale silently. A path with a `.git` or `__pycache__` part is left out of the key of a declared directory, so a read of one is undeclared too, unless the unit declares that very file. Every such run also gets an empty directory of its own as the cache of compiled modules (`PYTHONPYCACHEPREFIX`), so that a compiled module of the tree, stale or made by hand, cannot run in place of a source file that the key covers."
+msgstr ""
+
+#: manual/tools/verification.md:604
+msgid "A pass of a Python stage is recorded only when the log of the hook shows that the audit saw the whole run. The log must hold exactly one start line, the one of the stage's own process, and no launch event: nothing that starts or replaces a process (`subprocess.Popen`, `os.posix_spawn`, `os.exec*`, `os.spawn*`, `os.system`, `os.fork`, `os.forkpty`, `pty.spawn`, `os.startfile`, `webbrowser.open`) and no `ctypes` event. A Python process started with `-I`, `-E` or `-S` writes no start line; a second start line without a launch event is another Python process, for example a `multiprocessing` child. A stage that starts children through one of these events is therefore never recorded, whatever the children read; if a later unit needs children, that is a design of its own. Besides, the start line has the version of the key, the stage read no compiled module from the tree, and it read or listed nothing outside the repository except the standard library of the interpreter (not its site-packages), the directories that are entries of the interpreter's own `sys.path` at start-up (the import system looking for a module; opening a file below one of them is still an outside read), the cache directory of the run, and what the run created before reading it (a file that did not exist and that an open with `O_CREAT` creates, whatever the mode, as `tempfile` does; a directory that `os.mkdir` creates, and everything below it). A file that existed is not the run's own, with any mode. A read or a listing outside the repository that the key does not cover (a cache file, a toolchain file, a shared library, an installed package, a directory of another tool) does not fail the stage; the stage passes, `verify` says why it was not recorded, and the stage runs again next time. A stage that imports an installed package is therefore never recorded."
+msgstr ""
+
+#: manual/tools/verification.md:623
+msgid "The audit is a check against an honest mistake, not a sandbox. It finds an input that the author of a stage forgot to declare, through the events that CPython reports. A stage written to deceive it, for example by starting a process through a private or foreign-function interface that raises no launch event (`_posixsubprocess.fork_exec`, `ctypes`), is outside what it claims. One such route is not a deception but a configuration: `multiprocessing` with the `spawn` method after `set_executable` of a program that is not Python starts the child through `_posixsubprocess.fork_exec`, raises no launch event and writes no second start line, so that run is recorded although a child ran. The stage scripts are code of the repository and are reviewed as such, and the 2 % reruns of the verifier exist for what a key misses. A `ctypes` event, which is a call into a foreign library, is still refused."
+msgstr ""
+
+#: manual/tools/verification.md:633
+msgid "What the audit still cannot see: `os.stat`, `os.path.exists`, `os.path.isfile`, `os.path.getsize`, `os.path.getmtime`, `os.access` and `os.readlink` raise no audit event, so a stage whose result depends on whether a file exists, how large or how old it is, or where a link points, without opening it, is not seen (only a directory that the key lists as a whole covers a new file in it); a stage whose result depends only on whether an installed package exists is not seen either, because the import system's own listing of the package directories is not counted; environment variables, the clock, random numbers and sockets are not files and the hook does not log them; and a process started through an interface that raises no launch event is not seen. The oracle checks of the interval gate need the ITF1788 corpus, which the continuous-integration runner does not have, so the real unit is not run there; two tests that run on every interpreter show that a stage that reads only declared files, and a stage that imports only standard-library modules, are recorded."
+msgstr ""
+
+#: manual/tools/verification.md:645
+msgid "The fifth is the interval corpus run (the IEEE 1788 stage): a Python runner that builds `tooling/src/cli` and runs the executable on the corpus files, so no audit hook can see what it reads. Its key is the content of the packages that the executable imports inside the two modules, the module files, the build commands of `moon --dry-run` for the executable, the wrapper, the content of `testdata/interval/`, the content of every file of `tools/` that the runner can import (read from the syntax tree; a dynamic or relative import disables the unit), the interpreter's version, the toolchain, the verifier and the environment. A pass needs exit status 0 and exactly one `PASS  TOTAL  n/n passed` line with n above zero. The key is of source files, not of compiled code, so any edit of those packages reruns the stage; the stage is mostly the build of the executable (the 22,892 cases run in under a second), which is what a reuse skips. In a fresh worktree the first recorded key may never be formed again: the toolchain digest counts the stub files under `.mooncakes`, which exist only after the dependency stage ran. The cost is one false rerun, never a false reuse."
+msgstr ""
+
+#: manual/tools/verification.md:658
+msgid "The stages that stay full are listed by `verify`: the differential stage of the interval gate (it builds a C oracle against the host's MPFR and GMP), and the three short stages of the GDA gate (the frontend tests and the two decTest corpora, about seven seconds)."
+msgstr ""
+
+#: manual/tools/verification.md:662
+msgid "The native tests of the quick gate"
+msgstr ""
+
+#: manual/tools/verification.md:664
+msgid "`tools/native_units.py` runs `moon test --target native` of the packages as units (the six heavy packages one each, the rest in one unit). The key of a unit hashes every file of the packages of the unit itself, and of the packages it only imports every file except the test files: `_wbtest.mbt`, `_test.mbt` and `.mbt.md`. Moon compiles those into the test executables of their own package, never into a package that imports it, so an edit of a test file of `interval` reruns the `interval` unit and not `decimal` or `decimal_gda`. The program checks the naming against moon's own dry run: a build of a package that is not a test build and names a test file turns the rule off, and the key says which rule was used. Replayed over 30 consecutive commits of `main` (2026-11-25, 139e339b to 526b2a3e), the rule reduced the units that would run from 61 to 27 and the release run time of the blocks they hold from 777 s to 417 s. A key per test block was measured and rejected: only release builds write C that can be fingerprinted, every block of the heavy packages reaches a shared mutable cache, and reading the C of the packages above a changed one cost more than the reuse saved."
+msgstr ""
+
+#: manual/tools/verification.md:677
+msgid "What it does not cover"
+msgstr ""
+
+#: manual/tools/verification.md:679
+msgid "The decimal gate (`just gate decimal` runs generated `moon test` fixtures on native, Wasm, Wasm-GC and JavaScript), the elementary gate, the other `moon test` stages (units per test block), the other targets, and the full stages listed above are outside this version."
+msgstr ""
+
+#: manual/tools/verification.md:683
+msgid "Reproducibility"
+msgstr ""
+
+#: manual/tools/verification.md:685
+msgid "External artifacts are pinned by revision and SHA-256 in each corpus manifest (`testdata/*/corpora.json`). Builds use backend-named outputs and isolated target directories so that parallel jobs do not overwrite each other. Shards select deterministic case indices, and merged summaries keep exact totals and failed IDs. Large generated fixtures are split across files (the IEEE decimal public-API fixture is written 400 tests per file) so that every toolchain compiles them."
+msgstr ""
+
+#: manual/tools/verification.md:693
+msgid "The MoonBit frontends parse and execute numeric rows. Python orchestrates downloads, task planning, subprocesses, target selection and aggregation. An optional oracle is never silently replaced by a weaker one; a missing requirement is reported explicitly."
+msgstr ""
+
+#: manual/tools/verification.md:698
+msgid "Performance evidence is separate from semantic conformance. Benchmark manifests pin the baseline source, dependencies, toolchain, target, schedule, sample count and dispersion limits, and a performance threshold never changes correctness. See [performance audit](../performance_audit.md) and the per-package performance pages."
+msgstr ""
+
+#: manual/tools/verification.md:704
+msgid "Failure triage"
+msgstr ""
+
+#: manual/tools/verification.md:706
+msgid "Re-run the failing backend with the smallest case, ID filter, phase or shard that reproduces it."
+msgstr ""
+
+#: manual/tools/verification.md:708
+msgid "Distinguish parse diagnostics, unsupported cases, legacy classifications, executable mismatches and infrastructure failures."
+msgstr ""
+
+#: manual/tools/verification.md:710
+msgid "Record the expected value, actual value, flags, context, target, corpus revision and command."
+msgstr ""
+
+#: manual/tools/verification.md:712
+msgid "Run the matching white-box package test to decide whether the defect is in parsing, arithmetic, interchange or aggregation."
+msgstr ""
+
+#: manual/tools/verification.md:714
+msgid "After a fix, run the focused case, the committed smoke fixture, the backend gate, and finally `just pr` or `just ci`."
+msgstr ""
+
+#: manual/tools/verification.md:717
+msgid "Do not weaken strict support, discard flags, or change the denominator to make a failing gate pass."
+msgstr ""
+
+#: manual/tools/verification.md:720
+msgid "Release gate"
+msgstr ""
+
+#: manual/tools/verification.md:722
+msgid "Before publishing:"
+msgstr ""
+
+#: manual/tools/verification.md:724
+msgid "align `library/moon.mod`, `library/README.md`, the manual and `library/CHANGELOG.md`;"
+msgstr ""
+
+#: manual/tools/verification.md:725
+msgid "run `just docs`, `lunadoc check`, and inspect generated interface differences;"
+msgstr ""
+
+#: manual/tools/verification.md:727
+msgid "run `just pr` while iterating;"
+msgstr ""
+
+#: manual/tools/verification.md:728
+msgid "run `just ci` on the release candidate;"
+msgstr ""
+
+#: manual/tools/verification.md:729
+msgid "publish through the repository's `publish.yml` GitHub Actions workflow."
+msgstr ""
+
+#: manual/tools/verification.md:731
+msgid "Local `moon publish` is not the Luna-Flow release path, because the organization's credentials are supplied by the workflow."
 msgstr ""
 
 #: manual/tutorial/binary.md:1
@@ -31723,1317 +33056,4 @@ msgstr ""
 
 #: manual/tutorial/interval_checked.md:257
 msgid "[`semantic` tutorial](../tools/tutorial/semantic.md): check an enclosure against an exact reference value."
-msgstr ""
-
-#: manual/verification.md:1
-msgid "Verification"
-msgstr ""
-
-#: manual/verification.md:3
-msgid "The repository separates fast development checks from finite, reproducible conformance claims. Passing a corpus proves only the declared formats, operations, rounding modes, targets and fixture revisions. This guide lists the gates, what each published claim covers, and how to reproduce and triage a result."
-msgstr ""
-
-#: manual/verification.md:9
-msgid "Verification layers"
-msgstr ""
-
-#: manual/verification.md:11
-msgid "Command"
-msgstr ""
-
-#: manual/verification.md:13
-msgid "Documentation"
-msgstr ""
-
-#: manual/verification.md:13
-msgid "`tools/doc_quality.py` (page coverage, API snapshots, links and anchors, version and GDA claims, package `README.mbt.md` files), then `tools/check_doc_examples.py` (every runnable example of the manual), then the `tooling/src/doc_examples` tests"
-msgstr ""
-
-#: manual/verification.md:14
-msgid "the MoonBit formatter"
-msgstr ""
-
-#: manual/verification.md:15
-msgid "Pull request"
-msgstr ""
-
-#: manual/verification.md:15
-msgid "format check, docs, native check and tests with `--deny-warn`, Python tool tests, and the four committed smoke corpora"
-msgstr ""
-
-#: manual/verification.md:16
-msgid "IEEE decimal"
-msgstr ""
-
-#: manual/verification.md:16
-msgid "committed decimal32/64/128 DPD and BID vectors on native, Wasm, Wasm-GC and JavaScript, and the full 9,691-row π-inverse table, read at run time by the release-built conformance CLI on each target"
-msgstr ""
-
-#: manual/verification.md:17
-msgid "GDA decimal"
-msgstr ""
-
-#: manual/verification.md:17
-msgid "package and frontend tests, then the pinned `official` and `official0` `.decTest` corpora"
-msgstr ""
-
-#: manual/verification.md:18
-msgid "Binary"
-msgstr ""
-
-#: manual/verification.md:18
-msgid "the pinned TestFloat level-1 matrix and the MPFR witnesses"
-msgstr ""
-
-#: manual/verification.md:19
-msgid "Binary, incremental"
-msgstr ""
-
-#: manual/verification.md:19
-msgid "the same gate with the TestFloat tasks and MPFR files whose code, input and toolchain are unchanged reused from the ledger (see Incremental verification)"
-msgstr ""
-
-#: manual/verification.md:20
-msgid "Interval"
-msgstr ""
-
-#: manual/verification.md:20
-msgid "every strict ITF1788 phase"
-msgstr ""
-
-#: manual/verification.md:21
-msgid "Random differential"
-msgstr ""
-
-#: manual/verification.md:21
-msgid "seeded random cases against MPFR (binary and IEEE `decimal`) and libmpdec (`decimal_gda`), recorded through mare_mark; `just random-diff smoke` runs the committed sample in `just pr`"
-msgstr ""
-
-#: manual/verification.md:22
-msgid "Complete"
-msgstr ""
-
-#: manual/verification.md:22
-msgid "format, docs, `--deny-warn` checks and tests on all four targets, generated interfaces, and every conformance gate"
-msgstr ""
-
-#: manual/verification.md:24
-msgid "Run the narrowest relevant check first, then broaden before a release. Translation catalogs are checked separately by `lunadoc check`, which the `Docs` workflow runs on every change under `doc/`."
-msgstr ""
-
-#: manual/verification.md:28
-msgid "Continuous integration"
-msgstr ""
-
-#: manual/verification.md:30
-msgid "`ci.yml` runs `just pr` on every pull request and every push to `main`. It restores the newest verification ledger first and only a push to `main` saves one: GitHub scopes a cache to the ref that created it, so what a pull-request run would save can be restored by neither `main` nor another pull request. The native tests of the pull-request gate run as incremental units (`tools/native_units.py`)."
-msgstr ""
-
-#: manual/verification.md:35
-msgid "`nightly.yml` runs `just gate` for `quick`, `decimal`, `decimal_gda`, `binary` and `interval` as parallel jobs every night and on demand. It caches the SHA-256-pinned upstream corpora by manifest hash (the hashes are still verified after download) and uploads each `summary.json` as an artifact, so the published results are reproduced outside maintainers' machines. It runs the gates with `--no-reuse` and restores no ledger. It also runs the unit tests of the whole workspace on `native`, without reuse (the audit of the native units of the pull-request gate), `js`, `wasm` and `wasm-gc` (the pull-request gate tests native and only type-checks these; `QUICK_TEST_TARGETS` in `tools/run_ci.py` is the one line that adds a target to it), and, on an arm64 macOS runner, the tests of `internal/binary_kernel` and `binary` on native with the row primitives portable (`LUNA_FLOATING_PORTABLE=1`), forced to the C tier (`LUNA_FLOATING_LIMBS=c`) and in the default state; `tools/check_limbs_tier.py` fails the job when the runner is not arm64, a state reports another tier than expected, or the switch did not take (`override=1` in the portable and C states, `override=0` in the default state). The Linux runner is x86-64, so nothing else executes the arm64 code. `wasm-gc` runs the whole workspace except what needs `moonbitlang/async`, which has no wasm-gc runtime (its module initialiser is rejected by the runtime at validation); the workflow states the reason next to the job."
-msgstr ""
-
-#: manual/verification.md:56
-msgid "`docs.yml` runs the organization's `lunadoc check` workflow."
-msgstr ""
-
-#: manual/verification.md:57
-msgid "`publish.yml` builds, runs the documentation gate, the format check, an all-target `--deny-warn` check and the tests, then publishes to mooncakes."
-msgstr ""
-
-#: manual/verification.md:60
-msgid "Quick-gate table of the π-inverse rows"
-msgstr ""
-
-#: manual/verification.md:62
-msgid "The rows of `asinpi`, `acospi`, `atanpi` and `atan2pi` are the largest table of the repository. The quick gate (`just pr`, the native test stage of CI) compiles all 9,691 of them into `library/src/decimal/elementary_pi_inverse_rows_wbtest.mbt` (1.1 MB of source), and the same rows are data (`testdata/decimal/ieee/rows/pi_inverse.txt`, `mpfr-decimal-random-v2` rows, see `tooling/src/frontend/mpfr_expr`) that `just gate decimal` and the nightly run feed to the release-built conformance CLI on native, Wasm, Wasm-GC and JavaScript. Both compare value, cohort (`total_order_compare`) and all flags exactly."
-msgstr ""
-
-#: manual/verification.md:71
-msgid "This was not always so. While about 50 `atan2pi` rows with an operand of `1E-1999996` cost 90 % of a 466 s debug run, the quick gate compiled only a deterministic sample. After the `atan2pi` path for tiny operands was fixed the full table of 19,134 rows (the table before the 0.12 context restriction, 2.2 MB of source) ran in 2.4 s of a debug native build (4,416 sampled rows: 0.5 s) and added about 1.4 s to the build, under the 5 s the quick gate allows it, so the sample was dropped. The mechanism stays in the generator (`tools/generate_decimal_pi_inverse_rows.py`) as an option: `--sample-step N` compiles every row that is not the rounding of an MPFR enclosure (the exact Niven values and the other cases decided by exact rational arithmetic) and, of the MPFR rows stratified by (operation, rounding mode), one row in N, taken equidistantly in generation order (a stratum shorter than N keeps its middle row). The data file is always the full table."
-msgstr ""
-
-#: manual/verification.md:84
-msgid "Exact rows"
-msgstr ""
-
-#: manual/verification.md:84
-msgid "MPFR rows"
-msgstr ""
-
-#: manual/verification.md:84
-#: manual/verification.md:90
-msgid "Total"
-msgstr ""
-
-#: manual/verification.md:92
-msgid "`python3 tools/generate_decimal_pi_inverse_rows.py --check` fails if either table is stale or if the compiled table is not a subset of the full table, and `--strata` prints the counts of every stratum. Go back to a sample (start with `--sample-step 8` and set `SAMPLE_STEP` in the generator) when the debug native run of the `pi inverse generated rows` test exceeds about 5 s again: measure it with `python3 tools/native_test_timing.py --package library/src/decimal`, not by assumption."
-msgstr ""
-
-#: manual/verification.md:99
-msgid "Shared conformance runner"
-msgstr ""
-
-#: manual/verification.md:101
-msgid "All suites use one dispatcher:"
-msgstr ""
-
-#: manual/verification.md:108
-msgid "`decimal` is the independent IEEE decimal corpus; `decimal_gda` is the GDA `.decTest` corpus; `binary` combines TestFloat and MPFR sources; `interval` uses ITF1788."
-msgstr ""
-
-#: manual/verification.md:112
-msgid "`smoke` runs committed fixtures without downloading anything. `plan` prints the deterministic task list. `fetch` verifies pinned provenance before installing ignored data below `.tmp/`. `run` executes the chosen suite. Backend-specific filters, phases, targets, strict mode, sharding and JSON output are documented in `testdata/binary/README.md`, `testdata/decimal/README.md` (IEEE `decimal`), `testdata/decimal_gda/README.md` and `testdata/interval/README.md`."
-msgstr ""
-
-#: manual/verification.md:119
-msgid "Published claims"
-msgstr ""
-
-#: manual/verification.md:121
-msgid "**GDA.** All 64,986 legal executable scalar rows of the 144-file `official` corpus pass, and all 16,124 legal rows of `official0`. The 141 `#` placeholder or non-scalar rows are diagnostic exclusions, not unsupported legal behaviour."
-msgstr ""
-
-#: manual/verification.md:125
-msgid "**Binary.** The TestFloat level-1 matrix (seed 1) has 254,280,504 vectors in 534 tasks over binary16/32/64/128: 7,461,360 for add, subtract, multiply, divide and square root, 52,632 for the format conversions (each of the four formats to each of the other three, 66 tasks), and 246,766,512 for the IEEE operations mulAdd (245,329,920 of them), rem, roundToInt, the conversions to 32- and 64-bit signed and unsigned integers, and the comparisons eq, le, lt, eq_signaling, le_quiet and lt_quiet. It runs five rounding directions where the operation uses one, both tininess modes for the arithmetic operations, mulAdd and the narrowing format conversions, and both exact and inexact variants for roundToInt and the conversions. Invalid integer conversions are compared by flags only, because SoftFloat returns platform-specific sentinel values where the API returns `None`. The gate judges the operation, not the operation followed by a rounding of the harness: the result is packed into the bit fields of its format by the front end itself and a result that is not a number of the format fails the vector; the flags compared are the operation's own. The MPFR part adds the 1,055 executable rows of the pinned square-root data, 1,740 hash-pinned witnesses covering 29 elementary operations at binary32/64/128 precision under the five `BinaryRoundingMode` values, and the decimal character conversions of IEEE 754-2019 5.12: 3,699 `mpfr_strtofr` witnesses (decimal text to binary at 11 to 200 bits, including exact halfway points and the exponent limits) and 2,688 `mpfr_get_str` witnesses (fixed digit counts, exact ties and the shortest round-trip digit count)."
-msgstr ""
-
-#: manual/verification.md:147
-msgid "**IEEE decimal.** Committed decimal32/64/128 DPD and BID fixtures cover encoding, special values, flags, core arithmetic and all 1,024 DPD declets on native, Wasm, Wasm-GC and JavaScript; LLVM is outside this gate. A committed elementary oracle adds 3,060 rows computed from 768-bit MPFR enclosures under the five IEEE decimal rounding-direction attributes."
-msgstr ""
-
-#: manual/verification.md:152
-msgid "**Interval.** The strict ITF1788 phases pass 6,632/6,632 selected cases: sets, relations, numeric observations, cancellation, arithmetic, elementary-core, exponentials and logarithms, general power, trigonometric, hyperbolic, inverse trigonometric, `atan2`, FMA, integer power, extrema, the integer functions, reverse multiplication and the algebraic and trigonometric reverse functions, `powRev1` and `powRev2`. `atan2Rev1` and `atan2Rev2` have no ITF1788 cases; the gate runs 16,260 generated cases of ours (`testdata/interval/generated`, written and validated by `tools/itl_atan2_reverse_oracle.py`) as the separate `atan2-reverse` phase."
-msgstr ""
-
-#: manual/verification.md:159
-msgid "The committed smoke fixtures that `just pr` runs are subsets of these: the binary smoke, for example, has 8,514 rows (288 TestFloat vectors, 3 square-root witnesses, 96 integer-power witnesses, 1,740 elementary witnesses, 3,699 `strtofr` witnesses and 2,688 decimal output witnesses). These counts are read from the manifests (`testdata/binary/corpora.json` and `testdata/binary/smoke/manifest.json`) by `tools/check_manual_counts.py`, which runs with the unit tests of `just pr` and fails when a page and a manifest disagree."
-msgstr ""
-
-#: manual/verification.md:168
-msgid "These are finite claims. They do not imply every IEEE 754 or IEEE 1788 operation, arbitrary resource sizes, every NaN payload policy, or future corpus revisions. The per-package [binary](./conformance/binary.md), [IEEE decimal](./conformance/decimal.md), [GDA](./conformance/decimal_gda.md) and [interval](./conformance/interval.md) conformance pages state the exact matrix and its exclusions."
-msgstr ""
-
-#: manual/verification.md:175
-msgid "External performance baseline"
-msgstr ""
-
-#: manual/verification.md:177
-msgid "`just bench external run` times `floating` against MPFR and libmpdec on the same operands and records the ratios; every `floating` result is first compared with the result of the reference library for the same operand. The method, machine and results are on the [external baseline page](./performance/bench/external.md). It is evidence about speed, not a conformance gate, and is not part of `just pr`."
-msgstr ""
-
-#: manual/verification.md:183
-msgid "Interval differential stage against MPFR"
-msgstr ""
-
-#: manual/verification.md:185
-msgid "`python3 tools/interval_diff.py run` checks `Interval` against MPFR with no timing. A seeded generator writes rows of operand intervals for `add`, `sub`, `mul`, `div`, `sqr`, `sqrt`, `fma`, `exp` and `ln`; `tools/interval_mpfr_oracle.c` computes the tightest result of every row with MPFR directly (one directed rounding per bound, in the exponent range and with the gradual underflow of `binary`, defined once in `tools/mpfr_ours.h`); the test of `tooling/src/differential/interval_mpfr` runs the rows on `Interval` and compares both bounds as canonical text. IEEE 1788-2015 12.10.2 makes the first seven operations tightest, so the bounds must be equal; `exp` and `ln` are only required to be valid, so their result must enclose the tightest one and must not be wider than 1,024 units of the last place (the standard says \"should be accurate\"), with `exp` rows at the overflow and underflow thresholds and `ln` rows at the ends of the range. The classes of operands are ordinary values, results one unit from the overflow threshold on both sides, results and operands in the subnormal band, operands whose exponents differ by far more than the precision, operands with fewer bits than the precision, bounds with more bits than the precision (the interval rounds them outward), and intervals with a zero bound. A class that does not reach its band is an error of the generator, decided from the oracle's own flags. The stage is part of `just gate interval`. An oracle in Python integers, which shares nothing with MPFR, decides every arithmetic row with nothing but CPython and is the required one; MPFR decides all rows, `exp` and `ln` included, when its headers are found, and the two must agree on every arithmetic row. The report says which oracles ran and how many rows each decided, and on a machine without MPFR it lists the rows only MPFR decides as not checked. For `exp` and `ln` it also reports the excess over the tightest bound in units of the last place. A row that differs from MPFR today is listed with its issue in `tools/interval_diff_known.txt`; a new difference, or a listed row that agrees again, fails the run."
-msgstr ""
-
-#: manual/verification.md:213
-msgid "Randomized differential testing"
-msgstr ""
-
-#: manual/verification.md:215
-msgid "The fixed corpora above check rows someone chose. The randomized campaign (`just random-diff`, [tutorial](tools/tutorial/differential.md), [design](tools/design/differential.md)) generates seeded cases and compares the library with two independent implementations: GNU MPFR 4.2.2 (GMP 6.3.0) for `binary` and libmpdec 4.0.0 (Python 3.13 `decimal`) for `decimal_gda` (the IEEE `decimal` package is checked against MPFR, below). Both are oracles, not specifications: every disagreement was read against IEEE 754-2019 or the General Decimal Arithmetic 1.70 text before it was called a bug."
-msgstr ""
-
-#: manual/verification.md:224
-msgid "**What is varied.** Binary: output precisions 2 to 10,000 (a mix of small, format-sized, log-uniform and large), operand widths independent of the output precision, all five MPFR directions plus the nearest-away wrapper, unbounded contexts and bounded ones (binary16/32/64/128 ranges and random ranges) with both tininess rules, operand exponents at the overflow threshold, the smallest normal number and in the subnormal range, exact halfway and near-halfway results (precision one bit below the exact result), cancellation, alignment gaps around the precision, zeros, infinities and NaNs, decimal text in both directions (`strtofr` with exact halfway literals, `getstr` with 1 to 1,200 digits, the shortest round-trip form) and 28 elementary functions (including `pow`, `pown`, `rootn`, `hypot` and `atan2`). Decimal: decimal32/64/128 contexts and random GDA contexts (precision up to 5,000, Emax up to 999,999,999, all eight rounding modes, clamp on and off), the same structured operands, string conversion (`apply`, `tosci`, `toeng`) and `exp`, `ln`, `log10`, `power`. Every value and every flag (inexact, overflow, underflow, invalid, division by zero; the GDA conditions for decimal) is compared."
-msgstr ""
-
-#: manual/verification.md:242
-msgid "**Reproducibility.** Case `I` of family `F` under seed `S` is a pure function of `(S, F, I)`; the seed of every run below is 20261118. Each run is recorded as mare_mark JSONL (validations per batch of 1,000 cases, delta-debugged failures, replay commands) and summarized in `summary.json` next to it. The record of a backend stays in `.tmp/random-diff/<run>/records-<backend>.jsonl`."
-msgstr ""
-
-#: manual/verification.md:248
-msgid "**Cases run, per operation and backend.** Native: 26,900,000 cases (28,900,000 executed, counting 2,000,000 `sqrt` cases made before the MPFR defect filter); Wasm, JavaScript and Wasm-GC: 2,730,000 each. Wasm-GC has no mare_mark runtime (the runner needs `moonbitlang/async`), so it ran the same corpora through the synchronous `floating-conformance` runner without the JSONL record. The three other backends ran the first 200,000 (binary) or 100,000 (`decimal_gda`) cases of each family of the native run, so their failing batches can be compared with it: Wasm and JavaScript fail on exactly the same batches as native within that range."
-msgstr ""
-
-#: manual/verification.md:258
-msgid "**MPFR (binary)**"
-msgstr ""
-
-#: manual/verification.md:299
-#: manual/verification.md:318
-msgid "**total**"
-msgstr ""
-
-#: manual/verification.md:301
-msgid "**libmpdec (`decimal_gda`)**"
-msgstr ""
-
-#: manual/verification.md:320
-msgid "(`sqrt` on native: the table counts the 2,000,000 cases of the final run; the first run of 2,000,000 `sqrt` cases, made before the MPFR defect filter, is not counted: 2,000,000.)"
-msgstr ""
-
-#: manual/verification.md:322
-msgid "**Names.** The family prefixes `dec-` (`decimal_gda` against libmpdec) and `decm-` (IEEE `decimal` against MPFR), and the option `--decm`, are now `decimal_gda-`, `decimal-` and `--decimal`; the old spellings are deprecated aliases. The run logs below quote the commands as they were run."
-msgstr ""
-
-#: manual/verification.md:327
-msgid "**MPFR enclosures (decimal elementary functions)**, a third corpus (`mpfr-decimal-random-v2`, `just random-diff run --decimal`). The IEEE `decimal` package's elementary functions are checked against MPFR through certified enclosures, not single results: 2048-bit directed operand bounds, 768-bit directed results on every corner, one ulp of slack, both endpoints rounded to the context with Python `decimal`; a row exists only if the endpoints agree and the rounded value lies outside the enclosure (so exact results are not sampled here). Contexts are decimal32/64/128 and random ones (precision 1 to 120, exponent range up to ±20,000; since 0.12 only legal contexts: the five rounding directions of IEEE 754-2019 4.3, `e_min = 1 - e_max`, clamp, tininess before rounding; the campaign counts below are those of the runs before that change); operands are drawn so that results reach overflow, underflow and the subnormal range. Native: 559,979 cases, 20,000 for each of 28 functions (`exp exp2 exp10 expm1 sinh cosh ln log2 log10 log1p sin cos tan sinpi cospi tanpi atan tanh asinh asin acos atanh acosh pow hypot atan2 rootn pown`; `cospi` and `tanh` have a few candidates that never certify within eight attempts); Wasm, JavaScript and Wasm-GC: 55,996 each (the first 2,000 of every function)."
-msgstr ""
-
-#: manual/verification.md:342
-msgid "**Outcome.**"
-msgstr ""
-
-#: manual/verification.md:344
-msgid "*Binary arithmetic, string conversion and `shortest`*: no disagreement in 16,500,000 native cases (plus 1,650,000 on each of the other three backends) apart from the MPFR defect below. Every one of the 5 rounding directions, both tininess rules, the exponent limits and the subnormal range were exercised; a mutation check (swapping the two tininess rules, or nearest-even with nearest-away, in the executor) fails 0.15% to 2.8% of the rows, so the rows that decide those cases are present."
-msgstr ""
-
-#: manual/verification.md:351
-msgid "*Decimal elementary functions against MPFR*: 26 of the 28 functions agree with MPFR in value, cohort and flags in every one of their 20,000 native cases, and the same rows pass on Wasm, JavaScript and Wasm-GC. Two disagreements, with the identical failing ids on all four backends: `atan2` returns the zero of an underflowed result with exponent 0 instead of the least exponent `e_min - p + 1` (54 of 20,000 rows, e.g. `atan2(1E-500, 9)` in decimal64 gives `0`, not `0E-398`; IEEE 754-2019 5.2: an inexact result uses the cohort member of least possible exponent), and `exp` raises no Underflow and Subnormal for a result that underflows to the smallest subnormal when `precision = 1`, the non-standard `AfterRounding` tininess option is selected and the direction is `Up`, `Ceiling` or `ZeroFiveUp` (22 of 20,000 rows; the smallest subnormal equals the smallest normal number then, and the library's own after-rounding rule says the result is tiny; the standard rule for decimal formats, tininess before rounding, was correct). Both are reported separately and become regression rows when fixed."
-msgstr ""
-
-#: manual/verification.md:366
-msgid "*Decimal `exp2m1`, `exp10m1`, `log2p1` and `log10p1`* ([#236](https://github.com/Luna-Flow/floating/issues/236)): families `decm-exp2m1`, `decm-exp10m1`, `decm-log2p1` and `decm-log10p1`, seed 20261118, 250,000 native cases each (1,000,000 in all) agree with MPFR in value, cohort and all eight flags, and so do 100,000 cases each on Wasm, Wasm-GC and JavaScript (400,000 per target, 1,200,000 in all, 804 validated batches, run on 2026-11-19 with `just random-diff run --family decm-exp2m1 --family decm-exp10m1 --family decm-log2p1 --family decm-log10p1 --count 100000 --seed 20261118 --target wasm --target wasm-gc --target js`). On the final code the native 1,000,000 cases of seed 20261118 were run again (1,000 validated batches) and a second seed, 20261202, with 100,000 cases per function on native, Wasm, Wasm-GC and JavaScript (400,000 per target, 1,600,000 in all, 1,204 validated batches), both on 2026-11-19 and both without a disagreement. Exact results are not sampled here; they, the clusters near the integers and near -1, the tiny arguments and the tininess and clamp boundaries are the 7,175 rows of `library/src/decimal/elementary_pm1_rows_wbtest.mbt` (exact rational arithmetic and certified MPFR enclosures, `tools/generate_decimal_pm1_rows.py`), which pass on native, Wasm, Wasm-GC and JavaScript."
-msgstr ""
-
-#: manual/verification.md:385
-msgid "*Decimal `rsqrt`, `compound` and `powr`* ([#236](https://github.com/Luna-Flow/floating/issues/236)): families `decm-rsqrt`, `decm-compound` and `decm-powr`; `compound` rows are certified from exact arithmetic (the rational $(1+x)^n$, an exact decimal $1 + nx \\pm 2(nx)^2$ for $|x| < 10^{-150}$, or libmpdec $\\exp(n\\ln(1+x))$ with a proven slack), never from `mpfr_compound_si`, which MPFR 4.2.2 rounds wrongly for $n < 0$ in the directed modes. Seed 20261118: 250,000 native cases per function (750,000) and 100,000 per function on each of Wasm, Wasm-GC and JavaScript (900,000); seed 20261202: 100,000 per function on native, Wasm, Wasm-GC and JavaScript (1,200,000); all on 2026-11-19 and all in agreement in value, cohort and flags. The 8,459 rows of `library/src/decimal/elementary_rcp_rows_wbtest.mbt` (`tools/generate_decimal_rcp_rows.py`) add the exact cases, the preferred exponents, the `Int32` minimum of `compound`, operands down to $10^{-1\\,999\\,997}$ and the range limits, on all four targets."
-msgstr ""
-
-#: manual/verification.md:400
-msgid "*Decimal `exp`, `exp2` and `exp10` at the range limits* ([#363](https://github.com/Luna-Flow/floating/issues/363)): families `decimal-exp`, `decimal-exp2` and `decimal-exp10`, 100,000 native cases per function for seed 334 and for seed 20261120 (600,000) and 20,000 per function on each of Wasm, Wasm-GC and JavaScript for seed 334 (180,000), run on 2026-11-20, in agreement with MPFR in value, cohort and flags. The generator reaches the failing arguments only rarely (case `m334.exp2.30728` is one of them), so the boundaries are covered by deterministic rows: `library/src/decimal/exp_range_rows_wbtest.mbt` (`tools/generate_decimal_exp_range_rows.py`, Python `decimal` at 400 digits, a cross-check only) holds 8,305 rows for the context of the issue, decimal32, decimal64, decimal128 and a wide context, the five rounding directions, at results just inside and outside the range and at the thresholds of the decision; they also cover `expm1`, `exp2m1`, `exp10m1`, `sinh`, `cosh`, `pow`, `powr`, `pown`, `compound` and `rsqrt`, none of which failed before the change."
-msgstr ""
-
-#: manual/verification.md:415
-msgid "*Decimal `asinPi`, `acosPi`, `atanPi` and `atan2Pi`* ([#236](https://github.com/Luna-Flow/floating/issues/236)): families `decimal-asinpi`, `decimal-acospi`, `decimal-atanpi` and `decimal-atan2pi`, certified by `mpfr_asinpi`, `mpfr_acospi`, `mpfr_atanpi` and `mpfr_atan2pi`. Seed 20261118: 100,000 native cases per function (400,000) and 20,000 per function on each of Wasm, Wasm-GC and JavaScript (240,000), 564 validated batches, run on 2026-11-19 with `just random-diff run --family decimal-asinpi --family decimal-acospi --family decimal-atanpi --family decimal-atan2pi --count 100000 --seed 20261118 --target native` and the same with `--count 20000 --target wasm --target wasm-gc --target js`, in agreement with MPFR in value, cohort and all eight flags. The 9,691 rows of `testdata/decimal/ieee/rows/pi_inverse.txt` (`tools/generate_decimal_pi_inverse_rows.py`) add the exact Niven values at the preferred exponent 0, the clusters next to $\\pm\\tfrac12$ and $\\pm 1$ in the five rounding directions on both sides, operands down to $10^{-1\\,999\\,996}$ and the range limits of decimal32/64/128. They run in the full gate and the nightly run on all four targets, and all of them run in the quick gate (see [Quick-gate table of the π-inverse rows](#quick-gate-table-of-the-π-inverse-rows))."
-msgstr ""
-
-#: manual/verification.md:433
-msgid "*Binary elementary functions*: one finding in 1,000,000 native cases (and 300,000 on the other backends): `exp2` of exactly −2^30 returned +0 with no flags where the result 2^−1073741824 is an exact subnormal (13 cases, [#271](https://github.com/Luna-Flow/floating/issues/271)). It is fixed, and its rows are regression rows of `testdata/binary/random-regressions.txt`. After the fix two seeds (20261118 and 20261201) agree with MPFR in 1,000,000 native `elem` cases each. The random sample reaches the range limits rarely, so `tools/range_boundary_rows.py` generates the thresholds directly: for every precision from 2 to 300, six contexts (unbounded, the binary16, 32, 64 and 128 ranges, `e_min = -6`) and the thresholds log2(result) in {q − 1, q, e_min, e_max, e_max + 1}, the arguments of `exp`, `exp2`, `exp10`, `expm1`, `pow`, `pown` and `rootn` are placed on each threshold and at relative offsets of 2^−20 to 2^−64, rounding direction and tininess rule cycling (1,269,554 rows). That sweep found four more disagreements, all fixed with regression rows or tests: `pow` of an exact power of two below 2^e_min ([#272](https://github.com/Luna-Flow/floating/issues/272)), the underflow flag of `pown` under after-rounding tininess near the implementation limit ([#273](https://github.com/Luna-Flow/floating/issues/273)), `expm1` just past its overflow threshold ([#274](https://github.com/Luna-Flow/floating/issues/274)) and `pown` of a value between half and the whole smallest subnormal, rounded to the wrong neighbour ([#278](https://github.com/Luna-Flow/floating/issues/278)); after the fixes it agrees with MPFR in all 1,269,554 rows. A probe of the neighbouring `hypot` found that operands with an exponent beyond ±2^29 give 0 or infinity without flags ([#275](https://github.com/Luna-Flow/floating/issues/275), fixed): the random generator does not draw such operands and the sweep does not include that function."
-msgstr ""
-
-#: manual/verification.md:461
-msgid "*`rSqrt`, `compound` and `powr`* (family `elem3` of the generator): 1,000,000 native cases and 100,000 on each of Wasm, JavaScript and Wasm-GC agree with MPFR 4.2.2, and so do 718,824 range-boundary rows (precisions 2 to 300, six contexts, both tininess rules; the thresholds of $1/\\sqrt{x}$, $(1 + x)^n$ for $n \\in \\{\\pm 3, \\pm 7, \\pm 100\\}$ and $x^y$ with $y$ placed on $\\log_2$ of each threshold). The comparison needed two corrections of the oracle, both documented in `testdata/binary/README.md`: `mpfr_compound_si` is wrong for a negative `n` in the directed modes and near the range limits (proved with exact rational arithmetic on all 2,017 boundary rows; the rows use the exact rational instead), and `mpfr_rec_sqrt(-0)` is +inf where the standard says -inf. The library had no disagreement in either case."
-msgstr ""
-
-#: manual/verification.md:472
-msgid "*`asinPi`, `acosPi`, `atanPi` and `atan2Pi`* (family `elem4` of the generator): 1,000,000 native cases and 100,000 on each of Wasm, JavaScript and Wasm-GC agree with MPFR 4.2.2 (`mpfr_asinpi`, `mpfr_acospi`, `mpfr_atanpi`, `mpfr_atan2pi`), and so do 1,654,315 range-boundary rows (precisions 2 to 300, six contexts, both tininess rules): the underflow thresholds ($\\operatorname{asinPi}(x) \\approx x/\\pi$ at $x = \\pi 2^{k}$), the anchors $\\pm 1/2$ and $\\pm 1$ for $\\operatorname{atanPi}$ of a huge argument, $\\operatorname{acosPi}$ of a tiny one and $\\operatorname{atan2Pi}$ of an extreme ratio (leading-exponent difference $D$ from $\\pm(p + 4)$ to $\\pm(p + 12)$, around the point $|D| = p + 8$ where the library switches to the anchor rule), and arguments next to $\\pm 1$. 11,661 `atan2pi` rows with operands more than 100,000 binades apart are not oracle rows: `mpfr_atan2pi` of MPFR 4.2.2 slows down with the exponent difference (5 s at 2^(2*10^7)), so they are skipped and covered by `library/src/binary/pi_inverse_wbtest.mbt` against an independent model and against `atanpi` of an exact power of two. The library had no disagreement."
-msgstr ""
-
-#: manual/verification.md:488
-msgid "*Decimal arithmetic*: `multiply`, `divide`, `squareroot`, `apply`, `tosci` and `toeng` agreed with libmpdec in all 6,000,000 native cases. `add`, `subtract` and `fma` disagreed in 83 of 3,000,000 (overflow reported when an operand rounds past Nmax: [#264](https://github.com/Luna-Flow/floating/issues/264)). The campaign's first run had 10 further disagreements whose operand was above Emax; decTest converts operands subject to the directives, so they are a property of the rows, not findings (the generator now keeps operands within Emax)."
-msgstr ""
-
-#: manual/verification.md:496
-msgid "*Decimal `power`*: 100,000 native cases disagreed with libmpdec in at least 300 of them; four defects are filed: the sign of an overflowing result ([#265](https://github.com/Luna-Flow/floating/issues/265)), trailing zeros of inexact results ([#266](https://github.com/Luna-Flow/floating/issues/266)), a spurious Clamped ([#267](https://github.com/Luna-Flow/floating/issues/267)) and missing Subnormal and Underflow ([#268](https://github.com/Luna-Flow/floating/issues/268)). One more symptom (the exact result `power(0.05, -8) = 2.56E+10` raises Rounded) is not filed yet. `exp`, `ln` and `log10` agreed in all 300,000 native cases."
-msgstr ""
-
-#: manual/verification.md:506
-msgid "**Known intentional differences, filtered where the rows are generated.** The numbers above exclude, and the test-data READMEs document, these cases: MPFR has no subnormals (emulated with `mpfr_subnormalize`; nearest-away rows that would be subnormal are drawn in nearest-even) and its range is one binade narrower than that of `Binary` at the extreme limits (the rows set MPFR's range to the row's own range, so those limits are compared); NaN payloads are not compared; the decimal elementary functions answer `Invalid_context` when |Emax| or |Emin| reaches 10^6 (the decNumber `DEC_MAX_MATH` limit the package adopts as a deliberate implementation limit, which decTest requires and GDA 1.70's Invalid context condition permits, but which the operation text does not state; opt-in `decimal_gda-*wide` families sample those contexts); libmpdec decides Subnormal and Underflow of `exp`, `ln`, `log10` and `power` after rounding where GDA 1.70 says before any rounding, so elementary rows keep Emin below 0; `apply` of a signaling NaN is not specified; `tosci` and `toeng` apply the context precision as decTest specifies."
-msgstr ""
-
-#: manual/verification.md:520
-msgid "**An oracle defect.** `mpfr_sqrt` of MPFR 4.2.2 (Homebrew bottle, arm64) reports an exact result, or a result on the wrong side of the root, for some operands with an odd binary exponent whose precision is near the output precision (`tools/mpfr_sqrt_ternary_repro.c` is a standalone reproducer). The first run of 2,000,000 `sqrt` cases had 22 failing batches from it; the generator now checks each `sqrt` row with exact arithmetic and draws the case again when MPFR is wrong, and the final run of 2,000,000 `sqrt` cases agreed in all cases. This is a claim about the Homebrew build used here, not about every MPFR release."
-msgstr ""
-
-#: manual/verification.md:529
-msgid "**Not covered.** Operations the oracles lack (`rem`, `roundToIntegral`, the integer conversions, `scaleB`/`logB`, decimal operations other than the thirteen families); NaN payload policy; nearest-away results in the subnormal range; decimal contexts with |Emax| or |Emin| of 10^6 or more for the elementary functions; precisions above 700 for the binary elementary functions; the LLVM backend; interval arithmetic. The campaign samples a finite space with fixed seeds: the counts are what was run, not a proof of absence."
-msgstr ""
-
-#: manual/verification.md:537
-msgid "Incremental verification"
-msgstr ""
-
-#: manual/verification.md:539
-msgid "A full `just gate binary` took about 19 minutes on 2026-11-21 on one development machine with 3 jobs, 17 of them the 534 TestFloat tasks. Incremental verification does not run a verification unit again when what it could depend on has not changed, and says so in the report. It is available for the binary gate (`just verify binary`, or `python3 tools/conformance.py run --backend binary --incremental`); the full gates stay, nightly and before a release, as the audit."
-msgstr ""
-
-#: manual/verification.md:545
-msgid "What a unit is, and what \"reused\" means"
-msgstr ""
-
-#: manual/verification.md:547
-msgid "A unit is one TestFloat task (operation, format, rounding, tininess) or one MPFR corpus file. A unit is **reused** when its key is in the ledger: the recorded result of the same unit, run on the commit the report names, is cited and the unit is not executed in this run. A reused unit is never counted as run: the report has separate lines for the units executed in this run, the sampled reruns and the reused units, and the `TOTAL` line says that it counts only what was executed."
-msgstr ""
-
-#: manual/verification.md:553
-msgid "The key of a unit is the hash of:"
-msgstr ""
-
-#: manual/verification.md:555
-msgid "part"
-msgstr ""
-
-#: manual/verification.md:555
-msgid "what it is"
-msgstr ""
-
-#: manual/verification.md:557
-msgid "frame"
-msgstr ""
-
-#: manual/verification.md:557
-msgid "the fingerprint of the compiled code reachable from the entry of the frontend (`run` of the TestFloat or MPFR frontend), start-up code included, the dispatcher covered by its own text and the operation functions left out"
-msgstr ""
-
-#: manual/verification.md:558
-msgid "arms"
-msgstr ""
-
-#: manual/verification.md:558
-msgid "the fingerprints of the operation functions (`arm_add`, ...) that the process recorded at run time (the summary prints them as `arms`)"
-msgstr ""
-
-#: manual/verification.md:559
-msgid "input"
-msgstr ""
-
-#: manual/verification.md:559
-msgid "the sha256 of the data, or for TestFloat the sha256 of the generator binary with its arguments and seed"
-msgstr ""
-
-#: manual/verification.md:560
-msgid "arguments"
-msgstr ""
-
-#: manual/verification.md:560
-msgid "the arguments of the interpreter"
-msgstr ""
-
-#: manual/verification.md:561
-msgid "toolchain"
-msgstr ""
-
-#: manual/verification.md:561
-msgid "`moon`, `moonc`, the C compiler, the compile and link command lines that `moon` prints, the runtime sources, headers and objects, the native stub sources of the library and of the dependencies, and the environment variables the stubs read (`LUNA_FLOATING_PORTABLE`, `LUNA_FLOATING_LIMBS`)"
-msgstr ""
-
-#: manual/verification.md:562
-msgid "verifier"
-msgstr ""
-
-#: manual/verification.md:562
-msgid "the `tools/` modules the runner has imported, so a change to a judging tool reruns everything"
-msgstr ""
-
-#: manual/verification.md:563
-msgid "normalisations"
-msgstr ""
-
-#: manual/verification.md:563
-msgid "the set of normalisations of the fingerprint, and the version of the key"
-msgstr ""
-
-#: manual/verification.md:565
-msgid "The fingerprint is taken from the C file that the native backend generates (about 18 MB, 6,300 definitions). It splits the file into definitions and hashes each one after four normalisations and nothing else: `#line` directives are deleted; names that are local to one definition are renamed by kind and order of appearance; names that carry a compiler counter (closures, records, string literals, generic instances) are renamed by where they are first referenced; and object-header layout indices are replaced by the layout entry they select. The last is the only one that rests on a fact about the runtime (the index is read only as a table position) and it is a flag of the tool (`layout=True`, `--no-layout` to compare). Whatever it cannot attribute to a definition goes into a residue that is part of every key. When in doubt a unit runs."
-msgstr ""
-
-#: manual/verification.md:575
-msgid "The guards"
-msgstr ""
-
-#: manual/verification.md:577
-msgid "Every run executes a random 2 % of the units it would reuse (at least one), prints the seed (`--sample-seed` fixes it) and compares the result with the ledger. A difference is a defect of the system, not a verification failure: the exit status is 70 and the line stops."
-msgstr ""
-
-#: manual/verification.md:580
-msgid "The key is bound to the executable that runs: `build_backend` writes `<exe>.build.json` with the hashes of the executable and of the C file; any mismatch, or a key that cannot be formed (an entry that is not in the build, a parse error), prints `incremental disabled: <reason>`, runs every unit and records nothing."
-msgstr ""
-
-#: manual/verification.md:584
-msgid "A unit is recorded only when it passed. The process says which frontend ran, and a mismatch with the unit is a defect."
-msgstr ""
-
-#: manual/verification.md:586
-msgid "The system has its own mutation test (`python3 tools/verify_mutation.py`): edits to the kernel, to `binary` arithmetic and elementary functions, to `interval`, to both decimal packages, to the TestFloat frontend and to an initialiser. For every edit that a vector or corpus can see, the whole selection is also run on the mutated build, and a unit that fails there must not have been reused (the check that shares no code with the keys); comment-only and formatting-only edits must change no key. `python3 tools/verify_mutation.py --stages` does the same for the whole-stage units of the `decimal` and `decimal_gda` gates, on keys: an edit or a comment in a package a stage reaches, an edited corpus row and a comment in the oracle program must change the key of exactly the stages that read them, an edit outside every stage must change none, and the edited oracle row must make the stage fail."
-msgstr ""
-
-#: manual/verification.md:593
-msgid "The ledger"
-msgstr ""
-
-#: manual/verification.md:595
-msgid "`.tmp/verification-ledger/ledger.jsonl` of the main checkout, shared by all worktrees on the machine (`--ledger` or `LUNA_VERIFICATION_LEDGER` chooses another). It is append-only and not committed; a record holds the key, its components (frame, input, toolchain, verifier, arm fingerprints), the result, the commit, the date, the host and the path of the log. A result recorded from a dirty tree is as valid as any: the key is of the code that was built, the commit is information only (shown as `+dirty`), so the ledger is never cleaned by commit."
-msgstr ""
-
-#: manual/verification.md:602
-msgid "What a change costs"
-msgstr ""
-
-#: manual/verification.md:604
-msgid "Measured by replaying the keys over 30 consecutive commits of `main` (2026-11-21, 62ac93e0 to 95fae256, one build per commit, `tools/verify_replay.py`), by the cause of the change:"
-msgstr ""
-
-#: manual/verification.md:607
-msgid "kind of change"
-msgstr ""
-
-#: manual/verification.md:607
-msgid "commits"
-msgstr ""
-
-#: manual/verification.md:607
-msgid "units that would run (of 538)"
-msgstr ""
-
-#: manual/verification.md:609
-msgid "no key changes (documentation, tests, code no unit reaches)"
-msgstr ""
-
-#: manual/verification.md:610
-msgid "only the MPFR frontend changes"
-msgstr ""
-
-#: manual/verification.md:610
-msgid "4 (the MPFR files, under a second)"
-msgstr ""
-
-#: manual/verification.md:611
-msgid "code that every TestFloat task reaches changes"
-msgstr ""
-
-#: manual/verification.md:611
-#: manual/verification.md:612
-msgid "538 (the whole stage)"
-msgstr ""
-
-#: manual/verification.md:612
-msgid "the start-up code changes (the initialisers of top-level values)"
-msgstr ""
-
-#: manual/verification.md:614
-msgid "The start-up code is part of every key, so one changed initialiser reruns every unit; in this window that happened once. Few commits rerun the whole stage, because most changes are in code that no TestFloat task reaches."
-msgstr ""
-
-#: manual/verification.md:618
-msgid "The kernel stages"
-msgstr ""
-
-#: manual/verification.md:620
-msgid "The seven kernel stages of the binary gate (the product routes and the oracles under three states of the limb tier, and the oracle tables) took about 220 s and always ran in full. The package under test, `library/src/internal/binary_kernel`, is a leaf of the module: it imports only `moonbitlang/core/...`, so nothing else of the repository is compiled into its test executable. Each stage under each state is therefore a unit of its own, keyed by the content of the package's files (sources, tests, row tables, the native stub, `moon.pkg`) and of the module files, the command line (which holds the state), the `moon test` wrapper, the build commands that `moon test --dry-run` prints, the toolchain, the variables of the environment that `moon` and the stubs read, the verifier and, for the oracle tables, `tools/kernel_oracle.py` and the Python version. The key is of file content, which is coarser than code: a comment-only edit of the package reruns all seven. The program checks the two assumptions behind it: the package imports only `moonbitlang/core/...` (otherwise no kernel unit is reused) and `tools/kernel_oracle.py` imports only the standard library (otherwise that unit runs)."
-msgstr ""
-
-#: manual/verification.md:633
-msgid "A reused kernel stage is printed as `REUSED` with the commit it ran on and is not executed. A stage that ran is recorded when it passes and when its files are still those of the key (a stage runs for minutes: an edit meanwhile is reported as \"passed but not recorded\"). Each reusable stage is rerun with probability 2 %, drawn per stage (the \"at least one\" rule of the TestFloat units would rerun a stage on every run with only seven units); the seed is printed, and a sampled stage that fails although its key is recorded as passing is a defect of the system (status 70). `just verify binary` runs the stages this way; `--full-kernel` runs them in full."
-msgstr ""
-
-#: manual/verification.md:641
-msgid "The stages of the interval, GDA and decimal gates"
-msgstr ""
-
-#: manual/verification.md:643
-msgid "`just verify interval`, `just verify decimal_gda` and `just verify decimal` run five whole stages as units, with the same ledger, `REUSED` lines, 2 % sampling and exit status 70 as the kernel stages. Two are `moon test` stages (the reverse trigonometric reference tests of `interval`, and the package tests of `decimal_gda`): the key is the content of the packages and of everything they import inside the two modules, read from `moon.pkg`, with the module files, the command, the build commands of `moon test --dry-run`, the toolchain and the verifier. A package whose closure imports the file system, the environment or async is not keyed, because a test that cannot import them cannot read a data file at run time; and a `moon test` run that selects no test, or a package that is not found, fails instead of passing. The other two are Python stages (the oracle checks of the interval gate, about two minutes, and the table of the decimal kernel oracle of the `decimal` gate, which recomputes the committed rows of `library/src/internal/decimal_kernel` from CPython integers and compares them): its key is a declared set of files and directories written in `tools/stage_units.py`, chosen from an audit of one run and rounded up to whole directories, with the `sys.version` of the interpreter of the stage command (asked of that interpreter, not taken from the verifier) and the directory of the audit hook, which is an input of every unit. What a run happened to open is not a key, so every real run of the stage executes under an audit hook: the process of the stage reports what it opens and lists, and a read of anything below the repository outside the declared set fails the stage with exit status 70 and the path: the declaration cannot go stale silently. A path with a `.git` or `__pycache__` part is left out of the key of a declared directory, so a read of one is undeclared too, unless the unit declares that very file. Every such run also gets an empty directory of its own as the cache of compiled modules (`PYTHONPYCACHEPREFIX`), so that a compiled module of the tree, stale or made by hand, cannot run in place of a source file that the key covers."
-msgstr ""
-
-#: manual/verification.md:664
-msgid "A pass of a Python stage is recorded only when the log of the hook shows that the audit saw the whole run. The log must hold exactly one start line, the one of the stage's own process, and no launch event: nothing that starts or replaces a process (`subprocess.Popen`, `os.posix_spawn`, `os.exec*`, `os.spawn*`, `os.system`, `os.fork`, `os.forkpty`, `pty.spawn`, `os.startfile`, `webbrowser.open`) and no `ctypes` event. A Python process started with `-I`, `-E` or `-S` writes no start line; a second start line without a launch event is another Python process, for example a `multiprocessing` child. A stage that starts children through one of these events is therefore never recorded, whatever the children read; if a later unit needs children, that is a design of its own. Besides, the start line has the version of the key, the stage read no compiled module from the tree, and it read or listed nothing outside the repository except the standard library of the interpreter (not its site-packages), the directories that are entries of the interpreter's own `sys.path` at start-up (the import system looking for a module; opening a file below one of them is still an outside read), the cache directory of the run, and what the run created before reading it (a file that did not exist and that an open with `O_CREAT` creates, whatever the mode, as `tempfile` does; a directory that `os.mkdir` creates, and everything below it). A file that existed is not the run's own, with any mode. A read or a listing outside the repository that the key does not cover (a cache file, a toolchain file, a shared library, an installed package, a directory of another tool) does not fail the stage; the stage passes, `verify` says why it was not recorded, and the stage runs again next time. A stage that imports an installed package is therefore never recorded."
-msgstr ""
-
-#: manual/verification.md:683
-msgid "The audit is a check against an honest mistake, not a sandbox. It finds an input that the author of a stage forgot to declare, through the events that CPython reports. A stage written to deceive it, for example by starting a process through a private or foreign-function interface that raises no launch event (`_posixsubprocess.fork_exec`, `ctypes`), is outside what it claims. One such route is not a deception but a configuration: `multiprocessing` with the `spawn` method after `set_executable` of a program that is not Python starts the child through `_posixsubprocess.fork_exec`, raises no launch event and writes no second start line, so that run is recorded although a child ran. The stage scripts are code of the repository and are reviewed as such, and the 2 % reruns of the verifier exist for what a key misses. A `ctypes` event, which is a call into a foreign library, is still refused."
-msgstr ""
-
-#: manual/verification.md:693
-msgid "What the audit still cannot see: `os.stat`, `os.path.exists`, `os.path.isfile`, `os.path.getsize`, `os.path.getmtime`, `os.access` and `os.readlink` raise no audit event, so a stage whose result depends on whether a file exists, how large or how old it is, or where a link points, without opening it, is not seen (only a directory that the key lists as a whole covers a new file in it); a stage whose result depends only on whether an installed package exists is not seen either, because the import system's own listing of the package directories is not counted; environment variables, the clock, random numbers and sockets are not files and the hook does not log them; and a process started through an interface that raises no launch event is not seen. The oracle checks of the interval gate need the ITF1788 corpus, which the continuous-integration runner does not have, so the real unit is not run there; two tests that run on every interpreter show that a stage that reads only declared files, and a stage that imports only standard-library modules, are recorded."
-msgstr ""
-
-#: manual/verification.md:705
-msgid "The fifth is the interval corpus run (the IEEE 1788 stage): a Python runner that builds `tooling/src/cli` and runs the executable on the corpus files, so no audit hook can see what it reads. Its key is the content of the packages that the executable imports inside the two modules, the module files, the build commands of `moon --dry-run` for the executable, the wrapper, the content of `testdata/interval/`, the content of every file of `tools/` that the runner can import (read from the syntax tree; a dynamic or relative import disables the unit), the interpreter's version, the toolchain, the verifier and the environment. A pass needs exit status 0 and exactly one `PASS  TOTAL  n/n passed` line with n above zero. The key is of source files, not of compiled code, so any edit of those packages reruns the stage; the stage is mostly the build of the executable (the 22,892 cases run in under a second), which is what a reuse skips. In a fresh worktree the first recorded key may never be formed again: the toolchain digest counts the stub files under `.mooncakes`, which exist only after the dependency stage ran. The cost is one false rerun, never a false reuse."
-msgstr ""
-
-#: manual/verification.md:718
-msgid "The stages that stay full are listed by `verify`: the differential stage of the interval gate (it builds a C oracle against the host's MPFR and GMP), and the three short stages of the GDA gate (the frontend tests and the two decTest corpora, about seven seconds)."
-msgstr ""
-
-#: manual/verification.md:722
-msgid "The native tests of the quick gate"
-msgstr ""
-
-#: manual/verification.md:724
-msgid "`tools/native_units.py` runs `moon test --target native` of the packages as units (the six heavy packages one each, the rest in one unit). The key of a unit hashes every file of the packages of the unit itself, and of the packages it only imports every file except the test files: `_wbtest.mbt`, `_test.mbt` and `.mbt.md`. Moon compiles those into the test executables of their own package, never into a package that imports it, so an edit of a test file of `interval` reruns the `interval` unit and not `decimal` or `decimal_gda`. The program checks the naming against moon's own dry run: a build of a package that is not a test build and names a test file turns the rule off, and the key says which rule was used. Replayed over 30 consecutive commits of `main` (2026-11-25, 139e339b to 526b2a3e), the rule reduced the units that would run from 61 to 27 and the release run time of the blocks they hold from 777 s to 417 s. A key per test block was measured and rejected: only release builds write C that can be fingerprinted, every block of the heavy packages reaches a shared mutable cache, and reading the C of the packages above a changed one cost more than the reuse saved."
-msgstr ""
-
-#: manual/verification.md:737
-msgid "What it does not cover"
-msgstr ""
-
-#: manual/verification.md:739
-msgid "The decimal gate (`just gate decimal` runs generated `moon test` fixtures on native, Wasm, Wasm-GC and JavaScript), the elementary gate, the other `moon test` stages (units per test block), the other targets, and the full stages listed above are outside this version."
-msgstr ""
-
-#: manual/verification.md:743
-msgid "Reproducibility"
-msgstr ""
-
-#: manual/verification.md:745
-msgid "External artifacts are pinned by revision and SHA-256 in each corpus manifest (`testdata/*/corpora.json`). Builds use backend-named outputs and isolated target directories so that parallel jobs do not overwrite each other. Shards select deterministic case indices, and merged summaries keep exact totals and failed IDs. Large generated fixtures are split across files (the IEEE decimal public-API fixture is written 400 tests per file) so that every toolchain compiles them."
-msgstr ""
-
-#: manual/verification.md:753
-msgid "The MoonBit frontends parse and execute numeric rows. Python orchestrates downloads, task planning, subprocesses, target selection and aggregation. An optional oracle is never silently replaced by a weaker one; a missing requirement is reported explicitly."
-msgstr ""
-
-#: manual/verification.md:758
-msgid "Performance evidence is separate from semantic conformance. Benchmark manifests pin the baseline source, dependencies, toolchain, target, schedule, sample count and dispersion limits, and a performance threshold never changes correctness. See [performance audit](./performance_audit.md) and the per-package performance pages."
-msgstr ""
-
-#: manual/verification.md:764
-msgid "Failure triage"
-msgstr ""
-
-#: manual/verification.md:766
-msgid "Re-run the failing backend with the smallest case, ID filter, phase or shard that reproduces it."
-msgstr ""
-
-#: manual/verification.md:768
-msgid "Distinguish parse diagnostics, unsupported cases, legacy classifications, executable mismatches and infrastructure failures."
-msgstr ""
-
-#: manual/verification.md:770
-msgid "Record the expected value, actual value, flags, context, target, corpus revision and command."
-msgstr ""
-
-#: manual/verification.md:772
-msgid "Run the matching white-box package test to decide whether the defect is in parsing, arithmetic, interchange or aggregation."
-msgstr ""
-
-#: manual/verification.md:774
-msgid "After a fix, run the focused case, the committed smoke fixture, the backend gate, and finally `just pr` or `just ci`."
-msgstr ""
-
-#: manual/verification.md:777
-msgid "Do not weaken strict support, discard flags, or change the denominator to make a failing gate pass."
-msgstr ""
-
-#: manual/verification.md:780
-msgid "Release gate"
-msgstr ""
-
-#: manual/verification.md:782
-msgid "Before publishing:"
-msgstr ""
-
-#: manual/verification.md:784
-msgid "align `library/moon.mod`, `library/README.md`, the manual and `library/CHANGELOG.md`;"
-msgstr ""
-
-#: manual/verification.md:785
-msgid "run `just docs`, `lunadoc check`, and inspect generated interface differences;"
-msgstr ""
-
-#: manual/verification.md:787
-msgid "run `just pr` while iterating;"
-msgstr ""
-
-#: manual/verification.md:788
-msgid "run `just ci` on the release candidate;"
-msgstr ""
-
-#: manual/verification.md:789
-msgid "publish through the repository's `publish.yml` GitHub Actions workflow."
-msgstr ""
-
-#: manual/verification.md:791
-msgid "Local `moon publish` is not the Luna-Flow release path, because the organization's credentials are supplied by the workflow."
-msgstr ""
-
-#: manual/verification.md:794
-msgid "Conformance checklist"
-msgstr ""
-
-#: manual/verification.md:796
-msgid "One line per row of the clause traceability tables of the conformance pages ([binary](./conformance/binary.md#clause-traceability), [IEEE decimal](./conformance/decimal.md#clause-traceability), [GDA](./conformance/decimal_gda.md#clause-traceability), [interval](./conformance/interval.md#clause-traceability)). A checked box is a `conforming` row; an unchecked box names its state (`partial`, `not implemented`, `not applicable`) and carries the clause level in brackets: `required` (the standard says \"shall\"), `recommended` (\"should\") or `optional`. The counts separate gaps in required clauses from gaps in recommended or optional ones. The block is generated by `tools/conformance_checklist.py` and `just docs` fails when it is stale."
-msgstr ""
-
-#: manual/verification.md:809
-#: manual/verification.md:962
-msgid "Standard"
-msgstr ""
-
-#: manual/verification.md:809
-msgid "Rows"
-msgstr ""
-
-#: manual/verification.md:809
-msgid "Conforming"
-msgstr ""
-
-#: manual/verification.md:809
-msgid "Partial"
-msgstr ""
-
-#: manual/verification.md:809
-msgid "Not implemented"
-msgstr ""
-
-#: manual/verification.md:809
-msgid "Not applicable"
-msgstr ""
-
-#: manual/verification.md:809
-msgid "Required gaps"
-msgstr ""
-
-#: manual/verification.md:809
-msgid "Recommended or optional gaps"
-msgstr ""
-
-#: manual/verification.md:811
-msgid "IEEE 754-2019: binary"
-msgstr ""
-
-#: manual/verification.md:812
-msgid "IEEE 754-2019: decimal"
-msgstr ""
-
-#: manual/verification.md:813
-msgid "General Decimal Arithmetic 1.70: decimal_gda"
-msgstr ""
-
-#: manual/verification.md:814
-msgid "IEEE 1788-2015: interval"
-msgstr ""
-
-#: manual/verification.md:816
-msgid "**IEEE 754-2019: binary**"
-msgstr ""
-
-#: manual/verification.md:818
-msgid "3.3 to 3.6 binary16/32/64/128 interchange formats [required]"
-msgstr ""
-
-#: manual/verification.md:819
-#: manual/verification.md:850
-msgid "3.7 extendable precisions [recommended]"
-msgstr ""
-
-#: manual/verification.md:820
-#: manual/verification.md:851
-msgid "4.3 rounding-direction attributes [required]"
-msgstr ""
-
-#: manual/verification.md:821
-#: manual/verification.md:853
-msgid "5.3.1 addition, subtraction, multiplication, division, squareRoot [required]"
-msgstr ""
-
-#: manual/verification.md:822
-#: manual/verification.md:854
-msgid "5.3.1 fusedMultiplyAdd [required]"
-msgstr ""
-
-#: manual/verification.md:823
-#: manual/verification.md:855
-msgid "5.3.1 remainder [required]"
-msgstr ""
-
-#: manual/verification.md:824
-msgid "5.3.1, 5.9 roundToIntegral (five directions, exact) [required]"
-msgstr ""
-
-#: manual/verification.md:825
-#: manual/verification.md:857
-msgid "5.3.1 nextUp, nextDown [required]"
-msgstr ""
-
-#: manual/verification.md:826
-#: manual/verification.md:858
-msgid "5.3.1 scaleB, logB [required]"
-msgstr ""
-
-#: manual/verification.md:827
-#: manual/verification.md:862
-msgid "5.4.1 convertFromInt [required]"
-msgstr ""
-
-#: manual/verification.md:828
-#: manual/verification.md:863
-msgid "5.4.1, 5.8 convertToInteger (exact and inexact) [required]"
-msgstr ""
-
-#: manual/verification.md:829
-#: manual/verification.md:864
-msgid "5.4.2 convertFormat [required]"
-msgstr ""
-
-#: manual/verification.md:830
-#: manual/verification.md:865
-msgid "5.5 copy, negate, abs, copySign [required]"
-msgstr ""
-
-#: manual/verification.md:831
-msgid "5.6, 5.11 comparison predicates, quiet and signaling [required]"
-msgstr ""
-
-#: manual/verification.md:832
-msgid "5.7 class and sign predicates [required]"
-msgstr ""
-
-#: manual/verification.md:833
-#: manual/verification.md:868
-msgid "5.10 totalOrder, totalOrderMag [required]"
-msgstr ""
-
-#: manual/verification.md:834
-msgid "5.12 decimal character conversion, both directions [required]"
-msgstr ""
-
-#: manual/verification.md:835
-msgid "5.12 hexadecimal character conversion [required]"
-msgstr ""
-
-#: manual/verification.md:836
-#: manual/verification.md:870
-msgid "6.1 to 6.3 infinities, NaNs, sign bit [required]"
-msgstr ""
-
-#: manual/verification.md:837
-msgid "7.2 to 7.6 exceptions and default handling [required]"
-msgstr ""
-
-#: manual/verification.md:838
-msgid "7.5 tininess detection [required]"
-msgstr ""
-
-#: manual/verification.md:839
-#: manual/verification.md:873
-msgid "8 alternate exception handling [recommended] (not implemented)"
-msgstr ""
-
-#: manual/verification.md:840
-#: manual/verification.md:874
-msgid "9.2 recommended mathematical functions [recommended]"
-msgstr ""
-
-#: manual/verification.md:841
-#: manual/verification.md:876
-msgid "9.3 dynamic mode operations [recommended] (not implemented)"
-msgstr ""
-
-#: manual/verification.md:842
-#: manual/verification.md:877
-msgid "9.4 reduction operations [recommended] (not implemented)"
-msgstr ""
-
-#: manual/verification.md:843
-msgid "9.5 augmented arithmetic [recommended] (not implemented)"
-msgstr ""
-
-#: manual/verification.md:844
-msgid "9.6 minimum, maximum and magnitude variants [recommended] (not implemented)"
-msgstr ""
-
-#: manual/verification.md:845
-msgid "9.7 NaN payload operations [recommended] (partial)"
-msgstr ""
-
-#: manual/verification.md:847
-msgid "**IEEE 754-2019: decimal**"
-msgstr ""
-
-#: manual/verification.md:849
-msgid "3.5 decimal32/64/128 interchange, DPD and BID [required]"
-msgstr ""
-
-#: manual/verification.md:852
-msgid "5.2 preferred exponents [required]"
-msgstr ""
-
-#: manual/verification.md:856
-msgid "5.3.1 roundToIntegral (all five, exact) [required]"
-msgstr ""
-
-#: manual/verification.md:859
-msgid "5.3.2 quantize [required]"
-msgstr ""
-
-#: manual/verification.md:860
-msgid "5.3.2 quantum [recommended]"
-msgstr ""
-
-#: manual/verification.md:861
-msgid "5.7.3 sameQuantum [required]"
-msgstr ""
-
-#: manual/verification.md:866
-msgid "5.6, 5.11 comparison, quiet and signaling [required]"
-msgstr ""
-
-#: manual/verification.md:867
-msgid "5.7 class, isCanonical, radix [required]"
-msgstr ""
-
-#: manual/verification.md:869
-msgid "5.12 decimal character conversion (decimal to decimal) [required]"
-msgstr ""
-
-#: manual/verification.md:871
-msgid "7.2 to 7.4, 7.6 invalid operation, division by zero, overflow, inexact [required]"
-msgstr ""
-
-#: manual/verification.md:872
-msgid "7.5 underflow and tininess [required]"
-msgstr ""
-
-#: manual/verification.md:875
-msgid "9.2.2 preferred exponents of pow and pown [recommended]"
-msgstr ""
-
-#: manual/verification.md:878
-msgid "9.5 augmented arithmetic [recommended] (not applicable)"
-msgstr ""
-
-#: manual/verification.md:879
-msgid "9.6 minimum and maximum, eight variants [recommended]"
-msgstr ""
-
-#: manual/verification.md:880
-msgid "9.7 NaN payload operations [recommended]"
-msgstr ""
-
-#: manual/verification.md:882
-msgid "**General Decimal Arithmetic 1.70: decimal_gda**"
-msgstr ""
-
-#: manual/verification.md:884
-msgid "abs, minus, plus [required]"
-msgstr ""
-
-#: manual/verification.md:885
-msgid "add, subtract, multiply [required]"
-msgstr ""
-
-#: manual/verification.md:886
-msgid "divide, divide-integer, remainder, remainder-near [required]"
-msgstr ""
-
-#: manual/verification.md:887
-msgid "fused-multiply-add [required]"
-msgstr ""
-
-#: manual/verification.md:888
-msgid "square-root [required]"
-msgstr ""
-
-#: manual/verification.md:889
-msgid "power [required]"
-msgstr ""
-
-#: manual/verification.md:890
-msgid "exp, ln, log10 [required]"
-msgstr ""
-
-#: manual/verification.md:891
-msgid "compare, compare-signal, compare-total, compare-total-mag [required]"
-msgstr ""
-
-#: manual/verification.md:892
-msgid "max, max-magnitude, min, min-magnitude [required]"
-msgstr ""
-
-#: manual/verification.md:893
-msgid "next-minus, next-plus, next-toward [required]"
-msgstr ""
-
-#: manual/verification.md:894
-msgid "quantize, rescale, same-quantum, reduce, trim [required]"
-msgstr ""
-
-#: manual/verification.md:895
-msgid "round-to-integral-exact, round-to-integral-value [required]"
-msgstr ""
-
-#: manual/verification.md:896
-msgid "scaleb, logb, rotate, shift [required]"
-msgstr ""
-
-#: manual/verification.md:897
-msgid "and, or, xor, invert [required]"
-msgstr ""
-
-#: manual/verification.md:898
-msgid "class, copy, copy-abs, copy-negate, copy-sign [required]"
-msgstr ""
-
-#: manual/verification.md:899
-msgid "to-number, to-scientific-string, to-engineering-string [required]"
-msgstr ""
-
-#: manual/verification.md:900
-msgid "canonical [required]"
-msgstr ""
-
-#: manual/verification.md:901
-msgid "context: precision, rounding, clamp, exponent limits [required]"
-msgstr ""
-
-#: manual/verification.md:902
-msgid "status flags and traps (Appendix and Exceptional conditions) [required]"
-msgstr ""
-
-#: manual/verification.md:903
-msgid "subset arithmetic (Appendix A) [required]"
-msgstr ""
-
-#: manual/verification.md:905
-msgid "**IEEE 1788-2015: interval**"
-msgstr ""
-
-#: manual/verification.md:907
-msgid "4.2 set-based interval arithmetic flavor [required]"
-msgstr ""
-
-#: manual/verification.md:908
-msgid "4.2.2 compressed decorated interval arithmetic [optional] (not implemented)"
-msgstr ""
-
-#: manual/verification.md:909
-msgid "9.1, 10.5.3 forward-mode arithmetic and elementary functions [required]"
-msgstr ""
-
-#: manual/verification.md:910
-msgid "10.5.4 reverse-mode elementary functions [required]"
-msgstr ""
-
-#: manual/verification.md:911
-msgid "10.5.5, 12.12.3 two-output division [required]"
-msgstr ""
-
-#: manual/verification.md:912
-msgid "9.2, 10.5.6 cancellative addition and subtraction [required]"
-msgstr ""
-
-#: manual/verification.md:913
-msgid "9.3, 10.5.7 set operations [required]"
-msgstr ""
-
-#: manual/verification.md:914
-msgid "9.8, 10.5.8 constructors [required]"
-msgstr ""
-
-#: manual/verification.md:915
-msgid "9.4, 10.5.9 numeric functions of intervals [required]"
-msgstr ""
-
-#: manual/verification.md:916
-msgid "9.5, 10.5.10 boolean functions of intervals [required]"
-msgstr ""
-
-#: manual/verification.md:917
-msgid "10.6.2 slope functions [recommended] (not implemented)"
-msgstr ""
-
-#: manual/verification.md:918
-msgid "10.6.4 extended interval comparisons [recommended] (partial)"
-msgstr ""
-
-#: manual/verification.md:919
-msgid "9.6, 11 decoration system [required]"
-msgstr ""
-
-#: manual/verification.md:920
-msgid "9.7, 12.11, 12.12.7, 13.2 interval and number literals, text input [required]"
-msgstr ""
-
-#: manual/verification.md:921
-msgid "13.3 interval text output (`intervalToText`) [required]"
-msgstr ""
-
-#: manual/verification.md:922
-msgid "13.4 exact text (`intervalToExact`, `exactToInterval`) [required]"
-msgstr ""
-
-#: manual/verification.md:923
-msgid "12.10 accuracy of operations [required]"
-msgstr ""
-
-#: manual/verification.md:924
-msgid "12.6 754-conformance of the interval types [required] (not implemented)"
-msgstr ""
-
-#: manual/verification.md:927
-msgid "Implementation-defined choices"
-msgstr ""
-
-#: manual/verification.md:929
-msgid "IEEE 754-2019 and IEEE 1788-2015 leave these points to the implementation, and IEEE 754 asks for them to be documented. Each entry names the clause that leaves it open and the choice made. The clause tables of the [binary](./conformance/binary.md#clause-traceability), [IEEE decimal](./conformance/decimal.md#clause-traceability), [GDA](./conformance/decimal_gda.md#clause-traceability) and [interval](./conformance/interval.md#clause-traceability) conformance pages cite them."
-msgstr ""
-
-#: manual/verification.md:938
-msgid "Choice left open"
-msgstr ""
-
-#: manual/verification.md:938
-msgid "Choice made"
-msgstr ""
-
-#: manual/verification.md:940
-msgid "IEEE 754 7.5"
-msgstr ""
-
-#: manual/verification.md:940
-msgid "Tininess detection for binary formats"
-msgstr ""
-
-#: manual/verification.md:940
-msgid "`BinaryContext` defaults to after rounding; before rounding is selectable and the TestFloat gate runs both. For decimal the standard requires before rounding and `decimal` always detects tininess before rounding; `DecimalContext` has no tininess option."
-msgstr ""
-
-#: manual/verification.md:941
-msgid "IEEE 754 6.2"
-msgstr ""
-
-#: manual/verification.md:941
-msgid "Which NaN payload a NaN result carries"
-msgstr ""
-
-#: manual/verification.md:941
-msgid "`binary`: the sign of the selected NaN operand is kept, its payload keeps the low `p - 2` bits under a context, and a signaling NaN is quieted. `decimal`: the first NaN operand's sign and payload, cut to its low `p - 1` digits (the width of the interchange payload field; a `DecimalContext` is always clamped)."
-msgstr ""
-
-#: manual/verification.md:942
-msgid "IEEE 754 9.7"
-msgstr ""
-
-#: manual/verification.md:942
-msgid "Admissible payloads of `setPayload`"
-msgstr ""
-
-#: manual/verification.md:942
-msgid "`decimal`: non-negative integers of at most `precision - 1` digits of the receiver; anything else gives `+0`. `binary` has no setPayload."
-msgstr ""
-
-#: manual/verification.md:943
-msgid "IEEE 754 3.7"
-msgstr ""
-
-#: manual/verification.md:943
-msgid "Exponent range and precision of an extendable format"
-msgstr ""
-
-#: manual/verification.md:943
-msgid "`binary`: the exponent $e$ in `[2 - 2^30, 2^30 - 1]` (`e_min = 1 - e_max`), precision at most `2^28` bits. `decimal`: `e_min` and `e_max` within ±999,999,999, precision within `1..999,999,999`."
-msgstr ""
-
-#: manual/verification.md:944
-msgid "IEEE 754 4.3"
-msgstr ""
-
-#: manual/verification.md:944
-msgid "Rounding directions beyond the five required"
-msgstr ""
-
-#: manual/verification.md:944
-msgid "none in `binary` and `decimal` (the GDA modes `HalfDown`, `Up`, `ZeroFiveUp` are in `decimal_gda`)."
-msgstr ""
-
-#: manual/verification.md:945
-msgid "IEEE 754 4.1, 9.3"
-msgstr ""
-
-#: manual/verification.md:945
-msgid "How attributes are specified"
-msgstr ""
-
-#: manual/verification.md:945
-msgid "Static: a context value passed to each operation; there are no dynamic modes and no global state."
-msgstr ""
-
-#: manual/verification.md:946
-msgid "IEEE 754 7"
-msgstr ""
-
-#: manual/verification.md:946
-msgid "How flags are exposed"
-msgstr ""
-
-#: manual/verification.md:946
-msgid "Returned per operation (`BinaryFlags`, `DecimalFlags`) and combined by the caller; no sticky ambient flags in the IEEE packages."
-msgstr ""
-
-#: manual/verification.md:947
-msgid "IEEE 754 9.2"
-msgstr ""
-
-#: manual/verification.md:947
-msgid "Accuracy of recommended functions"
-msgstr ""
-
-#: manual/verification.md:947
-msgid "Correctly rounded in every rounding direction (certified enclosures refined until the rounding is unique). When the refinement limit is exhausted `try_*_ctx` returns `Err` and the plain form returns NaN; for decimal contexts with a precision or an exponent bound beyond 999,999 in magnitude the functions return NaN with `not_computed`."
-msgstr ""
-
-#: manual/verification.md:948
-msgid "IEEE 754 9.2.2"
-msgstr ""
-
-#: manual/verification.md:948
-msgid "Preferred exponent when undefined (infinite or NaN `y` in `pow`)"
-msgstr ""
-
-#: manual/verification.md:948
-msgid "`decimal`: `pow(+1, y)` is the plain `1`."
-msgstr ""
-
-#: manual/verification.md:949
-msgid "IEEE 754 5.12"
-msgstr ""
-
-#: manual/verification.md:949
-msgid "Character sequences accepted and produced (`binary`)"
-msgstr ""
-
-#: manual/verification.md:949
-msgid "Decimal: `[+-]digits[.digits][e[+-]digits]`, `inf`, `infinity`, `nan`, `snan` (case-insensitive); output `d.ddde±x`, shortest form formatted like ECMAScript `Number#toString` with `-0` kept. Hexadecimal: `0x<hex>p<exp>`."
-msgstr ""
-
-#: manual/verification.md:950
-msgid "IEEE 754 6.3"
-msgstr ""
-
-#: manual/verification.md:950
-msgid "Sign of a zero `remainder` result (`decimal`)"
-msgstr ""
-
-#: manual/verification.md:950
-msgid "The sign of the dividend."
-msgstr ""
-
-#: manual/verification.md:951
-msgid "IEEE 1788 7, 4.2"
-msgstr ""
-
-#: manual/verification.md:951
-msgid "Flavor"
-msgstr ""
-
-#: manual/verification.md:951
-msgid "Set-based."
-msgstr ""
-
-#: manual/verification.md:952
-msgid "IEEE 1788 12.10"
-msgstr ""
-
-#: manual/verification.md:952
-msgid "Accuracy of the elementary functions"
-msgstr ""
-
-#: manual/verification.md:952
-msgid "Documented per operation in the [interval accuracy table](./conformance/interval.md#accuracy-of-operations): basic arithmetic, `abs`, `minimum`, `maximum` and `pown` are tightest; certified trigonometric, arctangent and power endpoints are tightest; the other elementary functions are valid and were tightest on every ITF1788 case. When range reduction cannot be certified, `sin` and `cos` return `[-1, 1]` and `tan` returns Entire."
-msgstr ""
-
-#: manual/verification.md:953
-msgid "IEEE 1788 12.5"
-msgstr ""
-
-#: manual/verification.md:953
-msgid "Interval types"
-msgstr ""
-
-#: manual/verification.md:953
-msgid "Inf-sup intervals with `Binary` bounds of any precision (binary32 and binary64 named formats); no mid-rad type."
-msgstr ""
-
-#: manual/verification.md:954
-msgid "General Decimal Arithmetic"
-msgstr ""
-
-#: manual/verification.md:954
-msgid "Exponent limit"
-msgstr ""
-
-#: manual/verification.md:954
-msgid "±999,999,999 and precision up to 999,999,999, the limits of decNumber; the specification itself only requires a limit above `5 × mlength`."
-msgstr ""
-
-#: manual/verification.md:956
-msgid "Known gaps and deviations"
-msgstr ""
-
-#: manual/verification.md:958
-msgid "A gap is listed here when the standard asks for something the package does not provide or provides differently. Each item links the issue that tracks it or the page that documents the decision."
-msgstr ""
-
-#: manual/verification.md:962
-msgid "Gap"
-msgstr ""
-
-#: manual/verification.md:962
-msgid "Tracking"
-msgstr ""
-
-#: manual/verification.md:964
-msgid "IEEE 754-2019 8"
-msgstr ""
-
-#: manual/verification.md:964
-msgid "No alternate exception handling"
-msgstr ""
-
-#: manual/verification.md:964
-msgid "by design (flags are values)"
-msgstr ""
-
-#: manual/verification.md:965
-msgid "IEEE 754-2019 9.3"
-msgstr ""
-
-#: manual/verification.md:965
-msgid "No dynamic mode operations in the core packages (contexts are explicit values)"
-msgstr ""
-
-#: manual/verification.md:965
-msgid "by design; optional wrapper package: [#247](https://github.com/Luna-Flow/floating/issues/247)"
-msgstr ""
-
-#: manual/verification.md:966
-msgid "IEEE 754-2019 9.4, 9.6"
-msgstr ""
-
-#: manual/verification.md:966
-msgid "No reduction operations; `binary` has no minimum/maximum family"
-msgstr ""
-
-#: manual/verification.md:967
-msgid "IEEE 754-2019 9.5"
-msgstr ""
-
-#: manual/verification.md:967
-msgid "No augmented arithmetic for `binary`"
-msgstr ""
-
-#: manual/verification.md:968
-msgid "IEEE 754-2019 5.3.2"
-msgstr ""
-
-#: manual/verification.md:968
-msgid "decNumber folds a zero `quantize` result above `e_max - p + 1` down; `decimal` does too (every result is a member of the format)"
-msgstr ""
-
-#: manual/verification.md:969
-msgid "IEEE 754-2019 3.7"
-msgstr ""
-
-#: manual/verification.md:969
-msgid "The implementation exponent range is one binade above MPFR's at both ends"
-msgstr ""
-
-#: manual/verification.md:969
-msgid "documented in `testdata/binary/README.md`"
-msgstr ""
-
-#: manual/verification.md:970
-msgid "IEEE 1788-2015 10.6.2"
-msgstr ""
-
-#: manual/verification.md:970
-msgid "No slope functions"
-msgstr ""
-
-#: manual/verification.md:971
-msgid "Public API"
-msgstr ""
-
-#: manual/verification.md:971
-msgid "The clause to API mapping may change when the public API is narrowed"
-msgstr ""
-
-#: manual/verification.md:971
-msgid "issue [#22](https://github.com/Luna-Flow/floating/issues/22); the whole roadmap is [#245](https://github.com/Luna-Flow/floating/issues/245)"
 msgstr ""

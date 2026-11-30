@@ -21,7 +21,7 @@ class OracleTest(unittest.TestCase):
         self.assertEqual(nm.expected_run("library/src/decimal/moon.pkg", DRY), {"decimal"})
 
     def test_a_file_outside_every_package_is_in_no_build(self) -> None:
-        self.assertEqual(nm.expected_run("doc/manual/verification.md", DRY), set())
+        self.assertEqual(nm.expected_run("doc/manual/tools/verification.md", DRY), set())
 
     def test_a_prefix_of_a_path_is_not_a_match(self) -> None:
         self.assertEqual(nm.expected_run("library/src/interval/b.mbt", {"u": "x ./library/src/interval/b.mbt.bak y"}), set())
