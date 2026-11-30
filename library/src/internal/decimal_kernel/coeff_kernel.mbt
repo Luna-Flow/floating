@@ -295,7 +295,8 @@ pub fn DecCoeff::to_string(self : DecCoeff) -> String {
 ///|
 /// Levels of the conversion tree below which a block of `2^level` units is
 /// converted by the schoolbook loop of `BigInt::to_string` (64 units, 576
-/// digits: the cheapest of 16, 32, 64 and 128 units on 100 to 10^5 digits).
+/// digits: within 0.3 % of the cheapest of 16, 32, 64 and 128 units on 100
+/// to 10^5 digits).
 let dec_coeff_radix_leaf_level : Int32 = 6
 
 ///|
@@ -353,20 +354,11 @@ fn dec_coeff_radix_split(
 }
 
 ///|
-/// The units of a non-negative `BigInt` and its digit count, in
-/// O(M(n) log n): the quotient tree of the powers `10^(9 2^k)`.
-fn dec_coeff_from_bigint(magnitude : BigInt) -> (Array[UInt32], Int32) {
-  guard magnitude >= 0N else {
-    abort("dec_coeff_from_bigint expects a non-negative coefficient")
-  }
-  if magnitude.is_zero() {
-    return ([0U], 1)
-  }
-  // Smallest `level` with `magnitude < 10^(9 2^level)`. A power with `b` bits
-  // is at least `2^(b - 1)`, so the square of the previous one is above
-  // `magnitude` whenever `2 (b - 1) >= bit_length(magnitude)`; the next
-  // power is formed only when that test fails.
-  let table = [BigInt::from_int(dec_coeff_base)]
+/// The smallest `level` with `magnitude < 10^(9 2^level)`, extending `table`.
+/// A power with `b` bits is at least `2^(b - 1)`, so the square of the previous
+/// one is above `magnitude` whenever `2 (b - 1) >= bit_length(magnitude)`; the
+/// next power is formed only when that test fails.
+fn dec_coeff_radix_level(magnitude : BigInt, table : Array[BigInt]) -> Int32 {
   let bits = magnitude.bit_length()
   let mut level = 0
   while true {
@@ -380,6 +372,21 @@ fn dec_coeff_from_bigint(magnitude : BigInt) -> (Array[UInt32], Int32) {
     }
     level += 1
   }
+  level
+}
+
+///|
+/// The units of a non-negative `BigInt` and its digit count, in
+/// O(M(n) log n): the quotient tree of the powers `10^(9 2^k)`.
+fn dec_coeff_from_bigint(magnitude : BigInt) -> (Array[UInt32], Int32) {
+  guard magnitude >= 0N else {
+    abort("dec_coeff_from_bigint expects a non-negative coefficient")
+  }
+  if magnitude.is_zero() {
+    return ([0U], 1)
+  }
+  let table = [BigInt::from_int(dec_coeff_base)]
+  let level = dec_coeff_radix_level(magnitude, table)
   let units = Array::make(1 << level, 0U)
   dec_coeff_radix_split(magnitude, level, units, 0, table)
   (units, dec_coeff_get_digits(units, units.length()))

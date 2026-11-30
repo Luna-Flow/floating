@@ -238,3 +238,115 @@ test "radix conversion: zero, one unit, two units and the Small boundary" {
     )
   }
 }
+
+///|
+fn radix_test_repeat(text : String, count : Int32) -> String {
+  let out = StringBuilder()
+  for _ in 0..<count {
+    out.write_string(text)
+  }
+  out.to_string()
+}
+
+///|
+// oracle: A
+// source: values written out by construction (10^(9u) - 1 is 9u nines, 10^(9u) a one and 9u zeros), checked unit by unit
+// shares: nothing
+// kills: a level search that stops one level early or late (the test `2 (b - 1) >= bit_length`)
+test "radix conversion: the level boundaries at 64 units times powers of two, by value" {
+  for units in [1, 2, 4, 8, 16, 32, 63, 64, 65, 127, 128, 129, 256, 512, 1024] {
+    let nines = radix_test_big(radix_test_repeat("9", units * dec_coeff_dpun))
+    let mut expected_level = 0
+    while 1 << expected_level < units {
+      expected_level += 1
+    }
+    assert_eq(
+      dec_coeff_radix_level(nines, [BigInt::from_int(dec_coeff_base)]),
+      expected_level,
+    )
+    assert_eq(
+      dec_coeff_radix_level(nines + 1N, [BigInt::from_int(dec_coeff_base)]),
+      if 1 << expected_level == units {
+        expected_level + 1
+      } else {
+        expected_level
+      },
+    )
+    let (below, below_digits) = dec_coeff_from_bigint(nines)
+    let width = if units <= 1 {
+      1
+    } else {
+      let mut level = 0
+      while 1 << level < units {
+        level += 1
+      }
+      1 << level
+    }
+    assert_eq(below.length(), width)
+    assert_eq(below_digits, units * dec_coeff_dpun)
+    for index in 0..<units {
+      assert_eq(below[index], 999999999U)
+    }
+    for index in units..<width {
+      assert_eq(below[index], 0U)
+    }
+    let power = nines + 1N
+    let (above, above_digits) = dec_coeff_from_bigint(power)
+    let above_width = if units == width { 2 * width } else { width }
+    assert_eq(above_digits, units * dec_coeff_dpun + 1)
+    assert_eq(above[units], 1U)
+    for index in 0..<units {
+      assert_eq(above[index], 0U)
+    }
+    for index in (units + 1)..<above.length() {
+      assert_eq(above[index], 0U)
+    }
+    assert_eq(above.length(), above_width)
+  }
+}
+
+///|
+// oracle: A
+// source: the decimal text of the units written out by plain concatenation (the top unit unpadded, the others as nine digits)
+// shares: nothing
+// kills: an inverted odd-count branch of the join (units 9 to 17 reach the odd block of one unit at a nonzero offset, which reads a wrong neighbour instead of aborting)
+test "radix conversion: odd and even unit counts of the join, by value" {
+  // blocks at a nonzero offset first: a wrong branch reads a neighbour and
+  // gives a wrong value instead of running off the array
+  let wide = Array::makei(12, fn(i) {
+    (i * 29999999 + 7 + i).reinterpret_as_uint()
+  })
+  for low in 2..<5 {
+    for count in 1..<=7 {
+      let out = StringBuilder()
+      out.write_string(wide[low + count - 1].to_string())
+      for index = low + count - 2; index >= low; index = index - 1 {
+        let text = wide[index].to_string()
+        out.write_string(radix_test_repeat("0", dec_coeff_dpun - text.length()))
+        out.write_string(text)
+      }
+      assert_eq(
+        dec_coeff_radix_join(wide, low, count, [
+          BigInt::from_int(dec_coeff_base),
+        ]).to_string(),
+        out.to_string(),
+      )
+    }
+  }
+  for count in 1..<=33 {
+    let units = Array::makei(count, fn(i) {
+      (i * 29999999 + 7 + i).reinterpret_as_uint()
+    })
+    let out = StringBuilder()
+    out.write_string(units[count - 1].to_string())
+    for index = count - 2; index >= 0; index = index - 1 {
+      let text = units[index].to_string()
+      out.write_string(radix_test_repeat("0", dec_coeff_dpun - text.length()))
+      out.write_string(text)
+    }
+    assert_eq(
+      dec_coeff_to_bigint(units, unit_len=count).to_string(),
+      out.to_string(),
+    )
+  }
+}

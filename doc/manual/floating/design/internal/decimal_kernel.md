@@ -309,10 +309,10 @@ opposite direction joins two blocks of $2^k$ units as $\mathrm{high}\,P_k +
 `BigInt` product and division; dividing by $10^9$ once per unit (and multiplying
 by $10^9$ once per unit in the other direction) would be $O(n^2)$. A block of
 64 units or fewer is converted by the `BigInt` decimal text; the leaf size is
-the cheapest of 16, 32, 64 and 128 units on 100 to $10^5$ digits (table in the
-pull request that introduced the tree). The white-box test keeps the quadratic version as the reference and
-compares both directions on every digit count up to 400, at the block
-boundaries and at 20,000 digits.
+within 0.3 % of the cheapest of 16, 32, 64 and 128 units on 100 to $10^5$
+digits (table in the pull request that introduced the tree). The white-box test
+keeps the quadratic version as the reference and compares both directions on
+every digit count up to 400, at the block boundaries and at 20,000 digits.
 
 ## Correctness and invariants
 
