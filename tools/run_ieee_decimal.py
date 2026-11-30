@@ -957,21 +957,20 @@ def run_targets(
 ) -> list[dict[str, Any]]:
     """Run the generated corpus tests on each target.
 
-    `generated_only` (the quick-gate smoke) runs just the generated files: the
-    ordinary `decimal` tests already run in the repository gate's native TEST
-    stage. The full gate (`just gate decimal`) still runs the whole package on
-    every target, so cross-target coverage of the ordinary tests is kept.
-
-    The generated files live in `root/library/src/decimal` for the length of the
-    run only. A test must pass a temporary `root`: while the files exist, any
-    `moon` command that scans the real tree (the quick gate runs its Python lane
-    concurrently with its `moon` lane) plans them and then fails with
-    "input ... missing" when they are deleted (#417). A SIGTERM (the gate stops its
-    stages with one when another stage fails) is turned into an exit so that the
-    `finally` below still removes the files; files left by a run that was killed
-    harder are removed first, since the pattern is generated-only.
+    `generated_only` (the quick-gate smoke) runs just the generated tests, in a scratch workspace
+    outside the repository's source trees (`run_scratch_smoke`): the ordinary `decimal` tests
+    already run in the repository gate's native TEST stage. The full gate (`just gate decimal`)
+    still runs the whole package on every target, so cross-target coverage of the ordinary tests
+    is kept; its generated files live in `root/library/src/decimal` for the length of the run
+    only, and a test must pass a temporary `root`: while the files exist, any `moon` command that
+    scans the real tree plans them and then fails with "input ... missing" when they are deleted
+    (#417). A SIGTERM (the gate stops its stages with one when another stage fails) is turned
+    into an exit so that the `finally` below still removes the files; files left by a run that
+    was killed harder are removed first, since the pattern is generated-only.
     """
     requested = selected_targets(targets)
+    if generated_only:
+        return run_scratch_smoke(requested, root)
     decimal_directory = root / "library/src/decimal"
     stale = remove_generated_files(decimal_directory)
     if stale:
@@ -989,40 +988,97 @@ def run_targets(
             )
         except ValueError:  # not the main thread: the default handler stays
             previous_handler = None
-        chunks = split_fixture_test(render_moon_fixture_test())
-        expected = count_generated_tests(chunks)
-        for index, chunk in enumerate(chunks):
+        for index, chunk in enumerate(split_fixture_test(render_moon_fixture_test())):
             path = decimal_directory / f"ieee_corpus_generated_{index:02d}_wbtest.mbt"
             path.write_text(chunk, encoding="utf-8")
             generated_paths.append(path)
         for target in requested:
             result = subprocess.run(
-                [
-                    "moon",
-                    "test",
-                    *(
-                        [str(path.relative_to(root)) for path in generated_paths]
-                        if generated_only
-                        else ["library/src/decimal"]
-                    ),
-                    "--target",
-                    target,
-                    "--no-parallelize",
-                ],
+                ["moon", "test", "library/src/decimal", "--target", target, "--no-parallelize"],
                 cwd=root,
                 check=False,
                 capture_output=True,
                 text=True,
             )
-            outcome = _target_result(target, result)
-            results.append(
-                check_executed_count(outcome, expected) if generated_only else outcome
-            )
+            results.append(_target_result(target, result))
     finally:
         for path in generated_paths:
             path.unlink(missing_ok=True)
         if previous_handler is not None:
             signal_module.signal(signal_module.SIGTERM, previous_handler)
+    return results
+
+
+# The public types of `decimal` that the generated tests name; outside the package they are
+# written `@decimal.<Name>`.
+GENERATED_PUBLIC_TYPES = re.compile(
+    r"\b(Decimal(?:Context|Flags|RoundingMode|InterchangeFormat|InterchangeEncoding)?)\b"
+)
+MOON_STRING_LITERAL = re.compile(r'"(?:\\.|[^"\\])*"')
+SCRATCH_DIRECTORY = ".tmp/ieee-smoke"
+SCRATCH_PACKAGE = "gen/src/ieee"
+
+
+def qualify_public_names(source: str) -> str:
+    """The generated test source with the `decimal` types written `@decimal.<Name>` (string
+    literals are left alone), so that it compiles as a black-box test outside the package."""
+    parts: list[str] = []
+    position = 0
+    for literal in MOON_STRING_LITERAL.finditer(source):
+        parts.append(GENERATED_PUBLIC_TYPES.sub(r"@decimal.\1", source[position : literal.start()]))
+        parts.append(literal.group(0))
+        position = literal.end()
+    parts.append(GENERATED_PUBLIC_TYPES.sub(r"@decimal.\1", source[position:]))
+    return "".join(parts)
+
+
+def write_scratch_workspace(root: Path, chunks: list[str]) -> Path:
+    """Write the scratch workspace of the smoke below `root/.tmp/ieee-smoke` and return it: a
+    `moon.work` with the repository's `library` module as a member next to a module `gen` whose one
+    package holds the generated tests as black-box tests. Nothing is written into the sources of
+    the repository, so no other `moon` command sees a generated file."""
+    manifest = (root / "library/moon.mod").read_text(encoding="utf-8")
+    version = re.search(r'^version\s*=\s*"([^"]+)"', manifest, re.MULTILINE)
+    if version is None:
+        raise CorpusError("library/moon.mod has no version line")
+    scratch = root / SCRATCH_DIRECTORY
+    package = scratch / SCRATCH_PACKAGE
+    package.mkdir(parents=True, exist_ok=True)
+    for old in package.glob("ieee_corpus_generated_*_test.mbt"):
+        old.unlink()
+    (scratch / "moon.work").write_text(
+        f'members = [\n  "{root.resolve() / "library"}",\n  "./gen",\n]\n', encoding="utf-8"
+    )
+    (scratch / "gen/moon.mod").write_text(
+        'name = "Luna-Flow/floating-ieee-smoke"\n\nversion = "0.0.0"\n\n'
+        f'import {{\n  "Luna-Flow/floating@{version.group(1)}",\n}}\n\nsource = "src"\n',
+        encoding="utf-8",
+    )
+    (package / "moon.pkg").write_text(
+        'import {\n  "Luna-Flow/floating/decimal" @decimal,\n} for "test"\n', encoding="utf-8"
+    )
+    for index, chunk in enumerate(chunks):
+        (package / f"ieee_corpus_generated_{index:02d}_test.mbt").write_text(chunk, encoding="utf-8")
+    return scratch
+
+
+def run_scratch_smoke(requested: list[str], root: Path) -> list[dict[str, Any]]:
+    """Run the generated tests on each target from the scratch workspace and check that the
+    number executed is the number generated. The workspace is kept between runs (its target
+    directory holds the compiled library), only the generated files are rewritten."""
+    chunks = split_fixture_test(qualify_public_names(render_moon_fixture_test()))
+    expected = count_generated_tests(chunks)
+    scratch = write_scratch_workspace(root, chunks)
+    results: list[dict[str, Any]] = []
+    for target in requested:
+        result = subprocess.run(
+            ["moon", "test", SCRATCH_PACKAGE, "--target", target, "--no-parallelize"],
+            cwd=scratch,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        results.append(check_executed_count(_target_result(target, result), expected))
     return results
 
 

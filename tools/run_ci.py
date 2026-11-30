@@ -170,13 +170,13 @@ QUICK_TEST_TARGETS: tuple[str, ...] = ()
 
 # Quick gate lanes (see `ci_schedule`). Stages of the "moon" lane share the
 # default target directory `_build`, and `run_moon_clean_exec.sh` clears the
-# lock files of that directory, so they stay in order in one lane. The "side" lane runs beside
-# it with its own target directories: the cheap moon checks in `_build/checks`, the smokes that
-# build `tooling/src/cli` (module `Luna-Flow/floating-tools`) into `_build/conformance/cli`. It
-# starts after the manual examples, the only stage that writes throwaway packages under `src`
-# while the lanes run, so that no moon command in it sees them. The IEEE smoke also writes into
-# `src` (and runs in `_build`), so it ends the lane, after the native tests. The "python" lane
-# never calls moon.
+# lock files of that directory, so they stay in order in one lane. The "checks" lane (the
+# other-target check, the package contents, the format check) uses its own target directory
+# `_build/checks`. The "conformance" lane builds `tooling/src/cli` (module
+# `Luna-Flow/floating-tools`) into `_build/conformance/cli`, and the IEEE smoke runs its generated
+# tests in a scratch workspace under `.tmp/ieee-smoke` (nothing is written into `src`). Both start
+# after the manual examples, the only stage that writes throwaway packages under `src` while the
+# lanes run, so that no moon command in them sees those. The "python" lane never calls moon.
 QUICK_LANES: dict[str, tuple[str, str | None]] = {
     "DEPENDENCIES: fetch": ("moon", None),
     DOCS_EXAMPLES_STAGE_NAME: ("moon", None),
@@ -184,26 +184,24 @@ QUICK_LANES: dict[str, tuple[str, str | None]] = {
     "TEST: js": ("moon", None),
     "TEST: wasm": ("moon", None),
     "TEST: wasm-gc": ("moon", None),
-    # The "side" lane runs beside the native tests: the cheap moon checks in their own target
-    # directory (`CHECKS_TARGET_DIR`), then the smokes that build the conformance CLI in
-    # `_build/conformance/cli`. It starts after the manual examples, which write throwaway packages.
-    OTHER_TARGETS_STAGE_NAME: ("side", DOCS_EXAMPLES_STAGE_NAME),
-    PACKAGE_STAGE_NAME: ("side", None),
-    "FORMAT: MoonBit sources": ("side", None),
+    # The "checks" lane runs beside the native tests with its own target directory
+    # (`CHECKS_TARGET_DIR`), the "conformance" lane with the directories of the conformance CLI and
+    # of the IEEE smoke's scratch workspace. Both start after the manual examples, the only stage
+    # that writes throwaway packages under `src` while the lanes run.
+    OTHER_TARGETS_STAGE_NAME: ("checks", DOCS_EXAMPLES_STAGE_NAME),
+    PACKAGE_STAGE_NAME: ("checks", None),
+    "FORMAT: MoonBit sources": ("checks", None),
     "IMPORTS: package independence": ("python", None),
     "INSTALL: version lines": ("python", None),
     CONTEXTS_STAGE_NAME: ("python", None),
     ORACLES_STAGE_NAME: ("python", None),
     "DOCS: manual quality": ("python", None),
     "TEST: Python tooling": ("python", None),
-    "SMOKE: DecimalGDA": ("side", None),
-    "SMOKE: Binary": ("side", None),
-    "SMOKE: Random differential": ("side", None),
-    "SMOKE: Interval": ("side", None),
-    # The IEEE smoke writes generated test files into `library/src/decimal` (and runs `moon test`
-    # in `_build`) for the length of its run: no other moon command may scan the tree then, so
-    # it runs when the native tests and the whole side lane are done.
-    IEEE_STAGE_NAME: ("side", "TEST: native"),
+    IEEE_STAGE_NAME: ("conformance", DOCS_EXAMPLES_STAGE_NAME),
+    "SMOKE: DecimalGDA": ("conformance", None),
+    "SMOKE: Binary": ("conformance", None),
+    "SMOKE: Random differential": ("conformance", None),
+    "SMOKE: Interval": ("conformance", None),
 }
 
 # The target directory of the cheap checks of the "side" lane: another one than `_build` of the "moon" lane,
@@ -223,14 +221,7 @@ def assign_lanes(stages: list[Stage]) -> list[Stage]:
         replace(stage, lane=QUICK_LANES[stage.name][0], after=QUICK_LANES[stage.name][1])
         for stage in stages
     ]
-    # The IEEE smoke waits for the last stage of the moon lane (the native tests, and the tests of
-    # any other target named in `QUICK_TEST_TARGETS`).
-    last_moon = [stage.name for stage in placed if stage.lane == "moon"][-1:]
-    placed = [
-        replace(stage, after=last_moon[0]) if stage.name == IEEE_STAGE_NAME and last_moon else stage
-        for stage in placed
-    ]
-    order = {name: index for index, name in enumerate(("moon", "side", "python"))}
+    order = {name: index for index, name in enumerate(("moon", "checks", "python", "conformance"))}
     position = {name: index for index, name in enumerate(QUICK_LANES)}
     return sorted(placed, key=lambda stage: (order[stage.lane], position[stage.name]))
 

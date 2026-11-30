@@ -1,6 +1,7 @@
 import contextlib
 import io
 import os
+import re
 import signal
 import unittest
 import json
@@ -168,6 +169,7 @@ class IeeeDecimalCorpusTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         root = Path(directory.name)
         (root / "library/src/decimal").mkdir(parents=True)
+        (root / "library/moon.mod").write_text('name = "Luna-Flow/floating"\n\nversion = "1.2.3"\n', encoding="utf-8")
         return directory, root
 
     @contextlib.contextmanager
@@ -180,33 +182,11 @@ class IeeeDecimalCorpusTests(unittest.TestCase):
             yield
         self.assertEqual(hits, [])
 
-    def test_generated_files_written_into_the_real_tree_by_another_stage_do_not_fail_these_tests(self) -> None:
-        # The IEEE smoke of the quick gate writes `ieee_corpus_generated_*` into the real tree
-        # for the length of its run, concurrently with the Python tests: simulate that writer
-        # with a stand-in real tree that holds such files, and run the tests that used to look.
-        with tempfile.TemporaryDirectory() as directory:
-            decimal = Path(directory) / "library/src/decimal"
-            decimal.mkdir(parents=True)
-            (decimal / "ieee_corpus_generated_00_wbtest.mbt").write_text("x", encoding="utf-8")
-            suite = unittest.TestSuite(
-                IeeeDecimalCorpusTests(name)
-                for name in (
-                    "test_run_targets_runs_only_generated_files",
-                    "test_full_run_keeps_whole_package_on_every_target",
-                )
-            )
-            result = unittest.TestResult()
-            with patch.object(run_ieee_decimal, "ROOT", Path(directory)):
-                suite.run(result)
-            self.assertEqual((result.errors, result.failures), ([], []))
-            self.assertEqual(result.testsRun, 2)
-
     def test_run_targets_runs_only_generated_files(self) -> None:
-        calls: list[list[str]] = []
+        calls: list[tuple[list[str], object]] = []
 
         def fake_run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
-            calls.append(command)
-            self.assertEqual(kwargs.get("cwd"), root)  # moon scans the temporary root, not the real tree
+            calls.append((command, kwargs.get("cwd")))
             total = run_ieee_decimal.count_generated_tests(
                 run_ieee_decimal.split_fixture_test(run_ieee_decimal.render_moon_fixture_test())
             )
@@ -217,12 +197,55 @@ class IeeeDecimalCorpusTests(unittest.TestCase):
         directory, root = self.temporary_root()
         with directory, patch.object(run_ieee_decimal.subprocess, "run", fake_run), self.no_write_to_the_real_tree():
             results = run_ieee_decimal.run_targets(["native"], generated_only=True, root=root)
+            # nothing is written into the sources of the repository: the smoke has its own workspace
             self.assertEqual(list((root / "library/src/decimal").iterdir()), [])
+            scratch = root / run_ieee_decimal.SCRATCH_DIRECTORY
+            files = sorted((scratch / run_ieee_decimal.SCRATCH_PACKAGE).glob("ieee_corpus_generated_*_test.mbt"))
         self.assertEqual(results[0]["failedCases"], 0)
-        paths = [item for item in calls[0] if item.endswith(".mbt")]
-        self.assertTrue(paths)
-        self.assertTrue(all("ieee_corpus_generated_" in item for item in paths))
-        self.assertNotIn("library/src/decimal", calls[0])
+        command, cwd = calls[0]
+        self.assertEqual(cwd, scratch)  # moon scans the scratch workspace, not the repository
+        self.assertIn(run_ieee_decimal.SCRATCH_PACKAGE, command)
+        self.assertNotIn("library/src/decimal", command)
+        self.assertTrue(files)
+
+    def test_the_smoke_fails_when_the_executed_count_differs_from_the_generated_count(self) -> None:
+        def fake_run(command: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+            return subprocess.CompletedProcess(command, 0, stdout="Total tests: 5, passed: 5, failed: 0.\n", stderr="")
+
+        directory, root = self.temporary_root()
+        with directory, patch.object(run_ieee_decimal.subprocess, "run", fake_run):
+            results = run_ieee_decimal.run_targets(["native"], generated_only=True, root=root)
+        self.assertGreater(results[0]["failedCases"], 0)
+        self.assertIn("countMismatch", results[0])
+
+    def test_the_scratch_workspace_names_the_library_module_and_one_black_box_package(self) -> None:
+        directory, root = self.temporary_root()
+        with directory:
+            scratch = run_ieee_decimal.write_scratch_workspace(root, ["test \"a\" {\n}\n", "test \"b\" {\n}\n"])
+            stale = scratch / run_ieee_decimal.SCRATCH_PACKAGE / "ieee_corpus_generated_07_test.mbt"
+            stale.write_text("old", encoding="utf-8")
+            run_ieee_decimal.write_scratch_workspace(root, ["test \"a\" {\n}\n"])
+            self.assertFalse(stale.exists())
+            self.assertIn(f'"{root.resolve() / "library"}"', (scratch / "moon.work").read_text(encoding="utf-8"))
+            self.assertIn('"Luna-Flow/floating@1.2.3"', (scratch / "gen/moon.mod").read_text(encoding="utf-8"))
+            pkg = (scratch / run_ieee_decimal.SCRATCH_PACKAGE / "moon.pkg").read_text(encoding="utf-8")
+            self.assertIn('"Luna-Flow/floating/decimal" @decimal', pkg)
+            self.assertIn('for "test"', pkg)
+            names = [path.name for path in (scratch / run_ieee_decimal.SCRATCH_PACKAGE).glob("*_test.mbt")]
+            self.assertEqual(names, ["ieee_corpus_generated_00_test.mbt"])
+            self.assertEqual(list((root / "library/src/decimal").iterdir()), [])
+
+    def test_public_names_are_qualified_outside_string_literals_only(self) -> None:
+        source = 'let c = DecimalContext::decimal32()\nlet d = Decimal::from_string("Decimal DecimalFlags \\" Decimal").unwrap()\n'
+        self.assertEqual(
+            run_ieee_decimal.qualify_public_names(source),
+            'let c = @decimal.DecimalContext::decimal32()\nlet d = @decimal.Decimal::from_string("Decimal DecimalFlags \\" Decimal").unwrap()\n',
+        )
+
+    def test_every_generated_type_name_is_qualified(self) -> None:
+        qualified = run_ieee_decimal.qualify_public_names(run_ieee_decimal.render_moon_fixture_test())
+        code = run_ieee_decimal.MOON_STRING_LITERAL.sub('""', qualified)
+        self.assertEqual(re.findall(r"(?<!@decimal\.)\bDecimal(?:Context|Flags|RoundingMode|InterchangeFormat|InterchangeEncoding)?\b", code), [])
 
     def test_full_run_keeps_whole_package_on_every_target(self) -> None:
         calls: list[list[str]] = []
