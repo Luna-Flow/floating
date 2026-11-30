@@ -333,8 +333,9 @@ fn decimal_div_plain(
   if quotient.is_zero() {
     return None
   }
+  // The quotient has at least `precision + 2` digits: `extra` makes the
+  // scaled dividend at least `precision + 2 + digits(divisor)` digits long.
   let digits = quotient.digits10()
-  guard digits > precision else { return None }
   let exponent64 = difference - extra.to_int64()
   let adjusted = exponent64 + digits.to_int64() - 1L
   guard decimal_plain_adjusted_in_range(adjusted, ctx) else { return None }

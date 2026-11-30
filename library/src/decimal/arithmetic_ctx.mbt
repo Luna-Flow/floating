@@ -566,7 +566,7 @@ fn Decimal::decimal_div_ctx_general(
   }
   match (self.class, other.class) {
     (FpClass::NaN, _) | (_, FpClass::NaN) =>
-      (Decimal::nan(precision~), nan_operand_flags(self, other))
+      abort("decimal_div_ctx_general: quiet_nan_pair handles every NaN operand")
     (_, FpClass::Finite) if other.is_zero() =>
       if self.class == FpClass::Infinity {
         (
