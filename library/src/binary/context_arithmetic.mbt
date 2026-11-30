@@ -1558,6 +1558,20 @@ fn binary_pow_finite(
       stats,
     )
   }
+  binary_pow_finite_general(base, exponent, reciprocal, context, stats)
+}
+
+///|
+/// The part of `binary_pow_finite` after its three head shortcuts (exponent 1,
+/// exponent 2, exact by size). `pown_ctx` has already tested them, in its own
+/// order, and enters here.
+fn binary_pow_finite_general(
+  base : Binary,
+  exponent : UInt32,
+  reciprocal : Bool,
+  context : BinaryContext,
+  stats : BinaryPowStats,
+) -> ((Binary, BinaryFlags), BinaryPowStats) {
   match binary_pow_out_of_range(base, exponent, reciprocal, context) {
     Some(result) => return (result, stats)
     None => ()
@@ -1663,15 +1677,9 @@ pub fn Binary::pown_ctx(
   if exponent == 0 && !self.signaling() {
     return (Binary::one_raw(precision=context.precision), BinaryFlags::new())
   }
-  if self.class() == FpClass::NaN {
-    return (
-      binary_quiet_nan(self, context.precision),
-      if self.signaling() {
-        binary_invalid_flags()
-      } else {
-        BinaryFlags::new()
-      },
-    )
+  match binary_nan_unary(self, context) {
+    Some(result) => return result
+    None => ()
   }
   let magnitude = binary_exponent_magnitude(exponent)
   let reciprocal = exponent < 0
@@ -1731,8 +1739,14 @@ pub fn Binary::pown_ctx(
           self, magnitude, reciprocal, context,
         )
       }
-      let outcome = binary_pow_magnitude_with_stats(
-        self, magnitude, reciprocal, context,
+      // Exponent 1, 2, exact by size and power of two are decided above; the
+      // callee `binary_pow_magnitude_with_stats` would test them again.
+      let outcome = binary_pow_finite_general(
+        self,
+        magnitude,
+        reciprocal,
+        context,
+        binary_pow_stats_new(),
       )
       let _ = outcome.1.summary()
       outcome.0
@@ -1752,15 +1766,9 @@ fn Binary::pow_nat_ctx(
   if exponent == 0U && !self.signaling() {
     return (Binary::one_raw(precision=context.precision), BinaryFlags::new())
   }
-  if self.class() == FpClass::NaN {
-    return (
-      binary_quiet_nan(self, context.precision),
-      if self.signaling() {
-        binary_invalid_flags()
-      } else {
-        BinaryFlags::new()
-      },
-    )
+  match binary_nan_unary(self, context) {
+    Some(result) => return result
+    None => ()
   }
   let negative = self.negative() && (exponent & 1U) != 0U
   match self.class() {
