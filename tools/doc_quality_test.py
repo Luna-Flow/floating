@@ -41,6 +41,34 @@ class DocumentationQualityTests(unittest.TestCase):
                 [(["manual/index.md:3", "manual/api/decimal.md:4"], 'a "b"', "cd")],
             )
 
+    def test_pages_of_tools_packages_live_under_tools(self) -> None:
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
+            root = Path(directory)
+            for module, package in (("library", "binary"), ("tooling", "bench/binary")):
+                (root / module / "src" / package).mkdir(parents=True)
+                (root / module / "src" / package / "moon.pkg").write_text("", encoding="utf-8")
+            use_repo(stack, root)
+            self.assertEqual(
+                doc_quality.chapter_page("api", "binary"), root / "doc/manual/api/binary.md"
+            )
+            self.assertEqual(
+                doc_quality.chapter_page("design", "bench/binary"),
+                root / "doc/manual/tools/design/bench/binary.md",
+            )
+            manual = root / "doc" / "manual"
+            for relative in ("api/binary.md", "tools/index.md", "tools/api/bench/binary.md",
+                             "tools/api/binary.md", "api/bench/binary.md"):
+                (manual / relative).parent.mkdir(parents=True, exist_ok=True)
+                (manual / relative).write_text("", encoding="utf-8")
+            errors = doc_quality.check_orphan_pages()
+        self.assertEqual(
+            errors,
+            [
+                "doc/manual/api/bench/binary.md: no bench/binary/moon.pkg package below library/src",
+                "doc/manual/tools/api/binary.md: no binary/moon.pkg package below tooling/src",
+            ],
+        )
+
     def test_github_anchor_normalizes_heading(self) -> None:
         self.assertEqual(doc_quality.github_anchor("API And Flags"), "api-and-flags")
 
