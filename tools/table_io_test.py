@@ -84,6 +84,19 @@ class NormalisedTest(unittest.TestCase):
         self.assertEqual(table_io.normalised("(1 ,2)"), "(1,2)")
         self.assertEqual(table_io.normalised("(1,)"), "(1)")
 
+    def test_depth_returns_to_zero_after_each_bracket(self) -> None:
+        # a line break between two statements counts again after an earlier bracket closed
+        self.assertNotEqual(table_io.normalised("f(1)\ng(2)"), table_io.normalised("f(1) g(2)"))
+        self.assertEqual(table_io.normalised("f(1)\ng(2)"), "f(1)\ng(2)")
+        function = "fn f() -> Int {\n  [1, 2]\n}\nfn g() -> Int {\n  3\n}\n"
+        self.assertEqual(table_io.normalised(function), "fn f()->Int{[1,2]}\nfn g()->Int{3}")
+        self.assertNotEqual(table_io.normalised(function), table_io.normalised(function.replace("}\nfn g", "} fn g")))
+
+    def test_an_underscore_is_part_of_a_name(self) -> None:
+        self.assertEqual(table_io.normalised("a  _b"), "a _b")
+        self.assertNotEqual(table_io.normalised("a _b"), table_io.normalised("a_b"))
+        self.assertNotEqual(table_io.normalised("x_ y"), table_io.normalised("x_y"))
+
     def test_empty_text(self) -> None:
         self.assertEqual(table_io.normalised(""), "")
         self.assertEqual(table_io.normalised(" \n "), "")
@@ -170,6 +183,14 @@ class SameTextTest(unittest.TestCase):
         self.assertFalse(table_io.same_text(Path("rows.txt"), "a b\n", "a  b\n"))
         self.assertFalse(table_io.same_text(Path("rows.json"), '{"a": 1}\n', '{"a":1}\n'))
         self.assertFalse(table_io.same_text(Path("rows.itl"), "a\n", "a"))
+
+
+class StaleFilesTest(unittest.TestCase):
+    def test_a_missing_file_is_stale_and_a_matching_one_is_not(self) -> None:
+        outputs = [table_io.Output(Path("a.txt"), "x\n"), table_io.Output(Path("b_wbtest.mbt"), "y\n"), table_io.Output(Path("c.txt"), "z\n")]
+        committed = {Path("a.txt"): "x\n", Path("c.txt"): "other\n"}  # b_wbtest.mbt does not exist
+        self.assertEqual(table_io.stale_files(outputs, committed.get), [Path("b_wbtest.mbt"), Path("c.txt")])
+        self.assertEqual(table_io.stale_files(outputs[:1], committed.get), [])
 
 
 class ParseModeTest(unittest.TestCase):
