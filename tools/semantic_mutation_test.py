@@ -667,9 +667,15 @@ class WarmBaselineTest(unittest.TestCase):
 
 class AcceptedEntryTest(unittest.TestCase):
     BASE = {"mutant": "binary-S", "argument": "a", "look_again": "l"}
+    PEOPLE = ("Alex Example", "alex-example")
+    FILES = {"docs/decisions/2026-12-01.md"}
+    GOOD = {"status": "accepted", "approved_by": "Alex Example", "approval_reference": "https://github.com/Luna-Flow/floating/pull/903#issuecomment-1", "approved_on": "2026-12-01"}
+
+    def parse_people(self, people: tuple[str, ...], fields: dict[str, str]) -> tuple[list[sm.Accepted], list[str]]:
+        return sm.parse_accepted({"accepted": [{**self.BASE, **fields}]}, people, lambda path: path in self.FILES)
 
     def parse(self, **fields: str) -> tuple[list[sm.Accepted], list[str]]:
-        return sm.parse_accepted({"accepted": [{**self.BASE, **fields}]})
+        return self.parse_people(self.PEOPLE, fields)
 
     def test_a_pending_entry_names_who_proposed_it_and_has_no_approval(self) -> None:
         ok, problems = self.parse(status="pending approval", proposed_by="a worker", proposed_on="2026-12-01")
@@ -679,38 +685,86 @@ class AcceptedEntryTest(unittest.TestCase):
         _, problems = self.parse(status="pending approval", proposed_by="w", proposed_on="d", approved_by="Alex")
         self.assertIn("carries approval fields", problems[0])
 
-    def test_an_accepted_entry_needs_a_person_a_place_and_a_date(self) -> None:
-        good = {"status": "accepted", "approved_by": "Alex Example", "approval_reference": "https://x.example/pr/1#c", "approved_on": "2026-12-01"}
-        ok, problems = self.parse(**good)
+    def test_an_accepted_entry_needs_a_listed_person_a_place_and_a_date(self) -> None:
+        ok, problems = self.parse(**self.GOOD)
         self.assertEqual((problems, [a.formal for a in ok]), ([], [True]))
         for missing in ("approved_by", "approval_reference", "approved_on"):
-            _, problems = self.parse(**{**good, missing: ""})
+            _, problems = self.parse(**{**self.GOOD, missing: ""})
             self.assertIn(f"missing ['{missing}']", problems[0], missing)
 
-    def test_an_automated_role_cannot_approve(self) -> None:
-        good = {"status": "accepted", "approval_reference": "https://x.example/pr/1#c", "approved_on": "2026-12-01"}
+    def test_only_a_person_on_the_allow_list_can_approve(self) -> None:
+        for who in ("dependabot[bot]", "github-actions", "automation script", "Somebody Else", "alex example", "Alex", "the maintainer", "KCN"):
+            ok, problems = self.parse(**{**self.GOOD, "approved_by": who})
+            self.assertEqual(ok, [], who)
+            self.assertTrue("allow list" in problems[0] or "automated role" in problems[0], (who, problems))
+        self.assertEqual(self.parse(**{**self.GOOD, "approved_by": "alex-example"})[1], [])  # the login counts as well
+        ok, problems = self.parse_people((), self.GOOD)  # an empty list: nobody can approve
+        self.assertEqual(ok, [])
+        self.assertIn("is not on the allow list approvers.json", problems[0])
+
+    def test_an_automated_role_cannot_approve_even_when_listed(self) -> None:
         for word in ("manager", "session", "claude", "Claude", "agent", "assistant", "worker", "reviewer", "bot", "llm", "gpt", "D7", "D12", "model", "AI"):
-            ok, problems = self.parse(approved_by=f"Pat {word}", **good)
+            ok, problems = self.parse_people((f"Pat {word}",), {**self.GOOD, "approved_by": f"Pat {word}"})
             self.assertEqual(ok, [], word)
             self.assertIn("names an automated role", problems[0], word)
-        for who in ("manager of Luna-Flow/floating", "the D7 reviewer session", "Claude", "a worker agent", "AI assistant", "D8", "GPT-5 bot"):
-            ok, problems = self.parse(approved_by=who, **good)
-            self.assertEqual(ok, [], who)
-            self.assertIn("names an automated role", problems[0], who)
-        ok, problems = self.parse(approved_by="Alexandra Marie-Ai Example", **good)
+        ok, problems = self.parse_people(("Alexandra Marie-Ai Example",), {**self.GOOD, "approved_by": "Alexandra Marie-Ai Example"})
         self.assertEqual((problems, len(ok)), ([], 1))
 
-    def test_the_place_of_the_approval_is_a_link_or_a_path(self) -> None:
-        good = {"status": "accepted", "approved_by": "Alex Example", "approved_on": "2026-12-01"}
-        for ref in ("yes", "I said so", "agreed"):
-            self.assertIn("must be a link or a repository path", self.parse(approval_reference=ref, **good)[1][0], ref)
-        for ref in ("https://github.com/x/y/pull/1#issuecomment-1", "docs/decisions/2026-12-01.md", "#4"):
-            self.assertEqual(self.parse(approval_reference=ref, **good)[1], [], ref)
+    def test_the_approvers_file_is_an_allow_list_of_persons(self) -> None:
+        names, problems = sm.parse_approvers({"approvers": [{"name": "Alex Example", "github": "alex-example"}, {"name": "Sam Person"}]})
+        self.assertEqual((names, problems), (["Alex Example", "alex-example", "Sam Person"], []))
+        self.assertEqual(sm.parse_approvers({"approvers": []}), ([], []))
+        for bad in ({"name": ""}, {"github": "x"}, {"name": "a", "extra": 1}, "text"):
+            self.assertEqual(len(sm.parse_approvers({"approvers": [bad]})[1]), 1, bad)
+        for role in ({"name": "release manager"}, {"name": "Pat", "github": "github-actions-bot"}, {"name": "Claude"}):
+            names, problems = sm.parse_approvers({"approvers": [role]})
+            self.assertEqual((names, len(problems)), ([], 1), role)
+
+    def test_the_place_of_the_approval_is_a_repository_file_or_a_pull_request_or_issue_of_this_repository(self) -> None:
+        for ref in ("https://github.com/Luna-Flow/floating/pull/903", "https://github.com/Luna-Flow/floating/issues/12#issuecomment-99", "docs/decisions/2026-12-01.md", "docs/decisions/2026-12-01.md#section"):
+            self.assertEqual(self.parse(**{**self.GOOD, "approval_reference": ref})[1], [], ref)
+        for ref in ("yes", "https://x", "a#b", "https://github.com/other/repo/pull/1", "https://github.com/Luna-Flow/floating/pull/x", "https://evil.example/Luna-Flow/floating/pull/1",
+                    "http://github.com/Luna-Flow/floating/pull/1", "docs/decisions/missing.md", "../etc/passwd", "/etc/hosts", "docs/../docs/decisions/2026-12-01.md", "https://github.com/Luna-Flow/floating/pull/1/files"):
+            self.assertIn("approval_reference must be", self.parse(**{**self.GOOD, "approval_reference": ref})[1][0], ref)
+
+    def test_a_path_that_climbs_out_or_is_absolute_is_refused_even_if_the_file_exists(self) -> None:
+        for ref in ("../etc/passwd", "/etc/hosts", "docs/../../x.md", "a/../b.md"):
+            _, problems = sm.parse_accepted({"accepted": [{**self.BASE, **self.GOOD, "approval_reference": ref}]}, self.PEOPLE, lambda path: True)
+            self.assertIn("approval_reference must be", problems[0], ref)
+        ok, problems = sm.parse_accepted({"accepted": [{**self.BASE, **self.GOOD, "approval_reference": "docs/x.md#a"}]}, self.PEOPLE, lambda path: path == "docs/x.md")
+        self.assertEqual((problems, len(ok)), ([], 1))  # the anchor is not part of the path
+
+    def test_the_registry_loader_reads_the_allow_list_and_checks_files_against_its_root(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            registry, root = Path(d) / "reg", Path(d) / "tree"
+            registry.mkdir()
+            (root / "docs").mkdir(parents=True)
+            (root / "docs/decision.md").write_text("approved")
+            for package in sm.PACKAGES:
+                (registry / f"{package}.json").write_text(sm.canonical_json({"package": package, "mutants": [raw(site="s")] if package == "binary" else []}))
+            entry = {**self.BASE, "mutant": "binary-X1", **self.GOOD, "approval_reference": "docs/decision.md"}
+            (registry / sm.ACCEPTED_FILE).write_text(sm.canonical_json({"accepted": [entry]}))
+            (registry / sm.APPROVERS_FILE).write_text(sm.canonical_json({"approvers": [{"name": "Alex Example"}]}))
+            accepted, problems = sm.load_registry(registry, root)[1:]
+            self.assertEqual((problems, [a.formal for a in accepted]), ([], [True]))
+            (root / "docs/decision.md").unlink()
+            self.assertIn("approval_reference must be", sm.load_registry(registry, root)[2][0])
+            (root / "docs/decision.md").write_text("again")
+            (registry / sm.APPROVERS_FILE).write_text(sm.canonical_json({"approvers": []}))
+            self.assertIn("is not on the allow list", sm.load_registry(registry, root)[2][0])
+            (registry / sm.APPROVERS_FILE).unlink()  # no list: nobody
+            self.assertIn("is not on the allow list", sm.load_registry(registry, root)[2][0])
+            (registry / sm.APPROVERS_FILE).write_text(sm.canonical_json({"approvers": [{"name": "Release Manager"}]}))
+            self.assertIn("approvers.json: approver 'Release Manager': names an automated role", sm.load_registry(registry, root)[2])
 
     def test_a_status_must_be_one_of_the_two_and_unknown_fields_are_refused(self) -> None:
         self.assertIn("status must be", self.parse(status="approved")[1][0])
         self.assertIn("status must be", self.parse()[1][0])
         self.assertIn("unknown fields ['owner']", self.parse(status="pending approval", proposed_by="w", proposed_on="d", owner="manager")[1][0])
+
+    def test_the_committed_allow_list_is_empty_until_the_maintainer_adds_a_person(self) -> None:
+        data = json.loads((sm.REGISTRY_DIR / sm.APPROVERS_FILE).read_text(encoding="utf-8"))
+        self.assertEqual(data, {"approvers": []})  # a session does not choose who may approve
 
     def test_the_committed_entries_are_pending_and_name_no_approver(self) -> None:
         accepted = sm.load_registry(sm.REGISTRY_DIR)[1]
