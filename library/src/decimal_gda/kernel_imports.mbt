@@ -57,7 +57,6 @@ using @decimal_kernel {
   dec_coeff_signed_compare_int_repr,
   dec_coeff_signed_step_unit_repr,
   dec_coeff_small_limit,
-  dec_coeff_small_value,
   dec_coeff_sqrt_rounding,
   dec_coeff_sqrt_should_increment,
   dec_coeff_square_repr,

@@ -503,8 +503,8 @@ fn gda_exact_small_division_result(
   divisor : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard dec_coeff_small_value(dividend.coefficient) is Some(numerator) &&
-    dec_coeff_small_value(divisor.coefficient) is Some(denominator) &&
+  guard dividend.coefficient is DecCoeff::Small(numerator) &&
+    divisor.coefficient is DecCoeff::Small(denominator) &&
     denominator != 0UL &&
     numerator % denominator == 0UL else {
     return None
