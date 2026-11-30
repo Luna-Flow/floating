@@ -26,7 +26,6 @@ by `convert_format_wbtest.mbt`:
 
 from __future__ import annotations
 
-import argparse
 import sys
 from decimal import Decimal
 from fractions import Fraction
@@ -420,28 +419,13 @@ def decimal_convert(coefficient: int, exponent: int, negative: bool, p: int, emi
     return ("finite", -c if negative else c, target, inexact, False, underflow)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
+def outputs() -> list[table_io.Output]:
     text = "\n".join(all_rows())
-    if args.check:
-        current = OUTPUT.read_text() if OUTPUT.exists() else ""
+    return [table_io.Output(OUTPUT, text)]
 
-        def norm(source: str) -> str:
-            # `moon fmt` re-wraps the table and adds trailing commas.
-            squeezed = "".join(source.split())
-            for closer in (")", "]", "}"):
-                squeezed = squeezed.replace("," + closer, closer)
-            return squeezed
 
-        if norm(current) != norm(text):
-            print(f"{OUTPUT} is stale: run tools/generate_decimal_conversion_rows.py")
-            return 1
-        return 0
-    OUTPUT.write_text(text)
-    print(f"wrote {OUTPUT.relative_to(ROOT)}")
-    return 0
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

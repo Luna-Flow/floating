@@ -14,7 +14,6 @@ and overflow (o); the text is the `Decimal::to_string` form (`inf` for an infini
 
 from __future__ import annotations
 
-import argparse
 import decimal
 import random
 import sys
@@ -310,29 +309,14 @@ def render() -> str:
     return "\n".join(out)
 
 
-def squeeze(text: str) -> str:
-    squeezed = "".join(text.split())
-    for closer in (")", "]", "}"):
-        squeezed = squeezed.replace("," + closer, closer)
-    return squeezed
-
-
-def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", action="store_true")
-    arguments = parser.parse_args(argv)
+def outputs() -> list[table_io.Output]:
     sys.set_int_max_str_digits(0)
     text = render()
-    if arguments.check:
-        committed = OUTPUT.read_text(encoding="utf-8") if OUTPUT.exists() else ""
-        if squeeze(committed) == squeeze(text):
-            print("rows match")
-            return 0
-        print(f"{OUTPUT} differs from the generator", file=sys.stderr)
-        return 1
-    OUTPUT.write_text(text, encoding="utf-8")
-    print(f"wrote {OUTPUT}")
-    return 0
+    return [table_io.Output(OUTPUT, text)]
+
+
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":
