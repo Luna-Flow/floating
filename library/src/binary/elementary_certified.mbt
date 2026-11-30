@@ -1014,6 +1014,41 @@ fn binary_quotient_bounds(
 }
 
 ///|
+/// Enclosure of `pair * scalar` at the working precision: the scalar is
+/// rounded outward to `work` bits (down for the lower end, up for the upper
+/// end) and the product takes the directed roundings of `binary_product_bounds`.
+fn binary_scaled_bounds(
+  pair : (Binary, Binary),
+  scalar : Binary,
+  work : Int32,
+) -> (Binary, Binary) {
+  binary_product_bounds(
+    pair,
+    (
+      scalar.with_precision_raw(work, BinaryRoundingMode::RoundTowardNegative),
+      scalar.with_precision_raw(work, BinaryRoundingMode::RoundTowardPositive),
+    ),
+    binary_working_context(work, rounding=RoundTowardNegative),
+    binary_working_context(work, rounding=RoundTowardPositive),
+  )
+}
+
+///|
+/// `binary_quotient_bounds` with the directed contexts of the working precision.
+fn binary_quotient_bounds_at(
+  numerator : (Binary, Binary),
+  denominator : (Binary, Binary),
+  work : Int32,
+) -> (Binary, Binary)? {
+  binary_quotient_bounds(
+    numerator,
+    denominator,
+    binary_working_context(work, rounding=RoundTowardNegative),
+    binary_working_context(work, rounding=RoundTowardPositive),
+  )
+}
+
+///|
 /// The enclosure of a monotone increasing `f` over `[lower, upper]` from the
 /// lower end of `f(lower)` and the upper end of `f(upper)`; a point (`lower`
 /// equal to `upper`) is evaluated once. `evaluate` is deterministic, so the
@@ -2022,38 +2057,7 @@ pub fn Binary::try_exp10_ctx(
             ) {
         match binary_ln10_bounds(work) {
           Some(ln10) => {
-            let downward = binary_working_context(
-              work,
-              rounding=RoundTowardNegative,
-            )
-            let upward = binary_working_context(
-              work,
-              rounding=RoundTowardPositive,
-            )
-            let lower_input = self.with_precision_raw(
-              work,
-              BinaryRoundingMode::RoundTowardNegative,
-            )
-            let upper_input = self.with_precision_raw(
-              work,
-              BinaryRoundingMode::RoundTowardPositive,
-            )
-            let candidates = [
-              lower_input.mul_ctx(ln10.0, downward).0,
-              lower_input.mul_ctx(ln10.1, downward).0,
-              upper_input.mul_ctx(ln10.0, upward).0,
-              upper_input.mul_ctx(ln10.1, upward).0,
-            ]
-            let mut lower = candidates[0]
-            let mut upper = candidates[0]
-            for candidate in candidates[1:] {
-              if candidate.compare(lower) < 0 {
-                lower = candidate
-              }
-              if candidate.compare(upper) > 0 {
-                upper = candidate
-              }
-            }
+            let (lower, upper) = binary_scaled_bounds(ln10, self, work)
             match
               binary_bounds_at_ends(lower, upper, fn(point) {
                 binary_exp_bounds(point, work)
@@ -2140,38 +2144,9 @@ pub fn Binary::try_log10_ctx(
             ) {
         match (binary_ln_bounds(self, work), binary_ln10_bounds(work)) {
           (Some(numerator), Some(denominator)) => {
-            let downward = binary_working_context(
-              work,
-              rounding=RoundTowardNegative,
-            )
-            let upward = binary_working_context(
-              work,
-              rounding=RoundTowardPositive,
-            )
-            let lower_candidates = [
-              numerator.0.div_ctx(denominator.0, downward).0,
-              numerator.0.div_ctx(denominator.1, downward).0,
-              numerator.1.div_ctx(denominator.0, downward).0,
-              numerator.1.div_ctx(denominator.1, downward).0,
-            ]
-            let upper_candidates = [
-              numerator.0.div_ctx(denominator.0, upward).0,
-              numerator.0.div_ctx(denominator.1, upward).0,
-              numerator.1.div_ctx(denominator.0, upward).0,
-              numerator.1.div_ctx(denominator.1, upward).0,
-            ]
-            let mut lower = lower_candidates[0]
-            let mut upper = upper_candidates[0]
-            for candidate in lower_candidates[1:] {
-              if candidate.compare(lower) < 0 {
-                lower = candidate
-              }
-            }
-            for candidate in upper_candidates[1:] {
-              if candidate.compare(upper) > 0 {
-                upper = candidate
-              }
-            }
+            let (lower, upper) = binary_quotient_bounds_at(
+              numerator, denominator, work,
+            ).unwrap()
             let (result, unique, flags) = binary_certified_inexact_target_rounding(
               lower, upper, context,
             )
@@ -3153,43 +3128,7 @@ pub fn Binary::try_pow_ctx(
         ) {
     match binary_ln_bounds(self, work) {
       Some(logarithm) => {
-        let downward = binary_working_context(
-          work,
-          rounding=RoundTowardNegative,
-        )
-        let upward = binary_working_context(work, rounding=RoundTowardPositive)
-        let exponent_lower = exponent.with_precision_raw(
-          work,
-          BinaryRoundingMode::RoundTowardNegative,
-        )
-        let exponent_upper = exponent.with_precision_raw(
-          work,
-          BinaryRoundingMode::RoundTowardPositive,
-        )
-        let lower_candidates = [
-          logarithm.0.mul_ctx(exponent_lower, downward).0,
-          logarithm.0.mul_ctx(exponent_upper, downward).0,
-          logarithm.1.mul_ctx(exponent_lower, downward).0,
-          logarithm.1.mul_ctx(exponent_upper, downward).0,
-        ]
-        let upper_candidates = [
-          logarithm.0.mul_ctx(exponent_lower, upward).0,
-          logarithm.0.mul_ctx(exponent_upper, upward).0,
-          logarithm.1.mul_ctx(exponent_lower, upward).0,
-          logarithm.1.mul_ctx(exponent_upper, upward).0,
-        ]
-        let mut lower = lower_candidates[0]
-        let mut upper = upper_candidates[0]
-        for candidate in lower_candidates[1:] {
-          if candidate.compare(lower) < 0 {
-            lower = candidate
-          }
-        }
-        for candidate in upper_candidates[1:] {
-          if candidate.compare(upper) > 0 {
-            upper = candidate
-          }
-        }
+        let (lower, upper) = binary_scaled_bounds(logarithm, exponent, work)
         match
           binary_bounds_at_ends(lower, upper, fn(point) {
             binary_exp_bounds(point, work)
