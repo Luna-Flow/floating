@@ -59,7 +59,7 @@ test "add: unlimited precision with an exponent gap above 2e9 is not computed" {
 
 ///|
 // oracle: S
-// source: documents the behaviour of the one-zero arm at unlimited precision, which this route has always had: the nonzero operand is the sum with its own exponent (`0E-5 + 123` is `123`, where CPython at a large precision gives `123.00000`; the question whether it should move to the preferred exponent is open and not decided by this block); no independent value is declared
+// source: pins the existing behaviour of a documented deviation, and a later fix may change it: GDA 1.70 add and the cohort rule of IEEE 754-2019 give an exact sum the smaller of the two exponents as its preferred exponent, so `0E-5 + 123` would be `123.00000`; the one-zero arm at unlimited precision (internal contexts only, public contexts have `p >= 1`) has always returned the nonzero operand as it is: the nonzero operand is the sum with its own exponent (`0E-5 + 123` is `123`, where CPython at a large precision gives `123.00000`; the question whether it should move to the preferred exponent is open and not decided by this block); no independent value is declared
 // shares: DecimalContext::raw, Decimal::from_string_ctx, to_string and add_ctx, sub_ctx (the code under test)
 test "add: unlimited precision, one zero operand returns the other operand as it is" {
   let wide = DecimalContext::raw(
