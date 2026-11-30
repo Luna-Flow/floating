@@ -455,9 +455,18 @@ pub fn try_exp(
   value : Decimal,
   ctx : GdaContext,
 ) -> Result[GdaOutcome[Decimal], @def.ArithmeticError] {
+  // In a subset context a long operand is first rounded with the rounding of
+  // the context (GDA 1.70, page 56), as `exp` does (#895). The result stays
+  // half even: the rounding setting is not used for it (note 1 on pages 30-32).
+  let (value, operand_flags) = if !ctx.extended_ &&
+    gda_operand_is_long(value, ctx) {
+    gda_prepare_operand(value, ctx)
+  } else {
+    (value, DecimalFlags::new())
+  }
   value
   .try_exp_ctx(ctx.mathematical_decimal_context())
-  .map(fn(r) { complete_decimal_gda(r.0, ctx, r.1) })
+  .map(fn(r) { complete_decimal_gda(r.0, ctx, r.1.combine(operand_flags)) })
 }
 
 ///|
@@ -467,9 +476,18 @@ pub fn try_ln(
   value : Decimal,
   ctx : GdaContext,
 ) -> Result[GdaOutcome[Decimal], @def.ArithmeticError] {
+  // In a subset context a long operand is first rounded with the rounding of
+  // the context (GDA 1.70, page 56), as `ln` does (#895). The result stays
+  // half even: the rounding setting is not used for it (note 1 on pages 30-32).
+  let (value, operand_flags) = if !ctx.extended_ &&
+    gda_operand_is_long(value, ctx) {
+    gda_prepare_operand(value, ctx)
+  } else {
+    (value, DecimalFlags::new())
+  }
   value
   .try_ln_ctx(ctx.mathematical_decimal_context())
-  .map(fn(r) { complete_decimal_gda(r.0, ctx, r.1) })
+  .map(fn(r) { complete_decimal_gda(r.0, ctx, r.1.combine(operand_flags)) })
 }
 
 ///|
@@ -479,9 +497,18 @@ pub fn try_log10(
   value : Decimal,
   ctx : GdaContext,
 ) -> Result[GdaOutcome[Decimal], @def.ArithmeticError] {
+  // In a subset context a long operand is first rounded with the rounding of
+  // the context (GDA 1.70, page 56), as `log10` does (#895). The result stays
+  // half even: the rounding setting is not used for it (note 1 on pages 30-32).
+  let (value, operand_flags) = if !ctx.extended_ &&
+    gda_operand_is_long(value, ctx) {
+    gda_prepare_operand(value, ctx)
+  } else {
+    (value, DecimalFlags::new())
+  }
   value
   .try_log10_ctx(ctx.mathematical_decimal_context())
-  .map(fn(r) { complete_decimal_gda(r.0, ctx, r.1) })
+  .map(fn(r) { complete_decimal_gda(r.0, ctx, r.1.combine(operand_flags)) })
 }
 
 ///|
