@@ -191,7 +191,7 @@ test "certified step rule takes the bound as a parameter" {
 
 ///|
 // oracle: A
-// source: the growth rule by hand with the bound 150: 1, 33, 65, 97, 145 are attempted (145 + max(32, 72) = 217 passes 150), so four steps are taken and the work stays 145
+// source: the growth rule by hand with the bound 150: 1, 33, 65, 97 are attempted; 145 is reached but not attempted (145 + max(32, 72) = 217 passes 150), so four steps are taken and the work stays 145
 // shares: CertifiedRefinementBudget::new with `bound`, available, next, precision and refinements are the code under test
 test "certified refinement budget keeps the bound it was created with" {
   let mut budget = CertifiedRefinementBudget::new(1, limit=Some(100), bound=150)
