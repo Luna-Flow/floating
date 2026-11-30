@@ -151,8 +151,12 @@ fn gda_fast_operand(value : Decimal) -> UInt64 {
 ///|
 /// Whether the context is inside the range of the fast paths: extended,
 /// `1 <= precision <= limit`, and a rounding mode with a plain increment rule.
-fn gda_fast_context_ok(ctx : GdaContext, limit : Int32) -> Bool {
-  ctx.extended_ &&
+fn gda_fast_context_ok(
+  ctx : GdaContext,
+  limit : Int32,
+  subset~ : Bool = false,
+) -> Bool {
+  (ctx.extended_ || subset) &&
   ctx.precision_ >= 1 &&
   ctx.precision_ <= limit &&
   ctx.rounding_ != GdaRoundingMode::ZeroFiveUp
@@ -199,9 +203,13 @@ fn gda_fast_finish(
   exponent : Int32,
   sticky : Bool,
   ctx : GdaContext,
+  min_digits~ : Int32 = 0,
 ) -> GdaOutcome[Decimal]? {
   let precision = ctx.precision_
   let digits = gda_fast_digits128(high, low)
+  // a subset sum that lost leading digits is rounded from the virtual digit
+  // (GDA 1.70 Appendix A): left to the general route
+  guard digits >= min_digits else { return None }
   let mut coefficient = low
   let mut result_exponent = exponent
   let mut rounded = false
@@ -281,10 +289,12 @@ fn gda_fast_sum(
   rhs : Decimal,
   ctx : GdaContext,
   subtract_rhs : Bool,
+  subset~ : Bool = false,
+  min_digits~ : Int32 = 0,
 ) -> GdaOutcome[Decimal]? {
   let left = gda_fast_operand(lhs)
   let right = gda_fast_operand(rhs)
-  guard gda_fast_context_ok(ctx, 18) && left != 0UL && right != 0UL else {
+  guard gda_fast_context_ok(ctx, 18, subset~) && left != 0UL && right != 0UL else {
     return None
   }
   let right_negative = rhs.negative != subtract_rhs
@@ -310,6 +320,7 @@ fn gda_fast_sum(
       target,
       false,
       ctx,
+      min_digits~,
     )
   } else if left_high > right_high ||
     (left_high == right_high && left_low > right_low) {
@@ -321,6 +332,7 @@ fn gda_fast_sum(
       target,
       false,
       ctx,
+      min_digits~,
     )
   } else if left_high == right_high && left_low == right_low {
     None
@@ -333,6 +345,7 @@ fn gda_fast_sum(
       target,
       false,
       ctx,
+      min_digits~,
     )
   }
 }
@@ -342,10 +355,11 @@ fn gda_fast_product(
   lhs : Decimal,
   rhs : Decimal,
   ctx : GdaContext,
+  subset~ : Bool = false,
 ) -> GdaOutcome[Decimal]? {
   let left = gda_fast_operand(lhs)
   let right = gda_fast_operand(rhs)
-  guard gda_fast_context_ok(ctx, 18) && left != 0UL && right != 0UL else {
+  guard gda_fast_context_ok(ctx, 18, subset~) && left != 0UL && right != 0UL else {
     return None
   }
   gda_fast_finish(

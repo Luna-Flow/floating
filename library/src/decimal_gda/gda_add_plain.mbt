@@ -55,8 +55,10 @@ fn gda_add_plain(
   rhs : Decimal,
   ctx : GdaContext,
   subtract_rhs : Bool,
+  subset~ : Bool = false,
+  min_digits~ : Int32 = 0,
 ) -> GdaOutcome[Decimal]? {
-  guard ctx.extended_ &&
+  guard (ctx.extended_ || subset) &&
     ctx.precision_ >= 1 &&
     !ctx.clamp_ &&
     lhs.class == FpClass::Finite &&
@@ -148,6 +150,8 @@ fn gda_add_plain(
   }
   let sum_len = if signed_len < 0 { -signed_len } else { signed_len }
   let exact_digits = dec_coeff_accumulator_digits(acc, sum_len)
+  // a subset sum that lost leading digits is rounded from the virtual digit
+  guard exact_digits >= min_digits else { return None }
   let discard = if exact_digits > precision {
     exact_digits - precision
   } else {

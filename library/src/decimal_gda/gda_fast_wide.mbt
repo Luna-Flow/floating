@@ -39,10 +39,14 @@ fn gda_fast_wide_sum(
   rhs : Decimal,
   ctx : GdaContext,
   subtract_rhs : Bool,
+  subset~ : Bool = false,
+  min_digits~ : Int32 = 0,
 ) -> GdaOutcome[Decimal]? {
   let left_limbs = gda_fast_wide_limbs(lhs)
   let right_limbs = gda_fast_wide_limbs(rhs)
-  guard left_limbs != 0 && right_limbs != 0 && gda_fast_context_ok(ctx, 36) else {
+  guard left_limbs != 0 &&
+    right_limbs != 0 &&
+    gda_fast_context_ok(ctx, 36, subset~) else {
     return None
   }
   let right_negative = rhs.negative != subtract_rhs
@@ -120,7 +124,7 @@ fn gda_fast_wide_sum(
     // word (either addition) declines. The difference of two words never wraps:
     // the smaller is subtracted from the larger by the branches below.
     guard partial >= left_high && high >= partial else { return None }
-    gda_fast_wide_finish(lhs.negative, high, low, target, ctx)
+    gda_fast_wide_finish(lhs.negative, high, low, target, ctx, min_digits~)
   } else if left_high > right_high ||
     (left_high == right_high && left_low > right_low) {
     let borrow = if left_low < right_low { 1UL } else { 0UL }
@@ -130,6 +134,7 @@ fn gda_fast_wide_sum(
       left_low - right_low,
       target,
       ctx,
+      min_digits~,
     )
   } else if left_high == right_high && left_low == right_low {
     None
@@ -141,6 +146,7 @@ fn gda_fast_wide_sum(
       right_low - left_low,
       target,
       ctx,
+      min_digits~,
     )
   }
 }
@@ -156,9 +162,11 @@ fn gda_fast_wide_finish(
   low : UInt64,
   exponent : Int32,
   ctx : GdaContext,
+  min_digits~ : Int32 = 0,
 ) -> GdaOutcome[Decimal]? {
   let precision = ctx.precision_
   let digits = gda_fast_digits128(high, low)
+  guard digits >= min_digits else { return None }
   let mut kept_high = high
   let mut kept_low = low
   let mut result_exponent = exponent
