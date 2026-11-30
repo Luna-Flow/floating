@@ -494,6 +494,11 @@ def termination_confirmed(
     return load < 2 * max(1, cpus)
 
 
+def kill_repeated(first: MoonResult, again: MoonResult) -> bool:
+    """A kill repeats: the rerun fails too and at least one of the same tests fails again."""
+    return again.kind == "fail" and bool(set(first.failed_tests) & set(again.failed_tests))
+
+
 def cell_status(result: MoonResult | None, kill_kind: str, base: MoonResult | None = None, timeout_confirmed: bool = False) -> str:
     """The cell of the matrix for one run of one column, against the unmutated run `base`."""
     if result is None:
@@ -660,7 +665,10 @@ def format_report(results: Sequence[Mapping[str, Any]], accepted: Sequence[Accep
 EXIT_ACCEPTED = 0
 EXIT_REJECTED = 1
 EXIT_NOT_EXECUTED = 2
-BLOCKING_STATUSES = ("INVALID", "BUILD_FAILURE", "TIMEOUT", "INFRASTRUCTURE_FAILURE", "UNRESOLVED")
+# The WHITELIST: a status that is not here is not acceptable, however it got into a result (a
+# new status, a typo, a report of another version).
+ACCEPTABLE_STATUSES = ("KILLED", "PROVEN_EQUIVALENT", "SURVIVED")
+BLOCKING_STATUSES = ("INVALID", "BUILD_FAILURE", "TIMEOUT", "INFRASTRUCTURE_FAILURE", "UNRESOLVED")  # the statuses `mutant_status` produces besides those
 BLOCKING_CELLS = ("INCONCLUSIVE", "INFRASTRUCTURE_FAILURE", "BUILD_FAILURE")
 
 
@@ -683,14 +691,14 @@ def acceptance(results: Sequence[Mapping[str, Any]], selected_ids: Sequence[str]
     accepted_ids = {a.mutant for a in accepted}
     for r in results:
         status = r["status"]
-        if status in BLOCKING_STATUSES:
-            reasons.append(f"{r['id']}: {status}")
+        if status not in ACCEPTABLE_STATUSES:
+            reasons.append(f"{r['id']}: " + (status if status in BLOCKING_STATUSES else f"unknown status {status!r}"))
         elif status == "SURVIVED" and r["id"] not in accepted_ids:
             reasons.append(f"{r['id']}: unaccepted survivor")
         elif status == "KILLED" and not r.get("killers"):
             reasons.append(f"{r['id']}: KILLED without a failing test")
         bad = sorted(c for c, s in r.get("cells", {}).items() if s in BLOCKING_CELLS)
-        if bad and status not in BLOCKING_STATUSES:
+        if bad and status in ACCEPTABLE_STATUSES:
             reasons.append(f"{r['id']}: column {bad[0]} is {r['cells'][bad[0]]}")
     return reasons
 
@@ -999,13 +1007,26 @@ def run_column(settings: Settings, column: Column) -> MoonResult:
     return classify_run(run_process(command, settings.scratch / column.module, settings.test_timeout), settings.build_only)
 
 
-def baseline(settings: Settings, columns: Iterable[Column]) -> dict[str, MoonResult]:
+def warm_columns(chosen: Sequence[Mutant], plans: Mapping[str, Sequence[Column]]) -> set[str]:
+    """The columns of termination mutants: their baseline time is measured warm."""
+    return {c.key for m in chosen if m.kill_kind == "termination" for c in plans[m.id]}
+
+
+def baseline(settings: Settings, columns: Iterable[Column], warm: Collection[str] = ()) -> dict[str, MoonResult]:
+    """The unmutated run of each column. For the columns in `warm` (those of termination mutants)
+    the run is repeated and the faster time kept: the first run includes the build, and the time a
+    termination kill is compared with must be the test's own."""
     out: dict[str, MoonResult] = {}
     if settings.build_only:
         return {c.key: MoonResult("pass") for c in columns}  # the baseline type-checked in command_run
     for column in columns:
         if column.key not in out:
-            out[column.key] = run_column(settings, column)
+            first = run_column(settings, column)
+            if column.key in warm and first.kind == "pass":
+                second = run_column(settings, column)
+                if second.kind == "pass" and second.seconds < first.seconds:
+                    first = dataclasses.replace(first, seconds=second.seconds)
+            out[column.key] = first
     return out
 
 
@@ -1038,13 +1059,19 @@ def run_mutant(settings: Settings, mutant: Mutant, columns: Sequence[Column], ba
                 result = runner(settings, column)
                 confirmed = False
                 if result.timed_out and mutant.kill_kind == "termination":  # one timeout is not evidence: rerun once
+                    load_before = os.getloadavg()[0]
                     again = runner(settings, column)
-                    confirmed = termination_confirmed(result, again, base[column.key].seconds, settings.test_timeout, os.getloadavg()[0], os.cpu_count() or 1)
+                    confirmed = termination_confirmed(result, again, base[column.key].seconds, settings.test_timeout, max(load_before, os.getloadavg()[0]), os.cpu_count() or 1)
                     record["details"][column.key + "#rerun"] = {"timed_out": again.timed_out, "confirmed": confirmed}
                 if settings.build_only:  # built: nothing was run, so nothing is SURVIVED
                     status = {"build": "BUILD_FAILURE", "timeout": "TIMEOUT"}.get(result.kind, "NOT_EXECUTED" if result.kind == "pass" else "INFRASTRUCTURE_FAILURE")
                 else:
                     status = cell_status(result, mutant.kill_kind, base[column.key], confirmed)
+                    if status == "KILLED" and result.kind == "fail":  # one failing run of a flaky test is not a kill: the same test must fail again
+                        again = runner(settings, column)
+                        if not kill_repeated(result, again):
+                            status = "INCONCLUSIVE"
+                            record["details"][column.key + "#rerun"] = {"kind": again.kind, "repeated": False}
                 cells[column.key] = status
                 record["details"][column.key] = {
                     "seconds": round(result.seconds, 2), "total": result.total, "failed": result.failed, "kind": result.kind,
@@ -1144,6 +1171,10 @@ def command_run(args: argparse.Namespace) -> int:
     if not chosen:
         print("no mutant selected" + (" (allowed)" if args.allow_empty else ": the audit was not executed"))
         return EXIT_ACCEPTED if args.allow_empty else EXIT_NOT_EXECUTED
+    if args.strict and (args.dry_run or args.baseline_only or args.build_only):
+        mode = "--dry-run" if args.dry_run else "--baseline-only" if args.baseline_only else "--build-only"
+        print(f"semantic_mutation: --strict with {mode} audits no mutant: not executed (exit 2); use it without --strict", file=sys.stderr)
+        return EXIT_NOT_EXECUTED
     rev_sha = git(REPO_ROOT, "rev-parse", args.rev)
     scratch = args.scratch or default_scratch(rev_sha)
     if args.dry_run:
@@ -1223,7 +1254,8 @@ def run_all(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Col
     plans = {m.id: columns_of(m) for m in chosen}
     if settings.build_only:  # one check per module touched by the expected tests
         plans = {m.id: [Column(f"{c.module}/")] for m in chosen for c in m.columns()[:1]}
-    base = baseline(settings, [c for cs in plans.values() for c in cs])
+    warm = warm_columns(chosen, plans)
+    base = baseline(settings, [c for cs in plans.values() for c in cs], warm)
     results: list[dict[str, Any]] = []
     for m in chosen:
         results.append(run_mutant(settings, m, plans[m.id], base, levels))
