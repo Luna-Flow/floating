@@ -43,8 +43,14 @@ lock in the worktree: one writer per worktree. Time limits: `--test-timeout` per
 `--mutant-timeout` per mutant. Never run the whole registry from a gate: the matrix is a
 campaign (night, `--matrix`).
 
-Exit status: 0 held; 1 a problem (registry unsound, an unaccepted survivor with `--strict`);
-2 the scratch worktree or its data is unusable.
+Exit status of `run`: 0 the audit executed (and, with `--strict`, acceptance passed); 1 it executed
+and `--strict` acceptance failed; 2 it did not execute (an empty selection without `--allow-empty`,
+a malformed registry, an unusable scratch worktree). `--strict` is the acceptance gate: every
+mutant must be KILLED (with a failing test; a timeout only for a termination mutant, twice, on an
+idle machine, against a baseline that is fast), PROVEN_EQUIVALENT or an accepted survivor, and no
+column may be INCONCLUSIVE, INFRASTRUCTURE_FAILURE or BUILD_FAILURE; INVALID, BUILD_FAILURE, TIMEOUT,
+INFRASTRUCTURE_FAILURE, UNRESOLVED and a missing result are never success. Without `--strict` a run
+is exploratory: it reports and does not gate. Other commands: 0 held, 1 a problem, 2 unusable.
 """
 
 from __future__ import annotations
@@ -381,11 +387,22 @@ def select(
 
 @dataclasses.dataclass(frozen=True)
 class MoonResult:
-    kind: str  # "pass", "fail", "build", "none" (no test ran), "unknown" (no recognisable output)
+    """What one test run established, from the process and its output together.
+
+    kind: "pass", "fail", "build" (compile error), "none" (no test ran), "timeout", "abnormal" (the
+    exit status or a signal contradicts the output), "inconsistent" (the statistics contradict
+    themselves or the exit status), "unknown" (no recognisable output, e.g. a scheduler failure)."""
+
+    kind: str
     total: int = 0
     passed: int = 0
     failed: int = 0
     failed_tests: tuple[tuple[str, str], ...] = ()  # (file relative to src/, test name)
+    reason: str = ""  # why a run is abnormal, inconsistent or unknown
+    exit_status: int | None = None
+    term_signal: int | None = None
+    timed_out: bool = False
+    seconds: float = 0.0
 
 
 TOTALS = re.compile(r"Total tests: (\d+), passed: (\d+), failed: (\d+)")
@@ -396,7 +413,8 @@ CRASH = re.compile(r'The test executable exited with signal.*?Active test at exe
 
 
 def parse_moon_output(output: str, checking: bool = False) -> MoonResult:
-    """Classify the output of one `moon test` (or, with `checking`, of `moon check`)."""
+    """Classify the text of one `moon test` (or, with `checking`, of `moon check`) alone. Used for
+    the text part of `classify_run`; a verdict needs the exit status too."""
     if checking:
         return MoonResult("build" if COMPILE_ERROR.search(output) else ("pass" if "Finished." in output else "unknown"))
     names = tuple(sorted({(m.group(1), m.group(3)) for m in FAILED_TEST.finditer(output)}))
@@ -405,26 +423,93 @@ def parse_moon_output(output: str, checking: bool = False) -> MoonResult:
         crash = CRASH.search(output)
         if crash:
             return MoonResult("fail", 1, 0, 1, ((crash.group(2), crash.group(4)),))  # an abort is a failing test
-        return MoonResult("build" if COMPILE_ERROR.search(output) else "unknown")
+        return MoonResult("build" if COMPILE_ERROR.search(output) else "unknown", reason="no totals line")
     total, passed, failed = (int(g) for g in m.groups())
     if total == 0:
         return MoonResult("none", 0, 0, 0)
     return MoonResult("fail" if failed else "pass", total, passed, failed, names)
 
 
-def cell_status(result: MoonResult | None, timed_out: bool, kill_kind: str, baseline_ok: bool = True, baseline_empty: bool = False) -> str:
-    """The cell of the matrix for one run of one column."""
+@dataclasses.dataclass(frozen=True)
+class ProcessResult:
+    """One finished child process: how it ended and what it wrote."""
+
+    exit_status: int | None  # None when a signal ended it or it was killed on timeout
+    term_signal: int | None
+    timed_out: bool
+    seconds: float
+    stdout: str
+    stderr: str
+
+    @property
+    def output(self) -> str:
+        return self.stdout + self.stderr
+
+
+def classify_run(proc: ProcessResult, checking: bool = False) -> MoonResult:
+    """The verdict of one run from ALL the evidence: exit status, signal, timeout, and the
+    statistics of the output. A pass needs exit status 0 and consistent statistics; anything the
+    evidence contradicts is `abnormal` or `inconsistent`, never a pass or a kill."""
+
+    def made(kind: str, parsed: MoonResult, reason: str = "") -> MoonResult:
+        return MoonResult(
+            kind, parsed.total, parsed.passed, parsed.failed, parsed.failed_tests, reason or parsed.reason,
+            proc.exit_status, proc.term_signal, proc.timed_out, proc.seconds,
+        )
+
+    parsed = parse_moon_output(proc.output, checking)
+    if proc.timed_out:
+        return made("timeout", MoonResult("timeout"), "the run exceeded its time limit")
+    clean = proc.exit_status == 0
+    how = f"exit status {proc.exit_status}, signal {proc.term_signal}"
+    if parsed.kind == "pass":
+        if not clean:
+            return made("abnormal", parsed, f"the output reports a pass but the process ended with {how}")
+        if not checking and parsed.passed + parsed.failed != parsed.total:
+            return made("inconsistent", parsed, "passed + failed != total")
+        return made("pass", parsed)
+    if parsed.kind == "fail":
+        if clean:
+            return made("inconsistent", parsed, "failed tests but exit status 0")
+        if not CRASH.search(proc.output) and parsed.passed + parsed.failed != parsed.total:
+            return made("inconsistent", parsed, "passed + failed != total")
+        return made("fail", parsed)
+    if parsed.kind == "none":
+        return made("none", parsed) if clean else made("abnormal", parsed, f"no test ran and the process ended with {how}")
+    if parsed.kind == "build":
+        return made("inconsistent", parsed, "compile error text but exit status 0") if clean else made("build", parsed)
+    return made("abnormal" if proc.term_signal is not None else "unknown", parsed, parsed.reason or f"no recognisable result, {how}")
+
+
+def termination_confirmed(
+    first: MoonResult, second: MoonResult | None, baseline_seconds: float, timeout: float, load: float, cpus: int, ratio: float = 10.0
+) -> bool:
+    """Whether timeouts are kill evidence for a termination mutant: the run timed out twice, the
+    unmutated column took at most `timeout / ratio` (it is not simply slow), and the machine was
+    not oversubscribed (load below twice the cpu count). One timeout is never enough."""
+    if not first.timed_out or second is None or not second.timed_out:
+        return False
+    if baseline_seconds <= 0 or baseline_seconds * ratio > timeout:
+        return False
+    return load < 2 * max(1, cpus)
+
+
+def cell_status(result: MoonResult | None, kill_kind: str, base: MoonResult | None = None, timeout_confirmed: bool = False) -> str:
+    """The cell of the matrix for one run of one column, against the unmutated run `base`."""
     if result is None:
         return "NOT_EXECUTED"
-    if baseline_empty:  # the selector runs no test even on the unmutated sources
-        return "INCONCLUSIVE"
-    if not baseline_ok:
-        return "INFRASTRUCTURE_FAILURE"
-    if timed_out:
-        return "KILLED" if kill_kind == "termination" else "TIMEOUT"
+    if base is not None:
+        if base.kind == "none":  # the selector runs no test even on the unmutated sources
+            return "INCONCLUSIVE"
+        if base.kind != "pass":
+            return "INFRASTRUCTURE_FAILURE"
+    if result.kind == "timeout":
+        return "KILLED" if kill_kind == "termination" and timeout_confirmed else "TIMEOUT"
+    if result.kind == "pass" and base is not None and result.total < base.total:
+        return "INCONCLUSIVE"  # fewer tests ran than on the baseline: an incomplete execution is not a survivor
     return {
         "fail": "KILLED", "pass": "SURVIVED", "build": "BUILD_FAILURE", "none": "INCONCLUSIVE",
-        "unknown": "INFRASTRUCTURE_FAILURE",
+        "abnormal": "INFRASTRUCTURE_FAILURE", "inconsistent": "INFRASTRUCTURE_FAILURE", "unknown": "INFRASTRUCTURE_FAILURE",
     }[result.kind]
 
 
@@ -567,6 +652,54 @@ def format_report(results: Sequence[Mapping[str, Any]], accepted: Sequence[Accep
     if cuts["prior_changed"]:
         lines += ["### Status differs from the recorded prior", ""] + [f"- {i}" for i in cuts["prior_changed"]] + [""]
     return "\n".join(lines)
+
+
+# Exit statuses of `run`: the audit executed and (with --strict) its acceptance passed; the audit
+# executed but acceptance failed; the audit did not execute (nothing selected, a registry or a
+# scratch worktree problem). A gate needs 0; only 0 and 1 mean that the evidence exists.
+EXIT_ACCEPTED = 0
+EXIT_REJECTED = 1
+EXIT_NOT_EXECUTED = 2
+BLOCKING_STATUSES = ("INVALID", "BUILD_FAILURE", "TIMEOUT", "INFRASTRUCTURE_FAILURE", "UNRESOLVED")
+BLOCKING_CELLS = ("INCONCLUSIVE", "INFRASTRUCTURE_FAILURE", "BUILD_FAILURE")
+
+
+def run_exit_status(strict: bool, reasons: Sequence[str]) -> int:
+    """0 for an executed audit, or an accepted strict one; 1 for a strict one with reasons."""
+    return EXIT_REJECTED if strict and reasons else EXIT_ACCEPTED
+
+
+def acceptance(results: Sequence[Mapping[str, Any]], selected_ids: Sequence[str], accepted: Sequence[Accepted] = ()) -> list[str]:
+    """Why a run is NOT acceptable (empty list: acceptable). KILLED and PROVEN_EQUIVALENT are
+    acceptable, an accepted SURVIVED too; every other status, an empty or incomplete execution, a
+    column that ran no test or failed to run (a wrong selector, a broken baseline, a count below
+    the baseline) and a kill without a failing test are not. No status turns into another
+    non-blocking one: the only ways in are a kill with evidence or a written acceptance."""
+    reasons: list[str] = []
+    if not selected_ids:
+        reasons.append("empty selection: nothing was audited")
+    seen = {r["id"] for r in results}
+    reasons += [f"{i}: not executed (incomplete execution)" for i in selected_ids if i not in seen]
+    accepted_ids = {a.mutant for a in accepted}
+    for r in results:
+        status = r["status"]
+        if status in BLOCKING_STATUSES:
+            reasons.append(f"{r['id']}: {status}")
+        elif status == "SURVIVED" and r["id"] not in accepted_ids:
+            reasons.append(f"{r['id']}: unaccepted survivor")
+        elif status == "KILLED" and not r.get("killers"):
+            reasons.append(f"{r['id']}: KILLED without a failing test")
+        bad = sorted(c for c, s in r.get("cells", {}).items() if s in BLOCKING_CELLS)
+        if bad and status not in BLOCKING_STATUSES:
+            reasons.append(f"{r['id']}: column {bad[0]} is {r['cells'][bad[0]]}")
+    return reasons
+
+
+def format_acceptance(verdict: Mapping[str, Any]) -> str:
+    head = f"acceptance ({verdict['mode']}): " + ("PASSED" if verdict["accepted"] else "NOT ACCEPTED")
+    if verdict["mode"] == "exploratory":
+        head += " (an exploratory run reports and does not gate)"
+    return "\n".join([head] + [f"- {r}" for r in verdict["reasons"]])
 
 
 def accepted_table(accepted: Sequence[Accepted], results: Sequence[Mapping[str, Any]]) -> str:
@@ -817,24 +950,32 @@ class Lock:
         self.path.unlink(missing_ok=True)
 
 
-def run_process(command: Sequence[str], cwd: Path, timeout: float) -> tuple[str, bool, float]:
-    """Run a command in its own process group; on timeout kill that group (the recorded child)."""
+def run_process(command: Sequence[str], cwd: Path, timeout: float) -> ProcessResult:
+    """Run a command in its own process group and report how it ended. The group is killed on
+    timeout, on an exception (SIGTERM, Ctrl-C) and after a normal exit (stragglers), by the
+    recorded child pid only."""
     started = time.time()
-    proc = subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
-    try:
-        output, _ = proc.communicate(timeout=timeout)
-        return output, False, time.time() - started
-    except subprocess.TimeoutExpired:
-        os.killpg(proc.pid, signal.SIGKILL)
-        proc.communicate()
-        return "", True, time.time() - started
-    except BaseException:  # SIGTERM (SystemExit from the handler), Ctrl-C: stop the child's group, then leave
+    proc = subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+
+    def kill_group() -> None:
         try:
             os.killpg(proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
+        except (ProcessLookupError, PermissionError):
             pass
+
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        kill_group()
+        out, err = proc.communicate()
+        return ProcessResult(None, signal.SIGKILL, True, time.time() - started, out or "", err or "")
+    except BaseException:  # SIGTERM (SystemExit from the handler), Ctrl-C: stop the child's group, then leave
+        kill_group()
         proc.communicate()
         raise
+    kill_group()  # background children of a finished run
+    code = proc.returncode
+    return ProcessResult(None if code < 0 else code, -code if code < 0 else None, False, time.time() - started, out or "", err or "")
 
 
 @dataclasses.dataclass
@@ -849,14 +990,13 @@ class Settings:
     test_arguments: tuple[str, ...] = TEST_ARGUMENTS
 
 
-def run_column(settings: Settings, column: Column) -> tuple[MoonResult, bool, float]:
+def run_column(settings: Settings, column: Column) -> MoonResult:
     command = moon_command(column, settings.test_arguments)
     if settings.build_only:  # type check of the whole module, no test run
         command = ["moon", "check", "--target", "native", "--frozen", "--no-mbti"]
     if settings.scheduler == "per-run":
         command = settings.slot_prefix + command
-    output, timed_out, seconds = run_process(command, settings.scratch / column.module, settings.test_timeout)
-    return parse_moon_output(output, settings.build_only), timed_out, seconds
+    return classify_run(run_process(command, settings.scratch / column.module, settings.test_timeout), settings.build_only)
 
 
 def baseline(settings: Settings, columns: Iterable[Column]) -> dict[str, MoonResult]:
@@ -865,12 +1005,11 @@ def baseline(settings: Settings, columns: Iterable[Column]) -> dict[str, MoonRes
         return {c.key: MoonResult("pass") for c in columns}  # the baseline type-checked in command_run
     for column in columns:
         if column.key not in out:
-            result, timed_out, _ = run_column(settings, column)
-            out[column.key] = MoonResult("unknown") if timed_out else result
+            out[column.key] = run_column(settings, column)
     return out
 
 
-def run_mutant(settings: Settings, mutant: Mutant, columns: Sequence[Column], base: Mapping[str, MoonResult], levels: Callable[[str], Mapping[str, str]], runner: Callable[[Settings, Column], tuple[MoonResult, bool, float]] = run_column) -> dict[str, Any]:
+def run_mutant(settings: Settings, mutant: Mutant, columns: Sequence[Column], base: Mapping[str, MoonResult], levels: Callable[[str], Mapping[str, str]], runner: Callable[[Settings, Column], MoonResult] = run_column) -> dict[str, Any]:
     started = time.time()
     path = settings.scratch / mutant.file
     record: dict[str, Any] = {
@@ -896,13 +1035,22 @@ def run_mutant(settings: Settings, mutant: Mutant, columns: Sequence[Column], ba
                 if (not settings.matrix and "KILLED" in cells.values() or settings.build_only and "BUILD_FAILURE" in cells.values()) or time.time() - started > settings.mutant_timeout:
                     cells[column.key] = "NOT_EXECUTED"
                     continue
-                result, timed_out, seconds = runner(settings, column)
-                good = base[column.key].kind == "pass"
-                status = cell_status(result, timed_out, mutant.kill_kind, good, base[column.key].kind == "none")
+                result = runner(settings, column)
+                confirmed = False
+                if result.timed_out and mutant.kill_kind == "termination":  # one timeout is not evidence: rerun once
+                    again = runner(settings, column)
+                    confirmed = termination_confirmed(result, again, base[column.key].seconds, settings.test_timeout, os.getloadavg()[0], os.cpu_count() or 1)
+                    record["details"][column.key + "#rerun"] = {"timed_out": again.timed_out, "confirmed": confirmed}
                 if settings.build_only:  # built: nothing was run, so nothing is SURVIVED
-                    status = {"build": "BUILD_FAILURE", "unknown": "INFRASTRUCTURE_FAILURE"}.get(result.kind, "TIMEOUT" if timed_out else "NOT_EXECUTED")
+                    status = {"build": "BUILD_FAILURE", "timeout": "TIMEOUT"}.get(result.kind, "NOT_EXECUTED" if result.kind == "pass" else "INFRASTRUCTURE_FAILURE")
+                else:
+                    status = cell_status(result, mutant.kill_kind, base[column.key], confirmed)
                 cells[column.key] = status
-                record["details"][column.key] = {"seconds": round(seconds, 2), "total": result.total, "failed": result.failed}
+                record["details"][column.key] = {
+                    "seconds": round(result.seconds, 2), "total": result.total, "failed": result.failed, "kind": result.kind,
+                    "exit_status": result.exit_status, "signal": result.term_signal, "timed_out": result.timed_out, "reason": result.reason,
+                    "baseline_total": base[column.key].total,
+                }
                 if status == "KILLED":
                     if result.failed_tests:
                         killers += [(f"{column.module}/src/{f}", n) for f, n in result.failed_tests]
@@ -991,11 +1139,11 @@ def command_run(args: argparse.Namespace) -> int:
     mutants, accepted, problems = load_registry(args.registry)
     if problems:
         print("\n".join(problems), file=sys.stderr)
-        return 1
+        return EXIT_NOT_EXECUTED
     chosen = selected(args, mutants)
     if not chosen:
-        print("no mutant selected")
-        return 0
+        print("no mutant selected" + (" (allowed)" if args.allow_empty else ": the audit was not executed"))
+        return EXIT_ACCEPTED if args.allow_empty else EXIT_NOT_EXECUTED
     rev_sha = git(REPO_ROOT, "rev-parse", args.rev)
     scratch = args.scratch or default_scratch(rev_sha)
     if args.dry_run:
@@ -1029,11 +1177,14 @@ def command_run(args: argparse.Namespace) -> int:
         print(f"semantic_mutation: {error}", file=sys.stderr)
         return 2
     meta = {"revision": rev_sha, "scheduler": args.scheduler, "load_average_end": [round(x, 2) for x in os.getloadavg()], "date": time.strftime("%F %T")}
-    out: dict[str, Any] = {"schema": 1, "meta": meta, "results": results, "matrix": matrix(results), "cuts": report_cuts(results, accepted)}
+    reasons = acceptance(results, [m.id for m in chosen], accepted)
+    verdict = {"mode": "strict" if args.strict else "exploratory", "executed": True, "accepted": not reasons, "reasons": reasons}
+    out: dict[str, Any] = {"schema": 2, "meta": meta, "results": results, "matrix": matrix(results), "cuts": report_cuts(results, accepted), "acceptance": verdict}
     if args.out:
         args.out.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(format_report(results, accepted, meta))
-    return 1 if args.strict and out["cuts"]["survivors_unaccepted"] else 0
+    print(format_acceptance(verdict))
+    return run_exit_status(args.strict, reasons)
 
 
 def baseline_report(settings: Settings, chosen: Sequence[Mutant]) -> int:
@@ -1042,11 +1193,9 @@ def baseline_report(settings: Settings, chosen: Sequence[Mutant]) -> int:
     columns = {c.key: c for m in chosen for c in m.columns()}
     problems = 0
     for key, column in sorted(columns.items()):
-        started = time.time()
-        result, timed_out, _ = run_column(settings, column)
-        kind = "timeout" if timed_out else result.kind
-        problems += kind != "pass"
-        print(f"{kind}\t{result.total} tests\t{time.time() - started:.1f}s\t{key}", flush=True)
+        result = run_column(settings, column)
+        problems += result.kind != "pass"
+        print(f"{result.kind}\t{result.total} tests\t{result.seconds:.1f}s\t{key}\t{result.reason}", flush=True)
     print(f"{len(columns)} columns, {problems} not passing")
     return 1 if problems else 0
 
@@ -1148,7 +1297,11 @@ def command_report(args: argparse.Namespace) -> int:
         print(accepted_table(accepted, data["results"]))
     else:
         print(format_report(data["results"], accepted, data.get("meta")))
-    return 0
+    if args.strict:  # the acceptance of a saved report: its own mutants are the selection
+        reasons = acceptance(data["results"], [r["id"] for r in data["results"]], accepted)
+        print(format_acceptance({"mode": "strict", "accepted": not reasons, "reasons": reasons}))
+        return EXIT_REJECTED if reasons else EXIT_ACCEPTED
+    return EXIT_ACCEPTED
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -1178,13 +1331,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     run.add_argument("--test-timeout", type=float, default=300.0)
     run.add_argument("--mutant-timeout", type=float, default=900.0)
     run.add_argument("--out", type=Path)
-    run.add_argument("--strict", action="store_true", help="exit 1 when a survivor is not on the accepted list")
+    run.add_argument("--strict", action="store_true", help="acceptance gate: exit 1 unless every mutant is KILLED, PROVEN_EQUIVALENT or an accepted survivor and the execution was complete; without it the run is exploratory (reports, exit 0 once executed; 2 when nothing could execute)")
+    run.add_argument("--allow-empty", action="store_true", help="an empty selection (for example --touched with no touched mutant) is a success; without it it is exit 2")
     run.add_argument("--dry-run", action="store_true")
     run.add_argument("--baseline-only", action="store_true", help="run the unmutated columns only: finds selectors that match no test and failing baselines")
     run.add_argument("--build-only", action="store_true", help="only type-check each mutant (moon check): lists the build failures, runs no test")
     report = sub.add_parser("report")
     report.add_argument("report", type=Path)
     report.add_argument("--accepted", action="store_true")
+    report.add_argument("--strict", action="store_true", help="exit 1 unless the saved run is acceptable (see run --strict)")
     report.add_argument("--registry", type=Path, default=REGISTRY_DIR)
     args = parser.parse_args(argv)
     return {"check": command_check, "repin": command_repin, "list": command_list, "run": command_run, "report": command_report}[args.command](args)
