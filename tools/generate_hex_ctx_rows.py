@@ -28,8 +28,6 @@ written from the standard and independent of the library:
 
 from __future__ import annotations
 
-import argparse
-import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -343,20 +341,13 @@ def render_file(rows: list[tuple]) -> str:
     return "\n".join(lines)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args(argv)
+def outputs() -> list[table_io.Output]:
     text = render_file(build())
-    if args.check:
-        squeeze = lambda value: "".join(value.split()).replace(",)", ")").replace(",]", "]")
-        ok = OUTPUT.is_file() and squeeze(OUTPUT.read_text(encoding="utf-8")) == squeeze(text)
-        if not ok:
-            print(f"stale: {OUTPUT}", file=sys.stderr)
-        return 0 if ok else 1
-    OUTPUT.write_text(text, encoding="utf-8")
-    print(f"{OUTPUT}: {len(text.splitlines()) - 9} rows")
-    return 0
+    return [table_io.Output(OUTPUT, text)]
+
+
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

@@ -29,11 +29,9 @@ temporary directory.
 
 from __future__ import annotations
 
-import argparse
 import re
 from fractions import Fraction
 import subprocess
-import sys
 import tempfile
 from collections import defaultdict
 from pathlib import Path
@@ -514,22 +512,15 @@ def render_file(rows: list[Row], counts: list[tuple[str, int, int]]) -> str:
     return "\n".join(lines)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args(argv)
+def outputs() -> list[table_io.Output]:
     lines = input_rows()
     rows = evaluate(lines)
     text = render_file(rows, group_counts(lines, rows))
-    if args.check:
-        squeeze = lambda value: "".join(value.split()).replace(",)", ")").replace(",]", "]")
-        ok = OUTPUT.is_file() and squeeze(OUTPUT.read_text(encoding="utf-8")) == squeeze(text)
-        if not ok:
-            print(f"stale: {OUTPUT}", file=sys.stderr)
-        return 0 if ok else 1
-    OUTPUT.write_text(text, encoding="utf-8")
-    print(f"{OUTPUT}: {len(rows)} rows, {len(text)} bytes")
-    return 0
+    return [table_io.Output(OUTPUT, text)]
+
+
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":
