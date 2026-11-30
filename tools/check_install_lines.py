@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Check that every `moon add Luna-Flow/floating@<x>` line names the library version.
+"""Check that every `moon add` line of this repository names its module's version.
 
-The version is the `version` of `library/moon.mod`. The install lines of
-`README.md`, `library/README.md`, `tooling/README.md`, `CONTRIBUTING.md` and
-`doc/manual/**/*.md` must name exactly that version, so that a version bump cannot
-leave an old install line behind. `moon add Luna-Flow/floating-tools@<x>` is another
-module and is not checked.
+`moon add Luna-Flow/floating@<x>` must name the `version` of `library/moon.mod` and
+`moon add Luna-Flow/floating-tools@<x>` the `version` of `tooling/moon.mod`. The
+install lines of `README.md`, `library/README.md`, `tooling/README.md`,
+`CONTRIBUTING.md` and `doc/manual/**/*.md` are checked, so that a version bump cannot
+leave an old install line behind. The placeholder `X.Y.Z` is accepted.
 
 A fenced block whose info string has the word `history` (```` ```bash history ````)
 quotes an older release on purpose and is skipped; the changelogs are not scanned.
@@ -21,19 +21,24 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-INSTALL = re.compile(r"moon add Luna-Flow/floating@([^\s`'\")]+)")
+INSTALL = re.compile(r"moon add Luna-Flow/(floating|floating-tools)@([^\s`'\")]+)")
 VERSION = re.compile(r'^version\s*=\s*"([^"]+)"', re.MULTILINE)
+MODULES = {"floating": "library/moon.mod", "floating-tools": "tooling/moon.mod"}
+PLACEHOLDER = "X.Y.Z"  # the release procedure of CONTRIBUTING.md names a version it has not got yet
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 
 
-def library_version(mod_text: str) -> str | None:
+def module_version(mod_text: str) -> str | None:
     match = VERSION.search(mod_text)
     return match.group(1) if match else None
 
 
-def stale_lines(text: str, version: str) -> list[tuple[int, str]]:
-    """Return (line number, found version) of each install line that differs."""
-    found: list[tuple[int, str]] = []
+def stale_lines(text: str, versions: dict[str, str]) -> list[tuple[int, str, str]]:
+    """Return (line number, module, found version) of each install line that differs.
+
+    `versions` maps a module name (`floating`, `floating-tools`) to its expected version.
+    """
+    found: list[tuple[int, str, str]] = []
     fence: str | None = None
     skipping = False
     for number, line in enumerate(text.splitlines(), start=1):
@@ -50,8 +55,9 @@ def stale_lines(text: str, version: str) -> list[tuple[int, str]]:
         if skipping:
             continue
         for match in INSTALL.finditer(line):
-            if match.group(1) != version:
-                found.append((number, match.group(1)))
+            module, found_version = match.group(1), match.group(2)
+            if found_version != PLACEHOLDER and found_version != versions[module]:
+                found.append((number, module, found_version))
     return found
 
 
@@ -65,20 +71,23 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
     args = parser.parse_args(argv)
-    mod = args.root / "library/moon.mod"
-    version = library_version(mod.read_text()) if mod.is_file() else None
-    if version is None:
-        print("check_install_lines: no version in library/moon.mod")
-        return 1
+    versions: dict[str, str] = {}
+    for module, rel in MODULES.items():
+        mod = args.root / rel
+        version = module_version(mod.read_text()) if mod.is_file() else None
+        if version is None:
+            print(f"check_install_lines: no version in {rel}")
+            return 1
+        versions[module] = version
     errors = 0
     for path in checked_files(args.root):
-        for number, found in stale_lines(path.read_text(), version):
+        for number, module, found in stale_lines(path.read_text(), versions):
             rel = path.relative_to(args.root)
-            print(f"{rel}:{number}: moon add names floating@{found}, the library version is {version}")
+            print(f"{rel}:{number}: moon add names {module}@{found}, the {module} version is {versions[module]}")
             errors += 1
     if errors:
         return 1
-    print(f"install lines: all name floating@{version}")
+    print("install lines: " + ", ".join(f"{module}@{version}" for module, version in versions.items()))
     return 0
 
 

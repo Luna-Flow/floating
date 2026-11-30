@@ -9688,8 +9688,8 @@ msgid "Quick start"
 msgstr "快速入门"
 
 #: manual/floating-tools/tutorial/bench.md:19
-msgid "To use the reduction functions in your own module, import the package in `moon.pkg`. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or, once the tools module is published, run `moon add Luna-Flow/floating-tools@0.12.0`."
-msgstr "要在你自己的模块中使用这些归约函数，请在 `moon.pkg` 中导入该包。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包；工具模块发布后，也可以运行 `moon add Luna-Flow/floating-tools@0.12.0`。"
+msgid "To use the reduction functions in your own module, import the package in `moon.pkg`. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`."
+msgstr "要在你自己的模块中使用这些归约函数，请在 `moon.pkg` 中导入该包。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.0`。"
 
 #: manual/floating-tools/tutorial/bench.md:28
 msgid "The smallest useful program compares two paired sample arrays, for example per-call times measured before and after a change in the same ten blocks:"
@@ -10671,8 +10671,8 @@ msgid "From MoonBit code"
 msgstr "从 MoonBit 代码调用"
 
 #: manual/floating-tools/tutorial/cli/gda_expr_cli.md:47
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or, once the tools module is published, run `moon add Luna-Flow/floating-tools@0.11.0`. Import it and pass the argument vector, program name first:"
-msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包；工具模块发布后，也可以运行 `moon add Luna-Flow/floating-tools@0.11.0`。 导入它并传入参数向量，程序名在最前："
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`. Import it and pass the argument vector, program name first:"
+msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.0`。 导入它并传入参数向量，程序名在最前："
 
 #: manual/floating-tools/tutorial/cli/gda_expr_cli.md:67
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:45
@@ -10789,8 +10789,8 @@ msgid "With no path the runner executes `testdata/interval/smoke.itl` and prints
 msgstr "不给路径时，运行器执行 `testdata/interval/smoke.itl` 并打印一个 JSON 对象，例如"
 
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:33
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or, once the tools module is published, run `moon add Luna-Flow/floating-tools@0.11.0`. Import `\"Luna-Flow/floating-tools/cli/itl_expr_cli\"` in `moon.pkg` and call `run` with the argument vector, program name first:"
-msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包；工具模块发布后，也可以运行 `moon add Luna-Flow/floating-tools@0.11.0`。 在 `moon.pkg` 中导入 `\"Luna-Flow/floating-tools/cli/itl_expr_cli\"`，并以参数向量调用 `run`，程序名在最前："
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`. Import `\"Luna-Flow/floating-tools/cli/itl_expr_cli\"` in `moon.pkg` and call `run` with the argument vector, program name first:"
+msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.0`。 在 `moon.pkg` 中导入 `\"Luna-Flow/floating-tools/cli/itl_expr_cli\"`，并以参数向量调用 `run`，程序名在最前："
 
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:49
 msgid "Run files"
@@ -10882,8 +10882,8 @@ msgid "run all binary corpora"
 msgstr "运行所有二进制语料"
 
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:34
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or, once the tools module is published, run `moon add Luna-Flow/floating-tools@0.11.0`. Import `\"Luna-Flow/floating-tools/cli/mpfr_expr_cli\"` in `moon.pkg` and call `run`:"
-msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包；工具模块发布后，也可以运行 `moon add Luna-Flow/floating-tools@0.11.0`。 在 `moon.pkg` 中导入 `\"Luna-Flow/floating-tools/cli/mpfr_expr_cli\"` 并调用 `run`："
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`. Import `\"Luna-Flow/floating-tools/cli/mpfr_expr_cli\"` in `moon.pkg` and call `run`:"
+msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.0`。 在 `moon.pkg` 中导入 `\"Luna-Flow/floating-tools/cli/mpfr_expr_cli\"` 并调用 `run`："
 
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:51
 msgid "Run each format"
@@ -10971,8 +10971,8 @@ msgid "Generate vectors with TestFloat's `testfloat_gen` and run them. `just con
 msgstr "用 TestFloat 的 `testfloat_gen` 生成向量并运行它们。`just conformance fetch binary` 下载固定版本的 SoftFloat 和 TestFloat 源码；`just conformance run binary` 用这些源码在已获取的 TestFloat 源码的 vendor 目录中构建 `testfloat_gen`。"
 
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:45
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or, once the tools module is published, run `moon add Luna-Flow/floating-tools@0.11.0`. Import `\"Luna-Flow/floating-tools/cli/testfloat_expr_cli\"` in `moon.pkg` and call `run` with the same arguments:"
-msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包；工具模块发布后，也可以运行 `moon add Luna-Flow/floating-tools@0.11.0`。 在 `moon.pkg` 中导入 `\"Luna-Flow/floating-tools/cli/testfloat_expr_cli\"`，并用相同的参数调用 `run`："
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`. Import `\"Luna-Flow/floating-tools/cli/testfloat_expr_cli\"` in `moon.pkg` and call `run` with the same arguments:"
+msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.0`。 在 `moon.pkg` 中导入 `\"Luna-Flow/floating-tools/cli/testfloat_expr_cli\"`，并用相同的参数调用 `run`："
 
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:64
 msgid "Match the generator options"
@@ -11562,8 +11562,8 @@ msgstr "用自己的库对行求值"
 #: manual/floating-tools/tutorial/frontend/testfloat_expr.md:23
 #: manual/floating-tools/tutorial/numeric_expr.md:21
 #: manual/floating-tools/tutorial/semantic.md:24
-msgid "The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or, once the tools module is published, run `moon add Luna-Flow/floating-tools@0.11.0`."
-msgstr "该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包；工具模块发布后，也可以运行 `moon add Luna-Flow/floating-tools@0.11.0`。"
+msgid "The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`."
+msgstr "该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.0`。"
 
 #: manual/floating-tools/tutorial/frontend/gda_expr.md:24
 #: manual/floating-tools/tutorial/frontend/itl_expr.md:21
