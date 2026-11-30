@@ -23,11 +23,14 @@ GENERATORS = frozenset(
     {
         "generate_arith_rows.py",
         "generate_clamp_fold_rows.py",
+        "generate_decimal_add_sub_rows.py",
         "generate_decimal_atan2pi_scaled_rows.py",
+        "generate_decimal_conversion_route_rows.py",
         "generate_decimal_conversion_rows.py",
         "generate_decimal_ctx_limit_rows.py",
         "generate_decimal_digits_rows.py",
         "generate_decimal_div_range_rows.py",
+        "generate_decimal_div_route_rows.py",
         "generate_decimal_exp_range_rows.py",
         "generate_decimal_gda_endpoint_rows.py",
         "generate_decimal_gda_exp_extreme_rows.py",
@@ -41,6 +44,7 @@ GENERATORS = frozenset(
         "generate_decimal_pi_inverse_rows.py",
         "generate_decimal_plain_ctx_rows.py",
         "generate_decimal_pm1_rows.py",
+        "generate_decimal_pow_route_rows.py",
         "generate_decimal_quantum_rows.py",
         "generate_decimal_rcp_rows.py",
         "generate_decimal_to_bin_rows.py",
@@ -53,8 +57,7 @@ GENERATORS = frozenset(
         "generate_interchange_rows.py",
         "generate_round_rows.py",
         "generate_to_binary_large_rows.py",
-    }
-)
+    })
 
 def regex_found() -> set[str]:
     """The tools the old discovery finds in this tree: `add_argument("--check"` in a `tools/*.py` (not a test, not
