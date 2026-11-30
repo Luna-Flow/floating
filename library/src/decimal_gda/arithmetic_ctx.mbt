@@ -1081,7 +1081,44 @@ fn decimal_sqrt_should_increment(
 }
 
 ///|
-fn decimal_sqrt_fixed_result(
+/// An exact root `coefficient * 10^exponent` of a positive operand with the ideal
+/// exponent `ideal` (GDA 1.70, square-root: "the exponent closest to the ideal
+/// exponent"), normalized to the context. `Rounded` is raised when the exponent
+/// stays above the ideal one, as the precision allows no more zeros.
+fn decimal_sqrt_exact_result(
+  coefficient : DecCoeff,
+  exponent : Int32,
+  ideal : Int32,
+  ctx : DecimalContext,
+) -> (Decimal, DecimalFlags) {
+  let (value, flags) = normalize_decimal_parts_ctx_repr(
+    false, coefficient, exponent, ctx,
+  )
+  if value.class == FpClass::Finite &&
+    !value.coefficient.is_zero() &&
+    value.exponent10 > ideal {
+    (value, { ..flags, rounded: true, })
+  } else {
+    (value, flags)
+  }
+}
+
+///|
+/// The route of the square root of a finite positive nonzero operand that is
+/// neither tiny nor taken by `decimal_sqrt_plain`: one integer root decides
+/// the exactness, the rounding and, for an exact root, the ideal exponent.
+///
+/// With `E` the exponent of the result grid and `s = q - 2E` for the operand
+/// `c * 10^q`: for `s >= 0` the root `r` of `R = c * 10^s` has `p` digits (fewer
+/// when subnormal), the root is exact iff the remainder is 0, and the exact root
+/// is above `r + 1/2` iff `rem > r` (GDA 1.70, square-root: half-even; no tie
+/// can occur because `(r + 1/2)^2` is not an integer). For `s < 0` the root of `c`
+/// (times 10 when `q` is odd) is divided by `10^k`; a remainder 0 with a
+/// nonzero quotient remainder is a square whose root has digits below the grid;
+/// its digits are dropped by the normalization, which raises `Inexact` and `Rounded`.
+
+///|
+fn decimal_sqrt_general(
   operand : Decimal,
   ctx : DecimalContext,
   precision : Int32,
@@ -1095,22 +1132,15 @@ fn decimal_sqrt_fixed_result(
   let scale = operand.exponent10 - root_exponent * 2
   let (quotient0, inexact, midpoint_cmp) = if scale >= 0 {
     let radicand = dec_coeff_shift_power10_repr(operand.coefficient, scale)
-    let (root, remainder) = dec_coeff_integer_sqrt_rem_repr(radicand)
-    let inexact = !remainder.is_zero()
-    let midpoint = dec_coeff_magnitude_add_unit(
-      dec_coeff_multiply_by_unit_repr(root, 2),
-      1,
-    )
+    let (root, state) = dec_coeff_sqrt_rounding(radicand)
+    // (r + 1/2)^2 = r^2 + r + 1/4: R > (r + 1/2)^2 exactly when rem > r
     (
       root,
-      inexact,
-      if inexact {
-        dec_coeff_compare_repr(
-          dec_coeff_multiply_by_unit_repr(radicand, 4),
-          dec_coeff_square_repr(midpoint),
-        )
-      } else {
-        0
+      state != DecSqrtRemainder::Zero,
+      match state {
+        DecSqrtRemainder::Zero => 0
+        DecSqrtRemainder::AboveRoot => 1
+        _ => -1
       },
     )
   } else {
@@ -1130,6 +1160,11 @@ fn decimal_sqrt_fixed_result(
     )
     let (quotient, discarded) = dec_coeff_div_rem_repr(root, root_divisor)
     let denominator = dec_coeff_power10_repr(denominator_digits)
+    if root_remainder.is_zero() && !discarded.is_zero() {
+      // the operand is a square whose root has digits below the grid
+      let ideal = operand.exponent10 >> 1
+      return normalize_decimal_parts_ctx_repr(false, root, ideal, ctx)
+    }
     let inexact = !root_remainder.is_zero() || !discarded.is_zero()
     let midpoint = dec_coeff_magnitude_add_unit(
       dec_coeff_multiply_by_unit_repr(quotient, 2),
@@ -1147,6 +1182,21 @@ fn decimal_sqrt_fixed_result(
         0
       },
     )
+  }
+  if !inexact {
+    // exact root of p digits (or fewer when subnormal) at the exponent root_exponent
+    let ideal = operand.exponent10 >> 1
+    let target = Int32::max(ideal, root_exponent)
+    let strip = target - root_exponent
+    let coeff = if strip > 0 {
+      match exact_divide_by_power_of_ten_repr(quotient0, strip) {
+        Some(v) => v
+        None => abort("decimal sqrt exact root was not divisible")
+      }
+    } else {
+      quotient0
+    }
+    return decimal_sqrt_exact_result(coeff, target, ideal, ctx)
   }
   let quotient = if decimal_sqrt_should_increment(
       quotient0,
@@ -1197,51 +1247,12 @@ fn decimal_sqrt_tiny_result(
   operand : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard ctx.precision > 0 &&
-    operand.class == FpClass::Finite &&
-    !operand.negative &&
-    !operand.coefficient.is_zero() else {
-    return None
-  }
+  // the caller has established: finite, positive, nonzero
+  guard ctx.precision > 0 else { return None }
   if adjusted_exponent64(operand) >> 1 <= etiny(ctx).to_int64() - 2L {
     Some(decimal_power_tiny_result(false, ctx))
   } else {
     None
-  }
-}
-
-///|
-/// The general route of the square root of a finite positive nonzero operand
-/// that is not tiny: the exactness test on a root of the operand, then the
-/// rounded root. It is the definition of the behavior that `decimal_sqrt_plain`
-/// must agree with.
-fn decimal_sqrt_general(
-  operand : Decimal,
-  ctx : DecimalContext,
-  precision : Int32,
-) -> (Decimal, DecimalFlags) {
-  match exact_finite_sqrt(operand, precision) {
-    Some(root) => {
-      let (value, flags) = if root.coefficient.is_zero() {
-        finalize_finite_ctx(root, DecimalFlags::new(), ctx)
-      } else {
-        normalize_decimal_parts_ctx_repr(
-          root.negative,
-          root.coefficient,
-          root.exponent10,
-          ctx,
-        )
-      }
-      let ideal_exponent = operand.exponent10 >> 1
-      if value.class == FpClass::Finite &&
-        !value.coefficient.is_zero() &&
-        value.exponent10 > ideal_exponent {
-        (value, { ..flags, rounded: true, })
-      } else {
-        (value, flags)
-      }
-    }
-    None => decimal_sqrt_fixed_result(operand, ctx, precision)
   }
 }
 
@@ -1275,7 +1286,20 @@ fn Decimal::sqrt_ctx_impl(
         )
       }
     FpClass::Finite =>
-      if operand.negative && !operand.coefficient.is_zero() {
+      if operand.coefficient.is_zero() {
+        // GDA 1.70, square-root: the zero with the sign of the operand and the
+        // ideal exponent
+        finalize_finite_ctx(
+          finite_with_exponent_repr(
+            operand.negative,
+            dec_coeff_zero(),
+            operand.exponent10 >> 1,
+            precision,
+          ),
+          DecimalFlags::new(),
+          ctx,
+        )
+      } else if operand.negative {
         (Decimal::nan_raw(precision~), invalid_flags())
       } else if decimal_sqrt_tiny_result(operand, ctx) is Some(tiny) {
         tiny

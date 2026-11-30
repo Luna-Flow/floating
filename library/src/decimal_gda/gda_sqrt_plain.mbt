@@ -1,10 +1,8 @@
 ///|
 // The plain case of the square root of a positive operand that is certainly not
-// a square: one integer root decides the rounding, where the general route
-// (`decimal_sqrt_general`) takes a root of the operand to see whether it is a
-// square (`exact_finite_sqrt`) and then a second root of the scaled operand
-// (`decimal_sqrt_fixed_result`) whose midpoint comparison builds three
-// products of the length of the radicand.
+// a square: one integer root decides the rounding. The general route
+// (`decimal_sqrt_general`) also takes one root, but it must decide exactness,
+// the ideal exponent, subnormal roots and long operands too.
 //
 // Exactness. Write the operand `c * 10^q` with `c = c0 * 10^z`, `c0` not
 // divisible by 10. The root is a decimal iff `q + z` is even and `c0` is a
