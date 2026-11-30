@@ -42,6 +42,7 @@ Run them from the repository root, normally through `just`.
 | `verify_replay.py` | the replay of incremental verification over the last merged commits of main (heavy, one build per commit) |
 | `doc_quality.py`, `check_doc_examples.py`, `conformance_checklist.py` | the manual: sections, links, versions, API snapshots, runnable examples, the generated checklist |
 | `native_test_timing.py` | which native test files are slowest |
+| `test_inventory.py` | `python3 tools/test_inventory.py [--summary \| --candidates \| --check-counts]`: one JSON record per MoonBit test block (package, file, name, line, oracle level and the `source`, `shares`, `primitives`, `producer`, `underneath` and `obligation` headers, membership of a generated-table file by name, the run time of the file from a `native_test_timing.py --json` file, cheap static signals); absent headers are `null`, what cannot be established is `unknown`; reads the headers with `check_test_oracles.py`, `--check-counts` compares its count of declared levels with that checker's; the inventory is written outside the repository and not committed (Phase 0 of the test normalization audit) |
 
 ## Corpus fetchers
 
