@@ -921,7 +921,9 @@ pub fn Binary::sub_ctx(
         FpClass::Finite =>
           match binary_ctx_add_words(self, other, true, context) {
             Some(result) => result
-            None => self.add_ctx(other.neg(), context)
+            // both finite: the class dispatch and the word route of `add_ctx` are
+            // already decided
+            None => self.add_ctx_general(other.neg(), context)
           }
         _ => self.add_ctx(other.neg(), context)
       }
