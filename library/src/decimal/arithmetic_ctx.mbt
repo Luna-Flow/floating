@@ -119,10 +119,11 @@ fn add_finite_values_ctx(
         ctx,
       )
     }
-    // Unlimited precision: the nonzero operand is the exact sum; applying the
-    // context only checks its range. (The moving of the exponent towards the
-    // preferred one needs a precision to pad to and is `ctx.precision > 0`
-    // above.)
+    // Unlimited precision (`ctx.precision == 0`, reachable only through an
+    // internal context: public contexts have `p >= 1`): the nonzero operand is
+    // returned as the exact sum, with its own exponent, after the range check of
+    // `apply_finite_ctx`. The exponent is not moved to `min(q_a, q_b)` here, as
+    // it is for `p > 0` above; this is the behaviour this route has always had.
     return apply_finite_ctx(nonzero, ctx)
   }
   // The shortcut forms these exponents in `Int`, with `p` the precision and
