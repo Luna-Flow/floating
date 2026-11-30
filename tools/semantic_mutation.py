@@ -68,6 +68,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 REGISTRY_DIR = REPO_ROOT / "tools" / "mutants"
 ACCEPTED_FILE = "accepted_survivors.json"
+HISTORY_FILE = "history.json"  # the append-only record of degradations (tools/mutant_degradation.py)
 PACKAGES = ("binary", "decimal", "decimal_gda", "interval", "certified")
 
 KINDS = (  # DESIGN section 5
@@ -650,7 +651,7 @@ def load_registry(directory: Path) -> tuple[list[Mutant], list[Accepted], list[s
         found, errors = parse_registry_file(data, package)
         mutants += found
         problems += [f"{path.name}: {e}" for e in errors]
-    extra = sorted(p.name for p in directory.glob("*.json") if p.stem not in PACKAGES and p.name != ACCEPTED_FILE)
+    extra = sorted(p.name for p in directory.glob("*.json") if p.stem not in PACKAGES and p.name not in (ACCEPTED_FILE, HISTORY_FILE))
     problems += [f"{n}: not a registry file of a package {PACKAGES}" for n in extra]
     accepted: list[Accepted] = []
     path = directory / ACCEPTED_FILE
