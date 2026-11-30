@@ -1509,7 +1509,6 @@ pub fn Binary::try_exp_ctx(
   match self.class() {
     FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity => abort("unreachable exp family infinity")
-    FpClass::Finite if self.is_zero() => abort("unreachable exp family zero")
     FpClass::Finite => {
       if binary_log2_linear_out_of_range(
           self, binary_log2_e_bounds, 2, 0, true, false, context,
@@ -1928,7 +1927,6 @@ pub fn Binary::try_exp2_ctx(
   match self.class() {
     FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity => abort("unreachable exp family infinity")
-    FpClass::Finite if self.is_zero() => abort("unreachable exp family zero")
     FpClass::Finite => {
       let unit = Binary::one_raw(precision=binary_range_check_precision)
       if binary_log2_linear_out_of_range(
@@ -2003,11 +2001,6 @@ pub fn Binary::try_log2_ctx(
   match self.class() {
     FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity => abort("unreachable log family infinity")
-    FpClass::Finite if self.is_zero() => abort("unreachable log family zero")
-    FpClass::Finite if self.is_sign_minus() =>
-      abort("unreachable log2 negative")
-    FpClass::Finite if self.compare(Binary::one_raw(precision=self.precision())) ==
-      0 => abort("unreachable log2 one")
     FpClass::Finite => {
       if self.coefficient_().compare(Coeff::one()) == 0 {
         let exact = Binary::from_int_raw(self.exponent2(), precision=64)
@@ -2066,7 +2059,6 @@ pub fn Binary::try_exp10_ctx(
   match self.class() {
     FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity => abort("unreachable exp family infinity")
-    FpClass::Finite if self.is_zero() => abort("unreachable exp family zero")
     FpClass::Finite => {
       if binary_log2_linear_out_of_range(
           self, binary_log2_10_bounds, 2, 0, true, false, context,
@@ -2198,10 +2190,6 @@ pub fn Binary::try_log10_ctx(
   match self.class() {
     FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity => abort("unreachable log family infinity")
-    FpClass::Finite if self.is_zero() => abort("unreachable log family zero")
-    FpClass::Finite if self.negative() => abort("unreachable log10 negative")
-    FpClass::Finite if self.compare(Binary::one_raw(precision=self.precision())) ==
-      0 => abort("unreachable log10 one")
     FpClass::Finite => {
       // x = 10^k = 5^k * 2^k needs an odd coefficient of more than k bits.
       let decimal_exponent = self.exponent2()
@@ -2303,11 +2291,7 @@ pub fn Binary::try_ln_ctx(
   }
   match self.class() {
     FpClass::NaN => abort("unreachable NaN")
-    FpClass::Finite if self.compare(Binary::one_raw(precision=self.precision())) ==
-      0 => abort("unreachable ln one")
     FpClass::Infinity => abort("unreachable log family infinity")
-    FpClass::Finite if self.is_zero() => abort("unreachable log family zero")
-    FpClass::Finite if self.negative() => abort("unreachable ln negative")
     FpClass::Finite => {
       let mut work = context.precision + 64
       let mut attempt = 0
