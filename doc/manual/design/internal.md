@@ -4,7 +4,7 @@
 
 The binary, decimal and interval cores all reduce their hard steps to exact
 integer arithmetic: aligning exponents, removing trailing zeros, dividing with
-a rounding mode, enclosing a ratio between two dyadics. `internal` states
+a rounding direction, enclosing a ratio between two dyadics. `internal` states
 these steps as small `BigInt` functions with proved invariants, so that the
 tests of this package can check each one against an oracle and the cores can
 share what they have in common. It is internal so the cores can change the

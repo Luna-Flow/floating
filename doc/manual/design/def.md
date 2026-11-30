@@ -204,7 +204,7 @@ $$
 $$
 
 **Stored exponent ranges.** (F5) is stated over $\mathbb{F}_{\beta,q}$, whose
-exponent is unbounded. Each decimal type keeps a stored range: the exponent of
+exponent is unbounded. Each decimal type keeps the range of stored values: the exponent of
 the least digit is at least $-2147483645$, and the adjusted exponent is at most
 $2147483646$ (`decimal_value_e_tiny`, `decimal_value_e_max`,
 `gda_value_e_tiny`, `gda_value_e_max`). A result beyond that range overflows or
@@ -323,7 +323,7 @@ length for decimals, and linear in the coefficient bit length for binary.
   arithmetic or any error behaviour. Generic code must request the additional
   capability traits it uses.
 - `with_precision` neither honours context exponent bounds nor reports flags
-  (only the stored range of the type applies); contexts and flags belong
+  (only the range of stored values of the type applies); contexts and flags belong
   to the `*_ctx` APIs of the concrete packages and to the contextual traits of
   Luna-Flow/arithmetic.
 - `normalized` keeps the representation-independent value (F6).

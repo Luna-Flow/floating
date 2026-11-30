@@ -21,8 +21,8 @@ The executable is built from a checkout of the repository with
 
 Generate vectors with TestFloat's `testfloat_gen` and run them.
 `just conformance fetch binary` downloads the pinned SoftFloat and TestFloat
-sources; `just conformance run binary` builds `testfloat_gen` from them into
-`.tmp/binary-conformance/vendor/TestFloat-3e/build/Linux-x86_64-GCC/`.
+sources; `just conformance run binary` builds `testfloat_gen` from them in the
+vendor directory of the fetched TestFloat sources.
 
 ```bash
 testfloat_gen -level 1 -rnear_even -tininessafter f64_mul > f64_mul.tv

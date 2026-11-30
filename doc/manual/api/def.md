@@ -226,13 +226,13 @@ fn with_precision(Self, Int32) -> Self
 For a finite scalar, the value is rounded to $q$ significant digits of its
 radix, to nearest with ties to even (IEEE 754-2019 4.3.1). The trait method has
 no rounding parameter, because it cannot return an error; the inherent
-`with_precision` of each scalar type takes a rounding mode. No context exponent bounds apply and no flags
+`with_precision` of each scalar type takes a rounding direction. No context exponent bounds apply and no flags
 are reported (use the `*_ctx` APIs of the concrete package for both). Each
 type keeps the range of its stored values. For `Binary` a result whose exponent leaves
 $[1 - e_{\max}, e_{\max}]$ with $e_{\max} = 2^{30} - 1$
 (`binary_value_e_max`, `binary_value_e_min`) overflows to an infinity or to the largest
 finite value, or underflows, as in IEEE 754. The decimal types behave alike at
-their stored ranges: the exponent of the least digit is at least
+their exponent ranges: the exponent of the least digit is at least
 `decimal_value_e_tiny` or `gda_value_e_tiny` ($-2147483645$) and the adjusted
 exponent is at most `decimal_value_e_max` or `gda_value_e_max` ($2147483646$).
 Zeros keep their sign.
@@ -377,7 +377,7 @@ kind and a `message`.
 
 These types are the payload of an `ArithmeticError` of kind
 `CertificationFailure`: an elementary function whose correctly rounded result
-could not be certified within its refinement budget.
+could not be certified within its refinement limit.
 
 ```mbti
 pub using @arithmetic {type CertificationFailureDetail}

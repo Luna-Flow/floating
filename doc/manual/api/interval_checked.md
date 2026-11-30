@@ -14,7 +14,7 @@ outcomes are errors and why.
 
 ## Importing
 
-Add the wrapper and the endpoint package to your `moon.pkg`:
+Add the wrapper and the binary package to your `moon.pkg`:
 
 ```moonbit nocheck
 import {
@@ -211,7 +211,7 @@ pub fn IntervalChecked::with_precision(Self, Int32) -> Self
 ```
 
 `neg` and `abs` are the exact interval images $\{-t\}$ and $\{|t|\}$;
-`with_precision` rounds the endpoints outward to the new precision, which is
+`with_precision` rounds the bounds outward to the new precision, which is
 the tightest enclosure of the input. Neither it nor `normalized` changes an interval that is already
 representable at the target precision (see
 [`Interval::with_precision`](interval.md#intervalwith_precision)).

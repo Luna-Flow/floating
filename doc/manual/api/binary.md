@@ -571,9 +571,9 @@ pub impl Div for Binary
 pub impl Neg for Binary
 ```
 
-The result is the exact sum, difference, product or quotient rounded once to
+The result is the exact sum, difference, product or quotient correctly rounded to
 nearest-even at the larger operand precision, with the implementation exponent
-range. Special values follow IEEE 754: NaNs propagate (the first NaN operand,
+range. Special values follow IEEE 754-2019 6.2: NaNs propagate (the first NaN operand,
 quieted), $\infty - \infty$, $0 \cdot \infty$, $0/0$ and $\infty/\infty$ are
 NaN, and a nonzero number divided by zero is a signed infinity. Flags are
 discarded; use the [contextual forms](#contextual-arithmetic) to observe them.
@@ -623,7 +623,7 @@ nearest-even at the precision of `x`, computed as in `pown_ctx`, and never fails
 base with a negative exponent is an infinity (the sign of the base for an odd
 exponent; `pown_ctx(...).1.division_by_zero()` is the pole), and a signaling
 NaN base a quiet NaN for every exponent, zero included (IEEE 754-2019
-§9.2.1 excludes it from $x^0 = 1$; `invalid_operation` through `pown_ctx`);
+9.2.1 excludes it from $x^0 = 1$; `invalid_operation` through `pown_ctx`);
 $x^0 = 1$ for every other $x$, a quiet NaN included.
 
 ### `Binary::fma`
@@ -715,7 +715,7 @@ pub(all) enum TininessDetection {
 }
 ```
 
-`BeforeRounding` calls a result tiny when the exact value has
+`BeforeRounding` calls a result tiny when the exact result has
 $|x| < 2^{e_{\min}}$. `AfterRounding` calls it tiny when $x$ rounded to $p$
 bits with an unbounded exponent range has magnitude below $2^{e_{\min}}$
 (IEEE 754-2019 clause 7.5). The default is `AfterRounding`. Underflow is
@@ -891,7 +891,7 @@ pub fn BinaryFlags::not_computed(Self) -> Bool
 ```
 
 `new()` has every flag clear. There is no `contains`: that method exists only where a package has a signal enum, and the six accessors cover the six flags. A contextual operation returns only the flags it
-raised itself; nothing is sticky until you combine flags. The flags mean:
+raised itself; nothing accumulates until you combine flags. The flags mean:
 `inexact`, the returned value differs from the exact result; `underflow`, the
 result is tiny and inexact; `overflow`, the rounded result exceeded the
 largest finite value (always together with `inexact`); `division_by_zero`, an
@@ -982,7 +982,7 @@ Fused multiply-add $\circ(x \cdot y + z)$ under a context.
 pub fn Binary::fma_ctx(Self, Self, Self, BinaryContext) -> (Self, BinaryFlags)
 ```
 
-The product is formed exactly and the sum is rounded once (IEEE 754-2019
+The product is formed exactly and the sum is correctly rounded (IEEE 754-2019
 clause 5.4.1). A NaN operand propagates the first NaN of `self`, multiplier,
 addend. `invalid_operation` is raised for a signaling NaN, for
 $\infty \cdot 0$ (also when the addend is a quiet NaN, as SoftFloat does), and
@@ -1015,7 +1015,7 @@ pub fn Binary::pown_ctx(Self, Int32, BinaryContext) -> (Self, BinaryFlags)
 This is IEEE 754 `pown`. $x^0 = 1$ without a
 flag for every $x$ except a signaling NaN (a quiet NaN included); a signaling
 NaN base gives a quiet NaN with its payload and `invalid_operation` for every
-exponent, zero included (§9.2.1, §7.2 a); $(\pm 0)^{n<0} = \pm\infty$ (sign for odd $n$) with
+exponent, zero included (9.2.1, 7.2 a); $(\pm 0)^{n<0} = \pm\infty$ (sign for odd $n$) with
 `division_by_zero`; $(\pm\infty)^n$ is an infinity or zero with the sign of an
 odd power. Small powers are computed exactly; otherwise a Ziv loop rounds an
 enclosure, with an exact fallback, so the result is always correctly rounded.
@@ -1394,7 +1394,7 @@ The accepted syntax is `[+-]digits[.digits][e[+-]digits]` (a leading or
 trailing point is allowed, the exponent marker is `e` or `E`), and the
 case-insensitive words `inf`, `infinity`, `nan`, `qnan` and `snan`, with
 surrounding whitespace ignored. Anything else is a `parse_error`. The exact
-decimal value $D \cdot 10^k$ is rounded once under the context, for any number
+decimal value $D \cdot 10^k$ is correctly rounded under the context, for any number
 of digits and any exponent; overflow, underflow and inexact are reported as for
 arithmetic. `from_string(s, precision=p)` uses `BinaryContext::new(precision=p)` (default 53) and
 drops the flags.
@@ -1453,14 +1453,14 @@ pub fn Binary::from_hex_ctx(String, BinaryContext) -> Result[(Self, BinaryFlags)
 pub fn Binary::to_hex(Self) -> String
 ```
 
-The syntax is the IEEE 754-2019 §5.12.3 hexSequence: an optional sign, `0x`
+The syntax is the IEEE 754-2019 5.12.3 hexSequence: an optional sign, `0x`
 or `0X`, hexadecimal digits with at most one point (`1.8`, `.8` or `1.`), and a
 required `p` or `P` exponent with an optional sign and decimal digits. The
 value is the hexadecimal significand times $2^{\text{exponent}}$, so `0x3p-1`
 and `0x1.8p0` are both $1.5$. `from_hex(s, p)` rounds once to precision `p`
 with nearest-even and reports no flags; a `p` outside
 `1..=binary_precision_max` is an `Err`. `from_hex_ctx(s, context)` is the
-§5.12.3 conversion: it rounds the exact value once under the rounding direction,
+5.12.3 conversion: it rounds the exact result once under the rounding direction,
 precision, exponent range and tininess rule of `context` and returns the
 `inexact`, `underflow` and `overflow` flags, like `from_string_ctx`. An exponent
 field of any length is a valid text: it is read with saturation at $2^{60}$, as the
@@ -1471,7 +1471,7 @@ of the sign for any exponent. `from_hex`, which stores the exact value, reports
 an exponent outside the 32-bit range as a parse error (a zero significand is
 still a zero). Both accept
 `inf`, `infinity`, `nan` and `snan` in any case with an optional sign
-(§5.12.1); `snan` gives a signaling NaN. Surrounding whitespace is trimmed;
+(5.12.1); `snan` gives a signaling NaN. Surrounding whitespace is trimmed;
 any other text is a `parse_error`. `to_hex` prints the stored coefficient in
 lower case, `0x0p0` or `-0x0p0` for a zero, and `nan`/`inf` with a sign.
 
@@ -1603,14 +1603,14 @@ Convert a value to a binary interchange format and return it as a `Binary`.
 pub fn Binary::convert_format(Self, BinaryInterchangeFormat, rounding? : BinaryRoundingMode, tininess? : TininessDetection) -> (Self, BinaryFlags)
 ```
 
-The IEEE 754-2019 §5.4.2 formatOf-convertFormat operation, with the parameters of
+The IEEE 754-2019 5.4.2 formatOf-convertFormat operation, with the parameters of
 `to_interchange` and the value instead of the encoding. A conversion to a wider
 precision and range is exact and raises nothing; to a narrower one the value is
 rounded under `rounding` and `tininess` with `inexact`, `underflow` and
 `overflow`. A signaling NaN gives a quiet NaN and `invalid_operation`, also when
 the source already has the destination's precision (the canonicalizing
 conversion). A NaN payload is kept when the destination holds it and truncated to
-its low bits otherwise (§6.2.3), so the result is exactly what decoding
+its low bits otherwise (6.2.3), so the result is exactly what decoding
 `to_interchange` returns. `apply_ctx` and `to_interchange` stay.
 
 ```moonbit
@@ -1702,8 +1702,8 @@ $\log_2 2^k = k$, $2^n$ for integral $n$, $10^n$ for integral $n \ge 0$,
 dyadic powers such as $16^{3/4} = 8$, exact roots such as
 $\operatorname{rootn}(8, -3) = 1/2$, $\sin(\pm 0) = \pm 0$ and
 $\operatorname{sinpi}(1/2) = 1$; each function lists its own cases below.
-They are rounded once from their exact value, so their flags are right in
-every rounding mode.
+They are correctly rounded from their exact result, so their flags are right in
+every rounding direction.
 
 Every result that reaches the loop is not a rounding breakpoint, so an
 enclosure end that is itself representable (such as $1$ for $e^x$ or $x$ for
@@ -1714,7 +1714,7 @@ In addition, `sin`, `tan`, `asin`, `sinh`, `tanh`, `asinh` and `atanh` decide
 an argument with $|x|^3$ below the target spacing at $x$ directly from
 $|f(x) - x| \le |x|^3$, and `cos`, `cosh`, `expm1` and `log1p` do the same with
 $x^2$ (around $1$ for `cos` and `cosh`, around $x$ for the others), before the
-loop. Tiny arguments are therefore certified in every rounding mode: `sin` of
+loop. Tiny arguments are therefore certified in every rounding direction: `sin` of
 $2^{-6000}$ at 53 bits is $2^{-6000}$ with `inexact`, and $e^{2^{-20000}}$
 rounded toward zero is $1$ with `inexact`.
 
@@ -1759,7 +1759,7 @@ pub fn Binary::exp2m1_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::try_exp2m1_ctx(Self, BinaryContext) -> Result[(Self, BinaryFlags), @arithmetic.ArithmeticError]
 ```
 
-IEEE 754-2019 §9.2: $\operatorname{exp2m1}(\pm 0) = \pm 0$,
+IEEE 754-2019 9.2: $\operatorname{exp2m1}(\pm 0) = \pm 0$,
 $\operatorname{exp2m1}(-\infty) = -1$ and $\operatorname{exp2m1}(+\infty) = +\infty$,
 with no exception. An integral $x$ gives the exact integer $2^x - 1$ (or
 $-(1 - 2^{x})$ for $x < 0$), rounded as a dyadic: exact or a rounding tie while
@@ -1779,7 +1779,7 @@ pub fn Binary::exp10m1_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::try_exp10m1_ctx(Self, BinaryContext) -> Result[(Self, BinaryFlags), @arithmetic.ArithmeticError]
 ```
 
-IEEE 754-2019 §9.2: the special values of `exp2m1`. A positive integer
+IEEE 754-2019 9.2: the special values of `exp2m1`. A positive integer
 $x \le \max(4096, p)$ gives the exact integer $10^x - 1$, rounded as a dyadic.
 Saturation towards $-1$ starts at $x \le -\lceil (p + 3)/3 \rceil$ (since
 $10^{-1/3} < 1/2$), and the overflow decision follows `exp2m1`, with
@@ -1810,7 +1810,7 @@ pub fn Binary::try_exp10_ctx(Self, BinaryContext) -> Result[(Self, BinaryFlags),
 ```
 
 An integral $x$ in $[0, \max(4096, p)]$ gives the exact $10^x = 5^x 2^x$,
-rounded once. For a larger integral $x$ the odd part $5^x$ has more than
+correctly rounded. For a larger integral $x$ the odd part $5^x$ has more than
 $p + 1$ bits, so the result is neither representable nor a midpoint, and a
 negative integral $x$ gives a value that is never dyadic; both are always
 inexact. The other special values are those of `exp`.
@@ -1922,7 +1922,7 @@ pub fn Binary::pow_ctx(Self, Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::try_pow_ctx(Self, Self, BinaryContext) -> Result[(Self, BinaryFlags), @arithmetic.ArithmeticError]
 ```
 
-The cases are tried in this order, as in IEEE 754-2019 §9.2.1:
+The cases are tried in this order, as in IEEE 754-2019 9.2.1:
 
 1. $x^{\pm 0} = 1$ for every $x$, and $1^y = 1$ for every $y$, a quiet NaN included
    (a signaling NaN operand is decided before this step: a quiet NaN with `invalid_operation`).
@@ -1946,7 +1946,7 @@ The cases are tried in this order, as in IEEE 754-2019 §9.2.1:
 8. $y = \pm 2^{-k}$ with $1 \le k \le 29$ is `try_rootn_ctx(x, n)` with $n = \pm 2^k$.
 9. A result certainly outside the exponent range is decided from certified
    bounds on $\log_2 x$.
-10. An exactly dyadic result is computed and rounded once. For
+10. An exactly dyadic result is computed and correctly rounded. For
     $x = c \cdot 2^e$ and $y = m / 2^k$ ($c$, $m$ odd, $1 \le k \le 30$) it
     exists exactly when $2^k$ divides $e$ and $c$ is a perfect $2^k$-th power
     $r$ (tested as for `rootn`, for coefficients of any size); then
@@ -1991,14 +1991,14 @@ So $\operatorname{rootn}(-8, 3) = -2$. $n = 1$ rounds $x$ into the context and
 $n = -1$ is the correctly rounded $1/x$. For any other degree an exact root is
 detected when $|n|$ divides the exponent of $x = c \cdot 2^e$ and the odd
 coefficient $c$ (of any size) is a perfect $|n|$-th power $r$; the
-result is then $\pm r \cdot 2^{e/|n|}$ rounded once, or for $n < 0$ the
+result is then $\pm r \cdot 2^{e/|n|}$ correctly rounded, or for $n < 0$ the
 correctly rounded reciprocal of it. So $\operatorname{rootn}(8, -3) = 1/2$
-without `inexact` in every rounding mode, and an exact square root of a
+without `inexact` in every rounding direction, and an exact square root of a
 6001-bit coefficient is found as well.
 
 ### `Binary::rsqrt`, `Binary::rsqrt_ctx`, `Binary::try_rsqrt_ctx`
 
-The reciprocal square root $1/\sqrt{x}$ (`rSqrt` of IEEE 754-2019 §9.2).
+The reciprocal square root $1/\sqrt{x}$ (`rSqrt` of IEEE 754-2019 9.2).
 
 ```mbti
 pub fn Binary::rsqrt(Self) -> Self
@@ -2006,7 +2006,7 @@ pub fn Binary::rsqrt_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::try_rsqrt_ctx(Self, BinaryContext) -> Result[(Self, BinaryFlags), @arithmetic.ArithmeticError]
 ```
 
-§9.2.1: $\operatorname{rSqrt}(+\infty) = +0$ with no exception and
+9.2.1: $\operatorname{rSqrt}(+\infty) = +0$ with no exception and
 $\operatorname{rSqrt}(\pm 0) = \pm\infty$ with `division_by_zero`, so
 $\operatorname{rSqrt}(-0) = -\infty$ (MPFR's `mpfr_rec_sqrt` returns $+\infty$
 there by its own convention, and the oracle rows follow the standard). A
@@ -2027,7 +2027,7 @@ pub fn Binary::compound_ctx(Self, Int32, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::try_compound_ctx(Self, Int32, BinaryContext) -> Result[(Self, BinaryFlags), @arithmetic.ArithmeticError]
 ```
 
-The special values of §9.2.1 are decided first, a signaling NaN before any of
+The special values of 9.2.1 are decided first, a signaling NaN before any of
 them:
 
 | $x$ | $n < 0$ | $n = 0$ | $n > 0$ |
@@ -2040,7 +2040,7 @@ them:
 
 Otherwise $1 + x$ is formed exactly (for any operand up to $2^{26}$ bits) and
 the result is `pown_ctx(1 + x, n)`, so the exact cases, the range decision and
-the single rounding are those of `pown`. When $|n x|$ is below
+the rounding are those of `pown`. When $|n x|$ is below
 $2^{-(p + 9)}$ the result is the neighbour of $1$ (or $1$) that the rounding
 direction chooses, always inexact and never an underflow. A wider operand
 (beyond $2^{26}$ bits) is not representable in the context and is certified
@@ -2049,7 +2049,7 @@ from $n \cdot \operatorname{log1p}(x)$.
 ### `Binary::powr`, `Binary::powr_ctx`, `Binary::try_powr_ctx`
 
 The real power $x^y$ defined as $\exp(y \ln x)$, so that the domain excludes a
-negative $x$ (`powr` of IEEE 754-2019 §9.2).
+negative $x$ (`powr` of IEEE 754-2019 9.2).
 
 ```mbti
 pub fn Binary::powr(Self, Self) -> Self
@@ -2076,7 +2076,7 @@ a quiet NaN with `invalid_operation`, from `powr_ctx` and `try_powr_ctx` alike:
 
 So $\operatorname{powr}(\pm 0, \pm 0)$, $\operatorname{powr}(+\infty, \pm 0)$
 and $\operatorname{powr}(1, \pm\infty)$ are invalid operations, where
-`pow` gives $1$ for the first two and for $1^{\pm\infty}$ (§9.2.1).
+`pow` gives $1$ for the first two and for $1^{\pm\infty}$ (9.2.1).
 
 ### `Binary::hypot`, `Binary::hypot_ctx`, `Binary::try_hypot_ctx`
 
@@ -2248,7 +2248,7 @@ pub fn Binary::try_atan2_ctx(Self, Self, BinaryContext) -> Result[(Self, BinaryF
 ```
 
 The receiver is the ordinate $y$. The special cases follow IEEE 754-2019
-§9.2.1; $x \ge +0$ below means $+0$ or a positive $x$, $x \le -0$ means $-0$
+9.2.1; $x \ge +0$ below means $+0$ or a positive $x$, $x \le -0$ means $-0$
 or a negative $x$, infinities included:
 
 | $y$ | $x$ | result |
@@ -2268,7 +2268,7 @@ $\operatorname{atan2}(-0, +0) = -0$.
 
 ### `Binary::asinpi`, `Binary::asinpi_ctx`, `Binary::try_asinpi_ctx`
 
-$\operatorname{asin}(x)/\pi$, the angle in half-revolutions (`asinPi` of IEEE 754-2019 §9.2).
+$\operatorname{asin}(x)/\pi$, the angle in half-revolutions (`asinPi` of IEEE 754-2019 9.2).
 
 ```mbti
 pub fn Binary::asinpi(Self) -> Self
@@ -2298,7 +2298,7 @@ pub fn Binary::try_acospi_ctx(Self, BinaryContext) -> Result[(Self, BinaryFlags)
 
 The domain is $[-1, 1]$ as for `asinpi`. $\operatorname{acosPi}(1) = +0$,
 $\operatorname{acosPi}(-1) = 1$ and $\operatorname{acosPi}(\pm 0) = 1/2$,
-exact and without exception (§9.2.1). For a tiny $|x|$ the result is $1/2 \mp
+exact and without exception (9.2.1). For a tiny $|x|$ the result is $1/2 \mp
 \delta$ with $0 < \delta < |x|/2$, so it clusters at the representable $1/2$:
 when $|x| < 2^{-(p + 4)}$ the rounding direction alone decides between $1/2$ and
 its neighbour on that side (below for $x > 0$, above for $x < 0$), before the
@@ -2315,12 +2315,12 @@ pub fn Binary::try_atanpi_ctx(Self, BinaryContext) -> Result[(Self, BinaryFlags)
 ```
 
 Defined on all of $\mathbb{R}$. $\operatorname{atanPi}(\pm 0) = \pm 0$ with no
-exception, $\operatorname{atanPi}(\pm\infty) = \pm 1/2$ with no exception (§9.2.1)
+exception, $\operatorname{atanPi}(\pm\infty) = \pm 1/2$ with no exception (9.2.1)
 and $\operatorname{atanPi}(\pm 1) = \pm 1/4$ exactly. For $|x| \ge 2^{p + 8}$ the
 result is $\pm(1/2 - \delta)$ with $0 < \delta < 2^{-t}$ for $2^t \le |x|$, so
 the rounding direction alone decides between $\pm 1/2$ and its neighbour inside,
 without forming a value that close to $1/2$. A tiny $x$ gives $x/\pi$ rounded
-from a certified enclosure (underflow with the flags of §7.5 and §7.6).
+from a certified enclosure (underflow with the flags of 7.5 and 7.6).
 
 ### `Binary::atan2pi`, `Binary::atan2pi_ctx`, `Binary::try_atan2pi_ctx`
 
@@ -2332,7 +2332,7 @@ pub fn Binary::atan2pi_ctx(Self, Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::try_atan2pi_ctx(Self, Self, BinaryContext) -> Result[(Self, BinaryFlags), @arithmetic.ArithmeticError]
 ```
 
-The receiver is the ordinate $y$. Every special case of §9.2.1 is an exact
+The receiver is the ordinate $y$. Every special case of 9.2.1 is an exact
 constant that signals no exception:
 
 | $y$ | $x$ | result |
@@ -2349,7 +2349,7 @@ constant that signals no exception:
 For finite nonzero operands $\operatorname{atan2Pi}(y, x)$ is
 $\operatorname{atan}(|y/x|)/\pi$ for $x > 0$ and $1 - \operatorname{atan}(|y/x|)/\pi$
 for $x < 0$, with the sign of $y$. $|y| = |x|$ gives the exact $\pm 1/4$ or
-$\pm 3/4$. With $D$ the difference of the leading-bit exponents of $y$ and $x$
+$\pm 3/4$. With $D$ the difference of the exponents $e$ of $y$ and $x$
 (so $2^{D-1} < |y/x| < 2^{D+1}$), an extreme ratio is decided from the anchors
 before the main loop, from $|D| \ge p + 8$: $D \ge p + 8$ gives $1/2 - \delta$
 ($1/2 + \delta$ for $x < 0$) with $0 < \delta < 2^{-D}$, and $D \le -(p + 8)$

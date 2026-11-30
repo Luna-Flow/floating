@@ -7,7 +7,7 @@ precision and in every rounding direction.[^mpfr] This package turns MPFR
 output into executable checks for `binary` (the `mpfr-decimal-random-v2` rows for
 `decimal`): a passing row shows that
 `binary` returns the correctly rounded result (and the right exception
-flags) for that input, precision and rounding mode. It is a pure library; the
+flags) for that input, precision and rounding direction. It is a pure library; the
 data files and their provenance live in `testdata/binary/` and the
 generators in `tools/`.
 
@@ -84,7 +84,7 @@ square-root format carries its own input precision and is read at it.
 ### Numeric comparison for elementary rows
 
 The elementary matrix is generated for 29 functions across binary32/64/128
-precisions and all five rounding modes. Its expected NaNs carry no payload
+precisions and all five rounding directions. Its expected NaNs carry no payload
 information, and IEEE 754 leaves the payload of a generated NaN to the
 implementation, so the comparison treats all NaNs as equal. `compare` also
 identifies $+0$ and $-0$, but the sign of a zero result is specified (for

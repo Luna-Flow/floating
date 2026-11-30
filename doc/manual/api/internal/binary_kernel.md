@@ -10,7 +10,7 @@ algorithms (schoolbook, Karatsuba, Toom-3 and the two-prime NTT), division
 and the conversions to and from bytes and text in any radix, with the per-target
 thresholds that choose between the algorithms. Every function is an exact
 function of its arguments. The package raises no condition and has no notion of
-a rounding mode, a context or a flag; those belong to `binary`.
+a rounding direction, a context or a flag; those belong to `binary`.
 `internal/binary_kernel` also declares the internal enum `BinRepr`, the representation of `Binary` (one file per target: `repr_nonjs.mbt` and `repr_js.mbt`); see the design page of `binary`, section "Representation of a value".
 It is an internal package: code outside `Luna-Flow/floating` cannot import it.
 The public coefficient type `BinCoeff` of `binary` is a newtype over `Coeff`

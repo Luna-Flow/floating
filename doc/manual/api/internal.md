@@ -4,7 +4,7 @@
 
 `internal` holds exact integer and dyadic helpers for the numeric cores:
 powers of 5 and 10, digit counting, removal of trailing factors, integer
-division with an explicit rounding mode, a decimal string splitter, dyadic
+division with an explicit rounding direction, a decimal string splitter, dyadic
 enclosures and the refinement budget of the certified
 elementary functions. It is an internal package: it cannot be imported from
 outside `Luna-Flow/floating`, and its interface may change without notice. The
@@ -30,7 +30,7 @@ rational (`ExactRational`) and its normalization.
 ## Decimal exponent bounds
 
 `DecimalExponentBounds` validates the adopted decNumber `decContext.h` limits
-used by both decimal cores and computes the context-derived exponent endpoints
+used by both decimal cores and computes the context-derived exponent bounds
 without `Int` wraparound. Precision must be in `1..=999,999,999`, `e_min` in
 `-999,999,999..=0`, and `e_max` in `0..=999,999,999`. GDA 1.70 specifies no
 fixed context limits and requires a balanced exponent range; that separate
@@ -50,7 +50,7 @@ pub fn DecimalExponentBounds::etop(Self) -> Int32
 
 For valid inputs, `etiny` is $e_{\min} - p + 1$ and `etop` is
 $e_{\max} - p + 1$. Invalid inputs set `is_valid()` to false; the returned
-endpoints are clamped only to keep this internal value total, and callers
+bounds are clamped only to keep this internal value total, and callers
 must reject the context before using them.
 
 ## Importing
@@ -372,7 +372,7 @@ pub struct CertifiedInterval[T] {
 ### `CertifiedInterval::new`, `CertifiedInterval::lower`, `CertifiedInterval::upper`
 
 `new(lower, upper, compare)` checks the order with the given comparison and
-builds the pair; `lower` and `upper` return the endpoints.
+builds the pair; `lower` and `upper` return the bounds.
 
 ```mbti
 pub fn[T] CertifiedInterval::new(T, T, (T, T) -> Int32) -> Result[Self[T], @arithmetic.ArithmeticError]

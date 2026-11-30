@@ -17,7 +17,7 @@ The [API page](../api/interval_checked.md) lists the operations and the
 Write $\mathbb{IR}$ for the set of closed intervals of the real line in the
 sense of IEEE 1788-2015 (set-based flavor): the empty set, bounded intervals
 $[\ell, u]$, half-lines and $\mathbb{R}$ itself.[^ieee1788] An `Interval` $X$
-denotes an element of $\mathbb{IR}$ whose finite endpoints are binary floats.
+denotes an element of $\mathbb{IR}$ whose finite bounds are binary values.
 An interval operation $F$ is an *enclosure* of a real function $f$ when
 
 $$

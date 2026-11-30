@@ -15,7 +15,7 @@ clause.
 The pinned `official` corpus passes with zero failed, unsupported, or legacy rows. The 141 remaining
 rows are `#` placeholder or non-scalar invalid inputs and are reported as diagnostics outside the
 legal denominator. The pinned `official0` subset corpus excludes its 40 diagnostic rows the same way;
-it is retained for historical compatibility checks, not as the definition of the current surface.
+it is retained for compatibility checks, not as the definition of the current interface.
 
 ## Clause traceability
 
@@ -100,7 +100,7 @@ rules and refuse subnormal results: `add(1E-9, -1E-99)` at precision 3, `round-d
 $E_{\min}$ equal to -9, returns `0`. The copy operations (`copy`, `copy_abs`, `copy_negate`,
 `copy_sign`) take no context and are outside the rules, so `copy_negate(0)` is `-0`. The one
 exception is `quantize`, and with it `rescale` (the former name of `quantize`, GDA 1.70, page 37,
-`quantize`, note 2): they keep the exponent of a zero and a positive exponent, while a zero still
+`quantize`, note 2): they keep the exponent of a zero and a positive exponent, while a zero
 has sign 0. Appendix A does not name `reduce`, `rescale`, `scaleb`, `shift`, `rotate`, `remainder`,
 `remainder_near`, `round_to_integral_exact`, `round_to_integral_value`, or `next_toward`; the rules
 say "after any operation", so they apply to these operations too. String parsing and `to_number`
@@ -168,7 +168,7 @@ sampled matrix of the comparison that differ by it are recorded in the tests. Th
 are recorded as deviations ([Deviations of the corpus](#deviations-of-the-corpus)).
 
 As a consequence of these rules, `reduce(1200)` is `1200` (integers remain unshortened),
-`scaleb(12, 2)` is `1200`, and a zero of sign 1 no longer exists as a result in a subset context, so
+`scaleb(12, 2)` is `1200`, and a zero of sign 1 is not a result in a subset context, so
 `power(-0, 3)` is `+0`. Other differences from decNumber 3.68 remain in a subset context and are not
 caused by these rules: contexts of precision 1, and the sign of a zero operand that decNumber reads
 as `+0`. The comparison records what the library does; the API page lists what a zero and a

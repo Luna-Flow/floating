@@ -1,6 +1,6 @@
 # decimal conformance
 
-`decimal` is the IEEE 754-2019 decimal arithmetic and interchange surface
+`decimal` is the IEEE 754-2019 decimal arithmetic and interchange interface
 (`decimal32`, `decimal64`, `decimal128`, and extendable precision). This page
 lists the clauses of IEEE 754-2019 with their status and the finite tests and
 corpora that check them.
@@ -51,7 +51,7 @@ ones), and the exact `Inexact` flag. The certified pre-loop bound selects a
 same-side representative within the proved gap and passes it through the normal
 context finalizer, which supplies tininess and overflow flags. These targeted
 cases are separate from the committed MPFR row count. `decimal_gda` currently
-exposes neither operation, so this entry makes no GDA conformance claim.
+exposes neither operation, so this entry states no GDA conformance claim.
 
 ## Clause traceability
 
@@ -90,7 +90,7 @@ leave out. Evidence without a corpus name is a unit test in the repository;
 | 5.12 decimal character conversion (decimal to decimal) | required | `from_string_ctx`, `to_sci_string`, `to_eng_string` | `library/src/decimal/parse_format_wbtest.mbt`; IEEE decimal corpus | conforming |
 | 6.1 to 6.3 infinities, NaNs, sign bit | required | every `*_ctx` operation | IEEE decimal corpus; `library/src/decimal/nan_payload_issue151_152_wbtest.mbt` | conforming; payload choice in [Implementation-defined choices](../verification.md#implementation-defined-choices) |
 | 7.2 to 7.4, 7.6 invalid operation, division by zero, overflow, inexact | required | `DecimalFlags` returned by every `*_ctx` operation | IEEE decimal corpus (flags recorded independently of values); `library/src/decimal/overflow_rounded_result_issue264_wbtest.mbt` (overflow is judged on the rounded sum, not on an operand) | conforming |
-| 7.5 underflow and tininess | required | every `_ctx` operation (tininess is always detected before rounding) | Tininess and underflow tests; see [Underflow and tininess evidence](#underflow-and-tininess-evidence) | conforming (before rounding is the only rule for decimal formats; the after-rounding option was removed in 0.12) |
+| 7.5 underflow and tininess | required | every `_ctx` operation (tininess is always detected before rounding) | Tininess and underflow tests; see [Underflow and tininess evidence](#underflow-and-tininess-evidence) | conforming (before rounding is the only rule for decimal formats) |
 | 8 alternate exception handling | recommended | none | none | not implemented |
 | 9.2 recommended mathematical functions | recommended | The functions listed in [Mathematical-function evidence](#mathematical-function-evidence) | MPFR elementary oracle and package tests; see [Mathematical-function evidence](#mathematical-function-evidence) | conforming |
 | 9.2.2 preferred exponents of pow and pown | recommended | `pow_ctx`, `pown_ctx` | Power cohort and exponent tests; see [Power preferred-exponent evidence](#power-preferred-exponent-evidence) | conforming |
@@ -106,9 +106,8 @@ For a finite operand, `quantum_ctx` returns the number $(0, q, 1)$ with the
 exponent $q$ of the operand, zeros included, with preferred exponent $Q(x)$. For
 an infinity, it returns $+\infty$ with no exception. NaN operands are handled per
 IEEE 754-2019 6.2 (a signaling NaN signals invalid operation). `quantum_ctx`
-takes the context and returns the flags, like `logb_ctx`. Before 0.12
-`Decimal::quantum` returned the exponent as an `Int32`; that accessor is
-`exponent10` ([#719](https://github.com/Luna-Flow/floating/issues/719)).
+takes the context and returns the flags, like `logb_ctx`. The exponent is read
+by `exponent10` ([#719](https://github.com/Luna-Flow/floating/issues/719)).
 
 ### convertFormat evidence
 

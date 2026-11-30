@@ -2,14 +2,14 @@
 
 ## Purpose
 
-`interval` is interval arithmetic over `Binary` endpoints. An `Interval`
+`interval` is interval arithmetic over `Binary` bounds. An `Interval`
 is a closed real interval $[\underline{x}, \overline{x}]$, possibly unbounded,
 or the empty set; every operation returns an interval that contains all exact
 results of the operation on points of its operands (the *inclusion property*).
 `DecoratedInterval` adds the decorations of IEEE 1788-2015, `IntervalContext`
 rounds results into a target binary format and reports `IntervalFlags`.
 
-Despite the name, the stored representation is the endpoint pair, not a
+Despite the name, the stored representation is the bound pair, not a
 midpoint and a radius: `Interval::from_midpoint_radius(center, radius)` builds an interval from
 the midpoint–radius view, and `midpoint()` and `radius()` read it back as
 IEEE 1788-2015 12.12.8 defines them. The
@@ -21,14 +21,14 @@ inclusion property. The fallible pipeline wrapper is
 Conventions used on this page:
 
 - $\operatorname{RD}_p$ and $\operatorname{RU}_p$ round toward $-\infty$ and
-  $+\infty$ to $p$ significant bits. "Rounded outward" means the lower endpoint
+  $+\infty$ to $p$ significant bits. "Rounded outward" means the lower bound
   is rounded with $\operatorname{RD}_p$ and the upper with
   $\operatorname{RU}_p$.
 - The *precision* of an interval is a tag in bits. Operations round their
   result outward to the larger precision of their operands; elementary
   functions use the precision of their argument.
-- The exponent range of `Binary` endpoints is the implementation range of
-  `binary`: leading-bit exponents up to $e_{\max} = 2^{30} - 1$, and
+- The exponent range of `Binary` bounds is the implementation range of
+  `binary`: exponents up to $e_{\max} = 2^{30} - 1$, and
   nonzero magnitudes down to $2^{e_{\min} - p + 1}$ with
   $e_{\min} = 1 - e_{\max} = -(2^{30} - 2)$. Use an `IntervalContext` to impose a narrower range.
 - The *precision* of an interval is between 1 and `binary_precision_max`
@@ -37,7 +37,7 @@ Conventions used on this page:
   `try_` constructors and the checked tier return an error. A precision is
   never replaced silently (before 0.12 a precision below 1 became 1).
 - *Empty* is the empty set, *Entire* is $(-\infty, +\infty)$. An unbounded
-  interval stores $-\infty$ and/or $+\infty$ as endpoints; these mean that the
+  interval stores $-\infty$ and/or $+\infty$ as bounds; these mean that the
   set is unbounded on that side, never that it contains an infinite value.
 - The few inputs for which the code currently loses part of the input set,
   widens without need, or rounds or flags a context result incorrectly are
@@ -47,7 +47,7 @@ Conventions used on this page:
 
 ## Importing
 
-Add the package and the endpoint package to your `moon.pkg`:
+Add the package and the binary package to your `moon.pkg`:
 
 ```moonbit nocheck
 import {
@@ -60,8 +60,8 @@ import {
 The examples refer to the packages as `@interval.`, `@binary.` and
 `@lf_arith.` (for `Luna-Flow/arithmetic`, which defines `ArithmeticError`,
 `RoundingMode` and the enclosure traits). They use two helpers: `iv(lo, hi)`
-builds the 53-bit interval with integer endpoints, and `fmt(x)` prints the
-endpoints as six-digit decimals, the lower one rounded down and the upper one
+builds the 53-bit interval with integer bounds, and `fmt(x)` prints the
+bounds as six-digit decimals, the lower one rounded down and the upper one
 rounded up, so the text still encloses the stored set.
 
 ```moonbit
@@ -98,7 +98,7 @@ fn fmt(x : @interval.Interval) -> String {
 
 ### `Interval`
 
-`Interval` is a closed interval with `Binary` endpoints and a precision tag.
+`Interval` is a closed interval with `Binary` bounds and the precision of the value.
 
 ```mbti
 #derive(@debug.Debug)
@@ -108,7 +108,7 @@ pub struct Interval {
 ```
 
 A non-empty value satisfies $\underline{x} \le \overline{x}$, has no NaN
-endpoint, never has $\underline{x} = +\infty$ or $\overline{x} = -\infty$, and
+bound, never has $\underline{x} = +\infty$ or $\overline{x} = -\infty$, and
 has precision $\ge 1$. The empty set is a separate state. The fields are
 private; construct values with the functions in
 [Construction](#construction). `==` is the `equal` of IEEE 1788-2015 Table 10.3: it compares the sets, not
@@ -209,7 +209,7 @@ pub struct IntervalContext {
 }
 ```
 
-$e_{\min}$ and $e_{\max}$ follow IEEE 754: a finite nonzero value $v$ with
+$e_{\min}$ and $e_{\max}$ follow IEEE 754-2019 3.3: a finite nonzero value $v$ with
 $2^{e} \le |v| < 2^{e+1}$ is in range when $e \le e_{\max}$, and it is normal
 when $e \ge e_{\min}$. See [Contexts and flags](#contexts-and-flags).
 
@@ -225,7 +225,7 @@ pub struct IntervalFlags {
 }
 ```
 
-`inexact` is set when an endpoint (or, for `midpoint_ctx`, the midpoint)
+`inexact` is set when a bound (or, for `midpoint_ctx`, the midpoint)
 changed; `overflow` when it was beyond $e_{\max}$; `underflow` when it is tiny
 and inexact, as IEEE 754 defines it (see
 [`Interval::apply_ctx`](#intervalapply_ctx)). The fields are private; each flag is read with the accessor method of the same name, listed under
@@ -254,7 +254,7 @@ $$
 the exact $c - r$ rounded down and the exact $c + r$ rounded up, once each, in the exponent
 range of the library: both ends are numbers of the format and the interval is the tightest one of
 the format that contains $[c - r, c + r]$ (see the
-[design page](../design/interval.md#from-midpointradius-to-endpoints)). `from_midpoint_radius`
+[design page](../design/interval.md#from-midpointradius-to-bounds)). `from_midpoint_radius`
 aborts, and `try_from_midpoint_radius` returns a domain error, when `center` or `radius` is not
 finite or when `radius` is negative, and when `precision` is outside `1..=binary_precision_max`.
 
@@ -324,17 +324,17 @@ test "from_string" {
 ### `Interval::from_bounds` and `Interval::try_from_bounds`
 
 `Interval::from_bounds` builds the interval $[\underline{x}, \overline{x}]$
-from its endpoints, rounded outward to the requested precision.
+from its bounds, rounded outward to the requested precision.
 
 ```mbti
 pub fn Interval::from_bounds(@binary.Binary, @binary.Binary, precision? : Int32) -> Self
 pub fn Interval::try_from_bounds(@binary.Binary, @binary.Binary, precision? : Int32) -> Result[Self, @arithmetic.ArithmeticError]
 ```
 
-The default precision is the larger of the endpoint precisions. Infinite
-endpoints build unbounded intervals: `from_bounds(-inf, +inf)` is Entire. The
-inputs are invalid when an endpoint is NaN, the lower endpoint is $+\infty$,
-the upper endpoint is $-\infty$, or $\underline{x} > \overline{x}$;
+The default precision is the larger of the bound precisions. Infinite
+bounds build unbounded intervals: `from_bounds(-inf, +inf)` is Entire. The
+inputs are invalid when a bound is NaN, the lower bound is $+\infty$,
+the upper bound is $-\infty$, or $\underline{x} > \overline{x}$;
 `from_bounds` aborts and `try_from_bounds` returns a domain error. There is no
 way to build Empty from bounds; use `Interval::empty`.
 
@@ -414,14 +414,14 @@ The default precision is 53.
 ### `Interval::lower_bound` and `Interval::upper_bound`
 
 `lower_bound` and `upper_bound` are `inf` and `sup` of IEEE 1788-2015 12.12.8: they return
-the endpoints.
+the bounds.
 
 ```mbti
 pub fn Interval::lower_bound(Self) -> @binary.Binary
 pub fn Interval::upper_bound(Self) -> @binary.Binary
 ```
 
-For an unbounded side the endpoint is an infinity. For Empty they return
+For an unbounded side the bound is an infinity. For Empty they return
 $+\infty$ and $-\infty$ respectively, so test `is_empty` first.
 
 The sign of a zero follows 12.12.8: in a format with a signed zero a Level 1 value of 0
@@ -432,12 +432,12 @@ whatever sign of zero the interval was built from; `[0, 0]` has the representati
 $(-0, +0)$. An interval is a set: the sign of a stored zero is not part of it. `Binary`'s `==`
 agrees with `compare` (`-0 == +0`); `identical` tells the two zeros apart.
 
-Every endpoint is a number of the format of $p$ bits (at most $p$ significant bits, on the grid of
+Every bound is a number of the format of $p$ bits (at most $p$ significant bits, on the grid of
 $p$ bits, the band below the range floor included) or an infinity, and its label,
 `endpoint.precision()`, is the precision $p$ of the interval. `Binary`'s `==`
 agrees with `compare` and ignores the label (`Binary::identical` compares it), so
 `x.lower_bound() == y` holds for a value `y` of the same number; `Interval`'s own
-`==` and `identical` compare the endpoints by value and never read a label.
+`==` and `identical` compare the bounds by value and never read a label.
 The sign of a stored zero is not part of the interval: the accessors decide it, as the paragraph above says.
 
 ### `Interval::midpoint` and `Interval::radius`
@@ -495,7 +495,7 @@ $$
 \end{cases}
 $$
 
-because $|\xi|$ is convex, so its maximum over an interval is at an endpoint,
+because $|\xi|$ is convex, so its maximum over an interval is at a bound,
 and it is monotone on each side of 0. Both are exact. Empty gives NaN for both
 (12.12.8); `magnitude` of an unbounded interval is $+\infty$.
 
@@ -514,7 +514,7 @@ test "observers" {
 
 ### `Interval::precision`
 
-`precision` returns the precision tag.
+`precision` returns the precision of the value.
 
 ```mbti
 pub fn Interval::precision(Self) -> Int32
@@ -532,7 +532,7 @@ pub fn Interval::is_singleton(Self) -> Bool
 ```
 
 `is_common_interval` holds when the interval is non-empty with two finite
-endpoints (IEEE 1788-2015 10.6.3). `is_singleton` holds when
+bounds (IEEE 1788-2015 10.6.3). `is_singleton` holds when
 $\underline{x} = \overline{x}$. To ask whether an interval contains 0, use
 `is_member` with a zero.
 
@@ -547,9 +547,9 @@ it.
 pub fn Interval::with_precision(Self, Int32) -> Self
 ```
 
-The endpoints are rounded outward: the lower bound toward $-\infty$ and the
+The bounds are rounded outward: the lower bound toward $-\infty$ and the
 upper bound toward $+\infty$, because outward rounding is the only direction
-that keeps the result an enclosure; there is no rounding-mode argument. Empty
+that keeps the result an enclosure; there is no rounding direction argument. Empty
 stays Empty with the new precision.
 
 > [!NOTE]
@@ -557,11 +557,11 @@ stays Empty with the new precision.
 > the precision is exact and re-rounding at an unchanged precision is an
 > identity. The center–radius rebuild this function used to perform is not an
 > identity: if the exact center $(\underline{x} + \overline{x})/2$ needs more
-> than $p$ bits, both endpoints move outward by the rounding error of the
+> than $p$ bits, both bounds move outward by the rounding error of the
 > center, so at 53 bits $[1, 1 + 2^{-52}]$ became $[1 - 2^{-52}, 1 + 2^{-52}]$.
 > `normalized`, `convex_hull` with an Empty operand, the checked capabilities
 > (`div_checked`, `pow_nat_checked`, `pow_int_checked`) and the
-> `pown` method of `interval_checked` round endpoints the same
+> `pown` method of `interval_checked` round bounds the same
 > way and do not widen a representable interval either.
 
 ```moonbit
@@ -585,14 +585,14 @@ test "with_precision keeps the endpoints" {
 
 ### `Interval::normalized`
 
-`normalized` normalizes the two endpoints (`Binary::normalized` removes
+`normalized` returns the two bounds with trailing zero bits removed (`Binary::normalized` removes
 trailing zero bits) and stores them at the interval's precision.
 
 ```mbti
 pub fn Interval::normalized(Self) -> Self
 ```
 
-The stored endpoints are already representable at that precision, so the
+The stored bounds are already representable at that precision, so the
 result is the same set as the input: `normalized` of $[1, 1 + 2^{-52}]$ at
 53 bits is $[1, 1 + 2^{-52}]$. Empty stays Empty.
 
@@ -608,7 +608,7 @@ pub fn Interval::intersection(Self, Self) -> Self
 pub fn Interval::convex_hull(Self, Self) -> Self
 ```
 
-For non-empty operands both are computed by endpoint `max`/`min`
+For non-empty operands both are computed by bound `max`/`min`
 ($[\max(\underline{x}, \underline{y}), \min(\overline{x}, \overline{y})]$ and
 $[\min(\underline{x}, \underline{y}), \max(\overline{x}, \overline{y})]$),
 exact apart from the final outward rounding to the larger precision. Disjoint
@@ -691,17 +691,17 @@ pub fn Interval::disjoint(Self, Self) -> Bool
 $\underline{y} \le \underline{x}$ and $\overline{x} \le \overline{y}$.
 `x.interior(y)` is $\boldsymbol{x} \subseteq \operatorname{int}
 \boldsymbol{y}$: each endpoint comparison is strict, except that two equal
-infinite endpoints count as interior (the interior of $[a, +\infty)$ is
+infinite bounds count as interior (the interior of $[a, +\infty)$ is
 $(a, +\infty)$, so Entire is interior to itself). Empty is a subset of,
 interior to and disjoint from every interval. `equal` is the method of the
 `Eq` implementation, so `x == y` is `x.equal(y)`: the two intervals are the
-same set (two empty intervals are equal), whatever their precision tags and the
-representation of their endpoints (IEEE 1788-2015 12.3 and 12.12.9).
+same set (two empty intervals are equal), whatever their the precision of the values and the
+representation of their bounds (IEEE 1788-2015 12.3 and 12.12.9).
 
 ### `Interval::identical`
 
 `identical` compares the datum, not only the set (12.3): the same set and the
-same precision tag.
+same the precision of the value.
 
 ```mbti
 pub fn Interval::identical(Self, Self) -> Bool
@@ -749,8 +749,8 @@ pub fn Interval::overlap(Self, Self) -> OverlapState
 
 The result is one of the sixteen states of [`OverlapState`](#overlapstate); it
 is computed from the comparisons of the four
-endpoints, testing equal endpoints first, so a singleton that coincides with
-an endpoint of the other interval gives `Starts`, `Finishes`, `StartedBy` or
+bounds, testing equal bounds first, so a singleton that coincides with
+a bound of the other interval gives `Starts`, `Finishes`, `StartedBy` or
 `FinishedBy` rather than `Meets` or `MetBy`, as IEEE 1788 requires.
 
 ```moonbit
@@ -795,21 +795,21 @@ $$
 \end{aligned}
 $$
 
-with $0 \cdot \infty$ taken as 0 in $S$ (a zero endpoint times an unbounded
+with $0 \cdot \infty$ taken as 0 in $S$ (a zero bound times an unbounded
 side contributes 0). The sums and products are formed exactly and rounded
 once. For bounded operands the signs select the products that can be
 extremal: two when at most one operand has 0 in its interior, four (the minimum of
 $\underline{x}\,\overline{y}$ and $\overline{x}\,\underline{y}$, the maximum
 of $\underline{x}\,\underline{y}$ and $\overline{x}\,\overline{y}$) when both
 operands have 0 in their interior. The design page proves the
-[sign-case table](../design/interval.md#endpoint-formulas).
+[sign-case table](../design/interval.md#bound-formulas).
 
-Division follows IEEE 1788: $\boldsymbol{x} / \boldsymbol{y}$ is the hull of
+Division follows IEEE 1788-2015 10.5.3: $\boldsymbol{x} / \boldsymbol{y}$ is the hull of
 $\{\xi/\eta : \xi \in \boldsymbol{x}, \eta \in \boldsymbol{y}, \eta \ne 0\}$.
 
 | Divisor $\boldsymbol{y}$ | Result |
 | --- | --- |
-| $0 \notin \boldsymbol{y}$ | $[\operatorname{RD}\min Q, \operatorname{RU}\max Q]$ over the endpoint quotients $Q$ |
+| $0 \notin \boldsymbol{y}$ | $[\operatorname{RD}\min Q, \operatorname{RU}\max Q]$ over the bound quotients $Q$ |
 | $\{0\}$ | Empty |
 | $\underline{y} < 0 < \overline{y}$ | Entire, unless $\boldsymbol{x} = \{0\}$ |
 | $[0, \overline{y}]$ or $[\underline{y}, 0]$ | half-unbounded (see below), or Entire when $\underline{x} < 0 < \overline{x}$ |
@@ -869,15 +869,15 @@ pub fn Interval::pown(Self, Int32) -> Self
 Unlike `x * x`, these use the same point twice, so `[-1, 2].sqr()` is
 $[0, 4]$ (while `x * x` is $[-2, 4]$): `sqr` is
 $[\operatorname{mig}(\boldsymbol{x})^2, \operatorname{mag}(\boldsymbol{x})^2]$.
-`pown` evaluates the monotone pieces of $\xi^n$ at the endpoints with directed
+`pown` evaluates the monotone pieces of $\xi^n$ at the bounds with directed
 rounding: odd positive powers are increasing; even positive powers decrease
 then increase, with minimum 0 when $0 \in \boldsymbol{x}$; negative powers
 have a pole at 0. `pown(x, 0)` is $\{1\}$ for every non-empty `x`; Empty stays
 Empty. `pown(x, n)` with $n < 0$ returns Empty for $\boldsymbol{x} = \{0\}$, a
-half-unbounded interval when 0 is an endpoint, and for 0 in the interior
+half-unbounded interval when 0 is a bound, and for 0 in the interior
 Entire (odd $n$) or $[\min(\underline{x}^n, \overline{x}^n), +\infty)$ (even
 $n$). As a shortcut, $n < -4096$ with 0 in the interior returns Entire even
-for even $n$; this is a valid but not tight enclosure.
+for even $n$; this is a valid but not tightest enclosure.
 
 ```moonbit
 ///|
@@ -900,7 +900,7 @@ outward rounding.
 pub fn Interval::fma(Self, Self, Self) -> Self
 ```
 
-The exact product bounds are computed as for `mul` and added to the endpoints
+The exact product bounds are computed as for `mul` and added to the bounds
 of $\boldsymbol{z}$ before the final rounding, so the result is never wider
 than `x * y + z`.
 
@@ -938,7 +938,7 @@ pub fn Interval::round_ties_to_away(Self) -> Self
 
 Each function $f$ is nondecreasing, so the result is
 $[f(\underline{x}), f(\overline{x})]$. The values are integers (or $-1$, $0$,
-$1$), so the result is exact: nothing is rounded, the precision tag is kept,
+$1$), so the result is exact: nothing is rounded, the precision of the value is kept,
 and a zero bound is stored as $+0$. The function of $\pm\infty$ is
 $\pm\infty$ (for `sign`, $\pm 1$). An Empty operand gives Empty. There is no
 `try_` form: no input fails.
@@ -980,18 +980,18 @@ before the optional prior. The functions:
 
 | Function | Preimage of $\boldsymbol{c}$ |
 | --- | --- |
-| `sqr_rev` | $\pm\sqrt{\boldsymbol{c} \cap [0, +\infty)}$, the endpoints of the roots rounded outward |
+| `sqr_rev` | $\pm\sqrt{\boldsymbol{c} \cap [0, +\infty)}$, the bounds of the roots rounded outward |
 | `abs_rev` | $\pm(\boldsymbol{c} \cap [0, +\infty))$, exact |
 | `cosh_rev` | $\pm\operatorname{acosh}(\boldsymbol{c} \cap [1, +\infty))$ |
 | `pown_rev`, $p = 0$ | $\mathbb{R}$ if $1 \in \boldsymbol{c}$, else empty ($x^0 = 1$ for every $x$) |
 | `pown_rev`, $p$ even and positive | $\pm\sqrt[p]{\boldsymbol{c} \cap [0, +\infty)}$ |
 | `pown_rev`, $p$ odd and positive | $\sqrt[p]{\boldsymbol{c}}$, one interval ($p = 1$: $\boldsymbol{c}$) |
-| `pown_rev`, $p$ even and negative | $x \ne 0$ with $x^p \in \boldsymbol{c} \cap (0, +\infty)$: $\pm$ the $\lvert p\rvert$-th root of $1/\boldsymbol{c}$, the upper end of $\boldsymbol{c}$ bounding $\lvert x\rvert$ from below and the lower end from above |
+| `pown_rev`, $p$ even and negative | $x \ne 0$ with $x^p \in \boldsymbol{c} \cap (0, +\infty)$: $\pm$ the $\lvert p\rvert$-th root of $1/\boldsymbol{c}$, the upper bound of $\boldsymbol{c}$ bounding $\lvert x\rvert$ from below and the lower bound from above |
 | `pown_rev`, $p$ odd and negative | the positive part of $\boldsymbol{c}$ gives positive $x$ and the negative part gives negative $x$, each by $\sqrt[p]{\cdot}$ with the pole 0 excluded |
 
 An Empty $\boldsymbol{c}$, or a $\boldsymbol{c}$ outside the range of the function
 (negative for `sqr_rev`, below 1 for `cosh_rev`), gives Empty. The root
-endpoints are directed roundings of exact points, so the results are the
+bounds are directed roundings of exact points, so the results are the
 tightest in the type. For a negative power the value $x = 0$ is not in the
 domain, so the component that ends at 0 (when $\boldsymbol{c}$ is unbounded above
 for an even $p$, or reaches the pole) is open there: with $\boldsymbol{c} =
@@ -1035,7 +1035,7 @@ meet it matter, so the cost does not depend on how many periods the prior spans.
 
 The result is the hull of the true set in the type: every comparison of a prior
 end with a piece end is decided exactly, and an end of the result that comes from a
-piece is the exact directed rounding of that end (`RD` for a lower end, `RU` for an upper
+piece is the exact directed rounding of that end (`RD` for a lower bound, `RU` for an upper
 end). This is the tightest result, and it can be narrower than a reference value that
 leaves an ulp of slack. For example `sin_rev([0, 0], x = [RU(pi), 7])` is
 $[RD(2\pi), RU(2\pi)]$ and `sin_rev([0, 0], x = [RU(pi), 6])` is Empty. How the ends are
@@ -1095,10 +1095,10 @@ $c^{1/\beta}$ is classified from the structure of $c$ and $\beta$ (no squaring):
 candidate (dyadic), a rational that is not a float (for example $9^{1/(-2)} = 1/3$), or irrational,
 and the last is decided by a loop that raises the working precision as `sin_rev` does. The
 [design page](../design/interval.md#reverse-power-with-an-interval-exponent) has the classes,
-the budgets and their cost. An end of the set above the largest finite float is written as $+\infty$ when it is an upper end
-and as the largest finite float of the result precision when it is a lower end; an end below the
-smallest positive stored value is written as 0 when it is a lower end and as the smallest positive stored value
-when it is an upper end; in between, including the subnormal range, the end is the usual directed rounding.
+the budgets and their cost. An end of the set above the largest finite float is written as $+\infty$ when it is an upper bound
+and as the largest finite float of the result precision when it is a lower bound; an end below the
+smallest positive stored value is written as 0 when it is a lower bound and as the smallest positive stored value
+when it is an upper bound; in between, including the subnormal range, the end is the usual directed rounding.
 An exponent of magnitude $2^{10^9}$ is decided at once because the sign of $\ln(c)/\beta$ is exact.
 
 ```moonbit
@@ -1230,7 +1230,7 @@ pub fn Interval::mul_rev(Self, Self, x? : Self) -> Self
 
 `mul_rev_to_pair(b, c)` is `(Empty, Empty)` when there is no component,
 `(u, Empty)` for one, and `(u, v)` with $u < v$ for two. The two closures can
-share an endpoint: $[1, 1] /_{\text{set}} \text{Entire} = (-\infty, 0) \cup
+share a bound: $[1, 1] /_{\text{set}} \text{Entire} = (-\infty, 0) \cup
 (0, +\infty)$ gives `([-inf, 0], [0, +inf])`. An Empty operand gives
 `(Empty, Empty)`. The receiver is $\boldsymbol{b}$ and the argument is
 $\boldsymbol{c}$, as in the standard's `mulRevToPair(b, c)`.
@@ -1240,11 +1240,11 @@ $\boldsymbol{c}$, as in the standard's `mulRevToPair(b, c)`.
 $\boldsymbol{x} = $ Entire. The hull is of the set and not of its closure,
 and not the intersection of `x` with the hull of the set: with
 $\boldsymbol{b} = [-1, 1]$, $\boldsymbol{c} = [1, 1]$ and $\boldsymbol{x} =
-[0, 0.5]$ the result is Empty, whereas the hull of the set is Entire. An
-endpoint 0 that is the unattained limit of a quotient by an unbounded
+[0, 0.5]$ the result is Empty, whereas the hull of the set is Entire. A
+bound 0 that is the unattained limit of a quotient by an unbounded
 $\boldsymbol{b}$ counts as open, so `mul_rev([1, +inf), [1, 1], x=[-1, 0])` is
 Empty (the set is $(0, 1]$) and with $\boldsymbol{x} = [0, 0.5]$ it is
-$[0, 0.5]$. The endpoints of the components are quotients rounded outward, so
+$[0, 0.5]$. The bounds of the components are quotients rounded outward, so
 the results are the tightest in the type. The result precision is the largest
 of the operands'.
 
@@ -1271,7 +1271,7 @@ $\boldsymbol{x} \cap D_f$ is empty. The result precision is the argument's
 precision.
 
 Functions come in two forms, and there is one kernel. The `try_` form
-(`try_exp`, …) evaluates each endpoint with the corresponding
+(`try_exp`, …) evaluates each bound with the corresponding
 `binary` `try_*_ctx` function rounded toward $-\infty$ or $+\infty$, and
 returns `Err(ArithmeticError)` with a certification-failure detail naming the
 operation, stage and reason when that evaluation runs out of its work budget.
@@ -1292,7 +1292,7 @@ form once.
 pub fn Interval::sqrt(Self) -> Self
 ```
 
-The endpoints are the downward and upward square roots at the interval's
+The bounds are the downward and upward square roots at the interval's
 precision. Empty when $\overline{x} < 0$. There is no `try_` form: square
 root never fails.
 
@@ -1320,13 +1320,13 @@ $[\text{largest finite}, +\infty)$; for $\xi \le -2^{30}$ that of `exp` and
 $[-1, -(1 - 2^{-p})]$, as $e^{\xi} - 1$ lies just above $-1$. The first is valid
 because $e^{2^{30}}$ exceeds $2^{e_{\max}+1}$, and the second because
 $e^{-2^{30}}$ is below the smallest positive `Binary` at every precision. `exp2` and `exp10` return exact powers
-for integer endpoints whose power is representable at the interval's precision
+for integer bounds whose power is representable at the interval's precision
 (`exp2` of $\{10\}$ is $\{1024\}$, `exp10` of $\{3\}$ is
 $\{1000\}$). For `exp2` this includes the subnormal numbers: the result at an
-integer endpoint $n$ is the exact power $\{2^n\}$ down to
+integer bound $n$ is the exact power $\{2^n\}$ down to
 $n = e_{\min} - p + 1$, the exponent of the smallest positive number of
 precision $p$, and $[0, \text{smallest positive}]$ only below that. An integer
-endpoint whose power is below the smallest positive number or above the largest
+bound whose power is below the smallest positive number or above the largest
 finite number keeps the outward-rounded enclosure, so at $p = 53$ `exp2` of
 $\{-1073742000\}$ is $[0, \text{smallest positive}]$ and of $\{2^{30}\}$ is
 $[\text{largest finite}, +\infty)$. The fallback of the total forms is
@@ -1350,11 +1350,11 @@ pub fn Interval::try_log1p(Self) -> Result[Self, @arithmetic.ArithmeticError]
 ```
 
 When the interval reaches the domain boundary ($\underline{x} \le 0$, or
-$\underline{x} \le -1$ for `log1p`) the lower endpoint is $-\infty$; when it
+$\underline{x} \le -1$ for `log1p`) the lower bound is $-\infty$; when it
 lies entirely outside the domain ($\overline{x} \le 0$, or
 $\overline{x} < -1$ for `log1p`) the result is Empty. `log10`
-returns exact integers at endpoints $10^k$ that are numbers of the precision ($k \le 22$ at 53 bits). The fallback of
-the total forms is Entire (an endpoint at or below the domain boundary is
+returns exact integers at bounds $10^k$ that are numbers of the precision ($k \le 22$ at 53 bits). The fallback of
+the total forms is Entire (a bound at or below the domain boundary is
 decided before the kernel runs and is not a failure).
 
 ```moonbit
@@ -1443,7 +1443,7 @@ pub fn Interval::try_hypot(Self, Self) -> Result[Self, @arithmetic.ArithmeticErr
 The function is increasing in $|\xi|$ and $|\eta|$, so the result is
 $[\operatorname{RD}\operatorname{hypot}(\operatorname{mig}\boldsymbol{x}, \operatorname{mig}\boldsymbol{y}),
 \operatorname{RU}\operatorname{hypot}(\operatorname{mag}\boldsymbol{x}, \operatorname{mag}\boldsymbol{y})]$,
-evaluated on the endpoints of `abs(x)` and `abs(y)`. The total form falls back
+evaluated on the bounds of `abs(x)` and `abs(y)`. The total form falls back
 to `sqrt(sqr(x) + sqr(y))`.
 
 ### `Interval::sin`, `Interval::cos`, `Interval::tan`, `Interval::try_sin`, `Interval::try_cos`, `Interval::try_tan`
@@ -1460,15 +1460,15 @@ pub fn Interval::try_cos(Self) -> Result[Self, @arithmetic.ArithmeticError]
 pub fn Interval::try_tan(Self) -> Result[Self, @arithmetic.ArithmeticError]
 ```
 
-Both forms evaluate the `binary` functions at the endpoints (a point
-interval) or at the endpoints and the critical points. A critical point $k\pi/2$ inside the
+Both forms evaluate the `binary` functions at the bounds (a point
+interval) or at the bounds and the critical points. A critical point $k\pi/2$ inside the
 interval contributes the extremum $\pm 1$ of `sin`/`cos` (`sin` reaches $+1$
 at $k \equiv 1$ and $-1$ at $k \equiv 3 \pmod 4$, `cos` reaches $+1$ at
 $k \equiv 0$ and $-1$ at $k \equiv 2$); for `tan` an odd multiple of $\pi/2$
 inside the interval (a pole) makes the result Entire. The set of candidate
 indices $k$ is computed from the enclosure of $\pi$ and can only be too large,
 which widens but never invalidates the result. Unbounded arguments give
-$[-1, 1]$ (Entire for `tan`). When $\max(0, k) + p + 96$ exceeds 8,000,000, with $k$ the adjusted exponent of the larger endpoint magnitude, the `try_` forms return a resource-limit error
+$[-1, 1]$ (Entire for `tan`). When $\max(0, k) + p + 96$ exceeds 8,000,000, with $k$ the adjusted exponent of the larger bound magnitude, the `try_` forms return a resource-limit error
 without evaluating; the total forms return $[-1, 1]$ (Entire for `tan`), the
 same fallback they use when the certification budget (12 work precisions) is
 exhausted.
@@ -1487,8 +1487,8 @@ pub fn Interval::try_tanpi(Self) -> Result[Self, @arithmetic.ArithmeticError]
 ```
 
 Here the critical points are the exact half-integers $k/2$, located from the
-dyadic endpoints without approximating $\pi$. `tanpi` returns a
-half-unbounded interval when a pole is exactly an endpoint and no other pole
+dyadic bounds without approximating $\pi$. `tanpi` returns a
+half-unbounded interval when a pole is exactly a bound and no other pole
 lies in the interval (for example $[1/2, 1]$ gives $(-\infty, 0]$, whose upper
 bound is 0, read as $+0$ by `upper_bound` (IEEE 1788-2015 12.12.8); $\tan \pi$ is
 $-0$ in IEEE 754-2019 9.2, but the sign of a stored zero is not part of the
@@ -1523,8 +1523,8 @@ pub fn Interval::try_acos(Self) -> Result[Self, @arithmetic.ArithmeticError]
 pub fn Interval::try_atan(Self) -> Result[Self, @arithmetic.ArithmeticError]
 ```
 
-`asin` and `atan` are increasing and `acos` is decreasing, so only endpoints
-are evaluated. `atan` of an infinite endpoint is $\pm\pi/2$. The fallback of
+`asin` and `atan` are increasing and `acos` is decreasing, so only bounds
+are evaluated. `atan` of an infinite bound is $\pm\pi/2$. The fallback of
 the total forms is $[-\pi/2, \pi/2]$ for `atan` and `asin` and $[0, \pi]$ for
 `acos`, with $\pi$ taken from a constant of at most 64 bits and rounded
 outward to the interval's precision, so the fallback itself cannot fail.
@@ -1664,29 +1664,29 @@ pub fn IntervalFlags::underflow(Self) -> Bool
 pub fn Interval::apply_ctx(Self, IntervalContext) -> (Self, IntervalFlags)
 ```
 
-Each finite nonzero endpoint is rounded outward to the context precision.
-An endpoint whose rounded exponent exceeds $e_{\max}$ overflows: it becomes
-$\mp\infty$ if it is a negative lower or a positive upper endpoint, and the
-largest finite value of the right sign otherwise (a positive lower endpoint
-becomes the largest finite value, which is still below it). An endpoint below
+Each finite nonzero bound is rounded outward to the context precision.
+A bound whose rounded exponent exceeds $e_{\max}$ overflows: it becomes
+$\mp\infty$ if it is a negative lower or a positive upper bound, and the
+largest finite value of the right sign otherwise (a positive lower bound
+becomes the largest finite value, which is still below it). A bound below
 the normal range is then rounded outward on the subnormal grid
-$2^{e_{\min} - p + 1}\mathbb{Z}$, so a tiny positive upper endpoint becomes the
+$2^{e_{\min} - p + 1}\mathbb{Z}$, so a tiny positive upper bound becomes the
 smallest subnormal rather than 0. Rounding twice in the same direction equals
-rounding once onto the coarser grid, so the endpoints are the directed
+rounding once onto the coarser grid, so the bounds are the directed
 roundings of the stored ones. Zeros and infinities are kept. Empty gives
 Empty with no flags. The result has the context precision.
 
-`underflow` follows IEEE 754 with tininess detected after rounding: it is
-raised when an endpoint is inexact and its rounding to $p$ bits with an
+`underflow` follows IEEE 754-2019 7.5, with tininess detected after rounding: it is
+raised when a bound is inexact and its rounding to $p$ bits with an
 unbounded exponent range lies below $2^{e_{\min}}$, whichever of the two steps
-lost the bits. With $p = 4$ and $e_{\min} = -2$, the lower endpoint
+lost the bits. With $p = 4$ and $e_{\min} = -2$, the lower bound
 $2^{-3}(1 + 2^{-10})$ becomes $2^{-3}$, which is already on the subnormal grid,
-and raises both `inexact` and `underflow`. An exact tiny endpoint raises
+and raises both `inexact` and `underflow`. An exact tiny bound raises
 nothing.
 
 There is no `add_ctx` or `exp_ctx`: the operation and the context are composed,
 `(x + y).apply_ctx(ctx)`. When the operands' precision is at least the context
-precision, the double rounding gives the same endpoints as a single outward
+precision, the double rounding gives the same bounds as a single outward
 rounding into the context (see the
 [design page](../design/interval.md#contexts-and-double-rounding)).
 
@@ -1699,11 +1699,11 @@ format.
 pub fn Interval::midpoint_ctx(Self, IntervalContext) -> (@binary.Binary, IntervalFlags)
 ```
 
-Following IEEE 1788-2015 §12.12.8, Empty gives NaN, Entire gives $+0$, an
+Following IEEE 1788-2015 12.12.8, Empty gives NaN, Entire gives $+0$, an
 interval unbounded only above gives the largest finite value of the context,
 $(2 - 2^{1-p})\,2^{e_{\max}}$, and one unbounded only below gives its
 negative; none of these raises a flag. A bounded interval gives its exact
-center rounded once to nearest (ties to even) onto the context's grid,
+center correctly rounded to nearest (ties to even) onto the context's grid,
 including the subnormal grid $2^{e_{\min} - p + 1}\mathbb{Z}$, so with
 $p = 4$, $e_{\min} = -2$ the center $2^{-6} + 2^{-20}$ gives $2^{-5}$. A zero
 center gives $+0$. `inexact` is set when the result differs from the center
@@ -1711,7 +1711,7 @@ and `underflow` when it is also tiny, as for `apply_ctx`. A center that rounds
 beyond $e_{\max}$ overflows to an infinity of its sign with `overflow` and
 `inexact`: rounding to nearest maps it to $\pm\infty$ in IEEE 754, and
 IEEE 1788 uses that rounding for the bounded case. Only an interval whose
-endpoints are themselves outside the context's range can do this.
+bounds are themselves outside the context's range can do this.
 
 ```moonbit
 ///|
@@ -1995,7 +1995,7 @@ pub fn DecoratedInterval::atanh(Self) -> Self
 | `rootn(x, n)` | $n = 0$, or $n$ even and $\underline{x} < 0$, or $n < 0$ and $0 \in \boldsymbol{x}$ |
 | `pow(x, y)` | $\underline{x} < 0$, or $0 \in \boldsymbol{x}$ and $\underline{y} \le 0$, or the result is Empty |
 | `tan` | the result is Entire (a pole may lie inside) |
-| `tanpi` | the result is unbounded (a pole lies in the argument, possibly at an endpoint) |
+| `tanpi` | the result is unbounded (a pole lies in the argument, possibly at a bound) |
 | `atan2` | both operands contain 0 |
 
 All other functions have operation decoration `Com`. For `y.atan2(x)`
@@ -2181,7 +2181,7 @@ pub fn OverlapState::to_repr(Self) -> @debug.Repr
 
 The `Eq` implementations of `Interval` and `DecoratedInterval` are the
 `equal` relation of IEEE 1788-2015 (12.12.9), not equality of representation:
-`==` compares sets, ignoring precision tags, and on decorated intervals it is
+`==` compares sets, ignoring the precision of the values, and on decorated intervals it is
 false whenever one operand is NaI, so NaI is not equal to itself (as NaN is
 not), and decorations are ignored. `identical` is the equality of the datum.
 `to_repr` gives the structural `Debug` form. The `Eq` of `Decoration` and

@@ -353,7 +353,7 @@ pub fn BinaryChecked::rootn_ctx(Self, Int32, @binary.BinaryContext) -> Self
 given context. Both report a `DomainError` for degree $0$ (for every operand, a quiet NaN and $\pm 0$ included, and never `DivisionByZero`: IEEE 754-2019 Table 9.1, "n = 0: invalid operation"), for an even root
 of a negative number ($-\infty$ included) and for a signaling NaN, a
 `DivisionByZero` error for $\operatorname{rootn}(\pm 0, n)$ with $n < 0$
-(IEEE 754-2019 §9.2.1), and can report a `CertificationFailure`. Odd roots of negative numbers are negative:
+(IEEE 754-2019 9.2.1), and can report a `CertificationFailure`. Odd roots of negative numbers are negative:
 `rootn(-8, 3)` is $-2$. The full table of special values is in
 [`Binary::rootn`](binary.md#binaryrootn-binaryrootn_ctx-binarytry_rootn_ctx).
 
@@ -371,7 +371,7 @@ operands come first (base, then exponent); the operation itself reports a
 `DomainError` for a negative finite base with a non-integer exponent (for
 example $(-2)^{0.5}$) and for a signaling NaN operand, a `DivisionByZero`
 error for a zero base with a finite negative exponent ($(\pm 0)^{-1.5}$,
-IEEE 754-2019 §9.2.1), and can report a `CertificationFailure`. A base of $-0$,
+IEEE 754-2019 9.2.1), and can report a `CertificationFailure`. A base of $-0$,
 a negative base with an integral exponent of any size and an infinite
 exponent all give the IEEE 754 values listed in
 [`Binary::pow`](binary.md#binarypow-binarypow_ctx-binarytry_pow_ctx),
@@ -500,11 +500,11 @@ range `binary_value_e_max` of the extendable format; `name_ctx(ctx)` uses the gi
 correctly rounded value of `binary`. The flags of the step are mapped as
 for `div`: the invalid operation exception (a signaling NaN operand, or an
 argument outside the domain of IEEE 754-2019 Table 9.1) is a `DomainError`,
-divideByZero (a pole, §9.2) is a `DivisionByZero` error, and overflow,
+divideByZero (a pole, 9.2) is a `DivisionByZero` error, and overflow,
 underflow and inexact are dropped. Besides the errors listed below, every
 function can report a
 `CertificationFailure` when `binary` cannot certify the rounding within its
-refinement budget (see
+refinement limit (see
 [`binary` elementary functions](binary.md#elementary-functions)); the
 `CertificationFailureDetail` names the function. The messages of the other
 errors name it too: `name: invalid operation` and `name: division by zero`, so
@@ -699,7 +699,7 @@ pub fn BinaryChecked::tanpi(Self) -> Self
 pub fn BinaryChecked::tanpi_ctx(Self, @binary.BinaryContext) -> Self
 ```
 
-Errors: a `DomainError` for an infinite argument; a `DivisionByZero` error at half-integers, the poles of §9.2.1.
+Errors: a `DomainError` for an infinite argument; a `DivisionByZero` error at half-integers, the poles of 9.2.1.
 
 ### `BinaryChecked::asin`, `BinaryChecked::asin_ctx`
 
@@ -801,8 +801,7 @@ pub fn BinaryChecked::atan2_ctx(Self, Self, @binary.BinaryContext) -> Self
 ```
 
 Errors are taken in the order ordinate, abscissa, operation. `atan2` uses
-`BinaryContext::new(precision=p)` at the larger operand precision. Signed zeros
-follow IEEE 754: `atan2` of $(-0, -0)$ is $-\pi$ and of $(-0, +0)$ is $-0$.
+`BinaryContext::new(precision=p)` at the larger operand precision. Signed zeros follow IEEE 754-2019 9.2.1: `atan2` of $(-0, -0)$ is $-\pi$ and of $(-0, +0)$ is $-0$.
 A signaling NaN operand is a `DomainError`; `atan2` raises no other
 exception.
 
