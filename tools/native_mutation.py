@@ -61,7 +61,7 @@ EDITS: list[Edit] = [
     Edit("doc test file of interval", "library/src/interval/README.mbt.md", "test file", comment("interval-readme", "library/src/interval/README.mbt.md", "\n<!-- native-mutation edit -->\n")),
     Edit("white-box test of an imported package (binary)", "library/src/binary/arith_rows_wbtest.mbt", "test file", comment("binary-wbtest", "library/src/binary/arith_rows_wbtest.mbt")),
     Edit("moon.pkg of an imported package (binary)", "library/src/binary/moon.pkg", "package file", comment("binary-pkg", "library/src/binary/moon.pkg")),
-    Edit("a file outside every package (the manual)", "doc/manual/verification.md", "outside", comment("manual", "doc/manual/verification.md", "\nnative-mutation edit\n")),
+    Edit("a file outside every package (the manual)", "doc/manual/tools/verification.md", "outside", comment("manual", "doc/manual/tools/verification.md", "\nnative-mutation edit\n")),
 ]
 
 

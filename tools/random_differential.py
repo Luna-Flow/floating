@@ -727,7 +727,7 @@ def cmd_fixtures(args: argparse.Namespace) -> int:
             f"-- libmpdec-random-v1 libmpdec={decimal_oracle.decimal.__libmpdec_version__} seed={FIXTURE_SEED} "
             f"families={','.join(decimal_oracle.FAMILIES)} cases-per-family={args.count}",
             "-- Expected results and conditions: Python decimal (libmpdec). The oracle",
-            "-- is not the specification; see doc/manual/verification.md.",
+            "-- is not the specification; see doc/manual/tools/verification.md.",
             "version: 2.62",
             "extended: 1",
         ]

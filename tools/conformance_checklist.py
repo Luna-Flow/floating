@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generate the conformance checklist of doc/manual/verification.md.
+"""Generate the conformance checklist of doc/manual/conformance/index.md.
 
 The clause traceability tables of doc/manual/conformance/*.md are the source of
 truth. This script condenses them into per-standard counts and a task list, and
-rewrites the block between the checklist markers of verification.md.
+rewrites the block between the checklist markers of conformance/index.md.
 
     python3 tools/conformance_checklist.py          # check; exit 1 if stale
     python3 tools/conformance_checklist.py --write  # rewrite the block
@@ -15,7 +15,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MANUAL = REPO_ROOT / "doc" / "manual"
-TARGET = MANUAL / "verification.md"
+TARGET = MANUAL / "conformance" / "index.md"
 START = "<!-- conformance-checklist-start -->"
 END = "<!-- conformance-checklist-end -->"
 
@@ -114,7 +114,7 @@ def main(argv: list[str]) -> int:
         return 0
     if fresh != text:
         print(
-            "doc/manual/verification.md: conformance checklist is stale; "
+            "doc/manual/conformance/index.md: conformance checklist is stale; "
             "run python3 tools/conformance_checklist.py --write",
             file=sys.stderr,
         )

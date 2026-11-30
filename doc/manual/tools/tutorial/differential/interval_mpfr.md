@@ -52,4 +52,4 @@ File an issue, then add `<row id> #<issue>` to `tools/interval_diff_known.txt`. 
 
 - [differential/interval_mpfr API](../../api/differential/interval_mpfr.md)
 - [differential/interval_mpfr design](../../design/differential/interval_mpfr.md)
-- [Verification](../../../verification.md#interval-differential-stage-against-mpfr)
+- [Verification](../../verification.md#interval-differential-stage-against-mpfr)

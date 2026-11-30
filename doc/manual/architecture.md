@@ -302,4 +302,4 @@ Extending a conformance surface needs coordinated changes to the parser,
 executor, support classification, CLI schema, corpus manifest, tests,
 generated interfaces and documentation. Parsing a new operation is not support
 until strict execution has a defined comparison and reproducible evidence; see
-[verification](./verification.md).
+[verification](./tools/verification.md).

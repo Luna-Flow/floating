@@ -22,7 +22,8 @@ GUIDES = (
     "getting_started.md",
     "numeric_semantics.md",
     "architecture.md",
-    "verification.md",
+    "conformance/index.md",
+    "tools/verification.md",
     "performance_audit.md",
 )
 GDA_RESULT = "64,986/64,986"
@@ -318,6 +319,8 @@ def check_orphan_pages() -> list[str]:
     library = library_package_paths()
     tools = tools_package_paths()
     for relative in sorted(manual_pages()):
+        if relative in GUIDES:
+            continue
         chapter, _, page = relative.partition("/")
         if not page:
             if relative not in GUIDES:
@@ -325,8 +328,6 @@ def check_orphan_pages() -> list[str]:
             continue
         section_packages = library
         if chapter == "tools":
-            if relative in GUIDES:
-                continue
             chapter, _, page = page.partition("/")
             if chapter not in PACKAGE_CHAPTERS or not page:
                 errors.append(f"doc/manual/{relative}: tools/{chapter}/ is not a chapter of the tools section")
@@ -411,6 +412,8 @@ def check_conformance_functions() -> list[str]:
     errors: list[str] = []
     for path in sorted((MANUAL_ROOT / "conformance").glob("*.md")):
         package = path.stem
+        if path.relative_to(MANUAL_ROOT).as_posix() in GUIDES:
+            continue
         words = conformance_interface_words(package)
         if not words:
             continue
@@ -451,7 +454,7 @@ def check_evidence_paths() -> list[str]:
     """
     errors: list[str] = []
     pages = sorted((MANUAL_ROOT / "conformance").glob("*.md"))
-    pages.append(MANUAL_ROOT / "verification.md")
+    pages.append(MANUAL_ROOT / "tools" / "verification.md")
     for path in pages:
         if not path.exists():
             continue
@@ -468,17 +471,17 @@ def check_evidence_paths() -> list[str]:
 
 
 def check_conformance_checklist() -> list[str]:
-    """The checklist of verification.md is generated from the clause tables."""
+    """The checklist of conformance/index.md is generated from the clause tables."""
     import conformance_checklist
 
-    text = (MANUAL_ROOT / "verification.md").read_text(encoding="utf-8")
+    text = (MANUAL_ROOT / "conformance" / "index.md").read_text(encoding="utf-8")
     if conformance_checklist.START not in text:
-        return ["doc/manual/verification.md: conformance checklist markers are missing"]
+        return ["doc/manual/conformance/index.md: conformance checklist markers are missing"]
     head, rest = text.split(conformance_checklist.START, 1)
     current, _ = rest.split(conformance_checklist.END, 1)
     if current.strip("\n") != conformance_checklist.build():
         return [
-            "doc/manual/verification.md: conformance checklist is stale; "
+            "doc/manual/conformance/index.md: conformance checklist is stale; "
             "run python3 tools/conformance_checklist.py --write"
         ]
     return []

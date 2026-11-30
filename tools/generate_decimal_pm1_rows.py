@@ -336,7 +336,7 @@ def build() -> Rows:
     # math operand), both signs, every mode, both tininess rules, the
     # interchange formats (whose range clips the result) and a wide context.
     # The wide context stays at +-3000: an in-range endpoint near 10^-3000 is
-    # expanded exactly (doc/manual/verification.md), which is the cost of a row.
+    # expanded exactly (doc/manual/tools/verification.md), which is the cost of a row.
     for spec in (DECIMAL32, DECIMAL64, DECIMAL128, (16, -2999, 3000, 1)):
         for mode in ROUNDINGS:
             for tininess in ("b",):

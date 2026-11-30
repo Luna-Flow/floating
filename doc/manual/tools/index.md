@@ -8,4 +8,4 @@ Every package of the module has an API reference, a tutorial and a design page, 
 
 ## Running the gates
 
-`just docs` checks the manual (`tools/doc_quality.py`) and runs the documentation examples. `just pr` runs the quick pull-request gate and `just ci` runs all checks, tests and authoritative suites; see [verification](../verification.md) for what each gate covers.
+`just docs` checks the manual (`tools/doc_quality.py`) and runs the documentation examples. `just pr` runs the quick pull-request gate and `just ci` runs all checks, tests and authoritative suites; see [verification](./verification.md) for what each gate covers.

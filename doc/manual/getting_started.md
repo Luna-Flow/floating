@@ -204,7 +204,7 @@ erases semantics the standards make observable.
   exponent, signed zero, NaN and enclosures with their derivations.
 - [Architecture](./architecture.md) explains the package layers and the
   certified elementary functions.
-- [Verification](./verification.md) lists the gates and the exact scope of each
+- [Verification](./tools/verification.md) lists the gates and the exact scope of each
   conformance claim.
 - Each package has a tutorial, an API reference and a design page; start with
   the [`binary` tutorial](./tutorial/binary.md), the

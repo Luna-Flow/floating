@@ -62,7 +62,7 @@ here when it needs two or more packages, or an oracle such as `semantic` exact r
 
 ## Going further
 
-- The conformance corpora ([verification](../../verification.md)) check each
+- The conformance corpora ([verification](../../conformance/index.md)) check each
   core against external references; this suite checks the cores against each
   other and against exact arithmetic.
 

@@ -234,7 +234,7 @@ test "parsed rows" {
   with your own callbacks, for example against another decimal library.
 - **Whole corpora.** `just conformance run decimal_gda` downloads the pinned
   official corpus when it is not installed, builds the native runner and executes all phases; see
-  [verification](../../../verification.md).
+  [verification](../../verification.md).
 
 ## Common pitfalls
 

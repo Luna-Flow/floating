@@ -3,7 +3,7 @@
 
 The pinned binary corpora and the committed smoke fixtures have their row counts
 in `testdata/binary/corpora.json` and `testdata/binary/smoke/manifest.json`
-(`expectedCases`). The pages that quote those counts (the verification page, the
+(`expectedCases`). The pages that quote those counts (the conformance index page, the
 binary conformance page, the testdata README) repeat them in prose; this check
 reads the manifests and compares every quoted number, so a count cannot go stale
 again without a failing test. A pattern that no longer matches a page is a
@@ -66,17 +66,17 @@ def manifest_counts(root: Path = REPO) -> dict[str, int]:
 # (page, pattern with one group, key): the text of the page is whitespace
 # normalised first, so a line break inside a sentence does not matter.
 CLAIMS: list[tuple[str, str, str]] = [
-    ("doc/manual/verification.md", r"([\d,]+) hash-pinned witnesses covering 29 elementary", "elementary"),
-    ("doc/manual/verification.md", r"([\d,]+) `mpfr_strtofr` witnesses \(decimal text", "strtofr"),
-    ("doc/manual/verification.md", r"and ([\d,]+) `mpfr_get_str` witnesses", "decimal-output"),
-    ("doc/manual/verification.md", r"adds the ([\d,]+) executable rows of the pinned square-root data", "sqrt-data"),
-    ("doc/manual/verification.md", r"binary smoke, for example, has ([\d,]+) rows", "smoke-total"),
-    ("doc/manual/verification.md", r"rows \(([\d,]+) TestFloat vectors,", "testfloat-smoke"),
-    ("doc/manual/verification.md", r"vectors, ([\d,]+) square-root witnesses,", "hex-sqrt"),
-    ("doc/manual/verification.md", r"witnesses, ([\d,]+) integer-power witnesses,", "pow-si"),
-    ("doc/manual/verification.md", r"integer-power witnesses, ([\d,]+) elementary witnesses,", "elementary"),
-    ("doc/manual/verification.md", r"elementary witnesses, ([\d,]+) `strtofr` witnesses", "strtofr"),
-    ("doc/manual/verification.md", r"`strtofr` witnesses and ([\d,]+) decimal output witnesses", "decimal-output"),
+    ("doc/manual/conformance/index.md", r"([\d,]+) hash-pinned witnesses covering 29 elementary", "elementary"),
+    ("doc/manual/conformance/index.md", r"([\d,]+) `mpfr_strtofr` witnesses \(decimal text", "strtofr"),
+    ("doc/manual/conformance/index.md", r"and ([\d,]+) `mpfr_get_str` witnesses", "decimal-output"),
+    ("doc/manual/conformance/index.md", r"adds the ([\d,]+) executable rows of the pinned square-root data", "sqrt-data"),
+    ("doc/manual/conformance/index.md", r"binary smoke, for example, has ([\d,]+) rows", "smoke-total"),
+    ("doc/manual/conformance/index.md", r"rows \(([\d,]+) TestFloat vectors,", "testfloat-smoke"),
+    ("doc/manual/conformance/index.md", r"vectors, ([\d,]+) square-root witnesses,", "hex-sqrt"),
+    ("doc/manual/conformance/index.md", r"witnesses, ([\d,]+) integer-power witnesses,", "pow-si"),
+    ("doc/manual/conformance/index.md", r"integer-power witnesses, ([\d,]+) elementary witnesses,", "elementary"),
+    ("doc/manual/conformance/index.md", r"elementary witnesses, ([\d,]+) `strtofr` witnesses", "strtofr"),
+    ("doc/manual/conformance/index.md", r"`strtofr` witnesses and ([\d,]+) decimal output witnesses", "decimal-output"),
     ("doc/manual/conformance/binary.md", r"`mpfr_strtofr` corpus \(([\d,]+) rows\)", "strtofr"),
     ("doc/manual/conformance/binary.md", r"`mpfr_get_str` corpus \(([\d,]+) rows\)", "decimal-output"),
     ("doc/manual/conformance/binary.md", r"MPFR elementary fixture \(([\d,]+) rows\)", "elementary"),

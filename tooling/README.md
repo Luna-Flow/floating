@@ -88,7 +88,7 @@ The manual covers both modules and is published at <https://lunaflow.cn/en/float
 in English, Chinese and Japanese; its English source is in
 [`doc/manual`](https://github.com/Luna-Flow/floating/tree/main/doc/manual).
 Start with the [architecture](https://github.com/Luna-Flow/floating/blob/main/doc/manual/architecture.md)
-and [verification](https://github.com/Luna-Flow/floating/blob/main/doc/manual/verification.md)
+and [verification](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/verification.md)
 pages. Every package of this module has an API reference, a tutorial and a design
 page; `tools/doc_quality.py` checks that they have the sections the standard asks for.
 

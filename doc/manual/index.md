@@ -138,7 +138,8 @@ verified, and how) and a performance page (measurements and their method).
 | [Getting started](getting_started.md) | choosing a package, installing, first values, contexts and failure models |
 | [Numeric semantics](numeric_semantics.md) | the shared vocabulary: exact value and rounded result, rounding functions, ulp and unit roundoff, flags, quantum, signed zero, NaN, enclosures |
 | [Architecture](architecture.md) | package layers, the numeric core pipeline, certified elementary functions, invariants |
-| [Verification](verification.md) | the gates, the published conformance claims and how to reproduce them |
+| [Verification](tools/verification.md) | the gates, the published conformance claims and how to reproduce them |
+| [Conformance](conformance/index.md) | the published claims and how far they are checked, the implementation-defined choices, the known gaps and the checklist |
 | [Performance audit](performance_audit.md) | proofs and evidence for the optimized arithmetic paths |
 | [External baseline](performance/bench/external.md) | `floating` timed against MPFR and libmpdec: method, machine, ratios |
 | [Repository conventions](conventions.md) | documentation rules and the review checklist |
@@ -203,7 +204,7 @@ and their design pages state narrower stability promises.
   matching conformance page; for pipelines, read the tutorial of the checked
   wrapper.
 - **Contributing.** Read [architecture](architecture.md),
-  [verification](verification.md) and the
+  [verification](tools/verification.md) and the
   [repository conventions](conventions.md), then the design page of the
   package you change. Changes to an optimized path also need the
   [performance audit](performance_audit.md) and the package's performance
@@ -238,7 +239,7 @@ just pr 8      # the fast pull-request gate
 just ci 8      # every gate, including the pinned conformance corpora
 ```
 
-[Verification](verification.md) explains each gate and how to reproduce a
+[Verification](tools/verification.md) explains each gate and how to reproduce a
 published result.
 
 `pkg.generated.mbti` defines what is public, and source and tests define

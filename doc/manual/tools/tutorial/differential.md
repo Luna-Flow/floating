@@ -180,7 +180,7 @@ just random-diff replay 20261118.add.1234 --target wasm-gc
   [decimal (IEEE) test data](../../../../testdata/decimal/README.md) and
   [decimal_gda test data](../../../../testdata/decimal_gda/README.md): row formats,
   coverage, the intentional differences and the regression fixtures.
-- [Verification](../../verification.md): what has been run, with exact counts.
+- [Verification](../verification.md): what has been run, with exact counts.
 
 ## Common pitfalls
 
@@ -196,4 +196,4 @@ just random-diff replay 20261118.add.1234 --target wasm-gc
 ## Next steps
 
 Run a longer campaign on every backend, then read
-[verification](../../verification.md) for how the published counts were produced.
+[verification](../verification.md) for how the published counts were produced.

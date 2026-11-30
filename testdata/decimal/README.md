@@ -84,7 +84,7 @@ contains the rounded value cannot certify them), wide exponent ranges stay
 within ±20,000 (the exact endpoint conversion costs minutes beyond that), and
 Underflow is recomputed from the
 endpoints (tininess before rounding, IEEE 754-2019 7.5). See
-[verification](../../doc/manual/verification.md) for the counts.
+[verification](../../doc/manual/tools/verification.md) for the counts.
 
 - `random/mpfr-decimal-random.txt`: 12 rows per function of seed 20261118 (468
   rows: the 28 functions of the first campaign, then `exp2m1`, `exp10m1`,

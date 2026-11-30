@@ -150,7 +150,7 @@ test "parse errors" {
   `testdata/binary/corpora.json` (the elementary matrix
   `mpfr-4.2.2-elementary.txt`, `mpfr-4.2.2-ln-wide.txt`,
   `mpfr-4.2.2-strtofr.txt` and `mpfr-4.2.2-decimal-output.txt`) together with TestFloat; see
-  [verification](../../../verification.md). The generators for the elementary
+  [verification](../../verification.md). The generators for the elementary
   and power data are `tools/generate_mpfr_elementary_oracle.c` and
   `tools/generate_mpfr_pow_oracle.c`.
 - **Which parser?** The CLI chooses the format of the first marker it finds, in

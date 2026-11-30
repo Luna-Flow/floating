@@ -98,4 +98,4 @@ and parse the single JSON object on standard output (`--json` for `gda`, `mpfr` 
 - [internal/runner_cli](internal/runner_cli.md) for the shared option
   parser.
 - [cli design](../design/cli.md) for the layering.
-- [verification](../../verification.md) for the published corpus claims.
+- [verification](../../conformance/index.md) for the published corpus claims.

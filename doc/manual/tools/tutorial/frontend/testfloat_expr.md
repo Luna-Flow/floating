@@ -196,7 +196,7 @@ test "shards" {
   all formats, operations and rounding modes. Tininess defaults to after
   rounding; add `--tininess after --tininess before` to run both modes for
   the operations that can underflow. See
-  [verification](../../../verification.md).
+  [verification](../../verification.md).
 - **Tininess.** Pass `tininess="before"` to `TestFloatSpec::parse` to match
   vectors generated with `-tininessbefore`; the default is after rounding.
 - **Function names.** The spec accepts TestFloat names: `f16_`, `f32_`, `f64_`

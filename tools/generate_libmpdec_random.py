@@ -1092,7 +1092,7 @@ def header(family: str, seed: int, start: int, count: int) -> list[str]:
         f"-- libmpdec-random-v1 libmpdec={decimal.__libmpdec_version__} "
         f"family={family} seed={seed} start={start} count={count}",
         "-- Expected results and conditions: Python decimal (libmpdec). The oracle",
-        "-- is not the specification; see doc/manual/verification.md.",
+        "-- is not the specification; see doc/manual/tools/verification.md.",
         "version: 2.62",
         "extended: 1",
     ]

@@ -693,4 +693,4 @@ Before choosing an API, answer:
    a set relation required?
 6. Is the conversion arbitrary-precision or a fixed interchange format?
 7. Which pinned conformance evidence supports the claim? See
-   [verification](./verification.md).
+   [verification](./conformance/index.md).
