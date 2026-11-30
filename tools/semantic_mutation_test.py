@@ -724,7 +724,8 @@ class AcceptedEntryTest(unittest.TestCase):
         for ref in ("https://github.com/Luna-Flow/floating/pull/903", "https://github.com/Luna-Flow/floating/issues/12#issuecomment-99", "docs/decisions/2026-12-01.md", "docs/decisions/2026-12-01.md#section"):
             self.assertEqual(self.parse(**{**self.GOOD, "approval_reference": ref})[1], [], ref)
         for ref in ("yes", "https://x", "a#b", "https://github.com/other/repo/pull/1", "https://github.com/Luna-Flow/floating/pull/x", "https://evil.example/Luna-Flow/floating/pull/1",
-                    "http://github.com/Luna-Flow/floating/pull/1", "docs/decisions/missing.md", "../etc/passwd", "/etc/hosts", "docs/../docs/decisions/2026-12-01.md", "https://github.com/Luna-Flow/floating/pull/1/files"):
+                    "http://github.com/Luna-Flow/floating/pull/1", "docs/decisions/missing.md", "../etc/passwd", "/etc/hosts", "docs/../docs/decisions/2026-12-01.md", "https://github.com/Luna-Flow/floating/pull/1/files",
+                    "https://github.com/other/floating/pull/1", "https://github.com/Luna-Flow/floating/pull/1\n", "https://github.com/Luna-Flow/floating/pull/1#a\n"):
             self.assertIn("approval_reference must be", self.parse(**{**self.GOOD, "approval_reference": ref})[1][0], ref)
 
     def test_a_path_that_climbs_out_or_is_absolute_is_refused_even_if_the_file_exists(self) -> None:
