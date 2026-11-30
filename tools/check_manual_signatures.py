@@ -204,7 +204,17 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--root", type=Path, default=REPO)
     args = parser.parse_args(argv)
     total = fixed = orphans = 0
-    for page in sorted(page for api in APIS for page in (args.root / api).rglob("*.md")):
+    # A misspelt or missing API root would make `rglob` yield nothing and the check
+    # pass silently: a root whose source tree exists must have its API pages.
+    pages: list[Path] = []
+    for api, base in zip(APIS, ROOTS):
+        if (args.root / base).is_dir() and not (args.root / api).is_dir():
+            print(f"{api}: no such directory although {base} exists")
+            return 2
+        found = sorted((args.root / api).rglob("*.md"))
+        print(f"{api}: {len(found)} pages")
+        pages += found
+    for page in sorted(pages):
         diffs, text = check_page(page, args.root)
         for diff in diffs:
             total += 1
