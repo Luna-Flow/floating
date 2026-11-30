@@ -528,8 +528,8 @@ $\lfloor \sqrt N \rfloor$, where the iteration stops.
 Since the root is irrational it is never exact and never a midpoint, so the
 increment decision needs only the comparison $\sqrt{x}\,10^{-t} \gtrless r +
 \tfrac12$, done exactly as $4M \gtrless (2r+1)^2$. In the first branch the
-kernel root returns the remainder $m = M - r^2$, so $4M - (2r+1)^2 = 4(m - r)
-- 1$ is positive exactly when $m > r$ and never zero: the decision is one
+kernel root returns the remainder $m = M - r^2$, so that $4M - (2r+1)^2 = 4(m - r) - 1$ is positive exactly when
+$m > r$ and never zero: the decision is one
 comparison of the remainder with the root, and no square is formed. The second
 branch compares $4c \gtrless (2r+1)^2\,10^{-(q-2t)}$ (it needs a quotient, not
 the remainder of the root). An exact root is tried first, but only for an
