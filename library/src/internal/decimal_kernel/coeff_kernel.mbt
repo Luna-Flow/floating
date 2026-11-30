@@ -274,22 +274,86 @@ pub fn DecCoeff::digits10(self : DecCoeff) -> Int32 {
 
 ///|
 pub fn DecCoeff::to_string(self : DecCoeff) -> String {
-  let mut index = dec_coeff_unit_len(self) - 1
-  let result = StringBuilder()
-  result.write_string(dec_coeff_limb_at(self, index).to_string())
-  while index > 0 {
-    index -= 1
-    let unit = dec_coeff_limb_at(self, index)
-    let digits = unit.to_string()
-    for _ in 0..<(dec_coeff_dpun - digits.length()) {
-      result.write_char('0')
+  let top = dec_coeff_unit_len(self) - 1
+  let result = StringBuilder(size_hint=self.digits10())
+  result.write_string(dec_coeff_limb_at(self, top).to_string())
+  for index = top - 1; index >= 0; index = index - 1 {
+    // nine digits of the unit by constant divisors, zero padded
+    let unit = dec_coeff_limb_at(self, index).reinterpret_as_int()
+    let mut divisor = 100000000
+    let mut rest = unit
+    for _ in 0..<dec_coeff_dpun {
+      let digit = rest / divisor
+      result.write_char(Int32::unsafe_to_char(48 + digit))
+      rest -= digit * divisor
+      divisor /= 10
     }
-    result.write_string(digits)
   }
   result.to_string()
 }
 
 ///|
+/// Levels of the conversion tree below which a block of `2^level` units is
+/// converted by the schoolbook loop of `BigInt::to_string` (64 units, 576 digits; 5 and 6 were measured, 3 and 4 are slower on 100 to 10^4 digits).
+let dec_coeff_radix_leaf_level : Int32 = 6
+
+///|
+/// `10^(9 2^level)` as a `BigInt`, the split point of a block of `2^(level + 1)`
+/// units, extending `table` (which starts at `10^9`) by squaring.
+fn dec_coeff_radix_power(table : Array[BigInt], level : Int32) -> BigInt {
+  while table.length() <= level {
+    let last = table[table.length() - 1]
+    table.push(last * last)
+  }
+  table[level]
+}
+
+///|
+/// The units of `value < 10^(9 2^level)`, written at `out[offset ..< offset +
+/// 2^level]` (little endian, the caller has zeroed the block). Above the leaf
+/// level one division by `10^(9 2^(level - 1))` splits the block in two halves.
+fn dec_coeff_radix_split(
+  value : BigInt,
+  level : Int32,
+  out : Array[UInt32],
+  offset : Int32,
+  table : Array[BigInt],
+) -> Unit {
+  if value.is_zero() {
+    return
+  }
+  if level <= dec_coeff_radix_leaf_level {
+    let text = value.to_string()
+    let mut end = text.length()
+    let mut index = offset
+    while end > 0 {
+      let start = Int32::max(0, end - dec_coeff_dpun)
+      let mut unit = 0
+      for position in start..<end {
+        unit = unit * 10 + (text[position].to_int() - '0'.to_int())
+      }
+      out[index] = unit.reinterpret_as_uint()
+      index += 1
+      end = start
+    }
+    return
+  }
+  let power = dec_coeff_radix_power(table, level - 1)
+  let quotient = value / power
+  let remainder = value - quotient * power
+  dec_coeff_radix_split(remainder, level - 1, out, offset, table)
+  dec_coeff_radix_split(
+    quotient,
+    level - 1,
+    out,
+    offset + (1 << (level - 1)),
+    table,
+  )
+}
+
+///|
+/// The units of a non-negative `BigInt` and its digit count, in
+/// O(M(n) log n): the quotient tree of the powers `10^(9 2^k)`.
 fn dec_coeff_from_bigint(magnitude : BigInt) -> (Array[UInt32], Int32) {
   guard magnitude >= 0N else {
     abort("dec_coeff_from_bigint expects a non-negative coefficient")
@@ -297,16 +361,71 @@ fn dec_coeff_from_bigint(magnitude : BigInt) -> (Array[UInt32], Int32) {
   if magnitude.is_zero() {
     return ([0U], 1)
   }
-  let base = BigInt::from_int(dec_coeff_base)
-  let units : Array[UInt32] = []
-  let mut remaining = magnitude
-  while !remaining.is_zero() {
-    let quotient = remaining / base
-    let remainder = remaining - quotient * base
-    units.push(remainder.to_int().reinterpret_as_uint())
-    remaining = quotient
+  // Smallest `level` with `magnitude < 10^(9 2^level)`. A power with `b` bits
+  // is at least `2^(b - 1)`, so the square of the previous one is above
+  // `magnitude` whenever `2 (b - 1) >= bit_length(magnitude)`; the next
+  // power is formed only when that test fails.
+  let table = [BigInt::from_int(dec_coeff_base)]
+  let bits = magnitude.bit_length()
+  let mut level = 0
+  while true {
+    let power = dec_coeff_radix_power(table, level)
+    if magnitude < power {
+      break
+    }
+    if level >= 1 && 2 * (power.bit_length() - 1) >= bits {
+      level += 1
+      break
+    }
+    level += 1
   }
+  let units = Array::make(1 << level, 0U)
+  dec_coeff_radix_split(magnitude, level, units, 0, table)
   (units, dec_coeff_get_digits(units, units.length()))
+}
+
+///|
+/// The value of `units[low ..< low + count]` (little endian): halves of `2^k`
+/// units joined with `10^(9 2^k)`; blocks of at most 8 units by Horner steps
+/// of two units (`10^18` fits an `Int64`).
+fn dec_coeff_radix_join(
+  units : Array[UInt32],
+  low : Int32,
+  count : Int32,
+  table : Array[BigInt],
+) -> BigInt {
+  if count <= 8 {
+    let mut acc = 0N
+    let mut index = low + count
+    if (count & 1) == 1 {
+      index -= 1
+      acc = BigInt::from_int(units[index].reinterpret_as_int())
+    }
+    let wide = BigInt::from_int64(1000000000000000000L)
+    while index > low {
+      index -= 2
+      let pair = units[index + 1].to_int64() * 1000000000L +
+        units[index].to_int64()
+      acc = if acc.is_zero() {
+        BigInt::from_int64(pair)
+      } else {
+        acc * wide + BigInt::from_int64(pair)
+      }
+    }
+    return acc
+  }
+  // the largest power of two below `count`
+  let mut level = 0
+  while 2 << level < count {
+    level += 1
+  }
+  let half = 1 << level
+  let high = dec_coeff_radix_join(units, low + half, count - half, table)
+  let lower = dec_coeff_radix_join(units, low, half, table)
+  if high.is_zero() {
+    return lower
+  }
+  high * dec_coeff_radix_power(table, level) + lower
 }
 
 ///|
@@ -317,17 +436,7 @@ fn dec_coeff_to_bigint(
   guard unit_len >= 1 else {
     abort("dec_coeff_to_bigint expects unit_len >= 1")
   }
-  let mut acc = 0N
-  let base = BigInt::from_int(dec_coeff_base)
-  let mut index = unit_len - 1
-  while true {
-    acc = acc * base + BigInt::from_int(units[index].reinterpret_as_int())
-    if index == 0 {
-      break
-    }
-    index -= 1
-  }
-  acc
+  dec_coeff_radix_join(units, 0, unit_len, [BigInt::from_int(dec_coeff_base)])
 }
 
 ///|

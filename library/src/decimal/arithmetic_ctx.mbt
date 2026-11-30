@@ -940,20 +940,18 @@ fn decimal_sqrt_fixed_result(
     let radicand = dec_coeff_shift_power10_repr(operand.coefficient, scale)
     let (root, remainder) = dec_coeff_integer_sqrt_rem_repr(radicand)
     let inexact = !remainder.is_zero()
-    let midpoint = dec_coeff_magnitude_add_unit(
-      dec_coeff_multiply_by_unit_repr(root, 2),
-      1,
-    )
+    // radicand = root^2 + remainder, so 4 radicand - (2 root + 1)^2 =
+    // 4 (remainder - root) - 1: positive exactly when remainder > root, never
+    // zero (the root is never a midpoint of the radicand's square root).
     (
       root,
       inexact,
-      if inexact {
-        dec_coeff_compare_repr(
-          dec_coeff_multiply_by_unit_repr(radicand, 4),
-          dec_coeff_square_repr(midpoint),
-        )
-      } else {
+      if !inexact {
         0
+      } else if dec_coeff_compare_repr(remainder, root) > 0 {
+        1
+      } else {
+        -1
       },
     )
   } else {
