@@ -209,6 +209,12 @@ fn exact_division_by_power_of_ten_result(
     Some(value) => value
     None => return None
   }
+  // `dividend.exponent10 - power` below the Int32 minimum wraps to a large
+  // positive exponent (#896): such a quotient goes to the guarded general route
+  // of `decimal_div_ctx_impl`, which cuts its guard to what fits in `Int`.
+  guard dividend.exponent10.to_int64() - power.to_int64() >= -2147483648L else {
+    return None
+  }
   let precision = finite_precision_for_default(ctx)
   let negative = dividend.negative != divisor.negative
   let lower_adjusted = adjusted_exponent64(dividend) -

@@ -536,7 +536,13 @@ fn division_beyond_exponent_range(
   let guard_digits = (finite_precision_for_default(ctx) +
   divisor.coefficient.digits10() +
   2).to_int64()
-  guard difference > 2147483647L || difference - guard_digits < -2147483648L else {
+  // Near the Int32 boundary the exponent arithmetic of the later routes wraps
+  // (`exponent + digits - 1` of a guarded quotient), so a quotient above e_max is
+  // also decided here when `difference` is still inside `Int` (#896).
+  let near_boundary = difference > 1073741824L || difference < -1073741824L
+  guard difference > 2147483647L ||
+    difference - guard_digits < -2147483648L ||
+    near_boundary else {
     return None
   }
   let negative = dividend.negative != divisor.negative
