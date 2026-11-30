@@ -30,13 +30,14 @@ just bench interval --target native
 just bench all --target native
 ```
 
-Compare artifacts only with the same target, toolchain, workload, and benchmark
-protocol. Normal benchmark tests compile plans but skip timing.
+Artifacts are comparable only under the conditions on the
+[performance index](index.md#method), which also says that normal benchmark
+tests skip timing.
 
 ## Semantic gate
 
 Performance evidence is subordinate to enclosure correctness. The 0.7.1
 interval gate passes 4,656/4,656 selected strict ITF1788 cases, including the
-integer-power regression boundary. See [Conformance](../conformance/interval.md),
-[Design](../design/interval.md), and the [0.7.1 performance and semantic
-audit](../performance_audit.md).
+integer-power regression boundary, as the [semantic gate](index.md#semantic-gate)
+of the chapter requires. See [Conformance](../conformance/interval.md) and
+[Design](../design/interval.md).

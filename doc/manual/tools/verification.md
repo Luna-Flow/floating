@@ -117,7 +117,7 @@ are documented in `testdata/binary/README.md`, `testdata/decimal/README.md` (IEE
 `just bench external run` times `floating` against MPFR and libmpdec on the same
 operands and records the ratios; every `floating` result is first compared with
 the result of the reference library for the same operand. The method, machine
-and results are on the [external baseline page](../performance/bench/external.md).
+and results are on the [external baseline page](../performance/external.md).
 It is evidence about speed, not a conformance gate, and is not part of `just pr`.
 
 ## Interval differential stage against MPFR
@@ -698,7 +698,7 @@ requirement is reported explicitly.
 Performance evidence is separate from semantic conformance. Benchmark
 manifests pin the baseline source, dependencies, toolchain, target, schedule,
 sample count and dispersion limits, and a performance threshold never changes
-correctness. See [performance audit](../performance_audit.md) and the
+correctness. See the [performance index](../performance/index.md) and the
 per-package performance pages.
 
 ## Failure triage

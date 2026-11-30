@@ -237,6 +237,36 @@ class DocumentationQualityTests(unittest.TestCase):
                     ],
                 )
 
+    def test_the_external_baseline_page_sits_in_the_performance_chapter(self) -> None:
+        with patch.object(doc_quality, "library_package_paths", return_value={"binary"}), patch.object(
+            doc_quality, "tools_package_paths", return_value={"bench/external"}
+        ):
+            with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
+                root = Path(directory)
+                manual = root / "doc" / "manual"
+                for relative in ("performance/index.md", "performance/binary.md",
+                                 "performance/external.md", "performance/bench/external.md"):
+                    (manual / relative).parent.mkdir(parents=True, exist_ok=True)
+                    (manual / relative).write_text("# Page\n", encoding="utf-8")
+                use_repo(stack, root)
+                self.assertEqual(
+                    doc_quality.check_orphan_pages(),
+                    ["doc/manual/performance/bench/external.md: no bench/external/moon.pkg package below library/src"],
+                )
+        with patch.object(doc_quality, "library_package_paths", return_value=set()), patch.object(
+            doc_quality, "tools_package_paths", return_value=set()
+        ):
+            with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
+                root = Path(directory)
+                manual = root / "doc" / "manual"
+                (manual / "performance").mkdir(parents=True)
+                (manual / "performance" / "external.md").write_text("# Page\n", encoding="utf-8")
+                use_repo(stack, root)
+                self.assertEqual(
+                    doc_quality.check_orphan_pages(),
+                    ["doc/manual/performance/external.md: no bench/external/moon.pkg package below tooling/src"],
+                )
+
     def test_current_versions_follow_moon_mod_and_changelog(self) -> None:
         with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
             root = Path(directory)

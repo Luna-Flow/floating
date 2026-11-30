@@ -33,16 +33,18 @@ The four numerical cores, `binary`, `decimal`, `decimal_gda` and
    evidence claim and its exclusions.
 5. **Performance (`performance/<package>.md`)** records reproducible
    measurements and target-specific dispatch evidence without making API
-   promises.
+   promises. The page `performance/external.md` is the evidence page of the
+   package `bench/external` (the baseline against MPFR and libmpdec) and sits in
+   this chapter, not under `tools/`.
 
 The guides are fixed by `tools/doc_quality.py`: `index.md` (overview and
 package map), `getting_started.md` (package choice and first steps),
 `numeric_semantics.md` (shared numerical vocabulary), `architecture.md`
-(layers and responsibilities), `conformance/index.md` (published claims, implementation-defined choices, known gaps and the conformance checklist), `tools/verification.md` (how the repository verifies itself: the gates, CI, incremental verification, triage and the release gate), `performance_audit.md` (audit of the historical performance baseline),
+(layers and responsibilities), `conformance/index.md` (published claims, implementation-defined choices, known gaps and the conformance checklist), `tools/verification.md` (how the repository verifies itself: the gates, CI, incremental verification, triage and the release gate), `performance/index.md` (the method of the measurements and the limits of their claims),
 this page, and `tools/index.md` for the tools section. Do not add or rename guides
 without updating that list.
 
-An `index.md` inside a chapter directory is a guide of that chapter, not a package page: it states what the chapter as a whole claims or covers, it is listed in `tools/doc_quality.py` with the guides, and the checks that match a page to a package skip it. `conformance/index.md` is such a page.
+An `index.md` inside a chapter directory is a guide of that chapter, not a package page: it states what the chapter as a whole claims or covers, it is listed in `tools/doc_quality.py` with the guides, and the checks that match a page to a package skip it. `conformance/index.md` and `performance/index.md` are such pages.
 
 ## The tools section
 

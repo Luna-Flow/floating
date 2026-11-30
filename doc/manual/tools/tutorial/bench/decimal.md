@@ -50,7 +50,7 @@ runs only the plan tests, which compile every specification.
 - Change datasets or implementations in the `*_test.mbt` files; keep the
   reference oracle so a faster but wrong path fails the run.
 - Compare two runs only when their recorded environments agree.
-- The [performance audit](../../../performance_audit.md) and the `performance/`
+- The [performance index](../../../performance/index.md) and the `performance/`
   pages summarize measured results.
 
 ## Common pitfalls

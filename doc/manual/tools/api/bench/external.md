@@ -8,7 +8,7 @@ content is in `*_test.mbt` files built on the [`bench`](../bench.md) toolkit,
 and it exports no MoonBit items. This page records the cases it defines; the
 [tutorial](../../tutorial/bench/external.md) shows how to run them, the
 [design page](../../design/bench/external.md) explains the method, and the
-[performance page](../../../performance/bench/external.md) holds the measured
+[performance page](../../../performance/external.md) holds the measured
 ratios.
 
 ## Importing

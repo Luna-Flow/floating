@@ -3,7 +3,7 @@
 
 This page shows how to run the external baseline, `floating` against MPFR and
 libmpdec, and how to read what it writes. The measured ratios and the method
-are on the [performance page](../../../performance/bench/external.md); the
+are on the [performance page](../../../performance/external.md); the
 toolkit and the statistics are in the [bench tutorial](../bench.md).
 
 | I want to | Use |
@@ -20,7 +20,7 @@ toolkit and the statistics are in the [bench tutorial](../bench.md).
 | fix the warm-up of a runtime | [`just bench external warmup`](#calibrate-the-warm-up-of-a-runtime) |
 | see how the ratios moved since a release | [`just bench external compare OLD NEW`](#compare-two-releases) |
 | a table of a run beside an earlier release, as Markdown and CSV | [`just bench external table OLD NEW...`](#table-of-a-run-beside-a-release) |
-| understand what is timed | [performance page](../../../performance/bench/external.md#what-is-timed) |
+| understand what is timed | [performance page](../../../performance/external.md#what-is-timed) |
 
 ## Quick start
 
@@ -102,7 +102,7 @@ that writes null blocks). `publish` copies the compact summary into
 `testdata/external_baseline` as `summary-VERSION-CONFIGURATION.json`, one file per
 release and configuration, the samples as `samples-VERSION-CONFIGURATION.json.gz`,
 the tables as `summary-CONFIGURATION.md`, and regenerates the tables of that
-configuration in the [performance page](../../../performance/bench/external.md);
+configuration in the [performance page](../../../performance/external.md);
 the raw JSONL stays out of the repository. The summaries of earlier releases
 (schema v1) keep their names.
 
@@ -232,7 +232,7 @@ the dispersion thresholds on the performance page.
 - Understand the protocol: [bench/external design](../../design/bench/external.md)
   states why the sides alternate and defines the net ratio, the null and the
   rules of the verdict.
-- Read the numbers: [external baseline](../../../performance/bench/external.md)
+- Read the numbers: [external baseline](../../../performance/external.md)
   records the machine, the method and the ratios of the latest published
   release.
 
@@ -249,4 +249,4 @@ the dispersion thresholds on the performance page.
 
 - [bench/external API](../../api/bench/external.md)
 - [bench/external design](../../design/bench/external.md)
-- [External baseline results](../../../performance/bench/external.md)
+- [External baseline results](../../../performance/external.md)
