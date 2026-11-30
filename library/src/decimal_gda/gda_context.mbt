@@ -1013,6 +1013,13 @@ pub fn[T, U] GdaOutcome::absorb(
   other : GdaOutcome[U],
 ) -> GdaOutcome[T] {
   let extra = other.raised()
+  // `other` completed and raised nothing: the merge adds an empty flag set to
+  // the flags and to the raised conditions of `self`, which `combine` returns
+  // as they were; contexts and outcomes are immutable values compared by value,
+  // so `self` itself is the merged outcome (no context and no outcome record)
+  if other is Completed(_, _, _) && gda_flags_are_clear(extra) {
+    return self
+  }
   let status_delta = if extra.contains(GdaSignal::InvalidOperation) {
     { ..extra, invalid_operation: true, }
   } else {
