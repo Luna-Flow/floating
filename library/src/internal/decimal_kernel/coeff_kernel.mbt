@@ -662,16 +662,6 @@ fn dec_coeff_trim(
 }
 
 ///|
-fn dec_coeff_carry_quotient(carry : Int64) -> Int64 {
-  let base = 1000000000L
-  if carry >= 0L {
-    carry / base
-  } else {
-    -((-carry + base - 1L) / base)
-  }
-}
-
-///|
 pub fn dec_coeff_unit_add_sub(
   a : Array[UInt32],
   alength : Int32,
@@ -712,39 +702,76 @@ pub fn dec_coeff_unit_add_sub(
   }
   dec_coeff_ensure_length(c, max_c + 1)
 
-  while c_index < min_c {
-    carry += a[a_index].to_int64()
-    a_index += 1
-    carry += b[b_index].to_int64() * m.to_int64()
-    b_index += 1
-    if carry >= 0L && carry < 1000000000L {
-      c[c_index] = carry.to_int().reinterpret_as_uint()
-      carry = 0L
-    } else {
-      let next = dec_coeff_carry_quotient(carry)
-      c[c_index] = (carry - next * 1000000000L).to_int().reinterpret_as_uint()
-      carry = next
-    }
-    c_index += 1
-  }
-
-  while c_index < max_c {
-    if a_index < alength {
-      carry += a[a_index].to_int64()
+  let base = 1000000000L
+  let multiplier = m.to_int64()
+  if m >= 0 {
+    // the sum of non-negative terms: unsigned arithmetic, one multiply-high for
+    // the carry, no sign test
+    let unsigned_base = 1000000000UL
+    let unsigned_multiplier = m.to_uint64()
+    let mut carry_word = 0UL
+    while c_index < min_c {
+      let total = carry_word +
+        a.unsafe_get(a_index).to_uint64() +
+        b.unsafe_get(b_index).to_uint64() * unsigned_multiplier
       a_index += 1
-    } else {
-      carry += b[b_index].to_int64() * m.to_int64()
       b_index += 1
+      let quotient = total / unsigned_base
+      c.unsafe_set(c_index, (total - quotient * unsigned_base).to_uint())
+      carry_word = quotient
+      c_index += 1
     }
-    if carry >= 0L && carry < 1000000000L {
-      c[c_index] = carry.to_int().reinterpret_as_uint()
-      carry = 0L
-    } else {
-      let next = dec_coeff_carry_quotient(carry)
-      c[c_index] = (carry - next * 1000000000L).to_int().reinterpret_as_uint()
-      carry = next
+    while c_index < max_c {
+      let total = if a_index < alength {
+        a_index += 1
+        carry_word + a.unsafe_get(a_index - 1).to_uint64()
+      } else {
+        b_index += 1
+        carry_word + b.unsafe_get(b_index - 1).to_uint64() * unsigned_multiplier
+      }
+      let quotient = total / unsigned_base
+      c.unsafe_set(c_index, (total - quotient * unsigned_base).to_uint())
+      carry_word = quotient
+      c_index += 1
     }
-    c_index += 1
+    carry = carry_word.reinterpret_as_int64()
+  } else {
+    while c_index < min_c {
+      let total = carry +
+        a.unsafe_get(a_index).to_int64() +
+        b.unsafe_get(b_index).to_int64() * multiplier
+      a_index += 1
+      b_index += 1
+      // floor division by the base without a branch: the remainder of the
+      // truncating division is negative exactly when the total is
+      let quotient = total / base
+      let remainder = total - quotient * base
+      let borrow = remainder >> 63
+      c.unsafe_set(
+        c_index,
+        (remainder + (base & borrow)).to_int().reinterpret_as_uint(),
+      )
+      carry = quotient + borrow
+      c_index += 1
+    }
+    while c_index < max_c {
+      let total = if a_index < alength {
+        a_index += 1
+        carry + a.unsafe_get(a_index - 1).to_int64()
+      } else {
+        b_index += 1
+        carry + b.unsafe_get(b_index - 1).to_int64() * multiplier
+      }
+      let quotient = total / base
+      let remainder = total - quotient * base
+      let borrow = remainder >> 63
+      c.unsafe_set(
+        c_index,
+        (remainder + (base & borrow)).to_int().reinterpret_as_uint(),
+      )
+      carry = quotient + borrow
+      c_index += 1
+    }
   }
 
   if carry == 0L {
