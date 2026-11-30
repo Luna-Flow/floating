@@ -661,13 +661,15 @@ def load_registry(directory: Path) -> tuple[list[Mutant], list[Accepted], list[s
     return mutants, accepted, problems
 
 
-def site_problems(root: Path, mutants: Sequence[Mutant], touched: Collection[str] | None = None) -> list[str]:
+def site_problems(
+    root: Path, mutants: Sequence[Mutant], touched: Collection[str] | None = None, changed_ids: Collection[str] = ()
+) -> list[str]:
     """Read-only: the sites that no longer occur once and the tests that no longer exist. With
-    `touched` (the paths a diff changes) only the mutants of a touched file, or naming a touched
-    test path, are looked at: the author of the diff repairs those in the same change."""
+    `touched` (the paths a diff changes) only the mutants of a touched file, naming a touched test
+    path, or added or changed in the registry itself (`changed_ids`) are looked at: the author of the diff repairs those in the same change."""
     problems: list[str] = []
     for m in mutants:
-        if touched is not None and not (m.file in touched or any(path_touched(c.path, touched) for c in m.columns())):
+        if touched is not None and m.id not in changed_ids and not (m.file in touched or any(path_touched(c.path, touched) for c in m.columns())):
             continue
         path = root / m.file
         if not path.is_file():
@@ -687,11 +689,39 @@ def path_touched(path: str, touched: Collection[str]) -> bool:
     return path in touched or any(t.startswith(path + "/") for t in touched)
 
 
-def check_registry(root: Path, directory: Path, touched: Collection[str] | None = None) -> list[str]:
+def changed_registry_ids(old: Iterable[Mapping[str, Any]], new: Iterable[Mapping[str, Any]]) -> set[str]:
+    """The ids of the mutants that are new or differ (in any field) between two registry states."""
+    before = {m.get("id"): m for m in old}
+    return {str(m["id"]) for m in new if "id" in m and before.get(m["id"]) != m}
+
+
+def registry_entries_at(repo: Path, base: str, relative: str) -> list[dict[str, Any]]:
+    """The mutants of a registry file as of `base` (empty when the file did not exist there)."""
+    done = subprocess.run(["git", "show", f"{base}:{relative}"], cwd=repo, capture_output=True, text=True)
+    if done.returncode != 0:
+        return []
+    return list(json.loads(done.stdout).get("mutants", []))
+
+
+def changed_ids_since(repo: Path, directory: Path, base: str) -> set[str]:
+    """The mutants of the registry in `directory` that this change adds or edits."""
+    try:
+        relative = directory.resolve().relative_to(repo.resolve()).as_posix()
+    except ValueError:
+        return set()
+    ids: set[str] = set()
+    for package in PACKAGES:
+        path = directory / f"{package}.json"
+        if path.is_file():
+            ids |= changed_registry_ids(registry_entries_at(repo, base, f"{relative}/{package}.json"), json.loads(path.read_text(encoding="utf-8")).get("mutants", []))
+    return ids
+
+
+def check_registry(root: Path, directory: Path, touched: Collection[str] | None = None, changed_ids: Collection[str] = ()) -> list[str]:
     """Read-only: the registry is well formed (always, all of it); every site occurs once in
     `root` and the tests exist (for the mutants a diff touches when `touched` is given, else all)."""
     mutants, _, problems = load_registry(directory)
-    return problems + site_problems(root, mutants, touched)
+    return problems + site_problems(root, mutants, touched, changed_ids)
 
 
 def moved_report(root: Path, directory: Path) -> tuple[list[str], list[str]]:
@@ -1052,7 +1082,8 @@ def command_check(args: argparse.Namespace) -> int:
         if touched is None:
             print(f"git cannot diff against {args.touched}", file=sys.stderr)
             return 2
-    problems = check_registry(REPO_ROOT, args.registry, touched)
+    changed = changed_ids_since(REPO_ROOT, args.registry, args.touched) if args.touched else set()
+    problems = check_registry(REPO_ROOT, args.registry, touched, changed)
     for line in problems:
         print(line)
     scope = "all" if touched is None else f"the mutants of {len(touched)} changed paths"

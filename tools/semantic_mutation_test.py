@@ -615,6 +615,64 @@ class ChangedPathsTest(unittest.TestCase):
         self.assertEqual(sm.gate_base(self.root, {"SEMANTIC_MUTATION_BASE": "abc"}), "abc")
         self.assertIsNone(sm.gate_base(self.root, {}))  # no origin/main in this repository
 
+    def test_the_gate_base_is_the_merge_base_with_origin_main_when_there_is_one(self) -> None:
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/main", self.base], cwd=self.root, check=True)
+        (self.root / "library/src/binary/c.mbt").write_text("let c = 1\n")
+        commit(self.root, "later")
+        self.assertEqual(sm.gate_base(self.root, {}), self.base)
+
+    def test_check_touched_exits_2_when_git_cannot_diff(self) -> None:
+        real = sm.REPO_ROOT
+        sm.REPO_ROOT = self.root
+        args = argparse.Namespace(registry=self.root / "tools/mutants", moved_report=False, touched="no-such-revision")
+        try:
+            with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(sm.command_check(args), 2)
+        finally:
+            sm.REPO_ROOT = real
+
+    def test_a_new_or_edited_registry_entry_is_checked_though_its_file_is_untouched(self) -> None:
+        directory = self.root / "tools/mutants"
+        directory.mkdir(parents=True)
+        (directory / "binary.json").write_text(sm.canonical_json({"package": "binary", "mutants": [raw(file="library/src/binary/a.mbt")]}))
+        base = commit(self.root, "registry")
+        bad = raw(id="binary-ZZ1", file="library/src/binary/b.mbt", site="occurs nowhere", replacement="x")
+        edited = raw(file="library/src/binary/a.mbt", replacement="x <= z")
+        (directory / "binary.json").write_text(sm.canonical_json({"package": "binary", "mutants": [edited, bad]}))
+        self.assertEqual(sm.changed_ids_since(self.root, directory, base), {"binary-X1", "binary-ZZ1"})
+        touched = sm.changed_paths(self.root, base)
+        self.assertEqual(touched, {"tools/mutants/binary.json"})
+        mutants = [mutant(file="library/src/binary/a.mbt", replacement="x <= z"), mutant(id="binary-ZZ1", file="library/src/binary/b.mbt", site="occurs nowhere", replacement="x")]
+        self.assertEqual(sm.site_problems(self.root, mutants, touched), [])  # a file-based gate alone misses it
+        found = sm.site_problems(self.root, mutants, touched, {"binary-ZZ1"})
+        self.assertEqual(found, ["binary-ZZ1: the site occurs 0 times in library/src/binary/b.mbt, not once"])
+
+    def test_check_with_a_base_finds_a_bad_new_entry_of_an_untouched_file_end_to_end(self) -> None:
+        directory = self.root / "tools/mutants"
+        directory.mkdir(parents=True)
+        for package in sm.PACKAGES:
+            (directory / f"{package}.json").write_text(sm.canonical_json({"package": package, "mutants": []}))
+        base = commit(self.root, "empty registry")
+        bad = raw(file="library/src/binary/b.mbt", site="occurs nowhere", replacement="x")
+        (directory / "binary.json").write_text(sm.canonical_json({"package": "binary", "mutants": [bad]}))
+        self.assertEqual(sm.check_registry(self.root, directory, {"tools/mutants/binary.json"}, {"binary-X1"}), ["binary-X1: the site occurs 0 times in library/src/binary/b.mbt, not once"])
+        self.assertEqual(sm.check_registry(self.root, directory, {"tools/mutants/binary.json"}), [])
+        real = sm.REPO_ROOT
+        sm.REPO_ROOT = self.root
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                status = sm.command_check(argparse.Namespace(registry=directory, moved_report=False, touched=base))
+        finally:
+            sm.REPO_ROOT = real
+        self.assertEqual(status, 1)
+        self.assertIn("binary-X1: the site occurs 0 times", out.getvalue())
+
+    def test_the_entries_that_differ_between_two_registry_states(self) -> None:
+        old = [raw(), raw(id="binary-X2")]
+        new = [raw(), raw(id="binary-X2", replacement="y"), raw(id="binary-X3")]
+        self.assertEqual(sm.changed_registry_ids(old, new), {"binary-X2", "binary-X3"})
+        self.assertEqual(sm.registry_entries_at(self.root, self.base, "no/such/file.json"), [])
+
     def test_a_directory_column_is_touched_by_a_path_below_it(self) -> None:
         self.assertTrue(sm.path_touched("library/src/binary", {"library/src/binary/x.mbt"}))
         self.assertFalse(sm.path_touched("library/src/binary", {"library/src/binary2/x.mbt"}))
@@ -668,6 +726,25 @@ class RepinTest(QuietCommands):
         with self.assertRaises(ValueError):
             sm.repin(data, "binary-X9", "s", "r")
 
+    def test_repin_fails_when_the_new_site_does_not_occur_once(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            registry, root = Path(d) / "reg", Path(d) / "tree"
+            registry.mkdir()
+            (root / "library/src/binary").mkdir(parents=True)
+            (root / "library/src/binary/a.mbt").write_text("let a = 1\n")
+            (root / ZIV).write_text("")
+            for package in sm.PACKAGES:
+                (registry / f"{package}.json").write_text(sm.canonical_json({"package": package, "mutants": [raw(site="let a = 1")] if package == "binary" else []}))
+            (Path(d) / "s.txt").write_text("not there")
+            (Path(d) / "r.txt").write_text("x")
+            args = argparse.Namespace(id="binary-X1", registry=registry, site_file=Path(d) / "s.txt", replacement_file=Path(d) / "r.txt")
+            real = sm.REPO_ROOT
+            sm.REPO_ROOT = root
+            try:
+                self.assertEqual(self.quiet(sm.command_repin, args), 1)
+            finally:
+                sm.REPO_ROOT = real
+
     def test_the_repin_command_rewrites_the_registry_file_canonically(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             registry = Path(d)
@@ -705,17 +782,19 @@ class ProcessTest(unittest.TestCase):
             old = signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
             timer = threading.Timer(1.0, lambda: os.kill(os.getpid(), signal.SIGTERM))
             timer.start()
+            started = time.time()
             try:
                 with self.assertRaises(SystemExit):
-                    sm.run_process(["sh", "-c", f"echo $$ > {pidfile}; sleep 30 & wait"], Path("/"), 30)
+                    sm.run_process(["sh", "-c", f"sleep 20 & echo $$ $! > {pidfile}; wait"], Path("/"), 30)
             finally:
                 timer.cancel()
                 signal.signal(signal.SIGTERM, old)
-            pid = int(pidfile.read_text())
-            with self.assertRaises(ProcessLookupError):
-                for _ in range(50):
-                    os.kill(pid, 0)
-                    time.sleep(0.1)
+            self.assertLess(time.time() - started, 10)  # not held until the grandchild ends
+            for pid in (int(x) for x in pidfile.read_text().split()):  # the shell and its background child
+                with self.assertRaises(ProcessLookupError):
+                    for _ in range(50):
+                        os.kill(pid, 0)
+                        time.sleep(0.1)
 
     def test_output_of_a_command_that_finishes(self) -> None:
         output, timed_out, _ = sm.run_process(["echo", "Total tests: 1, passed: 1, failed: 0."], Path("/"), 5)
@@ -733,8 +812,23 @@ class CommittedRegistryTest(unittest.TestCase):
         base = sm.gate_base(sm.REPO_ROOT)
         touched = sm.changed_paths(sm.REPO_ROOT, base) if base else None
         if touched is None:
+            if os.environ.get("CI"):
+                self.fail("CI has no base revision to compare with: the workflow must fetch the base and set SEMANTIC_MUTATION_BASE")
             self.skipTest("no base revision to compare with (origin/main or SEMANTIC_MUTATION_BASE)")
-        self.assertEqual("\n".join(sm.check_registry(sm.REPO_ROOT, sm.REGISTRY_DIR, touched)), "")
+        assert base is not None
+        changed = sm.changed_ids_since(sm.REPO_ROOT, sm.REGISTRY_DIR, base)
+        self.assertEqual("\n".join(sm.check_registry(sm.REPO_ROOT, sm.REGISTRY_DIR, touched, changed)), "")
+
+    def test_the_gate_test_fails_in_ci_without_a_base_and_skips_elsewhere(self) -> None:
+        name = "semantic_mutation_test.CommittedRegistryTest.test_the_mutants_of_the_files_this_change_touches_still_apply_exactly_once"
+        here = Path(__file__).resolve().parent
+        env = {k: v for k, v in os.environ.items() if k != "CI"} | {"SEMANTIC_MUTATION_BASE": "no-such-revision"}
+        without_ci = subprocess.run([sys.executable, "-m", "unittest", name], cwd=here, env=env, capture_output=True, text=True)
+        self.assertEqual(without_ci.returncode, 0)
+        self.assertIn("skipped", without_ci.stderr)
+        in_ci = subprocess.run([sys.executable, "-m", "unittest", name], cwd=here, env=env | {"CI": "true"}, capture_output=True, text=True)
+        self.assertNotEqual(in_ci.returncode, 0)
+        self.assertIn("no base revision", in_ci.stderr)
 
     def test_the_registry_is_well_formed(self) -> None:
         self.assertEqual("\n".join(sm.load_registry(sm.REGISTRY_DIR)[2]), "")
