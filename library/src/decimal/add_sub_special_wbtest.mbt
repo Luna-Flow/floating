@@ -56,3 +56,19 @@ test "add: unlimited precision with an exponent gap above 2e9 is not computed" {
   let (v, f) = a.add_ctx(b, p0)
   assert_true(v.is_nan() && f.not_computed())
 }
+
+///|
+// oracle: S
+// source: documents the behaviour of the one-zero arm at unlimited precision, which this route has always had: the nonzero operand is the sum with its own exponent (`0E-5 + 123` is `123`, where CPython at a large precision gives `123.00000`; the question whether it should move to the preferred exponent is open and not decided by this block); no independent value is declared
+// shares: DecimalContext::raw, Decimal::from_string_ctx, to_string and add_ctx, sub_ctx (the code under test)
+test "add: unlimited precision, one zero operand returns the other operand as it is" {
+  let wide = DecimalContext::raw(
+    4000, decimal_value_e_tiny, decimal_value_e_max,
+  )
+  let p0 = DecimalContext::raw(0, -1000000, 1000000)
+  let d = fn(s : String) { Decimal::from_string_ctx(s, wide).0 }
+  assert_eq(d("0E-5").add_ctx(d("123"), p0).0.to_string(), "123")
+  assert_eq(d("123").add_ctx(d("0E-5"), p0).0.to_string(), "123")
+  assert_eq(d("0E+3").add_ctx(d("-1.5E+2"), p0).0.to_string(), "-1.5E+2")
+  assert_eq(d("0E-5").sub_ctx(d("123"), p0).0.to_string(), "-123")
+}
