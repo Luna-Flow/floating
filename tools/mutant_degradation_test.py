@@ -1,5 +1,5 @@
 import contextlib
-import copy
+import difflib
 import io
 import json
 import os
@@ -50,11 +50,39 @@ class DetectTest(unittest.TestCase):
         self.assertEqual(self.kinds(mut(replacement="if x == y {")), ["replacement"])
         self.assertEqual(self.kinds(mut(file="library/src/binary/b.mbt")), ["file"])
 
-    def test_a_repin_keeps_the_file_and_the_replacement_and_a_similar_site(self) -> None:
-        self.assertEqual(self.kinds(mut(site="  if x < y {")), [])  # a re-pin: whitespace moved
-        self.assertEqual(self.kinds(mut(site="while z > 0 && q != w { step() }")), ["site"])  # a different place
+    def test_a_repin_keeps_the_edit_and_moves_only_its_context(self) -> None:
+        self.assertEqual(self.kinds(mut(site="  if x < y {", replacement="  if x <= y {")), [])  # whitespace moved with the edit
+        self.assertEqual(self.kinds(mut(site="if x < y {\n  step()", replacement="if x <= y {\n  step()")), [])  # a neighbour line added to both
+        self.assertEqual(self.kinds(mut(site="if x < yy {", replacement="if x <= yy {")), [])  # a renamed operand: the same edit, alike context
+
+    def test_the_edit_of_a_pair_is_what_the_replacement_removes_and_inserts(self) -> None:
+        self.assertEqual(md.edit_of("if x < y {", "if x <= y {"), ("", "="))
+        self.assertEqual(md.edit_of("a < b", "a > b"), ("<", ">"))
+        self.assertEqual(md.edit_of("abc", "abc"), ("", ""))
+        self.assertEqual(md.edit_of("", "xyz"), ("", "xyz"))
+        self.assertEqual(md.edit_of("xyz", ""), ("xyz", ""))
+        self.assertEqual(md.edit_of("aaa", "aa"), ("a", ""))
+
+    def test_a_site_cut_with_the_replacement_unchanged_changes_the_edit(self) -> None:
+        old = mut(site="while z > 0 && q != w { step() }", replacement="while z >= 0 && q != w { step() }")
+        cut = mut(site="while z > 0 && q != w", replacement=old["replacement"])  # D8's probe: a prefix of the site, ratio above 0.6
+        self.assertGreaterEqual(difflib.SequenceMatcher(None, old["site"], cut["site"]).ratio(), md.SITE_ALIKE)
+        self.assertEqual([c for c, _ in md.detect(old, cut)], ["site"])
+
+    def test_a_site_that_differs_in_the_replaced_part_with_the_replacement_unchanged_is_a_site_change(self) -> None:
+        self.assertEqual(self.kinds(mut(site="if x > y {")), ["site"])  # alike, but another operator is hit
+        self.assertEqual(self.kinds(mut(site="if x < y")), ["site"])  # the closing brace dropped: the replacement now adds it twice
+        self.assertEqual(self.kinds(mut(site="  if x < y {")), ["site"])  # leading context dropped from one side only
+
+    def test_the_same_edit_moved_to_other_surroundings_is_a_site_change_and_a_new_edit_is_a_replacement_change(self) -> None:
+        self.assertEqual(self.kinds(mut(site="while z > 0 && q != w { step() }", replacement="while z >= 0 && q != w { step() }"), mut(site="if x < y {", replacement="if x <= y {")), ["site"])  # the same "=" insertion, elsewhere
+        self.assertEqual(self.kinds(mut(site="foo(a, b) < bar(c, d, e, f, g)", replacement="foo(a, b) <= bar(c, d, e, f, g)")), ["site"])  # the "=" insertion, far from the old place
+        self.assertEqual(self.kinds(mut(replacement="if x == y {")), ["replacement"])
         both = self.kinds(mut(site="  if x < y {", replacement="if x == y {"))
-        self.assertEqual(both, ["replacement", "site"])  # a changed replacement makes any site change a retarget
+        self.assertEqual(both, ["replacement"])
+
+    def test_a_file_change_is_always_a_site_problem_too(self) -> None:
+        self.assertEqual(self.kinds(mut(file="library/src/binary/b.mbt")), ["file"])
 
     def test_narrowed_expected_tests(self) -> None:
         old = mut(expected_tests=[ZIV, "library/src/binary/b_wbtest.mbt"])
@@ -64,6 +92,8 @@ class DetectTest(unittest.TestCase):
         self.assertEqual(self.kinds(mut(expected_tests=["library/src/binary"]), old), [])  # the directory covers both files
         self.assertEqual(self.kinds(mut(expected_tests=[ZIV]), mut(expected_tests=["library/src/binary"])), ["tests"])  # a directory narrowed to a file
         self.assertEqual(self.kinds(mut(expected_tests=[ZIV]), mut(expected_tests=[ZIV + "::Ziv*"])), [])  # a glob dropped widens
+        self.assertEqual(self.kinds(mut(expected_tests=[ZIV + "::Ziv*"]), mut(expected_tests=[ZIV + "::Ziv*"])), [])  # the same glob is covered (not narrowed)
+        self.assertEqual(self.kinds(mut(expected_tests=[ZIV + "::Ziv one"]), mut(expected_tests=[ZIV + "::Ziv*"])), ["tests"])  # another glob is not
         self.assertEqual(self.kinds(mut(expected_tests=["library/src/bin"]), old), ["tests"])  # a prefix of a name is not a directory above it
 
     def test_a_worse_best_oracle_level(self) -> None:
@@ -188,6 +218,13 @@ class ProblemsTest(unittest.TestCase):
         self.assertEqual(len(problems(has, state([mut()], accepted=[edited], history=has.history))), 1)
         self.assertEqual(problems(has, state([mut()], accepted=[], history=has.history)), [])
 
+    def test_only_the_exact_status_pending_approval_is_exempt(self) -> None:
+        for status in ("Pending Approval", "pending", "pending approval ", "pend", "pending approval!", "", "approved", "accepted"):
+            pending = {"mutant": "binary-X1", "status": status, "argument": "a", "proposed_by": "p", "look_again": "l"}
+            self.assertEqual(len(problems(state([mut()]), state([mut()], accepted=[pending]))), 1, status)
+        exact = {"mutant": "binary-X1", "status": md.PENDING, "argument": "a", "proposed_by": "p", "look_again": "l"}
+        self.assertEqual(problems(state([mut()]), state([mut()], accepted=[exact])), [])
+
     def test_a_pending_approval_entry_is_not_an_acceptance(self) -> None:
         pending = {"mutant": "binary-X1", "status": "pending approval", "argument": "a", "proposed_by": "p", "look_again": "l"}
         self.assertEqual(problems(state([mut()]), state([mut()], accepted=[pending])), [])
@@ -250,6 +287,29 @@ class GitTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as other:
             self.assertIn("not inside", md.check_against(self.root, Path(other), "HEAD")[0])
 
+    def readme_only_base(self) -> str:
+        (self.root / "README").write_text("no registry yet")
+        subprocess.run(["git", "add", "README"], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-q", "-m", "no registry"], cwd=self.root, check=True, capture_output=True)
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.root, check=True, capture_output=True, text=True).stdout.strip()
+
+    def test_a_base_without_any_registry_fails_closed_unless_the_change_introduces_it(self) -> None:
+        base = self.readme_only_base()
+        with self.assertRaises(md.BaseHasNoRegistry):
+            md.check_against(self.root, self.registry, base)
+        self.assertEqual(md.check_against(self.root, self.registry, base, introduce=True), [])  # introducing needs no history for new mutants
+
+    def test_the_command_exits_2_for_a_base_without_a_registry_and_0_with_introduce(self) -> None:
+        base = self.readme_only_base()
+        real = md.REPO_ROOT
+        md.REPO_ROOT = self.root
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(md.main(["check", "--base", base, "--registry", str(self.registry)]), 2)
+                self.assertEqual(md.main(["check", "--base", base, "--registry", str(self.registry), "--introduce"]), 0)
+        finally:
+            md.REPO_ROOT = real
+
     def test_the_command_reports_and_exits(self) -> None:
         base = self.commit()
         real = md.REPO_ROOT
@@ -292,7 +352,11 @@ class CommittedRegistryTest(unittest.TestCase):
             if os.environ.get("CI"):
                 self.fail("CI has no base revision to compare the registry with")
             self.skipTest("no base revision (origin/main or SEMANTIC_MUTATION_BASE)")
-        self.assertEqual("\n".join(md.check_against(sm.REPO_ROOT, sm.REGISTRY_DIR, base)), "")
+        try:
+            found = md.check_against(sm.REPO_ROOT, sm.REGISTRY_DIR, base, introduce=bool(os.environ.get("SEMANTIC_MUTATION_INTRODUCE")))
+        except md.BaseHasNoRegistry as error:
+            self.fail(f"{error} (set SEMANTIC_MUTATION_INTRODUCE=1 for the change that introduces it)")
+        self.assertEqual("\n".join(found), "")
 
     def test_the_committed_history_is_well_formed(self) -> None:
         history = md.state_now(sm.REGISTRY_DIR).history
