@@ -27,6 +27,25 @@ jobs:
       - name: checkout
         uses: actions/checkout@v7
 
+      # The mutant registry check of the quick gate (`tools/semantic_mutation.py check --touched`)
+      # compares the change with a base revision: the base of the pull request, the parent of a
+      # push, HEAD (nothing changed) for a manual run. Without it the check would not run, and the
+      # test fails when `CI` is set and no base is found.
+      - name: base revision of the change
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin "$PR_BASE"
+            echo "SEMANTIC_MUTATION_BASE=$PR_BASE" >> "$GITHUB_ENV"
+          elif [ "$EVENT" = push ]; then
+            git fetch --no-tags --depth=2 origin "$GITHUB_SHA"
+            echo "SEMANTIC_MUTATION_BASE=HEAD~1" >> "$GITHUB_ENV"
+          else
+            echo "SEMANTIC_MUTATION_BASE=HEAD" >> "$GITHUB_ENV"
+          fi
+
       - name: install moonbit
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
