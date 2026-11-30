@@ -32,6 +32,7 @@ import re
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -126,7 +127,9 @@ def failed(statuses: list[str], strict: bool) -> bool:
     return any(s == "FAIL" or (strict and s == "SKIP") for s in statuses)
 
 
-def scan(repo: Path) -> tuple[set[str], set[str], set[str]]:
+def scan(
+    repo: Path, load: Callable[[], tuple[str, ...]] = table_registry.load
+) -> tuple[set[str], set[str], set[str]]:
     sources = {
         path.name: path.read_text(encoding="utf-8")
         for path in sorted((repo / TOOLS).glob("*.py"))
@@ -135,7 +138,7 @@ def scan(repo: Path) -> tuple[set[str], set[str], set[str]]:
     existing = set(sources)
     # Migrated generators register through `table_io`; the oracle programs (and any tool not yet
     # migrated) are found by the text of their `--check` option.
-    registered = set(table_registry.load()) | {name for name, text in sources.items() if has_check_option(text)}
+    registered = set(load()) | {name for name, text in sources.items() if has_check_option(text)}
     texts = [
         path.read_text(encoding="utf-8", errors="replace")
         for root in DECLARATION_ROOTS
