@@ -300,11 +300,11 @@ def check_package_doc_coverage() -> list[str]:
     for package in sorted(package_paths()):
         for chapter in PACKAGE_CHAPTERS:
             if not chapter_page(chapter, package).exists():
-                errors.append(f"doc/manual: missing {chapter}/{package}.md")
+                errors.append(f"doc/manual: missing {chapter_page(chapter, package).relative_to(MANUAL_ROOT).as_posix()}")
     for chapter in EVIDENCE_CHAPTERS:
         for package in NUMERICAL_CORES:
             if not chapter_page(chapter, package).exists():
-                errors.append(f"doc/manual: missing {chapter}/{package}.md")
+                errors.append(f"doc/manual: missing {chapter_page(chapter, package).relative_to(MANUAL_ROOT).as_posix()}")
     for guide in GUIDES:
         if not (MANUAL_ROOT / guide).exists():
             errors.append(f"doc/manual: missing {guide}")
@@ -553,8 +553,13 @@ def tooling_standard_errors(
     package: str, api: str, tutorial: str, design: str, mbti: str
 ) -> list[str]:
     errors: list[str] = []
+    # The messages name the real page: a tools package lives under `tools/`.
+    page = {
+        chapter: chapter_page(chapter, package).relative_to(REPO_ROOT).as_posix()
+        for chapter in PACKAGE_CHAPTERS
+    }
     errors.extend(
-        f"doc/manual/api/{package}.md: missing section {title}"
+        f"{page['api']}: missing section {title}"
         for title in TOOLING_API_HEADINGS
         if not has_heading(api, title)
     )
@@ -562,12 +567,12 @@ def tooling_standard_errors(
     undocumented = [item for item in mbti_items(mbti) if item not in headings]
     if undocumented:
         errors.append(
-            f"doc/manual/api/{package}.md: public items without a heading: {', '.join(undocumented[:8])}"
+            f"{page['api']}: public items without a heading: {', '.join(undocumented[:8])}"
         )
     if re.search(r"\|\s*I want to\s*\|\s*Use\s*\|", tutorial) is None:
-        errors.append(f"doc/manual/tutorial/{package}.md: missing the | I want to | Use | table")
+        errors.append(f"{page['tutorial']}: missing the | I want to | Use | table")
     errors.extend(
-        f"doc/manual/tutorial/{package}.md: missing section {title}"
+        f"{page['tutorial']}: missing section {title}"
         for title in TOOLING_TUTORIAL_HEADINGS
         if not has_heading(tutorial, title)
     )
@@ -576,9 +581,9 @@ def tooling_standard_errors(
         and package not in TOOLING_NO_COMPILED_EXAMPLE
         and re.search(r"^```moonbit\s*$", tutorial, re.MULTILINE) is None
     ):
-        errors.append(f"doc/manual/tutorial/{package}.md: no example that compiles")
+        errors.append(f"{page['tutorial']}: no example that compiles")
     errors.extend(
-        f"doc/manual/design/{package}.md: missing section {title}"
+        f"{page['design']}: missing section {title}"
         for title in TOOLING_DESIGN_HEADINGS
         if not has_heading(design, title)
     )

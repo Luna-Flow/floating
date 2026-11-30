@@ -203,10 +203,16 @@ class DocumentationQualityTests(unittest.TestCase):
         self.assertIn("doc/manual/tutorial/p.md: no example that compiles", errors)
         self.assertIn("doc/manual/design/p.md: missing section Alternatives rejected", errors)
         self.assertEqual(doc_quality.mbti_items(mbti), ["run", "total"])
-        # An asynchronous package is exempt from the compiled example.
+        # An asynchronous package is exempt from the compiled example; the messages
+        # name the page of a tools package under `tools/`.
+        thin = api.replace("### `run`", "### `run`, `total`")
+        self.assertIn(
+            "doc/manual/tools/tutorial/cli.md: no example that compiles",
+            doc_quality.tooling_standard_errors("cli", thin, thin_tutorial, design, mbti),
+        )
         self.assertNotIn(
             "doc/manual/tools/tutorial/differential/harness.md: no example that compiles",
-            doc_quality.tooling_standard_errors("differential/harness", api.replace("### `run`", "### `run`, `total`"), thin_tutorial, design, mbti),
+            doc_quality.tooling_standard_errors("differential/harness", thin, thin_tutorial, design, mbti),
         )
 
     def test_orphan_pages_need_a_moon_package(self) -> None:
