@@ -325,6 +325,26 @@ points inside it. The package uses three patterns.
   at a bound gives a half-unbounded result instead. Negative powers and
   division handle the pole at 0 by the rules of the previous sections.
 
+An interval operation must keep the inclusion invariant
+$f(X) \subseteq [\underline{y}, \overline{y}]$ and the storage invariant
+$\underline{y} \le \overline{y}$. For an exact endpoint candidate $y$,
+$\operatorname{RD}(y)$ is a valid lower certificate and $\operatorname{RU}(y)$
+a valid upper certificate. The `pown` branches use this monotonicity table for
+$x \mapsto x^{n}$:
+
+| Domain | $n > 0$ odd | $n > 0$ even | $n < 0$ odd | $n < 0$ even |
+| --- | --- | --- | --- | --- |
+| negative half-axis | increasing | decreasing | decreasing | increasing |
+| positive half-axis | increasing | increasing | decreasing | decreasing |
+| interval containing zero | endpoint order | $0$ up to the outward-rounded maximum | pole: Entire if $0$ is interior, a half-line if $0$ is an endpoint | pole: $[\min(\underline{x}^{n}, \overline{x}^{n}), +\infty)$ with $0^{n} = +\infty$, lower bound rounded down |
+
+The implementation selects the mathematical endpoint first and then applies
+the direction its role requires. For an interval across zero with even
+$n > 0$, both finite extremum candidates are rounded upward for the upper
+bound. The storage of the interval then rounds each bound once more outward. The proof is local to
+the declared operation and precision contract and makes no claim about the
+unsupported reverse operations.
+
 `pow(x, y)` on the domain $\xi > 0$ (and $\xi = 0$, $\eta > 0$) writes
 $\xi^\eta = \exp(\eta u)$ with $u = \ln \xi$. The map $(u, \eta) \mapsto \eta u$
 is bilinear, so by the corner argument used for products its extrema over the

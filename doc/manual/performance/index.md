@@ -16,7 +16,7 @@ commits.
 | [interval](interval.md) | the Maremark suite of `interval`: add, multiply and divide at 53 to 2,048 bits on the kernel, core and checked paths |
 | [external](external.md) | `floating` timed against MPFR and libmpdec on the same operands: method, machine and ratios |
 
-## Method
+## Measurement method
 
 The suites of `binary`, `decimal`, `decimal_gda` and `interval` are Maremark
 suites in `tooling/src/bench/<package>`. `just bench <suite> --target native`

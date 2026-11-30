@@ -41,7 +41,7 @@ just bench all --target native
 ```
 
 The conditions for comparing artifacts, and the fact that an explicit benchmark
-command is required for measurement, are on the [performance index](index.md#method).
+command is required for measurement, are on the [performance index](index.md#measurement-method).
 
 ## Small-coefficient fast paths and the exponential
 
