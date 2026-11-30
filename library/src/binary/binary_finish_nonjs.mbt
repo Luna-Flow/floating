@@ -33,6 +33,16 @@ fn bin_finish_round_up(
 }
 
 ///|
+/// Whether the last `bin_finish_words` call dropped a non-zero part (the result
+/// is inexact). Written by `bin_finish_words` only while `binary_finish_track` is
+/// set, which the contextual coefficient route does around its one call (one
+/// thread); the plain operations do not pay for it.
+let binary_finish_inexact : Ref[Bool] = Ref(false)
+
+///|
+let binary_finish_track : Ref[Bool] = Ref(false)
+
+///|
 /// Rounds the non-zero magnitude held in `words` (little-endian, the first
 /// `count` words, the top ones may be zero) times `2^exponent`, plus a tiny
 /// positive amount when `sticky`, to `precision` bits in the direction `mode`,
@@ -68,6 +78,9 @@ fn bin_finish_words(
   let bits = 64 * top + 64 - words.unsafe_get(top).reinterpret_as_int64().clz()
   let mut increment = false
   let mut position = 0
+  if binary_finish_track.val {
+    binary_finish_inexact.val = false
+  }
   if bits <= precision {
     let mut first = 0
     while words.unsafe_get(first) == 0UL {
@@ -94,6 +107,11 @@ fn bin_finish_words(
       }
     }
     increment = bin_finish_round_up(mode, negative, round_bit, below, lsb)
+    if binary_finish_track.val {
+      binary_finish_inexact.val = round_bit ||
+        below ||
+        bin_finish_low_nonzero(words, round_index)
+    }
     let mut index = shift / 64
     let offset = shift % 64
     if increment {
