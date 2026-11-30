@@ -14,7 +14,7 @@ fn pair_shell_show(
 
 ///|
 // oracle: A
-// source: the directed roundings (toward negative, toward positive) of e^x and ln x at 24 and 53 bits, computed with Python `decimal` at 120 digits and exact integer rounding (`.tmp/plan-0.12/route-review/graph/binary-directed-pair-exp-ln-probe/refpair.py`); no code of this library
+// source: the directed roundings (toward negative, toward positive) of e^x and ln x at 24 and 53 bits, computed with Python `decimal` at 120 digits and exact integer rounding (`.tmp/plan-0.12/route-review/graph/binary-directed-pair-exp-ln-probe/refpair.py` and `refpair2.py`); no code of this library
 // shares: Binary::from_int and from_double build the operands; to_string prints the pair
 test "directed pair: one enclosure gives the two directed roundings" {
   let cases : Array[(String, Binary, Int32, String)] = [
@@ -52,6 +52,43 @@ test "directed pair: one enclosure gives the two directed roundings" {
       Binary::from_double(0.5),
       53,
       "-390207173010335p-49 -6243314768165359p-53",
+    ),
+    ("exp", Binary::from_int(2), 24, "15495973p-21 7747987p-20"),
+    (
+      "exp",
+      Binary::from_int(2),
+      53,
+      "8319337573440941p-50 4159668786720471p-49",
+    ),
+    ("exp", Binary::from_int(-10), 24, "12479437p-38 6239719p-37"),
+    (
+      "exp",
+      Binary::from_int(-10),
+      53,
+      "3349923541171789p-66 6699847082343579p-67",
+    ),
+    ("exp", Binary::from_int(10), 24, "5638775p-8 11277551p-9"),
+    (
+      "exp",
+      Binary::from_int(10),
+      53,
+      "6054588815050079p-38 189205900470315p-33",
+    ),
+    ("ln", Binary::from_int(7), 24, "16323477p-23 8161739p-22"),
+    ("ln", Binary::from_int(7), 53, "8763600222181975p-52 1095450027772747p-49"),
+    ("ln", Binary::from_int(100), 24, "9657741p-21 4828871p-20"),
+    (
+      "ln",
+      Binary::from_int(100),
+      53,
+      "5184960683398421p-50 2592480341699211p-49",
+    ),
+    ("ln", Binary::from_double(0.125), 24, "-4360905p-21 -8721809p-22"),
+    (
+      "ln",
+      Binary::from_double(0.125),
+      53,
+      "-1170621519031005p-49 -4682486076124019p-51",
     ),
   ]
   for c in cases {
@@ -128,10 +165,9 @@ test "directed pair: a result certainly out of range goes to the single calls" {
 }
 
 ///|
-// oracle: B
-// source: the pair of a point equals the two single-direction calls (the claim of the doc comment of try_exp_directed_pair), checked over 80 operands at 5 precisions; both sides share binary_exp_bounds, binary_ln_bounds and binary_certified_inexact_target_rounding
-// primitives: Binary::try_exp_ctx, Binary::try_ln_ctx (level A through function_boundary_rows_check_wbtest.mbt, MPFR rows of exp_ctx and ln_ctx in all five directions at the range boundaries)
-// shares: try_exp_ctx and try_ln_ctx are the reference and share the enclosure kernels with the pair
+// oracle: S
+// source: the written contract of the pair (the doc comment of try_exp_directed_pair: it is the pair of values of the two single-direction calls), checked over 80 operands at 5 precisions; self-consistency of the shell with what it wraps, not an independent value claim (the value claims are the first test, level A)
+// shares: try_exp_ctx and try_ln_ctx are the reference and share the enclosure kernels binary_exp_bounds, binary_ln_bounds and the inexact-target rounding with the pair
 test "directed pair: equals the two single calls" {
   let xs : Array[Binary] = []
   for n in [1, -1, 2, -2, 3, 5, 7, 10, 64, -100, 700, -700, 1000, -1000] {
