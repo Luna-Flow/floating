@@ -488,6 +488,31 @@ test "single-track pow uses leading-bit chain without ordinary fallback" {
 }
 
 ///|
+// oracle: A
+// source: the lengths of the shortest addition chains for 3 to 16 (2, 2, 3, 3, 4, 3, 4, 4, 5, 4, 5, 5, 5, 4), written by hand; each step must add two earlier entries and the last entry is the exponent; this replaces the operation-count bound the removed BinaryPowStats gave
+// shares: none
+test "small addition chains are valid and of minimal length" {
+  let minimal = [2, 2, 3, 3, 4, 3, 4, 4, 5, 4, 5, 5, 5, 4]
+  for n in 3..<17 {
+    let steps = match binary_pow_small_chain_steps(n.reinterpret_as_uint()) {
+      Some(steps) => steps
+      None => fail("no chain for \{n}")
+    }
+    assert_eq(steps.length(), minimal[n - 3])
+    let known : Array[Int32] = [1]
+    for step in steps {
+      assert_true(known.contains(step.1))
+      assert_true(known.contains(step.2))
+      assert_eq(step.0, step.1 + step.2)
+      known.push(step.0)
+    }
+    assert_eq(known[known.length() - 1], n)
+  }
+  assert_true(binary_pow_small_chain_steps(17U) is None)
+  assert_true(binary_pow_small_chain_steps(2U) is None)
+}
+
+///|
 // oracle: B
 // source: binary_pow_exact_magnitude: the exact power of the coefficient, rounded once (a different algorithm from the leading-bit chain under test), on 256 operands from a fixed linear congruential sequence
 // shares: binary_exponent_magnitude reads the exponent; the pow under test and the reference both end in the rounding functions
