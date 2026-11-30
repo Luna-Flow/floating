@@ -1,6 +1,8 @@
 import argparse
 import contextlib
 import io
+import itertools
+from unittest import mock
 import json
 import os
 import signal
@@ -498,7 +500,7 @@ class RunMutantTest(unittest.TestCase):
     def test_a_kill_is_seen_with_the_mutated_text_and_the_file_is_restored(self) -> None:
         killed = sm.MoonResult("fail", 1, 0, 1, (("binary/elementary_ziv_driver_wbtest.mbt", "t"),))
         r = self.run_with(killed)
-        self.assertEqual(self.seen, ["if x <= y {\n}\n"])
+        self.assertEqual(self.seen, ["if x <= y {\n}\n"] * 2)  # the kill and its repetition, both on the mutated text
         self.assertEqual(self.source.read_text(encoding="utf-8"), "if x < y {\n}\n")
         self.assertEqual((r["status"], r["killers"], r["s_only"]), ("KILLED", ["library/src/binary/elementary_ziv_driver_wbtest.mbt::t"], True))
         self.assertEqual(r["cells"], {ZIV: "KILLED"})
@@ -561,6 +563,38 @@ class RunMutantTest(unittest.TestCase):
         finally:
             os.getloadavg = real
 
+    def test_a_kill_must_repeat_a_flaky_failure_is_not_a_kill(self) -> None:
+        killed = sm.MoonResult("fail", 1, 0, 1, (("binary/t_wbtest.mbt", "t"),), exit_status=1)
+        passed = sm.MoonResult("pass", 1, 1, 0, exit_status=0)
+        self.assertEqual(self.run_with(killed, again=killed)["status"], "KILLED")
+        flaky = self.run_with(killed, again=passed)
+        self.assertEqual(flaky["status"], "UNRESOLVED")
+        self.assertEqual(flaky["cells"], {ZIV: "INCONCLUSIVE"})
+        other = sm.MoonResult("fail", 1, 0, 1, (("binary/t_wbtest.mbt", "another"),), exit_status=1)
+        self.assertEqual(self.run_with(killed, again=other)["status"], "UNRESOLVED")  # a different test failed the second time
+
+    def test_kill_repeated_needs_a_failing_rerun_naming_one_of_the_same_tests(self) -> None:
+        a = sm.MoonResult("fail", 2, 0, 2, (("f", "x"), ("f", "y")))
+        self.assertTrue(sm.kill_repeated(a, sm.MoonResult("fail", 2, 1, 1, (("f", "y"),))))
+        self.assertFalse(sm.kill_repeated(a, sm.MoonResult("fail", 2, 1, 1, (("f", "z"),))))
+        self.assertFalse(sm.kill_repeated(a, sm.MoonResult("pass", 2, 2, 0)))
+        self.assertFalse(sm.kill_repeated(a, sm.MoonResult("timeout", timed_out=True)))
+        self.assertFalse(sm.kill_repeated(a, sm.MoonResult("inconsistent", 2, 1, 1, (("f", "x"),))))  # the same names, but an unreliable run
+
+    def test_the_load_at_both_the_first_and_the_second_timeout_counts(self) -> None:
+        late = sm.MoonResult("timeout", timed_out=True, seconds=60.0)
+        self.base = {ZIV: sm.MoonResult("pass", 1, 1, 0, seconds=1.0)}
+        self.settings.test_timeout = 60.0
+        real_load, real_cpus = os.getloadavg, os.cpu_count
+        os.cpu_count = lambda: 4
+        try:
+            for loads, expected in (((0.5, 0.5), "KILLED"), ((100.0, 0.5), "TIMEOUT"), ((0.5, 100.0), "TIMEOUT")):
+                sequence = itertools.chain(loads, itertools.repeat(0.5))
+                os.getloadavg = lambda s=sequence: (next(s), 0.0, 0.0)  # type: ignore[misc]
+                self.assertEqual(self.run_with(late, mutant(kill_kind="termination"), late)["status"], expected, loads)
+        finally:
+            os.getloadavg, os.cpu_count = real_load, real_cpus
+
     def test_the_process_evidence_is_kept_in_the_record(self) -> None:
         r = self.run_with(sm.MoonResult("pass", 3, 3, 0, exit_status=0, seconds=2.0), m=mutant())
         self.base = {ZIV: sm.MoonResult("pass", 3, 3, 0)}
@@ -577,6 +611,48 @@ def done(mid: str, status: str, killers: list[str] | None = None, cells: dict[st
     return result(mid, status, killers if killers is not None else (["t::a"] if status == "KILLED" else []), cells=cells or {})
 
 
+class WarmBaselineTest(unittest.TestCase):
+    """The time a termination kill is compared with must be the test's own, not the first run with the build."""
+
+    def run_baseline(self, results: list[sm.MoonResult], warm: set[str]) -> tuple[dict[str, sm.MoonResult], int]:
+        calls: list[str] = []
+
+        def fake(settings: sm.Settings, column: sm.Column) -> sm.MoonResult:
+            calls.append(column.key)
+            return results[min(len(calls), len(results)) - 1]
+
+        real = sm.run_column
+        sm.run_column = fake
+        try:
+            out = sm.baseline(sm.Settings(Path("/"), "none", [], 10.0, 10.0, False), [sm.parse_column(ZIV)], warm)
+        finally:
+            sm.run_column = real
+        return out, len(calls)
+
+    def test_a_termination_column_is_run_twice_and_the_faster_time_kept(self) -> None:
+        cold, warm = sm.MoonResult("pass", 3, 3, 0, seconds=90.0), sm.MoonResult("pass", 3, 3, 0, seconds=2.0)
+        out, calls = self.run_baseline([cold, warm], {ZIV})
+        self.assertEqual((calls, out[ZIV].seconds, out[ZIV].total), (2, 2.0, 3))
+
+    def test_other_columns_are_run_once(self) -> None:
+        out, calls = self.run_baseline([sm.MoonResult("pass", 3, 3, 0, seconds=90.0), sm.MoonResult("pass", 3, 3, 0, seconds=2.0)], set())
+        self.assertEqual((calls, out[ZIV].seconds), (1, 90.0))
+
+    def test_a_failing_first_run_is_not_repeated_and_a_slower_second_run_does_not_win(self) -> None:
+        out, calls = self.run_baseline([sm.MoonResult("fail", 3, 2, 1, seconds=1.0)], {ZIV})
+        self.assertEqual((calls, out[ZIV].kind), (1, "fail"))
+        out, calls = self.run_baseline([sm.MoonResult("pass", 3, 3, 0, seconds=2.0), sm.MoonResult("pass", 3, 3, 0, seconds=50.0)], {ZIV})
+        self.assertEqual(out[ZIV].seconds, 2.0)
+        out, calls = self.run_baseline([sm.MoonResult("pass", 3, 3, 0, seconds=20.0), sm.MoonResult("build", seconds=1.0)], {ZIV})
+        self.assertEqual(out[ZIV].seconds, 20.0)  # a faster failing second run is not a time to trust
+
+    def test_the_warm_columns_are_those_of_termination_mutants(self) -> None:
+        a, b = mutant(kill_kind="termination"), mutant(id="binary-X2")
+        plans = {a.id: [sm.parse_column(ZIV)], b.id: [sm.parse_column("library/src/binary/other_wbtest.mbt")]}
+        self.assertEqual(sm.warm_columns([a, b], plans), {ZIV})
+        self.assertEqual(sm.warm_columns([b], plans), set())
+
+
 class AcceptanceTest(unittest.TestCase):
     ACCEPTED = [sm.Accepted("binary-S", "arg", "o", "w", "d")]
 
@@ -588,6 +664,12 @@ class AcceptanceTest(unittest.TestCase):
         for status in ("INVALID", "BUILD_FAILURE", "TIMEOUT", "INFRASTRUCTURE_FAILURE", "UNRESOLVED"):
             self.assertEqual(sm.acceptance([done("binary-X", status)], ["binary-X"]), [f"binary-X: {status}"], status)
         self.assertEqual(sm.acceptance([done("binary-U", "SURVIVED")], ["binary-U"], self.ACCEPTED), ["binary-U: unaccepted survivor"])
+
+    def test_the_statuses_are_a_whitelist_an_unknown_one_is_never_success(self) -> None:
+        for status in ("WHATEVER", "NOT_RUN", "", "killed", "PASSED"):
+            got = sm.acceptance([done("binary-X", status, cells={"c": "KILLED"})], ["binary-X"])
+            self.assertEqual(got, [f"binary-X: unknown status {status!r}"], status)
+        self.assertEqual(sm.ACCEPTABLE_STATUSES, ("KILLED", "PROVEN_EQUIVALENT", "SURVIVED"))
 
     def test_an_empty_selection_and_a_missing_result_are_not_success(self) -> None:
         self.assertEqual(sm.acceptance([], []), ["empty selection: nothing was audited"])
@@ -624,6 +706,13 @@ class ExitStatusTest(unittest.TestCase):
     def test_a_malformed_registry_did_not_execute_the_audit(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(self.main("run", "--registry", d, "--id", "x"), sm.EXIT_NOT_EXECUTED)
+
+    def test_strict_with_a_mode_that_audits_nothing_is_not_executed(self) -> None:
+        for flag in ("--dry-run", "--baseline-only", "--build-only"):
+            with mock.patch("semantic_mutation.subprocess.run") as ran, mock.patch("semantic_mutation.prepare_scratch") as prepared:
+                self.assertEqual(self.main("run", "--strict", flag, "--limit", "2"), sm.EXIT_NOT_EXECUTED, flag)
+            self.assertEqual((ran.call_count, prepared.call_count), (0, 0), f"{flag} started something")
+        self.assertEqual(self.main("run", "--dry-run", "--limit", "2"), sm.EXIT_ACCEPTED)  # a listing, not a gate
 
     def test_only_a_strict_run_with_reasons_is_rejected(self) -> None:
         self.assertEqual(sm.run_exit_status(True, ["x"]), sm.EXIT_REJECTED)
