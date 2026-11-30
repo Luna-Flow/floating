@@ -221,7 +221,12 @@ test "fma decides a certain overflow from the digit counts, boundary classes" {
                   sum + digits_left + digits_right + addend_gap,
                   add_plain_next(state) % 2UL == 0UL,
                 )
-                let (value, flags) = lhs.fma_ctx(rhs, addend, ctx.decimal_context())
+                let (value, flags) = lhs.decimal_fma_ctx_impl(
+                  rhs,
+                  addend,
+                  ctx.decimal_context(),
+                  precheck=false,
+                )
                 let expected = complete_decimal_gda(value, ctx, flags)
                 if !add_plain_same_outcome(fma(lhs, rhs, addend, ctx), expected) {
                   fail(
@@ -237,4 +242,45 @@ test "fma decides a certain overflow from the digit counts, boundary classes" {
     }
   }
   assert_true(checked > 10000)
+}
+
+///|
+test "subset add and subtract at the absorption boundary of a power of ten (#898 class)" {
+  let state = Ref(0x1F83D9ABFB41BD6BUL)
+  let mut checked = 0
+  for precision in [1, 2, 3, 4, 6, 9, 19, 20] {
+    for mode in add_plain_modes {
+      for extended in [false, true] {
+        let ctx = GdaContext::new(precision~, extended~, rounding=mode)
+        for high_digits in [1, Int32::max(1, precision - 1), precision] {
+          for high_kind in [2, 1, 3] {
+            for low_digits in [1, 2, precision] {
+              for low_kind in [0, 1, 2] {
+                // the addend's adjusted exponent from three above to four
+                // below the last retained digit of the sum
+                for offset in [3, 2, 1, 0, -1, -2, -3, -4] {
+                  let high_adjusted = 20
+                  let low_adjusted = high_adjusted - precision + offset
+                  let high = add_plain_operand(
+                    route_digits(state, high_digits, high_kind),
+                    high_adjusted - high_digits + 1,
+                    add_plain_next(state) % 2UL == 0UL,
+                  )
+                  let low = add_plain_operand(
+                    route_digits(state, low_digits, low_kind),
+                    low_adjusted - low_digits + 1,
+                    add_plain_next(state) % 2UL == 0UL,
+                  )
+                  add_plain_check(high, low, ctx)
+                  add_plain_check(low, high, ctx)
+                  checked += 2
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  assert_true(checked > 20000)
 }

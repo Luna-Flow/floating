@@ -166,7 +166,7 @@ test "unit add/sub equals the decNumber loop on carries, borrows, shifts and mul
             let n = dec_coeff_unit_add_sub(a, alength, b, blength, bshift, acc_new, m)
             let o = unit_add_sub_reference(a, alength, b, blength, bshift, acc_old, m)
             if n != o || acc_new != acc_old {
-              fail("unit add/sub differs: alength \\{alength} blength \\{blength} bshift \\{bshift} m \\{m}")
+              fail("unit add/sub differs: alength \{alength} blength \{blength} bshift \{bshift} m \{m}")
             }
             checked += 1
           }

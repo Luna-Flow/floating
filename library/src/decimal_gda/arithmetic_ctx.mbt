@@ -932,6 +932,7 @@ fn Decimal::decimal_fma_ctx_impl(
   multiplier : Decimal,
   addend : Decimal,
   ctx : DecimalContext,
+  precheck~ : Bool = true,
 ) -> (Decimal, DecimalFlags) {
   let precision = finite_precision_for_default(ctx)
   if !ctx.extended {
@@ -1021,7 +1022,8 @@ fn Decimal::decimal_fma_ctx_impl(
       // the overflow test below, decided before the product is formed from the
       // least adjusted exponent the product can have (`d1 + d2 - 2` above the
       // sum of the exponents): the test is monotone in the adjusted exponent
-      if addend.class == FpClass::Finite &&
+      if precheck &&
+        addend.class == FpClass::Finite &&
         !self.coefficient.is_zero() &&
         !multiplier.coefficient.is_zero() &&
         !addend.coefficient.is_zero() {
