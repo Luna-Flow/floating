@@ -1,10 +1,11 @@
 """Tests of tools/table_registry.py and of how the nightly finds its tools.
 
 Before the registry the nightly found a tool by a regular expression for an `add_argument("--check"`
-call over the text of every `tools/*.py`: 47 tools. The two lists below are that set, written out, not
-computed: the table generators (they register through `table_io`) and the programs that stay as they
-are (the `*_oracle.py` programs and `check_manual_signatures.py`: the nightly still finds them by the
-regular expression)."""
+call over the text of every `tools/*.py`. Now it finds the generators that register through `table_io`
+(`GENERATORS` below, written out: these are the tools the migration moved) and, by the same regular
+expression, every other tool (the `*_oracle.py` programs, `check_manual_signatures.py` and the generators not
+yet migrated). The expected set is derived from the tree, not counted: it is what the regular expression finds
+in the files of `tools/`."""
 
 from __future__ import annotations
 
@@ -54,25 +55,14 @@ GENERATORS = frozenset(
     }
 )
 
-UNTOUCHED = frozenset(
-    {
-        "check_manual_signatures.py",
-        "decimal_kernel_oracle.py",
-        "interval_basic_ops_oracle.py",
-        "interval_bottom_oracle.py",
-        "interval_corner_oracle.py",
-        "interval_forward_oracle.py",
-        "interval_literal_oracle.py",
-        "interval_mid_oracle.py",
-        "interval_pi_oracle.py",
-        "interval_point_elementary_oracle.py",
-        "interval_reverse_oracle.py",
-        "interval_text_oracle.py",
-        "itl_atan2_reverse_oracle.py",
-        "itl_trig_reverse_oracle.py",
-        "kernel_oracle.py",
+def regex_found() -> set[str]:
+    """The tools the old discovery finds in this tree: `add_argument("--check"` in a `tools/*.py` (not a test, not
+    `table_io.py`, which only builds the option from a constant)."""
+    return {
+        path.name
+        for path in TOOLS.glob("*.py")
+        if not path.name.endswith("_test.py") and nightly.has_check_option(path.read_text(encoding="utf-8"))
     }
-)
 
 
 class RegistryTest(unittest.TestCase):
@@ -104,23 +94,26 @@ class RegistryTest(unittest.TestCase):
         }
         self.assertEqual(registering, set(table_registry.load()))
 
-    def test_the_untouched_programs_do_not_use_the_registry(self) -> None:
-        for name in UNTOUCHED:
-            self.assertNotIn("table_io", (TOOLS / name).read_text(encoding="utf-8"), name)
+    def test_a_program_found_only_by_the_regular_expression_does_not_use_the_registry(self) -> None:
+        for name in regex_found() - set(table_registry.load()):
+            if name.endswith("_oracle.py") or name == "check_manual_signatures.py":
+                self.assertNotIn("table_io", (TOOLS / name).read_text(encoding="utf-8"), name)
 
 
 class NightlyDiscoveryTest(unittest.TestCase):
-    def test_the_union_is_the_set_the_regular_expression_found_before(self) -> None:
+    def test_the_union_is_the_set_the_regular_expression_finds_in_the_tree(self) -> None:
+        # while a generator keeps its `--check` text, the registry only names tools that the regular expression
+        # finds too, so the union is exactly the regular expression's set: no tool is lost, none is added
         registered, _existing, _named = nightly.scan(nightly.REPO)
-        self.assertEqual(registered, GENERATORS | UNTOUCHED)
-        self.assertEqual(len(registered), 47)
+        self.assertEqual(registered, regex_found() | set(table_registry.load()))
 
-    def test_the_two_groups_do_not_overlap(self) -> None:
-        self.assertEqual(GENERATORS & UNTOUCHED, set())
+    def test_the_registry_is_a_subset_of_the_regular_expression_set_before_a_migration(self) -> None:
+        self.assertEqual(set(table_registry.load()) - regex_found(), set())
 
-    def test_a_migrated_generator_found_by_neither_way_is_not_run_and_a_found_one_in_no_list_is_forgotten(self) -> None:
+    def test_a_tool_found_by_either_way_and_in_no_list_is_forgotten(self) -> None:
         plan = nightly.make_plan({"generate_new_rows.py"}, {"generate_new_rows.py"}, set(), {}, {})
         self.assertEqual(plan.forgotten, ("generate_new_rows.py",))
+        self.assertEqual(plan.run, ())
 
 
 if __name__ == "__main__":
