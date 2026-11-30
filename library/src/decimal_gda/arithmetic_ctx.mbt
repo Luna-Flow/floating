@@ -1113,11 +1113,9 @@ fn decimal_sqrt_exact_result(
 /// when subnormal), the root is exact iff the remainder is 0, and the exact root
 /// is above `r + 1/2` iff `rem > r` (GDA 1.70, square-root: half-even; no tie
 /// can occur because `(r + 1/2)^2` is not an integer). For `s < 0` the root of `c`
-/// (times 10 when `q` is odd) is divided by `10^k`; a remainder 0 with a
-/// nonzero quotient remainder is a square whose root has digits below the grid;
+/// (times 10 when `q` is odd) is divided by `10^k`; a root remainder 0 with a
+/// nonzero discarded part is a square whose root has digits below the grid;
 /// its digits are dropped by the normalization, which raises `Inexact` and `Rounded`.
-
-///|
 fn decimal_sqrt_general(
   operand : Decimal,
   ctx : DecimalContext,
