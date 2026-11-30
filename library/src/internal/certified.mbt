@@ -4,6 +4,7 @@ pub struct CertifiedRefinementBudget {
   refinements_ : Int32
   limit_ : Int32?
   cap_ : Int32
+  bound_ : Int32
 }
 
 ///|
@@ -57,16 +58,56 @@ pub fn certified_unbounded_work_cap(initial_precision : Int32) -> Int32 {
 }
 
 ///|
+/// The largest working precision the loops of Int32 working precisions use.
+pub const CERTIFIED_WORK_BOUND : Int32 = 2147483647
+
+///|
+/// The ONE growth rule of the working precision of a refinement loop: the next
+/// working precision is `work + max(32, work / 2)`, computed in Int64, and is
+/// `None` when it would pass `bound` (the largest working precision the caller
+/// can represent; `CERTIFIED_WORK_BOUND` for an Int32 loop). A loop must stop
+/// there: it never wraps and never attempts the same precision twice.
+pub fn certified_next_work(
+  work : Int32,
+  bound~ : Int32 = CERTIFIED_WORK_BOUND,
+) -> Int32? {
+  let wide = work.to_int64()
+  let next = wide + Int64::max(32L, wide / 2L)
+  if next > bound.to_int64() {
+    None
+  } else {
+    Some(next.to_int())
+  }
+}
+
+///|
+/// The step of a hand-written loop: `certified_next_work`, and `work` itself
+/// when there is no next precision (the loop then stops, because
+/// `certified_refinement_continues` tests the same rule).
+pub fn certified_step_work(
+  work : Int32,
+  bound~ : Int32 = CERTIFIED_WORK_BOUND,
+) -> Int32 {
+  match certified_next_work(work, bound~) {
+    Some(next) => next
+    None => work
+  }
+}
+
+///|
 /// Whether a hand-written refinement loop may run another step. `limit` is the
 /// refinement limit of the context: `Some(n)` allows `n` steps (at least one);
 /// `None` has no count limit and stops at `certified_unbounded_work_cap` of the
-/// context precision.
+/// context precision. Both modes also stop when the next working precision
+/// (`certified_next_work`) would pass `bound`.
 pub fn certified_refinement_continues(
   limit : Int32?,
   attempt : Int32,
   work : Int32,
   precision : Int32,
+  bound~ : Int32 = CERTIFIED_WORK_BOUND,
 ) -> Bool {
+  guard certified_next_work(work, bound~) is Some(_) else { return false }
   match limit {
     Some(count) => attempt < Int32::max(1, count)
     None => work <= certified_unbounded_work_cap(precision)
@@ -77,6 +118,7 @@ pub fn certified_refinement_continues(
 pub fn CertifiedRefinementBudget::new(
   initial_precision : Int32,
   limit~ : Int32? = Some(12),
+  bound~ : Int32 = CERTIFIED_WORK_BOUND,
 ) -> CertifiedRefinementBudget {
   let work = Int32::max(1, initial_precision)
   {
@@ -87,6 +129,7 @@ pub fn CertifiedRefinementBudget::new(
       None => None
     },
     cap_: certified_unbounded_work_cap(work),
+    bound_: bound,
   }
 }
 
@@ -94,6 +137,9 @@ pub fn CertifiedRefinementBudget::new(
 pub fn CertifiedRefinementBudget::available(
   self : CertifiedRefinementBudget,
 ) -> Bool {
+  guard certified_next_work(self.work_precision, bound=self.bound_) is Some(_) else {
+    return false
+  }
   match self.limit_ {
     Some(count) => self.refinements_ < count
     None => self.work_precision <= self.cap_
@@ -118,12 +164,14 @@ pub fn CertifiedRefinementBudget::refinements(
 pub fn CertifiedRefinementBudget::next(
   self : CertifiedRefinementBudget,
 ) -> CertifiedRefinementBudget {
+  // With no next precision under the bound the work stays at its last
+  // representable value (`available` is then false); the step is counted.
   {
-    work_precision: self.work_precision +
-    Int32::max(32, self.work_precision / 2),
+    work_precision: certified_step_work(self.work_precision, bound=self.bound_),
     refinements_: self.refinements_ + 1,
     limit_: self.limit_,
     cap_: self.cap_,
+    bound_: self.bound_,
   }
 }
 

@@ -663,7 +663,10 @@ pub fn GdaContext::with_refinement_limit(Self, Int32?) -> Self
 `exp`, `ln`, `log10` and `power` refine an enclosure of the result at most `Some(12)` times by
 default. A rare argument close to a rounding boundary may need more: `with_refinement_limit(Some(24))`
 allows 24 steps, and `None` removes the count, so that the working precision stops at a resource
-bound. A limit below 1 is one step.
+bound. A limit below 1 is one step. In either mode the loop also stops when
+the next working precision would pass the largest `Int32` (2,147,483,647 digits):
+`Some(n)` then allows fewer than `n` steps, the failure reports the last
+representable working precision, and no precision is attempted twice.
 
 When the limit is reached, the plain functions return a NaN with `invalid_operation`, and
 [`try_exp`, `try_ln`, `try_log10`, `try_power`](#try_exp-try_ln-try_log10-try_power) return `Err`.

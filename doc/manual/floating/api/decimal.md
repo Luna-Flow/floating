@@ -650,7 +650,11 @@ does not decide a result within the limit, `try_*_ctx` returns the
 `CertificationFailure` error with the refinement count; the plain and `*_ctx`
 forms return NaN with `not_computed`. With `None`, evaluation stops when
 the working precision exceeds the larger of 8,000,000 bits and 256 times the
-initial working precision. The default changes no result. This field takes
+initial working precision. In either mode the evaluation also stops when the
+next working precision would pass the largest `Int32` (2,147,483,647 digits):
+`Some(n)` then allows fewer than `n` evaluations, the failure reports the last
+representable working precision, and no precision is attempted twice. The
+default changes no result. This field takes
 part in `==`, so contexts that differ only in this limit are unequal.
 
 ```moonbit

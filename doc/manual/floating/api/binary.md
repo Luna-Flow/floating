@@ -843,7 +843,12 @@ refinement count, and the plain and `*_ctx` forms return a quiet
 NaN with `not_computed`. With `None` the loop still stops when the working
 precision passes a cap, the larger of 8,000,000 bits and 256 times the first
 working precision, at most 1,000,000,000 bits, and the trigonometric work limit of 8,000,000 bits still
-refuses an argument that would need more. The default changes no result.
+refuses an argument that would need more. In either mode the loop also stops
+when the next working precision would pass the largest `Int32` (2,147,483,647
+bits): `Some(n)` then allows fewer than `n` steps, the failure reports the last
+representable working precision, and no precision is attempted twice. Only a limit
+or a start precision of hundreds of millions of bits reaches this. The default
+changes no result.
 The field takes part in `==`: two contexts that differ only in the limit are
 different.
 

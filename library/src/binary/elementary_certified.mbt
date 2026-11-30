@@ -1550,7 +1550,7 @@ pub fn Binary::try_exp_ctx(
               ),
             )
         }
-        work += Int32::max(32, work / 2)
+        work = @internal.certified_step_work(work)
         attempt += 1
       }
       Err(binary_refinement_failure_state("exp", context, work, attempt))
@@ -1607,7 +1607,7 @@ fn binary_directed_pair_from_bounds(
       }
       return Some((low, high))
     }
-    work += Int32::max(32, work / 2)
+    work = @internal.certified_step_work(work)
     attempt += 1
   }
   None
@@ -2082,7 +2082,7 @@ pub fn Binary::try_exp10_ctx(
               binary_range_failure_state("exp10", context, work, attempt),
             )
         }
-        work += Int32::max(32, work / 2)
+        work = @internal.certified_step_work(work)
         attempt += 1
       }
       Err(binary_refinement_failure_state("exp10", context, work, attempt))
@@ -2184,7 +2184,7 @@ pub fn Binary::try_log10_ctx(
               binary_range_failure_state("log10", context, work, attempt),
             )
         }
-        work += Int32::max(32, work / 2)
+        work = @internal.certified_step_work(work)
         attempt += 1
       }
       Err(binary_refinement_failure_state("log10", context, work, attempt))
@@ -2252,7 +2252,7 @@ pub fn Binary::try_ln_ctx(
               ),
             )
         }
-        work += Int32::max(32, work / 2)
+        work = @internal.certified_step_work(work)
         attempt += 1
       }
       Err(binary_refinement_failure_state("ln", context, work, attempt))
@@ -2683,7 +2683,7 @@ fn binary_rootn_certified_loop(
       None =>
         return Err(binary_range_failure_state("rootn", context, work, attempt))
     }
-    work += Int32::max(32, work / 2)
+    work = @internal.certified_step_work(work)
     attempt += 1
   }
   Err(binary_refinement_failure_state("rootn", context, work, attempt))
@@ -3234,7 +3234,7 @@ pub fn Binary::try_pow_ctx(
       None =>
         return Err(binary_range_failure_state("pow", context, work, attempt))
     }
-    work += Int32::max(32, work / 2)
+    work = @internal.certified_step_work(work)
     attempt += 1
   }
   Err(binary_refinement_failure_state("pow", context, work, attempt))
@@ -3561,7 +3561,7 @@ fn Binary::try_hyperbolic_ctx(
               ),
             )
         }
-        work += Int32::max(32, work / 2)
+        work = @internal.certified_step_work(work)
         attempt += 1
       }
       Err(
@@ -3905,7 +3905,7 @@ fn Binary::try_inverse_hyperbolic_ctx(
               ),
             )
         }
-        work += Int32::max(32, work / 2)
+        work = @internal.certified_step_work(work)
         attempt += 1
       }
       Err(
@@ -4464,7 +4464,7 @@ pub fn Binary::try_atan_ctx(
               binary_range_failure_state("atan", context, work, attempt),
             )
         }
-        work += Int32::max(32, work / 2)
+        work = @internal.certified_step_work(work)
         attempt += 1
       }
       Err(binary_refinement_failure_state("atan", context, work, attempt))
@@ -4495,7 +4495,7 @@ pub fn Binary::try_atan_ctx(
               binary_range_failure_state("atan", context, work, attempt),
             )
         }
-        work += Int32::max(32, work / 2)
+        work = @internal.certified_step_work(work)
         attempt += 1
       }
       Err(binary_refinement_failure_state("atan", context, work, attempt))
@@ -4655,7 +4655,7 @@ pub fn Binary::try_asin_ctx(
                 binary_range_failure_state("asin", context, work, attempt),
               )
           }
-          work += Int32::max(32, work / 2)
+          work = @internal.certified_step_work(work)
           attempt += 1
         }
         return Err(
@@ -4696,7 +4696,7 @@ pub fn Binary::try_asin_ctx(
               binary_range_failure_state("asin", context, work, attempt),
             )
         }
-        work += Int32::max(32, work / 2)
+        work = @internal.certified_step_work(work)
         attempt += 1
       }
       Err(binary_refinement_failure_state("asin", context, work, attempt))
@@ -4776,7 +4776,7 @@ pub fn Binary::try_acos_ctx(
               binary_range_failure_state("acos", context, work, attempt),
             )
         }
-        work += Int32::max(32, work / 2)
+        work = @internal.certified_step_work(work)
         attempt += 1
       }
       return Err(
@@ -4815,7 +4815,7 @@ pub fn Binary::try_acos_ctx(
       _ =>
         return Err(binary_range_failure_state("acos", context, work, attempt))
     }
-    work += Int32::max(32, work / 2)
+    work = @internal.certified_step_work(work)
     attempt += 1
   }
   Err(binary_refinement_failure_state("acos", context, work, attempt))
@@ -5025,7 +5025,7 @@ pub fn Binary::try_atan2_ctx(
               binary_range_failure_state("atan2", context, work, attempt),
             )
         }
-        work += Int32::max(32, work / 2)
+        work = @internal.certified_step_work(work)
         attempt += 1
       }
       return Err(
@@ -5099,7 +5099,7 @@ pub fn Binary::try_atan2_ctx(
       None =>
         return Err(binary_range_failure_state("atan2", context, work, attempt))
     }
-    work += Int32::max(32, work / 2)
+    work = @internal.certified_step_work(work)
     attempt += 1
   }
   Err(binary_refinement_failure_state("atan2", context, work, attempt))
