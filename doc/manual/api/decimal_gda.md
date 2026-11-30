@@ -1149,8 +1149,8 @@ overflows or underflows. A negative base with a non-integer exponent is invalid
 | the adjusted exponent of a nonzero operand is at most 999,999 and at least $-1\,999\,997$ | `exp`, `ln`, `log10` (`power` gives `InvalidOperation` there, as [`power`](#power) states) |
 
 This is an implementation limit. The operation text of GDA 1.70 states no such bound, and the
-limit is permitted by its Invalid context condition, which applies when the precision "exceeds the
-capability of the underlying concrete representation" (GDA 1.70, page 52 (Exceptional conditions)).
+limit is permitted by its Invalid context condition, which applies when the precision is larger
+than the underlying concrete representation can handle (GDA 1.70, page 52 (Exceptional conditions)).
 The value 999,999 is the `DEC_MAX_MATH` of decNumber. The [design
 page](../design/decimal_gda.md#correctly-rounded-exp-ln-log10-and-non-integer-power) gives the
 reason.
