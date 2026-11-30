@@ -11,7 +11,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import semantic_mutation as sm
 
@@ -234,22 +234,81 @@ class ResultTest(unittest.TestCase):
 
     def test_a_selector_that_runs_nothing_on_the_baseline_is_inconclusive_not_infrastructure(self) -> None:
         passed = sm.MoonResult("pass", 1, 1, 0)
-        self.assertEqual(sm.cell_status(passed, False, "assertion", True, baseline_empty=True), "INCONCLUSIVE")
+        self.assertEqual(sm.cell_status(passed, "assertion", sm.MoonResult("none")), "INCONCLUSIVE")
 
     def test_the_cell_of_a_run(self) -> None:
+        base = sm.MoonResult("pass", 3, 3, 0)
         passed, failed = sm.MoonResult("pass", 3, 3, 0), sm.MoonResult("fail", 3, 2, 1, (("f", "n"),))
-        self.assertEqual(sm.cell_status(None, False, "assertion"), "NOT_EXECUTED")
-        self.assertEqual(sm.cell_status(passed, False, "assertion"), "SURVIVED")
-        self.assertEqual(sm.cell_status(failed, False, "assertion"), "KILLED")
-        self.assertEqual(sm.cell_status(sm.MoonResult("build"), False, "assertion"), "BUILD_FAILURE")
-        self.assertEqual(sm.cell_status(sm.MoonResult("none"), False, "assertion"), "INCONCLUSIVE")
-        self.assertEqual(sm.cell_status(sm.MoonResult("unknown"), False, "assertion"), "INFRASTRUCTURE_FAILURE")
-        self.assertEqual(sm.cell_status(failed, False, "assertion", baseline_ok=False), "INFRASTRUCTURE_FAILURE")
+        self.assertEqual(sm.cell_status(None, "assertion"), "NOT_EXECUTED")
+        self.assertEqual(sm.cell_status(passed, "assertion", base), "SURVIVED")
+        self.assertEqual(sm.cell_status(failed, "assertion", base), "KILLED")
+        self.assertEqual(sm.cell_status(sm.MoonResult("build"), "assertion", base), "BUILD_FAILURE")
+        self.assertEqual(sm.cell_status(sm.MoonResult("none"), "assertion", base), "INCONCLUSIVE")
+        for kind in ("unknown", "abnormal", "inconsistent"):
+            self.assertEqual(sm.cell_status(sm.MoonResult(kind), "assertion", base), "INFRASTRUCTURE_FAILURE", kind)
+        self.assertEqual(sm.cell_status(failed, "assertion", sm.MoonResult("fail", 3, 2, 1)), "INFRASTRUCTURE_FAILURE")
 
-    def test_a_timeout_is_a_kill_only_for_a_termination_mutant(self) -> None:
-        empty = sm.MoonResult("unknown")
-        self.assertEqual(sm.cell_status(empty, True, "assertion"), "TIMEOUT")
-        self.assertEqual(sm.cell_status(empty, True, "termination"), "KILLED")
+    def test_fewer_tests_than_the_baseline_is_never_a_survivor(self) -> None:
+        base = sm.MoonResult("pass", 7, 7, 0)
+        self.assertEqual(sm.cell_status(sm.MoonResult("pass", 6, 6, 0), "assertion", base), "INCONCLUSIVE")
+        self.assertEqual(sm.cell_status(sm.MoonResult("pass", 7, 7, 0), "assertion", base), "SURVIVED")
+        self.assertEqual(sm.cell_status(sm.MoonResult("pass", 8, 8, 0), "assertion", base), "SURVIVED")
+
+    def test_a_timeout_is_a_kill_only_for_a_termination_mutant_with_confirmed_evidence(self) -> None:
+        late = sm.MoonResult("timeout", timed_out=True)
+        base = sm.MoonResult("pass", 1, 1, 0)
+        self.assertEqual(sm.cell_status(late, "assertion", base, True), "TIMEOUT")
+        self.assertEqual(sm.cell_status(late, "termination", base, False), "TIMEOUT")
+        self.assertEqual(sm.cell_status(late, "termination", base, True), "KILLED")
+
+    def test_termination_evidence_needs_two_timeouts_a_fast_baseline_and_an_idle_machine(self) -> None:
+        late = sm.MoonResult("timeout", timed_out=True)
+        ok = sm.MoonResult("pass", 1, 1, 0)
+        self.assertTrue(sm.termination_confirmed(late, late, 2.0, 60.0, 1.0, 8))
+        self.assertFalse(sm.termination_confirmed(late, None, 2.0, 60.0, 1.0, 8))  # one timeout
+        self.assertFalse(sm.termination_confirmed(late, ok, 2.0, 60.0, 1.0, 8))  # the rerun finished
+        self.assertFalse(sm.termination_confirmed(ok, late, 2.0, 60.0, 1.0, 8))
+        self.assertFalse(sm.termination_confirmed(late, late, 30.0, 60.0, 1.0, 8))  # the baseline is slow itself
+        self.assertFalse(sm.termination_confirmed(late, late, 0.0, 60.0, 1.0, 8))  # no baseline time
+        self.assertFalse(sm.termination_confirmed(late, late, 2.0, 60.0, 16.0, 8))  # oversubscribed
+        self.assertTrue(sm.termination_confirmed(late, late, 2.0, 60.0, 15.9, 8))
+
+    def test_the_exit_status_and_the_statistics_must_agree(self) -> None:
+        def run(code: int | None, out: str, sig: int | None = None, err: str = "") -> sm.MoonResult:
+            return sm.classify_run(sm.ProcessResult(code, sig, False, 1.5, out, err))
+
+        passing = "Total tests: 3, passed: 3, failed: 0."
+        failing = '[x] test a/b.mbt:1 ("t") failed: no\nTotal tests: 3, passed: 2, failed: 1.'
+        self.assertEqual(run(0, passing).kind, "pass")
+        self.assertEqual(run(7, passing).kind, "abnormal")  # a pass count but a bad exit
+        self.assertEqual(run(None, passing, sig=11).kind, "abnormal")
+        self.assertEqual(run(0, "Total tests: 3, passed: 2, failed: 0.").kind, "inconsistent")
+        self.assertEqual(run(1, failing).kind, "fail")
+        self.assertEqual(run(0, failing).kind, "inconsistent")  # failures but exit 0
+        self.assertEqual(run(1, "Total tests: 3, passed: 1, failed: 1.").kind, "inconsistent")
+        self.assertEqual(run(0, "Total tests: 0, passed: 0, failed: 0.").kind, "none")
+        self.assertEqual(run(2, "Total tests: 0, passed: 0, failed: 0.").kind, "abnormal")
+        self.assertEqual(run(1, BUILD_OUTPUT).kind, "build")
+        self.assertEqual(run(0, BUILD_OUTPUT).kind, "inconsistent")
+        self.assertEqual(run(3, "slot.sh: no bench grant").kind, "unknown")  # a scheduler failure
+        self.assertEqual(run(None, "", sig=9).kind, "abnormal")
+        self.assertEqual(run(0, "").kind, "unknown")
+        r = run(0, passing)
+        self.assertEqual((r.exit_status, r.term_signal, r.timed_out, r.seconds), (0, None, False, 1.5))
+
+    def test_a_crash_with_a_bad_exit_is_a_failing_test_but_with_exit_0_it_is_not(self) -> None:
+        crash = 'The test executable exited with signal: 6 (SIGABRT)\n    Active test at executable exit:\n      - /x/library/src/binary/t_wbtest.mbt:15 "named"\n'
+        self.assertEqual(sm.classify_run(sm.ProcessResult(1, None, False, 1.0, crash, "")).kind, "fail")
+        self.assertEqual(sm.classify_run(sm.ProcessResult(0, None, False, 1.0, crash, "")).kind, "inconsistent")
+
+    def test_a_check_needs_finished_and_exit_0(self) -> None:
+        self.assertEqual(sm.classify_run(sm.ProcessResult(0, None, False, 1.0, "Finished. moon: ran 3 tasks", ""), True).kind, "pass")
+        self.assertEqual(sm.classify_run(sm.ProcessResult(1, None, False, 1.0, "Finished. moon: ran 3 tasks", ""), True).kind, "abnormal")
+        self.assertEqual(sm.classify_run(sm.ProcessResult(0, None, False, 1.0, "", ""), True).kind, "unknown")
+
+    def test_a_timed_out_run_is_a_timeout_whatever_it_printed(self) -> None:
+        r = sm.classify_run(sm.ProcessResult(None, 9, True, 60.0, "Total tests: 3, passed: 3, failed: 0.", ""))
+        self.assertEqual((r.kind, r.timed_out), ("timeout", True))
 
     def test_the_status_of_a_mutant_by_precedence(self) -> None:
         m = mutant()
@@ -426,10 +485,13 @@ class RunMutantTest(unittest.TestCase):
     def tearDown(self) -> None:
         self.dir.cleanup()
 
-    def run_with(self, outcome: sm.MoonResult, timed_out: bool = False, m: sm.Mutant | None = None) -> dict[str, object]:
-        def runner(settings: sm.Settings, column: sm.Column) -> tuple[sm.MoonResult, bool, float]:
+    def run_with(self, outcome: sm.MoonResult, m: sm.Mutant | None = None, again: sm.MoonResult | None = None) -> dict[str, object]:
+        calls = []
+
+        def runner(settings: sm.Settings, column: sm.Column) -> sm.MoonResult:
             self.seen.append(self.source.read_text(encoding="utf-8"))
-            return outcome, timed_out, 0.5
+            calls.append(1)
+            return outcome if len(calls) == 1 or again is None else again
 
         return sm.run_mutant(self.settings, m or mutant(), [sm.parse_column(ZIV)], self.base, lambda _: {"t": "S"}, runner)
 
@@ -460,7 +522,7 @@ class RunMutantTest(unittest.TestCase):
         self.assertEqual(self.run_with(sm.MoonResult("fail", 1, 0, 1))["status"], "INFRASTRUCTURE_FAILURE")
 
     def test_the_file_is_restored_when_the_run_raises(self) -> None:
-        def boom(settings: sm.Settings, column: sm.Column) -> tuple[sm.MoonResult, bool, float]:
+        def boom(settings: sm.Settings, column: sm.Column) -> sm.MoonResult:
             raise KeyboardInterrupt
 
         with self.assertRaises(KeyboardInterrupt):
@@ -472,10 +534,10 @@ class RunMutantTest(unittest.TestCase):
         second = "library/src/binary/b_wbtest.mbt"
         self.base[second] = sm.MoonResult("pass", 1, 1, 0)
         columns = [sm.parse_column(ZIV), sm.parse_column(second)]
-        r = sm.run_mutant(self.settings, mutant(), columns, self.base, lambda _: {}, lambda s, c: (killed, False, 0.1))
+        r = sm.run_mutant(self.settings, mutant(), columns, self.base, lambda _: {}, lambda s, c: killed)
         self.assertEqual(r["cells"], {ZIV: "KILLED", second: "NOT_EXECUTED"})
         self.settings.matrix = True
-        r = sm.run_mutant(self.settings, mutant(), columns, self.base, lambda _: {}, lambda s, c: (killed, False, 0.1))
+        r = sm.run_mutant(self.settings, mutant(), columns, self.base, lambda _: {}, lambda s, c: killed)
         self.assertEqual(r["cells"], {ZIV: "KILLED", second: "KILLED"})
 
     def test_a_mutant_that_runs_out_of_time_leaves_the_rest_not_executed_and_is_unresolved(self) -> None:
@@ -483,10 +545,104 @@ class RunMutantTest(unittest.TestCase):
         r = self.run_with(sm.MoonResult("pass", 1, 1, 0))
         self.assertEqual((r["status"], r["cells"]), ("UNRESOLVED", {ZIV: "NOT_EXECUTED"}))
 
-    def test_a_timeout_of_a_termination_mutant_kills_and_of_another_does_not(self) -> None:
-        empty = sm.MoonResult("unknown")
-        self.assertEqual(self.run_with(empty, True, mutant(kill_kind="termination"))["status"], "KILLED")
-        self.assertEqual(self.run_with(empty, True)["status"], "TIMEOUT")
+    def test_a_timeout_of_a_termination_mutant_needs_a_confirming_rerun_and_a_fast_baseline(self) -> None:
+        late = sm.MoonResult("timeout", timed_out=True, seconds=60.0)
+        self.base = {ZIV: sm.MoonResult("pass", 1, 1, 0, seconds=1.0)}
+        self.settings.test_timeout = 60.0
+        term = mutant(kill_kind="termination")
+        real = os.getloadavg
+        os.getloadavg = lambda: (0.5, 0.5, 0.5)
+        try:
+            self.assertEqual(self.run_with(late, term, late)["status"], "KILLED")  # twice
+            self.assertEqual(self.run_with(late, term, sm.MoonResult("pass", 1, 1, 0))["status"], "TIMEOUT")  # the rerun finished
+            self.assertEqual(self.run_with(late, mutant(), late)["status"], "TIMEOUT")  # not a termination mutant
+            self.base = {ZIV: sm.MoonResult("pass", 1, 1, 0, seconds=30.0)}
+            self.assertEqual(self.run_with(late, term, late)["status"], "TIMEOUT")  # the baseline is itself slow
+        finally:
+            os.getloadavg = real
+
+    def test_the_process_evidence_is_kept_in_the_record(self) -> None:
+        r = self.run_with(sm.MoonResult("pass", 3, 3, 0, exit_status=0, seconds=2.0), m=mutant())
+        self.base = {ZIV: sm.MoonResult("pass", 3, 3, 0)}
+        r = self.run_with(sm.MoonResult("pass", 3, 3, 0, exit_status=5, term_signal=11, seconds=2.0))
+        detail = cast(dict[str, Any], cast(dict[str, Any], r["details"])[ZIV])
+        self.assertEqual((detail["exit_status"], detail["signal"], detail["kind"], detail["baseline_total"]), (5, 11, "pass", 3))
+
+    def test_an_incomplete_run_is_unresolved_not_survived(self) -> None:
+        self.base = {ZIV: sm.MoonResult("pass", 7, 7, 0)}
+        self.assertEqual(self.run_with(sm.MoonResult("pass", 6, 6, 0))["status"], "UNRESOLVED")
+
+
+def done(mid: str, status: str, killers: list[str] | None = None, cells: dict[str, str] | None = None) -> dict[str, object]:
+    return result(mid, status, killers if killers is not None else (["t::a"] if status == "KILLED" else []), cells=cells or {})
+
+
+class AcceptanceTest(unittest.TestCase):
+    ACCEPTED = [sm.Accepted("binary-S", "arg", "o", "w", "d")]
+
+    def test_killed_equivalent_and_accepted_survivors_are_acceptable(self) -> None:
+        rs = [done("binary-K", "KILLED"), done("binary-E", "PROVEN_EQUIVALENT"), done("binary-S", "SURVIVED")]
+        self.assertEqual(sm.acceptance(rs, ["binary-K", "binary-E", "binary-S"], self.ACCEPTED), [])
+
+    def test_no_other_status_is_acceptable(self) -> None:
+        for status in ("INVALID", "BUILD_FAILURE", "TIMEOUT", "INFRASTRUCTURE_FAILURE", "UNRESOLVED"):
+            self.assertEqual(sm.acceptance([done("binary-X", status)], ["binary-X"]), [f"binary-X: {status}"], status)
+        self.assertEqual(sm.acceptance([done("binary-U", "SURVIVED")], ["binary-U"], self.ACCEPTED), ["binary-U: unaccepted survivor"])
+
+    def test_an_empty_selection_and_a_missing_result_are_not_success(self) -> None:
+        self.assertEqual(sm.acceptance([], []), ["empty selection: nothing was audited"])
+        self.assertEqual(sm.acceptance([done("binary-K", "KILLED")], ["binary-K", "binary-M"]), ["binary-M: not executed (incomplete execution)"])
+
+    def test_a_kill_needs_a_failing_test_and_no_column_may_be_a_selector_or_infrastructure_problem(self) -> None:
+        self.assertEqual(sm.acceptance([done("binary-K", "KILLED", [])], ["binary-K"]), ["binary-K: KILLED without a failing test"])
+        for cell in ("INCONCLUSIVE", "INFRASTRUCTURE_FAILURE", "BUILD_FAILURE"):
+            got = sm.acceptance([done("binary-K", "KILLED", cells={"c": "KILLED", "z": cell})], ["binary-K"])
+            self.assertEqual(got, [f"binary-K: column z is {cell}"], cell)
+        self.assertEqual(sm.acceptance([done("binary-K", "KILLED", cells={"c": "KILLED", "z": "NOT_EXECUTED"})], ["binary-K"]), [])  # stopped at the first kill
+
+    def test_a_blocking_status_is_reported_once_not_again_for_its_cells(self) -> None:
+        self.assertEqual(sm.acceptance([done("binary-B", "BUILD_FAILURE", cells={"c": "BUILD_FAILURE"})], ["binary-B"]), ["binary-B: BUILD_FAILURE"])
+
+    def test_the_verdict_text_says_whether_the_run_gates(self) -> None:
+        self.assertIn("exploratory run reports and does not gate", sm.format_acceptance({"mode": "exploratory", "accepted": False, "reasons": ["x"]}))
+        self.assertIn("NOT ACCEPTED\n- x", sm.format_acceptance({"mode": "strict", "accepted": False, "reasons": ["x"]}))
+        self.assertIn("PASSED", sm.format_acceptance({"mode": "strict", "accepted": True, "reasons": []}))
+
+
+class ExitStatusTest(unittest.TestCase):
+    def main(self, *argv: str) -> int:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return sm.main(list(argv))
+
+    def test_an_empty_selection_did_not_execute_the_audit_strict_or_not(self) -> None:
+        self.assertEqual(self.main("run", "--id", "nosuch-mutant"), sm.EXIT_NOT_EXECUTED)
+        self.assertEqual(self.main("run", "--strict", "--id", "nosuch-mutant"), sm.EXIT_NOT_EXECUTED)
+
+    def test_an_empty_selection_is_a_success_only_when_allowed(self) -> None:
+        self.assertEqual(self.main("run", "--strict", "--allow-empty", "--id", "nosuch-mutant"), sm.EXIT_ACCEPTED)
+
+    def test_a_malformed_registry_did_not_execute_the_audit(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.main("run", "--registry", d, "--id", "x"), sm.EXIT_NOT_EXECUTED)
+
+    def test_only_a_strict_run_with_reasons_is_rejected(self) -> None:
+        self.assertEqual(sm.run_exit_status(True, ["x"]), sm.EXIT_REJECTED)
+        self.assertEqual(sm.run_exit_status(True, []), sm.EXIT_ACCEPTED)
+        self.assertEqual(sm.run_exit_status(False, ["x"]), sm.EXIT_ACCEPTED)  # exploratory: executed, reported, not gated
+        self.assertEqual(sm.run_exit_status(False, []), sm.EXIT_ACCEPTED)
+
+    def test_the_three_exit_statuses_are_distinct(self) -> None:
+        self.assertEqual(len({sm.EXIT_ACCEPTED, sm.EXIT_REJECTED, sm.EXIT_NOT_EXECUTED}), 3)
+        self.assertEqual((sm.EXIT_ACCEPTED, sm.EXIT_REJECTED, sm.EXIT_NOT_EXECUTED), (0, 1, 2))
+
+    def test_a_saved_report_is_judged_strictly(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            report = Path(d) / "r.json"
+            report.write_text(json.dumps({"results": [done("binary-X", "BUILD_FAILURE"), done("binary-K", "KILLED")]}))
+            self.assertEqual(self.main("report", str(report), "--strict"), sm.EXIT_REJECTED)
+            self.assertEqual(self.main("report", str(report)), sm.EXIT_ACCEPTED)
+            report.write_text(json.dumps({"results": [done("binary-K", "KILLED")]}))
+            self.assertEqual(self.main("report", str(report), "--strict"), sm.EXIT_ACCEPTED)
 
 
 class LockTest(unittest.TestCase):
@@ -801,9 +957,27 @@ class RepinTest(QuietCommands):
 
 class ProcessTest(unittest.TestCase):
     def test_a_command_that_runs_too_long_is_killed_by_its_group(self) -> None:
-        output, timed_out, seconds = sm.run_process(["sleep", "30"], Path("/"), 0.3)
-        self.assertEqual((output, timed_out), ("", True))
-        self.assertLess(seconds, 5)
+        r = sm.run_process(["sleep", "30"], Path("/"), 0.3)
+        self.assertEqual((r.stdout, r.timed_out, r.exit_status, r.term_signal), ("", True, None, signal.SIGKILL))
+        self.assertLess(r.seconds, 5)
+
+    def test_the_exit_status_signal_and_both_streams_are_kept(self) -> None:
+        r = sm.run_process(["sh", "-c", "echo out; echo err >&2; exit 7"], Path("/"), 5)
+        self.assertEqual((r.exit_status, r.term_signal, r.timed_out, r.stdout, r.stderr), (7, None, False, "out\n", "err\n"))
+        self.assertEqual(r.output, "out\nerr\n")
+        r = sm.run_process(["sh", "-c", "kill -SEGV $$"], Path("/"), 5)
+        self.assertEqual((r.exit_status, r.term_signal), (None, signal.SIGSEGV))
+
+    def test_a_background_child_of_a_finished_run_is_killed_with_its_group(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            pidfile = Path(d) / "pid"
+            r = sm.run_process(["sh", "-c", f"sleep 20 >/dev/null 2>&1 & echo $! > {pidfile}"], Path("/"), 5)
+            self.assertEqual(r.exit_status, 0)
+            pid = int(pidfile.read_text())
+            with self.assertRaises(ProcessLookupError):
+                for _ in range(50):
+                    os.kill(pid, 0)
+                    time.sleep(0.1)
 
     def test_a_sigterm_during_a_run_stops_the_childs_process_group(self) -> None:
         with tempfile.TemporaryDirectory() as d:
@@ -826,10 +1000,9 @@ class ProcessTest(unittest.TestCase):
                         time.sleep(0.1)
 
     def test_output_of_a_command_that_finishes(self) -> None:
-        output, timed_out, _ = sm.run_process(["echo", "Total tests: 1, passed: 1, failed: 0."], Path("/"), 5)
-        self.assertFalse(timed_out)
-        self.assertEqual(sm.parse_moon_output(output).kind, "pass")
-
+        r = sm.run_process(["echo", "Total tests: 1, passed: 1, failed: 0."], Path("/"), 5)
+        self.assertFalse(r.timed_out)
+        self.assertEqual(sm.classify_run(r).kind, "pass")
 
 class CommittedRegistryTest(unittest.TestCase):
     """Runs in the quick gate (read only). The registry is well formed always; the sites must still
