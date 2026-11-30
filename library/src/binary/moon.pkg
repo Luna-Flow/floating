@@ -35,6 +35,7 @@ options(
     "elementary_fixed_loop_nonjs.mbt": [ "not", "js" ],
     "elementary_fixed_loop_nonjs_wbtest.mbt": [ "not", "js" ],
     "elementary_fixed_series_nonjs_wbtest.mbt": [ "not", "js" ],
+    "elementary_pm1_fast_nonjs_wbtest.mbt": [ "not", "js" ],
     "binary_fast_nonjs.mbt": [ "not", "js" ],
     "binary_fast_coeff_nonjs.mbt": [ "not", "js" ],
     "binary_finish_nonjs.mbt": [ "not", "js" ],

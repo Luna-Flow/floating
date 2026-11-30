@@ -1110,6 +1110,14 @@ fn binary_expm1_bounds(
     }
   }
   guard lower.compare(Binary::zero_raw()) >= 0 else { return None }
+  // an argument that the working precision holds exactly: the fixed-point
+  // series below 1/4, the enclosure of `exp` from there on
+  if binary_expm1_fast_enabled.val && lower.compare(upper) == 0 {
+    match binary_expm1_fast_bounds(lower, work_precision) {
+      Some(bounds) => return Some(bounds)
+      None => ()
+    }
+  }
   let mut reductions = 0
   while upper.compare(eighth) > 0 && reductions < 4096 {
     lower = lower.mul_ctx(half, downward).0

@@ -12,6 +12,111 @@
 // domain [−1, +∞], "x < −1: invalid operation; underflow".
 
 ///|
+/// Switch of the reference run of `elementary_pm1_wbtest.mbt`: false takes the
+/// floating-point series of `binary_expm1_bounds` for every argument (the route of
+/// before the fixed-point and `exp` routes below). True in production; the test is
+/// the only writer.
+let binary_expm1_fast_enabled : Ref[Bool] = Ref(true)
+
+///|
+/// Enclosure of `expm1(value)` for `0 < value < 1/4` that the working precision
+/// holds exactly, by the fixed-point series of `exp` without its first term:
+/// with `value = N / 2^s`, `N` of `m` bits, the value is above `2^(m - 1 - s)` and
+/// the sum `S` of `fixed_exp_series` at `F` fractional bits has
+/// `S <= 2^F exp(value) <= S + t_n + 3 n + 4` (the contract of `fixed_exp_series`
+/// and the slack of `binary_exp_small_fixed_bounds`, the same series), so
+/// `S - 2^F` and `S + t_n + 3 n + 4 - 2^F` bound `2^F expm1(value)`. The leading
+/// zeros `k = s - m` of the value would cost `k` bits of relative accuracy in a
+/// fixed-point enclosure: `F = work + 16 + k` (for `2 k < work`, else `None`) keeps the relative width at the
+/// `2^-(work + 16)` of the series (times `3 n + 4 + t_n`), where the floating-point
+/// series gives `2^-work` times a small factor.
+fn binary_expm1_small_fixed_bounds(
+  value : Binary,
+  work_precision : Int32,
+) -> (Binary, Binary)? {
+  // `value < 1/4` with an odd coefficient `N` of `m` bits and `value = N / 2^shift`:
+  // `shift >= 3` and `N < 2^(shift - 2)`, the conditions of `fixed_exp_series`'
+  // contract (`y < 1`); the leading zeros are `shift - m`, minus the top bit `top`
+  // of the value
+  let zeros = -binary_top_bound(value).to_int()
+  // below 2^-(work / 2) the series has two terms and the floating-point series is
+  // the cheaper (the fixed-point one would carry `zeros` extra bits for them):
+  // measured at 2048 and 8192 bits, the class `hard` (zeros about work) is 1.4 times
+  // slower than the floating-point series, the class `tiny` (zeros about work / 2)
+  // 0.54 of it
+  guard 2 * zeros < work_precision else { return None }
+  let shift = -value.exponent2()
+  let magnitude = value.coefficient_()
+  let fractional = work_precision + binary_exp_fixed_guard_bits + zeros
+  guard fixed_exp_series(magnitude, shift, fractional, 10000)
+    is Some((sum, term, index)) else {
+    return None
+  }
+  let unit = Coeff::one().shift_left(fractional)
+  let slack = Coeff::from_uint64((3 * index + 4).to_uint64())
+  Some(
+    (
+      Binary::make_coeff(
+        sum.sub_checked(unit).unwrap(),
+        -fractional,
+        work_precision,
+        mode=BinaryRoundingMode::RoundTowardNegative,
+      ),
+      Binary::make_coeff(
+        sum.add(term).add(slack).sub_checked(unit).unwrap(),
+        -fractional,
+        work_precision,
+        mode=BinaryRoundingMode::RoundTowardPositive,
+      ),
+    ),
+  )
+}
+
+///|
+/// `binary_expm1_bounds` of a positive `value` that the working precision holds
+/// exactly: below 1/4 the fixed-point series; from 1/4 on `exp(value) - 1` from
+/// the enclosure of `exp` at `work + 8` bits (the table, burst and fixed routes of
+/// `binary_exp_bounds`), the difference rounded outward at `work` bits: `exp(value)`
+/// is at least 1.28 there, so the subtraction loses at most two bits of the `work + 8`.
+fn binary_expm1_fast_bounds(
+  value : Binary,
+  work_precision : Int32,
+) -> (Binary, Binary)? {
+  if value.is_zero() ||
+    value.is_sign_minus() ||
+    value.classify() != FpClass::Finite {
+    return None
+  }
+  // the top bit of `value` is below 2^-2: `value < 1/4`
+  if binary_top_bound(value) <= -2L {
+    return binary_expm1_small_fixed_bounds(value, work_precision)
+  }
+  guard binary_exp_bounds(value, work_precision + 8)
+    is Some((exp_lower, exp_upper)) else {
+    return None
+  }
+  let one = Binary::one_raw(precision=work_precision + 8)
+  Some(
+    (
+      exp_lower.sub_ctx(
+        one,
+        binary_working_context(
+          work_precision,
+          rounding=BinaryRoundingMode::RoundTowardNegative,
+        ),
+      ).0,
+      exp_upper.sub_ctx(
+        one,
+        binary_working_context(
+          work_precision,
+          rounding=BinaryRoundingMode::RoundTowardPositive,
+        ),
+      ).0,
+    ),
+  )
+}
+
+///|
 fn binary_exp_base_minus_one_bounds(
   value : Binary,
   ln_base_bounds : (Int32) -> (Binary, Binary)?,
