@@ -56,7 +56,7 @@ state:
 
 The separation prevents lossy conversions such as treating a GDA trap as an
 IEEE flag, an IEEE infinity as a generic error, or Empty, Entire and NaI as
-interchangeable interval failures. [Numeric semantics](numeric_semantics.md)
+interchangeable interval failures. [Numeric semantics](./numeric_semantics.md)
 defines each of these states.
 
 ## Numeric core pipeline
@@ -302,4 +302,4 @@ Extending a conformance surface needs coordinated changes to the parser,
 executor, support classification, CLI schema, corpus manifest, tests,
 generated interfaces and documentation. Parsing a new operation is not support
 until strict execution has a defined comparison and reproducible evidence; see
-[verification](verification.md).
+[verification](./verification.md).

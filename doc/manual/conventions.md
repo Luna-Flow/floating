@@ -39,8 +39,9 @@ The guides are fixed by `tools/doc_quality.py`: `index.md` (overview and
 package map), `getting_started.md` (package choice and first steps),
 `numeric_semantics.md` (shared numerical vocabulary), `architecture.md`
 (layers and responsibilities), `verification.md` (gates and conformance
-scope), `performance_audit.md` (audit of the historical performance baseline)
-and this page. Do not add or rename guides without updating that list.
+scope), `performance_audit.md` (audit of the historical performance baseline),
+this page, and `tools/index.md` for the tools section. Do not add or rename guides
+without updating that list.
 
 ## The tools section
 
@@ -164,7 +165,7 @@ changes the interface.
 
 - Use `precision`, `rounding`, `classify`, `signum`, `normalized`, `exponent`,
   `context` and `flags` as defined in
-  [numeric semantics](numeric_semantics.md).
+  [numeric semantics](./numeric_semantics.md).
 - Separate the stored representation, the exact value, the rounded result,
   status flags, checked errors and interval enclosures.
 - State when parsing preserves the exponent and when normalization changes the

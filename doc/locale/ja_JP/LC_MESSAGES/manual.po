@@ -6677,7 +6677,7 @@ msgid "The portable literals of 12.11 are accepted, with the case ignored and no
 msgstr "12.11 の可搬なリテラルを受け付けます。大文字小文字は区別せず、文法が許す括弧内の空白とタブ以外の空白は認めません。"
 
 #: manual/api/interval.md:277
-#: manual/conventions.md:186
+#: manual/conventions.md:187
 #: manual/tools/api/doc_examples.md:38
 msgid "Examples"
 msgstr "例"
@@ -8058,8 +8058,8 @@ msgid "enclosure, decoration or NaI, optional `IntervalFlags`"
 msgstr "包含区間、装飾（decoration）または NaI、オプションの `IntervalFlags`"
 
 #: manual/architecture.md:57
-msgid "The separation prevents lossy conversions such as treating a GDA trap as an IEEE flag, an IEEE infinity as a generic error, or Empty, Entire and NaI as interchangeable interval failures. [Numeric semantics](numeric_semantics.md) defines each of these states."
-msgstr "この分離により、GDA のトラップを IEEE のフラグとして扱う、IEEE の無限大を汎用エラーとして扱う、あるいは Empty、Entire、NaI を互換な区間の失敗として扱うといった、情報を失う変換を防ぎます。これらの各状態は[数値意味論](numeric_semantics.md)で定義されています。"
+msgid "The separation prevents lossy conversions such as treating a GDA trap as an IEEE flag, an IEEE infinity as a generic error, or Empty, Entire and NaI as interchangeable interval failures. [Numeric semantics](./numeric_semantics.md) defines each of these states."
+msgstr "この分離により、GDA のトラップを IEEE のフラグとして扱う、IEEE の無限大を汎用エラーとして扱う、あるいは Empty、Entire、NaI を互換な区間の失敗として扱うといった、情報を失う変換を防ぎます。これらの各状態は[数値意味論](./numeric_semantics.md)で定義されています。"
 
 #: manual/architecture.md:62
 msgid "Numeric core pipeline"
@@ -8293,8 +8293,8 @@ msgid "Add behaviour to the package that owns its semantics. Reuse the capabilit
 msgstr "振る舞いは、その意味論を所有するパッケージに追加してください。包括的なトレイトを作る前に、`Luna-Flow/arithmetic` と `Luna-Flow/luna-generic` の能力トレイトを再利用してください。カーネルは非公開に、コンテキストとステータスは明示的に保ち、外部形式のパースは、その形式が安定した交換契約でない限り数値型の外に置いてください。新しいトレイトメソッドが型の公開面に属する場合は、`pub extend` でドット構文に昇格させてください。"
 
 #: manual/architecture.md:301
-msgid "Extending a conformance surface needs coordinated changes to the parser, executor, support classification, CLI schema, corpus manifest, tests, generated interfaces and documentation. Parsing a new operation is not support until strict execution has a defined comparison and reproducible evidence; see [verification](verification.md)."
-msgstr "適合性検証の対象範囲を拡張するには、パーサ、実行器、サポート分類、CLI スキーマ、コーパスのマニフェスト、テスト、生成されたインターフェース、ドキュメントを連携して変更する必要があります。新しい演算をパースできるだけではサポートとはみなされず、厳密な実行において定義された比較と再現可能な証拠が必要です。[検証](verification.md)を参照してください。"
+msgid "Extending a conformance surface needs coordinated changes to the parser, executor, support classification, CLI schema, corpus manifest, tests, generated interfaces and documentation. Parsing a new operation is not support until strict execution has a defined comparison and reproducible evidence; see [verification](./verification.md)."
+msgstr "適合性検証の対象範囲を拡張するには、パーサ、実行器、サポート分類、CLI スキーマ、コーパスのマニフェスト、テスト、生成されたインターフェース、ドキュメントを連携して変更する必要があります。新しい演算をパースできるだけではサポートとはみなされず、厳密な実行において定義された比較と再現可能な証拠が必要です。[検証](./verification.md)を参照してください。"
 
 #: manual/conformance/binary.md:1
 msgid "binary conformance"
@@ -10626,226 +10626,226 @@ msgid "**Performance (`performance/<package>.md`)** records reproducible measure
 msgstr "**性能（`performance/<package>.md`）** は、API としての約束をすることなく、再現可能な計測とターゲット固有のディスパッチの証拠を記録します。"
 
 #: manual/conventions.md:38
-msgid "The guides are fixed by `tools/doc_quality.py`: `index.md` (overview and package map), `getting_started.md` (package choice and first steps), `numeric_semantics.md` (shared numerical vocabulary), `architecture.md` (layers and responsibilities), `verification.md` (gates and conformance scope), `performance_audit.md` (audit of the historical performance baseline) and this page. Do not add or rename guides without updating that list."
-msgstr "ガイドは `tools/doc_quality.py` によって固定されています。`index.md`（概要とパッケージマップ）、`getting_started.md`（パッケージの選択と最初のステップ）、`numeric_semantics.md`（共通の数値用語）、`architecture.md`（レイヤーと責務）、`verification.md`（ゲートと適合性の範囲）、`performance_audit.md`（過去の性能ベースラインの監査）、そしてこのページです。そのリストを更新せずにガイドを追加したり名前を変更したりしないでください。"
+msgid "The guides are fixed by `tools/doc_quality.py`: `index.md` (overview and package map), `getting_started.md` (package choice and first steps), `numeric_semantics.md` (shared numerical vocabulary), `architecture.md` (layers and responsibilities), `verification.md` (gates and conformance scope), `performance_audit.md` (audit of the historical performance baseline), this page, and `tools/index.md` for the tools section. Do not add or rename guides without updating that list."
+msgstr "ガイドは `tools/doc_quality.py` によって固定されています。`index.md`（概要とパッケージマップ）、`getting_started.md`（パッケージの選択と最初のステップ）、`numeric_semantics.md`（共通の数値用語）、`architecture.md`（レイヤーと責務）、`verification.md`（ゲートと適合性の範囲）、`performance_audit.md`（過去の性能ベースラインの監査）、このページ、そして tools セクション用の `tools/index.md` です。そのリストを更新せずにガイドを追加したり名前を変更したりしないでください。"
 
-#: manual/conventions.md:45
+#: manual/conventions.md:46
 msgid "The tools section"
 msgstr "tools セクション"
 
-#: manual/conventions.md:47
+#: manual/conventions.md:48
 msgid "The pages of the packages of `Luna-Flow/floating-tools` (`tooling/src`) live in the `tools/` section, not in the library chapters. A page of the section is named like its package, and the three chapters of a tools package live under `tools/`: `tools/api/<package>.md`, `tools/tutorial/<package>.md` and `tools/design/<package>.md`. `tools/index.md` introduces the section and is a guide that `tools/doc_quality.py` lists. The chapters `api/`, `tutorial/` and `design/` hold only the packages of `library/src`."
 msgstr "`Luna-Flow/floating-tools`（`tooling/src`）の各パッケージのページは、ライブラリの章ではなく `tools/` セクションに置きます。このセクションのページはパッケージと同じ名前を持ち、tools パッケージの 3 つの章は `tools/` の下に置きます：`tools/api/<package>.md`、`tools/tutorial/<package>.md`、`tools/design/<package>.md`。`tools/index.md` はこのセクションを紹介し、`tools/doc_quality.py` が列挙するガイドです。章 `api/`、`tutorial/`、`design/` には `library/src` のパッケージだけが入ります。"
 
-#: manual/conventions.md:49
+#: manual/conventions.md:50
 msgid "`library/README.md` positions the current release and points into the manual. `library/CHANGELOG.md` owns release history and migration notes."
 msgstr "`library/README.md` は現在のリリースの位置付けを示し、マニュアルへの入口となります。`library/CHANGELOG.md` はリリース履歴と移行に関する注記を扱います。"
 
-#: manual/conventions.md:52
+#: manual/conventions.md:53
 msgid "Package pages"
 msgstr "パッケージページ"
 
-#: manual/conventions.md:54
+#: manual/conventions.md:55
 msgid "Mirror every `moon.pkg`: the package in `library/src/<path>/moon.pkg` is documented in `api/<path>.md`, `tutorial/<path>.md` and `design/<path>.md`; the package in `tooling/src/<path>/moon.pkg` is documented in the same three chapters below `tools/`, as `tools/api/<path>.md`, `tools/tutorial/<path>.md` and `tools/design/<path>.md`. Files do not create packages; `moon.pkg` boundaries do."
 msgstr "すべての `moon.pkg` に対応するページを用意します：`library/src/<path>/moon.pkg` のパッケージは `api/<path>.md`、`tutorial/<path>.md`、`design/<path>.md` に記述し、`tooling/src/<path>/moon.pkg` のパッケージは `tools/` の下の同じ 3 つの章、すなわち `tools/api/<path>.md`、`tools/tutorial/<path>.md`、`tools/design/<path>.md` に記述します。ファイルはパッケージを作らず、パッケージの境界を作るのは `moon.pkg` です。"
 
-#: manual/conventions.md:60
+#: manual/conventions.md:61
 msgid "Give every package all three pages. Packages without an application API (frontends, CLIs, `internal/*`, `bench/*`, `consistency`, `doc_examples`) still document their generated interface, maintainer workflow and stability boundary."
 msgstr "すべてのパッケージに三つのページすべてを用意します。アプリケーション API を持たないパッケージ（フロントエンド、CLI、`internal/*`、`bench/*`、`consistency`、`doc_examples`）も、生成されたインターフェース、メンテナー向けのワークフロー、安定性の境界を文書化します。"
 
-#: manual/conventions.md:64
+#: manual/conventions.md:65
 msgid "Every package also keeps a `README.mbt.md` in its directory."
 msgstr "各パッケージは、そのディレクトリに `README.mbt.md` も持ちます。"
 
-#: manual/conventions.md:65
+#: manual/conventions.md:66
 msgid "`pkg.generated.mbti` is the public-surface inventory; source and tests define behaviour. A method is documented as callable with dot syntax only if the `.mbti` lists it as `pub fn Type::name`; trait-implementation methods are not promoted implicitly and must be declared with `pub extend`."
 msgstr "`pkg.generated.mbti` は公開面の一覧であり、振る舞いはソースとテストが定義します。メソッドをドット構文で呼び出せると文書化してよいのは、`.mbti` がそれを `pub fn Type::name` として記載している場合だけです。トレイト実装のメソッドは暗黙には昇格されず、`pub extend` で宣言する必要があります。"
 
-#: manual/conventions.md:69
+#: manual/conventions.md:70
 msgid "Do not document planned APIs as existing, and do not keep research notes as separate pages. Promote durable conclusions into design, conformance or performance pages, and move superseded history to `library/CHANGELOG.md`."
 msgstr "計画中の API を既存のものとして文書化しないでください。また、研究メモを独立したページとして残さないでください。永続的な結論は設計・適合性・性能のページに昇格させ、置き換えられた履歴は `library/CHANGELOG.md` に移してください。"
 
-#: manual/conventions.md:72
+#: manual/conventions.md:73
 msgid "Pages name only the current release. A page may mention an older release only when it carries a `<!-- historical-performance-baseline: X.Y.Z -->` marker for that version; `tools/doc_quality.py` rejects any other historical version."
 msgstr "ページで名前を挙げるのは現在のリリースだけです。古いリリースに言及してよいのは、そのバージョンに対する `<!-- historical-performance-baseline: X.Y.Z -->` マーカーを持つページに限られます。`tools/doc_quality.py` はそれ以外の過去のバージョンを拒否します。"
 
-#: manual/conventions.md:77
+#: manual/conventions.md:78
 msgid "Naming"
 msgstr "命名"
 
-#: manual/conventions.md:79
+#: manual/conventions.md:80
 msgid "An operation is named after the standard of its package, in snake_case: IEEE 754-2019 for `binary` and `decimal` and their checked tiers, and the General Decimal Arithmetic Specification, version 1.70, for `decimal_gda` and its checked tier. A package has one spelling per operation: it carries no alias and never the name of the other standard for the same thing. For example, `decimal` names the IEEE `remainder` as `remainder_ctx`, and `decimal_gda` names the GDA `remainder-near` as `remainder_near`."
 msgstr "操作は、そのパッケージの標準に従って snake_case で命名します。`binary` と `decimal` およびそのチェック層は IEEE 754-2019、`decimal_gda` とそのチェック層は General Decimal Arithmetic Specification 1.70 に従います。パッケージは一つの操作に一つの綴りだけを持ち、別名はなく、同じものに対して他方の標準の名前も使いません。たとえば `decimal` は IEEE の `remainder` を `remainder_ctx` と呼び、`decimal_gda` は GDA の `remainder-near` を `remainder_near` と呼びます。"
 
-#: manual/conventions.md:87
+#: manual/conventions.md:88
 msgid "**Case.** `camelCase` names split at each capital (`minimumMagnitudeNumber` is `minimum_magnitude_number`) and hyphens become underscores (`round-to-integral-exact` is `round_to_integral_exact`). Digits and the standard's own abbreviations stay attached to their word: `exp2m1`, `log2p1`, `atan2`, `sinpi`."
 msgstr "**大文字小文字。** `camelCase` の名前は大文字の位置で区切り（`minimumMagnitudeNumber` は `minimum_magnitude_number`）、ハイフンはアンダースコアにします（`round-to-integral-exact` は `round_to_integral_exact`）。数字と標準自身の略語は、直前の語につなげたままにします：`exp2m1`、`log2p1`、`atan2`、`sinpi`。"
 
-#: manual/conventions.md:92
+#: manual/conventions.md:93
 msgid "**Suffixes.** `_ctx` marks a method that takes a context and returns the value with its flags. `try_` marks the form that returns a `Result` for a certification failure. `_checked` and `_contextual` are the forms of the `Luna-Flow/arithmetic` traits. The checked tiers (`binary_checked`, `decimal_checked`, `decimal_gda_checked`) keep the bare names."
 msgstr "**接尾辞。** `_ctx` は、文脈を受け取り値とそのフラグを返すメソッドを示します。`try_` は認証失敗を `Result` で返す形式を示します。`_checked` と `_contextual` は `Luna-Flow/arithmetic` のトレイトの形式です。チェック層（`binary_checked`、`decimal_checked`、`decimal_gda_checked`）は接尾辞のない名前を保ちます。"
 
-#: manual/conventions.md:97
+#: manual/conventions.md:98
 msgid "**No standard name.** Where the standard has no name for something, such as a constructor (`from_bigint`) or an encoding helper, the spelling with the most uses stays, and the API page documents it."
 msgstr "**標準に名前がないもの。** 標準が名前を与えていないもの、たとえばコンストラクタ（`from_bigint`）や符号化の補助関数では、最も多く使われている綴りを残し、API ページに記録します。"
 
-#: manual/conventions.md:100
+#: manual/conventions.md:101
 msgid "**Documented exceptions.** These names are kept as they are, although the rule would spell them otherwise:"
 msgstr "**記録された例外。** 次の名前は、規則に従えば別の綴りになるものの、そのまま残します。"
 
-#: manual/conventions.md:106
+#: manual/conventions.md:107
 msgid "`sinpi` and its family;"
 msgstr "`sinpi` とそのファミリー；"
 
-#: manual/conventions.md:107
+#: manual/conventions.md:108
 msgid "the flag name `division_by_zero`;"
 msgstr "フラグ名 `division_by_zero`；"
 
-#: manual/conventions.md:109
+#: manual/conventions.md:110
 msgid "`to_hex`, `from_hex`, `to_interchange_hex` and `from_interchange_hex`;"
 msgstr "`to_hex`、`from_hex`、`to_interchange_hex`、`from_interchange_hex`；"
 
-#: manual/conventions.md:110
+#: manual/conventions.md:111
 msgid "in `decimal_gda`, also `rescale`, `apply` and `trim` (decNumber operations that GDA 1.70 does not define), `class_name`, and the `logical_` prefix."
 msgstr "`decimal_gda` では、`rescale`、`apply`、`trim`（GDA 1.70 が定義しない decNumber の演算）、`class_name`、および `logical_` 接頭辞も例外です。"
 
-#: manual/conventions.md:112
+#: manual/conventions.md:113
 msgid "**Context in `decimal_gda`.** An operation that takes the context is a free function named after the GDA operation, taking a `GdaContext` last and returning a `GdaOutcome`; a quiet operation that GDA 1.70 says is unaffected by context is a method of `Decimal` (`copy`, `copy_sign`, `same_quantum`, the `is_*` predicates). `compare_total` and `compare_total_magnitude` are free functions although the total order itself uses no context: in a subset context (`extended=false`) the operands are first rounded to the precision (GDA 1.70, Appendix A), which the `Decimal` methods of the same names do not do. The design of 0.12 first took them to be context-free and quiet; the 32 `comparetotal` rows of the subset corpus `dectest0` showed that this holds only in extended contexts."
 msgstr "**`decimal_gda` でのコンテキスト。** コンテキストを取る演算は、GDA の演算にちなんだ名前の自由関数で、`GdaContext` を最後に取り、`GdaOutcome` を返します。GDA 1.70 がコンテキストの影響を受けないとする静かな演算は `Decimal` のメソッドです（`copy`、`copy_sign`、`same_quantum`、`is_*` 述語）。`compare_total` と `compare_total_magnitude` は、全順序そのものはコンテキストを使わないにもかかわらず自由関数です。サブセットコンテキスト（`extended=false`）ではオペランドがまずその精度に丸められ（GDA 1.70 付録 A）、同名の `Decimal` のメソッドはそうしないためです。0.12 の設計は当初これらをコンテキストなしで静かなものと見ましたが、サブセットコーパス `dectest0` の 32 行の `comparetotal` により、それは拡張コンテキストでしか成り立たないとわかりました。"
 
-#: manual/conventions.md:123
+#: manual/conventions.md:124
 msgid "**Kept names with the standard's term.** These names differ from the word of the standard and are kept on purpose; the API page of each says so:"
 msgstr "**標準の用語とともに残す名前。** 次の名前は標準の語と異なりますが、意図的に残しています。各 API ページがそのことを述べます。"
 
-#: manual/conventions.md:125
+#: manual/conventions.md:126
 msgid "`coefficient` and `BinCoeff`: IEEE 754-2019 2.1 and 3.3 call the component the significand (an integer when the exponent is $q$), and the standard does not use the word coefficient. The General Decimal Arithmetic Specification does (\"coefficient – an integer which is zero or positive\"), and one word for the integer view is used in all four packages;"
 msgstr "`coefficient` と `BinCoeff`：IEEE 754-2019 の 2.1 と 3.3 はこの成分を仮数（significand。指数が $q$ のときは整数として扱う）と呼び、coefficient という語は使いません。General Decimal Arithmetic 仕様は使っており（「coefficient – an integer which is zero or positive」）、整数としての見方には 4 つのパッケージすべてでこの 1 語を使います。"
 
-#: manual/conventions.md:130
+#: manual/conventions.md:131
 msgid "the `*RoundingMode` types: 754-2019 4.3 says rounding-direction attribute;"
 msgstr "`*RoundingMode` 型：754-2019 の 4.3 は丸め方向属性（rounding-direction attribute）と呼びます。"
 
-#: manual/conventions.md:131
+#: manual/conventions.md:132
 msgid "`is_signaling_nan`, `is_quiet_nan` and `class_of`: 754-2019 5.7.2 has isSignaling and `class(x)`;"
 msgstr "`is_signaling_nan`、`is_quiet_nan`、`class_of`：754-2019 の 5.7.2 には isSignaling と `class(x)` があります。"
 
-#: manual/conventions.md:133
+#: manual/conventions.md:134
 msgid "`DPD` and `BID`: 754-2019 3.5.2 speaks of the decimal encoding and the binary encoding of the significand (a declet is three decimal digits in ten bits, 2.1); the abbreviations are the usual names of the two encodings;"
 msgstr "`DPD` と `BID`：754-2019 の 3.5.2 は仮数の十進符号化と二進符号化を述べます（declet は 10 ビットに入る 3 桁の十進数字、2.1）。この 2 つの略称は 2 つの符号化の通称です。"
 
-#: manual/conventions.md:136
+#: manual/conventions.md:137
 msgid "`normalized`: it returns the canonical representation of a value, not the normal number of 754-2019 2.1 (a finite non-zero number of at least the smallest normal magnitude);"
 msgstr "`normalized`：値の正準表現を返すもので、754-2019 の 2.1 の正規数（大きさが最小の正規の大きさ以上の有限の非零数）ではありません。"
 
-#: manual/conventions.md:139
+#: manual/conventions.md:140
 msgid "`exponent2` and `exponent10`: the exponent of 754-2019 2.1 is $e$ or $q$ according to the view of the significand, so the suffix says the radix of the integer power."
 msgstr "`exponent2` と `exponent10`：754-2019 の 2.1 の指数は仮数の見方に応じて $e$ または $q$ なので、接尾辞で整数冪の基数を示します。"
 
-#: manual/conventions.md:142
+#: manual/conventions.md:143
 msgid "**Names of this release that are not the standard's.** `min_num` and `max_num` (binary, `decimal`) are the minNum and maxNum of IEEE 754-2008, which 754-2019 replaced by the operations of 9.6 (see the NOTE of 5.3.1); the name says which operation it is. `signum` is the three-valued classification of the sign of a scalar (`Negative`, `Zero`, `Positive`; `Zero` for both zeros and for NaN); the sign of 754-2019 is a bit, `is_sign_minus` (5.7.2)."
 msgstr "**このリリースの、標準の語ではない名前。** `min_num` と `max_num`（binary、`decimal`）は IEEE 754-2008 の minNum と maxNum で、754-2019 は 9.6 の演算でそれらを置き換えました（5.3.1 の NOTE を参照）。名前でどの演算かを示します。`signum` はスカラーの符号の三値の分類（`Negative`、`Zero`、`Positive`。2 つの零と NaN は `Zero`）で、754-2019 の符号はビットであり `is_sign_minus` です（5.7.2）。"
 
-#: manual/conventions.md:148
+#: manual/conventions.md:149
 msgid "**Old names.** A renamed or removed operation keeps no alias. A name that had one meaning is not reused with another meaning in the same release. The release that renames or removes an operation lists the old name and its replacement under **Breaking** in `library/CHANGELOG.md`."
 msgstr "**旧名。** 改名または削除された操作に別名は残りません。ある意味を持っていた名前は、同じリリースの中で別の意味に再利用されません。操作を改名または削除するリリースは、`library/CHANGELOG.md` の **Breaking** に旧名と代替を列挙します。"
 
-#: manual/conventions.md:153
+#: manual/conventions.md:154
 msgid "API snapshots"
 msgstr "API スナップショット"
 
-#: manual/conventions.md:155
+#: manual/conventions.md:156
 msgid "Every API page ends with `## Complete public interface`, whose body is an exact copy of the package's `pkg.generated.mbti` between the markers `<!-- generated-api-start -->` and `<!-- generated-api-end -->`, fenced as `mbti`. Individual signatures in the page body are `mbti` blocks too. `tools/doc_quality.py` compares the snapshot with the generated file (it also accepts the older `moonbit` fence), so regenerate it whenever `moon info` changes the interface."
 msgstr "すべての API ページは `## Complete public interface` で終わり、その本文はマーカー `<!-- generated-api-start -->` と `<!-- generated-api-end -->` の間に置かれた、パッケージの `pkg.generated.mbti` の正確なコピーで、`mbti` としてフェンスされます。ページ本文中の個々のシグネチャも `mbti` ブロックです。`tools/doc_quality.py` はスナップショットを生成ファイルと比較する（古い `moonbit` フェンスも受け付けます）ので、`moon info` がインターフェースを変更したときは必ず再生成してください。"
 
-#: manual/conventions.md:163
+#: manual/conventions.md:164
 msgid "Numeric documentation rules"
 msgstr "数値文書の規則"
 
-#: manual/conventions.md:165
-msgid "Use `precision`, `rounding`, `classify`, `signum`, `normalized`, `exponent`, `context` and `flags` as defined in [numeric semantics](numeric_semantics.md)."
-msgstr "`precision`、`rounding`、`classify`、`signum`、`normalized`、`exponent`、`context`、`flags` は[数値意味論](numeric_semantics.md)で定義されたとおりに使用してください。"
+#: manual/conventions.md:166
+msgid "Use `precision`, `rounding`, `classify`, `signum`, `normalized`, `exponent`, `context` and `flags` as defined in [numeric semantics](./numeric_semantics.md)."
+msgstr "`precision`、`rounding`、`classify`、`signum`、`normalized`、`exponent`、`context`、`flags` は[数値意味論](./numeric_semantics.md)で定義されたとおりに使用してください。"
 
-#: manual/conventions.md:168
+#: manual/conventions.md:169
 msgid "Separate the stored representation, the exact value, the rounded result, status flags, checked errors and interval enclosures."
 msgstr "格納表現、厳密値、丸められた結果、ステータスフラグ、checked エラー、区間の包含区間を区別してください。"
 
-#: manual/conventions.md:170
+#: manual/conventions.md:171
 msgid "State when parsing preserves the exponent and when normalization changes the cohort without changing the value."
 msgstr "パースが指数を保持する場合と、正規化が値を変えずにコホートを変える場合を明記してください。"
 
-#: manual/conventions.md:172
+#: manual/conventions.md:173
 msgid "Name the order an API uses. `compare`, `<` and sorting are a total preorder that puts every NaN above every number; the IEEE partial order (with *unordered*) and `totalOrder` are separate APIs. Never imply a scalar order for interval values."
 msgstr "API が用いる順序を明示してください。`compare`、`<`、ソートは、すべての NaN をすべての数より上に置く全前順序です。IEEE の半順序（*unordered* を含む）と `totalOrder` は別の API です。区間値にスカラーの順序があるかのように示唆してはなりません。"
 
-#: manual/conventions.md:176
+#: manual/conventions.md:177
 msgid "For `*_ctx` APIs, document both the returned value and the flags."
 msgstr "`*_ctx` API では、返される値とフラグの両方を文書化してください。"
 
-#: manual/conventions.md:177
+#: manual/conventions.md:178
 msgid "For checked APIs and wrappers, document the domain-specific transition: a result error, IEEE flag accumulation, or a GDA trap short-circuit and its recovery."
 msgstr "checked API とラッパーでは、ドメイン固有の遷移、すなわち結果のエラー、IEEE フラグの蓄積、あるいは GDA トラップによる短絡とその回復を文書化してください。"
 
-#: manual/conventions.md:180
+#: manual/conventions.md:181
 msgid "Document `decimal` and `decimal_gda` as separate contracts: IEEE operations return per-operation flags, while GDA operations thread sticky status and traps through `GdaOutcome`."
 msgstr "`decimal` と `decimal_gda` は別 contract として説明します。IEEE operation は per-operation flags を返し、GDA operation は `GdaOutcome` で sticky status と trap を thread します。"
 
-#: manual/conventions.md:183
+#: manual/conventions.md:184
 msgid "Write mathematics in TeX (`$…$`, `$$…$$`) and cite the standard clause or classical result a derivation relies on."
 msgstr "数式は TeX（`$…$`、`$$…$$`）で書き、導出が依拠する標準の条項や古典的な結果を引用してください。"
 
-#: manual/conventions.md:188
+#: manual/conventions.md:189
 msgid "Runnable examples are complete top-level items, normally a `test` block, fenced `moonbit`, and they show their output with `inspect`. They must compile and pass against the current branch."
 msgstr "実行可能な例は完全なトップレベル項目（通常は `test` ブロック）で、`moonbit` としてフェンスし、出力を `inspect` で示します。これらは現在のブランチに対してコンパイルされ、パスしなければなりません。"
 
-#: manual/conventions.md:191
+#: manual/conventions.md:192
 msgid "Partial snippets, signatures in prose, executable-package code and `internal/*` code that cannot be imported from outside the module, and `moon.pkg` snippets are fenced `moonbit nocheck`; shell commands are fenced `bash`. `tools/check_doc_examples.py`, run by `just docs`, compiles and runs every other `moonbit` block of the manual."
 msgstr "部分的なスニペット、本文中のシグネチャ、実行可能パッケージのコード、モジュール外からインポートできない `internal/*` のコード、および `moon.pkg` のスニペットは `moonbit nocheck` としてフェンスし、シェルコマンドは `bash` としてフェンスします。`just docs` が実行する `tools/check_doc_examples.py` は、マニュアルのそれ以外のすべての `moonbit` ブロックをコンパイルして実行します。"
 
-#: manual/conventions.md:196
+#: manual/conventions.md:197
 msgid "Import aliases: `@lf_alg` for `Luna-Flow/luna-generic` and `@lf_arith` for `Luna-Flow/arithmetic`; floating packages use their default aliases (`@binary`, `@decimal`, …)."
 msgstr "インポートのエイリアス: `Luna-Flow/luna-generic` は `@lf_alg`、`Luna-Flow/arithmetic` は `@lf_arith` とします。floating のパッケージはデフォルトのエイリアス（`@binary`、`@decimal`、…）を使用します。"
 
-#: manual/conventions.md:199
+#: manual/conventions.md:200
 msgid "Call only what the `.mbti` lists. For example, `Binary` has no `to_double` method; use `to_shortest_string`."
 msgstr "`.mbti` に記載されているものだけを呼び出してください。たとえば `Binary` には `to_double` メソッドはありません。`to_shortest_string` を使用してください。"
 
-#: manual/conventions.md:202
+#: manual/conventions.md:203
 msgid "Translations"
 msgstr "翻訳"
 
-#: manual/conventions.md:204
+#: manual/conventions.md:205
 msgid "English pages in `doc/manual` are the only source. Translations live in the gettext catalogs `doc/locale/<locale>/LC_MESSAGES/manual.po` for the locales in `doc/conf.json` and are never edited as page copies. Do not translate identifiers, package names, paths, commands, version strings or mathematics. Typst attachments live in `doc/attachments/` and are shared by all locales."
 msgstr "`doc/manual` の英語ページが唯一のソースです。翻訳は `doc/conf.json` に列挙されたロケールの gettext カタログ `doc/locale/<locale>/LC_MESSAGES/manual.po` に置かれ、ページのコピーとして編集されることはありません。識別子、パッケージ名、パス、コマンド、バージョン文字列、数式は翻訳しないでください。Typst の添付ファイルは `doc/attachments/` に置かれ、すべてのロケールで共有されます。"
 
-#: manual/conventions.md:210
+#: manual/conventions.md:211
 msgid "Review checklist"
 msgstr "レビューチェック"
 
-#: manual/conventions.md:212
+#: manual/conventions.md:213
 msgid "Run `moon info` and compare each changed `pkg.generated.mbti` with its API page; refresh the `## Complete public interface` snapshot."
 msgstr "`moon info` を実行し、変更された各 `pkg.generated.mbti` を対応する API ページと比較して、`## Complete public interface` のスナップショットを更新します。"
 
-#: manual/conventions.md:214
+#: manual/conventions.md:215
 msgid "Check that every `moon.pkg` still has its `api/`, `tutorial/` and `design/` pages (and the evidence pages of the four cores)."
 msgstr "すべての `moon.pkg` に `api/`、`tutorial/`、`design/` のページ（および四つのコアについては証拠ページ）がそろっていることを確認します。"
 
-#: manual/conventions.md:216
+#: manual/conventions.md:217
 msgid "Compile and run every changed example (`moonbit` blocks) against the current branch."
 msgstr "変更されたすべての例（`moonbit` ブロック）を現在のブランチに対してコンパイルし、実行します。"
 
-#: manual/conventions.md:218
+#: manual/conventions.md:219
 msgid "Run `just docs`: `tools/doc_quality.py`, the manual examples and the `tooling/src/doc_examples` tests."
 msgstr "`just docs` を実行します。`tools/doc_quality.py`、マニュアルの例、`tooling/src/doc_examples` のテストが実行されます。"
 
-#: manual/conventions.md:220
+#: manual/conventions.md:221
 msgid "Run `lunadoc update` to refresh `doc/locale/manual.pot` and merge the catalogs, translate new and fuzzy entries, then check `lunadoc status` (coverage per locale) and `lunadoc check --compile` (layout, catalogs, links and Typst attachments)."
 msgstr "`lunadoc update` を実行して `doc/locale/manual.pot` を更新してカタログをマージし、新規エントリと fuzzy エントリを翻訳してから、`lunadoc status`（ロケールごとのカバレッジ）と `lunadoc check --compile`（レイアウト、カタログ、リンク、Typst の添付ファイル）を確認します。"
 
-#: manual/conventions.md:224
+#: manual/conventions.md:225
 msgid "Run `moon fmt`, `moon check --target all --deny-warn`, the relevant tests, and `just pr` before submitting."
 msgstr "提出前に `moon fmt`、`moon check --target all --deny-warn`、関連するテスト、`just pr` を実行します。"
 
-#: manual/conventions.md:226
+#: manual/conventions.md:227
 msgid "On a release bump, update `library/moon.mod`, the version in `library/README.md`, this page and `library/CHANGELOG.md` together."
 msgstr "リリースのバージョンを上げるときは、`library/moon.mod`、`library/README.md` 内のバージョン、このページ、`library/CHANGELOG.md` を同時に更新します。"
 
@@ -17215,8 +17215,8 @@ msgid "exact rationals, deliberately dropping metadata"
 msgstr "メタデータを意図的に捨てた厳密な有理数"
 
 #: manual/getting_started.md:25
-msgid "`def` holds the small vocabulary all of them share (`Sign`, `PartialOrder`, the `Floating` trait and re-exported `arithmetic` types). `numeric_expr` and `frontend/*` are for parser and conformance tooling; `internal/*`, `cli/*`, `consistency`, `doc_examples` and `bench/*` are repository infrastructure, not application dependencies. The [manual overview](index.md) lists every package."
-msgstr "`def` は、これらすべてが共有する小さな語彙（`Sign`、`PartialOrder`、`Floating` トレイト、再エクスポートされた `arithmetic` の型）を保持します。`numeric_expr` と `frontend/*` はパーサと適合性検証ツールのためのものです。`internal/*`、`cli/*`、`consistency`、`doc_examples`、`bench/*` はリポジトリの基盤であり、アプリケーションの依存先ではありません。すべてのパッケージは[マニュアルの概要](index.md)に一覧があります。"
+msgid "`def` holds the small vocabulary all of them share (`Sign`, `PartialOrder`, the `Floating` trait and re-exported `arithmetic` types). `numeric_expr` and `frontend/*` are for parser and conformance tooling; `internal/*`, `cli/*`, `consistency`, `doc_examples` and `bench/*` are repository infrastructure, not application dependencies. The [manual overview](./index.md) lists every package."
+msgstr "`def` は、これらすべてが共有する小さな語彙（`Sign`、`PartialOrder`、`Floating` トレイト、再エクスポートされた `arithmetic` の型）を保持します。`numeric_expr` と `frontend/*` はパーサと適合性検証ツールのためのものです。`internal/*`、`cli/*`、`consistency`、`doc_examples`、`bench/*` はリポジトリの基盤であり、アプリケーションの依存先ではありません。すべてのパッケージは[マニュアルの概要](./index.md)に一覧があります。"
 
 #: manual/getting_started.md:32
 msgid "Install and import"
@@ -17315,8 +17315,8 @@ msgid "`compare`, `<` and sorting use a total preorder in which every NaN is equ
 msgstr "`compare`、`<`、ソートは全前順序を用います。そこではすべての NaN が互いに等しく、すべての数より上にあり、$-0 = +0$ です。IEEE の意味論が必要な場合は、`compare_checked`、`binary` の quiet / signaling 述語、または `total_order*` 関数を使用してください。"
 
 #: manual/getting_started.md:190
-msgid "`==` agrees with `compare` in the number types: on `Binary` it ignores the sign of a zero and the precision (`-0 == +0`) and treats two NaNs as equal, on `Decimal` it compares values, and on `Interval` it compares the bounds by value (two empty intervals are equal). `a.identical(b)` compares every field of a `Binary`. See [numeric semantics](numeric_semantics.md)."
-msgstr "`==` はどの数値型でも `compare` と一致します。`Binary` の == はゼロの符号と精度を無視し（`-0 == +0`）、二つの NaN を等しいとみなします。`Decimal` の == は値を比較します。`Interval` の == は端点を値で比較します（空の区間どうしは等しい）。`a.identical(b)` は `Binary` のすべてのフィールドを比較します。[数値意味論](numeric_semantics.md)を参照してください。"
+msgid "`==` agrees with `compare` in the number types: on `Binary` it ignores the sign of a zero and the precision (`-0 == +0`) and treats two NaNs as equal, on `Decimal` it compares values, and on `Interval` it compares the bounds by value (two empty intervals are equal). `a.identical(b)` compares every field of a `Binary`. See [numeric semantics](./numeric_semantics.md)."
+msgstr "`==` はどの数値型でも `compare` と一致します。`Binary` の == はゼロの符号と精度を無視し（`-0 == +0`）、二つの NaN を等しいとみなします。`Decimal` の == は値を比較します。`Interval` の == は端点を値で比較します（空の区間どうしは等しい）。`a.identical(b)` は `Binary` のすべてのフィールドを比較します。[数値意味論](./numeric_semantics.md)を参照してください。"
 
 #: manual/getting_started.md:195
 msgid "An `Interval` has containment and set relations (`contains`, `subset`, `strict_less`, …), not a scalar order. A result is correct when it encloses the exact result; tightness is a separate quality."
@@ -17331,20 +17331,20 @@ msgid "Continue reading"
 msgstr "次に読むもの"
 
 #: manual/getting_started.md:203
-msgid "[Numeric semantics](numeric_semantics.md) defines rounding, ulp, flags, exponent, signed zero, NaN and enclosures with their derivations."
-msgstr "[数値意味論](numeric_semantics.md)では、丸め、ulp、フラグ、指数、符号付きゼロ、NaN、包含区間を、その導出とともに定義しています。"
+msgid "[Numeric semantics](./numeric_semantics.md) defines rounding, ulp, flags, exponent, signed zero, NaN and enclosures with their derivations."
+msgstr "[数値意味論](./numeric_semantics.md)では、丸め、ulp、フラグ、指数、符号付きゼロ、NaN、包含区間を、その導出とともに定義しています。"
 
 #: manual/getting_started.md:205
-msgid "[Architecture](architecture.md) explains the package layers and the certified elementary functions."
-msgstr "[アーキテクチャ](architecture.md)では、パッケージのレイヤーと認証付き初等関数を説明しています。"
+msgid "[Architecture](./architecture.md) explains the package layers and the certified elementary functions."
+msgstr "[アーキテクチャ](./architecture.md)では、パッケージのレイヤーと認証付き初等関数を説明しています。"
 
 #: manual/getting_started.md:207
-msgid "[Verification](verification.md) lists the gates and the exact scope of each conformance claim."
-msgstr "[検証](verification.md)では、ゲートと各適合性の主張の正確な範囲を示しています。"
+msgid "[Verification](./verification.md) lists the gates and the exact scope of each conformance claim."
+msgstr "[検証](./verification.md)では、ゲートと各適合性の主張の正確な範囲を示しています。"
 
 #: manual/getting_started.md:209
-msgid "Each package has a tutorial, an API reference and a design page; start with the [`binary` tutorial](tutorial/binary.md), the [`decimal` tutorial](tutorial/decimal.md) or the [`interval` tutorial](tutorial/interval.md)."
-msgstr "各パッケージにはチュートリアル、API リファレンス、設計ページがあります。まずは [`binary` チュートリアル](tutorial/binary.md)、[`decimal` チュートリアル](tutorial/decimal.md)、または [`interval` チュートリアル](tutorial/interval.md)から始めてください。"
+msgid "Each package has a tutorial, an API reference and a design page; start with the [`binary` tutorial](./tutorial/binary.md), the [`decimal` tutorial](./tutorial/decimal.md) or the [`interval` tutorial](./tutorial/interval.md)."
+msgstr "各パッケージにはチュートリアル、API リファレンス、設計ページがあります。まずは [`binary` チュートリアル](./tutorial/binary.md)、[`decimal` チュートリアル](./tutorial/decimal.md)、または [`interval` チュートリアル](./tutorial/interval.md)から始めてください。"
 
 #: manual/index.md:1
 msgid "floating"
@@ -18303,8 +18303,8 @@ msgid "Every arithmetic operation $\\circ$ first defines an **exact value**: the
 msgstr "すべての算術演算 $\\circ$ はまず**厳密値**を定義します。これは誤差なしで計算された実数 $x \\circ y$（あるいは $\\sqrt{x}$、$\\exp x$、…）です。形式がそれを保持できることはまれなので、コンテキストはそれを表現可能な**丸め結果**に写します"
 
 #: manual/numeric_semantics.md:78
-msgid "where $\\operatorname{rnd}$ is the rounding function of the context. An operation is **correctly rounded** when its result is exactly this: the exact value rounded once. In `binary` and `decimal` every arithmetic operation, square root, fused multiply-add, remainder, conversion and parse is correctly rounded, and so are the elementary functions, by certified refinement (see [architecture](architecture.md)); where the library cannot certify a result, the `try_*_ctx` forms report the failure instead of returning a value that is not correctly rounded. Two things are not correctly rounded values. The integer `power` of `decimal_gda` is within a tolerance the General Decimal Arithmetic specification allows (about 0.55 units in the last place of the exact result with rounding to nearest, one unit from the correctly rounded result with a directed rounding direction; see the [`decimal_gda` conformance page](conformance/decimal_gda.md#known-deviations-outside-the-corpus)). And an `Interval` operation returns an enclosure, not a rounded value: the tightest enclosure in the type when its bounds are certified, a valid but wider one otherwise (see the [accuracy table](conformance/interval.md#accuracy-of-operations)). The `decimal_gda` functions `exp`, `ln` and `log10` may, by the specification, be up to one unit in the last place in error; the library returns the correctly rounded value for them, so they are not an exception."
-msgstr "ここで $\\operatorname{rnd}$ はコンテキストの丸め関数です。演算が**正しく丸められる**とは、結果がちょうどこの値、つまり厳密値を一度だけ丸めたものであることです。`binary` と `decimal` では、すべての算術演算、平方根、融合積和、剰余、変換、解析が正しく丸められ、初等関数も認証付きの精緻化によって正しく丸められます（[アーキテクチャ](architecture.md)を参照）。結果を認証できない場合、`try_*_ctx` 形式は、正しく丸められていない値を返す代わりに失敗を報告します。正しく丸められた値ではないものが二つあります。`decimal_gda` の整数 `power` は、General Decimal Arithmetic 仕様が許す許容誤差の内側にあります（最近接への丸めでは厳密な結果から約 0.55 ulp、方向付きの丸め方向では正しく丸められた結果から 1 ulp。[`decimal_gda` の適合ページ](conformance/decimal_gda.md#known-deviations-outside-the-corpus)を参照）。また `Interval` の演算が返すのは丸められた値ではなく包含区間で、端点が認証されていればその型で最も狭い包含区間、そうでなければ有効だがより広いものです（[精度の表](conformance/interval.md#accuracy-of-operations)を参照）。仕様上、`decimal_gda` の `exp`、`ln`、`log10` は最後の桁で最大 1 ulp の誤差が許されますが、ライブラリはそれらに正しく丸められた値を返すので、例外ではありません。"
+msgid "where $\\operatorname{rnd}$ is the rounding function of the context. An operation is **correctly rounded** when its result is exactly this: the exact value rounded once. In `binary` and `decimal` every arithmetic operation, square root, fused multiply-add, remainder, conversion and parse is correctly rounded, and so are the elementary functions, by certified refinement (see [architecture](./architecture.md)); where the library cannot certify a result, the `try_*_ctx` forms report the failure instead of returning a value that is not correctly rounded. Two things are not correctly rounded values. The integer `power` of `decimal_gda` is within a tolerance the General Decimal Arithmetic specification allows (about 0.55 units in the last place of the exact result with rounding to nearest, one unit from the correctly rounded result with a directed rounding direction; see the [`decimal_gda` conformance page](./conformance/decimal_gda.md#known-deviations-outside-the-corpus)). And an `Interval` operation returns an enclosure, not a rounded value: the tightest enclosure in the type when its bounds are certified, a valid but wider one otherwise (see the [accuracy table](./conformance/interval.md#accuracy-of-operations)). The `decimal_gda` functions `exp`, `ln` and `log10` may, by the specification, be up to one unit in the last place in error; the library returns the correctly rounded value for them, so they are not an exception."
+msgstr "ここで $\\operatorname{rnd}$ はコンテキストの丸め関数です。演算が**正しく丸められる**とは、結果がちょうどこの値、つまり厳密値を一度だけ丸めたものであることです。`binary` と `decimal` では、すべての算術演算、平方根、融合積和、剰余、変換、解析が正しく丸められ、初等関数も認証付きの精緻化によって正しく丸められます（[アーキテクチャ](./architecture.md)を参照）。結果を認証できない場合、`try_*_ctx` 形式は、正しく丸められていない値を返す代わりに失敗を報告します。正しく丸められた値ではないものが二つあります。`decimal_gda` の整数 `power` は、General Decimal Arithmetic 仕様が許す許容誤差の内側にあります（最近接への丸めでは厳密な結果から約 0.55 ulp、方向付きの丸め方向では正しく丸められた結果から 1 ulp。[`decimal_gda` の適合ページ](./conformance/decimal_gda.md#known-deviations-outside-the-corpus)を参照）。また `Interval` の演算が返すのは丸められた値ではなく包含区間で、端点が認証されていればその型で最も狭い包含区間、そうでなければ有効だがより広いものです（[精度の表](./conformance/interval.md#accuracy-of-operations)を参照）。仕様上、`decimal_gda` の `exp`、`ln`、`log10` は最後の桁で最大 1 ulp の誤差が許されますが、ライブラリはそれらに正しく丸められた値を返すので、例外ではありません。"
 
 #: manual/numeric_semantics.md:99
 msgid "Rounding once matters. The fused multiply-add `fma_ctx` rounds $xy + z$ once, while `mul_ctx` followed by `add_ctx` rounds twice. With $x = \\operatorname{fl}(0.1)$ in binary64, $10x$ is not exactly $1$, and only the fused form sees the difference:"
@@ -18718,8 +18718,8 @@ msgid "Is the conversion arbitrary-precision or a fixed interchange format?"
 msgstr "変換は任意精度か、それとも固定の交換形式か？"
 
 #: manual/numeric_semantics.md:695
-msgid "Which pinned conformance evidence supports the claim? See [verification](verification.md)."
-msgstr "その主張を裏付けるのは、固定されたどの適合性の証拠か？[検証](verification.md)を参照してください。"
+msgid "Which pinned conformance evidence supports the claim? See [verification](./verification.md)."
+msgstr "その主張を裏付けるのは、固定されたどの適合性の証拠か？[検証](./verification.md)を参照してください。"
 
 #: manual/performance/bench/external.md:2
 msgid "External baseline: floating against MPFR and libmpdec"
@@ -21469,8 +21469,8 @@ msgid "passed"
 msgstr "合格"
 
 #: manual/performance_audit.md:134
-msgid "These counts describe the audited tree. The gates have grown since (the binary gate now runs the full IEEE operation matrix); [verification](verification.md) lists the current claims."
-msgstr "これらの件数は監査対象のツリーについてのものです。ゲートはその後拡大しています（二進のゲートは現在 IEEE 演算の完全なマトリクスを実行します）。現在の主張は[検証](verification.md)に列挙されています。"
+msgid "These counts describe the audited tree. The gates have grown since (the binary gate now runs the full IEEE operation matrix); [verification](./verification.md) lists the current claims."
+msgstr "これらの件数は監査対象のツリーについてのものです。ゲートはその後拡大しています（二進のゲートは現在 IEEE 演算の完全なマトリクスを実行します）。現在の主張は[検証](./verification.md)に列挙されています。"
 
 #: manual/performance_audit.md:138
 msgid "Reviewer self-review"
@@ -32066,16 +32066,16 @@ msgid "The committed smoke fixtures that `just pr` runs are subsets of these: th
 msgstr "`just pr` が実行するコミット済みのスモークフィクスチャは、これらの部分集合です。たとえば二進のスモークは 8,514 行（TestFloat ベクタ 288 個、平方根の証拠値 3 個、整数冪の証拠値 96 個、初等関数の証拠値 1,740 個、`strtofr` の証拠値 3,699 個、十進出力の証拠値 2,688 個）です。これらの数は `tools/check_manual_counts.py` がマニフェスト（`testdata/binary/corpora.json` と `testdata/binary/smoke/manifest.json`）から読み取り、`just pr` の単体テストで実行され、ページとマニフェストが食い違えば失敗します。"
 
 #: manual/verification.md:168
-msgid "These are finite claims. They do not imply every IEEE 754 or IEEE 1788 operation, arbitrary resource sizes, every NaN payload policy, or future corpus revisions. The per-package [binary](conformance/binary.md), [IEEE decimal](conformance/decimal.md), [GDA](conformance/decimal_gda.md) and [interval](conformance/interval.md) conformance pages state the exact matrix and its exclusions."
-msgstr "これらは有限の主張です。すべての IEEE 754 や IEEE 1788 の演算、任意のリソースサイズ、あらゆる NaN ペイロードのポリシー、将来のコーパスのリビジョンを含意するものではありません。パッケージごとの[二進](conformance/binary.md)、[IEEE 十進](conformance/decimal.md)、[GDA](conformance/decimal_gda.md)、[区間](conformance/interval.md)の適合性ページに、正確なマトリクスとその除外事項が記載されています。"
+msgid "These are finite claims. They do not imply every IEEE 754 or IEEE 1788 operation, arbitrary resource sizes, every NaN payload policy, or future corpus revisions. The per-package [binary](./conformance/binary.md), [IEEE decimal](./conformance/decimal.md), [GDA](./conformance/decimal_gda.md) and [interval](./conformance/interval.md) conformance pages state the exact matrix and its exclusions."
+msgstr "これらは有限の主張です。すべての IEEE 754 や IEEE 1788 の演算、任意のリソースサイズ、あらゆる NaN ペイロードのポリシー、将来のコーパスのリビジョンを含意するものではありません。パッケージごとの[二進](./conformance/binary.md)、[IEEE 十進](./conformance/decimal.md)、[GDA](./conformance/decimal_gda.md)、[区間](./conformance/interval.md)の適合性ページに、正確なマトリクスとその除外事項が記載されています。"
 
 #: manual/verification.md:175
 msgid "External performance baseline"
 msgstr "外部性能ベースライン"
 
 #: manual/verification.md:177
-msgid "`just bench external run` times `floating` against MPFR and libmpdec on the same operands and records the ratios; every `floating` result is first compared with the result of the reference library for the same operand. The method, machine and results are on the [external baseline page](performance/bench/external.md). It is evidence about speed, not a conformance gate, and is not part of `just pr`."
-msgstr "`just bench external run` は、同じオペランドで `floating` を MPFR と libmpdec と比べて計時し、比を記録します。すべての `floating` の結果は、まず同じオペランドに対する参照ライブラリの結果と比較されます。手法、マシン、結果は[外部ベースラインのページ](performance/bench/external.md)にあります。これは速度についての証拠であり、適合性のゲートではなく、`just pr` の一部でもありません。"
+msgid "`just bench external run` times `floating` against MPFR and libmpdec on the same operands and records the ratios; every `floating` result is first compared with the result of the reference library for the same operand. The method, machine and results are on the [external baseline page](./performance/bench/external.md). It is evidence about speed, not a conformance gate, and is not part of `just pr`."
+msgstr "`just bench external run` は、同じオペランドで `floating` を MPFR と libmpdec と比べて計時し、比を記録します。すべての `floating` の結果は、まず同じオペランドに対する参照ライブラリの結果と比較されます。手法、マシン、結果は[外部ベースラインのページ](./performance/bench/external.md)にあります。これは速度についての証拠であり、適合性のゲートではなく、`just pr` の一部でもありません。"
 
 #: manual/verification.md:183
 msgid "Interval differential stage against MPFR"
@@ -32424,8 +32424,8 @@ msgid "The MoonBit frontends parse and execute numeric rows. Python orchestrates
 msgstr "MoonBit のフロントエンドが数値の行をパースして実行します。Python はダウンロード、タスク計画、サブプロセス、ターゲット選択、集計を統括します。省略可能なオラクルが、より弱いものに黙って置き換えられることはありません。満たされない要件は明示的に報告されます。"
 
 #: manual/verification.md:758
-msgid "Performance evidence is separate from semantic conformance. Benchmark manifests pin the baseline source, dependencies, toolchain, target, schedule, sample count and dispersion limits, and a performance threshold never changes correctness. See [performance audit](performance_audit.md) and the per-package performance pages."
-msgstr "性能の証拠はセマンティクスの適合性とは別物です。ベンチマークのマニフェストは、ベースラインのソース、依存関係、ツールチェーン、ターゲット、スケジュール、サンプル数、ばらつきの上限を固定しており、性能のしきい値が正しさを変えることはありません。[性能監査](performance_audit.md)とパッケージごとの性能ページを参照してください。"
+msgid "Performance evidence is separate from semantic conformance. Benchmark manifests pin the baseline source, dependencies, toolchain, target, schedule, sample count and dispersion limits, and a performance threshold never changes correctness. See [performance audit](./performance_audit.md) and the per-package performance pages."
+msgstr "性能の証拠はセマンティクスの適合性とは別物です。ベンチマークのマニフェストは、ベースラインのソース、依存関係、ツールチェーン、ターゲット、スケジュール、サンプル数、ばらつきの上限を固定しており、性能のしきい値が正しさを変えることはありません。[性能監査](./performance_audit.md)とパッケージごとの性能ページを参照してください。"
 
 #: manual/verification.md:764
 msgid "Failure triage"
@@ -32492,8 +32492,8 @@ msgid "Conformance checklist"
 msgstr "適合性チェックリスト"
 
 #: manual/verification.md:796
-msgid "One line per row of the clause traceability tables of the conformance pages ([binary](conformance/binary.md#clause-traceability), [IEEE decimal](conformance/decimal.md#clause-traceability), [GDA](conformance/decimal_gda.md#clause-traceability), [interval](conformance/interval.md#clause-traceability)). A checked box is a `conforming` row; an unchecked box names its state (`partial`, `not implemented`, `not applicable`) and carries the clause level in brackets: `required` (the standard says \"shall\"), `recommended` (\"should\") or `optional`. The counts separate gaps in required clauses from gaps in recommended or optional ones. The block is generated by `tools/conformance_checklist.py` and `just docs` fails when it is stale."
-msgstr "各適合性ページの条項トレーサビリティ表の 1 行につき 1 行です。チェック済みのボックスは `conforming` の行で、未チェックのボックスにはその状態（`partial`、`not implemented`、`not applicable`）と、角括弧で条項レベル（`required`＝標準が “shall”、`recommended`＝“should”、`optional`）を書きます。件数では必須条項の不足と、推奨または任意条項の不足を分けています。このブロックは `tools/conformance_checklist.py` が生成し、古くなると `just docs` が失敗します。 ([binary](conformance/binary.md#clause-traceability), [IEEE decimal](conformance/decimal.md#clause-traceability), [GDA](conformance/decimal_gda.md#clause-traceability), [interval](conformance/interval.md#clause-traceability))"
+msgid "One line per row of the clause traceability tables of the conformance pages ([binary](./conformance/binary.md#clause-traceability), [IEEE decimal](./conformance/decimal.md#clause-traceability), [GDA](./conformance/decimal_gda.md#clause-traceability), [interval](./conformance/interval.md#clause-traceability)). A checked box is a `conforming` row; an unchecked box names its state (`partial`, `not implemented`, `not applicable`) and carries the clause level in brackets: `required` (the standard says \"shall\"), `recommended` (\"should\") or `optional`. The counts separate gaps in required clauses from gaps in recommended or optional ones. The block is generated by `tools/conformance_checklist.py` and `just docs` fails when it is stale."
+msgstr "各適合性ページの条項トレーサビリティ表の 1 行につき 1 行です。チェック済みのボックスは `conforming` の行で、未チェックのボックスにはその状態（`partial`、`not implemented`、`not applicable`）と、角括弧で条項レベル（`required`＝標準が “shall”、`recommended`＝“should”、`optional`）を書きます。件数では必須条項の不足と、推奨または任意条項の不足を分けています。このブロックは `tools/conformance_checklist.py` が生成し、古くなると `just docs` が失敗します。 ([binary](./conformance/binary.md#clause-traceability), [IEEE decimal](./conformance/decimal.md#clause-traceability), [GDA](./conformance/decimal_gda.md#clause-traceability), [interval](./conformance/interval.md#clause-traceability))"
 
 #: manual/verification.md:809
 #: manual/verification.md:962
@@ -32906,8 +32906,8 @@ msgid "Implementation-defined choices"
 msgstr "実装定義の選択"
 
 #: manual/verification.md:929
-msgid "IEEE 754-2019 and IEEE 1788-2015 leave these points to the implementation, and IEEE 754 asks for them to be documented. Each entry names the clause that leaves it open and the choice made. The clause tables of the [binary](conformance/binary.md#clause-traceability), [IEEE decimal](conformance/decimal.md#clause-traceability), [GDA](conformance/decimal_gda.md#clause-traceability) and [interval](conformance/interval.md#clause-traceability) conformance pages cite them."
-msgstr "IEEE 754-2019 と IEEE 1788-2015 は、次の点を実装に委ねており、IEEE 754 はそれを文書化するよう求めています。各項目に、選択の余地を残す条項と採用した選択を書きます。 [binary](conformance/binary.md#clause-traceability), [IEEE decimal](conformance/decimal.md#clause-traceability), [GDA](conformance/decimal_gda.md#clause-traceability)、[interval](conformance/interval.md#clause-traceability) 適合性ページの条項表がこれらを引用します。"
+msgid "IEEE 754-2019 and IEEE 1788-2015 leave these points to the implementation, and IEEE 754 asks for them to be documented. Each entry names the clause that leaves it open and the choice made. The clause tables of the [binary](./conformance/binary.md#clause-traceability), [IEEE decimal](./conformance/decimal.md#clause-traceability), [GDA](./conformance/decimal_gda.md#clause-traceability) and [interval](./conformance/interval.md#clause-traceability) conformance pages cite them."
+msgstr "IEEE 754-2019 と IEEE 1788-2015 は、次の点を実装に委ねており、IEEE 754 はそれを文書化するよう求めています。各項目に、選択の余地を残す条項と採用した選択を書きます。 [binary](./conformance/binary.md#clause-traceability), [IEEE decimal](./conformance/decimal.md#clause-traceability), [GDA](./conformance/decimal_gda.md#clause-traceability)、[interval](./conformance/interval.md#clause-traceability) 適合性ページの条項表がこれらを引用します。"
 
 #: manual/verification.md:938
 msgid "Choice left open"
@@ -33070,8 +33070,8 @@ msgid "Accuracy of the elementary functions"
 msgstr "初等関数の精度"
 
 #: manual/verification.md:952
-msgid "Documented per operation in the [interval accuracy table](conformance/interval.md#accuracy-of-operations): basic arithmetic, `abs`, `minimum`, `maximum` and `pown` are tightest; certified trigonometric, arctangent and power endpoints are tightest; the other elementary functions are valid and were tightest on every ITF1788 case. When range reduction cannot be certified, `sin` and `cos` return `[-1, 1]` and `tan` returns Entire."
-msgstr "[区間の精度表](conformance/interval.md#accuracy-of-operations)で演算ごとに文書化しています。基本算術、`abs`、`minimum`、`maximum`、`pown` は最緊です。認証された三角関数、逆正接、べき乗の端点は最緊です。その他の初等関数は有効で、ITF1788 のすべてのケースで最緊でした。引数還元を認証できないとき、`sin` と `cos` は `[-1, 1]`、`tan` は Entire を返します。"
+msgid "Documented per operation in the [interval accuracy table](./conformance/interval.md#accuracy-of-operations): basic arithmetic, `abs`, `minimum`, `maximum` and `pown` are tightest; certified trigonometric, arctangent and power endpoints are tightest; the other elementary functions are valid and were tightest on every ITF1788 case. When range reduction cannot be certified, `sin` and `cos` return `[-1, 1]` and `tan` returns Entire."
+msgstr "[区間の精度表](./conformance/interval.md#accuracy-of-operations)で演算ごとに文書化しています。基本算術、`abs`、`minimum`、`maximum`、`pown` は最緊です。認証された三角関数、逆正接、べき乗の端点は最緊です。その他の初等関数は有効で、ITF1788 のすべてのケースで最緊でした。引数還元を認証できないとき、`sin` と `cos` は `[-1, 1]`、`tan` は Entire を返します。"
 
 #: manual/verification.md:953
 msgid "IEEE 1788 12.5"
