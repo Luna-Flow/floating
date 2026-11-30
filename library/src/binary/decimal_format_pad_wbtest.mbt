@@ -126,3 +126,43 @@ test "to_decimal_string_ctx: 100000 digits are the exact digits and zeros" {
   assert_true(zeros)
   assert_eq(s[s.length() - 3:].to_owned(), "e-1")
 }
+
+///|
+// oracle: A
+// source: Python decimal: Decimal(0.1) = 0.1000000000000000055511151231257827021181583404541015625, Decimal(2) ** -30 = 9.31322574615478515625E-10, Decimal(2) ** 100 = 1267650600228229401496703205376; the digit string without trailing zeros and the decimal exponent of the first digit are read from those; `None` when `digits` is below the bound of the expansion length (rounding is then needed)
+// shares: Binary::from_double builds the operand; binary_exact_decimal_digits is the code under test; the trailing zeros of the string (a coefficient that is not odd) are trimmed by the test
+test "binary_exact_decimal_digits: digits and exponent, None below the bound" {
+  let trim = fn(s : String) {
+    let mut n = s.length()
+    while n > 1 && s[n - 1] == '0' {
+      n -= 1
+    }
+    s[0:n].to_owned()
+  }
+  let rows : Array[(Double, Int32, String, Int32)] = [
+    (0.1, 60, "1000000000000000055511151231257827021181583404541015625", -1),
+    (0.0009765625 / 1024.0 / 1024.0, 60, "931322574615478515625", -10),
+    (
+      1267650600228229401496703205376.0, 40, "1267650600228229401496703205376", 30,
+    ),
+  ]
+  for r in rows {
+    let (x, d, digits_text, exponent) = r
+    match binary_exact_decimal_digits(Binary::from_double(x), d) {
+      Some((text, e)) => {
+        assert_eq(trim(text), digits_text)
+        assert_eq(e, exponent)
+      }
+      None => fail("expected exact digits for \{x} at \{d} digits")
+    }
+  }
+  for
+    r in [
+      (0.1, 20),
+      (0.0009765625 / 1024.0 / 1024.0, 5),
+      (1267650600228229401496703205376.0, 10),
+    ] {
+    let (x, d) = r
+    assert_true(binary_exact_decimal_digits(Binary::from_double(x), d) is None)
+  }
+}

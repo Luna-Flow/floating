@@ -272,7 +272,8 @@ fn binary_decimal_digits(
     Some((text, exponent)) => {
       // The value is exact in `digits` digits; the caller pads zeros. The
       // flag keeps the enclosure route's report where that route was taken
-      // (a width above `decimal_format_exact_bits`), as before the shortcut.
+      // (a width above `decimal_format_exact_bits`), as before the shortcut;
+      // that report of an exact result as inexact is #942 and is not intended.
       let scale = binary_decimal_scale(exponent, digits)
       return (
         text,
