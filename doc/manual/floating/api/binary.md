@@ -1429,9 +1429,7 @@ padding costs only its length. `digits` has no limit; the text of `digits`
 characters and the working numbers are allocated by the caller's request, and a
 request that does not fit in memory fails as an allocation failure does. The
 work precision and the power of ten of the rounding step are computed in
-`Int64` and stop at 2,147,483,647 where `Int32` cannot hold them. (Where the
-expansion is wider than $2^{20}$ bits the `inexact` flag is raised for an exact
-result, as before; [#938](https://github.com/Luna-Flow/floating/issues/938).)
+`Int64` and stop at 2,147,483,647 where `Int32` cannot hold them.
 
 ### `Binary::to_shortest_string`, `Binary::to_shortest_string_ctx`
 
