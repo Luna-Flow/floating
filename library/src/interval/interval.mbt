@@ -544,30 +544,14 @@ fn pow_nat(base : Interval, exponent : UInt32, precision : Int32) -> Interval {
 }
 
 ///|
+/// One route for every non-empty pair: an infinite end is the result of its sum, any other
+/// pair of ends is one directed `add_ctx` (`extended_directed_add`). A lower end is finite or
+/// `-inf` and an upper end finite or `+inf`, so no sum meets opposite infinities.
 fn add_interval_impl(a : Interval, b : Interval) -> Interval {
   let precision = Int32::max(a.precision_, b.precision_)
   if a.is_empty() || b.is_empty() {
     return empty_interval(precision)
   }
-  if a.is_common_interval() && b.is_common_interval() {
-    return store_interval(
-      directed_add(
-        a.lo_,
-        b.lo_,
-        precision,
-        BinaryRoundingMode::RoundTowardNegative,
-      ),
-      directed_add(
-        a.hi_,
-        b.hi_,
-        precision,
-        BinaryRoundingMode::RoundTowardPositive,
-      ),
-      precision,
-    )
-  }
-  // Lower endpoints are finite or -inf and upper ones finite or +inf, so the
-  // extended sums never meet opposite infinities.
   store_interval(
     extended_directed_add(
       a.lo_,
@@ -586,27 +570,11 @@ fn add_interval_impl(a : Interval, b : Interval) -> Interval {
 }
 
 ///|
+/// `a - b` by the rule of `add_interval_impl` (`extended_directed_sub`).
 fn sub_interval_impl(a : Interval, b : Interval) -> Interval {
   let precision = Int32::max(a.precision_, b.precision_)
   if a.is_empty() || b.is_empty() {
     return empty_interval(precision)
-  }
-  if a.is_common_interval() && b.is_common_interval() {
-    return store_interval(
-      directed_sub(
-        a.lo_,
-        b.hi_,
-        precision,
-        BinaryRoundingMode::RoundTowardNegative,
-      ),
-      directed_sub(
-        a.hi_,
-        b.lo_,
-        precision,
-        BinaryRoundingMode::RoundTowardPositive,
-      ),
-      precision,
-    )
   }
   store_interval(
     extended_directed_sub(

@@ -1,0 +1,151 @@
+///|
+fn sum_class_iv(lo : Int32?, hi : Int32?) -> Interval {
+  let l = match lo {
+    Some(v) => @binary.Binary::from_int(v, precision=53)
+    None => @binary.Binary::inf(negative=true, precision=53)
+  }
+  let h = match hi {
+    Some(v) => @binary.Binary::from_int(v, precision=53)
+    None => @binary.Binary::inf(precision=53)
+  }
+  Interval::from_bounds(l, h, precision=53)
+}
+
+///|
+fn sum_class_check(
+  got : Interval,
+  lo : Int32?,
+  hi : Int32?,
+  msg : String,
+) -> Unit raise {
+  assert_true(got.identical(sum_class_iv(lo, hi)), msg~)
+}
+
+///|
+// oracle: A
+// source: worked by hand from the sum of ends (IEEE 1788-2015 10.4: the hull of { x + y }, an infinite end gives an infinite end); every class of the partition table of interval-add-sub.md: empty operand, bounded, one infinite end on either side, both ends infinite, opposite infinities in different operands
+// shares: Interval::from_bounds, Binary::from_int, Binary::inf build the operands and the expected values; Interval::identical compares
+test "interval add: every class of the partition" {
+  let e = Interval::empty(precision=53)
+  assert_true(sum_class_iv(Some(1), Some(2)).add(e).is_empty())
+  assert_true(e.add(sum_class_iv(None, None)).is_empty())
+  sum_class_check(
+    sum_class_iv(Some(1), Some(2)).add(sum_class_iv(Some(10), Some(20))),
+    Some(11),
+    Some(22),
+    "bounded",
+  )
+  sum_class_check(
+    sum_class_iv(None, Some(1)).add(sum_class_iv(Some(10), Some(20))),
+    None,
+    Some(21),
+    "lower infinite",
+  )
+  sum_class_check(
+    sum_class_iv(Some(1), None).add(sum_class_iv(Some(10), Some(20))),
+    Some(11),
+    None,
+    "upper infinite",
+  )
+  sum_class_check(
+    sum_class_iv(None, Some(1)).add(sum_class_iv(None, Some(2))),
+    None,
+    Some(3),
+    "both lower infinite",
+  )
+  sum_class_check(
+    sum_class_iv(None, Some(1)).add(sum_class_iv(Some(2), None)),
+    None,
+    None,
+    "opposite infinite ends in the two operands",
+  )
+  sum_class_check(
+    sum_class_iv(None, None).add(sum_class_iv(Some(-5), Some(5))),
+    None,
+    None,
+    "entire",
+  )
+}
+
+///|
+// oracle: A
+// source: worked by hand from the difference of ends [al - bh, ah - bl] (IEEE 1788-2015 10.4); every class of the partition table of interval-add-sub.md
+// shares: Interval::from_bounds, Binary::from_int, Binary::inf build the operands and the expected values; Interval::identical compares
+test "interval sub: every class of the partition" {
+  let e = Interval::empty(precision=53)
+  assert_true(sum_class_iv(Some(1), Some(2)).sub(e).is_empty())
+  assert_true(e.sub(sum_class_iv(None, None)).is_empty())
+  sum_class_check(
+    sum_class_iv(Some(1), Some(2)).sub(sum_class_iv(Some(10), Some(20))),
+    Some(-19),
+    Some(-8),
+    "bounded",
+  )
+  sum_class_check(
+    sum_class_iv(Some(1), Some(2)).sub(sum_class_iv(None, Some(3))),
+    Some(-2),
+    None,
+    "subtrahend lower infinite",
+  )
+  sum_class_check(
+    sum_class_iv(Some(1), Some(2)).sub(sum_class_iv(Some(3), None)),
+    None,
+    Some(-1),
+    "subtrahend upper infinite",
+  )
+  sum_class_check(
+    sum_class_iv(None, Some(1)).sub(sum_class_iv(None, Some(1))),
+    None,
+    None,
+    "same unbounded operand",
+  )
+  sum_class_check(
+    sum_class_iv(None, Some(1)).sub(sum_class_iv(Some(2), Some(3))),
+    None,
+    Some(-1),
+    "minuend lower infinite",
+  )
+  sum_class_check(
+    sum_class_iv(Some(1), None).sub(sum_class_iv(Some(2), Some(3))),
+    Some(-2),
+    None,
+    "minuend upper infinite",
+  )
+}
+
+///|
+// oracle: A
+// source: worked by hand at 53 bits: 1 + 2^-60 lies strictly between 1 and 1 + 2^-52, so the sum of the points is [1, (2^52 + 1) * 2^-52]; 1 - 2^-60 lies strictly between (2^53 - 1) * 2^-53 and 1, so the difference is [(2^53 - 1) * 2^-53, 1]; the ends are written as coefficients and exponents
+// shares: Binary::make builds the operands and the expected ends; Binary::identical compares
+test "interval add and sub: the rounding direction of each end" {
+  let one = Interval::exact(@binary.Binary::from_int(1, precision=53))
+  let tiny = Interval::exact(
+    @binary.Binary::make(@binary.BinCoeff::one(), -60, 53),
+  )
+  let sum = one.add(tiny)
+  assert_true(sum.lower_bound().identical(one.lower_bound()))
+  assert_true(
+    sum
+    .upper_bound()
+    .identical(
+      @binary.Binary::make(
+        @binary.BinCoeff::from_uint64((1UL << 52) + 1UL),
+        -52,
+        53,
+      ),
+    ),
+  )
+  let difference = one.sub(tiny)
+  assert_true(
+    difference
+    .lower_bound()
+    .identical(
+      @binary.Binary::make(
+        @binary.BinCoeff::from_uint64((1UL << 53) - 1UL),
+        -53,
+        53,
+      ),
+    ),
+  )
+  assert_true(difference.upper_bound().identical(one.upper_bound()))
+}
