@@ -871,8 +871,8 @@
    "id": "decimal-K04",
    "family": "integer kernels: borrow quotient",
    "file": "library/src/internal/decimal_kernel/coeff_kernel.mbt",
-   "site": "    -((-carry + base - 1L) / base)",
-   "replacement": "    -((-carry) / base)",
+   "site": "      // floor division by the base without a branch: the remainder of the\n      // truncating division is negative exactly when the total is\n      let quotient = total / base\n      let remainder = total - quotient * base\n      let borrow = remainder >> 63",
+   "replacement": "      // floor division by the base without a branch: the remainder of the\n      // truncating division is negative exactly when the total is\n      let quotient = total / base\n      let remainder = total - quotient * base\n      let borrow = 0L",
    "obligation": "the carry of a negative limb sum is the floor division by the base, a ceiling on the magnitude",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
@@ -880,7 +880,7 @@
     "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
    ],
    "validity": "unit subtraction where a limb underflows by less than a full base (borrow of exactly one)",
-   "source": "own (limb boundary of dec_coeff_carry_quotient), kernel class of reviews 907 and 910 (D7)"
+   "source": "own (limb boundary of the floor division of dec_coeff_unit_add_sub, formerly dec_coeff_carry_quotient), kernel class of reviews 907 and 910 (D7)"
   },
   {
    "id": "decimal-K05",
