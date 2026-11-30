@@ -1064,9 +1064,10 @@ fn finite_nearest_integer_quotient_is_zero(
   guard dividend.class == FpClass::Finite && divisor.class == FpClass::Finite else {
     return false
   }
-  guard !dividend.coefficient.is_zero() && !divisor.coefficient.is_zero() else {
-    return false
-  }
+  guard !divisor.coefficient.is_zero() else { return false }
+  // A zero dividend has the zero quotient whatever the exponents: deciding it
+  // here keeps the general route, which scales by 10^(Q(y) - Q(x)), away.
+  guard !dividend.coefficient.is_zero() else { return true }
   compare_twice_dividend_to_divisor(dividend, divisor) <= 0
 }
 
