@@ -258,7 +258,7 @@ PENDING_STATUS = "pending approval"
 # edit deliberate: an approver must be an entry of `approvers.json` (an allow list, empty until the
 # maintainer adds a person), and the reference must be an existing repository file or a pull request
 # or issue of this repository. The deny list below is a second guard for a list entry that names a role.
-APPROVAL_LINK = re.compile(r"^https://github\.com/Luna-Flow/floating/(pull|issues)/[0-9]+(#[A-Za-z0-9_-]+)?$")
+APPROVAL_LINK = re.compile(r"^https://github\.com/Luna-Flow/floating/(pull|issues)/[0-9]+(#[A-Za-z0-9_-]+)?\Z")
 AUTOMATED_ROLE = re.compile(r"(?i:\b(manager|session|claude|agent|assistant|worker|reviewer|bot|llm|gpt|d[0-9]+|model)\b)|\bAI\b")
 
 
