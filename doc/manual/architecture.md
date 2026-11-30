@@ -40,7 +40,9 @@ holds `numeric_expr`, the format frontends, the runtime adapters
 `bench`, `consistency`, `semantic` and `doc_examples`: everything that needs `mare_mark`, `async`, `x`
 or `type_theory`. The tools module imports the library from the same working
 tree, so a change to a numeric package is tested by the tools in the same
-commit.
+commit. The pages of the library packages are in the chapters `api/`,
+`tutorial/` and `design/` of the manual; the pages of the tools packages are
+in [the tools section](./tools/index.md).
 
 ## Standard boundaries
 
