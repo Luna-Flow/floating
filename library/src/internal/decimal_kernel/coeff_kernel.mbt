@@ -514,7 +514,7 @@ fn dec_coeff_div_pow10_round_info_repr(
   if shift > digits {
     return (dec_coeff_zero(), true, -1)
   }
-  if dec_coeff_small_value(numerator) is Some(value) {
+  if numerator is DecCoeff::Small(value) {
     let divisor = dec_coeff_small_powers10[shift]
     let quotient = value / divisor
     let remainder = value % divisor
@@ -788,7 +788,7 @@ pub fn dec_coeff_shift_power10_repr(
   if coeff.is_zero() || shift == 0 {
     return coeff
   }
-  if dec_coeff_small_value(coeff) is Some(value) &&
+  if coeff is DecCoeff::Small(value) &&
     shift < dec_coeff_small_powers10.length() {
     let multiplier = dec_coeff_small_powers10[shift]
     if value == 0UL || multiplier <= (dec_coeff_small_limit - 1UL) / value {
@@ -950,7 +950,7 @@ pub fn dec_coeff_multiply_by_unit_repr(
   if coeff.is_zero() || multiplier == 0 {
     return dec_coeff_zero()
   }
-  if dec_coeff_small_value(coeff) is Some(value) {
+  if coeff is DecCoeff::Small(value) {
     let multiplier = multiplier.to_uint64()
     if multiplier <= (dec_coeff_small_limit - 1UL) / value {
       return DecCoeff::Small(value * multiplier)
@@ -1055,7 +1055,7 @@ pub fn dec_coeff_div_rem_by_unit_repr(
     return (dec_coeff_zero(), 0)
   }
   let wide_divisor = divisor.to_uint64()
-  if dec_coeff_small_value(coeff) is Some(value) {
+  if coeff is DecCoeff::Small(value) {
     return (
       DecCoeff::Small(value / wide_divisor),
       (value % wide_divisor).to_int(),
@@ -1095,7 +1095,7 @@ fn dec_coeff_mod_by_unit_repr(coeff : DecCoeff, divisor : Int32) -> Int32 {
     return 0
   }
   let wide_divisor = divisor.to_uint64()
-  if dec_coeff_small_value(coeff) is Some(value) {
+  if coeff is DecCoeff::Small(value) {
     return (value % wide_divisor).to_int()
   }
   let mut remainder = 0UL
@@ -1220,8 +1220,8 @@ pub fn dec_coeff_magnitude_add_repr(lhs : DecCoeff, rhs : DecCoeff) -> DecCoeff 
   if rhs.is_zero() {
     return lhs
   }
-  if dec_coeff_small_value(lhs) is Some(left) &&
-    dec_coeff_small_value(rhs) is Some(right) {
+  if lhs is DecCoeff::Small(left) &&
+    rhs is DecCoeff::Small(right) {
     let sum = left + right
     if sum < dec_coeff_small_limit {
       return DecCoeff::Small(sum)
@@ -1272,8 +1272,8 @@ pub fn dec_coeff_magnitude_sub_repr(lhs : DecCoeff, rhs : DecCoeff) -> DecCoeff 
   if rhs.is_zero() {
     return lhs
   }
-  if dec_coeff_small_value(lhs) is Some(left) &&
-    dec_coeff_small_value(rhs) is Some(right) {
+  if lhs is DecCoeff::Small(left) &&
+    rhs is DecCoeff::Small(right) {
     return DecCoeff::Small(left - right)
   }
   let lhs_len = dec_coeff_unit_len(lhs)
@@ -1372,7 +1372,7 @@ pub fn dec_coeff_magnitude_add_unit(
   if addend == 0 {
     return coeff
   }
-  if dec_coeff_small_value(coeff) is Some(value) {
+  if coeff is DecCoeff::Small(value) {
     let sum = value + addend.to_uint64()
     if sum < dec_coeff_small_limit {
       return DecCoeff::Small(sum)
@@ -1400,7 +1400,7 @@ pub fn dec_coeff_magnitude_sub_unit(
   if subtrahend == 0 {
     return coeff
   }
-  if dec_coeff_small_value(coeff) is Some(value) {
+  if coeff is DecCoeff::Small(value) {
     return DecCoeff::Small(value - subtrahend.to_uint64())
   }
   let coeff_len = dec_coeff_unit_len(coeff)
@@ -1834,8 +1834,8 @@ pub fn dec_coeff_div_rem_repr(
   if numerator.is_zero() {
     return (dec_coeff_zero(), dec_coeff_zero())
   }
-  if dec_coeff_small_value(numerator) is Some(left) &&
-    dec_coeff_small_value(denominator) is Some(right) {
+  if numerator is DecCoeff::Small(left) &&
+    denominator is DecCoeff::Small(right) {
     return (DecCoeff::Small(left / right), DecCoeff::Small(left % right))
   }
   if dec_coeff_compare_repr(numerator, denominator) < 0 {

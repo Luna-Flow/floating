@@ -163,8 +163,8 @@ fn gda_exact_small_sum(
     rhs.class == FpClass::Finite &&
     lhs.exponent10 == 0 &&
     rhs.exponent10 == 0 &&
-    dec_coeff_small_value(lhs.coefficient) is Some(left) &&
-    dec_coeff_small_value(rhs.coefficient) is Some(right) else {
+    lhs.coefficient is DecCoeff::Small(left) &&
+    rhs.coefficient is DecCoeff::Small(right) else {
     return None
   }
   let rhs_negative = rhs.negative != subtract_rhs
@@ -191,8 +191,8 @@ fn gda_exact_small_product(
     rhs.class == FpClass::Finite &&
     lhs.exponent10 == 0 &&
     rhs.exponent10 == 0 &&
-    dec_coeff_small_value(lhs.coefficient) is Some(left) &&
-    dec_coeff_small_value(rhs.coefficient) is Some(right) &&
+    lhs.coefficient is DecCoeff::Small(left) &&
+    rhs.coefficient is DecCoeff::Small(right) &&
     left > 0UL &&
     right > 0UL &&
     left <= (dec_coeff_small_limit - 1UL) / right else {
@@ -214,9 +214,9 @@ fn gda_exact_small_fma(
     lhs.exponent10 == 0 &&
     rhs.exponent10 == 0 &&
     addend.exponent10 == 0 &&
-    dec_coeff_small_value(lhs.coefficient) is Some(left) &&
-    dec_coeff_small_value(rhs.coefficient) is Some(right) &&
-    dec_coeff_small_value(addend.coefficient) is Some(extra) &&
+    lhs.coefficient is DecCoeff::Small(left) &&
+    rhs.coefficient is DecCoeff::Small(right) &&
+    addend.coefficient is DecCoeff::Small(extra) &&
     left > 0UL &&
     right > 0UL &&
     left <= (dec_coeff_small_limit - 1UL) / right else {

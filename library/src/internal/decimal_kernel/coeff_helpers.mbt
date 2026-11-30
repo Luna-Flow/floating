@@ -96,7 +96,7 @@ let dec_sqrt_karatsuba_limbs : Int32 = 3
 /// The Newton route above the word, the reference of the differential tests of
 /// the Karatsuba root and the route below its threshold.
 fn dec_coeff_sqrt_rem_newton(n : DecCoeff) -> (DecCoeff, DecCoeff) {
-  if dec_coeff_small_value(n) is Some(small) {
+  if n is DecCoeff::Small(small) {
     if small <= 1UL {
       return (n, dec_coeff_zero())
     }
@@ -118,9 +118,9 @@ fn dec_coeff_sqrt_rem_newton(n : DecCoeff) -> (DecCoeff, DecCoeff) {
     let (quotient, remainder) = dec_coeff_div_rem_repr(n, approximation)
     if dec_coeff_compare_repr(quotient, approximation) >= 0 {
       let excess = dec_coeff_magnitude_sub_repr(quotient, approximation)
-      let units = match dec_coeff_small_value(excess) {
-        Some(value) => value.to_int()
-        None => abort("square-root quotient exceeds its root by more than two")
+      let units = match excess {
+        DecCoeff::Small(value) => value.to_int()
+        DecCoeff::Limbs(_, _) => abort("square-root quotient exceeds its root by more than two")
       }
       let tail = if units == 0 {
         remainder

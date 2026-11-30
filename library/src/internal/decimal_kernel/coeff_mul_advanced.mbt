@@ -722,8 +722,8 @@ pub fn dec_coeff_multiply_repr(lhs : DecCoeff, rhs : DecCoeff) -> DecCoeff {
     }
     return dec_coeff_multiply_by_unit_repr(lhs, unit)
   }
-  if dec_coeff_small_value(lhs) is Some(left) &&
-    dec_coeff_small_value(rhs) is Some(right) &&
+  if lhs is DecCoeff::Small(left) &&
+    rhs is DecCoeff::Small(right) &&
     right <= (dec_coeff_small_limit - 1UL) / left {
     return DecCoeff::Small(left * right)
   }
@@ -798,7 +798,7 @@ pub fn dec_coeff_square_repr(value : DecCoeff) -> DecCoeff {
   if value.is_zero() {
     return dec_coeff_zero()
   }
-  if dec_coeff_small_value(value) is Some(small) &&
+  if value is DecCoeff::Small(small) &&
     small <= (dec_coeff_small_limit - 1UL) / small {
     return DecCoeff::Small(small * small)
   }
