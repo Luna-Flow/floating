@@ -133,7 +133,7 @@ packages of the library.
 | `bench/decimal`: IEEE decimal benchmarks | [tutorial](tools/tutorial/bench/decimal.md) | [API](tools/api/bench/decimal.md) | [design](tools/design/bench/decimal.md) |
 | `bench/decimal_gda`: GDA decimal benchmarks | [tutorial](tools/tutorial/bench/decimal_gda.md) | [API](tools/api/bench/decimal_gda.md) | [design](tools/design/bench/decimal_gda.md) |
 | `bench/interval`: interval arithmetic benchmarks | [tutorial](tools/tutorial/bench/interval.md) | [API](tools/api/bench/interval.md) | [design](tools/design/bench/interval.md) |
-| `bench/external`: timing against MPFR and libmpdec on shared operands | [tutorial](tools/tutorial/bench/external.md) | [API](tools/api/bench/external.md) | [design](tools/design/bench/external.md), [performance](performance/bench/external.md) |
+| `bench/external`: timing against MPFR and libmpdec on shared operands | [tutorial](tools/tutorial/bench/external.md) | [API](tools/api/bench/external.md) | [design](tools/design/bench/external.md), [performance](performance/external.md) |
 
 ### Guides
 
@@ -145,8 +145,8 @@ packages of the library.
 | [The tools module](tools/index.md) | what `Luna-Flow/floating-tools` holds and where its package pages are |
 | [Verification](tools/verification.md) | the gates, CI and how to reproduce a result |
 | [Conformance](conformance/index.md) | the published claims and how far they are checked, the implementation-defined choices, the known gaps and the checklist |
-| [Performance audit](performance_audit.md) | proofs and evidence for the optimized arithmetic paths |
-| [External baseline](performance/bench/external.md) | `floating` timed against MPFR and libmpdec: method, machine, ratios |
+| [Performance](performance/index.md) | how the measurements are made and how far they carry |
+| [External baseline](performance/external.md) | `floating` timed against MPFR and libmpdec: method, machine, ratios |
 | [Repository conventions](conventions.md) | documentation rules and the review checklist |
 
 The application surface is the numerical cores, `def` and the checked
@@ -212,7 +212,7 @@ and their design pages state narrower stability promises.
   [verification](tools/verification.md) and the
   [repository conventions](conventions.md), then the design page of the
   package you change. Changes to an optimized path also need the
-  [performance audit](performance_audit.md) and the package's performance
+  [performance index](performance/index.md) and the package's performance
   page.
 
 ## Evidence snapshot
