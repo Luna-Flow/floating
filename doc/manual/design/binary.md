@@ -347,8 +347,8 @@ bit).
 ### Exponent range, overflow and underflow
 
 **Overflow** is decided on the rounded value: if the rounded result has
-$\operatorname{top} > e_{\max}$, the operation overflows, which is IEEE 754's
-"after rounding" rule (clause 7.4). From the rounding table this happens at
+$\operatorname{top} > e_{\max}$, the operation overflows, which is the rule of IEEE 754-2019 7.4: overflow is
+judged on what the rounded result would be if the exponent range were unbounded. From the rounding table this happens at
 the thresholds
 
 $$

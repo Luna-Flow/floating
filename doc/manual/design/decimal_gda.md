@@ -199,8 +199,8 @@ $$
 \end{aligned}
 $$
 
-The algorithm `ZeroFiveUp` reads "round towards zero, unless the retained last digit is 0 or
-5". After it, a last digit of 0 or 5 means the rounding was exact, and any
+The algorithm `ZeroFiveUp` is round-up, except that it rounds up only when the digit to be
+rounded up, here the last retained digit, is 0 or 5 (GDA 1.70, page 14, round-05up). After it, a last digit of 0 or 5 means the rounding was exact, and any
 other last digit after an inexact rounding is never 0 or 5. Rounding the
 result again to at least one digit fewer, in any rounding algorithm,
 therefore gives the same value as rounding the exact result once in that
@@ -832,8 +832,8 @@ with three digits and no `Rounded`.
 
 A zero exponent is decided before all of this. For a finite nonzero $x$ (and
 for $\pm\infty$), $x^0$ is the integer $1$ with exponent $0$ and raises no
-condition in every context, a clamped one included (GDA 1.70, page 35 (power):
-"the result will be 1 and exact"). The result is not folded down, as decNumber
+condition in every context, a clamped one included (GDA 1.70, page 35 (power): a zero
+right-hand operand gives the result 1, exact). The result is not folded down, as decNumber
 does not fold it (`decNumberPower` leaves by an early exit before its final
 rounding and clamping, `decCopyFit` and `decFinish`) and as libmpdec does not.
 
@@ -907,8 +907,8 @@ from zero for the result's sign.
 *Digits of an inexact result.* An inexact result is delivered with a
 coefficient of $p$ digits. The working arithmetic drops the trailing zeros of
 the rounded value, so they are restored after the final rounding. GDA 1.70,
-page 23 (Arithmetic operations), says a result with more digits than the
-precision is "rounded (shortened) to exactly precision digits", and
+page 23 (Arithmetic operations), says that a result with more digits than the
+precision is shortened to exactly precision digits by the rounding algorithm, and
 IEEE 754-2019 5.2 selects the cohort member of least possible exponent for an inexact
 result. A non-integer exponent gives the same
 ([non-integer power](#correctly-rounded-exp-ln-log10-and-non-integer-power)).
@@ -919,7 +919,7 @@ $E_{\mathrm{tiny}}$.
 
 *Tininess.* Tininess is judged on the exact power, before rounding: GDA 1.70,
 page 53 (Exceptional conditions), raises Subnormal when the adjusted exponent is
-below $E_{\min}$ "before any rounding", and Underflow when the result is also
+below $E_{\min}$, judged before any rounding, and Underflow when the result is also
 inexact. The working arithmetic only sees the power rounded to $w$ digits, so
 when the delivered result is exactly $10^{E_{\min}}$ the side of the exact power
 is decided separately:

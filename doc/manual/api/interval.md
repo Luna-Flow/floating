@@ -300,9 +300,9 @@ or `[nai]` in a bare literal is such a failure for `Interval::from_string`. `Dec
 a bare literal (decorated by `newDec`, so `com` for a bounded interval and `dac` otherwise), `bare_dec`, and `[nai]`,
 which is `Ok(NaI)`; a decoration not permitted for the value (11.4: only `trv` for Empty, `com` only for a bounded
 interval) is an `Err`, and `com` becomes `dac` if the rounding of a bounded literal overflowed. A string longer than
-`interval_literal_max_length` (65,536 characters) is not parsed: 12.11.5 allows an implementation to "restrict support
-of some input strings (too long strings or strings with a rational number literal)" and then requires that the
-constructor "shall always return a Level 2 interval (possibly Entire in this case) that contains the Level 1 interval",
+`interval_literal_max_length` (65,536 characters) is not parsed: 12.11.5 allows an implementation to leave some input
+strings unsupported (it names too long strings and strings with a rational number literal) and requires that the
+constructor always return a Level 2 interval, possibly Entire, that contains the Level 1 interval,
 so the result is Entire (decorated: `dac`, or the `trv` or `def` the string ends with).
 
 ```moonbit

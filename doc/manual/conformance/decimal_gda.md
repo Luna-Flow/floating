@@ -103,7 +103,7 @@ exception is `quantize`, and with it `rescale` (the former name of `quantize`, G
 `quantize`, note 2): they keep the exponent of a zero and a positive exponent, while a zero
 has sign 0. Appendix A does not name `reduce`, `rescale`, `scaleb`, `shift`, `rotate`, `remainder`,
 `remainder_near`, `round_to_integral_exact`, `round_to_integral_value`, or `next_toward`; the rules
-say "after any operation", so they apply to these operations too. String parsing and `to_number`
+are stated for every operation, not for a list of them (page 55), so they apply to these operations too. String parsing and `to_number`
 keep a positive exponent, as page 55 states the rule for operations; a zero they read is `+0` with
 exponent 0.
 
@@ -235,8 +235,8 @@ library returns. There are three kinds of row.
 
 The first kind rests on the tolerance of the mathematical functions: decNumber's mathematical
 functions use the tolerance the specification gives. Of `exp`, `ln`, and `log10`, GDA 1.70, pages 30
-and 31 (`exp`, `ln`, `log10`) say that an inexact result "will be rounded using the round-half-even
-algorithm" and "should be correctly rounded, but may be up to 1 ulp ... in error". The library
+and 31 (`exp`, `ln`, `log10`) say that an inexact result is rounded with the round-half-even algorithm and
+that it should be correctly rounded but may be in error by up to 1 ulp. The library
 returns the correctly rounded value in both extended and subset arithmetic. Where a row of the
 corpus holds the other value, one unit in the last place away and inside the tolerance, the row is
 recorded with the corpus value, the held value, the value of decNumber 3.68, and what the held value
@@ -296,7 +296,7 @@ has a pinned row:
   last place from the correctly rounded result and libmpdec is not correctly rounded there either.
 
 - A `power` call with a zero base and a negative exponent returns an infinity with no condition
-  raised, as in libmpdec: the Division by zero condition applies when "the dividend was not zero"
+  raised, as in libmpdec: the Division by zero condition applies only when the dividend is not zero
   (GDA 1.70, page 51, Exceptional conditions; page 35, `power`). The IEEE `decimal` package signals
   divideByZero for it (IEEE 754-2019 9.2.1).
 
