@@ -298,6 +298,22 @@ decision with the previous implementation and with the decision of the gcd
 route on divisors with factors 2 and 5 of valuation up to 37 and 25 (the lowest
 limb zero), multiples and non-multiples of $u$, and 1 to 120 limbs.
 
+### Conversion between `BigInt` and units
+
+`dec_coeff_from_bigint_repr` and `dec_coeff_to_bigint_repr` run on a quotient
+tree over the powers $P_k = 10^{9\cdot 2^k}$ (formed by squaring, only as far
+as the operand needs). A value $x < P_{k+1}$ is split as $x = q\,P_k + r$ with
+$q, r < P_k$, and the two halves recurse on blocks of $2^k$ units; the
+opposite direction joins two blocks of $2^k$ units as $\mathrm{high}\,P_k +
+\mathrm{low}$. The cost is $O(M(n)\log n)$ in the cost $M$ of the core
+`BigInt` product and division; the version it replaced divided by $10^9$ once
+per unit (and multiplied by $10^9$ once per unit), $O(n^2)$ with three
+temporary `BigInt`s per unit. A block of 64 units or fewer is converted by the
+`BigInt` decimal text (measured: 5 and 6 beat 3 and 4 levels on 100 to $10^4$
+digits). The white-box test keeps the quadratic version as the reference and
+compares both directions on every digit count up to 400, at the block
+boundaries and at 20,000 digits.
+
 ## Correctness and invariants
 
 - **Canonical form.** A `Limbs` value has no leading zero limb and is at least

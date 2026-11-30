@@ -275,7 +275,7 @@ pub fn DecCoeff::digits10(self : DecCoeff) -> Int32 {
 ///|
 pub fn DecCoeff::to_string(self : DecCoeff) -> String {
   let top = dec_coeff_unit_len(self) - 1
-  let result = StringBuilder(size_hint=self.digits10())
+  let result = StringBuilder(capacity=self.digits10())
   result.write_string(dec_coeff_limb_at(self, top).to_string())
   for index = top - 1; index >= 0; index = index - 1 {
     // nine digits of the unit by constant divisors, zero padded
