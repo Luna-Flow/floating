@@ -215,6 +215,11 @@ test "pow: the corner that holds each extreme, by sign class of the exponent" {
   assert_true(pb_box(0.25, 0.5).pow(pb_box(1.0, 2.0)) == pb_box(0.0625, 0.5))
   assert_true(pb_box(0.5, 2.0).pow(pb_box(-2.0, 3.0)) == pb_box(0.125, 8.0))
   assert_true(pb_box(9.0, 9.0).pow(pb_box(0.5, 0.5)) == pb_box(3.0, 3.0))
+  // exponent straddling 0, each of the four corners decides one end: [2,4]^[-1,1] has its minimum
+  // at (4, -1) = 1/4 (not at (2, 1) = 2) and its maximum at (4, 1) = 4; [1/4,1/2]^[-1,1] has its
+  // minimum at (1/4, 1) = 1/4 and its maximum at (1/4, -1) = 4 (not at (1/2, 1) = 1/2)
+  assert_true(pb_box(2.0, 4.0).pow(pb_box(-1.0, 1.0)) == pb_box(0.25, 4.0))
+  assert_true(pb_box(0.25, 0.5).pow(pb_box(-1.0, 1.0)) == pb_box(0.25, 4.0))
   // base below 1 and exponent below 0: min at (xh, yh), max at (xl, yl)
   assert_true(pb_box(0.25, 0.5).pow(pb_box(-2.0, -1.0)) == pb_box(2.0, 16.0))
   // base above 1, exponent above 0: min at (xl, yl), max at (xh, yh)
@@ -386,4 +391,27 @@ fn count_digits(text : String) -> Int32 {
     }
   }
   n - leading
+}
+
+///|
+// oracle: A
+// source: the quotient 2 value / pi worked by hand for the deliberately coarse enclosure [3, 4] of pi, so that the two pi bounds give different integers: 2 * 1.5 / 4 = 3/4 (floor 0, ceiling 1) and 2 * 1.5 / 3 = 1; for -1.5 the values are -3/4 (divide by 4) and -1 (divide by 3). A lower bound of the quotient divides a nonnegative value by the larger pi and a negative one by the smaller; an upper bound the other way
+// shares: signed_coeff_from_int, signed_coeff_compare (exact-integer helpers); trig_quotient_round is the code under test
+test "trig_quotient_round: the pi bound that decides the last bit" {
+  let pi_lower = pb_bin(3.0)
+  let pi_upper = pb_bin(4.0)
+  let check = fn(v : Double, upper : Bool, ceil : Bool, expected : Int) raise {
+    let r = trig_quotient_round(pb_bin(v), pi_lower, pi_upper, upper~, ceil~)
+    assert_true(signed_coeff_compare(r, signed_coeff_from_int(expected)) == 0)
+  }
+  // positive value: lower bound uses pi_upper (3/4), upper bound uses pi_lower (1)
+  check(1.5, false, false, 0)
+  check(1.5, false, true, 1)
+  check(1.5, true, false, 1)
+  check(1.5, true, true, 1)
+  // negative value: lower bound uses pi_lower (-1), upper bound uses pi_upper (-3/4)
+  check(-1.5, false, false, -1)
+  check(-1.5, false, true, -1)
+  check(-1.5, true, false, -1)
+  check(-1.5, true, true, 0)
 }
