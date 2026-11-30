@@ -9,6 +9,7 @@ notes live in this file.
 **Fixed**
 
 - `decimal_gda`: `Decimal::div` and the context division near the smallest and largest exponent no longer wrap in Int32 when the exponent difference is still inside `Int`: `1234567890E-2147483640 / 1000000000` was `Infinity` and is `1.23457E-2147483640` (Inexact, Rounded, Subnormal, Underflow); `1234567891E+1 / 8E-2147483640` was `Infinity` with no flag and is `Infinity` with Inexact, Rounded, Overflow ([#896](https://github.com/Luna-Flow/floating/issues/896), same family as [#187](https://github.com/Luna-Flow/floating/issues/187), [#641](https://github.com/Luna-Flow/floating/issues/641), [#806](https://github.com/Luna-Flow/floating/issues/806)). Etiny of the plain context stays -2,147,483,645.
+- `decimal_gda`: in a subset context (`extended=false`) `try_exp`, `try_ln` and `try_log10` round a long operand with the rounding of the context, as `exp`, `ln` and `log10` do (GDA 1.70, page 56); they rounded it half even. With precision 3 and `Up`, `try_exp(1.2345)` was `3.42` and is `3.46`; with `Down`, `try_ln(1.5555)` was `0.445` and is `0.438`. The result stays half even ([#895](https://github.com/Luna-Flow/floating/issues/895), part of the rule of [#762](https://github.com/Luna-Flow/floating/issues/762)).
 
 ## 0.12.0 - 2026-11-26
 
