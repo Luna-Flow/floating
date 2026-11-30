@@ -42,16 +42,57 @@ fn signed_coeff_mod4(value : SignedBinCoeff) -> Int32 {
 }
 
 ///|
-fn trig_quotient_bounds(
-  value : CertifiedRat,
-  pi_lower : CertifiedRat,
-  pi_upper : CertifiedRat,
-) -> (CertifiedRat, CertifiedRat) {
-  let twice = rat_mul_int(value, 2)
-  if rat_sign(value) < 0 {
-    (rat_div(twice, pi_lower), rat_div(twice, pi_upper))
+/// The floor (`ceil = false`) or ceiling (`ceil = true`) of a bound of `2 value / pi`, for the finite
+/// `value` and the enclosure `[pi_lower, pi_upper]` of pi: the lower bound of the quotient when
+/// `upper = false` (divide by the larger pi for a nonnegative value, by the smaller one for a
+/// negative value), the upper bound when `upper = true`. One integer division of shifted
+/// coefficients: `value = c 2^e`, `pi = d 2^f`, so `2 value / pi = (c 2^max(s, 0)) / (d 2^max(-s, 0))
+/// 2^0` with `s = e + 1 - f`; the quotient and the remainder give the floor and the ceiling.
+fn trig_quotient_round(
+  value : @binary.Binary,
+  pi_lower : @binary.Binary,
+  pi_upper : @binary.Binary,
+  upper~ : Bool,
+  ceil~ : Bool,
+) -> SignedBinCoeff {
+  if value.is_zero() {
+    return signed_coeff_from_int(0)
+  }
+  let negative = value.signum() == Sign::Negative
+  let pi = if negative == upper { pi_upper } else { pi_lower }
+  let shift = value.exponent2() + 1 - pi.exponent2()
+  let numerator = if shift > 0 {
+    coeff_shift_left(value.coefficient(), shift)
   } else {
-    (rat_div(twice, pi_upper), rat_div(twice, pi_lower))
+    value.coefficient()
+  }
+  let denominator = if shift < 0 {
+    coeff_shift_left(pi.coefficient(), -shift)
+  } else {
+    pi.coefficient()
+  }
+  let (quotient, remainder) = coeff_div_rem(numerator, denominator)
+  let inexact = !coeff_is_zero(remainder)
+  // the magnitude rounds up when the signed value rounds toward +inf for a positive value or
+  // toward -inf for a negative one
+  if negative {
+    signed_coeff_from_parts(
+      true,
+      if !ceil && inexact {
+        coeff_increment(quotient)
+      } else {
+        quotient
+      },
+    )
+  } else {
+    signed_coeff_from_parts(
+      false,
+      if ceil && inexact {
+        coeff_increment(quotient)
+      } else {
+        quotient
+      },
+    )
   }
 }
 
@@ -62,25 +103,6 @@ fn trig_initial_work(value : @binary.Binary, precision : Int32) -> Int32 {
     None => 0
   }
   precision + magnitude_bits + 96
-}
-
-///|
-fn critical_index_range_at_work(
-  value : Interval,
-  pi_lower : CertifiedRat,
-  pi_upper : CertifiedRat,
-) -> (SignedBinCoeff, SignedBinCoeff)? {
-  let (lower_quotient, _) = trig_quotient_bounds(
-    rat_from_finite_bin(value.lo_),
-    pi_lower,
-    pi_upper,
-  )
-  let (_, upper_quotient) = trig_quotient_bounds(
-    rat_from_finite_bin(value.hi_),
-    pi_lower,
-    pi_upper,
-  )
-  Some((rat_ceil(lower_quotient), rat_floor(upper_quotient)))
 }
 
 ///|
@@ -101,11 +123,10 @@ fn trig_critical_indices(value : Interval) -> (SignedBinCoeff, SignedBinCoeff) {
     trig_initial_work(value.hi_, value.precision_),
   )
   let pi = certified_pi_interval(work + 48)
-  critical_index_range_at_work(
-    value,
-    rat_from_finite_bin(pi.lo_),
-    rat_from_finite_bin(pi.hi_),
-  ).unwrap()
+  (
+    trig_quotient_round(value.lo_, pi.lo_, pi.hi_, upper=false, ceil=true),
+    trig_quotient_round(value.hi_, pi.lo_, pi.hi_, upper=true, ceil=false),
+  )
 }
 
 ///|
