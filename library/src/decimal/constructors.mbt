@@ -498,21 +498,25 @@ fn Decimal::to_binary_bounds(
       ),
     )
   }
+  // The range test depends on the value and the precision only, not on the
+  // direction (`decimal_to_binary_out_of_range` reads the mode only to build
+  // the result), so the upper bound is out of range exactly when the lower one is.
   match
-    (
-      decimal_to_binary_out_of_range(
-        self,
-        precision,
-        @binary.BinaryRoundingMode::RoundTowardNegative,
-      ),
-      decimal_to_binary_out_of_range(
-        self,
-        precision,
-        @binary.BinaryRoundingMode::RoundTowardPositive,
-      ),
+    decimal_to_binary_out_of_range(
+      self,
+      precision,
+      @binary.BinaryRoundingMode::RoundTowardNegative,
     ) {
-    (Some(lower), Some(upper)) => return (lower, upper)
-    _ => ()
+    Some(lower) =>
+      return (
+        lower,
+        decimal_to_binary_out_of_range(
+          self,
+          precision,
+          @binary.BinaryRoundingMode::RoundTowardPositive,
+        ).unwrap(),
+      )
+    None => ()
   }
   match
     (
@@ -625,22 +629,15 @@ pub fn Decimal::from_binary(
           )
         } else {
           // c * 2^-k = c * 5^k * 10^-k. IEEE 754-2019 §5.4.2: an exact result
-          // takes the exponent closest to the preferred exponent 0, so
-          // trailing zeros are dropped but never past exponent 0; an inexact
-          // one keeps exactly `precision` digits (§5.2).
+          // takes the exponent closest to the preferred exponent 0 (no trailing
+          // zero to drop here, see below); an inexact one keeps exactly
+          // `precision` digits (§5.2).
+          // `c` is odd (a finite `Binary` has an odd coefficient) and a power of
+          // 5 is odd, so `c * 5^k` does not end in 0 and has no trailing zero to
+          // drop.
           let k = -x.exponent2()
-          let mut magnitude = coeff_from_bigint(abs_bigint(signed * pow5(k)))
-          let mut exponent = -k
-          while exponent < 0 {
-            let (quotient, remainder) = dec_coeff_div_rem_by_unit_repr(
-              magnitude, 10,
-            )
-            if remainder != 0 {
-              break
-            }
-            magnitude = quotient
-            exponent = exponent + 1
-          }
+          let magnitude = coeff_from_bigint(abs_bigint(signed * pow5(k)))
+          let exponent = -k
           decimal_from_integer_parts(
             if x.is_sign_minus() {
               -coeff_bigint(magnitude)
