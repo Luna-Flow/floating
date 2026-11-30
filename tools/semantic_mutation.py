@@ -1,0 +1,1011 @@
+#!/usr/bin/env python3
+"""Semantic mutation audit: which test fails when a rule of the library is broken?
+
+A mutant is a named site (a text that occurs exactly once in a source file) and its
+replacement, applied the way `verify_mutation.py` applies its mutations, but the question is
+different: does a test fail? The mutants are committed data, one JSON file per package in
+`tools/mutants/` (`binary`, `decimal`, `decimal_gda`, `interval`, `certified`), each with the
+obligation it threatens, the tests expected to kill it and a note on why it is valid. The
+accepted survivors (a mutant no test kills, accepted with an argument, an owner and the
+condition to look again) are in `tools/mutants/accepted_survivors.json`.
+
+A mutant is applied ONLY in a scratch git worktree (by default under `/private/tmp`, never
+inside this checkout or the main checkout), run through `moon test` on the chosen test files
+and restored in a `finally`. `check` reads the committed sources and changes nothing.
+
+Statuses of a mutant: KILLED, SURVIVED, PROVEN_EQUIVALENT (only from a registry argument),
+INVALID (the site does not occur exactly once, or nothing changes), BUILD_FAILURE (never a
+kill), TIMEOUT (a kill only for a mutant whose declared kill is a termination or resource
+test), INFRASTRUCTURE_FAILURE, UNRESOLVED (some column not executed or inconclusive).
+Cells of the matrix: KILLED, SURVIVED, NOT_EXECUTED (never SURVIVED), TIMEOUT, INCONCLUSIVE,
+BUILD_FAILURE, INFRASTRUCTURE_FAILURE.
+
+    semantic_mutation.py check                       registry sound against the current sources
+    semantic_mutation.py list [selection]            the selected mutants
+    semantic_mutation.py run  [selection] [--out F]  run them (heavy; see below)
+    semantic_mutation.py report F.json [--cuts]      table and cuts of a JSON report
+
+Selection: `--package P`, `--family TEXT`, `--id ID`, `--source TEXT`, `--limit N`, and
+`--touched RANGE`: only the mutants whose site lines a `git diff -U0 RANGE` touches (for the
+PR gates; `--touched-level file` takes the mutants of every touched file, `--also-test-changes`
+adds the mutants whose expected test files the diff touches). Columns of a run: `expected` (the
+tests the registry names, the default), `package` (every test file of those packages), or
+`--column PATH[::NAME-GLOB]` (repeatable); `--matrix` runs every column (the default stops at
+the first kill and marks the rest NOT_EXECUTED).
+
+`run` creates (or reuses, when clean and on the revision) a scratch worktree, takes one heavy
+slot of the scheduler for the whole run (`--scheduler hold`; `per-run` wraps every `moon test`,
+so the time limit counts the wait for a slot; `none` is for the tool's own tests) and takes a
+lock in the worktree: one writer per worktree. Time limits: `--test-timeout` per test run,
+`--mutant-timeout` per mutant. Never run the whole registry from a gate: the matrix is a
+campaign (night, `--matrix`).
+
+Exit status: 0 held; 1 a problem (registry unsound, an unaccepted survivor with `--strict`);
+2 the scratch worktree or its data is unusable.
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import json
+import os
+import re
+import shlex
+import signal
+import subprocess
+import sys
+import time
+from collections import defaultdict
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+REGISTRY_DIR = REPO_ROOT / "tools" / "mutants"
+ACCEPTED_FILE = "accepted_survivors.json"
+PACKAGES = ("binary", "decimal", "decimal_gda", "interval", "certified")
+
+KINDS = (  # DESIGN section 5
+    "mathematical correctness", "standard conformance", "project-defined contract",
+    "representation invariant", "rounding", "flags and exceptions", "error reporting",
+    "resource and termination", "backend consistency", "metamorphic property",
+    "implementation equivalence", "regression of a named issue",
+)
+FAMILIES = (  # DESIGN section 6; a family may continue after a colon with a detail
+    "rounding", "representation", "exponent and precision", "flags and errors", "interval",
+    "certified", "integer kernels", "regression",
+)
+STATUSES = (
+    "KILLED", "SURVIVED", "PROVEN_EQUIVALENT", "INVALID", "BUILD_FAILURE", "TIMEOUT",
+    "INFRASTRUCTURE_FAILURE", "UNRESOLVED",
+)
+CELLS = ("KILLED", "SURVIVED", "NOT_EXECUTED", "TIMEOUT", "INCONCLUSIVE", "BUILD_FAILURE", "INFRASTRUCTURE_FAILURE")
+KILL_KINDS = ("assertion", "termination")
+PRIORS = ("KILLED", "SURVIVED", "PROVEN_EQUIVALENT", "TIMEOUT", "BUILD_FAILURE", "unknown")
+TEST_ARGUMENTS = ("--target", "native", "--frozen")  # the native quick gate minus --deny-warn
+TEST_FILE = re.compile(r"(_wbtest\.mbt|_test\.mbt|\.mbt\.md)$")
+
+# ---------------------------------------------------------------------------------------
+# Pure part: the registry
+# ---------------------------------------------------------------------------------------
+
+
+@dataclasses.dataclass(frozen=True)
+class Column:
+    """One test run: a package directory, optionally one file, optionally a name glob."""
+
+    path: str  # repository relative: a directory or a test file
+    glob: str | None = None
+
+    @property
+    def key(self) -> str:
+        return self.path if self.glob is None else f"{self.path}::{self.glob}"
+
+    @property
+    def module(self) -> str:
+        return self.path.split("/", 1)[0]
+
+    def moon_arguments(self) -> list[str]:
+        """The arguments of `moon test` for this column, run in the module directory."""
+        relative = self.path.split("/", 1)[1] if "/" in self.path else "."
+        arguments = [relative]
+        if self.glob is not None:
+            arguments += ["-f", self.glob]
+        return arguments
+
+
+def parse_column(text: str) -> Column:
+    path, sep, glob = text.partition("::")
+    return Column(path, glob if sep else None)
+
+
+@dataclasses.dataclass(frozen=True)
+class Equivalence:
+    scope: str  # "proven": equal on every input; "conditional": equal under the stated condition
+    argument: str
+
+
+@dataclasses.dataclass(frozen=True)
+class Mutant:
+    id: str
+    package: str
+    family: str
+    file: str
+    site: str
+    replacement: str
+    obligation: str
+    obligation_kind: str
+    expected_tests: tuple[str, ...]
+    validity: str
+    source: str
+    kill_kind: str = "assertion"
+    prior: str = "unknown"
+    equivalence: Equivalence | None = None
+
+    def columns(self) -> list[Column]:
+        return [parse_column(t) for t in self.expected_tests]
+
+    @property
+    def family_group(self) -> str:
+        return self.family.split(":", 1)[0].strip()
+
+
+MUTANT_FIELDS = {
+    "id", "family", "file", "site", "replacement", "obligation", "obligation_kind",
+    "expected_tests", "validity", "source", "kill_kind", "prior", "equivalence",
+}
+
+
+def parse_mutant(raw: Mapping[str, Any], package: str) -> tuple[Mutant | None, list[str]]:
+    """A mutant from its JSON object, with every problem of the object (the id names it)."""
+    name = str(raw.get("id", "?"))
+    problems: list[str] = []
+    unknown = sorted(set(raw) - MUTANT_FIELDS)
+    if unknown:
+        problems.append(f"{name}: unknown fields {unknown}")
+    for field in ("id", "family", "file", "site", "replacement", "obligation", "obligation_kind", "validity", "source"):
+        if not isinstance(raw.get(field), str) or (field != "replacement" and not raw.get(field)):
+            problems.append(f"{name}: field '{field}' must be a non-empty string")
+    tests = raw.get("expected_tests")
+    if not isinstance(tests, list) or not tests or not all(isinstance(t, str) and t for t in tests):
+        problems.append(f"{name}: 'expected_tests' must be a non-empty list of strings")
+    if len(problems) > (1 if unknown else 0):  # a structural problem: nothing below can be read
+        return None, problems
+    if raw["family"].split(":", 1)[0].strip() not in FAMILIES:
+        problems.append(f"{name}: family '{raw['family']}' does not start with one of {FAMILIES}")
+    if raw["obligation_kind"] not in KINDS:
+        problems.append(f"{name}: obligation_kind '{raw['obligation_kind']}' is not one of {KINDS}")
+    kill_kind = raw.get("kill_kind", "assertion")
+    if kill_kind not in KILL_KINDS:
+        problems.append(f"{name}: kill_kind must be one of {KILL_KINDS}")
+    prior = raw.get("prior", "unknown")
+    if prior not in PRIORS:
+        problems.append(f"{name}: prior must be one of {PRIORS}")
+    if raw["site"] == raw["replacement"]:
+        problems.append(f"{name}: the replacement equals the site")
+    if raw["site"] == "":
+        problems.append(f"{name}: an empty site is not allowed (a mutant replaces text)")
+    if not raw["id"].startswith(package + "-"):
+        problems.append(f"{name}: the id of a mutant of '{package}' starts with '{package}-'")
+    equivalence = None
+    eq = raw.get("equivalence")
+    if eq is not None:
+        if not isinstance(eq, dict) or set(eq) != {"scope", "argument"} or eq["scope"] not in ("proven", "conditional") or not str(eq["argument"]).strip():
+            problems.append(f"{name}: equivalence must be {{scope: proven|conditional, argument: non-empty text}}")
+        else:
+            equivalence = Equivalence(eq["scope"], eq["argument"])
+    if prior == "PROVEN_EQUIVALENT" and (equivalence is None or equivalence.scope != "proven"):
+        problems.append(f"{name}: prior PROVEN_EQUIVALENT needs a 'proven' equivalence argument")
+    tests = list(raw["expected_tests"])
+    for text in tests:
+        column = parse_column(text)
+        if column.module not in ("library", "tooling") or "/" not in column.path:
+            problems.append(f"{name}: expected test '{text}' must start with library/ or tooling/")
+    if problems:
+        return None, problems
+    return Mutant(
+        raw["id"], package, raw["family"], raw["file"], raw["site"], raw["replacement"], raw["obligation"],
+        raw["obligation_kind"], tuple(tests), raw["validity"], raw["source"], kill_kind, prior, equivalence,
+    ), []
+
+
+def parse_registry_file(data: Mapping[str, Any], expected_package: str) -> tuple[list[Mutant], list[str]]:
+    if data.get("package") != expected_package:
+        return [], [f"'package' is {data.get('package')!r}, the file is for {expected_package!r}"]
+    raws = data.get("mutants")
+    if not isinstance(raws, list):
+        return [], ["'mutants' must be a list"]
+    mutants: list[Mutant] = []
+    problems: list[str] = []
+    for raw in raws:
+        mutant, found = parse_mutant(raw, expected_package)
+        problems += found
+        if mutant is not None:
+            mutants.append(mutant)
+    return mutants, problems
+
+
+@dataclasses.dataclass(frozen=True)
+class Accepted:
+    mutant: str
+    argument: str
+    owner: str
+    look_again: str
+    accepted_on: str
+
+
+def parse_accepted(data: Mapping[str, Any]) -> tuple[list[Accepted], list[str]]:
+    problems: list[str] = []
+    out: list[Accepted] = []
+    for raw in data.get("accepted", []):
+        missing = [f for f in ("mutant", "argument", "owner", "look_again", "accepted_on") if not str(raw.get(f, "")).strip()]
+        if missing:
+            problems.append(f"accepted survivor {raw.get('mutant', '?')}: missing {missing}")
+            continue
+        out.append(Accepted(raw["mutant"], raw["argument"], raw["owner"], raw["look_again"], raw["accepted_on"]))
+    return out, problems
+
+
+def registry_problems(mutants: Sequence[Mutant], accepted: Sequence[Accepted]) -> list[str]:
+    """Cross-file rules: unique ids; accepted survivors name a mutant and are not equivalent."""
+    problems: list[str] = []
+    seen: dict[str, int] = defaultdict(int)
+    for m in mutants:
+        seen[m.id] += 1
+    problems += [f"{i}: the id occurs {n} times" for i, n in sorted(seen.items()) if n > 1]
+    by_id = {m.id: m for m in mutants}
+    accepted_seen: set[str] = set()
+    for a in accepted:
+        if a.mutant not in by_id:
+            problems.append(f"accepted survivor {a.mutant}: no such mutant")
+        elif by_id[a.mutant].equivalence is not None and by_id[a.mutant].equivalence.scope == "proven":  # type: ignore[union-attr]
+            problems.append(f"accepted survivor {a.mutant}: it is proven equivalent, not a survivor")
+        if a.mutant in accepted_seen:
+            problems.append(f"accepted survivor {a.mutant}: listed twice")
+        accepted_seen.add(a.mutant)
+    return problems
+
+
+# ---------------------------------------------------------------------------------------
+# Pure part: sites
+# ---------------------------------------------------------------------------------------
+
+
+def apply_site(text: str, site: str, replacement: str) -> str:
+    """The text with the site replaced; the site must occur exactly once (as `verify_mutation`)."""
+    count = text.count(site)
+    if count != 1:
+        raise ValueError(f"the site occurs {count} times, not once")
+    return text.replace(site, replacement, 1)
+
+
+def site_lines(text: str, site: str) -> tuple[int, int] | None:
+    """First and last line (1-based, inclusive) of the only occurrence of the site, or None."""
+    if text.count(site) != 1:
+        return None
+    start = text.index(site)
+    first = text.count("\n", 0, start) + 1
+    return first, first + site.count("\n")
+
+
+def site_problem(text: str, mutant: Mutant) -> str | None:
+    count = text.count(mutant.site)
+    if count != 1:
+        return f"{mutant.id}: the site occurs {count} times in {mutant.file}, not once"
+    return None
+
+
+HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+
+
+def parse_diff_hunks(diff: str) -> dict[str, list[tuple[int, int]]]:
+    """The lines of the new side that a `git diff -U0` changes, per path, as inclusive ranges.
+    A pure deletion touches the two lines around the cut."""
+    out: dict[str, list[tuple[int, int]]] = defaultdict(list)
+    path: str | None = None
+    for line in diff.splitlines():
+        if line.startswith("+++ "):
+            target = line[4:].split("\t")[0]
+            path = None if target == "/dev/null" else (target[2:] if target.startswith("b/") else target)
+            if path is not None:
+                out.setdefault(path, [])
+        elif line.startswith("--- "):
+            continue
+        else:
+            m = HUNK.match(line)
+            if m and path is not None:
+                start = int(m.group(1))
+                count = 1 if m.group(2) is None else int(m.group(2))
+                out[path].append((start, start + count - 1) if count > 0 else (start, start + 1))
+    return dict(out)
+
+
+def select_touched(
+    mutants: Sequence[Mutant],
+    read: Callable[[str], str | None],
+    hunks: Mapping[str, Sequence[tuple[int, int]]],
+    level: str = "site",
+    also_test_changes: bool = False,
+) -> list[Mutant]:
+    """The mutants whose sites a diff touches. `read` returns a file's text (None if absent)."""
+    chosen: list[Mutant] = []
+    for m in mutants:
+        picked = False
+        if m.file in hunks:
+            if level == "file":
+                picked = True
+            else:
+                text = read(m.file)
+                span = site_lines(text, m.site) if text is not None else None
+                if span is not None:
+                    picked = any(a <= span[1] and span[0] <= b for a, b in hunks[m.file])
+        if not picked and also_test_changes:
+            picked = any(c.path in hunks or any(p.startswith(c.path + "/") for p in hunks) for c in m.columns())
+        if picked:
+            chosen.append(m)
+    return chosen
+
+
+def select(
+    mutants: Sequence[Mutant], *, package: str | None = None, family: str | None = None,
+    ids: Sequence[str] = (), source: str | None = None, limit: int | None = None,
+) -> list[Mutant]:
+    out = [
+        m for m in mutants
+        if (package is None or m.package == package)
+        and (family is None or family.lower() in m.family.lower())
+        and (not ids or m.id in ids)
+        and (source is None or source.lower() in m.source.lower())
+    ]
+    return out if limit is None else out[:limit]
+
+
+# ---------------------------------------------------------------------------------------
+# Pure part: results
+# ---------------------------------------------------------------------------------------
+
+
+@dataclasses.dataclass(frozen=True)
+class MoonResult:
+    kind: str  # "pass", "fail", "build", "none" (no test ran), "unknown" (no recognisable output)
+    total: int = 0
+    passed: int = 0
+    failed: int = 0
+    failed_tests: tuple[tuple[str, str], ...] = ()  # (file relative to src/, test name)
+
+
+TOTALS = re.compile(r"Total tests: (\d+), passed: (\d+), failed: (\d+)")
+FAILED_TEST = re.compile(r'^\[[^\]]*\] test (\S+?):(\d+) \("(.*)"\) failed', re.M)
+COMPILE_ERROR = re.compile(r"^Error: \[\d+\]", re.M)
+# A test that aborts (panic, SIGABRT) leaves no totals line, but names the active test.
+CRASH = re.compile(r'The test executable exited with signal.*?Active test at executable exit:\s*- (\S+?)/src/(\S+?):(\d+) "(.*)"', re.S)
+
+
+def parse_moon_output(output: str, checking: bool = False) -> MoonResult:
+    """Classify the output of one `moon test` (or, with `checking`, of `moon check`)."""
+    if checking:
+        return MoonResult("build" if COMPILE_ERROR.search(output) else ("pass" if "Finished." in output else "unknown"))
+    names = tuple(sorted({(m.group(1), m.group(3)) for m in FAILED_TEST.finditer(output)}))
+    m = TOTALS.search(output)
+    if m is None:
+        crash = CRASH.search(output)
+        if crash:
+            return MoonResult("fail", 1, 0, 1, ((crash.group(2), crash.group(4)),))  # an abort is a failing test
+        return MoonResult("build" if COMPILE_ERROR.search(output) else "unknown")
+    total, passed, failed = (int(g) for g in m.groups())
+    if total == 0:
+        return MoonResult("none", 0, 0, 0)
+    return MoonResult("fail" if failed else "pass", total, passed, failed, names)
+
+
+def cell_status(result: MoonResult | None, timed_out: bool, kill_kind: str, baseline_ok: bool = True, baseline_empty: bool = False) -> str:
+    """The cell of the matrix for one run of one column."""
+    if result is None:
+        return "NOT_EXECUTED"
+    if baseline_empty:  # the selector runs no test even on the unmutated sources
+        return "INCONCLUSIVE"
+    if not baseline_ok:
+        return "INFRASTRUCTURE_FAILURE"
+    if timed_out:
+        return "KILLED" if kill_kind == "termination" else "TIMEOUT"
+    return {
+        "fail": "KILLED", "pass": "SURVIVED", "build": "BUILD_FAILURE", "none": "INCONCLUSIVE",
+        "unknown": "INFRASTRUCTURE_FAILURE",
+    }[result.kind]
+
+
+def mutant_status(mutant: Mutant, applied: bool, cells: Sequence[str]) -> str:
+    """The status of a mutant from its cells. SURVIVED needs every column executed and passed."""
+    if not applied:
+        return "INVALID"
+    if "KILLED" in cells:
+        return "KILLED"
+    for cell, status in (("BUILD_FAILURE", "BUILD_FAILURE"), ("INFRASTRUCTURE_FAILURE", "INFRASTRUCTURE_FAILURE"), ("TIMEOUT", "TIMEOUT")):
+        if cell in cells:
+            return status
+    if not cells or any(c in ("NOT_EXECUTED", "INCONCLUSIVE") for c in cells):
+        return "UNRESOLVED"
+    if mutant.equivalence is not None and mutant.equivalence.scope == "proven":
+        return "PROVEN_EQUIVALENT"
+    return "SURVIVED"
+
+
+ORACLE_LINE = re.compile(r"^\s*//\s*oracle:\s*([ABCES])\b")
+TEST_LINE = re.compile(r'^\s*test\s+"(.*)"\s*\{')
+FILE_ORACLE = re.compile(r"^\s*//\s*oracle-file:\s*([ABCES])\b", re.M)
+
+
+def parse_test_levels(text: str) -> dict[str, str]:
+    """The level (first letter of the first listed level) of every test block of a file by name;
+    `unknown` when no declaration stands directly above (prose and `as the file` use the file's)."""
+    file_level = None
+    m = FILE_ORACLE.search("\n".join(text.splitlines()[:60]))
+    if m:
+        file_level = m.group(1)[0].upper()
+    levels: dict[str, str] = {}
+    pending: str | None = None
+    for line in text.splitlines():
+        o = ORACLE_LINE.match(line)
+        if o:
+            pending = o.group(1)[0].upper()
+            continue
+        if re.match(r"^\s*//\s*oracle:\s*as the file", line):
+            pending = file_level
+            continue
+        t = TEST_LINE.match(line)
+        if t:
+            levels[t.group(1)] = pending or file_level or "unknown"
+            pending = None
+        elif line.strip() and not line.lstrip().startswith("//") and not line.lstrip().startswith("///"):
+            pending = None
+    return levels
+
+
+@dataclasses.dataclass(frozen=True)
+class Killers:
+    """The tests that killed a mutant, as `file::test name` (block precision when moon named it)."""
+
+    tests: tuple[str, ...]
+    levels: tuple[str, ...]  # parallel to tests
+
+    @property
+    def s_only(self) -> bool:
+        return bool(self.levels) and all(level == "S" for level in self.levels)
+
+
+# ---------------------------------------------------------------------------------------
+# Pure part: reports
+# ---------------------------------------------------------------------------------------
+
+
+def killer_sets(results: Sequence[Mapping[str, Any]]) -> dict[str, set[str]]:
+    """Mutant id -> the set of killing tests."""
+    return {r["id"]: set(r.get("killers", [])) for r in results if r["status"] == "KILLED"}
+
+
+def status_counts(results: Sequence[Mapping[str, Any]], key: Callable[[Mapping[str, Any]], str]) -> dict[str, dict[str, int]]:
+    table: dict[str, dict[str, int]] = {}
+    for r in results:
+        row = table.setdefault(key(r), {s: 0 for s in STATUSES})
+        row[r["status"]] += 1
+    return dict(sorted(table.items()))
+
+
+def report_cuts(results: Sequence[Mapping[str, Any]], accepted: Sequence[Accepted] = ()) -> dict[str, Any]:
+    """The cuts of DESIGN section 7 from the per-mutant results of a run."""
+    kills = killer_sets(results)
+    per_test: dict[str, set[str]] = defaultdict(set)
+    for mid, tests in kills.items():
+        for t in tests:
+            per_test[t].add(mid)
+    accepted_ids = {a.mutant for a in accepted}
+    only_one = {mid: sorted(t)[0] for mid, t in sorted(kills.items()) if len(t) == 1}
+    unique = {t: sorted(m for m in mids if len(kills[m]) == 1) for t, mids in sorted(per_test.items())}
+    return {
+        "by_package": status_counts(results, lambda r: r["package"]),
+        "by_family": status_counts(results, lambda r: r["family"].split(":", 1)[0].strip()),
+        "by_obligation": status_counts(results, lambda r: r["obligation_kind"]),
+        "killed_by_none": sorted(r["id"] for r in results if r["status"] not in ("KILLED", "PROVEN_EQUIVALENT", "INVALID")),
+        "survivors_accepted": sorted(r["id"] for r in results if r["status"] == "SURVIVED" and r["id"] in accepted_ids),
+        "survivors_unaccepted": sorted(r["id"] for r in results if r["status"] == "SURVIVED" and r["id"] not in accepted_ids),
+        "killed_by_one_test_only": only_one,
+        "tests_with_unique_kills": {t: m for t, m in unique.items() if m},
+        "tests_with_kills_but_none_unique": sorted(t for t, m in unique.items() if not m),
+        "s_only_kills": sorted(r["id"] for r in results if r["status"] == "KILLED" and r.get("s_only")),
+        "contradicted_equivalence": sorted(r["id"] for r in results if r["status"] == "KILLED" and r.get("equivalence_claimed")),
+        "prior_changed": sorted(r["id"] for r in results if r.get("prior") not in (None, "unknown") and r["status"] != r["prior"]),
+    }
+
+
+def matrix(results: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Mutant by column, with NOT_EXECUTED kept distinct from SURVIVED."""
+    columns = sorted({c for r in results for c in r.get("cells", {})})
+    return {"columns": columns, "rows": {r["id"]: {c: r.get("cells", {}).get(c, "NOT_EXECUTED") for c in columns} for r in results}}
+
+
+def format_counts(title: str, table: Mapping[str, Mapping[str, int]]) -> list[str]:
+    used = [s for s in STATUSES if any(row[s] for row in table.values())]
+    lines = [f"### {title}", "", "| " + " | ".join([title.split(' ')[-1]] + used + ["total"]) + " |", "| --- | " + " | ".join(["---:"] * (len(used) + 1)) + " |"]
+    for name, row in table.items():
+        lines.append("| " + " | ".join([name] + [str(row[s]) for s in used] + [str(sum(row.values()))]) + " |")
+    return lines + [""]
+
+
+def format_report(results: Sequence[Mapping[str, Any]], accepted: Sequence[Accepted] = (), meta: Mapping[str, Any] | None = None) -> str:
+    cuts = report_cuts(results, accepted)
+    lines: list[str] = ["## Semantic mutation report", ""]
+    if meta:
+        lines += [f"- {k}: {v}" for k, v in meta.items()] + [""]
+    lines += ["| mutant | package | status | killers | s_only | seconds |", "| --- | --- | --- | --- | --- | ---: |"]
+    for r in results:
+        lines.append(
+            f"| {r['id']} | {r['package']} | {r['status']} | {'; '.join(r.get('killers', []))[:90]} | {'S' if r.get('s_only') else ''} | {r.get('seconds', 0):.1f} |"
+        )
+    lines.append("")
+    lines += format_counts("by package", cuts["by_package"]) + format_counts("by family", cuts["by_family"]) + format_counts("by obligation kind", cuts["by_obligation"])
+    lines += ["### Killed by none", ""] + [f"- {i}" for i in cuts["killed_by_none"]] + [""]
+    lines += ["### Survivors: accepted / not accepted", "", f"- accepted: {cuts['survivors_accepted']}", f"- not accepted: {cuts['survivors_unaccepted']}", ""]
+    lines += ["### Killed by one test only", ""] + [f"- {m}: {t}" for m, t in cuts["killed_by_one_test_only"].items()] + [""]
+    lines += ["### Tests with unique kills", ""] + [f"- {t}: {m}" for t, m in cuts["tests_with_unique_kills"].items()] + [""]
+    lines += ["### Killed only by level S tests (counted as killed, listed apart)", ""] + [f"- {i}" for i in cuts["s_only_kills"]] + [""]
+    if cuts["contradicted_equivalence"]:
+        lines += ["### Equivalence claim contradicted (killed)", ""] + [f"- {i}" for i in cuts["contradicted_equivalence"]] + [""]
+    if cuts["prior_changed"]:
+        lines += ["### Status differs from the recorded prior", ""] + [f"- {i}" for i in cuts["prior_changed"]] + [""]
+    return "\n".join(lines)
+
+
+def accepted_table(accepted: Sequence[Accepted], results: Sequence[Mapping[str, Any]]) -> str:
+    status = {r["id"]: r["status"] for r in results}
+    lines = ["| mutant | status now | owner | accepted on | condition to look again | argument |", "| --- | --- | --- | --- | --- | --- |"]
+    for a in accepted:
+        lines.append(f"| {a.mutant} | {status.get(a.mutant, 'not run')} | {a.owner} | {a.accepted_on} | {a.look_again} | {a.argument} |")
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------------------
+# Pure part: the scratch worktree and the scheduler command
+# ---------------------------------------------------------------------------------------
+
+
+def scratch_allowed(scratch: Path, repo_root: Path, main_checkout: Path) -> str | None:
+    """Why `scratch` may not be used for mutation, or None. Never the checkout this tool runs
+    from, the main checkout, or a place inside either."""
+    s = scratch.resolve()
+    for name, root in (("this checkout", repo_root.resolve()), ("the main checkout", main_checkout.resolve())):
+        if s == root or root in s.parents:
+            return f"{scratch} is {name} or inside it: a mutant is applied only in a separate scratch worktree"
+        if s in root.parents:
+            return f"{scratch} contains {name}"
+    return None
+
+
+def slot_command(slot_script: Path, owner: str) -> list[str]:
+    return ["sh", str(slot_script), "run", "heavy", owner, "--"]
+
+
+def moon_command(column: Column, arguments: Sequence[str] = TEST_ARGUMENTS) -> list[str]:
+    return ["moon", "test", *arguments, *column.moon_arguments()]
+
+
+def package_columns(test_files: Iterable[str], expected: Sequence[Column]) -> list[Column]:
+    """Every test file of the package directories of the expected columns (sorted, no repeats)."""
+    directories = {c.path if not TEST_FILE.search(c.path) else c.path.rsplit("/", 1)[0] for c in expected}
+    names = sorted(f for f in test_files if f.rsplit("/", 1)[0] in directories and TEST_FILE.search(f))
+    return [Column(n) for n in names]
+
+
+# ---------------------------------------------------------------------------------------
+# Files and processes
+# ---------------------------------------------------------------------------------------
+
+
+def git(repo: Path, *args: str) -> str:
+    done = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True)
+    return done.stdout.strip() if done.returncode == 0 else ""
+
+
+def main_checkout(repo_root: Path) -> Path:
+    common = git(repo_root, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    return Path(common).parent if common else repo_root
+
+
+def load_registry(directory: Path) -> tuple[list[Mutant], list[Accepted], list[str]]:
+    mutants: list[Mutant] = []
+    problems: list[str] = []
+    for package in PACKAGES:
+        path = directory / f"{package}.json"
+        if not path.exists():
+            problems.append(f"{path.name}: missing")
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as error:
+            problems.append(f"{path.name}: not JSON: {error}")
+            continue
+        found, errors = parse_registry_file(data, package)
+        mutants += found
+        problems += [f"{path.name}: {e}" for e in errors]
+    extra = sorted(p.name for p in directory.glob("*.json") if p.stem not in PACKAGES and p.name != ACCEPTED_FILE)
+    problems += [f"{n}: not a registry file of a package {PACKAGES}" for n in extra]
+    accepted: list[Accepted] = []
+    path = directory / ACCEPTED_FILE
+    if path.exists():
+        accepted, errors = parse_accepted(json.loads(path.read_text(encoding="utf-8")))
+        problems += [f"{ACCEPTED_FILE}: {e}" for e in errors]
+    problems += registry_problems(mutants, accepted)
+    return mutants, accepted, problems
+
+
+def check_registry(root: Path, directory: Path) -> list[str]:
+    """Read-only: the registry is well formed, every site occurs once in `root`, the tests exist."""
+    mutants, _, problems = load_registry(directory)
+    for m in mutants:
+        path = root / m.file
+        if not path.is_file():
+            problems.append(f"{m.id}: the file {m.file} does not exist")
+        else:
+            found = site_problem(path.read_text(encoding="utf-8"), m)
+            if found:
+                problems.append(found)
+        for column in m.columns():
+            target = root / column.path
+            if not target.exists():
+                problems.append(f"{m.id}: the expected test {column.path} does not exist")
+    return problems
+
+
+class Lock:
+    """One writer per scratch worktree: an exclusive file holding the pid; a dead pid is taken over."""
+
+    def __init__(self, scratch: Path) -> None:
+        self.path = scratch / ".semantic_mutation.lock"
+
+    def __enter__(self) -> "Lock":
+        for _ in range(2):
+            try:
+                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            except FileExistsError:
+                try:
+                    pid = int(self.path.read_text().split()[0])
+                    os.kill(pid, 0)
+                except (ValueError, IndexError, ProcessLookupError, FileNotFoundError):
+                    self.path.unlink(missing_ok=True)
+                    continue
+                except PermissionError:
+                    pass
+                raise RuntimeError(f"{self.path} is held by a running process: one writer per scratch worktree")
+            with os.fdopen(fd, "w") as handle:
+                handle.write(f"{os.getpid()} {time.strftime('%F %T')}\n")
+            return self
+        raise RuntimeError(f"cannot take {self.path}")
+
+    def __exit__(self, *_: object) -> None:
+        self.path.unlink(missing_ok=True)
+
+
+def run_process(command: Sequence[str], cwd: Path, timeout: float) -> tuple[str, bool, float]:
+    """Run a command in its own process group; on timeout kill that group (the recorded child)."""
+    started = time.time()
+    proc = subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
+    try:
+        output, _ = proc.communicate(timeout=timeout)
+        return output, False, time.time() - started
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        return "", True, time.time() - started
+
+
+@dataclasses.dataclass
+class Settings:
+    scratch: Path
+    scheduler: str  # "hold", "per-run", "none"
+    slot_prefix: list[str]
+    test_timeout: float
+    mutant_timeout: float
+    matrix: bool
+    build_only: bool = False
+    test_arguments: tuple[str, ...] = TEST_ARGUMENTS
+
+
+def run_column(settings: Settings, column: Column) -> tuple[MoonResult, bool, float]:
+    command = moon_command(column, settings.test_arguments)
+    if settings.build_only:  # type check of the whole module, no test run
+        command = ["moon", "check", "--target", "native", "--frozen", "--no-mbti"]
+    if settings.scheduler == "per-run":
+        command = settings.slot_prefix + command
+    output, timed_out, seconds = run_process(command, settings.scratch / column.module, settings.test_timeout)
+    return parse_moon_output(output, settings.build_only), timed_out, seconds
+
+
+def baseline(settings: Settings, columns: Iterable[Column]) -> dict[str, MoonResult]:
+    out: dict[str, MoonResult] = {}
+    if settings.build_only:
+        return {c.key: MoonResult("pass") for c in columns}  # the baseline type-checked in command_run
+    for column in columns:
+        if column.key not in out:
+            result, timed_out, _ = run_column(settings, column)
+            out[column.key] = MoonResult("unknown") if timed_out else result
+    return out
+
+
+def run_mutant(settings: Settings, mutant: Mutant, columns: Sequence[Column], base: Mapping[str, MoonResult], levels: Callable[[str], Mapping[str, str]], runner: Callable[[Settings, Column], tuple[MoonResult, bool, float]] = run_column) -> dict[str, Any]:
+    started = time.time()
+    path = settings.scratch / mutant.file
+    record: dict[str, Any] = {
+        "id": mutant.id, "package": mutant.package, "family": mutant.family, "obligation": mutant.obligation,
+        "obligation_kind": mutant.obligation_kind, "prior": mutant.prior, "kill_kind": mutant.kill_kind,
+        "equivalence_claimed": mutant.equivalence is not None, "cells": {}, "killers": [], "details": {},
+    }
+    original = path.read_text(encoding="utf-8") if path.is_file() else None
+    applied = False
+    mutated: str | None = None
+    if original is not None:
+        try:
+            mutated = apply_site(original, mutant.site, mutant.replacement)
+            applied = mutated != original
+        except ValueError as error:
+            record["details"]["invalid"] = str(error)
+    cells: dict[str, str] = {}
+    killers: list[tuple[str, str]] = []
+    if applied and mutated is not None and original is not None:
+        try:
+            path.write_text(mutated, encoding="utf-8")
+            for column in columns:
+                if (not settings.matrix and "KILLED" in cells.values() or settings.build_only and "BUILD_FAILURE" in cells.values()) or time.time() - started > settings.mutant_timeout:
+                    cells[column.key] = "NOT_EXECUTED"
+                    continue
+                result, timed_out, seconds = runner(settings, column)
+                good = base[column.key].kind == "pass"
+                status = cell_status(result, timed_out, mutant.kill_kind, good, base[column.key].kind == "none")
+                if settings.build_only:  # built: nothing was run, so nothing is SURVIVED
+                    status = {"build": "BUILD_FAILURE", "unknown": "INFRASTRUCTURE_FAILURE"}.get(result.kind, "TIMEOUT" if timed_out else "NOT_EXECUTED")
+                cells[column.key] = status
+                record["details"][column.key] = {"seconds": round(seconds, 2), "total": result.total, "failed": result.failed}
+                if status == "KILLED":
+                    if result.failed_tests:
+                        killers += [(f"{column.module}/src/{f}", n) for f, n in result.failed_tests]
+                    else:
+                        killers.append((column.path, "(timeout)"))
+        finally:
+            path.write_text(original, encoding="utf-8")
+    record["cells"] = cells
+    record["status"] = mutant_status(mutant, applied, list(cells.values()))
+    texts = {p: levels(p) for p in {p for p, _ in killers}}
+    record["killers"] = sorted(f"{p}::{n}" for p, n in killers)
+    record["killer_levels"] = [texts[p].get(n, "unknown") for p, n in sorted(killers)]
+    record["s_only"] = record["status"] == "KILLED" and bool(killers) and all(level == "S" for level in record["killer_levels"])
+    record["seconds"] = round(time.time() - started, 2)
+    return record
+
+
+def prepare_scratch(scratch: Path, rev: str, repo_root: Path) -> str | None:
+    """Create or check the scratch worktree; the problem as text, or None."""
+    problem = scratch_allowed(scratch, repo_root, main_checkout(repo_root))
+    if problem:
+        return problem
+    if not scratch.exists():
+        done = subprocess.run(["git", "worktree", "add", "--detach", str(scratch), rev], cwd=repo_root, capture_output=True, text=True)
+        if done.returncode != 0:
+            return f"git worktree add failed: {done.stderr.strip()}"
+    want = git(repo_root, "rev-parse", rev)
+    have = git(scratch, "rev-parse", "HEAD")
+    if want != have:
+        return f"{scratch} is on {have[:10] or 'no commit'}, not on {rev} ({want[:10]})"
+    if git(scratch, "status", "--porcelain", "--untracked-files=no"):
+        return f"{scratch} has uncommitted changes: clean it (this tool restores its own edits, so they are not its own)"
+    return None
+
+
+def default_scratch(rev_sha: str) -> Path:
+    base = Path("/private/tmp") if Path("/private/tmp").is_dir() else Path(os.environ.get("TMPDIR", "/tmp"))
+    return base / f"semantic-mutation-{rev_sha[:10]}"
+
+
+def read_in(root: Path) -> Callable[[str], str | None]:
+    def read(path: str) -> str | None:
+        file = root / path
+        return file.read_text(encoding="utf-8") if file.is_file() else None
+
+    return read
+
+
+def test_files_in(root: Path, directories: Iterable[str]) -> list[str]:
+    out: list[str] = []
+    for d in directories:
+        base = root / d
+        if base.is_dir():
+            out += [f"{d}/{p.name}" for p in base.iterdir() if p.is_file() and TEST_FILE.search(p.name)]
+    return sorted(out)
+
+
+# ---------------------------------------------------------------------------------------
+# Command line
+# ---------------------------------------------------------------------------------------
+
+
+def add_selection(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--package", choices=PACKAGES)
+    parser.add_argument("--family")
+    parser.add_argument("--id", action="append", default=[])
+    parser.add_argument("--ids-file", type=Path, help="mutant ids, one per line")
+    parser.add_argument("--source")
+    parser.add_argument("--limit", type=int)
+    parser.add_argument("--touched", metavar="RANGE", help="a git diff range; select the mutants whose sites it touches")
+    parser.add_argument("--touched-level", choices=("site", "file"), default="site")
+    parser.add_argument("--also-test-changes", action="store_true")
+    parser.add_argument("--registry", type=Path, default=REGISTRY_DIR)
+
+
+def selected(args: argparse.Namespace, mutants: Sequence[Mutant]) -> list[Mutant]:
+    ids = list(args.id) + (args.ids_file.read_text(encoding="utf-8").split() if args.ids_file else [])
+    chosen = select(mutants, package=args.package, family=args.family, ids=ids, source=args.source)
+    if args.touched:
+        diff = git(REPO_ROOT, "diff", "-U0", args.touched)
+        chosen = select_touched(chosen, read_in(REPO_ROOT), parse_diff_hunks(diff), args.touched_level, args.also_test_changes)
+    return chosen if args.limit is None else chosen[: args.limit]
+
+
+def command_run(args: argparse.Namespace) -> int:
+    mutants, accepted, problems = load_registry(args.registry)
+    if problems:
+        print("\n".join(problems), file=sys.stderr)
+        return 1
+    chosen = selected(args, mutants)
+    if not chosen:
+        print("no mutant selected")
+        return 0
+    rev_sha = git(REPO_ROOT, "rev-parse", args.rev)
+    scratch = args.scratch or default_scratch(rev_sha)
+    if args.dry_run:
+        for m in chosen:
+            print(f"{m.id}\t{m.file}\t{', '.join(m.expected_tests)}")
+        print(f"{len(chosen)} mutants; scratch {scratch}; scheduler {args.scheduler}")
+        return 0
+    slot_script = Path(args.slot) if args.slot else main_checkout(REPO_ROOT) / ".tmp" / "sched" / "slot.sh"
+    prefix = slot_command(slot_script, args.owner)
+    if args.scheduler == "hold" and os.environ.get("SEMANTIC_MUTATION_SLOT_HELD") != "1":
+        env = dict(os.environ, SEMANTIC_MUTATION_SLOT_HELD="1")
+        return subprocess.run(prefix + [sys.executable, os.path.abspath(sys.argv[0]), *sys.argv[1:]], env=env).returncode
+    problem = prepare_scratch(scratch, args.rev, REPO_ROOT)
+    if problem:
+        print(f"semantic_mutation: {problem}", file=sys.stderr)
+        return 2
+    fetched = subprocess.run(["moon", "check", "--target", "native", "--no-mbti"], cwd=scratch, capture_output=True, text=True)  # fetches the dependencies; the runs are --frozen
+    if fetched.returncode != 0:
+        print(f"semantic_mutation: the baseline does not type-check in {scratch}:\n{fetched.stdout[-800:]}{fetched.stderr[-800:]}", file=sys.stderr)
+        return 2
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # the `finally` of a mutant restores the file
+    settings = Settings(scratch, args.scheduler, prefix, args.test_timeout, args.mutant_timeout, args.matrix)
+    settings.build_only = args.build_only
+    explicit = [parse_column(c) for c in args.column]
+    try:
+        with Lock(scratch):
+            if args.baseline_only:
+                return baseline_report(settings, chosen)
+            results = run_all(settings, chosen, explicit, args.columns)
+    except RuntimeError as error:
+        print(f"semantic_mutation: {error}", file=sys.stderr)
+        return 2
+    meta = {"revision": rev_sha, "scheduler": args.scheduler, "load_average_end": [round(x, 2) for x in os.getloadavg()], "date": time.strftime("%F %T")}
+    out: dict[str, Any] = {"schema": 1, "meta": meta, "results": results, "matrix": matrix(results), "cuts": report_cuts(results, accepted)}
+    if args.out:
+        args.out.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(format_report(results, accepted, meta))
+    return 1 if args.strict and out["cuts"]["survivors_unaccepted"] else 0
+
+
+def baseline_report(settings: Settings, chosen: Sequence[Mutant]) -> int:
+    """The unmutated run of every column the selection names: a column that runs no test (a
+    selector that matches nothing) or fails is a registry or baseline problem, not a survivor."""
+    columns = {c.key: c for m in chosen for c in m.columns()}
+    problems = 0
+    for key, column in sorted(columns.items()):
+        started = time.time()
+        result, timed_out, _ = run_column(settings, column)
+        kind = "timeout" if timed_out else result.kind
+        problems += kind != "pass"
+        print(f"{kind}\t{result.total} tests\t{time.time() - started:.1f}s\t{key}", flush=True)
+    print(f"{len(columns)} columns, {problems} not passing")
+    return 1 if problems else 0
+
+
+def run_all(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Column], mode: str) -> list[dict[str, Any]]:
+    scratch = settings.scratch
+    cache: dict[str, Mapping[str, str]] = {}
+
+    def levels(path: str) -> Mapping[str, str]:
+        if path not in cache:
+            file = scratch / path
+            cache[path] = parse_test_levels(file.read_text(encoding="utf-8")) if file.is_file() else {}
+        return cache[path]
+
+    def columns_of(m: Mutant) -> list[Column]:
+        if explicit:
+            return list(explicit)
+        if mode == "package":
+            expected = m.columns()
+            first = [c for c in expected]
+            extra = [c for c in package_columns(test_files_in(scratch, {c.path if not TEST_FILE.search(c.path) else c.path.rsplit("/", 1)[0] for c in expected}), expected) if c.key not in {e.key for e in first}]
+            return first + extra
+        return m.columns()
+
+    plans = {m.id: columns_of(m) for m in chosen}
+    if settings.build_only:  # one check per module touched by the expected tests
+        plans = {m.id: [Column(f"{c.module}/")] for m in chosen for c in m.columns()[:1]}
+    base = baseline(settings, [c for cs in plans.values() for c in cs])
+    results: list[dict[str, Any]] = []
+    for m in chosen:
+        results.append(run_mutant(settings, m, plans[m.id], base, levels))
+        r = results[-1]
+        print(f"{m.id}\t{r['status']}\t{r['seconds']}s\tload {os.getloadavg()[0]:.1f}", flush=True)
+    return results
+
+
+def command_check(args: argparse.Namespace) -> int:
+    problems = check_registry(REPO_ROOT, args.registry)
+    mutants, _, _ = load_registry(args.registry)
+    for line in problems:
+        print(line)
+    print(f"{len(mutants)} mutants, {len(problems)} problems")
+    return 1 if problems else 0
+
+
+def command_list(args: argparse.Namespace) -> int:
+    mutants, _, problems = load_registry(args.registry)
+    if problems:
+        print("\n".join(problems), file=sys.stderr)
+        return 1
+    for m in selected(args, mutants):
+        print(f"{m.id}\t{m.family}\t{m.file}\t{', '.join(m.expected_tests)}")
+    return 0
+
+
+def command_report(args: argparse.Namespace) -> int:
+    data = json.loads(args.report.read_text(encoding="utf-8"))
+    _, accepted, problems = load_registry(args.registry)
+    if problems:
+        print("\n".join(problems), file=sys.stderr)
+    if args.accepted:
+        print(accepted_table(accepted, data["results"]))
+    else:
+        print(format_report(data["results"], accepted, data.get("meta")))
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    check = sub.add_parser("check")
+    check.add_argument("--registry", type=Path, default=REGISTRY_DIR)
+    listing = sub.add_parser("list")
+    add_selection(listing)
+    run = sub.add_parser("run")
+    add_selection(run)
+    run.add_argument("--rev", default="HEAD")
+    run.add_argument("--scratch", type=Path)
+    run.add_argument("--columns", choices=("expected", "package"), default="expected")
+    run.add_argument("--column", action="append", default=[], metavar="PATH[::GLOB]")
+    run.add_argument("--matrix", action="store_true")
+    run.add_argument("--scheduler", choices=("hold", "per-run", "none"), default="hold")
+    run.add_argument("--slot", help="path of slot.sh (default: .tmp/sched/slot.sh of the main checkout)")
+    run.add_argument("--owner", default="semantic-mutation")
+    run.add_argument("--test-timeout", type=float, default=300.0)
+    run.add_argument("--mutant-timeout", type=float, default=900.0)
+    run.add_argument("--out", type=Path)
+    run.add_argument("--strict", action="store_true", help="exit 1 when a survivor is not on the accepted list")
+    run.add_argument("--dry-run", action="store_true")
+    run.add_argument("--baseline-only", action="store_true", help="run the unmutated columns only: finds selectors that match no test and failing baselines")
+    run.add_argument("--build-only", action="store_true", help="only type-check each mutant (moon check): lists the build failures, runs no test")
+    report = sub.add_parser("report")
+    report.add_argument("report", type=Path)
+    report.add_argument("--accepted", action="store_true")
+    report.add_argument("--registry", type=Path, default=REGISTRY_DIR)
+    args = parser.parse_args(argv)
+    return {"check": command_check, "list": command_list, "run": command_run, "report": command_report}[args.command](args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

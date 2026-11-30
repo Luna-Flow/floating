@@ -1,0 +1,1165 @@
+{
+ "package": "certified",
+ "mutants": [
+  {
+   "id": "certified-B01",
+   "family": "certified: precision growth",
+   "file": "library/src/internal/certified.mbt",
+   "site": "Int32::max(32, self.work_precision / 2)",
+   "replacement": "Int32::max(16, self.work_precision / 2)",
+   "obligation": "strict growth of the working precision by max(32, floor(w/2))",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt",
+    "library/src/binary/refinement_limit_wbtest.mbt",
+    "library/src/internal/certified_wbtest.mbt",
+    "library/src/decimal/refinement_limit_wbtest.mbt",
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt"
+   ],
+   "validity": "floor differs only for w < 64; no test starts below 64",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id B01",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "certified-B02",
+   "family": "certified: precision growth",
+   "file": "library/src/internal/certified.mbt",
+   "site": "Int32::max(32, self.work_precision / 2)",
+   "replacement": "(self.work_precision / 2)",
+   "obligation": "strict growth of the working precision by max(32, floor(w/2))",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt",
+    "library/src/binary/refinement_limit_wbtest.mbt",
+    "library/src/internal/certified_wbtest.mbt",
+    "library/src/decimal/refinement_limit_wbtest.mbt",
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt"
+   ],
+   "validity": "without the floor the step is w/2; differs only below 64",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id B02",
+   "prior": "SURVIVED",
+   "equivalence": {
+    "scope": "conditional",
+    "argument": "Equivalent for every start >= 64 (w/2 >= 32): so for the driver (start >= precision + 64 >= 65); a gap for a budget started below 64 (decimal callers)"
+   }
+  },
+  {
+   "id": "certified-B03",
+   "family": "certified: count limit",
+   "file": "library/src/internal/certified.mbt",
+   "site": "Some(count) => self.refinements_ < count",
+   "replacement": "Some(count) => self.refinements_ <= count",
+   "obligation": "the count limit is respected: Some(n) allows exactly n attempts, n<1 is one",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt",
+    "library/src/decimal/refinement_limit_wbtest.mbt",
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt"
+   ],
+   "validity": "off by one in the count",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id B03",
+   "prior": "KILLED"
+  },
+  {
+   "id": "certified-B04",
+   "family": "certified: work limit",
+   "file": "library/src/internal/certified.mbt",
+   "site": "None => self.work_precision <= self.cap_",
+   "replacement": "None => self.work_precision < self.cap_",
+   "obligation": "the unbounded mode stops at certified_unbounded_work_cap",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt",
+    "library/src/binary/refinement_limit_wbtest.mbt",
+    "library/src/internal/certified_wbtest.mbt",
+    "library/src/decimal/refinement_limit_wbtest.mbt",
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt"
+   ],
+   "validity": "differs only at work == cap",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id B04",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "certified-B05",
+   "family": "certified: work limit",
+   "file": "library/src/internal/certified.mbt",
+   "site": "None => self.work_precision <= self.cap_",
+   "replacement": "None => true",
+   "obligation": "the unbounded mode stops at certified_unbounded_work_cap",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt",
+    "library/src/binary/refinement_limit_wbtest.mbt",
+    "library/src/internal/certified_wbtest.mbt",
+    "library/src/decimal/refinement_limit_wbtest.mbt",
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt"
+   ],
+   "validity": "unbounded budget never ends by the cap",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id B05",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "certified-B06",
+   "family": "certified: count limit",
+   "file": "library/src/internal/certified.mbt",
+   "site": "Some(count) => Some(Int32::max(1, count))",
+   "replacement": "Some(count) => Some(count)",
+   "obligation": "the count limit is respected: Some(n) allows exactly n attempts, n<1 is one",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt",
+    "library/src/decimal/refinement_limit_wbtest.mbt",
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt",
+    "library/src/binary/refinement_limit_wbtest.mbt"
+   ],
+   "validity": "the clamp is inside new(); the hand loops clamp themselves",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id B06",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "certified-B07",
+   "family": "certified: precision growth",
+   "file": "library/src/internal/certified.mbt",
+   "site": "let work = Int32::max(1, initial_precision)",
+   "replacement": "let work = initial_precision",
+   "obligation": "work precision is positive and representable at every call while available",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt",
+    "library/src/binary/refinement_limit_wbtest.mbt",
+    "library/src/internal/certified_wbtest.mbt",
+    "library/src/decimal/refinement_limit_wbtest.mbt",
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt"
+   ],
+   "validity": "a start below 1 is never tested",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id B07",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "certified-B08",
+   "family": "certified: work limit",
+   "file": "library/src/internal/certified.mbt",
+   "site": "Int64::min(wide, 1000000000L)",
+   "replacement": "Int64::min(wide, 2000000000L)",
+   "obligation": "the unbounded mode stops at certified_unbounded_work_cap",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/binary/refinement_limit_wbtest.mbt",
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "the cap clamp at 1e9",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id B08",
+   "prior": "KILLED"
+  },
+  {
+   "id": "certified-B09",
+   "family": "certified: work limit",
+   "file": "library/src/internal/certified.mbt",
+   "site": "cap_: certified_unbounded_work_cap(work),",
+   "replacement": "cap_: certified_unbounded_work_cap(initial_precision),",
+   "obligation": "the unbounded mode stops at certified_unbounded_work_cap",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt",
+    "library/src/binary/refinement_limit_wbtest.mbt",
+    "library/src/internal/certified_wbtest.mbt",
+    "library/src/decimal/refinement_limit_wbtest.mbt",
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt"
+   ],
+   "validity": "cap_ computed from the raw start instead of max(1, start)",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id B09",
+   "prior": "PROVEN_EQUIVALENT",
+   "equivalence": {
+    "scope": "proven",
+    "argument": "For initial <= 0 both caps are 8000000 (256 x <= 256 < 8000000); for initial >= 1 the two arguments are identical"
+   }
+  },
+  {
+   "id": "certified-B10",
+   "family": "certified: failure detail",
+   "file": "library/src/internal/certified.mbt",
+   "site": "      budget.precision(),\n      budget.refinements(),",
+   "replacement": "      budget.refinements(),\n      budget.precision(),",
+   "obligation": "the failure detail carries the true refinement count, stage and work precision",
+   "obligation_kind": "error reporting",
+   "expected_tests": [
+    "library/src/internal/certified_wbtest.mbt",
+    "library/src/decimal/refinement_limit_wbtest.mbt",
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt"
+   ],
+   "validity": "swapped detail fields",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id B10",
+   "prior": "KILLED"
+  },
+  {
+   "id": "certified-B11",
+   "family": "certified: count limit",
+   "file": "library/src/internal/certified.mbt",
+   "site": "Some(count) => attempt < Int32::max(1, count)",
+   "replacement": "Some(count) => attempt <= Int32::max(1, count)",
+   "obligation": "the count limit is respected: Some(n) allows exactly n attempts, n<1 is one",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/refinement_limit_wbtest.mbt",
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "hand loop count off by one",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id B11",
+   "prior": "KILLED"
+  },
+  {
+   "id": "certified-B12",
+   "family": "certified: work limit",
+   "file": "library/src/internal/certified.mbt",
+   "site": "None => work <= certified_unbounded_work_cap(precision)",
+   "replacement": "None => work < certified_unbounded_work_cap(precision)",
+   "obligation": "the unbounded mode stops at certified_unbounded_work_cap",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/binary/refinement_limit_wbtest.mbt",
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "hand loop cap boundary",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id B12",
+   "prior": "KILLED"
+  },
+  {
+   "id": "certified-D01",
+   "family": "certified: work limit",
+   "file": "library/src/binary/elementary_range.mbt",
+   "site": "Some(limit) => budget.precision() <= limit",
+   "replacement": "Some(limit) => budget.precision() < limit",
+   "obligation": "the caller's work bound and initial precision are respected",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "work equal to the limit is never tested",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id D01",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "certified-D02",
+   "family": "certified: precision growth",
+   "file": "library/src/binary/elementary_range.mbt",
+   "site": "None => context.precision + 64",
+   "replacement": "None => context.precision + 63",
+   "obligation": "default first working precision is precision + 64 (callers: their own start)",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "default start",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id D02",
+   "prior": "KILLED"
+  },
+  {
+   "id": "certified-D03",
+   "family": "rounding: non-unique accepted",
+   "file": "library/src/binary/elementary_range.mbt",
+   "site": "        if unique {",
+   "replacement": "        if true {",
+   "obligation": "a result is never accepted without a unique rounding",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "non-unique rounding accepted",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id D03",
+   "prior": "KILLED"
+  },
+  {
+   "id": "certified-D04",
+   "family": "certified: failed enclosure mishandled",
+   "file": "library/src/binary/elementary_range.mbt",
+   "site": "        enclosed = true\n",
+   "replacement": "        enclosed = false\n",
+   "obligation": "range_if_never: RangeNotCertified only if no enclosure was ever produced",
+   "obligation_kind": "error reporting",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "enclosed flag never set",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id D04",
+   "prior": "KILLED"
+  },
+  {
+   "id": "certified-D05",
+   "family": "certified: certification stage or reason",
+   "file": "library/src/binary/elementary_range.mbt",
+   "site": "if range_if_never && !enclosed {",
+   "replacement": "if range_if_never {",
+   "obligation": "range_if_never: RangeNotCertified only if no enclosure was ever produced",
+   "obligation_kind": "error reporting",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "range_if_never ignores whether an enclosure existed",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id D05",
+   "prior": "KILLED"
+  },
+  {
+   "id": "certified-D06",
+   "family": "rounding: wrong result",
+   "file": "library/src/binary/elementary_range.mbt",
+   "site": "return Ok((result, flags))",
+   "replacement": "return Ok((bounds.0, flags))",
+   "obligation": "an accepted result is the rounding of the enclosure",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "wrong value returned",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id D06",
+   "prior": "KILLED"
+  },
+  {
+   "id": "certified-D07",
+   "family": "interval: edge side",
+   "file": "library/src/binary/elementary_range.mbt",
+   "site": "fn() { side(budget.precision()) },",
+   "replacement": "fn() { side(budget.precision() + 1) },",
+   "obligation": "the edge side is decided from the argument",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "the work argument of the edge side is ignored by every test closure",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id D07",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "certified-D08",
+   "family": "certified: refinement limit removed",
+   "file": "library/src/binary/elementary_range.mbt",
+   "site": "limit=context.refinement_limit,",
+   "replacement": "limit=None,",
+   "obligation": "the count limit is respected: Some(n) allows exactly n attempts, n<1 is one",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "refinement limit dropped",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id D08",
+   "prior": "KILLED"
+  },
+  {
+   "id": "certified-D09",
+   "family": "certified: refinement limit removed",
+   "file": "library/src/binary/elementary_range.mbt",
+   "site": "    budget = budget.next()\n  }\n  if range_if_never",
+   "replacement": "    budget = budget\n  }\n  if range_if_never",
+   "obligation": "the loop terminates: every refinement advances and the budget ends it",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "the loop never advances: terminates only through a test with its own bound",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id D09",
+   "prior": "TIMEOUT"
+  },
+  {
+   "id": "certified-D10",
+   "family": "certified: work limit ignored",
+   "file": "library/src/binary/elementary_range.mbt",
+   "site": "while budget.available() &&\n",
+   "replacement": "while true &&\n",
+   "obligation": "the loop terminates: every refinement advances and the budget ends it",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "the budget no longer ends the loop",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id D10",
+   "prior": "TIMEOUT"
+  },
+  {
+   "id": "certified-C01",
+   "family": "certified: precision growth",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "self.precision() + 16),",
+   "replacement": "self.precision() + 15),",
+   "obligation": "default first working precision is precision + 64 (callers: their own start)",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "trig caller start; accepted risk of PR 903",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id C01",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "certified-C02",
+   "family": "certified: work limit ignored",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "        work_limit=binary_trig_work_limit,\n        range_if_never=true,\n",
+   "replacement": "        range_if_never=true,\n",
+   "obligation": "the caller's work bound and initial precision are respected",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "trig caller work limit; accepted risk of PR 903",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id C02",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "certified-C03",
+   "family": "certified: precision growth",
+   "file": "library/src/binary/pi_scaled.mbt",
+   "site": "context.precision + 96, self.precision() + 32",
+   "replacement": "context.precision + 95, self.precision() + 32",
+   "obligation": "default first working precision is precision + 64 (callers: their own start)",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "pi-scaled caller start; accepted risk of PR 903",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id C03",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "certified-C04",
+   "family": "interval: edge side",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "binary_exp_overflow_side(self, work, inexact_above=true)\n        },\n      )",
+   "replacement": "binary_exp_overflow_side(self, work, inexact_above=false)\n        },\n      )",
+   "obligation": "the edge side is decided from the argument",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/binary/elementary_ziv_driver_wbtest.mbt"
+   ],
+   "validity": "expm1 caller inexact_above; accepted risk of PR 903",
+   "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id C04",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "certified-Y01",
+   "family": "certified: acceptance of an enclosure",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "  if lower_result.0.total_order_compare(upper_result.0) == 0 &&\n    lower_result.1 == upper_result.1 {\n    Some(lower_result)",
+   "replacement": "  if lower_result.0.total_order_compare(upper_result.0) == 0 &&\n    true {\n    Some(lower_result)",
+   "obligation": "an enclosure is accepted only when both endpoints round to one representation with one flag set (Ziv test)",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/exp_range_wbtest.mbt",
+    "library/src/decimal/exp_after_rounding_tininess_issue333_wbtest.mbt",
+    "library/src/decimal/certified_endpoints_point_wbtest.mbt",
+    "library/src/decimal/outward_endpoints_issue334_wbtest.mbt",
+    "library/src/decimal/elementary_pm1_wbtest.mbt"
+   ],
+   "validity": "an enclosure whose endpoints round to the same value with different flags (inexact against exact, underflow)",
+   "source": "own (Ziv acceptance of decimal_certified_target), class of review 928 (D7)"
+  },
+  {
+   "id": "certified-Y02",
+   "family": "certified: acceptance of an enclosure",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "  if lower_result.0.total_order_compare(upper_result.0) == 0 &&\n    lower_result.1 == upper_result.1 {",
+   "replacement": "  if lower_result.0.compare(upper_result.0) == 0 &&\n    lower_result.1 == upper_result.1 {",
+   "obligation": "the endpoints must agree in the total order (same cohort member and sign of zero), not only in value",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/decimal/certified_endpoints_point_wbtest.mbt",
+    "library/src/decimal/outward_endpoints_issue334_wbtest.mbt",
+    "library/src/decimal/elementary_pm1_wbtest.mbt",
+    "library/src/decimal/elementary_special_values_wbtest.mbt"
+   ],
+   "validity": "an enclosure whose endpoints are 1.0 and 1.00, or -0 and +0",
+   "source": "own (Ziv acceptance of decimal_certified_target)"
+  },
+  {
+   "id": "certified-Y03",
+   "family": "certified: refinement",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "          Some(result) => return Ok(result)\n          None => budget = budget.next()\n        }\n      Err(error) =>\n        if error.certification_failure_detail() is Some(_) {\n          budget = budget.next()\n        } else {\n          return Err(error)\n        }\n    }\n  }\n  Err(decimal_certified_failure(operation, ctx, budget))\n}\n\n///|\nfn decimal_certified_binary_result(",
+   "replacement": "          Some(result) => return Ok(result)\n          None => return Err(decimal_certified_failure(operation, ctx, budget))\n        }\n      Err(error) =>\n        if error.certification_failure_detail() is Some(_) {\n          budget = budget.next()\n        } else {\n          return Err(error)\n        }\n    }\n  }\n  Err(decimal_certified_failure(operation, ctx, budget))\n}\n\n///|\nfn decimal_certified_binary_result(",
+   "obligation": "a failed certification refines the working precision and tries again until the refinement budget is exhausted",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/decimal/refinement_limit_wbtest.mbt",
+    "library/src/decimal/elementary_precision_limit_wbtest.mbt",
+    "library/src/decimal/exp_range_wbtest.mbt"
+   ],
+   "validity": "an exp whose first enclosure does not decide the rounding (hard-to-round) fails at once instead of refining",
+   "source": "review 928 (D7): `continues` and budget mutants of the certified loop",
+   "prior": "KILLED"
+  },
+  {
+   "id": "certified-Y04",
+   "family": "certified: outward rounding",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "    decimal_outward_dyadic_endpoint(lower_bound, ctx, digits, false),\n    decimal_outward_dyadic_endpoint(upper_bound, ctx, digits, true),",
+   "replacement": "    decimal_outward_dyadic_endpoint(lower_bound, ctx, digits, true),\n    decimal_outward_dyadic_endpoint(upper_bound, ctx, digits, false),",
+   "obligation": "the endpoints of an enclosure are rounded outward (the lower down, the upper up) so the enclosure stays sound",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/certified_endpoints_point_wbtest.mbt",
+    "library/src/decimal/outward_endpoints_issue334_wbtest.mbt",
+    "library/src/decimal/elementary_pm1_wbtest.mbt"
+   ],
+   "validity": "an enclosure with binary endpoints needing more than `digits` decimal digits: it shrinks inward and a wrong rounding is certified",
+   "source": "own (decimal_certified_endpoints), outward class of #334"
+  },
+  {
+   "id": "certified-Y05",
+   "family": "certified: outward rounding",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "  let up = upper != value.is_sign_minus()",
+   "replacement": "  let up = upper == value.is_sign_minus()",
+   "obligation": "the upper endpoint grows away from zero when positive, the lower one when negative",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/outward_endpoints_issue334_wbtest.mbt",
+    "library/src/decimal/certified_endpoints_point_wbtest.mbt"
+   ],
+   "validity": "a negative endpoint: the outward direction is reversed in magnitude",
+   "source": "own (decimal_outward_dyadic_endpoint), outward class of #334"
+  },
+  {
+   "id": "certified-Y06",
+   "family": "certified: directed trim",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "  if up && !(magnitude % divisor).is_zero() {",
+   "replacement": "  if !(magnitude % divisor).is_zero() {",
+   "obligation": "a lower bound of a digit trim truncates toward zero; only an upper bound is rounded away from zero",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/outward_endpoints_issue334_wbtest.mbt",
+    "library/src/decimal/elementary_pm1_wbtest.mbt"
+   ],
+   "validity": "an endpoint with more digits than the trim: the lower bound lands above the value",
+   "source": "own (decimal_directed_trim), outward class of #334"
+  },
+  {
+   "id": "certified-Y07",
+   "family": "certified: exponential range",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "    Natural => 3\n",
+   "replacement": "    Natural => 2\n",
+   "obligation": "the range factor is an integer at least 1/log10(e) = 2.3026, so b^x < 10^-n for x <= -k n",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/exp_range_wbtest.mbt",
+    "library/src/decimal/exp_after_rounding_tininess_issue333_wbtest.mbt"
+   ],
+   "validity": "exp(x) with x between -2.31 n and -3 n for the etiny of the context: the result is not yet below 10^(etiny - 1)",
+   "source": "own (reading of decimal_exponential_coarse_extreme_result), class of #363"
+  },
+  {
+   "id": "certified-Y08",
+   "family": "certified: exponential range",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "    Two => 4\n",
+   "replacement": "    Two => 3\n",
+   "obligation": "the range factor of 2^x is an integer at least 1/log10(2) = 3.3219",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/exp_range_wbtest.mbt",
+    "library/src/decimal/exp_after_rounding_tininess_issue333_wbtest.mbt"
+   ],
+   "validity": "exp2(x) with x between -3.33 n and -3.0 n: the coarse extreme decides underflow too early",
+   "source": "own (reading of decimal_exponential_coarse_extreme_result), class of #363"
+  },
+  {
+   "id": "certified-Y09",
+   "family": "certified: exponential range",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "          Ceiling | Up | ZeroFiveUp => decimal_certified_exp_minimum_result(ctx)\n          Down | Floor | HalfEven | HalfUp | HalfDown =>",
+   "replacement": "          Ceiling | Up => decimal_certified_exp_minimum_result(ctx)\n          Down | Floor | HalfEven | HalfUp | HalfDown | ZeroFiveUp =>",
+   "obligation": "a positive inexact tiny result rounds away from zero in the directed modes upward and in ZeroFiveUp (last digit 0): to the smallest subnormal (IEEE 754-2019 4.3, 7.5)",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/exp_range_wbtest.mbt",
+    "library/src/decimal/exp_after_rounding_tininess_issue333_wbtest.mbt"
+   ],
+   "validity": "exp of a very negative argument in ZeroFiveUp",
+   "source": "own (reading of decimal_exponential_coarse_extreme_result), class of #363"
+  },
+  {
+   "id": "certified-Y10",
+   "family": "certified: tiny argument",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "    !value.negative,\n    top + 1L,\n    ctx,",
+   "replacement": "    value.negative,\n    top + 1L,\n    ctx,",
+   "obligation": "exp(x) of a tiny positive x lies above 1 and of a tiny negative x below 1: the one-sided rounding follows the sign of x",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/exp_range_wbtest.mbt",
+    "library/src/decimal/elementary_pm1_wbtest.mbt",
+    "library/src/decimal/exp_after_rounding_tininess_issue333_wbtest.mbt",
+    "library/src/decimal/elementary_extensions_wbtest.mbt"
+   ],
+   "validity": "exp(1E-100) at precision 10 in Up and Down: the neighbours of 1 are swapped",
+   "source": "own (reading of decimal_exp_tiny_result), tiny-argument class of review 928 (D7)"
+  },
+  {
+   "id": "certified-Y11",
+   "family": "certified: tiny argument",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "  guard error_exponent < anchor_adjusted - precision - 3L else { return None }",
+   "replacement": "  guard error_exponent < anchor_adjusted - precision + 1L else { return None }",
+   "obligation": "the one-sided shortcut applies only when the error is far below the unit in the last place of the anchor (three guard digits)",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/elementary_pm1_wbtest.mbt",
+    "library/src/decimal/exp_range_wbtest.mbt"
+   ],
+   "validity": "a tiny argument whose error bound reaches the rounding boundary: the shortcut decides a result the loop would not",
+   "source": "own (reading of decimal_tiny_argument_result), tiny-argument class of review 928 (D7)"
+  },
+  {
+   "id": "certified-Y12",
+   "family": "certified: tiny argument",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "  Some((selected.0, { ..selected.1, inexact: true, }))",
+   "replacement": "  Some((selected.0, selected.1))",
+   "obligation": "a result strictly on one side of the anchor is inexact (IEEE 754-2019 7.6)",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal/elementary_pm1_wbtest.mbt",
+    "library/src/decimal/exp_range_wbtest.mbt"
+   ],
+   "validity": "pm1 and exp of a tiny argument: Inexact must be raised",
+   "source": "own (reading of decimal_tiny_argument_result), tiny-argument class of review 928 (D7)"
+  },
+  {
+   "id": "certified-Y13",
+   "family": "certified: scaled loop",
+   "file": "library/src/decimal/elementary_rcp.mbt",
+   "site": "                  { ..endpoint, exponent10: endpoint.exponent10 + shift, }",
+   "replacement": "                  { ..endpoint, exponent10: endpoint.exponent10 - shift, }",
+   "obligation": "the scaled loop multiplies the enclosure by 10^shift (an exponent shift) before rounding",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/elementary_rcp_wbtest.mbt"
+   ],
+   "validity": "rsqrt of an operand with a non-zero shift (adjusted exponent beyond [0, 2))",
+   "source": "own (reading of decimal_certified_scaled_loop), scaled class of #236"
+  },
+  {
+   "id": "certified-Y14",
+   "family": "certified: scaled loop",
+   "file": "library/src/decimal/elementary_rcp.mbt",
+   "site": "              if lower_result.0.total_order_compare(upper_result.0) == 0 &&\n                lower_result.1 == upper_result.1 {",
+   "replacement": "              if lower_result.0.total_order_compare(upper_result.0) == 0 &&\n                true {",
+   "obligation": "the scaled loop accepts an enclosure only when both endpoints round to one representation and one flag set",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/elementary_rcp_wbtest.mbt"
+   ],
+   "validity": "an rsqrt whose enclosure straddles a flag change (exact against inexact at the range limit)",
+   "source": "own (reading of decimal_certified_scaled_loop), scaled class of #236"
+  },
+  {
+   "id": "certified-Y15",
+   "family": "certified: exact rsqrt",
+   "file": "library/src/decimal/elementary_rcp.mbt",
+   "site": "      guard a % 2L == 0L else { return None }",
+   "replacement": "      guard a % 2L >= 0L else { return None }",
+   "obligation": "1/sqrt(2^a c) is a terminating decimal only for even a; an odd power of two has an irrational reciprocal root",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/elementary_rcp_wbtest.mbt"
+   ],
+   "validity": "rsqrt(2) and rsqrt(8): an exact answer 1 or 2 is returned instead of the inexact one",
+   "source": "own (reading of decimal_rsqrt_exact_result), exact class of #236"
+  },
+  {
+   "id": "certified-Y16",
+   "family": "certified: exact rsqrt",
+   "file": "library/src/decimal/elementary_rcp.mbt",
+   "site": "  let preferred = -decimal_floor_div64(value.exponent10.to_int64(), 2L)",
+   "replacement": "  let preferred = decimal_floor_div64(value.exponent10.to_int64(), 2L)",
+   "obligation": "Q(rSqrt(x)) is -floor(Q(x) / 2) (IEEE 754-2019 9.2.2)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal/elementary_rcp_wbtest.mbt"
+   ],
+   "validity": "an exact rsqrt with nonzero exponent: rsqrt(0.04) = 5 at the cohort member nearest the preferred exponent",
+   "source": "own (reading of decimal_rsqrt_exact_result), preferred exponent class of #236"
+  },
+  {
+   "id": "certified-Y17",
+   "family": "certified: compound tiny argument",
+   "file": "library/src/decimal/elementary_rcp.mbt",
+   "site": "        (n > 0) == !self.negative,\n        error_exponent,",
+   "replacement": "        (n > 0) == self.negative,\n        error_exponent,",
+   "obligation": "(1 + x)^n - 1 has the sign of n x, so the result is above 1 exactly when n and x have the same sign",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/elementary_rcp_wbtest.mbt"
+   ],
+   "validity": "compound(1E-100, 5) at a directed precision: the result lies above 1",
+   "source": "own (reading of try_compound_ctx), tiny-argument class of #236"
+  },
+  {
+   "id": "certified-Y18",
+   "family": "certified: power range bracket",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "    if value.compare(result_low) < 0 {",
+   "replacement": "    if value.compare(result_low) > 0 {",
+   "obligation": "the lower end of the bracket of y log2 x is the minimum of the four corner products",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal/elementary_pm1_wbtest.mbt",
+    "library/src/decimal/exp_range_wbtest.mbt",
+    "library/src/decimal/pow_route_wbtest.mbt"
+   ],
+   "validity": "a power whose log bracket crosses the range limit: the bracket narrows and the outcome (overflow or tiny) is decided wrongly",
+   "source": "own (reading of decimal_power_out_of_range), range class of #363"
+  },
+  {
+   "id": "certified-Y19",
+   "family": "certified: work refusal",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "  if initial_bits > @binary.binary_precision_max.to_int64() {",
+   "replacement": "  if initial_bits >= @binary.binary_precision_max.to_int64() {",
+   "obligation": "a first working precision of exactly binary_precision_max bits is allowed; only a larger one is refused",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/decimal/elementary_special_context_wbtest.mbt",
+    "library/src/decimal/elementary_precision_limit_wbtest.mbt"
+   ],
+   "validity": "a work precision equal to the binary maximum",
+   "source": "review 928 (D7): budget bound mutants (`>=` for `>`)"
+  },
+  {
+   "id": "certified-Y20",
+   "family": "certified: first working precision",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "  Int64::max(64L, need.to_int64() * 3_321_929L / 1_000_000L + 31L)",
+   "replacement": "  Int64::max(64L, need.to_int64() * 3_321_929L / 1_000_000L / 2L + 31L)",
+   "obligation": "the first working precision holds `need` digits (3.3219 bits each) plus guard bits, formed in 64 bits",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/decimal/refinement_limit_wbtest.mbt",
+    "library/src/decimal/elementary_precision_limit_wbtest.mbt",
+    "library/src/decimal/elementary_special_context_wbtest.mbt"
+   ],
+   "validity": "a large precision context: the first precision is half what it should be, so a bounded refinement budget exhausts before it can decide",
+   "source": "review 928 (D7): Int32 wrap of the certified budget (#925) and its step mutants"
+  },
+  {
+   "id": "certified-Z01",
+   "family": "certified: enclosure of the argument",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "  let lower = value.to_binary_raw(\n    precision~,\n    mode=@binary.BinaryRoundingMode::RoundTowardNegative,",
+   "replacement": "  let lower = value.to_binary_raw(\n    precision~,\n    mode=@binary.BinaryRoundingMode::RoundTowardZero,",
+   "obligation": "the lower end of the enclosure of the decimal argument is rounded toward negative infinity, so that the ball contains the argument",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt",
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt"
+   ],
+   "validity": "for a negative argument RoundTowardZero rounds the lower end up, so the ball can exclude the argument; exp of a negative non-dyadic argument reveals an enclosure that no longer contains exp(x)",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z02",
+   "family": "certified: enclosure of the argument",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "  let upper = value.to_binary_raw(\n    precision~,\n    mode=@binary.BinaryRoundingMode::RoundTowardPositive,",
+   "replacement": "  let upper = value.to_binary_raw(\n    precision~,\n    mode=@binary.BinaryRoundingMode::RoundTowardZero,",
+   "obligation": "the upper end of the enclosure of the decimal argument is rounded toward positive infinity, so that the ball contains the argument",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt",
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt"
+   ],
+   "validity": "for a positive non-dyadic argument RoundTowardZero rounds the upper end down, so the ball excludes the argument and the certified rounding can be of a neighbour value",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z03",
+   "family": "certified: target rounding",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "lower_result.0.compare_total(upper_result.0) == 0 &&",
+   "replacement": "lower_result.0.compare(upper_result.0) == 0 &&",
+   "obligation": "the two endpoints of the enclosure must round to the same datum (same cohort), not only to the same number, before a result is certified",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/decimal_gda/gda_layer_api_wbtest.mbt",
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt",
+    "library/src/decimal_gda/subset_try_math_operand_issue895_wbtest.mbt"
+   ],
+   "validity": "compare is numeric; two endpoints that round to equal values of different cohort (different exponent, as at a subnormal or exact result) pass here but have to refine",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)",
+   "equivalence": {
+    "scope": "conditional",
+    "argument": "Both endpoints are rounded to the same precision of the same context, so the cohorts differ only where the result is exact or subnormal; a transcendental result is neither for the ln and log10 inputs of the tests, so the mutant is equivalent for them"
+   }
+  },
+  {
+   "id": "certified-Z04",
+   "family": "certified: target rounding",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "    lower_result.1 == upper_result.1 {\n    Some(lower_result)",
+   "replacement": "    true {\n    Some(lower_result)",
+   "obligation": "the two endpoints must raise the same flags before a result is certified",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal_gda/gda_layer_api_wbtest.mbt",
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt",
+    "library/src/decimal_gda/subset_try_math_operand_issue895_wbtest.mbt",
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt"
+   ],
+   "validity": "endpoints that round to one value with different flags (for instance Overflow or Subnormal at the edge of the range) are not certified by the original; the mutant takes the lower endpoint flags",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z05",
+   "family": "certified: overflow cell",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "  if candidate.class == FpClass::Infinity {\n    let overflow_boundary = decimal_bounded_binary_interval(\n      decimal_power_overflow_boundary(target_ctx),\n      boundary_precision,\n    )\n    guard overflow_boundary is Some(overflow_boundary) &&\n      interval.lower_bound().compare(overflow_boundary.1) > 0 else {",
+   "replacement": "  if candidate.class == FpClass::Infinity {\n    let overflow_boundary = decimal_bounded_binary_interval(\n      decimal_power_overflow_boundary(target_ctx),\n      boundary_precision,\n    )\n    guard overflow_boundary is Some(overflow_boundary) &&\n      interval.lower_bound().compare(overflow_boundary.0) > 0 else {",
+   "obligation": "overflow is certified only when the whole enclosure lies above the upper bound of the overflow boundary",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt",
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt"
+   ],
+   "validity": "with the lower end of the boundary an enclosure straddling the boundary is certified as overflow; an exp argument whose result lies within the enclosure width of the overflow midpoint reveals it",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z06",
+   "family": "certified: overflow cell",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "  if rounded.class == FpClass::Infinity || rounded_flags0.overflow {\n    let overflow_boundary = decimal_bounded_binary_interval(\n      decimal_power_overflow_boundary(target_ctx),\n      boundary_precision,\n    )\n    guard overflow_boundary is Some(overflow_boundary) &&\n      interval.lower_bound().compare(overflow_boundary.1) > 0 else {",
+   "replacement": "  if rounded.class == FpClass::Infinity || rounded_flags0.overflow {\n    let overflow_boundary = decimal_bounded_binary_interval(\n      decimal_power_overflow_boundary(target_ctx),\n      boundary_precision,\n    )\n    guard overflow_boundary is Some(overflow_boundary) &&\n      interval.lower_bound().compare(overflow_boundary.0) > 0 else {",
+   "obligation": "a candidate that rounds to overflow is certified only when the whole enclosure lies above the upper bound of the overflow boundary",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt",
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt"
+   ],
+   "validity": "the finite candidate that rounds to overflow near the boundary is certified from a straddling enclosure; exp at the overflow thresholds of decimal32/64/128 reveals it",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z07",
+   "family": "certified: underflow cell",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "interval.upper_bound().compare(zero_boundary.0) < 0 else {",
+   "replacement": "interval.upper_bound().compare(zero_boundary.1) < 0 else {",
+   "obligation": "an underflow to zero is certified only when the whole enclosure lies below the lower bound of the zero boundary",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt"
+   ],
+   "validity": "with the upper end of the boundary an enclosure straddling the half-smallest-subnormal midpoint is certified as zero; exp near the underflow threshold reveals it",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z08",
+   "family": "certified: underflow flags",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "    let clamped = match decimal_power_gda_integer_count(source) {\n      Some(count) => count <= -1000",
+   "replacement": "    let clamped = match decimal_power_gda_integer_count(source) {\n      Some(count) => count < -1000",
+   "obligation": "exp of an integer argument of at most -1000 raises Clamped with the underflow to zero (the rule of issue 800)",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt"
+   ],
+   "validity": "exp(-1000) in a context whose underflow threshold lies above it loses the Clamped flag; an argument exactly -1000 is the input class",
+   "source": "review 798 (D2), issue 800 Clamped rule; own reading"
+  },
+  {
+   "id": "certified-Z09",
+   "family": "certified: underflow flags",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "      let clamped = match decimal_power_gda_integer_count(value) {\n        Some(count) => count <= -1000",
+   "replacement": "      let clamped = match decimal_power_gda_integer_count(value) {\n        Some(count) => count <= -10000",
+   "obligation": "the coarse far-underflow guard of exp raises Clamped for an integer argument of at most -1000",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt"
+   ],
+   "validity": "an integer argument between -10000 and -1000 that reaches the coarse guard loses Clamped in a subset context (issue 800 rows)",
+   "source": "review 798 (D2), issue 800 rows; own reading"
+  },
+  {
+   "id": "certified-Z10",
+   "family": "certified: coarse guard",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "    let guard_coefficient = dec_coeff_multiply_repr(\n      dec_coeff_from_nonnegative_int(ctx.e_max + 1),\n      dec_coeff_from_int(3),\n    )",
+   "replacement": "    let guard_coefficient = dec_coeff_multiply_repr(\n      dec_coeff_from_nonnegative_int(ctx.e_max + 1),\n      dec_coeff_from_int(2),\n    )",
+   "obligation": "exp(x) overflows for x >= 3 (Emax + 1), a safe bound above (Emax + 1) * ln 10; the coarse guard may not claim overflow below the real threshold",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
+    "library/src/decimal_gda/elementary_range_wbtest.mbt"
+   ],
+   "validity": "ln 10 * (Emax + 1) is about 2.30 * (Emax + 1) so an argument of 2.2 * (Emax + 1) has a finite result but is declared overflow with factor 2",
+   "source": "review 798 (D2) coarse guards; own reading"
+  },
+  {
+   "id": "certified-Z11",
+   "family": "certified: coarse guard",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "      dec_coeff_from_nonnegative_int(abs_int(etiny(ctx) - 1)),\n      dec_coeff_from_int(3),",
+   "replacement": "      dec_coeff_from_nonnegative_int(abs_int(etiny(ctx) - 1)),\n      dec_coeff_from_int(2),",
+   "obligation": "exp(x) underflows to zero for x <= -3 |Etiny - 1|, a safe bound beyond |Etiny| * ln 10; the coarse guard may not claim underflow above the real threshold",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
+    "library/src/decimal_gda/elementary_range_wbtest.mbt"
+   ],
+   "validity": "an argument of -2.1 |Etiny| gives a result 10^(-0.91 |Etiny|) above the smallest subnormal; factor 2 declares it zero",
+   "source": "review 798 (D2) coarse guards; own reading"
+  },
+  {
+   "id": "certified-Z12",
+   "family": "certified: coarse guard",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "return Some(decimal_overflow_result(false, ctx))",
+   "replacement": "return Some(decimal_overflow_result(true, ctx))",
+   "obligation": "the overflow of exp is positive: exp(x) > 0, the infinity or the maximum finite carries a plus sign (review 798 mutation M7, overflow result negative)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt"
+   ],
+   "validity": "every overflow row of exp beyond the coarse guard shows the sign",
+   "source": "review 798 (D2) mutation M7",
+   "prior": "KILLED"
+  },
+  {
+   "id": "certified-Z13",
+   "family": "certified: rounding cell",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "    Floor => Some((rounded, following))\n    Ceiling => Some((previous, rounded))",
+   "replacement": "    Floor => Some((previous, rounded))\n    Ceiling => Some((previous, rounded))",
+   "obligation": "the cell of values that round to r under Floor is [r, next(r)): a floor result r certifies only an enclosure inside it",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt",
+    "library/src/decimal_gda/power_underflow_rounding_issue168_wbtest.mbt",
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt"
+   ],
+   "validity": "with the cell of Ceiling the enclosure below the candidate is certified for Floor; a directed-mode power or exp whose enclosure lies just above the rounded value reveals it",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z14",
+   "family": "certified: rounding cell",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "    Up =>\n      if rounded.negative {\n        Some((rounded, following))\n      } else {\n        Some((previous, rounded))\n      }",
+   "replacement": "    Up =>\n      if rounded.negative {\n        Some((previous, rounded))\n      } else {\n        Some((previous, rounded))\n      }",
+   "obligation": "under Up a negative result r certifies the cell [r, next(r)) (away from zero)",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt",
+    "library/src/decimal_gda/power_underflow_rounding_issue168_wbtest.mbt",
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/power_inexact_clamped_issue305_wbtest.mbt"
+   ],
+   "validity": "a power with a negative result in Up mode certifies the wrong side of the cell; a negative base with an odd integral-looking inexact exponent reaches it",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z15",
+   "family": "certified: rounding cell",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "      if candidate.compare(rounded) >= 0 {\n        Some((rounded, following))",
+   "replacement": "      if candidate.compare(rounded) < 0 {\n        Some((rounded, following))",
+   "obligation": "ZeroFiveUp: a candidate at or above the rounded value lies in the cell above it",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt",
+    "library/src/decimal_gda/power_underflow_rounding_issue168_wbtest.mbt",
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt"
+   ],
+   "validity": "inverted, the cell is the one on the wrong side of the rounded value; a 05up power or exp reveals it",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z16",
+   "family": "certified: overflow boundary",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "  let midpoint_coefficient = dec_coeff_multiply_by_unit_repr(\n    dec_coeff_magnitude_sub_unit(twice_power, 1),",
+   "replacement": "  let midpoint_coefficient = dec_coeff_multiply_by_unit_repr(\n    dec_coeff_magnitude_add_unit(twice_power, 1),",
+   "obligation": "the overflow midpoint of the nearest modes is Nmax + half an ulp = (2 * 10^p - 1) * 5 * 10^(Emax - p)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt"
+   ],
+   "validity": "(2 * 10^p + 1) * 5 * 10^(Emax - p) is above 10^(Emax + 1), so a result between the true midpoint and it is wrongly refused as overflow",
+   "source": "review 798 (D2) overflow cells; own reading"
+  },
+  {
+   "id": "certified-Z17",
+   "family": "certified: underflow boundary",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "finite_with_exponent_repr(false, dec_coeff_from_int(5), etiny(ctx) - 1, 1)",
+   "replacement": "finite_with_exponent_repr(false, dec_coeff_from_int(5), etiny(ctx), 1)",
+   "obligation": "the zero midpoint of the nearest modes is half the smallest subnormal, 5 * 10^(Etiny - 1)",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/power_underflow_rounding_issue168_wbtest.mbt"
+   ],
+   "validity": "5 * 10^Etiny is 5 subnormal units, so results between 0.5 and 5 units are wrongly certified as zero in the nearest modes",
+   "source": "review 798 (D2) underflow cells; own reading"
+  },
+  {
+   "id": "certified-Z18",
+   "family": "certified: rounding cell",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "let half = finite_with_exponent_repr(false, dec_coeff_from_int(5), -1, 1)",
+   "replacement": "let half = finite_with_exponent_repr(false, dec_coeff_from_int(5), -2, 1)",
+   "obligation": "the boundary of a nearest rounding cell is the midpoint (a + b) / 2 of two neighbours",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt",
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt"
+   ],
+   "validity": "(a + b) * 0.05 shifts every cell boundary toward zero; any half-even exp or power whose enclosure is not inside the shrunken cell is wrongly refused, and refinement or the result changes",
+   "source": "own reading"
+  },
+  {
+   "id": "certified-Z19",
+   "family": "certified: termination of the exp candidate",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "if value.coefficient.digits10() + value.exponent10 > 3 {",
+   "replacement": "if value.coefficient.digits10() + value.exponent10 > 9 {",
+   "obligation": "for |x| >= 10^3 the exp candidate is the decimal series: the exact conversion of a binary midpoint of exponent about 1.44 x never finishes for large x (the comment of the function)",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
+    "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt"
+   ],
+   "validity": "exp(-3E+6) in a context of 10^6 exponents then converts a binary float of exponent about -4E+6 exactly and does not finish",
+   "source": "own reading of the comment in decimal_exp_ball_candidate",
+   "kill_kind": "termination"
+  },
+  {
+   "id": "certified-Z20",
+   "family": "certified: power overflow cell",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "    if log_power.upper_bound().compare(log_boundary.lower_bound()) < 0 {\n      return Ok(Some(decimal_power_underflow_zero_result(false, target_ctx)))",
+   "replacement": "    if log_power.upper_bound().compare(log_boundary.upper_bound()) < 0 {\n      return Ok(Some(decimal_power_underflow_zero_result(false, target_ctx)))",
+   "obligation": "underflow of a power to zero is certified only when the enclosure of y ln x lies below the lower bound of ln(zero boundary)",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt",
+    "library/src/decimal_gda/power_underflow_rounding_issue168_wbtest.mbt",
+    "library/src/decimal_gda/power_subnormal_underflow_issue268_wbtest.mbt"
+   ],
+   "validity": "an enclosure straddling the zero boundary is certified as zero; a power at the half-subnormal midpoint reveals it",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z21",
+   "family": "certified: power cell",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "  guard log_power.lower_bound().compare(log_lower.upper_bound()) > 0 &&\n    log_power.upper_bound().compare(log_upper.lower_bound()) < 0 else {",
+   "replacement": "  guard log_power.lower_bound().compare(log_lower.upper_bound()) > 0 &&\n    log_power.upper_bound().compare(log_upper.upper_bound()) < 0 else {",
+   "obligation": "a power is certified only when the enclosure of y ln x lies strictly inside (ln lower cell boundary, ln upper cell boundary)",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt",
+    "library/src/decimal_gda/power_inexact_trailing_zeros_issue266_wbtest.mbt",
+    "library/src/decimal_gda/power_one_inexact_issue306_wbtest.mbt"
+   ],
+   "validity": "the upper end of the enclosure may cross the cell boundary by the width of the upper boundary ball; a power of a hard-to-round case reveals it",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z22",
+   "family": "certified: power cell",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "!lower_boundary.negative &&\n    !lower_boundary.coefficient.is_zero() else {",
+   "replacement": "!lower_boundary.negative &&\n    true else {",
+   "obligation": "a cell whose lower boundary is zero (Ceiling, Up results at the smallest subnormal) has no logarithm and falls back to the next stage instead of failing",
+   "obligation_kind": "error reporting",
+   "expected_tests": [
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt",
+    "library/src/decimal_gda/power_underflow_rounding_issue168_wbtest.mbt",
+    "library/src/decimal_gda/power_subnormal_underflow_issue342_wbtest.mbt"
+   ],
+   "validity": "ln of a zero ball is an error that is then propagated as a failure of the power; a directed-mode power at the smallest subnormal reveals it",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z23",
+   "family": "certified: flags of the cell result",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "  Some((rounded, { ..rounded_flags0, rounded: true, inexact: true, }))\n}\n\n///|\nfn decimal_ball_candidate(",
+   "replacement": "  Some((rounded, { ..rounded_flags0, }))\n}\n\n///|\nfn decimal_ball_candidate(",
+   "obligation": "a certified exp result is inexact and rounded: exp(x) of a nonzero finite x is never exactly representable, whatever the digits of the candidate",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt",
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt"
+   ],
+   "validity": "the candidate of a tiny argument has digits that are all 1000...0, so rounding it is exact and raises no flag; exp(1E-40) at precision 34 reveals the lost Inexact and Rounded",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z24",
+   "family": "certified: error reporting",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "Err(decimal_certified_failure(\"exp\", ctx, budget))",
+   "replacement": "Err(decimal_certified_failure(\"ln\", ctx, budget))",
+   "obligation": "a certification failure names the operation that failed",
+   "obligation_kind": "error reporting",
+   "expected_tests": [
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt"
+   ],
+   "validity": "exp under a count limit that is too small reports the operation ln; the failure detail of the hard input reveals it (only if a test reads the operation)",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z25",
+   "family": "certified: fast attempt",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "  Some(\n    (\n      rounded,\n      {\n        ..rounded_flags,\n        rounded: true,\n        inexact: true,\n        underflow: rounded_flags.underflow || rounded_flags.subnormal,",
+   "replacement": "  Some(\n    (\n      rounded,\n      {\n        ..rounded_flags,\n        rounded: true,\n        inexact: false,\n        underflow: rounded_flags.underflow || rounded_flags.subnormal,",
+   "obligation": "a certified ln or log10 result is inexact (the logarithm of a value other than 1 or a power of the base is irrational) and rounded",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/decimal_gda/gda_layer_api_wbtest.mbt",
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt",
+    "library/src/decimal_gda/subset_try_math_operand_issue895_wbtest.mbt"
+   ],
+   "validity": "the Inexact flag of ln(2) or log10(2) is lost; gda_layer_api rows of ln 2 and log10 2 show the flags",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  },
+  {
+   "id": "certified-Z26",
+   "family": "certified: ln cell",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "  guard interval.lower_bound().compare(lower.1) > 0 &&\n    interval.upper_bound().compare(upper.0) < 0 else {",
+   "replacement": "  guard interval.lower_bound().compare(lower.0) > 0 &&\n    interval.upper_bound().compare(upper.0) < 0 else {",
+   "obligation": "the enclosure of ln or log10 must lie strictly inside the rounding cell, above the upper bound of the lower boundary ball",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/decimal_gda/gda_layer_api_wbtest.mbt",
+    "library/src/decimal_gda/elementary_gda_wbtest.mbt",
+    "library/src/decimal_gda/subset_try_math_operand_issue895_wbtest.mbt"
+   ],
+   "validity": "with the lower end of the lower boundary ball an enclosure straddling the boundary is certified as one cell; a hard-to-round ln reveals it (a rare input class)",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+  }
+ ]
+}

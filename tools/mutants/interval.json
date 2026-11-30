@@ -1,0 +1,723 @@
+{
+ "package": "interval",
+ "mutants": [
+  {
+   "id": "interval-R01",
+   "family": "interval: atan2 branch cut",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "  if abscissa.lo_.compare(zero) < 0 &&\n    ordinate.lo_.compare(zero) < 0 &&",
+   "replacement": "  if abscissa.lo_.compare(zero) <= 0 &&\n    ordinate.lo_.compare(zero) < 0 &&",
+   "obligation": "The box crosses the branch cut only when x.lo < 0 and y.lo < 0 <= y.hi (IEEE 1788-2015 Table 9.1); x.lo = 0 does not cross it.",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt"
+   ],
+   "validity": "y = [-1, 1], x = [0, 1] would return [-pi, pi] instead of [-pi/2, pi/2].",
+   "source": "review 900 (D7), delta 17cb22fb",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-R02",
+   "family": "interval: atan2 branch cut",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "    ordinate.hi_.compare(zero) >= 0 {\n    let pi = certified_pi_interval(precision)\n    return Ok(",
+   "replacement": "    ordinate.hi_.compare(zero) > 0 {\n    let pi = certified_pi_interval(precision)\n    return Ok(",
+   "obligation": "A box with y.hi = 0 and y.lo < 0 and x.lo < 0 touches the cut (atan2(+0, x<0) = pi) and gets the stand-in hull.",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt"
+   ],
+   "validity": "y = [-1, 0], x = [-1, -1] contains the values -3pi/4 and pi; the corner route returns only the first.",
+   "source": "review 900 (D7) (class table, same site)"
+  },
+  {
+   "id": "interval-R03",
+   "family": "interval: atan2 branch cut",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "    return Ok(store_interval(pi.hi_.neg(), pi.hi_, precision))\n  }\n  if ordinate.lo_.is_zero()",
+   "replacement": "    return Ok(store_interval(pi.lo_.neg(), pi.hi_, precision))\n  }\n  if ordinate.lo_.is_zero()",
+   "obligation": "The cut stand-in is [-RU(pi), RU(pi)]: its lower end must be rounded outward (a lower bound -RD(pi) is inside the true range).",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt"
+   ],
+   "validity": "Any box crossing the cut: the lower end -RD(pi) is greater than -pi, so atan2(-0.5, -1) style values near -pi lie outside.",
+   "source": "review 900 (D7): cut lower end RD(pi) instead of -RU(pi)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R04",
+   "family": "interval: atan2 branch cut",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "    return Ok(store_interval(pi.hi_.neg(), pi.hi_, precision))\n  }\n  if ordinate.lo_.is_zero()",
+   "replacement": "    return Ok(store_interval(pi.hi_.neg(), pi.lo_, precision))\n  }\n  if ordinate.lo_.is_zero()",
+   "obligation": "The cut stand-in has the upper end RU(pi), not RD(pi).",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt"
+   ],
+   "validity": "The upper end RD(pi) < pi leaves the value atan2(+0, -1) = pi outside the result.",
+   "source": "review 900 (D7): cut upper end RD(pi)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R05",
+   "family": "interval: atan2 point ordinate",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "  if ordinate.lo_.is_zero() && ordinate.hi_.is_zero() {\n    return try_certified_atan2_point(",
+   "replacement": "  if ordinate.lo_.is_zero() || ordinate.hi_.is_zero() {\n    return try_certified_atan2_point(",
+   "obligation": "Only the point ordinate [0, 0] takes the two-ends route; a box ordinate touching zero takes the corner route.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt"
+   ],
+   "validity": "y = [0, 1], x = [1, 1]: the point branch gives [0, 0] instead of [0, pi/4].",
+   "source": "review 900 (D7), delta 17cb22fb",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-R06",
+   "family": "interval: atan2 point ordinate",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "          include_angle_hull(at_lower, at_upper)",
+   "replacement": "          at_lower",
+   "obligation": "The result for a point ordinate is the hull of the values at both ends of the abscissa.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt"
+   ],
+   "validity": "y = [0, 0], x = [-1, 1]: the value at x = 1 (0) is dropped from the hull of {pi, 0}.",
+   "source": "review 900 (D7): hull of one point only",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R07",
+   "family": "interval: atan2 point ordinate",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "try_certified_atan2_point(ordinate.lo_, abscissa.hi_, precision).map(fn(",
+   "replacement": "try_certified_atan2_point(ordinate.lo_, abscissa.lo_, precision).map(fn(",
+   "obligation": "The upper point of the hull is evaluated at the upper end of the abscissa.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt"
+   ],
+   "validity": "y = [0, 0], x = [-1, 1]: both ends are evaluated at x = -1, so the hull is {pi} instead of [0, pi].",
+   "source": "review 900 (D7): point at_upper evaluated at x.lo",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R08",
+   "family": "interval: atan2 directed ends",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "  ordinate\n  .try_atan2_ctx(abscissa, downward)",
+   "replacement": "  ordinate\n  .try_atan2_ctx(abscissa, upward)",
+   "obligation": "The lower end of a point evaluation is rounded toward negative.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt"
+   ],
+   "validity": "An inexact atan2 (e.g. y = 0 is exact, so use y = [0,0] with x = -1 where pi is inexact): the lower end is too large.",
+   "source": "review 900 (D7): directed contexts swapped",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R09",
+   "family": "interval: atan2 directed ends",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "  ly\n  .try_atan2_ctx(lx, downward)",
+   "replacement": "  ly\n  .try_atan2_ctx(lx, upward)",
+   "obligation": "The lower end of the result is the minimum corner evaluated with rounding toward negative.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt"
+   ],
+   "validity": "Any box with an inexact minimum: the computed lower end lies above the exact minimum.",
+   "source": "review 900 (D7): directed contexts swapped",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R10",
+   "family": "interval: atan2 extreme corner",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "    let x = if upper { xl } else { xh }\n",
+   "replacement": "    let x = if upper { xh } else { xl }\n",
+   "obligation": "For y >= 0 the angle is nonincreasing in x: the minimum is at x.hi and the maximum at x.lo.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt"
+   ],
+   "validity": "y = [1, 2], x = [1, 2]: the corners swap and the result is a point range not enclosing the true hull.",
+   "source": "review 900 (D7): corner sides swapped",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R11",
+   "family": "interval: atan2 extreme corner",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "    (yh, xl)\n  } else {\n    (yl, xl)",
+   "replacement": "    (yh, xh)\n  } else {\n    (yl, xl)",
+   "obligation": "For a mixed-sign ordinate (and x.lo >= 0) both bounds sit at x.lo; the maximum is at (y.hi, x.lo).",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt"
+   ],
+   "validity": "y = [-1, 2], x = [1, 3]: the maximum atan2(2, 1) is replaced by atan2(2, 3), an upper bound that is too small.",
+   "source": "review 900 (D7): corner sides swapped (mixed arm, own variant)"
+  },
+  {
+   "id": "interval-R12",
+   "family": "interval: atan2 extreme corner",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "    let y = if c == 0 { yh } else if (c > 0) == upper { yh } else { yl }\n    (y, x)\n  } else if yh",
+   "replacement": "    let y = if c == 0 { yl } else if (c > 0) == upper { yh } else { yl }\n    (y, x)\n  } else if yh",
+   "obligation": "For y >= 0 and x = 0 the corner takes the nonzero y.hi (the angle is constant in y), never the corner (0, 0).",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt"
+   ],
+   "validity": "y = [0, 1], x = [0, 0]: the corner (0, 0) is evaluated, whose atan2 is not pi/2.",
+   "source": "review 900 (D7) (corner argument in the code comment), own variant"
+  },
+  {
+   "id": "interval-R13",
+   "family": "interval: sum endpoints",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    extended_directed_sub(\n      a.hi_,\n      b.lo_,",
+   "replacement": "    extended_directed_sub(\n      a.hi_,\n      b.hi_,",
+   "obligation": "The upper end of a - b is a.hi - b.lo (IEEE 1788-2015 9.1 arithmetic of intervals).",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/sum_classes_wbtest.mbt",
+    "library/src/interval/far_addend_wbtest.mbt",
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "[1,2] - [0,1]: the upper end 2 - 1 instead of 2 - 0.",
+   "source": "review 899 (D7): sub upper end uses b.hi_",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R14",
+   "family": "interval: sum endpoints",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    extended_directed_sub(\n      a.lo_,\n      b.hi_,",
+   "replacement": "    extended_directed_sub(\n      a.lo_,\n      b.lo_,",
+   "obligation": "The lower end of a - b is a.lo - b.hi.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/sum_classes_wbtest.mbt",
+    "library/src/interval/far_addend_wbtest.mbt",
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "[1,2] - [0,1]: the lower end 1 - 0 instead of 1 - 1.",
+   "source": "review 899 (D7): sub lower uses b.lo_",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R15",
+   "family": "interval: sum endpoints",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    extended_directed_add(\n      a.lo_,\n      b.lo_,",
+   "replacement": "    extended_directed_add(\n      a.hi_,\n      b.lo_,",
+   "obligation": "The lower end of a + b is a.lo + b.lo.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/sum_classes_wbtest.mbt",
+    "library/src/interval/far_addend_wbtest.mbt",
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "[1,2] + [3,4]: the lower end 2 + 3 instead of 1 + 3.",
+   "source": "review 899 (D7): add lower uses a.hi_",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R16",
+   "family": "interval: sum rounding",
+   "file": "library/src/interval/interval.mbt",
+   "site": "      b.lo_,\n      precision,\n      BinaryRoundingMode::RoundTowardNegative,\n    ),\n    extended_directed_add(",
+   "replacement": "      b.lo_,\n      precision,\n      BinaryRoundingMode::RoundTowardPositive,\n    ),\n    extended_directed_add(",
+   "obligation": "The lower end of a sum is rounded toward negative (outward).",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/sum_classes_wbtest.mbt",
+    "library/src/interval/far_addend_wbtest.mbt",
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "An inexact sum at the working precision (2^60 + 1 at 53 bits): the lower end rounds up and excludes the exact value.",
+   "source": "review 899 (D7): add lower end rounds toward positive",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R17",
+   "family": "interval: sum precision",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  let precision = Int32::max(a.precision_, b.precision_)\n  if a.is_empty() || b.is_empty() {\n    return empty_interval(precision)\n  }\n  store_interval(\n    extended_directed_add(",
+   "replacement": "  let precision = Int32::min(a.precision_, b.precision_)\n  if a.is_empty() || b.is_empty() {\n    return empty_interval(precision)\n  }\n  store_interval(\n    extended_directed_add(",
+   "obligation": "The result precision of a binary interval operation is the larger of the operand precisions.",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/interval/sum_classes_wbtest.mbt",
+    "library/src/interval/far_addend_wbtest.mbt",
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "Operands of 24 and 53 bits: the sum is computed and stored at 24 bits.",
+   "source": "review 899 (D7): add precision min instead of max",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R18",
+   "family": "interval: sum infinities",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    return b.neg()",
+   "replacement": "    return b",
+   "obligation": "a - b with b an infinite upper end gives the infinity of the opposite sign.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/sum_classes_wbtest.mbt",
+    "library/src/interval/far_addend_wbtest.mbt",
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "[0,1] - [0,+inf): the lower end becomes +inf instead of -inf (an inverted interval).",
+   "source": "review 899 (D7): extended_directed_sub returns b instead of b.neg()",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R19",
+   "family": "interval: sum infinities",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  if b.classify() == FpClass::Infinity {\n    return b\n  }\n  directed_add(",
+   "replacement": "  if b.classify() == FpClass::Infinity && a.classify() == FpClass::Infinity {\n    return b\n  }\n  directed_add(",
+   "obligation": "An infinite addend b is the result of the endpoint sum, also when a is finite.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/sum_classes_wbtest.mbt",
+    "library/src/interval/far_addend_wbtest.mbt",
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "[0,1] + [0,+inf): directed_add of a finite and an infinite number must still give +inf; only a test that reaches the infinite-b guard can differ if directed_add already handles it.",
+   "source": "review 899 (D7): the `b` infinity test of extended_directed_add removed (substituted by a narrower guard)",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-R20",
+   "family": "interval: midpoint",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    x.exponent2() - 1,\n    negative=x.is_sign_minus(),",
+   "replacement": "    x.exponent2() - 2,\n    negative=x.is_sign_minus(),",
+   "obligation": "halve(x) is exactly x / 2: the exponent is lowered by one.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/midpoint_margin_wbtest.mbt",
+    "library/src/interval/midpoint_subnormal_wbtest.mbt",
+    "library/src/interval/bottom_table_check_wbtest.mbt",
+    "library/src/interval/midpoint_radius_endpoints_wbtest.mbt",
+    "library/src/interval/midpoint_radius_oracle_wbtest.mbt"
+   ],
+   "validity": "Any interval whose center is formed from the halves (near the top of the range): the center is x/4.",
+   "source": "review 823 (D6): Y1 halve lowers the exponent by 2",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R21",
+   "family": "interval: midpoint",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    Int32::max(precision, 1) + center_margin + 2,",
+   "replacement": "    Int32::max(precision, 1) + center_margin,",
+   "obligation": "The exact center keeps two guard bits beyond precision + margin so that rounding the odd sum once equals rounding the exact center.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/midpoint_margin_wbtest.mbt",
+    "library/src/interval/midpoint_subnormal_wbtest.mbt",
+    "library/src/interval/bottom_table_check_wbtest.mbt",
+    "library/src/interval/midpoint_radius_endpoints_wbtest.mbt",
+    "library/src/interval/midpoint_radius_oracle_wbtest.mbt"
+   ],
+   "validity": "The center of a wide-gap interval at the extreme precision: the sum has too few bits for a single correct rounding.",
+   "source": "review 823 (D6): Y2 center_bits without the guard bits",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R22",
+   "family": "interval: midpoint",
+   "file": "library/src/interval/interval.mbt",
+   "site": "let center_margin : Int32 = 65536",
+   "replacement": "let center_margin : Int32 = 8",
+   "obligation": "A sum of two bounds whose exponent gap is at most 65,536 places is formed exactly.",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/interval/midpoint_margin_wbtest.mbt",
+    "library/src/interval/midpoint_subnormal_wbtest.mbt",
+    "library/src/interval/bottom_table_check_wbtest.mbt",
+    "library/src/interval/midpoint_radius_endpoints_wbtest.mbt",
+    "library/src/interval/midpoint_radius_oracle_wbtest.mbt"
+   ],
+   "validity": "Equivalent at the tested inputs: only decides when a far addend is replaced by the sticky bit and the round-to-odd centre needs 2 guard bits.",
+   "source": "review 823 (D6): Y4 center_margin 65536 to 8",
+   "prior": "SURVIVED",
+   "equivalence": {
+    "scope": "conditional",
+    "argument": "The round-to-odd center needs only 2 guard bits beyond the context precision, so a smaller margin changes only when the far addend becomes the sticky bit and the result is the same; a difference needs a gap between 8 and 65536 places together with a precision large enough that the tail matters, which the tests do not reach."
+   }
+  },
+  {
+   "id": "interval-R23",
+   "family": "interval: from_midpoint_radius",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  let lo = center.sub_ctx(\n      radius,\n      @binary.BinaryContext::new(\n        precision~,\n        rounding=BinaryRoundingMode::RoundTowardNegative,",
+   "replacement": "  let lo = center.sub_ctx(\n      radius,\n      @binary.BinaryContext::new(\n        precision~,\n        rounding=BinaryRoundingMode::RoundTowardPositive,",
+   "obligation": "midRadToInterval: the lower end is center - radius rounded down (IEEE 1788-2015 12.12.7).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/interval/midpoint_margin_wbtest.mbt",
+    "library/src/interval/midpoint_subnormal_wbtest.mbt",
+    "library/src/interval/bottom_table_check_wbtest.mbt",
+    "library/src/interval/midpoint_radius_endpoints_wbtest.mbt",
+    "library/src/interval/midpoint_radius_oracle_wbtest.mbt"
+   ],
+   "validity": "An inexact center - radius: the lower end rounds up and excludes the exact value.",
+   "source": "review 823 (D6): Y5 from_midpoint_radius lower end rounded up",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R24",
+   "family": "interval: from_midpoint_radius",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  let hi = center.add_ctx(\n      radius,\n      @binary.BinaryContext::new(\n        precision~,\n        rounding=BinaryRoundingMode::RoundTowardPositive,",
+   "replacement": "  let hi = center.add_ctx(\n      radius,\n      @binary.BinaryContext::new(\n        precision~,\n        rounding=BinaryRoundingMode::RoundTowardNegative,",
+   "obligation": "midRadToInterval: the upper end is center + radius rounded up.",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/interval/midpoint_margin_wbtest.mbt",
+    "library/src/interval/midpoint_subnormal_wbtest.mbt",
+    "library/src/interval/bottom_table_check_wbtest.mbt",
+    "library/src/interval/midpoint_radius_endpoints_wbtest.mbt",
+    "library/src/interval/midpoint_radius_oracle_wbtest.mbt"
+   ],
+   "validity": "An inexact center + radius: the upper end rounds down and excludes the exact value.",
+   "source": "review 823 (D6) (mirror of Y5)"
+  },
+  {
+   "id": "interval-R25",
+   "family": "interval: sin/cos periodic extremes",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "  let has_min = index_range_contains_residue(indices.0, indices.1, 3 - shift)",
+   "replacement": "  let has_min = index_range_contains_residue(indices.0, indices.1, 1 - shift)",
+   "obligation": "sinpi/cospi attain the minimum -1 at the half-period residue 3 - shift (and the maximum at 1 - shift).",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/bottom_table_check_wbtest.mbt"
+   ],
+   "validity": "An interval containing a minimum point of the function: the lower end is +1 style instead of -1, so the enclosure misses the extremum.",
+   "source": "review 823 (D6): Y3 sinpi/cospi has_min residue 3 - shift to 1 - shift",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R26",
+   "family": "interval: pow reverse rounding",
+   "file": "library/src/interval/pow_reverse.mbt",
+   "site": "    exact_value(top, exponent).with_precision(\n      precision,\n      BinaryRoundingMode::RoundTowardPositive,\n    )\n  } else {\n    exact_value(quotient, exponent).with_precision(\n      precision,\n      BinaryRoundingMode::RoundTowardNegative,\n    )\n  }\n}\n\n///|\nfn pow_end_compare(",
+   "replacement": "    exact_value(top, exponent).with_precision(\n      precision,\n      BinaryRoundingMode::RoundTowardNegative,\n    )\n  } else {\n    exact_value(quotient, exponent).with_precision(\n      precision,\n      BinaryRoundingMode::RoundTowardNegative,\n    )\n  }\n}\n\n///|\nfn pow_end_compare(",
+   "obligation": "The upper end of a rational power class is RU of 2^e/den.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/reverse_row_wbtest.mbt",
+    "library/src/interval/pow_reverse_wbtest.mbt",
+    "library/src/interval/pow_reverse_reference_wbtest.mbt"
+   ],
+   "validity": "1/9 at 53 bits: the upper end is the lower neighbour, excluding the exact value.",
+   "source": "review 841: pow_rational_round upper end rounded toward negative (author's)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R27",
+   "family": "interval: pow reverse rounding",
+   "file": "library/src/interval/pow_reverse.mbt",
+   "site": "  let scale = precision + 2 + den.bit_length()",
+   "replacement": "  let scale = precision + 2",
+   "obligation": "The quotient floor(2^scale / den) must keep at least `precision` bits: scale >= precision + bits(den) - 1.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/reverse_row_wbtest.mbt",
+    "library/src/interval/pow_reverse_wbtest.mbt",
+    "library/src/interval/pow_reverse_reference_wbtest.mbt"
+   ],
+   "validity": "den >= 8 (1/9, 1/11, 1/27, 1/1000 at 53 bits): the quotient has fewer bits than the precision and the end is rounded on a coarser grid.",
+   "source": "review 841 (D6's mutation, survived before the row p1-ninth-8 was added)",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-R28",
+   "family": "interval: pow reverse comparison",
+   "file": "library/src/interval/pow_reverse.mbt",
+   "site": "    PInf => Above\n    PNegInf => Below",
+   "replacement": "    PInf => Below\n    PNegInf => Below",
+   "obligation": "An infinite end of a piece compares above every finite value.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/reverse_row_wbtest.mbt",
+    "library/src/interval/pow_reverse_wbtest.mbt",
+    "library/src/interval/pow_reverse_reference_wbtest.mbt"
+   ],
+   "validity": "A piece with an infinite upper end against a finite candidate: the order is wrong and the reverse hull loses or gains a piece.",
+   "source": "review 841: pow_end_compare PInf => Below",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R29",
+   "family": "interval: pow reverse rounding",
+   "file": "library/src/interval/pow_reverse2.mbt",
+   "site": "      value.with_precision(\n        precision,\n        if upper {\n          BinaryRoundingMode::RoundTowardPositive\n        } else {\n          BinaryRoundingMode::RoundTowardNegative\n        },",
+   "replacement": "      value.with_precision(\n        precision,\n        if upper {\n          BinaryRoundingMode::RoundTowardNegative\n        } else {\n          BinaryRoundingMode::RoundTowardPositive\n        },",
+   "obligation": "A dyadic quotient end is rounded outward: up for the upper end, down for the lower.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/pow_reverse2_wbtest.mbt",
+    "library/src/interval/pow_reverse2_reference_wbtest.mbt",
+    "library/src/interval/reverse_row_wbtest.mbt"
+   ],
+   "validity": "A dyadic quotient with more bits than the precision: both ends round inward.",
+   "source": "review 841: quot_end_rounded dyadic upper and lower directions swapped (author's)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-R30",
+   "family": "interval: pow reverse rounding",
+   "file": "library/src/interval/pow_reverse2.mbt",
+   "site": "  let magnitude_up = upper != negative",
+   "replacement": "  let magnitude_up = upper",
+   "obligation": "A negative quotient is rounded outward in the other direction on the magnitude.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/pow_reverse2_wbtest.mbt",
+    "library/src/interval/pow_reverse2_reference_wbtest.mbt",
+    "library/src/interval/reverse_row_wbtest.mbt"
+   ],
+   "validity": "A negative rational quotient: the magnitude is rounded the wrong way and the end is inside the exact value.",
+   "source": "review 841 (companion of quot_end_rounded), own variant"
+  },
+  {
+   "id": "interval-R31",
+   "family": "interval: arcsine reverse pieces",
+   "file": "library/src/interval/trig_reverse.mbt",
+   "site": "          (2, -1, AlphaAsin, s_hi),\n          (2, -1, AlphaAsin, s_lo),",
+   "replacement": "          (2, -1, AlphaAsin, s_lo),\n          (2, -1, AlphaAsin, s_hi),",
+   "obligation": "The second piece of sinRev is [pi - asin(hi), pi - asin(lo)] (IEEE 1788-2015 Table 10.1).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/interval/trig_reverse_wbtest.mbt",
+    "library/src/interval/trig_reverse_reference_wbtest.mbt"
+   ],
+   "validity": "A proper sub-range of [-1,1]: the second piece is an inverted interval and the hull is wrong.",
+   "source": "review 841: sin_rev second piece s_hi and s_lo swapped",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-B45",
+   "family": "regression: decorated domain",
+   "file": "library/src/interval/interval_decorated.mbt",
+   "site": "(degree < 0 && self.interval_.contains_zero())",
+   "replacement": "(degree < 0 && false)",
+   "obligation": "decorated rootn with a negative degree is trv when 0 is in the argument (x^(-1/n) has a pole at 0), IEEE 1788-2015 Table 9.1",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/interval_decorated_wbtest.mbt::decorated rootn with a negative degree over 0 is trv"
+   ],
+   "validity": "reintroduces the old partial-domain test without the pole at 0: rootn([-1,1], -3) gets com instead of trv",
+   "source": "bug #45, fix PR #96 reversed"
+  },
+  {
+   "id": "interval-B86",
+   "family": "regression: decorated domain",
+   "file": "library/src/interval/interval_decorated.mbt",
+   "site": "if !result.is_common_interval() && !self.interval_.is_empty() {",
+   "replacement": "if result.is_entire() && !self.interval_.is_empty() {",
+   "obligation": "decorated tanpi is trv when a pole is an endpoint of the argument (half-unbounded image), IEEE 1788-2015 Table 9.1",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/interval_decorated_wbtest.mbt::decorated tanpi with a pole at an endpoint is trv"
+   ],
+   "validity": "old test only caught an Entire image: tanpi([1/2, 1]) = [-inf, 0] is not entire and got com",
+   "source": "bug #86, fix PR #96 reversed"
+  },
+  {
+   "id": "interval-B72",
+   "family": "regression: empty operand",
+   "file": "library/src/interval/interval.mbt",
+   "site": "if base.is_empty() {\n    return empty_interval(precision)\n  }\n  let mut n = exponent",
+   "replacement": "if base.is_empty() && exponent > 0U {\n    return empty_interval(precision)\n  }\n  let mut n = exponent",
+   "obligation": "the power of an Empty base is Empty for every exponent, also 0 (nothing to raise)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/endpoint_rounding_wbtest.mbt::pow_nat_checked of Empty is Empty"
+   ],
+   "validity": "with exponent 0 the loop is skipped and the result is {1}, the old bug",
+   "source": "bug #72, fix PR #91 reversed"
+  },
+  {
+   "id": "interval-B71a",
+   "family": "regression: underflow flag",
+   "file": "library/src/interval/context.mbt",
+   "site": "    BinaryRoundingMode::RoundTowardNegative,\n  )\n  let inexact = tiny_inexact || rounded.compare(value) != 0\n  (result, false, inexact && context_is_tiny(rounded, ctx), inexact)",
+   "replacement": "    BinaryRoundingMode::RoundTowardNegative,\n  )\n  let inexact = tiny_inexact || rounded.compare(value) != 0\n  (result, false, false, inexact)",
+   "obligation": "an inexact lower endpoint that is tiny (after rounding) raises underflow, IEEE 754-2019 7.5",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/context_rounding_wbtest.mbt::apply_ctx raises underflow for a tiny inexact endpoint"
+   ],
+   "validity": "an inexact tiny endpoint (e.g. 2^(e_min-2) + tail) no longer reports underflow",
+   "source": "bug #71, fix PR #91 reversed"
+  },
+  {
+   "id": "interval-B71b",
+   "family": "regression: underflow flag",
+   "file": "library/src/interval/context.mbt",
+   "site": "    BinaryRoundingMode::RoundTowardPositive,\n  )\n  let inexact = tiny_inexact || rounded.compare(value) != 0\n  (result, false, inexact && context_is_tiny(rounded, ctx), inexact)",
+   "replacement": "    BinaryRoundingMode::RoundTowardPositive,\n  )\n  let inexact = tiny_inexact || rounded.compare(value) != 0\n  (result, false, false, inexact)",
+   "obligation": "an inexact upper endpoint that is tiny (after rounding) raises underflow, IEEE 754-2019 7.5",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/context_rounding_wbtest.mbt::apply_ctx raises underflow for a tiny inexact endpoint"
+   ],
+   "validity": "an inexact tiny upper endpoint no longer reports underflow",
+   "source": "bug #71, fix PR #91 reversed"
+  },
+  {
+   "id": "interval-B70",
+   "family": "regression: double rounding",
+   "file": "library/src/interval/context.mbt",
+   "site": "context_round_subnormal(exact, ctx, BinaryRoundingMode::RoundTiesToEven).0.with_precision(",
+   "replacement": "context_round_subnormal(normal_rounding, ctx, BinaryRoundingMode::RoundTiesToEven).0.with_precision(",
+   "obligation": "a subnormal midpoint is rounded once, to the subnormal grid (no double rounding to nearest)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/context_rounding_wbtest.mbt::midpoint_ctx rounds to nearest once"
+   ],
+   "validity": "rounding the centre to the context precision first and then to the subnormal grid picks the wrong grid point for a centre just above a tie",
+   "source": "bug #70, fix PR #91 reversed"
+  },
+  {
+   "id": "interval-B46",
+   "family": "regression: overflow flag",
+   "file": "library/src/interval/context.mbt",
+   "site": "if !rounded.is_zero() && finite_adjusted_exponent(rounded) > ctx.e_max {",
+   "replacement": "if exact.is_zero() && finite_adjusted_exponent(rounded) > ctx.e_max {",
+   "obligation": "midpoint_ctx honours e_max: a centre rounding beyond it overflows to an infinity of its sign (IEEE 754-2019 7.4)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/context_rounding_wbtest.mbt::midpoint_ctx applies e_max"
+   ],
+   "validity": "exact is nonzero here, so the overflow branch is dead and the overflow is never raised",
+   "source": "bug #46, fix PR #91 reversed"
+  },
+  {
+   "id": "interval-B43a",
+   "family": "regression: inclusion",
+   "file": "library/src/interval/interval.mbt",
+   "site": "Interval::exact(@binary.Binary::from_int(n, precision=32), precision~)",
+   "replacement": "Interval::exact(\n    @binary.Binary::from_int(n, precision=Int32::max(precision, 8)),\n    precision~,\n  )",
+   "obligation": "Interval::from_int encloses its input at every precision (IEEE 1788-2015 inclusion)",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/constructor_inclusion_wbtest.mbt::Interval::from_int contains integers wider than the precision"
+   ],
+   "validity": "an integer wider than the precision is rounded to nearest first and the singleton excludes the input",
+   "source": "bug #43, fix PR #66 reversed"
+  },
+  {
+   "id": "interval-B43b",
+   "family": "regression: inclusion",
+   "file": "library/src/interval/interval.mbt",
+   "site": "precision=Int32::max(1, coefficient.bit_length()),",
+   "replacement": "precision=Int32::max(precision, 8),",
+   "obligation": "Interval::from_coefficient encloses its input at every precision",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/constructor_inclusion_wbtest.mbt::Interval::from_coefficient contains coefficients wider than the precision"
+   ],
+   "validity": "a coefficient wider than max(precision, 8) bits is rounded to nearest before the interval is built",
+   "source": "bug #43, fix PR #66 reversed"
+  },
+  {
+   "id": "interval-B443",
+   "family": "regression",
+   "file": "library/src/interval/interval_decorated.mbt",
+   "site": "if decoration == Ill {\n    return DecoratedInterval::nai(precision=interval.precision())",
+   "replacement": "if decoration == Ill && !interval.is_empty() {\n    return DecoratedInterval::nai(precision=interval.precision())",
+   "obligation": "IEEE 1788-2015 11.5.2 setDec(x, ill) is NaI for any x, empty or not.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/decorated_ill_issue443_wbtest.mbt"
+   ],
+   "validity": "new(Empty, decoration=Ill) falls to the canonical decoration and returns an empty interval with decoration trv.",
+   "source": "bug #443, fix PR #464 reversed"
+  },
+  {
+   "id": "interval-B643",
+   "family": "regression",
+   "file": "library/src/interval/interval.mbt",
+   "site": "@binary.Binary::negative_zero(precision=self.lo_.precision())",
+   "replacement": "@binary.Binary::zero(precision=self.lo_.precision())",
+   "obligation": "IEEE 1788-2015 12.12.8: a Level 1 value of 0 shall be returned as -0 by inf, so the lower bound of an interval with a zero lower end is -0.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/cancel_bottom_wbtest.mbt"
+   ],
+   "validity": "lower_bound() of [0, x] is +0 instead of -0 (is_sign_minus is false).",
+   "source": "bug #643, fix PR #662 reversed"
+  },
+  {
+   "id": "interval-B628",
+   "family": "regression",
+   "file": "library/src/interval/interval.mbt",
+   "site": "if width_not_less(x.hi_, x.lo_, y.hi_, y.lo_) {",
+   "replacement": "if lo.compare(hi) <= 0 || x.is_empty() && y.is_empty() {",
+   "obligation": "IEEE 1788-2015 10.5.6: cancelMinus and cancelPlus have a Level 1 value iff width(x) >= width(y); the decision is made on the exact widths, not on the rounded end values.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/cancel_far_width_wbtest.mbt"
+   ],
+   "validity": "A pair whose widths differ by less than a unit of the end values rounds to lo <= hi and returns a point where Entire is required.",
+   "source": "bug #628, fix PR #632 reversed"
+  },
+  {
+   "id": "interval-B580",
+   "family": "regression",
+   "file": "library/src/interval/interval.mbt",
+   "site": "x.exponent2() - 1,\n    negative=x.is_sign_minus(),\n    exact_range=true,",
+   "replacement": "x.exponent2() - 1,\n    negative=x.is_sign_minus(),\n    exact_range=false,",
+   "obligation": "The exact midpoint (lower + upper) / 2 is formed without rounding below the normal range (IEEE 1788-2015 12.12.8, Table 9.2).",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/midpoint_subnormal_wbtest.mbt"
+   ],
+   "validity": "The half of a sum of a few bits below the normal range is rounded to the quantum of those few bits: midpoint of [1, 3] * 2^(e_min - 60) is 0.",
+   "source": "bug #580, fix PR #580 reversed"
+  },
+  {
+   "id": "interval-B663",
+   "family": "regression",
+   "file": "library/src/interval/interval_literal.mbt",
+   "site": "(LHex(_, da, ea), LHex(_, db, eb)) => {",
+   "replacement": "(LHex(_, db, eb), LHex(_, da, ea)) => {",
+   "obligation": "from_string refuses two hexadecimal bounds in the wrong order (lower > upper) near the bottom of the range: the magnitudes are compared by the position of the leading bit then the aligned coefficients.",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/interval_literal_wbtest.mbt"
+   ],
+   "validity": "The comparison of two hexadecimal literals is inverted, so a reversed pair is accepted and a valid pair is rejected.",
+   "source": "bug #663, fix PR #665 reversed"
+  }
+ ]
+}
