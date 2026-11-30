@@ -184,4 +184,4 @@ test "parse errors" {
   pass rules.
 - [cli/mpfr_expr_cli tutorial](../cli/mpfr_expr_cli.md) for running a file
   from the command line.
-- [binary tutorial](../../../tutorial/binary.md) for the functions being tested.
+- [binary tutorial](../../../floating/tutorial/binary.md) for the functions being tested.

@@ -165,7 +165,7 @@ compare unequal, which defeats the purpose of the package.
 "this computation produced no number" is one outcome among others, and tests
 need to assert that two packages both produce it. IEEE comparison, where NaN is
 unordered with itself, stays in the concrete packages and in
-[`PartialOrder`](../../design/def.md).
+[`PartialOrder`](../../floating/design/def.md).
 
 ### A separate error vocabulary
 

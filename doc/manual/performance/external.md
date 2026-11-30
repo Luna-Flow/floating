@@ -19,7 +19,7 @@ paired with a block of its null (the same loop without the library call), and
 the net time is the median of the differences of the pairs. The bracketed
 interval is a 95% bootstrap interval over rounds and pairs, and the interval of
 the ratio resamples the two sides independently; the method, with its formulas
-and its fixed rules, is on the [design page](../tools/design/bench/external.md).
+and its fixed rules, is on the [design page](../floating-tools/design/bench/external.md).
 A case meets the target of the baseline, a ratio of at most 3, when the upper end
 of that interval is at most 3. A case whose reference net time cannot be told
 from zero, whose floating net time is not above zero, or whose interval is wider
@@ -78,7 +78,7 @@ iterations and by eight.
   the immutable result value. The loop around the call, and for `floating`
   Maremark's per-iteration bookkeeping, are in the raw time and are removed in
   the net time by the null of the case (see the
-  [design page](../tools/design/bench/external.md#the-null-of-a-case-the-same-loop-without-the-library-call)
+  [design page](../floating-tools/design/bench/external.md#the-null-of-a-case-the-same-loop-without-the-library-call)
   for what the null contains and what it cannot remove).
 - **Excluded.** Parsing operands, creating contexts, `mpfr_t` and `mpd_t`
   initialisation and result buffers (MPFR and libmpdec write into results
@@ -195,7 +195,7 @@ Not measured, and not measurable at present: the benchmark driver uses
 `moonbitlang/async`, which has no wasm-gc runtime (its module initialiser casts
 between two struct types and the runtime rejects the module at validation; a reduced
 reproduction with that package alone shows it, and nothing is filed). See the
-[design page](../tools/design/bench/external.md#runtimes-other-than-native).
+[design page](../floating-tools/design/bench/external.md#runtimes-other-than-native).
 
 ## Results of 0.11.0 (raw method)
 
@@ -425,5 +425,5 @@ samples; `just bench external compare OLD NEW` compares two summaries (net
 ratios when both are resolved, raw ratios otherwise) and `just bench external table OLD NEW...`
 writes the table of a run beside a release, as Markdown and CSV, one section per
 configuration; see the
-[tutorial](../tools/tutorial/bench/external.md) for the commands and the
-[API page](../tools/api/bench/external.md) for the benchmark cases.
+[tutorial](../floating-tools/tutorial/bench/external.md) for the commands and the
+[API page](../floating-tools/api/bench/external.md) for the benchmark cases.

@@ -40,9 +40,9 @@ holds `numeric_expr`, the format frontends, the runtime adapters
 `bench`, `consistency`, `semantic` and `doc_examples`: everything that needs `mare_mark`, `async`, `x`
 or `type_theory`. The tools module imports the library from the same working
 tree, so a change to a numeric package is tested by the tools in the same
-commit. The pages of the library packages are in the chapters `api/`,
-`tutorial/` and `design/` of the manual; the pages of the tools packages are
-in [the tools section](./tools/index.md).
+commit. The pages of the library packages are in [`floating/`](./floating/index.md) and the
+pages of the tools packages are in [`floating-tools/`](./floating-tools/index.md), each with its chapters `api/`,
+`tutorial/` and `design/`.
 
 ## Standard boundaries
 
@@ -304,4 +304,4 @@ Extending a conformance surface needs coordinated changes to the parser,
 executor, support classification, CLI schema, corpus manifest, tests,
 generated interfaces and documentation. Parsing a new operation is not support
 until strict execution has a defined comparison and reproducible evidence; see
-[verification](./tools/verification.md).
+[verification](./floating-tools/verification.md).

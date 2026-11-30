@@ -12,7 +12,7 @@ direction and tininess rule. The `*_ctx` methods return the value with the IEEE
 status flags. The [tutorial](../tutorial/binary.md) shows common workflows; the
 [design page](../design/binary.md) derives the rounding, range and
 certification rules used here. The verified IEEE 754 scope is listed in
-[conformance](../conformance/binary.md).
+[conformance](../../conformance/binary.md).
 
 Throughout this page, $p$ is a precision in bits, $\circ(x)$ is the rounding of
 the real number $x$ under the active context, and "the flags" are the five IEEE

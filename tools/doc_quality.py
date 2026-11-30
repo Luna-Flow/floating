@@ -17,13 +17,14 @@ EVIDENCE_CHAPTERS = ("conformance", "performance")
 NUMERICAL_CORES = ("binary", "decimal", "decimal_gda", "interval")
 GUIDES = (
     "index.md",
-    "tools/index.md",
+    "floating/index.md",
+    "floating-tools/index.md",
     "conventions.md",
     "getting_started.md",
     "numeric_semantics.md",
     "architecture.md",
     "conformance/index.md",
-    "tools/verification.md",
+    "floating-tools/verification.md",
     "performance/index.md",
 )
 # Evidence pages of tools packages: the performance chapter holds the page of the
@@ -51,11 +52,26 @@ PO_STRING_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
 PO_ESCAPES = {"n": "\n", "t": "\t", '"': '"', "\\": "\\"}
 
 
-# MoonBit sources of the two modules: the library (`library/moon.mod`) and the tools
-# module (`tooling/moon.mod`). A package keeps the name it has below its source
-# root, and the manual pages are named after it.
+# The two modules of the workspace: the library (`library/moon.mod`) and the tools
+# module (`tooling/moon.mod`). A package keeps the name it has below the source
+# root of its module, and the manual pages are named after it. The manual
+# directory of a module is named like the module without the organisation; it is
+# not derived from the source directory.
+LIBRARY_MODULE = "Luna-Flow/floating"
+TOOLS_MODULE = "Luna-Flow/floating-tools"
+MODULE_SOURCE_DIRS = {LIBRARY_MODULE: "library/src", TOOLS_MODULE: "tooling/src"}
+MODULE_MANUAL_DIRS = {LIBRARY_MODULE: "floating", TOOLS_MODULE: "floating-tools"}
+
+
 def source_roots() -> tuple[Path, Path]:
-    return (REPO_ROOT / "library" / "src", REPO_ROOT / "tooling" / "src")
+    return (
+        REPO_ROOT / MODULE_SOURCE_DIRS[LIBRARY_MODULE],
+        REPO_ROOT / MODULE_SOURCE_DIRS[TOOLS_MODULE],
+    )
+
+
+def module_manual_directory(module: str) -> Path:
+    return MANUAL_ROOT / MODULE_MANUAL_DIRS[module]
 
 
 def package_paths() -> set[str]:
@@ -100,13 +116,19 @@ def is_executable(directory: Path) -> bool:
 
 
 def manual_pages() -> set[str]:
+    # A misspelt manual root or module directory must be an error, not an empty
+    # set of pages that every orphan check then passes.
+    for directory in (MANUAL_ROOT, *(module_manual_directory(m) for m in MODULE_MANUAL_DIRS)):
+        if not directory.is_dir():
+            raise FileNotFoundError(f"{directory}: manual directory not found")
     return {str(path.relative_to(MANUAL_ROOT)) for path in MANUAL_ROOT.rglob("*.md")}
 
 
 def chapter_page(chapter: str, package: str) -> Path:
-    """The page of a package in a chapter: the pages of the tools module live under `tools/`."""
-    if package in tools_package_paths() and chapter in PACKAGE_CHAPTERS:
-        return MANUAL_ROOT / "tools" / chapter / f"{package}.md"
+    """The page of a package in a chapter: the package chapters live in the directory of the module of the package, the evidence chapters at the root."""
+    if chapter in PACKAGE_CHAPTERS:
+        module = TOOLS_MODULE if package in tools_package_paths() else LIBRARY_MODULE
+        return module_manual_directory(module) / chapter / f"{package}.md"
     return MANUAL_ROOT / chapter / f"{package}.md"
 
 
@@ -318,36 +340,45 @@ def check_package_doc_coverage() -> list[str]:
 def check_orphan_pages() -> list[str]:
     errors: list[str] = []
     packages = package_paths()
-    chapters = (*PACKAGE_CHAPTERS, *EVIDENCE_CHAPTERS)
-    library = library_package_paths()
-    tools = tools_package_paths()
+    module_packages = {
+        MODULE_MANUAL_DIRS[LIBRARY_MODULE]: library_package_paths(),
+        MODULE_MANUAL_DIRS[TOOLS_MODULE]: tools_package_paths(),
+    }
+    module_sources = {
+        MODULE_MANUAL_DIRS[module]: source for module, source in MODULE_SOURCE_DIRS.items()
+    }
     for relative in sorted(manual_pages()):
         if relative in GUIDES:
             continue
         if relative in TOOLS_EVIDENCE_PAGES:
             package = TOOLS_EVIDENCE_PAGES[relative]
-            if package not in tools:
-                errors.append(f"doc/manual/{relative}: no {package}/moon.pkg package below tooling/src")
+            if package not in module_packages[MODULE_MANUAL_DIRS[TOOLS_MODULE]]:
+                errors.append(
+                    f"doc/manual/{relative}: no {package}/moon.pkg package below {MODULE_SOURCE_DIRS[TOOLS_MODULE]}"
+                )
             continue
         chapter, _, page = relative.partition("/")
         if not page:
             if relative not in GUIDES:
                 errors.append(f"doc/manual/{relative}: unlisted guide")
             continue
-        section_packages = library
-        if chapter == "tools":
+        if chapter in module_packages:
+            module_dir = chapter
             chapter, _, page = page.partition("/")
             if chapter not in PACKAGE_CHAPTERS or not page:
-                errors.append(f"doc/manual/{relative}: tools/{chapter}/ is not a chapter of the tools section")
+                errors.append(f"doc/manual/{relative}: {module_dir}/{chapter}/ is not a chapter of the module")
                 continue
-            section_packages = tools
-        elif chapter not in chapters:
+            section_packages = module_packages[module_dir]
+            source = module_sources[module_dir]
+        elif chapter in EVIDENCE_CHAPTERS:
+            section_packages = module_packages[MODULE_MANUAL_DIRS[LIBRARY_MODULE]]
+            source = MODULE_SOURCE_DIRS[LIBRARY_MODULE]
+        else:
             errors.append(f"doc/manual/{relative}: {chapter}/ is not a chapter")
             continue
         package = page.removesuffix(".md")
         if package not in section_packages:
-            module = "tooling/src" if section_packages is tools else "library/src"
-            errors.append(f"doc/manual/{relative}: no {package}/moon.pkg package below {module}")
+            errors.append(f"doc/manual/{relative}: no {package}/moon.pkg package below {source}")
     return errors
 
 
@@ -459,7 +490,7 @@ def check_evidence_paths() -> list[str]:
     """
     errors: list[str] = []
     pages = sorted((MANUAL_ROOT / "conformance").glob("*.md"))
-    pages.append(MANUAL_ROOT / "tools" / "verification.md")
+    pages.append(module_manual_directory(TOOLS_MODULE) / "verification.md")
     for path in pages:
         if not path.exists():
             continue
@@ -502,7 +533,7 @@ def check_gda_claims() -> list[str]:
     overview = MANUAL_ROOT / "index.md"
     if f"{GDA_RESULT} legal executable" not in overview.read_text(encoding="utf-8"):
         errors.append("doc/manual/index.md: missing complete GDA result")
-    decimal_pages = ("api/decimal.md", "design/decimal.md")
+    decimal_pages = ("floating/api/decimal.md", "floating/design/decimal.md")
     for relative in decimal_pages:
         path = MANUAL_ROOT / relative
         if has_stale_gda_claim(path.read_text(encoding="utf-8")):
@@ -561,7 +592,7 @@ def tooling_standard_errors(
     package: str, api: str, tutorial: str, design: str, mbti: str
 ) -> list[str]:
     errors: list[str] = []
-    # The messages name the real page: a tools package lives under `tools/`.
+    # The messages name the real page: a package lives in the directory of its module.
     page = {
         chapter: chapter_page(chapter, package).relative_to(REPO_ROOT).as_posix()
         for chapter in PACKAGE_CHAPTERS

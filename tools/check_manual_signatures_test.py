@@ -137,28 +137,28 @@ class MainTest(unittest.TestCase):
     def test_tools_pages_are_checked_against_the_tooling_source_root(self) -> None:
         root = Path(tempfile.mkdtemp())
         try:
-            (root / "doc/manual/tools/api").mkdir(parents=True)
-            (root / "doc/manual/tools/api/foo.md").write_text(PAGE)
+            (root / "doc/manual/floating-tools/api").mkdir(parents=True)
+            (root / "doc/manual/floating-tools/api/foo.md").write_text(PAGE)
             (root / "tooling/src/foo").mkdir(parents=True)
             (root / "tooling/src/foo/pkg.generated.mbti").write_text(INTERFACE)
             (root / "library/src").mkdir(parents=True)
-            (root / "doc/manual/api").mkdir(parents=True)
+            (root / "doc/manual/floating/api").mkdir(parents=True)
             self.assertEqual(sig.main(["--check", "--root", str(root)]), 1)  # the tools page is compared
             self.assertEqual(sig.main(["--fix", "--root", str(root)]), 0)
-            self.assertIn("pub fn Foo::size(Self) -> Int32", (root / "doc/manual/tools/api/foo.md").read_text())
+            self.assertIn("pub fn Foo::size(Self) -> Int32", (root / "doc/manual/floating-tools/api/foo.md").read_text())
         finally:
             shutil.rmtree(root)
 
     def test_a_library_page_is_not_matched_to_a_tooling_package(self) -> None:
         root = Path(tempfile.mkdtemp())
         try:
-            (root / "doc/manual/api").mkdir(parents=True)
-            (root / "doc/manual/api/foo.md").write_text(PAGE)
-            (root / "doc/manual/tools/api").mkdir(parents=True)
+            (root / "doc/manual/floating/api").mkdir(parents=True)
+            (root / "doc/manual/floating/api/foo.md").write_text(PAGE)
+            (root / "doc/manual/floating-tools/api").mkdir(parents=True)
             (root / "tooling/src/foo").mkdir(parents=True)
             (root / "tooling/src/foo/pkg.generated.mbti").write_text(INTERFACE)
             (root / "library/src").mkdir(parents=True)
-            self.assertIsNone(sig.interface_path(root / "doc/manual/api/foo.md", root))
+            self.assertIsNone(sig.interface_path(root / "doc/manual/floating/api/foo.md", root))
             self.assertEqual(sig.main(["--check", "--root", str(root)]), 1)  # no interface file for the page
         finally:
             shutil.rmtree(root)
@@ -166,7 +166,7 @@ class MainTest(unittest.TestCase):
     def test_a_missing_api_root_is_an_error(self) -> None:
         root = Path(tempfile.mkdtemp())
         try:
-            (root / "doc/manual/api").mkdir(parents=True)
+            (root / "doc/manual/floating/api").mkdir(parents=True)
             (root / "library/src").mkdir(parents=True)
             (root / "tooling/src").mkdir(parents=True)
             self.assertEqual(sig.main(["--check", "--root", str(root)]), 2)
@@ -176,13 +176,13 @@ class MainTest(unittest.TestCase):
     def test_check_and_fix_on_a_tree(self) -> None:
         root = Path(tempfile.mkdtemp())
         try:
-            (root / "doc/manual/api").mkdir(parents=True)
-            (root / "doc/manual/api/foo.md").write_text(PAGE)
+            (root / "doc/manual/floating/api").mkdir(parents=True)
+            (root / "doc/manual/floating/api/foo.md").write_text(PAGE)
             (root / "library/src/foo").mkdir(parents=True)
             (root / "library/src/foo/pkg.generated.mbti").write_text(INTERFACE)
             self.assertEqual(sig.main(["--check", "--root", str(root)]), 1)
             self.assertEqual(sig.main(["--fix", "--root", str(root)]), 0)
-            self.assertIn("pub fn Foo::size(Self) -> Int32", (root / "doc/manual/api/foo.md").read_text())
+            self.assertIn("pub fn Foo::size(Self) -> Int32", (root / "doc/manual/floating/api/foo.md").read_text())
             self.assertEqual(sig.main(["--check", "--root", str(root)]), 1)  # the unpaired line stays
         finally:
             shutil.rmtree(root)

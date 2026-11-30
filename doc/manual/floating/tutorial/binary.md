@@ -398,7 +398,7 @@ switches automatically from schoolbook to Karatsuba, Toom-3 and
 number-theoretic transforms, so thousands of bits are practical. Elementary
 functions refine their working precision until the result is certain, and the
 first attempt succeeds for almost every input. The [performance
-page](../performance/binary.md) records measurements.
+page](../../performance/binary.md) records measurements.
 
 ## Common pitfalls
 - **`==` uses `compare`'s numerical relation.** A 53-bit `1` is `==` to a
@@ -433,7 +433,7 @@ page](../performance/binary.md) records measurements.
 - [binary design](../design/binary.md): the error model, how correct
   rounding is decided, overflow and tininess, certified elementary functions.
 - [binary API](../api/binary.md): every item with its special values.
-- [binary conformance](../conformance/binary.md): the TestFloat and MPFR
+- [binary conformance](../../conformance/binary.md): the TestFloat and MPFR
   evidence.
 - [binary_checked tutorial](binary_checked.md) and
   [interval tutorial](interval.md): pipelines and enclosures built on

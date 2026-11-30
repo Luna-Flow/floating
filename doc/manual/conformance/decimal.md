@@ -191,7 +191,7 @@ underflow.
 limits: `exp`, `exp2`, and `exp10` beyond the binary exponent range, results
 just inside and outside the range, and all five rounding directions. A seeded
 random `decimal-*` campaign checks the functions against MPFR
-(`doc/manual/tools/verification.md`).
+(`doc/manual/floating-tools/verification.md`).
 
 ### Power preferred-exponent evidence
 
@@ -224,7 +224,7 @@ returns only a value or syntax error, so its `Result` does not expose overflow
 or underflow flags.
 
 The matrix passes on the current branch, which has no
-[known deviations](../design/decimal.md#known-deviations) left. Passing the gate
+[known deviations](../floating/design/decimal.md#known-deviations) left. Passing the gate
 is evidence for the covered rows only.
 
 ## Reproduction

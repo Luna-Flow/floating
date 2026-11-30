@@ -279,7 +279,7 @@ pub fn DecimalFlags::has_error(self : DecimalFlags) -> Bool {
 /// elementary functions accept a narrower range (`e_max <= 999999` and
 /// `p <= 999999`); outside it they return NaN with `not_computed`. See
 /// "DecimalContext::new, try_new" in the `decimal` API manual
-/// (doc/manual/api/decimal.md).
+/// (doc/manual/floating/api/decimal.md).
 pub let decimal_context_e_max_limit : Int32 = @internal.decimal_exponent_limit
 
 ///|

@@ -189,7 +189,7 @@ source, its scope, and the passed rows.
 | Seeded random elementary (`elem2`: `exp2m1`, `exp10m1`, `log2p1`, `log10p1`), seed 20261118 | contexts given by the precision alone, precisions 2 to 700, all rounding directions; 1,000,000 cases on native, 100,000 on Wasm, JavaScript and Wasm-GC | 1,300,000 / 1,300,000 |
 | Range-boundary sweep of `exp2m1`, `exp10m1`, `log2p1`, and `log10p1` | precisions 2 to 300, six contexts, overflow, saturation and tiny-result thresholds | 303,108 / 303,108 |
 | Seeded random elementary (`elem3`: `rsqrt`, `compound`, `powr`), seed 20261118 | contexts given by the precision alone, precisions 2 to 700, all rounding directions; 1,000,000 cases on native, 100,000 on Wasm, JavaScript and Wasm-GC | 1,300,000 / 1,300,000 |
-| Range-boundary sweep of `rsqrt`, `compound`, and `powr` | precisions 2 to 300, six contexts, overflow and tiny-result thresholds; the `compound` rows use the exact rational in place of `mpfr_compound_si` (see the oracle defect in `doc/manual/tools/verification.md`) | 718,824 / 718,824 |
+| Range-boundary sweep of `rsqrt`, `compound`, and `powr` | precisions 2 to 300, six contexts, overflow and tiny-result thresholds; the `compound` rows use the exact rational in place of `mpfr_compound_si` (see the oracle defect in `doc/manual/floating-tools/verification.md`) | 718,824 / 718,824 |
 | Seeded random elementary (`elem4`: `asinpi`, `acospi`, `atanpi`, `atan2pi`), seed 20261118 | contexts given by the precision alone, precisions 2 to 700, all rounding directions; 1,000,000 cases on native, 100,000 on Wasm, JavaScript and Wasm-GC | 1,300,000 / 1,300,000 |
 | Range-boundary sweep of `asinpi`, `acospi`, `atanpi`, and `atan2pi` | precisions 2 to 300, six contexts; see mathematical-function evidence | 1,654,315 / 1,654,315 |
 | Committed smoke | TestFloat, sqrt, `pow_si`, elementary, `strtofr` and decimal output witnesses | 8,514 / 8,514 |
@@ -242,7 +242,7 @@ therefore does not exercise tiny or huge arguments, $-0$, infinities, NaNs, nega
 of `pow`, negative degrees of `rootn`, or the poles and signed zeros of the IEEE
 special-case tables. Exact results such as $4^{3/2}$ occur only by chance. The package's
 unit tests cover those special-value cases against the special-value tables in the
-[API reference](../api/binary.md#elementary-functions); they are outside this finite claim. The seeded random and
+[API reference](../floating/api/binary.md#elementary-functions); they are outside this finite claim. The seeded random and
 range-boundary rows above do exercise tiny and huge arguments and the overflow and underflow
 thresholds.
 

@@ -3,7 +3,7 @@
 /// `cos` and the constants `ln 2`, `ln 10`, `pi` (issue #368). Everything here
 /// is private to `binary`. The error bound of each piece is stated once, at
 /// the piece; the kernels refer to it and add only what is specific to their
-/// series. `doc/manual/design/binary.md` (section "Shared fixed-point
+/// series. `doc/manual/floating/design/binary.md` (section "Shared fixed-point
 /// toolkit") describes the pieces and lists what was kept apart on purpose.
 ///
 /// A fixed-point value is a nonnegative `Coeff` `N` standing for

@@ -18,5 +18,5 @@ generated MoonBit source (see [`tools/README.md`](../tools/README.md)).
 Fetched data is verified by SHA-256 against the pins in each `corpora.json`; the
 nightly workflow caches it. A fresh worktree fetches it on first use. `testdata/**/stress/`
 and `testdata/**/*.jsonl` are scratch output and git-ignored. The gates are
-described in the [verification page](../doc/manual/tools/verification.md) and the
+described in the [verification page](../doc/manual/floating-tools/verification.md) and the
 [architecture page](../doc/manual/architecture.md).

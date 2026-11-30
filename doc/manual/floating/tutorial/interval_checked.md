@@ -254,5 +254,5 @@ test "decide with an enclosure" {
 - [`interval_checked` API](../api/interval_checked.md): every method.
 - [`interval` tutorial](interval.md): decorations, contexts and the
   interval operations themselves.
-- [`semantic` tutorial](../tools/tutorial/semantic.md): check an enclosure against an exact
+- [`semantic` tutorial](../../floating-tools/tutorial/semantic.md): check an enclosure against an exact
   reference value.

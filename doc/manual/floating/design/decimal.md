@@ -544,7 +544,7 @@ all interchange formats, because $\sqrt{10^{E_{\text{tiny}}}} =
 10^{(e_{\min}-p+1)/2} \ge 10^{e_{\min}}$; for such operands the three half
 directions agree.
 
-[^attachment]: [Rounding proofs for decimal](../../attachments/design_decimal_rounding.typ)
+[^attachment]: [Rounding proofs for decimal](../../../attachments/design_decimal_rounding.typ)
 contains the full proofs of the double-rounding lemma, the overflow table, the
 fold-down bound, the certification lemma and the NTT bound.
 
@@ -1451,9 +1451,9 @@ The proofs of the midpoint test, the `ZeroFiveUp` double-rounding lemma, the
 overflow table, the fold-down bound, the certification lemma and the kernel
 bounds are collected in the attachment:
 
-[Rounding proofs for decimal](../../attachments/design_decimal_rounding.typ)
+[Rounding proofs for decimal](../../../attachments/design_decimal_rounding.typ)
 
-The [conformance page](../conformance/decimal.md) records the finite evidence
+The [conformance page](../../conformance/decimal.md) records the finite evidence
 (fixed IEEE corpus, exhaustive declet check, MPFR-certified elementary rows,
 four targets).
 
@@ -1495,4 +1495,4 @@ four targets).
 - preserve NaN payloads through binary conversions;
 - expose its coefficient representation, kernel selection or thresholds;
 - claim conformance beyond the finite evidence on the
-  [conformance page](../conformance/decimal.md).
+  [conformance page](../../conformance/decimal.md).

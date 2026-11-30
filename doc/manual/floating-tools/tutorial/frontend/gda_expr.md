@@ -264,4 +264,4 @@ test "parsed rows" {
   pass rule and the row-to-operation mapping.
 - [cli/gda_expr_cli tutorial](../cli/gda_expr_cli.md) for running corpora from
   the command line.
-- [decimal_gda tutorial](../../../tutorial/decimal_gda.md) for the arithmetic being tested.
+- [decimal_gda tutorial](../../../floating/tutorial/decimal_gda.md) for the arithmetic being tested.

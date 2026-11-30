@@ -412,8 +412,8 @@ test "decimal64 interchange round trip" {
   rounding functions, the signal and trap state machine, and the certification
   method for elementary functions.
 - [API reference](../api/decimal_gda.md): every type, function and method.
-- [Conformance](../conformance/decimal_gda.md) and
-  [performance](../performance/decimal_gda.md): the pinned test-suite result and
+- [Conformance](../../conformance/decimal_gda.md) and
+  [performance](../../performance/decimal_gda.md): the pinned test-suite result and
   how to measure speed.
 - [`decimal_gda_checked` tutorial](decimal_gda_checked.md): trap
   short-circuiting and recovery in pipelines.

@@ -40,4 +40,4 @@ Performance evidence is subordinate to enclosure correctness. The 0.7.1
 interval gate passes 4,656/4,656 selected strict ITF1788 cases, including the
 integer-power regression boundary, as the [semantic gate](index.md#semantic-gate)
 of the chapter requires. See [Conformance](../conformance/interval.md) and
-[Design](../design/interval.md).
+[Design](../floating/design/interval.md).

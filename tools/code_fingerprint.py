@@ -6,7 +6,7 @@ top-level items, normalises each item, and fingerprints the code reachable from 
 entry. Two builds whose fingerprints of an entry are equal run the same C code from that
 entry, so a verification result recorded for one is valid for the other.
 
-Soundness rules (see doc/manual/tools/verification.md):
+Soundness rules (see doc/manual/floating-tools/verification.md):
 
 * Normalisation deletes `#line` directives and renames identifiers that are local to one
   item (and the compiler-numbered closures of one parent), by order of first appearance.

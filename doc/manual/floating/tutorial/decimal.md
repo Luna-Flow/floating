@@ -452,8 +452,8 @@ test "decimal total order separates cohorts" {
   semantics.
 - [decimal design](../design/decimal.md): formats, cohorts, encodings,
   rounding, error bounds and certification.
-- [decimal conformance](../conformance/decimal.md) and
-  [decimal performance](../performance/decimal.md): the finite evidence and
+- [decimal conformance](../../conformance/decimal.md) and
+  [decimal performance](../../performance/decimal.md): the finite evidence and
   the measurement method.
 - [`decimal_checked` tutorial](decimal_checked.md) and
   [`decimal_gda` tutorial](decimal_gda.md) for pipelines and GDA flags.

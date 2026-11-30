@@ -248,6 +248,6 @@ test "binary and decimal agree on exact square roots" {
 - [`semantic` design](../design/semantic.md): the exact projection, the
   canonical form and the interval model.
 - [`semantic` API](../api/semantic.md): every item with its signature.
-- [`def` tutorial](../../tutorial/def.md) for the shared vocabulary (`Sign`, `Floating`).
-- [`interval` tutorial](../../tutorial/interval.md) for computing the enclosures you
+- [`def` tutorial](../../floating/tutorial/def.md) for the shared vocabulary (`Sign`, `Floating`).
+- [`interval` tutorial](../../floating/tutorial/interval.md) for computing the enclosures you
   project.

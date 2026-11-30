@@ -224,7 +224,7 @@ def build() -> Rows:
 # the full table (`SAMPLE_STEP = 1`: 9,691 rows, source 1.1 MB). Above about 5 s
 # set a larger step and the generator keeps every exact row and one certified
 # MPFR row in `step` per (operation, rounding) stratum
-# (`--sample-step N`, see doc/manual/tools/verification.md for when to do so). The
+# (`--sample-step N`, see doc/manual/floating-tools/verification.md for when to do so). The
 # data file is always the full table.
 SAMPLE_STEP = 1
 SAMPLED_OUTPUT = ROOT / "library/src/decimal/elementary_pi_inverse_rows_wbtest.mbt"

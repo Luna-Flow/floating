@@ -187,5 +187,5 @@ test "dispositions" {
   rule.
 - [cli/itl_expr_cli tutorial](../cli/itl_expr_cli.md) for running files from
   the command line.
-- [interval tutorial](../../../tutorial/interval.md) for the interval arithmetic being
+- [interval tutorial](../../../floating/tutorial/interval.md) for the interval arithmetic being
   tested.

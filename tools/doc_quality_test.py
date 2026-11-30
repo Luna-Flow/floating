@@ -41,7 +41,7 @@ class DocumentationQualityTests(unittest.TestCase):
                 [(["manual/index.md:3", "manual/api/decimal.md:4"], 'a "b"', "cd")],
             )
 
-    def test_pages_of_tools_packages_live_under_tools(self) -> None:
+    def test_pages_of_a_package_live_in_the_directory_of_its_module(self) -> None:
         with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
             root = Path(directory)
             for module, package in (("library", "binary"), ("tooling", "bench/binary")):
@@ -49,25 +49,63 @@ class DocumentationQualityTests(unittest.TestCase):
                 (root / module / "src" / package / "moon.pkg").write_text("", encoding="utf-8")
             use_repo(stack, root)
             self.assertEqual(
-                doc_quality.chapter_page("api", "binary"), root / "doc/manual/api/binary.md"
+                doc_quality.chapter_page("api", "binary"), root / "doc/manual/floating/api/binary.md"
             )
             self.assertEqual(
                 doc_quality.chapter_page("design", "bench/binary"),
-                root / "doc/manual/tools/design/bench/binary.md",
+                root / "doc/manual/floating-tools/design/bench/binary.md",
             )
             manual = root / "doc" / "manual"
-            for relative in ("api/binary.md", "tools/index.md", "tools/api/bench/binary.md",
-                             "tools/api/binary.md", "api/bench/binary.md"):
+            for relative in ("floating/api/binary.md", "floating-tools/index.md", "floating-tools/api/bench/binary.md",
+                             "floating-tools/api/binary.md", "floating/api/bench/binary.md"):
                 (manual / relative).parent.mkdir(parents=True, exist_ok=True)
                 (manual / relative).write_text("", encoding="utf-8")
             errors = doc_quality.check_orphan_pages()
         self.assertEqual(
             errors,
             [
-                "doc/manual/api/bench/binary.md: no bench/binary/moon.pkg package below library/src",
-                "doc/manual/tools/api/binary.md: no binary/moon.pkg package below tooling/src",
+                "doc/manual/floating-tools/api/binary.md: no binary/moon.pkg package below tooling/src",
+                "doc/manual/floating/api/bench/binary.md: no bench/binary/moon.pkg package below library/src",
             ],
         )
+
+    def test_a_misspelt_manual_root_is_an_error(self) -> None:
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
+            root = Path(directory)
+            (root / "doc" / "manual" / "floating").mkdir(parents=True)
+            use_repo(stack, root)
+            # `floating-tools/` is missing: no silent empty result
+            with self.assertRaises(FileNotFoundError):
+                doc_quality.check_orphan_pages()
+            stack.enter_context(patch.object(doc_quality, "MANUAL_ROOT", root / "doc" / "manua"))
+            with self.assertRaises(FileNotFoundError):
+                doc_quality.manual_pages()
+
+    def test_module_directories_are_named_like_the_modules(self) -> None:
+        self.assertEqual(
+            doc_quality.MODULE_MANUAL_DIRS,
+            {"Luna-Flow/floating": "floating", "Luna-Flow/floating-tools": "floating-tools"},
+        )
+        self.assertEqual(
+            doc_quality.MODULE_SOURCE_DIRS,
+            {"Luna-Flow/floating": "library/src", "Luna-Flow/floating-tools": "tooling/src"},
+        )
+
+    def test_a_stale_gda_claim_in_a_module_page_is_found(self) -> None:
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
+            root = Path(directory)
+            manual = root / "doc" / "manual"
+            (manual / "floating" / "api").mkdir(parents=True)
+            (manual / "floating" / "design").mkdir(parents=True)
+            (manual / "index.md").write_text(f"{doc_quality.GDA_RESULT} legal executable\n", encoding="utf-8")
+            (manual / "floating" / "api" / "decimal.md").write_text("a conformance gap\n", encoding="utf-8")
+            (manual / "floating" / "design" / "decimal.md").write_text("fine\n", encoding="utf-8")
+            (root / "doc" / "conf.json").write_text('{"locales": []}', encoding="utf-8")
+            use_repo(stack, root)
+            self.assertEqual(
+                doc_quality.check_gda_claims(),
+                ["doc/manual/floating/api/decimal.md: stale incomplete GDA claim"],
+            )
 
     def test_github_anchor_normalizes_heading(self) -> None:
         self.assertEqual(doc_quality.github_anchor("API And Flags"), "api-and-flags")
@@ -139,9 +177,9 @@ class DocumentationQualityTests(unittest.TestCase):
                 root = Path(directory)
                 use_repo(stack, root)
                 errors = doc_quality.check_package_doc_coverage()
-        self.assertIn("doc/manual: missing api/nested/example.md", errors)
-        self.assertIn("doc/manual: missing tutorial/nested/example.md", errors)
-        self.assertIn("doc/manual: missing design/nested/example.md", errors)
+        self.assertIn("doc/manual: missing floating/api/nested/example.md", errors)
+        self.assertIn("doc/manual: missing floating/tutorial/nested/example.md", errors)
+        self.assertIn("doc/manual: missing floating/design/nested/example.md", errors)
         self.assertIn("doc/manual: missing conformance/decimal_gda.md", errors)
         self.assertIn("doc/manual: missing index.md", errors)
 
@@ -195,23 +233,23 @@ class DocumentationQualityTests(unittest.TestCase):
         design = "# p design\n\n" + "".join(f"## {t}\n\n" for t in doc_quality.TOOLING_DESIGN_HEADINGS)
         mbti = "pub fn run(Array[String]) -> Int32\npub fn Counter::total(Self) -> Int32\n"
         errors = doc_quality.tooling_standard_errors("p", api, tutorial, design, mbti)
-        self.assertEqual(errors, ["doc/manual/api/p.md: public items without a heading: total"])
+        self.assertEqual(errors, ["doc/manual/floating/api/p.md: public items without a heading: total"])
         thin_tutorial = "# p tutorial\n\n## Quick start\n\n```moonbit nocheck\nlet a = 1\n```\n"
         errors = doc_quality.tooling_standard_errors("p", api.replace("### `run`", "### `run`, `total`"), thin_tutorial, "# d\n", mbti)
-        self.assertIn("doc/manual/tutorial/p.md: missing the | I want to | Use | table", errors)
-        self.assertIn("doc/manual/tutorial/p.md: missing section Going further", errors)
-        self.assertIn("doc/manual/tutorial/p.md: no example that compiles", errors)
-        self.assertIn("doc/manual/design/p.md: missing section Alternatives rejected", errors)
+        self.assertIn("doc/manual/floating/tutorial/p.md: missing the | I want to | Use | table", errors)
+        self.assertIn("doc/manual/floating/tutorial/p.md: missing section Going further", errors)
+        self.assertIn("doc/manual/floating/tutorial/p.md: no example that compiles", errors)
+        self.assertIn("doc/manual/floating/design/p.md: missing section Alternatives rejected", errors)
         self.assertEqual(doc_quality.mbti_items(mbti), ["run", "total"])
         # An asynchronous package is exempt from the compiled example; the messages
-        # name the page of a tools package under `tools/`.
+        # name the page of a tools package in its module directory.
         thin = api.replace("### `run`", "### `run`, `total`")
         self.assertIn(
-            "doc/manual/tools/tutorial/cli.md: no example that compiles",
+            "doc/manual/floating-tools/tutorial/cli.md: no example that compiles",
             doc_quality.tooling_standard_errors("cli", thin, thin_tutorial, design, mbti),
         )
         self.assertNotIn(
-            "doc/manual/tools/tutorial/differential/harness.md: no example that compiles",
+            "doc/manual/floating-tools/tutorial/differential/harness.md: no example that compiles",
             doc_quality.tooling_standard_errors("differential/harness", thin, thin_tutorial, design, mbti),
         )
 
@@ -222,17 +260,19 @@ class DocumentationQualityTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
                 root = Path(directory)
                 manual = root / "doc" / "manual"
-                for relative in ("index.md", "notes.md", "api/example.md", "api/gone.md", "drafts/x.md",
-                                 "conformance/index.md", "tools/verification.md", "conformance/stray.md"):
+                for relative in ("index.md", "notes.md", "floating/api/example.md", "floating/api/gone.md", "drafts/x.md",
+                                 "conformance/index.md", "floating-tools/verification.md", "conformance/stray.md",
+                                 "floating-tools/drafts/y.md"):
                     (manual / relative).parent.mkdir(parents=True, exist_ok=True)
                     (manual / relative).write_text("# Page\n", encoding="utf-8")
                 use_repo(stack, root)
                 self.assertEqual(
                     doc_quality.check_orphan_pages(),
                     [
-                        "doc/manual/api/gone.md: no gone/moon.pkg package below library/src",
                         "doc/manual/conformance/stray.md: no stray/moon.pkg package below library/src",
                         "doc/manual/drafts/x.md: drafts/ is not a chapter",
+                        "doc/manual/floating-tools/drafts/y.md: floating-tools/drafts/ is not a chapter of the module",
+                        "doc/manual/floating/api/gone.md: no gone/moon.pkg package below library/src",
                         "doc/manual/notes.md: unlisted guide",
                     ],
                 )
@@ -244,8 +284,8 @@ class DocumentationQualityTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
                 root = Path(directory)
                 manual = root / "doc" / "manual"
-                for relative in ("performance/index.md", "performance/binary.md",
-                                 "performance/external.md", "performance/bench/external.md"):
+                for relative in ("floating/index.md", "floating-tools/index.md", "performance/index.md",
+                                 "performance/binary.md", "performance/external.md", "performance/bench/external.md"):
                     (manual / relative).parent.mkdir(parents=True, exist_ok=True)
                     (manual / relative).write_text("# Page\n", encoding="utf-8")
                 use_repo(stack, root)
@@ -259,8 +299,9 @@ class DocumentationQualityTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
                 root = Path(directory)
                 manual = root / "doc" / "manual"
-                (manual / "performance").mkdir(parents=True)
-                (manual / "performance" / "external.md").write_text("# Page\n", encoding="utf-8")
+                for relative in ("floating/index.md", "floating-tools/index.md", "performance/external.md"):
+                    (manual / relative).parent.mkdir(parents=True, exist_ok=True)
+                    (manual / relative).write_text("# Page\n", encoding="utf-8")
                 use_repo(stack, root)
                 self.assertEqual(
                     doc_quality.check_orphan_pages(),
