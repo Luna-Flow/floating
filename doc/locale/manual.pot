@@ -17957,7 +17957,7 @@ msgid "[Architecture](./architecture.md) explains the package layers and the cer
 msgstr ""
 
 #: manual/getting_started.md:207
-msgid "[Verification](./tools/verification.md) lists the gates and the exact scope of each conformance claim."
+msgid "[Verification](./tools/verification.md) lists the gates and [Conformance](./conformance/index.md) states the exact scope of each claim."
 msgstr ""
 
 #: manual/getting_started.md:209
@@ -18725,7 +18725,7 @@ msgid "[Verification](tools/verification.md)"
 msgstr ""
 
 #: manual/index.md:141
-msgid "the gates, the published conformance claims and how to reproduce them"
+msgid "the gates, CI and how to reproduce a result"
 msgstr ""
 
 #: manual/index.md:142
@@ -22095,7 +22095,7 @@ msgid "passed"
 msgstr ""
 
 #: manual/performance_audit.md:134
-msgid "These counts describe the audited tree. The gates have grown since (the binary gate now runs the full IEEE operation matrix); [verification](./conformance/index.md) lists the current claims."
+msgid "These counts describe the audited tree. The gates have grown since (the binary gate now runs the full IEEE operation matrix); [conformance](./conformance/index.md) lists the current claims."
 msgstr ""
 
 #: manual/performance_audit.md:138

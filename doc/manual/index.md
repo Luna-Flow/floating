@@ -138,7 +138,7 @@ verified, and how) and a performance page (measurements and their method).
 | [Getting started](getting_started.md) | choosing a package, installing, first values, contexts and failure models |
 | [Numeric semantics](numeric_semantics.md) | the shared vocabulary: exact value and rounded result, rounding functions, ulp and unit roundoff, flags, quantum, signed zero, NaN, enclosures |
 | [Architecture](architecture.md) | package layers, the numeric core pipeline, certified elementary functions, invariants |
-| [Verification](tools/verification.md) | the gates, the published conformance claims and how to reproduce them |
+| [Verification](tools/verification.md) | the gates, CI and how to reproduce a result |
 | [Conformance](conformance/index.md) | the published claims and how far they are checked, the implementation-defined choices, the known gaps and the checklist |
 | [Performance audit](performance_audit.md) | proofs and evidence for the optimized arithmetic paths |
 | [External baseline](performance/bench/external.md) | `floating` timed against MPFR and libmpdec: method, machine, ratios |
