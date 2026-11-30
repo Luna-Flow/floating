@@ -1,6 +1,7 @@
 import {
   "Luna-Flow/arithmetic" @lf_arith,
   "moonbitlang/core/debug",
+  "moonbitlang/core/math",
   "Luna-Flow/floating/def",
   "Luna-Flow/floating/internal",
   "Luna-Flow/floating/internal/binary_kernel",
@@ -34,6 +35,8 @@ options(
     "binary_fast_coeff_nonjs.mbt": [ "not", "js" ],
     "binary_finish_nonjs.mbt": [ "not", "js" ],
     "bin_finish_ctx_nonjs.mbt": [ "not", "js" ],
+    "bin_finish_ctx_coeff_nonjs.mbt": [ "not", "js" ],
+    "bin_finish_ctx_coeff_nonjs_wbtest.mbt": [ "not", "js" ],
     "bin_finish_ctx_nonjs_wbtest.mbt": [ "not", "js" ],
     "binary_finish_nonjs_wbtest.mbt": [ "not", "js" ],
     "binary_fast_coeff_add_wbtest.mbt": [ "not", "js" ],

@@ -898,7 +898,11 @@ pub fn Binary::add_ctx(
     (FpClass::Finite, FpClass::Finite) =>
       match binary_ctx_add_words(self, other, false, context) {
         Some(result) => result
-        None => self.add_ctx_general(other, context)
+        None =>
+          match binary_ctx_add_coeff(self, other, false, context) {
+            Some(result) => result
+            None => self.add_ctx_general(other, context)
+          }
       }
     _ => abort("unreachable Binary::add_ctx class pair")
   }
@@ -923,7 +927,11 @@ pub fn Binary::sub_ctx(
             Some(result) => result
             // both finite: the class dispatch and the word route of `add_ctx` are
             // already decided
-            None => self.add_ctx_general(other.neg(), context)
+            None =>
+              match binary_ctx_add_coeff(self, other, true, context) {
+                Some(result) => result
+                None => self.add_ctx_general(other.neg(), context)
+              }
           }
         _ => self.add_ctx(other.neg(), context)
       }
@@ -981,7 +989,11 @@ pub fn Binary::mul_ctx(
     (FpClass::Finite, FpClass::Finite) =>
       match binary_ctx_mul_words(self, other, context) {
         Some(result) => result
-        None => self.mul_ctx_general(other, context)
+        None =>
+          match binary_ctx_mul_coeff(self, other, context) {
+            Some(result) => result
+            None => self.mul_ctx_general(other, context)
+          }
       }
     _ => abort("unreachable Binary::mul_ctx class pair")
   }
@@ -1062,7 +1074,11 @@ pub fn Binary::div_ctx(
     (FpClass::Finite, FpClass::Finite) =>
       match binary_ctx_div_words(self, other, context) {
         Some(result) => result
-        None => self.div_ctx_general(other, context)
+        None =>
+          match binary_ctx_div_coeff(self, other, context) {
+            Some(result) => result
+            None => self.div_ctx_general(other, context)
+          }
       }
     _ => abort("unreachable Binary::div_ctx class pair")
   }

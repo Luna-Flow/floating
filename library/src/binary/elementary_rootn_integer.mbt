@@ -45,13 +45,97 @@ fn binary_floor_div_int32(value : Int32, divisor : Int32) -> Int32 {
 }
 
 ///|
+/// Roots of at most this many bits start from a `Double` estimate and are
+/// settled by comparing powers; wider ones halve the root first.
+let binary_rootn_estimate_bits : Int32 = 40
+
+///|
+/// `floor(value^(1 / n))` of a `Coeff` with `bit_length > n` and a root of at most
+/// `binary_rootn_estimate_bits` bits, and whether it is exact. The root of the
+/// top 53 bits by `exp(ln(m) / n)` is within a relative `2^-45` of the real root,
+/// so the integer part is off by at most 1; the two comparisons `r^n <= value` and
+/// `(r + 1)^n > value` settle it whatever the estimate (a wrong estimate only
+/// costs steps, never the result).
+fn binary_rootn_small_root(value : Coeff, n : Int32) -> (Coeff, Bool) {
+  let bits = value.bit_length()
+  let shift = Int32::max(0, bits - 53)
+  let top = match value.shift_right(shift).to_uint64() {
+    Some(word) => word.to_double()
+    None => 1.0
+  }
+  let estimate = @math.exp(
+    (@math.ln(top) + shift.to_double() * 0.6931471805599453) / n.to_double(),
+  )
+  let exponent = n.reinterpret_as_uint()
+  let mut root = Coeff::from_uint64(estimate.to_uint64())
+  let mut power = root.pow_nat(exponent)
+  while power.compare(value) > 0 {
+    root = root.sub_checked(Coeff::one()).unwrap()
+    power = root.pow_nat(exponent)
+  }
+  let mut next = root.add(Coeff::one())
+  let mut next_power = next.pow_nat(exponent)
+  while next_power.compare(value) <= 0 {
+    root = next
+    power = next_power
+    next = root.add(Coeff::one())
+    next_power = next.pow_nat(exponent)
+  }
+  (root, power.compare(value) == 0)
+}
+
+///|
+/// `floor(y^(1/n))` for `y` of more than `n` bits. Roots of up to
+/// `binary_rootn_estimate_bits` bits come from the estimate; wider ones halve the
+/// root (`high` is the root of the leading bits, so `(high + 1) 2^half` exceeds
+/// it) and take integer Newton steps from there, as `binary_floor_nth_root` does.
+fn binary_rootn_floor_root(y : Coeff, n : Int32) -> Coeff {
+  let bits = y.bit_length()
+  let root_bits = (bits + n - 1) / n
+  if root_bits <= binary_rootn_estimate_bits {
+    return binary_rootn_small_root(y, n).0
+  }
+  let half = root_bits / 2
+  let high = binary_rootn_floor_root(y.shift_right(half * n), n)
+  let mut root = high.add(Coeff::one()).shift_left(half)
+  let previous_degree = Coeff::from_uint64((n - 1).to_uint64())
+  let divisor = Coeff::from_uint64(n.to_uint64())
+  let exponent = n.reinterpret_as_uint()
+  while true {
+    let quotient = y.div_rem_checked(root.pow_nat(exponent - 1U)).unwrap().0
+    let next = root
+      .mul(previous_degree)
+      .add(quotient)
+      .div_rem_checked(divisor)
+      .unwrap().0
+    if next.compare(root) >= 0 {
+      break
+    }
+    root = next
+  }
+  root
+}
+
+///|
 /// `floor(y^(1/n))` and whether `y` is exactly its `n`-th power.
 fn binary_rootn_integer_root(y : Coeff, n : Int32) -> (Coeff, Bool) {
   if n == 2 {
     let (root, remainder) = bin_coeff_sqrt_rem_kernel(y)
     return (root, remainder.is_zero())
   }
-  let root = binary_floor_nth_root(y, n)
+  let bits = y.bit_length()
+  if bits <= n {
+    // y < 2^n: the root is 0 or 1
+    return if y.is_zero() {
+      (Coeff::zero(), true)
+    } else {
+      (Coeff::one(), y.compare(Coeff::one()) == 0)
+    }
+  }
+  if (bits + n - 1) / n <= binary_rootn_estimate_bits {
+    return binary_rootn_small_root(y, n)
+  }
+  let root = binary_rootn_floor_root(y, n)
   (root, root.pow_nat(n.reinterpret_as_uint()).compare(y) == 0)
 }
 
