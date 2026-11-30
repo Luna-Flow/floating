@@ -1,0 +1,7 @@
+R5-swap-rounding -> Total tests: 1, passed: 0, failed: 1. | killed
+R1-cache-ignores-s -> Total tests: 1, passed: 0, failed: 1. | killed
+R6-ceil-for-floor -> Total tests: 1, passed: 0, failed: 1. | killed
+R2-wrong-y-corner -> Total tests: 1, passed: 0, failed: 1. | killed
+R3-cache-ignores-w -> Total tests: 1, passed: 0, failed: 1. | killed
+R3-rung-ignores-w -> Total tests: 1, passed: 0, failed: 1. | killed
+R7-no-new-decade -> Total tests: 1, passed: 0, failed: 1. | killed

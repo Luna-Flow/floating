@@ -1,0 +1,13 @@
+import {
+  "Luna-Flow/floating/interval",
+  "Luna-Flow/floating/interval_checked",
+  "Luna-Flow/floating/binary",
+  "Luna-Flow/arithmetic" @lf_arith,
+  "moonbitlang/core/env",
+
+}
+
+options(
+  "is-main": true,
+  "native-stub": [ "probe_stub.c" ],
+)

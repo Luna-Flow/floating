@@ -1,0 +1,11 @@
+import {
+  "Luna-Flow/floating/interval",
+  "Luna-Flow/floating/interval_old",
+  "Luna-Flow/floating/binary",
+  "Luna-Flow/arithmetic" @lf_arith,
+  "moonbitlang/core/env",
+}
+
+options(
+  "is-main": true,
+)
