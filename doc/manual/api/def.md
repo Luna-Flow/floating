@@ -53,7 +53,7 @@ pub(all) enum Sign {
 `Sign` does not distinguish $-0$ from $+0$; use the concrete package (for
 example `Binary::is_negative_zero`) when the sign bit of a zero matters.
 `Sign` is also the payload of `SemanticScalar::Infinity` in the
-[`semantic`](semantic.md) package.
+[`semantic`](../tools/api/semantic.md) package.
 
 ```moonbit
 ///|

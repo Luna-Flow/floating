@@ -155,8 +155,8 @@ rounding directions, bounded and unbounded exponent ranges, and inputs built to
 sit on the edges of rounding, against GNU MPFR 4.2.2. It is driven by
 `tools/random_differential.py` (`just random-diff`) and recorded through the
 mare_mark harness in `tooling/src/differential`; see the
-[tutorial](../../doc/manual/tutorial/differential.md) and
-[design](../../doc/manual/design/differential.md) pages and
+[tutorial](../../doc/manual/tools/tutorial/differential.md) and
+[design](../../doc/manual/tools/design/differential.md) pages and
 [verification](../../doc/manual/verification.md) for the counts.
 
 ```sh

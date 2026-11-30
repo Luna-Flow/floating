@@ -172,7 +172,7 @@ form; the reviewer checks that the level is true, that the source is independent
 
 ### 4.0 Documentation Matrix
 
-- Every `library/src/<path>/moon.pkg` and `tooling/src/<path>/moon.pkg` package has matching `doc/manual/api/<path>.md`,
+- Every `library/src/<path>/moon.pkg` and `tooling/src/<path>/moon.pkg` package has matching `doc/manual/api/<path>.md` (`doc/manual/tools/api/<path>.md` for a package of `tooling/src`),
   `doc/manual/tutorial/<path>.md`, and `doc/manual/design/<path>.md` pages.
 - English pages in `doc/manual` are the only source. Translations live in the
   gettext catalogs under `doc/locale`; run `lunadoc update` after editing

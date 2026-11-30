@@ -217,7 +217,7 @@ test "handle a checked result through def" {
 - [`def` design](../design/def.md): the trait laws and the order theory of
   `PartialOrder`.
 - [`def` API](../api/def.md): every item with its signature.
-- [`semantic` tutorial](semantic.md): compare values of different
+- [`semantic` tutorial](../tools/tutorial/semantic.md): compare values of different
   representations exactly.
 - [Numeric semantics guide](../numeric_semantics.md) for the shared vocabulary
   of the repository.

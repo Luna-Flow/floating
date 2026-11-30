@@ -445,7 +445,7 @@ further facts:
   thread without changing its result or its flags.
 - A test runner can snapshot a context and run the same operation under it many
   times. The `.decTest` runner in
-  [`frontend/gda_expr`](../api/frontend/gda_expr.md) does exactly that.
+  [`frontend/gda_expr`](../tools/api/frontend/gda_expr.md) does exactly that.
 - MoonBit has no thread-local storage, so (b) would mean process-global state,
   which Luna-Flow excludes.
 
@@ -1172,7 +1172,7 @@ a flag. See [performance](../performance/decimal_gda.md) for the measurements.
   trigonometric, hyperbolic or other functions outside the specification, and
   no IEEE 754 operations.
 - It does not parse `.decTest` files, run test suites or read files; that is
-  [`frontend/gda_expr`](../api/frontend/gda_expr.md) and the repository tools.
+  [`frontend/gda_expr`](../tools/api/frontend/gda_expr.md) and the repository tools.
 - It provides DPD interchange and no BID interchange.
 - It gives no correct rounding for integer powers beyond the GDA
   requirement.

@@ -195,5 +195,5 @@ test "certified floor of 1/3" {
 
 - [internal API](../api/internal.md)
 - [internal design](../design/internal.md)
-- [consistency tutorial](consistency.md) for the tests that cross-check these
+- [consistency tutorial](../tools/tutorial/consistency.md) for the tests that cross-check these
   helpers.

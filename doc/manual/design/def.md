@@ -118,7 +118,7 @@ such implementation, and the generic predicates `is_finite`, `is_infinite`,
 `signum` answers which side of zero the value occupies, rather than exposing the
 sign bit. Merging $-0$ and $+0$ into `Zero` makes `signum` a function of the denoted
 value, so it agrees across representations and with the
-[`semantic`](semantic.md) projection, which also forgets signed zeros. The sign
+[`semantic`](../tools/design/semantic.md) projection, which also forgets signed zeros. The sign
 bit stays observable through the concrete packages. The scalar implementations
 return `Zero` for NaN because NaN has no position on the line; callers that
 care test `is_nan` first.
