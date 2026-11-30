@@ -16,7 +16,6 @@ raised. The library does not run.
 
 from __future__ import annotations
 
-import argparse
 import decimal
 from pathlib import Path
 import table_io
@@ -81,20 +80,13 @@ def render(rows: list[tuple[str, str, int, str, str]]) -> str:
     return "\n".join(out)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
+def outputs() -> list[table_io.Output]:
     text = render(all_rows())
-    if args.check:
-        current = OUTPUT.read_text() if OUTPUT.exists() else ""
-        if "".join(current.split()) != "".join(text.split()):
-            print(f"{OUTPUT} is stale: run tools/generate_clamp_fold_rows.py")
-            return 1
-        return 0
-    OUTPUT.write_text(text)
-    print(f"wrote {OUTPUT} ({len(all_rows())} rows)")
-    return 0
+    return [table_io.Output(OUTPUT, text)]
+
+
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

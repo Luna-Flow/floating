@@ -15,8 +15,6 @@ not run.
 
 from __future__ import annotations
 
-import argparse
-import sys
 from pathlib import Path
 
 import decimal_interchange_oracle as oracle
@@ -103,27 +101,13 @@ def render(rows: list[Row]) -> str:
     return "\n".join(out)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
+def outputs() -> list[table_io.Output]:
     text = render(all_rows())
-    if args.check:
-        current = OUTPUT.read_text() if OUTPUT.exists() else ""
+    return [table_io.Output(OUTPUT, text)]
 
-        def norm(s: str) -> str:
-            squeezed = "".join(s.split())
-            for closer in (")", "]", "}"):
-                squeezed = squeezed.replace("," + closer, closer)
-            return squeezed
 
-        if norm(current) != norm(text):
-            print(f"{OUTPUT} is stale: run tools/generate_interchange_rows.py")
-            return 1
-        return 0
-    OUTPUT.write_text(text)
-    print(f"wrote {OUTPUT} ({len(text)} bytes, {len(all_rows())} rows)")
-    return 0
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":
