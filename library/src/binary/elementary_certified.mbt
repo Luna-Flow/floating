@@ -1499,18 +1499,12 @@ pub fn Binary::try_exp_ctx(
   self : Binary,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity =>
       Ok(
         (
@@ -1734,18 +1728,12 @@ pub fn Binary::try_expm1_ctx(
   self : Binary,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity =>
       Ok(
         (
@@ -1855,18 +1843,12 @@ pub fn Binary::try_log1p_ctx(
   self : Binary,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity if self.is_sign_minus() =>
       Ok((Binary::nan_raw(precision=context.precision), binary_invalid_flags()))
     FpClass::Infinity =>
@@ -1944,18 +1926,12 @@ pub fn Binary::try_exp2_ctx(
   self : Binary,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity =>
       Ok(
         (
@@ -2033,18 +2009,12 @@ pub fn Binary::try_log2_ctx(
   self : Binary,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity if self.is_sign_minus() =>
       Ok((Binary::nan_raw(precision=context.precision), binary_invalid_flags()))
     FpClass::Infinity =>
@@ -2113,18 +2083,12 @@ pub fn Binary::try_exp10_ctx(
   self : Binary,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity =>
       Ok(
         (
@@ -2259,18 +2223,12 @@ pub fn Binary::try_log10_ctx(
   self : Binary,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity if self.negative() =>
       Ok((Binary::nan_raw(precision=context.precision), binary_invalid_flags()))
     FpClass::Infinity =>
@@ -2383,18 +2341,12 @@ pub fn Binary::try_ln_ctx(
   self : Binary,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Finite if self.compare(Binary::one_raw(precision=self.precision())) ==
       0 =>
       Ok((Binary::zero_raw(precision=context.precision), BinaryFlags::new()))
@@ -2894,18 +2846,12 @@ pub fn Binary::try_rootn_ctx(
   let degree64 = degree.to_int64()
   let magnitude_degree = if degree64 < 0L { -degree64 } else { degree64 }
   let odd = magnitude_degree % 2L != 0L
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity if self.negative() && !odd =>
       Ok(binary_invalid_value(context))
     FpClass::Infinity => {
@@ -3625,18 +3571,12 @@ fn Binary::try_hyperbolic_ctx(
   operation : BinaryHyperbolicOperation,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity =>
       Ok(
         (
@@ -3989,18 +3929,12 @@ fn Binary::try_inverse_hyperbolic_ctx(
   operation : BinaryInverseHyperbolicOperation,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity =>
       match operation {
         BinaryInverseHyperbolicOperation::Asinh =>
@@ -4629,18 +4563,12 @@ pub fn Binary::try_atan_ctx(
   self : Binary,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity => {
       let mut work = context.precision + 64
       let mut attempt = 0
@@ -4817,18 +4745,12 @@ pub fn Binary::try_asin_ctx(
   self : Binary,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity => Ok(binary_invalid_value(context))
     FpClass::Finite => {
       let one = Binary::one_raw(precision=self.precision())
@@ -4949,18 +4871,12 @@ pub fn Binary::try_acos_ctx(
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
   // Without this guard a NaN, an infinity or a finite |x| > 1 reaches the
   // certified asin bounds below and recurses until the stack overflows.
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      return Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity => return Ok(binary_invalid_value(context))
     FpClass::Finite =>
       if self.abs().compare(Binary::one_raw(precision=self.precision())) > 0 {
@@ -5924,18 +5840,12 @@ fn Binary::try_trigonometric_ctx(
   operation : BinaryTrigonometricOperation,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  match binary_nan_unary(self, context) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match self.class() {
-    FpClass::NaN =>
-      Ok(
-        (
-          binary_quiet_nan(self, context.precision),
-          if self.signaling() {
-            binary_invalid_flags()
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
+    FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity => Ok(binary_invalid_value(context))
     FpClass::Finite if self.is_zero() =>
       Ok(
