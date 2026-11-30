@@ -151,6 +151,7 @@ gives the text, and the recorded differences are (precision 9, `round-half-up`):
 | `power` | zero | `power(-0, 3)` | `0` | `-0` |
 | `shift`, `rotate`, `next_toward` | operand longer than the precision (page 56) | `rotate(123456789123, 0)` at precision 9, `round-ceiling` | `1.23456790E+11` with `LostDigits` | `123456789123` |
 | `quantize`, `rescale` | second operand longer than the precision (page 56) | `quantize(0, 12)` at precision 1, `round-half-up` | `0E+1` with `LostDigits` | `0` |
+| `add`, `subtract` | rounding counted from the most significant digit of the operands (page 56) | `subtract(1E+8, 1E+5)` at precision 1, `round-down` | `0` | `9E+7` |
 
 In a subset context, the second operand of `quantize` is rounded to precision digits before use like
 every operand (GDA 1.70, page 56, Appendix A, "Operation differences", first item), and the exponent

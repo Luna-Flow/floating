@@ -203,6 +203,31 @@ fn add_finite_values_ctx(
         (value, flags)
       }
     }
+    if can_absorb &&
+      !ctx.extended &&
+      low.negative != high.negative &&
+      dec_coeff_compare_repr(
+        remove_factor10_repr(high.coefficient, 0).0,
+        dec_coeff_from_int(1),
+      ) ==
+      0 {
+      // GDA 1.70, page 56 (Appendix A): the sum is rounded counting from the
+      // position of the most significant digit of the operands. A power of ten
+      // minus an addend far below it loses its leading digit, and the absorb
+      // route below would count from the digit of the result instead (p = 1,
+      // Down: `1E+8 - 1E+6` gave 9E+7, the virtual-digit route gives 0 for
+      // `1E+8 - 1E+7`; #898, the text wins over decNumber, as in #754). Any
+      // addend of that sign below a tenth of the last retained place rounds the
+      // same way, so a stand-in two places below that place is added by the
+      // virtual-digit route, which has no gap too large to hold.
+      let stand_in = finite_with_exponent_repr(
+        low.negative,
+        dec_coeff_from_int(1),
+        target_exponent - 2,
+        low.precision_,
+      )
+      return add_finite_values_ctx(high, stand_in, ctx, allow_shortcuts=false)
+    }
     if can_absorb && !ctx.extended {
       let preferred_exponent = Int32::min(high.exponent10, target_exponent)
       let magnitude = dec_coeff_shift_power10_repr(
@@ -793,6 +818,30 @@ fn Decimal::decimal_div_ctx_impl(
           )
           finalize_finite_ctx(exact_value, DecimalFlags::new(), ctx)
         }
+      } else if !ctx.extended &&
+        ctx.precision > 0 &&
+        self.exponent10.to_int64() -
+        other.exponent10.to_int64() -
+        extra.to_int64() +
+        (q.digits10() - 1).to_int64() <
+        ctx.e_min.to_int64() {
+        // GDA 1.70, page 55 (Appendix A): a subnormal result is an Underflow
+        // error in the subset and the result after an error is undefined, which
+        // this library keeps as 0 (#647, #754, #800), as the exact-quotient
+        // route already does through `finalize_finite_ctx`. Rounding the
+        // guarded quotient to Etiny here would give 1E-99 for `3E-250 / 7E+1`
+        // (Up) and 0 for `3E-250 / 1E+1`: two routes of one class (#898).
+        // The adjusted exponent of the quotient is that of the guarded `q`.
+        (
+          finite_with_exponent_repr(false, dec_coeff_zero(), 0, self.precision_),
+          {
+            ..DecimalFlags::new(),
+            underflow: true,
+            subnormal: true,
+            inexact: true,
+            rounded: true,
+          },
+        )
       } else if ctx.precision > 0 {
         // With a bounded precision, round the guarded quotient once, straight
         // to its final grid: to `precision` digits when it is normal and to
