@@ -84,4 +84,24 @@ test "interval atan2: every class of the partition" {
     "0x1.921fb54442d19p0",
     "y>0, x from 0 to 1: [pi/4, pi/2]",
   )
+  // a box ordinate that touches 0 is not a point ordinate: the whole range
+  at2c_check(
+    at2c_iv(0, 1).try_atan2(at2c_iv(1, 1)),
+    "0x0p0",
+    "0x1.921fb54442d19p-1",
+    "y=[0,1], x=1: [0, pi/4]",
+  )
+  at2c_check(
+    at2c_iv(-1, 0).try_atan2(at2c_iv(1, 1)),
+    "-0x1.921fb54442d19p-1",
+    "0x0p0",
+    "y=[-1,0], x=1: [-pi/4, 0]",
+  )
+  // the abscissa starting at 0 does not cross the cut, even with y across 0
+  at2c_check(
+    at2c_iv(-1, 1).try_atan2(at2c_iv(0, 1)),
+    "-0x1.921fb54442d19p0",
+    "0x1.921fb54442d19p0",
+    "y across 0, x from 0: [-pi/2, pi/2]",
+  )
 }
