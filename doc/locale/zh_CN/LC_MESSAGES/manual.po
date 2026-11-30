@@ -1705,7 +1705,7 @@ msgstr "`just gate decimal` 运行 native、Wasm、Wasm-GC 与 JavaScript。LLVM
 #: manual/floating/design/def.md:318
 #: manual/floating/design/internal.md:212
 #: manual/floating/design/interval.md:1188
-#: manual/floating/design/interval_checked.md:166
+#: manual/floating/design/interval_checked.md:172
 msgid "Boundaries"
 msgstr "边界"
 
@@ -1723,7 +1723,7 @@ msgstr "该矩阵在当前分支上通过，且该分支已不再有[已知偏�
 
 #: manual/conformance/decimal.md:230
 #: manual/conformance/decimal_gda.md:314
-#: manual/conformance/interval.md:233
+#: manual/conformance/interval.md:234
 #: manual/performance/decimal.md:40
 #: manual/performance/decimal_gda.md:35
 #: manual/performance/interval.md:26
@@ -3412,7 +3412,7 @@ msgstr "最紧"
 #: manual/conformance/interval.md:152
 #: manual/conformance/interval.md:153
 #: manual/conformance/interval.md:155
-#: manual/conformance/interval.md:156
+#: manual/conformance/interval.md:157
 msgid "all inputs"
 msgstr "所有输入"
 
@@ -3437,152 +3437,164 @@ msgid "ITF1788 sets"
 msgstr "ITF1788 sets"
 
 #: manual/conformance/interval.md:156
+msgid "valid, no tightest claim"
+msgstr "有效，不声称最紧"
+
+#: manual/conformance/interval.md:156
+msgid "all inputs; binary powering by interval products treats the factors as independent and rounds every product outward, so the result is wider than `pown` for a base containing 0 and, from some exponent on, for a sign-definite base (12.10.2 requires valid for pown-class operations)"
+msgstr "所有输入；以区间乘积进行二进制求幂，把各因子视为独立并对每个乘积再次向外舍入，因此对包含 0 的底数，以及当指数足够大时对符号确定的底数，结果都比 `pown` 更宽（12.10.2 对 pown 类运算要求有效）"
+
+#: manual/conformance/interval.md:156
+msgid "design; package tests"
+msgstr "设计；包内测试"
+
+#: manual/conformance/interval.md:157
 msgid "as 12.12.5 requires"
 msgstr "按 12.12.5 的要求"
 
-#: manual/conformance/interval.md:156
+#: manual/conformance/interval.md:157
 msgid "ITF1788 cancellation (242)"
 msgstr "ITF1788 cancellation（242）"
 
-#: manual/conformance/interval.md:157
 #: manual/conformance/interval.md:158
 #: manual/conformance/interval.md:159
+#: manual/conformance/interval.md:160
 msgid "tightest when the evaluation of a bound is certified; valid otherwise"
 msgstr "界求值通过认证时为最紧；否则为有效"
 
-#: manual/conformance/interval.md:157
+#: manual/conformance/interval.md:158
 msgid "certified unless the trigonometric reduction of a bound needs more than 8,000,000 working bits (`p` plus the adjusted exponent of the bound plus 96) or the refinement limit of 12 work precisions runs out; then `sin` and `cos` give [−1, 1], `tan` Entire, `atan` [−π/2, π/2], `atan2` [−π, π], `pow` [0, +∞), and the `try_*` forms report the failure"
 msgstr "除非界的三角约化需要多于 8,000,000 个工作位（`p` 加界的调整指数再加 96）或 12 个工作精度的细化限制用尽，否则都能认证；此时 `sin`/`cos` 返回 [−1, 1]，`tan` 返回 Entire，`atan` 返回 [−π/2, π/2]，`atan2` 返回 [−π, π]，`pow` 返回 [0, +∞)，而 `try_*` 形式会报告失败"
 
-#: manual/conformance/interval.md:157
+#: manual/conformance/interval.md:158
 msgid "design; ITF1788 trigonometric (176), `atan2` (375), general power (1,428), inverse trigonometric (61)"
 msgstr "设计；ITF1788 trigonometric（176）、`atan2`（375）、general power（1,428）、inverse trigonometric（61）"
 
-#: manual/conformance/interval.md:158
+#: manual/conformance/interval.md:159
 msgid "certified unless the work limit of the `binary` kernel runs out; then `exp`, `exp2`, `exp10` give [0, +∞), the logarithms Entire, `asin` [−π/2, π/2], `acos` [0, π], and the `try_*` forms report the failure"
 msgstr "除非 `binary` 内核的工作限制用尽，否则都能认证；此时 `exp`、`exp2`、`exp10` 返回 [0, +∞)，对数函数返回 Entire，`asin` 返回 [−π/2, π/2]，`acos` 返回 [0, π]，而 `try_*` 形式会报告失败"
 
-#: manual/conformance/interval.md:158
+#: manual/conformance/interval.md:159
 msgid "design; ITF1788 exponential and logarithmic (131), inverse trigonometric (61)"
 msgstr "设计；ITF1788 exponential 与 logarithmic（131）、inverse trigonometric（61）"
 
-#: manual/conformance/interval.md:159
+#: manual/conformance/interval.md:160
 msgid "certified unless the work limit of the `binary` kernel runs out; then `sinh`, `asinh`, `atanh` give Entire, `tanh` [−1, 1], `cosh` [1, +∞), `acosh` [0, +∞), and the `try_*` forms report the failure"
 msgstr "除非 `binary` 内核的工作限制用尽，否则都能认证；此时 `sinh`、`asinh`、`atanh` 返回 Entire，`tanh` 返回 [−1, 1]，`cosh` 返回 [1, +∞)，`acosh` 返回 [0, +∞)，而 `try_*` 形式会报告失败"
 
-#: manual/conformance/interval.md:159
+#: manual/conformance/interval.md:160
 msgid "design; ITF1788 hyperbolic (107)"
 msgstr "设计；ITF1788 hyperbolic（107）"
 
-#: manual/conformance/interval.md:160
 #: manual/conformance/interval.md:161
+#: manual/conformance/interval.md:162
 msgid "tightest when certified; valid otherwise"
 msgstr "通过认证时为最紧；否则为有效"
 
-#: manual/conformance/interval.md:160
+#: manual/conformance/interval.md:161
 msgid "as for the certified functions above; `expm1` falls back to [−1, +∞), `log1p` to Entire"
 msgstr "与上面的认证函数相同；`expm1` 回退为 [−1, +∞)，`log1p` 回退为 Entire"
 
-#: manual/conformance/interval.md:160
+#: manual/conformance/interval.md:161
 msgid "design; package tests only, no ITF1788 cases"
 msgstr "设计；仅有包内测试，没有 ITF1788 用例"
 
-#: manual/conformance/interval.md:161
+#: manual/conformance/interval.md:162
 msgid "as for the certified functions above; the fallback is [0, +∞) for an even degree and Entire for an odd one"
 msgstr "与上面的认证函数相同；回退对偶次为 [0, +∞)，对奇次为 Entire"
 
-#: manual/conformance/interval.md:161
+#: manual/conformance/interval.md:162
 msgid "design; package tests only"
 msgstr "设计；仅有包内测试"
 
-#: manual/conformance/interval.md:163
+#: manual/conformance/interval.md:164
 msgid "Corpus values wider than the exact result"
 msgstr "比精确结果更宽的语料值"
 
-#: manual/conformance/interval.md:165
+#: manual/conformance/interval.md:166
 msgid "IEEE 1788-2015 12.12.4 asks the reverse-mode operations for an enclosure of the Level 1 value, not for the tightest one (the tightest-or-accurate requirement of 12.10 is stated for the forward operations). Six statements of `libieeep1788_tests_rev.itl`, and their six decorated copies in the `_dec_` test cases, expect a value that is valid but one or two units wider than the exact hull in binary64."
 msgstr "IEEE 1788-2015 12.12.4 要求反向模式运算给出 Level 1 值的包含，而非最紧者（12.10 的最紧或准确要求是针对前向运算提出的）。`libieeep1788_tests_rev.itl` 中的六条语句，以及它们在 `_dec_` 测试用例里的六条带装饰副本，期望的值有效但比 binary64 下的精确 hull 宽一或两个单位。"
 
-#: manual/conformance/interval.md:172
+#: manual/conformance/interval.md:173
 msgid "`interval` returns the exact hull, so the gate does not hold those cases to the corpus value. `testdata/interval/interpreter_refinements.json` records, for each, the corpus value and the exact hull, and the gate requires the result to equal the exact hull, which must lie inside the corpus value. The gate summary reports these cases on a line of their own; every other case keeps exact equality with the corpus."
 msgstr "`interval` 返回精确 hull，因此门禁不把这些用例与语料值等值判定。`testdata/interval/interpreter_refinements.json` 对每个用例记录语料值与精确 hull，门禁要求结果等于精确 hull，且该精确 hull 必须落在语料值之内。门禁汇总在单独一行报告这些用例；其余每个用例都与语料保持精确相等。"
 
-#: manual/conformance/interval.md:179
+#: manual/conformance/interval.md:180
 msgid "The exact hulls are computed by `tools/itl_trig_reverse_oracle.py`, which evaluates `asin`, `acos`, `atan` and $\\pi$ with Python's `decimal` and shares no code with `interval`; it also confirms that the other 124 trigonometric reverse statements equal the exact hull."
 msgstr "精确 hull 由 `tools/itl_trig_reverse_oracle.py` 计算，它用 Python 的 `decimal` 求 `asin`、`acos`、`atan` 与 $\\pi$，与 `interval` 不共享任何代码；它还确认其余 124 条三角反向语句等于精确 hull。"
 
-#: manual/conformance/interval.md:184
+#: manual/conformance/interval.md:185
 msgid "Statement"
 msgstr "语句"
 
-#: manual/conformance/interval.md:184
+#: manual/conformance/interval.md:185
 msgid "Corpus value"
 msgstr "语料值"
 
-#: manual/conformance/interval.md:184
+#: manual/conformance/interval.md:185
 msgid "Exact hull"
 msgstr "精确区间包"
 
-#: manual/conformance/interval.md:184
+#: manual/conformance/interval.md:185
 msgid "Corpus excess"
 msgstr "语料超出部分"
 
-#: manual/conformance/interval.md:186
 #: manual/conformance/interval.md:187
 #: manual/conformance/interval.md:188
+#: manual/conformance/interval.md:189
 msgid "upper bound, 1 unit"
 msgstr "上界，1 个单位"
 
-#: manual/conformance/interval.md:187
+#: manual/conformance/interval.md:188
 msgid "`cosRevBin [-1, -1] [3.14, 3.15]` (the point $\\pi$)"
 msgstr "`cosRevBin [-1, -1] [3.14, 3.15]`（点 $\\pi$）"
 
-#: manual/conformance/interval.md:189
-#: manual/conformance/interval.md:191
+#: manual/conformance/interval.md:190
+#: manual/conformance/interval.md:192
 msgid "lower bound, 1 unit"
 msgstr "下界，1 个单位"
 
-#: manual/conformance/interval.md:190
+#: manual/conformance/interval.md:191
 msgid "lower bound, 2 units"
 msgstr "下界，2 个单位"
 
-#: manual/conformance/interval.md:193
+#: manual/conformance/interval.md:194
 msgid "Whether to report the six values to the corpus's authors is left to the maintainer."
 msgstr "是否向语料作者报告这六个值，由维护者决定。"
 
-#: manual/conformance/interval.md:196
+#: manual/conformance/interval.md:197
 msgid "Semantic oracle"
 msgstr "语义预言机"
 
-#: manual/conformance/interval.md:198
+#: manual/conformance/interval.md:199
 msgid "Expected results are compared by set meaning: containment of the bounds, set relations, boolean relations, overlap states, numeric observations, and decorations each use their own comparator. A conservative interval may be valid when the contract permits widening; an enclosure that excludes an exact result is never valid."
 msgstr "预期结果按集合意义比较：界的包含、集合关系、布尔关系、overlap state、数值观察和 decoration 分别使用操作专用比较器。合同允许放宽时，更宽区间可以有效；排除精确结果的包含区间永远无效。"
 
-#: manual/conformance/interval.md:204
+#: manual/conformance/interval.md:205
 msgid "Supported phases"
 msgstr "支持的阶段"
 
-#: manual/conformance/interval.md:206
+#: manual/conformance/interval.md:207
 msgid "The strict run covers sets, relations, observations, cancellation, add, subtract, multiply, divide, elementary core, exponential and logarithmic functions, general power, trigonometric functions, `atan2`, hyperbolic functions, inverse trigonometric functions, FMA, integer power, extrema, the integer functions, reverse multiplication (`mulRev`, `mulRevTen`, `mulRevToPair`), the algebraic reverse functions (`sqrRev`, `absRev`, `pownRev`, `coshRev`), the trigonometric reverse functions (`sinRev`, `cosRev`, `tanRev`), and `powRev1` and `powRev2`. The generated `atan2Rev1` and `atan2Rev2` cases are a phase of their own and are not part of the ITF1788 count. Phase operation sets are disjoint, so a row is never counted twice."
 msgstr "strict 运行涵盖集合、关系、观察、抵消、加、减、乘、除、初等函数核心、指数与对数函数、一般幂、三角函数、`atan2`、双曲函数、反三角函数、FMA、整数幂、极值、整数函数、反向乘法（`mulRev`、`mulRevTen`、`mulRevToPair`）、代数反向函数（`sqrRev`、`absRev`、`pownRev`、`coshRev`）、三角反向函数（`sinRev`、`cosRev`、`tanRev`）以及 `powRev1` 与 `powRev2`。生成的 `atan2Rev1` 与 `atan2Rev2` 用例是单独的阶段，不计入 ITF1788 总数。各阶段的运算集合互不相交，因此同一行不会被重复计数。"
 
-#: manual/conformance/interval.md:217
+#: manual/conformance/interval.md:218
 msgid "Decorations and fallbacks"
 msgstr "装饰与回退"
 
-#: manual/conformance/interval.md:219
+#: manual/conformance/interval.md:220
 msgid "Empty, Entire, and decorated NaI are separate states. Elementary kernels use directed dyadic certificates. When range reduction cannot be certified, `sin` and `cos` return `[-1,1]` and `tan` returns Entire; that preserves inclusion but does not promise tightness. A passing gate does not cover inputs outside the corpus."
 msgstr "Empty、Entire 和 decorated NaI 是不同状态。初等函数内核使用有向 dyadic 证书。若无法证明 range reduction，`sin` 与 `cos` 返回 `[-1,1]`，`tan` 返回 Entire；这样保证包含性，但不承诺 tightness。通过的闸门不覆盖语料之外的输入。"
 
-#: manual/conformance/interval.md:225
+#: manual/conformance/interval.md:226
 msgid "Exclusions"
 msgstr "排除范围"
 
-#: manual/conformance/interval.md:227
+#: manual/conformance/interval.md:228
 msgid "Reverse interval operations other than `mulRev`, `mulRevToPair`, `sqrRev`, `absRev`, `pownRev`, `coshRev`, `sinRev`, `cosRev`, `tanRev`, `powRev1`, `powRev2`, `atan2Rev1` and `atan2Rev2`, every decoration rule outside the selected phases, arbitrary bound formats, and upstream revisions not fixed by hash remain outside the claim."
 msgstr "`mulRev`、`mulRevToPair`、`sqrRev`、`absRev`、`pownRev`、`coshRev`、`sinRev`、`cosRev`、`tanRev`、`powRev1`、`powRev2`、`atan2Rev1`、`atan2Rev2` 以外的 reverse interval operation、选定 phase 以外的全部 decoration 规则、任意界格式和未以哈希固定的上游 revision 均不在声明内。"
 
-#: manual/conformance/interval.md:241
+#: manual/conformance/interval.md:242
 msgid "See [the interval data guide](../../../testdata/interval/README.md) for provenance, phase counts, strict-mode behavior, and failure triage."
 msgstr "语料来源、phase 计数、strict 模式和失败排查见[区间数据指南](../../../testdata/interval/README.md)。"
 
@@ -4124,7 +4136,7 @@ msgstr "对每个候选，它取该用例和数据集的有效确认性观测，
 #: manual/floating/api/internal.md:506
 #: manual/floating/api/internal/binary_kernel.md:82
 #: manual/floating/api/internal/decimal_kernel.md:91
-#: manual/floating/api/interval.md:2256
+#: manual/floating/api/interval.md:2261
 #: manual/floating/api/interval_checked.md:531
 msgid "Complete public interface"
 msgstr "完整公共接口"
@@ -5317,7 +5329,7 @@ msgstr "`equal` 比较分片、严格标志、过滤器文本和偏差；`to_rep
 #: manual/floating/api/internal.md:508
 #: manual/floating/api/internal/binary_kernel.md:84
 #: manual/floating/api/internal/decimal_kernel.md:93
-#: manual/floating/api/interval.md:2258
+#: manual/floating/api/interval.md:2263
 msgid "This snapshot is the generated `pkg.generated.mbti` of the package. It is the authority when prose and interface disagree."
 msgstr "此快照是该包生成的 `pkg.generated.mbti`。当正文与接口不一致时，以接口为准。"
 
@@ -6886,7 +6898,7 @@ msgstr "`environment` 在每次运行中记录目标、配置文件和数据类�
 #: manual/floating/design/internal.md:139
 #: manual/floating/design/internal/decimal_kernel.md:301
 #: manual/floating/design/interval.md:1110
-#: manual/floating/design/interval_checked.md:138
+#: manual/floating/design/interval_checked.md:144
 msgid "Correctness and invariants"
 msgstr "正确性与不变式"
 
@@ -6940,7 +6952,7 @@ msgstr "**尺度不变性。** 将所有样本乘以常数 $\\lambda > 0$ 会使
 #: manual/floating/design/def.md:306
 #: manual/floating/design/internal.md:200
 #: manual/floating/design/interval.md:1169
-#: manual/floating/design/interval_checked.md:153
+#: manual/floating/design/interval_checked.md:159
 msgid "Alternatives rejected"
 msgstr "被否决的替代方案"
 
@@ -20517,8 +20529,8 @@ msgid "`Interval` implements `DivChecked`, `PowNatChecked` and `PowIntChecked`; 
 msgstr "`Interval` 实现了 `DivChecked`、`PowNatChecked` 和 `PowIntChecked`；它们的方法被提升为该类型的方法。"
 
 #: manual/floating/api/interval.md:2232
-msgid "Only `ctx.precision` is used: the operands are re-rounded to it with `with_precision`, the operation is applied, and the result is re-rounded outward (see [`Interval::with_precision`](#intervalwith_precision)). At the operands' own precision the result is that of the plain operation; at a lower precision it can be wider. They always return `Ok`. `div_checked` follows the division rules above (a divisor containing 0 gives an unbounded result, not an error). `pow_int_checked` uses `pown`. `pow_nat_checked` uses binary powering by repeated interval multiplication, which treats the factors as independent: for an argument containing 0 its result is wider than `pown`. An Empty base gives Empty for every exponent, including 0, as `pown` does."
-msgstr "只使用 `ctx.precision`：操作数先用 `with_precision` 重新舍入到该精度，再应用运算，然后将结果向外重新舍入（参见 [`Interval::with_precision`](#intervalwith_precision)）。在操作数自身的精度下，结果与普通运算相同；在更低的精度下结果可能更宽。它们总是返回 `Ok`。`div_checked` 遵循上述除法规则（除数包含 0 时给出无界结果，而不是错误）。`pow_int_checked` 使用 `pown`。`pow_nat_checked` 通过重复的区间乘法进行二进制求幂，这会把各因子视为相互独立：对于包含 0 的参数，其结果比 `pown` 更宽。与 `pown` 一样，Empty 底数对任何指数（包括 0）都给出 Empty。"
+msgid "Only `ctx.precision` is used: the operands are re-rounded to it with `with_precision`, the operation is applied, and the result is re-rounded outward (see [`Interval::with_precision`](#intervalwith_precision)). At the operands' own precision the result is that of the plain operation; at a lower precision it can be wider. They always return `Ok`. `div_checked` follows the division rules above (a divisor containing 0 gives an unbounded result, not an error). `pow_int_checked` uses `pown`. `pow_nat_checked` uses binary powering by repeated interval multiplication, which treats the factors as independent and rounds each product outward again. Its result is wider than `pown` for an argument containing 0 (an even exponent gives `[-1, 1]` for `[-1, 1]`, where `pown` gives `[0, 1]`) and also for a sign-definite base once the exponent is large enough: at `p = 53` `[1.1, 1.3]` from the exponent 4, at `p = 24` `[3, 3]` and `[-3, -2]` from the exponent 17. It is valid, not tightest, in the sense of IEEE 1788-2015 12.10.2. An Empty base gives Empty for every exponent, including 0, as `pown` does."
+msgstr "只使用 `ctx.precision`：操作数先用 `with_precision` 重新舍入到该精度，再应用运算，然后将结果向外重新舍入（参见 [`Interval::with_precision`](#intervalwith_precision)）。在操作数自身的精度下，结果与普通运算相同；在更低的精度下结果可能更宽。它们总是返回 `Ok`。`div_checked` 遵循上述除法规则（除数包含 0 时给出无界结果，而不是错误）。`pow_int_checked` 使用 `pown`。`pow_nat_checked` 通过重复的区间乘法进行二进制求幂，这会把各因子视为相互独立，并对每个乘积再次向外舍入。对于包含 0 的参数，其结果比 `pown` 更宽（对 `[-1, 1]` 取偶数指数得 `[-1, 1]`，而 `pown` 得 `[0, 1]`）；当指数足够大时，符号确定的底数也会更宽：`p = 53` 时 `[1.1, 1.3]` 自指数 4 起，`p = 24` 时 `[3, 3]` 和 `[-3, -2]` 自指数 17 起。按 IEEE 1788-2015 12.10.2，它是有效的，但不是最紧的。与 `pown` 一样，Empty 底数对任何指数（包括 0）都给出 Empty。"
 
 #: manual/floating/api/interval_checked.md:1
 msgid "interval_checked API"
@@ -26738,74 +26750,74 @@ msgid "Powers go through the arithmetic traits"
 msgstr "幂通过 arithmetic trait 计算"
 
 #: manual/floating/design/interval_checked.md:100
-msgid "`pown` calls `PowIntChecked::pow_int_checked` of Luna-Flow/arithmetic with `ArithmeticContext::new(x.precision())`. `Interval` reads only the precision from the context (rounding direction and exponent bounds have no meaning for an outward-rounded enclosure) and re-rounds the base and the result with `with_precision`, which is sound and adds nothing when they are already representable. The two traits `Interval` implements, `PowIntChecked` and `PowNatChecked`, are implemented differently, and only one of them avoids the *dependency problem* (`IntervalChecked` offers only `pown`; `PowNatChecked` is reached through `Interval::pow_nat_checked`). $X \\cdot X$ treats the two factors as independent, so for $X = [-1, 1]$ it gives $[-1, 1]$, whereas $\\{t^2 : t \\in X\\} = [0, 1]$. `pown` uses `Interval::pown`, which evaluates $t \\mapsto t^n$ on the monotone pieces of one variable $t$ and returns $[0, 1]$. `pow_nat_checked` uses binary powering, $X^{n} = X^{\\lfloor n/2 \\rfloor} \\cdot X^{\\lfloor n/2 \\rfloor} \\cdot X^{n \\bmod 2}$ evaluated with interval products, so it encloses the larger set $\\{t_1 t_2 \\cdots t_n : t_i \\in X\\}$ and returns $[-1, 1]$; both are enclosures of $\\{t^n\\}$, but only `pown` is tight. `pow_nat_checked(0)` of a non-empty interval is $\\{1\\}$, and of an empty interval is empty."
-msgstr "`pown` 以 `ArithmeticContext::new(x.precision())` 调用 Luna-Flow/arithmetic 的 `PowIntChecked::pow_int_checked`。`Interval` 只从上下文中读取精度（舍入方向和指数界对向外舍入的包含区间没有意义），并用 `with_precision` 对底数和结果重新舍入，这是可靠的，并且在它们已可表示时不会增加任何东西。`Interval` 实现的两个 trait `PowIntChecked` 和 `PowNatChecked` 的实现方式不同，只有其中一个避免了*依赖问题*（`IntervalChecked` 只提供 `pown`；`PowNatChecked` 通过 `Interval::pow_nat_checked` 使用）。$X \\cdot X$ 把两个因子视为独立的，因此对 $X = [-1, 1]$ 给出 $[-1, 1]$，而 $\\{t^2 : t \\in X\\} = [0, 1]$。`pown` 使用 `Interval::pown`，它在单个变量 $t$ 的各单调分段上计算 $t \\mapsto t^n$，返回 $[0, 1]$。`pow_nat_checked` 使用二进制求幂 $X^{n} = X^{\\lfloor n/2 \\rfloor} \\cdot X^{\\lfloor n/2 \\rfloor} \\cdot X^{n \\bmod 2}$，以区间乘积求值，因此它包含的是更大的集合 $\\{t_1 t_2 \\cdots t_n : t_i \\in X\\}$，返回 $[-1, 1]$；两者都是 $\\{t^n\\}$ 的包含区间，但只有 `pown` 是紧致的。非空区间的 `pow_nat_checked(0)` 为 $\\{1\\}$，空区间的则为空。"
+msgid "`pown` calls `PowIntChecked::pow_int_checked` of Luna-Flow/arithmetic with `ArithmeticContext::new(x.precision())`. `Interval` reads only the precision from the context (rounding direction and exponent bounds have no meaning for an outward-rounded enclosure) and re-rounds the base and the result with `with_precision`, which is sound and adds nothing when they are already representable. The two traits `Interval` implements, `PowIntChecked` and `PowNatChecked`, are implemented differently, and only one of them avoids the *dependency problem* (`IntervalChecked` offers only `pown`; `PowNatChecked` is reached through `Interval::pow_nat_checked`). $X \\cdot X$ treats the two factors as independent, so for $X = [-1, 1]$ it gives $[-1, 1]$, whereas $\\{t^2 : t \\in X\\} = [0, 1]$. `pown` uses `Interval::pown`, which evaluates $t \\mapsto t^n$ on the monotone pieces of one variable $t$ and returns $[0, 1]$. `pow_nat_checked` uses binary powering, $X^{n} = X^{\\lfloor n/2 \\rfloor} \\cdot X^{\\lfloor n/2 \\rfloor} \\cdot X^{n \\bmod 2}$ evaluated with interval products, so it encloses the larger set $\\{t_1 t_2 \\cdots t_n : t_i \\in X\\}$ and returns $[-1, 1]$; both are enclosures of $\\{t^n\\}$, but only `pown` is tight. The loss is not limited to a base containing 0: each product is rounded outward again, so a sign-definite base is also wider once $n$ is large enough (at $p = 53$ for $[1.1, 1.3]$ from $n = 4$, at $p = 24$ for $[3, 3]$ and $[-3, -2]$ from $n = 17$). An odd power of $[-1, 1]$ equals `pown`. The route is kept on purpose (#894): it is valid, which is what 12.10.2 requires, and `PowNatChecked` takes a `UInt32` exponent, also above $2^{31}-1$, which `pown` (an `Int32`) cannot take. `pow_nat_checked(0)` of a non-empty interval is $\\{1\\}$, and of an empty interval is empty."
+msgstr "`pown` 以 `ArithmeticContext::new(x.precision())` 调用 Luna-Flow/arithmetic 的 `PowIntChecked::pow_int_checked`。`Interval` 只从上下文中读取精度（舍入方向和指数界对向外舍入的包含区间没有意义），并用 `with_precision` 对底数和结果重新舍入，这是可靠的，并且在它们已可表示时不会增加任何东西。`Interval` 实现的两个 trait `PowIntChecked` 和 `PowNatChecked` 的实现方式不同，只有其中一个避免了*依赖问题*（`IntervalChecked` 只提供 `pown`；`PowNatChecked` 通过 `Interval::pow_nat_checked` 使用）。$X \\cdot X$ 把两个因子视为独立的，因此对 $X = [-1, 1]$ 给出 $[-1, 1]$，而 $\\{t^2 : t \\in X\\} = [0, 1]$。`pown` 使用 `Interval::pown`，它在单个变量 $t$ 的各单调分段上计算 $t \\mapsto t^n$，返回 $[0, 1]$。`pow_nat_checked` 使用二进制求幂 $X^{n} = X^{\\lfloor n/2 \\rfloor} \\cdot X^{\\lfloor n/2 \\rfloor} \\cdot X^{n \\bmod 2}$，以区间乘积求值，因此它包含的是更大的集合 $\\{t_1 t_2 \\cdots t_n : t_i \\in X\\}$，返回 $[-1, 1]$；两者都是 $\\{t^n\\}$ 的包含区间，但只有 `pown` 是紧致的。损失并不限于包含 0 的底数：每个乘积都再次向外舍入，因此当 $n$ 足够大时，符号确定的底数也会更宽（$p = 53$ 时 $[1.1, 1.3]$ 自 $n = 4$ 起，$p = 24$ 时 $[3, 3]$ 和 $[-3, -2]$ 自 $n = 17$ 起）。$[-1, 1]$ 的奇数次幂与 `pown` 相等。保留该路径是有意的（#894）：它是有效的，这正是 12.10.2 的要求，并且 `PowNatChecked` 接受 `UInt32` 指数（包括大于 $2^{31}-1$ 的指数），而 `pown`（`Int32`）无法接受。非空区间的 `pow_nat_checked(0)` 为 $\\{1\\}$，空区间的则为空。"
 
-#: manual/floating/design/interval_checked.md:119
+#: manual/floating/design/interval_checked.md:125
 msgid "No decorations and no flags"
 msgstr "无装饰，无标志"
 
-#: manual/floating/design/interval_checked.md:121
+#: manual/floating/design/interval_checked.md:127
 msgid "IEEE 1788 decorations (`com`, `dac`, `def`, `trv`, `ill`) record whether a function was defined and continuous on the input; `interval` provides them in its decorated type `DecoratedInterval`. The wrapper does not carry them, because a decoration is information about a successful evaluation, not a failure, and combining it with the error channel would make every `map` responsible for decoration propagation. The same holds for `IntervalFlags`. Applications that need either use `interval` directly."
 msgstr "IEEE 1788 装饰（`com`、`dac`、`def`、`trv`、`ill`）记录函数在输入上是否有定义且连续；`interval` 在其装饰类型 `DecoratedInterval` 中提供它们。包装器不携带装饰，因为装饰是关于一次成功求值的信息，而非失败；若将其与错误通道结合，每个 `map` 都得负责装饰的传播。`IntervalFlags` 同理。需要二者之一的应用请直接使用 `interval`。"
 
-#: manual/floating/design/interval_checked.md:129
+#: manual/floating/design/interval_checked.md:135
 msgid "Construction precision"
 msgstr "构造精度"
 
-#: manual/floating/design/interval_checked.md:131
+#: manual/floating/design/interval_checked.md:137
 msgid "The constructors use the defaults of `interval` (53 bits for integers and for `Double`, 24 for `Float`, the source precision for `exact`, the larger bound precision for `from_bounds`). All constructors round outward, so the source value is always enclosed: `from_int` and `from_coefficient` convert the integer exactly and then round the singleton outward, which gives a two-point interval when the integer needs more bits than the precision."
 msgstr "构造函数使用 `interval` 的默认值（整数和 `Double` 为 53 位，`Float` 为 24 位，`exact` 为源精度，`from_bounds` 为较大的界精度）。所有构造函数都向外舍入，因此源值总被包络：`from_int` 和 `from_coefficient` 先精确转换整数，再将单点集向外舍入；当整数所需位数超过精度时，这会给出一个两点区间。"
 
-#: manual/floating/design/interval_checked.md:140
+#: manual/floating/design/interval_checked.md:146
 msgid "**Soundness.** If every leaf of an expression is a success enclosing the intended real input, and the expression evaluates to $\\mathrm{Ok}(Y)$, then $Y$ encloses the range of the real formula over the inputs. This is the composition argument above together with the fact that the wrapper applies exactly the `interval` operations on successes."
 msgstr "**可靠性。** 若表达式的每个叶子都是包含了预期实数输入的成功值，且表达式求值为 $\\mathrm{Ok}(Y)$，则 $Y$ 包含实数公式在这些输入上的值域。这由上文的复合论证以及包装器对成功值恰好施加 `interval` 运算这一事实得出。"
 
-#: manual/floating/design/interval_checked.md:145
+#: manual/floating/design/interval_checked.md:151
 msgid "**Error determinism.** If the expression evaluates to $\\mathrm{Err}(e)$, then $e$ is the error of the first originating node in post-order."
 msgstr "**错误确定性。** 若表达式求值为 $\\mathrm{Err}(e)$，则 $e$ 是后序遍历中第一个产生错误的节点的错误。"
 
-#: manual/floating/design/interval_checked.md:147
+#: manual/floating/design/interval_checked.md:153
 msgid "**No hidden recovery.** No method turns an error into a value, and `map` never turns a value into an error ($\\texttt{map} = \\mathbin{>\\!\\!>\\!\\!=} \\circ\\, (\\eta \\circ -)$)."
 msgstr "**无隐式恢复。** 没有任何方法会把错误变为值，`map` 也从不把值变为错误（$\\texttt{map} = \\mathbin{>\\!\\!>\\!\\!=} \\circ\\, (\\eta \\circ -)$）。"
 
-#: manual/floating/design/interval_checked.md:150
+#: manual/floating/design/interval_checked.md:156
 msgid "**Cost.** Each wrapper step adds $O(1)$ work to the interval operation it delegates to."
 msgstr "**代价。** 每个包装步骤在其所委托的区间运算之外增加 $O(1)$ 的工作量。"
 
-#: manual/floating/design/interval_checked.md:155
+#: manual/floating/design/interval_checked.md:161
 msgid "**Empty results as errors.** Breaks set-based semantics and would report an error for $\\ln([-1, 1])$ where a sound enclosure exists."
 msgstr "**将空结果视为错误。** 破坏基于集合的语义，并会在存在可靠包络时对 $\\ln([-1, 1])$ 报告错误。"
 
-#: manual/floating/design/interval_checked.md:157
+#: manual/floating/design/interval_checked.md:163
 msgid "**Carrying decorations in the wrapper.** Would duplicate the decorated API of `interval` with a second propagation rule."
 msgstr "**在包装器中携带装饰。** 会以第二套传播规则重复 `interval` 的装饰 API。"
 
-#: manual/floating/design/interval_checked.md:159
+#: manual/floating/design/interval_checked.md:165
 msgid "**Context variants (`exp_ctx`, …).** Enclosures are outward-rounded at the interval's precision; changing precision is done explicitly with `with_precision`, which always rounds outward (but may widen by one ulp per side)."
 msgstr "**上下文变体（`exp_ctx`、…）。** 包络在区间的精度下向外舍入；改变精度通过 `with_precision` 显式完成，它总是向外舍入（但可能使每侧变宽一个 ulp）。"
 
-#: manual/floating/design/interval_checked.md:163
+#: manual/floating/design/interval_checked.md:169
 msgid "**Accumulating errors.** As for the binary wrapper, there is no combining operation on `ArithmeticError`."
 msgstr "**累积错误。** 与二进制包装器一样，`ArithmeticError` 上没有合并运算。"
 
-#: manual/floating/design/interval_checked.md:168
+#: manual/floating/design/interval_checked.md:174
 msgid "No interval algorithm of its own; every enclosure comes from `interval`."
 msgstr "自身没有任何区间算法；所有包络都来自 `interval`。"
 
-#: manual/floating/design/interval_checked.md:169
+#: manual/floating/design/interval_checked.md:175
 msgid "No decorations, `IntervalFlags`, interval contexts or interchange formats."
 msgstr "不提供装饰、`IntervalFlags`、区间上下文或交换格式。"
 
-#: manual/floating/design/interval_checked.md:170
+#: manual/floating/design/interval_checked.md:176
 msgid "No error recovery or accumulation; only the first error is kept."
 msgstr "不提供错误恢复或累积；只保留第一个错误。"
 
-#: manual/floating/design/interval_checked.md:171
+#: manual/floating/design/interval_checked.md:177
 msgid "No `Eq`, `Show`, or enclosure relations on the wrapper itself; extract the `Interval` with `result()` to test containment or ordering."
 msgstr "包装器本身不提供 `Eq`、`Show` 或包络关系；请用 `result()` 取出 `Interval` 来检测包含关系或顺序。"
 
-#: manual/floating/design/interval_checked.md:173
+#: manual/floating/design/interval_checked.md:179
 msgid "Out-of-domain parts of an argument are ignored, not reported."
 msgstr "参数中超出定义域的部分会被忽略，而不报告。"
 

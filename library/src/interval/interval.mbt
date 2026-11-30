@@ -513,6 +513,17 @@ fn quotient_interval_nonzero_denominator(
 }
 
 ///|
+/// Binary powering by interval products, the route of `pow_nat_checked`.
+///
+/// Keeping this route is a maintainer decision (#894). The factors of each
+/// product are treated as independent, and every product is rounded outward
+/// again, so the result is valid but not tightest: it is wider than `pown` for
+/// a base containing 0 and, from some exponent on, for a sign-definite base.
+/// IEEE 1788-2015 12.10.2 requires valid for pown-class operations ("shall")
+/// and asks for accurate only as "should", so the route conforms.
+///
+/// `pown` takes an `Int32` exponent. `PowNatChecked` takes a `UInt32`, also
+/// above `2^31 - 1`, which `pown` cannot represent.
 fn pow_nat(base : Interval, exponent : UInt32, precision : Int32) -> Interval {
   if base.is_empty() {
     return empty_interval(precision)

@@ -2237,8 +2237,13 @@ precision it can be wider. They
 always return `Ok`. `div_checked` follows the division rules above (a divisor
 containing 0 gives an unbounded result, not an error). `pow_int_checked` uses
 `pown`. `pow_nat_checked` uses binary powering by repeated interval
-multiplication, which treats the factors as independent: for an argument
-containing 0 its result is wider than `pown`. An Empty base gives Empty for
+multiplication, which treats the factors as independent and rounds each product
+outward again. Its result is wider than `pown` for an argument containing 0 (an
+even exponent gives `[-1, 1]` for `[-1, 1]`, where `pown` gives `[0, 1]`) and also
+for a sign-definite base once the exponent is large enough: at `p = 53`
+`[1.1, 1.3]` from the exponent 4, at `p = 24` `[3, 3]` and `[-3, -2]` from the
+exponent 17. It is valid, not tightest, in the sense of IEEE 1788-2015 12.10.2.
+An Empty base gives Empty for
 every exponent, including 0, as `pown` does.
 
 ```moonbit

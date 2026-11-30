@@ -113,7 +113,13 @@ monotone pieces of one variable $t$ and returns $[0, 1]$. `pow_nat_checked` uses
 powering, $X^{n} = X^{\lfloor n/2 \rfloor} \cdot X^{\lfloor n/2 \rfloor}
 \cdot X^{n \bmod 2}$ evaluated with interval products, so it encloses the
 larger set $\{t_1 t_2 \cdots t_n : t_i \in X\}$ and returns $[-1, 1]$; both
-are enclosures of $\{t^n\}$, but only `pown` is tight. `pow_nat_checked(0)` of a
+are enclosures of $\{t^n\}$, but only `pown` is tight. The loss is not limited to a
+base containing 0: each product is rounded outward again, so a sign-definite base is
+also wider once $n$ is large enough (at $p = 53$ for $[1.1, 1.3]$ from $n = 4$, at
+$p = 24$ for $[3, 3]$ and $[-3, -2]$ from $n = 17$). An odd power of $[-1, 1]$ equals
+`pown`. The route is kept on purpose (#894): it is valid, which is what 12.10.2
+requires, and `PowNatChecked` takes a `UInt32` exponent, also above $2^{31}-1$,
+which `pown` (an `Int32`) cannot take. `pow_nat_checked(0)` of a
 non-empty interval is $\{1\}$, and of an empty interval is empty.
 
 ### No decorations and no flags
