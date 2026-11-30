@@ -85,7 +85,7 @@ let i898_deviations : String =
 
 ///|
 // oracle: A
-// source: the held values (columns 9 and 10) written by hand from GDA 1.70, page 56 (the result is rounded counting from the position of the most significant digit of the operands): 1 - 1.1E-999 = 0.9999..., nine digits counting from the units position give the quantum 1E-8 and Down keeps 0.99999999; the second operand 123456789123 rounds to 1.23E+11 (Ceiling), 1.23E+11 - 1E+99 is -9.99999999998E+98 and three digits from the 1E+99 position give the quantum 1E+97, Ceiling (toward +infinity) keeps -9.9E+98; the decNumber values (columns 11 and 12) are the pinned 3.68 DECSUBSET=1 results of testdata/decimal_gda/deviations.tsv
+// source: the held values (columns 9 and 10) written by hand from GDA 1.70, page 56 (the result is rounded counting from the position of the most significant digit of the operands): 1 - 1.1E-999 = 0.9999..., nine digits counting from the units position give the quantum 1E-8 and Down keeps 0.99999999; the first operand 123456789123 rounds up to 1.24E+11 (Ceiling rounds a positive value up), 1.24E+11 - 1E+99 is -9.99...876E+98 (nines down to the 1E+12 place, then 876), and three digits from the 1E+99 position give the quantum 1E+97; Ceiling (toward +infinity) rounds a negative value toward zero and keeps -9.9E+98; the decNumber values (columns 11 and 12) are the pinned 3.68 DECSUBSET=1 results of testdata/decimal_gda/deviations.tsv
 // shares: Decimal::from_string and Decimal::to_sci_string (the printing of a Decimal), GdaFlags accessors, the table runner i754_run of the issue 754 test file
 test "issue 898: rows where the library follows page 56 and decNumber 3.68 differs" {
   let (calls, bad) = i754_run(i898_deviations)
