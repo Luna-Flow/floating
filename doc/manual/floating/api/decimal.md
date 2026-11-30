@@ -651,7 +651,7 @@ does not decide a result within the limit, `try_*_ctx` returns the
 forms return NaN with `not_computed`. With `None`, evaluation stops when
 the working precision exceeds the larger of 8,000,000 bits and 256 times the
 initial working precision. In either mode the evaluation also stops when the
-next working precision would pass the largest `Int32` (2,147,483,647 digits):
+next working precision would pass the largest `Int32` (2,147,483,647 bits):
 `Some(n)` then allows fewer than `n` evaluations, the failure reports the last
 representable working precision, and no precision is attempted twice. The
 default changes no result. This field takes
