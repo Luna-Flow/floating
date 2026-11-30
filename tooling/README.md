@@ -69,15 +69,15 @@ test "parse two decTest rows and execute them" {
 
 | Package | Purpose |
 | --- | --- |
-| [`numeric_expr`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/api/numeric_expr.md) | host-independent numeric expression syntax and evaluation |
-| [`frontend/gda_expr`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/api/frontend/gda_expr.md), [`itl_expr`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/api/frontend/itl_expr.md), [`mpfr_expr`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/api/frontend/mpfr_expr.md), [`testfloat_expr`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/api/frontend/testfloat_expr.md) | parse and execute GDA decTest files, ITF1788 interval rows, MPFR witnesses and Berkeley TestFloat vectors |
-| [`cli`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/api/cli.md), [`cli/dispatch`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/api/cli/dispatch.md) and the four `cli/*_expr_cli` runners | the `floating-conformance` executable and its libraries |
-| [`differential`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/api/differential.md), [`differential/harness`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/api/differential/harness.md) | the seeded random differential campaign and its library |
-| [`bench`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/api/bench.md) and `bench/*` | Maremark benchmark infrastructure, per-package suites and the timing against MPFR and libmpdec |
-| [`semantic`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/api/semantic.md) | exact, representation-independent projection of values for comparing across packages (the oracle of `consistency`) |
-| [`consistency`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/api/consistency.md) | cross-package laws and API audits of the library (white-box tests, no public items) |
+| [`numeric_expr`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating-tools/api/numeric_expr.md) | host-independent numeric expression syntax and evaluation |
+| [`frontend/gda_expr`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating-tools/api/frontend/gda_expr.md), [`itl_expr`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating-tools/api/frontend/itl_expr.md), [`mpfr_expr`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating-tools/api/frontend/mpfr_expr.md), [`testfloat_expr`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating-tools/api/frontend/testfloat_expr.md) | parse and execute GDA decTest files, ITF1788 interval rows, MPFR witnesses and Berkeley TestFloat vectors |
+| [`cli`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating-tools/api/cli.md), [`cli/dispatch`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating-tools/api/cli/dispatch.md) and the four `cli/*_expr_cli` runners | the `floating-conformance` executable and its libraries |
+| [`differential`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating-tools/api/differential.md), [`differential/harness`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating-tools/api/differential/harness.md) | the seeded random differential campaign and its library |
+| [`bench`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating-tools/api/bench.md) and `bench/*` | Maremark benchmark infrastructure, per-package suites and the timing against MPFR and libmpdec |
+| [`semantic`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating-tools/api/semantic.md) | exact, representation-independent projection of values for comparing across packages (the oracle of `consistency`) |
+| [`consistency`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating-tools/api/consistency.md) | cross-package laws and API audits of the library (white-box tests, no public items) |
 | `internal/conformance`, `internal/runner_cli` | summaries, shards, options and JSON shared by the runners |
-| [`doc_examples`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/api/doc_examples.md) | the documentation examples run by `just docs` |
+| [`doc_examples`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating-tools/api/doc_examples.md) | the documentation examples run by `just docs` |
 
 The [package map](https://github.com/Luna-Flow/floating/blob/main/doc/manual/index.md)
 lists every package with its tutorial, API and design page.
@@ -88,7 +88,7 @@ The manual covers both modules and is published at <https://lunaflow.cn/en/float
 in English, Chinese and Japanese; its English source is in
 [`doc/manual`](https://github.com/Luna-Flow/floating/tree/main/doc/manual).
 Start with the [architecture](https://github.com/Luna-Flow/floating/blob/main/doc/manual/architecture.md)
-and [verification](https://github.com/Luna-Flow/floating/blob/main/doc/manual/tools/verification.md)
+and [verification](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating-tools/verification.md)
 pages. Every package of this module has an API reference, a tutorial and a design
 page; `tools/doc_quality.py` checks that they have the sections the standard asks for.
 

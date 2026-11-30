@@ -22,4 +22,4 @@ The pinned official and official0 GDA rows remain fully conformant through the
 compatibility profile. The coefficient kernel uses canonical little-endian
 base-1e9 limbs with inline arithmetic, Karatsuba, Toom-3, NTT, Knuth,
 Burnikel-Ziegler, and Newton dispatch. Its thresholds and rationale are
-documented in `doc/manual/design/decimal.md`.
+documented in `doc/manual/floating/design/decimal.md`.

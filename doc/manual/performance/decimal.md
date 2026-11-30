@@ -53,4 +53,4 @@ are comparable only under the conditions on the
 Optimized decimal routes must pass coefficient differential tests and the
 pinned IEEE decimal and GDA conformance gates before they are accepted, as the
 [semantic gate](index.md#semantic-gate) of the chapter requires. See
-[Conformance](../conformance/decimal.md) and [Design](../design/decimal.md).
+[Conformance](../conformance/decimal.md) and [Design](../floating/design/decimal.md).

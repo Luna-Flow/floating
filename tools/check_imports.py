@@ -2,7 +2,7 @@
 """Check the package import rules that no compiler error enforces.
 
 The IEEE 754 package `decimal` and the GDA package `decimal_gda` must stay
-independent of each other (doc/manual/design/decimal_gda.md, section "A GDA
+independent of each other (doc/manual/floating/design/decimal_gda.md, section "A GDA
 package independent of `decimal`"), and the status-free coefficient kernel
 `internal/decimal_kernel` that both build on must not know either of them;
 the binary coefficient kernel `internal/binary_kernel` imports nothing of this module.

@@ -28,7 +28,7 @@ the `Floating` trait and re-exported `arithmetic` types). `numeric_expr` and
 `consistency`, `doc_examples` and `bench/*` are repository infrastructure, not
 application dependencies. The [manual overview](./index.md) lists every
 package; the pages of the tools packages are under
-[the tools section](./tools/index.md).
+[the `floating-tools` directory](./floating-tools/index.md).
 
 ## Install and import
 
@@ -205,9 +205,9 @@ erases semantics the standards make observable.
   exponent, signed zero, NaN and enclosures with their derivations.
 - [Architecture](./architecture.md) explains the package layers and the
   certified elementary functions.
-- [Verification](./tools/verification.md) lists the gates and
+- [Verification](./floating-tools/verification.md) lists the gates and
   [Conformance](./conformance/index.md) states the exact scope of each claim.
 - Each package has a tutorial, an API reference and a design page; start with
-  the [`binary` tutorial](./tutorial/binary.md), the
-  [`decimal` tutorial](./tutorial/decimal.md) or the
-  [`interval` tutorial](./tutorial/interval.md).
+  the [`binary` tutorial](./floating/tutorial/binary.md), the
+  [`decimal` tutorial](./floating/tutorial/decimal.md) or the
+  [`interval` tutorial](./floating/tutorial/interval.md).

@@ -2,7 +2,7 @@
 
 The repository separates fast development checks from finite, reproducible
 conformance claims. Passing a corpus proves only the declared formats,
-operations, rounding modes, targets and fixture revisions. This page states what the library claims and how far those claims are checked: the published claims, the conformance checklist, the choices that the standards leave to the implementation and the known gaps. How the repository verifies itself (the gates, CI, incremental verification, triage and the release gate) is described in the [verification guide of the tools section](../tools/verification.md).
+operations, rounding modes, targets and fixture revisions. This page states what the library claims and how far those claims are checked: the published claims, the conformance checklist, the choices that the standards leave to the implementation and the known gaps. How the repository verifies itself (the gates, CI, incremental verification, triage and the release gate) is described in the [verification guide of the `floating-tools` module](../floating-tools/verification.md).
 
 ## Published claims
 

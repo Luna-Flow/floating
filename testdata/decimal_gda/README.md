@@ -248,8 +248,8 @@ through the mare_mark harness in `tooling/src/differential`. The oracle is an
 implementation of the General Decimal Arithmetic specification, not the
 specification: a disagreement is triaged against the GDA text
 (<https://speleotrove.com/decimal/>) before it is called a bug. The
-[tutorial](../../doc/manual/tools/tutorial/differential.md) shows the commands and
-[verification](../../doc/manual/tools/verification.md) lists the counts.
+[tutorial](../../doc/manual/floating-tools/tutorial/differential.md) shows the commands and
+[verification](../../doc/manual/floating-tools/verification.md) lists the counts.
 
 ```sh
 just random-diff run --family decimal_gda-add --family decimal_gda-power --count 1000000

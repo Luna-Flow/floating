@@ -50,8 +50,8 @@ class MainTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, root)
         (root / "library").mkdir()
         (root / "library/moon.mod").write_text('version = "0.12.0"\n')
-        (root / "doc/manual/tutorial").mkdir(parents=True)
-        (root / "doc/manual/tutorial/a.md").write_text(page)
+        (root / "doc/manual/floating/tutorial").mkdir(parents=True)
+        (root / "doc/manual/floating/tutorial/a.md").write_text(page)
         return root
 
     def test_clean_tree(self) -> None:

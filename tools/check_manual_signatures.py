@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the `pub` lines of the `mbti` blocks of the API pages with the generated interfaces.
 
-Every fenced `mbti` block of `doc/manual/api/**` and `doc/manual/tools/api/**` shows lines of the package's
+Every fenced `mbti` block of `doc/manual/floating/api/**` and `doc/manual/floating-tools/api/**` shows lines of the package's
 `pkg.generated.mbti`. The package of a page follows from its path:
 `api/<name>.md` and `api/<group>/<name>.md` name the folder `<name>` or
 `<group>/<name>` under `library/src` or `tooling/src`. A `pub` line of a block is
@@ -27,8 +27,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-APIS = (Path("doc/manual/api"), Path("doc/manual/tools/api"))
-ROOTS = (Path("library/src"), Path("tooling/src"))
+# The manual directory of a module is named like the module without the organisation;
+# its package pages are named relative to the source root of the module.
+MODULES = (
+    ("floating", Path("library/src")),
+    ("floating-tools", Path("tooling/src")),
+)
+APIS = tuple(Path("doc/manual") / manual / "api" for manual, _ in MODULES)
+ROOTS = tuple(source for _, source in MODULES)
 
 PUB = re.compile(
     r"^(?:pub(?:\([a-z]+\))?\s+)?(fn|let|struct|enum|trait|suberror|type|typealias|impl|const)\b"
@@ -172,7 +178,7 @@ def apply_fixes(text: str, differences: list[Difference]) -> str:
 
 
 def interface_path(page: Path, root: Path) -> Path | None:
-    # A library page sits in `api/` and a tools page in `tools/api/`: each is looked up
+    # A library page sits in `floating/api/` and a tools page in `floating-tools/api/`: each is looked up
     # only in the source root of its own module.
     for api, base in zip(APIS, ROOTS):
         if not page.is_relative_to(root / api):

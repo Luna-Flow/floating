@@ -1,6 +1,6 @@
 ///|
 // rSqrt, compound and powr (IEEE 754-2019 9.2, Table 9.1): the design note
-// of issue #236 and `doc/manual/design/decimal.md`.
+// of issue #236 and `doc/manual/floating/design/decimal.md`.
 
 ///|
 /// The widest context the decimal math functions accept: used to convert a

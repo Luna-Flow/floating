@@ -6,7 +6,7 @@ The current version is **`0.12.0`**, the version in `library/moon.mod` and `tool
 
 ## Chapters and guides
 
-Every package has one page per chapter, named after its package path:
+Every package has one page per chapter, named after its package path below the source root of its module and kept in the directory of that module (see Module directories):
 
 1. **API reference (`api/<package>.md`)**, titled `# <package> API`, starts
    with `## Purpose` and `## Importing` (the `moon.pkg` import and the aliases
@@ -35,20 +35,20 @@ The four numerical cores, `binary`, `decimal`, `decimal_gda` and
    measurements and target-specific dispatch evidence without making API
    promises. The page `performance/external.md` is the evidence page of the
    package `bench/external` (the baseline against MPFR and libmpdec) and sits in
-   this chapter, not under `tools/`.
+   this chapter, not under `floating-tools/`.
 
 The guides are fixed by `tools/doc_quality.py`: `index.md` (overview and
 package map), `getting_started.md` (package choice and first steps),
 `numeric_semantics.md` (shared numerical vocabulary), `architecture.md`
-(layers and responsibilities), `conformance/index.md` (published claims, implementation-defined choices, known gaps and the conformance checklist), `tools/verification.md` (how the repository verifies itself: the gates, CI, incremental verification, triage and the release gate), `performance/index.md` (the method of the measurements and the limits of their claims),
-this page, and `tools/index.md` for the tools section. Do not add or rename guides
+(layers and responsibilities), `conformance/index.md` (published claims, implementation-defined choices, known gaps and the conformance checklist), `floating-tools/verification.md` (how the repository verifies itself: the gates, CI, incremental verification, triage and the release gate), `performance/index.md` (the method of the measurements and the limits of their claims),
+this page, and `floating/index.md` and `floating-tools/index.md` for the two modules. Do not add or rename guides
 without updating that list.
 
 An `index.md` inside a chapter directory is a guide of that chapter, not a package page: it states what the chapter as a whole claims or covers, it is listed in `tools/doc_quality.py` with the guides, and the checks that match a page to a package skip it. `conformance/index.md` and `performance/index.md` are such pages.
 
-## The tools section
+## Module directories
 
-The pages of the packages of `Luna-Flow/floating-tools` (`tooling/src`) live in the `tools/` section, not in the library chapters. A page of the section is named like its package, and the three chapters of a tools package live under `tools/`: `tools/api/<package>.md`, `tools/tutorial/<package>.md` and `tools/design/<package>.md`. `tools/index.md` introduces the section and is a guide that `tools/doc_quality.py` lists. The chapters `api/`, `tutorial/` and `design/` hold only the packages of `library/src`.
+A repository with several modules gives each module a directory under `doc/manual` named like the module without the organisation; the chapters `api/`, `tutorial/` and `design/` of the directory hold only the packages of the module, and its `index.md` is titled with the module name. A package page is named relative to the source root of its module. This repository has two modules: `floating/` for `Luna-Flow/floating` (`library/src`) and `floating-tools/` for `Luna-Flow/floating-tools` (`tooling/src`). `floating/index.md` and `floating-tools/index.md` introduce the modules and are guides that `tools/doc_quality.py` lists. `conformance/` and `performance/` stay at the root of the manual: they record evidence about the library (the claims it makes and the measurements of it), produced with the help of the tools module, and are not part of the three chapters of one module.
 
 `library/README.md` positions the current release and points into the manual.
 `library/CHANGELOG.md` owns release history and migration notes.
@@ -56,10 +56,11 @@ The pages of the packages of `Luna-Flow/floating-tools` (`tooling/src`) live in 
 ## Package pages
 
 - Mirror every `moon.pkg`: the package in `library/src/<path>/moon.pkg` is
-  documented in `api/<path>.md`, `tutorial/<path>.md` and `design/<path>.md`;
-  the package in `tooling/src/<path>/moon.pkg` is documented in the same three
-  chapters below `tools/`, as `tools/api/<path>.md`, `tools/tutorial/<path>.md`
-  and `tools/design/<path>.md`. Files do not create packages; `moon.pkg`
+  documented in `floating/api/<path>.md`, `floating/tutorial/<path>.md` and
+  `floating/design/<path>.md`; the package in `tooling/src/<path>/moon.pkg` is
+  documented in the same three chapters of its own module, as
+  `floating-tools/api/<path>.md`, `floating-tools/tutorial/<path>.md` and
+  `floating-tools/design/<path>.md`. Files do not create packages; `moon.pkg`
   boundaries do.
 - Give every package all three pages. Packages without an application API
   (frontends, CLIs, `internal/*`, `bench/*`, `consistency`, `doc_examples`)

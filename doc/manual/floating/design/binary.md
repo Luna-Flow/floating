@@ -2151,7 +2151,7 @@ The longer proofs (the far-operand addition rule, `nextUp`, the remainder
 reduction, the Ziv acceptance test and the NTT bound) are collected in the
 attachment.
 
-[Rounding and exactness proofs for the binary package](../../attachments/design_binary_rounding_proofs.typ)
+[Rounding and exactness proofs for the binary package](../../../attachments/design_binary_rounding_proofs.typ)
 
 ## Alternatives rejected
 
@@ -2197,4 +2197,4 @@ attachment.
 - expose limb layout, thresholds or transform parameters: they may change
   without notice as long as every result, flag and encoding stays the same;
 - claim conformance beyond the finite corpus recorded in
-  [conformance](../conformance/binary.md).
+  [conformance](../../conformance/binary.md).

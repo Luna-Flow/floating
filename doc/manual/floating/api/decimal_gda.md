@@ -570,7 +570,7 @@ extensions that the library keeps, and the official decTest files use both.
   - Appendix A does not name `reduce`, `rescale`, `scaleb`, `shift`, `rotate`, `remainder`,
     `remainder_near`, the two round-to-integral operations or `next_toward`; the rules apply to
     them as to every operation. decNumber 3.68 gives other results for some of them
-    ([conformance](../conformance/decimal_gda.md#subset-arithmetic-and-operations-appendix-a-does-not-name)).
+    ([conformance](../../conformance/decimal_gda.md#subset-arithmetic-and-operations-appendix-a-does-not-name)).
 
 > [!NOTE]
 > `exp`, `ln`, `log10`, `power` with a non-integer exponent other than 0.5 and `power` with an integer
@@ -1199,7 +1199,7 @@ NaN with `InvalidOperation`.
 GDA 1.70 allows an inexact result of `exp`, `ln` and `log10` to be up to one unit in the last
 place from the correctly rounded one (GDA 1.70, page 30 (exp); page 31 (ln, log10)). The library
 returns the correctly rounded result, in a subset context as in the extended arithmetic (see the
-[conformance page](../conformance/decimal_gda.md#deviations-of-the-corpus)).
+[conformance page](../../conformance/decimal_gda.md#deviations-of-the-corpus)).
 
 ### `power`
 

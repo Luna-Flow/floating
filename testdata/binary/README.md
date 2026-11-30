@@ -143,7 +143,7 @@ optional stress corpus and is not committed. The declared command executed
 shards, and aggregates; it does not implement or alter floating-point
 arithmetic.
 
-See the [design](../../doc/manual/design/binary.md) and
+See the [design](../../doc/manual/floating/design/binary.md) and
 [conformance](../../doc/manual/conformance/binary.md) pages for standards,
 algorithms, results, and explicit non-claims.
 
@@ -155,9 +155,9 @@ rounding directions, bounded and unbounded exponent ranges, and inputs built to
 sit on the edges of rounding, against GNU MPFR 4.2.2. It is driven by
 `tools/random_differential.py` (`just random-diff`) and recorded through the
 mare_mark harness in `tooling/src/differential`; see the
-[tutorial](../../doc/manual/tools/tutorial/differential.md) and
-[design](../../doc/manual/tools/design/differential.md) pages and
-[verification](../../doc/manual/tools/verification.md) for the counts.
+[tutorial](../../doc/manual/floating-tools/tutorial/differential.md) and
+[design](../../doc/manual/floating-tools/design/differential.md) pages and
+[verification](../../doc/manual/floating-tools/verification.md) for the counts.
 
 ```sh
 just random-diff smoke

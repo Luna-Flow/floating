@@ -64,15 +64,15 @@ and `enclosure` is a set of reals guaranteed to contain $1/3$.
 
 | Package | Purpose | Result model |
 | --- | --- | --- |
-| [`binary`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/api/binary.md) | arbitrary-precision binary floating point, IEEE 754 binary operations, binary16/32/64/128 interchange | value, or `(value, BinaryFlags)` under a `BinaryContext` |
-| [`decimal`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/api/decimal.md) | IEEE 754 decimal arithmetic, decimal32/64/128 DPD and BID interchange | value, or `(value, DecimalFlags)` under a `DecimalContext` |
-| [`decimal_gda`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/api/decimal_gda.md) | General Decimal Arithmetic with sticky status and traps | `GdaOutcome` with the defined result and the next context |
-| [`interval`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/api/interval.md) | outward-rounded bare and decorated intervals (IEEE 1788) | interval, or `(interval, IntervalFlags)` under an `IntervalContext` |
-| [`binary_checked`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/api/binary_checked.md) | binary pipeline that stops at the first error | `Result[Binary, ArithmeticError]` in a wrapper |
-| [`decimal_checked`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/api/decimal_checked.md) | IEEE decimal pipeline that accumulates flags | value with latest and accumulated flags |
-| [`decimal_gda_checked`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/api/decimal_gda_checked.md) | GDA pipeline that stops at a trap | one threaded `GdaOutcome` |
-| [`interval_checked`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/api/interval_checked.md) | interval pipeline that stops at the first error | `Result[Interval, ArithmeticError]` in a wrapper |
-| [`def`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/api/def.md) | shared vocabulary: `Sign`, `PartialOrder`, the `Floating` trait | — |
+| [`binary`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating/api/binary.md) | arbitrary-precision binary floating point, IEEE 754 binary operations, binary16/32/64/128 interchange | value, or `(value, BinaryFlags)` under a `BinaryContext` |
+| [`decimal`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating/api/decimal.md) | IEEE 754 decimal arithmetic, decimal32/64/128 DPD and BID interchange | value, or `(value, DecimalFlags)` under a `DecimalContext` |
+| [`decimal_gda`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating/api/decimal_gda.md) | General Decimal Arithmetic with sticky status and traps | `GdaOutcome` with the defined result and the next context |
+| [`interval`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating/api/interval.md) | outward-rounded bare and decorated intervals (IEEE 1788) | interval, or `(interval, IntervalFlags)` under an `IntervalContext` |
+| [`binary_checked`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating/api/binary_checked.md) | binary pipeline that stops at the first error | `Result[Binary, ArithmeticError]` in a wrapper |
+| [`decimal_checked`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating/api/decimal_checked.md) | IEEE decimal pipeline that accumulates flags | value with latest and accumulated flags |
+| [`decimal_gda_checked`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating/api/decimal_gda_checked.md) | GDA pipeline that stops at a trap | one threaded `GdaOutcome` |
+| [`interval_checked`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating/api/interval_checked.md) | interval pipeline that stops at the first error | `Result[Interval, ArithmeticError]` in a wrapper |
+| [`def`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating/api/def.md) | shared vocabulary: `Sign`, `PartialOrder`, the `Floating` trait | — |
 
 Expression, corpus-frontend, CLI, benchmark and differential-testing packages
 are not part of this module: they live in the separate module

@@ -1,6 +1,6 @@
 -- libmpdec-random-v1 libmpdec=4.0.0 seed=20261118 families=add,subtract,multiply,divide,squareroot,fma,apply,tosci,toeng,exp,ln,log10,power,expwide,lnwide,log10wide,powerwide cases-per-family=50
 -- Expected results and conditions: Python decimal (libmpdec). The oracle
--- is not the specification; see doc/manual/tools/verification.md.
+-- is not the specification; see doc/manual/floating-tools/verification.md.
 version: 2.62
 extended: 1
 precision: 300

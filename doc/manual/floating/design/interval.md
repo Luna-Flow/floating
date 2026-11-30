@@ -21,7 +21,7 @@ that the error bound is part of the value. Three requirements follow:
    rounding-direction switching).
 3. **Standard vocabulary.** Sets, relations and decorations follow IEEE
    1788-2015[^ieee1788], so results can be checked against its test corpus
-   (see [conformance](../conformance/interval.md)).
+   (see [conformance](../../conformance/interval.md)).
 
 [^ieee1788]: IEEE Std 1788-2015, *IEEE Standard for Interval Arithmetic*.
     The package follows its set-based flavor.
@@ -83,7 +83,7 @@ $$
 
 $\square$ The full argument, with the lemmas below, is in the attachment:
 
-[Inclusion proofs for interval](../../attachments/design_interval_inclusion.typ)
+[Inclusion proofs for interval](../../../attachments/design_interval_inclusion.typ)
 
 ### Outward rounding
 
@@ -683,7 +683,7 @@ piece (`trig_reverse_reference_wbtest.mbt`), with no index arithmetic in common 
 implementation, over 4,200 random cases at precisions 24 and 53 that include priors with a bound next
 to a piece bound. Six distinct corpus cases (twelve with the decorated copies) have an
 expected value that is one or two ulps wider than the hull; they are listed on the
-[conformance page](../conformance/interval.md).
+[conformance page](../../conformance/interval.md).
 
 #### Reverse power with an interval exponent
 
@@ -1157,7 +1157,7 @@ trigonometric functions.
 
 Package tests check directed bounds, the far-addend and
 exponent-range cases, decorations and relations; the pinned ITF1788 corpus
-runs 6,632 cases in strict mode (see [conformance](../conformance/interval.md)).
+runs 6,632 cases in strict mode (see [conformance](../../conformance/interval.md)).
 
 ### Known limitations
 

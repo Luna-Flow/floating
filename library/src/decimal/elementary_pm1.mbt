@@ -1,6 +1,6 @@
 ///|
 // exp2m1, exp10m1, log2p1 and log10p1 (IEEE 754-2019 9.2, Table 9.1): the
-// design note of issue #236 and `doc/manual/design/decimal.md`.
+// design note of issue #236 and `doc/manual/floating/design/decimal.md`.
 
 ///|
 #derive(Eq)

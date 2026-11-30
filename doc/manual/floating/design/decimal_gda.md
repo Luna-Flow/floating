@@ -18,7 +18,7 @@ goal is to model all of that exactly and observably, so that
   (result, raised conditions, next context, trap decision), with no hidden
   state;
 - results are bit-for-bit those of the specification, checked against the
-  pinned official test suite (see [conformance](../conformance/decimal_gda.md));
+  pinned official test suite (see [conformance](../../conformance/decimal_gda.md));
 - the package is independent of the IEEE 754 package `decimal`, so changes to
   one contract cannot leak into the other.
 
@@ -253,7 +253,7 @@ whenever a removed digit was nonzero ($r > 0$).
 The full proofs of this bound and of the other rounding facts on this page are
 in the attachment:
 
-[Rounding proofs for decimal_gda](../../attachments/design_decimal_gda_rounding.typ)
+[Rounding proofs for decimal_gda](../../../attachments/design_decimal_gda_rounding.typ)
 
 ### Subnormal results and $E_{\mathrm{tiny}}$
 
@@ -445,7 +445,7 @@ further facts:
   thread without changing its result or its flags.
 - A test runner can snapshot a context and run the same operation under it many
   times. The `.decTest` runner in
-  [`frontend/gda_expr`](../tools/api/frontend/gda_expr.md) does exactly that.
+  [`frontend/gda_expr`](../../floating-tools/api/frontend/gda_expr.md) does exactly that.
 - MoonBit has no thread-local storage, so (b) would mean process-global state,
   which Luna-Flow excludes.
 
@@ -653,7 +653,7 @@ source: `gda_add_plain`):
 
 Every other case returns `None` and takes the general route, which remains the
 definition. A test compares both routes for `add` and `subtract`
-([conformance](../conformance/decimal_gda.md)).
+([conformance](../../conformance/decimal_gda.md)).
 
 `multiply` and `divide` take the same kind of shortcut as the plain sums, under
 the same predicates: an extended context without clamping, finite nonzero
@@ -683,7 +683,7 @@ inexact quotient do not depend on the number of guard digits beyond $p + 2$,
 because rounding sees the discarded part only through its position relative to
 the midpoints, and `ZeroFiveUp` preserves that. The plain path therefore uses
 the shorter scale. A test compares both routes for `multiply` and `divide`
-([conformance](../conformance/decimal_gda.md)).
+([conformance](../../conformance/decimal_gda.md)).
 
 ### Division
 
@@ -807,7 +807,7 @@ The path also requires:
 The result has exactly $p$ digits at the exponent $f$; `Inexact` and `Rounded`
 are raised. A white-box test compares it with the route above at the public
 level (value, every condition, the flags of the context), on random operands,
-squares and near squares ([conformance](../conformance/decimal_gda.md)).
+squares and near squares ([conformance](../../conformance/decimal_gda.md)).
 
 ### Integer powers
 
@@ -1083,7 +1083,7 @@ states the limit and the operands it applies to.
 In subset arithmetic `ln` returns the correctly rounded result, as in the
 extended arithmetic. The legacy subset test row `ln116` encodes a result one
 unit in the last place larger in magnitude and is a recorded deviation of the corpus (see
-[conformance](../conformance/decimal_gda.md)).
+[conformance](../../conformance/decimal_gda.md)).
 
 [^ziv]: A. Ziv, "Fast evaluation of elementary mathematical functions with
     correctly rounded last bit", *ACM TOMS* 17(3), 1991. On ball arithmetic see
@@ -1111,7 +1111,7 @@ division by limb count, with thresholds per target:
 
 The thresholds are measured performance policy, not semantics: every kernel
 returns the exact product or quotient, so the choice cannot change a result or
-a flag. See [performance](../performance/decimal_gda.md) for the measurements.
+a flag. See [performance](../../performance/decimal_gda.md) for the measurements.
 
 ## Correctness and invariants
 
@@ -1136,7 +1136,7 @@ a flag. See [performance](../performance/decimal_gda.md) for the measurements.
   fixed total order; `Trapped` carries the same value as `Completed` would.
 - **Proof before return.** A finite inexact result of `exp`, `ln`, `log10` or
   non-integer `power` is returned only together with a proof (Lemma 3 or 4 of the
-  [rounding proofs](../../attachments/design_decimal_gda_rounding.typ)) that it
+  [rounding proofs](../../../attachments/design_decimal_gda_rounding.typ)) that it
   is the correctly rounded result; a failure to prove it yields NaN and
   `InvalidOperation`.
 - **Total order.** `compare_total` is a total order on triples (sign, then
@@ -1144,7 +1144,7 @@ a flag. See [performance](../performance/decimal_gda.md) for the measurements.
   a total preorder in which NaNs form one class above all other values.
 - **Checked results.** The pinned `official` test suite and the legacy `official0`
   suite pass all their legal executable rows
-  ([conformance](../conformance/decimal_gda.md)). These are
+  ([conformance](../../conformance/decimal_gda.md)). These are
   finite sets of rows: no pinned row covers the tie in division in the
   half-way algorithms ([Division](#division)) or a to-integral operand longer
   than the precision.
@@ -1172,7 +1172,7 @@ a flag. See [performance](../performance/decimal_gda.md) for the measurements.
   trigonometric, hyperbolic or other functions outside the specification, and
   no IEEE 754 operations.
 - It does not parse `.decTest` files, run test suites or read files; that is
-  [`frontend/gda_expr`](../tools/api/frontend/gda_expr.md) and the repository tools.
+  [`frontend/gda_expr`](../../floating-tools/api/frontend/gda_expr.md) and the repository tools.
 - It provides DPD interchange and no BID interchange.
 - It gives no correct rounding for integer powers beyond the GDA
   requirement.

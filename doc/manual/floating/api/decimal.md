@@ -14,7 +14,7 @@ BID, and evaluates elementary functions with certified rounding.
 
 Use the [decimal tutorial](../tutorial/decimal.md) for common tasks. The
 [decimal design](../design/decimal.md) explains the arithmetic model, encodings,
-rounding and certification; [decimal conformance](../conformance/decimal.md)
+rounding and certification; [decimal conformance](../../conformance/decimal.md)
 records the finite evidence for the IEEE claim. The separate
 [`decimal_gda`](decimal_gda.md) package provides General Decimal Arithmetic
 status that accumulates across operations and trap handling.

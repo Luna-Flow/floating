@@ -68,72 +68,71 @@ verified, and how) and a performance page (measurements and their method).
 
 | Part | Tutorial | API | Design | Evidence |
 | --- | --- | --- | --- | --- |
-| `binary`: binary floating point, IEEE 754 binary operations, binary16/32/64/128 interchange | [tutorial](tutorial/binary.md) | [API](api/binary.md) | [design](design/binary.md) | [conformance](conformance/binary.md), [performance](performance/binary.md) |
-| `decimal`: IEEE 754 decimal with per-operation flags and DPD/BID interchange | [tutorial](tutorial/decimal.md) | [API](api/decimal.md) | [design](design/decimal.md) | [conformance](conformance/decimal.md), [performance](performance/decimal.md) |
-| `decimal_gda`: General Decimal Arithmetic with sticky status and traps | [tutorial](tutorial/decimal_gda.md) | [API](api/decimal_gda.md) | [design](design/decimal_gda.md) | [conformance](conformance/decimal_gda.md), [performance](performance/decimal_gda.md) |
-| `interval`: outward-rounded bare and decorated intervals (IEEE 1788) | [tutorial](tutorial/interval.md) | [API](api/interval.md) | [design](design/interval.md) | [conformance](conformance/interval.md), [performance](performance/interval.md) |
+| `binary`: binary floating point, IEEE 754 binary operations, binary16/32/64/128 interchange | [tutorial](floating/tutorial/binary.md) | [API](floating/api/binary.md) | [design](floating/design/binary.md) | [conformance](conformance/binary.md), [performance](performance/binary.md) |
+| `decimal`: IEEE 754 decimal with per-operation flags and DPD/BID interchange | [tutorial](floating/tutorial/decimal.md) | [API](floating/api/decimal.md) | [design](floating/design/decimal.md) | [conformance](conformance/decimal.md), [performance](performance/decimal.md) |
+| `decimal_gda`: General Decimal Arithmetic with sticky status and traps | [tutorial](floating/tutorial/decimal_gda.md) | [API](floating/api/decimal_gda.md) | [design](floating/design/decimal_gda.md) | [conformance](conformance/decimal_gda.md), [performance](performance/decimal_gda.md) |
+| `interval`: outward-rounded bare and decorated intervals (IEEE 1788) | [tutorial](floating/tutorial/interval.md) | [API](floating/api/interval.md) | [design](floating/design/interval.md) | [conformance](conformance/interval.md), [performance](performance/interval.md) |
 
 ### Composition and shared vocabulary
 
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |
-| `def`: `Sign`, `PartialOrder`, the `Floating` trait, re-exported `arithmetic` types | [tutorial](tutorial/def.md) | [API](api/def.md) | [design](design/def.md) |
-| `binary_checked`: binary pipelines that stop at the first error | [tutorial](tutorial/binary_checked.md) | [API](api/binary_checked.md) | [design](design/binary_checked.md) |
-| `decimal_checked`: IEEE decimal pipelines that accumulate flags | [tutorial](tutorial/decimal_checked.md) | [API](api/decimal_checked.md) | [design](design/decimal_checked.md) |
-| `decimal_gda_checked`: GDA pipelines that thread status and stop at traps | [tutorial](tutorial/decimal_gda_checked.md) | [API](api/decimal_gda_checked.md) | [design](design/decimal_gda_checked.md) |
-| `interval_checked`: interval pipelines that stop at the first error | [tutorial](tutorial/interval_checked.md) | [API](api/interval_checked.md) | [design](design/interval_checked.md) |
+| `def`: `Sign`, `PartialOrder`, the `Floating` trait, re-exported `arithmetic` types | [tutorial](floating/tutorial/def.md) | [API](floating/api/def.md) | [design](floating/design/def.md) |
+| `binary_checked`: binary pipelines that stop at the first error | [tutorial](floating/tutorial/binary_checked.md) | [API](floating/api/binary_checked.md) | [design](floating/design/binary_checked.md) |
+| `decimal_checked`: IEEE decimal pipelines that accumulate flags | [tutorial](floating/tutorial/decimal_checked.md) | [API](floating/api/decimal_checked.md) | [design](floating/design/decimal_checked.md) |
+| `decimal_gda_checked`: GDA pipelines that thread status and stop at traps | [tutorial](floating/tutorial/decimal_gda_checked.md) | [API](floating/api/decimal_gda_checked.md) | [design](floating/design/decimal_gda_checked.md) |
+| `interval_checked`: interval pipelines that stop at the first error | [tutorial](floating/tutorial/interval_checked.md) | [API](floating/api/interval_checked.md) | [design](floating/design/interval_checked.md) |
 
 ### Library infrastructure
 
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |
-| `internal`: big-integer, parsing, normalization and rounding helpers, dyadic enclosures | [tutorial](tutorial/internal.md) | [API](api/internal.md) | [design](design/internal.md) |
-| `internal/decimal_kernel`: exact integer arithmetic on decimal coefficients, shared by `decimal` and `decimal_gda` | [tutorial](tutorial/internal/decimal_kernel.md) | [API](api/internal/decimal_kernel.md) | [design](design/internal/decimal_kernel.md) |
-| `internal/binary_kernel`: exact integer arithmetic on the coefficients of `binary` | [tutorial](tutorial/internal/binary_kernel.md) | [API](api/internal/binary_kernel.md) | [design](design/internal/binary_kernel.md) |
+| `internal`: big-integer, parsing, normalization and rounding helpers, dyadic enclosures | [tutorial](floating/tutorial/internal.md) | [API](floating/api/internal.md) | [design](floating/design/internal.md) |
+| `internal/decimal_kernel`: exact integer arithmetic on decimal coefficients, shared by `decimal` and `decimal_gda` | [tutorial](floating/tutorial/internal/decimal_kernel.md) | [API](floating/api/internal/decimal_kernel.md) | [design](floating/design/internal/decimal_kernel.md) |
+| `internal/binary_kernel`: exact integer arithmetic on the coefficients of `binary` | [tutorial](floating/tutorial/internal/binary_kernel.md) | [API](floating/api/internal/binary_kernel.md) | [design](floating/design/internal/binary_kernel.md) |
 
 ### Tools module: expressions and corpus frontends
 
-The pages of the packages below live under [`tools/`](tools/index.md): the
-chapters `api/`, `tutorial/` and `design/` of the manual hold only the
-packages of the library.
+The pages of the packages below live under [`floating-tools/`](floating-tools/index.md), which holds only the
+packages of the tools module; the pages of the library packages live under [`floating/`](floating/index.md).
 
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |
-| `numeric_expr`: host-independent numeric expression syntax and evaluation | [tutorial](tools/tutorial/numeric_expr.md) | [API](tools/api/numeric_expr.md) | [design](tools/design/numeric_expr.md) |
-| `frontend/gda_expr`: parse and execute GDA `.decTest` files | [tutorial](tools/tutorial/frontend/gda_expr.md) | [API](tools/api/frontend/gda_expr.md) | [design](tools/design/frontend/gda_expr.md) |
-| `frontend/itl_expr`: parse and execute ITF1788 interval test rows | [tutorial](tools/tutorial/frontend/itl_expr.md) | [API](tools/api/frontend/itl_expr.md) | [design](tools/design/frontend/itl_expr.md) |
-| `frontend/mpfr_expr`: parse and execute pinned MPFR witnesses | [tutorial](tools/tutorial/frontend/mpfr_expr.md) | [API](tools/api/frontend/mpfr_expr.md) | [design](tools/design/frontend/mpfr_expr.md) |
-| `frontend/testfloat_expr`: parse and execute Berkeley TestFloat vectors | [tutorial](tools/tutorial/frontend/testfloat_expr.md) | [API](tools/api/frontend/testfloat_expr.md) | [design](tools/design/frontend/testfloat_expr.md) |
+| `numeric_expr`: host-independent numeric expression syntax and evaluation | [tutorial](floating-tools/tutorial/numeric_expr.md) | [API](floating-tools/api/numeric_expr.md) | [design](floating-tools/design/numeric_expr.md) |
+| `frontend/gda_expr`: parse and execute GDA `.decTest` files | [tutorial](floating-tools/tutorial/frontend/gda_expr.md) | [API](floating-tools/api/frontend/gda_expr.md) | [design](floating-tools/design/frontend/gda_expr.md) |
+| `frontend/itl_expr`: parse and execute ITF1788 interval test rows | [tutorial](floating-tools/tutorial/frontend/itl_expr.md) | [API](floating-tools/api/frontend/itl_expr.md) | [design](floating-tools/design/frontend/itl_expr.md) |
+| `frontend/mpfr_expr`: parse and execute pinned MPFR witnesses | [tutorial](floating-tools/tutorial/frontend/mpfr_expr.md) | [API](floating-tools/api/frontend/mpfr_expr.md) | [design](floating-tools/design/frontend/mpfr_expr.md) |
+| `frontend/testfloat_expr`: parse and execute Berkeley TestFloat vectors | [tutorial](floating-tools/tutorial/frontend/testfloat_expr.md) | [API](floating-tools/api/frontend/testfloat_expr.md) | [design](floating-tools/design/frontend/testfloat_expr.md) |
 
 ### Tools module: conformance command line
 
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |
-| `cli`: native dispatcher for the four conformance backends | [tutorial](tools/tutorial/cli.md) | [API](tools/api/cli.md) | [design](tools/design/cli.md) |
-| `cli/dispatch`: the argument scanning and exit code of `cli`, as a library | [tutorial](tools/tutorial/cli/dispatch.md) | [API](tools/api/cli/dispatch.md) | [design](tools/design/cli/dispatch.md) |
-| `cli/gda_expr_cli`: file and output adapter for `.decTest` runs | [tutorial](tools/tutorial/cli/gda_expr_cli.md) | [API](tools/api/cli/gda_expr_cli.md) | [design](tools/design/cli/gda_expr_cli.md) |
-| `cli/itl_expr_cli`: file and JSON adapter for ITF1788 runs | [tutorial](tools/tutorial/cli/itl_expr_cli.md) | [API](tools/api/cli/itl_expr_cli.md) | [design](tools/design/cli/itl_expr_cli.md) |
-| `cli/mpfr_expr_cli`: command adapter for MPFR witness runs | [tutorial](tools/tutorial/cli/mpfr_expr_cli.md) | [API](tools/api/cli/mpfr_expr_cli.md) | [design](tools/design/cli/mpfr_expr_cli.md) |
-| `cli/testfloat_expr_cli`: command adapter for TestFloat runs | [tutorial](tools/tutorial/cli/testfloat_expr_cli.md) | [API](tools/api/cli/testfloat_expr_cli.md) | [design](tools/design/cli/testfloat_expr_cli.md) |
-| `differential`: seeded random differential harness against MPFR and libmpdec | [tutorial](tools/tutorial/differential.md) | [API](tools/api/differential.md) | [design](tools/design/differential.md) |
-| `differential/harness`: the batches, specification and `run` of `differential`, as a library | [tutorial](tools/tutorial/differential/harness.md) | [API](tools/api/differential/harness.md) | [design](tools/design/differential/harness.md) |
-| `differential/interval_mpfr`: the untimed differential stage of `Interval` against MPFR | [tutorial](tools/tutorial/differential/interval_mpfr.md) | [API](tools/api/differential/interval_mpfr.md) | [design](tools/design/differential/interval_mpfr.md) |
+| `cli`: native dispatcher for the four conformance backends | [tutorial](floating-tools/tutorial/cli.md) | [API](floating-tools/api/cli.md) | [design](floating-tools/design/cli.md) |
+| `cli/dispatch`: the argument scanning and exit code of `cli`, as a library | [tutorial](floating-tools/tutorial/cli/dispatch.md) | [API](floating-tools/api/cli/dispatch.md) | [design](floating-tools/design/cli/dispatch.md) |
+| `cli/gda_expr_cli`: file and output adapter for `.decTest` runs | [tutorial](floating-tools/tutorial/cli/gda_expr_cli.md) | [API](floating-tools/api/cli/gda_expr_cli.md) | [design](floating-tools/design/cli/gda_expr_cli.md) |
+| `cli/itl_expr_cli`: file and JSON adapter for ITF1788 runs | [tutorial](floating-tools/tutorial/cli/itl_expr_cli.md) | [API](floating-tools/api/cli/itl_expr_cli.md) | [design](floating-tools/design/cli/itl_expr_cli.md) |
+| `cli/mpfr_expr_cli`: command adapter for MPFR witness runs | [tutorial](floating-tools/tutorial/cli/mpfr_expr_cli.md) | [API](floating-tools/api/cli/mpfr_expr_cli.md) | [design](floating-tools/design/cli/mpfr_expr_cli.md) |
+| `cli/testfloat_expr_cli`: command adapter for TestFloat runs | [tutorial](floating-tools/tutorial/cli/testfloat_expr_cli.md) | [API](floating-tools/api/cli/testfloat_expr_cli.md) | [design](floating-tools/design/cli/testfloat_expr_cli.md) |
+| `differential`: seeded random differential harness against MPFR and libmpdec | [tutorial](floating-tools/tutorial/differential.md) | [API](floating-tools/api/differential.md) | [design](floating-tools/design/differential.md) |
+| `differential/harness`: the batches, specification and `run` of `differential`, as a library | [tutorial](floating-tools/tutorial/differential/harness.md) | [API](floating-tools/api/differential/harness.md) | [design](floating-tools/design/differential/harness.md) |
+| `differential/interval_mpfr`: the untimed differential stage of `Interval` against MPFR | [tutorial](floating-tools/tutorial/differential/interval_mpfr.md) | [API](floating-tools/api/differential/interval_mpfr.md) | [design](floating-tools/design/differential/interval_mpfr.md) |
 
 ### Tools module: infrastructure and evidence
 
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |
-| `internal/conformance`: source locations, deterministic shards, case dispositions and summaries | [tutorial](tools/tutorial/internal/conformance.md) | [API](tools/api/internal/conformance.md) | [design](tools/design/internal/conformance.md) |
-| `internal/runner_cli`: shared command-line options, files, diagnostics and JSON | [tutorial](tools/tutorial/internal/runner_cli.md) | [API](tools/api/internal/runner_cli.md) | [design](tools/design/internal/runner_cli.md) |
-| `semantic`: exact, representation-independent projection for comparisons across packages | [tutorial](tools/tutorial/semantic.md) | [API](tools/api/semantic.md) | [design](tools/design/semantic.md) |
-| `consistency`: white-box cross-package laws and API audits | [tutorial](tools/tutorial/consistency.md) | [API](tools/api/consistency.md) | [design](tools/design/consistency.md) |
-| `doc_examples`: executable documentation examples run by `just docs` | [tutorial](tools/tutorial/doc_examples.md) | [API](tools/api/doc_examples.md) | [design](tools/design/doc_examples.md) |
-| `bench`: shared Maremark benchmark infrastructure | [tutorial](tools/tutorial/bench.md) | [API](tools/api/bench.md) | [design](tools/design/bench.md) |
-| `bench/binary`: binary arithmetic and elementary-function benchmarks | [tutorial](tools/tutorial/bench/binary.md) | [API](tools/api/bench/binary.md) | [design](tools/design/bench/binary.md) |
-| `bench/decimal`: IEEE decimal benchmarks | [tutorial](tools/tutorial/bench/decimal.md) | [API](tools/api/bench/decimal.md) | [design](tools/design/bench/decimal.md) |
-| `bench/decimal_gda`: GDA decimal benchmarks | [tutorial](tools/tutorial/bench/decimal_gda.md) | [API](tools/api/bench/decimal_gda.md) | [design](tools/design/bench/decimal_gda.md) |
-| `bench/interval`: interval arithmetic benchmarks | [tutorial](tools/tutorial/bench/interval.md) | [API](tools/api/bench/interval.md) | [design](tools/design/bench/interval.md) |
-| `bench/external`: timing against MPFR and libmpdec on shared operands | [tutorial](tools/tutorial/bench/external.md) | [API](tools/api/bench/external.md) | [design](tools/design/bench/external.md), [performance](performance/external.md) |
+| `internal/conformance`: source locations, deterministic shards, case dispositions and summaries | [tutorial](floating-tools/tutorial/internal/conformance.md) | [API](floating-tools/api/internal/conformance.md) | [design](floating-tools/design/internal/conformance.md) |
+| `internal/runner_cli`: shared command-line options, files, diagnostics and JSON | [tutorial](floating-tools/tutorial/internal/runner_cli.md) | [API](floating-tools/api/internal/runner_cli.md) | [design](floating-tools/design/internal/runner_cli.md) |
+| `semantic`: exact, representation-independent projection for comparisons across packages | [tutorial](floating-tools/tutorial/semantic.md) | [API](floating-tools/api/semantic.md) | [design](floating-tools/design/semantic.md) |
+| `consistency`: white-box cross-package laws and API audits | [tutorial](floating-tools/tutorial/consistency.md) | [API](floating-tools/api/consistency.md) | [design](floating-tools/design/consistency.md) |
+| `doc_examples`: executable documentation examples run by `just docs` | [tutorial](floating-tools/tutorial/doc_examples.md) | [API](floating-tools/api/doc_examples.md) | [design](floating-tools/design/doc_examples.md) |
+| `bench`: shared Maremark benchmark infrastructure | [tutorial](floating-tools/tutorial/bench.md) | [API](floating-tools/api/bench.md) | [design](floating-tools/design/bench.md) |
+| `bench/binary`: binary arithmetic and elementary-function benchmarks | [tutorial](floating-tools/tutorial/bench/binary.md) | [API](floating-tools/api/bench/binary.md) | [design](floating-tools/design/bench/binary.md) |
+| `bench/decimal`: IEEE decimal benchmarks | [tutorial](floating-tools/tutorial/bench/decimal.md) | [API](floating-tools/api/bench/decimal.md) | [design](floating-tools/design/bench/decimal.md) |
+| `bench/decimal_gda`: GDA decimal benchmarks | [tutorial](floating-tools/tutorial/bench/decimal_gda.md) | [API](floating-tools/api/bench/decimal_gda.md) | [design](floating-tools/design/bench/decimal_gda.md) |
+| `bench/interval`: interval arithmetic benchmarks | [tutorial](floating-tools/tutorial/bench/interval.md) | [API](floating-tools/api/bench/interval.md) | [design](floating-tools/design/bench/interval.md) |
+| `bench/external`: timing against MPFR and libmpdec on shared operands | [tutorial](floating-tools/tutorial/bench/external.md) | [API](floating-tools/api/bench/external.md) | [design](floating-tools/design/bench/external.md), [performance](performance/external.md) |
 
 ### Guides
 
@@ -142,8 +141,9 @@ packages of the library.
 | [Getting started](getting_started.md) | choosing a package, installing, first values, contexts and failure models |
 | [Numeric semantics](numeric_semantics.md) | the shared vocabulary: exact value and rounded result, rounding functions, ulp and unit roundoff, flags, quantum, signed zero, NaN, enclosures |
 | [Architecture](architecture.md) | package layers, the numeric core pipeline, certified elementary functions, invariants |
-| [The tools module](tools/index.md) | what `Luna-Flow/floating-tools` holds and where its package pages are |
-| [Verification](tools/verification.md) | the gates, CI and how to reproduce a result |
+| [floating](floating/index.md) | what `Luna-Flow/floating` holds and where its package pages are |
+| [floating-tools](floating-tools/index.md) | what `Luna-Flow/floating-tools` holds and where its package pages are |
+| [Verification](floating-tools/verification.md) | the gates, CI and how to reproduce a result |
 | [Conformance](conformance/index.md) | the published claims and how far they are checked, the implementation-defined choices, the known gaps and the checklist |
 | [Performance](performance/index.md) | how the measurements are made and how far they carry |
 | [External baseline](performance/external.md) | `floating` timed against MPFR and libmpdec: method, machine, ratios |
@@ -200,8 +200,8 @@ and their design pages state narrower stability promises.
 
 - **New to the library.** Read [getting started](getting_started.md), then
   the tutorial of the package you chose, for example the
-  [`binary` tutorial](tutorial/binary.md) or the
-  [`decimal` tutorial](tutorial/decimal.md). Keep
+  [`binary` tutorial](floating/tutorial/binary.md) or the
+  [`decimal` tutorial](floating/tutorial/decimal.md). Keep
   [numeric semantics](numeric_semantics.md) open for the vocabulary.
 - **Using it in an application or library.** Read
   [numeric semantics](numeric_semantics.md) once, then work from the API
@@ -209,7 +209,7 @@ and their design pages state narrower stability promises.
   matching conformance page; for pipelines, read the tutorial of the checked
   wrapper.
 - **Contributing.** Read [architecture](architecture.md),
-  [verification](tools/verification.md) and the
+  [verification](floating-tools/verification.md) and the
   [repository conventions](conventions.md), then the design page of the
   package you change. Changes to an optimized path also need the
   [performance index](performance/index.md) and the package's performance
@@ -244,7 +244,7 @@ just pr 8      # the fast pull-request gate
 just ci 8      # every gate, including the pinned conformance corpora
 ```
 
-[Verification](tools/verification.md) explains each gate and how to reproduce a
+[Verification](floating-tools/verification.md) explains each gate and how to reproduce a
 published result.
 
 `pkg.generated.mbti` defines what is public, and source and tests define

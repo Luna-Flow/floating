@@ -441,5 +441,5 @@ data as in [Enclose a decimal constant](#enclose-a-decimal-constant).
   special cases.
 - [`interval_checked`](interval_checked.md) composes fallible interval
   operations; [`binary`](binary.md) is the endpoint arithmetic.
-- [Conformance](../conformance/interval.md) states what the IEEE 1788 test
+- [Conformance](../../conformance/interval.md) states what the IEEE 1788 test
   corpus covers.

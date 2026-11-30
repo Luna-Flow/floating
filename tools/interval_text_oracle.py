@@ -2,7 +2,7 @@
 """Independent oracle for the text output of `Interval` (`Show`, `to_exact_string`).
 
 Level A in the sense of the oracle rule: no `interval` code is used; the expected texts are
-computed with `fractions.Fraction` from the rules written in doc/manual/api/interval.md and
+computed with `fractions.Fraction` from the rules written in doc/manual/floating/api/interval.md and
 IEEE 1788-2015 13.3 and 13.4:
 
 - `Show`: each bound is a decimal number rounded outward (the lower bound down, the upper bound

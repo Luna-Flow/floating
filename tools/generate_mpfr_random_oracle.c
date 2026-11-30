@@ -301,7 +301,7 @@ static void print_row(FILE *out, const row_t *row) {
 // range of the row; mpfr_compound_si is used only for the remaining rows. The
 // exact value agrees with every row that mpfr_compound_si gets right, and the
 // disagreeing rows are proven by exact rational arithmetic (see
-// doc/manual/tools/verification.md).
+// doc/manual/floating-tools/verification.md).
 static int compound_exact(mpfr_t y, const mpfr_t x, long n, mpfr_rnd_t rnd,
                           int *done) {
   *done = 0;

@@ -149,7 +149,7 @@ a passing phase shows tightness for every case it runs, not only containment.
 
 | Operations | Tightness | Range | Evidence |
 | --- | --- | --- | --- |
-| `neg`, `add`, `sub`, `mul`, `div`, `recip`, `sqr`, `sqrt`, `fma` | tightest | all inputs | outward rounding of the exact hull ([design](../design/interval.md#correctness-and-invariants)); ITF1788 add, sub, mul, div (539), elementary core (107), FMA (567) |
+| `neg`, `add`, `sub`, `mul`, `div`, `recip`, `sqr`, `sqrt`, `fma` | tightest | all inputs | outward rounding of the exact hull ([design](../floating/design/interval.md#correctness-and-invariants)); ITF1788 add, sub, mul, div (539), elementary core (107), FMA (567) |
 | `abs`, `min`, `max` | tightest | all inputs | design; ITF1788 elementary core and extrema |
 | `pown` | tightest | all inputs except a degree below −4096 with 0 inside the input, which gives Entire (valid) | design; ITF1788 integer power (174) |
 | `intersection`, `convex_hull` | tightest | all inputs | ITF1788 sets |

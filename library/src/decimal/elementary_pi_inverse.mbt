@@ -2,7 +2,7 @@
 // asinPi, acosPi, atanPi and atan2Pi (IEEE 754-2019 9.2, Table 9.1): the
 // inverse circular functions measured in half-revolutions, asin(x)/pi,
 // acos(x)/pi, atan(x)/pi and atan2(y, x)/pi. The design note is on issue #236
-// and in `doc/manual/design/decimal.md`.
+// and in `doc/manual/floating/design/decimal.md`.
 //
 // 9.2.1: "For the operations sin, tan, sinPi, tanPi, asin, atan, asinPi, atanPi,
 // ... f(+0) is +0 and f(-0) is -0 with no exception." "acos(1), acosPi(1), and

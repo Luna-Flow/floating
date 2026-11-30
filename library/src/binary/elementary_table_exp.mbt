@@ -2,7 +2,7 @@
 /// Medium-precision `exp` enclosure: reduction by `ln 2`, two levels of
 /// precomputed tables `exp(j / 2^k)` and a rectangular-splitting Taylor series
 /// of the small remainder on fixed-point integers. The error analysis is in
-/// `doc/manual/design/binary.md` (section "Table-based exp kernel").
+/// `doc/manual/floating/design/binary.md` (section "Table-based exp kernel").
 ///
 /// Guard bits of the kernel below the working precision.
 let binary_exp_table_guard_bits : Int32 = 16

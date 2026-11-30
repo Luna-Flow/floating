@@ -172,16 +172,16 @@ As a consequence of these rules, `reduce(1200)` is `1200` (integers remain unsho
 `power(-0, 3)` is `+0`. Other differences from decNumber 3.68 remain in a subset context and are not
 caused by these rules: contexts of precision 1, and the sign of a zero operand that decNumber reads
 as `+0`. The comparison records what the library does; the API page lists what a zero and a
-positive exponent become in [subset arithmetic](../api/decimal_gda.md#gdacontextnew-gdacontexttry_new).
+positive exponent become in [subset arithmetic](../floating/api/decimal_gda.md#gdacontextnew-gdacontexttry_new).
 
 ## decTest rows behind statements of the API page
 
-The [API page](../api/decimal_gda.md) states these rules without naming the rows of the corpus that
+The [API page](../floating/api/decimal_gda.md) states these rules without naming the rows of the corpus that
 check them.
 
 | Statement of the API page | decTest rows |
 | --- | --- |
-| `exp`, `ln`, `log10` and `power` with a non-integer exponent accept only a context within the [implementation limit](../api/decimal_gda.md#implementation-limit-of-exp-ln-log10-and-power) 999,999 | `power.decTest` rows `powx4001` to `powx4005`; `exp.decTest` rows `expx901` to `expx906`; `ln.decTest` rows `lnx901` to `lnx906`; `log10.decTest` rows `logx901` to `logx906` |
+| `exp`, `ln`, `log10` and `power` with a non-integer exponent accept only a context within the [implementation limit](../floating/api/decimal_gda.md#implementation-limit-of-exp-ln-log10-and-power) 999,999 | `power.decTest` rows `powx4001` to `powx4005`; `exp.decTest` rows `expx901` to `expx906`; `ln.decTest` rows `lnx901` to `lnx906`; `log10.decTest` rows `logx901` to `logx906` |
 | `exp(-Infinity)` under a context beyond that limit is `Invalid_context` | row `expx901` |
 | `pow_int_checked` returns `Err(unsupported)` for a positive exponent above 999,999,999 under a context without exponent bounds within $\pm 999\,999$ | rows `powx1183` and `powx1184` |
 | the official decTest files use the parameters `clamp` and `extended` | `clamp:` in 30,649 rows; `extended: 0` in all 16,162 rows of `dectest0` |
@@ -206,7 +206,7 @@ finite and infinite divisors, and checks the folded exponent and the `Clamped` c
 ## White-box tests of the fast paths
 
 Each of the three plain-operation fast paths of the
-[design page](../design/decimal_gda.md#fast-paths-that-are-proven-equivalent) is compared with the
+[design page](../floating/design/decimal_gda.md#fast-paths-that-are-proven-equivalent) is compared with the
 general route by a white-box test in `library/src/decimal_gda/`.
 
 | Fast path | Operands | Parameters |
