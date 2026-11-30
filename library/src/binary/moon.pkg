@@ -30,6 +30,7 @@ options(
     "elementary_fixed_rect_js.mbt": [ "js" ],
     "elementary_fixed_rect_nonjs.mbt": [ "not", "js" ],
     "elementary_fixed_rect_nonjs_wbtest.mbt": [ "not", "js" ],
+    "elementary_directed_sites_wbtest.mbt": [ "not", "js" ],
     "elementary_fixed_series_nonjs.mbt": [ "not", "js" ],
     "elementary_fixed_loop_nonjs.mbt": [ "not", "js" ],
     "elementary_fixed_loop_nonjs_wbtest.mbt": [ "not", "js" ],
