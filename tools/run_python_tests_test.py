@@ -197,6 +197,50 @@ class ShardedRunTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("=== broken_test", result.stderr)
 
+    def test_a_subprocess_write_into_a_git_root_fails_the_run_through_the_tree_comparison(self) -> None:
+        for command in (["git", "init", "-q", "-b", "main"], ["git", "config", "user.email", "t@example.invalid"], ["git", "config", "user.name", "t"]):
+            subprocess.run(command, cwd=self.root, check=True)
+        (self.root / "library/src/kept.mbt").write_text("kept", encoding="utf-8")
+        subprocess.run(["git", "add", "-A"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=self.root, check=True)
+        # the in-process recorder cannot see a write made by a subprocess of the test
+        self.module(
+            "sub",
+            "    def test_subprocess_writes(self):\n"
+            "        import subprocess, sys\n"
+            "        subprocess.run([sys.executable, '-c', \"import pathlib; pathlib.Path(%r).write_text('x')\"], check=True)\n"
+            % str(self.root / "library/src/stray_wbtest.mbt"),
+        )
+        result = self.run_runner()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("the content of library/src or tooling/src changed during the tests", result.stderr)
+        self.assertIn("+ ?? library/src/stray_wbtest.mbt", result.stderr)
+        self.assertNotIn("tests wrote into the real repository", result.stderr)
+
+    def test_a_tree_that_was_already_dirty_before_the_run_is_not_a_difference(self) -> None:
+        for command in (["git", "init", "-q", "-b", "main"], ["git", "config", "user.email", "t@example.invalid"], ["git", "config", "user.name", "t"]):
+            subprocess.run(command, cwd=self.root, check=True)
+        (self.root / "library/src/kept.mbt").write_text("kept", encoding="utf-8")
+        subprocess.run(["git", "add", "-A"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=self.root, check=True)
+        (self.root / "library/src/kept.mbt").write_text("edited before the run", encoding="utf-8")
+        self.module("fine", "    def test_ok(self):\n        pass\n")
+        result = self.run_runner()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_a_worker_that_exits_non_zero_after_passing_fails_the_run(self) -> None:
+        (self.root / "tools/exit_test.py").write_text(
+            "import atexit, os, unittest\n"
+            "atexit.register(lambda: os._exit(5))\n"
+            "class T(unittest.TestCase):\n"
+            "    def test_ok(self):\n"
+            "        pass\n",
+            encoding="utf-8",
+        )
+        result = self.run_runner()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("=== exit_test", result.stderr)
+
     def test_slow_modules_start_first(self) -> None:
         for name in ("kernel_oracle", "interval_literal_oracle", "aaa", "zzz"):
             self.module(name, "    def test_ok(self):\n        pass\n")
