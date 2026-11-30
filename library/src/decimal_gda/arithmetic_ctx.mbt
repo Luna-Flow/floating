@@ -606,7 +606,20 @@ fn division_beyond_exponent_range(
   // the quotient is formed with the usual guard (the sticky rounding does not
   // depend on the exponent) and its exponent, an `Int64`, goes to the wide
   // normalization, which folds it into the context range.
-  guard difference < -2147483648L || difference > 2147483647L else {
+  // The top of the range, still inside `Int` (#917): a quotient whose adjusted
+  // exponent is `e_max` or `e_max + 1` is not certain to overflow here (the
+  // certain-overflow test above needs `adjusted - 1 > e_max`), and it overflows
+  // or not only after rounding, when a carry to the next power of ten (9.99 to
+  // 10.0) raises it by one. The general route computes `exponent + digits - 1`
+  // in Int32 and loses Overflow (GDA 1.70, page 24 and page 53: a result whose
+  // adjusted exponent exceeds Emax after rounding overflows, with Inexact and
+  // Rounded). So the quotient is decided in Int64 after rounding, by the wide
+  // normalization. Only a plain working context reaches this: a public context
+  // has `e_max <= 999,999,999`, below the band.
+  let top_of_range = difference > 1073741824L &&
+    difference <= 2147483647L &&
+    adjusted >= ctx.e_max.to_int64()
+  guard difference < -2147483648L || difference > 2147483647L || top_of_range else {
     return None
   }
   let extra = finite_precision_for_default(ctx) +
@@ -625,6 +638,23 @@ fn division_beyond_exponent_range(
     let (reduced, exponent) = remove_factor10_repr(
       q,
       (difference - extra.to_int64()).to_int(),
+    )
+    return Some(
+      normalize_decimal_parts_ctx_wide_repr(
+        negative,
+        reduced,
+        exponent.to_int64(),
+        ctx,
+      ),
+    )
+  }
+  if exact && top_of_range {
+    // The ideal exponent `difference` is reachable: the exact quotient loses
+    // its guard zeros and no more (the ideal exponent is the limit).
+    let (reduced, exponent, _) = trim_trailing_decimal_zeros_repr(
+      q,
+      (difference - extra.to_int64()).to_int(),
+      max_drop=extra,
     )
     return Some(
       normalize_decimal_parts_ctx_wide_repr(
