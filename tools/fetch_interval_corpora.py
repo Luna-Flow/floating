@@ -3,6 +3,7 @@
 import json
 import shutil
 import zipfile
+from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 
 from corpus_common import (
@@ -32,10 +33,18 @@ def validate_archive(archive: Path, spec: dict) -> list[zipfile.ZipInfo]:
         return members
 
 
-def install(name: str, spec: dict, verify_only: bool, force: bool) -> None:
-    archive = repo_path(REPO_ROOT, spec["archive"])
-    destination = repo_path(REPO_ROOT, spec["destination"])
-    ensure_artifact(
+def install(
+    name: str,
+    spec: dict,
+    verify_only: bool,
+    force: bool,
+    *,
+    root: Path = REPO_ROOT,
+    ensure: Callable[..., None] = ensure_artifact,
+) -> None:
+    archive = repo_path(root, spec["archive"])
+    destination = repo_path(root, spec["destination"])
+    ensure(
         spec["url"],
         spec["sha256"],
         archive,

@@ -2,6 +2,7 @@
 
 import shutil
 import zipfile
+from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 
 from corpus_common import (
@@ -50,10 +51,18 @@ def extract_zip(
                         shutil.copyfileobj(source, target)
 
 
-def sync_zip(name: str, spec: dict, verify_only: bool, force: bool) -> None:
-    archive = repo_path(REPO_ROOT, spec["archive"])
-    destination = repo_path(REPO_ROOT, spec["destination"])
-    ensure_artifact(
+def sync_zip(
+    name: str,
+    spec: dict,
+    verify_only: bool,
+    force: bool,
+    *,
+    root: Path = REPO_ROOT,
+    ensure: Callable[..., None] = ensure_artifact,
+) -> None:
+    archive = repo_path(root, spec["archive"])
+    destination = repo_path(root, spec["destination"])
+    ensure(
         spec["url"],
         spec["sha256"],
         archive,
@@ -67,9 +76,17 @@ def sync_zip(name: str, spec: dict, verify_only: bool, force: bool) -> None:
     print(f"{action} {name}: sha256 {spec['sha256']}")
 
 
-def sync_file(name: str, spec: dict, verify_only: bool, force: bool) -> None:
-    destination = repo_path(REPO_ROOT, spec["destination"])
-    ensure_artifact(
+def sync_file(
+    name: str,
+    spec: dict,
+    verify_only: bool,
+    force: bool,
+    *,
+    root: Path = REPO_ROOT,
+    ensure: Callable[..., None] = ensure_artifact,
+) -> None:
+    destination = repo_path(root, spec["destination"])
+    ensure(
         spec["url"],
         spec["sha256"],
         destination,

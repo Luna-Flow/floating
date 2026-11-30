@@ -49,7 +49,7 @@ def installed_corpus_ready(corpus: Path, spec: dict) -> bool:
         return False
     try:
         stamp = load_json(stamp_path)
-    except (OSError, ValueError, json.JSONDecodeError):
+    except (OSError, ValueError):  # JSONDecodeError is a ValueError
         return False
     files = list(corpus.glob("*.decTest"))
     return (
