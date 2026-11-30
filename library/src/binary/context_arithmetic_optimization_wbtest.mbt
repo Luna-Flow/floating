@@ -490,7 +490,7 @@ test "single-track pow uses leading-bit chain without ordinary fallback" {
 ///|
 // oracle: A
 // source: the lengths of the shortest addition chains for 3 to 16 (2, 2, 3, 3, 4, 3, 4, 4, 5, 4, 5, 5, 5, 4), written by hand; each step must add two earlier entries and the last entry is the exponent; this replaces the operation-count bound the removed BinaryPowStats gave
-// shares: none
+// shares: nothing
 test "small addition chains are valid and of minimal length" {
   let minimal = [2, 2, 3, 3, 4, 3, 4, 4, 5, 4, 5, 5, 5, 4]
   for n in 3..<17 {
