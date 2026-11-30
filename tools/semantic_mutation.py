@@ -76,6 +76,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 REGISTRY_DIR = REPO_ROOT / "tools" / "mutants"
 ACCEPTED_FILE = "accepted_survivors.json"
+APPROVERS_FILE = "approvers.json"  # an ALLOW list of the persons who may approve an accepted survivor
 PACKAGES = ("binary", "decimal", "decimal_gda", "interval", "certified")
 
 KINDS = (  # DESIGN section 5
@@ -252,6 +253,12 @@ PENDING_STATUS = "pending approval"
 # Words that name an automated role: such an author or reviewer can propose an acceptance, never
 # give one. The approver of an accepted survivor is a person, and the entry points at where the
 # person wrote the approval.
+# The real control of an acceptance is the maintainer's review of the pull request that edits
+# `accepted_survivors.json` or `approvers.json`: this code cannot know who a person is. It makes the
+# edit deliberate: an approver must be an entry of `approvers.json` (an allow list, empty until the
+# maintainer adds a person), and the reference must be an existing repository file or a pull request
+# or issue of this repository. The deny list below is a second guard for a list entry that names a role.
+APPROVAL_LINK = re.compile(r"^https://github\.com/Luna-Flow/floating/(pull|issues)/[0-9]+(#[A-Za-z0-9_-]+)?$")
 AUTOMATED_ROLE = re.compile(r"(?i:\b(manager|session|claude|agent|assistant|worker|reviewer|bot|llm|gpt|d[0-9]+|model)\b)|\bAI\b")
 
 
@@ -282,7 +289,26 @@ def accepted_ids(accepted: Sequence[Accepted]) -> set[str]:
     return {a.mutant for a in accepted if a.formal}
 
 
-def parse_accepted(data: Mapping[str, Any]) -> tuple[list[Accepted], list[str]]:
+def parse_approvers(data: Mapping[str, Any]) -> tuple[list[str], list[str]]:
+    """The allowed approver identities (names and logins) of `approvers.json`, and its problems."""
+    names: list[str] = []
+    problems: list[str] = []
+    for entry in data.get("approvers", []):
+        if not isinstance(entry, dict) or set(entry) - {"name", "github"} or not str(entry.get("name", "")).strip():
+            problems.append(f"approver {entry!r}: must be {{name, github?}} with a name")
+            continue
+        if AUTOMATED_ROLE.search(f"{entry['name']} {entry.get('github', '')}"):
+            problems.append(f"approver {entry['name']!r}: names an automated role")
+            continue
+        names += [str(entry["name"]), *([str(entry["github"])] if entry.get("github") else [])]
+    return names, problems
+
+
+def parse_accepted(
+    data: Mapping[str, Any], approvers: Sequence[str] = (), exists: Callable[[str], bool] = lambda path: False
+) -> tuple[list[Accepted], list[str]]:
+    """The entries of the accepted-survivor file. `approvers` is the allow list (an `accepted` entry
+    whose approved_by is not on it is refused); `exists` says whether a repository path exists."""
     problems: list[str] = []
     out: list[Accepted] = []
     known = {"mutant", "argument", "look_again", "status", "proposed_by", "proposed_on", "approved_by", "approval_reference", "approved_on", "note"}
@@ -307,9 +333,13 @@ def parse_accepted(data: Mapping[str, Any]) -> tuple[list[Accepted], list[str]]:
             if AUTOMATED_ROLE.search(str(raw["approved_by"])):
                 problems.append(f"accepted survivor {name}: approved_by {raw['approved_by']!r} names an automated role; an approval is a person's")
                 continue
+            if str(raw["approved_by"]) not in approvers:
+                problems.append(f"accepted survivor {name}: approved_by {raw['approved_by']!r} is not on the allow list {APPROVERS_FILE} (a person the maintainer has listed)")
+                continue
             reference = str(raw["approval_reference"])
-            if not (reference.startswith(("http://", "https://")) or "/" in reference or "#" in reference):
-                problems.append(f"accepted survivor {name}: approval_reference must be a link or a repository path, not {reference!r}")
+            local = reference.split("#", 1)[0]
+            if not (APPROVAL_LINK.match(reference) or (".." not in local.split("/") and not local.startswith("/") and exists(local))):
+                problems.append(f"accepted survivor {name}: approval_reference must be an existing file of this repository or a github.com/Luna-Flow/floating pull request or issue URL, not {reference!r}")
                 continue
         out.append(Accepted(**{f: str(raw.get(f, "")) for f in known}))
     return out, problems
@@ -828,7 +858,8 @@ def main_checkout(repo_root: Path) -> Path:
     return Path(common).parent if common else repo_root
 
 
-def load_registry(directory: Path) -> tuple[list[Mutant], list[Accepted], list[str]]:
+def load_registry(directory: Path, root: Path | None = None) -> tuple[list[Mutant], list[Accepted], list[str]]:
+    root = REPO_ROOT if root is None else root
     mutants: list[Mutant] = []
     problems: list[str] = []
     for package in PACKAGES:
@@ -844,12 +875,17 @@ def load_registry(directory: Path) -> tuple[list[Mutant], list[Accepted], list[s
         found, errors = parse_registry_file(data, package)
         mutants += found
         problems += [f"{path.name}: {e}" for e in errors]
-    extra = sorted(p.name for p in directory.glob("*.json") if p.stem not in PACKAGES and p.name != ACCEPTED_FILE)
+    extra = sorted(p.name for p in directory.glob("*.json") if p.stem not in PACKAGES and p.name not in (ACCEPTED_FILE, APPROVERS_FILE))
     problems += [f"{n}: not a registry file of a package {PACKAGES}" for n in extra]
+    approvers: list[str] = []
+    approvers_path = directory / APPROVERS_FILE
+    if approvers_path.exists():
+        approvers, errors = parse_approvers(json.loads(approvers_path.read_text(encoding="utf-8")))
+        problems += [f"{APPROVERS_FILE}: {e}" for e in errors]
     accepted: list[Accepted] = []
     path = directory / ACCEPTED_FILE
     if path.exists():
-        accepted, errors = parse_accepted(json.loads(path.read_text(encoding="utf-8")))
+        accepted, errors = parse_accepted(json.loads(path.read_text(encoding="utf-8")), approvers, lambda rel: (root / rel).is_file())
         problems += [f"{ACCEPTED_FILE}: {e}" for e in errors]
     problems += registry_problems(mutants, accepted)
     return mutants, accepted, problems
