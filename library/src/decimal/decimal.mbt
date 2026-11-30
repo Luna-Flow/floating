@@ -125,6 +125,9 @@ fn exact_finite_sqrt(value : Decimal, precision : Int32) -> Decimal? {
   } else {
     (dec_coeff_multiply_by_unit_repr(normalized_coeff0, 10), normalized_exp - 1)
   }
+  // A radicand whose low unit is not a square residue is not a square: the root
+  // is not computed for it (the general route computes it once, at full width).
+  guard dec_coeff_may_be_square(radicand) else { return None }
   // The floor root and its remainder radicand - root^2 come from one Newton
   // iteration: the radicand is a square exactly when the remainder is zero, so
   // the root is not squared again.

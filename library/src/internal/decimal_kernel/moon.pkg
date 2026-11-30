@@ -1,5 +1,6 @@
 import {
   "Luna-Flow/floating/internal",
+  "moonbitlang/core/string",
 } for "wbtest"
 
 options(

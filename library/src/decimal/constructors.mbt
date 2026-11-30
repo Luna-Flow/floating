@@ -377,7 +377,11 @@ fn decimal_to_binary_parts(
   let numerator = abs_bigint(coeff_bigint(value.coefficient)) << binary_shift
   let denominator = pow10(scale)
   let truncated = numerator / denominator
-  let quotient = if truncated * denominator == numerator {
+  // The quotient is exact only if 10^scale divides `c 2^shift`, which needs
+  // 5 | c (the low unit of `c` decides it: 5 divides 10^9); the product that
+  // proves exactness is formed only then.
+  let may_be_exact = dec_coeff_limb_at(value.coefficient, 0) % 5U == 0U
+  let quotient = if may_be_exact && truncated * denominator == numerator {
     truncated
   } else {
     truncated | bigint_one()

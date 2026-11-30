@@ -99,6 +99,8 @@ pub fn dec_coeff_magnitude_sub_unit(DecCoeff, Int32) -> DecCoeff
 
 pub fn dec_coeff_matches_unit_repr(DecCoeff, Int32) -> Bool
 
+pub fn dec_coeff_may_be_square(DecCoeff) -> Bool
+
 pub fn dec_coeff_mod_repr(DecCoeff, DecCoeff) -> DecCoeff
 
 pub fn dec_coeff_mod_unit(DecCoeff, Int32) -> Int32

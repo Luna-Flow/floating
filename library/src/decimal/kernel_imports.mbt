@@ -31,6 +31,7 @@ using @decimal_kernel {
   dec_coeff_gcd_repr,
   dec_coeff_huge_shift_rounded_unit,
   dec_coeff_integer_sqrt_rem_repr,
+  dec_coeff_may_be_square,
   dec_coeff_is_odd,
   dec_coeff_limb_at,
   dec_coeff_magnitude_add_repr,

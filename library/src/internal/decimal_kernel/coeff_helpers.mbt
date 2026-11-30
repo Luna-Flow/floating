@@ -89,6 +89,32 @@ pub fn dec_coeff_integer_sqrt_rem_repr(n : DecCoeff) -> (DecCoeff, DecCoeff) {
 }
 
 ///|
+/// Residues of squares modulo 512 and modulo 625. Both divide 10^9, so the low
+/// unit of a coefficient gives its residues, and a perfect square has square
+/// residues for both: a coefficient that fails either test is not a square.
+let dec_square_residues_512 : FixedArray[Bool] = dec_square_residue_table(512)
+
+///|
+let dec_square_residues_625 : FixedArray[Bool] = dec_square_residue_table(625)
+
+///|
+fn dec_square_residue_table(modulus : Int32) -> FixedArray[Bool] {
+  let table = FixedArray::make(modulus, false)
+  for value in 0..<modulus {
+    table[value * value % modulus] = true
+  }
+  table
+}
+
+///|
+/// `false` only when `n` is certainly not a perfect square (about 94 % of the
+/// non-squares fail), from its low unit alone; `true` says nothing.
+pub fn dec_coeff_may_be_square(n : DecCoeff) -> Bool {
+  let low = dec_coeff_limb_at(n, 0).reinterpret_as_int()
+  dec_square_residues_512[low % 512] && dec_square_residues_625[low % 625]
+}
+
+///|
 /// The limb count from which the Karatsuba root is used (measured).
 let dec_sqrt_karatsuba_limbs : Int32 = 3
 
