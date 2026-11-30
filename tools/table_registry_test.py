@@ -9,6 +9,7 @@ in the files of `tools/`."""
 
 from __future__ import annotations
 
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -118,6 +119,68 @@ class NightlyDiscoveryTest(unittest.TestCase):
         plan = nightly.make_plan({"generate_new_rows.py"}, {"generate_new_rows.py"}, set(), {}, {})
         self.assertEqual(plan.forgotten, ("generate_new_rows.py",))
         self.assertEqual(plan.run, ())
+
+
+class SyntheticTreeTest(unittest.TestCase):
+    """`scan` and `make_plan` on a small tree made here, with the expected sets written out by hand."""
+
+    CHECK = 'parser.add_argument("--check", action="store_true")\n'
+
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.repo = Path(directory.name)
+        (self.repo / "tools").mkdir()
+        (self.repo / "library").mkdir()
+        (self.repo / "tooling").mkdir()
+        files = {
+            "generate_registered_only.py": "table_io.run(...)\n",  # migrated: no `--check` text, registered
+            "generate_regex_only.py": self.CHECK,  # not migrated: found by its option text
+            "interval_x_oracle.py": self.CHECK,  # an untouched program
+            "generate_neither.py": "print('no option, not registered')\n",
+            "generate_both.py": self.CHECK + "table_io.register(__file__)\n",
+            "generate_regex_only_test.py": self.CHECK,  # a test file is never a tool
+        }
+        for name, text in files.items():
+            (self.repo / "tools" / name).write_text(text, encoding="utf-8")
+        (self.repo / "library" / "t_wbtest.mbt").write_text(
+            "// producer: tools/generate_registered_only.py\n// producer: tools/generate_regex_only.py\n"
+            "// producer: tools/generate_both.py\n",
+            encoding="utf-8",
+        )
+
+    def scan(self):
+        return nightly.scan(self.repo, lambda: ("generate_registered_only.py", "generate_both.py"))
+
+    def test_a_registered_tool_a_regex_tool_and_an_oracle_are_found_and_a_tool_found_by_neither_is_not(self) -> None:
+        registered, existing, named = self.scan()
+        self.assertEqual(
+            registered,
+            {"generate_registered_only.py", "generate_regex_only.py", "interval_x_oracle.py", "generate_both.py"},
+        )
+        self.assertEqual(
+            existing,
+            {"generate_registered_only.py", "generate_regex_only.py", "interval_x_oracle.py", "generate_neither.py", "generate_both.py"},
+        )
+        self.assertEqual(named, {"generate_registered_only.py", "generate_regex_only.py", "generate_both.py"})
+
+    def test_the_registry_alone_finds_a_tool_and_the_regular_expression_alone_finds_a_tool(self) -> None:
+        only_registry = nightly.scan(self.repo, lambda: ("generate_registered_only.py",))[0]
+        self.assertIn("generate_registered_only.py", only_registry)
+        self.assertIn("generate_regex_only.py", only_registry)  # the registry does not replace the regular expression
+        nothing_registered = nightly.scan(self.repo, lambda: ())[0]
+        self.assertNotIn("generate_registered_only.py", nothing_registered)
+        self.assertEqual(nothing_registered, {"generate_regex_only.py", "interval_x_oracle.py", "generate_both.py"})
+
+    def test_the_plan_runs_the_named_tools_and_forgets_the_found_ones_that_are_in_no_list(self) -> None:
+        registered, existing, named = self.scan()
+        plan = nightly.make_plan(registered, existing, named, {}, {"interval_x_oracle.py": "an oracle program"})
+        self.assertEqual(plan.run, ("generate_both.py", "generate_regex_only.py", "generate_registered_only.py"))
+        self.assertEqual((plan.forgotten, plan.stale), ((), ()))
+        # a tool nothing names: found but forgotten; the tool found by neither way is neither run nor forgotten
+        plan = nightly.make_plan(registered, existing, named - {"generate_regex_only.py"}, {}, {"interval_x_oracle.py": "x"})
+        self.assertEqual(plan.forgotten, ("generate_regex_only.py",))
+        self.assertNotIn("generate_neither.py", plan.run + plan.forgotten)
 
 
 if __name__ == "__main__":
