@@ -1782,36 +1782,14 @@ pub fn Binary::try_expm1_ctx(
         is Some(result) {
         return Ok(result)
       }
-      let mut budget = CertifiedRefinementBudget::new(
-        context.precision + 64,
-        limit=context.refinement_limit,
+      binary_ziv_round(
+        "expm1",
+        context,
+        fn(work) { binary_expm1_bounds(self, work) },
+        edge_side=fn(work) {
+          binary_exp_overflow_side(self, work, inexact_above=true)
+        },
       )
-      while budget.available() {
-        match binary_expm1_bounds(self, budget.precision()) {
-          Some(bounds) => {
-            let (result, unique, flags) = binary_certified_edge_rounding(
-              bounds.0,
-              bounds.1,
-              context,
-              budget.precision(),
-              false,
-              fn() {
-                binary_exp_overflow_side(
-                  self,
-                  budget.precision(),
-                  inexact_above=true,
-                )
-              },
-            )
-            if unique {
-              return Ok((result, flags))
-            }
-          }
-          None => ()
-        }
-        budget = budget.next()
-      }
-      Err(binary_refinement_failure_for("expm1", context, budget))
     }
   }
 }
@@ -1874,27 +1852,9 @@ pub fn Binary::try_log1p_ctx(
         is Some(result) {
         return Ok(result)
       }
-      let mut budget = CertifiedRefinementBudget::new(
-        context.precision + 64,
-        limit=context.refinement_limit,
-      )
-      while budget.available() {
-        match binary_log1p_bounds(self, budget.precision()) {
-          Some(bounds) => {
-            let (result, unique, flags) = binary_certified_inexact_target_rounding(
-              bounds.0,
-              bounds.1,
-              context,
-            )
-            if unique {
-              return Ok((result, flags))
-            }
-          }
-          None => ()
-        }
-        budget = budget.next()
-      }
-      Err(binary_refinement_failure_for("log1p", context, budget))
+      binary_ziv_round("log1p", context, fn(work) {
+        binary_log1p_bounds(self, work)
+      })
     }
   }
 }
@@ -1948,27 +1908,9 @@ pub fn Binary::try_exp2_ctx(
           return Ok(binary_round_dyadic(false, Coeff::one(), exponent, context))
         None => ()
       }
-      let mut budget = CertifiedRefinementBudget::new(
-        context.precision + 64,
-        limit=context.refinement_limit,
-      )
-      while budget.available() {
-        match binary_exp2_bounds(self, budget.precision()) {
-          Some(bounds) => {
-            let (result, unique, flags) = binary_certified_inexact_target_rounding(
-              bounds.0,
-              bounds.1,
-              context,
-            )
-            if unique {
-              return Ok((result, flags))
-            }
-          }
-          None => ()
-        }
-        budget = budget.next()
-      }
-      Err(binary_refinement_failure_for("exp2", context, budget))
+      binary_ziv_round("exp2", context, fn(work) {
+        binary_exp2_bounds(self, work)
+      })
     }
   }
 }
@@ -2006,27 +1948,9 @@ pub fn Binary::try_log2_ctx(
         let exact = Binary::from_int_raw(self.exponent2(), precision=64)
         return Ok(exact.apply_ctx(context))
       }
-      let mut budget = CertifiedRefinementBudget::new(
-        context.precision + 64,
-        limit=context.refinement_limit,
-      )
-      while budget.available() {
-        match binary_log2_bounds(self, budget.precision()) {
-          Some(bounds) => {
-            let (result, unique, flags) = binary_certified_inexact_target_rounding(
-              bounds.0,
-              bounds.1,
-              context,
-            )
-            if unique {
-              return Ok((result, flags))
-            }
-          }
-          None => ()
-        }
-        budget = budget.next()
-      }
-      Err(binary_refinement_failure_for("log2", context, budget))
+      binary_ziv_round("log2", context, fn(work) {
+        binary_log2_bounds(self, work)
+      })
     }
   }
 }
@@ -5829,44 +5753,13 @@ fn Binary::try_trigonometric_ctx(
       if tiny is Some(result) {
         return Ok(result)
       }
-      let mut budget = CertifiedRefinementBudget::new(
-        Int32::max(required.to_int(), self.precision() + 16),
-        limit=context.refinement_limit,
-      )
-      let mut certified_range = false
-      while budget.available() && budget.precision() <= binary_trig_work_limit {
-        match binary_trigonometric_bounds(self, operation, budget.precision()) {
-          Some(bounds) => {
-            certified_range = true
-            let (result, unique, flags) = binary_certified_inexact_target_rounding(
-              bounds.0,
-              bounds.1,
-              context,
-            )
-            if unique {
-              return Ok((result, flags))
-            }
-          }
-          None => ()
-        }
-        budget = budget.next()
-      }
-      Err(
-        @internal.certified_failure(
-          operation.name(),
-          if certified_range {
-            @def.CertificationStage::TargetRounding
-          } else {
-            @def.CertificationStage::RangeReduction
-          },
-          if certified_range {
-            @def.CertificationFailureReason::RefinementBudgetExhausted
-          } else {
-            @def.CertificationFailureReason::RangeNotCertified
-          },
-          context.precision,
-          budget,
-        ),
+      binary_ziv_round(
+        operation.name(),
+        context,
+        fn(work) { binary_trigonometric_bounds(self, operation, work) },
+        initial=Int32::max(required.to_int(), self.precision() + 16),
+        work_limit=binary_trig_work_limit,
+        range_if_never=true,
       )
     }
   }
