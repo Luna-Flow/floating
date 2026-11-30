@@ -259,7 +259,6 @@ pub fn Decimal::try_pow_ctx(
       )
       is Some(_) ||
       decimal_power_exact_ten_result(self, exponent, ctx) is Some(_) ||
-      decimal_power_of_ten_extreme_result(self, exponent, ctx) is Some(_) ||
       decimal_power_finite_noninteger_operand_range_result(self, exponent, ctx)
       is Some(_) ||
       decimal_power_one_finite_exponent_result(self, exponent, ctx) is Some(_)
@@ -301,6 +300,14 @@ fn Decimal::power_ctx_impl(
   exponent : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
+  // Reached for what `try_pow_ctx` does not decide itself: the special table,
+  // the ten routes, NaN, an infinite base, the operand range and the domain of
+  // a non-integer exponent, and a finite nonzero base with an integer exponent
+  // in the GDA range. Every other class returned earlier (a power of ten with a
+  // result beyond the exponent range is `decimal_power_exact_ten_result`; an
+  // infinite exponent, `x = 1`, `x = -1` and a zero exponent are the special
+  // table; a positive base with a non-integer exponent that no helper handles
+  // is decided in `try_pow_ctx`).
   match decimal_power_ieee_special_result(self, exponent, ctx) {
     Some(result) => return result
     None => ()
@@ -313,19 +320,11 @@ fn Decimal::power_ctx_impl(
     Some(result) => return result
     None => ()
   }
-  match decimal_power_of_ten_extreme_result(self, exponent, ctx) {
-    Some(result) => return result
-    None => ()
-  }
   match quiet_nan_pair(self, exponent, ctx) {
     Some(result) => return result
     None => ()
   }
   let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)
-  match decimal_power_infinite_exponent_result(self, exponent, ctx) {
-    Some(result) => return result
-    None => ()
-  }
   match
     decimal_power_infinite_base_noninteger_result(self, exponent, precision) {
     Some(result) => return result
@@ -340,80 +339,11 @@ fn Decimal::power_ctx_impl(
     Some(result) => return result
     None => ()
   }
-  if decimal_power_integer_is_odd(exponent) is None &&
-    math_context_is_restricted(ctx) {
-    return not_computed_result(ctx)
-  }
-  match decimal_power_one_finite_exponent_result(self, exponent, ctx) {
-    Some(result) => return result
-    None => ()
-  }
-  match decimal_power_positive_noninteger_result(self, exponent, ctx) {
-    Some(result) => return result
-    None => ()
-  }
-  if decimal_power_operand_out_of_range(exponent) {
-    return (Decimal::nan(precision~), invalid_flags())
-  }
-  match decimal_power_integer_is_odd(exponent) {
-    Some(odd) =>
-      if is_finite_decimal_one(self) {
-        return Decimal::one(precision~).plus_ctx(ctx)
-      } else if is_finite_decimal_negative_one(self) {
-        return (
-          finite_with_exponent_repr(odd, dec_coeff_from_int(1), 0, precision),
-          DecimalFlags::new(),
-        )
-      }
-    None => ()
-  }
-  let count = match decimal_power_gda_integer_count(exponent) {
-    Some(value) => value
-    None => return (Decimal::nan(precision~), invalid_flags())
-  }
-  match self.class {
-    FpClass::NaN =>
-      // Covered by quiet_nan_pair; keep the match total if the enum grows.
-      (Decimal::nan(precision~), invalid_flags())
-    FpClass::Infinity =>
-      if count == 0 {
-        (Decimal::one(precision~), DecimalFlags::new())
-      } else if count < 0 {
-        let negative = self.negative && (-count & 1) == 1
-        (
-          finite_with_exponent_repr(negative, dec_coeff_zero(), 0, precision),
-          DecimalFlags::new(),
-        )
-      } else if self.negative && (count & 1) == 1 {
-        (Decimal::inf(negative=true, precision~), DecimalFlags::new())
-      } else {
-        (Decimal::inf(precision~), DecimalFlags::new())
-      }
-    FpClass::Finite =>
-      if self.coefficient.is_zero() {
-        if count == 0 {
-          return (Decimal::nan(precision~), invalid_flags())
-        }
-        let negative = self.negative && (abs_int(count) & 1) == 1
-        if count < 0 {
-          decimal_elementary_division_by_zero(
-            if negative {
-              Sign::Negative
-            } else {
-              Sign::Positive
-            },
-            ctx,
-          )
-        } else {
-          (
-            finite_with_exponent_repr(negative, dec_coeff_zero(), 0, precision),
-            DecimalFlags::new(),
-          )
-        }
-      } else if count == 0 {
-        Decimal::one(precision~).plus_ctx(ctx)
-      } else {
-        decimal_power_integer_finite_result(self, count, ctx)
-      }
+  match decimal_power_gda_integer_count(exponent) {
+    Some(count) => decimal_power_integer_finite_result(self, count, ctx)
+    None =>
+      abort(
+        "power_ctx_impl: an exponent beyond the GDA count is decided in try_pow_ctx",
+      )
   }
 }

@@ -162,11 +162,6 @@ fn decimal_power_integer_expansion_exceeds_limit(rhs : Decimal) -> Bool {
 }
 
 ///|
-fn decimal_power_operand_out_of_range(value : Decimal) -> Bool {
-  value.class == FpClass::Finite && adjusted_exponent(value) > 999_999
-}
-
-///|
 fn decimal_power_math_operand_out_of_range(
   value : Decimal,
   ctx : DecimalContext,
@@ -258,29 +253,6 @@ fn decimal_power_one_finite_exponent_result(
 }
 
 ///|
-fn decimal_power_positive_noninteger_result(
-  base : Decimal,
-  exponent : Decimal,
-  ctx : DecimalContext,
-) -> (Decimal, DecimalFlags)? {
-  guard base.class == FpClass::Finite && exponent.class == FpClass::Finite else {
-    return None
-  }
-  guard !base.negative && !base.coefficient.is_zero() else { return None }
-  match decimal_power_gda_integer_count(exponent) {
-    Some(_) => None
-    None =>
-      match decimal_power_adjacent_one_directed_result(base, exponent, ctx) {
-        Some(result) => Some(result)
-        None =>
-          Some(
-            decimal_power_positive_noninteger_work_result(base, exponent, ctx),
-          )
-      }
-  }
-}
-
-///|
 fn decimal_power_adjacent_one_directed_result(
   base : Decimal,
   exponent : Decimal,
@@ -321,18 +293,6 @@ fn decimal_power_adjacent_one_directed_result(
     }
   } else {
     None
-  }
-}
-
-///|
-fn decimal_power_positive_noninteger_work_result(
-  base : Decimal,
-  exponent : Decimal,
-  ctx : DecimalContext,
-) -> (Decimal, DecimalFlags) {
-  match decimal_certified_power_result(base, exponent, ctx) {
-    Ok(result) => result
-    Err(_) => not_computed_result(ctx)
   }
 }
 
@@ -2281,35 +2241,6 @@ fn decimal_power_tiny_result(
     etiny(ctx) - 2,
     ctx,
   )
-}
-
-///|
-fn decimal_power_of_ten_extreme_result(
-  base : Decimal,
-  exponent : Decimal,
-  ctx : DecimalContext,
-) -> (Decimal, DecimalFlags)? {
-  let base_power = match decimal_power_of_ten_exponent(base) {
-    Some(value) => value
-    None => return None
-  }
-  let count = match decimal_power_gda_integer_count(exponent) {
-    Some(value) => value
-    None => return None
-  }
-  guard count != 0 && base_power != 0 else { return None }
-  let result_exponent = base_power.to_int64() * count.to_int64()
-  let negative = match decimal_power_integer_is_odd(exponent) {
-    Some(odd) => base.negative && odd
-    None => false
-  }
-  if result_exponent > ctx.e_max.to_int64() {
-    Some(decimal_overflow_result(negative, ctx))
-  } else if result_exponent < etiny(ctx).to_int64() {
-    Some(decimal_power_tiny_result(negative, ctx))
-  } else {
-    None
-  }
 }
 
 ///|
