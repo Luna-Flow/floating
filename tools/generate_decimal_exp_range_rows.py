@@ -28,7 +28,6 @@ table in the test file quotes the clauses. Flags use the letters of
 
 from __future__ import annotations
 
-import argparse
 import decimal
 import sys
 from decimal import Decimal
@@ -450,29 +449,14 @@ def render(rows: list[tuple]) -> str:
     return "\n".join(out)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
+def outputs() -> list[table_io.Output]:
     sys.set_int_max_str_digits(0)
     text = render(all_rows())
-    if args.check:
-        current = OUTPUT.read_text() if OUTPUT.exists() else ""
-        # moon fmt rewrites the layout: compare without whitespace and without
-        # trailing commas.
-        def norm(text: str) -> str:
-            squeezed = "".join(text.split())
-            for closer in (")", "]", "}"):
-                squeezed = squeezed.replace("," + closer, closer)
-            return squeezed
+    return [table_io.Output(OUTPUT, text)]
 
-        if norm(current) != norm(text):
-            print(f"{OUTPUT} is stale: run tools/generate_decimal_exp_range_rows.py")
-            return 1
-        return 0
-    OUTPUT.write_text(text)
-    print(f"wrote {OUTPUT} ({len(text)} bytes)")
-    return 0
+
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

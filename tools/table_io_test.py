@@ -284,6 +284,25 @@ class RunTest(unittest.TestCase):
         self.assertEqual(self.call(["--check"], outputs), 0)
 
 
+class PartsTest(unittest.TestCase):
+    """`check_outputs` and `write_outputs`, the two halves of `run`, for tools that add their own options."""
+
+    def test_write_then_check(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            target = Path(name) / "rows.txt"
+            outputs = [table_io.Output(target, "a\n")]
+            out, err = io.StringIO(), io.StringIO()
+            self.assertEqual(table_io.write_outputs("t.py", outputs, out), 0)
+            self.assertEqual(out.getvalue(), "t.py: wrote 1 file, 2 bytes\n")
+            out = io.StringIO()
+            self.assertEqual(table_io.check_outputs("t.py", outputs, out, err), 0)
+            self.assertEqual((out.getvalue(), err.getvalue()), ("t.py: 1 file matches\n", ""))
+            target.write_text("b\n", encoding="utf-8")
+            out, err = io.StringIO(), io.StringIO()
+            self.assertEqual(table_io.check_outputs("t.py", outputs, out, err), 1)
+            self.assertEqual((out.getvalue(), err.getvalue()), ("", f"t.py: stale: {target}; run python3 tools/t.py\n"))
+
+
 class RegistryTest(unittest.TestCase):
     def test_register_records_the_file_name(self) -> None:
         before = table_io.registered()

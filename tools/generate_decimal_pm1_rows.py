@@ -28,8 +28,6 @@ rounding, IEEE 754-2019 7.5 for decimal).
 
 from __future__ import annotations
 
-import argparse
-import re
 import decimal
 import sys
 from decimal import Decimal
@@ -451,26 +449,15 @@ def render(rows: Rows) -> str:
     return "\n".join(lines) + "\n"
 
 
-def normalized(text: str) -> str:
-    compact = re.sub(r"\s+", "", text)
-    return compact.replace(",)", ")").replace(",]", "]")
-
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="fail if the committed table differs")
-    args = parser.parse_args(argv)
+def outputs() -> list[table_io.Output]:
     rows = build()
     text = render(rows)
     print(f"{len(rows.rows)} rows, {rows.dropped} candidates not certified", file=sys.stderr)
-    if args.check:
-        # `moon fmt` re-wraps long tuples; compare the tokens, not the layout.
-        if normalized(OUTPUT.read_text(encoding="utf-8")) != normalized(text):
-            print(f"{OUTPUT} is stale", file=sys.stderr)
-            return 1
-        return 0
-    OUTPUT.write_text(text, encoding="utf-8")
-    return 0
+    return [table_io.Output(OUTPUT, text)]
+
+
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

@@ -22,11 +22,8 @@ issue 806. The random part uses a fixed seed.
 
 from __future__ import annotations
 
-import argparse
 import decimal
 import random
-import re
-import sys
 from pathlib import Path
 import table_io
 
@@ -211,21 +208,14 @@ def render(rows: list[tuple[str, ...]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args(argv)
+def outputs() -> list[table_io.Output]:
     rows = build()
     text_out = render(rows)
-    if args.check:
-        norm = lambda s: re.sub(r"\s+", "", s).replace(",)", ")").replace(",]", "]")
-        if not OUTPUT.is_file() or norm(OUTPUT.read_text(encoding="utf-8")) != norm(text_out):
-            print(f"{OUTPUT} is stale", file=sys.stderr)
-            return 1
-        return 0
-    OUTPUT.write_text(text_out, encoding="utf-8")
-    print(f"{OUTPUT}: {len(rows)} rows")
-    return 0
+    return [table_io.Output(OUTPUT, text_out)]
+
+
+def main(argv: list[str] | None = None) -> int:
+    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":
