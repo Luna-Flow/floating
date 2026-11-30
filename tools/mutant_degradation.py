@@ -7,16 +7,22 @@ defect, fewer or weaker expected tests, a kill that is only a timeout, a survivo
 "equivalent" or accepted) must say so, with a reason and the ORIGINAL obligation, in
 `tools/mutants/history.json`. This checks the registry against a base revision:
 
-    mutant_degradation.py check --base REV [--registry DIR]
+    mutant_degradation.py check --base REV [--registry DIR] [--introduce]
+
+Exit 0 no degradation, 1 degradations without an entry, 2 not executed (a base with no registry: a
+base that lost its registry must not read as a clean start; `--introduce` says this change
+introduces it).
 
 Degradations, by `change` kind (an entry of `history.json` needs the same id, the kind, a reason and
 `original_obligation` equal to the obligation the mutant had at the base):
     deleted        the id is gone (`successor` names the id that carries the obligation, if any)
     renamed        the id is gone and a new id has the same file and site (the history of the old
                    id must not be dodged; the new one is then compared with the old one as well)
-    replacement    the replacement text changed
-    site           the site changed beyond a re-pin (a re-pin keeps the file and the replacement and
-                   a site that is at least 60 % alike)
+    replacement    the edit the pair (site, replacement) expresses changed: what the replacement removes and
+                   inserts, the common prefix and suffix taken away
+    site           the site changed and the edit did not move with it, or the same edit moved to
+                   surroundings less than 60 % alike (a re-pin keeps the EDIT byte for byte and only
+                   the context around it changes: a moved line, a renamed neighbour)
     file           the mutated file changed
     tests          an expected test is no longer covered (removed, a glob added, a directory
                    narrowed to a file)
@@ -60,6 +66,12 @@ class State:
     mutants: Mapping[str, Mapping[str, Any]]
     accepted: Mapping[str, Mapping[str, Any]]
     history: Sequence[Mapping[str, Any]]
+    present: bool = True  # whether any registry file existed in this state
+
+
+class BaseHasNoRegistry(Exception):
+    """The base revision holds no registry: every mutant would look new. Introducing a registry
+    is deliberate (`--introduce`); a base that lost its registry must not read as a clean start."""
 
 
 def normalise(text: str) -> str:
@@ -85,6 +97,19 @@ def best_rank(levels: Sequence[str]) -> int:
     return min((RANK.get(level, 4) for level in levels), default=4)
 
 
+def edit_of(site: str, replacement: str) -> tuple[str, str]:
+    """The edit a pair expresses: what the replacement removes and inserts, with the common prefix
+    and suffix (the context) taken away. Two pairs with the same edit are the same mutation in
+    different surroundings."""
+    start = 0
+    while start < min(len(site), len(replacement)) and site[start] == replacement[start]:
+        start += 1
+    end = 0
+    while end < min(len(site), len(replacement)) - start and site[len(site) - 1 - end] == replacement[len(replacement) - 1 - end]:
+        end += 1
+    return site[start : len(site) - end], replacement[start : len(replacement) - end]
+
+
 def detect(
     old: Mapping[str, Any], new: Mapping[str, Any], old_levels: Sequence[str] = (), new_levels: Sequence[str] = ()
 ) -> list[tuple[str, str]]:
@@ -92,12 +117,15 @@ def detect(
     out: list[tuple[str, str]] = []
     if old["file"] != new["file"]:
         out.append(("file", f"{old['file']} -> {new['file']}"))
-    if old["replacement"] != new["replacement"]:
-        out.append(("replacement", "the replacement text changed"))
+    same_edit = edit_of(old["site"], old["replacement"]) == edit_of(new["site"], new["replacement"])
+    if old["replacement"] != new["replacement"] and not same_edit:
+        out.append(("replacement", "the edit the pair expresses changed to " + repr(edit_of(new["site"], new["replacement"]))))
     if old["site"] != new["site"]:
         alike = difflib.SequenceMatcher(None, old["site"], new["site"]).ratio()
-        if old["file"] != new["file"] or old["replacement"] != new["replacement"] or alike < SITE_ALIKE:
-            out.append(("site", f"the site is {alike:.2f} alike"))
+        if not same_edit and old["replacement"] == new["replacement"]:
+            out.append(("site", "the site changed and with it the edit the pair expresses"))
+        elif same_edit and alike < SITE_ALIKE:  # a changed file is reported as `file`
+            out.append(("site", f"the surroundings of the same edit are only {alike:.2f} alike"))
     lost = tests_narrowed(old["expected_tests"], new["expected_tests"])
     if lost:
         out.append(("tests", "not covered any more: " + "; ".join(lost)))
@@ -192,15 +220,17 @@ def degradation_problems(
 def state_from_texts(read: Callable[[str], str | None]) -> State:
     """A State from a reader of registry files by name (None when a file does not exist)."""
     mutants: dict[str, Mapping[str, Any]] = {}
+    present = False
     for package in sm.PACKAGES:
         text = read(f"{package}.json")
+        present = present or text is not None
         for m in (json.loads(text).get("mutants", []) if text else []):
             mutants[m["id"]] = m
     acc_text = read(sm.ACCEPTED_FILE)
     accepted = {a["mutant"]: a for a in (json.loads(acc_text).get("accepted", []) if acc_text else [])}
     hist_text = read(sm.HISTORY_FILE)
     history = list(json.loads(hist_text).get("entries", [])) if hist_text else []
-    return State(mutants, accepted, history)
+    return State(mutants, accepted, history, present)
 
 
 def state_at(repo: Path, base: str, relative: str) -> State:
@@ -240,7 +270,7 @@ def levels_of(read: Callable[[str], str | None]) -> Callable[[Mapping[str, Any]]
     return of
 
 
-def check_against(repo: Path, directory: Path, base: str) -> list[str]:
+def check_against(repo: Path, directory: Path, base: str, introduce: bool = False) -> list[str]:
     try:
         relative = directory.resolve().relative_to(repo.resolve()).as_posix()
     except ValueError:
@@ -257,7 +287,10 @@ def check_against(repo: Path, directory: Path, base: str) -> list[str]:
         file = repo / path
         return file.read_text(encoding="utf-8") if file.is_file() else None
 
-    return degradation_problems(state_at(repo, base, relative), state_now(directory), levels_of(read_base), levels_of(read_now))
+    old = state_at(repo, base, relative)
+    if not old.present and not introduce:
+        raise BaseHasNoRegistry(f"{base} has no registry in {relative}: pass --introduce if this change introduces it")
+    return degradation_problems(old, state_now(directory), levels_of(read_base), levels_of(read_now))
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -266,8 +299,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     check = sub.add_parser("check")
     check.add_argument("--base", required=True)
     check.add_argument("--registry", type=Path, default=sm.REGISTRY_DIR)
+    check.add_argument("--introduce", action="store_true", help="the base has no registry because this change introduces it")
     args = parser.parse_args(argv)
-    problems = check_against(REPO_ROOT, args.registry, args.base)
+    try:
+        problems = check_against(REPO_ROOT, args.registry, args.base, args.introduce)
+    except BaseHasNoRegistry as error:
+        print(f"mutant_degradation: {error}", file=sys.stderr)
+        return 2
     print("\n".join(problems) or f"the registry does not degrade against {args.base}")
     return 1 if problems else 0
 
