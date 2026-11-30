@@ -6,24 +6,25 @@
 /// allocating a `Coeff` for every chunk through the 32-bit accessors.
 
 ///|
-/// `words[0 ..< len] /= divisor` in place for `0 < divisor < 2^32`; the
-/// remainder.
-pub fn bin_coeff_words_div_small_in_place(
-  words : FixedArray[UInt64],
+/// `target[0 ..< len] = source[0 ..< len] / divisor` for `0 < divisor < 2^32`
+/// (`source` and `target` may be the same array); the remainder.
+pub fn bin_coeff_words_div_small(
+  source : FixedArray[UInt64],
+  target : FixedArray[UInt64],
   len : Int32,
   divisor : UInt64,
 ) -> UInt64 {
   let mut remainder = 0UL
   let mut index = len - 1
   while index >= 0 {
-    let word = words.unsafe_get(index)
+    let word = source.unsafe_get(index)
     let high = (remainder << 32) | (word >> 32)
     let high_quotient = high / divisor
     remainder = high - high_quotient * divisor
     let low = (remainder << 32) | (word & bin_coeff_limb_mask)
     let low_quotient = low / divisor
     remainder = low - low_quotient * divisor
-    words.unsafe_set(index, (high_quotient << 32) | low_quotient)
+    target.unsafe_set(index, (high_quotient << 32) | low_quotient)
     index -= 1
   }
   remainder
@@ -164,7 +165,8 @@ fn bin_coeff_to_radix_in_place(
   let chunks : Array[UInt32] = []
   let mut len = word_len
   while len > 0 {
-    let remainder = bin_coeff_words_div_small_in_place(
+    let remainder = bin_coeff_words_div_small(
+      words,
       words,
       len,
       chunk_power.to_uint64(),

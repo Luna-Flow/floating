@@ -1107,7 +1107,8 @@ fn bin_coeff_div_rem_word(
   for index in 0..<source_len {
     quotient.unsafe_set(index, bin_coeff_word(numerator, index))
   }
-  let remainder = bin_coeff_words_div_small_in_place(
+  let remainder = bin_coeff_words_div_small(
+    quotient,
     quotient,
     source_len,
     denominator.to_uint64(),

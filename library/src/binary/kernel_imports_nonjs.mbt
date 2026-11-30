@@ -3,7 +3,7 @@ using @binary_kernel {
   bin_coeff_from_words,
   bin_coeff_inline,
   bin_coeff_word,
-  bin_coeff_words_div_small_in_place,
+  bin_coeff_words_div_small,
   binary_fast_bits,
   binary_fast_div_wide,
   binary_fast_mul_high,
