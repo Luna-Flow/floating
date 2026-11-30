@@ -20,6 +20,9 @@ import decimal
 import sys
 from decimal import Decimal, localcontext
 from pathlib import Path
+import table_io
+
+table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "library/src/binary/decimal_format_range_issue677_wbtest.mbt"

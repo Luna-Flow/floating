@@ -25,6 +25,9 @@ import argparse
 import sys
 from fractions import Fraction
 from pathlib import Path
+import table_io
+
+table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/binary/div_long_rows_wbtest.mbt"

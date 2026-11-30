@@ -20,6 +20,9 @@ import random
 import sys
 from pathlib import Path
 from typing import NamedTuple
+import table_io
+
+table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/decimal/plain_ctx_rows_wbtest.mbt"

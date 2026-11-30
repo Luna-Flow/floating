@@ -21,6 +21,9 @@ import decimal
 import random
 import sys
 from typing import NamedTuple
+import table_io
+
+table_io.register(__file__)
 
 SEED = 676
 ROWS_PER_OPERATOR = 500

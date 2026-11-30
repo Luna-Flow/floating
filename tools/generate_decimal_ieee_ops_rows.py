@@ -29,6 +29,9 @@ import sys
 from pathlib import Path
 
 import corpus_common
+import table_io
+
+table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "library/src/decimal/ieee_ops_rows_wbtest.mbt"

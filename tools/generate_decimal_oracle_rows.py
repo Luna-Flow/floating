@@ -40,6 +40,9 @@ from pathlib import Path
 
 import generate_decimal_to_bin_rows as to_bin
 import interval_pi_oracle
+import table_io
+
+table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/decimal/oracle_repair_rows_wbtest.mbt"

@@ -18,6 +18,9 @@ from __future__ import annotations
 import argparse
 import decimal
 import sys
+import table_io
+
+table_io.register(__file__)
 
 # decimal128: precision 34, emax 6144, smallest exponent etiny = -6176, largest
 # exponent q = emax - p + 1 = 6111.

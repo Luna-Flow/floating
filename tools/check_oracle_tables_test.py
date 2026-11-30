@@ -17,20 +17,10 @@ class NamedToolsTest(unittest.TestCase):
         self.assertEqual(tables.named_tools(["// tools/a.py", "  // tools/b.py tools/a.py"]), {"a.py", "b.py"})
 
 
-class CheckOptionTest(unittest.TestCase):
-    def test_detects_argparse_option(self) -> None:
-        self.assertTrue(tables.has_check_option('group.add_argument("--check", action="store_true")'))
-        self.assertTrue(tables.has_check_option("parser.add_argument(\n    '--check', metavar='FILE')"))
-
-    def test_ignores_other_mentions(self) -> None:
-        self.assertFalse(tables.has_check_option('"""`--check` compares the corpus"""'))
-        self.assertFalse(tables.has_check_option('subprocess.run(["git", "apply", "--check", patch])'))
-
-
 class PlanTest(unittest.TestCase):
     def plan(self, **overrides):
         base = dict(
-            tools_with_check={"a.py", "b.py", "c.py", "d.py"},
+            registered={"a.py", "b.py", "c.py", "d.py"},
             existing={"a.py", "b.py", "c.py", "d.py", "gate.py"},
             named={"a.py", "b.py"},
             file_arguments={"c.py": "x.mbt"},
@@ -44,8 +34,8 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(plan.run, ("a.py", "b.py", "c.py"))
         self.assertEqual((plan.forgotten, plan.stale), ((), ()))
 
-    def test_a_new_generator_is_forgotten(self) -> None:
-        plan = self.plan(tools_with_check={"a.py", "b.py", "c.py", "d.py", "new.py"}, existing={"a.py", "b.py", "c.py", "d.py", "gate.py", "new.py"})
+    def test_a_registered_tool_in_no_list_is_forgotten(self) -> None:
+        plan = self.plan(registered={"a.py", "b.py", "c.py", "d.py", "new.py"}, existing={"a.py", "b.py", "c.py", "d.py", "gate.py", "new.py"})
         self.assertEqual(plan.forgotten, ("new.py",))
 
     def test_exempt_wins_over_named(self) -> None:
@@ -79,8 +69,8 @@ class RunTest(unittest.TestCase):
 
 class RepositoryTest(unittest.TestCase):
     def test_the_lists_cover_every_generator_of_the_repository(self) -> None:
-        tools_with_check, existing, named = tables.scan(tables.REPO)
-        plan = tables.make_plan(tools_with_check, existing, named, tables.FILE_ARGUMENTS, tables.EXEMPT)
+        registered, existing, named = tables.scan(tables.REPO)
+        plan = tables.make_plan(registered, existing, named, tables.FILE_ARGUMENTS, tables.EXEMPT)
         self.assertEqual((plan.forgotten, plan.stale), ((), ()))
         self.assertGreater(len(plan.run), 40)
 

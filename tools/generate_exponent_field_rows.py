@@ -12,6 +12,9 @@ import sys
 from pathlib import Path
 
 import exponent_field_rows
+import table_io
+
+table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/binary/exponent_field_rows_wbtest.mbt"

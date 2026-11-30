@@ -30,6 +30,9 @@ from decimal import Decimal
 from pathlib import Path
 
 import context_rules
+import table_io
+
+table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/decimal/atan2pi_scaled_rows_wbtest.mbt"

@@ -28,6 +28,9 @@ import random
 import sys
 from math import isqrt
 from pathlib import Path
+import table_io
+
+table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/binary/round_rows_wbtest.mbt"

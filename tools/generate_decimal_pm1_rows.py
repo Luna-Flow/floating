@@ -37,6 +37,9 @@ from fractions import Fraction
 from pathlib import Path
 
 import generate_mpfr_decimal_random as decm
+import table_io
+
+table_io.register(__file__)
 
 sys.set_int_max_str_digits(0)
 ROOT = Path(__file__).resolve().parents[1]
