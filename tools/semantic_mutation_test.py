@@ -667,6 +667,35 @@ class ChangedPathsTest(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("binary-X1: the site occurs 0 times", out.getvalue())
 
+    def test_full_means_every_mutant_is_checked_never_an_empty_set(self) -> None:
+        self.assertEqual(sm.gate_scope(self.root, self.root / "tools/mutants", sm.FULL_CHECK), (True, None, set()))
+        (self.root / "library/src/binary/b.mbt").write_text("if p > q {\n}\n")  # a site moved in an untouched file
+        base = commit(self.root, "moved")
+        usable, touched, changed = sm.gate_scope(self.root, self.root / "tools/mutants", base)
+        self.assertEqual((usable, touched, changed), (True, set(), set()))  # a real, empty range: nothing to check
+        self.assertEqual(sm.site_problems(self.root, self.mutants, touched, changed), [])
+        usable, touched, changed = sm.gate_scope(self.root, self.root / "tools/mutants", sm.FULL_CHECK)
+        self.assertEqual(len(sm.site_problems(self.root, self.mutants, touched, changed)), 1)  # FULL sees it
+
+    def test_a_base_that_git_cannot_diff_is_not_usable(self) -> None:
+        self.assertEqual(sm.gate_scope(self.root, self.root / "tools/mutants", "no-such-revision"), (False, None, set()))
+
+    def test_check_touched_full_checks_everything_and_exits_1_for_any_moved_site(self) -> None:
+        directory = self.root / "tools/mutants"
+        directory.mkdir(parents=True)
+        for package in sm.PACKAGES:
+            data = {"package": package, "mutants": [raw(file="library/src/binary/b.mbt", site="gone")] if package == "binary" else []}
+            (directory / f"{package}.json").write_text(sm.canonical_json(data))
+        real = sm.REPO_ROOT
+        sm.REPO_ROOT = self.root
+        try:
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                status = sm.command_check(argparse.Namespace(registry=directory, moved_report=False, touched=sm.FULL_CHECK))
+        finally:
+            sm.REPO_ROOT = real
+        self.assertEqual(status, 1)
+        self.assertIn("all (no change range)", out.getvalue())
+
     def test_the_entries_that_differ_between_two_registry_states(self) -> None:
         old = [raw(), raw(id="binary-X2")]
         new = [raw(), raw(id="binary-X2", replacement="y"), raw(id="binary-X3")]
@@ -810,13 +839,11 @@ class CommittedRegistryTest(unittest.TestCase):
 
     def test_the_mutants_of_the_files_this_change_touches_still_apply_exactly_once(self) -> None:
         base = sm.gate_base(sm.REPO_ROOT)
-        touched = sm.changed_paths(sm.REPO_ROOT, base) if base else None
-        if touched is None:
+        usable, touched, changed = sm.gate_scope(sm.REPO_ROOT, sm.REGISTRY_DIR, base) if base else (False, None, set())
+        if not usable:
             if os.environ.get("CI"):
-                self.fail("CI has no base revision to compare with: the workflow must fetch the base and set SEMANTIC_MUTATION_BASE")
+                self.fail("CI has no base revision to compare with: the workflow must fetch the base and set SEMANTIC_MUTATION_BASE (tools/ci_base.py)")
             self.skipTest("no base revision to compare with (origin/main or SEMANTIC_MUTATION_BASE)")
-        assert base is not None
-        changed = sm.changed_ids_since(sm.REPO_ROOT, sm.REGISTRY_DIR, base)
         self.assertEqual("\n".join(sm.check_registry(sm.REPO_ROOT, sm.REGISTRY_DIR, touched, changed)), "")
 
     def test_the_gate_test_fails_in_ci_without_a_base_and_skips_elsewhere(self) -> None:

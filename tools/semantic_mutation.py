@@ -736,6 +736,21 @@ def changed_paths(repo: Path, base: str) -> set[str] | None:
     return set(done.stdout.split()) if done.returncode == 0 else None
 
 
+FULL_CHECK = "FULL"  # the base `tools/ci_base.py` names when the event has no reliable change range
+
+
+def gate_scope(repo: Path, directory: Path, base: str) -> tuple[bool, set[str] | None, set[str]]:
+    """(usable, touched paths, changed registry ids) for a base. FULL means every mutant is
+    checked (touched is None); a base that git cannot diff is not usable. Never an empty set by
+    fallback."""
+    if base == FULL_CHECK:
+        return True, None, set()
+    touched = changed_paths(repo, base)
+    if touched is None:
+        return False, None, set()
+    return True, touched, changed_ids_since(repo, directory, base)
+
+
 def gate_base(repo: Path, environ: Mapping[str, str] | None = None) -> str | None:
     """The revision a pull request is compared with: `SEMANTIC_MUTATION_BASE`, else the merge
     base with `origin/main`, else None."""
@@ -1076,17 +1091,17 @@ def command_check(args: argparse.Namespace) -> int:
         print("\n".join(f"MOVED {line}" for line in moved))
         print(f"{len(mutants)} mutants, {len(moved)} moved sites (re-pin each: `semantic_mutation.py repin <id>`), {len(structural)} structural problems")
         return 1 if structural else 0
-    touched = None
+    touched: set[str] | None = None
+    changed: set[str] = set()
     if args.touched:
-        touched = changed_paths(REPO_ROOT, args.touched)
-        if touched is None:
+        usable, touched, changed = gate_scope(REPO_ROOT, args.registry, args.touched)
+        if not usable:
             print(f"git cannot diff against {args.touched}", file=sys.stderr)
             return 2
-    changed = changed_ids_since(REPO_ROOT, args.registry, args.touched) if args.touched else set()
     problems = check_registry(REPO_ROOT, args.registry, touched, changed)
     for line in problems:
         print(line)
-    scope = "all" if touched is None else f"the mutants of {len(touched)} changed paths"
+    scope = "all (no change range)" if touched is None else f"the mutants of {len(touched)} changed paths"
     print(f"{len(mutants)} mutants, {len(problems)} problems ({scope})")
     return 1 if problems else 0
 
