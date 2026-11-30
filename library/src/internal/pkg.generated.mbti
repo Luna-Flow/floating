@@ -15,6 +15,8 @@ pub fn bigint_one() -> @bigint.BigInt
 
 pub fn bigint_zero() -> @bigint.BigInt
 
+pub fn certified_bound_failure(String, Int32, Int32, Int32) -> @arithmetic.ArithmeticError
+
 pub fn certified_dyadic_div(CertifiedDyadic, CertifiedDyadic, Int32) -> Result[CertifiedInterval[CertifiedDyadic], @arithmetic.ArithmeticError]
 
 pub fn certified_dyadic_fraction(@bigint.BigInt, @bigint.BigInt, Int32) -> Result[CertifiedInterval[CertifiedDyadic], @arithmetic.ArithmeticError]
@@ -92,6 +94,7 @@ pub fn CertifiedRefinementBudget::new(Int32, limit? : Int32?, bound? : Int32) ->
 pub fn CertifiedRefinementBudget::next(Self) -> Self
 pub fn CertifiedRefinementBudget::precision(Self) -> Int32
 pub fn CertifiedRefinementBudget::refinements(Self) -> Int32
+pub fn CertifiedRefinementBudget::stopped_by_bound(Self) -> Bool
 
 pub struct DecimalExponentBounds {
   valid_ : Bool

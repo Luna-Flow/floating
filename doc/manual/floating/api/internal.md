@@ -444,7 +444,7 @@ pub struct CertifiedRefinementBudget {
 }
 ```
 
-### `CertifiedRefinementBudget::new`, `CertifiedRefinementBudget::next`, `CertifiedRefinementBudget::available`, `CertifiedRefinementBudget::precision`, `CertifiedRefinementBudget::refinements`
+### `CertifiedRefinementBudget::new`, `CertifiedRefinementBudget::next`, `CertifiedRefinementBudget::available`, `CertifiedRefinementBudget::precision`, `CertifiedRefinementBudget::refinements`, `CertifiedRefinementBudget::stopped_by_bound`
 
 `new(p, limit?, bound?)` starts at working precision $\max(1, p)$ with zero
 refinements; `bound` (default `CERTIFIED_WORK_BOUND`, the largest `Int32`) is
@@ -457,7 +457,16 @@ starting precision; in both modes it is false as soon as the next working
 precision (`certified_next_work`) would pass `bound`. When there is no such next
 precision, `next()` counts the refinement and keeps the working precision, so
 the precision stays representable and positive, and the failure detail reports
-it as it is.
+it as it is. `stopped_by_bound()` is true when that is the only reason the loop
+cannot go on: the next precision would pass `bound` while the count (or, for
+`None`, the cap) would still allow a step; a budget whose count or cap is used up
+is not stopped by the bound. The loops of `decimal` and `decimal_gda` pass
+`bound = binary_precision_max` (268,435,456, the largest precision of an
+`Interval`) and report a loop stopped by the bound with `certified_bound_failure`:
+the reason `RefinementBudgetExhausted`, the stage `EnclosurePropagation`, the last
+working precision and the refinements made. That function is the one place that
+chooses the stage and reason of such a stop; the loops of `binary` build no
+`Interval`, keep the default `bound` and use `certified_failure`.
 
 ```mbti
 pub fn CertifiedRefinementBudget::new(Int32, limit? : Int32?, bound? : Int32) -> Self
@@ -465,6 +474,7 @@ pub fn CertifiedRefinementBudget::next(Self) -> Self
 pub fn CertifiedRefinementBudget::available(Self) -> Bool
 pub fn CertifiedRefinementBudget::precision(Self) -> Int32
 pub fn CertifiedRefinementBudget::refinements(Self) -> Int32
+pub fn CertifiedRefinementBudget::stopped_by_bound(Self) -> Bool
 ```
 
 `next` does not check `available`; a loop must test `available()` itself.
@@ -509,12 +519,18 @@ pub fn certified_step_work(Int32, bound? : Int32) -> Int32
 pub fn certified_unbounded_work_cap(Int32) -> Int32
 ```
 
-### `certified_failure`
+### `certified_failure`, `certified_bound_failure`
 
 `certified_failure(operation, stage, reason, target_precision, budget)`
 builds the `ArithmeticError` a certified operation returns when it gives up.
+`certified_bound_failure(operation, target_precision, work_precision, refinements)`
+builds the failure of a loop that stops because the next working precision would
+pass the largest precision of its enclosures (or of a request for one above it):
+the reason `RefinementBudgetExhausted` and the stage `EnclosurePropagation`.
 
 ```mbti
+pub fn certified_bound_failure(String, Int32, Int32, Int32) -> @arithmetic.ArithmeticError
+
 pub fn certified_failure(String, @arithmetic.CertificationStage, @arithmetic.CertificationFailureReason, Int32, CertifiedRefinementBudget) -> @arithmetic.ArithmeticError
 ```
 
@@ -543,6 +559,8 @@ pub fn abs_bigint(@bigint.BigInt) -> @bigint.BigInt
 pub fn bigint_one() -> @bigint.BigInt
 
 pub fn bigint_zero() -> @bigint.BigInt
+
+pub fn certified_bound_failure(String, Int32, Int32, Int32) -> @arithmetic.ArithmeticError
 
 pub fn certified_dyadic_div(CertifiedDyadic, CertifiedDyadic, Int32) -> Result[CertifiedInterval[CertifiedDyadic], @arithmetic.ArithmeticError]
 
@@ -621,6 +639,7 @@ pub fn CertifiedRefinementBudget::new(Int32, limit? : Int32?, bound? : Int32) ->
 pub fn CertifiedRefinementBudget::next(Self) -> Self
 pub fn CertifiedRefinementBudget::precision(Self) -> Int32
 pub fn CertifiedRefinementBudget::refinements(Self) -> Int32
+pub fn CertifiedRefinementBudget::stopped_by_bound(Self) -> Bool
 
 pub struct DecimalExponentBounds {
   valid_ : Bool

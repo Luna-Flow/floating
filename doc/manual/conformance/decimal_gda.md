@@ -75,6 +75,14 @@ deliberate implementation limit (decNumber's `DEC_MAX_MATH`), required by decTes
 `powx4005`, `expx901` to `expx906`, and similar rows, and permitted by the Invalid context
 condition of GDA 1.70, page 52 (Exceptional conditions), not a rule of the operation text.
 
+Within that limit a certified evaluation also stops after the last working precision of at most
+268,435,456 bits (2^28, `binary_precision_max`, the largest precision of an `Interval`),
+whatever the refinement limit. The `try_` forms of `exp`, `ln`, `log10` and `power` return `Err`
+with the reason `RefinementBudgetExhausted` and the stage `EnclosurePropagation`; the plain forms
+return a positive NaN with Invalid operation, the Insufficient storage outcome that GDA 1.70, page
+52, permits. Reaching it needs a very large working precision, so no gate runs it; the loops are tested with a
+recording stub in `library/src/decimal_gda/certified_bound_wbtest.mbt`.
+
 For `quantize`, `library/src/decimal_gda/quantize_zero_clamp_issue419_wbtest.mbt` checks that a
 zero result above `e_max - precision + 1` under `clamp` is folded down with `Clamped`.
 

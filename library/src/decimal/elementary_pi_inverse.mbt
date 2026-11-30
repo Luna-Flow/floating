@@ -486,12 +486,20 @@ pub fn Decimal::try_atan2pi_ctx(
         ctx,
         "atan2pi",
         fn(precision) {
-          let magnitude = decimal_to_certified_ball(scaled_y, precision)
-            .abs()
-            .div(decimal_to_certified_ball(scaled_x, precision).abs())
-            .div(decimal_pi_ball(precision))
-            .mul(decimal_pi_tiny_factor(false, t, precision))
-          Ok(if negative { magnitude.neg() } else { magnitude })
+          decimal_try_certified_ball(scaled_y, precision).bind(fn(y_ball) {
+            decimal_try_certified_ball(scaled_x, precision).map(fn(x_ball) {
+              let magnitude = y_ball
+                .abs()
+                .div(x_ball.abs())
+                .div(decimal_pi_ball(precision))
+                .mul(decimal_pi_tiny_factor(false, t, precision))
+              if negative {
+                magnitude.neg()
+              } else {
+                magnitude
+              }
+            })
+          })
         },
       ).map(finalize)
     }

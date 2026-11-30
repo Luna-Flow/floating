@@ -160,6 +160,19 @@ The IEEE 754-2019 9.2 functions covered are `exp_ctx`, `exp2_ctx`,
 `atan_ctx`, `atan2_ctx`, `sinh_ctx`, `cosh_ctx`, `tanh_ctx`, `asinh_ctx`,
 `acosh_ctx`, and `atanh_ctx`.
 
+Each certified evaluation stops after the last working precision of at most
+268,435,456 bits (2^28, `binary_precision_max`, the largest precision of an
+`Interval`), whatever the refinement limit of the context. A function whose
+rounding is not decided there returns the `CertificationFailure` error with the
+reason `RefinementBudgetExhausted` and the stage `EnclosurePropagation` from
+`try_*_ctx`, and NaN with `not_computed` from the plain and `*_ctx` forms. This
+is a documented implementation limit of the library, like the context limit
+above 999,999 digits; no clause of IEEE 754-2019 allows it (9.2 requires correct
+rounding for all operands in its domain, and 3.7 only recommends extended
+formats). Reaching it needs a very large working precision (hundreds of millions
+of bits), so no gate runs it; the loops are tested with a recording stub in
+`library/src/decimal/certified_bound_wbtest.mbt`.
+
 `testdata/decimal/ieee/elementary_mpfr_oracle.json` provides the MPFR-certified
 elementary oracle (29 operations × 60 rows and 11 operations × 120 rows = 3,060).
 Package tests include `library/src/decimal/elementary_extensions_wbtest.mbt`.
