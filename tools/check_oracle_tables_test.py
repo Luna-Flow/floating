@@ -22,14 +22,13 @@ class PlanTest(unittest.TestCase):
         base = dict(
             registered={"a.py", "b.py", "c.py", "d.py"},
             existing={"a.py", "b.py", "c.py", "d.py", "gate.py"},
-            named={"a.py", "b.py"},
-            file_arguments={"c.py": "x.mbt"},
+            named={"a.py", "b.py", "c.py"},
             exempt={"d.py": "a gate stage", "gate.py": "the gate"},
         )
         base.update(overrides)
         return tables.make_plan(**base)
 
-    def test_run_is_named_plus_file_arguments_minus_exempt(self) -> None:
+    def test_run_is_named_minus_exempt(self) -> None:
         plan = self.plan()
         self.assertEqual(plan.run, ("a.py", "b.py", "c.py"))
         self.assertEqual((plan.forgotten, plan.stale), ((), ()))
@@ -43,14 +42,13 @@ class PlanTest(unittest.TestCase):
         self.assertNotIn("d.py", plan.run)
 
     def test_stale_tables(self) -> None:
-        plan = self.plan(file_arguments={"c.py": "x.mbt", "gone.py": "y.mbt"}, exempt={"d.py": "r", "missing.py": "r"})
-        self.assertEqual(plan.stale, ("gone.py", "missing.py"))
+        plan = self.plan(exempt={"d.py": "r", "missing.py": "r"})
+        self.assertEqual(plan.stale, ("missing.py",))
 
 
 class RunTest(unittest.TestCase):
     def test_command(self) -> None:
-        self.assertEqual(tables.command("a.py", {}, python="py"), ["py", "tools/a.py", "--check"])
-        self.assertEqual(tables.command("c.py", {"c.py": "x.mbt"}, python="py"), ["py", "tools/c.py", "--check", "x.mbt"])
+        self.assertEqual(tables.command("a.py", python="py"), ["py", "tools/a.py", "--check"])
 
     def test_status(self) -> None:
         self.assertEqual(tables.status_of(0, ""), "ok")
@@ -70,7 +68,7 @@ class RunTest(unittest.TestCase):
 class RepositoryTest(unittest.TestCase):
     def test_the_lists_cover_every_generator_of_the_repository(self) -> None:
         registered, existing, named = tables.scan(tables.REPO)
-        plan = tables.make_plan(registered, existing, named, tables.FILE_ARGUMENTS, tables.EXEMPT)
+        plan = tables.make_plan(registered, existing, named, tables.EXEMPT)
         self.assertEqual((plan.forgotten, plan.stale), ((), ()))
         self.assertGreater(len(plan.run), 40)
 

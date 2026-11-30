@@ -116,7 +116,7 @@ class NightlyDiscoveryTest(unittest.TestCase):
             self.assertTrue(nightly.has_check_option(text) or "table_io.run(" in text, name)
 
     def test_a_tool_found_by_either_way_and_in_no_list_is_forgotten(self) -> None:
-        plan = nightly.make_plan({"generate_new_rows.py"}, {"generate_new_rows.py"}, set(), {}, {})
+        plan = nightly.make_plan({"generate_new_rows.py"}, {"generate_new_rows.py"}, set(), {})
         self.assertEqual(plan.forgotten, ("generate_new_rows.py",))
         self.assertEqual(plan.run, ())
 

@@ -16,6 +16,7 @@ The comparison rule (one rule for every tool):
   verbatim, and keeps whether a gap outside any bracket holds a line break. A changed digit, a
   moved comma, a changed string or a joined line outside a bracket is a difference.
 - Every other file (`.txt`, `.json`, `.itl`) is compared byte for byte.
+- A table that sits inside a larger hand-edited file (`Output.embedded`) is looked for in it under the same rule.
 
 The command line (`--check` or `--write`, default write):
 
@@ -129,10 +130,18 @@ def same_text(path: Path, committed: str, generated: str) -> bool:
 
 @dataclass(frozen=True)
 class Output:
-    """One file a tool generates: where it lives and what it should hold."""
+    """One file a tool generates: where it lives and what it should hold.
+
+    `embedded`: the text is a table inside a file that people also edit; a check looks for the table in the
+    file (under the same rule) and a write prints `preface` and the table to stdout instead of writing.
+    `prepare`: applied to both texts before the comparison (it drops what is not data, such as a version line).
+    """
 
     path: Path
     text: str
+    embedded: bool = False
+    preface: str = ""
+    prepare: Callable[[str], str] | None = None
 
 
 @dataclass(frozen=True)
@@ -149,12 +158,24 @@ def parse_mode(argv: Sequence[str], description: str = "") -> Mode:
     return Mode(check=parser.parse_args(list(argv)).check)
 
 
+def output_matches(output: Output, committed: str) -> bool:
+    """Does the committed text of an output match it (see `Output`)?"""
+    generated = output.text
+    if output.prepare is not None:
+        generated, committed = output.prepare(generated), output.prepare(committed)
+    if not output.embedded:
+        return same_text(output.path, committed, generated)
+    if output.path.suffix in MOONBIT_SUFFIXES:
+        return normalised(generated) in normalised(committed)
+    return generated in committed
+
+
 def stale_files(outputs: Sequence[Output], read: Callable[[Path], str | None]) -> list[Path]:
     """The outputs whose committed file is missing or does not match."""
     stale: list[Path] = []
     for output in outputs:
         committed = read(output.path)
-        if committed is None or not same_text(output.path, committed, output.text):
+        if committed is None or not output_matches(output, committed):
             stale.append(output.path)
     return stale
 
@@ -193,10 +214,16 @@ def check_outputs(tool: str, built: Sequence[Output], stdout: TextIO | None = No
 
 
 def write_outputs(tool: str, built: Sequence[Output], stdout: TextIO | None = None) -> int:
-    """The write of already built outputs and its one line."""
+    """The write of already built outputs and its one line (embedded tables are printed, not written)."""
+    out = stdout or sys.stdout
+    files = [output for output in built if not output.embedded]
     for output in built:
-        output.path.write_text(output.text, encoding="utf-8")
-    print(wrote_message(tool, built), file=stdout or sys.stdout)
+        if output.embedded:
+            out.write(output.preface + output.text)
+        else:
+            output.path.write_text(output.text, encoding="utf-8")
+    if files:
+        print(wrote_message(tool, files), file=out)
     return 0
 
 

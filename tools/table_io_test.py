@@ -284,6 +284,43 @@ class RunTest(unittest.TestCase):
         self.assertEqual(self.call(["--check"], outputs), 0)
 
 
+class EmbeddedAndPrepareTest(unittest.TestCase):
+    TABLE_ROWS = '///|\nlet rows : Array[(String, String)] = [\n  ("a", "b"),\n]\n'
+    FILE = '// header\n\ntest "x" { assert_eq(1, 1) }\n\n' + TABLE_ROWS + '\ntest "y" { assert_eq(2, 2) }\n'
+
+    def output(self, text: str, **kwargs) -> table_io.Output:
+        return table_io.Output(Path("t_wbtest.mbt"), text, embedded=True, **kwargs)
+
+    def test_a_table_inside_a_larger_file_matches(self) -> None:
+        self.assertTrue(table_io.output_matches(self.output(self.TABLE_ROWS), self.FILE))
+
+    def test_the_table_is_found_when_the_file_was_rewrapped(self) -> None:
+        wrapped = self.FILE.replace('("a", "b"),', '(\n    "a",\n    "b",\n  ),')
+        self.assertTrue(table_io.output_matches(self.output(self.TABLE_ROWS), wrapped))
+
+    def test_a_changed_row_or_a_missing_table_does_not_match(self) -> None:
+        self.assertFalse(table_io.output_matches(self.output(self.TABLE_ROWS.replace('"b"', '"c"')), self.FILE))
+        self.assertFalse(table_io.output_matches(self.output(self.TABLE_ROWS), "// header\n"))
+
+    def test_prepare_is_applied_to_both_texts(self) -> None:
+        drop = lambda text: "".join(line for line in text.splitlines(keepends=True) if not line.startswith("// v"))
+        generated = "// v 3.15\nrow 1\n"
+        committed = "// v 3.13\nrow 1\n"
+        plain = table_io.Output(Path("t.txt"), generated)
+        self.assertFalse(table_io.output_matches(plain, committed))
+        self.assertTrue(table_io.output_matches(table_io.Output(Path("t.txt"), generated, prepare=drop), committed))
+        self.assertFalse(table_io.output_matches(table_io.Output(Path("t.txt"), generated.replace("1", "2"), prepare=drop), committed))
+
+    def test_a_write_prints_an_embedded_table_and_writes_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            target = Path(name) / "t_wbtest.mbt"
+            out = io.StringIO()
+            built = [table_io.Output(target, self.TABLE_ROWS, embedded=True, preface="// from Python 3\n")]
+            self.assertEqual(table_io.write_outputs("t.py", built, out), 0)
+            self.assertEqual(out.getvalue(), "// from Python 3\n" + self.TABLE_ROWS)
+            self.assertFalse(target.exists())
+
+
 class PartsTest(unittest.TestCase):
     """`check_outputs` and `write_outputs`, the two halves of `run`, for tools that add their own options."""
 
