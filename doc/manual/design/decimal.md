@@ -598,8 +598,7 @@ $E_{\text{tiny}}$, it is rounded once to the subnormal grid: the shift becomes
 $s = E_{\text{tiny}} - Q$ and the rounding rule above applies with fewer than
 $p$ digits kept. The result is **tiny** when its adjusted exponent is below
 $e_{\min}$, measured on the exact result. IEEE 754-2019 7.5 requires this for
-decimal formats: tininess is detected before rounding, on a nonzero result computed with both the
-exponent range and the precision unbounded. With $p = 3$ and
+decimal formats: tininess is judged on the exact result, before any rounding to the precision. With $p = 3$ and
 $e_{\min} = 0$, $0.9951$ and
 $0.99951$ are both tiny (their subnormal-grid result is `1.00`). A tiny and
 inexact result raises `underflow`, as required for default exception handling
