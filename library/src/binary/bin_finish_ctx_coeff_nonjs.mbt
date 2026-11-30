@@ -49,17 +49,14 @@ fn binary_ctx_coeff_begin() -> Unit {
 }
 
 ///|
-/// The length of the coefficient in 64-bit words as the representation says (a
-/// heap coefficient has at least three): the routes below are chosen on it
-/// because reading it costs a few instructions, a bit length a call.
+/// The size class of the coefficient from the representation alone: 1 and 2 words
+/// for `Fin64` and `Fin128`, 3 for a wide coefficient (`FinBig`: more than 128
+/// bits). The routes below are chosen on it because a tag test costs a few
+/// instructions where a bit length costs a call.
 fn binary_ctx_coeff_words(value : Binary) -> Int32 {
   match value.0 {
-    FinBig(coefficient~, ..) =>
-      match coefficient.0 {
-        Inline64(_) => 1
-        Inline128(_, _) => 2
-        Heap(_, length) => length
-      }
+    Fin128(..) => 2
+    FinBig(..) => 3
     _ => 1
   }
 }
