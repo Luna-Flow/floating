@@ -169,33 +169,46 @@ QUICK_TEST_TARGETS: tuple[str, ...] = ()
 
 # Quick gate lanes (see `ci_schedule`). Stages of the "moon" lane share the
 # default target directory `_build`, and `run_moon_clean_exec.sh` clears the
-# lock files of that directory, so they stay in order in one lane. The
+# lock files of that directory, so they stay in order in one lane. The "checks" lane (the
+# other-target check, the package contents, the format check) uses its own target directory.
+# The
 # "conformance" lane builds `tooling/src/cli` (module `Luna-Flow/floating-tools`) into `_build/conformance/cli` (its own
 # target directory) and starts after the manual examples, the only stage that
 # writes throwaway packages under `src`, so that no moon command in the other
 # lane sees them. The "python" lane never calls moon.
 QUICK_LANES: dict[str, tuple[str, str | None]] = {
     "DEPENDENCIES: fetch": ("moon", None),
-    OTHER_TARGETS_STAGE_NAME: ("moon", None),
-    PACKAGE_STAGE_NAME: ("moon", None),
     DOCS_EXAMPLES_STAGE_NAME: ("moon", None),
-    "FORMAT: MoonBit sources": ("moon", None),
     "TEST: native": ("moon", None),
     "TEST: js": ("moon", None),
     "TEST: wasm": ("moon", None),
     "TEST: wasm-gc": ("moon", None),
-    "SMOKE: IEEE 754": ("moon", None),
+    # The cheap moon checks run beside the native tests in their own target directory
+    # (`CHECKS_TARGET_DIR`), after the manual examples for the reason of the conformance lane.
+    OTHER_TARGETS_STAGE_NAME: ("checks", DOCS_EXAMPLES_STAGE_NAME),
+    PACKAGE_STAGE_NAME: ("checks", None),
+    "FORMAT: MoonBit sources": ("checks", None),
     "IMPORTS: package independence": ("python", None),
     "INSTALL: version lines": ("python", None),
     CONTEXTS_STAGE_NAME: ("python", None),
     ORACLES_STAGE_NAME: ("python", None),
     "DOCS: manual quality": ("python", None),
     "TEST: Python tooling": ("python", None),
-    "SMOKE: DecimalGDA": ("conformance", DOCS_EXAMPLES_STAGE_NAME),
+    # The IEEE smoke builds the same conformance CLI as the smokes after it, in the same target
+    # directory, so it leads this lane instead of waiting behind the native tests.
+    "SMOKE: IEEE 754": ("conformance", DOCS_EXAMPLES_STAGE_NAME),
+    "SMOKE: DecimalGDA": ("conformance", None),
     "SMOKE: Binary": ("conformance", None),
     "SMOKE: Random differential": ("conformance", None),
     "SMOKE: Interval": ("conformance", None),
 }
+
+# The target directory of the "checks" lane: another one than `_build` of the "moon" lane,
+# whose native tests hold the lock of `_build`.
+CHECKS_TARGET_DIR = "_build/checks"
+
+
+CHECKS_ENV = ("env", f"CODEX_MOON_TARGET_DIR={CHECKS_TARGET_DIR}")
 
 
 def assign_lanes(stages: list[Stage]) -> list[Stage]:
@@ -207,7 +220,7 @@ def assign_lanes(stages: list[Stage]) -> list[Stage]:
         replace(stage, lane=QUICK_LANES[stage.name][0], after=QUICK_LANES[stage.name][1])
         for stage in stages
     ]
-    order = {name: index for index, name in enumerate(("moon", "python", "conformance"))}
+    order = {name: index for index, name in enumerate(("moon", "checks", "python", "conformance"))}
     position = {name: index for index, name in enumerate(QUICK_LANES)}
     return sorted(placed, key=lambda stage: (order[stage.lane], position[stage.name]))
 
@@ -392,11 +405,11 @@ def stages_for(scope: str, jobs: int, reuse: bool = True) -> list[Stage]:
         ),
         Stage(
             "FORMAT: MoonBit sources",
-            ("sh", "tools/run_moon_clean_exec.sh", "fmt", "--check"),
+            (*(CHECKS_ENV if scope == "quick" else ()), "sh", "tools/run_moon_clean_exec.sh", "fmt", "--check"),
         ),
         Stage(
             PACKAGE_STAGE_NAME,
-            (sys.executable, "tools/check_package_contents.py", "--module", "all"),
+            (*(CHECKS_ENV if scope == "quick" else ()), sys.executable, "tools/check_package_contents.py", "--module", "all"),
         ),
         Stage(
             DOCS_STAGE_NAME,
@@ -414,6 +427,7 @@ def stages_for(scope: str, jobs: int, reuse: bool = True) -> list[Stage]:
             Stage(
                 OTHER_TARGETS_STAGE_NAME,
                 (
+                    *CHECKS_ENV,
                     "sh",
                     "tools/run_moon_clean_exec.sh",
                     "check",
