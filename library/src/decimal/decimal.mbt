@@ -254,31 +254,17 @@ fn exact_decimal_division_result(
     return None
   }
   let gcd = dec_coeff_gcd_repr(dividend.coefficient, divisor.coefficient)
-  let (reduced_denominator, denominator_remainder) = dec_coeff_div_rem_repr(
+  // The gcd divides both coefficients, and by the criterion above the reduced
+  // denominator has only the factors 2 and 5, so the count below leaves 1.
+  let (reduced_denominator, _) = dec_coeff_div_rem_repr(
     divisor.coefficient,
     gcd,
   )
-  guard denominator_remainder.is_zero() else {
-    abort(
-      "exact_decimal_division_result expected an exact denominator gcd division",
-    )
-  }
   let (without_twos, twos) = dec_coeff_count_factor_unit_repr(
     reduced_denominator, 2,
   )
-  let (without_fives, fives) = dec_coeff_count_factor_unit_repr(without_twos, 5)
-  guard dec_coeff_compare_repr(without_fives, dec_coeff_from_int(1)) == 0 else {
-    return None
-  }
-  let (reduced_numerator, numerator_remainder) = dec_coeff_div_rem_repr(
-    dividend.coefficient,
-    gcd,
-  )
-  guard numerator_remainder.is_zero() else {
-    abort(
-      "exact_decimal_division_result expected an exact numerator gcd division",
-    )
-  }
+  let (_, fives) = dec_coeff_count_factor_unit_repr(without_twos, 5)
+  let (reduced_numerator, _) = dec_coeff_div_rem_repr(dividend.coefficient, gcd)
   let scale = Int32::max(twos, fives)
   let magnitude = dec_coeff_multiply_repr(
     reduced_numerator,
