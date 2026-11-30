@@ -427,8 +427,8 @@
    "id": "interval-R26",
    "family": "interval: pow reverse rounding",
    "file": "library/src/interval/pow_reverse.mbt",
-   "site": "    exact_value(top, exponent).with_precision(\n      precision,\n      BinaryRoundingMode::RoundTowardPositive,\n    )\n  } else {\n    exact_value(quotient, exponent).with_precision(\n      precision,\n      BinaryRoundingMode::RoundTowardNegative,\n    )\n  }\n}\n\n///|\nfn pow_end_compare(",
-   "replacement": "    exact_value(top, exponent).with_precision(\n      precision,\n      BinaryRoundingMode::RoundTowardNegative,\n    )\n  } else {\n    exact_value(quotient, exponent).with_precision(\n      precision,\n      BinaryRoundingMode::RoundTowardNegative,\n    )\n  }\n}\n\n///|\nfn pow_end_compare(",
+   "site": "    exact_value(top, exponent).with_precision(\n      precision,\n      BinaryRoundingMode::RoundTowardPositive,\n    )\n  } else {\n    exact_value(quotient, exponent).with_precision(\n      precision,\n      BinaryRoundingMode::RoundTowardNegative,\n    )\n  }\n}\n",
+   "replacement": "    exact_value(top, exponent).with_precision(\n      precision,\n      BinaryRoundingMode::RoundTowardNegative,\n    )\n  } else {\n    exact_value(quotient, exponent).with_precision(\n      precision,\n      BinaryRoundingMode::RoundTowardNegative,\n    )\n  }\n}\n",
    "obligation": "The upper end of a rational power class is RU of 2^e/den.",
    "obligation_kind": "rounding",
    "expected_tests": [
