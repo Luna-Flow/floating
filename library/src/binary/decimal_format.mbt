@@ -143,21 +143,34 @@ fn binary_decimal_width(value : Binary, scale : Int32) -> Int64 {
 
 ///|
 /// The exact decimal digits of a finite nonzero `value` when they number at most
-/// `digits`: the digit string of `c * 5^(-e)` (or `c * 2^e`), without
-/// trailing padding, and the decimal exponent of its first digit. Every finite
-/// binary value has such an expansion; `None` when it is longer than `digits`
-/// (rounding is then needed). The cost is bounded by the expansion, not by
-/// `digits`: the zeros past it are padded by the caller.
+/// `digits`: the digit string of `c * 5^(-e)` (or `c * 2^e`) for the odd `c`
+/// of the value, trailing zeros removed, and the decimal exponent of its first
+/// digit. Every finite binary value has such an expansion, so `None` means
+/// that the expansion without trailing zeros is longer than `digits`: the
+/// value is inexact at `digits` digits and rounding is needed. The length is
+/// decided from bounds of the digit count, and from the digits themselves only
+/// where the bounds do not decide; the cost is bounded by the expansion, not
+/// by `digits` (the zeros past it are padded by the caller).
 fn binary_exact_decimal_digits(
   value : Binary,
   digits : Int32,
 ) -> (String, Int32)? {
+  // The coefficient of a `Binary` is odd (`value = c * 2^e` is canonical).
   let coefficient = value.coefficient_()
   let e = value.exponent2_().to_int64()
-  // log2(5) < 7/3 and log10(2) < 0.30103: an upper bound of the digit count.
-  let bits = coefficient.bit_length().to_int64() +
-    (if e >= 0L { e } else { -e * 7L / 3L })
-  if bits * 30103L / 100000L + 2L > digits.to_int64() {
+  let width = coefficient.bit_length().to_int64()
+  // N = c * 5^(-e) or c * 2^e is at least 2^low_bits; log2(5) > 2.3219 and
+  // log10(2) > 0.30102, so N has at least `low_digits` digits.
+  let low_bits = if e >= 0L {
+    width - 1L + e
+  } else {
+    width - 1L + -e * 23219L / 10000L
+  }
+  let low_digits = low_bits * 30102L / 100000L + 1L
+  // Trailing zeros of N: none for `c * 5^(-e)` (odd); at most the factors of
+  // 5 of `c`, and at most `e`, for `c * 2^e`.
+  let zero_bound = if e >= 0L { Int64::min(e, width * 100L / 232L) } else { 0L }
+  if low_digits - zero_bound > digits.to_int64() {
     return None
   }
   let integer = if e >= 0L {
@@ -167,10 +180,17 @@ fn binary_exact_decimal_digits(
       Coeff::from_uint64(5UL).pow_nat((-e).to_int().reinterpret_as_uint()),
     )
   }
-  let text = integer.to_string()
+  let full = integer.to_string()
+  let mut n = full.length()
+  while n > 1 && full[n - 1] == '0' {
+    n -= 1
+  }
+  if n.to_int64() > digits.to_int64() {
+    return None
+  }
   let low = if e >= 0L { 0L } else { e }
-  let exponent = text.length().to_int64() - 1L + low
-  Some((text, exponent.to_int()))
+  let exponent = full.length().to_int64() - 1L + low
+  Some((full[0:n].to_owned(), exponent.to_int()))
 }
 
 ///|
@@ -252,6 +272,8 @@ fn binary_scaled_decimal_integer(
       } else {
         integral.coefficient_().shift_left(integral.exponent2_())
       }
+      // Reached only when the exact expansion is longer than `digits`
+      // (`binary_exact_decimal_digits` declined), so a dropped digit is nonzero.
       return (magnitude, true)
     }
     work = binary_decimal_work_next(work)
@@ -269,18 +291,9 @@ fn binary_decimal_digits(
   mode : BinaryRoundingMode,
 ) -> (String, Int32, Bool) {
   match binary_exact_decimal_digits(value, digits) {
-    Some((text, exponent)) => {
-      // The value is exact in `digits` digits; the caller pads zeros. The
-      // flag keeps the enclosure route's report where that route was taken
-      // (a width above `decimal_format_exact_bits`), as before the shortcut;
-      // that report of an exact result as inexact is #942 and is not intended.
-      let scale = binary_decimal_scale(exponent, digits)
-      return (
-        text,
-        exponent,
-        binary_decimal_width(value, scale) > decimal_format_exact_bits,
-      )
-    }
+    Some((text, exponent)) =>
+      // The value is exact in `digits` digits; the caller pads zeros.
+      return (text, exponent, false)
     None => ()
   }
   let mut exponent = binary_decimal_exponent(value)
