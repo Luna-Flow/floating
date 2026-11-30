@@ -98,17 +98,28 @@ test "rect_sum equals the BigInt recurrence and the Coeff form on real and extre
       }
     }
     // synthetic: all-ones coefficients, every power 2^f, so every term and every
-    // Horner step is as large as the capacity bound allows
+    // Horner step is as large as the capacity bound allows; the coefficient
+    // widths make `bits(c) + f` a multiple of 64, where the capacity has no
+    // spare bits from the rounding up to whole limbs
+    for coefficient_bits in [64, 128, 300] {
+      for (m, blocks) in [(1, 1), (1, 3), (2, 2), (3, 5), (7, 12)] {
+        let plan : RectPlan = { terms: m * blocks, block: m, blocks, }
+        let ones = Coeff::one()
+          .shift_left(coefficient_bits)
+          .sub_checked(Coeff::one())
+          .unwrap()
+        let coefficients = Array::make(m * blocks, ones)
+        let powers = Array::make(m + 1, Coeff::one().shift_left(f))
+        rect_check(coefficients, powers, plan, f, "all ones, p = 2^f")
+        // a zero p_m: the Horner term vanishes
+        powers[m] = Coeff::zero()
+        rect_check(coefficients, powers, plan, f, "all ones, p_m = 0")
+        checked += 2
+      }
+    }
+    // random coefficients of 1 to 700 bits and random powers of at most f bits
     for (m, blocks) in [(1, 1), (1, 3), (2, 2), (3, 5), (7, 12)] {
       let plan : RectPlan = { terms: m * blocks, block: m, blocks, }
-      let ones = Coeff::one().shift_left(300).sub_checked(Coeff::one()).unwrap()
-      let coefficients = Array::make(m * blocks, ones)
-      let powers = Array::make(m + 1, Coeff::one().shift_left(f))
-      rect_check(coefficients, powers, plan, f, "all ones, p = 2^f")
-      // a zero p_m: the Horner term vanishes
-      powers[m] = Coeff::zero()
-      rect_check(coefficients, powers, plan, f, "all ones, p_m = 0")
-      // random coefficients of 1 to 700 bits and random powers of at most f bits
       let mixed = Array::makei(m * blocks, fn(i) {
         series_random(1 + i * 97 % 700)
       })
@@ -120,7 +131,7 @@ test "rect_sum equals the BigInt recurrence and the Coeff form on real and extre
         }
       })
       rect_check(mixed, random_powers, plan, f, "random")
-      checked += 3
+      checked += 1
     }
   }
   assert_true(checked > 150)
