@@ -20136,8 +20136,8 @@ msgid "These return enclosures of $\\ln \\xi$, $\\log_2 \\xi$, $\\log_{10} \\xi$
 msgstr "これらは、それぞれの定義域 $(0, \\infty)$ および $(-1, \\infty)$ 上で $\\ln \\xi$、$\\log_2 \\xi$、$\\log_{10} \\xi$、$\\ln(1 + \\xi)$ の包含区間を返します。"
 
 #: manual/floating/api/interval.md:1352
-msgid "When the interval reaches the domain boundary ($\\underline{x} \\le 0$, or $\\underline{x} \\le -1$ for `log1p`) the lower bound is $-\\infty$; when it lies entirely outside the domain ($\\overline{x} \\le 0$, or $\\overline{x} < -1$ for `log1p`) the result is Empty. `log10` returns exact integers at bounds $10^k$ that are numbers of the precision ($k \\le 22$ at 53 bits). The fallback of the total forms is Entire (a bound at or below the domain boundary is decided before the kernel runs and is not a failure)."
-msgstr "区間が定義域の境界に達するとき（$\\underline{x} \\le 0$、`log1p` では $\\underline{x} \\le -1$）、下端は $-\\infty$ です。区間が完全に定義域の外にあるとき（$\\overline{x} \\le 0$、`log1p` では $\\overline{x} < -1$）、結果は Empty です。`log10` はその精度の数である端 $10^k$ で厳密な整数を返します（53 ビットでは $k \\le 22$）。全域形式のフォールバックは Entire です（端が定義域の境界またはその外にある場合はカーネルの実行前に判定され、失敗ではありません）。"
+msgid "When the interval reaches the domain boundary ($\\underline{x} \\le 0$, or $\\underline{x} \\le -1$ for `log1p`) the lower bound is $-\\infty$; when it lies entirely outside the domain ($\\overline{x} \\le 0$, or $\\overline{x} \\le -1$ for `log1p`) the result is Empty. `log10` returns exact integers at bounds $10^k$ that are numbers of the precision ($k \\le 22$ at 53 bits). The fallback of the total forms is Entire (a bound at or below the domain boundary is decided before the kernel runs and is not a failure)."
+msgstr "区間が定義域の境界に達するとき（$\\underline{x} \\le 0$、`log1p` では $\\underline{x} \\le -1$）、下端は $-\\infty$ です。区間が完全に定義域の外にあるとき（$\\overline{x} \\le 0$、`log1p` では $\\overline{x} \\le -1$）、結果は Empty です。`log10` はその精度の数である端 $10^k$ で厳密な整数を返します（53 ビットでは $k \\le 22$）。全域形式のフォールバックは Entire です（端が定義域の境界またはその外にある場合はカーネルの実行前に判定され、失敗ではありません）。"
 
 #: manual/floating/api/interval.md:1378
 msgid "`Interval::pow` and `Interval::try_pow`"
