@@ -8,7 +8,8 @@ while a test creates and deletes a file there fails with "input ... missing"
 (#417). Tests must use a temporary directory (every tool function that writes takes
 its root as a parameter).
 
-This runner executes `unittest discover -s tools -p "*_test.py"` and records every
+This runner executes every `tools/*_test.py` module (the set `unittest discover -s tools -p
+"*_test.py"` finds) in its own process, four modules at a time (`--workers`), and records every
 write that goes through `pathlib`, `open`, `os` or `shutil` to a path below a
 protected directory, however briefly the file exists; it also compares
 `git status --porcelain --ignored` of `library/src` and `tooling/src` before and after
@@ -23,17 +24,25 @@ test that writes a file with one of those names is the one case that goes unseen
 The cost is a patched write call (microseconds) and two `git status` runs of about
 0.05 s.
 
-    run_python_tests.py [unittest arguments]
+    run_python_tests.py [directory] [--workers N]
+
+The report of a module that failed is printed after the run, in module order, so it does not
+depend on which process finished first.
 """
 
 from __future__ import annotations
 
+import argparse
 import builtins
+import json
 import os
 import shutil
 import subprocess
 import sys
+import tempfile
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
@@ -178,23 +187,110 @@ def skip_summary(skipped: list[tuple[object, str]]) -> list[str]:
     return lines
 
 
-def main(argv: list[str] | None = None) -> int:
-    arguments = list(sys.argv[1:] if argv is None else argv)
-    tools = REPO_ROOT / "tools"
-    sys.path.insert(0, str(tools))
-    before = git_status()
-    with record_protected_writes() as hits:
-        suite = unittest.defaultTestLoader.discover(
-            arguments[0] if arguments else str(tools), pattern="*_test.py", top_level_dir=str(tools)
-        )
+# The modules that dominate the suite (kernel and interval oracle digests, 6 to 10 s each) start
+# first, so the shortest queue tail is made of small modules.
+SLOW_FIRST = ("kernel_oracle_test", "interval_literal_oracle_test")
+DEFAULT_WORKERS = max(1, min(4, os.cpu_count() or 1))
+
+
+def test_modules(start: Path) -> list[str]:
+    """The test modules of a directory (`*_test.py`), the slow ones first, then by name."""
+    names = sorted(path.stem for path in start.glob("*_test.py"))
+    return sorted(names, key=lambda name: (name not in SLOW_FIRST, name))
+
+
+def run_module(start: Path, module: str, root: Path, result_file: Path) -> int:
+    """Worker: run one test module in this process with the write recorder; the counts, skip
+    reasons and recorded writes go to `result_file` as JSON, the unittest report to stderr."""
+    sys.path.insert(0, str(start))
+    with record_protected_writes(root) as hits:
+        suite = unittest.defaultTestLoader.loadTestsFromName(module)
         result = unittest.TextTestRunner(stream=sys.stderr, verbosity=0).run(suite)
-    after = git_status()
-    print("\n".join(skip_summary(result.skipped)), file=sys.stderr)
-    status = 0 if result.wasSuccessful() else 1
+    result_file.write_text(
+        json.dumps(
+            {
+                "tests": result.testsRun,
+                "ok": result.wasSuccessful(),
+                "skipped": [reason for _, reason in result.skipped],
+                "hits": sorted(set(hits)),
+            }
+        ),
+        encoding="utf-8",
+    )
+    return 0
+
+
+def run_sharded(start: Path, root: Path, workers: int) -> tuple[int, list[str], dict[str, list[str]]]:
+    """Run every test module of `start` in its own process, `workers` at a time. Returns the
+    number of tests, the skip reasons, and the report text of each module that failed."""
+    modules = test_modules(start)
+    results: dict[str, dict] = {}
+    reports: dict[str, str] = {}
+    with tempfile.TemporaryDirectory() as scratch:
+
+        def one(module: str) -> None:
+            result_file = Path(scratch) / f"{module}.json"
+            process = subprocess.run(
+                [sys.executable, str(Path(__file__).resolve()), "--worker", module,
+                 "--start", str(start), "--root", str(root), "--result", str(result_file)],
+                cwd=root,
+                text=True,
+                errors="replace",
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                check=False,
+            )
+            try:
+                results[module] = json.loads(result_file.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                results[module] = {"tests": 0, "ok": False, "skipped": [], "hits": []}
+                reports[module] = f"the worker for {module} gave no result (exit {process.returncode})\n{process.stdout}"
+                return
+            if process.returncode != 0 or not results[module]["ok"]:
+                results[module]["ok"] = False
+                reports[module] = process.stdout
+
+        with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+            list(pool.map(one, modules))
+    tests = sum(item["tests"] for item in results.values())
+    skipped = [reason for item in results.values() for reason in item["skipped"]]
+    hits: dict[str, list[str]] = {name: item["hits"] for name, item in results.items() if item["hits"]}
+    return tests, skipped, {"reports": reports, "hits": hits}  # type: ignore[return-value]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("start", nargs="?", help="directory of the *_test.py files (default: tools)")
+    parser.add_argument("--workers", type=int, default=DEFAULT_WORKERS, help="test processes at a time")
+    parser.add_argument("--root", type=Path, default=REPO_ROOT, help="the repository to guard (tests of the runner)")
+    parser.add_argument("--worker", help="internal: run one test module")
+    parser.add_argument("--start", dest="start_option", help="internal")
+    parser.add_argument("--result", type=Path, help="internal")
+    args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    root: Path = args.root
+    if args.worker:
+        return run_module(Path(args.start_option), args.worker, root, args.result)
+    start = Path(args.start) if args.start else root / "tools"
+    started = time.monotonic()
+    before = git_status(root)
+    tests, skipped, extra = run_sharded(start, root, args.workers)
+    after = git_status(root)
+    reports: dict[str, str] = extra["reports"]  # type: ignore[assignment]
+    hits: dict[str, list[str]] = extra["hits"]  # type: ignore[assignment]
+    for module in sorted(reports):  # a stable order, whatever finished first
+        print(f"=== {module}\n{reports[module].rstrip()}", file=sys.stderr)
+    print(
+        f"Ran {tests} tests in {time.monotonic() - started:.1f}s "
+        f"({len(test_modules(start))} modules, {args.workers} workers)",
+        file=sys.stderr,
+    )
+    print("\n".join(skip_summary([(None, reason) for reason in skipped])), file=sys.stderr)
+    status = 1 if reports else 0
     if hits:
         print("run_python_tests: tests wrote into the real repository (use a temporary directory):", file=sys.stderr)
-        for line in sorted(set(hits)):
-            print(f"  {line}", file=sys.stderr)
+        for module in sorted(hits):
+            for line in hits[module]:
+                print(f"  {line}  ({module})", file=sys.stderr)
         status = 1
     difference = status_difference(before, after)
     if difference:

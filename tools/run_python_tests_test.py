@@ -139,5 +139,72 @@ class StatusComparisonTests(unittest.TestCase):
         self.assertFalse(generated_paths.is_generated_path("library/src/decimal/ordinary_wbtest.mbt"))
 
 
+class ShardedRunTests(unittest.TestCase):
+    """The runner in its own processes, against a throwaway repository root."""
+
+    def setUp(self) -> None:
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name).resolve()
+        (self.root / "library/src").mkdir(parents=True)
+        (self.root / "tooling/src").mkdir(parents=True)
+        (self.root / "tools").mkdir()
+
+    def module(self, name: str, body: str) -> None:
+        text = "import unittest\nfrom pathlib import Path\n\nclass T(unittest.TestCase):\n" + body
+        (self.root / "tools" / f"{name}_test.py").write_text(text, encoding="utf-8")
+
+    def run_runner(self, *extra: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [sys.executable, str(Path(runner.__file__).resolve()), "--root", str(self.root), "--workers", "3", *extra],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+
+    def test_a_clean_suite_passes_and_counts_every_test(self) -> None:
+        for name in ("a", "b", "c"):
+            self.module(name, "    def test_one(self):\n        self.assertTrue(True)\n    def test_two(self):\n        pass\n")
+        result = self.run_runner()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Ran 6 tests", result.stderr)
+        self.assertIn("3 modules", result.stderr)
+
+    def test_a_write_into_a_protected_directory_fails_the_run_from_a_worker_process(self) -> None:
+        self.module("fine", "    def test_ok(self):\n        pass\n")
+        self.module(
+            "writer",
+            "    def test_writes(self):\n        Path(%r).write_text('x')\n" % str(self.root / "library/src/stray_wbtest.mbt"),
+        )
+        result = self.run_runner()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("tests wrote into the real repository", result.stderr)
+        self.assertIn("Path.write_text library/src/stray_wbtest.mbt  (writer_test)", result.stderr)
+
+    def test_a_failing_test_is_reported_by_module_in_name_order(self) -> None:
+        for name in ("zeta", "alpha"):
+            self.module(name, "    def test_bad(self):\n        self.fail('broken %s')\n" % name)
+        self.module("mid", "    def test_ok(self):\n        pass\n")
+        result = self.run_runner()
+        self.assertEqual(result.returncode, 1)
+        self.assertLess(result.stderr.index("=== alpha_test"), result.stderr.index("=== zeta_test"))
+        self.assertNotIn("=== mid_test", result.stderr)
+        self.assertIn("broken alpha", result.stderr)
+
+    def test_an_import_error_is_a_failure(self) -> None:
+        (self.root / "tools/broken_test.py").write_text("import no_such_module_here\n", encoding="utf-8")
+        result = self.run_runner()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("=== broken_test", result.stderr)
+
+    def test_slow_modules_start_first(self) -> None:
+        for name in ("kernel_oracle", "interval_literal_oracle", "aaa", "zzz"):
+            self.module(name, "    def test_ok(self):\n        pass\n")
+        self.assertEqual(
+            runner.test_modules(self.root / "tools"),
+            ["kernel_oracle_test", "interval_literal_oracle_test", "aaa_test", "zzz_test"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
