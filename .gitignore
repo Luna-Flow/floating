@@ -53,6 +53,9 @@ __pycache__/
 .vscode/
 .idea/
 
+# Local planning / progress notes (never track)
+progress/
+
 # AI agent / assistant local state (never track)
 .claude/
 .codex/
