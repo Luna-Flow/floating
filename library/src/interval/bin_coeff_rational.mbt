@@ -251,17 +251,6 @@ fn signed_coeff_mul(
 }
 
 ///|
-fn signed_coeff_mul_magnitude(
-  value : SignedBinCoeff,
-  multiplier : @binary.BinCoeff,
-) -> SignedBinCoeff {
-  signed_coeff_from_parts(
-    value.negative,
-    coeff_mul(value.magnitude, multiplier),
-  )
-}
-
-///|
 fn signed_coeff_div_exact(
   value : SignedBinCoeff,
   divisor : @binary.BinCoeff,

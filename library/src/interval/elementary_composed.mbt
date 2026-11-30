@@ -233,25 +233,66 @@ pub fn Interval::try_hypot(
 }
 
 ///|
-fn try_pow_point_bounds(
+/// One directed `base^exponent` of the kernel (`downward` or `upward` rounding at `precision`).
+fn try_pow_directed(
   base : @binary.Binary,
   exponent : @binary.Binary,
   precision : Int32,
+  upper : Bool,
+) -> Result[@binary.Binary, @def.ArithmeticError] {
+  let rounding = if upper {
+    @binary.BinaryRoundingMode::RoundTowardPositive
+  } else {
+    @binary.BinaryRoundingMode::RoundTowardNegative
+  }
+  canonical_interval_endpoint(base, precision)
+  .try_pow_ctx(exponent, @binary.BinaryContext::new(precision~, rounding~))
+  .map(fn(result) { result.0 })
+}
+
+///|
+/// The hull of `x^y` over the corners of the box `[xl, xh] x [yl, yh]` (`0 <= xl`), the lower end
+/// rounded down and the upper end up, from the corners that can hold the extremes. `x^y` is
+/// nondecreasing in `x` where `y >= 0` and nonincreasing where `y <= 0`; for a fixed `x` it is
+/// nondecreasing in `y` where `x >= 1` and nonincreasing where `x <= 1`. So where the exponent
+/// box does not straddle 0 one corner holds the minimum and one the maximum (two evaluations);
+/// where it straddles 0 the minimum is at `(xl, yh)` or `(xh, yl)` and the maximum at `(xl, yl)`
+/// or `(xh, yh)` (four evaluations, each in the one direction that is used). The directed
+/// rounding is monotone, so the minimum of the four rounded corners is the rounded minimum corner.
+fn try_pow_corner_bounds(
+  xl : @binary.Binary,
+  xh : @binary.Binary,
+  yl : @binary.Binary,
+  yh : @binary.Binary,
+  precision : Int32,
 ) -> Result[(@binary.Binary, @binary.Binary), @def.ArithmeticError] {
-  let base = canonical_interval_endpoint(base, precision)
-  let downward = @binary.BinaryContext::new(
-    precision~,
-    rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
-  )
-  let upward = @binary.BinaryContext::new(
-    precision~,
-    rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
-  )
-  base
-  .try_pow_ctx(exponent, downward)
-  .bind(fn(lower) {
-    base.try_pow_ctx(exponent, upward).map(fn(upper) { (lower.0, upper.0) })
-  })
+  let one = @binary.Binary::one(precision~)
+  let at = fn(x : @binary.Binary, y : @binary.Binary, upper : Bool) {
+    try_pow_directed(x, y, precision, upper)
+  }
+  if yl.signum() != Sign::Negative {
+    // y >= 0: nondecreasing in x, so the minimum is at xl and the maximum at xh
+    let y_low = if xl.compare(one) >= 0 { yl } else { yh }
+    let y_high = if xh.compare(one) >= 0 { yh } else { yl }
+    at(xl, y_low, false).bind(fn(lower) {
+      at(xh, y_high, true).map(fn(upper) { (lower, upper) })
+    })
+  } else if yh.signum() != Sign::Positive {
+    // y <= 0: nonincreasing in x, so the minimum is at xh and the maximum at xl
+    let y_low = if xh.compare(one) >= 0 { yl } else { yh }
+    let y_high = if xl.compare(one) >= 0 { yh } else { yl }
+    at(xh, y_low, false).bind(fn(lower) {
+      at(xl, y_high, true).map(fn(upper) { (lower, upper) })
+    })
+  } else {
+    at(xl, yh, false).bind(fn(a) {
+      at(xh, yl, false).bind(fn(b) {
+        at(xl, yl, true).bind(fn(c) {
+          at(xh, yh, true).map(fn(d) { (bin_min(a, b), bin_max(c, d)) })
+        })
+      })
+    })
+  }
 }
 
 ///|
@@ -277,48 +318,33 @@ pub fn Interval::try_pow(
     }
     return Ok(zero_radius_interval(zero, precision))
   }
-  try_pow_point_bounds(nonnegative.lo_, exponent.lo_, precision).bind(fn(
-    lower_lower,
-  ) {
-    try_pow_point_bounds(nonnegative.lo_, exponent.hi_, precision).bind(fn(
-      lower_upper,
-    ) {
-      try_pow_point_bounds(nonnegative.hi_, exponent.lo_, precision).bind(fn(
-        upper_lower,
-      ) {
-        try_pow_point_bounds(nonnegative.hi_, exponent.hi_, precision).map(fn(
-          upper_upper,
-        ) {
-          let mut lower = bin_min(
-            bin_min(lower_lower.0, lower_upper.0),
-            bin_min(upper_lower.0, upper_upper.0),
-          )
-          let mut upper = bin_max(
-            bin_max(lower_lower.1, lower_upper.1),
-            bin_max(upper_lower.1, upper_upper.1),
-          )
-          if nonnegative.contains_zero() {
-            if exponent.hi_.signum() == Sign::Positive {
-              lower = bin_min(lower, zero)
-            }
-            if exponent.lo_.signum() == Sign::Negative {
-              upper = pos_inf(precision)
-            }
-          }
-          if nonnegative.lo_.compare(one) <= 0 &&
-            nonnegative.hi_.compare(one) >= 0 {
-            lower = bin_min(lower, one)
-            upper = bin_max(upper, one)
-          }
-          if exponent.lo_.signum() != Sign::Positive &&
-            exponent.hi_.signum() != Sign::Negative {
-            lower = bin_min(lower, one)
-            upper = bin_max(upper, one)
-          }
-          store_interval(lower, upper, precision)
-        })
-      })
-    })
+  try_pow_corner_bounds(
+    nonnegative.lo_,
+    nonnegative.hi_,
+    exponent.lo_,
+    exponent.hi_,
+    precision,
+  ).map(fn(bounds) {
+    let mut lower = bounds.0
+    let mut upper = bounds.1
+    if nonnegative.contains_zero() {
+      if exponent.hi_.signum() == Sign::Positive {
+        lower = bin_min(lower, zero)
+      }
+      if exponent.lo_.signum() == Sign::Negative {
+        upper = pos_inf(precision)
+      }
+    }
+    if nonnegative.lo_.compare(one) <= 0 && nonnegative.hi_.compare(one) >= 0 {
+      lower = bin_min(lower, one)
+      upper = bin_max(upper, one)
+    }
+    if exponent.lo_.signum() != Sign::Positive &&
+      exponent.hi_.signum() != Sign::Negative {
+      lower = bin_min(lower, one)
+      upper = bin_max(upper, one)
+    }
+    store_interval(lower, upper, precision)
   })
 }
 

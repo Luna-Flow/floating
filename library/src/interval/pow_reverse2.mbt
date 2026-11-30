@@ -276,6 +276,7 @@ fn quot_end_compare(
   d : @binary.Binary,
   precision : Int32,
   cap : Int32,
+  cache~ : PowCache = PowCache::new(),
 ) -> RevOrder {
   fn order_of(value : Int32) -> RevOrder {
     if value < 0 {
@@ -293,8 +294,10 @@ fn quot_end_compare(
       order_of(quot_rational_compare(negative, num, den, d))
     QIrrational | QUnknown =>
       pow_loop_compare(
-        quot_start_work(c, a, precision),
-        fn(w) { quot_enclosure(c, a, w) },
+        cache.start(1, c, a, precision, fn() {
+          quot_start_work(c, a, precision)
+        }),
+        fn(w) { cache.enclosure(1, c, a, w, fn() { quot_enclosure(c, a, w) }) },
         d,
         cap,
       )
@@ -309,6 +312,7 @@ fn quot_end_rounded(
   upper : Bool,
   precision : Int32,
   cap : Int32,
+  cache~ : PowCache = PowCache::new(),
 ) -> @binary.Binary {
   match cls {
     QDyadic(value) =>
@@ -324,8 +328,10 @@ fn quot_end_rounded(
       quot_rational_round(negative, num, den, upper, precision)
     QIrrational | QUnknown =>
       pow_loop_round(
-        quot_start_work(c, a, precision),
-        fn(w) { quot_enclosure(c, a, w) },
+        cache.start(1, c, a, precision, fn() {
+          quot_start_work(c, a, precision)
+        }),
+        fn(w) { cache.enclosure(1, c, a, w, fn() { quot_enclosure(c, a, w) }) },
         upper,
         precision,
         cap,

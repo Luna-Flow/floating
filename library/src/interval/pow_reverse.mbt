@@ -512,11 +512,79 @@ fn pow_rational_round(
 }
 
 ///|
+/// What one reverse call has computed for its ends, so that the ladder of an end (the comparisons
+/// with the two prior ends and the rounding) is evaluated once per working precision and not once
+/// per decision. The key is the kind of end (0 `PPow`, 1 `PQuot`, 2 `Tan`, 3 `Cot` product), the
+/// two operand floats and, for an enclosure, the working precision; every value is a function of
+/// the key alone, so a cached value is the value the evaluation would give.
+priv struct PowCache {
+  enclosures : Array[(Int32, @binary.Binary, @binary.Binary, Int32, PowEnc)]
+  starts : Array[(Int32, @binary.Binary, @binary.Binary, Int32, Int32)]
+}
+
+///|
+fn PowCache::new() -> PowCache {
+  { enclosures: [], starts: [], }
+}
+
+///|
+fn pow_key_same(
+  a : @binary.Binary,
+  b : @binary.Binary,
+  x : @binary.Binary,
+  y : @binary.Binary,
+) -> Bool {
+  a.precision() == x.precision() &&
+  b.precision() == y.precision() &&
+  a.compare(x) == 0 &&
+  b.compare(y) == 0
+}
+
+///|
+fn PowCache::enclosure(
+  self : PowCache,
+  kind : Int32,
+  a : @binary.Binary,
+  b : @binary.Binary,
+  w : Int32,
+  compute : () -> PowEnc,
+) -> PowEnc {
+  for e in self.enclosures {
+    if e.0 == kind && e.3 == w && pow_key_same(e.1, e.2, a, b) {
+      return e.4
+    }
+  }
+  let enc = compute()
+  self.enclosures.push((kind, a, b, w, enc))
+  enc
+}
+
+///|
+fn PowCache::start(
+  self : PowCache,
+  kind : Int32,
+  a : @binary.Binary,
+  b : @binary.Binary,
+  precision : Int32,
+  compute : () -> Int32,
+) -> Int32 {
+  for e in self.starts {
+    if e.0 == kind && e.3 == precision && pow_key_same(e.1, e.2, a, b) {
+      return e.4
+    }
+  }
+  let start = compute()
+  self.starts.push((kind, a, b, precision, start))
+  start
+}
+
+///|
 fn pow_end_compare(
   end : PowEnd,
   d : @binary.Binary,
   precision : Int32,
   cap : Int32,
+  cache~ : PowCache = PowCache::new(),
 ) -> RevOrder {
   fn order_of(value : Int32) -> RevOrder {
     if value < 0 {
@@ -533,17 +601,21 @@ fn pow_end_compare(
     POne => order_of(@binary.Binary::one(precision~).compare(d))
     PInf => Above
     PNegInf => Below
-    PQuot(c, a, cls) => quot_end_compare(c, a, cls, d, precision, cap)
+    PQuot(c, a, cls) => quot_end_compare(c, a, cls, d, precision, cap, cache~)
     PProd(factor, angle, kind) =>
-      prod_end_compare(factor, angle, kind, d, precision, cap)
+      prod_end_compare(factor, angle, kind, d, precision, cap, cache~)
     PPow(c, beta, cls) =>
       match cls {
         Dyadic(value) => order_of(value.compare(d))
         Rational(den, exp2) => order_of(pow_rational_compare(den, exp2, d))
         Irrational | Unknown =>
           pow_loop_compare(
-            pow_start_work(c, beta, precision),
-            fn(w) { pow_enclosure(c, beta, w) },
+            cache.start(0, c, beta, precision, fn() {
+              pow_start_work(c, beta, precision)
+            }),
+            fn(w) {
+              cache.enclosure(0, c, beta, w, fn() { pow_enclosure(c, beta, w) })
+            },
             d,
             cap,
           )
@@ -558,15 +630,17 @@ fn pow_end_rounded(
   upper : Bool,
   precision : Int32,
   cap : Int32,
+  cache~ : PowCache = PowCache::new(),
 ) -> @binary.Binary {
   match end {
     PZero => @binary.Binary::zero(precision~)
     POne => @binary.Binary::one(precision~)
     PInf => pos_inf(precision)
     PNegInf => neg_inf(precision)
-    PQuot(c, a, cls) => quot_end_rounded(c, a, cls, upper, precision, cap)
+    PQuot(c, a, cls) =>
+      quot_end_rounded(c, a, cls, upper, precision, cap, cache~)
     PProd(factor, angle, kind) =>
-      prod_end_rounded(factor, angle, kind, upper, precision, cap)
+      prod_end_rounded(factor, angle, kind, upper, precision, cap, cache~)
     PPow(c, beta, cls) =>
       match cls {
         Dyadic(value) =>
@@ -581,8 +655,12 @@ fn pow_end_rounded(
         Rational(den, exp2) => pow_rational_round(den, exp2, upper, precision)
         Irrational | Unknown =>
           pow_loop_round(
-            pow_start_work(c, beta, precision),
-            fn(w) { pow_enclosure(c, beta, w) },
+            cache.start(0, c, beta, precision, fn() {
+              pow_start_work(c, beta, precision)
+            }),
+            fn(w) {
+              cache.enclosure(0, c, beta, w, fn() { pow_enclosure(c, beta, w) })
+            },
             upper,
             precision,
             cap,
@@ -830,6 +908,7 @@ fn pow_reverse_hull(
   let xh = prior.hi_
   let lower_infinite = is_neg_inf(xl)
   let upper_infinite = is_pos_inf(xh)
+  let cache = PowCache::new()
   let mut lower : @binary.Binary? = None
   let mut upper : @binary.Binary? = None
   for piece in pieces {
@@ -838,12 +917,12 @@ fn pow_reverse_hull(
     let order_lo = if upper_infinite {
       Below
     } else {
-      pow_end_compare(piece.lo, xh, precision, cap)
+      pow_end_compare(piece.lo, xh, precision, cap, cache~)
     }
     let order_hi = if lower_infinite {
       Above
     } else {
-      pow_end_compare(piece.hi, xl, precision, cap)
+      pow_end_compare(piece.hi, xl, precision, cap, cache~)
     }
     let starts = match order_lo {
       Above => false
@@ -859,22 +938,22 @@ fn pow_reverse_hull(
       continue
     }
     let value = if lower_infinite {
-      pow_end_rounded(piece.lo, false, precision, cap)
+      pow_end_rounded(piece.lo, false, precision, cap, cache~)
     } else {
-      match pow_end_compare(piece.lo, xl, precision, cap) {
+      match pow_end_compare(piece.lo, xl, precision, cap, cache~) {
         Below | Equal | Undecided => xl
-        Above => pow_end_rounded(piece.lo, false, precision, cap)
+        Above => pow_end_rounded(piece.lo, false, precision, cap, cache~)
       }
     }
     let top = match piece.hi {
       PInf => xh
       _ =>
         if upper_infinite {
-          pow_end_rounded(piece.hi, true, precision, cap)
+          pow_end_rounded(piece.hi, true, precision, cap, cache~)
         } else {
-          match pow_end_compare(piece.hi, xh, precision, cap) {
+          match pow_end_compare(piece.hi, xh, precision, cap, cache~) {
             Above | Equal | Undecided => xh
-            Below => pow_end_rounded(piece.hi, true, precision, cap)
+            Below => pow_end_rounded(piece.hi, true, precision, cap, cache~)
           }
         }
     }

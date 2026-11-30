@@ -403,10 +403,21 @@ fn prod_end_compare(
   d : @binary.Binary,
   precision : Int32,
   cap : Int32,
+  cache~ : PowCache = PowCache::new(),
 ) -> RevOrder {
+  let key = match kind {
+    Tan => 2
+    Cot => 3
+  }
   pow_loop_compare(
-    prod_start_work(factor, angle, kind, precision),
-    fn(w) { prod_enclosure(factor, angle, kind, w) },
+    cache.start(key, factor, angle, precision, fn() {
+      prod_start_work(factor, angle, kind, precision)
+    }),
+    fn(w) {
+      cache.enclosure(key, factor, angle, w, fn() {
+        prod_enclosure(factor, angle, kind, w)
+      })
+    },
     d,
     cap,
   )
@@ -420,10 +431,21 @@ fn prod_end_rounded(
   upper : Bool,
   precision : Int32,
   cap : Int32,
+  cache~ : PowCache = PowCache::new(),
 ) -> @binary.Binary {
+  let key = match kind {
+    Tan => 2
+    Cot => 3
+  }
   pow_loop_round(
-    prod_start_work(factor, angle, kind, precision),
-    fn(w) { prod_enclosure(factor, angle, kind, w) },
+    cache.start(key, factor, angle, precision, fn() {
+      prod_start_work(factor, angle, kind, precision)
+    }),
+    fn(w) {
+      cache.enclosure(key, factor, angle, w, fn() {
+        prod_enclosure(factor, angle, kind, w)
+      })
+    },
     upper,
     precision,
     cap,

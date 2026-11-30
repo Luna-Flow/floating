@@ -35,10 +35,11 @@ priv struct RevEnd {
   alpha : RevAlpha
   s : @binary.Binary
   // the enclosure of `alpha(s)` at the first working precision, shared by all
-  // the ends of one template, and the enclosure of the end itself, found on
-  // first use
+  // the ends of one template, and the enclosures of the end itself by working
+  // precision, found on first use (the comparisons and the rounding of one end
+  // walk the same ladder)
   alpha_enc : Interval
-  mut enc0 : Interval?
+  rungs : Array[(Int32, Interval)]
 }
 
 ///|
@@ -120,7 +121,7 @@ fn rev_end_of(
     signed_coeff_mul(k, signed_coeff_from_int(template.period)),
     signed_coeff_from_int(off),
   )
-  { m2, sigma, alpha, s, alpha_enc, enc0: None, }
+  { m2, sigma, alpha, s, alpha_enc, rungs: [], }
 }
 
 ///|
@@ -153,6 +154,17 @@ fn rev_alpha_enclosure(
 }
 
 ///|
+fn rev_alpha_same(a : RevAlpha, b : RevAlpha) -> Bool {
+  match (a, b) {
+    (AlphaZero, AlphaZero)
+    | (AlphaAsin, AlphaAsin)
+    | (AlphaAcos, AlphaAcos)
+    | (AlphaAtan, AlphaAtan) => true
+    _ => false
+  }
+}
+
+///|
 fn rev_combine(end : RevEnd, half_pi : Interval, alpha : Interval) -> Interval {
   let term = if signed_coeff_is_zero(end.m2) {
     Interval::exact(@binary.Binary::zero(precision=1))
@@ -170,20 +182,20 @@ fn rev_combine(end : RevEnd, half_pi : Interval, alpha : Interval) -> Interval {
 /// An enclosure of the end at `w` bits; at the first working precision it is
 /// computed once from the shared pieces and kept.
 fn rev_end_enclosure(end : RevEnd, w : Int32, rc : RevContext) -> Interval {
-  if w == rc.w0 {
-    match end.enc0 {
-      Some(enclosure) => enclosure
-      None => {
-        let enclosure = rev_combine(end, rc.half_pi0, end.alpha_enc)
-        end.enc0 = Some(enclosure)
-        enclosure
-      }
+  for rung in end.rungs {
+    if rung.0 == w {
+      return rung.1
     }
+  }
+  let enclosure = if w == rc.w0 {
+    rev_combine(end, rc.half_pi0, end.alpha_enc)
   } else {
     let pi = certified_pi_interval(w)
     let half_pi = pi * Interval::exact(@binary.Binary::from_double(0.5))
     rev_combine(end, half_pi, rev_alpha_enclosure(end.alpha, end.s, w))
   }
+  end.rungs.push((w, enclosure))
+  enclosure
 }
 
 ///|
@@ -271,8 +283,8 @@ fn rev_end_rounded(
 /// Bounds of `floor(2 x / pi)` and `ceil(2 x / pi)` from the enclosure of pi.
 fn rev_quarter_window(
   x : @binary.Binary,
-  pi_lower : CertifiedRat,
-  pi_upper : CertifiedRat,
+  pi_lower : @binary.Binary,
+  pi_upper : @binary.Binary,
 ) -> (SignedBinCoeff, SignedBinCoeff) {
   // |x| < 1 gives |2 x / pi| < 1 without any division (and without writing a
   // tiny x with a huge negative exponent as a rational)
@@ -287,12 +299,10 @@ fn rev_quarter_window(
       (signed_coeff_from_int(0), signed_coeff_from_int(1))
     }
   }
-  let (lower, upper) = trig_quotient_bounds(
-    rat_from_finite_bin(x),
-    pi_lower,
-    pi_upper,
+  (
+    trig_quotient_round(x, pi_lower, pi_upper, upper=false, ceil=false),
+    trig_quotient_round(x, pi_lower, pi_upper, upper=true, ceil=true),
   )
-  (rat_floor(lower), rat_ceil(upper))
 }
 
 ///|
@@ -324,8 +334,8 @@ fn rev_lower_end(
   xh : @binary.Binary,
   precision : Int32,
   rc : RevContext,
-  pi_lower : CertifiedRat,
-  pi_upper : CertifiedRat,
+  pi_lower : @binary.Binary,
+  pi_upper : @binary.Binary,
 ) -> @binary.Binary? {
   let (floor_u, ceil_u) = rev_quarter_window(xl, pi_lower, pi_upper)
   let xh_infinite = xh.classify() == FpClass::Infinity
@@ -376,8 +386,8 @@ fn rev_upper_end(
   xh : @binary.Binary,
   precision : Int32,
   rc : RevContext,
-  pi_lower : CertifiedRat,
-  pi_upper : CertifiedRat,
+  pi_lower : @binary.Binary,
+  pi_upper : @binary.Binary,
 ) -> @binary.Binary? {
   let (floor_v, ceil_v) = rev_quarter_window(xh, pi_lower, pi_upper)
   let xl_infinite = xl.classify() == FpClass::Infinity
@@ -471,21 +481,32 @@ fn trig_reverse_hull_capped(
     trig_initial_work(xh, precision)
   }
   let pi = certified_pi_interval(w0 + 48)
-  let pi_lower = rat_from_finite_bin(pi.lo_)
-  let pi_upper = rat_from_finite_bin(pi.hi_)
+  let pi_lower = pi.lo_
+  let pi_upper = pi.hi_
   let rc : RevContext = {
     w0,
     half_pi0: certified_pi_interval(w0) *
     Interval::exact(@binary.Binary::from_double(0.5)),
     cap,
   }
+  // `sin_rev` and `cos_rev` build two templates over the same two `alpha(s)`: each distinct
+  // `(alpha, s)` is enclosed once and shared.
+  let alpha_cache : Array[(RevAlpha, @binary.Binary, Interval)] = []
+  let alpha_at = fn(alpha : RevAlpha, s : @binary.Binary) -> Interval {
+    for entry in alpha_cache {
+      if rev_alpha_same(entry.0, alpha) &&
+        entry.1.precision() == s.precision() &&
+        entry.1.compare(s) == 0 {
+        return entry.2
+      }
+    }
+    let enclosure = rev_alpha_enclosure(alpha, s, w0)
+    alpha_cache.push((alpha, s, enclosure))
+    enclosure
+  }
   for template in templates {
-    template.lo_enc = Some(
-      rev_alpha_enclosure(template.lo_alpha, template.lo_s, w0),
-    )
-    template.hi_enc = Some(
-      rev_alpha_enclosure(template.hi_alpha, template.hi_s, w0),
-    )
+    template.lo_enc = Some(alpha_at(template.lo_alpha, template.lo_s))
+    template.hi_enc = Some(alpha_at(template.hi_alpha, template.hi_s))
   }
   let lower = if lower_works {
     rev_lower_end(templates, xl, xh, precision, rc, pi_lower, pi_upper)

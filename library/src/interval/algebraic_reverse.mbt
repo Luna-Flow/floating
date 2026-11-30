@@ -39,13 +39,84 @@ fn rev_root_bound(
       @binary.Binary::zero(precision~)
     }
   }
-  let point = Interval::exact(value, precision=value.precision())
-  let root = if degree == 2 { point.sqrt() } else { point.rootn(degree) }
-  let bound = if upper { root.hi_ } else { root.lo_ }
+  let bound = if degree == 2 {
+    let point = Interval::exact(value, precision=value.precision())
+    let root = point.sqrt()
+    if upper {
+      root.hi_
+    } else {
+      root.lo_
+    }
+  } else if degree % 2 == 0 && value.signum() == Sign::Negative {
+    // an even root of a negative value is empty: its upper end is -inf, its lower end +inf
+    if upper {
+      neg_inf(value.precision())
+    } else {
+      pos_inf(value.precision())
+    }
+  } else {
+    directed_rootn_bound(value, degree, upper)
+  }
   if bound.is_zero() {
     @binary.Binary::zero(precision~)
   } else {
     bound
+  }
+}
+
+///|
+/// The directed `rootn` of the finite nonzero `value` (not an even root of a negative value): the
+/// one bound that `Interval::exact(value).rootn(degree)` would keep, from one kernel evaluation
+/// instead of two. The enclosure of a point is `[RD(f), RU(f)]` for `f` monotone, so the bound
+/// is the directed result at the point. A kernel error gives the bound of the range of the
+/// function, as `Interval::rootn` does (`[0, +inf]` for an even degree, the whole line for an
+/// odd one).
+fn directed_rootn_bound(
+  value : @binary.Binary,
+  degree : Int32,
+  upper : Bool,
+) -> @binary.Binary {
+  let precision = value.precision()
+  let rounding = if upper {
+    @binary.BinaryRoundingMode::RoundTowardPositive
+  } else {
+    @binary.BinaryRoundingMode::RoundTowardNegative
+  }
+  match
+    value.try_rootn_ctx(
+      degree,
+      @binary.BinaryContext::new(precision~, rounding~),
+    ) {
+    Ok(result) => result.0
+    Err(_) =>
+      if upper {
+        pos_inf(precision)
+      } else if degree % 2 == 0 {
+        @binary.Binary::zero(precision~)
+      } else {
+        neg_inf(precision)
+      }
+  }
+}
+
+///|
+/// The directed `acosh` of `value >= 1` (one kernel evaluation; a kernel error gives the bound of
+/// the range `[0, +inf]`, as `Interval::acosh` does).
+fn directed_acosh_bound(value : @binary.Binary, upper : Bool) -> @binary.Binary {
+  let precision = value.precision()
+  let rounding = if upper {
+    @binary.BinaryRoundingMode::RoundTowardPositive
+  } else {
+    @binary.BinaryRoundingMode::RoundTowardNegative
+  }
+  match value.try_acosh_ctx(@binary.BinaryContext::new(precision~, rounding~)) {
+    Ok(result) => result.0
+    Err(_) =>
+      if upper {
+        pos_inf(precision)
+      } else {
+        @binary.Binary::zero(precision~)
+      }
   }
 }
 
@@ -115,8 +186,7 @@ pub fn Interval::cosh_rev(self : Interval, x? : Interval) -> Interval {
     if value.classify() == FpClass::Infinity {
       return value
     }
-    let r = Interval::exact(value, precision=value.precision()).acosh()
-    let bound = if upper { r.hi_ } else { r.lo_ }
+    let bound = directed_acosh_bound(value, upper)
     if bound.is_zero() {
       @binary.Binary::zero(precision~)
     } else {

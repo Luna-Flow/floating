@@ -55,34 +55,6 @@ fn rat_mul_int(value : CertifiedRat, multiplier : Int32) -> CertifiedRat {
 }
 
 ///|
-fn rat_div(left : CertifiedRat, right : CertifiedRat) -> CertifiedRat {
-  guard !signed_coeff_is_zero(right.num) else {
-    abort("certified rational division by zero")
-  }
-  let numerator_cross = coeff_gcd(
-    signed_coeff_magnitude(left.num),
-    signed_coeff_magnitude(right.num),
-  )
-  let denominator_cross = coeff_gcd(left.den, right.den)
-  let numerator = signed_coeff_mul_magnitude(
-    signed_coeff_div_exact(left.num, numerator_cross),
-    coeff_div_exact(right.den, denominator_cross),
-  )
-  let numerator = if signed_coeff_sign(right.num) < 0 {
-    signed_coeff_neg(numerator)
-  } else {
-    numerator
-  }
-  {
-    num: numerator,
-    den: coeff_mul(
-      coeff_div_exact(left.den, denominator_cross),
-      coeff_div_exact(signed_coeff_magnitude(right.num), numerator_cross),
-    ),
-  }
-}
-
-///|
 fn rat_from_finite_bin(value : @binary.Binary) -> CertifiedRat {
   guard value.classify() == FpClass::Finite else {
     abort("certified rational conversion requires a finite value")

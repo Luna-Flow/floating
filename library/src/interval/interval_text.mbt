@@ -51,31 +51,102 @@ fn tidy_scientific(text : String) -> String {
 }
 
 ///|
-/// Whether the `digits`-digit decimal rounded in the outward direction, read back at
-/// `precision` in the same direction, is at most one unit in the last place from `x`.
-fn endpoint_close_enough(
+/// `text` (the `d.ddde+x` form of `to_decimal_string_ctx`, directed rounding) cut to `digits`
+/// significant digits and rounded in the same direction: the dropped digits are looked at and the
+/// magnitude is raised by one unit in the last place when `away` (the direction is away from zero)
+/// and any dropped digit is nonzero. The grid of `digits` digits is contained in the grid of the
+/// longer text, so the directed rounding of a directed rounding is the directed rounding of the
+/// value: the result is what `to_decimal_string_ctx(digits)` would print.
+fn decimal_text_cut(text : String, digits : Int32, away : Bool) -> String {
+  let negative = text.has_prefix("-")
+  let at = match text.find("e") {
+    Some(index) => index
+    None => return text
+  }
+  let start = if negative { 1 } else { 0 }
+  let kept : Array[Int32] = []
+  let mut dropped_nonzero = false
+  for i in start..<at {
+    let ch = text.unsafe_get(i)
+    if ch == '.' {
+      continue
+    }
+    let digit = ch.to_int() - 48
+    if kept.length() < digits.to_int() {
+      kept.push(digit)
+    } else if digit != 0 {
+      dropped_nonzero = true
+    }
+  }
+  let mut exponent = 0
+  let mut exponent_negative = false
+  for i in (at + 1)..<text.length() {
+    let ch = text.unsafe_get(i)
+    if ch == '-' {
+      exponent_negative = true
+    } else if ch != '+' {
+      exponent = exponent * 10 + (ch.to_int() - 48)
+    }
+  }
+  if exponent_negative {
+    exponent = -exponent
+  }
+  if away && dropped_nonzero {
+    let mut i = kept.length() - 1
+    while i >= 0 {
+      if kept[i] == 9 {
+        kept[i] = 0
+        i -= 1
+      } else {
+        kept[i] = kept[i] + 1
+        break
+      }
+    }
+    if i < 0 {
+      // 99..9 rounded up: 100..0, one decade higher
+      kept[0] = 1
+      exponent += 1
+    }
+  }
+  let sb = StringBuilder()
+  if negative {
+    sb.write_char('-')
+  }
+  for i in 0..<kept.length() {
+    if i == 1 {
+      sb.write_char('.')
+    }
+    sb.write_char((kept[i] + 48).unsafe_to_char())
+  }
+  sb.write_char('e')
+  sb.write_char(if exponent < 0 { '-' } else { '+' })
+  sb.write_string(exponent.abs().to_string())
+  sb.to_string()
+}
+
+///|
+/// Whether the decimal `text`, rounded in the outward direction, read back at `precision` in
+/// the same direction, is at most one unit in the last place from `x`.
+fn endpoint_text_close_enough(
   x : @binary.Binary,
-  digits : Int32,
+  text : String,
   upward : Bool,
   precision : Int32,
-) -> (String, Bool) {
+) -> Bool {
   let direction = if upward {
     @binary.BinaryRoundingMode::RoundTowardPositive
   } else {
     @binary.BinaryRoundingMode::RoundTowardNegative
   }
   let context = text_ctx(precision, direction)
-  let (text, _) = x.to_decimal_string_ctx(digits, context)
   match @binary.Binary::from_string_ctx(text, context) {
-    Ok((r, _)) => {
-      let near = if upward {
+    Ok((r, _)) =>
+      if upward {
         r.compare(x) == 0 || r.next_down_ctx(context).0.compare(x) <= 0
       } else {
         r.compare(x) == 0 || r.next_up_ctx(context).0.compare(x) >= 0
       }
-      (text, near)
-    }
-    Err(_) => (text, false)
+    Err(_) => false
   }
 }
 
@@ -107,11 +178,19 @@ fn endpoint_text(
     .ceil()
     .to_int() +
     3
-  let mut best = endpoint_close_enough(x, high, upward, precision).0
+  let direction = if upward {
+    @binary.BinaryRoundingMode::RoundTowardPositive
+  } else {
+    @binary.BinaryRoundingMode::RoundTowardNegative
+  }
+  // one conversion at the longest length; every shorter text is a rounding of it
+  let full = x.to_decimal_string_ctx(high, text_ctx(precision, direction)).0
+  let away = upward != x.is_sign_minus()
+  let mut best = full
   while low < high {
     let middle = (low + high) / 2
-    let (text, near) = endpoint_close_enough(x, middle, upward, precision)
-    if near {
+    let text = decimal_text_cut(full, middle, away)
+    if endpoint_text_close_enough(x, text, upward, precision) {
       best = text
       high = middle
     } else {
