@@ -107,8 +107,12 @@ class NightlyDiscoveryTest(unittest.TestCase):
         registered, _existing, _named = nightly.scan(nightly.REPO)
         self.assertEqual(registered, regex_found() | set(table_registry.load()))
 
-    def test_the_registry_is_a_subset_of_the_regular_expression_set_before_a_migration(self) -> None:
-        self.assertEqual(set(table_registry.load()) - regex_found(), set())
+    def test_a_registered_tool_has_the_option_text_or_runs_through_table_io(self) -> None:
+        # a tool that the regular expression no longer finds (it was migrated) must be found by the registry:
+        # it calls the contract itself
+        for name in table_registry.load():
+            text = (TOOLS / name).read_text(encoding="utf-8")
+            self.assertTrue(nightly.has_check_option(text) or "table_io.run(" in text, name)
 
     def test_a_tool_found_by_either_way_and_in_no_list_is_forgotten(self) -> None:
         plan = nightly.make_plan({"generate_new_rows.py"}, {"generate_new_rows.py"}, set(), {}, {})
