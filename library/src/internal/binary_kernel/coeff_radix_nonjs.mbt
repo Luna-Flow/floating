@@ -8,7 +8,7 @@
 ///|
 /// `words[0 ..< len] /= divisor` in place for `0 < divisor < 2^32`; the
 /// remainder.
-fn bin_coeff_words_div_small_in_place(
+pub fn bin_coeff_words_div_small_in_place(
   words : FixedArray[UInt64],
   len : Int32,
   divisor : UInt64,

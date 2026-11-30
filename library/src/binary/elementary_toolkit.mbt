@@ -145,25 +145,12 @@ fn[V] BoundedCache::insert(self : BoundedCache[V], item : V) -> Unit {
 /// 1 before the division and the second less than 1 after it, so
 /// `d_i < d_{i-1} y / i + 1 / i + 1` and `d_i < 2.3` by induction. The kernels
 /// of `exp` (fixed and burst) and of the real and imaginary parts of
-/// `exp(i y)` (burst `sin`/`cos`) all use this step.
-fn fixed_series_step(
-  term : Coeff,
-  numerator : Coeff,
-  s : Int32,
-  index : Int32,
-) -> Coeff {
-  let product = term.mul(numerator).shift_right(s)
-  if index > 1 {
-    product.div_rem_checked(Coeff::from_uint64(index.to_uint64())).unwrap().0
-  } else {
-    product
-  }
-}
-
-///|
-/// Sum of the series `sum_i t_i` of `fixed_series_step` up to the first term
-/// below `2^8`, as `(sum, last_term, index)`, `None` after `max_index` terms.
-/// With the bound of `fixed_series_step`, the omitted terms sum to less than
+/// `exp(i y)` (burst `sin`/`cos`) all run this recurrence through
+/// `fixed_series_run`.
+///
+/// Sum of the series `sum_i t_i` up to the first term below `2^8`, as
+/// `(sum, last_term, index)`, `None` after `max_index` terms.
+/// With the bound above, the omitted terms sum to less than
 /// the exact term `tau_n < t_n + 3` (they decrease by at least a factor of 2),
 /// so `sum <= 2^F exp(y) <= sum + t_n + 3 n + 3`; the caller adds the slack it
 /// needs (the constants differ by caller and are stated there).
@@ -173,19 +160,20 @@ fn fixed_exp_series(
   f : Int32,
   max_index : Int32,
 ) -> (Coeff, Coeff, Int32)? {
-  let stop = Coeff::one().shift_left(8)
-  let mut term = Coeff::one().shift_left(f)
-  let mut sum = term
-  let mut index = 0
-  while index < max_index {
-    index += 1
-    term = fixed_series_step(term, numerator, s, index)
-    sum = sum.add(term)
-    if term.compare(stop) < 0 {
-      return Some((sum, term, index))
-    }
+  guard fixed_series_run(
+      Coeff::one().shift_left(f),
+      numerator,
+      s,
+      1,
+      8,
+      true,
+      max_index,
+      fn(index) { index.to_uint64() },
+    )
+    is Some({ sums, term, index, }) else {
+    return None
   }
-  None
+  Some((sums[0], term, index))
 }
 
 ///|
