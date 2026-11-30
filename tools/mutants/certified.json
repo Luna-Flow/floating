@@ -47,8 +47,8 @@
    "id": "certified-B03",
    "family": "certified: count limit",
    "file": "library/src/internal/certified.mbt",
-   "site": "Some(count) => self.refinements_ < count",
-   "replacement": "Some(count) => self.refinements_ <= count",
+   "site": "Some(_) else {\n    return false\n  }\n  match self.limit_ {\n    Some(count) => self.refinements_ < count",
+   "replacement": "Some(_) else {\n    return false\n  }\n  match self.limit_ {\n    Some(count) => self.refinements_ <= count",
    "obligation": "the count limit is respected: Some(n) allows exactly n attempts, n<1 is one",
    "obligation_kind": "project-defined contract",
    "expected_tests": [
@@ -64,8 +64,8 @@
    "id": "certified-B04",
    "family": "certified: work limit",
    "file": "library/src/internal/certified.mbt",
-   "site": "None => self.work_precision <= self.cap_",
-   "replacement": "None => self.work_precision < self.cap_",
+   "site": "Some(_) else {\n    return false\n  }\n  match self.limit_ {\n    Some(count) => self.refinements_ < count\n    None => self.work_precision <= self.cap_",
+   "replacement": "Some(_) else {\n    return false\n  }\n  match self.limit_ {\n    Some(count) => self.refinements_ < count\n    None => self.work_precision < self.cap_",
    "obligation": "the unbounded mode stops at certified_unbounded_work_cap",
    "obligation_kind": "resource and termination",
    "expected_tests": [
@@ -83,8 +83,8 @@
    "id": "certified-B05",
    "family": "certified: work limit",
    "file": "library/src/internal/certified.mbt",
-   "site": "None => self.work_precision <= self.cap_",
-   "replacement": "None => true",
+   "site": "Some(_) else {\n    return false\n  }\n  match self.limit_ {\n    Some(count) => self.refinements_ < count\n    None => self.work_precision <= self.cap_",
+   "replacement": "Some(_) else {\n    return false\n  }\n  match self.limit_ {\n    Some(count) => self.refinements_ < count\n    None => true",
    "obligation": "the unbounded mode stops at certified_unbounded_work_cap",
    "obligation_kind": "resource and termination",
    "expected_tests": [
