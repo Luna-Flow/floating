@@ -122,9 +122,18 @@ fn add_finite_values_ctx(
     } else {
       (rhs_value, other_adjusted, self_adjusted)
     }
+    // `target_exponent - precision` and `target_exponent - 2` below must stay
+    // in Int32; within about 2 * precision of the smallest exponent they wrap to
+    // a large positive number and the sub-ulp tests fire for an addend that is
+    // not below the last retained digit (#896 family, #897). The operands in that
+    // band take the exact route, which works at the lowest exponent of the two.
+    // The Etiny of the plain context (-2,147,483,645) is not changed.
+    let shortcut_ok = high_adjusted.to_int64() - 2L * precision.to_int64() - 1L >=
+      -2147483648L
     let target_exponent = high_adjusted - precision + 1
     let low = if high == lhs_value { rhs_value } else { lhs_value }
-    if low_adjusted < target_exponent &&
+    if shortcut_ok &&
+      low_adjusted < target_exponent &&
       ctx.decimal_rounding != DecimalRoundingMode::ZeroFiveUp {
       let (base, base_flags) = apply_finite_ctx(high, ctx)
       // GDA 1.70, Exceptional conditions, Overflow: the condition is judged on
@@ -159,7 +168,7 @@ fn add_finite_values_ctx(
         return exact_base_small_addend_result(base, target_exponent, low, ctx)
       }
     }
-    let can_absorb = low_adjusted < target_exponent - precision
+    let can_absorb = shortcut_ok && low_adjusted < target_exponent - precision
     // Absorb the low operand as a sticky unit. Every rounding boundary of the
     // sum (the result grid, its midpoints, and those of the grid one digit
     // finer that a cancellation can reach) and every digit of `high` lies on
