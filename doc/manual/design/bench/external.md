@@ -97,9 +97,9 @@ versions) writes `operands-per-case = 8` operand sets for every case. Binary
 operands are exact `±0x<mantissa>p<exponent>` values with exactly the case
 precision in mantissa bits and the leading bit set; decimal operands are exact
 `±<coefficient>E<exponent>` values with exactly the case digit count. Parsing
-is therefore exact on both sides and needs no rounding mode, and both sides
+is therefore exact on both sides and needs no rounding direction, and both sides
 time the same values. Magnitudes are chosen so that no operation takes a
-special-case shortcut: the leading-bit exponent of `add`, `mul`, `div` and
+special-case shortcut: the exponent $e$ (IEEE 754-2019 2.1) of `add`, `mul`, `div` and
 `sqrt` operands lies in $[-8, 8]$, `exp` and `sin` arguments have
 $|x| \in [0.25, 4)$, `ln` arguments lie in $[2^{-3}, 2^4)$; for decimal the
 magnitudes are $[10^{-2}, 10^{3})$ for arithmetic, $[0.1, 10)$ for `exp` and
@@ -237,7 +237,7 @@ is filed).
 (`CRITERIA` in `tools/external_baseline.py`): which ratio is judged and two bounds,
 the target and the limit. Every configuration is judged on the net ratio to the
 native reference process (MPFR, libmpdec); for `wasm` and `js` that is the ratio of
-this library on the runtime to the native reference. The upper end of the 95%
+this library on the runtime to the native reference. The upper bound of the 95%
 interval decides:
 
 | configuration | target | limit | met | tolerated | not met |

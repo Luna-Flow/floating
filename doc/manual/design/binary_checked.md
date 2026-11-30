@@ -193,7 +193,7 @@ The exceptional cases of the arithmetic methods (IEEE 754-2019):
 
 The elementary functions, `pow`, `rootn`, `hypot` and `atan2` follow the same
 map. A pole such as $\ln(\pm 0)$, $\operatorname{atanh}(\pm 1)$ or
-$\operatorname{pow}(\pm 0, y)$ with a finite $y < 0$ (§9.2, Table 9.1) is a
+$\operatorname{pow}(\pm 0, y)$ with a finite $y < 0$ (9.2, Table 9.1) is a
 `DivisionByZero` error and a signaling NaN operand a `DomainError`, in the
 plain and in the `_ctx` form alike. Before this rule the seven arithmetic
 `_ctx` methods dropped every flag ([#371](https://github.com/Luna-Flow/floating/issues/371)).

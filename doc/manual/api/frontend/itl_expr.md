@@ -112,7 +112,7 @@ nearest number of the format, not the outward rounding that IEEE 1788
 `textToInterval` applies to an interval literal string; the corpus relies on
 it (`isSingleton [17.1, 17.1] = true`). A decimal bound is read once, by
 `Binary::from_string_ctx`, and a hexadecimal one by `Binary::from_hex_ctx`, so
-a literal of any length is rounded once.
+a literal of any length is correctly rounded.
 
 The case is dispatched on its operation and expected value:
 

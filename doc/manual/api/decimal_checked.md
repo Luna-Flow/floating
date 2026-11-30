@@ -377,7 +377,7 @@ infinity with `division_by_zero`.
 
 These methods record an error only when `try_*_ctx` returns `Err` with a
 `CertificationFailure`, meaning the correctly rounded result could not be
-certified within the refinement budget. In that case the new state is
+certified within the refinement limit. In that case the new state is
 $(v, c, r, F, \mathrm{Some}(e))$; the value and flags from before the step
 remain. For `powr`, `pow`, `hypot`, `atan2` and `atan2pi`, which take a
 pipeline operand, the flags of the operand still join `raised` and `flags` as

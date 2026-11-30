@@ -38,7 +38,7 @@ pub fn run(Array[String]) -> Int32
 | Option | Meaning |
 | --- | --- |
 | `--function NAME` | TestFloat function, for example `f64_mulAdd` (required) |
-| `--rounding NAME` | rounding mode, default `rnear_even` |
+| `--rounding NAME` | rounding direction, default `rnear_even` |
 | `--tininess NAME` | `after` (default) or `before` |
 | `--exact` | the `-exact` variant of `roundToInt` and integer conversions |
 | `--json` | print one JSON object instead of text |

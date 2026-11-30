@@ -28,7 +28,7 @@ TestFloat writes operands and results as $\operatorname{enc}$ in hexadecimal.
 ### Correctly rounded operations and flags
 
 For an operation $\mathrm{op}$ and operands $x$, IEEE 754 requires the result
-$r = \circ_\rho(\mathrm{op}(x))$, rounded once to the format in direction
+$r = \circ_\rho(\mathrm{op}(x))$, correctly rounded to the format in direction
 $\rho$, and a set of exceptions[^ieee754]:
 
 - *invalid* for operations with no meaningful result (for example
@@ -124,7 +124,7 @@ an integer bit pattern.
 
 ### One specification per document
 
-A TestFloat run produces vectors for one function, rounding mode, tininess
+A TestFloat run produces vectors for one function, rounding direction, tininess
 mode and exactness. Recording these once in `TestFloatSpec` keeps vector lines
 in TestFloat's own format, so files from `testfloat_gen` are used unchanged.
 

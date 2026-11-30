@@ -318,7 +318,7 @@ pub fn Decimal::to_binary(Self, precision~ : Int32, mode? : @binary.BinaryRoundi
 
 `from_binary(x, precision~, mode~)` is exact whenever the decimal expansion of
 `x` fits in `precision` decimal digits, with the exponent closest to 0 as for
-`from_double`, and is otherwise rounded once to exactly `precision` digits in
+`from_double`, and is otherwise correctly rounded to exactly `precision` digits in
 `mode` (default `RoundTiesToEven`, the rounding type of the radix of the result).
 The precision is required and counts digits; it was the number of bits of `x`
 by default, a count of the wrong kind.
@@ -982,7 +982,7 @@ the sign and payload of the first NaN; the payload is cut to its low $p-1$
 digits, as in `from_string_ctx` and the interchange encodings. A signaling NaN
 operand raises `invalid_operation`.
 
-Near the underflow threshold, the single rounding determines the result. In
+Near the underflow threshold, the rounding determines the result. In
 decimal32, the exact product `3.000001E-45 * 1.500001E-45` is
 $4.500004500001\cdot 10^{-90}$. It is a normal number even though its exact
 exponent is below $E_{\text{tiny}}=-101$, and rounds once to seven digits as
@@ -1276,7 +1276,7 @@ exponent 0, and $|n| \le 2(e_{\max}+p)$; otherwise it returns NaN and raises
 `invalid_operation`. The count bound follows the GDA `scaleb` rule, while
 `Binary::scaleb_ctx` clamps a larger count.
 
-The scaled value is rounded once as a context result. A coefficient longer
+The scaled value is correctly rounded as a context result. A coefficient longer
 than $p$ digits is rounded to $p$ digits: scaling
 `12345678901234567890` by 0 in decimal64 gives `1.234567890123457E+19` with
 `inexact`. A subnormal result is rounded to $E_{\text{tiny}}$. Overflow
@@ -2068,14 +2068,14 @@ Domain and special values of the functions in the seven groups above, from `exp2
 | `atan` | none | none | $\pm 0$; $\pm\infty \mapsto \pm\pi/2$ (certified) |
 | `asinpi`, `acospi` | $\lvert x\rvert > 1$, $\pm\infty$ | none | $\operatorname{asinPi}(\pm0)=\pm0$, $\operatorname{asinPi}(\pm1)=\pm\tfrac12$, $\operatorname{acosPi}(1)=+0$, $\operatorname{acosPi}(-1)=1$, $\operatorname{acosPi}(\pm0)=\tfrac12$ |
 | `atanpi` | none | none | $\pm 0$; $\pm 1 \mapsto \pm\tfrac14$; $\pm\infty \mapsto \pm\tfrac12$ (no exception) |
-| `atan2pi(y, x)` | none | none | the eleven exact rows of §9.2.1 ($\pm0$, $\pm\tfrac12$, $\pm\tfrac14$, $\pm\tfrac34$, $\pm1$) and $\lvert y\rvert = \lvert x\rvert \mapsto \pm\tfrac14, \pm\tfrac34$ |
+| `atan2pi(y, x)` | none | none | the eleven exact rows of 9.2.1 ($\pm0$, $\pm\tfrac12$, $\pm\tfrac14$, $\pm\tfrac34$, $\pm1$) and $\lvert y\rvert = \lvert x\rvert \mapsto \pm\tfrac14, \pm\tfrac34$ |
 | `atan2(y, x)` | none | none | $\operatorname{atan2}(\pm 0, x) = \pm 0$ for $x = +0$ or $x > 0$, and $\operatorname{atan2}(y, +\infty) = \pm 0$ for finite $y$; any other zero or infinite operand gives $\pi$, $\pi/2$, $\pi/4$ or $3\pi/4$ with the sign of $y$ (certified) |
 | `sinh`, `tanh`, `asinh` | none | none | $\pm0\mapsto\pm0$; $\sinh$, $\operatorname{asinh}$ keep $\pm\infty$; $\tanh(\pm\infty)=\pm 1$ |
 | `cosh` | none | none | $\cosh(\pm 0) = 1$, $\cosh(\pm\infty)=+\infty$ |
 | `acosh` | $x < 1$, $-\infty$ | none | $1 \mapsto 0$, $+\infty \mapsto +\infty$ |
 | `atanh` | $\lvert x\rvert>1$, $\pm\infty$ | $\pm1 \mapsto \pm\infty$ | $\pm0 \mapsto \pm0$ |
 
-These special values follow IEEE 754-2019 §9.2.1: in decimal64,
+These special values follow IEEE 754-2019 9.2.1: in decimal64,
 `atan2_ctx(-0, -1)` is `-3.141592653589793`, `atan2_ctx(+∞, -∞)` is
 `2.356194490192345` and `atan2_ctx(-1, +∞)` is `-0`.
 
@@ -2178,7 +2178,7 @@ A finite value is first rounded with `apply_ctx` under the format context
 kept when it fits. The text is `#` followed by 8, 16 or 32 upper-case hex
 digits. Infinities are encoded with a zero trailing field. A NaN keeps its
 sign and kind, and its payload is stored as an integer, independent of the
-value's precision field (IEEE 754-2019 §3.5.2): a payload below $10^{p-1}$ is
+value's the precision of the value (IEEE 754-2019 3.5.2): a payload below $10^{p-1}$ is
 kept, and a longer one keeps its low $p-1$ digits, in DPD and BID alike.
 `NaN7` encodes to decimal64 as `#7C00000000000007` in both encodings.
 

@@ -15,9 +15,9 @@ make a disagreement small enough to read.
 Both oracles are implementations, not specifications.
 
 - **Binary.** GNU MPFR rounds every result correctly in its own exponent range
-  and has no subnormal numbers. IEEE 754-2019 §4.3 defines the five rounding
-  directions and §7.5 defines the exceptions; underflow (§7.5) is *tiny and
-  inexact*, with tininess detected before or after rounding (§7.5, "the
+  and has no subnormal numbers. IEEE 754-2019 4.3 defines the five rounding
+  directions and 7.5 defines the exceptions; underflow (7.5) is *tiny and
+  inexact*, with tininess detected before or after rounding (7.5, "the
   implementer chooses"). The generator reproduces the IEEE results from MPFR in
   three steps: it sets MPFR's exponent range to the range of the row's
   `BinaryContext`, widened downwards by the precision so that results below the
@@ -44,11 +44,11 @@ Both oracles are implementations, not specifications.
   - `power-of-ten #351`: `power(10^k, y)` with a non-integral `y` and an
     integral `k*y`. GDA 1.70 allows an inexact result to be up to one unit in
     the last place in error; the library returns the exact value $10^{ky}$ in
-    every rounding mode, libmpdec can be one unit in the last place away
+    every rounding direction, libmpdec can be one unit in the last place away
     (and flags Subnormal for an exact result at the smallest normal number).
     Checked: libmpdec's value is within one unit in the last place of the exact
     one. The family draws about one case in 25 from this class, with a random
-    rounding mode, because its other rows are nearest-even only.
+    rounding direction, because its other rows are nearest-even only.
   - `integer-power-accuracy`: an integral exponent, the result one unit in the
     last place from libmpdec's. libmpdec rounds correctly; the library follows
     the decNumber algorithm (working precision `digits + digits(n) + 2`,
@@ -72,7 +72,7 @@ Both oracles are implementations, not specifications.
     that shape.
   - `subnormal-before-rounding`: GDA 1.70, Subnormal: the adjusted exponent is
     less than Emin "before any rounding", libmpdec decides it on the rounded
-    result. For an integral power whose exact value, formed exactly, is below
+    result. For an integral power whose exact result, formed exactly, is below
     $10^{e_{\min}}$ while libmpdec's rounded result is $10^{e_{\min}}$ itself,
     the row expects Subnormal and Underflow added to libmpdec's conditions.
 
@@ -84,12 +84,12 @@ Both oracles are implementations, not specifications.
   only to nearest-even, so their oracle is MPFR through its *enclosure*, not
   through one result: each decimal operand is bracketed by 2048-bit directed
   bounds, the function is evaluated at 768 bits in both directions on every
-  corner, the enclosure is widened by one ulp, and both endpoints are rounded to
+  corner, the enclosure is widened by one ulp, and both bounds are rounded to
   the decimal context with Python `decimal`. A case becomes a row only if the
-  endpoints round to one representation with one flag set and the rounded value
+  bounds round to one representation with one flag set and the rounded value
   lies outside the enclosure, which also makes the inexact flag certain.
   Underflow and Subnormal are recomputed for both tininess rules from the same
-  endpoints, because libmpdec knows only one. Exact results (an enclosure that
+  bounds, because libmpdec knows only one. Exact results (an enclosure that
   contains the rounded value) are not sampled; they belong to the white-box
   tests of each function.
 

@@ -8,7 +8,7 @@ need: a persistent coefficient type, addition, subtraction, comparison,
 shifts by powers of ten, digit counts, trailing-zero trimming, division by a
 limb, and the multiplication and division algorithms with their per-target
 thresholds. Every function is an exact function of its arguments. The package
-raises no condition and has no notion of a rounding mode, a context or a flag;
+raises no condition and has no notion of a rounding direction, a context or a flag;
 those belong to the standard-specific finalizers of the two decimal packages.
 It is an internal package: code outside `Luna-Flow/floating` cannot import it,
 and neither decimal package exposes its types. See the

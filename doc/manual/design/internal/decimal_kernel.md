@@ -87,12 +87,12 @@ The kernel computes this from `dec_coeff_div_pow10_round_info_repr` or a
 division, in a `DecCoeffRounding` enum that carries the direction only. What the
 direction is applied to (the precision, the exponent range, the tininess rule,
 the flags raised by the discarded digits) is decided by the finalizer of each
-package, which converts its own rounding mode with one total match. The kernel
+package, which converts its own rounding direction with one total match. The kernel
 therefore needs neither package's mode, context nor flags type.
 
 ### What stays out
 
-Nothing that depends on a standard moves here: rounding modes, precision,
+Nothing that depends on a standard moves here: rounding directions, precision,
 exponent range, the finalizer, flags, traps, the `Decimal` type, the DPD and
 BID codecs. The design page of `decimal_gda` explains why those must not be
 shared. A function belongs in the kernel only if it would be correct, with the

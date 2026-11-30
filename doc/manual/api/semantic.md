@@ -201,7 +201,7 @@ test "project binary and decimal values" {
 
 ### `SemanticInterval`
 
-`SemanticInterval` is a closed interval given by two semantic endpoints.
+`SemanticInterval` is a closed interval given by two semantic bounds.
 
 ```mbti
 #derive(Eq)
@@ -217,7 +217,7 @@ reversed pair $(+\infty, -\infty)$ for the empty set.
 
 ### `SemanticInterval::from_interval`
 
-`from_interval(x)` projects the two endpoints of an `Interval`.
+`from_interval(x)` projects the two bounds of an `Interval`.
 
 ```mbti
 pub fn SemanticInterval::from_interval(@interval.Interval) -> Self
@@ -225,7 +225,7 @@ pub fn SemanticInterval::from_interval(@interval.Interval) -> Self
 
 `lower` is `from_binary(x.lower_bound())` and `upper` is
 `from_binary(x.upper_bound())`. A bounded interval gives two `Rational`
-endpoints, an unbounded side gives `Infinity`, the entire line gives
+bounds, an unbounded side gives `Infinity`, the entire line gives
 $(-\infty, +\infty)$, and the empty interval gives
 $(\texttt{Infinity(Positive)}, \texttt{Infinity(Negative)})$. Precision is
 dropped. The function takes an undecorated `Interval`; for a
@@ -362,7 +362,7 @@ pub fn SemanticInterval::not_equal(Self, Self) -> Bool
 
 Equality of `ExactRational` is numeric equality because of the reduced form;
 equality of `SemanticScalar` adds `NaN == NaN` and distinguishes the two
-infinities; `SemanticInterval` compares both endpoints. No ordering is
+infinities; `SemanticInterval` compares both bounds. No ordering is
 provided.
 
 ### `SemanticError::equal`, `SemanticError::not_equal`, `SemanticResult::equal`, `SemanticResult::not_equal`

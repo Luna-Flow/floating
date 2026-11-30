@@ -206,7 +206,7 @@ select. The table uses the kernel names.
 | `ZeroFiveUp` | — | $c \bmod 5 = 0$ |
 
 For a negative $x$ the same rule is applied to $|x|$ and the sign restored, so
-`Ceiling` and `Floor` swap. Every mode $\circ$ is **monotone**:
+`Ceiling` and `Floor` swap. Every direction $\circ$ is **monotone**:
 $x \le y \Rightarrow \circ(x) \le \circ(y)$. Monotonicity is what the
 certification of elementary functions relies on.
 
@@ -240,7 +240,7 @@ $$
 the *wobble* of base $\beta = 10$.[^wobble] In binary the wobble is 2, so
 for the same storage decimal has a slightly worse worst-case relative error:
 decimal64 has $u = \tfrac12 10^{-15} = 5\cdot 10^{-16}$, binary64 has $u =
-2^{-53} \approx 1.1 \cdot 10^{-16}$. The directed modes have
+2^{-53} \approx 1.1 \cdot 10^{-16}$. The directed directions have
 $|\delta| < 10^{1-p} = 2u$. The machine epsilon, the distance from 1 to the
 next larger number, is $10^{1-p}$ — `epsilon_contextual` returns it and
 `next_up_ctx(1)` in decimal64 is `1.000000000000001`. Below 1 the spacing is ten
@@ -293,7 +293,7 @@ described below; each of them still decides the last digit from exact
 information.
 
 A single rounding needs a single target exponent. With
-$D = \operatorname{digits}(C)$, the exact value has adjusted exponent
+$D = \operatorname{digits}(C)$, the exact result has adjusted exponent
 $a = Q + D - 1$, and the correctly rounded result has exponent
 
 $$
@@ -307,14 +307,14 @@ the underflow flag and the fold-down.
 
 The routine rounds to the subnormal grid only when $t = E_{\text{tiny}} > Q$.
 It tests this condition as $Q + \max(0, D - p) < E_{\text{tiny}}$. Then the
-exact value is below $10^{e_{\min}}$, and $C$ is rounded once with shift
+exact result is below $10^{e_{\min}}$, and $C$ is rounded once with shift
 $E_{\text{tiny}} - Q$. Every other coefficient is rounded once to $p$ digits
 only, even when $Q < E_{\text{tiny}}$.
 
 Rounding a normal result first to the subnormal grid $10^{E_{\text{tiny}}}$ and
 then to $p$ digits can change the answer. The first rounding may land exactly
 on a midpoint of the second grid, leaving the tie rule to decide a case the
-exact value already decided. In decimal32, where $E_{\text{tiny}} = -101$,
+exact result already decided. In decimal32, where $E_{\text{tiny}} = -101$,
 consider
 $3.000001\cdot 10^{-45} \times 1.500001\cdot 10^{-45} =
 4500004500001\cdot 10^{-102}$. The first rounding drops digit 1, which is
@@ -323,7 +323,7 @@ midpoint $4500004.5\cdot 10^{-96}$. A second `HalfEven` rounding gives
 $4.500004\cdot 10^{-90}$, while rounding the exact product once gives
 $4.500005\cdot 10^{-90}$ because it lies above the midpoint.
 
-The directed modes would be unaffected because, for every real $y \ge 0$ and
+The directed directions would be unaffected because, for every real $y \ge 0$ and
 integers $s_1, s_2 \ge 0$,
 $\lfloor\lfloor y\,10^{-s_1}\rfloor 10^{-s_2}\rfloor =
 \lfloor y\,10^{-s_1-s_2}\rfloor$.
@@ -339,7 +339,7 @@ cancellation can reach. If $0 < |\ell| < 10^{g}$, the sum $h + \ell$ lies
 strictly between the same two neighbours on that grid as the short value
 $h \pm 10^{g-1}$, with the sign of $\ell$. `add_ctx`
 rounds that value once instead of the exact sum; result and flags are the
-same in every mode. With precision 7, $1598617.000000000001 - 2\cdot
+same in every direction. With precision 7, $1598617.000000000001 - 2\cdot
 10^{-12}$ is `1598616` under `Down`, and $6.0000005\cdot 10^{-73} +
 10^{-101}$ is `6.000001E-73` under `HalfEven`.
 
@@ -372,8 +372,8 @@ r \le 4 &\implies 2R - 10^{s} \le -2\cdot 10^{s-1} + 2R' < 0 .
 $$
 
 So $2R > 10^{s}$, $2R = 10^{s}$ and $2R < 10^{s}$ mean "above, at, below the
-midpoint", which is all the half modes need; $R \ne 0$ is the sticky
-information the directed modes need; and the last digit of $Q$ is all
+midpoint", which is all the nearest directions need; $R \ne 0$ is the sticky
+information the directed directions need; and the last digit of $Q$ is all
 `ZeroFiveUp` and `HalfEven` need. When $s \ge D$ the whole coefficient is
 discarded, $Q = 0$, and only $s = D$ can reach the midpoint: the code then
 compares $C$ with $5\cdot 10^{D-1}$. A carry that turns $10^{p}-1$ into
@@ -419,7 +419,7 @@ The third route is used for normal results. For subnormal
 results the code forms the integer quotient of
 $c_a\,10^{k}$ by $c_b$ with $k = p + \operatorname{digits}(c_b) + 2$ (about
 $\operatorname{digits}(c_a) + p + 2$ digits), rounds it with `ZeroFiveUp`,
-and rounds that guarded quotient once more in the context mode, straight to
+and rounds that guarded quotient once more in the context direction, straight to
 its final grid: $p$ digits, or $10^{E_{\text{tiny}}}$ for a subnormal
 quotient. The context-free operator `/` uses the same guarded scheme. By the
 `ZeroFiveUp` lemma below the two roundings equal one rounding of the exact
@@ -427,13 +427,13 @@ quotient, so $15/83294$ at five digits is `0.00018009`,[^div-05up] and in
 decimal32 $1 / 1.9999999999998\cdot 10^{101} = 5.0000000000005\cdot
 10^{-102}$ gives `1E-101`.
 
-[^div-05up]: Rounding the guarded quotient in the context mode instead could
+[^div-05up]: Rounding the guarded quotient in the context direction instead could
     manufacture a tie: at five digits the guarded quotient of $15/83294$
     would end in an exact half unit, and half-even would return `0.00018008`.
 
 `ZeroFiveUp` exists precisely to make such two-step schemes safe. If $x$ is
 first rounded with `ZeroFiveUp` to $p + k$ digits ($k \ge 1$) and then with
-any mode $\circ$ to $p$ digits, the result equals $\circ(x)$: an inexact
+any direction $\circ$ to $p$ digits, the result equals $\circ(x)$: an inexact
 `ZeroFiveUp` result ends in a digit other than 0 and 5, so it is never a
 $p$-digit number nor a $p$-digit midpoint, and it lies on the same side of
 every $p$-digit number and midpoint as $x$. The proof is in the
@@ -473,7 +473,7 @@ is the exact product rounded at the digit count. A quotient is one division of
 $c_a \cdot 10^{k}$ with $k = \max(0, p + 2 + n_b - n_a)$ ($n_a$, $n_b$ the digit
 counts of the coefficients), which has at least $p + 2$ digits, rounded with
 `ZeroFiveUp` and then once to $p$ digits, which by the `ZeroFiveUp` lemma above equals one
-rounding of the exact quotient in every mode. The remainder test of that
+rounding of the exact quotient in every direction. The remainder test of that
 division tells a terminating quotient from a non-terminating one; for the cheap
 cases (equal coefficients, a divisor of one limb) the test is made before the
 division, so that an exact quotient does not pay for a division it discards. The flag
@@ -542,7 +542,7 @@ range. An operand that fits the format (at most $p$ digits, value at least
 $10^{E_{\text{tiny}}}$) has a normal root whenever $e_{\min} \le 1 - p$, as in
 all interchange formats, because $\sqrt{10^{E_{\text{tiny}}}} =
 10^{(e_{\min}-p+1)/2} \ge 10^{e_{\min}}$; for such operands the three half
-modes agree.
+directions agree.
 
 [^attachment]: [Rounding proofs for decimal](../../attachments/design_decimal_rounding.typ)
 contains the full proofs of the double-rounding lemma, the overflow table, the
@@ -556,7 +556,7 @@ exponent $Q'$, i.e. on the value rounded with an unbounded exponent range.
 #### Overflow
 
 If $\operatorname{adj}(C' 10^{Q'}) > e_{\max}$ the result overflows. IEEE
-IEEE 754-2019 7.4 defines the delivered result as the rounding of the exact value in a
+IEEE 754-2019 7.4 defines the delivered result as the rounding of the exact result in a
 format with the same $p$ but unbounded exponent, then saturated: a direction
 that never increases magnitude cannot leave the finite range, a direction
 that may increase it goes to infinity. Hence, with
@@ -570,7 +570,7 @@ $N_{\max} = (10^{p}-1)10^{E_{\text{top}}}$:
 | `Floor` | $+N_{\max}$ | $-\infty$ |
 | `ZeroFiveUp` | $+N_{\max}$ | $-N_{\max}$ |
 
-The half modes go to infinity because an overflowing exact value is at least
+The nearest directions go to infinity because an overflowing exact result is at least
 $N_{\max} + \tfrac12 10^{E_{\text{top}}}$ (anything smaller rounds to a
 finite value and does not overflow), which is at or beyond the midpoint
 between $N_{\max}$ and the next power of ten. `ZeroFiveUp` saturates because
@@ -593,11 +593,11 @@ test "design: overflow depends on the rounding direction" {
 
 #### Subnormals, tininess and underflow
 
-If the exact value is below $10^{e_{\min}}$ and needs an exponent below
+If the exact result is below $10^{e_{\min}}$ and needs an exponent below
 $E_{\text{tiny}}$, it is rounded once to the subnormal grid: the shift becomes
 $s = E_{\text{tiny}} - Q$ and the rounding rule above applies with fewer than
 $p$ digits kept. The result is **tiny** when its adjusted exponent is below
-$e_{\min}$, measured on the exact value. IEEE 754-2019 7.5 requires this for
+$e_{\min}$, measured on the exact result. IEEE 754-2019 7.5 requires this for
 decimal formats ("tininess is detected before rounding"). With $p = 3$ and
 $e_{\min} = 0$, $0.9951$ and
 $0.99951$ are both tiny (their subnormal-grid result is `1.00`). A tiny and
@@ -701,7 +701,7 @@ of the context and checks the range, so the four types differ only in their
 limits. A value with $q \ge 0$ is an integer already; one with $q < 0$ is
 $c / 10^{-q}$ rounded by the same decision function that rounds decimal
 results (the kernel's rounding decisions: increment or not from the discarded
-digits and the mode), and `changed` is whether anything was discarded.
+digits and the direction), and `changed` is whether anything was discarded.
 The power of ten is never formed. An integer of 21 or more digits is out of
 range for every type ($2^{64}$ has 20 digits), so
 $\operatorname{digits}(c) + q > 20$ is decided before any arithmetic, and a fraction with more than
@@ -858,7 +858,7 @@ The acceptance test is sound because rounding is monotone:
 $L \le f(x) \le U$ implies $\circ(L) \le \circ(f(x)) \le \circ(U)$, and if the
 outer two are the same representation, so is the middle one. The flags
 transfer as well, provided $f(x)$ is not itself representable: then one
-endpoint differs from the common result, so both are inexact, and
+bound differs from the common result, so both are inexact, and
 `overflow` and `underflow` are monotone in $|f(x)|$ on an
 interval that does not contain zero. Representable results are therefore
 handled before the loop (below).
@@ -881,7 +881,7 @@ non-integral powers use one composed enclosure.
 
 If $f(x)$ is a representable decimal and the enclosure
   is not a point, $L < f(x) < U$ round to different neighbours in a directed
-  mode, forever. In a half mode both endpoints round to $f(x)$ itself, but
+  direction, forever. In a nearest direction both bounds round to $f(x)$ itself, but
   with `inexact`, so the agreement test would *accept* the right value with
   wrong flags and with all $p$ digits instead of the preferred exponent: the
   soundness argument above assumed that $f(x)$ is not representable. The
@@ -899,7 +899,7 @@ If $f(x)$ is a representable decimal and the enclosure
   square root, so $\operatorname{hypot}(0.3, 0.4) = 0.5$; a zero operand
   gives the other operand's magnitude. `interval` returns point intervals
   for exact binary results such as $\log_2 8 = 3$, $\log_2 0.125 = -3$ and
-  $4^{1.5} = 8$. A power whose exact value is representable in decimal but not
+  $4^{1.5} = 8$. A power whose exact result is representable in decimal but not
   in binary is decided in decimal instead: the exponent is reduced to $p/q$ in
   lowest terms — a decimal exponent is $c \cdot 10^{-k}$, so $q$ keeps only the
   twos and fives the coefficient cannot cancel — and the result is exact
@@ -915,9 +915,9 @@ If $f(x)$ is a representable decimal and the enclosure
   $(2^{1200} \cdot 10^{-1200})^{1.5} = 2^{1800} \cdot 10^{-1800}$ at
   precision 1000 are all decided at once, although $x^{3}$ in the last one has
   1084 digits. Only a value of at most $p + 1$ significant digits can sit on a
-  rounding boundary — a representable value in the directed modes, a
-  midpoint in the half modes — so the search covers exactly those and leaves
-  a longer exact value, which lies strictly inside its rounding cell, to the
+  rounding boundary — a representable value in the directed directions, a
+  midpoint in the nearest directions — so the search covers exactly those and leaves
+  a longer exact result, which lies strictly inside its rounding cell, to the
   enclosure.
 
 Integer powers are not certified; they are rounded once from exact
@@ -941,15 +941,15 @@ Integer powers are not certified; they are rounded once from exact
   place. A power that the exponent bounds place below
   $10^{E_{\text{tiny}}-2}$ (including an exact power of ten below
   $10^{E_{\text{tiny}}}$) is not evaluated: it rounds like any non-zero value
-  below $\tfrac12 10^{E_{\text{tiny}}}$, to zero in the nearest modes and to
+  below $\tfrac12 10^{E_{\text{tiny}}}$, to zero in the nearest directions and to
   $\pm 10^{E_{\text{tiny}}}$ when the rounding direction is away from zero
   for its sign (IEEE 754-2019 7.5).
 
 An enclosure such as $[0, \text{tiny}]$ has
-  endpoints that round with different flags. Any value $\ge 10^{e_{\max}+2}$
+  bounds that round with different flags. Any value $\ge 10^{e_{\max}+2}$
   overflows identically, and any non-zero value
   $\le 10^{E_{\text{tiny}}-2} < \tfrac12 10^{E_{\text{tiny}}}$ rounds identically (to zero or to the
-  smallest subnormal, depending only on the mode and sign), so far endpoints
+  smallest subnormal, depending only on the direction and sign), so far bounds
   are replaced by such representatives; the binary test uses $3.322 >
   \log_2 10$ so the replacement is conservative. `exp`, `exp2` and `exp10`
   share one range decision. For $b^x$ with
@@ -978,7 +978,7 @@ For a positive base the Ziv loop
   one interval product and one `exp` enclosure, instead of the four corners
   times two directions (eight correctly rounded binary powers) of
   `interval`'s `try_pow`. The loop needs an enclosure, not tight
-  endpoints, and correct rounding makes the delivered value independent of
+  bounds, and correct rounding makes the delivered value independent of
   the enclosure's width, so the result, cohort and flags are those of the
   tighter evaluation. The composition loses about
   $\lceil \log_2 |y \ln x| \rceil$ bits of relative accuracy, because the
@@ -1001,7 +1001,7 @@ $10^{e_{\max}+2}$ or $10^{E_{\text{tiny}}-2}$
 using a certified logarithmic range bound; every other result comes from the
 Ziv loop above. No result is a
 zero or an infinity chosen because the argument is small or large: a tiny
-result is the rounding of its certified endpoints, so subnormals, `Underflow`
+result is the rounding of its certified bounds, so subnormals, `Underflow`
 under the before-rounding rule and the sign of a zero are those of the
 context.
 
@@ -1041,15 +1041,15 @@ For $|x| \le 10^{-5}$ all four satisfy
   $0 < |f(x)| < 3|x|$ with the sign of $x$, so $|x| < 10^{E_{\text{tiny}}-3}$
   puts $f(x)$ below $10^{E_{\text{tiny}}-2}$, where it rounds like the
   representative $\pm 10^{E_{\text{tiny}}-2}$ that the enclosure would use
-  for its endpoints. The result is that rounding, decided without converting
+  for its bounds. The result is that rounding, decided without converting
   $x$ to binary (the conversion of $10^{-1\,999\,997}$ alone costs about a
   second).
 
 For $|x| < 10^{-(p+11)}$, write
   $x = m\,10^{q}$; then $f(x) = c\,x\,(1 + d)$ with $c = \ln b$ or $1/\ln b$
   and $|d| \le 2.31|x|$, so $f(x)/10^{q}$ lies in
-  $c\,m\,[1 - 2^{k}, 1 + 2^{k}]$ for $2^{k} \ge 4|x|$. The endpoints of that
-  enclosure have a few dozen digits, where the binary endpoints of $f(x)$
+  $c\,m\,[1 - 2^{k}, 1 + 2^{k}]$ for $2^{k} \ge 4|x|$. The bounds of that
+  enclosure have a few dozen digits, where the binary bounds of $f(x)$
   itself would expand to about $0.7|q|$ digits; scaled back by $10^{q}$ they
   are rounded with the context and accepted under the same agreement test as
   the loop, which decides the rare value too close to a rounding boundary.
@@ -1066,7 +1066,7 @@ $x = -1$ is $-\infty$ with `division_by_zero` and
 
 
 `rSqrt`, `compound` and `powr` take their exact results from the exact-case
-path, and none of them expands a binary endpoint near an extreme power of ten.
+path, and none of them expands a binary bound near an extreme power of ten.
 
 
 `rsqrt(x)` terminates exactly when
@@ -1079,7 +1079,7 @@ $x = 2^{2i}5^{2j}$: with
   even digit beyond the $(p+1)$-th place, so it is neither representable nor a
   midpoint, and the enclosure decides it. Every other $x$ is written
   $x = s\,10^{2k}$ with $s \in [1, 100)$: the Ziv loop encloses
-  $1/\sqrt{s}$, whose endpoints are moderate, and multiplies them by
+  $1/\sqrt{s}$, whose bounds are moderate, and multiplies them by
   $10^{-k}$ (an exponent shift) before the context rounds them, under the same
   agreement test. An operand $10^{-1\,999\,997}$ costs what $1$ costs.
 
@@ -1163,17 +1163,17 @@ The clusters near $\pm\tfrac12$ and $\pm 1$ are the only inexact results that
   picks the threshold; between it and
   the moderate range the enclosure resolves the gap at the working precision.
   The tests compare every anchored result with the plain loop in all eight
-  rounding modes, on both sides.
+  rounding directions, on both sides.
 
 For $|x| \le 10^{-4}$, $\operatorname{asin}(x)/x \in
   [1, 1 + x^2]$ and $\operatorname{atan}(x)/x \in [1 - x^2, 1]$, and the same
   holds for $\operatorname{atan2Pi}(y, x)$ with $x > 0$ and the ratio $y/x$.
   Once $x^2 < 2^{-(8\max(D,p)+400)}$ the loop encloses the moderate value
   $(s/\pi)(1 \pm 2^{-k})$ with $s = x\,10^{-\operatorname{adj}(x)}$ (or the
-  quotient of the two scaled mantissas) and shifts the endpoints by
+  quotient of the two scaled mantissas) and shifts the bounds by
   $10^{\operatorname{adj}(x)}$ before the context rounds them, as for `rsqrt`
   (`decimal_certified_scaled_result`): an operand $10^{-1\,999\,996}$ costs
-  what $10^{-300}$ costs, where the exact decimal endpoints of a binary
+  what $10^{-300}$ costs, where the exact decimal bounds of a binary
   number near $2^{-6.6\cdot 10^6}$ have about two million digits (an
   unscaled `asinpi(7E-9999)` took more than a minute in a debug build before
   this path existed). For $\operatorname{atan2Pi}(y, x)$ with $x > 0$ the
@@ -1214,7 +1214,7 @@ operands' exponents while preserving correctly rounded results.
   the power cache) is replaced by a lower and an upper bound $m\,2^{k}$ with
   $m$ of $p + \text{bits}(c) + 80$ bits, made by binary powering with a
   directed trim after every product; the two bounds are rounded in the
-  requested mode and the result is kept only if they agree (monotonicity of
+  requested direction and the result is kept only if they agree (monotonicity of
   rounding), otherwise the exact conversion decides, so the result is the exact
   conversion bit for bit. For a negative exponent the quotient of the bounds is
   used only when $2 s > 4\,\text{bits}(c)$, where $5^s > c$ guarantees that the
@@ -1253,35 +1253,35 @@ operands' exponents while preserving correctly rounded results.
   lies below half of the smallest subnormal when $-n\,lb \le E_{\text{tiny}} - 2$;
   the exponent product of the exact path is formed in 64 bits.
 
-#### Outward-rounded endpoints
+#### Outward-rounded bounds
 
-The Ziv driver turns the two binary endpoints $L \le U$ of an enclosure into
+The Ziv driver turns the two binary bounds $L \le U$ of an enclosure into
 decimals and rounds both to the context. Expanding $c \cdot 2^{-s}$ exactly
 costs $c \cdot 5^{s}$, about $0.7 s$ digits, which is quadratic in the decimal
 exponent of the argument under a wide-range context (`1E-999990` took more than
 80 s in `expm1`). For a non-degenerate enclosure the driver instead rounds $L$
 down and $U$ up to $D = \max(p + 12,\ 0.3\,b + 4)$ digits, $b$ being the bit
-length of the endpoint coefficients (so a refined enclosure is never widened
+length of the bound coefficients (so a refined enclosure is never widened
 beyond about one binary ulp). The powers $5^{s}$ and $2^{s}$ are computed by
 binary powering with a directed trim to $D + 4$ digits after every product:
 $O(\log s)$ products of $D$-digit numbers, independent of $s$.
 
 *Soundness.* Every trim moves towards the chosen side (down for the lower
 magnitude bound, up for the upper one, with signs swapped for negative
-endpoints), and products of positive bounds are bounds, so by induction the
+bounds), and products of positive bounds are bounds, so by induction the
 computed power brackets the exact power, and $L' \le L \le U \le U'$. Rounding
 to the context is monotone, so $\mathrm{rnd}(L') = \mathrm{rnd}(U')$ implies
 $\mathrm{rnd}(x)$ is that value for every $x \in [L, U]$, and the flags are
 compared as before. The guard digits only affect tightness, not soundness.
 A degenerate enclosure ($L = U$, binary-exact) keeps the exact expansion, and
-infinite, zero and out-of-range endpoints are converted as before. A certified
+infinite, zero and out-of-range bounds are converted as before. A certified
 result is unchanged; only an enclosure that straddles a rounding boundary at a
 distance below $10^{-D}$ relative is refused one step earlier, and the next
 refinement widens $D$ with the binary precision.
 
 The elementary functions and the `pow` family refuse contexts with $p$ or $|e|$ above 999,999 for an ordinary operand (the precision part is the field `elementary_precision_limit` of the context, `Some(999_999)` by default and `None` for no limit, an escape entry with no guarantee of time or memory); the special operands and the exact points of IEEE 754-2019 9.2.1 are answered first, in every context, and the limit is tested before the first step that computes
 (`not_computed`, and `Err` of the certification-failure kind in the `try_` forms; the decNumber limit, see the `decimal_gda` design page),
-which bounds the size of the exact endpoint conversions.
+which bounds the size of the exact bound conversions.
 
 [^ziv]: A. Ziv, "Fast evaluation of elementary mathematical functions with
 correctly rounded last bit", *ACM TOMS* 17(3), 1991; J.-M. Muller et al.,
@@ -1424,7 +1424,7 @@ measurements do not show a crossover.
   [known deviations](#known-deviations).
 - **Error bound.** For normal results of those operations,
   $\operatorname{fl}(x) = x(1+\delta)$ with $|\delta| \le \tfrac12 10^{1-p}$ in
-  the half modes and $|\delta| < 10^{1-p}$ in the directed modes.
+  the nearest directions and $|\delta| < 10^{1-p}$ in the directed directions.
 - **Exactness is visible.** `inexact` is raised if and only if the returned
   value differs from the exact result.
 - **Cohort preservation.** An exact result that fits is returned at the

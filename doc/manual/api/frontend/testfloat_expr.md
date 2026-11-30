@@ -4,7 +4,7 @@
 
 `frontend/testfloat_expr` parses Berkeley TestFloat test vectors and executes
 them against `binary` in the binary16, binary32, binary64 and binary128
-interchange formats. A `TestFloatSpec` describes the function, rounding mode,
+interchange formats. A `TestFloatSpec` describes the function, rounding direction,
 tininess rule and exactness that produced a vector file; `parse_testfloat`
 reads the vectors and `execute_document` runs them. The package does no IO;
 the runner is [`cli/testfloat_expr_cli`](../cli/testfloat_expr_cli.md). The
@@ -15,7 +15,7 @@ rule.
 ## Importing
 
 Add the package to the `import` block of your `moon.pkg`; import `binary`
-as well when you compare the format or rounding mode of a specification:
+as well when you compare the format or rounding direction of a specification:
 
 ```moonbit nocheck
 import {

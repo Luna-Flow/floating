@@ -3,8 +3,8 @@
 ## Design goal
 
 `semantic` answers one question independently of representation: *which
-number does this datum denote?* A binary float, an IEEE decimal and an
-interval endpoint are mapped to exact rationals, signed infinities, NaN and
+number does this datum denote?* A binary value, an IEEE decimal and an
+interval bound are mapped to exact rationals, signed infinities, NaN and
 closed intervals, so that values computed by different packages, at different
 precisions and in different radices, can be compared exactly. Checked errors
 are mapped to a small common vocabulary for the same purpose. The package is a
@@ -16,7 +16,7 @@ boundary for tests, diagnostics and protocols; it performs no arithmetic. The
 
 ### Floating-point numbers are rationals
 
-A finite binary float with sign bit $s$, integer coefficient $c \ge 0$ and
+A finite binary value with sign bit $s$, integer coefficient $c \ge 0$ and
 exponent $e$ denotes $(-1)^{s} c\, 2^{e}$, and a finite decimal denotes
 $(-1)^{s} c\, 10^{q}$. Writing $m = (-1)^{s} c$, both have the shape
 $m\, r^{k}$ with an integer $m$, a radix $r \ge 2$ and an integer $k$, which is
@@ -84,9 +84,9 @@ implements over `numerator()` and `denominator()`.
 The canonical denominators also explain which decimals have a binary
 representation. A reduced binary value has denominator $2^{j}$; a reduced
 decimal value $a/10^{j}$ reduces to a denominator $2^{u} 5^{v}$. By uniqueness
-of the reduced form, a decimal value equals some finite binary float (of
+of the reduced form, a decimal value equals some finite binary value (of
 sufficient precision, and inside the `Binary` exponent range of about
-$2^{\pm 2^{30}}$) if and only if its reduced denominator has no factor $5$. One tenth reduces to $1/(2 \cdot 5)$, so no binary float equals it, and the
+$2^{\pm 2^{30}}$) if and only if its reduced denominator has no factor $5$. One tenth reduces to $1/(2 \cdot 5)$, so no binary value equals it, and the
 projection of binary64 `0.1` is $3602879701896397/2^{55}$, a different
 number.[^goldberg]
 
@@ -119,8 +119,8 @@ test "a decimal has a binary equal iff its denominator has no factor 5" {
 ### Intervals as pairs of extended rationals
 
 A non-empty `Interval` denotes $X = \{\, t \in \mathbb{R} : \ell \le t \le u
-\,\}$ for endpoints $\ell \le u$ in $\mathbb{Z}[1/2] \cup \{-\infty,
-+\infty\}$, with an infinite endpoint meaning an unbounded side, as in IEEE
+\,\}$ for bounds $\ell \le u$ in $\mathbb{Z}[1/2] \cup \{-\infty,
++\infty\}$, with an infinite bound meaning an unbounded side, as in IEEE
 1788-2015 set-based intervals.[^ieee1788] `SemanticInterval::from_interval`
 projects $\ell$ and $u$ independently with `from_binary`, so the pair
 determines $X$ exactly. The empty interval is stored by `interval` with
@@ -139,10 +139,10 @@ kind derived above.
 
 **Problem.** Comparing a binary and a decimal value needs a common domain.
 
-**Options.** (a) Convert both to `Double` or to a wide binary float. (b) Convert
+**Options.** (a) Convert both to `Double` or to a wide binary value. (b) Convert
 both to a decimal string. (c) Project both to $\mathbb{Q}$.
 
-**Choice: (c).** Conversion to a float rounds, so two different values may
+**Choice: (c).** Conversion to a binary value rounds, so two different values may
 compare equal after conversion (binary64 `0.1` and decimal `0.1` both round to
 the same `Double`). A string comparison depends on formatting and cohort.
 $\mathbb{Z}[1/2]$ and $\mathbb{Z}[1/10]$ both embed into $\mathbb{Q}$ without
@@ -206,7 +206,7 @@ projection for every pipeline.
   $[\![x]\!] = [\![y]\!]$; this is the uniqueness of the reduced form.
 - **Class preservation.** Infinities project to `Infinity` with the same sign,
   every NaN projects to `NaN`, finite values to `Rational`.
-- **Intervals.** `from_interval` is the pair of endpoint projections; the
+- **Intervals.** `from_interval` is the pair of bound projections; the
   entire line gives $(-\infty, +\infty)$, the empty interval
   $(+\infty, -\infty)$.
 - **Cost.** `from_scaled_integer` performs one exact power and, for negative

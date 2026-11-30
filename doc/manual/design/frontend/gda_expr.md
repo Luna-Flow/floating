@@ -30,7 +30,7 @@ values are $\pm\infty$ and quiet or signaling NaNs with an integer payload and
 a sign.
 
 A context $\kappa = (p, \rho, E_{\min}, E_{\max}, \mathit{clamp},
-\mathit{extended})$ gives the precision, the rounding mode and the exponent
+\mathit{extended})$ gives the precision, the rounding and the exponent
 range. An operation $f$ computes the exact result, rounds it under $\kappa$ and
 raises a subset of thirteen *conditions*: `Inexact`, `Rounded`,
 `Lost_digits`, `Invalid_operation`, `Division_by_zero`, `Overflow`,
@@ -110,7 +110,7 @@ exact on representations: `2.0` does not match `2.00`, `-0` does not match
 **Problem.** The official corpus contains rows that do not describe a scalar
 computation: `#` placeholders for invalid or non-scalar encodings, `?`
 operands from older versions, operations the library does not provide, and
-rounding modes it does not know. Counting them as failures hides real
+rounding algorithms it does not know. Counting them as failures hides real
 failures; dropping them silently overstates coverage.
 
 **Choice.** Every selected row gets a disposition. `Diagnostic` marks rows

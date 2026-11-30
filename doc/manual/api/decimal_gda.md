@@ -158,7 +158,7 @@ pub fn Decimal::try_make(@bigint.BigInt, Int32, Int32, mode? : GdaRoundingMode) 
 ```
 
 The sign comes from the sign of `c`. The exponent is kept when `c` has at most
-`p` digits. A longer coefficient is rounded once, in `mode` (default
+`p` digits. A longer coefficient is correctly rounded, in `mode` (default
 `HalfEven`, one of the eight rounding algorithms of a context), to `p` digits,
 and the rounded coefficient is not reduced.
 
@@ -1223,7 +1223,7 @@ $-1\,999\,997$, or an exponent whose adjusted exponent is below $-1\,999\,997$, 
 adjusted exponent above 999,999, give a NaN with
 `InvalidOperation`, not `InvalidContext`.
 
-The special cases follow GDA:
+The special cases follow GDA 1.70:
 
 | Case | Result |
 | --- | --- |

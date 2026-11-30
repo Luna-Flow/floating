@@ -18,7 +18,7 @@ that the error bound is part of the value. Three requirements follow:
    misses a possible value is a bug.
 2. **Explicit semantics.** Precision, target format, flags and decorations are
    values passed in and returned, never process-global state (no hardware
-   rounding-mode switching).
+   rounding-direction switching).
 3. **Standard vocabulary.** Sets, relations and decorations follow IEEE
    1788-2015[^ieee1788], so results can be checked against its test corpus
    (see [conformance](../conformance/interval.md)).
@@ -36,7 +36,7 @@ $\boldsymbol{x} = [\underline{x}, \overline{x}] = \{\xi \in \mathbb{R} :
 $\underline{x} \in \mathbb{R} \cup \{-\infty\}$,
 $\overline{x} \in \mathbb{R} \cup \{+\infty\}$ and
 $\underline{x} \le \overline{x}$, or the empty set $\emptyset$. Following the
-set-based model of IEEE 1788, infinite endpoints only say that the set is
+set-based model of IEEE 1788, infinite bounds only say that the set is
 unbounded; the elements are always real. The whole line
 $(-\infty, +\infty)$ is called Entire.
 
@@ -87,7 +87,7 @@ $\square$ The full argument, with the lemmas below, is in the attachment:
 
 ### Outward rounding
 
-Endpoints are `Binary` numbers with $p$ significant bits, so exact endpoint
+Bounds are `Binary` numbers with $p$ significant bits, so exact bound
 values must be rounded. Write $F_p$ for the $p$-bit binary numbers and
 
 $$
@@ -121,7 +121,7 @@ it does not matter whether candidates are rounded before or after taking the
 minimum; the code rounds the extremal candidate once (`directed_add`, `directed_sub` and `directed_mul`).
 
 The width added by rounding is at most one unit in the last place per
-endpoint. For $2^{e} \le |a| < 2^{e+1}$ the $p$-bit numbers near $a$ are
+bound. For $2^{e} \le |a| < 2^{e+1}$ the $p$-bit numbers near $a$ are
 spaced $\operatorname{ulp}_p(a) = 2^{e-p+1}$ apart, so
 $\operatorname{RU}_p(a) - a < \operatorname{ulp}_p(a) \le 2^{1-p}|a|$, and
 likewise for $\operatorname{RD}_p$. For a sum with exact range
@@ -141,14 +141,14 @@ per rounding. The relative bound needs $a$ inside the normal range of
 `Binary`, $2^{e_{\min}} \le |a| < 2^{e_{\max}+1}$ with
 $e_{\min} = 1 - e_{\max} = -(2^{30} - 2)$ and $e_{\max} = 2^{30} - 1$. Below $2^{e_{\min}}$
 the directed kernels round on a subnormal grid, and the error is only bounded
-absolutely, by $2^{e_{\min} - p + 1}$; above the range an upper endpoint
+absolutely, by $2^{e_{\min} - p + 1}$; above the range an upper bound
 becomes $+\infty$. Both happen only for magnitudes near $2^{\pm 2^{30}}$.
 
-### Endpoint formulas
+### Bound formulas
 
-`Interval` stores the two endpoints (see
-[Endpoints, not midpoint and radius](#endpoints-not-midpoint-and-radius)), so
-each operation is a formula in the endpoints.
+`Interval` stores the two bounds (see
+[Bounds, not midpoint and radius](#bounds-not-midpoint-and-radius)), so
+each operation is a formula in the bounds.
 
 **Sum and difference.** $\xi + \eta$ is increasing in both arguments and
 $\xi - \eta$ is increasing in $\xi$ and decreasing in $\eta$, so the extremes
@@ -187,7 +187,7 @@ $\xi\eta = (-\xi)(-\eta) = -((-\xi)\eta)$, which gives the table used by
 | other (one of them has $0$ in its interior) | | $\min(\underline{x}\,\overline{y}, \overline{x}\,\underline{y})$ | $\max(\underline{x}\,\underline{y}, \overline{x}\,\overline{y})$ |
 
 The first four rows cover the cases where both operands have constant sign
-(an operand with a zero endpoint, such as $[0, 2]$, has constant sign; when
+(an operand with a zero bound, such as $[0, 2]$, has constant sign; when
 two rows apply they give the same products). The last row covers the five remaining cases,
 in which at least one operand straddles 0. Say
 $\underline{x} < 0 < \overline{x}$. The minimum of $S$ is $\le 0$, because
@@ -216,7 +216,7 @@ unbounded growth is already represented by the other corners
 continuous and decreasing on $\boldsymbol{y}$, so $1/\boldsymbol{y} =
 [1/\overline{y}, 1/\underline{y}]$ and $\boldsymbol{x}/\boldsymbol{y} =
 \boldsymbol{x} \cdot (1/\boldsymbol{y})$; the code evaluates the selected
-endpoint quotients directly with directed division instead of rounding twice.
+bound quotients directly with directed division instead of rounding twice.
 When $0 \in \boldsymbol{y}$:
 
 - $\boldsymbol{y} = \{0\}$: no admissible $\eta$, the result is $\emptyset$.
@@ -235,7 +235,7 @@ When $0 \in \boldsymbol{y}$:
   quotient is 0.
 - An Empty operand gives Empty.
 
-### From midpoint–radius to endpoints
+### From midpoint–radius to bounds
 
 Users often know a value as $c \pm r$. `Interval::from_midpoint_radius(c, r, precision=p)`
 is the hull in the format of $p$ bits of the interval $[c - r, c + r]$ (IEEE
@@ -245,17 +245,13 @@ $$
 [\operatorname{RD}_p(c - r),\ \operatorname{RU}_p(c + r)],
 $$
 
-each end the exact sum rounded once in its direction (`sub_ctx` toward negative and
+each bound the exact sum correctly rounded in its direction (`sub_ctx` toward negative and
 `add_ctx` toward positive of `binary`, whose operands are exact whatever their
 precision). The interval contains $[c - r, c + r]$ because a directed rounding never
 crosses the value, and it is the tightest interval of the format that does. When
-$c - r$ and $c + r$ are numbers of the format nothing is rounded. Before 0.12 the center was
-rounded to nearest, its rounding error was added to the radius on both sides and the
-ends $\tilde c \pm R$ were kept exact with more than $p$ bits, which made the type
-hold bounds that were not numbers of its format; the hull above replaced it (the
-changelog states the largest difference). `with_precision` rounds the endpoints
+$c - r$ and $c + r$ are numbers of the format nothing is rounded. `with_precision` rounds the bounds
 outward directly, which encloses the input at every precision and is the tightest
-representable enclosure, so it has no rounding-mode argument. The midpoint-radius view of the interval is the pair that IEEE 1788-2015 12.12.8 defines: `to_midpoint_radius_string` prints `midpoint()` and `radius()`, numbers of the format of $p$ bits. `mid` is the exact center $(\underline{x} + \overline{x})/2$ rounded to nearest (ties to even), and `rad` is the smallest number of the format with the interval inside $[m - r, m + r]$ for that rounded $m$: `radius` measures from `midpoint`, it is the larger of $m - \underline{x}$ and $\overline{x} - m$, rounded up, so the printed pair encloses the interval (`Interval::radius`). The half-width around the exact center would be too small when the center is not representable (it was returned as `radius` before 0.12, [issue 477](https://github.com/Luna-Flow/floating/issues/477)); and the exact center of bounds that are billions of places apart is a number of billions of bits, which a text view cannot print: before 0.12 the text printed the exact center and half-width, with a stand-in beyond a gap of 65,536 places that was not the center.
+representable enclosure, so it has no rounding-direction argument. The midpoint-radius view of the interval is the pair that IEEE 1788-2015 12.12.8 defines: `to_midpoint_radius_string` prints `midpoint()` and `radius()`, numbers of the format of $p$ bits. `mid` is the exact center $(\underline{x} + \overline{x})/2$ rounded to nearest (ties to even), and `rad` is the smallest number of the format with the interval inside $[m - r, m + r]$ for that rounded $m$: `radius` measures from `midpoint`, it is the larger of $m - \underline{x}$ and $\overline{x} - m$, rounded up, so the printed pair encloses the interval (`Interval::radius`). The half-width around the exact center would be too small when the center is not representable; and the exact center of bounds that are billions of places apart is a number of billions of bits, which a text view cannot print: a stand-in beyond a gap of 65,536 places is not the center.
 
 ### The dependency problem
 
@@ -289,14 +285,14 @@ general.
 ### Elementary functions: monotonicity, critical points and poles
 
 For a continuous function the range over an interval is an interval, and its
-endpoints are attained at the endpoints of $\boldsymbol{x}$ or at critical
+bounds are attained at the bounds of $\boldsymbol{x}$ or at critical
 points inside it. The package uses three patterns.
 
 - **Monotone functions** (`exp`, `exp2`, `exp10`, `expm1`, `ln`, `log2`,
   `log10`, `log1p`, `sqrt`, `sinh`, `tanh`, `asinh`, `acosh`, `atanh`,
   `asin`, `atan`, and the decreasing `acos`): the range over
   $\boldsymbol{x} \cap D_f$ is $[f(\underline{x}), f(\overline{x})]$ (swapped
-  for decreasing $f$), so only the endpoints are evaluated, the lower one
+  for decreasing $f$), so only the bounds are evaluated, the lower one
   rounded down and the upper one rounded up. A domain boundary inside the
   interval is replaced by the limit there ($\ln \xi \to -\infty$ as
   $\xi \downarrow 0$).
@@ -321,12 +317,12 @@ points inside it. The package uses three patterns.
   a missed one would break inclusion. When it has four or more elements every
   residue occurs. `sinpi`, `cospi` and `tanpi` use the exact critical points
   $k/2$,
-  computed from the dyadic endpoints without any approximation of $\pi$.
+  computed from the dyadic bounds without any approximation of $\pi$.
 - **Poles.** $\tan$ is continuous and increasing between consecutive poles
   $(2k+1)\pi/2$. If $K$ contains an odd index the interval may contain a pole
   and the result is Entire; otherwise it is $[\tan\underline{x},
   \tan\overline{x}]$. For `tanpi`, where the pole positions are exact, a pole
-  at an endpoint gives a half-unbounded result instead. Negative powers and
+  at a bound gives a half-unbounded result instead. Negative powers and
   division handle the pole at 0 by the rules of the previous sections.
 
 `pow(x, y)` on the domain $\xi > 0$ (and $\xi = 0$, $\eta > 0$) writes
@@ -347,8 +343,8 @@ over the box are at corners, as the next section shows.
 ### One evaluation per bound
 
 A bound of an interval result needs one directed evaluation, not the two
-(down and up) of which half used to be discarded, and often not even a second
-endpoint. Directed rounding is monotone: if $a \ge b$ then
+(down and up), and often not even a second
+bound. Directed rounding is monotone: if $a \ge b$ then
 $\mathrm{RD}(a) \ge \mathrm{RD}(b)$ and $\mathrm{RU}(a) \ge \mathrm{RU}(b)$.
 So the lower bound $\min_i \mathrm{RD}(f(c_i))$ over candidate points $c_i$
 equals $\mathrm{RD}(f(c^*))$ where $c^*$ minimises $f$ itself, and likewise
@@ -356,20 +352,20 @@ for the upper bound. The results are therefore bit-identical to the
 evaluation of every candidate in both directions; only the argument that
 $c^*$ is the minimiser has to be written down, once per case.
 
-| Operation | Evaluations before | After |
-| --- | --- | --- |
-| interval division | 4 `div_ctx` | 2 (one directed quotient per bound) |
-| `sqrt` | 4 `sqrt_ctx` | 2 |
-| product, one factor straddling zero, the other sign-definite | 4 products | 2 |
-| product with an unbounded factor | 8 products | 4 (the coefficient product of a finite pair is shared by both directions) |
-| `pown`, even exponent, negative or zero-containing interval | 4 or 3 `pown_ctx` | 2 |
-| `try_atan2` | 8 to 16 `try_atan2_ctx` | 2 |
-| `try_sinpi`, `try_cospi` | 4 | 2 (also 2 with one extremum inside, 0 with an extremum of each kind) |
-| `try_sin`, `try_cos` | 8 exact-rational series per refinement round, plus $\pi$ per round | 2 correctly rounded binary evaluations, and one $\pi$ enclosure |
-| `try_tan` | 8 series per round, plus $\pi$ per round | 2 evaluations, and one $\pi$ enclosure |
+| Operation | Directed evaluations |
+| --- | --- |
+| interval division | 2, one directed quotient per bound |
+| `sqrt` | 2 |
+| product, one factor straddling zero, the other sign-definite | 2 |
+| product with an unbounded factor | 4, of which the coefficient product of a finite pair is shared by both directions |
+| `pown`, even exponent, negative or zero-containing interval | 2 |
+| `try_atan2` | 2 |
+| `try_sinpi`, `try_cospi` | 2, also with one extremum inside, or 0 when the interval contains an extremum of each kind |
+| `try_sin`, `try_cos` | 2 correctly rounded binary evaluations and one $\pi$ enclosure |
+| `try_tan` | 2 evaluations and one $\pi$ enclosure |
 
 **Division and square root.** The lower bound of $\boldsymbol{x} /
-\boldsymbol{y}$ is one quotient of two endpoints (chosen by the signs, see
+\boldsymbol{y}$ is one quotient of two bounds (chosen by the signs, see
 the corner argument above) rounded down, the upper bound one quotient rounded
 up. The square root needs $\sqrt{\underline{x}}$ rounded down and
 $\sqrt{\overline{x}}$ rounded up.
@@ -391,13 +387,13 @@ $y \le 0$ (with $\underline{y} < 0$) the angle is nondecreasing in $x$ and the
 same rule applies to $y$. If $\boldsymbol{y}$ straddles zero the branch-cut
 case has been excluded, so $\underline{x} \ge 0$ and both bounds sit at
 $x = \underline{x}$ (the minimum at $\underline{y}$, the maximum at
-$\overline{y}$). A zero endpoint of $\boldsymbol{y}$ belongs to the side of
-the other endpoint: $\mathrm{atan2}(+0, x < 0) = \pi$ is the limit from
+$\overline{y}$). A zero bound of $\boldsymbol{y}$ belongs to the side of
+the other bound: $\mathrm{atan2}(+0, x < 0) = \pi$ is the limit from
 $y > 0$ and $\mathrm{atan2}(0, x > 0) = 0$ the limit from $y < 0$. Every
 edge of the box is therefore monotone and the extrema over a box are at
 corners, also when the origin is a corner or lies on an edge, since the
 angles seen near the origin are those of the neighbouring corners. The axis
-points that earlier versions added are between these two extremes. A box
+points are between these two extremes. A box
 whose extreme corner is the origin (a degenerate box) uses the general
 corner hull.
 
@@ -408,56 +404,45 @@ consecutive extrema and the function is monotone there: sine increases
 through an index $\equiv 0 \pmod 4$ and decreases through $\equiv 2$ (when
 $K$ contains an index), and otherwise the arc is $k = \lceil q^- \rceil - 1$,
 increasing for $k \equiv 0, 3$ and decreasing for $k \equiv 1, 2$. Cosine is
-sine shifted by one index. The lower bound is then the endpoint value rounded
-down at the lower end of the arc direction and the upper bound the other
-endpoint rounded up; with one extremum inside, the opposite bound is the
-better of the two endpoints.
+sine shifted by one index. The lower bound is then the bound value rounded
+down at the lower bound of the arc direction and the upper bound the other
+bound rounded up; with one extremum inside, the opposite bound is the
+better of the two bounds.
 
-**`sin`, `cos`, `tan` (`try_` forms).** Each endpoint value is the correctly
-rounded value of the binary kernel in the directed mode, which is the value
-the exact-rational series produced (it rounded an enclosure that rounded
-uniquely). The enclosure of $\pi$ is needed only for the index range $K$ (the
-critical points and the poles); it is taken once from `certified_pi_interval`
-with $w + 48$ bits, where $w = p + m + 96$ is the working precision of the
-first refinement round ($p$ the precision of the interval, $m$ the binade of
-the larger endpoint). Its width, about $2^{-(w + 47)}$, is smaller than that of
-the rational enclosure of the old refinement loop (about $2^{-(w + 19)}$), so
-$K$ is contained in the first-round range of the old code. The old code
-decided a pole at its first round too, so `try_tan` returns the whole
-line only where the old code did. What is identical by construction: every
-endpoint value, and the result whenever the old code needed no refinement
-round. What is not: when the old code refined (an endpoint within about
-$2^{-w}$ of a multiple of $\pi/2$) it used a narrower $K$ of a later round, and
-the new $K$ can then hold a spurious index, only for
-$|\xi - k\pi/2| < 2^{-(p + 140)}$ (an absolute bound that does not depend on
-the number of bits of the endpoint). A spurious extremum does not change a
-sine or cosine bound, since that close to an extremum the directed value
-already rounds to $\pm 1$; a spurious pole makes the tangent the whole line,
-which keeps the inclusion property.
-The non-`try` `sin`, `cos` and `tan` are these
-`try_` forms with a fallback: they return $[-1, 1]$ (Entire for `tan`) for an
-argument the kernel cannot certify, which the `try_` forms report as an
-error.
+**`sin`, `cos`, `tan` (`try_` forms).** Each bound value is the correctly rounded value of the binary kernel in the
+directed mode (`Binary::try_sin_ctx` and its siblings). The enclosure of $\pi$
+is needed only for the index range $K$ (the critical points and the poles); it
+is taken once from `certified_pi_interval` at $w + 48$ bits, where
+$w = p + m + 96$ is a working precision ($p$ the precision of the interval,
+$m$ the binade of the larger bound). Its width is about $2^{-(w + 47)}$. $K$ can hold a spurious index, only for $|\xi - k\pi/2| < 2^{-(p + 140)}$,
+an absolute bound that does not depend on the number of bits of the bound. A
+spurious extremum does not change a sine or cosine bound, because that close to
+an extremum the directed value already rounds to $\pm 1$; a spurious pole makes
+the tangent the whole line, which keeps the inclusion property.
 
-### Certified evaluation of transcendental endpoints
+The non-`try` `sin`, `cos` and `tan` are the `try_` forms with a fallback: when
+the kernel cannot certify a bound they return $[-1, 1]$ (Entire for `tan`),
+where the `try_` forms report an error.
 
-$e^{\underline{x}}$ is not a dyadic number, so an endpoint needs a directed
+### Certified evaluation of elementary-function bounds
+
+$e^{\underline{x}}$ is not a dyadic number, so a bound needs a directed
 rounding of the exact value: $\operatorname{RD}_p(f(a))$ is a valid lower
-endpoint and $\operatorname{RU}_p(f(b))$ a valid upper endpoint by property
-(i). This package does not implement the series itself. Each endpoint is
+bound and $\operatorname{RU}_p(f(b))$ a valid upper bound by property
+(i). This package does not implement the series itself. Each bound is
 evaluated by the certified `try_*_ctx` function of
 [`binary`](binary.md) in an unbounded context of the interval's
 precision, rounded toward $-\infty$ for a lower bound and toward $+\infty$ for
 an upper bound; those functions refine a working precision until the two
 directed roundings agree (a Ziv-style acceptance test[^ziv]) and report a
-certification failure when the work budget runs out.
+certification failure when the work limit runs out.
 
 What this package adds is the interval analysis around the point kernels:
 the domain restriction (an argument outside the domain is dropped, and the
 result is Empty when nothing is left, which is decided by comparisons before
 any kernel runs), the monotonicity and critical-point analysis of the
-previous section (which endpoint gives which bound, where an extremum of
-`sin` or a pole of `tan` lies), the handling of infinite endpoints, and the
+previous section (which bound gives which bound, where an extremum of
+`sin` or a pole of `tan` lies), the handling of infinite bounds, and the
 fallback range. An enclosure of $\pi$ is needed only to locate critical points
 and poles of the trigonometric functions, and for the fallbacks of the inverse
 trigonometric functions; it comes from the cached binary-splitting constant of
@@ -538,7 +523,7 @@ decoration $d_g$ of 11.2 is `def` when $f(\underline{x}) \ne f(\overline{x})$.
 When $f$ is constant, `dac` holds, and `com` holds when in addition
 $\boldsymbol{x}$ is bounded and contains no point where $f$ is discontinuous
 on the real line. With $k = f(\underline{x}) = f(\overline{x})$ that last test
-is an endpoint comparison, because a constant box lies in a single step of the
+is a bound comparison, because a constant box lies in a single step of the
 function:
 
 | Function | Points of discontinuity | $\boldsymbol{x}$ contains one iff |
@@ -555,7 +540,7 @@ restriction is constant, but $2$ is a point of discontinuity) next to
 is `def` for `ceil`, `floor`, `trunc` and the roundings (the function is not
 constant on it), `dac` for `sign` on a half line that excludes 0. The
 corpus's 55 decorated integer-function cases and the tests of the package
-(each function with the jump as the lower endpoint, the upper endpoint, a point
+(each function with the jump as the lower bound, the upper bound, a point
 box and in the interior) agree with this rule.
 
 #### Reverse multiplication and two-output division
@@ -567,26 +552,26 @@ Both intervals are nonempty (otherwise the set is empty).
 | $0 \in \boldsymbol{c}$ | $0 \in \boldsymbol{b}$ | Set |
 | --- | --- | --- |
 | yes | yes | $\mathbb{R}$: $x \cdot 0 = 0 \in \boldsymbol{c}$ for every $x$ |
-| any | no | the interval quotient $\boldsymbol{c} / \boldsymbol{b}$ (closed endpoints; the endpoint 0 of an unattained limit is open when $0 \notin \boldsymbol{c}$) |
+| any | no | the interval quotient $\boldsymbol{c} / \boldsymbol{b}$ (closed bounds; the bound 0 of an unattained limit is open when $0 \notin \boldsymbol{c}$) |
 | no | $\boldsymbol{b} = \{0\}$ | empty |
 | no | $0 \in \boldsymbol{b}$, $\boldsymbol{b} \ne \{0\}$ | only $y \ne 0$ contributes: one or two components below |
 
-In the last row let $n$ be the end of $\boldsymbol{c}$ nearest to zero. The
+In the last row let $n$ be the bound of $\boldsymbol{c}$ nearest to zero. The
 divisor values $y \in [\underline{b}, 0)$ give $x \le n / \underline{b}$ when
 $\boldsymbol{c} > 0$ and $x \ge n / \underline{b}$ when $\boldsymbol{c} < 0$;
 the values $y \in (0, \overline{b}]$ give $x \ge n / \overline{b}$ when
 $\boldsymbol{c} > 0$ and $x \le n / \overline{b}$ when $\boldsymbol{c} < 0$.
 A divisor side exists only when $\underline{b} < 0$, respectively
 $\overline{b} > 0$. The quotient $n / \pm\infty$ is 0 and is the unattained
-end of the component, so that component is open there. Each finite quotient is
+bound of the component, so that component is open there. Each finite quotient is
 rounded outward, which keeps the closure a valid enclosure and tight in the
-type (the exact endpoint is attained, because $y = \underline{b}$ or
+type (the exact bound is attained, because $y = \underline{b}$ or
 $\overline{b}$ is in $\boldsymbol{b}$).
 
 `mul_rev_to_pair` closes the components. `mul_rev(b, c, x)` intersects each
-component, with its open ends, with the closed interval $\boldsymbol{x}$ and
-takes the hull of what is nonempty (a lower end $L$ and upper end $U$ meet
-when $L < U$, or $L = U$ and both ends are closed). This is why the hull of
+component, with its open bounds, with the closed interval $\boldsymbol{x}$ and
+takes the hull of what is nonempty (a lower bound $L$ and upper bound $U$ meet
+when $L < U$, or $L = U$ and both bounds are closed). This is why the hull of
 the set and the intersection of $\boldsymbol{x}$ with its hull differ: for
 $\boldsymbol{b} = [-1, 1]$, $\boldsymbol{c} = [1, 1]$ the set avoids $(-1, 1)$,
 so the prior $[0, 0.5]$ gives Empty. All 533 corpus cases of `mulRev`,
@@ -596,7 +581,7 @@ so the prior $[0, 0.5]$ gives Empty. All 533 corpus cases of `mulRev`,
 
 `sqr_rev`, `abs_rev`, `cosh_rev` and `pown_rev` (IEEE 1788-2015 10.5.4) share
 one scheme. The preimage of $\boldsymbol{c}$ under $\varphi$ is a union of at
-most two intervals, found from the inverse of $\varphi$ at the ends of
+most two intervals, found from the inverse of $\varphi$ at the bounds of
 $\boldsymbol{c}$ after cutting $\boldsymbol{c}$ to the range of $\varphi$:
 
 - for an even $\varphi$ ($x^2$, $\lvert x\rvert$, $\cosh$, an even $x^p$) with
@@ -605,14 +590,14 @@ $\boldsymbol{c}$ after cutting $\boldsymbol{c}$ to the range of $\varphi$:
   $[r(\underline{c'}), r(\overline{c'})]$;
 - for an odd $x^p$ with $p > 0$, increasing: $[r(\underline{c}), r(\overline{c})]$;
 - for a negative power, $x^p$ is decreasing on each side of the pole 0, so the
-  roles of the two ends swap, $x = 0$ is excluded, and the end of a piece at 0 is
-  open: the unbounded end of $\boldsymbol{c}$ gives $r = 0$, which is only a
+  roles of the two bounds swap, $x = 0$ is excluded, and the bound of a piece at 0 is
+  open: the unbounded bound of $\boldsymbol{c}$ gives $r = 0$, which is only a
   limit.
 
-Each finite end is one directed rounding of the exact root of one exact
-endpoint (`sqrt`, `rootn`, `acosh` of a point interval), so the closed pieces are
+Each finite bound is one directed rounding of the exact root of one exact
+bound (`sqrt`, `rootn`, `acosh` of a point interval), so the closed pieces are
 the tightest in the type. The hull with the prior $\boldsymbol{x}$ meets each
-piece, with its open ends, with $\boldsymbol{x}$ and takes the hull of the
+piece, with its open bounds, with $\boldsymbol{x}$ and takes the hull of the
 nonempty parts, the same routine as `mul_rev`. The trivial decoration (`trv`)
 is attached by the decorated forms. All 360 corpus cases of these functions in
 `libieeep1788_tests_rev.itl` and `abs_rev.itl` agree.
@@ -620,35 +605,35 @@ is attached by the decorated forms. All 360 corpus cases of these functions in
 #### Reverse sine, cosine and tangent
 
 `sin_rev`, `cos_rev` and `tan_rev` (IEEE 1788-2015 10.5.4) return the hull of the part
-of a periodic union of intervals that lies in the prior $\boldsymbol{x}$. A piece end has
+of a periodic union of intervals that lies in the prior $\boldsymbol{x}$. A piece bound has
 the form $t = \tfrac{m}{2}\pi + \sigma\,\alpha(s)$ with an integer $m$, $\sigma = \pm 1$
-and $\alpha$ one of $\arcsin$, $\arccos$, $\arctan$ of an endpoint $s$ of $\boldsymbol{c}$ (a pole of
-$\tan$ has no $\alpha$). The result takes the piece ends that matter, so the
-comparison of a prior end with a piece end has to be exact; a wrong answer there moves
-a result end by a whole period (for example `sin_rev([0, 0], x = [RU(pi), 6])`).
+and $\alpha$ one of $\arcsin$, $\arccos$, $\arctan$ of a bound $s$ of $\boldsymbol{c}$ (a pole of
+$\tan$ has no $\alpha$). The result takes the piece bounds that matter, so the
+comparison of a prior bound with a piece bound has to be exact; a wrong answer there moves
+a result bound by a whole period (for example `sin_rev([0, 0], x = [RU(pi), 6])`).
 
-*Which piece ends can be floats.* If $t = d$ with $d$ a nonzero float, then $d$ is
+*Which piece bounds can be values.* If $t = d$ with $d$ a nonzero value, then $d$ is
 algebraic, and so is $s$. For $\sin d = \pm s$ the Lindemann-Weierstrass theorem says
 $e^{id}$ is transcendental, so $\sin d$ cannot be algebraic; the same holds for $\cos d$
-and $\tan d$. Every end is therefore irrational (a pole $\pm\pi/2 + \pi k$ and the ends
+and $\tan d$. Every bound is therefore irrational (a pole $\pm\pi/2 + \pi k$ and the bounds
 from $s = \pm 1$ are nonzero rational multiples of $\pi$) except $t = 0$, which needs
 $m = 0$ and $\alpha = 0$: $\arcsin 0$ and $\arctan 0$, and $\arccos 1$. Those
-ends are compared with the prior by an exact test, and every other end has a strict
-answer for every float $d$. A pole therefore never equals a float, and the trigonometric
+bounds are compared with the prior by an exact test, and every other bound has a strict
+answer for every value $d$. A pole therefore never equals a value, and the trigonometric
 reverse functions need no open flag.
 
-*Comparison and rounding.* Each end is evaluated as an enclosure at a working precision
-$w$, starting at $p + b + 96$ bits ($b = \max(0, k + 1)$ for the adjusted exponent $k$ of the larger prior end),
+*Comparison and rounding.* Each bound is evaluated as an enclosure at a working precision
+$w$, starting at $p + b + 96$ bits ($b = \max(0, k + 1)$ for the adjusted exponent $k$ of the larger prior bound),
 from the certified enclosure of $\pi$ and the certified `asin`, `acos`, `atan` of the
-exact point $s$. A comparison with a prior end $d$ is decided as soon as the enclosure
-excludes $d$, else $w$ is doubled. The value written for a result end is the outward
-rounding of an enclosure that contains no float of the result precision, which is exactly
+exact point $s$. A comparison with a prior bound $d$ is decided as soon as the enclosure
+excludes $d$, else $w$ is doubled. The value written for a result bound is the outward
+rounding of an enclosure that contains no value of the result precision, which is exactly
 $\operatorname{RD}(t)$ or $\operatorname{RU}(t)$; here too $w$ is doubled until that holds. The first
-step is enough for almost every input, and not for all: a float can lie within a small
+step is enough for almost every input, and not for all: a value can lie within a small
 fraction of an ulp of a multiple of $\pi/2$, which is why the loop is needed. The loop is
-capped at 12 doublings (the same budget as the certified forward functions). At the cap an
+capped at 12 doublings (the same limit as the certified forward functions). At the cap an
 undecided comparison counts as met in both conditions (a piece that might meet the prior is
-never dropped) and the end written for such a piece is the prior's own end, a valid bound of
+never dropped) and the bound written for such a piece is the prior's own bound, a valid bound of
 both possibilities; a rounding is that of the last enclosure. The result is then an enclosure
 of the hull, possibly wider. A white-box test sets the cap to 0 and to 1 and checks, on cases
 of the reference test, that the result contains the hull and stays inside the prior. The pinned ITF1788 corpus never leaves the first
@@ -656,27 +641,27 @@ step: its 136 cases need $w = p + b + 96$ at most.
 
 *Pieces and indices.* A piece $[\mathrm{lo}(k), \mathrm{hi}(k)]$ belongs to a family
 with $m = \text{offset} + \text{period} \cdot k$ (in units of
-$\pi/2$, the period is 4 for $\sin$ and $\cos$ and 2 for $\tan$). The first piece that reaches the lower prior end $x_l$ has
-its upper end in a window of a dozen consecutive values of $m$ around $2 x_l/\pi$, which is
+$\pi/2$, the period is 4 for $\sin$ and $\cos$ and 2 for $\tan$). The first piece that reaches the lower prior bound $x_l$ has
+its upper bound in a window of a dozen consecutive values of $m$ around $2 x_l/\pi$, which is
 computed exactly in rational arithmetic from the lower and upper bound of the enclosure of
-$\pi$, widened by a stated margin: an end lies in $[(m-2)\pi/2, (m+2)\pi/2]$ since
+$\pi$, widened by a stated margin: a bound lies in $[(m-2)\pi/2, (m+2)\pi/2]$ since
 $\lvert\alpha\rvert \le \pi$, so a piece below the window cannot reach $x_l$ and the
-predecessor of a piece above it already does. The same holds at $x_h$ with the lower ends.
+predecessor of a piece above it already does. The same holds at $x_h$ with the lower bounds.
 Every piece of the window is tested for meeting the prior (`hi >= x_l` and `lo <= x_h`, both
-exact), the lower end of the result is the minimum over the met pieces of $x_l$ or
-$\operatorname{RD}(\mathrm{lo})$, and the upper end the maximum of $x_h$ or
-$\operatorname{RU}(\mathrm{hi})$; no two transcendental ends are compared with each other, since
+exact), the lower bound of the result is the minimum over the met pieces of $x_l$ or
+$\operatorname{RD}(\mathrm{lo})$, and the upper bound the maximum of $x_h$ or
+$\operatorname{RU}(\mathrm{hi})$; no two transcendental bounds are compared with each other, since
 $\operatorname{RD}$ is monotone. The work is two searches of a few pieces each, whatever
 the prior spans, and its cost follows the number of bits of the period index through the
-working precision. The only limit is the one of the forward functions: an end of the prior
-whose reduction needs more than 8,000,000 working bits ($\max(0, k) + p + 96$ for the adjusted exponent $k$ of the end) is kept (valid, not tight). It is decided before any work
-(the working precision comes only from the ends inside it, and a prior whose finite ends are
-all beyond it is returned at once), so such an end never costs $\pi$ at its precision.
+working precision. The only limit is the one of the forward functions: a bound of the prior
+whose reduction needs more than 8,000,000 working bits ($\max(0, k) + p + 96$ for the adjusted exponent $k$ of the bound) is kept (valid, not tight). It is decided before any work
+(the working precision comes only from the bounds inside it, and a prior whose finite bounds are
+all beyond it is returned at once), so such a bound never costs $\pi$ at its precision.
 
 *Tightness against the corpus.* The tests compare the result with an enumeration of every
 piece (`trig_reverse_reference_wbtest.mbt`), with no index arithmetic in common with the
-implementation, over 4,200 random cases at precisions 24 and 53 that include priors with an end next
-to a piece end. Six distinct corpus cases (twelve with the decorated copies) have an
+implementation, over 4,200 random cases at precisions 24 and 53 that include priors with a bound next
+to a piece bound. Six distinct corpus cases (twelve with the decorated copies) have an
 expected value that is one or two ulps wider than the hull; they are listed on the
 [conformance page](../conformance/interval.md).
 
@@ -686,50 +671,50 @@ expected value that is one or two ulps wider than the hull; they are listed on t
 coordinates (see the [API page](../api/interval.md#intervalpow_rev1)): the pieces of
 $\exp(L /_{\text{set}} \boldsymbol{b})$ come from the same case split as $c /_{\text{set}} b$
 (whether $0 \in L$, that is $1 \in \boldsymbol{c}$, and whether $0 \in \boldsymbol{b}$), with the
-sign of an end of $L$ decided by comparing the end of $\boldsymbol{c}$ with 1. The end $x = 0$ of
+sign of a bound of $L$ decided by comparing the bound of $\boldsymbol{c}$ with 1. The bound $x = 0$ of
 a piece is open (it comes from $\ln x \to -\infty$); the zero part $\{0\}$ is a piece of its own;
 $x = 1$ is open when it is the limit of a quotient by an unbounded $\boldsymbol{b}$ and attained when
-$c_\text{end} = 1$; every other finite end is attained.
+$c_\text{end} = 1$; every other finite bound is attained.
 
-*Exactness of an end* $x = c^{1/\beta}$, $c > 0$, $\beta \ne 0$ finite. Write $\beta = s\,u\,2^j$
+*Exactness of a bound* $x = c^{1/\beta}$, $c > 0$, $\beta \ne 0$ finite. Write $\beta = s\,u\,2^j$
 and $c = C\,2^\gamma$ with $u$ and $C$ odd, $p = 2^{\max(-j, 0)}$ and $q = u\,2^{\max(j, 0)}$. Then
 $x = c^{s p / q}$ with $\gcd(p, q) = 1$, and $x$ is rational iff $c$ is a perfect $q$-th power in
 $\mathbb{Q}$, that is $C = m^q$ and $q \mid \gamma$ (for $C > 1$ this needs $q \le \operatorname{bitlen}(C)$,
 a comparison, and then one integer root; for $C = 1$ it needs $q \mid \gamma$, a divisibility test; no
-power of $c$ is formed). The value is then $(m\,2^{\gamma/q})^{s p}$. There are three classes of end and
+power of $c$ is formed). The value is then $(m\,2^{\gamma/q})^{s p}$. There are three classes of bound and
 each has its own line in the procedure:
 
-| Class | When | Comparison with a prior end | Rounding |
+| Class | When | Comparison with a prior bound | Rounding |
 | --- | --- | --- | --- |
 | dyadic | $s = +1$ or $m = 1$ | exact (it is $m^p 2^{\ldots}$) | exact `with_precision` |
 | rational, not dyadic | $s = -1$ and $m > 1$, for example $9^{1/(-2)} = 1/3$ | exact cross-multiplication | integer division with directed rounding |
 | irrational | otherwise | the loop below | the loop below |
 
-A rational that is not dyadic is never a float, so its comparisons are strict without any refinement. An
-irrational value is not rational, so it differs from every float, and the loop terminates: the
+A rational that is not dyadic is never a value, so its comparisons are strict without any refinement. An
+irrational value is not rational, so it differs from every value, and the loop terminates: the
 working precision starts at $p + 64 + e_t$, with $e_t$ the exponent of $t = \ln(c)/\beta$ (the result
 needs the absolute error of $t$ below $2^{-p}$), and doubles up to the cap of 12 as in `sin_rev`; at the
-cap an undecided comparison counts as met in both conditions and the end written for that piece is
-the prior's own end. The sign of $t$ is exact, so $\exp(t) > 1$ iff $t > 0$: the enclosure is strict
-at the float 1, and an exponent such as $\beta = 2^{10^9}$, where $x = 1 + 2^{-10^9}\ln c$, is decided at
-once ($\operatorname{RD} = 1$, $\operatorname{RU} = 1 + \text{ulp}$). The stored range is decided with a certified upper bound of $\ln 2$, by a test that is sufficient and never wrong. Above: every finite float is below $2^{e_{\max}+1}$ ($e_{\max}$ is the exponent of the leading bit), so if the enclosure of $t$ lies wholly at or above $(e_{\max}+1)\ln 2$ the enclosure of the value is [largest finite float at $w$ bits, $+\infty$], built explicitly, and a lower end then rounds down to the largest finite float of the result precision; the top binade $[2^{e_{\max}}, 2^{e_{\max}+1})$ is finite and goes through $\exp$. Below: the stored values at $w$ bits go down to the leading bit $e_{\min}-w+1$, so if the enclosure of $t$ lies wholly at or below $(e_{\min}-w)\ln 2$ the enclosure is $[0, 2^{e_{\min}-w+1}]$, the smallest positive stored value at $w$ bits, and an upper end rounds up to the smallest positive stored value of the result precision. Between the limits $\exp$ is used, with gradual underflow (the enclosure is at most one quantum $2^{e_{\min}-w+1}$ wide). `Interval::exp` of an interval with an end past the range returns the range of the function $[0, +\infty]$ at some precisions (issue [#569](https://github.com/Luna-Flow/floating/issues/569)); the point `exp` of the lower end is a tight bound, so the two ends give the enclosure. If the enclosure of $t$ straddles the upper limit, $\exp$ returns an infinite upper end; the loops stop with it only if its lower end is checked to be at least $2^{e_{\max}+1}(1 - 2^{-(w-64)})$ (the largest finite float at $w - 64$ bits), which says exactly that the upper end is $+\infty$ and the lower end rounds down to the largest finite float of the result at every precision $p \le w - 64$, hence at every further precision; otherwise the loops go on to their cap. If it straddles the lower limit the loops go on and terminate, since the quantum shrinks with $w$ while the value is fixed. An exact dyadic end in the subnormal range is kept exact, at a datum precision of at least $e_{\min} - \text{low} + 1$ bits within `pow_value_budget`, where $\text{low}$ is the exponent of the coefficient's lowest bit (the stored values at $P$ bits are the multiples of $2^{e_{\min}-P+1}$; the leading-bit formula is too small for a coefficient of more than one bit), and the datum built is checked to carry the value asked (an exact class never carries a rounded value) (for example $2^{-2^{30}}$ is the stored value $2^{e_{\min}-2}$, and $3 \cdot 2^{e_{\min}-5}$ needs 6 bits; the result for a point set is $[v, v]$ for every prior that contains it, in about 0.2 s); an exact end above $2^{e_{\max}+1}$ (for example $2^{(2^{30})}$), a rational end in the subnormal range, and a dyadic end below the budget are decided by the loop, which clamps at the limits (a rational is never a float, so its separation terminates at the first precision).
+cap an undecided comparison counts as met in both conditions and the bound written for that piece is
+the prior's own bound. The sign of $t$ is exact, so $\exp(t) > 1$ iff $t > 0$: the enclosure is strict
+at the value 1, and an exponent such as $\beta = 2^{10^9}$, where $x = 1 + 2^{-10^9}\ln c$, is decided at
+once ($\operatorname{RD} = 1$, $\operatorname{RU} = 1 + \text{ulp}$). The range of stored values is decided with a certified upper bound of $\ln 2$, by a test that is sufficient and never wrong. Above: every finite value is below $2^{e_{\max}+1}$ ($e_{\max}$ is the exponent of the leading bit), so if the enclosure of $t$ lies wholly at or above $(e_{\max}+1)\ln 2$ the enclosure of the value is [largest finite value at $w$ bits, $+\infty$], built explicitly, and a lower bound then rounds down to the largest finite value of the result precision; the top binade $[2^{e_{\max}}, 2^{e_{\max}+1})$ is finite and goes through $\exp$. Below: the stored values at $w$ bits go down to the leading bit $e_{\min}-w+1$, so if the enclosure of $t$ lies wholly at or below $(e_{\min}-w)\ln 2$ the enclosure is $[0, 2^{e_{\min}-w+1}]$, the smallest positive stored value at $w$ bits, and an upper bound rounds up to the smallest positive stored value of the result precision. Between the limits $\exp$ is used, with gradual underflow (the enclosure is at most one quantum $2^{e_{\min}-w+1}$ wide). `Interval::exp` of an interval with a bound past the range returns the range of the function $[0, +\infty]$ at some precisions (issue [#569](https://github.com/Luna-Flow/floating/issues/569)); the point `exp` of the lower bound is a tight bound, so the two bounds give the enclosure. If the enclosure of $t$ straddles the upper limit, $\exp$ returns an infinite upper bound; the loops stop with it only if its lower bound is checked to be at least $2^{e_{\max}+1}(1 - 2^{-(w-64)})$ (the largest finite value at $w - 64$ bits), which says exactly that the upper bound is $+\infty$ and the lower bound rounds down to the largest finite value of the result at every precision $p \le w - 64$, hence at every further precision; otherwise the loops go on to their cap. If it straddles the lower limit the loops go on and terminate, since the quantum shrinks with $w$ while the value is fixed. An exact dyadic bound in the subnormal range is kept exact, at a datum precision of at least $e_{\min} - \text{low} + 1$ bits within `pow_value_budget`, where $\text{low}$ is the exponent of the coefficient's lowest bit (the stored values at $P$ bits are the multiples of $2^{e_{\min}-P+1}$; the leading-bit formula is too small for a coefficient of more than one bit), and the datum built is checked to carry the value asked (an exact class never carries a rounded value) (for example $2^{-2^{30}}$ is the stored value $2^{e_{\min}-2}$, and $3 \cdot 2^{e_{\min}-5}$ needs 6 bits; the result for a point set is $[v, v]$ for every prior that contains it, in about 0.2 s); an exact bound above $2^{e_{\max}+1}$ (for example $2^{(2^{30})}$), a rational bound in the subnormal range, and a dyadic bound below the budget are decided by the loop, which clamps at the limits (a rational is never a value, so its separation terminates at the first precision).
 
 *Budgets*, in bits and not in terms of 53: the exactness test runs only for $C$ and $q$ within
 `pow_int_budget` = 65,536 bits (an exact 65,535-bit square takes about 80 ms, against about 20 ms for
-the forward `sqrt` of the same operand) and an exact value is materialised only within
+the forward `sqrt` of the same operand) and an exact result is materialised only within
 `pow_value_budget` = 262,144 bits (a value of millions of bits would be built only to be rounded to
-$p$ bits). Above a budget the end goes to the loop with its documented fallback. The corpus needs none of
+$p$ bits). Above a budget the bound goes to the loop with its documented fallback. The corpus needs none of
 this: its 429 cases need the first working precision of the loop at most ($w = p + 64 = 117$ at
 $p = 53$, measured), and the oracle reproduces all of them.
 
 *Tests.* The definition tests cover the classes (including a 2000-bit perfect square and a $\beta$ with 500
-fractional bits), the open ends at 0 and 1 against a prior that touches them from both sides, and exponents
-and prior ends of magnitude $2^{\pm 10^9}$. The reference test
-(`pow_reverse_reference_wbtest.mbt`) does not use the pieces: it evaluates the condition for a float $x$
+fractional bits), the open bounds at 0 and 1 against a prior that touches them from both sides, and exponents
+and prior bounds of magnitude $2^{\pm 10^9}$. The reference test
+(`pow_reverse_reference_wbtest.mbt`) does not use the pieces: it evaluates the condition for a value $x$
 with the forward `Interval::pow` at 200 bits, since $\beta \mapsto x^\beta$ is monotone and its range
-over $\boldsymbol{b}$ is the interval `pow(x, b)`, and checks, at precisions 24, 53 and 113, that every float
-certainly in the set is in the result, that a point a quarter of a float outside either end that comes from
-a piece is not in the set, and that the float one step inside is not certainly outside while the next one
+over $\boldsymbol{b}$ is the interval `pow(x, b)`, and checks, at precisions 24, 53 and 113, that every value
+certainly in the set is in the result, that a point a quarter of a value outside either bound that comes from
+a piece is not in the set, and that the value one step inside is not certainly outside while the next one
 is certainly inside. A sample runs in every test run; the long run is an interval gate stage.
 
 #### Reverse power with an interval base
@@ -740,14 +725,14 @@ $L /_{\text{set}} M$ with $L = \ln(\boldsymbol{c} \cap (0, +\infty))$ and
 $M = \ln(\boldsymbol{a} \cap (0, +\infty))$, plus $(0, +\infty)$ when $0 \in \boldsymbol{a}$ and
 $0 \in \boldsymbol{c}$. The pieces come from the same case split as `pow_rev1` (whether $1 \in \boldsymbol{c}$ and
 whether $1 \in \boldsymbol{a}$, the signs of the logarithms being comparisons with 1), and a piece
-end is the quotient $\ln(c_\text{end}) / \ln(a_\text{end})$, with the infinities and the open 0 as in
-`pow_rev1` (here no value is mapped through $\exp$, so there is no end at 1).
+bound is the quotient $\ln(c_\text{end}) / \ln(a_\text{end})$, with the infinities and the open 0 as in
+`pow_rev1` (here no value is mapped through $\exp$, so there is no bound at 1).
 
-*Exactness of an end* $r = \ln(C)/\ln(A)$ for floats $A \ne 1$ and $C > 0$. Write $A = \alpha\,2^i$ and
+*Exactness of a bound* $r = \ln(C)/\ln(A)$ for values $A \ne 1$ and $C > 0$. Write $A = \alpha\,2^i$ and
 $C = \gamma\,2^j$ with $\alpha$ and $\gamma$ odd and positive (the exponents $i$ and $j$ carry the sign of the
 logarithms). $r$ is rational iff $A$ and $C$ are multiplicatively dependent, and then:
 
-| Case | End |
+| Case | Bound |
 | --- | --- |
 | $C = 1$ | $r = 0$ |
 | $\alpha = \gamma = 1$ | $r = j / i$ |
@@ -759,19 +744,19 @@ $k = \lfloor (\operatorname{bitlen}(x) - 1) / \operatorname{bitlen}(y) \rfloor$ 
 powers of one base), and an inexact division proves independence; a high power of a small base ($3$ against $3^{40000}$)
 takes a few steps, not one per factor. The exponents of $B$ are recovered by running the steps
 backwards, and the exact check $\alpha = B^{i'}$, $\gamma = B^{j'}$ is made before the value is used. The value
-$j'/i'$ is a float iff the reduced denominator is a power of two (class dyadic), and otherwise a rational that is
-not a float (compared by exact cross-multiplication, rounded by integer division with directed
+$j'/i'$ is a value iff the reduced denominator is a power of two (class dyadic), and otherwise a rational that is
+not a value (compared by exact cross-multiplication, rounded by integer division with directed
 rounding, the sign taken into account). An odd part beyond `pow_int_budget` = 65,536 bits gives the class
-Unknown, decided by the loop like an irrational end.
+Unknown, decided by the loop like an irrational bound.
 
 *Working precision.* The first working precision of the loop is $p + 64 + e_r$, with $e_r$ the exponent of the
 quotient: $\ln$ has a relative error of about $2^{-w}$ also for an argument next to 1 (the enclosure of
 $\ln(1 + 2^{-52})$ keeps its full width in bits), so only the integer part of the quotient costs
-bits. A base one unit from 1 gives a quotient of about $2^{51}$, and the tests check that its enclosure is tight (adjacent floats) at precision 53.
+bits. A base one unit from 1 gives a quotient of about $2^{51}$, and the tests check that its enclosure is tight (adjacent values) at precision 53.
 
 *Budgets*, in bits: one call of the exactness test at the budget ($3^{41340}$ against $3$, 65,524 bits) takes
 about 7 ms, against about 6 ms for the forward `pow` of the same operand at 200 bits, so the budget of
-`pow_rev1` is kept. The corpus needs none of it: the oracle finds no irrational piece end among its 375 statements (every end is exact, a float or a rational), so the loop and its fallback are covered by the tests below and not by the corpus.
+`pow_rev1` is kept. The corpus needs none of it: the oracle finds no irrational piece bound among its 375 statements (every bound is exact, a value or a rational), so the loop and its fallback are covered by the tests below and not by the corpus.
 
 *Corpus.* Two statements of the corpus expect a value that is valid but wider than the hull
 (`powRev2 [0.25, 0.5] [2, inf]` expects Entire and `powRev2 [0.25, 1] [2, inf]` expects $[-\infty, 0]$, where
@@ -780,13 +765,13 @@ $a_0^\beta \ge 2$ with $a_0 < 1$ needs $\beta \le -1/2$); they are refinements, 
 `interval`) giving 373 equal and 2 refined of 375 statements.
 
 *Tests.* The definition tests cover the classes (including the Euclid steps, $3$ against $3^{40000}$, and a
-beyond-budget odd part), exact and rounded rational ends with their sign, the examples of the corpus, the open
-ends at 0 against a prior that touches them, a base one unit from 1 on both sides, and bases, results and
-prior ends of magnitude $2^{\pm 10^9}$. The reference test (`pow_reverse2_reference_wbtest.mbt`) evaluates the
-condition for a float $\beta$ with the forward `Interval::pow` at 200 bits (the range of $a_0^\beta$ over
-$\boldsymbol{a}$ is the interval `pow(a, beta)`) and checks, at precisions 24, 53 and 113, that every float
-certainly in the set is in the result, that a point a quarter of a float outside an end that comes from a
-piece is not in the set, and that the float one step inside is not certainly outside while the next one is
+beyond-budget odd part), exact and rounded rational bounds with their sign, the examples of the corpus, the open
+bounds at 0 against a prior that touches them, a base one unit from 1 on both sides, and bases, results and
+prior bounds of magnitude $2^{\pm 10^9}$. The reference test (`pow_reverse2_reference_wbtest.mbt`) evaluates the
+condition for a value $\beta$ with the forward `Interval::pow` at 200 bits (the range of $a_0^\beta$ over
+$\boldsymbol{a}$ is the interval `pow(a, beta)`) and checks, at precisions 24, 53 and 113, that every value
+certainly in the set is in the result, that a point a quarter of a value outside a bound that comes from a
+piece is not in the set, and that the value one step inside is not certainly outside while the next one is
 certainly inside. A sample runs in every test run; the long run is an interval gate stage.
 
 #### Reverse arctangent of two arguments
@@ -805,40 +790,40 @@ $b^+ = \boldsymbol{b} \cap (0, \infty)$ and $b^- = \boldsymbol{b} \cap (-\infty,
 | --- | --- | --- | --- | --- |
 | Rev1 | right | $\Theta \cap (-\pi/2, \pi/2)$ | $b^+ \ne \emptyset$ | $b^+ \cdot \tan(\Theta_r)$ |
 | Rev1 | upper-left | $\Theta \cap (\pi/2, \pi]$ | $b^- \ne \emptyset$ | $b^- \cdot \tan(\Theta_{ul})$, a subset of $[0, \infty)$; $\tan \pi = 0$ is attained |
-| Rev1 | lower-left | $\Theta \cap (-\pi, -\pi/2)$ | $b^- \ne \emptyset$ | $b^- \cdot \tan(\Theta_{ll})$, a subset of $(-\infty, 0)$; the end at $-\pi$ is open |
+| Rev1 | lower-left | $\Theta \cap (-\pi, -\pi/2)$ | $b^- \ne \emptyset$ | $b^- \cdot \tan(\Theta_{ll})$, a subset of $(-\infty, 0)$; the bound at $-\pi$ is open |
 | Rev1 | up, down | $t = \pi/2$ or $t = -\pi/2$ in $\Theta$ | $0 \in \boldsymbol{b}$ | $(0, +\infty)$ or $(-\infty, 0)$ |
 | Rev2 | upper half-plane | $\Theta \cap (0, \pi)$ | $a^+ \ne \emptyset$ | $a^+ \cdot \cot(\Theta_u)$ ($\cot$ decreases from $+\infty$ to $-\infty$) |
-| Rev2 | lower half-plane | $\Theta \cap (-\pi, 0)$ | $a^- \ne \emptyset$ | $a^- \cdot \cot(\Theta_l)$; the end at $-\pi$ is open |
+| Rev2 | lower half-plane | $\Theta \cap (-\pi, 0)$ | $a^- \ne \emptyset$ | $a^- \cdot \cot(\Theta_l)$; the bound at $-\pi$ is open |
 | Rev2 | right, left | $t = 0$ or $t = \pi$ in $\Theta$ | $0 \in \boldsymbol{a}$ | $(0, +\infty)$ or $(-\infty, 0)$ |
 
-The tangent (cotangent) interval of a piece has one end per end of $\Theta_r$: the tangent of an end of
+The tangent (cotangent) interval of a piece has one bound per bound of $\Theta_r$: the tangent of a bound of
 $\boldsymbol{c}$ inside the region, or the limit at a boundary of the region: $\pm\infty$ at $\pm\pi/2$ for
-the tangent (at $0$ and $\pi$ for the cotangent), 0 at $-\pi$, 0 and $\pi$ for the tangent. Whether an end of
+the tangent (at $0$ and $\pi$ for the cotangent), 0 at $-\pi$, 0 and $\pi$ for the tangent. Whether a bound of
 $\boldsymbol{c}$ is below or above $-\pi$, $-\pi/2$, $0$, $\pi/2$ or $\pi$ is decided exactly, in seven zones
-(`atan2_zone`): $\pi$ is irrational, so a float is never equal to a multiple of it, and only $0$ is an exact
-angle; the enclosure of $\pi$ is refined until the float is separated. The product of the operand part with
-the trigonometric interval is monotone in each variable, so each extreme is the product of two ends, chosen by the
-signs of the ends of the trigonometric interval (no numerical comparison between corners is needed), and an end
+(`atan2_zone`): $\pi$ is irrational, so a value is never equal to a multiple of it, and only $0$ is an exact
+angle; the enclosure of $\pi$ is refined until the value is separated. The product of the operand part with
+the trigonometric interval is monotone in each variable, so each extreme is the product of two bounds, chosen by the
+signs of the bounds of the trigonometric interval (no numerical comparison between corners is needed), and a bound
 is attained only if both factors are: the limit 0 of $b^+$ (when $0 \in \boldsymbol{b}$) and the infinities are
 not attained, $\tan 0 = 0$ and $\tan \pi = 0$ are, and $\tan(-\pi) = 0$ is not.
 
 *Branch cut and origin.* The angle $\pi$ is attained and $-\pi$ never, so $\pi \in \boldsymbol{c}$ puts $y = 0$
-into the Rev1 set when $b^- \ne \emptyset$ (an end of the upper-left piece, attained) and $x_0 < 0$ into the Rev2 set
-when $0 \in \boldsymbol{a}$, while a $\boldsymbol{c}$ with lower end $\le -\pi$ gives a lower-left piece whose end
+into the Rev1 set when $b^- \ne \emptyset$ (a bound of the upper-left piece, attained) and $x_0 < 0$ into the Rev2 set
+when $0 \in \boldsymbol{a}$, while a $\boldsymbol{c}$ with lower bound $\le -\pi$ gives a lower-left piece whose bound
 at $-\pi$ (the limit of $\tan$ at $-\pi$) is open. The origin is excluded: for $\boldsymbol{b} = \{0\}$ there are
 only the up and down pieces, so $y = 0$ is not reachable and $\operatorname{atan2Rev1}(\{0\}, \{0\})$ is Empty;
 for $\boldsymbol{a} = \{0\}$ there are only the angles $0$ and $\pi$, so $x_0 = 0$ is not in the set.
 
-*Exactness of an end.* The exact ends are $0$ and the infinities. Every other end is
-$b_\text{end} \tan(c_\text{end})$ (Rev1) or $a_\text{end} / \tan(c_\text{end})$ (Rev2) with a nonzero float
-operand end and a nonzero float angle, which is irrational: $\tan$ of a nonzero algebraic number is transcendental
-(Lindemann-Weierstrass) and a nonzero rational times a transcendental number is transcendental, so the end differs from
-every float, comparisons with a prior end are strict, and the loop of `pow_rev1` (the working precision doubles up
-to the cap of 12; an undecided comparison counts as met and the prior's own end is written) terminates. No integer
+*Exactness of a bound.* The exact bounds are $0$ and the infinities. Every other bound is
+$b_\text{end} \tan(c_\text{end})$ (Rev1) or $a_\text{end} / \tan(c_\text{end})$ (Rev2) with a nonzero value
+operand bound and a nonzero value angle, which is irrational: $\tan$ of a nonzero algebraic number is transcendental
+(Lindemann-Weierstrass) and a nonzero rational times a transcendental number is transcendental, so the bound differs from
+every value, comparisons with a prior bound are strict, and the loop of `pow_rev1` (the working precision doubles up
+to the cap of 12; an undecided comparison counts as met and the prior's own bound is written) terminates. No integer
 test and no budget are involved. The first working precision is $p + 96$: the forward `tan` of a point has a relative
 error of about $2^{-w}$ also next to $\pi/2$, $0$ and $\pi$ (the argument reduction runs at the working precision),
-and the loop needs the value to a relative $2^{-(p+2)}$. An angle one float from $\pi$ gives a cotangent of order
-$2^{p}$ (the tests check the result is two adjacent floats that contain the 200-bit reference).
+and the loop needs the value to a relative $2^{-(p+2)}$. An angle one value from $\pi$ gives a cotangent of order
+$2^{p}$ (the tests check the result is two adjacent values that contain the 200-bit reference).
 
 *Evidence.* The ITF1788 corpus has no `atan2Rev` case, so the evidence is ours.
 `tools/itl_atan2_reverse_oracle.py` (pure Python, 260 digits, no `interval` code) derives the exact hull by
@@ -846,16 +831,16 @@ polar rectangles (an angle interval times an operand part of one sign, with corn
 expected hull by the forward definition of the operation, which shares nothing with the case analysis. For a fixed
 ordinate $y$, $\operatorname{atan2}(y, b_0)$ is monotone and continuous in $b_0$ on each side of 0
 (decreasing for $y > 0$, increasing for $y < 0$; for $y = 0$ it is 0 for $b_0 > 0$ and $\pi$ for $b_0 < 0$), so
-its image over $\boldsymbol{b}$ is an interval decided from the ends of $\boldsymbol{b}$, and $y$ is a member iff
+its image over $\boldsymbol{b}$ is an interval decided from the bounds of $\boldsymbol{b}$, and $y$ is a member iff
 the image meets $\boldsymbol{c}$ (Rev2 likewise, with the ordinate part split at 0). The validation tests an
-attained end, three points a geometric step inside each piece end ($10^{-9}$, $10^{-15}$, $10^{-30}$ relative) and six
-points beyond each end of the hull, inside the prior ($10^{-30}$, $10^{-15}$, $10^{-9}$, $10^{-3}$, 1 and 100 relative). The
+attained bound, three points a geometric step inside each piece bound ($10^{-9}$, $10^{-15}$, $10^{-30}$ relative) and six
+points beyond each bound of the hull, inside the prior ($10^{-30}$, $10^{-15}$, $10^{-9}$, $10^{-3}$, 1 and 100 relative). The
 generated file `testdata/interval/generated/atan2_rev.itl` (see its README) has 16,260 cases, run as the
 `atan2-reverse` phase, counted apart from the ITF1788 total. The reference test
-(`atan2_reverse_reference_wbtest.mbt`) evaluates membership of a float with the forward `Interval::atan2` of points at
+(`atan2_reverse_reference_wbtest.mbt`) evaluates membership of a value with the forward `Interval::atan2` of points at
 200 bits (the same monotone image, with the cut treated explicitly) and checks, at precisions 24, 53 and 113, that
-every float certainly in the set is in the result, that a point a quarter of a float outside an end that comes from a
-piece is not in the set, and that the float one step inside is not certainly outside while the next one is certainly
+every value certainly in the set is in the result, that a point a quarter of a value outside a bound that comes from a
+piece is not in the set, and that the value one step inside is not certainly outside while the next one is certainly
 inside. The maximum working precision on the generated corpus is 149 bits (the first working precision, $p + 96$ at $p = 53$; none of the 6,813 evaluations of the loop doubled it).
 
 ### Interval literals and text input
@@ -871,14 +856,14 @@ $k$ the number of digits after the point of $m$, the bounds are $(M \mp r) 10^{e
 (one ulp being $10^{-k}$; for the empty radius, half an ulp, as $(10M \mp 5) 10^{e-k-1}$), the direction $u$ or $d$ keeps
 one side, and the radius $?$ is unbounded; the arithmetic is on big integers, so no rounding precedes the final one.
 
-*Rounding.* Each bound is rounded once, outward and exactly: a decimal and a hexadecimal description go through
+*Rounding.* Each bound is correctly rounded, outward and exactly: a decimal and a hexadecimal description go through
 the correctly rounded directed conversions of `Binary` (`from_string_ctx`, `from_hex_ctx`, which accept any exponent),
 and a rational is divided by integer division to a quotient of at least $p + 3$ bits with the sticky remainder (the same
-rule as the exact rational ends of `pow_rev1`). A literal whose exact value is beyond the stored range is therefore decided
-by those conversions from the exponent without forming the value, and `1e400000000` has the lower end the largest finite
-float and the upper end $+\infty$. Both converters accept an exponent field of any length (`from_hex_ctx` saturates it at $2^{60}$ like `from_string_ctx`; before issue 597 it rejected an exponent beyond $10^{12}$ and the parser clamped it). The invariants are checked: a failure of a converter or of the digit parser aborts instead of returning a bound.
+rule as the exact rational bounds of `pow_rev1`). A literal whose exact result is beyond the range of stored values is therefore decided
+by those conversions from the exponent without forming the value, and `1e400000000` has the lower bound the largest finite
+value and the upper bound $+\infty$. Both converters accept an exponent field of any length (`from_hex_ctx` saturates it at $2^{60}$ like `from_string_ctx`; before issue 597 it rejected an exponent beyond $10^{12}$ and the parser clamped it). The invariants are checked: a failure of a converter or of the digit parser aborts instead of returning a bound.
 
-*The order $l \le u$.* It is decided from the exact values, so rounding never makes a nonempty literal Empty and an empty one nonempty: two
+*The order $l \le u$.* It is decided from the exact results, so rounding never makes a nonempty literal Empty and an empty one nonempty: two
 decimal bounds are compared by the adjusted exponent and then the digit strings (trailing zeros removed, the shorter padded with
 zeros), which needs no power of ten whatever the exponent; two hexadecimal bounds are compared exactly by the position of the leading bit and then the aligned coefficients, without a power; any other pair is first separated by roundings at 64 bits and
 otherwise compared by cross-multiplication of the exact numerators and denominators, a power being formed only for an
@@ -895,9 +880,9 @@ longer than `interval_literal_max_length` is not parsed and gives Entire (12.11.
 
 *Evidence.* The independent oracle `tools/interval_literal_oracle.py` (pure Python, no `interval` code) evaluates a literal from whole-string
 patterns (a special form, the two bound strings of an inf-sup form cut at the comma, the groups of an uncertain pattern) to an exact `Fraction`, derives the uncertain form from the definition of the
-ulp, and rounds each bound with integer arithmetic against the stored range (gradual underflow to the quantum $2^{e_{\min}-p+1}$, the largest finite float
-$(2^p - 1) 2^{e_{\max}-p+1}$); it also checks every one of 20,000 rational literals against the rounded ends by cross-multiplication (the rounded lower end is not above the value
-and the float below it is below, and likewise for the upper end). The generated table (9,919 literals: the vectors of Tables 9.4 and 12.1, the negative
+ulp, and rounds each bound with integer arithmetic against the range of stored values (gradual underflow to the quantum $2^{e_{\min}-p+1}$, the largest finite value
+$(2^p - 1) 2^{e_{\max}-p+1}$); it also checks every one of 20,000 rational literals against the rounded bounds by cross-multiplication (the rounded lower bound is not above the value
+and the value below it is below, and likewise for the upper bound). The generated table (9,919 literals: the vectors of Tables 9.4 and 12.1, the negative
 examples, and random decimal, hexadecimal, rational, uncertain, decorated and special literals at precisions 24, 53 and 113, bare and decorated) is
 compared with the parser in `interval_literal_wbtest.mbt`.
 
@@ -921,7 +906,7 @@ For the first line, "$\Leftarrow$" is $\xi \le \overline{x} < \underline{y}
 \le \eta$. For "$\Rightarrow$": if $\overline{x}$ and $\underline{y}$ are
 finite they are elements, so $\overline{x} < \underline{y}$; if
 $\overline{x} = +\infty$ or $\underline{y} = -\infty$, a large $\xi$ or a
-small $\eta$ violates $\xi < \eta$, and the endpoint test is false as well. The second line is the
+small $\eta$ violates $\xi < \eta$, and the bound test is false as well. The second line is the
 nonempty intersection of two intervals. "Possibly less" is the negation of
 "certainly not less", so the two families are dual: `DefinitelyLt::definitely_lt(x, y)` is
 false exactly when some pair satisfies $\xi \ge \eta$. With empty operands the
@@ -933,7 +918,7 @@ return false for empty operands, whereas the IEEE 1788 relation `precedes`
 The set relations (`subset`, `interior`, `disjoint`, `==`) and the
 IEEE 1788 orders (`less`: $\forall\xi\,\exists\eta\, \xi \le \eta$ and
 $\forall\eta\,\exists\xi\, \xi \le \eta$, which reduces to comparing both
-endpoint pairs) are evaluated by endpoint comparisons in the same way. None of
+bound pairs) are evaluated by bound comparisons in the same way. None of
 these relations is a total order, and the trait method
 `@lf_arith.Contains::contains(x, y)` is set inclusion
 $\boldsymbol{y} \subseteq \boldsymbol{x}$, matching the enclosure reading of
@@ -941,9 +926,9 @@ the [`arithmetic`](https://lunaflow.cn/en/arithmetic/) traits.
 
 ## Design decisions
 
-### Endpoints, not midpoint and radius
+### Bounds, not midpoint and radius
 
-*Problem.* An interval can be stored as endpoints $[\underline{x}, \overline{x}]$
+*Problem.* An interval can be stored as bounds $[\underline{x}, \overline{x}]$
 (inf–sup) or as a midpoint and radius $\langle m, r\rangle$, as in Arb.[^arb]
 
 *Midpoint–radius arithmetic.* With $x = m_x + \delta_x$, $|\delta_x| \le r_x$
@@ -970,17 +955,17 @@ overestimates: for $\boldsymbol{x} = \boldsymbol{y} = \langle 1, 1\rangle =
 $[0, 4]$. Rump showed that the width can grow by a factor up to $1.5$ per
 multiplication compared to inf–sup.[^rump]
 
-*Options.* (a) midpoint–radius storage with low-precision radii; (b) endpoint
-storage with full-precision endpoints; (c) both.
+*Options.* (a) midpoint–radius storage with low-precision radii; (b) bound
+storage with full-precision bounds; (c) both.
 
-*Chosen: (b).* IEEE 1788 is defined on endpoints, half-unbounded and empty
+*Chosen: (b).* IEEE 1788 is defined on bounds, half-unbounded and empty
 sets have no midpoint–radius form, and the hulls in the
-[endpoint formulas](#endpoint-formulas) are exact before rounding, so
+[bound formulas](#bound-formulas) are exact before rounding, so
 inf–sup results are as tight as the precision allows. The cost is that both
-endpoints carry $p$ bits, so wide intervals at high precision store many
+bounds carry $p$ bits, so wide intervals at high precision store many
 useless bits. The midpoint–radius *view* (`from_midpoint_radius`, `midpoint`, `radius`) is kept for users
 who reason in $c \pm r$, with the conversions derived
-[above](#from-midpointradius-to-endpoints).
+[above](#from-midpointradius-to-bounds).
 
 [^arb]: J. van der Hoeven, "Ball arithmetic", 2009; F. Johansson, "Arb: efficient
     arbitrary-precision midpoint-radius interval arithmetic", *IEEE Trans.
@@ -989,21 +974,21 @@ who reason in $c \pm r$, with the conversions derived
 [^rump]: S. M. Rump, "Fast and parallel interval arithmetic", *BIT* 39(3),
     1999.
 
-### Endpoint operations: one directed rounding of the exact result
+### Bound operations: one directed rounding of the exact result
 
-*Problem.* Endpoint candidates can be computed with directed rounding at each
+*Problem.* Bound candidates can be computed with directed rounding at each
 step, or exactly and rounded once. Rounding at each step would not give the
-tightest enclosure; forming the exact value of a sum or a product by hand costs
+tightest enclosure; forming the exact result of a sum or a product by hand costs
 alignment and bookkeeping the binary layer already does.
 
-*Chosen.* Every endpoint sum, difference and product of two `Binary`
-endpoints is one directed contextual operation of `binary` (`add_ctx`,
+*Chosen.* Every bound sum, difference and product of two `Binary`
+bounds is one directed contextual operation of `binary` (`add_ctx`,
 `sub_ctx`, `mul_ctx`, `fma_ctx`) in a context of the precision $p$ of the
-result and the direction of the endpoint: lower endpoints toward $-\infty$,
-upper endpoints toward $+\infty$, radii and widths upward. Each of them
+result and the direction of the bound: lower bounds toward $-\infty$,
+upper bounds toward $+\infty$, radii and widths upward. Each of them
 computes as if its exact operands were summed or multiplied exactly and rounds
 that value once, so by property (iii) the result is the tightest $p$-bit
-endpoint. The exponent range is the one of the library, so the three issues
+bound. The exponent range is the one of the library, so the three issues
 that an exact route had to handle itself belong to the binary layer:
 
 - *Far addends.* Adding $A = 2^{10^9}$ and $s = 2^{-10^9}$ exactly aligns two
@@ -1011,11 +996,10 @@ that an exact route had to handle itself belong to the binary layer:
   issue #24). `add_ctx` does not align them: a term whose leading bit lies
   beyond the rounding position only decides the side of the rounding, and it is
   a sticky bit there. Soundness and tightness do not depend on a bound for the
-  distance, as the replacement of the small addend by a surrogate that earlier
-  versions made here did, and no precision label of an operand enters.
+  distance, and no precision label of an operand enters.
 - *The edge of the exponent range.* A result beyond the range is clamped by the
-  rounding mode of the operation: a lower endpoint to $-\infty$ or the
-  largest finite number, an upper endpoint to $+\infty$ or the largest finite
+  rounding direction of the operation: a lower bound to $-\infty$ or the
+  largest finite number, an upper bound to $+\infty$ or the largest finite
   number, a tiny result to zero or the smallest positive number. This keeps,
   for example, $\exp([10^9, 10^9])$ an enclosure $[\text{largest finite},
   +\infty)$ instead of collapsing it.
@@ -1030,13 +1014,13 @@ computed directly with directed rounding at precision $p$. The midpoint
 needs the exact half-sum of the two bounds, not a rounded one: it adds the bounds rounded toward zero to $p + 65{,}538$
 bits and makes the result odd when that rounding was inexact (round to odd), so
 that the one rounding that follows, to at most $p$ bits in any direction, is
-the rounding of the exact value; an exponent gap of less than 65,536 places
+the rounding of the exact result; an exponent gap of less than 65,536 places
 gives the exact center.
 
 ### Contexts and double rounding
 
 `IntervalContext` carries a target precision $q$ and exponent range;
-`apply_ctx` rounds endpoints outward into it, and the operations
+`apply_ctx` rounds bounds outward into it, and the operations
 compute at the operands' precision $p$ and the context is applied to the result. Rounding
 twice is harmless for directed rounding when $q \le p$:
 
@@ -1049,15 +1033,15 @@ zeros): every $f \in F_q$ below $a$ is in $F_p$, hence below
 $\operatorname{RD}_p(a)$, and conversely. So `(x + y).apply_ctx(ctx)` equals a
 single outward rounding of the exact sum into the context whenever the
 operands are at least as precise as the context. Overflow is resolved in the
-enclosing direction: an upper endpoint above the range becomes $+\infty$, a
-positive lower endpoint becomes the largest finite number (still below the
+enclosing direction: an upper bound above the range becomes $+\infty$, a
+positive lower bound becomes the largest finite number (still below the
 true value). Underflow rounds outward on the subnormal grid, so a tiny
 positive upper bound becomes the smallest subnormal and never 0. The flags
 are returned, never stored globally.
 
 ### Total and `try_` forms
 
-*Problem.* Certified evaluation can fail: the refinement budget may run out,
+*Problem.* Certified evaluation can fail: the refinement limit may run out,
 or an argument may be too large to reduce. Aborting would break long
 computations; returning a silent wide interval hides a lost guarantee of
 tightness.
@@ -1075,7 +1059,7 @@ than 64 bits and rounded outward, so the fallback of `atan`, `asin` and `acos` c
 The domain is decided before the kernel runs, so a failure is always a
 certification failure and never a domain error: an argument outside the domain
 gives Empty, a wide interval means the kernel gave up. Trigonometric reduction
-is capped: when $\max(0, k) + p + 96$ exceeds 8,000,000, with $k$ the adjusted exponent of the larger endpoint magnitude, reduction would need more working bits than the limit, so the
+is capped: when $\max(0, k) + p + 96$ exceeds 8,000,000, with $k$ the adjusted exponent of the larger bound magnitude, reduction would need more working bits than the limit, so the
 `try_` forms report a resource limit and the total forms return the fallback.
 
 *Why one kernel.* Until this was settled the total forms of fifteen functions
@@ -1095,9 +1079,9 @@ users do not need them.
 decoration and the NaI state. Bare operations stay cheap and simple, and the
 decorated type cannot be mixed with bare values by accident.
 
-### Precision as a tag
+### The precision of the value
 
-Each interval carries a precision tag; binary operations use the larger tag.
+Each interval carries the precision of the value; binary operations use the larger precision of the value.
 This keeps a sequence of operations at the precision of its most precise
 input without a context argument, which is what a set-valued type needs to
 compose with operators (`x + y`). An `IntervalContext` is used when a specific
@@ -1105,41 +1089,53 @@ format must be imposed.
 
 ## Correctness and invariants
 
-**Representation invariant.** A non-empty `Interval` has non-NaN endpoints,
+### Representation invariant
+
+A non-empty `Interval` has non-NaN bounds,
 $\underline{x} \le \overline{x}$, $\underline{x} \ne +\infty$,
 $\overline{x} \ne -\infty$ and precision $\ge 1$; every construction path
 ends in `store_interval`, which checks this and aborts otherwise. Empty is a
-flag with endpoints $(+\infty, -\infty)$.
+flag with bounds $(+\infty, -\infty)$.
 
-**Inclusion.** Each public operation $F$ of `Interval` satisfies
-$f(\boldsymbol{x}) \subseteq F(\boldsymbol{x})$, by the endpoint formulas and
+### Inclusion
+
+Each public operation $F$ of `Interval` satisfies
+$f(\boldsymbol{x}) \subseteq F(\boldsymbol{x})$, by the bound formulas and
 Corollary 2 for arithmetic, by the critical-point analysis and certified
-endpoint enclosures for elementary functions, and by the fallbacks for
+bound enclosures for elementary functions, and by the fallbacks for
 uncertified cases. By the
 fundamental theorem, so does every composition.
 
-**Tightness.** Basic arithmetic, `sqr`, `pown`, `fma`, `abs`, `min`,
+### Tightness
+
+Basic arithmetic, `sqr`, `pown`, `fma`, `abs`, `min`,
 `max`, `intersection`, `convex_hull` of non-empty operands and
 `sqrt` return the outward rounding of the exact hull, so each
-endpoint is within one ulp of optimal. Trigonometric and arctangent endpoints
+bound is within one ulp of optimal. Trigonometric and arctangent bounds
 are correctly directed roundings when certified; the other elementary
 functions are usually within a few ulps. Not tight: fallbacks; `pown` with
 $n < -4096$ and 0 inside (Entire);  `with_precision` and
-`normalized` round the endpoints outward, which is the tightest enclosure and
+`normalized` round the bounds outward, which is the tightest enclosure and
 the identity on an interval already representable at the target precision, so
 `convex_hull` with an Empty operand and the checked capabilities do not widen
 either.
 
-**Decorations.** The decoration of a result is a true statement about the
+### Decorations
+
+The decoration of a result is a true statement about the
 function evaluated, by the induction argument above.
 
-**Complexity.** Arithmetic performs at most four endpoint products or two
-sums, $O(M(p))$ for $p$-bit endpoints with multiplication cost $M(p)$. Elementary functions cost one
+### Complexity
+
+Arithmetic performs at most four bound products or two
+sums, $O(M(p))$ for $p$-bit bounds with multiplication cost $M(p)$. Elementary functions cost one
 or two directed evaluations of the `binary` kernels at precision $p$ (see
 [`binary`](binary.md) for their cost), plus the index range for the
 trigonometric functions.
 
-**Evidence.** Package tests check directed endpoints, the far-addend and
+### Evidence
+
+Package tests check directed bounds, the far-addend and
 exponent-range cases, decorations and relations; the pinned ITF1788 corpus
 runs 6,632 cases in strict mode (see [conformance](../conformance/interval.md)).
 
@@ -1154,12 +1150,12 @@ checks degrees `-1`, `-2` and `-3`.
 
 - **Midpoint–radius storage** (Arb-style): cheaper radii, but overestimating
   products and no representation for half-unbounded sets; see
-  [above](#endpoints-not-midpoint-and-radius).
-- **Hardware `Double` endpoints with switched rounding modes:** fixed
-  precision, process-global state, and rounding-mode control is not available
+  [above](#bounds-not-midpoint-and-radius).
+- **Hardware `Double` bounds with switched rounding directions:** fixed
+  precision, process-global state, and rounding-direction control is not available
   on every MoonBit target.
 - **Round to nearest and inflate by one ulp** ("epsilon inflation"): simpler,
-  but about one ulp wider per endpoint than directed rounding, and only valid
+  but about one ulp wider per bound than directed rounding, and only valid
   for operations whose nearest-rounded result is known to be within one ulp,
   which excludes most elementary function kernels.
 - **Aborting on uncertified elementary functions:** a single hard argument
@@ -1181,7 +1177,7 @@ The package deliberately does not:
 - convert decimal data outward on its own: `from_double` and `exact` enclose
   binary values, and enclosing a decimal literal is the caller's job (see the
   [tutorial](../tutorial/interval.md#enclose-a-decimal-constant));
-- implement intervals over decimal endpoints, complex intervals, interval vectors
+- implement intervals over decimal bounds, complex intervals, interval vectors
   or matrices, or Taylor models;
 - report status through global flags: flags come back from `apply_ctx` and `midpoint_ctx` and
   decorations travel with values.

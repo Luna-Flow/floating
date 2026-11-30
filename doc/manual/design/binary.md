@@ -119,7 +119,7 @@ F(p, e_{\min}, e_{\max}) = \{\, M \cdot 2^{q} : M \in \mathbb{Z},\ |M| < 2^{p},\
 $$
 
 A `BinaryContext` is exactly this triple plus a rounding direction and a
-tininess rule. Its $e_{\min}$ and $e_{\max}$ are leading-bit exponents, so a
+tininess rule. Its $e_{\min}$ and $e_{\max}$ are limits of the exponent $e$ (IEEE 754-2019 2.1), so a
 normal number has $e_{\min} \le \operatorname{top}(x) \le e_{\max}$, and the
 grid below $2^{e_{\min}}$ has the fixed quantum
 
@@ -396,7 +396,7 @@ tiny before rounding but rounds at 11 bits to $2^{-14}$, which is not tiny.
 raised for a tiny result only when it is also inexact. The finalizer returns
 no flags at all for an exact result, so an exact subnormal (for example any
 subnormal difference, as shown above) raises nothing. The `binary16` product
-$2^{-14} \times (1 - 2^{-11})$ shows the full rule: the exact value
+$2^{-14} \times (1 - 2^{-11})$ shows the full rule: the exact result
 $2^{-14} - 2^{-25}$ is tiny under both readings, lies halfway between two
 subnormals of spacing $2^{-24}$, rounds to the even neighbour $2^{-14}$, the
 smallest normal, and raises `underflow` and `inexact`, although the encoded
@@ -458,7 +458,7 @@ formed; below $p + 2$ bits it is exact or a tie and is rounded as it is.
 `rsqrt`, `compound` and `powr` (second family of
 [#235](https://github.com/Luna-Flow/floating/issues/235)) add no new
 rounding logic: each reduces to an operation that already owns the exact cases
-and the range decision, after the special values of §9.2.1. $1/\sqrt{x}$ is
+and the range decision, after the special values of 9.2.1. $1/\sqrt{x}$ is
 `rootn(x, -2)`, $x^y$ for $x > 0$ is `pow`, and $(1 + x)^n$ is `pown` of the
 exact sum $1 + x$ whenever that sum fits in $2^{26}$ bits. The one decision
 of its own is the tiny rule of `compound`: for $|n x| < 2^{-(p + 9)}$ the exact
@@ -474,7 +474,7 @@ $\operatorname{asin}(x)/\pi$, $\operatorname{acos}(x)/\pi$,
 $\operatorname{atan}(x)/\pi$ and $\operatorname{atan2}(y, x)/\pi$: the existing
 certified enclosures of the angle divided by a certified enclosure of $\pi$,
 rounded by the Ziv driver. By Niven's theorem the only exact (dyadic) values are
-the constants of §9.2.1 and $\operatorname{atanPi}(\pm 1) = \pm 1/4$,
+the constants of 9.2.1 and $\operatorname{atanPi}(\pm 1) = \pm 1/4$,
 $\operatorname{atan2Pi}(\pm a, \pm a) = \pm 1/4, \pm 3/4$, which are rounded as
 dyadics; $1/6$, $1/3$ and $2/3$ are rational but not breakpoints, so the loop
 terminates on them. The range hazards are anchors, decided before the loop by
@@ -491,7 +491,7 @@ $1 - \operatorname{atan}(t)/\pi$) at a working precision above the operands'.
 
 ### Handover: the range layer and how to add a function
 
-The recommended functions of §9.2 were added in three families on one layer
+The recommended functions of 9.2 are three families on one layer
 (`library/src/binary/elementary_range.mbt`) and the helpers it builds on
 (`binary_round_dyadic` and `binary_round_precision_only` in
 `context_arithmetic.mbt`; `binary_certified_inexact_target_rounding`,
@@ -520,7 +520,7 @@ The layer exposes (all internal):
 | `binary_tiny_argument_result(anchor, above, scale, context)` | a result within $2^{scale}$ of a representable anchor, above or below it, decided by direction |
 | `binary_tiny_nonzero_result(negative, context)` | a nonzero result below a quarter of the smallest subnormal |
 
-To add a function: (1) write the special-value table of §9.2.1 and Table 9.1
+To add a function: (1) write the special-value table of 9.2.1 and Table 9.1
 from the PDF text and quote it in the file header and the tests; (2) check a
 NaN first (`binary_nan_unary`), a signaling NaN before any shortcut; (3) list the
 exact results (by Niven-type arguments or direct algebra) and return them
@@ -550,7 +550,7 @@ correctly rounded for a negative $n$ in the directed modes nor near the ends of
 the exponent range (the generator rounds the exact rational with
 `mpfr_set_q`; the library was right in every one of 2,017 rows proved by
 independent rational arithmetic); `mpfr_rec_sqrt(-0)` is $+\infty$ by MPFR's own
-convention where §9.2.1 says $-\infty$ (the expected value follows the standard);
+convention where 9.2.1 says $-\infty$ (the expected value follows the standard);
 `mpfr_atan2pi` takes time that grows with the exponent difference of its
 operands (not a wrong answer: rows over 100,000 binades apart are not
 generated).
@@ -571,7 +571,7 @@ monoid and can be accumulated in any order, which a global sticky register
 cannot offer to concurrent code.
 
 The elementary functions take the signs of their special values from
-IEEE 754-2019 §9.2.1, which reads the sign of a zero operand: for example
+IEEE 754-2019 9.2.1, which reads the sign of a zero operand: for example
 $\operatorname{atan2}(\pm 0, -0) = \pm\pi$ but $\operatorname{atan2}(\pm 0, +0) = \pm 0$,
 $\operatorname{tanpi}(n)$ has the sign of
 $\operatorname{sinpi}(n)/\operatorname{cospi}(n)$, and $(-0)^y$ and
@@ -587,7 +587,7 @@ normal when $2^{e_{\min}} \le |x|$, that is when the exponent of its leading
 bit is at least $e_{\min}$, and subnormal otherwise. A `Binary` stores no
 $e_{\min}$ (it has only a precision), so `class_of`, `is_normal` and
 `is_subnormal` take the `BinaryContext`, the same way `Decimal` takes a
-`DecimalContext`. The leading-bit exponent is computed from the coefficient's
+`DecimalContext`. The exponent $e$ is computed from the coefficient's
 bit length and the exponent, so the test is exact and independent of the
 precision; no rounding happens and no flag is raised. `is_finite`,
 `is_infinite` and `is_nan` need no context. `class_of` is a total function: the
@@ -660,7 +660,7 @@ So $n \le \lfloor (p + 3) / 64 \rfloor + 1$, whatever the exponent gap. One loop
 
 **Why the window is enough.** If $Y$ is cut, then $e_Y < t - K$, so its top is below $t - K + p = t - 3$ and the gap between the tops is at least $4$. Then for an addition $W \ge 2^{K-1}$ has at least $p + 3$ bits, and for a subtraction $|X| - |Y| > 2^{t-1} - 2^{t-4} \ge 2^{t-2}$, so $W = X - Y_t - 1$ has at least $K - 1 = p + 2$ bits. By the argument of the finisher (the discarded part is $d + \varepsilon$ with integer $d$ and $0 < \varepsilon < 1$), $p + 1$ bits and the sticky flag decide every rounding direction. If $Y$ is not cut the result is exact. When the tops differ by at most one, the exact difference fits the window ($\min(e_X, e_Y) \ge t - 1 - p$), and any number of leading limbs may cancel: the finisher scans down to the top limb. For equal tops the difference is formed as $\text{left} - \text{right}$ and negated in place when the final borrow is set, so no comparison pass is needed; an all-zero window is the exact zero, which the general path signs.
 
-**Boundary.** The operands must satisfy the same range test as the other coefficient paths; the former limit on the exponent gap is gone, because a far operand costs only the sticky flag. The tests keep the previous path and compare bit for bit with it and with `add_ctx` and `sub_ctx`, in the sizes, gaps, cancellations and ties listed in the pull request.
+**Boundary.** The operands must satisfy the same range test as the other coefficient paths; a far operand costs only the sticky flag. The tests keep the earlier word loops as a test-only copy and compare bit for bit with it and with `add_ctx` and `sub_ctx`, in the sizes, gaps, cancellations and ties of those tests.
 
 ### Fused multiply-add
 
@@ -809,7 +809,7 @@ every value tested.
 
 [^shortest]: The digit count $\lceil p \log_{10} 2 \rceil + 1$ suffices for
     round trip (Matula 1968; Goldberg 1991, Theorem 15); the extra digit is a
-    margin for the bisection's upper end.
+    margin for the bisection's upper bound.
 
 ### Certified elementary functions
 
@@ -977,7 +977,7 @@ end rounds without `inexact` while the other end rounds with it, so the
 acceptance test alone would only pass once $w$ separates $f(x)$ from $a$, at
 $w \approx \log_2(1/|x|)$ or more. Two measures remove the dependence on $|x|$.
 
-*Inner endpoints.* Every result that reaches the loop is known not to be a
+*Inner bounds.* Every result that reaches the loop is known not to be a
 breakpoint. For every function other than `pow` and `rootn`,
 `binary_certified_inexact_target_rounding` replaces an end $E$ that could be a
 breakpoint (an odd coefficient of at most $p + 1$ bits) by
@@ -990,7 +990,7 @@ second case it shares the open cell between breakpoints with $E'$ and rounds
 like it. So $\circ(E') = \circ(U')$ with equal flags still forces
 $\circ(f(x))$ and its flags, and the test passes as soon as the enclosure is
 narrower than the spacing, independently of $|x|$. `pow` uses inner
-endpoints whenever its exactness test (above) has shown that the result is
+bounds whenever its exactness test (above) has shown that the result is
 irrational, not dyadic, or wider than $p + 1$ bits, so a tiny exponent with
 $x^y$ closer to $1$ than the target spacing is certified too
 ($2^{2^{-16000}}$ in binary128 is $1$ with `inexact`). The test leaves a few
@@ -1011,13 +1011,13 @@ $0 < x - \operatorname{log1p}(x)$, each at most $x^2$. With $|x| < 2^T$,
 `binary_tiny_argument_result` uses the enclosure $[a, a + 2^{\sigma}]$ or
 $[a - 2^{\sigma}, a]$ with $\sigma = 3T$ (respectively $2T$), raised to at
 least $t_a - p - 8$, when $\sigma < t_a - p - 3$ ($2^{t_a}$ the leading bit of
-$a$), and rounds it with inner endpoints. The condition implies
+$a$), and rounds it with inner bounds. The condition implies
 $|x| < 2^{-(p+3)/2} \le 1/2$, so the bounds apply, and the enclosure is
 at most a quarter of the breakpoint spacing at $a$ wide. When $a$ is a
 breakpoint, both ends lie in the cell next to $a$ and the result is decided
 before the loop; otherwise (an argument wider than $p + 1$ bits) the loop runs
 as usual. With both measures `sin` and `atan` of $2^{-6000}$ at 53 bits and
-$e^{2^{-20000}}$ are certified in every rounding mode.
+$e^{2^{-20000}}$ are certified in every rounding direction.
 
 `rootn` keeps the plain test, and `pow` uses it only for the few results its
 exactness test cannot classify. For `rootn` it suffices: its enclosure
@@ -1027,7 +1027,7 @@ $1$ disappears after an attempt or two. `pow` evaluates $e^{y \ln x}$, where
 $y$ can be arbitrarily small: an exponent so small that $x^y$ lies closer to
 $1$ than the target spacing gives an enclosure with $L = 1$ at every
 affordable $w$. That is why `pow` moves such an end inward once its exactness
-test has excluded a breakpoint, as described under inner endpoints; for
+test has excluded a breakpoint, as described under inner bounds; for
 example $2^{2^{-16000}}$ in binary128 is then $1$ with `inexact`.
 
 [^niven]: I. Niven, *Irrational Numbers*, 1956, Corollary 3.12: if $r$ is
@@ -1080,7 +1080,7 @@ replacement it needs a precision near $500\,000$ bits.
 
 **`atan`, `asin`, `acos` and `atan2`: one evaluation chain for the pair.** The
 enclosure of $\operatorname{atan}$ over a pair $[a, b]$ is computed by one
-chain, not by one chain per endpoint. $\operatorname{atan}$ is odd and
+chain, not by one chain per bound. $\operatorname{atan}$ is odd and
 increasing, so $L = \operatorname{lower}(\operatorname{atan}\,a)$ and
 $U = \operatorname{upper}(\operatorname{atan}\,b)$ enclose $\operatorname{atan}$ on
 the whole pair. For $0 \le a \le b$ and $b > 1/2$ the reduction is
@@ -1094,12 +1094,9 @@ denominator are directed squares, sums and square roots, each monotone on
 nonnegative numbers. The reduced pair is again nonnegative and ordered, so the
 recursion is a chain (two levels at most, because $r(x) < 1$ and
 $r(1) < 1/2$), and the Taylor series runs once, with its lower track on the
-lower end and its upper track on the upper end. A negative pair $[a, b]$ is
+lower bound and its upper track on the upper bound. A negative pair $[a, b]$ is
 $-[-b, -a]$; a pair that contains zero is widened to $[-m, m]$ with
-$m = \max(-a, b)$, which contains it. The old code evaluated the series once
-for $|x| \le 1/2$, twice up to $4/3$ and four times above (a lower and an upper
-call per reduction level); a point argument now costs one series at every
-size.
+$m = \max(-a, b)$, which contains it.
 
 **Large arguments.** The square $x^2$ of the reduction leaves the exponent range
 for $|x| \ge 2^{2^{29}}$, so for a leading bit of $x$ of at least $2w + 2$ the
@@ -1111,27 +1108,25 @@ of $x$; the relative gap is below $2y \le 2^{-2w-1}$. An infinite end of a pair
 (a quotient of `atan2` that overflowed) is bounded by $\pi/2$ rounded in the
 matching direction. The test `atan_single_evaluation_wbtest.mbt` covers
 $3 \cdot 2^e$ for $e$ on both sides of $2^{29}$ and near $2^{30}$, both signs and
-three rounding directions, against $\pi/2$ from the cached constant; the public
-results equal those of the previous code there.
+three rounding directions, against $\pi/2$ from the cached constant.
 
 For $\operatorname{asin}$ the pair is the ratio $f(x) = x / \sqrt{1 - x^2}$,
 increasing on $(-1, 1)$. With $\sqrt{1 - x^2} \in [\rho^-, \rho^+]$ on the
-operand pair (directed roots of directed $1 - x^2$), the lower end is
-$a / \rho^-$ if $a < 0$ and $a / \rho^+$ if $a \ge 0$, the upper end is
-$b / \rho^-$ if $b \ge 0$ and $b / \rho^+$ if $b < 0$, which replaces the
-eight directed quotients and the search for their minimum and maximum. For
+operand pair (directed roots of directed $1 - x^2$), the lower bound is
+$a / \rho^-$ if $a < 0$ and $a / \rho^+$ if $a \ge 0$, the upper bound is
+$b / \rho^-$ if $b \ge 0$ and $b / \rho^+$ if $b < 0$. For
 $\operatorname{atan2}$ and $\operatorname{atan2Pi}$ the ratio $y / x$ of a
 rectangle with $x$ of one strict sign takes its extremes at the corners
-selected by the signs of the ends of $y$ (four directed divisions replace the
-eight of the previous search). The soundness of the new evaluation is tested
-against the previous functions, kept as test-only copies, evaluated at 128 more
-bits (`atan_single_evaluation_wbtest.mbt`); the Ziv loops take the same number
-of attempts on that corpus. A pair that is wide because the operand is (`asin`
-close to $1$) can come out up to about 1.4 times wider than before, because the
+selected by the signs of the ends of $y$ (four directed divisions). The
+soundness of the evaluation is tested against the earlier evaluation, kept as a
+test-only copy, at 128 more bits (`atan_single_evaluation_wbtest.mbt`). A pair that is wide because the operand is (`asin`
+close to $1$) can come out wider than the earlier evaluation, because the
 alternating-series bracket pairs the lower track with the terms of the other
-end; narrow pairs differ by a few units in the last place.
+end: the width stays below twice the old width plus 16 units in the last place
+of the upper bound (checked by `atan_check_width`); narrow pairs differ from it
+by directed-rounding noise, a few units in the last place.
 
-**The arctangent leaf in fixed point.** On $[0, \tfrac12]$ the series is evaluated as $\arctan x = x - R(x)$ with $R(x) = x^3/3 - x^5/5 + x^7/7 - \cdots$, increasing in $x$, so on a pair $[a, b]$ the enclosure is $[\,a - R^{+},\ b - R^{-}\,]$ with $R^{-} \le R(a)$ and $R(b) \le R^{+}$. $R$ is computed with integers of $F = w + q + 20 + \operatorname{bits}(w)$ fractional bits, where $q = -\operatorname{top}(b)$: a lower chain $P^{-}_k \le a^{2k+1} 2^F$ by floors and an upper chain $P^{+}_k \ge b^{2k+1} 2^F$ by ceilings (each step multiplies by a floor or ceiling of the square and shifts, and a floor of a product of lower bounds, or a ceiling of a product of upper bounds, keeps the bound), then $T^{-}_k = \lfloor P^{-}_k / (2k+1) \rfloor$ and $T^{+}_k = \lceil P^{+}_k / (2k+1) \rceil$ by a division by a single word. For terms decreasing in size the partial sum after an odd number of terms is at least $R$ and after an even number at most $R$; with $A = \sum_{k \text{ odd}} T^{+}_k$, $B = \sum_{k \text{ even}} T^{-}_k$, $C = \sum_{k \text{ odd}} T^{-}_k$ and $D = \sum_{k \text{ even}} T^{+}_k$ this gives $R^{+} = A - B$ (odd partial sum, upper terms added, lower terms subtracted) and $R^{-} = C' - D$ (even partial sum, $C'$ without the last odd term), and the loop stops at an odd $k$ whose $T^{+}_k$ is below two units. Every floor or ceiling loses at most one unit and $x^2 \le \tfrac14$, so the chain errors stay below two units, each term is within three, and the whole enclosure within $1.5 F$ units of $2^{-F}$, which the 20 and $\operatorname{bits}(w)$ guard bits cover relative to $x \ge 2^{-q}$. For $q \ge w/2 + 8$ the series is not run: $0 \le R(x) \le x^3/3$ and $x^3/3 < x\, 2^{-w-14}$, so the enclosure is $[\,a - b^3/3,\ b\,]$. Where the previous floating-point leaf ran four rounded `Binary` operations per term, a term is now two integer products and two single-word divisions: instructions retired for `atan`, `asin`, `acos` and `atan2` fall by 2.1 to 2.5 times at 53, 128 and 512 bits. The tests keep the floating-point leaf as a copy and check that the new enclosure contains the old one at 128 more bits (points, neighbouring and wide pairs, a pair starting at zero) and at both sides of the threshold $q = w/2 + 8$.
+**The arctangent leaf in fixed point.** On $[0, \tfrac12]$ the series is evaluated as $\arctan x = x - R(x)$ with $R(x) = x^3/3 - x^5/5 + x^7/7 - \cdots$, increasing in $x$, so on a pair $[a, b]$ the enclosure is $[\,a - R^{+},\ b - R^{-}\,]$ with $R^{-} \le R(a)$ and $R(b) \le R^{+}$. $R$ is computed with integers of $F = w + q + 20 + \operatorname{bits}(w)$ fractional bits, where $q = -\operatorname{top}(b)$: a lower chain $P^{-}_k \le a^{2k+1} 2^F$ by floors and an upper chain $P^{+}_k \ge b^{2k+1} 2^F$ by ceilings (each step multiplies by a floor or ceiling of the square and shifts, and a floor of a product of lower bounds, or a ceiling of a product of upper bounds, keeps the bound), then $T^{-}_k = \lfloor P^{-}_k / (2k+1) \rfloor$ and $T^{+}_k = \lceil P^{+}_k / (2k+1) \rceil$ by a division by a single word. For terms decreasing in size the partial sum after an odd number of terms is at least $R$ and after an even number at most $R$; with $A = \sum_{k \text{ odd}} T^{+}_k$, $B = \sum_{k \text{ even}} T^{-}_k$, $C = \sum_{k \text{ odd}} T^{-}_k$ and $D = \sum_{k \text{ even}} T^{+}_k$ this gives $R^{+} = A - B$ (odd partial sum, upper terms added, lower terms subtracted) and $R^{-} = C' - D$ (even partial sum, $C'$ without the last odd term), and the loop stops at an odd $k$ whose $T^{+}_k$ is below two units. Every floor or ceiling loses at most one unit and $x^2 \le \tfrac14$, so the chain errors stay below two units, each term is within three, and the whole enclosure within $1.5 F$ units of $2^{-F}$, which the 20 and $\operatorname{bits}(w)$ guard bits cover relative to $x \ge 2^{-q}$. For $q \ge w/2 + 8$ the series is not run: $0 \le R(x) \le x^3/3$ and $x^3/3 < x\, 2^{-w-14}$, so the enclosure is $[\,a - b^3/3,\ b\,]$. A term is two integer products and two single-word divisions: instructions retired for `atan`, `asin`, `acos` and `atan2` fall by 2.1 to 2.5 times at 53, 128 and 512 bits. The tests keep the floating-point leaf as a copy and check that the new enclosure contains the old one at 128 more bits (points, neighbouring and wide pairs, a pair starting at zero) and at both sides of the threshold $q = w/2 + 8$.
 
 **Where $\pi$ comes from.** The binary-splitting $\pi$ of this package is
 cached per working precision. `Binary` $+\infty$ `.try_atan_ctx` returns the
@@ -1140,15 +1135,15 @@ $[\operatorname{RD}(\pi), \operatorname{RU}(\pi)]$ from two calls (rounding
 downward and upward) and a scaling by $2$, which is exact: the same interval,
 bit for bit, as $4\,[\operatorname{RD}(\operatorname{atan} 1),
 \operatorname{RU}(\operatorname{atan} 1)]$, since scaling by a power of two
-commutes with directed rounding. No public function was added for it.
+commutes with directed rounding.
 
-**`sinh`, `cosh` and `tanh` from one `exp`.** With $[L, U] \ni e^{x}$ from one kernel call and $0 < L$, the enclosure of $e^{-x}$ is $[1/U, 1/L]$ with directed divisions (the reciprocal is decreasing); if $L$ is not positive (an underflowed enclosure) the kernel is called on $-x$ as before. $\sinh$ and $\cosh$ then combine the four ends as before. For $\tanh = s / c$ with $0 < c_0 \le c \le c_1$ and $s \in [s_0, s_1]$ the quotient is increasing in $s$ and, for $s \ge 0$, decreasing in $c$ (the reverse for $s < 0$), so the extremes are $s_0 / c_1$ if $s_0 \ge 0$ and $s_0 / c_0$ otherwise (lower end), $s_1 / c_0$ if $s_1 \ge 0$ and $s_1 / c_1$ otherwise (upper end): two divisions instead of eight. At arguments where $e^{|x|}$ leaves the exponent range the enclosures are the same as before ($\sinh$, $\cosh$) or $[0, \infty]$ instead of a NaN end ($\tanh$), and the public results did not change in the tests at those arguments.
+**`sinh`, `cosh` and `tanh` from one `exp`.** With $[L, U] \ni e^{x}$ from one kernel call and $0 < L$, the enclosure of $e^{-x}$ is $[1/U, 1/L]$ with directed divisions (the reciprocal is decreasing); if $L$ is not positive (an underflowed enclosure) the kernel is called on $-x$. $\sinh$ and $\cosh$ then combine the four ends. For $\tanh = s / c$ with $0 < c_0 \le c \le c_1$ and $s \in [s_0, s_1]$ the quotient is increasing in $s$ and, for $s \ge 0$, decreasing in $c$ (the reverse for $s < 0$), so the extremes are $s_0 / c_1$ if $s_0 \ge 0$ and $s_0 / c_0$ otherwise (lower bound), $s_1 / c_0$ if $s_1 \ge 0$ and $s_1 / c_1$ otherwise (upper bound): two divisions. At arguments where $e^{|x|}$ leaves the exponent range the enclosures are the same as before ($\sinh$, $\cosh$) or $[0, \infty]$ instead of a NaN end ($\tanh$), and the public results did not change in the tests at those arguments.
 
-**Corners by sign.** The product of two intervals $[a_0, a_1] \cdot [b_0, b_1]$ is no longer the minimum and maximum of four rounded products. With $a$ nonnegative, the smallest $a b$ over the box is $a_0 b_0$ if $b_0 \ge 0$ and $a_1 b_0$ otherwise (take the smallest $b$, then the $a$ that suits its sign), and the largest is $a_1 b_1$ if $b_1 \ge 0$ and $a_0 b_1$ otherwise; a nonpositive $a$ is $-|a|$ and a mixed $a$ with a sign-definite $b$ swaps the roles; two mixed intervals still take the four corners. The quotient by a positive interval $[d_0, d_1]$ has the lower end $n_0 / d_1$ if $n_0 \ge 0$ and $n_0 / d_0$ otherwise, and the upper end $n_1 / d_0$ if $n_1 \ge 0$ and $n_1 / d_1$ otherwise. Directed rounding is monotone, so the rounded exact extreme equals the extreme of the rounded corners. One thing is not monotone: the sign of a zero end depends on which of several equal candidates the old code kept, so when an end is zero the old four-candidate form is used and the results stay bit-identical.
+**Corners by sign.** The product of two intervals $[a_0, a_1] \cdot [b_0, b_1]$ is not the minimum and maximum of four rounded products. With $a$ nonnegative, the smallest $a b$ over the box is $a_0 b_0$ if $b_0 \ge 0$ and $a_1 b_0$ otherwise (take the smallest $b$, then the $a$ that suits its sign), and the largest is $a_1 b_1$ if $b_1 \ge 0$ and $a_0 b_1$ otherwise; a nonpositive $a$ is $-|a|$ and a mixed $a$ with a sign-definite $b$ swaps the roles; two mixed intervals still take the four corners. The quotient by a positive interval $[d_0, d_1]$ has the lower bound $n_0 / d_1$ if $n_0 \ge 0$ and $n_0 / d_0$ otherwise, and the upper bound $n_1 / d_0$ if $n_1 \ge 0$ and $n_1 / d_1$ otherwise. Directed rounding is monotone, so the rounded exact extreme equals the extreme of the rounded corners. One thing is not monotone: the sign of a zero end depends on which of several equal candidates is kept, so when an end is zero the four-candidate form is used and the results stay bit-identical.
 
-**Trigonometric functions: no reduction near zero, one series for a point.** If both ends of the argument enclosure lie strictly inside $(-\pi/4, \pi/4)$ (the lower bound of $\pi/4$ is half the lower bound of $\pi/2$, exact), then $x / (\pi/2) \in (-\tfrac12, \tfrac12)$ at both ends, the nearest integer is $0$ for both, the product $0 \cdot \pi/2$ is $0$ and the reduced argument is the input itself; the division by $\pi/2$ and the multiplication back are skipped, and the result is the one of the general path. When the reduced pair is a point (equal ends) the series is evaluated once and its two ends are used for both bounds, as evaluating twice gives the same value; `tan` takes the quotient corner by the sign of the cosine enclosure (a negative cosine uses $n / d = (-n) / (-d)$). The same point shortcut is used in `exp2`, `exp10`, `pow`, `rootn`, `log1p`, `asinh`, `acosh`, `atanh`, `expm1`-based `exp2m1` and `exp10m1`, and `compound`: `binary_bounds_at_ends` takes the lower end of the evaluation at the lower argument and the upper end of the evaluation at the upper argument, and evaluates once when the two arguments are equal.
+**Trigonometric functions: no reduction near zero, one series for a point.** If both ends of the argument enclosure lie strictly inside $(-\pi/4, \pi/4)$ (the lower bound of $\pi/4$ is half the lower bound of $\pi/2$, exact), then $x / (\pi/2) \in (-\tfrac12, \tfrac12)$ at both ends, the nearest integer is $0$ for both, the product $0 \cdot \pi/2$ is $0$ and the reduced argument is the input itself; the division by $\pi/2$ and the multiplication back are skipped, and the result is the one of the general path. When the reduced pair is a point (equal ends) the series is evaluated once and its two ends are used for both bounds, as evaluating twice gives the same value; `tan` takes the quotient corner by the sign of the cosine enclosure (a negative cosine uses $n / d = (-n) / (-d)$). The same point shortcut is used in `exp2`, `exp10`, `pow`, `rootn`, `log1p`, `asinh`, `acosh`, `atanh`, `expm1`-based `exp2m1` and `exp10m1`, and `compound`: `binary_bounds_at_ends` takes the lower bound of the evaluation at the lower argument and the upper bound of the evaluation at the upper argument, and evaluates once when the two arguments are equal.
 
-**Trigonometric functions: one series at the midpoint of a reduced interval.** When the argument needs the reduction, the reduced enclosure $[\ell, u]$ of $x - n \pi/2$ has two distinct ends (it comes from both bounds of $\pi$), and the enclosure of the series used to be the lower end of the series at $\ell$ and the upper end of the series at $u$: two series evaluations. Sine and cosine are 1-Lipschitz ($|\sin'| = |\cos| \le 1$, $|\cos'| = |\sin| \le 1$). Take any value $m$ (here the midpoint $(\ell + u)/2$ rounded to nearest at the working precision) and $h = \max(u - m,\ m - \ell)$ with both differences rounded upward; then every $x \in [\ell, u]$ has $|x - m| \le h$, so $|f(x) - f(m)| \le h$ and $f(x) \in [f(m)_{\mathrm{low}} - h,\ f(m)_{\mathrm{high}} + h]$ with the two sums rounded outward, where $[f(m)_{\mathrm{low}}, f(m)_{\mathrm{high}}]$ is the series enclosure at $m$. Soundness does not need $m$ to lie in $[\ell, u]$, since $h$ covers both distances whatever $m$ is. The widened enclosure is then clamped to what is known of the function: the range bounds $-1$ and $1$ for both functions (and the cosine keeps its upper end $1$ when $0 \in [\ell, u]$), and, for a sine whose reduced interval has ends of one sign, the sign (the lower end is at least $0$ when $\ell > 0$, the upper end at most $0$ when $u < 0$). The clamp matters by this rule: a widened end that crosses a bound the true value sits on, or within the directed-rounding unit of at every work precision, never converges, while one that crosses a bound the true value is strictly inside of converges as refinement shrinks $h$. The cosine of a tiny argument is $1 - x^2/2$, closer to $1$ than the work precision resolves, so the unclamped upper end $1 + h$ lies above the breakpoint $1$ for ever and a directed rounding never reaches one value (the first form of this change returned an error, a NaN from `cospi`, for such arguments). No other result is of that kind: the sine of a point interval is not widened (its upper end is the series' own), and for the distinct ends of `sinpi` and `tanpi` of a tiny argument the widened upper end exceeds the two-ended one by at most one unit of the work precision, which is the strictly inside kind. No two-ended fallback remains. The endpoint $1$ is then decided by `binary_inexact_inner_endpoint`, inside `binary_certified_inexact_target_rounding` (the step of every refinement loop of these functions): the result is known not to be representable, so an enclosure end that is a rounding breakpoint of the target format is moved strictly inside, and $[1 - d, 1]$ certifies a directed rounding; the end $1 + h$ of the first form has far more bits than a breakpoint, so that step did not apply to it. The same holds for $-1$, which only the quadrant maps produce (as the negation of the capped cosine upper end). Near the bottom of the exponent range the ends and $h$ are rounded to the quantum of the work precision (a value of width $w$ stores nothing below $2^{e_{\min} - (w - 1)}$); while at least 64 bits of the product lie above the quantum, $h$ is a few quanta against a midpoint of many bits and the lower end of the sine stays positive, and where fewer remain (the smallest subnormal of a wide precision used at a narrow one) the widened lower end can reach $0$ or below and is clamped at $0$, as the two-ended lower end was at most the quantum. One series is evaluated instead of two, the half-width enters the radius as an upper bound, and nothing else changes: `tan` takes the quotient of the two enclosures as before, so it needs no derivative bound of its own, and the widened cosine enclosure still excludes $0$ wherever the two-ended one did (the reduced argument is within $\pi/4$, so the cosine is at least $0.7071$ and $h$ is a few units of the working precision). The new enclosure contains the exact value and is at most $u - \ell$ wider on each side than the two-ended one (where the derivative is small the two-ended enclosure was narrower than the interval); $u - \ell$ is a few units of the working precision (for a huge argument the ends are first rounded outward to the series precision, so it is of the order of the series error already in the enclosure), so the uniqueness test of the final rounding and the refinement loop are unchanged and can only retry when the result lies within $u - \ell$ of a rounding boundary. The tests keep the two-ended function and check that the new enclosure lies inside the old one widened by $2 (u - \ell)$ plus a few units, that both contain the enclosure at a working precision 256 bits higher, that `tan` declines exactly where the old one does, and a named test of an argument with an exponent of a few thousand. A sweep of `sin`, `cos`, `tan`, `sinpi`, `cospi` and `tanpi` of $\pm 2^e$ and $\pm 3 \cdot 2^e$ for $e$ from $-60$ down to the bottom of the range, of the smallest subnormals of each tested precision and the quanta above them, and of floats just above, at and below multiples of $\pi/2$, in the five rounding directions at precisions $2$, $3$, $24$, $53$ and $113$, pins every value and flag to the two-ended form, requires no NaN, and fails if a case takes more refinement rounds than the two-ended form plus one. Why the first form passed its tests: the random operands (1.26 million) and the huge-argument test never ran a directed rounding on a result within one unit of the range bound, so the enclosure above $1$ never mattered; a reviewer of a change that widens an enclosure should ask for the directed-mode sweep at the range bounds first.
+**Trigonometric functions: one series at the midpoint of a reduced interval.** When the argument needs the reduction, the reduced enclosure $[\ell, u]$ of $x - n \pi/2$ has two distinct ends (it comes from both bounds of $\pi$). Sine and cosine are 1-Lipschitz ($|\sin'| = |\cos| \le 1$, $|\cos'| = |\sin| \le 1$). Take any value $m$ (here the midpoint $(\ell + u)/2$ rounded to nearest at the working precision) and $h = \max(u - m,\ m - \ell)$ with both differences rounded upward; then every $x \in [\ell, u]$ has $|x - m| \le h$, so $|f(x) - f(m)| \le h$ and $f(x) \in [f(m)_{\mathrm{low}} - h,\ f(m)_{\mathrm{high}} + h]$ with the two sums rounded outward, where $[f(m)_{\mathrm{low}}, f(m)_{\mathrm{high}}]$ is the series enclosure at $m$. Soundness does not need $m$ to lie in $[\ell, u]$, since $h$ covers both distances whatever $m$ is. The widened enclosure is then clamped to what is known of the function: the range bounds $-1$ and $1$ for both functions (and the cosine keeps its upper bound $1$ when $0 \in [\ell, u]$), and, for a sine whose reduced interval has ends of one sign, the sign (the lower bound is at least $0$ when $\ell > 0$, the upper bound at most $0$ when $u < 0$). The clamp matters by this rule: a widened end that crosses a bound the true value sits on, or within the directed-rounding unit of at every work precision, never converges, while one that crosses a bound the true value is strictly inside of converges as refinement shrinks $h$. The cosine of a tiny argument is $1 - x^2/2$, closer to $1$ than the work precision resolves, so the unclamped upper bound $1 + h$ lies above the breakpoint $1$ for ever and a directed rounding never reaches one value. No other result is of that kind: the sine of a point interval is not widened (its upper bound is the series' own), and for the distinct ends of `sinpi` and `tanpi` of a tiny argument the widened upper bound exceeds the two-ended one by at most one unit of the work precision, which is the strictly inside kind. The bound $1$ is then decided by `binary_inexact_inner_endpoint`, inside `binary_certified_inexact_target_rounding` (the step of every refinement loop of these functions): the result is known not to be representable, so an enclosure end that is a rounding breakpoint of the target format is moved strictly inside, and $[1 - d, 1]$ certifies a directed rounding. The same holds for $-1$, which only the quadrant maps produce (as the negation of the capped cosine upper bound). Near the bottom of the exponent range the ends and $h$ are rounded to the quantum of the work precision (a value of width $w$ stores nothing below $2^{e_{\min} - (w - 1)}$); while at least 64 bits of the product lie above the quantum, $h$ is a few quanta against a midpoint of many bits and the lower bound of the sine stays positive, and where fewer remain (the smallest subnormal of a wide precision used at a narrow one) the widened lower bound can reach $0$ or below and is clamped at $0$, as the two-ended lower bound was at most the quantum. One series is evaluated instead of two, the half-width enters the radius as an upper bound, and nothing else changes: `tan` takes the quotient of the two enclosures as before, so it needs no derivative bound of its own, and the widened cosine enclosure still excludes $0$ wherever the two-ended one did (the reduced argument is within $\pi/4$, so the cosine is at least $0.7071$ and $h$ is a few units of the working precision). The new enclosure contains the exact result and is at most $u - \ell$ wider on each side than the two-ended one (where the derivative is small the two-ended enclosure was narrower than the interval); $u - \ell$ is a few units of the working precision (for a huge argument the ends are first rounded outward to the series precision, so it is of the order of the series error already in the enclosure), so the uniqueness test of the final rounding and the refinement loop are unchanged and can only retry when the result lies within $u - \ell$ of a rounding boundary. The tests keep the two-ended function and check that the new enclosure lies inside the old one widened by $2 (u - \ell)$ plus a few units, that both contain the enclosure at a working precision 256 bits higher, that `tan` declines exactly where the old one does, and a named test of an argument with an exponent of a few thousand. A sweep of `sin`, `cos`, `tan`, `sinpi`, `cospi` and `tanpi` of $\pm 2^e$ and $\pm 3 \cdot 2^e$ for $e$ from $-60$ down to the bottom of the range, of the smallest subnormals of each tested precision and the quanta above them, and of values just above, at and below multiples of $\pi/2$, in the five rounding directions at precisions $2$, $3$, $24$, $53$ and $113$, pins every value and flag to the two-ended form, requires no NaN, and fails if a case takes more refinement rounds than the two-ended form plus one.
 
 **`rootn` and `rsqrt` by one integer root.** For $2 \le |n| \le 32$ (within the gate described below) the result is rounded in one step, without a Ziv loop. For a positive $x = c 2^{e}$ with $2^t \le x < 2^{t+1}$, the top bit of $x^{1/n}$ is $k = \lfloor t/n \rfloor$ ($t + 1 \le n (k + 1)$ because $t < n (k + 1)$ are integers); the top bit of $x^{-1/n}$ is $-k - 1$, or $-\lceil t/n \rceil$ when $c = 1$ ($x = 2^t$ exactly), by the same inequality on $1/x$. With $T$ the exponent of the last place of the rounded result (the subnormal grid included), take $g = T - 1$ (half a unit) and the integer
 $y = \lfloor x 2^{-n g} \rfloor$ (for $x^{1/n}$) or $\lfloor 2^{-n g} / x \rfloor$ (for $x^{-1/n}$);
@@ -1264,7 +1259,7 @@ not an estimate. The last step converts to
 `Binary::make_coeff(coeff, exp, w, mode=RoundTowardNegative / RoundTowardPositive)`, which is
 what the existing fixed-point series already does.
 
-**The `ln` series loop on limb arrays.** The fixed-point series of `ln` ($\ln v = 2 \sum_k P(k) / (2k + 1)$ with $P(0) = Z$, $P(k) = \lfloor P(k-1) Q / 2^F \rfloor$, the terms $T(k) = \lfloor P(k) / (2k + 1) \rfloor$ and the stop at $P(k) < 2^6$) computed each term with four `Coeff` operations that each allocate a result (the product, the shift, the quotient with its remainder, the sum): about four allocations and 3,700 instructions per term at 576 working bits. On the targets with limb rows the loop keeps `P`, `Q`, the product, the quotient and the sum in five limb arrays allocated once per call. A term is the exact product by `bin_limbs_mul_1` and `bin_limbs_addmul_1` (so the same integer as `P(k-1) Q`), the floor by $2^F$ as one copy pass with the shift $F = 64 w + r$ (limb offset $w$, bit offset $r$, the case $r = 0$ apart), the quotient by the odd divisor in place from the top limb, and the sum with a carry. The divisor is at most $20001$ (the loop stops after 10000 terms), so the running remainder $\rho < 2^{15}$ and $\rho \cdot 2^{32} + h < 2^{47}$ for a half limb $h$: a limb divides by two hardware divisions of its 32-bit halves, no 128-bit helper. Every integer equals the `Coeff` form's, so the bounds and their error analysis (above) are unchanged bit for bit; the JavaScript target keeps the `Coeff` form, since a host `BigInt` has no limb rows. The tests keep the `Coeff` loop as the reference and compare the sum and the term count for every $F$ from 60 to 700 (so every residue of $F$ modulo 64, in particular $F + 1$ a multiple of 64 and one below and above it, at one to eleven limbs), for terms whose product has a zero top limb, and the bounds of the whole function on exact values at 380 working precisions.
+**The `ln` series loop on limb arrays.** The fixed-point series of `ln` ($\ln v = 2 \sum_k P(k) / (2k + 1)$ with $P(0) = Z$, $P(k) = \lfloor P(k-1) Q / 2^F \rfloor$, the terms $T(k) = \lfloor P(k) / (2k + 1) \rfloor$ and the stop at $P(k) < 2^6$) computed each term with four `Coeff` operations that each allocate a result (the product, the shift, the quotient with its remainder, the sum): about four allocations and 3,700 instructions per term at 576 working bits. On the targets with limb rows the loop keeps `P`, `Q`, the product, the quotient and the sum in five limb arrays allocated once per call. A term is the exact product by `bin_limbs_mul_1` and `bin_limbs_addmul_1` (so the same integer as `P(k-1) Q`), the floor by $2^F$ as one copy pass with the shift $F = 64 w + r$ (limb offset $w$, bit offset $r$, the case $r = 0$ apart), the quotient by the odd divisor in place from the top limb, and the sum with a carry. The divisor is at most $20001$ (the loop stops after 10000 terms), so the running remainder $\rho < 2^{15}$ and $\rho \cdot 2^{32} + h < 2^{47}$ for a half limb $h$: a limb divides by two hardware divisions of its 32-bit halves, no 128-bit helper. Every integer equals the `Coeff` form's, so the bounds and their error analysis (above) are unchanged bit for bit; the JavaScript target keeps the `Coeff` form, since a host `BigInt` has no limb rows. The tests keep the `Coeff` loop as the reference and compare the sum and the term count for every $F$ from 60 to 700 (so every residue of $F$ modulo 64, in particular $F + 1$ a multiple of 64 and one below and above it, at one to eleven limbs), for terms whose product has a zero top limb, and the bounds of the whole function on exact results at 380 working precisions.
 
 **Shared fixed-point toolkit.** The kernels below share one private layer,
 `elementary_toolkit.mbt` (issue
@@ -1281,8 +1276,8 @@ the kernels before the extraction.
    `fixed_shift`, `fixed_enclosure`). A fixed-point integer $N$ stands for
    $N / 2^{F}$. `fixed_scaled_floor` rounds toward $-\infty$ and loses less
    than one unit; `fixed_scaled_exact` is `None` unless the scaling is exact;
-   `fixed_enclosure` turns an integer pair $(\ell, u)$ into floats rounded
-   outward (lower end `RoundTowardNegative`, upper end `RoundTowardPositive`), swapping
+   `fixed_enclosure` turns an integer pair $(\ell, u)$ into values rounded
+   outward (lower bound `RoundTowardNegative`, upper bound `RoundTowardPositive`), swapping
    the ends for a negative result.
 2. *Bounded cache* (`BoundedCache[V]`: `find`, `insert`, capacity as a
    parameter, oldest entry dropped first). It replaces the three ad-hoc caches
@@ -1295,7 +1290,7 @@ the kernels before the extraction.
    term $\tau_i = 2^{F} y^i / i!$ satisfies $t_i \le \tau_i < t_i + 3$ (the
    deficit $d_i$ obeys $d_i < d_{i-1} y / i + 1/i + 1$). `fixed_exp_series`
    sums until a term is below $2^{8}$ and returns the sum, the last term and
-   its index; the exact value is within $t_n + 3n + 3$ above the sum. The
+   its index; the exact result is within $t_n + 3n + 3$ above the sum. The
    fixed `exp` stage and the bit-burst `exp` stage use it with their own slack
    constants (4 and 3), and the burst `sin`/`cos` stage uses the step for the
    real and imaginary parts of $e^{iy}$. `binary_ln_unit_fixed_bounds` and
@@ -1410,7 +1405,7 @@ $2^{-(w+6)}$ relative width, which is the bound the kernel checks (the
 current series gives about $2^{-(w+7)}$). The
 kernel computes the true width and returns `None` when it exceeds that bound.
 
-*One full product per chunk.* The pair $(\ell, u)$ and the stage $[l, s]$ ($l \le e^{y} \cdot 2^F \le s$, both in units of $2^{-F}$) are folded as $(\lfloor \ell\, l / 2^F \rfloor,\; \lfloor u\, s / 2^F \rfloor + 1)$. Put $w = u - \ell$ and $r = s - l$. Both are short, and the kernel guarantees it: $r$ is below $2^{8} + 3 n + 5$ (the stage bound above), and $w$ never decreases from one fold to the next (each factor $l / 2^F \ge 1$ since $e^{y} \ge 1$), so $w$ is at most the final width, which the final check limits to $2^{g - 6} = 2^{42}$ units, one limb. Observed in 150 folds of the kernel at working precisions 2112 and 8256 bits (36 pseudo-random arguments with magnitudes from $2^{-20}$ to $2^{12}$): $w$ at most 9 bits and $r$ at most 8 bits. Then $u\, s = \ell\, l + \ell\, r + w\, s$ exactly, so the upper end is formed from the product $\ell\, l$ that the lower end already needs, plus two products by short numbers: one full product and two unbalanced ones instead of two full products. The integers are the same as before, so no error term arises and the width argument above is unchanged. The first chunk starts from $\ell = u = 2^F$ and is the stage itself, $(l, s + 1)$, without a product.
+*One full product per chunk.* The pair $(\ell, u)$ and the stage $[l, s]$ ($l \le e^{y} \cdot 2^F \le s$, both in units of $2^{-F}$) are folded as $(\lfloor \ell\, l / 2^F \rfloor,\; \lfloor u\, s / 2^F \rfloor + 1)$. Put $w = u - \ell$ and $r = s - l$. Both are short, and the kernel guarantees it: $r$ is below $2^{8} + 3 n + 5$ (the stage bound above), and $w$ never decreases from one fold to the next (each factor $l / 2^F \ge 1$ since $e^{y} \ge 1$), so $w$ is at most the final width, which the final check limits to $2^{g - 6} = 2^{42}$ units, one limb. Observed in 150 folds of the kernel at working precisions 2112 and 8256 bits (36 pseudo-random arguments with magnitudes from $2^{-20}$ to $2^{12}$): $w$ at most 9 bits and $r$ at most 8 bits. Then $u\, s = \ell\, l + \ell\, r + w\, s$ exactly, so the upper bound is formed from the product $\ell\, l$ that the lower bound already needs, plus two products by short numbers: one full product and two unbalanced ones instead of two full products. The integers are the same as before, so no error term arises and the width argument above is unchanged. The first chunk starts from $\ell = u = 2^F$ and is the stage itself, $(l, s + 1)$, without a product.
 
 *Cost.* A stage with $m$-bit numerator at position $b$ needs
 $n_b \approx F / (b + \log_2 n_b)$ terms, each a product of the shrinking term
@@ -1653,7 +1648,7 @@ kernel accepts, the enclosure at $w$ contains the series enclosure at $w + 256$;
 it is no wider than the series enclosure at $w$; `ln_ctx` returns the same value
 and flags as the Ziv loop on the series alone in four rounding directions; and
 the kernel declines out of range. Two deliberately wrong variants are caught:
-a bias of 8 units in the lower end, and a poor start value (about $w/8$ bits)
+a bias of 8 units in the lower bound, and a poor start value (about $w/8$ bits)
 with the quadratic term dropped. A poor start value with the quadratic term
 kept only widens the enclosure and the test checks that it is still valid. One
 obligation is not reached by the tests: dropping the quadratic term with the
@@ -1692,7 +1687,7 @@ about 12 to 15 at 2048 bits; an earlier run on a quiet machine gave
 1. *The argument.* $x = 4/s = (4/v)\, 2^{-m}$: one division rounded to nearest at $p$ bits, relative error at most $2^{-p}$, then an exact shift. $\mathrm{AG}$ is increasing in each argument and homogeneous of degree one (both maps $(a, b) \mapsto ((a+b)/2, \sqrt{ab})$ are), so for $\theta \ge 0$: $\mathrm{AG}(1, x) \le \mathrm{AG}(1, x(1+\theta)) \le \mathrm{AG}(1+\theta, x(1+\theta)) = (1+\theta)\, \mathrm{AG}(1, x)$, and symmetrically for $\theta < 0$: the relative error of $x$ moves $\mathrm{AG}$ by at most as much.
 2. *The iteration.* $u' = \sqrt{u v}$, $v' = (u+v)/2$ from $(x, 1)$, every product, square root and sum rounded to nearest at $p$ bits (relative error $\delta = 2^{-p}$ each). The halving of the sum is exact and is made by changing the exponent of the already normalized coefficient, and the root is the correctly rounded one, taken from the limb-array kernel of the public square root (the context form gives the same value and costs 39 percent more at 2140 bits); neither changes a value, so the induction below is that of the plain iteration. With the exact sequence $(U_k, V_k)$ and $u_k = U_k (1 + a_k)$, $v_k = V_k (1 + b_k)$, $|a_k|, |b_k| \le \varepsilon_k$: the product has $(1+a)(1+b)(1+\eta_1)$, the root halves the exponent of that factor and adds one rounding, the sum is bounded by $(1 + \varepsilon)(1 + \eta_3)$ and halving is exact, so $\varepsilon_{k+1} \le \varepsilon_k + 2\delta + O(\delta\, \varepsilon_k)$, and $\varepsilon_n \le (3 n + 4)\delta$ for $n < 64$ (MPFR's analysis of the same iteration, with the Higham calculus, gives $3n/2$; ours is looser by 2).
 3. *Stopping.* After each iteration stop when $|u - v| < 2^{\operatorname{top}(v) - p + 3} \le 16\,\delta v$ (tested on exponents; when the exponents of $u$ and $v$ differ by 2 or more the two differ by more than half of the larger, which is not below $16\,\delta v$, so the difference is formed only when they differ by at most 1). A tolerance of one unit would never stop: two nearest-rounded means can stay one unit apart. $\mathrm{AG}(U_n, V_n)$ lies between $U_n$ and $V_n$, which differ by at most $16\,\delta v + 2 \varepsilon_n v (1 + \varepsilon_n)$, so $|\mathrm{AG}(1, 4/s) - v_n| \le e\, v_n$ with $e = (9 n + 30)\delta$ (the $+1$ from step 1 included). The code forms $v_n (1 \pm e)$ with directed products.
-4. *The model term.* With $F = \pi / (2\, \mathrm{AG}(1, 4/s))$ the lower end uses $\ln s \ge F (1 - 4/s^2)$ and the upper end $\ln s \le F$. Both follow from two equations of the NIST Digital Library of Mathematical Functions, for $0 < k < 1$ and $k' = \sqrt{1 - k^2}$: DLMF 19.8.5, $K(k) = \pi / (2\, \mathrm{AG}(1, k'))$, and DLMF 19.9.2, $1 + k'^2/8 < K(k) / \ln(4/k') < 1 + k'^2/4$. Put $k' = 4/s$ with $s > 4$ (so $0 < k' < 1$ and $\ln(4/k') = \ln s$): $F = K(k)$ by 19.8.5 and 19.9.2 reads $(1 + 2/s^2) \ln s < F < (1 + 4/s^2) \ln s$. Hence $\ln s < F$, and $\ln s > F / (1 + 4/s^2) > F (1 - 4/s^2)$ since $1/(1 + x) > 1 - x$ for $x > 0$. The same inequality gives the lower bound $F - \ln s > 2 \ln s / s^2$ as a by-product. The range is $s > 4$, and the kernel's $s > 2^{p/2 + 2}$ with $p \ge 64$ satisfies it. Numerically (exact decimal arithmetic, $s = 2^k$, $k = 1 \ldots 40$) the ratio $(F - \ln s) / (4 \ln s / s^2)$ is between 0.532 and 0.964, inside the interval $(0.5, 1)$ that 19.9.2 predicts (the values for $k = 1, 2$, that is $s \le 4$, are also inside, though DLMF does not cover them). The code subtracts $F\, 2^{-(p-2)}$, sixteen times the term $4/s^2 < 2^{-(p+2)}$ that the lemma needs, and the error margin $e F$ of step 3 is more than a hundred times that term: the factor is slack, not a need, and is kept as it is.
+4. *The model term.* With $F = \pi / (2\, \mathrm{AG}(1, 4/s))$ the lower bound uses $\ln s \ge F (1 - 4/s^2)$ and the upper bound $\ln s \le F$. Both follow from two equations of the NIST Digital Library of Mathematical Functions, for $0 < k < 1$ and $k' = \sqrt{1 - k^2}$: DLMF 19.8.5, $K(k) = \pi / (2\, \mathrm{AG}(1, k'))$, and DLMF 19.9.2, $1 + k'^2/8 < K(k) / \ln(4/k') < 1 + k'^2/4$. Put $k' = 4/s$ with $s > 4$ (so $0 < k' < 1$ and $\ln(4/k') = \ln s$): $F = K(k)$ by 19.8.5 and 19.9.2 reads $(1 + 2/s^2) \ln s < F < (1 + 4/s^2) \ln s$. Hence $\ln s < F$, and $\ln s > F / (1 + 4/s^2) > F (1 - 4/s^2)$ since $1/(1 + x) > 1 - x$ for $x > 0$. The same inequality gives the lower bound $F - \ln s > 2 \ln s / s^2$ as a by-product. The range is $s > 4$, and the kernel's $s > 2^{p/2 + 2}$ with $p \ge 64$ satisfies it. Numerically (exact decimal arithmetic, $s = 2^k$, $k = 1 \ldots 40$) the ratio $(F - \ln s) / (4 \ln s / s^2)$ is between 0.532 and 0.964, inside the interval $(0.5, 1)$ that 19.9.2 predicts (the values for $k = 1, 2$, that is $s \le 4$, are also inside, though DLMF does not cover them). The code subtracts $F\, 2^{-(p-2)}$, sixteen times the term $4/s^2 < 2^{-(p+2)}$ that the lemma needs, and the error margin $e F$ of step 3 is more than a hundred times that term: the factor is slack, not a need, and is kept as it is.
 5. *The constants and the result.* $\pi_l \le \pi \le \pi_u$ at $p + 8$ bits and $\ln 2$ at $p + 16$ bits (the cached enclosures), $F_l = \pi_l / (2 v_n (1 + e))$ and $F_u = \pi_u / (2 v_n (1 - e))$ by directed divisions, $m \ln 2$ by directed products with the integer $m < 2^{\lceil \log_2 p \rceil}$, and the subtraction directed. Cancellation: $F$ and $m \ln 2$ are about $0.35 p$ and the result about $2^{\mathrm{lead}}$ with $\mathrm{lead} \ge -16$, so about $\log_2(0.35 p) + 16 \le 28$ bits are lost; they are paid once in the working precision $p = w + (2 - \mathrm{lead}) + \operatorname{bits}(w) + 16$ (no restart, as MPFR does). The width of the result is at most $2^{-(w + 3)}$ by this choice and is checked (as in the Newton step): a wider result returns `None` and the Newton step or the series runs.
 
 *Cost.* $n$ iterations of one product, one square root and one sum: $n = 18$ at 2112 bits and 22 at 8256 bits (exact decimal AGM of $(1, 4/2^{p/2+1})$, 14 at 512), about $2 \log_2 p - 4$. Per call: $n$ products, $n$ square roots, 3 divisions (one for $4/v$, two for $F$), about 5 products by short numbers, the two cached constants. In multiplication units ($M$ of the same side, the 0.11.0 baseline) this is about 66 at 2048 bits and 61 at 8192 against 178 and 133 for the Newton step and 65 and 55 for MPFR: the count equals MPFR's, so the ratio to MPFR stays at the ratio of the product and square-root kernels (about 4).
@@ -1710,7 +1705,7 @@ about 12 to 15 at 2048 bits; an earlier run on a quiet machine gave
 | 4096 | 10,223,975 | 5,172,641 | 0.506 |
 | 8192 | 27,924,307 | 17,172,621 | 0.615 |
 
-The enclosure is verified by the same tests as the Newton step (containment of the exact value shown by the series at 256 bits more, no wider than the Newton enclosure, declined outside its range, mutated kernels caught). The results of `ln`, `log2`, `log10` and the inverse hyperbolic functions are correctly rounded from either enclosure, so they do not depend on which one ran.
+The enclosure is verified by the same tests as the Newton step (containment of the exact result shown by the series at 256 bits more, no wider than the Newton enclosure, declined outside its range, mutated kernels caught). The results of `ln`, `log2`, `log10` and the inverse hyperbolic functions are correctly rounded from either enclosure, so they do not depend on which one ran.
 
 **`sin` and `cos`, by complex bit-burst.** With $H = \lfloor 2^{G} \pi/2
 \rfloor / 2^{G}$, $G = F + \operatorname{bits}(n) + 2$, the quadrant integer
@@ -1778,11 +1773,11 @@ Native and LLVM, 2112 on plain Wasm, 640 on Wasm-GC and 256 on JavaScript (the
 kernel is slower than the series below roughly 1500 bits on Native, 2000 on
 Wasm and 600 on Wasm-GC; on JavaScript it wins from 256).
 
-*The binary-splitting stages by the real series of the sine.* A stage whose chunk has at least `split_min_terms` terms no longer evaluates the complex series $e^{iy}$, $y = N/2^s < 1$ (a tree with two signed components and five products per node), but the real series $\sin y = y\, S(y^2)$, $S(z) = \sum_{k \ge 0} (-z)^k / (2k+1)!$, as a tree over the indices $k = 0 \ldots n'-1$ with $p(k) = -N^2$, $q(k) = 2k (2k+1)\, 2^{2s}$ ($k \ge 1$) and a signed $T$, merged exactly as the tree of $e^{y}$ (powers of $N^2$ from the power table, sign $(-1)^{\ell}$ from the parity of the left leaves, the signed merge of `split_combine_t`). The exact partial sum is $T / (Q\, 2^{q_{\mathrm{shift}}})$ and the sine is $N T / (2^{s}\, Q\, 2^{q_{\mathrm{shift}}})$, the same rational as the imaginary part of the complex tree over $2n'$ indices (the test compares the two as integers).
+*The binary-splitting stages by the real series of the sine.* A stage whose chunk has at least `split_min_terms` terms does not evaluate the complex series $e^{iy}$, $y = N/2^s < 1$ (a tree with two signed components and five products per node), but the real series $\sin y = y\, S(y^2)$, $S(z) = \sum_{k \ge 0} (-z)^k / (2k+1)!$, as a tree over the indices $k = 0 \ldots n'-1$ with $p(k) = -N^2$, $q(k) = 2k (2k+1)\, 2^{2s}$ ($k \ge 1$) and a signed $T$, merged exactly as the tree of $e^{y}$ (powers of $N^2$ from the power table, sign $(-1)^{\ell}$ from the parity of the left leaves, the signed merge of `split_combine_t`). The exact partial sum is $T / (Q\, 2^{q_{\mathrm{shift}}})$ and the sine is $N T / (2^{s}\, Q\, 2^{q_{\mathrm{shift}}})$, the same rational as the imaginary part of the complex tree over $2n'$ indices (the test compares the two as integers).
 
 *Term count.* Let $n$ be the term count of the exponential series from the integer bound of the `exp` stage: $2^F N^n < n!\, 2^{sn}$, which follows from $F + m n \le L(n) + s n$ with $m = \operatorname{bits}(N)$ and $L(n) = \sum_{i \le n} (\operatorname{bits}(i) - 1) \le \log_2 n!$. The bound holds for every larger count: going from $n$ to $n+1$ the left side grows by $m \le s$ (since $N < 2^s$ gives $m \le s$) and the right side by $\operatorname{bits}(n+1) - 1 + s \ge s$, so $F + m(n+1) \le L(n+1) + s(n+1)$. The first omitted term of the sine series has the exponent $2n' + 1$, and with $n' = \lfloor n/2 \rfloor$ this is at least $n$, so that term is $y^{2n'+1} / (2n'+1)! < 2^{-F}$, below one unit. The series alternates and its terms decrease ($y^2 < 1$, the ratio of consecutive terms is $y^2 / ((2k+2)(2k+3)) < 1$), so the whole tail is below one unit in size; the floor of the quotient loses less than one unit; the ball $[q - 1, q + 3]$ (midpoint $q + 1$, radius 2, as for the complex stage) contains $\sin y$.
 
-*The cosine of the stage.* The fold needs the cosine too. Every stage satisfies $0 < y \le \pi/2$ (the chunks are parts of the reduced argument, at most $\pi/4$), so $\cos y = +\sqrt{1 - \sin^2 y}$ without a sign question, and the root is well conditioned there ($\sin y / \cos y \le 1$ for $y \le \pi/4$), so no bits are lost near $0$ (where $\cos y \approx 1$) and the argument never approaches $\pi/2$. With the sine ball $[s_\ell, s_h]$ in units of $2^{-F}$ (clamped to $s_\ell \ge 0$ and $s_h \le 2^F$, both true for the sine of $y \in (0, \pi/2]$), the function $c(s) = \sqrt{2^{2F} - s^2}$ decreases in $s$, so for every $s \in [s_\ell, s_h]$: $\lfloor \sqrt{2^{2F} - s_h^2} \rfloor \le c(s) \le \lfloor \sqrt{2^{2F} - s_\ell^2} \rfloor + 1$, two exact integer square roots, no derivative bound; for $s_\ell = 0$ the upper end is $2^F$. For a split stage $s_\ell > 0$ always ($\sin y \cdot 2^F \ge 2^{F-s}$ and a split stage has $s \ll F$), the clamp is only a guard. The cosine ball is the interval of these two ends (midpoint the floor of their mean, radius the rest). The fixed-point stages and the fold by rotation are unchanged.
+*The cosine of the stage.* The fold needs the cosine too. Every stage satisfies $0 < y \le \pi/2$ (the chunks are parts of the reduced argument, at most $\pi/4$), so $\cos y = +\sqrt{1 - \sin^2 y}$ without a sign question, and the root is well conditioned there ($\sin y / \cos y \le 1$ for $y \le \pi/4$), so no bits are lost near $0$ (where $\cos y \approx 1$) and the argument never approaches $\pi/2$. With the sine ball $[s_\ell, s_h]$ in units of $2^{-F}$ (clamped to $s_\ell \ge 0$ and $s_h \le 2^F$, both true for the sine of $y \in (0, \pi/2]$), the function $c(s) = \sqrt{2^{2F} - s^2}$ decreases in $s$, so for every $s \in [s_\ell, s_h]$: $\lfloor \sqrt{2^{2F} - s_h^2} \rfloor \le c(s) \le \lfloor \sqrt{2^{2F} - s_\ell^2} \rfloor + 1$, two exact integer square roots, no derivative bound; for $s_\ell = 0$ the upper bound is $2^F$. For a split stage $s_\ell > 0$ always ($\sin y \cdot 2^F \ge 2^{F-s}$ and a split stage has $s \ll F$), the clamp is only a guard. The cosine ball is the interval of these two ends (midpoint the floor of their mean, radius the rest). The fixed-point stages and the fold by rotation are unchanged.
 
 *Evidence for the real stage.* The two trees are compared as integers (the real sine tree against the imaginary part of the complex tree, 390 combinations of numerator size, shift and term count), the stage balls against the balls of the complex stage kept in the test file as the reference (they intersect, and the sine radius is the same), the kernel against the series enclosure at working precision +256 bits by the existing burst tests, and the rounding rules by a deterministic test of the cosine ball: for a given $s$ the ends are the floor of the root and the floor plus one (so a cosine strictly between them is enclosed only with the plus one), for $s = 0$ the end is $2^F$; the mutations "ends swapped" and "plus one omitted" change the ends. Instructions per call of `sin` and `cos` at 2048, 4096 and 8192 bits: 0.68 to 0.83 of before on three arguments per size.
 
@@ -1911,7 +1906,7 @@ kernel by comparing $w$ with a per-target constant and, for `ln` and the
 sine, by the argument (the near-1 and tiny-argument cases above); a kernel that
 returns `None` or an enclosure wider than the old series' falls through to the
 old kernel at the same $w$. So an attempt never certifies less than before, and
-the exact cases, the tiny-argument measures, the inner-endpoint rounding and
+the exact cases, the tiny-argument measures, the inner-bound rounding and
 the flag argument of the loop are untouched. The result of a call is the
 correctly rounded value whenever either path certifies, hence identical to the
 current result; they can differ only in which inputs exhaust the budget, which
@@ -2089,7 +2084,7 @@ rounded result, flag or encoding.
 sorting and ordered maps can rely on. IEEE comparison is a partial order:
 NaN is unordered with everything, itself included.
 
-**Options.** (1) Abort on NaN, as earlier versions did; every sort of data
+**Options.** (1) Abort on NaN; every sort of data
 that might contain a NaN then becomes a crash. (2) Use IEEE `totalOrder`,
 which is total but distinguishes $-0 < +0$ and puts negative NaNs below
 $-\infty$, so `compare` would disagree with numerical equality on zeros.
@@ -2137,7 +2132,7 @@ every method (precision and payload included), is `identical`.
   $2^{e_{\min}}$, and subnormal sums and differences are exact.
 - **Monotonicity.** Each operation is monotone in each argument where the
   real function is, because it is $\circ \circ f$ with $\circ$ monotone; in
-  particular RD and RU results bracket the exact value, which `interval`
+  particular RD and RU results bracket the exact result, which `interval`
   and the directed square roots of `sqrt_ctx` rely on.
 - **Exactness theorems.** `remainder`, `scaleb` in the normal range,
   `copy_sign`, `neg`, `abs`, `logb` and decoding are exact; the integral
