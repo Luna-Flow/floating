@@ -1015,13 +1015,31 @@ fn Decimal::decimal_fma_ctx_impl(
       }
     }
     (FpClass::Finite, FpClass::Finite, _) => {
+      let product_negative = self.negative != multiplier.negative
+      let product_exponent = self.exponent10.to_int64() +
+        multiplier.exponent10.to_int64()
+      // the overflow test below, decided before the product is formed from the
+      // least adjusted exponent the product can have (`d1 + d2 - 2` above the
+      // sum of the exponents): the test is monotone in the adjusted exponent
+      if addend.class == FpClass::Finite &&
+        !self.coefficient.is_zero() &&
+        !multiplier.coefficient.is_zero() &&
+        !addend.coefficient.is_zero() {
+        let least_adjusted = product_exponent +
+          self.coefficient.digits10().to_int64() +
+          multiplier.coefficient.digits10().to_int64() -
+          2L
+        let addend_adjusted = addend.exponent10.to_int64() +
+          (addend.coefficient.digits10() - 1).to_int64()
+        if least_adjusted >= ctx.e_max.to_int64() + 2L &&
+          least_adjusted - addend_adjusted > precision.to_int64() + 2L {
+          return decimal_overflow_result(product_negative, ctx)
+        }
+      }
       let product_coeff = dec_coeff_multiply_repr(
         self.coefficient,
         multiplier.coefficient,
       )
-      let product_negative = self.negative != multiplier.negative
-      let product_exponent = self.exponent10.to_int64() +
-        multiplier.exponent10.to_int64()
       if addend.class == FpClass::Finite &&
         !product_coeff.is_zero() &&
         !addend.coefficient.is_zero() {

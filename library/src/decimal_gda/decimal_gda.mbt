@@ -451,6 +451,12 @@ fn gda_mul_core(
 ) -> GdaOutcome[Decimal] {
   if lhs.class == FpClass::Finite && rhs.class == FpClass::Finite {
     let subset = !ctx.extended_
+    if !subset {
+      match gda_mul_out_of_range(lhs, rhs, ctx) {
+        Some(outcome) => return outcome
+        None => ()
+      }
+    }
     if !subset || gda_subset_product_lane(lhs, rhs, ctx) {
       match gda_exact_small_product(lhs, rhs, ctx, subset~) {
         Some(value) => return gda_completed_exact(value, ctx)
@@ -468,6 +474,46 @@ fn gda_mul_core(
   }
   let (value, flags) = lhs.mul_ctx(rhs, ctx.decimal_context())
   complete_decimal_gda(value, ctx, flags)
+}
+
+///|
+/// The product of two finite nonzero operands whose exponent range is decided
+/// by the digit counts alone, without forming the product (an extended
+/// context): the exact product has `d1 + d2 - 1` or `d1 + d2` digits, so its
+/// adjusted exponent lies in `[s + d1 + d2 - 2, s + d1 + d2 - 1]` with
+/// `s = q1 + q2`. Above `e_max` the result overflows whatever the rounding
+/// does (rounding only raises the adjusted exponent); below `Etiny - 1` it is
+/// smaller than a tenth of the smallest subnormal and rounds as any such value
+/// does (`decimal_power_tiny_result`). The test costs two comparisons unless
+/// `s` is within a digit of an end of the range; every other class goes on to
+/// the lanes and the general route, which decide the same cases from the exact
+/// product.
+fn gda_mul_out_of_range(
+  lhs : Decimal,
+  rhs : Decimal,
+  ctx : GdaContext,
+) -> GdaOutcome[Decimal]? {
+  let exponent = lhs.exponent10.to_int64() + rhs.exponent10.to_int64()
+  let top = ctx.e_max_.to_int64()
+  let bottom = etiny(ctx.decimal_).to_int64()
+  guard exponent >= top - 1L || exponent <= bottom - 3L else { return None }
+  guard !lhs.coefficient.is_zero() && !rhs.coefficient.is_zero() else {
+    return None
+  }
+  let negative = lhs.negative != rhs.negative
+  let low = exponent +
+    lhs.coefficient.digits10().to_int64() +
+    rhs.coefficient.digits10().to_int64() -
+    2L
+  if low > top {
+    let (value, flags) = decimal_overflow_result(negative, ctx.decimal_)
+    Some(complete_decimal_gda(value, ctx, flags))
+  } else if low + 1L <= bottom - 2L {
+    let (value, flags) = decimal_power_tiny_result(negative, ctx.decimal_)
+    Some(complete_decimal_gda(value, ctx, flags))
+  } else {
+    None
+  }
 }
 
 ///|
