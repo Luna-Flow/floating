@@ -26,7 +26,7 @@ is spelled.
 the `Floating` trait and re-exported `arithmetic` types). `numeric_expr` and
 `frontend/*` are for parser and conformance tooling; `internal/*`, `cli/*`,
 `consistency`, `doc_examples` and `bench/*` are repository infrastructure, not
-application dependencies. The [manual overview](./index.md) lists every
+application dependencies. The [manual overview](index.md) lists every
 package.
 
 ## Install and import
@@ -191,7 +191,7 @@ erases semantics the standards make observable.
   sign of a zero and the precision (`-0 == +0`) and treats two NaNs as equal, on
   `Decimal` it compares values, and on `Interval` it compares the bounds by
   value (two empty intervals are equal). `a.identical(b)` compares every field
-  of a `Binary`. See [numeric semantics](./numeric_semantics.md).
+  of a `Binary`. See [numeric semantics](numeric_semantics.md).
 - An `Interval` has containment and set relations (`contains`, `subset`,
   `strict_less`, …), not a scalar order. A result is correct when it encloses
   the exact result; tightness is a separate quality.
@@ -200,13 +200,13 @@ erases semantics the standards make observable.
 
 ## Continue reading
 
-- [Numeric semantics](./numeric_semantics.md) defines rounding, ulp, flags,
+- [Numeric semantics](numeric_semantics.md) defines rounding, ulp, flags,
   exponent, signed zero, NaN and enclosures with their derivations.
-- [Architecture](./architecture.md) explains the package layers and the
+- [Architecture](architecture.md) explains the package layers and the
   certified elementary functions.
-- [Verification](./verification.md) lists the gates and the exact scope of each
+- [Verification](verification.md) lists the gates and the exact scope of each
   conformance claim.
 - Each package has a tutorial, an API reference and a design page; start with
-  the [`binary` tutorial](./tutorial/binary.md), the
-  [`decimal` tutorial](./tutorial/decimal.md) or the
-  [`interval` tutorial](./tutorial/interval.md).
+  the [`binary` tutorial](tutorial/binary.md), the
+  [`decimal` tutorial](tutorial/decimal.md) or the
+  [`interval` tutorial](tutorial/interval.md).

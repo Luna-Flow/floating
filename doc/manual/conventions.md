@@ -42,15 +42,21 @@ package map), `getting_started.md` (package choice and first steps),
 scope), `performance_audit.md` (audit of the historical performance baseline)
 and this page. Do not add or rename guides without updating that list.
 
+## The tools section
+
+The pages of the packages of `Luna-Flow/floating-tools` (`tooling/src`) live in the `tools/` section, not in the library chapters. A page of the section is named like its package, and the three chapters of a tools package live under `tools/`: `tools/api/<package>.md`, `tools/tutorial/<package>.md` and `tools/design/<package>.md`. `tools/index.md` introduces the section and is a guide that `tools/doc_quality.py` lists. The chapters `api/`, `tutorial/` and `design/` hold only the packages of `library/src`.
+
 `library/README.md` positions the current release and points into the manual.
 `library/CHANGELOG.md` owns release history and migration notes.
 
 ## Package pages
 
-- Mirror every `moon.pkg`: the package in `library/src/<path>/moon.pkg` or
-  `tooling/src/<path>/moon.pkg` is documented
-  in `api/<path>.md`, `tutorial/<path>.md` and `design/<path>.md`. Files do not
-  create packages; `moon.pkg` boundaries do.
+- Mirror every `moon.pkg`: the package in `library/src/<path>/moon.pkg` is
+  documented in `api/<path>.md`, `tutorial/<path>.md` and `design/<path>.md`;
+  the package in `tooling/src/<path>/moon.pkg` is documented in the same three
+  chapters below `tools/`, as `tools/api/<path>.md`, `tools/tutorial/<path>.md`
+  and `tools/design/<path>.md`. Files do not create packages; `moon.pkg`
+  boundaries do.
 - Give every package all three pages. Packages without an application API
   (frontends, CLIs, `internal/*`, `bench/*`, `consistency`, `doc_examples`)
   still document their generated interface, maintainer workflow and stability
@@ -158,7 +164,7 @@ changes the interface.
 
 - Use `precision`, `rounding`, `classify`, `signum`, `normalized`, `exponent`,
   `context` and `flags` as defined in
-  [numeric semantics](./numeric_semantics.md).
+  [numeric semantics](numeric_semantics.md).
 - Separate the stored representation, the exact value, the rounded result,
   status flags, checked errors and interval enclosures.
 - State when parsing preserves the exponent and when normalization changes the

@@ -87,25 +87,25 @@ verified, and how) and a performance page (measurements and their method).
 
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |
-| `numeric_expr`: host-independent numeric expression syntax and evaluation | [tutorial](tutorial/numeric_expr.md) | [API](api/numeric_expr.md) | [design](design/numeric_expr.md) |
-| `frontend/gda_expr`: parse and execute GDA `.decTest` files | [tutorial](tutorial/frontend/gda_expr.md) | [API](api/frontend/gda_expr.md) | [design](design/frontend/gda_expr.md) |
-| `frontend/itl_expr`: parse and execute ITF1788 interval test rows | [tutorial](tutorial/frontend/itl_expr.md) | [API](api/frontend/itl_expr.md) | [design](design/frontend/itl_expr.md) |
-| `frontend/mpfr_expr`: parse and execute pinned MPFR witnesses | [tutorial](tutorial/frontend/mpfr_expr.md) | [API](api/frontend/mpfr_expr.md) | [design](design/frontend/mpfr_expr.md) |
-| `frontend/testfloat_expr`: parse and execute Berkeley TestFloat vectors | [tutorial](tutorial/frontend/testfloat_expr.md) | [API](api/frontend/testfloat_expr.md) | [design](design/frontend/testfloat_expr.md) |
+| `numeric_expr`: host-independent numeric expression syntax and evaluation | [tutorial](tools/tutorial/numeric_expr.md) | [API](tools/api/numeric_expr.md) | [design](tools/design/numeric_expr.md) |
+| `frontend/gda_expr`: parse and execute GDA `.decTest` files | [tutorial](tools/tutorial/frontend/gda_expr.md) | [API](tools/api/frontend/gda_expr.md) | [design](tools/design/frontend/gda_expr.md) |
+| `frontend/itl_expr`: parse and execute ITF1788 interval test rows | [tutorial](tools/tutorial/frontend/itl_expr.md) | [API](tools/api/frontend/itl_expr.md) | [design](tools/design/frontend/itl_expr.md) |
+| `frontend/mpfr_expr`: parse and execute pinned MPFR witnesses | [tutorial](tools/tutorial/frontend/mpfr_expr.md) | [API](tools/api/frontend/mpfr_expr.md) | [design](tools/design/frontend/mpfr_expr.md) |
+| `frontend/testfloat_expr`: parse and execute Berkeley TestFloat vectors | [tutorial](tools/tutorial/frontend/testfloat_expr.md) | [API](tools/api/frontend/testfloat_expr.md) | [design](tools/design/frontend/testfloat_expr.md) |
 
 ### Tools module: conformance command line
 
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |
-| `cli`: native dispatcher for the four conformance backends | [tutorial](tutorial/cli.md) | [API](api/cli.md) | [design](design/cli.md) |
-| `cli/dispatch`: the argument scanning and exit code of `cli`, as a library | [tutorial](tutorial/cli/dispatch.md) | [API](api/cli/dispatch.md) | [design](design/cli/dispatch.md) |
-| `cli/gda_expr_cli`: file and output adapter for `.decTest` runs | [tutorial](tutorial/cli/gda_expr_cli.md) | [API](api/cli/gda_expr_cli.md) | [design](design/cli/gda_expr_cli.md) |
-| `cli/itl_expr_cli`: file and JSON adapter for ITF1788 runs | [tutorial](tutorial/cli/itl_expr_cli.md) | [API](api/cli/itl_expr_cli.md) | [design](design/cli/itl_expr_cli.md) |
-| `cli/mpfr_expr_cli`: command adapter for MPFR witness runs | [tutorial](tutorial/cli/mpfr_expr_cli.md) | [API](api/cli/mpfr_expr_cli.md) | [design](design/cli/mpfr_expr_cli.md) |
-| `differential`: seeded random differential harness against MPFR and libmpdec | [tutorial](tutorial/differential.md) | [API](api/differential.md) | [design](design/differential.md) |
-| `differential/harness`: the batches, specification and `run` of `differential`, as a library | [tutorial](tutorial/differential/harness.md) | [API](api/differential/harness.md) | [design](design/differential/harness.md) |
-| `differential/interval_mpfr`: the untimed differential stage of `Interval` against MPFR | [tutorial](tutorial/differential/interval_mpfr.md) | [API](api/differential/interval_mpfr.md) | [design](design/differential/interval_mpfr.md) |
-| `cli/testfloat_expr_cli`: command adapter for TestFloat runs | [tutorial](tutorial/cli/testfloat_expr_cli.md) | [API](api/cli/testfloat_expr_cli.md) | [design](design/cli/testfloat_expr_cli.md) |
+| `cli`: native dispatcher for the four conformance backends | [tutorial](tools/tutorial/cli.md) | [API](tools/api/cli.md) | [design](tools/design/cli.md) |
+| `cli/dispatch`: the argument scanning and exit code of `cli`, as a library | [tutorial](tools/tutorial/cli/dispatch.md) | [API](tools/api/cli/dispatch.md) | [design](tools/design/cli/dispatch.md) |
+| `cli/gda_expr_cli`: file and output adapter for `.decTest` runs | [tutorial](tools/tutorial/cli/gda_expr_cli.md) | [API](tools/api/cli/gda_expr_cli.md) | [design](tools/design/cli/gda_expr_cli.md) |
+| `cli/itl_expr_cli`: file and JSON adapter for ITF1788 runs | [tutorial](tools/tutorial/cli/itl_expr_cli.md) | [API](tools/api/cli/itl_expr_cli.md) | [design](tools/design/cli/itl_expr_cli.md) |
+| `cli/mpfr_expr_cli`: command adapter for MPFR witness runs | [tutorial](tools/tutorial/cli/mpfr_expr_cli.md) | [API](tools/api/cli/mpfr_expr_cli.md) | [design](tools/design/cli/mpfr_expr_cli.md) |
+| `differential`: seeded random differential harness against MPFR and libmpdec | [tutorial](tools/tutorial/differential.md) | [API](tools/api/differential.md) | [design](tools/design/differential.md) |
+| `differential/harness`: the batches, specification and `run` of `differential`, as a library | [tutorial](tools/tutorial/differential/harness.md) | [API](tools/api/differential/harness.md) | [design](tools/design/differential/harness.md) |
+| `differential/interval_mpfr`: the untimed differential stage of `Interval` against MPFR | [tutorial](tools/tutorial/differential/interval_mpfr.md) | [API](tools/api/differential/interval_mpfr.md) | [design](tools/design/differential/interval_mpfr.md) |
+| `cli/testfloat_expr_cli`: command adapter for TestFloat runs | [tutorial](tools/tutorial/cli/testfloat_expr_cli.md) | [API](tools/api/cli/testfloat_expr_cli.md) | [design](tools/design/cli/testfloat_expr_cli.md) |
 
 ### Library infrastructure
 
@@ -119,17 +119,17 @@ verified, and how) and a performance page (measurements and their method).
 
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |
-| `internal/conformance`: source locations, deterministic shards, case dispositions and summaries | [tutorial](tutorial/internal/conformance.md) | [API](api/internal/conformance.md) | [design](design/internal/conformance.md) |
-| `internal/runner_cli`: shared command-line options, files, diagnostics and JSON | [tutorial](tutorial/internal/runner_cli.md) | [API](api/internal/runner_cli.md) | [design](design/internal/runner_cli.md) |
-| `semantic`: exact, representation-independent projection for comparisons across packages | [tutorial](tutorial/semantic.md) | [API](api/semantic.md) | [design](design/semantic.md) |
-| `consistency`: white-box cross-package laws and API audits | [tutorial](tutorial/consistency.md) | [API](api/consistency.md) | [design](design/consistency.md) |
-| `doc_examples`: executable documentation examples run by `just docs` | [tutorial](tutorial/doc_examples.md) | [API](api/doc_examples.md) | [design](design/doc_examples.md) |
-| `bench`: shared Maremark benchmark infrastructure | [tutorial](tutorial/bench.md) | [API](api/bench.md) | [design](design/bench.md) |
-| `bench/binary`: binary arithmetic and elementary-function benchmarks | [tutorial](tutorial/bench/binary.md) | [API](api/bench/binary.md) | [design](design/bench/binary.md) |
-| `bench/decimal`: IEEE decimal benchmarks | [tutorial](tutorial/bench/decimal.md) | [API](api/bench/decimal.md) | [design](design/bench/decimal.md) |
-| `bench/decimal_gda`: GDA decimal benchmarks | [tutorial](tutorial/bench/decimal_gda.md) | [API](api/bench/decimal_gda.md) | [design](design/bench/decimal_gda.md) |
-| `bench/interval`: interval arithmetic benchmarks | [tutorial](tutorial/bench/interval.md) | [API](api/bench/interval.md) | [design](design/bench/interval.md) |
-| `bench/external`: timing against MPFR and libmpdec on shared operands | [tutorial](tutorial/bench/external.md) | [API](api/bench/external.md) | [design](design/bench/external.md), [performance](performance/bench/external.md) |
+| `internal/conformance`: source locations, deterministic shards, case dispositions and summaries | [tutorial](tools/tutorial/internal/conformance.md) | [API](tools/api/internal/conformance.md) | [design](tools/design/internal/conformance.md) |
+| `internal/runner_cli`: shared command-line options, files, diagnostics and JSON | [tutorial](tools/tutorial/internal/runner_cli.md) | [API](tools/api/internal/runner_cli.md) | [design](tools/design/internal/runner_cli.md) |
+| `semantic`: exact, representation-independent projection for comparisons across packages | [tutorial](tools/tutorial/semantic.md) | [API](tools/api/semantic.md) | [design](tools/design/semantic.md) |
+| `consistency`: white-box cross-package laws and API audits | [tutorial](tools/tutorial/consistency.md) | [API](tools/api/consistency.md) | [design](tools/design/consistency.md) |
+| `doc_examples`: executable documentation examples run by `just docs` | [tutorial](tools/tutorial/doc_examples.md) | [API](tools/api/doc_examples.md) | [design](tools/design/doc_examples.md) |
+| `bench`: shared Maremark benchmark infrastructure | [tutorial](tools/tutorial/bench.md) | [API](tools/api/bench.md) | [design](tools/design/bench.md) |
+| `bench/binary`: binary arithmetic and elementary-function benchmarks | [tutorial](tools/tutorial/bench/binary.md) | [API](tools/api/bench/binary.md) | [design](tools/design/bench/binary.md) |
+| `bench/decimal`: IEEE decimal benchmarks | [tutorial](tools/tutorial/bench/decimal.md) | [API](tools/api/bench/decimal.md) | [design](tools/design/bench/decimal.md) |
+| `bench/decimal_gda`: GDA decimal benchmarks | [tutorial](tools/tutorial/bench/decimal_gda.md) | [API](tools/api/bench/decimal_gda.md) | [design](tools/design/bench/decimal_gda.md) |
+| `bench/interval`: interval arithmetic benchmarks | [tutorial](tools/tutorial/bench/interval.md) | [API](tools/api/bench/interval.md) | [design](tools/design/bench/interval.md) |
+| `bench/external`: timing against MPFR and libmpdec on shared operands | [tutorial](tools/tutorial/bench/external.md) | [API](tools/api/bench/external.md) | [design](tools/design/bench/external.md), [performance](performance/bench/external.md) |
 
 ### Guides
 
