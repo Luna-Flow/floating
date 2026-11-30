@@ -16,5 +16,5 @@ just bench external run --preset quick
 ```
 
 The timed test is skipped during normal correctness runs; the plan and
-parsing tests run everywhere. See `doc/manual/performance/bench/external.md`
+parsing tests run everywhere. See `doc/manual/performance/external.md`
 for the method, the machine and the measured ratios.

@@ -179,7 +179,7 @@ collects its output.
   [Maremark documentation](https://lunaflow.cn/en/mare_mark/).
 - [bench design](../design/bench.md) explains the estimators and the
   confidence interval.
-- [Performance audit](../../performance_audit.md) and the `performance/` pages
+- The [performance index](../../performance/index.md) and the `performance/` pages
   record measured results.
 
 ## Common pitfalls

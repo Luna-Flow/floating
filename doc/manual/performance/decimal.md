@@ -34,9 +34,8 @@ limit as a compatibility boundary.
 ## Reading results
 
 `MAREMARK_JSONL` is the raw versioned event stream and `MAREMARK_HOTSPOT` is
-the paired layer-overhead analysis. Results describe this
-tree, toolchain, and target. They are useful for finding a hotspot, but they do
-not establish a universal crossover or a release-wide latency bound.
+the paired layer-overhead analysis. How far the results carry is stated on the
+[performance index](index.md#what-the-measurements-claim).
 
 ## Reproduction
 
@@ -45,14 +44,13 @@ just bench decimal --target native
 just bench all --target native
 ```
 
-The all-suite run also covers binary, GDA, and interval kernels. It is safe to
-compare artifacts only when the target, toolchain, workload, and benchmark
-protocol are held constant.
+The all-suite run also covers binary, GDA, and interval kernels. Artifacts
+are comparable only under the conditions on the
+[performance index](index.md#what-the-measurements-claim).
 
 ## Semantic gate
 
-Benchmark equivalence checks are necessary but not sufficient. Optimized decimal
-routes must also pass coefficient differential tests and the pinned IEEE decimal
-and GDA conformance gates before they are accepted. See
-[Conformance](../conformance/decimal.md), [Design](../design/decimal.md), and
-the [0.7.1 performance and semantic audit](../performance_audit.md).
+Optimized decimal routes must pass coefficient differential tests and the
+pinned IEEE decimal and GDA conformance gates before they are accepted, as the
+[semantic gate](index.md#semantic-gate) of the chapter requires. See
+[Conformance](../conformance/decimal.md) and [Design](../design/decimal.md).

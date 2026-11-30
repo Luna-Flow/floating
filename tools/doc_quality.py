@@ -24,8 +24,11 @@ GUIDES = (
     "architecture.md",
     "conformance/index.md",
     "tools/verification.md",
-    "performance_audit.md",
+    "performance/index.md",
 )
+# Evidence pages of tools packages: the performance chapter holds the page of the
+# package `bench/external` under the short name `external.md`.
+TOOLS_EVIDENCE_PAGES = {"performance/external.md": "bench/external"}
 GDA_RESULT = "64,986/64,986"
 STALE_GDA_CLAIMS = ("conformance gap", "not full conformance", "完全な conformance ではなく")
 LINK_RE = re.compile(r"(?<!!)\[[^]]+\]\(([^)]+)\)")
@@ -321,6 +324,11 @@ def check_orphan_pages() -> list[str]:
     for relative in sorted(manual_pages()):
         if relative in GUIDES:
             continue
+        if relative in TOOLS_EVIDENCE_PAGES:
+            package = TOOLS_EVIDENCE_PAGES[relative]
+            if package not in tools:
+                errors.append(f"doc/manual/{relative}: no {package}/moon.pkg package below tooling/src")
+            continue
         chapter, _, page = relative.partition("/")
         if not page:
             if relative not in GUIDES:
@@ -337,9 +345,6 @@ def check_orphan_pages() -> list[str]:
             errors.append(f"doc/manual/{relative}: {chapter}/ is not a chapter")
             continue
         package = page.removesuffix(".md")
-        if chapter == "performance":
-            # The benchmark pages of the tools module sit with the evidence chapters.
-            section_packages = library | tools
         if package not in section_packages:
             module = "tooling/src" if section_packages is tools else "library/src"
             errors.append(f"doc/manual/{relative}: no {package}/moon.pkg package below {module}")

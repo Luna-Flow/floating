@@ -28,9 +28,9 @@ checks.
 
 `MAREMARK_JSONL` is the raw event stream and `MAREMARK_HOTSPOT` reports paired
 core-versus-checked overhead. The quick fixture additionally records per-
-operation medians and dispersion. Interpret these measurements only for the
-recorded target, toolchain, fixture, and workload; they do not establish a
-cross-target threshold or a fixed latency bound.
+operation medians and dispersion. Read these measurements only for the recorded target, toolchain, fixture and
+workload, within the limits on the
+[performance index](index.md#what-the-measurements-claim).
 
 ## Reproduction
 
@@ -40,9 +40,8 @@ python3 tools/run_gda_benchmark.py
 just bench all --target native
 ```
 
-Use the same target and toolchain when comparing artifacts. Normal benchmark
-tests compile their plans but skip timing, so an explicit benchmark command is
-required for measurement.
+The conditions for comparing artifacts, and the fact that an explicit benchmark
+command is required for measurement, are on the [performance index](index.md#method).
 
 ## Small-coefficient fast paths and the exponential
 
@@ -56,6 +55,6 @@ The certified exponential of an argument below 1000 in magnitude, in a context t
 
 The timing path is accepted only alongside the independent GDA state model and
 the pinned legal scalar corpus: 64,986/64,986 current rows and 16,124/16,124
-legacy rows pass in the 0.7.1 audit. See [Conformance](../conformance/decimal_gda.md),
-[Design](../design/decimal_gda.md), and the [0.7.1 performance and semantic
-audit](../performance_audit.md).
+legacy rows pass at 0.7.1, as the [semantic gate](index.md#semantic-gate) of the
+chapter requires. See [Conformance](../conformance/decimal_gda.md) and
+[Design](../design/decimal_gda.md).
