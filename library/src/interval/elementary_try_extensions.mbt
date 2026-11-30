@@ -95,8 +95,9 @@ fn try_certified_atan2_point(
 ///|
 /// Corner of the box `[ordinate] x [abscissa]` at which `atan2(y, x)` attains
 /// its minimum (`upper = false`) or maximum (`upper = true`), as `(y, x)`.
-/// Returns `None` when that corner is the origin (degenerate boxes), where the
-/// caller falls back to the general corner hull.
+/// The caller has excluded the cut crossing and the point ordinate `[0, 0]`, so the
+/// corner is never the origin: the corner `(0, 0)` is picked only when `y.lo >= 0`,
+/// the picked `x` is `0` and the picked `y` is `y.hi = 0`, which is `y = [0, 0]`.
 ///
 /// Monotonicity argument. Away from the origin and the branch cut,
 /// `d atan2 / dy = x / r^2` and `d atan2 / dx = -y / r^2`, so for fixed `x`
@@ -122,7 +123,7 @@ fn atan2_extreme_corner(
   ordinate : Interval,
   abscissa : Interval,
   upper : Bool,
-) -> (@binary.Binary, @binary.Binary)? {
+) -> (@binary.Binary, @binary.Binary) {
   let zero = @binary.Binary::zero(precision=ordinate.precision_)
   let yl = ordinate.lo_
   let yh = ordinate.hi_
@@ -143,68 +144,17 @@ fn atan2_extreme_corner(
   } else {
     (yl, xl)
   }
-  if y.is_zero() && x.is_zero() {
-    None
-  } else {
-    Some((y, x))
-  }
+  (y, x)
 }
 
 ///|
+/// `atan2` of two intervals, by the class of the box (after one canonicalisation of the
+/// zero ends): empty operand, empty result; the box crosses the cut (`x.lo < 0`,
+/// `y.lo < 0 <= y.hi`), the stand-in `[-RU(pi), RU(pi)]`, which is the hull of the range;
+/// the point ordinate `[0, 0]`, the hull of the values at the two ends of `x` (`0` at an
+/// end with `x > 0`, `pi` at an end with `x < 0`, nothing at `x = 0`); every other box,
+/// two directed evaluations at the extremal corners.
 pub fn Interval::try_atan2(
-  self : Interval,
-  abscissa : Interval,
-) -> Result[Interval, @def.ArithmeticError] {
-  let precision = Int32::max(self.precision_, abscissa.precision_)
-  if self.is_empty() || abscissa.is_empty() {
-    return Ok(empty_interval(precision))
-  }
-  let ordinate = store_interval(
-    canonical_interval_endpoint(self.lo_, precision),
-    canonical_interval_endpoint(self.hi_, precision),
-    precision,
-  )
-  let abscissa_box = store_interval(
-    canonical_interval_endpoint(abscissa.lo_, precision),
-    canonical_interval_endpoint(abscissa.hi_, precision),
-    precision,
-  )
-  let zero = @binary.Binary::zero(precision~)
-  let crossing = abscissa_box.lo_.compare(zero) < 0 &&
-    ordinate.lo_.compare(zero) < 0 &&
-    ordinate.hi_.compare(zero) >= 0
-  if !crossing {
-    match
-      (
-        atan2_extreme_corner(ordinate, abscissa_box, false),
-        atan2_extreme_corner(ordinate, abscissa_box, true),
-      ) {
-      (Some((ly, lx)), Some((uy, ux))) => {
-        let downward = @binary.BinaryContext::new(
-          precision~,
-          rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
-        )
-        let upward = @binary.BinaryContext::new(
-          precision~,
-          rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
-        )
-        return ly
-          .try_atan2_ctx(lx, downward)
-          .bind(fn(lower) {
-            uy
-            .try_atan2_ctx(ux, upward)
-            .map(fn(upper) { store_interval(lower.0, upper.0, precision) })
-          })
-      }
-      _ => ()
-    }
-  }
-  self.try_atan2_interval_corners(abscissa)
-}
-
-///|
-/// General corner-and-axis hull; the fallback for degenerate boxes.
-fn Interval::try_atan2_interval_corners(
   self : Interval,
   abscissa : Interval,
 ) -> Result[Interval, @def.ArithmeticError] {
@@ -222,12 +172,6 @@ fn Interval::try_atan2_interval_corners(
     canonical_interval_endpoint(abscissa.hi_, precision),
     precision,
   )
-  if ordinate.is_singleton() &&
-    ordinate.contains_zero() &&
-    abscissa.is_singleton() &&
-    abscissa.contains_zero() {
-    return Ok(empty_interval(precision))
-  }
   let zero = @binary.Binary::zero(precision~)
   if abscissa.lo_.compare(zero) < 0 &&
     ordinate.lo_.compare(zero) < 0 &&
@@ -235,60 +179,34 @@ fn Interval::try_atan2_interval_corners(
     let pi = certified_pi_interval(precision)
     return Ok(store_interval(pi.hi_.neg(), pi.hi_, precision))
   }
-  try_certified_atan2_point(ordinate.lo_, abscissa.lo_, precision).bind(fn(
-    lower_lower,
-  ) {
-    try_certified_atan2_point(ordinate.lo_, abscissa.hi_, precision).bind(fn(
-      lower_upper,
-    ) {
-      try_certified_atan2_point(ordinate.hi_, abscissa.lo_, precision).bind(fn(
-        upper_lower,
+  if ordinate.lo_.is_zero() && ordinate.hi_.is_zero() {
+    return try_certified_atan2_point(ordinate.lo_, abscissa.lo_, precision).bind(fn(
+        at_lower,
       ) {
-        try_certified_atan2_point(ordinate.hi_, abscissa.hi_, precision).bind(fn(
-          upper_upper,
+        try_certified_atan2_point(ordinate.lo_, abscissa.hi_, precision).map(fn(
+          at_upper,
         ) {
-          let mut result = include_angle_hull(lower_lower, lower_upper)
-          result = include_angle_hull(result, upper_lower)
-          result = include_angle_hull(result, upper_upper)
-          let ordinate_axis = if abscissa.contains_zero() &&
-            ordinate.hi_.compare(zero) > 0 {
-            try_certified_atan2_point(ordinate.hi_, zero, precision)
-          } else {
-            Ok(empty_interval(precision))
-          }
-          ordinate_axis.bind(fn(positive_axis) {
-            result = include_angle_hull(result, positive_axis)
-            let negative_axis = if abscissa.contains_zero() &&
-              ordinate.lo_.compare(zero) < 0 {
-              try_certified_atan2_point(ordinate.lo_, zero, precision)
-            } else {
-              Ok(empty_interval(precision))
-            }
-            negative_axis.bind(fn(negative_axis) {
-              result = include_angle_hull(result, negative_axis)
-              let positive_abscissa = if ordinate.contains_zero() &&
-                abscissa.hi_.compare(zero) > 0 {
-                try_certified_atan2_point(zero, abscissa.hi_, precision)
-              } else {
-                Ok(empty_interval(precision))
-              }
-              positive_abscissa.bind(fn(positive_abscissa) {
-                result = include_angle_hull(result, positive_abscissa)
-                let negative_abscissa = if ordinate.contains_zero() &&
-                  abscissa.lo_.compare(zero) < 0 {
-                  try_certified_atan2_point(zero, abscissa.lo_, precision)
-                } else {
-                  Ok(empty_interval(precision))
-                }
-                negative_abscissa.map(fn(negative_abscissa) {
-                  include_angle_hull(result, negative_abscissa)
-                })
-              })
-            })
-          })
+          include_angle_hull(at_lower, at_upper)
         })
-      })
-    })
+      },
+    )
+  }
+  let (ly, lx) = atan2_extreme_corner(ordinate, abscissa, false)
+  let (uy, ux) = atan2_extreme_corner(ordinate, abscissa, true)
+  let downward = @binary.BinaryContext::new(
+    precision~,
+    rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
+  )
+  let upward = @binary.BinaryContext::new(
+    precision~,
+    rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
+  )
+  ly
+  .try_atan2_ctx(lx, downward)
+  .bind(fn(lower) {
+    uy
+    .try_atan2_ctx(ux, upward)
+    .map(fn(upper) { store_interval(lower.0, upper.0, precision) })
   })
 }
 
