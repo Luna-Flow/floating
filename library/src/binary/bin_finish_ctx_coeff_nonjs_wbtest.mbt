@@ -541,3 +541,39 @@ test "coefficient route at 1,048,576 bits and above equals the general route" {
   assert_eq(differences, 0)
   binary_ctx_coeff_route_enabled.val = true
 }
+
+///|
+// oracle: S
+// source: a property of the route and not a value: the finisher's record word (`binary_finish_state`) is back to 0 after every call of the route, taken or declined, so a later plain operation never pays for the recording (a missing reset is a speed leak that no result shows)
+// shares: nothing
+test "the finisher's record word is 0 after every route call" {
+  let state = Ref(0x2545F4914F6CDD1DUL)
+  assert_eq(binary_finish_state.val, 0)
+  let wide = cc_operand(state, 200, 0, -300, false)
+  let other = cc_operand(state, 200, 3, -280, true)
+  for
+    context in [
+      BinaryContext::new(precision=200),
+      BinaryContext::new(
+        precision=200,
+        rounding=BinaryRoundingMode::RoundTowardZero,
+      ),
+      BinaryContext::new(precision=200, e_max=1000),
+      BinaryContext::new(precision=63),
+    ] {
+    for operation in [0, 1, 2, 3] {
+      ignore(cc_run(operation, wide, other, context))
+      assert_eq(binary_finish_state.val, 0)
+    }
+  }
+  // a declined route: operands of one word, a bounded range, a zero
+  ignore(
+    Binary::from_int(3).add_ctx(
+      Binary::from_int(5),
+      BinaryContext::new(precision=200),
+    ),
+  )
+  assert_eq(binary_finish_state.val, 0)
+  ignore(wide.add_ctx(Binary::zero(), BinaryContext::new(precision=200)))
+  assert_eq(binary_finish_state.val, 0)
+}
