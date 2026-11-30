@@ -98,6 +98,82 @@ fn binary_ten_power_applied(
 }
 
 ///|
+/// `x` clamped into the positive `Int32` range, so that a work precision or a
+/// power-of-ten scale computed in `Int64` never wraps. A request this large
+/// cannot finish (its working numbers do not fit in memory); it ends the way an
+/// allocation failure does and not by a silent wrap.
+fn binary_decimal_clamp(x : Int64) -> Int32 {
+  if x > 2147483647L {
+    2147483647
+  } else if x < -2147483647L {
+    -2147483647
+  } else {
+    x.to_int()
+  }
+}
+
+///|
+/// First working precision of the enclosure loop: `4 * digits + 64`, in `Int64`.
+fn binary_decimal_work_initial(digits : Int32) -> Int32 {
+  binary_decimal_clamp(digits.to_int64() * 4L + 64L)
+}
+
+///|
+/// Next working precision of the enclosure loop: twice the last, in `Int64`.
+fn binary_decimal_work_next(work : Int32) -> Int32 {
+  binary_decimal_clamp(work.to_int64() * 2L)
+}
+
+///|
+/// The power of ten `exponent - digits + 1` that scales the value to `digits`
+/// integer digits, in `Int64`.
+fn binary_decimal_scale(exponent : Int32, digits : Int32) -> Int32 {
+  binary_decimal_clamp(exponent.to_int64() - digits.to_int64() + 1L)
+}
+
+///|
+/// Width bound of the exact rational `value / 10^scale`, in bits.
+fn binary_decimal_width(value : Binary, scale : Int32) -> Int64 {
+  let exponent = value.exponent2_().to_int64() - scale.to_int64()
+  let five_bits = (if scale < 0 { -scale } else { scale }).to_int64() * 7L / 3L
+  value.coefficient_().bit_length().to_int64() +
+  (if exponent < 0L { -exponent } else { exponent }) +
+  five_bits
+}
+
+///|
+/// The exact decimal digits of a finite nonzero `value` when they number at most
+/// `digits`: the digit string of `c * 5^(-e)` (or `c * 2^e`), without
+/// trailing padding, and the decimal exponent of its first digit. Every finite
+/// binary value has such an expansion; `None` when it is longer than `digits`
+/// (rounding is then needed). The cost is bounded by the expansion, not by
+/// `digits`: the zeros past it are padded by the caller.
+fn binary_exact_decimal_digits(
+  value : Binary,
+  digits : Int32,
+) -> (String, Int32)? {
+  let coefficient = value.coefficient_()
+  let e = value.exponent2_().to_int64()
+  // log2(5) < 7/3 and log10(2) < 0.30103: an upper bound of the digit count.
+  let bits = coefficient.bit_length().to_int64() +
+    (if e >= 0L { e } else { -e * 7L / 3L })
+  if bits * 30103L / 100000L + 2L > digits.to_int64() {
+    return None
+  }
+  let integer = if e >= 0L {
+    coefficient.shift_left(e.to_int())
+  } else {
+    coefficient.mul(
+      Coeff::from_uint64(5UL).pow_nat((-e).to_int().reinterpret_as_uint()),
+    )
+  }
+  let text = integer.to_string()
+  let low = if e >= 0L { 0L } else { e }
+  let exponent = text.length().to_int64() - 1L + low
+  Some((text, exponent.to_int()))
+}
+
+///|
 /// `round(value / 10^scale)` as a signed integer magnitude under `mode`, and
 /// whether it is inexact.
 fn binary_scaled_decimal_integer(
@@ -109,10 +185,7 @@ fn binary_scaled_decimal_integer(
   // value / 10^scale = c * 2^(e - scale) * 5^(-scale).
   let coefficient = value.coefficient_()
   let exponent = value.exponent2_().to_int64() - scale.to_int64()
-  let five_bits = (if scale < 0 { -scale } else { scale }).to_int64() * 7L / 3L
-  let width = coefficient.bit_length().to_int64() +
-    (if exponent < 0L { -exponent } else { exponent }) +
-    five_bits
+  let width = binary_decimal_width(value, scale)
   if width <= decimal_format_exact_bits {
     let five = Coeff::from_uint64(5UL).pow_nat(
       (if scale < 0 { -scale } else { scale }).reinterpret_as_uint(),
@@ -140,7 +213,7 @@ fn binary_scaled_decimal_integer(
   }
   // No tie and no exact result at this width: enclose and widen until both
   // ends round to one integer.
-  let mut work = digits * 4 + 64
+  let mut work = binary_decimal_work_initial(digits)
   let ten = Binary::from_int_raw(10, precision=work)
   while true {
     let down = binary_working_context(work, rounding=RoundTowardNegative)
@@ -181,7 +254,7 @@ fn binary_scaled_decimal_integer(
       }
       return (magnitude, true)
     }
-    work = work * 2
+    work = binary_decimal_work_next(work)
   }
   panic()
 }
@@ -195,11 +268,25 @@ fn binary_decimal_digits(
   digits : Int32,
   mode : BinaryRoundingMode,
 ) -> (String, Int32, Bool) {
+  match binary_exact_decimal_digits(value, digits) {
+    Some((text, exponent)) => {
+      // The value is exact in `digits` digits; the caller pads zeros. The
+      // flag keeps the enclosure route's report where that route was taken
+      // (a width above `decimal_format_exact_bits`), as before the shortcut.
+      let scale = binary_decimal_scale(exponent, digits)
+      return (
+        text,
+        exponent,
+        binary_decimal_width(value, scale) > decimal_format_exact_bits,
+      )
+    }
+    None => ()
+  }
   let mut exponent = binary_decimal_exponent(value)
   while true {
     let (integer, inexact) = binary_scaled_decimal_integer(
       value,
-      exponent - digits + 1,
+      binary_decimal_scale(exponent, digits),
       mode,
       digits,
     )
@@ -242,7 +329,7 @@ pub fn Binary::to_decimal_string_ctx(
   let digits = Int32::max(1, digits)
   let sign = if self.negative() { "-" } else { "" }
   let (text, exponent, inexact) = if self.coefficient_is_zero() {
-    ("0".repeat(digits), 0, false)
+    ("", 0, false)
   } else {
     binary_decimal_digits(self, digits, context.rounding)
   }
