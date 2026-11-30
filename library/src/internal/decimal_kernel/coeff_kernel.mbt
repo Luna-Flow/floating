@@ -1247,8 +1247,7 @@ pub fn dec_coeff_magnitude_add_repr(lhs : DecCoeff, rhs : DecCoeff) -> DecCoeff 
   if rhs.is_zero() {
     return lhs
   }
-  if lhs is DecCoeff::Small(left) &&
-    rhs is DecCoeff::Small(right) {
+  if lhs is DecCoeff::Small(left) && rhs is DecCoeff::Small(right) {
     let sum = left + right
     if sum < dec_coeff_small_limit {
       return DecCoeff::Small(sum)
@@ -1299,8 +1298,7 @@ pub fn dec_coeff_magnitude_sub_repr(lhs : DecCoeff, rhs : DecCoeff) -> DecCoeff 
   if rhs.is_zero() {
     return lhs
   }
-  if lhs is DecCoeff::Small(left) &&
-    rhs is DecCoeff::Small(right) {
+  if lhs is DecCoeff::Small(left) && rhs is DecCoeff::Small(right) {
     return DecCoeff::Small(left - right)
   }
   let lhs_len = dec_coeff_unit_len(lhs)
@@ -1861,8 +1859,7 @@ pub fn dec_coeff_div_rem_repr(
   if numerator.is_zero() {
     return (dec_coeff_zero(), dec_coeff_zero())
   }
-  if numerator is DecCoeff::Small(left) &&
-    denominator is DecCoeff::Small(right) {
+  if numerator is DecCoeff::Small(left) && denominator is DecCoeff::Small(right) {
     return (DecCoeff::Small(left / right), DecCoeff::Small(left % right))
   }
   if dec_coeff_compare_repr(numerator, denominator) < 0 {

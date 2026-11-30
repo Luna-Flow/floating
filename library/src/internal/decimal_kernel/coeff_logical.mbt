@@ -23,7 +23,11 @@ fn coeff_digit_slice(coeff : DecCoeff, lo : Int32, len : Int32) -> DecCoeff {
     limbs[index] = if offset == 0 {
       a
     } else {
-      let b = if at + 1 < unit_len { dec_coeff_limb_at(coeff, at + 1) } else { 0U }
+      let b = if at + 1 < unit_len {
+        dec_coeff_limb_at(coeff, at + 1)
+      } else {
+        0U
+      }
       a / low_power + b % low_power * high_power
     }
   }
@@ -46,10 +50,26 @@ pub fn logical_binary_digits_repr(
   op : (Bool, Bool) -> Bool,
 ) -> DecCoeff {
   let table : Array[UInt32] = [
-    if op(false, false) { 1U } else { 0U },
-    if op(false, true) { 1U } else { 0U },
-    if op(true, false) { 1U } else { 0U },
-    if op(true, true) { 1U } else { 0U },
+    if op(false, false) {
+      1U
+    } else {
+      0U
+    },
+    if op(false, true) {
+      1U
+    } else {
+      0U
+    },
+    if op(true, false) {
+      1U
+    } else {
+      0U
+    },
+    if op(true, true) {
+      1U
+    } else {
+      0U
+    },
   ]
   let count = (precision + dec_coeff_dpun - 1) / dec_coeff_dpun
   let lhs_len = dec_coeff_unit_len(lhs)

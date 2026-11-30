@@ -431,7 +431,11 @@ fn Decimal::from_int_raw(n : Int32, precision~ : Int32 = 34) -> Decimal {
     return finite_with_exponent_repr(false, dec_coeff_zero(), 0, precision)
   }
   let negative = n < 0
-  let magnitude = if negative { (-n.to_int64()).reinterpret_as_uint64() } else { n.to_int64().reinterpret_as_uint64() }
+  let magnitude = if negative {
+    (-n.to_int64()).reinterpret_as_uint64()
+  } else {
+    n.to_int64().reinterpret_as_uint64()
+  }
   // an integer of at most `precision` digits keeps its digits and exponent 0
   // (no rounding): built directly, without the `BigInt` round trip
   if dec_coeff_small_digits(magnitude) <= precision {
