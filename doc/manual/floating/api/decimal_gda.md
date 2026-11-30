@@ -664,7 +664,7 @@ pub fn GdaContext::with_refinement_limit(Self, Int32?) -> Self
 default. A rare argument close to a rounding boundary may need more: `with_refinement_limit(Some(24))`
 allows 24 steps, and `None` removes the count, so that the working precision stops at a resource
 bound. A limit below 1 is one step. In either mode the loop also stops when
-the next working precision would pass the largest `Int32` (2,147,483,647 digits):
+the next working precision would pass the largest `Int32` (2,147,483,647 bits):
 `Some(n)` then allows fewer than `n` steps, the failure reports the last
 representable working precision, and no precision is attempted twice.
 
