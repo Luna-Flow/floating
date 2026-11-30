@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: "The job to run by hand: all, conformance, unit-tests, arm64-native or oracle-tables"
+        description: "The job to run by hand: all, conformance, unit-tests, arm64-native, oracle-tables or mutant-registry"
         default: all
         type: choice
         options:
@@ -15,6 +15,7 @@ on:
           - unit-tests
           - arm64-native
           - oracle-tables
+          - mutant-registry
 
 permissions:
   contents: read
@@ -248,3 +249,21 @@ jobs:
 
       - name: check the generators
         run: just oracle-tables --strict
+
+  # The semantic mutation registry (`tools/mutants/`, 388 mutants): the pull-request gate checks
+  # only the mutants of the files a change touches; this job checks all of them and lists every
+  # site that has moved since (`MOVED <id>: ...`), each a task for the author of the move
+  # (`python3 tools/semantic_mutation.py repin <id>`), not a failure. A malformed registry fails.
+  mutant-registry:
+    if: github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || inputs.jobs == 'mutant-registry'
+    name: mutant registry
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+
+      - name: moved sites
+        run: |
+          python3 tools/semantic_mutation.py check --moved-report | tee moved.txt
+          { echo '### Moved mutant sites'; echo; echo '```'; cat moved.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

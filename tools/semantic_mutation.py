@@ -20,7 +20,10 @@ test), INFRASTRUCTURE_FAILURE, UNRESOLVED (some column not executed or inconclus
 Cells of the matrix: KILLED, SURVIVED, NOT_EXECUTED (never SURVIVED), TIMEOUT, INCONCLUSIVE,
 BUILD_FAILURE, INFRASTRUCTURE_FAILURE.
 
-    semantic_mutation.py check                       registry sound against the current sources
+    semantic_mutation.py check [--touched BASE]      registry sound; with BASE (the gate) only the mutants
+                                                     of files that differ from BASE must still match
+    semantic_mutation.py check --moved-report        the nightly: every moved site listed, not a failure
+    semantic_mutation.py repin ID [--site-file F --replacement-file G]  where a moved site went; rewrite it
     semantic_mutation.py list [selection]            the selected mutants
     semantic_mutation.py run  [selection] [--out F]  run them (heavy; see below)
     semantic_mutation.py report F.json [--cuts]      table and cuts of a JSON report
@@ -48,6 +51,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import difflib
 import json
 import os
 import re
@@ -57,8 +61,8 @@ import subprocess
 import sys
 import time
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Mapping, Sequence
-from pathlib import Path
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -157,6 +161,13 @@ MUTANT_FIELDS = {
 }
 
 
+def source_path_ok(path: str) -> bool:
+    """A mutant edits a source of a module, never a path outside the scratch worktree (an absolute
+    path starts with "/" as its first part and so is not under library/src or tooling/src)."""
+    p = PurePosixPath(path)
+    return ".." not in p.parts and len(p.parts) > 3 and p.parts[:2] in (("library", "src"), ("tooling", "src"))
+
+
 def parse_mutant(raw: Mapping[str, Any], package: str) -> tuple[Mutant | None, list[str]]:
     """A mutant from its JSON object, with every problem of the object (the id names it)."""
     name = str(raw.get("id", "?"))
@@ -182,6 +193,8 @@ def parse_mutant(raw: Mapping[str, Any], package: str) -> tuple[Mutant | None, l
     prior = raw.get("prior", "unknown")
     if prior not in PRIORS:
         problems.append(f"{name}: prior must be one of {PRIORS}")
+    if not source_path_ok(raw["file"]):
+        problems.append(f"{name}: file '{raw['file']}' must be relative, without '..', under library/src or tooling/src")
     if raw["site"] == raw["replacement"]:
         problems.append(f"{name}: the replacement equals the site")
     if raw["site"] == "":
@@ -638,10 +651,14 @@ def load_registry(directory: Path) -> tuple[list[Mutant], list[Accepted], list[s
     return mutants, accepted, problems
 
 
-def check_registry(root: Path, directory: Path) -> list[str]:
-    """Read-only: the registry is well formed, every site occurs once in `root`, the tests exist."""
-    mutants, _, problems = load_registry(directory)
+def site_problems(root: Path, mutants: Sequence[Mutant], touched: Collection[str] | None = None) -> list[str]:
+    """Read-only: the sites that no longer occur once and the tests that no longer exist. With
+    `touched` (the paths a diff changes) only the mutants of a touched file, or naming a touched
+    test path, are looked at: the author of the diff repairs those in the same change."""
+    problems: list[str] = []
     for m in mutants:
+        if touched is not None and not (m.file in touched or any(path_touched(c.path, touched) for c in m.columns())):
+            continue
         path = root / m.file
         if not path.is_file():
             problems.append(f"{m.id}: the file {m.file} does not exist")
@@ -650,10 +667,70 @@ def check_registry(root: Path, directory: Path) -> list[str]:
             if found:
                 problems.append(found)
         for column in m.columns():
-            target = root / column.path
-            if not target.exists():
+            if not (root / column.path).exists():
                 problems.append(f"{m.id}: the expected test {column.path} does not exist")
     return problems
+
+
+def path_touched(path: str, touched: Collection[str]) -> bool:
+    """Whether a changed path is `path` or lies below it (a package directory column)."""
+    return path in touched or any(t.startswith(path + "/") for t in touched)
+
+
+def check_registry(root: Path, directory: Path, touched: Collection[str] | None = None) -> list[str]:
+    """Read-only: the registry is well formed (always, all of it); every site occurs once in
+    `root` and the tests exist (for the mutants a diff touches when `touched` is given, else all)."""
+    mutants, _, problems = load_registry(directory)
+    return problems + site_problems(root, mutants, touched)
+
+
+def moved_report(root: Path, directory: Path) -> tuple[list[str], list[str]]:
+    """(structural problems, moved sites): the nightly report. A moved site is a task, not a failure."""
+    mutants, _, structural = load_registry(directory)
+    return structural, site_problems(root, mutants)
+
+
+def changed_paths(repo: Path, base: str) -> set[str] | None:
+    """The paths that differ between `base` and the working tree (None if git cannot say)."""
+    done = subprocess.run(["git", "diff", "--name-only", base], cwd=repo, capture_output=True, text=True)
+    return set(done.stdout.split()) if done.returncode == 0 else None
+
+
+def gate_base(repo: Path, environ: Mapping[str, str] | None = None) -> str | None:
+    """The revision a pull request is compared with: `SEMANTIC_MUTATION_BASE`, else the merge
+    base with `origin/main`, else None."""
+    environ = os.environ if environ is None else environ
+    if environ.get("SEMANTIC_MUTATION_BASE"):
+        return environ["SEMANTIC_MUTATION_BASE"]
+    return git(repo, "merge-base", "HEAD", "origin/main") or None
+
+
+def closest_windows(text: str, site: str, count: int = 3) -> list[tuple[int, float, str]]:
+    """The places of `text` most like `site` (line number, similarity, the lines): where a moved
+    site went."""
+    lines = text.splitlines()
+    height = max(1, len(site.splitlines()))
+    found = []
+    for start in range(max(1, len(lines) - height + 1)):
+        window = "\n".join(lines[start : start + height])
+        found.append((start + 1, difflib.SequenceMatcher(None, site, window).quick_ratio(), window))
+    best = sorted(found, key=lambda f: -f[1])[: count * 4]
+    best = sorted(best, key=lambda f: -difflib.SequenceMatcher(None, site, f[2]).ratio())[:count]
+    return [(n, round(difflib.SequenceMatcher(None, site, w).ratio(), 3), w) for n, _, w in best]
+
+
+def repin(data: Mapping[str, Any], mutant_id: str, site: str, replacement: str) -> dict[str, Any]:
+    """The registry file data with the site and replacement of one mutant replaced."""
+    out: dict[str, Any] = json.loads(json.dumps(data))
+    hits = [m for m in out["mutants"] if m["id"] == mutant_id]
+    if len(hits) != 1:
+        raise ValueError(f"{mutant_id}: not in this file")
+    hits[0]["site"], hits[0]["replacement"] = site, replacement
+    return out
+
+
+def canonical_json(data: Mapping[str, Any]) -> str:
+    return json.dumps(data, indent=1, ensure_ascii=False) + "\n"
 
 
 class Lock:
@@ -696,6 +773,13 @@ def run_process(command: Sequence[str], cwd: Path, timeout: float) -> tuple[str,
         os.killpg(proc.pid, signal.SIGKILL)
         proc.communicate()
         return "", True, time.time() - started
+    except BaseException:  # SIGTERM (SystemExit from the handler), Ctrl-C: stop the child's group, then leave
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.communicate()
+        raise
 
 
 @dataclasses.dataclass
@@ -945,12 +1029,48 @@ def run_all(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Col
 
 
 def command_check(args: argparse.Namespace) -> int:
-    problems = check_registry(REPO_ROOT, args.registry)
     mutants, _, _ = load_registry(args.registry)
+    if args.moved_report:  # the nightly: moved sites are tasks, only a malformed registry fails
+        structural, moved = moved_report(REPO_ROOT, args.registry)
+        print("\n".join(structural))
+        print("\n".join(f"MOVED {line}" for line in moved))
+        print(f"{len(mutants)} mutants, {len(moved)} moved sites (re-pin each: `semantic_mutation.py repin <id>`), {len(structural)} structural problems")
+        return 1 if structural else 0
+    touched = None
+    if args.touched:
+        touched = changed_paths(REPO_ROOT, args.touched)
+        if touched is None:
+            print(f"git cannot diff against {args.touched}", file=sys.stderr)
+            return 2
+    problems = check_registry(REPO_ROOT, args.registry, touched)
     for line in problems:
         print(line)
-    print(f"{len(mutants)} mutants, {len(problems)} problems")
+    scope = "all" if touched is None else f"the mutants of {len(touched)} changed paths"
+    print(f"{len(mutants)} mutants, {len(problems)} problems ({scope})")
     return 1 if problems else 0
+
+
+def command_repin(args: argparse.Namespace) -> int:
+    mutants, _, problems = load_registry(args.registry)
+    found = [m for m in mutants if m.id == args.id]
+    if not found:
+        print(f"no mutant {args.id}", file=sys.stderr)
+        return 2
+    m = found[0]
+    text = (REPO_ROOT / m.file).read_text(encoding="utf-8")
+    if not (args.site_file and args.replacement_file):
+        print(f"{m.id}: the site occurs {text.count(m.site)} times in {m.file}\n--- site\n{m.site}\n--- replacement\n{m.replacement}\n--- closest places now")
+        for line, ratio, window in closest_windows(text, m.site):
+            print(f"[{m.file}:{line} similarity {ratio}]\n{window}\n")
+        print("Write the new site and replacement to two files and run again with --site-file F --replacement-file G.")
+        return 0
+    site, replacement = args.site_file.read_text(encoding="utf-8"), args.replacement_file.read_text(encoding="utf-8")
+    path = args.registry / f"{m.package}.json"
+    data = repin(json.loads(path.read_text(encoding="utf-8")), m.id, site, replacement)
+    path.write_text(canonical_json(data), encoding="utf-8")
+    left = check_registry(REPO_ROOT, args.registry)
+    print("\n".join(left) or f"{m.id} re-pinned; the registry is sound")
+    return 1 if left else 0
 
 
 def command_list(args: argparse.Namespace) -> int:
@@ -980,6 +1100,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     check = sub.add_parser("check")
     check.add_argument("--registry", type=Path, default=REGISTRY_DIR)
+    check.add_argument("--touched", metavar="BASE", help="the gate: only the mutants of the files (and test paths) that differ from BASE must still match")
+    check.add_argument("--moved-report", action="store_true", help="the nightly: list every moved site; exit 1 only for a malformed registry")
+    fix = sub.add_parser("repin", help="show where a moved site went, or write its new site and replacement")
+    fix.add_argument("id")
+    fix.add_argument("--site-file", type=Path)
+    fix.add_argument("--replacement-file", type=Path)
+    fix.add_argument("--registry", type=Path, default=REGISTRY_DIR)
     listing = sub.add_parser("list")
     add_selection(listing)
     run = sub.add_parser("run")
@@ -1004,7 +1131,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     report.add_argument("--accepted", action="store_true")
     report.add_argument("--registry", type=Path, default=REGISTRY_DIR)
     args = parser.parse_args(argv)
-    return {"check": command_check, "list": command_list, "run": command_run, "report": command_report}[args.command](args)
+    return {"check": command_check, "repin": command_repin, "list": command_list, "run": command_run, "report": command_report}[args.command](args)
 
 
 if __name__ == "__main__":

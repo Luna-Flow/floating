@@ -1,8 +1,17 @@
+import argparse
+import contextlib
+import io
 import json
 import os
+import signal
+import subprocess
+import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
+from typing import Any
 
 import semantic_mutation as sm
 
@@ -56,6 +65,14 @@ class RegistryTest(unittest.TestCase):
         self.assertIsNone(sm.parse_mutant(raw(prior="PROVEN_EQUIVALENT", equivalence={"scope": "conditional", "argument": "only below 64"}), "binary")[0])
         ok = mutant(prior="PROVEN_EQUIVALENT", equivalence={"scope": "proven", "argument": "both caps are 8000000"})
         self.assertEqual(ok.equivalence, sm.Equivalence("proven", "both caps are 8000000"))
+
+    def test_a_file_outside_the_sources_of_a_module_is_refused(self) -> None:
+        for bad in ("/etc/hosts", "../../outside.txt", "library/src/../../outside.txt", "library/src/binary/../../../x.mbt", "doc/manual/x.md", "library/moon.mod", "tools/x.py", "library/src", "src/binary/a.mbt", "doc/manual/floating-tools/verification.md", "library/moon/x/y.mbt", "/library/src/binary/a.mbt"):
+            found, problems = sm.parse_mutant(raw(file=bad), "binary")
+            self.assertIsNone(found, bad)
+            self.assertIn("must be relative", problems[0])
+        for good in ("library/src/binary/a.mbt", "tooling/src/cli/main.mbt", "library/src/internal/binary_kernel/x.mbt"):
+            self.assertIsNotNone(sm.parse_mutant(raw(file=good), "binary")[0], good)
 
     def test_a_registry_file_names_its_package(self) -> None:
         _, problems = sm.parse_registry_file({"package": "decimal", "mutants": []}, "binary")
@@ -143,6 +160,21 @@ class TouchedTest(unittest.TestCase):
         by_test = sm.select_touched([other], texts.get, {ZIV: [(1, 1)]}, "site", also_test_changes=True)
         self.assertEqual([c.id for c in by_test], ["binary-X2"])
         self.assertEqual(sm.select_touched([other], texts.get, {ZIV: [(1, 1)]}, "site"), [])
+
+    def test_a_hunk_on_the_second_line_of_a_three_line_site_selects_the_mutant(self) -> None:
+        site = "if x < y {\n  1\n}"
+        texts = {"library/src/binary/a.mbt": "a\nb\nif x < y {\n  1\n}\nc\n"}  # the site is lines 3 to 5
+        m = mutant(site=site)
+        for line, expected in ((3, True), (4, True), (5, True), (2, False), (6, False)):
+            got = sm.select_touched([m], texts.get, {"library/src/binary/a.mbt": [(line, line)]})
+            self.assertEqual(bool(got), expected, line)
+
+    def test_also_test_changes_takes_a_mutant_whose_directory_column_a_changed_path_lies_under(self) -> None:
+        texts = {"library/src/binary/a.mbt": "x < y\n"}
+        m = mutant(expected_tests=["library/src/decimal"])
+        self.assertEqual([c.id for c in sm.select_touched([m], texts.get, {"library/src/decimal/z_wbtest.mbt": [(1, 1)]}, "site", True)], ["binary-X1"])
+        self.assertEqual(sm.select_touched([m], texts.get, {"library/src/decimal2/z_wbtest.mbt": [(1, 1)]}, "site", True), [])
+        self.assertEqual(sm.select_touched([m], texts.get, {"library/src/decimal/z_wbtest.mbt": [(1, 1)]}, "site", False), [])
 
     def test_a_missing_file_selects_nothing(self) -> None:
         self.assertEqual(sm.select_touched([mutant()], lambda _: None, {"library/src/binary/a.mbt": [(1, 9)]}), [])
@@ -463,11 +495,214 @@ class LockTest(unittest.TestCase):
                 sm.Lock(Path(d)).__enter__()
 
 
+def init_repo(path: Path) -> None:
+    for command in (["init", "-q", "-b", "main"], ["config", "user.email", "t@example.com"], ["config", "user.name", "t"]):
+        subprocess.run(["git", *command], cwd=path, check=True, capture_output=True)
+
+
+def commit(path: Path, message: str) -> str:
+    subprocess.run(["git", "add", "-A"], cwd=path, check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-q", "-m", message], cwd=path, check=True, capture_output=True)
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=path, check=True, capture_output=True, text=True).stdout.strip()
+
+
+class ScratchWorktreeTest(unittest.TestCase):
+    """`prepare_scratch` on a temporary git repository: it creates a clean worktree on the revision
+    and refuses a dirty one, one on another revision, and a place inside a checkout."""
+
+    def setUp(self) -> None:
+        self.dir = tempfile.TemporaryDirectory()
+        self.base = Path(self.dir.name).resolve()
+        self.repo = self.base / "repo"
+        self.repo.mkdir()
+        init_repo(self.repo)
+        (self.repo / "a.txt").write_text("one\n")
+        self.first = commit(self.repo, "first")
+        (self.repo / "a.txt").write_text("two\n")
+        self.second = commit(self.repo, "second")
+
+    def tearDown(self) -> None:
+        self.dir.cleanup()
+
+    def test_a_new_worktree_is_created_on_the_revision_and_reused_while_clean(self) -> None:
+        scratch = self.base / "scratch"
+        self.assertIsNone(sm.prepare_scratch(scratch, self.second, self.repo))
+        self.assertEqual((scratch / "a.txt").read_text(), "two\n")
+        self.assertIsNone(sm.prepare_scratch(scratch, self.second, self.repo))
+
+    def test_a_worktree_with_a_changed_tracked_file_is_refused(self) -> None:
+        scratch = self.base / "scratch"
+        sm.prepare_scratch(scratch, self.second, self.repo)
+        (scratch / "a.txt").write_text("someone's work\n")
+        problem = sm.prepare_scratch(scratch, self.second, self.repo)
+        self.assertIn("uncommitted changes", problem or "")
+        self.assertEqual((scratch / "a.txt").read_text(), "someone's work\n")
+
+    def test_a_worktree_on_another_revision_is_refused(self) -> None:
+        scratch = self.base / "scratch"
+        sm.prepare_scratch(scratch, self.first, self.repo)
+        problem = sm.prepare_scratch(scratch, self.second, self.repo)
+        self.assertIn("not on", problem or "")
+        self.assertIn(self.first[:10], problem or "")
+
+    def test_a_place_inside_the_checkout_is_refused_before_anything_is_made(self) -> None:
+        inside = self.repo / "scratch"
+        self.assertIn("this checkout", sm.prepare_scratch(inside, self.second, self.repo) or "")
+        self.assertFalse(inside.exists())
+
+
+class ChangedPathsTest(unittest.TestCase):
+    """The gate's two modes on a temporary repository: a diff that moves a mutated line fails, a diff
+    that touches no mutated file passes although another site has moved."""
+
+    def setUp(self) -> None:
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = Path(self.dir.name)
+        init_repo(self.root)
+        for name, text in (("a", "if x < y {\n}\n"), ("b", "if p < q {\n}\n")):
+            (self.root / f"library/src/binary").mkdir(parents=True, exist_ok=True)
+            (self.root / f"library/src/binary/{name}.mbt").write_text(text)
+        (self.root / ZIV).write_text("test\n")
+        self.base = commit(self.root, "base")
+        self.mutants = [mutant(id="binary-X1", file="library/src/binary/a.mbt"), mutant(id="binary-X2", file="library/src/binary/b.mbt", site="p < q", replacement="p <= q")]
+
+    def tearDown(self) -> None:
+        self.dir.cleanup()
+
+    def test_the_paths_that_differ_from_the_base(self) -> None:
+        (self.root / "library/src/binary/a.mbt").write_text("if x > y {\n}\n")
+        self.assertEqual(sm.changed_paths(self.root, self.base), {"library/src/binary/a.mbt"})
+        self.assertIsNone(sm.changed_paths(self.root, "no-such-revision"))
+
+    def test_a_diff_that_moves_a_mutated_line_fails_the_gate(self) -> None:
+        (self.root / "library/src/binary/a.mbt").write_text("if x > y {\n}\n")
+        touched = sm.changed_paths(self.root, self.base)
+        self.assertEqual(sm.site_problems(self.root, self.mutants, touched), ["binary-X1: the site occurs 0 times in library/src/binary/a.mbt, not once"])
+
+    def test_a_diff_that_touches_no_site_passes_even_if_another_site_has_moved(self) -> None:
+        (self.root / "library/src/binary/b.mbt").write_text("if p > q {\n}\n")  # moved, and committed in an earlier change
+        self.base = commit(self.root, "moved earlier")
+        (self.root / "library/src/binary/unrelated.mbt").write_text("let z = 1\n")
+        touched = sm.changed_paths(self.root, self.base)
+        self.assertEqual(sm.site_problems(self.root, self.mutants, touched), [])
+        self.assertEqual(len(sm.site_problems(self.root, self.mutants)), 1)  # the full check (the nightly report) still sees it
+
+    def test_a_diff_that_adds_a_second_copy_of_a_site_in_the_file_fails(self) -> None:
+        (self.root / "library/src/binary/a.mbt").write_text("if x < y {\n}\nif x < y {\n}\n")
+        touched = sm.changed_paths(self.root, self.base)
+        self.assertIn("2 times", sm.site_problems(self.root, self.mutants, touched)[0])
+
+    def test_a_removed_expected_test_fails_the_gate_of_its_mutants(self) -> None:
+        (self.root / ZIV).unlink()
+        touched = sm.changed_paths(self.root, self.base)
+        self.assertEqual(len(sm.site_problems(self.root, self.mutants, touched)), 2)
+        self.assertTrue(all("does not exist" in p for p in sm.site_problems(self.root, self.mutants, touched)))
+
+    def test_the_gate_base_is_the_variable_or_the_merge_base_with_origin_main(self) -> None:
+        self.assertEqual(sm.gate_base(self.root, {"SEMANTIC_MUTATION_BASE": "abc"}), "abc")
+        self.assertIsNone(sm.gate_base(self.root, {}))  # no origin/main in this repository
+
+    def test_a_directory_column_is_touched_by_a_path_below_it(self) -> None:
+        self.assertTrue(sm.path_touched("library/src/binary", {"library/src/binary/x.mbt"}))
+        self.assertFalse(sm.path_touched("library/src/binary", {"library/src/binary2/x.mbt"}))
+        self.assertTrue(sm.path_touched(ZIV, {ZIV}))
+
+
+class QuietCommands(unittest.TestCase):
+    def quiet(self, command: Any, args: argparse.Namespace) -> int:
+        with contextlib.redirect_stdout(io.StringIO()):
+            return int(command(args))
+
+
+class MovedReportTest(QuietCommands):
+    def test_the_nightly_report_lists_moved_sites_and_exits_zero_but_a_malformed_registry_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            registry = Path(d) / "reg"
+            registry.mkdir()
+            root = Path(d) / "tree"
+            (root / "library/src/binary").mkdir(parents=True)
+            (root / "library/src/binary/a.mbt").write_text("let a = 1\n")
+            (root / ZIV).write_text("")
+            for package in sm.PACKAGES:
+                data = {"package": package, "mutants": [raw(site="gone")] if package == "binary" else []}
+                (registry / f"{package}.json").write_text(sm.canonical_json(data))
+            args = argparse.Namespace(registry=registry, moved_report=True, touched=None)
+            real = sm.REPO_ROOT
+            sm.REPO_ROOT = root
+            try:
+                self.assertEqual(sm.moved_report(root, registry), ([], ["binary-X1: the site occurs 0 times in library/src/binary/a.mbt, not once"]))
+                self.assertEqual(self.quiet(sm.command_check, args), 0)
+                args.moved_report = False
+                self.assertEqual(self.quiet(sm.command_check, args), 1)  # the full check, and the gate for a touched file, fail
+                (registry / "binary.json").write_text("{}")
+                args.moved_report = True
+                self.assertEqual(self.quiet(sm.command_check, args), 1)
+            finally:
+                sm.REPO_ROOT = real
+
+
+class RepinTest(QuietCommands):
+    def test_the_closest_places_name_the_line_a_site_moved_to(self) -> None:
+        text = "a\nb\nif x <= y {\n}\nc\n"
+        best = sm.closest_windows(text, "if x < y {\n}", 1)
+        self.assertEqual(best[0][0], 3)
+
+    def test_repin_replaces_one_mutant_and_leaves_the_rest(self) -> None:
+        data: dict[str, Any] = {"package": "binary", "mutants": [raw(), raw(id="binary-X2")]}
+        new = sm.repin(data, "binary-X2", "s", "r")
+        self.assertEqual([(m["site"], m["replacement"]) for m in new["mutants"]], [("x < y", "x <= y"), ("s", "r")])
+        self.assertEqual(data["mutants"][1]["site"], "x < y")
+        with self.assertRaises(ValueError):
+            sm.repin(data, "binary-X9", "s", "r")
+
+    def test_the_repin_command_rewrites_the_registry_file_canonically(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            registry = Path(d)
+            for package in sm.PACKAGES:
+                (registry / f"{package}.json").write_text(sm.canonical_json({"package": package, "mutants": []}))
+            root = registry / "tree"
+            (root / "library/src/binary").mkdir(parents=True)
+            (root / "library/src/binary/a.mbt").write_text("let a = 1\nlet b = 2\n")
+            (root / ZIV).parent.mkdir(parents=True, exist_ok=True)
+            (root / ZIV).write_text("")
+            m = raw(site="zzz-not-there")
+            (registry / "binary.json").write_text(sm.canonical_json({"package": "binary", "mutants": [m]}))
+            (registry / "site.txt").write_text("let b = 2")
+            (registry / "rep.txt").write_text("let b = 3")
+            args = argparse.Namespace(id="binary-X1", registry=registry, site_file=registry / "site.txt", replacement_file=registry / "rep.txt")
+            real = sm.REPO_ROOT
+            sm.REPO_ROOT = root
+            try:
+                self.assertEqual(self.quiet(sm.command_repin, args), 0)
+            finally:
+                sm.REPO_ROOT = real
+            data = json.loads((registry / "binary.json").read_text())
+            self.assertEqual((data["mutants"][0]["site"], data["mutants"][0]["replacement"]), ("let b = 2", "let b = 3"))
+
+
 class ProcessTest(unittest.TestCase):
     def test_a_command_that_runs_too_long_is_killed_by_its_group(self) -> None:
         output, timed_out, seconds = sm.run_process(["sleep", "30"], Path("/"), 0.3)
         self.assertEqual((output, timed_out), ("", True))
         self.assertLess(seconds, 5)
+
+    def test_a_sigterm_during_a_run_stops_the_childs_process_group(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            pidfile = Path(d) / "pid"
+            old = signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+            timer = threading.Timer(1.0, lambda: os.kill(os.getpid(), signal.SIGTERM))
+            timer.start()
+            try:
+                with self.assertRaises(SystemExit):
+                    sm.run_process(["sh", "-c", f"echo $$ > {pidfile}; sleep 30 & wait"], Path("/"), 30)
+            finally:
+                timer.cancel()
+                signal.signal(signal.SIGTERM, old)
+            pid = int(pidfile.read_text())
+            with self.assertRaises(ProcessLookupError):
+                for _ in range(50):
+                    os.kill(pid, 0)
+                    time.sleep(0.1)
 
     def test_output_of_a_command_that_finishes(self) -> None:
         output, timed_out, _ = sm.run_process(["echo", "Total tests: 1, passed: 1, failed: 0."], Path("/"), 5)
@@ -476,11 +711,20 @@ class ProcessTest(unittest.TestCase):
 
 
 class CommittedRegistryTest(unittest.TestCase):
-    """Runs in the quick gate (read only): the committed registry is sound against the sources of
-    this checkout, so a pull request that moves a mutated line updates the mutant in the same change."""
+    """Runs in the quick gate (read only). The registry is well formed always; the sites must still
+    occur exactly once for the mutants of the files this change touches (against the merge base with
+    origin/main, or SEMANTIC_MUTATION_BASE): the author of a change that edits a mutated line repairs
+    the mutant in the same change. Moved sites elsewhere are the nightly report, not a failure here."""
 
-    def test_every_mutant_applies_to_the_current_sources_exactly_once(self) -> None:
-        self.assertEqual(sm.check_registry(sm.REPO_ROOT, sm.REGISTRY_DIR), [])
+    def test_the_mutants_of_the_files_this_change_touches_still_apply_exactly_once(self) -> None:
+        base = sm.gate_base(sm.REPO_ROOT)
+        touched = sm.changed_paths(sm.REPO_ROOT, base) if base else None
+        if touched is None:
+            self.skipTest("no base revision to compare with (origin/main or SEMANTIC_MUTATION_BASE)")
+        self.assertEqual("\n".join(sm.check_registry(sm.REPO_ROOT, sm.REGISTRY_DIR, touched)), "")
+
+    def test_the_registry_is_well_formed(self) -> None:
+        self.assertEqual("\n".join(sm.load_registry(sm.REGISTRY_DIR)[2]), "")
 
     def test_the_registry_covers_every_package_with_enough_mutants(self) -> None:
         mutants, accepted, problems = sm.load_registry(sm.REGISTRY_DIR)

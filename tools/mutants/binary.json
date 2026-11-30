@@ -417,8 +417,8 @@
    "id": "binary-R28",
    "family": "exponent and precision: integer power",
    "file": "library/src/binary/context_arithmetic.mbt",
-   "site": "      if exponent == 2 {\n        return self.mul_ctx(self, context)",
-   "replacement": "      if exponent == 2 || exponent == -2 {\n        return self.mul_ctx(self, context)",
+   "site": "  if !reciprocal && exponent == 2U {\n    return base.mul_ctx(base, context)",
+   "replacement": "  if exponent == 2U {\n    return base.mul_ctx(base, context)",
    "obligation": "pown(x, -2) is 1/x^2, not x^2 (IEEE 754-2019 9.2.1).",
    "obligation_kind": "standard conformance",
    "expected_tests": [
@@ -434,8 +434,8 @@
    "id": "binary-R29",
    "family": "exponent and precision: integer power",
    "file": "library/src/binary/context_arithmetic.mbt",
-   "site": "      if exponent == 1 {\n        return self.apply_ctx(context)",
-   "replacement": "      if exponent == 1 || exponent == -1 {\n        return self.apply_ctx(context)",
+   "site": "  if !reciprocal && exponent == 1U {\n    return base.apply_ctx(context)",
+   "replacement": "  if exponent == 1U {\n    return base.apply_ctx(context)",
    "obligation": "pown(x, -1) is 1/x, not x.",
    "obligation_kind": "standard conformance",
    "expected_tests": [
@@ -450,8 +450,8 @@
    "id": "binary-R30",
    "family": "exponent and precision: integer power",
    "file": "library/src/binary/context_arithmetic.mbt",
-   "site": "    FpClass::Finite if self.is_zero() =>\n      if exponent < 0 {",
-   "replacement": "    FpClass::Finite if self.is_zero() =>\n      if exponent > 0 {",
+   "site": "    FpClass::Finite if base.is_zero() =>\n      if reciprocal {",
+   "replacement": "    FpClass::Finite if base.is_zero() =>\n      if !reciprocal {",
    "obligation": "pown(+-0, n) is a pole with divideByZero for n < 0 and a zero for n > 0.",
    "obligation_kind": "standard conformance",
    "expected_tests": [
@@ -468,8 +468,8 @@
    "id": "binary-R31",
    "family": "exponent and precision: integer power",
    "file": "library/src/binary/context_arithmetic.mbt",
-   "site": "    FpClass::Infinity =>\n      if exponent < 0 {",
-   "replacement": "    FpClass::Infinity =>\n      if exponent > 0 {",
+   "site": "    FpClass::Infinity =>\n      if reciprocal {",
+   "replacement": "    FpClass::Infinity =>\n      if !reciprocal {",
    "obligation": "pown(+-inf, n) is a zero for n < 0 and an infinity for n > 0.",
    "obligation_kind": "standard conformance",
    "expected_tests": [
@@ -486,8 +486,8 @@
    "id": "binary-R32",
    "family": "exponent and precision: integer power",
    "file": "library/src/binary/context_arithmetic.mbt",
-   "site": "  if exponent == 0 && !self.signaling() {",
-   "replacement": "  if exponent == 0 {",
+   "site": "  if magnitude == 0U && !base.signaling() {",
+   "replacement": "  if magnitude == 0U {",
    "obligation": "pown(sNaN, 0) is an invalid operation, not 1 (IEEE 754-2019 7.2 a, 9.2.1; #286).",
    "obligation_kind": "flags and exceptions",
    "expected_tests": [
@@ -501,8 +501,8 @@
    "id": "binary-R33",
    "family": "exponent and precision: integer power",
    "file": "library/src/binary/context_arithmetic.mbt",
-   "site": "  let negative = self.negative() && odd",
-   "replacement": "  let negative = self.negative()",
+   "site": "  let negative = base.negative() && (magnitude & 1U) != 0U\n  match base.class() {",
+   "replacement": "  let negative = base.negative()\n  match base.class() {",
    "obligation": "The sign of pown(x, n) is negative only for a negative x and odd n.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
@@ -517,8 +517,8 @@
    "id": "binary-R34",
    "family": "exponent and precision: integer power",
    "file": "library/src/binary/context_arithmetic.mbt",
-   "site": "  let odd = (magnitude & 1U) != 0U",
-   "replacement": "  let odd = (magnitude & 1U) == 0U",
+   "site": "base.negative() && (magnitude & 1U) != 0U\n  match",
+   "replacement": "base.negative() && (magnitude & 1U) == 0U\n  match",
    "obligation": "The parity of the exponent decides the sign of pown(x, n).",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
@@ -533,8 +533,8 @@
    "id": "binary-R35",
    "family": "exponent and precision: integer power",
    "file": "library/src/binary/context_arithmetic.mbt",
-   "site": "  let negative = self.negative() && (exponent & 1U) != 0U\n  match self.class() {\n    FpClass::Infinity =>\n      (\n        Binary::inf_raw(",
-   "replacement": "  let negative = self.negative()\n  match self.class() {\n    FpClass::Infinity =>\n      (\n        Binary::inf_raw(",
+   "site": "  let negative = base.negative() && (exponent & 1U) != 0U\n  let magnitude_product",
+   "replacement": "  let negative = base.negative()\n  let magnitude_product",
    "obligation": "The sign of a natural power of a negative base is negative only for odd exponents.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
@@ -543,21 +543,6 @@
     "library/src/binary/pow_rootn_wbtest.mbt"
    ],
    "validity": "(-2)^2 and (-inf)^2 get a negative sign.",
-   "source": "review 905 (D7)"
-  },
-  {
-   "id": "binary-R36",
-   "family": "exponent and precision: integer power",
-   "file": "library/src/binary/context_arithmetic.mbt",
-   "site": "  if exponent == 0U && !self.signaling() {",
-   "replacement": "  if exponent == 0U {",
-   "obligation": "pow with a natural exponent 0 of a signaling NaN is invalid, not 1 (#286).",
-   "obligation_kind": "flags and exceptions",
-   "expected_tests": [
-    "library/src/binary/checked_special_values_wbtest.mbt",
-    "library/src/binary/pow_signaling_nan_wbtest.mbt"
-   ],
-   "validity": "A signaling NaN base with exponent 0 returns 1 without invalid.",
    "source": "review 905 (D7)"
   },
   {
@@ -610,22 +595,6 @@
     "library/src/binary/ieee754_wbtest.mbt::pown*"
    ],
    "validity": "A power whose upper cheap bound equals the tiny limit is flushed as tiny instead of being rounded; it differs when the exact power rounds to the smallest subnormal.",
-   "source": "review 905 (D7)"
-  },
-  {
-   "id": "binary-R40",
-   "family": "exponent and precision: integer power",
-   "file": "library/src/binary/context_arithmetic.mbt",
-   "site": "  let shift = base.coefficient_().ctz()\n  let normalized_exponent",
-   "replacement": "  let shift = 0\n  let normalized_exponent",
-   "obligation": "A power of two is normalized to coefficient 1 before the exponent is multiplied.",
-   "obligation_kind": "mathematical correctness",
-   "expected_tests": [
-    "library/src/binary/function_boundary_rows_check_wbtest.mbt",
-    "library/src/binary/underflow_siblings_wbtest.mbt::pown*",
-    "library/src/binary/ieee754_wbtest.mbt::pown*"
-   ],
-   "validity": "A base such as 4p0 (coefficient 4 exponent 0) of an unnormalized power of two gets the wrong exponent.",
    "source": "review 905 (D7)"
   },
   {
