@@ -1,0 +1,2229 @@
+{
+ "mutants": [
+  {
+   "id": "v-001",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "BLOCKING_CELLS = (\"INCONCLUSIVE\", ",
+   "replacement": "BLOCKING_CELLS = (",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_kill_needs_a_failing_test_and_no_column_may_be_a_selector_or_infrastructure_problem"
+   ],
+   "description": "Acceptance cell INCONCLUSIVE"
+  },
+  {
+   "id": "v-002",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if bad and status in ACCEPTABLE_STATUSES:",
+   "replacement": "        if False:",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_kill_needs_a_failing_test_and_no_column_may_be_a_selector_or_infrastructure_problem"
+   ],
+   "description": "Acceptance cells ignored"
+  },
+  {
+   "id": "v-003",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "ACCEPTABLE_STATUSES = (\"KILLED\", \"PROVEN_EQUIVALENT\", \"SURVIVED\")",
+   "replacement": "ACCEPTABLE_STATUSES = (\"PROVEN_EQUIVALENT\", \"SURVIVED\")",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_kill_needs_a_failing_test_and_no_column_may_be_a_selector_or_infrastructure_problem",
+    "semantic_mutation_test.AcceptanceTest.test_an_empty_selection_and_a_missing_result_are_not_success",
+    "semantic_mutation_test.AcceptanceTest.test_killed_equivalent_and_accepted_survivors_are_acceptable"
+   ],
+   "description": "Acceptance drops KILLED from the whitelist"
+  },
+  {
+   "id": "v-004",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "ACCEPTABLE_STATUSES = (\"KILLED\", \"PROVEN_EQUIVALENT\", \"SURVIVED\")",
+   "replacement": "ACCEPTABLE_STATUSES = (\"KILLED\", \"SURVIVED\")",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_killed_equivalent_and_accepted_survivors_are_acceptable",
+    "semantic_mutation_test.AcceptanceTest.test_the_statuses_are_a_whitelist_an_unknown_one_is_never_success"
+   ],
+   "description": "Acceptance drops PROVEN_EQUIVALENT from the whitelist"
+  },
+  {
+   "id": "v-005",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "ACCEPTABLE_STATUSES = (\"KILLED\", \"PROVEN_EQUIVALENT\", \"SURVIVED\")",
+   "replacement": "ACCEPTABLE_STATUSES = (\"KILLED\", \"PROVEN_EQUIVALENT\")",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_pending_proposal_is_not_an_acceptance",
+    "semantic_mutation_test.AcceptanceTest.test_killed_equivalent_and_accepted_survivors_are_acceptable",
+    "semantic_mutation_test.AcceptanceTest.test_no_other_status_is_acceptable"
+   ],
+   "description": "Acceptance drops SURVIVED from the whitelist"
+  },
+  {
+   "id": "v-006",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "    if not selected_ids:\n        reasons.append(",
+   "replacement": "    if False:\n        reasons.append(",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_an_empty_selection_and_a_missing_result_are_not_success"
+   ],
+   "description": "Acceptance empty ok"
+  },
+  {
+   "id": "v-007",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "BLOCKING_STATUSES = (\"INVALID\", \"BUILD_FAILURE\",",
+   "replacement": "BLOCKING_STATUSES = (\"INVALID\",",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_blocking_status_is_reported_once_not_again_for_its_cells",
+    "semantic_mutation_test.AcceptanceTest.test_no_other_status_is_acceptable",
+    "semantic_mutation_test.ExitStatusTest.test_a_saved_report_is_judged_strictly"
+   ],
+   "description": "Acceptance ignores BUILD_FAILURE"
+  },
+  {
+   "id": "v-008",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "BLOCKING_STATUSES = (\"INVALID\", ",
+   "replacement": "BLOCKING_STATUSES = (",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_no_other_status_is_acceptable"
+   ],
+   "description": "Acceptance ignores INVALID"
+  },
+  {
+   "id": "v-009",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "        elif status == \"KILLED\" and not r.get(\"killers\"):",
+   "replacement": "        elif False:",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_kill_needs_a_failing_test_and_no_column_may_be_a_selector_or_infrastructure_problem"
+   ],
+   "description": "Acceptance kill w/o test"
+  },
+  {
+   "id": "v-010",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "    reasons += [f\"{i}: not executed (incomplete execution)\" for i in selected_ids if i not in seen]",
+   "replacement": "    pass",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_an_empty_selection_and_a_missing_result_are_not_success"
+   ],
+   "description": "Acceptance missing ok"
+  },
+  {
+   "id": "v-011",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "        elif status == \"SURVIVED\" and r[\"id\"] not in formal:",
+   "replacement": "        elif False:",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_pending_proposal_is_not_an_acceptance",
+    "semantic_mutation_test.AcceptanceTest.test_no_other_status_is_acceptable"
+   ],
+   "description": "Acceptance survivors free"
+  },
+  {
+   "id": "v-012",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "any(a <= span[1] and span[0] <= b for a, b in hunks[m.file])",
+   "replacement": "any(a <= span[0] and span[1] <= b for a, b in hunks[m.file])",
+   "killers": [
+    "semantic_mutation_test.TouchedTest.test_a_hunk_on_the_second_line_of_a_three_line_site_selects_the_mutant"
+   ],
+   "description": "Overlap strict"
+  },
+  {
+   "id": "v-013",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "        return EXIT_REJECTED if reasons else EXIT_ACCEPTED\n    return EXIT_ACCEPTED",
+   "replacement": "        return EXIT_ACCEPTED\n    return EXIT_ACCEPTED",
+   "killers": [
+    "semantic_mutation_test.ExitStatusTest.test_a_saved_report_is_judged_strictly"
+   ],
+   "description": "Report strict ignored"
+  },
+  {
+   "id": "v-014",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "    if args.strict and (args.dry_run or args.baseline_only or args.build_only):",
+   "replacement": "    if args.strict and (args.dry_run or args.baseline_only):",
+   "killers": [
+    "semantic_mutation_test.ExitStatusTest.test_strict_with_a_mode_that_audits_nothing_is_not_executed"
+   ],
+   "description": "Strict build-only"
+  },
+  {
+   "id": "v-015",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "    if args.strict and (args.dry_run or args.baseline_only or args.build_only):",
+   "replacement": "    if args.strict and (args.baseline_only or args.build_only):",
+   "killers": [
+    "semantic_mutation_test.ExitStatusTest.test_strict_with_a_mode_that_audits_nothing_is_not_executed"
+   ],
+   "description": "Strict dry-run"
+  },
+  {
+   "id": "v-016",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "        elif status == \"SURVIVED\" and r[\"id\"] not in formal:",
+   "replacement": "        elif status == \"SURVIVED\" and r[\"id\"] not in formal and r[\"id\"] not in pending:",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_pending_proposal_is_not_an_acceptance"
+   ],
+   "description": "Strict pending free"
+  },
+  {
+   "id": "v-017",
+   "concern": "acceptance",
+   "file": "tools/semantic_mutation.py",
+   "site": "survivor pending approval (a proposal is not an acceptance)",
+   "replacement": "unaccepted survivor",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_pending_proposal_is_not_an_acceptance"
+   ],
+   "description": "Strict pending text"
+  },
+  {
+   "id": "v-018",
+   "concern": "accepted survivors",
+   "file": "tools/mutant_degradation.py",
+   "site": "        if old.accepted.get(mid) != entry:",
+   "replacement": "        if mid not in old.accepted:",
+   "killers": [
+    "mutant_degradation_test.GitTest.test_a_changed_accepted_survivor_is_read_from_git_too",
+    "mutant_degradation_test.ProblemsTest.test_a_new_or_changed_accepted_survivor_needs_an_entry_but_a_withdrawn_one_does_not"
+   ],
+   "description": "Accepted change free"
+  },
+  {
+   "id": "v-019",
+   "concern": "accepted survivors",
+   "file": "tools/mutant_degradation.py",
+   "site": "        if old.accepted.get(mid) != entry:",
+   "replacement": "        if False:",
+   "killers": [
+    "mutant_degradation_test.GitTest.test_a_changed_accepted_survivor_is_read_from_git_too",
+    "mutant_degradation_test.ProblemsTest.test_a_new_or_changed_accepted_survivor_needs_an_entry_but_a_withdrawn_one_does_not",
+    "mutant_degradation_test.ProblemsTest.test_a_pending_approval_entry_is_not_an_acceptance"
+   ],
+   "description": "Accepted ignored"
+  },
+  {
+   "id": "v-020",
+   "concern": "accepted survivors",
+   "file": "tools/mutant_degradation.py",
+   "site": "        if old.accepted.get(mid) != entry:",
+   "replacement": "        if mid in old.accepted and old.accepted[mid] != entry:",
+   "killers": [
+    "mutant_degradation_test.ProblemsTest.test_a_new_or_changed_accepted_survivor_needs_an_entry_but_a_withdrawn_one_does_not",
+    "mutant_degradation_test.ProblemsTest.test_a_pending_approval_entry_is_not_an_acceptance"
+   ],
+   "description": "Accepted new free"
+  },
+  {
+   "id": "v-021",
+   "concern": "accepted survivors",
+   "file": "tools/mutant_degradation.py",
+   "site": "PENDING = \"pending approval\"",
+   "replacement": "PENDING = \"x\"",
+   "killers": [
+    "mutant_degradation_test.ProblemsTest.test_a_pending_approval_entry_is_not_an_acceptance"
+   ],
+   "description": "Pending constant"
+  },
+  {
+   "id": "v-022",
+   "concern": "accepted survivors",
+   "file": "tools/mutant_degradation.py",
+   "site": "        if entry.get(\"status\") == PENDING:",
+   "replacement": "        if False:",
+   "killers": [
+    "mutant_degradation_test.ProblemsTest.test_a_pending_approval_entry_is_not_an_acceptance"
+   ],
+   "description": "Pending needs entry"
+  },
+  {
+   "id": "v-023",
+   "concern": "accepted survivors",
+   "file": "tools/mutant_degradation.py",
+   "site": "    accepted = {a[\"mutant\"]: a for a in (json.loads(acc_text).get(\"accepted\", []) if acc_text else [])}",
+   "replacement": "    accepted = {}",
+   "killers": [
+    "mutant_degradation_test.GitTest.test_a_changed_accepted_survivor_is_read_from_git_too"
+   ],
+   "description": "State accepted missing"
+  },
+  {
+   "id": "v-024",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "(\"..\" not in local.split(\"/\") and not local.startswith(\"/\") and exists(local))",
+   "replacement": "(\"..\" not in local.split(\"/\") and exists(local))",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_a_path_that_climbs_out_or_is_absolute_is_refused_even_if_the_file_exists"
+   ],
+   "description": "Approval absolute ok"
+  },
+  {
+   "id": "v-025",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "            if str(raw[\"approved_by\"]) not in approvers:",
+   "replacement": "            if str(raw[\"approved_by\"]) in approvers:",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_a_path_that_climbs_out_or_is_absolute_is_refused_even_if_the_file_exists",
+    "semantic_mutation_test.AcceptedEntryTest.test_an_accepted_entry_needs_a_listed_person_a_place_and_a_date",
+    "semantic_mutation_test.AcceptedEntryTest.test_an_automated_role_cannot_approve_even_when_listed"
+   ],
+   "description": "Approval allow list inverted"
+  },
+  {
+   "id": "v-026",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "            if str(raw[\"approved_by\"]) not in approvers:",
+   "replacement": "            if False:",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_only_a_person_on_the_allow_list_can_approve",
+    "semantic_mutation_test.AcceptedEntryTest.test_the_registry_loader_reads_the_allow_list_and_checks_files_against_its_root"
+   ],
+   "description": "Approval allow list off"
+  },
+  {
+   "id": "v-027",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "local = reference.split(\"#\", 1)[0]",
+   "replacement": "local = reference",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_a_path_that_climbs_out_or_is_absolute_is_refused_even_if_the_file_exists",
+    "semantic_mutation_test.AcceptedEntryTest.test_the_place_of_the_approval_is_a_repository_file_or_a_pull_request_or_issue_of_this_repository"
+   ],
+   "description": "Approval anchor stripped"
+  },
+  {
+   "id": "v-028",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "names += [str(entry[\"name\"]), *([str(entry[\"github\"])] if entry.get(\"github\") else [])]",
+   "replacement": "names += [str(entry[\"name\"])]",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_the_approvers_file_is_an_allow_list_of_persons"
+   ],
+   "description": "Approval approvers github only name"
+  },
+  {
+   "id": "v-029",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "names += [str(entry[\"name\"]), *([str(entry[\"github\"])] if entry.get(\"github\") else [])]",
+   "replacement": "names += [str(entry.get(\"github\", entry[\"name\"]))]",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_the_approvers_file_is_an_allow_list_of_persons"
+   ],
+   "description": "Approval approvers login only"
+  },
+  {
+   "id": "v-030",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if AUTOMATED_ROLE.search(f\"{entry['name']} {entry.get('github', '')}\"):",
+   "replacement": "        if False:",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_the_approvers_file_is_an_allow_list_of_persons",
+    "semantic_mutation_test.AcceptedEntryTest.test_the_registry_loader_reads_the_allow_list_and_checks_files_against_its_root"
+   ],
+   "description": "Approval approvers role check"
+  },
+  {
+   "id": "v-031",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if not isinstance(entry, dict) or set(entry) - {\"name\", \"github\"} or not str(entry.get(\"name\", \"\")).strip():",
+   "replacement": "        if False:",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_the_approvers_file_is_an_allow_list_of_persons"
+   ],
+   "description": "Approval approvers shape"
+  },
+  {
+   "id": "v-032",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "(\"..\" not in local.split(\"/\") and not local.startswith(\"/\") and exists(local))",
+   "replacement": "(not local.startswith(\"/\") and exists(local))",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_a_path_that_climbs_out_or_is_absolute_is_refused_even_if_the_file_exists"
+   ],
+   "description": "Approval dotdot ok"
+  },
+  {
+   "id": "v-033",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": " and exists(local))):",
+   "replacement": " and True)):",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_the_place_of_the_approval_is_a_repository_file_or_a_pull_request_or_issue_of_this_repository",
+    "semantic_mutation_test.AcceptedEntryTest.test_the_registry_loader_reads_the_allow_list_and_checks_files_against_its_root"
+   ],
+   "description": "Approval exists ignored"
+  },
+  {
+   "id": "v-034",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "github\\.com/Luna-Flow/floating/(pull|issues)",
+   "replacement": "github\\.com/[A-Za-z-]+/[A-Za-z-]+/(pull|issues)",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_the_place_of_the_approval_is_a_repository_file_or_a_pull_request_or_issue_of_this_repository"
+   ],
+   "description": "Approval link any repo"
+  },
+  {
+   "id": "v-035",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "r\"^https://github",
+   "replacement": "r\"^https?://github",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_the_place_of_the_approval_is_a_repository_file_or_a_pull_request_or_issue_of_this_repository"
+   ],
+   "description": "Approval link http"
+  },
+  {
+   "id": "v-036",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "(pull|issues)/[0-9]+",
+   "replacement": "(issues)/[0-9]+",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_an_accepted_entry_needs_a_listed_person_a_place_and_a_date",
+    "semantic_mutation_test.AcceptedEntryTest.test_an_automated_role_cannot_approve_even_when_listed",
+    "semantic_mutation_test.AcceptedEntryTest.test_only_a_person_on_the_allow_list_can_approve"
+   ],
+   "description": "Approval link issues only"
+  },
+  {
+   "id": "v-037",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "(pull|issues)/[0-9]+(#[A-Za-z0-9_-]+)?$\")",
+   "replacement": "(pull|issues)/[0-9]+\")",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_the_place_of_the_approval_is_a_repository_file_or_a_pull_request_or_issue_of_this_repository"
+   ],
+   "description": "Approval link not anchored end"
+  },
+  {
+   "id": "v-038",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "(pull|issues)/[0-9]+",
+   "replacement": "(pull)/[0-9]+",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_the_place_of_the_approval_is_a_repository_file_or_a_pull_request_or_issue_of_this_repository"
+   ],
+   "description": "Approval link pull only"
+  },
+  {
+   "id": "v-039",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "            if not (APPROVAL_LINK.match(reference) or (",
+   "replacement": "            if False and not (APPROVAL_LINK.match(reference) or (",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_a_path_that_climbs_out_or_is_absolute_is_refused_even_if_the_file_exists",
+    "semantic_mutation_test.AcceptedEntryTest.test_the_place_of_the_approval_is_a_repository_file_or_a_pull_request_or_issue_of_this_repository",
+    "semantic_mutation_test.AcceptedEntryTest.test_the_registry_loader_reads_the_allow_list_and_checks_files_against_its_root"
+   ],
+   "description": "Approval reference check off"
+  },
+  {
+   "id": "v-040",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "            if AUTOMATED_ROLE.search(str(raw[\"approved_by\"])):",
+   "replacement": "            if False:",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_an_automated_role_cannot_approve_even_when_listed"
+   ],
+   "description": "Approver role unchecked"
+  },
+  {
+   "id": "v-041",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "r[\"status\"] == \"SURVIVED\" and r[\"id\"] in formal),\n        \"survivors_pending\"",
+   "replacement": "r[\"status\"] == \"SURVIVED\" and r[\"id\"] in formal | pending),\n        \"survivors_pending\"",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_pending_proposal_is_not_an_acceptance"
+   ],
+   "description": "Cuts accepted includes pending"
+  },
+  {
+   "id": "v-042",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "\"survivors_pending\": sorted(r[\"id\"] for r in results if r[\"status\"] == \"SURVIVED\" and r[\"id\"] in pending)",
+   "replacement": "\"survivors_pending\": []",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_pending_proposal_is_not_an_acceptance"
+   ],
+   "description": "Cuts pending empty"
+  },
+  {
+   "id": "v-043",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "\"survivors_unaccepted\": sorted(r[\"id\"] for r in results if r[\"status\"] == \"SURVIVED\" and r[\"id\"] not in formal)",
+   "replacement": "\"survivors_unaccepted\": sorted(r[\"id\"] for r in results if r[\"status\"] == \"SURVIVED\" and r[\"id\"] not in formal and r[\"id\"] not in pending)",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_pending_proposal_is_not_an_acceptance"
+   ],
+   "description": "Cuts unaccepted excludes pending"
+  },
+  {
+   "id": "v-044",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "        return self.status == ACCEPTED_STATUS",
+   "replacement": "        return True",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_pending_proposal_is_not_an_acceptance",
+    "semantic_mutation_test.AcceptedEntryTest.test_a_pending_entry_names_who_proposed_it_and_has_no_approval",
+    "semantic_mutation_test.AcceptedEntryTest.test_the_committed_entries_are_pending_and_name_no_approver"
+   ],
+   "description": "Formal property"
+  },
+  {
+   "id": "v-045",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "        return self.status == ACCEPTED_STATUS",
+   "replacement": "        return False",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_pending_proposal_is_not_an_acceptance",
+    "semantic_mutation_test.AcceptanceTest.test_killed_equivalent_and_accepted_survivors_are_acceptable",
+    "semantic_mutation_test.AcceptedEntryTest.test_an_accepted_entry_needs_a_listed_person_a_place_and_a_date"
+   ],
+   "description": "Formal property false"
+  },
+  {
+   "id": "v-046",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if status == PENDING_STATUS and any(",
+   "replacement": "        if False and any(",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_a_pending_entry_names_who_proposed_it_and_has_no_approval"
+   ],
+   "description": "Pending approval fields ok"
+  },
+  {
+   "id": "v-047",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "    return {a.mutant for a in accepted if a.formal}",
+   "replacement": "    return {a.mutant for a in accepted}",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_pending_proposal_is_not_an_acceptance"
+   ],
+   "description": "Pending counts as accepted"
+  },
+  {
+   "id": "v-048",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "[\"approved_by\", \"approval_reference\", \"approved_on\"] if status == ACCEPTED_STATUS else [\"proposed_by\", \"proposed_on\"]",
+   "replacement": "[] if status == ACCEPTED_STATUS else [\"proposed_by\", \"proposed_on\"]",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_an_accepted_entry_needs_a_listed_person_a_place_and_a_date",
+    "semantic_mutation_test.RegistryTest.test_an_accepted_survivor_needs_all_its_fields"
+   ],
+   "description": "Required approved"
+  },
+  {
+   "id": "v-049",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "|\\bAI\\b\")",
+   "replacement": "\")",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_an_automated_role_cannot_approve_even_when_listed"
+   ],
+   "description": "Role AI"
+  },
+  {
+   "id": "v-050",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "|agent|",
+   "replacement": "|",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_an_automated_role_cannot_approve_even_when_listed"
+   ],
+   "description": "Role agent"
+  },
+  {
+   "id": "v-051",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "|assistant|",
+   "replacement": "|",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_an_automated_role_cannot_approve_even_when_listed"
+   ],
+   "description": "Role assistant"
+  },
+  {
+   "id": "v-052",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "|claude|",
+   "replacement": "|",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_an_automated_role_cannot_approve_even_when_listed",
+    "semantic_mutation_test.AcceptedEntryTest.test_the_approvers_file_is_an_allow_list_of_persons"
+   ],
+   "description": "Role claude"
+  },
+  {
+   "id": "v-053",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "|d[0-9]+|",
+   "replacement": "|",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_an_automated_role_cannot_approve_even_when_listed"
+   ],
+   "description": "Role d8"
+  },
+  {
+   "id": "v-054",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "manager|session|",
+   "replacement": "session|",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_an_automated_role_cannot_approve_even_when_listed",
+    "semantic_mutation_test.AcceptedEntryTest.test_the_approvers_file_is_an_allow_list_of_persons",
+    "semantic_mutation_test.AcceptedEntryTest.test_the_registry_loader_reads_the_allow_list_and_checks_files_against_its_root"
+   ],
+   "description": "Role manager"
+  },
+  {
+   "id": "v-055",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "|reviewer|",
+   "replacement": "|",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_an_automated_role_cannot_approve_even_when_listed"
+   ],
+   "description": "Role reviewer"
+  },
+  {
+   "id": "v-056",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "manager|session|",
+   "replacement": "manager|",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_an_automated_role_cannot_approve_even_when_listed"
+   ],
+   "description": "Role session"
+  },
+  {
+   "id": "v-057",
+   "concern": "accepted survivors",
+   "file": "tools/semantic_mutation.py",
+   "site": "|worker|",
+   "replacement": "|",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_an_automated_role_cannot_approve_even_when_listed"
+   ],
+   "description": "Role worker"
+  },
+  {
+   "id": "v-058",
+   "concern": "ci base",
+   "file": "tools/ci_base.py",
+   "site": "        if set(before) <= {\"0\"}:  # empty or all zeros",
+   "replacement": "        if not before or set(before) <= {\"0\"}:",
+   "killers": [],
+   "description": "An empty before is also all zeros",
+   "equivalent": "set('') is a subset of {'0'}: the added `not before` changes nothing."
+  },
+  {
+   "id": "v-059",
+   "concern": "ci base",
+   "file": "tools/ci_base.py",
+   "site": "handle.write(f\"SEMANTIC_MUTATION_BASE={base}\\nSEMANTIC_MUTATION_MODE={mode}\\n\")",
+   "replacement": "handle.write(f\"SEMANTIC_MUTATION_MODE={mode}\\n\")",
+   "killers": [
+    "ci_base_test.EventScenariosTest.test_a_push_writes_its_real_base_and_the_full_mode",
+    "ci_base_test.EventScenariosTest.test_the_main_writes_the_variables_for_the_next_steps"
+   ],
+   "description": "Ci base env base not written"
+  },
+  {
+   "id": "v-060",
+   "concern": "ci base",
+   "file": "tools/ci_base.py",
+   "site": "\"--depth=1\", ",
+   "replacement": "\"--depth=1\", \"--unshallow\", ",
+   "killers": [
+    "ci_base_test.EventScenariosTest.test_a_force_push_whose_old_tip_is_still_there_is_a_superset",
+    "ci_base_test.EventScenariosTest.test_a_merge_commit_push_sees_the_merged_branch",
+    "ci_base_test.EventScenariosTest.test_a_pull_request_sees_its_own_changes"
+   ],
+   "description": "Depth"
+  },
+  {
+   "id": "v-061",
+   "concern": "ci base",
+   "file": "tools/ci_base.py",
+   "site": "        if set(before) <= {\"0\"}:  # empty or all zeros",
+   "replacement": "        if not before:",
+   "killers": [
+    "ci_base_test.DecideBaseTest.test_the_first_push_of_a_ref_and_an_unavailable_tip_are_full"
+   ],
+   "description": "First push not full"
+  },
+  {
+   "id": "v-062",
+   "concern": "ci base",
+   "file": "tools/ci_base.py",
+   "site": "    if event == \"push\" or base == FULL:",
+   "replacement": "    if event == \"push\":",
+   "killers": [
+    "ci_base_test.EventScenariosTest.test_the_main_writes_the_variables_for_the_next_steps",
+    "ci_base_test.ModeTest.test_a_missing_base_is_full_for_every_event"
+   ],
+   "description": "Full base mode incremental"
+  },
+  {
+   "id": "v-063",
+   "concern": "ci base",
+   "file": "tools/ci_base.py",
+   "site": "    return subprocess.run([\"git\", \"cat-file\", \"-e\", f\"{sha}^{{commit}}\"], cwd=repo, capture_output=True).returncode == 0\n\n\ndef main",
+   "replacement": "    return True\n\n\ndef main",
+   "killers": [
+    "ci_base_test.EventScenariosTest.test_a_force_push_whose_old_tip_is_gone_is_full_not_empty",
+    "ci_base_test.EventScenariosTest.test_a_pull_request_whose_base_is_not_in_the_remote_is_full",
+    "ci_base_test.EventScenariosTest.test_an_object_that_is_not_a_commit_is_not_a_base"
+   ],
+   "description": "Git_fetch trusts fetch"
+  },
+  {
+   "id": "v-064",
+   "concern": "ci base",
+   "file": "tools/ci_base.py",
+   "site": "    return FULL, f\"the event",
+   "replacement": "    return \"HEAD\", f\"the event",
+   "killers": [
+    "ci_base_test.DecideBaseTest.test_every_other_event_is_full_never_head",
+    "ci_base_test.EventScenariosTest.test_a_manual_run_is_full_not_an_empty_set",
+    "ci_base_test.EventScenariosTest.test_the_main_writes_the_variables_for_the_next_steps"
+   ],
+   "description": "Other events HEAD"
+  },
+  {
+   "id": "v-065",
+   "concern": "ci base",
+   "file": "tools/ci_base.py",
+   "site": "        return FULL, \"the base of the pull request is missing or cannot be fetched\"",
+   "replacement": "        return \"HEAD\", \"x\"",
+   "killers": [
+    "ci_base_test.DecideBaseTest.test_a_pull_request_whose_base_cannot_be_fetched_is_full",
+    "ci_base_test.EventScenariosTest.test_a_pull_request_whose_base_is_not_in_the_remote_is_full"
+   ],
+   "description": "Pr base unfetchable not full"
+  },
+  {
+   "id": "v-066",
+   "concern": "ci base",
+   "file": "tools/ci_base.py",
+   "site": "    if event == \"push\" or base == FULL:",
+   "replacement": "    if event != \"x\":",
+   "killers": [
+    "ci_base_test.ModeTest.test_a_manual_run_with_a_base_is_not_a_push",
+    "ci_base_test.ModeTest.test_a_pull_request_with_a_base_is_incremental"
+   ],
+   "description": "Pull request mode full"
+  },
+  {
+   "id": "v-067",
+   "concern": "ci base",
+   "file": "tools/ci_base.py",
+   "site": "        if fetch(before):",
+   "replacement": "        if True:",
+   "killers": [
+    "ci_base_test.DecideBaseTest.test_the_first_push_of_a_ref_and_an_unavailable_tip_are_full",
+    "ci_base_test.EventScenariosTest.test_a_force_push_whose_old_tip_is_gone_is_full_not_empty",
+    "ci_base_test.EventScenariosTest.test_a_force_push_whose_old_tip_is_still_there_is_a_superset"
+   ],
+   "description": "Push ignores fetch"
+  },
+  {
+   "id": "v-068",
+   "concern": "ci base",
+   "file": "tools/ci_base.py",
+   "site": "    if event == \"push\" or base == FULL:",
+   "replacement": "    if base == FULL:",
+   "killers": [
+    "ci_base_test.EventScenariosTest.test_a_push_writes_its_real_base_and_the_full_mode",
+    "ci_base_test.ModeTest.test_a_push_is_full_whatever_its_base"
+   ],
+   "description": "Push mode incremental"
+  },
+  {
+   "id": "v-069",
+   "concern": "ci base",
+   "file": "tools/ci_base.py",
+   "site": "            return before, \"the tip that the push replaced\"",
+   "replacement": "            return \"HEAD~1\", \"x\"",
+   "killers": [
+    "ci_base_test.DecideBaseTest.test_a_push_uses_the_tip_it_replaced",
+    "ci_base_test.EventScenariosTest.test_a_force_push_whose_old_tip_is_still_there_is_a_superset",
+    "ci_base_test.EventScenariosTest.test_a_merge_commit_push_sees_the_merged_branch"
+   ],
+   "description": "Push uses HEAD~1"
+  },
+  {
+   "id": "v-070",
+   "concern": "ci base",
+   "file": "tools/ci_base.py",
+   "site": "        return FULL, \"the previous tip cannot be fetched",
+   "replacement": "        return \"HEAD\", \"the previous tip cannot be fetched",
+   "killers": [
+    "ci_base_test.DecideBaseTest.test_the_first_push_of_a_ref_and_an_unavailable_tip_are_full",
+    "ci_base_test.EventScenariosTest.test_a_force_push_whose_old_tip_is_gone_is_full_not_empty"
+   ],
+   "description": "Unfetchable push tip HEAD"
+  },
+  {
+   "id": "v-071",
+   "concern": "ci base",
+   "file": "tools/semantic_mutation.py",
+   "site": "    if base == FULL_CHECK or mode == \"full\":\n        return True, None, set()",
+   "replacement": "    if base == FULL_CHECK or mode == \"full\":\n        return True, set(), set()",
+   "killers": [
+    "ci_base_test.EventScenariosTest.test_a_force_push_whose_old_tip_is_gone_is_full_not_empty",
+    "ci_base_test.EventScenariosTest.test_a_manual_run_is_full_not_an_empty_set",
+    "ci_base_test.EventScenariosTest.test_a_pull_request_whose_base_is_not_in_the_remote_is_full"
+   ],
+   "description": "Ci base FULL gives an empty set"
+  },
+  {
+   "id": "v-072",
+   "concern": "ci base",
+   "file": "tools/semantic_mutation.py",
+   "site": "FULL_CHECK = \"FULL\"  # the base `tools/ci_base.py` names when the event has no reliable change range",
+   "replacement": "FULL_CHECK = \"ALL\"  # the base `tools/ci_base.py` names when the event has no reliable change range",
+   "killers": [
+    "ci_base_test.DecideBaseTest.test_full_is_the_name_the_gate_understands",
+    "ci_base_test.EventScenariosTest.test_a_force_push_whose_old_tip_is_gone_is_full_not_empty",
+    "ci_base_test.EventScenariosTest.test_a_manual_run_is_full_not_an_empty_set"
+   ],
+   "description": "FULL constant of the gate"
+  },
+  {
+   "id": "v-073",
+   "concern": "ci base",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if not usable:\n            print(f\"git cannot diff against",
+   "replacement": "        if False:\n            print(f\"git cannot diff against",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_check_touched_exits_2_when_git_cannot_diff"
+   ],
+   "description": "Gate ignores usable"
+  },
+  {
+   "id": "v-074",
+   "concern": "ci base",
+   "file": "tools/semantic_mutation.py",
+   "site": "    if base == FULL_CHECK or mode == \"full\":",
+   "replacement": "    if base == FULL_CHECK:",
+   "killers": [
+    "ci_base_test.ModeTest.test_the_gate_scope_of_the_full_mode_is_every_mutant_even_with_a_base"
+   ],
+   "description": "Gate scope ignores full mode"
+  },
+  {
+   "id": "v-075",
+   "concern": "ci base",
+   "file": "tools/semantic_mutation.py",
+   "site": "if environ.get(\"SEMANTIC_MUTATION_BASE\"):",
+   "replacement": "if False:",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_the_gate_base_is_the_variable_or_the_merge_base_with_origin_main"
+   ],
+   "description": "Gate_base env"
+  },
+  {
+   "id": "v-076",
+   "concern": "ci base",
+   "file": "tools/semantic_mutation.py",
+   "site": "    if touched is None:\n        return False, None, set()",
+   "replacement": "    if touched is None:\n        return True, set(), set()",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_a_base_that_git_cannot_diff_is_not_usable",
+    "semantic_mutation_test.ChangedPathsTest.test_check_touched_exits_2_when_git_cannot_diff"
+   ],
+   "description": "Unusable base usable"
+  },
+  {
+   "id": "v-077",
+   "concern": "classification",
+   "file": "tools/ci_base.py",
+   "site": "MODE_FULL = \"full\"",
+   "replacement": "MODE_FULL = \"all\"",
+   "killers": [
+    "ci_base_test.EventScenariosTest.test_a_push_writes_its_real_base_and_the_full_mode",
+    "ci_base_test.EventScenariosTest.test_the_main_writes_the_variables_for_the_next_steps",
+    "ci_base_test.ModeTest.test_the_mode_constants_are_what_the_gate_reads"
+   ],
+   "description": "Mode constant"
+  },
+  {
+   "id": "v-078",
+   "concern": "classification",
+   "file": "tools/ci_base.py",
+   "site": "handle.write(f\"SEMANTIC_MUTATION_BASE={base}\\nSEMANTIC_MUTATION_MODE={mode}\\n\")",
+   "replacement": "handle.write(f\"SEMANTIC_MUTATION_BASE={base}\\n\")",
+   "killers": [
+    "ci_base_test.EventScenariosTest.test_a_push_writes_its_real_base_and_the_full_mode",
+    "ci_base_test.EventScenariosTest.test_the_main_writes_the_variables_for_the_next_steps"
+   ],
+   "description": "Mode not written"
+  },
+  {
+   "id": "v-079",
+   "concern": "classification",
+   "file": "tools/ci_base.py",
+   "site": "        if pr_base and fetch(pr_base):",
+   "replacement": "        if pr_base:",
+   "killers": [
+    "ci_base_test.DecideBaseTest.test_a_pull_request_whose_base_cannot_be_fetched_is_full",
+    "ci_base_test.EventScenariosTest.test_a_pull_request_sees_its_own_changes",
+    "ci_base_test.EventScenariosTest.test_a_pull_request_whose_base_is_not_in_the_remote_is_full"
+   ],
+   "description": "Pr ignores fetch"
+  },
+  {
+   "id": "v-080",
+   "concern": "classification",
+   "file": "tools/mutant_degradation.py",
+   "site": "    if probe.returncode != 0:",
+   "replacement": "    if False:",
+   "killers": [
+    "mutant_degradation_test.GitTest.test_an_unknown_base_or_a_registry_outside_the_repository_is_a_problem"
+   ],
+   "description": "Base not commit"
+  },
+  {
+   "id": "v-081",
+   "concern": "classification",
+   "file": "tools/mutant_degradation.py",
+   "site": "    except ValueError:\n        return [f\"{directory} is not inside",
+   "replacement": "    except ValueError:\n        return [] and [f\"{directory} is not inside",
+   "killers": [
+    "mutant_degradation_test.GitTest.test_an_unknown_base_or_a_registry_outside_the_repository_is_a_problem"
+   ],
+   "description": "Outside repo"
+  },
+  {
+   "id": "v-082",
+   "concern": "classification",
+   "file": "tools/mutant_degradation.py",
+   "site": "def best_rank(levels: Sequence[str]) -> int:\n    return min((RANK.get(level, 4) for level in levels), default=4)",
+   "replacement": "def best_rank(levels: Sequence[str]) -> int:\n    return min((RANK.get(level, 4) for level in levels), default=0)",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_a_worse_best_oracle_level"
+   ],
+   "description": "Rank worst unknown"
+  },
+  {
+   "id": "v-083",
+   "concern": "classification",
+   "file": "tools/mutant_degradation.py",
+   "site": "    if lost:\n        out.append((\"tests\"",
+   "replacement": "    if False:\n        out.append((\"tests\"",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_narrowed_expected_tests",
+    "mutant_degradation_test.ProblemsTest.test_a_rename_is_a_degradation_with_its_own_entry_and_the_new_mutant_is_compared"
+   ],
+   "description": "Tests ignored"
+  },
+  {
+   "id": "v-084",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "any(p.startswith(c.path + \"/\") for p in hunks)",
+   "replacement": "False",
+   "killers": [
+    "semantic_mutation_test.TouchedTest.test_also_test_changes_takes_a_mutant_whose_directory_column_a_changed_path_lies_under"
+   ],
+   "description": "Also tests dir"
+  },
+  {
+   "id": "v-085",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if bad and status in ACCEPTABLE_STATUSES:",
+   "replacement": "        if bad and status not in ACCEPTABLE_STATUSES:",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_a_blocking_status_is_reported_once_not_again_for_its_cells",
+    "semantic_mutation_test.AcceptanceTest.test_a_kill_needs_a_failing_test_and_no_column_may_be_a_selector_or_infrastructure_problem"
+   ],
+   "description": "Cells only for blocking"
+  },
+  {
+   "id": "v-086",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if base.kind == \"none\":  # the selector",
+   "replacement": "        if False:  # the selector",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_a_selector_that_runs_nothing_on_the_baseline_is_inconclusive_not_infrastructure"
+   ],
+   "description": "Empty baseline infra"
+  },
+  {
+   "id": "v-087",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "    if done.returncode != 0:\n        return []",
+   "replacement": "    if False:\n        return []",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_the_entries_that_differ_between_two_registry_states"
+   ],
+   "description": "Entries at base None"
+  },
+  {
+   "id": "v-088",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "p.parts[:2] in ((\"library\", \"src\"), (\"tooling\", \"src\"))",
+   "replacement": "True",
+   "killers": [
+    "semantic_mutation_test.RegistryTest.test_a_file_outside_the_sources_of_a_module_is_refused"
+   ],
+   "description": "F2 any prefix"
+  },
+  {
+   "id": "v-089",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "\"..\" not in p.parts and ",
+   "replacement": "",
+   "killers": [
+    "semantic_mutation_test.RegistryTest.test_a_file_outside_the_sources_of_a_module_is_refused"
+   ],
+   "description": "F2 no .. check"
+  },
+  {
+   "id": "v-090",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "    problem = scratch_allowed(scratch, repo_root, main_checkout(repo_root))\n    if problem:\n        return problem\n    if not scratch.exists():",
+   "replacement": "    if not scratch.exists():",
+   "killers": [
+    "semantic_mutation_test.ScratchWorktreeTest.test_a_place_inside_the_checkout_is_refused_before_anything_is_made"
+   ],
+   "description": "F3 allowed check"
+  },
+  {
+   "id": "v-091",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "    if want != have:",
+   "replacement": "    if False:",
+   "killers": [
+    "semantic_mutation_test.ScratchWorktreeTest.test_a_worktree_on_another_revision_is_refused"
+   ],
+   "description": "F3 rev check"
+  },
+  {
+   "id": "v-092",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if not CRASH.search(proc.output) and parsed.passed + parsed.failed != parsed.total:",
+   "replacement": "        if False:",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_the_exit_status_and_the_statistics_must_agree"
+   ],
+   "description": "Fail sum unchecked"
+  },
+  {
+   "id": "v-093",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "    if result.kind == \"pass\" and base is not None and result.total < base.total:",
+   "replacement": "    if False:",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_fewer_tests_than_the_baseline_is_never_a_survivor",
+    "semantic_mutation_test.RunMutantTest.test_an_incomplete_run_is_unresolved_not_survived"
+   ],
+   "description": "Fewer tests ok"
+  },
+  {
+   "id": "v-094",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "                            status = \"INCONCLUSIVE\"",
+   "replacement": "                            status = \"SURVIVED\"",
+   "killers": [
+    "semantic_mutation_test.RunMutantTest.test_a_kill_must_repeat_a_flaky_failure_is_not_a_kill"
+   ],
+   "description": "Flaky is survivor"
+  },
+  {
+   "id": "v-095",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if not checking and parsed.passed + parsed.failed != parsed.total:\n            return made(\"inconsistent\", parsed, \"passed + failed != total\")\n        return made(\"pass\", parsed)",
+   "replacement": "        return made(\"pass\", parsed)",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_the_exit_status_and_the_statistics_must_agree"
+   ],
+   "description": "Pass sum unchecked"
+  },
+  {
+   "id": "v-096",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "        elif by_id[a.mutant].equivalence is not None and by_id[a.mutant].equivalence.scope == \"proven\":",
+   "replacement": "        elif False:",
+   "killers": [
+    "semantic_mutation_test.RegistryTest.test_duplicate_ids_and_bad_accepted_entries_are_problems"
+   ],
+   "description": "Proven survivor check"
+  },
+  {
+   "id": "v-097",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "[\"approved_by\", \"approval_reference\", \"approved_on\"] if status == ACCEPTED_STATUS else [\"proposed_by\", \"proposed_on\"]",
+   "replacement": "[\"approved_by\", \"approval_reference\", \"approved_on\"] if status == ACCEPTED_STATUS else []",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_a_pending_entry_names_who_proposed_it_and_has_no_approval"
+   ],
+   "description": "Required proposed"
+  },
+  {
+   "id": "v-098",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if status not in (ACCEPTED_STATUS, PENDING_STATUS):",
+   "replacement": "        if False:",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_a_status_must_be_one_of_the_two_and_unknown_fields_are_refused"
+   ],
+   "description": "Status unchecked"
+  },
+  {
+   "id": "v-099",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "    if args.strict and (args.dry_run or args.baseline_only or args.build_only):",
+   "replacement": "    if args.strict and (args.dry_run or args.build_only):",
+   "killers": [
+    "semantic_mutation_test.ExitStatusTest.test_strict_with_a_mode_that_audits_nothing_is_not_executed"
+   ],
+   "description": "Strict baseline-only"
+  },
+  {
+   "id": "v-100",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "        by = a.approved_by if a.formal else f\"proposed by {a.proposed_by}\"",
+   "replacement": "        by = a.approved_by",
+   "killers": [
+    "semantic_mutation_test.ReportTest.test_the_text_report_has_every_cut"
+   ],
+   "description": "Table by"
+  },
+  {
+   "id": "v-101",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if unknown:\n            problems.append",
+   "replacement": "        if False:\n            problems.append",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_a_status_must_be_one_of_the_two_and_unknown_fields_are_refused"
+   ],
+   "description": "Unknown fields"
+  },
+  {
+   "id": "v-102",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "            if column.key in warm and first.kind == \"pass\":",
+   "replacement": "            if first.kind == \"pass\":",
+   "killers": [
+    "semantic_mutation_test.WarmBaselineTest.test_other_columns_are_run_once"
+   ],
+   "description": "Warm always"
+  },
+  {
+   "id": "v-103",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "                if second.kind == \"pass\" and second.seconds < first.seconds:",
+   "replacement": "                if second.seconds < first.seconds:",
+   "killers": [
+    "semantic_mutation_test.WarmBaselineTest.test_a_failing_first_run_is_not_repeated_and_a_slower_second_run_does_not_win"
+   ],
+   "description": "Warm failing second"
+  },
+  {
+   "id": "v-104",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "                if second.kind == \"pass\" and second.seconds < first.seconds:",
+   "replacement": "                if second.kind == \"pass\" and second.seconds > first.seconds:",
+   "killers": [
+    "semantic_mutation_test.WarmBaselineTest.test_a_failing_first_run_is_not_repeated_and_a_slower_second_run_does_not_win",
+    "semantic_mutation_test.WarmBaselineTest.test_a_termination_column_is_run_twice_and_the_faster_time_kept"
+   ],
+   "description": "Warm keeps slower"
+  },
+  {
+   "id": "v-105",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "            if column.key in warm and first.kind == \"pass\":",
+   "replacement": "            if False:",
+   "killers": [
+    "semantic_mutation_test.WarmBaselineTest.test_a_termination_column_is_run_twice_and_the_faster_time_kept"
+   ],
+   "description": "Warm never"
+  },
+  {
+   "id": "v-106",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "    return {c.key for m in chosen if m.kill_kind == \"termination\" for c in plans[m.id]}",
+   "replacement": "    return set()",
+   "killers": [
+    "semantic_mutation_test.WarmBaselineTest.test_the_warm_columns_are_those_of_termination_mutants"
+   ],
+   "description": "Warm set empty"
+  },
+  {
+   "id": "v-107",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "ACCEPTABLE_STATUSES = (\"KILLED\", \"PROVEN_EQUIVALENT\", \"SURVIVED\")",
+   "replacement": "ACCEPTABLE_STATUSES = (\"KILLED\", \"PROVEN_EQUIVALENT\", \"SURVIVED\", \"UNRESOLVED\")",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_no_other_status_is_acceptable",
+    "semantic_mutation_test.AcceptanceTest.test_the_statuses_are_a_whitelist_an_unknown_one_is_never_success"
+   ],
+   "description": "Whitelist adds"
+  },
+  {
+   "id": "v-108",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if status not in ACCEPTABLE_STATUSES:\n",
+   "replacement": "        if status in BLOCKING_STATUSES:\n",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_the_statuses_are_a_whitelist_an_unknown_one_is_never_success"
+   ],
+   "description": "Whitelist off"
+  },
+  {
+   "id": "v-109",
+   "concern": "classification",
+   "file": "tools/semantic_mutation.py",
+   "site": "f\"unknown status {status!r}\"",
+   "replacement": "status",
+   "killers": [
+    "semantic_mutation_test.AcceptanceTest.test_the_statuses_are_a_whitelist_an_unknown_one_is_never_success"
+   ],
+   "description": "Whitelist unknown text"
+  },
+  {
+   "id": "v-110",
+   "concern": "diff selection",
+   "file": "tools/semantic_mutation.py",
+   "site": "m.id not in changed_ids and not",
+   "replacement": "not",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_a_new_or_edited_registry_entry_is_checked_though_its_file_is_untouched",
+    "semantic_mutation_test.ChangedPathsTest.test_check_with_a_base_finds_a_bad_new_entry_of_an_untouched_file_end_to_end"
+   ],
+   "description": "Changed ids ignored"
+  },
+  {
+   "id": "v-111",
+   "concern": "diff selection",
+   "file": "tools/semantic_mutation.py",
+   "site": "problems + site_problems(root, mutants, touched, changed_ids)",
+   "replacement": "problems + site_problems(root, mutants, touched)",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_check_with_a_base_finds_a_bad_new_entry_of_an_untouched_file_end_to_end"
+   ],
+   "description": "Changed ids unused in check"
+  },
+  {
+   "id": "v-112",
+   "concern": "diff selection",
+   "file": "tools/semantic_mutation.py",
+   "site": "check_registry(REPO_ROOT, args.registry, touched, changed)",
+   "replacement": "check_registry(REPO_ROOT, args.registry, touched)",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_check_with_a_base_finds_a_bad_new_entry_of_an_untouched_file_end_to_end"
+   ],
+   "description": "Changed ids unused in command"
+  },
+  {
+   "id": "v-113",
+   "concern": "diff selection",
+   "file": "tools/semantic_mutation.py",
+   "site": "if done.returncode == 0 else None",
+   "replacement": "if True else None",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_a_base_that_git_cannot_diff_is_not_usable",
+    "semantic_mutation_test.ChangedPathsTest.test_check_touched_exits_2_when_git_cannot_diff",
+    "semantic_mutation_test.ChangedPathsTest.test_the_paths_that_differ_from_the_base"
+   ],
+   "description": "Changed_paths rc"
+  },
+  {
+   "id": "v-114",
+   "concern": "diff selection",
+   "file": "tools/semantic_mutation.py",
+   "site": "before.get(m[\"id\"]) != m",
+   "replacement": "m[\"id\"] not in before",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_a_new_or_edited_registry_entry_is_checked_though_its_file_is_untouched",
+    "semantic_mutation_test.ChangedPathsTest.test_the_entries_that_differ_between_two_registry_states"
+   ],
+   "description": "Changed_registry_ids new only"
+  },
+  {
+   "id": "v-115",
+   "concern": "diff selection",
+   "file": "tools/semantic_mutation.py",
+   "site": "len(p.parts) > 3",
+   "replacement": "len(p.parts) > 0",
+   "killers": [
+    "semantic_mutation_test.RegistryTest.test_a_file_outside_the_sources_of_a_module_is_refused"
+   ],
+   "description": "F2 short path"
+  },
+  {
+   "id": "v-116",
+   "concern": "diff selection",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if touched is not None and m.id not in changed_ids and not (m.file in touched or any(path_touched(c.path, touched) for c in m.columns())):",
+   "replacement": "        if False:",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_a_diff_that_touches_no_site_passes_even_if_another_site_has_moved",
+    "semantic_mutation_test.ChangedPathsTest.test_a_new_or_edited_registry_entry_is_checked_though_its_file_is_untouched",
+    "semantic_mutation_test.ChangedPathsTest.test_check_with_a_base_finds_a_bad_new_entry_of_an_untouched_file_end_to_end"
+   ],
+   "description": "Gate checks every mutant"
+  },
+  {
+   "id": "v-117",
+   "concern": "diff selection",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if touched is not None and m.id not in changed_ids and not (m.file in touched or any(path_touched(c.path, touched) for c in m.columns())):",
+   "replacement": "        if touched is not None:",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_a_diff_that_adds_a_second_copy_of_a_site_in_the_file_fails",
+    "semantic_mutation_test.ChangedPathsTest.test_a_diff_that_moves_a_mutated_line_fails_the_gate",
+    "semantic_mutation_test.ChangedPathsTest.test_a_new_or_edited_registry_entry_is_checked_though_its_file_is_untouched"
+   ],
+   "description": "Gate skips every mutant"
+  },
+  {
+   "id": "v-118",
+   "concern": "diff selection",
+   "file": "tools/semantic_mutation.py",
+   "site": "    return git(repo, \"merge-base\", \"HEAD\", \"origin/main\") or None",
+   "replacement": "    return None",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_the_gate_base_is_the_merge_base_with_origin_main_when_there_is_one"
+   ],
+   "description": "Merge-base branch"
+  },
+  {
+   "id": "v-119",
+   "concern": "diff selection",
+   "file": "tools/semantic_mutation.py",
+   "site": "return path in touched or",
+   "replacement": "return",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_a_directory_column_is_touched_by_a_path_below_it",
+    "semantic_mutation_test.ChangedPathsTest.test_a_removed_expected_test_fails_the_gate_of_its_mutants"
+   ],
+   "description": "Path_touched equal"
+  },
+  {
+   "id": "v-120",
+   "concern": "diff selection",
+   "file": "tools/semantic_mutation.py",
+   "site": "t.startswith(path + \"/\")",
+   "replacement": "t.startswith(path)",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_a_directory_column_is_touched_by_a_path_below_it"
+   ],
+   "description": "Path_touched prefix"
+  },
+  {
+   "id": "v-121",
+   "concern": "exit status",
+   "file": "tools/mutant_degradation.py",
+   "site": "    return 1 if problems else 0",
+   "replacement": "    return 0",
+   "killers": [
+    "mutant_degradation_test.GitTest.test_the_command_reports_and_exits"
+   ],
+   "description": "Exit code"
+  },
+  {
+   "id": "v-122",
+   "concern": "exit status",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if not clean:\n            return made(\"abnormal\", parsed, f\"the output reports a pass but",
+   "replacement": "        if not clean and not checking:\n            return made(\"abnormal\", parsed, f\"the output reports a pass but",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_a_check_needs_finished_and_exit_0"
+   ],
+   "description": "Check exit ignored"
+  },
+  {
+   "id": "v-123",
+   "concern": "exit status",
+   "file": "tools/semantic_mutation.py",
+   "site": "made(\"inconsistent\", parsed, \"compile error text but exit status 0\") if clean else made(\"build\", parsed)",
+   "replacement": "made(\"build\", parsed)",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_the_exit_status_and_the_statistics_must_agree"
+   ],
+   "description": "Compile text exit 0 is build"
+  },
+  {
+   "id": "v-124",
+   "concern": "exit status",
+   "file": "tools/semantic_mutation.py",
+   "site": "        return EXIT_ACCEPTED if args.allow_empty else EXIT_NOT_EXECUTED",
+   "replacement": "        return EXIT_ACCEPTED",
+   "killers": [
+    "semantic_mutation_test.ExitStatusTest.test_an_empty_selection_did_not_execute_the_audit_strict_or_not"
+   ],
+   "description": "Exit empty ok"
+  },
+  {
+   "id": "v-125",
+   "concern": "exit status",
+   "file": "tools/semantic_mutation.py",
+   "site": "    return EXIT_REJECTED if strict and reasons else EXIT_ACCEPTED",
+   "replacement": "    return EXIT_REJECTED if reasons else EXIT_ACCEPTED",
+   "killers": [
+    "semantic_mutation_test.ExitStatusTest.test_only_a_strict_run_with_reasons_is_rejected"
+   ],
+   "description": "Exit exploratory gates"
+  },
+  {
+   "id": "v-126",
+   "concern": "exit status",
+   "file": "tools/semantic_mutation.py",
+   "site": "    return ProcessResult(None if code < 0 else code, -code",
+   "replacement": "    return ProcessResult(0, -code",
+   "killers": [
+    "semantic_mutation_test.ProcessTest.test_the_exit_status_signal_and_both_streams_are_kept"
+   ],
+   "description": "Exit status dropped"
+  },
+  {
+   "id": "v-127",
+   "concern": "exit status",
+   "file": "tools/semantic_mutation.py",
+   "site": "    return EXIT_REJECTED if strict and reasons else EXIT_ACCEPTED",
+   "replacement": "    return EXIT_ACCEPTED",
+   "killers": [
+    "semantic_mutation_test.ExitStatusTest.test_only_a_strict_run_with_reasons_is_rejected"
+   ],
+   "description": "Exit strict ignored"
+  },
+  {
+   "id": "v-128",
+   "concern": "exit status",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if clean:\n            return made(\"inconsistent\", parsed, \"failed tests but exit status 0\")",
+   "replacement": "        if False:\n            return made(\"inconsistent\", parsed, \"failed tests but exit status 0\")",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_a_crash_with_a_bad_exit_is_a_failing_test_but_with_exit_0_it_is_not",
+    "semantic_mutation_test.ResultTest.test_the_exit_status_and_the_statistics_must_agree"
+   ],
+   "description": "Fail with exit 0 accepted"
+  },
+  {
+   "id": "v-129",
+   "concern": "exit status",
+   "file": "tools/semantic_mutation.py",
+   "site": "        if not clean:\n            return made(\"abnormal\", parsed, f\"the output reports a pass",
+   "replacement": "        if False:\n            return made(\"abnormal\", parsed, f\"the output reports a pass",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_a_check_needs_finished_and_exit_0",
+    "semantic_mutation_test.ResultTest.test_the_exit_status_and_the_statistics_must_agree"
+   ],
+   "description": "Ignore nonzero exit (pass)"
+  },
+  {
+   "id": "v-130",
+   "concern": "exit status",
+   "file": "tools/semantic_mutation.py",
+   "site": "return 1 if structural else 0",
+   "replacement": "return 1 if structural or moved else 0",
+   "killers": [
+    "semantic_mutation_test.MovedReportTest.test_the_nightly_report_lists_moved_sites_and_exits_zero_but_a_malformed_registry_fails"
+   ],
+   "description": "Moved report exit"
+  },
+  {
+   "id": "v-131",
+   "concern": "exit status",
+   "file": "tools/semantic_mutation.py",
+   "site": "made(\"none\", parsed) if clean else made(\"abnormal\"",
+   "replacement": "made(\"none\", parsed) if True else made(\"abnormal\"",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_the_exit_status_and_the_statistics_must_agree"
+   ],
+   "description": "None with bad exit is none"
+  },
+  {
+   "id": "v-132",
+   "concern": "exit status",
+   "file": "tools/semantic_mutation.py",
+   "site": "        print(\"\\n\".join(problems), file=sys.stderr)\n        return EXIT_NOT_EXECUTED",
+   "replacement": "        print(\"\\n\".join(problems), file=sys.stderr)\n        return EXIT_REJECTED",
+   "killers": [
+    "semantic_mutation_test.ExitStatusTest.test_a_malformed_registry_did_not_execute_the_audit"
+   ],
+   "description": "Registry problem exit 1"
+  },
+  {
+   "id": "v-133",
+   "concern": "exit status",
+   "file": "tools/semantic_mutation.py",
+   "site": "        return EXIT_NOT_EXECUTED\n    rev_sha",
+   "replacement": "        return EXIT_ACCEPTED\n    rev_sha",
+   "killers": [
+    "semantic_mutation_test.ExitStatusTest.test_strict_with_a_mode_that_audits_nothing_is_not_executed"
+   ],
+   "description": "Strict guard exit"
+  },
+  {
+   "id": "v-134",
+   "concern": "exit status",
+   "file": "tools/semantic_mutation.py",
+   "site": "            print(f\"git cannot diff against {args.touched}\", file=sys.stderr)\n            return 2",
+   "replacement": "            print(f\"git cannot diff against {args.touched}\", file=sys.stderr)\n            return 0",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_check_touched_exits_2_when_git_cannot_diff"
+   ],
+   "description": "Touched None exit"
+  },
+  {
+   "id": "v-135",
+   "concern": "process result",
+   "file": "tools/semantic_mutation.py",
+   "site": "    except BaseException:  # SIGTERM (SystemExit from the handler), Ctrl-C: stop the child's group, then leave\n        kill_group()",
+   "replacement": "    except BaseException:  # SIGTERM (SystemExit from the handler), Ctrl-C: stop the child's group, then leave\n        pass",
+   "killers": [
+    "semantic_mutation_test.ProcessTest.test_a_sigterm_during_a_run_stops_the_childs_process_group"
+   ],
+   "description": "F6 no kill of the group on SIGTERM"
+  },
+  {
+   "id": "v-136",
+   "concern": "process result",
+   "file": "tools/semantic_mutation.py",
+   "site": "                    if status == \"KILLED\" and result.kind == \"fail\":",
+   "replacement": "                    if False:",
+   "killers": [
+    "semantic_mutation_test.RunMutantTest.test_a_kill_is_seen_with_the_mutated_text_and_the_file_is_restored",
+    "semantic_mutation_test.RunMutantTest.test_a_kill_must_repeat_a_flaky_failure_is_not_a_kill"
+   ],
+   "description": "Kill not repeated"
+  },
+  {
+   "id": "v-137",
+   "concern": "process result",
+   "file": "tools/semantic_mutation.py",
+   "site": "    return again.kind == \"fail\" and bool(set(first.failed_tests) & set(again.failed_tests))",
+   "replacement": "    return again.kind == \"fail\"",
+   "killers": [
+    "semantic_mutation_test.RunMutantTest.test_a_kill_must_repeat_a_flaky_failure_is_not_a_kill",
+    "semantic_mutation_test.RunMutantTest.test_kill_repeated_needs_a_failing_rerun_naming_one_of_the_same_tests"
+   ],
+   "description": "Kill repeated any fail"
+  },
+  {
+   "id": "v-138",
+   "concern": "process result",
+   "file": "tools/semantic_mutation.py",
+   "site": "    return again.kind == \"fail\" and bool(set(first.failed_tests) & set(again.failed_tests))",
+   "replacement": "    return bool(set(first.failed_tests) & set(again.failed_tests))",
+   "killers": [
+    "semantic_mutation_test.RunMutantTest.test_kill_repeated_needs_a_failing_rerun_naming_one_of_the_same_tests"
+   ],
+   "description": "Kill repeated same only"
+  },
+  {
+   "id": "v-139",
+   "concern": "process result",
+   "file": "tools/semantic_mutation.py",
+   "site": "            os.killpg(proc.pid, signal.SIGKILL)",
+   "replacement": "            proc.kill()",
+   "killers": [
+    "semantic_mutation_test.ProcessTest.test_a_background_child_of_a_finished_run_is_killed_with_its_group",
+    "semantic_mutation_test.ProcessTest.test_a_sigterm_during_a_run_stops_the_childs_process_group"
+   ],
+   "description": "Killpg replaced by kill of child only"
+  },
+  {
+   "id": "v-140",
+   "concern": "process result",
+   "file": "tools/semantic_mutation.py",
+   "site": "-code if code < 0 else None, False, time.time()",
+   "replacement": "None, False, time.time()",
+   "killers": [
+    "semantic_mutation_test.ProcessTest.test_the_exit_status_signal_and_both_streams_are_kept"
+   ],
+   "description": "Signal dropped"
+  },
+  {
+   "id": "v-141",
+   "concern": "process result",
+   "file": "tools/semantic_mutation.py",
+   "site": "return made(\"abnormal\" if proc.term_signal is not None else \"unknown\"",
+   "replacement": "return made(\"unknown\"",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_the_exit_status_and_the_statistics_must_agree"
+   ],
+   "description": "Signal not abnormal"
+  },
+  {
+   "id": "v-142",
+   "concern": "process result",
+   "file": "tools/semantic_mutation.py",
+   "site": "stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)\n\n    def kill_group",
+   "replacement": "stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, start_new_session=True)\n\n    def kill_group",
+   "killers": [
+    "semantic_mutation_test.ProcessTest.test_the_exit_status_signal_and_both_streams_are_kept"
+   ],
+   "description": "Stderr merged away"
+  },
+  {
+   "id": "v-143",
+   "concern": "process result",
+   "file": "tools/semantic_mutation.py",
+   "site": "    kill_group()  # background children of a finished run",
+   "replacement": "    pass",
+   "killers": [
+    "semantic_mutation_test.ProcessTest.test_a_background_child_of_a_finished_run_is_killed_with_its_group"
+   ],
+   "description": "Straggler group kept"
+  },
+  {
+   "id": "v-144",
+   "concern": "registry",
+   "file": "tools/semantic_mutation.py",
+   "site": "    return 1 if left else 0\n\n\ndef",
+   "replacement": "    return 0\n\n\ndef",
+   "killers": [
+    "semantic_mutation_test.RepinTest.test_repin_fails_when_the_new_site_does_not_occur_once"
+   ],
+   "description": "Repin ignores recheck"
+  },
+  {
+   "id": "v-145",
+   "concern": "registry",
+   "file": "tools/semantic_mutation.py",
+   "site": "hits = [m for m in out[\"mutants\"] if m[\"id\"] == mutant_id]",
+   "replacement": "hits = [m for m in out[\"mutants\"]][:1]",
+   "killers": [
+    "semantic_mutation_test.RepinTest.test_repin_replaces_one_mutant_and_leaves_the_rest"
+   ],
+   "description": "Repin wrong id"
+  },
+  {
+   "id": "v-146",
+   "concern": "registry degradation",
+   "file": "tools/ci_base.py",
+   "site": "FULL = \"FULL\"",
+   "replacement": "FULL = \"ALL\"",
+   "killers": [
+    "ci_base_test.DecideBaseTest.test_full_is_the_name_the_gate_understands",
+    "ci_base_test.EventScenariosTest.test_a_force_push_whose_old_tip_is_gone_is_full_not_empty",
+    "ci_base_test.EventScenariosTest.test_a_manual_run_is_full_not_an_empty_set"
+   ],
+   "description": "FULL renamed"
+  },
+  {
+   "id": "v-147",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "        if e not in new_entries:",
+   "replacement": "        if False:",
+   "killers": [
+    "mutant_degradation_test.ProblemsTest.test_the_history_is_append_only_and_has_known_kinds"
+   ],
+   "description": "Append only ignored"
+  },
+  {
+   "id": "v-148",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "(n.glob is None or n.glob == old.glob)",
+   "replacement": "True",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_narrowed_expected_tests"
+   ],
+   "description": "Covered ignores glob"
+  },
+  {
+   "id": "v-149",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "inside = n.path == old.path or old.path.startswith(n.path.rstrip(\"/\") + \"/\")",
+   "replacement": "inside = n.path == old.path",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_narrowed_expected_tests"
+   ],
+   "description": "Covered no dir"
+  },
+  {
+   "id": "v-150",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "old.path.startswith(n.path.rstrip(\"/\") + \"/\")",
+   "replacement": "old.path.startswith(n.path)",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_narrowed_expected_tests"
+   ],
+   "description": "Covered path prefix"
+  },
+  {
+   "id": "v-151",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "            if not entry_covers(new.history, oid, \"deleted\", original, old.history):",
+   "replacement": "            if False:",
+   "killers": [
+    "mutant_degradation_test.GitTest.test_a_deletion_against_a_real_base_is_found_and_an_entry_clears_it",
+    "mutant_degradation_test.GitTest.test_the_command_reports_and_exits",
+    "mutant_degradation_test.ProblemsTest.test_a_deleted_mutant_needs_an_entry"
+   ],
+   "description": "Deleted needs no entry"
+  },
+  {
+   "id": "v-152",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "def normalise(text: str) -> str:\n    return \" \".join(text.split())",
+   "replacement": "def normalise(text: str) -> str:\n    return text",
+   "killers": [
+    "mutant_degradation_test.EntryTest.test_an_entry_needs_the_id_the_kind_a_reason_and_the_original_obligation"
+   ],
+   "description": "Entry exact text"
+  },
+  {
+   "id": "v-153",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "e.get(\"id\") == mutant_id and e.get(\"change\") == change",
+   "replacement": "e.get(\"change\") == change",
+   "killers": [
+    "mutant_degradation_test.EntryTest.test_an_entry_needs_the_id_the_kind_a_reason_and_the_original_obligation"
+   ],
+   "description": "Entry ignores id"
+  },
+  {
+   "id": "v-154",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "e.get(\"id\") == mutant_id and e.get(\"change\") == change",
+   "replacement": "e.get(\"id\") == mutant_id",
+   "killers": [
+    "mutant_degradation_test.EntryTest.test_an_entry_needs_the_id_the_kind_a_reason_and_the_original_obligation",
+    "mutant_degradation_test.ProblemsTest.test_each_kind_needs_its_own_entry"
+   ],
+   "description": "Entry ignores kind"
+  },
+  {
+   "id": "v-155",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "        and normalise(str(e.get(\"original_obligation\", \"\"))) == normalise(original_obligation)\n",
+   "replacement": "        and True\n",
+   "killers": [
+    "mutant_degradation_test.EntryTest.test_an_entry_needs_the_id_the_kind_a_reason_and_the_original_obligation",
+    "mutant_degradation_test.ProblemsTest.test_an_entry_with_a_different_obligation_does_not_excuse_a_deletion"
+   ],
+   "description": "Entry ignores original"
+  },
+  {
+   "id": "v-156",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": " and str(e.get(\"reason\", \"\")).strip()",
+   "replacement": "",
+   "killers": [
+    "mutant_degradation_test.EntryTest.test_an_entry_needs_the_id_the_kind_a_reason_and_the_original_obligation"
+   ],
+   "description": "Entry ignores reason"
+  },
+  {
+   "id": "v-157",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "> count_entries(before, mutant_id, change, original_obligation)",
+   "replacement": "> 0",
+   "killers": [
+    "mutant_degradation_test.EntryTest.test_an_entry_needs_the_id_the_kind_a_reason_and_the_original_obligation",
+    "mutant_degradation_test.ProblemsTest.test_a_new_or_changed_accepted_survivor_needs_an_entry_but_a_withdrawn_one_does_not",
+    "mutant_degradation_test.ProblemsTest.test_a_second_change_of_the_same_kind_needs_a_second_entry"
+   ],
+   "description": "Entry old counts"
+  },
+  {
+   "id": "v-158",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "(old_eq is None or (old_eq.get(\"scope\") == \"conditional\" and new_eq.get(\"scope\") == \"proven\"))",
+   "replacement": "(old_eq is None)",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_equivalence_added_or_made_proven"
+   ],
+   "description": "Equivalence cond to proven free"
+  },
+  {
+   "id": "v-159",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "    if new_eq is not None and (old_eq is None or",
+   "replacement": "    if False and (old_eq is None or",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_equivalence_added_or_made_proven"
+   ],
+   "description": "Equivalence ignored"
+  },
+  {
+   "id": "v-160",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "if old[\"file\"] != new[\"file\"]:\n        out.append((\"file\"",
+   "replacement": "if False:\n        out.append((\"file\"",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_a_changed_replacement_and_a_changed_file"
+   ],
+   "description": "File ignored"
+  },
+  {
+   "id": "v-161",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "new.get(\"kill_kind\") == \"termination\":",
+   "replacement": "True:",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_assertion_to_termination_and_the_other_way"
+   ],
+   "description": "Kill kind both ways"
+  },
+  {
+   "id": "v-162",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "new.get(\"kill_kind\") == \"termination\":",
+   "replacement": "new.get(\"kill_kind\") == \"never\":",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_assertion_to_termination_and_the_other_way",
+    "mutant_degradation_test.ProblemsTest.test_each_kind_needs_its_own_entry"
+   ],
+   "description": "Kill kind ignored"
+  },
+  {
+   "id": "v-163",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "        if e.get(\"change\") not in CHANGES:",
+   "replacement": "        if False:",
+   "killers": [
+    "mutant_degradation_test.ProblemsTest.test_the_history_is_append_only_and_has_known_kinds"
+   ],
+   "description": "Kinds not checked"
+  },
+  {
+   "id": "v-164",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "if column.glob is None or fnmatch.fnmatchcase(name, column.glob):",
+   "replacement": "if True:",
+   "killers": [
+    "mutant_degradation_test.GitTest.test_a_glob_selects_the_blocks_whose_levels_count"
+   ],
+   "description": "Levels glob"
+  },
+  {
+   "id": "v-165",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "            if not sm.TEST_FILE.search(column.path):\n                continue",
+   "replacement": "            if False:\n                continue",
+   "killers": [],
+   "description": "Levels of a directory column are read",
+   "equivalent": "A directory has no source text: `read` returns None (the working tree) or a listing without test blocks (git show of a tree), and parse_test_levels of that yields no level either way."
+  },
+  {
+   "id": "v-166",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "if old[\"obligation\"] != new[\"obligation\"] or old[\"obligation_kind\"] != new[\"obligation_kind\"]:",
+   "replacement": "if old[\"obligation\"] != new[\"obligation\"]:",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_a_changed_obligation_or_kind"
+   ],
+   "description": "Obligation kind ignored"
+  },
+  {
+   "id": "v-167",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "if old[\"obligation\"] != new[\"obligation\"] or old[\"obligation_kind\"] != new[\"obligation_kind\"]:",
+   "replacement": "if old[\"obligation_kind\"] != new[\"obligation_kind\"]:",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_a_changed_obligation_or_kind"
+   ],
+   "description": "Obligation text ignored"
+  },
+  {
+   "id": "v-168",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "if best_rank(new_levels) > best_rank(old_levels):",
+   "replacement": "if best_rank(new_levels) < best_rank(old_levels):",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_a_worse_best_oracle_level",
+    "mutant_degradation_test.GitTest.test_the_levels_of_the_expected_files_are_read_at_the_base_and_now",
+    "mutant_degradation_test.ProblemsTest.test_levels_come_from_the_callbacks"
+   ],
+   "description": "Oracle direction"
+  },
+  {
+   "id": "v-169",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "if best_rank(new_levels) > best_rank(old_levels):",
+   "replacement": "if False:",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_a_worse_best_oracle_level",
+    "mutant_degradation_test.GitTest.test_the_levels_of_the_expected_files_are_read_at_the_base_and_now",
+    "mutant_degradation_test.ProblemsTest.test_levels_come_from_the_callbacks"
+   ],
+   "description": "Oracle ignored"
+  },
+  {
+   "id": "v-170",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "(om[\"file\"], om[\"site\"]) == (nm[\"file\"], nm[\"site\"])",
+   "replacement": "om[\"site\"] == nm[\"site\"]",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_renames_are_found_by_file_and_site"
+   ],
+   "description": "Rename ignores file"
+  },
+  {
+   "id": "v-171",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "(om[\"file\"], om[\"site\"]) == (nm[\"file\"], nm[\"site\"])",
+   "replacement": "om[\"file\"] == nm[\"file\"]",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_renames_are_found_by_file_and_site"
+   ],
+   "description": "Rename ignores site"
+  },
+  {
+   "id": "v-172",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "            if not entry_covers(new.history, oid, \"renamed\", original, old.history):",
+   "replacement": "            if False:",
+   "killers": [
+    "mutant_degradation_test.ProblemsTest.test_a_rename_is_a_degradation_with_its_own_entry_and_the_new_mutant_is_compared"
+   ],
+   "description": "Rename needs no entry"
+  },
+  {
+   "id": "v-173",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "            found = detect(om, new.mutants[nid], old_levels(om), new_levels(new.mutants[nid]))\n            subject = nid",
+   "replacement": "            found = []\n            subject = nid",
+   "killers": [
+    "mutant_degradation_test.ProblemsTest.test_a_rename_is_a_degradation_with_its_own_entry_and_the_new_mutant_is_compared"
+   ],
+   "description": "Rename not compared"
+  },
+  {
+   "id": "v-174",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "nid not in renames.values() and ",
+   "replacement": "True and ",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_renames_are_found_by_file_and_site"
+   ],
+   "description": "Rename reuse"
+  },
+  {
+   "id": "v-175",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "if old[\"replacement\"] != new[\"replacement\"]:\n        out.append((\"replacement\"",
+   "replacement": "if False:\n        out.append((\"replacement\"",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_a_changed_replacement_and_a_changed_file",
+    "mutant_degradation_test.DetectTest.test_a_repin_keeps_the_file_and_the_replacement_and_a_similar_site",
+    "mutant_degradation_test.ProblemsTest.test_a_second_change_of_the_same_kind_needs_a_second_entry"
+   ],
+   "description": "Replacement ignored"
+  },
+  {
+   "id": "v-176",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "if old[\"file\"] != new[\"file\"] or old[\"replacement\"] != new[\"replacement\"] or alike < SITE_ALIKE:",
+   "replacement": "if False:",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_a_repin_keeps_the_file_and_the_replacement_and_a_similar_site"
+   ],
+   "description": "Site always free"
+  },
+  {
+   "id": "v-177",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "if old[\"file\"] != new[\"file\"] or old[\"replacement\"] != new[\"replacement\"] or alike < SITE_ALIKE:",
+   "replacement": "if alike < SITE_ALIKE:",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_a_repin_keeps_the_file_and_the_replacement_and_a_similar_site"
+   ],
+   "description": "Site retarget with replacement ok"
+  },
+  {
+   "id": "v-178",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "SITE_ALIKE = 0.6",
+   "replacement": "SITE_ALIKE = 0.0",
+   "killers": [
+    "mutant_degradation_test.DetectTest.test_a_repin_keeps_the_file_and_the_replacement_and_a_similar_site"
+   ],
+   "description": "Site threshold"
+  },
+  {
+   "id": "v-179",
+   "concern": "registry degradation",
+   "file": "tools/mutant_degradation.py",
+   "site": "    history = list(json.loads(hist_text).get(\"entries\", [])) if hist_text else []",
+   "replacement": "    history = []",
+   "killers": [
+    "mutant_degradation_test.GitTest.test_a_deletion_against_a_real_base_is_found_and_an_entry_clears_it"
+   ],
+   "description": "State history missing"
+  },
+  {
+   "id": "v-180",
+   "concern": "registry degradation",
+   "file": "tools/semantic_mutation.py",
+   "site": "m.file in touched or any(path_touched(c.path, touched) for c in m.columns())",
+   "replacement": "m.file in touched",
+   "killers": [
+    "semantic_mutation_test.ChangedPathsTest.test_a_removed_expected_test_fails_the_gate_of_its_mutants"
+   ],
+   "description": "Gate file only"
+  },
+  {
+   "id": "v-181",
+   "concern": "report",
+   "file": "tools/semantic_mutation.py",
+   "site": "\"exit_status\": result.exit_status, \"signal\": result.term_signal,",
+   "replacement": "\"exit_status\": 0, \"signal\": None,",
+   "killers": [
+    "semantic_mutation_test.RunMutantTest.test_the_process_evidence_is_kept_in_the_record"
+   ],
+   "description": "Record drops evidence"
+  },
+  {
+   "id": "v-182",
+   "concern": "scheduling",
+   "file": "tools/semantic_mutation.py",
+   "site": "    if git(scratch, \"status\", \"--porcelain\", \"--untracked-files=no\"):",
+   "replacement": "    if False:",
+   "killers": [
+    "semantic_mutation_test.ScratchWorktreeTest.test_a_worktree_with_a_changed_tracked_file_is_refused"
+   ],
+   "description": "F3 dirty check"
+  },
+  {
+   "id": "v-183",
+   "concern": "termination evidence",
+   "file": "tools/semantic_mutation.py",
+   "site": "parse_accepted(json.loads(path.read_text(encoding=\"utf-8\")), approvers, lambda rel: (root / rel).is_file())",
+   "replacement": "parse_accepted(json.loads(path.read_text(encoding=\"utf-8\")), [str(json.loads(path.read_text(encoding=\"utf-8\"))[\"accepted\"][0].get(\"approved_by\", \"\"))] if False else approvers, lambda rel: True)",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_the_registry_loader_reads_the_allow_list_and_checks_files_against_its_root"
+   ],
+   "description": "Approval loader no allow list"
+  },
+  {
+   "id": "v-184",
+   "concern": "termination evidence",
+   "file": "tools/semantic_mutation.py",
+   "site": "lambda rel: (root / rel).is_file())",
+   "replacement": "lambda rel: (REPO_ROOT / rel).is_file())",
+   "killers": [
+    "semantic_mutation_test.AcceptedEntryTest.test_the_registry_loader_reads_the_allow_list_and_checks_files_against_its_root"
+   ],
+   "description": "Approval loader root ignored"
+  },
+  {
+   "id": "v-185",
+   "concern": "termination evidence",
+   "file": "tools/semantic_mutation.py",
+   "site": "max(load_before, os.getloadavg()[0])",
+   "replacement": "os.getloadavg()[0]",
+   "killers": [
+    "semantic_mutation_test.RunMutantTest.test_the_load_at_both_the_first_and_the_second_timeout_counts"
+   ],
+   "description": "Load only after"
+  },
+  {
+   "id": "v-186",
+   "concern": "termination evidence",
+   "file": "tools/semantic_mutation.py",
+   "site": "max(load_before, os.getloadavg()[0])",
+   "replacement": "load_before",
+   "killers": [
+    "semantic_mutation_test.RunMutantTest.test_the_load_at_both_the_first_and_the_second_timeout_counts"
+   ],
+   "description": "Load only before"
+  },
+  {
+   "id": "v-187",
+   "concern": "termination evidence",
+   "file": "tools/semantic_mutation.py",
+   "site": "                if result.timed_out and mutant.kill_kind == \"termination\":",
+   "replacement": "                if False:",
+   "killers": [
+    "semantic_mutation_test.RunMutantTest.test_a_timeout_of_a_termination_mutant_needs_a_confirming_rerun_and_a_fast_baseline"
+   ],
+   "description": "Rerun skipped"
+  },
+  {
+   "id": "v-188",
+   "concern": "termination evidence",
+   "file": "tools/semantic_mutation.py",
+   "site": "    if baseline_seconds <= 0 or baseline_seconds * ratio > timeout:\n        return False\n",
+   "replacement": "    pass\n",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_termination_evidence_needs_two_timeouts_a_fast_baseline_and_an_idle_machine",
+    "semantic_mutation_test.RunMutantTest.test_a_timeout_of_a_termination_mutant_needs_a_confirming_rerun_and_a_fast_baseline"
+   ],
+   "description": "Termination ignores baseline"
+  },
+  {
+   "id": "v-189",
+   "concern": "termination evidence",
+   "file": "tools/semantic_mutation.py",
+   "site": "    return load < 2 * max(1, cpus)",
+   "replacement": "    return True",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_termination_evidence_needs_two_timeouts_a_fast_baseline_and_an_idle_machine"
+   ],
+   "description": "Termination ignores load"
+  },
+  {
+   "id": "v-190",
+   "concern": "termination evidence",
+   "file": "tools/semantic_mutation.py",
+   "site": "    if not first.timed_out or second is None or not second.timed_out:\n        return False",
+   "replacement": "    if not first.timed_out:\n        return False",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_termination_evidence_needs_two_timeouts_a_fast_baseline_and_an_idle_machine",
+    "semantic_mutation_test.RunMutantTest.test_a_timeout_of_a_termination_mutant_needs_a_confirming_rerun_and_a_fast_baseline"
+   ],
+   "description": "Termination single timeout"
+  },
+  {
+   "id": "v-191",
+   "concern": "termination evidence",
+   "file": "tools/semantic_mutation.py",
+   "site": "    if proc.timed_out:\n        return made(\"timeout\"",
+   "replacement": "    if False:\n        return made(\"timeout\"",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_a_timed_out_run_is_a_timeout_whatever_it_printed"
+   ],
+   "description": "Timeout ignored"
+  },
+  {
+   "id": "v-192",
+   "concern": "termination evidence",
+   "file": "tools/semantic_mutation.py",
+   "site": "        return \"KILLED\" if kill_kind == \"termination\" and timeout_confirmed else \"TIMEOUT\"",
+   "replacement": "        return \"KILLED\" if kill_kind == \"termination\" else \"TIMEOUT\"",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_a_timeout_is_a_kill_only_for_a_termination_mutant_with_confirmed_evidence",
+    "semantic_mutation_test.RunMutantTest.test_a_timeout_of_a_termination_mutant_needs_a_confirming_rerun_and_a_fast_baseline"
+   ],
+   "description": "Timeout kill without confirm"
+  },
+  {
+   "id": "v-193",
+   "concern": "termination evidence",
+   "file": "tools/semantic_mutation.py",
+   "site": "        return \"KILLED\" if kill_kind == \"termination\" and timeout_confirmed else \"TIMEOUT\"",
+   "replacement": "        return \"KILLED\" if timeout_confirmed else \"TIMEOUT\"",
+   "killers": [
+    "semantic_mutation_test.ResultTest.test_a_timeout_is_a_kill_only_for_a_termination_mutant_with_confirmed_evidence"
+   ],
+   "description": "Timeout kills any"
+  },
+  {
+   "id": "v-194",
+   "concern": "termination evidence",
+   "file": "tools/semantic_mutation.py",
+   "site": "        return ProcessResult(None, signal.SIGKILL, True,",
+   "replacement": "        return ProcessResult(None, signal.SIGKILL, False,",
+   "killers": [
+    "semantic_mutation_test.ProcessTest.test_a_command_that_runs_too_long_is_killed_by_its_group"
+   ],
+   "description": "Timeout not flagged"
+  }
+ ]
+}

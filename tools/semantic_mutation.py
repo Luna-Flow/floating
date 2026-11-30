@@ -970,11 +970,11 @@ def changed_paths(repo: Path, base: str) -> set[str] | None:
 FULL_CHECK = "FULL"  # the base `tools/ci_base.py` names when the event has no reliable change range
 
 
-def gate_scope(repo: Path, directory: Path, base: str) -> tuple[bool, set[str] | None, set[str]]:
-    """(usable, touched paths, changed registry ids) for a base. FULL means every mutant is
-    checked (touched is None); a base that git cannot diff is not usable. Never an empty set by
-    fallback."""
-    if base == FULL_CHECK:
+def gate_scope(repo: Path, directory: Path, base: str, mode: str = "incremental") -> tuple[bool, set[str] | None, set[str]]:
+    """(usable, touched paths, changed registry ids) for a base. FULL, or the mode `full` (a push to
+    main), means every mutant is checked (touched is None); a base that git cannot diff is not
+    usable. Never an empty set by fallback."""
+    if base == FULL_CHECK or mode == "full":
         return True, None, set()
     touched = changed_paths(repo, base)
     if touched is None:

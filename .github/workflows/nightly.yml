@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: "The job to run by hand: all, conformance, unit-tests, arm64-native, oracle-tables or mutant-registry"
+        description: "The job to run by hand: all, conformance, unit-tests, arm64-native, oracle-tables, mutant-registry or verifier-mutants"
         default: all
         type: choice
         options:
@@ -16,6 +16,7 @@ on:
           - arm64-native
           - oracle-tables
           - mutant-registry
+          - verifier-mutants
 
 permissions:
   contents: read
@@ -267,3 +268,20 @@ jobs:
         run: |
           python3 tools/semantic_mutation.py check --moved-report | tee moved.txt
           { echo '### Moved mutant sites'; echo; echo '```'; cat moved.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  # Mutation testing of the verifiers (`tools/verifier_mutants.json`): one-rule mutants of the
+  # tools that decide whether a result counts as a verification (the classifier of a test run, the
+  # acceptance gate, the CI base, the degradation check, the accepted-survivor rules). Each is
+  # applied to a COPY of tools/ and a named test of the tool must fail; a survivor, a mutant that
+  # does not run, a timeout or a failing baseline turns the job red. Pure Python, a few minutes.
+  verifier-mutants:
+    if: github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || inputs.jobs == 'verifier-mutants'
+    name: verifier mutants
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+
+      - name: mutants of the verifiers
+        run: python3 tools/verifier_mutation.py run --out verifier-mutants.json

@@ -1230,7 +1230,8 @@ class CommittedRegistryTest(unittest.TestCase):
 
     def test_the_mutants_of_the_files_this_change_touches_still_apply_exactly_once(self) -> None:
         base = sm.gate_base(sm.REPO_ROOT)
-        usable, touched, changed = sm.gate_scope(sm.REPO_ROOT, sm.REGISTRY_DIR, base) if base else (False, None, set())
+        mode = os.environ.get("SEMANTIC_MUTATION_MODE", "incremental")
+        usable, touched, changed = sm.gate_scope(sm.REPO_ROOT, sm.REGISTRY_DIR, base, mode) if base else (False, None, set())
         if not usable:
             if os.environ.get("CI"):
                 self.fail("CI has no base revision to compare with: the workflow must fetch the base and set SEMANTIC_MUTATION_BASE (tools/ci_base.py)")

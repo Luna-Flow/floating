@@ -17,7 +17,10 @@ produced by a fallback.
 
     ci_base.py --event E [--pr-base SHA] [--before SHA] [--github-env FILE]
 
-prints the decision and, with `--github-env`, appends `SEMANTIC_MUTATION_BASE=<sha or FULL>` to it.
+prints the decision and, with `--github-env`, appends `SEMANTIC_MUTATION_BASE=<sha or FULL>` and
+`SEMANTIC_MUTATION_MODE=<incremental or full>` to it. The base is also what the degradation check
+of the registry compares with; the mode says how much of the sites the site check covers: a push
+to main is always `full`, a pull request `incremental`.
 """
 
 from __future__ import annotations
@@ -46,6 +49,20 @@ def decide_base(event: str, before: str, pr_base: str, fetch: Callable[[str], bo
     return FULL, f"the event '{event}' describes no change range"
 
 
+MODE_FULL = "full"
+MODE_INCREMENTAL = "incremental"
+
+
+def decide_mode(event: str, base: str) -> str:
+    """How much of the registry the site check covers. A pull request is incremental (the mutants
+    of what it touches). A push to main is FULL: the workflow cancels the run of an earlier push
+    when another comes (`cancel-in-progress`), so the range of a cancelled run would never be
+    checked by any run; the full check costs about a second. No reliable base is FULL too."""
+    if event == "push" or base == FULL:
+        return MODE_FULL
+    return MODE_INCREMENTAL
+
+
 def git_fetch(repo: Path, sha: str) -> bool:
     """Fetch one commit by id (depth 1) and check it is a commit."""
     if subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"], cwd=repo, capture_output=True).returncode == 0:
@@ -63,10 +80,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     repo = Path(__file__).resolve().parent.parent
     base, reason = decide_base(args.event, args.before, args.pr_base, lambda sha: git_fetch(repo, sha))
-    print(f"ci_base: SEMANTIC_MUTATION_BASE={base} ({reason})")
+    mode = decide_mode(args.event, base)
+    print(f"ci_base: SEMANTIC_MUTATION_BASE={base} ({reason}); SEMANTIC_MUTATION_MODE={mode}")
     if args.github_env:
         with args.github_env.open("a", encoding="utf-8") as handle:
-            handle.write(f"SEMANTIC_MUTATION_BASE={base}\n")
+            handle.write(f"SEMANTIC_MUTATION_BASE={base}\nSEMANTIC_MUTATION_MODE={mode}\n")
     return 0
 
 

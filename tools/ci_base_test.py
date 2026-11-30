@@ -75,6 +75,33 @@ class DecideBaseTest(unittest.TestCase):
         self.assertEqual(ci_base.FULL, sm.FULL_CHECK)
 
 
+class ModeTest(unittest.TestCase):
+    """The event-to-mode decision: a push to main is always the full site check (the run of an
+    earlier push may have been cancelled), a pull request is incremental, no base is full."""
+
+    def test_a_push_is_full_whatever_its_base(self) -> None:
+        self.assertEqual(ci_base.decide_mode("push", "abc123"), ci_base.MODE_FULL)
+        self.assertEqual(ci_base.decide_mode("push", ci_base.FULL), ci_base.MODE_FULL)
+
+    def test_a_pull_request_with_a_base_is_incremental(self) -> None:
+        self.assertEqual(ci_base.decide_mode("pull_request", "abc123"), ci_base.MODE_INCREMENTAL)
+
+    def test_a_missing_base_is_full_for_every_event(self) -> None:
+        for event in ("pull_request", "workflow_dispatch", "schedule", "push", ""):
+            self.assertEqual(ci_base.decide_mode(event, ci_base.FULL), ci_base.MODE_FULL, event)
+
+    def test_a_manual_run_with_a_base_is_not_a_push(self) -> None:
+        self.assertEqual(ci_base.decide_mode("workflow_dispatch", "abc123"), ci_base.MODE_INCREMENTAL)  # it cannot have one: decide_base says FULL
+
+    def test_the_mode_constants_are_what_the_gate_reads(self) -> None:
+        self.assertEqual((ci_base.MODE_FULL, ci_base.MODE_INCREMENTAL), ("full", "incremental"))
+
+    def test_the_gate_scope_of_the_full_mode_is_every_mutant_even_with_a_base(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(sm.gate_scope(Path(d), Path(d), "abc123", "full"), (True, None, set()))
+            self.assertEqual(sm.gate_scope(Path(d), Path(d), "no-such-revision", "incremental"), (False, None, set()))
+
+
 class EventScenariosTest(unittest.TestCase):
     """Real git: each scenario of the push and pull request events, ending in the set of changed
     paths the gate would use."""
@@ -174,10 +201,24 @@ class EventScenariosTest(unittest.TestCase):
         self.assertFalse(ci_base.git_fetch(ci, tree))
         self.assertTrue(ci_base.git_fetch(ci, git(ci, "rev-parse", "HEAD")))
 
-    def test_the_main_writes_the_variable_for_the_next_steps(self) -> None:
+    def test_the_main_writes_the_variables_for_the_next_steps(self) -> None:
         env = Path(self.dir.name) / "github_env"
         self.assertEqual(ci_base.main(["--event", "workflow_dispatch", "--github-env", str(env)]), 0)
-        self.assertEqual(env.read_text(), "SEMANTIC_MUTATION_BASE=FULL\n")
+        self.assertEqual(env.read_text(), "SEMANTIC_MUTATION_BASE=FULL\nSEMANTIC_MUTATION_MODE=full\n")
+
+    def test_a_push_writes_its_real_base_and_the_full_mode(self) -> None:
+        before = self.first
+        self.origin.commit("second")
+        self.origin.push()
+        ci = self.origin.checkout()
+        env = Path(self.dir.name) / "github_env2"
+        real = ci_base.git_fetch
+        ci_base.git_fetch = lambda repo, sha: real(ci, sha)
+        try:
+            self.assertEqual(ci_base.main(["--event", "push", "--before", before, "--github-env", str(env)]), 0)
+        finally:
+            ci_base.git_fetch = real
+        self.assertEqual(env.read_text(), f"SEMANTIC_MUTATION_BASE={before}\nSEMANTIC_MUTATION_MODE=full\n")
 
 
 if __name__ == "__main__":
