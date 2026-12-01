@@ -587,3 +587,95 @@ test "no evidence outlives a route call: the next operation reports its own flag
   ignore(wide.add_ctx(Binary::zero(), BinaryContext::new(precision=200)))
   cc_next_flags_are_its_own()
 }
+
+///|
+// oracle: E
+// source: the general route of the same operation (`div_ctx_general`), run in the same executable with the coefficient route switched off; it is itself checked against exact rational arithmetic by arith_rows_check_wbtest.mbt
+// underneath: arith_rows_check_wbtest.mbt "add, mul, div and sqrt are rounded once, exactly: rows from exact arithmetic" (level A, rows of tools/generate_arith_rows.py, div_ctx at p = 2 to 4097, five modes)
+// shares: nothing
+test "div_ctx of an exact quotient equals the general route: gaps around one limb, contexts around the quotient width" {
+  let state = Ref(0x9E3779B97F4A7C15UL)
+  let mut differences = 0
+  let mut cases = 0
+  let mut exact_cases = 0
+  for quotient_bits in [1, 2, 33, 63, 64, 65, 66, 127, 128, 129, 300, 700] {
+    for divisor_bits in [2, 63, 64, 65, 128, 129, 200, 520] {
+      for shape in [0, 1, 2] {
+        let quotient = cc_coefficient(state, quotient_bits, shape)
+        let divisor = cc_coefficient(state, divisor_bits, 0)
+        let product = BinCoeff::from_kernel(
+          quotient.to_kernel().mul(divisor.to_kernel()),
+        )
+        let dividend_bits = product.bit_length()
+        // the dividend itself, one above and one below (remainder 1 and
+        // divisor - 1 of the same quotient width), at every direction
+        let dividends = [
+          product,
+          BinCoeff::from_kernel(
+            product.to_kernel().add(BinCoeff::one().to_kernel()),
+          ),
+          BinCoeff::from_kernel(
+            product
+            .to_kernel()
+            .sub_checked(BinCoeff::one().to_kernel())
+            .unwrap(),
+          ),
+        ]
+        for variant in 0..<3 {
+          let dividend = dividends[variant]
+          if dividend.is_zero() {
+            continue
+          }
+          let width = Int32::max(dividend_bits, dividend.bit_length())
+          for
+            context_precision in [
+              1,
+              2,
+              quotient_bits - 1,
+              quotient_bits,
+              quotient_bits + 1,
+              53,
+              width,
+              width + divisor_bits + 4,
+              3 * width,
+            ] {
+            if context_precision < 1 {
+              continue
+            }
+            for mode in cc_modes {
+              let negative_left = cc_next(state) % 2UL == 0UL
+              let negative_right = cc_next(state) % 2UL == 0UL
+              let context = BinaryContext::new(
+                precision=context_precision,
+                rounding=mode,
+              )
+              let left = Binary::make(
+                dividend,
+                (cc_next(state) % 201UL).to_int() - 100,
+                width,
+                negative=negative_left,
+              )
+              let right = Binary::make(
+                divisor,
+                (cc_next(state) % 201UL).to_int() - 100,
+                divisor_bits,
+                negative=negative_right,
+              )
+              differences += cc_case(3, left, right, context)
+              cases += 1
+              if variant == 0 {
+                exact_cases += 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  println(
+    "exact-first div_ctx cases \{cases} (exact quotients \{exact_cases}) differences \{differences}",
+  )
+  assert_eq(differences, 0)
+  assert_true(exact_cases > 1000)
+  binary_ctx_coeff_route_enabled.val = true
+}
