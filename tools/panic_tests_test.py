@@ -65,11 +65,59 @@ class JudgeTest(unittest.TestCase):
         self.assertNotEqual(pt.judge(0, "warning: package x not found\n" + PASS, 5)[0], 0)
 
 
+class JudgeSurvivorsTest(unittest.TestCase):
+    def test_more_tests_than_the_sources_hold_fails(self) -> None:
+        status, why = pt.judge(0, PASS, 4)
+        self.assertNotEqual(status, 0)
+        self.assertIn("ran 5", why)
+
+    def test_a_frozen_dependency_failure_prints_the_install_hint(self) -> None:
+        output = "Failed to sync dependencies: `frozen` is set, so the build system cannot change the modules directory\n"
+        status, why = pt.judge(255, output, 5)
+        self.assertEqual(status, 255)
+        self.assertIn("moon check --target native --deny-warn", why)
+
+    def test_another_failure_has_no_hint(self) -> None:
+        self.assertNotIn("dependencies", pt.judge(2, "error\n", 5)[1])
+
+
+class MainTest(unittest.TestCase):
+    def run_main(self, found: dict[str, int], result: tuple[int, str], argv: list[str] | None = None) -> int:
+        import contextlib
+        import io
+
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return pt.main(argv or [], discover=lambda: found, run=lambda packages, jobs: result)
+
+    def test_zero_discovered_tests_fail_without_running_moon(self) -> None:
+        def never(packages, jobs):  # type: ignore[no-untyped-def]
+            raise AssertionError("moon must not run")
+
+        import contextlib
+        import io
+
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(pt.main([], discover=lambda: {}, run=never), 1)
+
+    def test_a_nonzero_moon_status_is_the_status_of_the_stage(self) -> None:
+        self.assertEqual(self.run_main({"p": 5}, (255, "boom\n")), 255)
+
+    def test_a_pass(self) -> None:
+        self.assertEqual(self.run_main({"p": 5}, (0, PASS)), 0)
+
+    def test_a_count_mismatch_fails(self) -> None:
+        self.assertEqual(self.run_main({"p": 4}, (0, PASS)), 1)
+
+    def test_list_stops_before_moon(self) -> None:
+        self.assertEqual(self.run_main({"p": 5}, (255, ""), ["--list"]), 0)
+
+
 class CommandTest(unittest.TestCase):
     def test_runs_wasm_gc_frozen_with_the_name_filter_for_the_given_packages(self) -> None:
         command = pt.command(["b", "a"], 4)
         self.assertEqual(command[command.index("--target") + 1], "wasm-gc")
         self.assertIn("--frozen", command)
+        self.assertIn("--deny-warn", command)
         self.assertEqual(command[command.index("-p") + 1 : command.index("-f")], ("a", "b"))
         self.assertEqual(command[command.index("-f") + 1], "panic*")
 
