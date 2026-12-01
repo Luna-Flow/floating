@@ -1004,7 +1004,7 @@ class AcceptedEntryTest(unittest.TestCase):
         accepted = {a.mutant: a for a in sm.load_registry(sm.REGISTRY_DIR)[1]}
         # C02 and C04 left the list when tests killed their mutants (elementary_ziv_driver_wbtest.mbt)
         formal_names = sorted(name for name, a in accepted.items() if a.formal)
-        self.assertEqual(formal_names, ["certified-C01", "certified-C03"])
+        self.assertEqual(formal_names, ["certified-C01", "certified-C03", "interval-M20", "interval-N05", "interval-N08", "interval-R19", "interval-R21", "interval-T19", "interval-V13"])
         for name, a in accepted.items():  # decided 2026-12-01
             if a.formal:
                 self.assertEqual((a.approved_by, a.approved_on), ("KCN-judu", "2026-12-01"), name)
