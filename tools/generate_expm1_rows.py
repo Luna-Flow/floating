@@ -170,7 +170,8 @@ def series_integers(work: int, x: tuple[bool, int, int]) -> tuple[int, int, int,
 
 
 def integer_rows() -> list[tuple]:
-    """(work, x, F, n, lower, upper) for arguments below 1/4 whose leading zeros are below work / 2."""
+    """(work, x, F, n, lower, upper, floor, ceiling): `floor` and `ceiling` are the integers around `2^F expm1(x)` (from Python decimal at
+    two precisions, the same pair both times), for arguments below 1/4 whose leading zeros are below work / 2."""
     rng = random.Random(20261203)
     rows: list[tuple] = []
     for work in (4, 5, 8, 12, 24, 53, 64, 65, 117, 128, 200, 600):
@@ -179,7 +180,13 @@ def integer_rows() -> list[tuple]:
                 continue
             x = argument(rng, max(1, min(work, 20)), top)
             lower, upper, fractional, index = series_integers(work, x)
-            rows.append((work, hex_text(*x), fractional, index, lower, upper))
+            pairs = []
+            for extra in (60, 100):
+                digits = int(0.30103 * fractional) + extra + max(0, -rounding.binade(value_of(*x)))
+                scaled = minus_one_exact("expm1", value_of(*x), digits) * (1 << fractional)
+                pairs.append((scaled.numerator // scaled.denominator, -((-scaled.numerator) // scaled.denominator)))
+            assert pairs[0] == pairs[1], (work, x)
+            rows.append((work, hex_text(*x), fractional, index, lower, upper, pairs[0][0], pairs[0][1]))
     return rows
 
 
@@ -233,12 +240,12 @@ def render_file(rows: list[tuple]) -> str:
     lines += ["  ]", "}", ""]
     lines += [
         "///|",
-        "/// (working precision, x, F, n, lower, upper): the integers of the enclosure of the fixed-point series, decimal strings.",
-        "fn expm1_integer_rows() -> Array[(Int32, String, Int32, Int32, String, String)] {",
+        "/// (working precision, x, F, n, lower, upper, floor, ceiling): the integers of the enclosure of the fixed-point series and the integers around 2^F expm1(x), decimal strings.",
+        "fn expm1_integer_rows() -> Array[(Int32, String, Int32, Int32, String, String, String, String)] {",
         "  [",
     ]
-    for work, x, fractional, index, lower, upper in integer_rows():
-        lines.append(f'    ({work}, "{x}", {fractional}, {index}, "{lower}", "{upper}"),')
+    for work, x, fractional, index, lower, upper, floor, ceiling in integer_rows():
+        lines.append(f'    ({work}, "{x}", {fractional}, {index}, "{lower}", "{upper}", "{floor}", "{ceiling}"),')
     lines += ["  ]", "}", ""]
     return "\n".join(lines)
 
