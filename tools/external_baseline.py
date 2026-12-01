@@ -89,9 +89,14 @@ REFERENCE_TOOL = {name: kind.reference_tool for name, kind in KINDS.items()}
 # https://speleotrove.com/decimal/decNumber-icu-368.zip (sha256 14ec2cf30b58758493a7661b78b80abfb281652b61a425b85cda83173518fe25,
 # the pin of tools/decnumber_probe.c).
 DECNUMBER_VERSION = "3.68"
+# The headers are pinned too: decNumber.h holds DECDPUN, which changes the speed of decNumber.
 DECNUMBER_FILES: dict[str, str] = {
     "decNumber.c": "5233d8704c47444abae213f479aa4f42aa65f02a16fc163dba4122b0d1abf362",
     "decContext.c": "fd3cb9f0fd775949f7c2d018ba6c6a2cc483198c2b9340c8608d2bb2817d3521",
+    "decNumber.h": "0f7a9b64736350bb7ae581803b2b580ed0bdb42a4daefc2f8e0b82b94cad4d3c",
+    "decNumberLocal.h": "fb17acfdd8b07a4023e6eb3a31c053864e3f45a1d0d3a689df75dcec55fd5398",
+    "decContext.h": "24e56975f89adbe1558042a735387c7ecf8493fb72ca2b24de51afd2e421053a",
+    "decDPD.h": "e908230fb6721b15030af6355a835ad31b55abc2b4211e3785d3daa1f7d59c98",
 }
 
 
@@ -261,6 +266,94 @@ def generate_rows(seed: int, count: int, cases: Iterable[Case]) -> list[Row]:
                 raise AssertionError("zero divisor")  # unreachable: leading bit is set
             rows.append(Row(case.kind, case.op, case.size, index, a, b))
     return rows
+
+
+# ---------------------------------------------------------------------------
+# Check rows (pure): operands that only the context of a reference can explain
+# ---------------------------------------------------------------------------
+#
+# The random operands of a case agree with a reference whatever its rounding mode, exponent range and clamp
+# are, because none sits on a tie or near an exponent limit. The check cases `<kind>_check/<op>/<size>` hold
+# rows that do: exact ties for add, mul and div (the digit after the last one is exactly 5, once with an even
+# and once with an odd digit before it, so half even, half up and half down differ), and for `mul` a product
+# whose adjusted exponent is exactly the largest one of the context, one beyond it (overflow), and one that clamp
+# pads with a zero. They are written to
+# the operand file with the others, run through the reference and the probe of the floating side, and never
+# timed; a mismatch of a check case means that a context of the reference is not the context of the floating
+# side, and the run refuses to time.
+
+CHECK_SUFFIX = "_check"
+CHECK_KINDS: tuple[str, ...] = ("binary", "decimal", "decimal_gda", "decimal_gda_decnumber")
+CHECK_OPS: tuple[str, ...] = ("add", "mul", "div")
+
+
+def check_kind(kind: str) -> str:
+    return kind + CHECK_SUFFIX
+
+
+def decimal_emax(kind: str, size: int) -> int:
+    """The largest exponent of the context of a decimal kind: `decimal` has the default of `DecimalContext::new`
+    (`max(999999, 1000 size)`), the GDA kinds 999999 (see `libmpdec_context` of the C harness)."""
+    return max(999999, 1000 * size) if kind == "decimal" else 999999
+
+
+def _decimal_check_rows(kind: str, op: str, size: int) -> list[tuple[str, str | None]]:
+    ten = 10 ** (size - 1)
+    if op == "add":
+        # 10^(p-1) + 0.5 and 10^(p-1) + 1 + 0.5: the exact sum has p + 1 digits and ends in 5
+        return [(f"{ten}E0", "5E-1"), (f"{ten + 1}E0", "5E-1")]
+    if op == "mul":
+        # (3 10^(p-1) + 1) * 5 = 15 10^(p-1) + 5 and (3 10^(p-1) + 3) * 5 = 15 10^(p-1) + 15
+        rows: list[tuple[str, str | None]] = [(f"{3 * ten + 1}E0", "5E0"), (f"{3 * ten + 3}E0", "5E0")]
+        top = decimal_emax(kind, size)
+        low = top - size + 1  # the largest exponent of a coefficient of p digits: `e_max - p + 1`
+        nines = 9 * ten  # a coefficient of p digits whose adjusted exponent is its exponent + p - 1
+        return rows + [
+            # adjusted exponent exactly `e_max` (finite), one beyond it (overflow), and a product of one digit whose
+            # exponent is one above the largest: clamp pads its coefficient with a zero
+            (f"{nines}E{top - 9 - size}", "1E10"),
+            (f"{nines}E{top - 9 - size}", "1E11"),
+            (f"1E{low}", "1E1"),
+        ]
+    # (3 10^(p-1) + 1) / 2 = 15 10^(p-2) + 0.5 and (3 10^(p-1) + 3) / 2 = 15 10^(p-2) + 1.5
+    return [(f"{3 * ten + 1}E0", "2E0"), (f"{3 * ten + 3}E0", "2E0")]
+
+
+def _binary_check_rows(size: int) -> list[tuple[str, str | None]]:
+    # 2^(p-1) + 0.5 and 2^(p-1) + 1 + 0.5: the exact sum needs p + 1 bits and ends in a half
+    return [(f"0x{1 << (size - 1):x}p0", "0x1p-1"), (f"0x{(1 << (size - 1)) + 1:x}p0", "0x1p-1")]
+
+
+def check_rows(kind: str, size: int) -> list[Row]:
+    """The rows of the check cases of one kind and size, in the order of `CHECK_OPS`; none for a kind without them."""
+    if kind not in CHECK_KINDS:
+        return []
+    rows: list[Row] = []
+    for op in CHECK_OPS:
+        if kind == "binary":
+            if op != "add":
+                continue
+            operands = _binary_check_rows(size)
+        else:
+            operands = _decimal_check_rows(kind, op, size)
+        rows += [Row(check_kind(kind), op, size, index, a, b) for index, (a, b) in enumerate(operands)]
+    return rows
+
+
+def check_rows_for(cases: Iterable[Case]) -> list[Row]:
+    """The check rows of the kinds and sizes of the cases: the sizes that the cases have for the kind."""
+    sizes: dict[str, set[int]] = {}
+    for case in cases:
+        if case.kind in CHECK_KINDS:
+            sizes.setdefault(case.kind, set()).add(case.size)
+    return [row for kind in KIND_ORDER for size in sorted(sizes.get(kind, ())) for row in check_rows(kind, size)]
+
+
+def check_case_ids(rows: Iterable[Row]) -> list[str]:
+    seen: dict[str, None] = {}
+    for row in rows:
+        seen.setdefault(f"{row.kind}/{row.op}/{row.size}", None)
+    return list(seen)
 
 
 def format_inputs(rows: Sequence[Row], seed: int, count: int) -> str:
@@ -1782,8 +1875,9 @@ def selected_cases(args: argparse.Namespace) -> list[Case]:
 
 
 def prepare_inputs(args: argparse.Namespace, out_dir: Path) -> tuple[Path, list[Case]]:
+    """Write the operand file: the rows of every case, then the rows of the check cases (see `check_rows`)."""
     cases = selected_cases(args)
-    rows = generate_rows(args.input_seed, OPERANDS_PER_CASE, cases)
+    rows = generate_rows(args.input_seed, OPERANDS_PER_CASE, cases) + check_rows_for(cases)
     inputs = out_dir / "inputs.txt"
     inputs.write_text(format_inputs(rows, args.input_seed, OPERANDS_PER_CASE), encoding="utf-8")
     return inputs, cases
@@ -1810,6 +1904,7 @@ class PreparedRun:
     case_ids: list[str]  # the cases to time: the probed cases without the unsupported and the mismatched ones
     unsupported: dict[str, str]
     mismatched: dict[str, str]
+    check_failures: dict[str, str]  # check cases (ties, range limits) whose results differ from the reference
     probed: dict[str, tuple[str, str]]
 
 
@@ -1827,6 +1922,7 @@ def prepare_run(args: argparse.Namespace, out_dir: Path, protocol: Protocol, env
         info["decnumber_sources_sha256"] = decnumber_sources(decnumber_src)
     inputs, cases = prepare_inputs(args, out_dir)
     case_ids = [c.id for c in cases]
+    checks = check_case_ids(check_rows_for(cases))
     # Reference results (MPFR, MPFI, libmpdec, decNumber) are the oracle the floating side is validated against.
     reference = out_dir / "reference.txt"
     completed = subprocess.run(
@@ -1835,10 +1931,10 @@ def prepare_run(args: argparse.Namespace, out_dir: Path, protocol: Protocol, env
     )  # fmt: skip
     if completed.returncode != 0:
         raise RuntimeError(f"reference run failed:\n{completed.stdout}")
-    probe_log = run_floating(inputs, reference, case_ids, protocol, args.seed, 0, environment, target, probe=True)
+    probe_log = run_floating(inputs, reference, [*case_ids, *checks], protocol, args.seed, 0, environment, target, probe=True)
     (out_dir / "probe.log").write_text(probe_log, encoding="utf-8")
     probed = parse_probe(probe_log)
-    missing = [case for case in case_ids if case not in probed]
+    missing = [case for case in [*case_ids, *checks] if case not in probed]
     if missing:
         raise RuntimeError("the probe of the floating side did not report: " + ", ".join(missing))
     unsupported = {case: probed[case][1] for case in case_ids if probed[case][0] == PROBE_UNSUPPORTED}
@@ -1847,8 +1943,11 @@ def prepare_run(args: argparse.Namespace, out_dir: Path, protocol: Protocol, env
         print(f"WARNING: floating differs from the reference in {case} ({note}): not timed")
     for case, note in unsupported.items():
         print(f"unsupported, not timed: {case} ({note})")
+    check_failures = {case: f"{probed[case][0]}: {probed[case][1]}" for case in checks if probed[case][0] != PROBE_OK}
+    for case, note in check_failures.items():
+        print(f"CHECK FAILED: {case} ({note}): a reference does not have the context of the floating side")
     timed = [case for case in case_ids if case not in unsupported and case not in mismatched]
-    return PreparedRun(binary, info, inputs, reference, cases, timed, unsupported, mismatched, probed)
+    return PreparedRun(binary, info, inputs, reference, cases, timed, unsupported, mismatched, check_failures, probed)
 
 
 REQUIRED_HEADERS: tuple[str, ...] = ("gmp.h", "mpfr.h", "mpfi.h", "mpdecimal.h")
@@ -1873,9 +1972,14 @@ def command_probe(args: argparse.Namespace) -> int:
     out_dir: Path = args.out
     out_dir.mkdir(parents=True, exist_ok=True)
     prepared = prepare_run(args, out_dir, PRESETS["quick"], parse_environment(args.moon_env), target)
-    counts = {state: sum(1 for s, _ in prepared.probed.values() if s == state) for state in (PROBE_OK, PROBE_UNSUPPORTED, PROBE_MISMATCH)}
-    print(f"probe of {len(prepared.probed)} cases: {counts[PROBE_OK]} ok, {counts[PROBE_UNSUPPORTED]} unsupported, {counts[PROBE_MISMATCH]} mismatch")
-    return 1 if counts[PROBE_MISMATCH] else 0
+    cases = {case: verdict for case, verdict in prepared.probed.items() if case not in prepared.check_failures and not case.split("/")[0].endswith(CHECK_SUFFIX)}
+    counts = {state: sum(1 for s, _ in cases.values() if s == state) for state in (PROBE_OK, PROBE_UNSUPPORTED, PROBE_MISMATCH)}
+    checked = sum(1 for case in prepared.probed if case.split("/")[0].endswith(CHECK_SUFFIX))
+    print(
+        f"probe of {len(cases)} cases: {counts[PROBE_OK]} ok, {counts[PROBE_UNSUPPORTED]} unsupported, {counts[PROBE_MISMATCH]} mismatch; "
+        f"{checked} check cases, {len(prepared.check_failures)} failed"
+    )
+    return 1 if counts[PROBE_MISMATCH] or prepared.check_failures else 0
 
 
 def run_meta(
@@ -1924,6 +2028,8 @@ def command_run(args: argparse.Namespace) -> int:
         for stale in out_dir.glob("round-*"):
             shutil.rmtree(stale)
     prepared = prepare_run(args, out_dir, protocol, environment, target)
+    if prepared.check_failures:
+        raise RuntimeError("not timing: the check cases differ from the reference, so a context is not the floating side's: " + ", ".join(sorted(prepared.check_failures)))
     binary, info, inputs, reference = prepared.binary, prepared.info, prepared.inputs, prepared.reference
     cases, case_ids, unsupported, mismatched = prepared.cases, prepared.case_ids, prepared.unsupported, prepared.mismatched
     meta = machine_description(info, args.cc)

@@ -223,6 +223,17 @@ static const char *tool_name(Tool tool) {
   return "unknown";
 }
 
+/* A check case `<kind>_check` (see tools/external_baseline.py, `check_rows`) runs as the kind it checks. */
+static const char *base_kind(const char *kind, char *buffer, size_t size) {
+  const char *suffix = "_check";
+  size_t length = strlen(kind), tail = strlen(suffix);
+  if (length > tail && strcmp(kind + length - tail, suffix) == 0) {
+    snprintf(buffer, size, "%.*s", (int)(length - tail), kind);
+    return buffer;
+  }
+  return kind;
+}
+
 static Tool tool_of(const char *kind) {
   if (strcmp(kind, "binary") == 0) return TOOL_MPFR;
   if (strcmp(kind, "decimal_gda") == 0 || strcmp(kind, "decimal") == 0) return TOOL_MPDEC;
@@ -294,8 +305,10 @@ static void libmpdec_context(mpd_context_t *ctx, const char *kind, int size) {
 
 static void prepare(Prepared *p, const CaseId *id, Row **rows, size_t n) {
   memset(p, 0, sizeof *p);
+  char kind_buffer[32];
+  const char *kind = base_kind(id->kind, kind_buffer, sizeof kind_buffer);
   p->op = parse_op(id->op);
-  p->tool = tool_of(id->kind);
+  p->tool = tool_of(kind);
   p->size = id->size;
   p->n = n;
   switch (p->tool) {
@@ -339,7 +352,7 @@ static void prepare(Prepared *p, const CaseId *id, Row **rows, size_t n) {
       break;
     }
     case TOOL_MPDEC:
-      libmpdec_context(&p->dctx, id->kind, id->size);
+      libmpdec_context(&p->dctx, kind, id->size);
       p->da = malloc(n * sizeof(mpd_t *));
       p->db = malloc(n * sizeof(mpd_t *));
       p->dr = malloc(n * sizeof(mpd_t *));
