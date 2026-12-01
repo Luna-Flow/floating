@@ -159,17 +159,19 @@ predefined `ArithmeticContext::decimal64()` maps exactly to
 `DecimalContext::decimal64()`.
 
 The mathematical functions `exp`, `ln`, `log10` and `pow` restrict their
-context to decNumber's range: precision (by default, see
-`DecimalContext::elementary_precision_limit`) and both exponent limits must lie
-within $999\,999$ in magnitude, otherwise the result is NaN with
-`not_computed`, and the `try_` forms, which the pipeline calls, return `Err`
-(private check `math_context_is_restricted` in `library/src/decimal`).
-This implementation limit is `DEC_MAX_MATH`, not a rule of the GDA operation
-text. decTest requires it (`power.decTest` powx4001 to powx4005 and the
-matching rows of `exp`, `ln` and `log10`), and GDA's Invalid context condition
-permits it.[^gda] A precision of 1,000 digits or more without an explicit
-`e_max` (the default range is then beyond 999,999) therefore disables them,
-which the API page and tutorial point out. `pow` and `pown` with an integral
+context to a precision within `DecimalContext::elementary_precision_limit`
+(999,999 digits by default); the exponent range is not restricted. Above the
+limit the result is NaN with `not_computed`, and the `try_` forms, which the
+pipeline calls, return `Err` (private check `math_context_is_restricted` in
+`library/src/decimal`).
+The limit of 999,999 on the exponent range was decNumber's `DEC_MAX_MATH`, not
+a rule of the GDA operation text; decTest requires it (`power.decTest` powx4001
+to powx4005 and the matching rows of `exp`, `ln` and `log10`) and GDA's Invalid
+context condition permits it.[^gda] `decimal` lifted it
+([#967](https://github.com/Luna-Flow/floating/issues/967)), `decimal_gda` keeps
+it. In `decimal` only a precision above the `elementary_precision_limit` of the
+context disables the functions, which the API page and tutorial point out.
+`pow` and `pown` with an integral
 exponent, and `pow` with exponent $0.5$ (a square root), are the exceptions in
 the exponent limits: like arithmetic operations, they accept contexts up to
 $\pm 999\,999\,999$; the precision limit applies to them as to the others.

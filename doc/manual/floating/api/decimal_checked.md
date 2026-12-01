@@ -384,18 +384,15 @@ pipeline operand, the flags of the operand still join `raised` and `flags` as
 described under Observation.
 
 > [!IMPORTANT]
-> As an implementation limit (`DEC_MAX_MATH` in decNumber, required by the
-> decTest suite and permitted by the GDA Invalid context condition), these
-> operations require, by default, context precision and exponent limits within
-> 999,999. A
-> context with `e_max` above 999,999, or with precision of 1,000 digits or more
-> and no explicit `e_max`, returns NaN with `not_computed`; the `try_` forms
-> return `Err` with a certification failure.
-> Use `decimal32()`, `decimal64()`, `decimal128()` or an explicit `e_max` no
-> greater than 999,999. `pow` and `pown` with an integral exponent, and `pow`
-> with exponent `0.5`, are not restricted in `e_max`, but like the others they
-> are held to the context's `elementary_precision_limit` (999,999 digits by
-> default; `with_elementary_precision_limit(None)` removes it).
+> As an implementation limit, these operations require a context precision
+> within the context's `elementary_precision_limit` (999,999 digits by default;
+> `with_elementary_precision_limit(None)` removes it). A context above it
+> returns NaN with `not_computed`; the `try_` forms return `Err` with a
+> certification failure. The exponent range is not limited: any `e_max` up to
+> 999,999,999 is computed, and so is a precision of 1,000 digits or more with
+> its default range (the limit of 999,999 in `e_max` that these operations had
+> until [#967](https://github.com/Luna-Flow/floating/issues/967) was
+> decNumber's `DEC_MAX_MATH`; it still holds in `decimal_gda`).
 
 ```moonbit
 ///|
@@ -406,7 +403,9 @@ test "elementary functions under a bounded context" {
   inspect(flags(ln2.raised()), content="inexact")
   let unbounded = @decimal_checked.DecimalChecked::from_int(
     2,
-    @decimal.DecimalContext::new(precision=16, e_max=999_999_999),
+    @decimal.DecimalContext::new(precision=16).with_elementary_precision_limit(
+      Some(15),
+    ),
   ).ln()
   // a context beyond the kernels is the error of the certification-failure kind
   inspect(unbounded.error().unwrap().is_certification_failure(), content="true")

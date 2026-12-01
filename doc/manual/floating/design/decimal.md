@@ -1289,9 +1289,11 @@ result is unchanged; only an enclosure that straddles a rounding boundary at a
 distance below $10^{-D}$ relative is refused one step earlier, and the next
 refinement widens $D$ with the binary precision.
 
-The elementary functions and the `pow` family refuse contexts with $p$ or $|e|$ above 999,999 for an ordinary operand (the precision part is the field `elementary_precision_limit` of the context, `Some(999_999)` by default and `None` for no limit, an escape entry with no guarantee of time or memory); the special operands and the exact points of IEEE 754-2019 9.2.1 are answered first, in every context, and the limit is tested before the first step that computes
-(`not_computed`, and `Err` of the certification-failure kind in the `try_` forms; the decNumber limit, see the `decimal_gda` design page),
+The elementary functions and the `pow` family refuse contexts with $p$ above the field `elementary_precision_limit` of the context (`Some(999_999)` by default and `None` for no limit, an escape entry with no guarantee of time or memory) for an ordinary operand; the exponent range of the context is not limited (it was, at 999,999, until [#967](https://github.com/Luna-Flow/floating/issues/967)); the special operands and the exact points of IEEE 754-2019 9.2.1 are answered first, in every context, and the limit is tested before the first step that computes
+(`not_computed`, and `Err` of the certification-failure kind in the `try_` forms; the decNumber limit of the precision, see the `decimal_gda` design page),
 which bounds the size of the exact bound conversions.
+
+*The exponentials split off the power of ten.* The binary ball kernel holds binary exponents of about $\pm 2^{30}$, while a result near $10^{e_{\max}}$ with $e_{\max}$ up to $10^9$ has a binary exponent of $3.3\cdot 10^9$. So `exp`, `exp2`, `exp10`, `expm1`, `exp2m1`, `exp10m1`, `sinh`, `cosh`, `pow` and `compound`, for an argument $z$ (in natural-logarithm units) whose magnitude reaches $10^6$, never form $e^z$ as one interval. With $k = \operatorname{round}(z / \ln 10)$ and $r = z - k \ln 10$, $e^z = 10^k e^r$ holds for every integer $k$, so the choice of $k$ (read from the midpoint of an enclosure, in 64-bit arithmetic) cannot make the result wrong, only $r$ larger. The enclosure of $r$ is formed with 96 extra working bits (the cancellation of $z - k\ln 10$ costs at most 31), the enclosure of $e^r$ lies in about $[0.1, 10]$, its endpoints are converted to decimals outward as usual, and $k$ is added to their decimal exponents, an exact operation. The two scaled endpoints are rounded to the context and must agree in value and flags, as for every certified result; overflow, underflow and the subnormal range are thus decided from the exact exponent $k + e$ and never from a binary exponent. The coarse decisions that precede the loop (an argument beyond $\pm k(e_{\max}+1)$ or $\pm k(1-e_{\mathrm{tiny}})$, $k = 3, 4, 1$ for $e^x, 2^x, 10^x$, and the corresponding overflow of `expm1`, `sinh` and `cosh` at $3(e_{\max}+3)$) keep $|k| \le 1.8\cdot 10^9$, so $k + e$ stays in `Int32`. For `expm1`, `exp2m1`, `exp10m1`, `sinh` and `cosh` of a positive argument the factor $(1 - e^{-x})$, $(1 - e^{-2x})/2$ or $(1 + e^{-2x})/2$ is an interval $1 \mp [0, 10^{-M}]$ with $M = \min(k - 1, \text{working digits} + 12)$, a bound of $e^{-x} < 10^{-(k-1)}$, so it has an ordinary exponent too. Arguments below $10^6$ keep the single-interval route.
 
 [^ziv]: A. Ziv, "Fast evaluation of elementary mathematical functions with
 correctly rounded last bit", *ACM TOMS* 17(3), 1991; J.-M. Muller et al.,
@@ -1500,8 +1502,9 @@ four targets).
   the last steps work with very wide numbers and can take a long time) it reports `CertificationFailure` (`try_*_ctx`) or NaN
   with `not_computed` (`*_ctx`);
 - evaluate elementary functions of an ordinary operand in contexts with
-  precision or exponents above 999,999 (special operands and the exact points
-  of IEEE 754-2019 9.2.1 are answered first, in every context);
+  a precision above the elementary precision limit (999,999 by default;
+  special operands and the exact points of IEEE 754-2019 9.2.1 are answered
+  first, in every context);
 - preserve NaN payloads through binary conversions;
 - expose its coefficient representation, kernel selection or thresholds;
 - claim conformance beyond the finite evidence on the

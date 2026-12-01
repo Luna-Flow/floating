@@ -242,14 +242,13 @@ rounding direction, or an explicit failure. A power with an integer exponent is
 not certified; it is rounded once from the exact power or from refined directed
 bounds.
 
-For an ordinary operand, elementary functions need a context with `e_max`
-at most 999,999, `e_min` at least -999,999 and a precision within the
-elementary precision limit, which defaults to 999,999 digits. The format presets
-`decimal32()`, `decimal64()` and `decimal128()` qualify. `DecimalContext::new()`
-gives the format $(34,\ 999\,999)$, which they accept; a context with `e_max`
-above 999,999, or a precision of 1000 digits or more with the default range,
-exceeds those limits. `ctx.with_elementary_precision_limit(None)` removes the
-precision limit, with no guarantee of running time or memory. A NaN, an
+For an ordinary operand, elementary functions need a context with a precision
+within the elementary precision limit, which defaults to 999,999 digits; the
+exponent range is not limited (any `e_max` up to 999,999,999 is computed). The
+format presets `decimal32()`, `decimal64()` and `decimal128()` qualify, and so
+does `DecimalContext::new(precision=1000)`, whose default `e_max` is 1,000,000.
+A precision above the limit is refused. `ctx.with_elementary_precision_limit(None)`
+removes the precision limit, with no guarantee of running time or memory. A NaN, an
 infinity, a zero and the exact points of IEEE 754-2019 9.2.1 (`ln_ctx(1)`,
 `exp_ctx(-inf)`, `sin_ctx(0)`) are values in every context:
 
@@ -417,12 +416,14 @@ test "decimal total order separates cohorts" {
 
 ## Common pitfalls
 
-- **Elementary functions need an exponent range within 999,999.** A context
-  with `e_max` above 999,999, or a precision of 1000 digits or more with the
-  default range, returns NaN with `not_computed` for ordinary operands; special
-  operands and exact points remain values in every context (see
-  [Call an elementary function](#call-an-elementary-function)). Use
-  `decimal32()`/`decimal64()`/`decimal128()` or pass `e_max` up to 999,999.
+- **Elementary functions need a precision within the limit.** A context with a
+  precision above 999,999 digits (the default of
+  `elementary_precision_limit`) returns NaN with `not_computed` for ordinary
+  operands; special operands and exact points remain values in every context
+  (see [Call an elementary function](#call-an-elementary-function)). The
+  exponent range does not matter: `DecimalContext::new(precision=1000)` computes
+  `exp` and `ln`. Lower the precision or remove the limit with
+  `with_elementary_precision_limit(None)`.
 - **Operators are not context operations.** They round half-even to the larger
   operand precision and apply only the storage range of a value, so a result
   beyond it is an infinity or a zero. Use `mul_ctx` and `div_ctx` when the
