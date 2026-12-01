@@ -2,12 +2,15 @@
  "accepted": [
   {
    "mutant": "certified-C01",
-   "status": "pending approval",
+   "status": "accepted",
    "argument": "The trig caller's start precision (x.precision + 16) can only be observed through an argument whose hardness lies between two start precisions; no such argument is known, and the first working precision does not change a result (a later refinement reaches the same rounding).",
    "look_again": "when the driver gains a test with a fixed hard-to-round argument at a start-precision boundary, or when a caller changes its start or work limit",
    "proposed_by": "the author of PR 903 (accepted-risk text of the PR body and the test file header) and the reviewer session D7 (review 903-d7.md, judgement 'acceptable'); written into this registry by the tools session of PR 934; none of them is an approver",
    "proposed_on": "2026-11-30",
-   "note": "A start precision or an edge-side argument of a caller. The proposal says no representable operand shows the difference; whether an untested call argument is acceptable is the maintainer's decision; the decision is recorded by the pull request that changes this entry."
+   "note": "Accepted by the maintainer on 2026-12-01 (decision recorded by the pull request named in approval_reference): a start precision or an edge-side argument of a caller is a cost parameter; no representable operand shows the difference.",
+   "approved_by": "KCN-judu",
+   "approval_reference": "https://github.com/Luna-Flow/floating/pull/958",
+   "approved_on": "2026-12-01"
   },
   {
    "mutant": "certified-C02",
@@ -20,12 +23,15 @@
   },
   {
    "mutant": "certified-C03",
-   "status": "pending approval",
+   "status": "accepted",
    "argument": "The pi-scaled caller's start (precision + 96) is a performance start, not a rounding rule: a different start reaches the same unique rounding; observable only through an argument between two start precisions.",
    "look_again": "when the driver gains a test with a fixed hard-to-round argument at a start-precision boundary, or when a caller changes its start or work limit",
    "proposed_by": "the author of PR 903 (accepted-risk text of the PR body and the test file header) and the reviewer session D7 (review 903-d7.md, judgement 'acceptable'); written into this registry by the tools session of PR 934; none of them is an approver",
    "proposed_on": "2026-11-30",
-   "note": "A start precision or an edge-side argument of a caller. The proposal says no representable operand shows the difference; whether an untested call argument is acceptable is the maintainer's decision; the decision is recorded by the pull request that changes this entry."
+   "note": "Accepted by the maintainer on 2026-12-01 (decision recorded by the pull request named in approval_reference): a start precision or an edge-side argument of a caller is a cost parameter; no representable operand shows the difference.",
+   "approved_by": "KCN-judu",
+   "approval_reference": "https://github.com/Luna-Flow/floating/pull/958",
+   "approved_on": "2026-12-01"
   },
   {
    "mutant": "certified-C04",
