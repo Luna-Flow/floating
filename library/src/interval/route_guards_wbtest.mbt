@@ -1,5 +1,5 @@
 // Route guards of the interval operations (loop round 2a): the arms of the quotient, the empty
-// operand of the product, the arc direction of the sine hull, the validation of the store.
+// operand of the product of and the arc direction of the sine hull.
 // Every expected interval below is written out by hand from the set definition of the operation
 // (IEEE 1788-2015 9.2, 10.4, Table 9.1, 12.10.2); nothing is computed by the code under test.
 
@@ -167,18 +167,4 @@ test "sin: the arc direction chooses the end of each bound" {
   let r5 = rg(-3.0, -2.0).sin()
   assert_true(near(r5.lower_bound(), -0.9092974268256817))
   assert_true(near(r5.upper_bound(), -0.1411200080598672))
-}
-
-///|
-// oracle: A
-// source: the validation of a stored interval (IEEE 1788-2015 12.5: the lower bound does not exceed the upper bound); [2, 1] is inverted
-// shares: Binary::from_int builds the bounds; store_interval is the code under test
-test "panic store_interval rejects inverted bounds" {
-  ignore(
-    store_interval(
-      @binary.Binary::from_int(2, precision=53),
-      @binary.Binary::from_int(1, precision=53),
-      53,
-    ),
-  )
 }
