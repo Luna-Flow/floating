@@ -1174,6 +1174,176 @@ class RepinTest(QuietCommands):
             self.assertEqual((data["mutants"][0]["site"], data["mutants"][0]["replacement"]), ("let b = 2", "let b = 3"))
 
 
+SOURCE = """///|
+pub fn pick(x : Int) -> Int {
+  let text = "a { b } \\{x}"
+  let brace = '{'
+  // a comment with }
+  if x > 1 {
+    x + 1
+  } else {
+    x - 1
+  }
+}
+
+///|
+pub fn other(
+  a : Int,
+  b : Int,
+) -> Int {
+  a * b
+}
+
+///|
+extern "c" fn external() -> Int = "c_name"
+
+///|
+let constant : Int = 3
+
+///|
+struct S {
+  a : Int
+}
+
+///|
+impl Show for S with output(self, logger) {
+  logger.write_string("S\\{self.a}")
+}
+"""
+
+
+def schema_mutant(mid: str, site: str, replacement: str, file: str = "library/src/binary/a.mbt") -> sm.Mutant:
+    return mutant(id=mid, file=file, site=site, replacement=replacement)
+
+
+def schema_plan(*mutants: sm.Mutant, text: str = SOURCE, excluded: dict[str, str] | None = None) -> sm.SchemaPlan:
+    return sm.plan_schema(lambda path: text if path == "library/src/binary/a.mbt" else None, mutants, excluded or {})
+
+
+class SchemataTest(unittest.TestCase):
+    """Site rewriting, fallback detection and switch naming; none of it runs a build."""
+
+    def test_switch_numbers_start_at_one_and_follow_the_order(self) -> None:
+        self.assertEqual(sm.switch_numbers(["b-2", "a-1", "c-3"]), {"b-2": 1, "a-1": 2, "c-3": 3})
+        self.assertEqual(sm.switch_numbers([]), {})
+
+    def test_braces_in_strings_chars_and_comments_do_not_count(self) -> None:
+        start = SOURCE.index("pub fn pick")
+        opening = SOURCE.index("{", SOURCE.index("-> Int", start))
+        closing = sm.matching_brace(SOURCE, opening)
+        self.assertEqual(SOURCE[closing - 3 : closing + 1], "  }\n}"[-4:])
+        self.assertTrue(SOURCE[closing:].startswith("}\n\n///|\npub fn other"))
+
+    def test_the_enclosing_function_is_found_for_fn_multiline_header_and_impl(self) -> None:
+        for site in ("x + 1", "a * b", 'logger.write_string("S'):
+            i = SOURCE.index(site)
+            span = sm.enclosing_function(SOURCE, i, i + len(site))
+            self.assertIsNotNone(span, site)
+            assert span is not None
+            self.assertTrue(span.open < i < span.close)
+            self.assertEqual(SOURCE[span.close], "}")
+
+    def test_sites_outside_a_function_body_have_no_function(self) -> None:
+        for site in ("c_name", "let constant : Int = 3", "a : Int\n}", "pub fn other", "-> Int {\n  a * b"):
+            i = SOURCE.index(site)
+            self.assertIsNone(sm.enclosing_function(SOURCE, i, i + len(site)), site)
+
+    def test_plan_guards_a_function_and_keeps_the_original_as_the_else_branch(self) -> None:
+        plan = schema_plan(schema_mutant("binary-X1", "x + 1", "x + 2"))
+        self.assertEqual(plan.numbers, {"binary-X1": 1})
+        self.assertEqual(plan.fallback, {})
+        text = plan.texts["library/src/binary/a.mbt"]
+        self.assertIn("if @mutant_switch.active(1) {", text)
+        self.assertEqual(text.count("x + 2"), 1)
+        self.assertEqual(text.count("x + 1"), 1)  # the original, in the else branch
+        self.assertIn("} else {", text)
+        self.assertEqual(text.count("pub fn other"), 1)  # the rest is untouched
+
+    def test_two_mutants_of_one_function_become_one_chain(self) -> None:
+        plan = schema_plan(schema_mutant("binary-X1", "x + 1", "x + 2"), schema_mutant("binary-X2", "x - 1", "x - 2"))
+        text = plan.texts["library/src/binary/a.mbt"]
+        self.assertEqual(plan.numbers, {"binary-X1": 1, "binary-X2": 2})
+        self.assertEqual(text.count("@mutant_switch.active("), 2)
+        self.assertIn("} else if @mutant_switch.active(2) {", text)
+        # each variant carries only its own mutation
+        first = text[text.index("active(1)") : text.index("active(2)")]
+        self.assertIn("x + 2", first)
+        self.assertNotIn("x - 2", first)
+
+    def test_variant_lines_point_at_the_variant_text(self) -> None:
+        plan = schema_plan(schema_mutant("binary-X1", "x + 1", "x + 2"), schema_mutant("binary-X2", "a * b", "a + b"))
+        lines = plan.texts["library/src/binary/a.mbt"].split("\n")
+        for first, last, mid in plan.variants["library/src/binary/a.mbt"]:
+            body = "\n".join(lines[first - 1 : last])
+            self.assertIn({"binary-X1": "x + 2", "binary-X2": "a + b"}[mid], body)
+
+    def test_unguardable_mutants_fall_back_with_a_reason(self) -> None:
+        plan = schema_plan(
+            schema_mutant("binary-X1", "c_name", "d_name"),
+            schema_mutant("binary-X2", "= 3", "= 4"),
+            schema_mutant("binary-X3", "nowhere", "somewhere"),
+            schema_mutant("binary-X4", "x + 1", "x + 2", file="library/src/binary/gone.mbt"),
+            schema_mutant("binary-X5", "x + 1", "x + 2", file="library/src/binary/a_wbtest.mbt"),
+            schema_mutant("binary-X6", "x + 1", "x + 3"),
+        )
+        self.assertEqual(plan.numbers, {"binary-X6": 1})
+        self.assertEqual(sorted(plan.fallback), ["binary-X1", "binary-X2", "binary-X3", "binary-X4", "binary-X5"])
+        self.assertIn("test file", plan.fallback["binary-X5"])
+        self.assertIn("not inside the body", plan.fallback["binary-X1"])
+
+    def test_an_excluded_mutant_stays_out_and_the_rest_is_numbered_again(self) -> None:
+        a, b = schema_mutant("binary-X1", "x + 1", "x + 2"), schema_mutant("binary-X2", "a * b", "a + b")
+        plan = schema_plan(a, b, excluded={"binary-X1": "its variant does not compile"})
+        self.assertEqual(plan.numbers, {"binary-X2": 1})
+        self.assertEqual(plan.fallback, {"binary-X1": "its variant does not compile"})
+        self.assertNotIn("x + 2", plan.texts["library/src/binary/a.mbt"])
+
+    def test_nothing_guarded_writes_no_file(self) -> None:
+        plan = schema_plan(schema_mutant("binary-X1", "c_name", "d_name"))
+        self.assertEqual((plan.texts, plan.numbers), ({}, {}))
+
+    def test_import_is_added_once(self) -> None:
+        once = sm.add_switch_import('import {\n  "a/b",\n}\n')
+        self.assertIn(sm.SWITCH_IMPORT, once)
+        self.assertEqual(sm.add_switch_import(once), once)
+
+    def test_errors_are_attributed_to_the_variant_that_holds_the_line(self) -> None:
+        variants = {"library/src/binary/a.mbt": [(10, 20, "binary-X1"), (30, 40, "binary-X2")]}
+        output = "Error: [4014]\n   ╭─[ /private/tmp/s/library/src/binary/a.mbt:35:5 ]\n   │\n"
+        self.assertEqual(sm.attribute_errors(output, variants), ({"binary-X2"}, 0))
+        outside = "Error: [4014]\n   ╭─[ /private/tmp/s/library/src/binary/a.mbt:25:5 ]\n"
+        self.assertEqual(sm.attribute_errors(outside, variants), (set(), 1))
+        self.assertEqual(sm.attribute_errors("Error: [1]\n no location\n", variants), (set(), 1))
+        self.assertEqual(sm.attribute_errors("Finished.\n", variants), (set(), 0))
+
+    def test_run_process_hands_only_the_chosen_switch_to_the_child(self) -> None:
+        code = "import os; print(os.environ.get('FLOATING_MUTANT', 'none'))"
+        with mock.patch.dict(os.environ, {sm.SWITCH_ENV: "7"}):
+            self.assertEqual(sm.run_process([sys.executable, "-c", code], Path("."), 30).stdout.strip(), "none")
+            self.assertEqual(sm.run_process([sys.executable, "-c", code], Path("."), 30, {sm.SWITCH_ENV: "3"}).stdout.strip(), "3")
+
+    def test_the_switch_package_texts_use_the_environment_name(self) -> None:
+        self.assertIn(sm.SWITCH_ENV, sm.SWITCH_STUB)
+        self.assertIn(str(sm.SWITCH_CANARY), sm.SWITCH_SOURCE)
+
+    def test_a_schema_mutant_is_run_with_its_switch_and_no_file_is_written(self) -> None:
+        seen: list[dict[str, str]] = []
+
+        def runner(settings: sm.Settings, column: sm.Column) -> sm.MoonResult:
+            seen.append(dict(settings.env))
+            return sm.MoonResult("fail", 2, 1, 1, (("binary/a_test.mbt", "t"),))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = sm.Settings(Path(tmp), "none", [], 10, 100, False)
+            column = sm.Column(ZIV)
+            base = {column.key: sm.MoonResult("pass", 2, 2, 0)}
+            with mock.patch.object(sm, "kill_repeated", return_value=True):
+                record = sm.run_mutant(settings, schema_mutant("binary-X1", "x + 1", "x + 2"), [column], base, lambda p: {}, runner, switch=5)
+            self.assertEqual(record["status"], "KILLED")
+            self.assertEqual(seen[0], {sm.SWITCH_ENV: "5"})
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
+
 class ProcessTest(unittest.TestCase):
     def test_a_command_that_runs_too_long_is_killed_by_its_group(self) -> None:
         r = sm.run_process(["sleep", "30"], Path("/"), 0.3)
