@@ -1,0 +1,9 @@
+{
+  "packages": [
+    {"from": "bin_float", "to": "binary"},
+    {"from": "ball_float", "to": "interval"},
+    {"from": "decimal", "to": "decimal_gda", "applies_before": "2026-11-19"}
+  ],
+  "ops": [],
+  "cases": []
+}

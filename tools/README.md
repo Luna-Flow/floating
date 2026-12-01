@@ -3,7 +3,7 @@
 The scripts of the repository: the gates, the corpus fetchers, the generators of
 expected values and white-box tables, the oracle programs written in C, the
 checks that no compiler enforces and the benchmark drivers. They are Python 3
-without third-party packages (the C programs need GMP, MPFR and libmpdec), and each
+without third-party packages (the C programs need GMP, MPFR and libmpdec; `perf_history.py heatmap` draws with matplotlib, imported only there; tested with matplotlib 3.10.0 and numpy 2.2.6 on Python 3.13), and each
 has a `*_test.py` next to it; `just pr` runs the tests (`TEST: Python tooling`).
 Nothing here is part of a published package.
 
@@ -70,6 +70,7 @@ SHA-256.
 | --- | --- |
 | `benchmark.py` | `just bench <suite>`: the Maremark suites of `tooling/src/bench` and the external baseline |
 | `external_baseline.py`, `external_baseline.c` | floating against MPFR and libmpdec on the same operands (`just bench external ...`) |
+| `perf_history.py`, `perf_history_model.py`, `perf_history_plot.py` | the performance history: `record` turns the output of `external_baseline.py` and of the package suites into one run file under `testdata/perf_history/runs/`; `measure` runs two versions paired and interleaved in one window (inside `slot.sh run bench`); `compare`, `heatmap` and `trend` read any two recorded runs; the reference heatmap takes its reference set from `testdata/perf_history/reference_sets.json` (see `testdata/perf_history/README.md`) |
 | `interval_diff.py`, `interval_mpfr_oracle.c`, `mpfr_ours.h`, `interval_diff_known.txt` | the untimed differential stage of `Interval` against MPFR (`python3 tools/interval_diff.py run`): seeded interval rows, the MPFR oracle in the range of `binary`, a second oracle in Python integers, the rows known to differ with their issues |
 | `check_corpus_contexts.py` | the quick-gate stage `CONTEXTS: corpus`: every checked-in row file, decTest file and generated table has only legal contexts under `context_rules.py` |
 | `check_random_rna_rows.py` | checks the nearest-away rows of a `mpfr-random-v1` file (value, inexact and underflow flags) with exact `Fraction` arithmetic: the second oracle of the nearest-away subnormal class |
