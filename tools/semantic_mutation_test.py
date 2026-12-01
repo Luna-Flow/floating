@@ -585,6 +585,84 @@ class PackageColumnsTest(unittest.TestCase):
         self.assertEqual(ran, ["library/src/binary/a_wbtest.mbt"])
 
 
+class PanicColumnsTest(unittest.TestCase):
+    """A panic-named test passes on native whether or not it aborts (core#5043): its kills must come from wasm-gc."""
+
+    PANIC = 'test "panic a" {\n}\ntest "other" {\n}\n'
+
+    def setUp(self) -> None:
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = Path(self.dir.name)
+        package = self.root / "library/src/binary"
+        package.mkdir(parents=True)
+        (package / "a_wbtest.mbt").write_text(self.PANIC, encoding="utf-8")
+        (package / "b_wbtest.mbt").write_text('test "b" {\n}\n', encoding="utf-8")
+
+    def tearDown(self) -> None:
+        self.dir.cleanup()
+
+    def test_a_native_column_never_runs_a_panic_test_as_a_kill_source(self) -> None:
+        panic = sm.Column("library/src/binary/a_wbtest.mbt", "panic*", "wasm-gc")
+        self.assertEqual(sm.moon_command(panic), ["moon", "test", "--target", "wasm-gc", "--frozen", "src/binary/a_wbtest.mbt", "-f", "panic*"])
+        self.assertEqual(panic.key, "library/src/binary/a_wbtest.mbt::panic*@wasm-gc")
+        self.assertEqual(sm.moon_command(sm.Column("library/src/binary/a_wbtest.mbt"))[3], "native")
+
+    def test_a_file_column_with_a_panic_test_gets_a_wasm_gc_column(self) -> None:
+        columns, _ = sm.mutant_columns(self.root, mutant(expected_tests=["library/src/binary/a_wbtest.mbt"]), [], "expected")
+        self.assertEqual([(c.key, c.target) for c in columns], [
+            ("library/src/binary/a_wbtest.mbt", "native"), ("library/src/binary/a_wbtest.mbt::panic*@wasm-gc", "wasm-gc"),
+        ])
+
+    def test_a_package_column_with_a_panic_test_in_any_file_gets_one(self) -> None:
+        columns, _ = sm.mutant_columns(self.root, mutant(expected_tests=["library/src/binary"]), [], "expected")
+        self.assertEqual([c.target for c in columns], ["native", "wasm-gc"])
+        self.assertEqual(columns[1].path, "library/src/binary")
+
+    def test_package_mode_adds_the_wasm_gc_column_for_the_files_it_found(self) -> None:
+        columns, _ = sm.mutant_columns(self.root, mutant(expected_tests=["library/src/binary/b_wbtest.mbt"]), [], "package")
+        self.assertEqual([c.key for c in columns], [
+            "library/src/binary/b_wbtest.mbt", "library/src/binary/a_wbtest.mbt",
+            "library/src/binary/a_wbtest.mbt::panic*@wasm-gc",
+        ])
+
+    def test_a_column_without_a_panic_test_stays_native_only(self) -> None:
+        columns, _ = sm.mutant_columns(self.root, mutant(expected_tests=["library/src/binary/b_wbtest.mbt"]), [], "expected")
+        self.assertEqual([c.target for c in columns], ["native"])
+
+    def test_a_glob_that_cannot_match_a_panic_test_adds_nothing(self) -> None:
+        columns, _ = sm.mutant_columns(self.root, mutant(expected_tests=["library/src/binary/a_wbtest.mbt::other"]), [], "expected")
+        self.assertEqual([c.target for c in columns], ["native"])
+        columns, _ = sm.mutant_columns(self.root, mutant(expected_tests=["library/src/binary/a_wbtest.mbt::pan*"]), [], "expected")
+        self.assertEqual([c.target for c in columns], ["native", "wasm-gc"])
+
+    def test_explicit_columns_are_not_changed(self) -> None:
+        explicit = [sm.parse_column("library/src/binary/a_wbtest.mbt")]
+        self.assertEqual(sm.mutant_columns(self.root, mutant(), explicit, "expected"), (explicit, []))
+
+    def test_a_mutant_that_only_a_panic_test_kills_is_killed_on_wasm_gc_not_on_native(self) -> None:
+        (self.root / "library/src/binary/a.mbt").write_text("if x < y {\n}\n", encoding="utf-8")
+        m = mutant(expected_tests=["library/src/binary/a_wbtest.mbt"])
+        columns, _ = sm.mutant_columns(self.root, m, [], "expected")
+        base = {c.key: sm.MoonResult("pass", 2, 2, 0) for c in columns}
+        settings = sm.Settings(self.root, "none", [], 10.0, 100.0, True)  # matrix: every column runs
+
+        def runner(_: sm.Settings, column: sm.Column) -> sm.MoonResult:
+            if column.target == "wasm-gc":  # the panic test does not abort: only wasm-gc says so
+                return sm.MoonResult("fail", 1, 0, 1, (("binary/a_wbtest.mbt", "panic a"),))
+            return sm.MoonResult("pass", 2, 2, 0)
+
+        record = sm.run_mutant(settings, m, columns, base, lambda _: {"panic a": "S"}, runner)
+        self.assertEqual(record["status"], "KILLED")
+        self.assertEqual(record["cells"], {"library/src/binary/a_wbtest.mbt": "SURVIVED", "library/src/binary/a_wbtest.mbt::panic*@wasm-gc": "KILLED"})
+
+    def test_the_schema_run_is_native_only_and_a_not_killed_mutant_is_redone(self) -> None:
+        cols = [sm.Column("p/src/a_wbtest.mbt"), sm.Column("p/src/a_wbtest.mbt", "panic*", "wasm-gc")]
+        self.assertEqual(sm.native_columns(cols), cols[:1])
+        self.assertTrue(sm.needs_panic_run(cols, {"status": "SURVIVED"}))
+        self.assertFalse(sm.needs_panic_run(cols, {"status": "KILLED"}))
+        self.assertFalse(sm.needs_panic_run(cols[:1], {"status": "SURVIVED"}))
+
+
 class RunMutantTest(unittest.TestCase):
     """The application of a mutant, with a fake `moon test`: the file is mutated while it runs and
     restored after it, whatever happens."""

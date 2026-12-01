@@ -71,6 +71,7 @@ import argparse
 import contextlib
 import dataclasses
 import difflib
+import fnmatch
 import json
 import os
 import re
@@ -122,10 +123,12 @@ class Column:
 
     path: str  # repository relative: a directory or a test file
     glob: str | None = None
+    target: str = "native"  # "wasm-gc" for the panic columns (see `panic_columns`)
 
     @property
     def key(self) -> str:
-        return self.path if self.glob is None else f"{self.path}::{self.glob}"
+        base = self.path if self.glob is None else f"{self.path}::{self.glob}"
+        return base if self.target == "native" else f"{base}@{self.target}"
 
     @property
     def module(self) -> str:
@@ -844,8 +847,51 @@ def slot_command(slot_script: Path, owner: str) -> list[str]:
     return ["sh", str(slot_script), "run", "heavy", owner, "--"]
 
 
+def with_target(arguments: Sequence[str], target: str) -> list[str]:
+    """The arguments with the value of `--target` replaced."""
+    out = list(arguments)
+    if "--target" in out:
+        out[out.index("--target") + 1] = target
+    else:
+        out += ["--target", target]
+    return out
+
+
 def moon_command(column: Column, arguments: Sequence[str] = TEST_ARGUMENTS) -> list[str]:
-    return ["moon", "test", *arguments, *column.moon_arguments()]
+    return ["moon", "test", *with_target(arguments, column.target), *column.moon_arguments()]
+
+
+# A test named `panic ...` passes on the native runner of moon 0.1.20261126 even when it does not
+# abort (moonbitlang/core#5043, Luna-Flow/floating#975), so a native run can never be killed by one.
+# A column that holds such a test gets one more column that runs only the panic tests on wasm-gc,
+# where they are checked. Remove `panic_columns` when core#5043 is fixed.
+PANIC_TEST_NAME = re.compile(r'^\s*(?:async\s+)?test\s+"(panic[^"]*)"', re.M)
+PANIC_GLOB = "panic*"
+PANIC_TARGET = "wasm-gc"
+
+
+def panic_test_names(text: str) -> list[str]:
+    return PANIC_TEST_NAME.findall(text)
+
+
+def panic_columns(columns: Sequence[Column], files_of: Callable[[str], Sequence[str]], read: Callable[[str], str | None]) -> list[Column]:
+    """The wasm-gc panic columns of the native columns that hold a panic-named test: `files_of(path)`
+    lists the `.mbt` files a column path selects (itself for a file, the package files for a
+    directory), `read` returns a file text or None. A column with a name glob counts only when the
+    glob matches the name of one of its panic tests."""
+    out: list[Column] = []
+    seen: set[str] = {c.key for c in columns}
+    for column in columns:
+        if column.target != "native":
+            continue
+        names = [n for f in files_of(column.path) for n in panic_test_names(read(f) or "")]
+        if column.glob is not None:
+            names = [n for n in names if fnmatch.fnmatchcase(n, column.glob)]
+        extra = Column(column.path, PANIC_GLOB, PANIC_TARGET)
+        if names and extra.key not in seen:
+            seen.add(extra.key)
+            out.append(extra)
+    return out
 
 
 HAS_TEST = re.compile(r"^\s*(async\s+)?test\b", re.M)
@@ -1373,6 +1419,16 @@ def run_column(settings: Settings, column: Column) -> MoonResult:
     return classify_run(run_process(command, settings.scratch / column.module, settings.test_timeout, settings.env), settings.build_only)
 
 
+def native_columns(columns: Sequence[Column]) -> list[Column]:
+    return [c for c in columns if c.target == "native"]
+
+
+def needs_panic_run(columns: Sequence[Column], record: Mapping[str, Any]) -> bool:
+    """Whether a schema (native only) record of a mutant must be redone with its panic columns: it has
+    some and no test killed it on native (a panic test never kills on native, see `panic_columns`)."""
+    return len(native_columns(columns)) != len(columns) and record["status"] != "KILLED"
+
+
 def warm_columns(chosen: Sequence[Mutant], plans: Mapping[str, Sequence[Column]]) -> set[str]:
     """The columns of termination mutants: their baseline time is measured warm."""
     return {c.key for m in chosen if m.kill_kind == "termination" for c in plans[m.id]}
@@ -1723,18 +1779,26 @@ def mutant_columns(scratch: Path, m: Mutant, explicit: Sequence[Column], mode: s
     if explicit:
         return list(explicit), []
     expected = m.columns()
-    if mode != "package":
-        return expected, []
-    directories = {c.path if not TEST_FILE.search(c.path) else c.path.rsplit("/", 1)[0] for c in expected}
-    known = {e.key for e in expected}
-    extra = [c for c in package_columns(test_files_in(scratch, directories), expected) if c.key not in known]
 
     def read(path: str) -> str | None:
         file = scratch / path
         return file.read_text(encoding="utf-8") if file.is_file() else None
 
+    def files_of(path: str) -> list[str]:
+        target = scratch / path
+        if target.is_dir():
+            return sorted(f"{path}/{f.name}" for f in target.glob("*.mbt"))
+        return [path] if target.is_file() else []
+
+    if mode != "package":
+        return [*expected, *panic_columns(expected, files_of, read)], []
+    directories = {c.path if not TEST_FILE.search(c.path) else c.path.rsplit("/", 1)[0] for c in expected}
+    known = {e.key for e in expected}
+    extra = [c for c in package_columns(test_files_in(scratch, directories), expected) if c.key not in known]
+
     kept, left_out = drop_testless(extra, read)
-    return list(expected) + kept, left_out
+    native = list(expected) + kept
+    return [*native, *panic_columns(native, files_of, read)], left_out
 
 
 def run_all(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Column], mode: str, schema: bool = False, stats: dict[str, Any] | None = None) -> list[dict[str, Any]]:
@@ -1782,10 +1846,15 @@ def run_all(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Col
                 guarded = []
             if guarded:
                 started = time.time()
-                base = baseline(settings, [c for m in guarded for c in plans[m.id]], warm)  # switches off: the batch build happens here
+                native_plans = {m.id: native_columns(plans[m.id]) for m in guarded}  # the mutant switch reads the environment in C: native only
+                base = baseline(settings, [c for m in guarded for c in native_plans[m.id]], warm)  # switches off: the batch build happens here
                 stats["schema_baseline_seconds"] = round(time.time() - started, 1)
                 for m in guarded:
-                    done[m.id] = run_mutant(settings, m, plans[m.id], base, levels, switch=plan.numbers[m.id])
+                    done[m.id] = run_mutant(settings, m, native_plans[m.id], base, levels, switch=plan.numbers[m.id])
+                    if needs_panic_run(plans[m.id], done[m.id]):
+                        del done[m.id]  # not killed on native: the wasm-gc panic columns decide, in one rewritten build
+                        print(f"{m.id}\tnot killed on native, its panic columns run on {PANIC_TARGET} in one build", flush=True)
+                        continue
                     print(f"{m.id}\t{done[m.id]['status']}\t{done[m.id]['seconds']}s\tschema {plan.numbers[m.id]}\tload {os.getloadavg()[0]:.1f}", flush=True)
         stats["schema_guarded"] = len(guarded)
         stats["schema_fallback"] = {m.id: fallback.get(m.id, "") for m in chosen if m.id not in {g.id for g in guarded}}
