@@ -1,12 +1,30 @@
 ///|
+/// Limbs `((index + 1) * 104729 + salt * 13007) % (base - 1) + 1`, each in 1 to
+/// base - 1. The product is formed in Int64: in Int32 it passes 2^31 - 1 at index
+/// 20,505 and wraps (issue 962). In Int64 it is exact for every length below
+/// about 8.8e13, far above any array.
 fn dec_coeff_test_dense_pattern(length : Int32, salt : Int32) -> DecCoeff {
   let limbs = Array::make(length, 0U)
   for index in 0..<length {
-    let value = ((index + 1) * 104729 + salt * 13007) % (dec_coeff_base - 1) + 1
-    limbs[index] = value.reinterpret_as_uint()
+    let product = (index + 1).to_int64() * 104729L + salt.to_int64() * 13007L
+    let value = product % (dec_coeff_base - 1).to_int64() + 1L
+    limbs[index] = value.reinterpret_as_uint64().to_uint()
   }
   limbs[length - 1] = (dec_coeff_base - 1 - salt).reinterpret_as_uint()
   dec_coeff_from_unit_accumulator(limbs, limbs.length())
+}
+
+///|
+// oracle: A
+// source: the definition of a limb of a coefficient in base 10^9: 1 to 999,999,999, and every limb of the dense pattern is nonzero by construction; the length 33,336 lies past the index 20,505 where the 32-bit product (20,505 + 1) * 104,729 = 2,147,572,874 exceeds 2^31 - 1 = 2,147,483,647 (issue 962), written out by hand; the bound 999,999,999 is a literal, not `dec_coeff_base`
+// shares: dec_coeff_test_dense_pattern is the helper under test; dec_coeff_limb_at reads the limbs
+test "dense pattern limbs are valid limbs at a length past the Int32 wrap" {
+  let length = 33336
+  let coefficient = dec_coeff_test_dense_pattern(length, 1)
+  for index in 0..<length {
+    let limb = dec_coeff_limb_at(coefficient, index)
+    assert_true(limb >= 1U && limb <= 999999999U)
+  }
 }
 
 ///|
