@@ -774,12 +774,12 @@ class AcceptedEntryTest(unittest.TestCase):
             a = accepted[name]
             self.assertTrue(a.formal, name)
             self.assertEqual((a.approved_by, a.approved_on), ("KCN-judu", "2026-12-01"))
-        for name in ("certified-C02", "certified-C04"):  # C02: a test is required; C04: the proof of irrationality is awaited
+        for name in ("certified-C02", "certified-C04"):  # a test is required for both
             a = accepted[name]
             self.assertFalse(a.formal, f"{name}: not accepted yet")
             self.assertEqual((a.approved_by, a.approval_reference, a.approved_on), ("", "", ""))
-        self.assertIn("test is required", accepted["certified-C02"].note)
-        self.assertIn("proof", accepted["certified-C04"].note)
+        self.assertIn("test required", accepted["certified-C02"].note)
+        self.assertIn("test required (#960)", accepted["certified-C04"].note)
 
 
 class AcceptanceTest(unittest.TestCase):
