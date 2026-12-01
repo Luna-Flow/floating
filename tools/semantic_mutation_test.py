@@ -1,7 +1,7 @@
 import argparse
 import contextlib
 import dataclasses
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 import io
 import itertools
 from unittest import mock
@@ -654,6 +654,58 @@ class PanicColumnsTest(unittest.TestCase):
         record = sm.run_mutant(settings, m, columns, base, lambda _: {"panic a": "S"}, runner)
         self.assertEqual(record["status"], "KILLED")
         self.assertEqual(record["cells"], {"library/src/binary/a_wbtest.mbt": "SURVIVED", "library/src/binary/a_wbtest.mbt::panic*@wasm-gc": "KILLED"})
+
+    def test_async_panic_tests_are_discovered_and_other_names_are_not(self) -> None:
+        text = 'async test "panic async" {\n}\n  test "panic b" {\n}\ntest "not panic" {\n}\n// test "panic c"\n'
+        self.assertEqual(sm.panic_test_names(text), ["panic async", "panic b"])
+        files = {"a.mbt": text}
+        got = sm.panic_columns([sm.Column("a.mbt")], lambda path: [path], files.get)
+        self.assertEqual([c.key for c in got], ["a.mbt::panic*@wasm-gc"])
+
+    def test_the_extra_column_is_added_once_per_key(self) -> None:
+        files = {"a.mbt": self.PANIC, "p/b.mbt": self.PANIC}
+        columns = [sm.Column("a.mbt"), sm.Column("a.mbt", "panic*"), sm.Column("a.mbt", "*"), sm.Column("p/b.mbt")]
+        got = sm.panic_columns(columns, lambda path: [path], files.get)
+        self.assertEqual([c.key for c in got], ["a.mbt::panic*@wasm-gc", "p/b.mbt::panic*@wasm-gc"])
+        again = sm.panic_columns([*columns, *got], lambda path: [path], files.get)
+        self.assertEqual(again, [])
+
+    def test_the_schema_run_redoes_a_mutant_that_native_did_not_kill_and_says_why(self) -> None:
+        killed, survived = mutant(id="binary-K1"), mutant(id="binary-S1")
+        chosen = [killed, survived]
+        panic = [sm.Column("p/src/a_wbtest.mbt"), sm.Column("p/src/a_wbtest.mbt", "panic*", "wasm-gc")]
+        settings = sm.Settings(self.root, "none", [], 10.0, 100.0, False)
+        ran: list[tuple[str, int | None, tuple[str, ...]]] = []
+
+        def fake_run(settings: sm.Settings, m: sm.Mutant, columns: Sequence[sm.Column], base: object, levels: object, runner: object = None, switch: int | None = None) -> dict[str, object]:
+            ran.append((m.id, switch, tuple(c.target for c in columns)))
+            return {"id": m.id, "status": "KILLED" if m.id == "binary-K1" else "SURVIVED", "seconds": 0.0}
+
+        class FakeTree:
+            def __init__(self, scratch: Path) -> None:
+                pass
+
+            def __enter__(self) -> "FakeTree":
+                return self
+
+            def __exit__(self, *_: object) -> None:
+                pass
+
+        plan = sm.SchemaPlan({}, {"binary-K1": 1, "binary-S1": 2}, {}, {})
+        stats: dict[str, Any] = {}
+        out = io.StringIO()
+        with mock.patch("semantic_mutation.mutant_columns", return_value=(panic, [])), mock.patch("semantic_mutation.SchemaTree", FakeTree), mock.patch(
+            "semantic_mutation.build_schema", return_value=(plan, {})
+        ), mock.patch("semantic_mutation.canary_ok", return_value=True), mock.patch("semantic_mutation.baseline", return_value={}), mock.patch(
+            "semantic_mutation.run_mutant", fake_run
+        ), contextlib.redirect_stdout(out):
+            results = sm.run_all(settings, chosen, [], "expected", True, stats)
+        self.assertEqual(ran, [("binary-K1", 1, ("native",)), ("binary-S1", 2, ("native",)), ("binary-S1", None, ("native", "wasm-gc"))])
+        self.assertEqual([r["id"] for r in results], ["binary-K1", "binary-S1"])
+        self.assertEqual(stats["schema_guarded"], 1)
+        self.assertEqual(stats["schema_fallback"], {"binary-S1": sm.PANIC_RERUN_REASON})
+        self.assertIn(f"binary-S1\tfalls back to one build: {sm.PANIC_RERUN_REASON}", out.getvalue())
+        self.assertNotIn("the batch was not usable", out.getvalue())
 
     def test_the_schema_run_is_native_only_and_a_not_killed_mutant_is_redone(self) -> None:
         cols = [sm.Column("p/src/a_wbtest.mbt"), sm.Column("p/src/a_wbtest.mbt", "panic*", "wasm-gc")]
