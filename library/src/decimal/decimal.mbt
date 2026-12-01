@@ -924,7 +924,8 @@ fn decimal_failure_of(
 
 ///|
 /// The default of the precision limit of the elementary functions and of the
-/// `pow` family, in decimal digits (decNumber's restricted context, 999,999):
+/// `pow` family, in decimal digits (decNumber's limit, 999,999; the exponent
+/// range is not limited since #967):
 /// the one number, the default of `DecimalContext::elementary_precision_limit`
 /// (issue 700). Above the limit of the context only the cases IEEE 754-2019
 /// 9.2.1 lists are values.
@@ -941,9 +942,7 @@ fn decimal_precision_over_limit(ctx : DecimalContext) -> Bool {
 
 ///|
 fn math_context_is_restricted(ctx : DecimalContext) -> Bool {
-  decimal_precision_over_limit(ctx) ||
-  ctx.e_max > 999_999 ||
-  ctx.e_min < -999_999
+  decimal_precision_over_limit(ctx)
 }
 
 ///|

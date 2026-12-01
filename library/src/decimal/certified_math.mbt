@@ -610,10 +610,22 @@ fn DecimalExponentialBase::range_factor(self : DecimalExponentialBase) -> Int32 
 ///   IEEE 754-2019 7.4 applies.
 /// The comparison is exact (decimal against decimal), so the margin to the true
 /// boundary (`k` against `1 / log10 b`) is the whole slack; arguments between
-/// the true boundary and the threshold fall through (`None`) to the loop. The
-/// threshold is at most `4 (1 - etiny)` with `etiny >= -1999998` (the math
-/// context limit), far below the ball exponent limit, so the loop is sound on
-/// the undecided range.
+/// the true boundary and the threshold fall through (`None`) to the loop.
+///
+/// Soundness of the loop on the undecided range (#967). The threshold is at
+/// most `4 (1 - etiny)` or `4 (e_max + 1)`, about `4 * 10^9` for the widest
+/// contexts, and `b^x` there has a binary exponent of about `1.4 * 10^10`, far
+/// beyond the `+-2^30` of the ball kernel (the failure of #363). The loop never
+/// forms it: from `|x| >= 10^6` the exponentials go through
+/// `decimal_scaled_exp_result` (scaled_exp.mbt), which splits off the power of
+/// ten, `b^x = 10^k b^r` with `|r| <= ln(10) / 2` up to the width of the
+/// enclosure, encloses only `b^r` (a binary exponent of a few bits) and adds `k`
+/// to the decimal exponents of its endpoints exactly. Overflow and underflow
+/// are then decided by the context rounding of the exact exponent `k + e`, with
+/// `|k| <= 1.8 * 10^9` (so `k + e` fits an Int32), not by a binary exponent.
+/// Below `10^6` the binary exponent is under `3.4 * 10^6` and the single
+/// interval is used as before. So the exponent range of the context needs no
+/// limit here.
 fn decimal_exponential_coarse_extreme_result(
   base : DecimalExponentialBase,
   value : Decimal,
@@ -700,6 +712,9 @@ fn decimal_certified_exp_result(
   match decimal_exp_tiny_result(value, ctx) {
     Some(result) => return Ok(result)
     None => ()
+  }
+  if decimal_scaled_exp_applies(value) {
+    return decimal_scaled_exp_unary(value, ctx, "exp", 0)
   }
   decimal_certified_unary_result(value, ctx, "exp", fn(input) {
     input.try_exp()
@@ -835,6 +850,26 @@ fn decimal_certified_power_result(
   // log2 |y ln x| bits of relative accuracy, added as guard bits so the
   // refinement loop starts at a sufficient precision. Correct rounding makes
   // the delivered result independent of the enclosure's width.
+  if !base.negative &&
+    !base.coefficient.is_zero() &&
+    decimal_power_scaled_applies(base, exponent) {
+    return decimal_scaled_exp_result(
+      ctx,
+      "power",
+      Int64::max(
+        decimal_certified_work_bits(base, ctx),
+        decimal_certified_work_bits(exponent, ctx),
+      ) +
+      decimal_power_guard_bits(base, exponent).to_int64(),
+      fn(precision) {
+        decimal_try_certified_ball(base, precision).bind(fn(left) {
+          decimal_try_certified_ball(exponent, precision).bind(fn(right) {
+            left.try_ln().map(fn(log) { right.mul(log) })
+          })
+        })
+      },
+    )
+  }
   guard !base.negative && !base.coefficient.is_zero() else {
     return decimal_certified_binary_result(base, exponent, ctx, "power", fn(
       left,
@@ -851,6 +886,22 @@ fn decimal_certified_power_result(
     fn(left, right) { left.try_ln().bind(fn(log) { right.mul(log).try_exp() }) },
     guard_bits=decimal_power_guard_bits(base, exponent),
   )
+}
+
+///|
+/// True when `|exponent * log10 base|` may reach `4 * 10^5`, so that the power
+/// of ten is split off (`scaled_exp.mbt`); below it the ordinary enclosure of
+/// `exp(exponent * ln base)` has a binary exponent under `1.4 * 10^6`. From the
+/// adjusted exponents: `|log10 base| <= |adjusted(base)| + 1` and
+/// `|exponent| < 10^(adjusted(exponent) + 1)`.
+fn decimal_power_scaled_applies(base : Decimal, exponent : Decimal) -> Bool {
+  let exponent_adjusted = adjusted_exponent64(exponent)
+  if exponent_adjusted >= 300L {
+    return true
+  }
+  let base_adjusted = adjusted_exponent64(base).abs().to_double() + 1.0
+  base_adjusted * @math.pow(10.0, (exponent_adjusted + 1L).to_double()) >=
+  400_000.0
 }
 
 ///|

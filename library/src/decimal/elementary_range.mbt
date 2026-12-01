@@ -54,6 +54,24 @@ fn decimal_exact_constant(
 }
 
 ///|
+/// The exact integer `value` as a binary of `precision >= 64` bits.
+fn decimal_binary_from_int64(
+  value : Int64,
+  precision : Int32,
+) -> @binary.Binary {
+  let exact = @binary.BinaryContext::new(
+    precision~,
+    rounding=@binary.BinaryRoundingMode::RoundTiesToEven,
+  )
+  let high = value / 1_000_000_000L
+  let low = value - high * 1_000_000_000L
+  @binary.Binary::from_int(high.to_int(), precision~).mul_ctx(
+    @binary.Binary::from_int(1_000_000_000, precision~),
+    exact,
+  ).0.add_ctx(@binary.Binary::from_int(low.to_int(), precision~), exact).0
+}
+
+///|
 /// Decides a positive result `f` from a certified bracket `[low, high]` of
 /// `log2 f` (128-bit binary bounds) when `f` is certainly beyond
 /// `10^(e_max + 2)` or certainly below `10^(etiny - 2)`. Such a value rounds
@@ -73,13 +91,11 @@ fn decimal_range_from_log2_bracket(
   let overflow_log2 = (huge * 3322L + 999L) / 1000L
   let tiny_log2 = (tiny * 3322L - 999L) / 1000L
   let one = BigInt::from_int(1)
-  // |overflow_log2| and |tiny_log2| are below 2^23 for the contexts the math
-  // functions accept, so they are exact Int values (no decimal text round trip).
-  let overflow_bound = @binary.Binary::from_int(
-    overflow_log2.to_int(),
-    precision=work,
-  )
-  let tiny_bound = @binary.Binary::from_int(tiny_log2.to_int(), precision=work)
+  // |overflow_log2| and |tiny_log2| are below 3.4 * 10^9 for e_max and -etiny
+  // up to about 10^9 (#967): above the Int32 range, so they are built from
+  // Int64 (a wrap here made every bracket "beyond the range").
+  let overflow_bound = decimal_binary_from_int64(overflow_log2, work)
+  let tiny_bound = decimal_binary_from_int64(tiny_log2, work)
   if low.compare(overflow_bound) >= 0 {
     return Some(
       decimal_apply_finite_ctx(

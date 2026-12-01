@@ -99,7 +99,8 @@ pub struct DecimalInterchange {
 ///
 /// Build one with `DecimalContext::new` or `try_new`, or take the context of an
 /// interchange format with `decimal32`, `decimal64` or `decimal128`. The
-/// certified elementary functions also limit `e_max` and the precision; see
+/// certified elementary functions limit the precision, not the exponent range
+/// (any `e_max` up to `decimal_context_e_max_limit` is computed); see
 /// `refinement_limit` and `elementary_precision_limit`.
 #derive(Eq)
 pub struct DecimalContext {
@@ -276,29 +277,31 @@ pub fn DecimalFlags::has_error(self : DecimalFlags) -> Bool {
 
 ///|
 /// Largest `e_max` that `DecimalContext::try_new` accepts. The certified
-/// elementary functions accept a narrower range (`e_max <= 999999` and
-/// `p <= 999999`); outside it they return NaN with `not_computed`. See
-/// "DecimalContext::new, try_new" in the `decimal` API manual
-/// (doc/manual/floating/api/decimal.md).
+/// elementary functions compute in the whole range (they split off the power
+/// of ten, so the exponent range of the context costs nothing) and limit only
+/// the precision (`p <= 999999` by default, see
+/// `DecimalContext::elementary_precision_limit`); above it they return NaN
+/// with `not_computed`. See "DecimalContext::new, try_new" in the `decimal` API
+/// manual (doc/manual/floating/api/decimal.md).
 pub let decimal_context_e_max_limit : Int32 = @internal.decimal_exponent_limit
 
 ///|
 /// Smallest `e_min` of a context, `1 - decimal_context_e_max_limit`
 /// (IEEE 754-2019 3.3: `e_min = 1 - e_max`). The certified elementary
-/// functions have their own, narrower limit (see `decimal_context_e_max_limit`).
+/// functions have the same range (see `decimal_context_e_max_limit`).
 pub let decimal_context_e_min_limit : Int32 = 1 -
   @internal.decimal_exponent_limit
 
 ///|
 /// Largest precision that `DecimalContext::try_new` accepts. The certified
 /// elementary functions have their own, lower limit (see
-/// `decimal_context_e_max_limit`).
+/// `DecimalContext::elementary_precision_limit`).
 pub let decimal_precision_max : Int32 = @internal.decimal_exponent_limit
 
 ///|
 /// The exponent range of a context given by its precision alone: the larger of
-/// 999,999 (the widest range in which every operation of the package runs) and
-/// `1000 p`, which IEEE 754-2019 3.7 requires of an extendable format given by
+/// 999,999 (the range of decNumber, kept as the default so that existing
+/// contexts do not change) and `1000 p`, which IEEE 754-2019 3.7 requires of an extendable format given by
 /// `p` alone (`p` of at least 51 digits). `None` when that exceeds
 /// `decimal_context_e_max_limit`.
 fn decimal_default_e_max(precision : Int32) -> Int32? {
