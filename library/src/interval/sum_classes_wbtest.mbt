@@ -149,3 +149,36 @@ test "interval add and sub: the rounding direction of each end" {
   )
   assert_true(difference.upper_bound().identical(one.upper_bound()))
 }
+
+///|
+// oracle: A
+// source: worked by hand from the project rule that an operation on operands of different precisions has the larger precision, and from outward rounding (IEEE 1788-2015 10.2): [1, 1] at 24 bits plus [2^-30, 2^-30] at 53 bits is the point 1 + 2^-30, which a 53-bit result holds exactly (coefficient 2^30 + 1, exponent -30) and a 24-bit result would round to [1, 1 + 2^-23]; the subtraction mirrors it
+// shares: Binary::make and BinCoeff::from_uint64 build the operands and the expected ends; Interval::from_bounds builds the operands; Binary::identical and Interval::precision read the result
+test "interval add and sub of mixed precisions use the larger precision" {
+  let one24 = Interval::from_bounds(
+    @binary.Binary::one(precision=24),
+    @binary.Binary::one(precision=24),
+    precision=24,
+  )
+  let tiny = @binary.Binary::make(@binary.BinCoeff::one(), -30, 53)
+  let tiny53 = Interval::from_bounds(tiny, tiny, precision=53)
+  let expected = @binary.Binary::make(
+    @binary.BinCoeff::from_uint64((1UL << 30) + 1UL),
+    -30,
+    53,
+  )
+  for sum in [one24.add(tiny53), tiny53.add(one24)] {
+    assert_eq(sum.precision(), 53)
+    assert_true(sum.lower_bound().identical(expected))
+    assert_true(sum.upper_bound().identical(expected))
+  }
+  let expected_difference = @binary.Binary::make(
+    @binary.BinCoeff::from_uint64((1UL << 30) - 1UL),
+    -30,
+    53,
+  )
+  let difference = one24.sub(tiny53)
+  assert_eq(difference.precision(), 53)
+  assert_true(difference.lower_bound().identical(expected_difference))
+  assert_true(difference.upper_bound().identical(expected_difference))
+}
