@@ -56,6 +56,7 @@ GENERATORS = frozenset(
         "generate_hex_agree_rows.py",
         "generate_hex_ctx_rows.py",
         "generate_interchange_rows.py",
+        "generate_pair_ctx_rows.py",
         "generate_round_rows.py",
         "generate_to_binary_large_rows.py",
     })

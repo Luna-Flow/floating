@@ -136,6 +136,35 @@ fn binary_ctx_div_words(
 }
 
 ///|
+/// No two-word route on this target.
+fn binary_ctx_add_pair(
+  _left : Binary,
+  _right : Binary,
+  _flip : Bool,
+  _context : BinaryContext,
+) -> (Binary, BinaryFlags)? {
+  None
+}
+
+///|
+fn binary_ctx_mul_pair(
+  _left : Binary,
+  _right : Binary,
+  _context : BinaryContext,
+) -> (Binary, BinaryFlags)? {
+  None
+}
+
+///|
+fn binary_ctx_div_pair(
+  _left : Binary,
+  _right : Binary,
+  _context : BinaryContext,
+) -> (Binary, BinaryFlags)? {
+  None
+}
+
+///|
 /// No coefficient route on this target: the general route of the contextual
 /// operations.
 fn binary_ctx_add_coeff(

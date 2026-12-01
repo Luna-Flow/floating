@@ -8,6 +8,13 @@
 /// the results, which are the results of `add_ctx`/`mul_ctx` with
 /// `binary_working_context(max precision)` (round to nearest even), are bit
 /// for bit those of the general path.
+///
+/// The kernels are generic in the precision of the result, the rounding
+/// direction and the result type (`BinaryFinishResult`): the plain operations
+/// ask for a `Binary` at the larger operand precision in the nearest-even
+/// direction, the contextual route of `bin_finish_ctx_pair_nonjs.mbt` for the
+/// value with its `inexact` flag in the direction and at the precision of its
+/// context. There is one rounding decision (`bin_finish_round_up`) for both.
 
 ///|
 let binary_pair_precision_limit : Int32 = 128
@@ -134,10 +141,12 @@ fn binary_pair_low_nonzero(
 
 ///|
 /// Rounds the positive `word3:word2:word1:word0 * 2^exponent` (nonzero) to
-/// `precision` bits, `precision <= 128`, to nearest even, and builds the
+/// `precision` bits, `precision <= 128`, in the direction `mode`, and builds the
 /// result: odd coefficient, adjusted exponent, `precision` as the result
-/// precision.
-fn binary_pair_round(
+/// precision. `negative` is the sign of the result (the directed modes depend
+/// on it). The result type `R` says whether the evidence (`inexact`: a
+/// nonzero part was dropped) comes with the value.
+fn[R : BinaryFinishResult] binary_pair_round_with(
   negative : Bool,
   word3 : UInt64,
   word2 : UInt64,
@@ -145,15 +154,19 @@ fn binary_pair_round(
   word0 : UInt64,
   exponent : Int32,
   precision : Int32,
-) -> Binary {
+  mode : BinaryRoundingMode,
+) -> R {
   let bits = binary_pair_bits(word3, word2, word1, word0)
   let mut high = word1
   let mut low = word0
   let mut result_exponent = exponent
+  let mut inexact = false
   if bits > precision {
     let shift = bits - precision
     let mut round_bit = false
-    let mut sticky = false
+    // whether any bit under the round bit is set; computed where the decision
+    // or the evidence needs it
+    let mut below = false
     if word3 == 0UL && shift < 64 {
       // the common case (a sum or a product that is a few bits or at most a
       // word too wide): the kept words and the dropped bits from three words
@@ -161,7 +174,7 @@ fn binary_pair_round(
       low = (word0 >> shift) | (word1 << back)
       high = (word1 >> shift) | (word2 << back)
       round_bit = ((word0 >> (shift - 1)) & 1UL) == 1UL
-      sticky = shift > 1 && (word0 & ((1UL << (shift - 1)) - 1UL)) != 0UL
+      below = shift > 1 && (word0 & ((1UL << (shift - 1)) - 1UL)) != 0UL
     } else {
       low = binary_pair_shr_word(word3, word2, word1, word0, shift, 0)
       high = binary_pair_shr_word(word3, word2, word1, word0, shift, 1)
@@ -171,19 +184,27 @@ fn binary_pair_round(
           binary_pair_shr_word(word3, word2, word1, word0, round_index, 0) & 1UL
         ) ==
         1UL
-      sticky = round_bit &&
+      let needed = if R::track() {
+        true
+      } else {
+        match mode {
+          RoundTiesToEven => round_bit
+          RoundTiesToAway | RoundTowardZero => false
+          _ => true
+        }
+      }
+      below = needed &&
         binary_pair_low_nonzero(word3, word2, word1, word0, round_index)
     }
-    if round_bit {
-      if sticky || (low & 1UL) == 1UL {
-        low += 1UL
-        if low == 0UL {
-          high += 1UL
-          if high == 0UL {
-            // 2^128: the kept bits were all ones
-            low = 1UL
-            result_exponent += 128
-          }
+    inexact = round_bit || below
+    if bin_finish_round_up(mode, negative, round_bit, below, (low & 1UL) == 1UL) {
+      low += 1UL
+      if low == 0UL {
+        high += 1UL
+        if high == 0UL {
+          // 2^128: the kept bits were all ones
+          low = 1UL
+          result_exponent += 128
         }
       }
     }
@@ -204,18 +225,25 @@ fn binary_pair_round(
     }
     result_exponent += zeros
   }
-  bin_repr_pair(negative, high, low, result_exponent, precision)
+  R::make(
+    bin_repr_pair(negative, high, low, result_exponent, precision),
+    inexact,
+  )
 }
 
 ///|
-fn binary_pair_add_signed(
+/// `left + right` (`right` negated when `flip`) of two finite nonzero operands of
+/// at most two words, rounded once to `precision` bits (at most 128) in the
+/// direction `mode`; `None` outside the range of the kernel (see the guards).
+fn[R : BinaryFinishResult] binary_pair_add_signed_with(
   left : Binary,
   right : Binary,
   flip : Bool,
-) -> Binary? {
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> R? {
   // `right` with its sign flipped when `flip` (a subtraction), without a new value
   let right_negative = right.negative() != flip
-  let precision = Int32::max(left.precision_(), right.precision_())
   guard precision <= binary_pair_precision_limit else { return None }
   guard binary_pair_is_words(left) && binary_pair_is_words(right) else {
     return None
@@ -295,7 +323,7 @@ fn binary_pair_add_signed(
     let carry1b = if word1 < partial1 { 1UL } else { 0UL }
     let word2 = left2 + right2 + carry1a + carry1b
     Some(
-      binary_pair_round(
+      binary_pair_round_with(
         left.negative(),
         0UL,
         word2,
@@ -303,6 +331,7 @@ fn binary_pair_add_signed(
         word0,
         target,
         precision,
+        mode,
       ),
     )
   } else {
@@ -323,7 +352,7 @@ fn binary_pair_add_signed(
       let borrow1b = if partial1 < borrow0 { 1UL } else { 0UL }
       let word2 = left2 - right2 - borrow1a - borrow1b
       Some(
-        binary_pair_round(
+        binary_pair_round_with(
           left.negative(),
           0UL,
           word2,
@@ -331,6 +360,7 @@ fn binary_pair_add_signed(
           word0,
           target,
           precision,
+          mode,
         ),
       )
     } else {
@@ -342,8 +372,8 @@ fn binary_pair_add_signed(
       let borrow1b = if partial1 < borrow0 { 1UL } else { 0UL }
       let word2 = right2 - left2 - borrow1a - borrow1b
       Some(
-        binary_pair_round(
-          right_negative, 0UL, word2, word1, word0, target, precision,
+        binary_pair_round_with(
+          right_negative, 0UL, word2, word1, word0, target, precision, mode,
         ),
       )
     }
@@ -351,8 +381,29 @@ fn binary_pair_add_signed(
 }
 
 ///|
-fn binary_pair_mul(left : Binary, right : Binary) -> Binary? {
-  let precision = Int32::max(left.precision_(), right.precision_())
+fn binary_pair_add_signed(
+  left : Binary,
+  right : Binary,
+  flip : Bool,
+) -> Binary? {
+  binary_pair_add_signed_with(
+    left,
+    right,
+    flip,
+    Int32::max(left.precision_(), right.precision_()),
+    RoundTiesToEven,
+  )
+}
+
+///|
+/// `left * right` of two finite nonzero operands of at most two words, rounded
+/// once to `precision` bits (at most 128) in the direction `mode`.
+fn[R : BinaryFinishResult] binary_pair_mul_with(
+  left : Binary,
+  right : Binary,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> R? {
   guard precision <= binary_pair_precision_limit else { return None }
   guard binary_pair_is_words(left) && binary_pair_is_words(right) else {
     return None
@@ -412,7 +463,7 @@ fn binary_pair_mul(left : Binary, right : Binary) -> Binary? {
     }
   }
   Some(
-    binary_pair_round(
+    binary_pair_round_with(
       left.negative() != right.negative(),
       word3,
       word2,
@@ -420,7 +471,18 @@ fn binary_pair_mul(left : Binary, right : Binary) -> Binary? {
       word0,
       left_exponent + right_exponent,
       precision,
+      mode,
     ),
+  )
+}
+
+///|
+fn binary_pair_mul(left : Binary, right : Binary) -> Binary? {
+  binary_pair_mul_with(
+    left,
+    right,
+    Int32::max(left.precision_(), right.precision_()),
+    RoundTiesToEven,
   )
 }
 
@@ -453,8 +515,12 @@ fn binary_pair_shl_word5(
 /// three words: Knuth's algorithm D with three steps, each dividing three words
 /// by two. The remainder is only tested against zero (one sticky bit under the
 /// quotient), as in `binary_fast_div`. Nothing is allocated but the result.
-fn binary_pair_div(left : Binary, right : Binary) -> Binary? {
-  let precision = Int32::max(left.precision_(), right.precision_())
+fn[R : BinaryFinishResult] binary_pair_div_with(
+  left : Binary,
+  right : Binary,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> R? {
   guard precision <= binary_pair_precision_limit else { return None }
   guard left.class() == FpClass::Finite && right.class() == FpClass::Finite else {
     return None
@@ -567,7 +633,7 @@ fn binary_pair_div(left : Binary, right : Binary) -> Binary? {
   let sticky = if r1 != 0UL || r0 != 0UL { 1UL } else { 0UL }
   // one more low bit stands for "the remainder is not zero"
   Some(
-    binary_pair_round(
+    binary_pair_round_with(
       left.negative() != right.negative(),
       q2 >> 63,
       (q2 << 1) | (q1 >> 63),
@@ -575,6 +641,17 @@ fn binary_pair_div(left : Binary, right : Binary) -> Binary? {
       (q0 << 1) | sticky,
       left_exponent - right_exponent - scale - 1,
       precision,
+      mode,
     ),
+  )
+}
+
+///|
+fn binary_pair_div(left : Binary, right : Binary) -> Binary? {
+  binary_pair_div_with(
+    left,
+    right,
+    Int32::max(left.precision_(), right.precision_()),
+    RoundTiesToEven,
   )
 }
