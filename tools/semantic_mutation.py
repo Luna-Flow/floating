@@ -30,6 +30,16 @@ BUILD_FAILURE, INFRASTRUCTURE_FAILURE.
     semantic_mutation.py run  [selection] [--out F]  run them (heavy; see below)
     semantic_mutation.py report F.json [--cuts]      table and cuts of a JSON report
 
+Schema mode (`run --schema`): instead of one build per mutant, the sites of a batch of mutants are
+rewritten once, in the scratch worktree, into the function that holds them: the body becomes
+`if @mutant_switch.active(N) { <body with mutant N> } else { <original body> }`, a small package
+`library/src/internal/mutant_switch` reads the environment variable FLOATING_MUTANT once, the batch
+is built once and each mutant runs its columns with only its own switch on. A mutant whose site is
+not inside a plain function body (a type, a constant, a test file, an extern), whose file or site
+is not usable, or whose variant does not compile in the batch falls back, automatically and listed,
+to the one-build-per-mutant path above, which then decides its status as before. Statuses,
+acceptance and every rerun are the same in both paths.
+
 Selection: `--package P`, `--family TEXT`, `--id ID`, `--source TEXT`, `--limit N`, and
 `--touched RANGE`: only the mutants whose site lines a `git diff -U0 RANGE` touches (for the
 PR gates; `--touched-level file` takes the mutants of every touched file, `--also-test-changes`
@@ -58,6 +68,7 @@ is exploratory: it reports and does not gate. Other commands: 0 held, 1 a proble
 from __future__ import annotations
 
 import argparse
+import contextlib
 import dataclasses
 import difflib
 import json
@@ -1018,6 +1029,246 @@ def repin(data: Mapping[str, Any], mutant_id: str, site: str, replacement: str) 
 def canonical_json(data: Mapping[str, Any]) -> str:
     return json.dumps(data, indent=1, ensure_ascii=False) + "\n"
 
+# ---------------------------------------------------------------------------------------
+# Pure part: mutant schemata (the rewrite of many sites into one program)
+# ---------------------------------------------------------------------------------------
+
+SWITCH_ENV = "FLOATING_MUTANT"
+SWITCH_DIR = "library/src/internal/mutant_switch"
+SWITCH_IMPORT = "Luna-Flow/floating/internal/mutant_switch"
+SWITCH_CANARY = 2_000_000_000  # a switch number no mutant has: the self test of the reader
+SWITCH_MOON_PKG = 'options(\n  "native-stub": [ "mutant_switch_stub.c" ],\n)\n'
+SWITCH_STUB = (
+    "#include <stdlib.h>\n\n"
+    "/* The selected mutant of this run (FLOATING_MUTANT=<n>, n >= 1), else -1. */\n"
+    "int moonbit_floating_mutant_selected(void) {\n"
+    f'  const char *text = getenv("{SWITCH_ENV}");\n'
+    "  char *end = NULL;\n"
+    "  if (text == NULL || *text == '\\0') return -1;\n"
+    "  long value = strtol(text, &end, 10);\n"
+    "  return (*end == '\\0' && value >= 1 && value <= 2147483647L) ? (int)value : -1;\n"
+    "}\n"
+)
+SWITCH_SOURCE = (
+    "///|\n"
+    'extern "c" fn selected_ffi() -> Int = "moonbit_floating_mutant_selected"\n\n'
+    "///|\n"
+    "/// The mutant this run has switched on (read once), or -1.\n"
+    "let selected : Int = selected_ffi()\n\n"
+    "///|\n"
+    "pub fn active(id : Int) -> Bool {\n  selected == id\n}\n\n"
+    "///|\n"
+    f'test "canary: the reader sees {SWITCH_ENV}" {{\n  inspect(active({SWITCH_CANARY}), content="true")\n}}\n'
+)
+DECLARATION = re.compile(r"^(?:(?:pub(?:\([a-z]+\))?|priv|async)\s+)*(?:fn|impl)\b")
+
+
+def switch_numbers(ids: Sequence[str]) -> dict[str, int]:
+    """The switch number of each mutant: 1, 2, ... in the given order (0 and -1 mean no mutant)."""
+    return {mutant_id: n for n, mutant_id in enumerate(ids, start=1)}
+
+
+def skip_token(text: str, i: int) -> int | None:
+    """The index after the comment, string or character literal that starts at `i`, else None.
+    Braces inside them are not code."""
+    c = text[i]
+    if text.startswith("//", i):
+        end = text.find("\n", i)
+        return len(text) if end < 0 else end
+    if c in "#$" and text.startswith("|", i + 1) and text[text.rfind("\n", 0, i) + 1 : i].strip() == "":
+        end = text.find("\n", i)  # a multi-line string line
+        return len(text) if end < 0 else end
+    if c == '"':
+        j = i + 1
+        while j < len(text):
+            if text[j] == "\\":
+                if text.startswith("{", j + 1):
+                    j = matching_brace(text, j + 1) + 1  # an interpolation \{...}
+                    continue
+                j += 2
+            elif text[j] == '"':
+                return j + 1
+            else:
+                j += 1
+        return len(text)
+    if c == "'":
+        j = i + 1
+        if text.startswith("\\", j):
+            j += 2
+        end = text.find("'", j)
+        return end + 1 if 0 <= end <= j + 12 else None
+    return None
+
+
+def matching_brace(text: str, open_index: int) -> int:
+    """The index of the `}` that closes the `{` at `open_index` (the end of the text if none)."""
+    depth = 0
+    i = open_index
+    while i < len(text):
+        skipped = skip_token(text, i)
+        if skipped is not None:
+            i = skipped
+            continue
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return len(text)
+
+
+@dataclasses.dataclass(frozen=True)
+class FunctionSpan:
+    """A top-level function or impl: where its declaration starts and where its body braces are."""
+
+    start: int  # first character of the declaration line
+    open: int  # the `{` of the body
+    close: int  # the matching `}`
+
+
+def enclosing_function(text: str, site_start: int, site_end: int) -> FunctionSpan | None:
+    """The top-level `fn` or `impl` whose body contains [site_start, site_end), or None when the site
+    is in anything else (a type, a constant, a test, a header, an extern function)."""
+    line_start = text.rfind("\n", 0, site_start) + 1
+    while True:  # up to the nearest declaration line: a line that starts in column 0
+        line_end = text.find("\n", line_start)
+        line = text[line_start : len(text) if line_end < 0 else line_end]
+        if line and not line[0].isspace() and not line.startswith(("}", ")", "]", "//", "#")):
+            break
+        if line_start == 0:
+            return None
+        line_start = text.rfind("\n", 0, line_start - 1) + 1
+    if not DECLARATION.match(line):
+        return None
+    depth = 0
+    i = line_start
+    while i < site_start:
+        skipped = skip_token(text, i)
+        if skipped is not None:
+            i = skipped
+            continue
+        c = text[i]
+        if c in "([":
+            depth += 1
+        elif c in ")]":
+            depth -= 1
+        elif c == "{" and depth == 0:
+            close = matching_brace(text, i)
+            return FunctionSpan(line_start, i, close) if i < site_start and site_end <= close else None
+        elif c == "=" and depth == 0 and text[i + 1 : i + 2] not in ("=", ">") and text[i - 1 : i] not in ("=", "!", "<", ">", "-"):
+            return None  # `= "c_name"` or an alias: no body
+        i += 1
+    return None
+
+
+@dataclasses.dataclass
+class SchemaPlan:
+    """The rewrite of a batch: new text per file, the switch number of each mutant that is guarded,
+    the mutants that fall back (with the reason) and, per file, the lines of each variant."""
+
+    texts: dict[str, str]
+    numbers: dict[str, int]
+    fallback: dict[str, str]
+    variants: dict[str, list[tuple[int, int, str]]]  # file -> (first line, last line, mutant id) in the new text
+
+
+def schema_eligibility(text: str | None, mutant: Mutant) -> tuple[FunctionSpan | None, str]:
+    """(the function that holds the site, "") when the mutant can be guarded, else (None, reason)."""
+    if TEST_FILE.search(mutant.file):
+        return None, "a test file"
+    if text is None:
+        return None, "the file does not exist"
+    if text.count(mutant.site) != 1:
+        return None, f"the site occurs {text.count(mutant.site)} times"
+    start = text.index(mutant.site)
+    span = enclosing_function(text, start, start + len(mutant.site))
+    if span is None:
+        return None, "the site is not inside the body of a function"
+    body = text[span.open + 1 : span.close]
+    if apply_site(text, mutant.site, mutant.replacement) == text:
+        return None, "the replacement changes nothing"
+    if mutant.site not in body:
+        return None, "the site is not inside the body of a function"
+    return span, ""
+
+
+def plan_schema(read: Callable[[str], str | None], mutants: Sequence[Mutant], excluded: Mapping[str, str] = {}) -> SchemaPlan:
+    """Rewrite every guardable mutant into its function. `excluded` maps ids to a reason (a mutant
+    whose variant did not compile alone in an earlier round). The numbers follow the order of `mutants`."""
+    fallback: dict[str, str] = {}
+    groups: dict[tuple[str, int], tuple[FunctionSpan, list[Mutant]]] = {}
+    for m in mutants:
+        if m.id in excluded:
+            fallback[m.id] = excluded[m.id]
+            continue
+        text = read(m.file)
+        span, reason = schema_eligibility(text, m)
+        if span is None:
+            fallback[m.id] = reason
+            continue
+        groups.setdefault((m.file, span.start), (span, []))[1].append(m)
+    guarded = [m for m in mutants if m.id not in fallback]
+    numbers = switch_numbers([m.id for m in guarded])
+    texts: dict[str, str] = {}
+    variants: dict[str, list[tuple[int, int, str]]] = defaultdict(list)
+    for file in sorted({f for f, _ in groups}):
+        text = read(file)
+        assert text is not None
+        pieces: list[str] = []
+        cursor = 0
+        line = 1  # the line of the end of the text emitted so far
+
+        def emit(piece: str) -> None:
+            nonlocal line
+            pieces.append(piece)
+            line += piece.count("\n")
+
+        for (_, _), (span, members) in sorted((k, v) for k, v in groups.items() if k[0] == file):
+            emit(text[cursor : span.open + 1])
+            inner = text[span.open + 1 : span.close]
+            keyword = "if"
+            for m in sorted(members, key=lambda g: numbers[g.id]):
+                emit(f"\n  if @mutant_switch.active({numbers[m.id]}) {{" if keyword == "if" else f" else if @mutant_switch.active({numbers[m.id]}) {{")
+                body = apply_site(inner, m.site, m.replacement)
+                variants[file].append((line, line + body.count("\n"), m.id))
+                emit(body + "}")
+                keyword = "else if"
+            emit(f" else {{{inner}}}\n")
+            cursor = span.close
+        pieces.append(text[cursor:])
+        texts[file] = "".join(pieces)
+    return SchemaPlan(texts, numbers, fallback, dict(variants))
+
+
+def add_switch_import(moon_pkg: str) -> str:
+    """The text of a `moon.pkg` with the import of the switch package (once)."""
+    if SWITCH_IMPORT in moon_pkg:
+        return moon_pkg
+    return moon_pkg.rstrip("\n") + f'\n\nimport {{\n  "{SWITCH_IMPORT}",\n}}\n'
+
+
+ERROR_LOCATION = re.compile(r"(?m)^\s*[╭┌]─\[\s*(?P<path>[^\s\]:]+\.mbt):(?P<line>\d+):(?P<col>\d+)\s*\]")
+
+
+def attribute_errors(output: str, variants: Mapping[str, Sequence[tuple[int, int, str]]]) -> tuple[set[str], int]:
+    """(the mutants whose variant holds a compile error, the number of errors that no variant holds).
+    `variants` is keyed by the path relative to the repository root; an error path may be longer."""
+    blamed: set[str] = set()
+    other = 0
+    for m in ERROR_LOCATION.finditer(output):
+        path, line = m.group("path"), int(m.group("line"))
+        hits = [mid for file, spans in variants.items() if path.endswith(file) or path.endswith(file.split("/", 1)[-1]) for a, b, mid in spans if a <= line <= b]
+        if hits:
+            blamed.update(hits)
+        else:
+            other += 1
+    if not blamed and not other and COMPILE_ERROR.search(output):
+        other = 1  # an error without a location
+    return blamed, other
+
+
 
 class Lock:
     """One writer per scratch worktree: an exclusive file holding the pid; a dead pid is taken over."""
@@ -1048,12 +1299,14 @@ class Lock:
         self.path.unlink(missing_ok=True)
 
 
-def run_process(command: Sequence[str], cwd: Path, timeout: float) -> ProcessResult:
+def run_process(command: Sequence[str], cwd: Path, timeout: float, extra_env: Mapping[str, str] = {}) -> ProcessResult:
     """Run a command in its own process group and report how it ended. The group is killed on
     timeout, on an exception (SIGTERM, Ctrl-C) and after a normal exit (stragglers), by the
     recorded child pid only."""
     started = time.time()
-    proc = subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    env = {k: v for k, v in os.environ.items() if k != SWITCH_ENV}  # a switch is on only when this run says so
+    env.update(extra_env)
+    proc = subprocess.Popen(command, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
 
     def kill_group() -> None:
         try:
@@ -1086,6 +1339,7 @@ class Settings:
     matrix: bool
     build_only: bool = False
     test_arguments: tuple[str, ...] = TEST_ARGUMENTS
+    env: Mapping[str, str] = dataclasses.field(default_factory=dict)  # schema mode: {FLOATING_MUTANT: n} of the mutant being run
 
 
 def run_column(settings: Settings, column: Column) -> MoonResult:
@@ -1094,7 +1348,7 @@ def run_column(settings: Settings, column: Column) -> MoonResult:
         command = ["moon", "check", "--target", "native", "--frozen", "--no-mbti"]
     if settings.scheduler == "per-run":
         command = settings.slot_prefix + command
-    return classify_run(run_process(command, settings.scratch / column.module, settings.test_timeout), settings.build_only)
+    return classify_run(run_process(command, settings.scratch / column.module, settings.test_timeout, settings.env), settings.build_only)
 
 
 def warm_columns(chosen: Sequence[Mutant], plans: Mapping[str, Sequence[Column]]) -> set[str]:
@@ -1120,8 +1374,12 @@ def baseline(settings: Settings, columns: Iterable[Column], warm: Collection[str
     return out
 
 
-def run_mutant(settings: Settings, mutant: Mutant, columns: Sequence[Column], base: Mapping[str, MoonResult], levels: Callable[[str], Mapping[str, str]], runner: Callable[[Settings, Column], MoonResult] = run_column) -> dict[str, Any]:
+def run_mutant(settings: Settings, mutant: Mutant, columns: Sequence[Column], base: Mapping[str, MoonResult], levels: Callable[[str], Mapping[str, str]], runner: Callable[[Settings, Column], MoonResult] = run_column, switch: int | None = None) -> dict[str, Any]:
+    """Run the columns of one mutant. With `switch` (schema mode) the scratch tree already holds every
+    variant and only the switch number selects this mutant; no file is written."""
     started = time.time()
+    if switch is not None:
+        settings = dataclasses.replace(settings, env={SWITCH_ENV: str(switch)})
     path = settings.scratch / mutant.file
     record: dict[str, Any] = {
         "id": mutant.id, "package": mutant.package, "family": mutant.family, "obligation": mutant.obligation,
@@ -1131,7 +1389,9 @@ def run_mutant(settings: Settings, mutant: Mutant, columns: Sequence[Column], ba
     original = path.read_text(encoding="utf-8") if path.is_file() else None
     applied = False
     mutated: str | None = None
-    if original is not None:
+    if switch is not None:
+        applied, mutated, original = True, "", ""  # the site was checked when the variant was written
+    elif original is not None:
         try:
             mutated = apply_site(original, mutant.site, mutant.replacement)
             applied = mutated != original
@@ -1141,7 +1401,8 @@ def run_mutant(settings: Settings, mutant: Mutant, columns: Sequence[Column], ba
     killers: list[tuple[str, str]] = []
     if applied and mutated is not None and original is not None:
         try:
-            path.write_text(mutated, encoding="utf-8")
+            if switch is None:
+                path.write_text(mutated, encoding="utf-8")
             for column in columns:
                 if (not settings.matrix and "KILLED" in cells.values() or settings.build_only and "BUILD_FAILURE" in cells.values()) or time.time() - started > settings.mutant_timeout:
                     cells[column.key] = "NOT_EXECUTED"
@@ -1174,7 +1435,8 @@ def run_mutant(settings: Settings, mutant: Mutant, columns: Sequence[Column], ba
                     else:
                         killers.append((column.path, "(timeout)"))
         finally:
-            path.write_text(original, encoding="utf-8")
+            if switch is None:
+                path.write_text(original, encoding="utf-8")
     record["cells"] = cells
     record["status"] = mutant_status(mutant, applied, list(cells.values()))
     texts = {p: levels(p) for p in {p for p, _ in killers}}
@@ -1183,6 +1445,101 @@ def run_mutant(settings: Settings, mutant: Mutant, columns: Sequence[Column], ba
     record["s_only"] = record["status"] == "KILLED" and bool(killers) and all(level == "S" for level in record["killer_levels"])
     record["seconds"] = round(time.time() - started, 2)
     return record
+
+
+class SchemaTree:
+    """The scratch worktree with the variants written into it. Every file it touches is saved first
+    and put back by `restore` (also on an exception); the switch package it adds is removed."""
+
+    def __init__(self, scratch: Path) -> None:
+        self.scratch = scratch
+        self.saved: dict[Path, str | None] = {}
+
+    def write(self, relative: str, text: str) -> None:
+        path = self.scratch / relative
+        if path not in self.saved:
+            self.saved[path] = path.read_text(encoding="utf-8") if path.is_file() else None
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def install(self, plan: SchemaPlan) -> None:
+        for file, text in plan.texts.items():
+            self.write(file, text)
+        for directory in sorted({file.rsplit("/", 1)[0] for file in plan.texts}):
+            manifest = self.scratch / directory / "moon.pkg"
+            if not manifest.is_file():
+                raise RuntimeError(f"{directory} has no moon.pkg to import the switch package into")
+            self.write(f"{directory}/moon.pkg", add_switch_import(manifest.read_text(encoding="utf-8")))
+        self.write(f"{SWITCH_DIR}/moon.pkg", SWITCH_MOON_PKG)
+        self.write(f"{SWITCH_DIR}/mutant_switch_stub.c", SWITCH_STUB)
+        self.write(f"{SWITCH_DIR}/mutant_switch.mbt", SWITCH_SOURCE)
+
+    def restore(self) -> None:
+        for path, old in self.saved.items():
+            if old is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.write_text(old, encoding="utf-8")
+        self.saved.clear()
+        with contextlib.suppress(OSError):
+            (self.scratch / SWITCH_DIR).rmdir()
+
+    def __enter__(self) -> "SchemaTree":
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.restore()
+
+
+def run_check(settings: Settings, module: str = "library") -> ProcessResult:
+    command = ["moon", "check", "--target", "native", "--frozen", "--no-mbti"]
+    if settings.scheduler == "per-run":
+        command = settings.slot_prefix + command
+    return run_process(command, settings.scratch / module, settings.mutant_timeout)
+
+
+MAX_BUILD_ROUNDS = 12
+
+
+def build_schema(settings: Settings, tree: SchemaTree, chosen: Sequence[Mutant], log: Callable[[str], None] = print) -> tuple[SchemaPlan, dict[str, str]]:
+    """Write the variants of `chosen` and type-check the batch. A mutant whose variant does not
+    compile leaves the batch (it will run alone, and BUILD_FAILURE there is its own status); the
+    others are written again until the batch compiles. When errors outside every variant remain, or
+    the rounds run out, nothing is guarded. Returns the plan that is installed in `tree` (empty
+    numbers: nothing installed) and the mutants that left, with reasons."""
+    read = read_in(settings.scratch)
+    left: dict[str, str] = {}
+    for n in range(1, MAX_BUILD_ROUNDS + 1):
+        tree.restore()
+        plan = plan_schema(read, chosen, left)
+        if not plan.numbers:
+            return plan, {**plan.fallback}
+        tree.install(plan)
+        done = run_check(settings)
+        verdict = classify_run(done, checking=True)
+        log(f"schema build round {n}: {len(plan.numbers)} guarded, {len(plan.fallback)} fall back: {verdict.kind} ({done.seconds:.0f}s)")
+        if verdict.kind == "pass":
+            return plan, {**plan.fallback}
+        blamed, other = attribute_errors(done.output, plan.variants)
+        if other or not blamed:
+            log(f"schema: compile errors outside every variant ({other}); no mutant is guarded:\n{done.output[-1200:]}")
+            tree.restore()
+            return SchemaPlan({}, {}, {m.id: "the batch does not compile outside the variants" for m in chosen}, {}), {m.id: "the batch does not compile outside the variants" for m in chosen}
+        left.update({mid: "its variant does not compile (rerun alone)" for mid in blamed})
+    tree.restore()
+    reasons = {m.id: "the batch did not compile in the allowed rounds" for m in chosen}
+    return SchemaPlan({}, {}, reasons, {}), reasons
+
+
+def canary_ok(settings: Settings, log: Callable[[str], None] = print) -> bool:
+    """The self test of the switch reader: its test passes with FLOATING_MUTANT set to the canary
+    number and fails without it. A mutant that survives only because the switch is dead is the one
+    thing the equivalence of the two paths could not show for a single mutant."""
+    column = Column(SWITCH_DIR)
+    on = run_column(dataclasses.replace(settings, env={SWITCH_ENV: str(SWITCH_CANARY)}), column)
+    off = run_column(dataclasses.replace(settings, env={}), column)
+    log(f"schema canary: switch on {on.kind} ({on.total} tests), switch off {off.kind}")
+    return on.kind == "pass" and on.total >= 1 and off.kind == "fail"
 
 
 def prepare_scratch(scratch: Path, rev: str, repo_root: Path) -> str | None:
@@ -1289,15 +1646,16 @@ def command_run(args: argparse.Namespace) -> int:
     settings = Settings(scratch, args.scheduler, prefix, args.test_timeout, args.mutant_timeout, args.matrix)
     settings.build_only = args.build_only
     explicit = [parse_column(c) for c in args.column]
+    stats: dict[str, Any] = {}
     try:
         with Lock(scratch):
             if args.baseline_only:
                 return baseline_report(settings, chosen)
-            results = run_all(settings, chosen, explicit, args.columns)
+            results = run_all(settings, chosen, explicit, args.columns, args.schema, stats)
     except RuntimeError as error:
         print(f"semantic_mutation: {error}", file=sys.stderr)
         return 2
-    meta = {"revision": rev_sha, "scheduler": args.scheduler, "load_average_end": [round(x, 2) for x in os.getloadavg()], "date": time.strftime("%F %T")}
+    meta = {"revision": rev_sha, "scheduler": args.scheduler, "load_average_end": [round(x, 2) for x in os.getloadavg()], "date": time.strftime("%F %T"), **({"schema": stats} if args.schema else {})}
     reasons = acceptance(results, [m.id for m in chosen], accepted)
     verdict = {"mode": "strict" if args.strict else "exploratory", "executed": True, "accepted": not reasons, "reasons": reasons}
     out: dict[str, Any] = {"schema": 2, "meta": meta, "results": results, "matrix": matrix(results), "cuts": report_cuts(results, accepted), "acceptance": verdict}
@@ -1321,8 +1679,9 @@ def baseline_report(settings: Settings, chosen: Sequence[Mutant]) -> int:
     return 1 if problems else 0
 
 
-def run_all(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Column], mode: str) -> list[dict[str, Any]]:
+def run_all(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Column], mode: str, schema: bool = False, stats: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     scratch = settings.scratch
+    stats = {} if stats is None else stats
     cache: dict[str, Mapping[str, str]] = {}
 
     def levels(path: str) -> Mapping[str, str]:
@@ -1345,13 +1704,41 @@ def run_all(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Col
     if settings.build_only:  # one check per module touched by the expected tests
         plans = {m.id: [Column(f"{c.module}/")] for m in chosen for c in m.columns()[:1]}
     warm = warm_columns(chosen, plans)
-    base = baseline(settings, [c for cs in plans.values() for c in cs], warm)
-    results: list[dict[str, Any]] = []
-    for m in chosen:
-        results.append(run_mutant(settings, m, plans[m.id], base, levels))
-        r = results[-1]
-        print(f"{m.id}\t{r['status']}\t{r['seconds']}s\tload {os.getloadavg()[0]:.1f}", flush=True)
-    return results
+    done: dict[str, dict[str, Any]] = {}
+
+    def single(m: Mutant, base: Mapping[str, MoonResult]) -> None:
+        done[m.id] = run_mutant(settings, m, plans[m.id], base, levels)
+        print(f"{m.id}\t{done[m.id]['status']}\t{done[m.id]['seconds']}s\tload {os.getloadavg()[0]:.1f}", flush=True)
+
+    base: dict[str, MoonResult] = {}
+    rest = list(chosen)
+    if schema and not settings.build_only:
+        started = time.time()
+        with SchemaTree(scratch) as tree:
+            plan, fallback = build_schema(settings, tree, chosen)
+            stats["schema_check_seconds"] = round(time.time() - started, 1)
+            guarded = [m for m in chosen if m.id in plan.numbers]
+            if guarded and not canary_ok(settings):
+                print("semantic_mutation: the switch reader failed its self test; no mutant is guarded", file=sys.stderr)
+                fallback = {m.id: "the switch reader failed its self test" for m in chosen}
+                guarded = []
+            if guarded:
+                started = time.time()
+                base = baseline(settings, [c for m in guarded for c in plans[m.id]], warm)  # switches off: the batch build happens here
+                stats["schema_baseline_seconds"] = round(time.time() - started, 1)
+                for m in guarded:
+                    done[m.id] = run_mutant(settings, m, plans[m.id], base, levels, switch=plan.numbers[m.id])
+                    print(f"{m.id}\t{done[m.id]['status']}\t{done[m.id]['seconds']}s\tschema {plan.numbers[m.id]}\tload {os.getloadavg()[0]:.1f}", flush=True)
+        stats["schema_guarded"] = len(guarded)
+        stats["schema_fallback"] = {m.id: fallback.get(m.id, "") for m in chosen if m.id not in {g.id for g in guarded}}
+        rest = [m for m in chosen if m.id not in done]
+        for m in rest:
+            print(f"{m.id}\tfalls back to one build: {stats['schema_fallback'].get(m.id) or 'the batch was not usable'}", flush=True)
+    missing = [c for m in rest for c in plans[m.id] if c.key not in base]
+    base = {**base, **baseline(settings, missing, warm)}
+    for m in rest:
+        single(m, base)
+    return [done[m.id] for m in chosen]
 
 
 def command_check(args: argparse.Namespace) -> int:
@@ -1447,6 +1834,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     run.add_argument("--columns", choices=("expected", "package"), default="expected")
     run.add_argument("--column", action="append", default=[], metavar="PATH[::GLOB]")
     run.add_argument("--matrix", action="store_true")
+    run.add_argument("--schema", action="store_true", help="mutant schemata: build the batch once with every guardable site behind a runtime switch; mutants that cannot be guarded run one build each, as without it")
     run.add_argument("--scheduler", choices=("hold", "per-run", "none"), default="hold")
     run.add_argument("--slot", help="path of slot.sh (default: .tmp/sched/slot.sh of the main checkout)")
     run.add_argument("--owner", default="semantic-mutation")
