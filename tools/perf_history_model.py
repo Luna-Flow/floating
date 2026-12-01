@@ -373,6 +373,20 @@ def _fail(where: str, what: str) -> RunFormatError:
     return RunFormatError(f"{where}: {what}")
 
 
+RUN_KEYS = frozenset({"schema", "id", "origin", "date", "commit", "tag", "toolchain", "machine", "conditions",
+                      "reference_contexts", "note", "states"})
+CASE_KEYS = frozenset({"package", "op", "precision", "arg_class", "variant", "median_ns", "ci_low_ns", "ci_high_ns",
+                       "method", "references"})
+REF_KEYS = frozenset({"library", "ratio", "ratio_low", "ratio_high", "median_ns", "status", "context"})
+
+
+def _closed(d: dict[str, Any], allowed: frozenset[str], where: str) -> None:
+    """Schema v1 is closed: a field it does not define is refused, not ignored."""
+    unknown = sorted(set(d) - allowed)
+    if unknown:
+        raise _fail(where, f"unknown field(s) {', '.join(unknown)} (schema {SCHEMA} is closed)")
+
+
 def _text(d: dict[str, Any], key: str, where: str, empty_ok: bool = False) -> str:
     value = d.get(key)
     if not isinstance(value, str) or (not value and not empty_ok):
@@ -413,6 +427,7 @@ def _strings(d: dict[str, Any], key: str, where: str, required: tuple[str, ...])
 
 
 def case_from_json(d: dict[str, Any], where: str = "case") -> Case:
+    _closed(d, CASE_KEYS, where)
     package, op = _text(d, "package", where), _text(d, "op", where)
     precision = d.get("precision")
     if isinstance(precision, bool) or not isinstance(precision, int) or precision <= 0:
@@ -423,6 +438,7 @@ def case_from_json(d: dict[str, Any], where: str = "case") -> Case:
         w = f"{where}.references[{i}]"
         if not isinstance(r, dict):
             raise _fail(w, "must be an object")
+        _closed(r, REF_KEYS, w)
         ratio, rlow, rhigh = _interval(r, w, "ratio", "ratio_low", "ratio_high")
         ref_ns = r.get("median_ns")
         if ref_ns is not None and (isinstance(ref_ns, bool) or not isinstance(ref_ns, (int, float)) or not math.isfinite(ref_ns) or ref_ns <= 0):
@@ -447,6 +463,7 @@ def run_from_json(d: dict[str, Any]) -> Run:
     if not isinstance(d, dict) or d.get("schema") != SCHEMA:
         raise RunFormatError(f"unsupported run schema {d.get('schema') if isinstance(d, dict) else d!r}")
     where = "run"
+    _closed(d, RUN_KEYS, where)
     run_id, origin, date = _text(d, "id", where), _text(d, "origin", where), _text(d, "date", where)
     if origin not in ("measured", "historical import"):
         raise _fail(where, f"origin must be 'measured' or 'historical import', got {origin!r}")

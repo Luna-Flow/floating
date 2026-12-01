@@ -145,8 +145,14 @@ def run_text(argv: Sequence[str], cwd: Optional[Path] = None) -> str:
 
 def local_machine() -> dict[str, str]:
     cpu = run_text(["sysctl", "-n", "machdep.cpu.brand_string"]) or platform.processor() or platform.machine()
+    memory = run_text(["sysctl", "-n", "hw.memsize"])
+    if not memory.isdigit():
+        try:
+            memory = str(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES"))
+        except (ValueError, OSError):
+            memory = ""
     return {"cpu": cpu, "cores": str(os.cpu_count() or ""), "os": f"{platform.system()} {platform.release()}",
-            "os_family": platform.system(), "arch": platform.machine()}
+            "os_family": platform.system(), "arch": platform.machine(), "memory_bytes": memory}
 
 
 def local_toolchain() -> dict[str, str]:
@@ -247,6 +253,13 @@ def cmd_record(args: argparse.Namespace) -> int:
     return 0
 
 
+def git_commit(ref: str) -> Optional[str]:
+    """The commit a ref names, or None (git's own error text is never taken for a sha)."""
+    done = subprocess.run(["git", "rev-parse", "--verify", "--quiet", ref + "^{commit}"], cwd=REPO_ROOT, capture_output=True, text=True, check=False)
+    sha = done.stdout.strip()
+    return sha if done.returncode == 0 and len(sha) == 40 else None
+
+
 def tree_head(path: Path) -> str:
     return run_text(["git", "-C", str(path), "rev-parse", "HEAD"])
 
@@ -261,8 +274,12 @@ def cmd_measure(args: argparse.Namespace) -> int:
     if not probe.exists():
         raise SystemExit(f"{probe} not found: measure must run through the scheduler's probe.sh")
     today = datetime.date.today().isoformat()
-    base_sha = run_text(["git", "rev-parse", args.base + "^{commit}"], REPO_ROOT)
-    head_sha = run_text(["git", "rev-parse", args.head + "^{commit}"], REPO_ROOT)
+    base_commit, head_commit = git_commit(args.base), git_commit(args.head)
+    for ref, found in ((args.base, base_commit), (args.head, head_commit)):
+        if found is None:
+            print(f"measure: {ref!r} is not a commit of this repository", file=sys.stderr)
+            return 2
+    base_sha, head_sha = str(base_commit), str(head_commit)
     out = Path(args.out or REPO_ROOT / ".tmp" / "perf-history" / f"{today}-{base_sha[:8]}-{head_sha[:8]}")
     trees = {"base": Path(args.base_tree or out / "tree-base"), "head": Path(args.head_tree or out / "tree-head")}
     steps = measure_plan(trees, out, args.suite or SUITES, args.rounds, probe, args.owner, args.external_state)
@@ -375,6 +392,10 @@ def case_spec(text: str) -> tuple[str, str, int]:
     return parts[0], parts[1], int(parts[2])
 
 
+def reference_set_names() -> list[str]:
+    return sorted(json.loads((HISTORY / "reference_sets.json").read_text())["sets"])
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--runs-dir", default=str(RUNS))
@@ -414,7 +435,7 @@ def build_parser() -> argparse.ArgumentParser:
         c.add_argument("--allow-cross-machine", action="store_true")
         if name == "heatmap":
             c.add_argument("--reference", action="store_true")
-            c.add_argument("--reference-set", default="external")
+            c.add_argument("--reference-set", default="external", choices=reference_set_names())
             c.add_argument("--run", default=None)
             c.add_argument("--out", required=True)
         c.set_defaults(func=func)

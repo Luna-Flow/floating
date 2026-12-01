@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import io
 import json
 import os
@@ -40,6 +41,7 @@ class PlanTest(unittest.TestCase):
         first = steps[0].argv
         self.assertEqual(first[:10], ("sh", "/p/probe.sh", "run", "me", "--nice", "0", "--max", "1", "--timeout", "900"))
         self.assertEqual(steps[0].cwd, Path("/b"))
+        self.assertEqual([s.tree for s in steps if s.label.startswith("external")], ["head"])  # the baseline runs on head only
         external = steps[-1]
         self.assertEqual((external.tree, external.label), ("head", "external native-c"))
         self.assertIn("LUNA_FLOATING_LIMBS=c", external.argv)
@@ -146,6 +148,22 @@ class GuardsTest(CliCase):
             code, message = self.failing(runs, "compare", "--base", str(runs / "bad.json"), "--head", "cccc")
             self.assertEqual(code, 1)
             self.assertIn("bad.json", message)
+
+    def test_unknown_reference_set_and_missing_state_of_a_reference_heatmap(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            runs = self.two_runs(Path(tmp))
+            code, message = self.failing(runs, "heatmap", "--reference", "--reference-set", "bogus", "--run", "old", "--out", "x.png")
+            self.assertEqual(code, 2)
+            self.assertIn("invalid choice", message)
+            code, message = self.failing(runs, "heatmap", "--reference", "--run", "old", "--state", "native-c", "--out", "x.png")
+            self.assertEqual(code, 1)
+            self.assertIn("has no state 'native-c'; it has: native", message)
+
+    def test_case_spec_needs_a_numeric_precision(self) -> None:
+        self.assertEqual(ph.case_spec("binary/ln/512"), ("binary", "ln", 512))
+        for bad in ("binary/ln/5x", "binary/ln/-3", "binary/ln/", "binary//5", "/ln/5", "binary/ln", "a/b/c/5"):
+            with self.assertRaises(argparse.ArgumentTypeError, msg=bad):
+                ph.case_spec(bad)
 
     def test_missing_state_and_empty_comparison_are_errors(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -314,6 +332,62 @@ class MeasureTest(unittest.TestCase):
             except SystemExit as exit_:
                 return 2, str(exit_)
         return code, err.getvalue()
+
+    # oracle: A
+    # source: two runs recorded by measure on one machine have equal fingerprints by construction, so comparing them must
+    #   not need --allow-cross-machine; local_machine must record every field the comparison requires
+    # shares: cmd_measure, local_machine and the comparison (the code under test)
+    def test_local_machine_records_what_the_comparison_needs(self) -> None:
+        machine = ph.local_machine()
+        for name in m.MACHINE_FIELDS:
+            self.assertTrue(machine.get(name), name)
+
+    def test_two_measure_runs_compare_without_the_cross_machine_flag(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            probe, base, head = self.setup_trees(root)
+            quiet = {"power": "AC", "load_start": "1.0", "preset": "suites", "target": "native"}
+            with mock.patch.object(ph, "local_conditions", return_value=quiet):
+                self.assertEqual(self.measure(root, probe, base, head, True)[0], 0)
+            files = sorted((root / "runs").glob("*.json"))
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(ph.main(["--runs-dir", str(root / "runs"), "compare", "--base", str(files[0]), "--head", str(files[1])]), 0)
+            text = out.getvalue()
+            self.assertNotIn("CROSS-MACHINE", text)
+            self.assertTrue("| 2.000 |" in text or "| 0.500 |" in text, text)  # 1 us against 2 us, whichever file is the base
+
+    def test_bad_refs_are_exit_two_also_in_a_dry_run(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            probe, base, head = self.setup_trees(root)
+            for extra in ((), ("--dry-run",)):
+                err = io.StringIO()
+                argv = ["--runs-dir", str(root / "runs"), "measure", "--base", "nosuchref", "--head", "HEAD", "--probe", str(probe),
+                        "--out", str(root / "out"), "--base-tree", str(base), "--head-tree", str(head), *extra]
+                with mock.patch.object(ph, "bench_slot_held", return_value=True), redirect_stdout(io.StringIO()), redirect_stderr(err):
+                    self.assertEqual(ph.main(argv), 2)
+                self.assertIn("'nosuchref' is not a commit", err.getvalue())
+        self.assertIsNone(ph.git_commit("nosuchref"))
+        self.assertIsNone(ph.git_commit("--help"))
+        self.assertEqual(len(str(ph.git_commit("HEAD"))), 40)
+
+    def test_the_load_is_read_before_the_steps(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            probe, base, head = self.setup_trees(root)
+            order: list[str] = []
+            real = ph.execute_steps
+            quiet = {"power": "AC", "load_start": "1.0", "preset": "suites", "target": "native"}
+            def conditions() -> dict[str, str]:
+                order.append("conditions")
+                return quiet
+            def steps(items: "list[ph.Step]") -> "list[tuple[ph.Step, int]]":
+                order.append("steps")
+                return real(items)
+            with mock.patch.object(ph, "local_conditions", side_effect=conditions), mock.patch.object(ph, "execute_steps", side_effect=steps):
+                self.measure(root, probe, base, head, True)
+            self.assertEqual(order[:2], ["conditions", "steps"])
 
     def test_success_records_two_runs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

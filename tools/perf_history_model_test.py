@@ -279,6 +279,40 @@ class StrictLoaderTest(unittest.TestCase):
             self.assertIn(needle, str(error.exception))
 
     # oracle: A
+    # source: the schema is closed: a field that schema v1 does not define is refused at the run, the case and the
+    #   reference level; booleans are not numbers; a date must survive the ISO round trip (no 20261119, no time part)
+    # shares: run_from_json (the code under test)
+    def test_schema_is_closed_and_strict_about_booleans_and_dates(self) -> None:
+        def case0(doc: dict[str, Any]) -> dict[str, Any]:
+            return cast(dict[str, Any], doc["states"]["native"][0])
+        edits: list[tuple[str, Callable[[dict[str, Any]], None]]] = [
+            ("unknown field(s) extra", lambda d: d.update(extra=1)),
+            ("unknown field(s) extra", lambda d: case0(d).update(extra=1)),
+            ("unknown field(s) extra", lambda d: case0(d)["references"][0].update(extra=1)),
+            ("ratio", lambda d: case0(d)["references"][0].update(ratio=True)),
+            ("date", lambda d: d.update(date="20261119")),
+            ("date", lambda d: d.update(date="2026-11-19T00:00")),
+            ("date", lambda d: d.update(date="2026-11-31")),
+        ]
+        for needle, edit in edits:
+            with self.assertRaises(m.RunFormatError, msg=needle) as error:
+                m.run_from_json(broken(edit))
+            self.assertIn(needle, str(error.exception))
+
+    # oracle: A
+    # source: the fingerprint fields are named here by literal, not through the constants the code uses, so a field
+    #   dropped from the constant is seen; each literal field gives exactly one problem when it differs
+    # shares: comparability_problems (the code under test)
+    def test_the_fingerprint_fields_are_pinned(self) -> None:
+        self.assertEqual(m.MACHINE_FIELDS, ("cpu", "cores", "os_family", "arch", "memory_bytes"))
+        self.assertEqual(m.TOOLCHAIN_FIELDS, ("moon", "moonc", "cc"))
+        self.assertEqual(m.CONDITION_FIELDS, ("power", "preset", "target"))
+        for kind, name in (("machine", "memory_bytes"), ("toolchain", "cc"), ("toolchain", "moonc"), ("conditions", "power")):
+            b = run()
+            getattr(b, kind)[name] = "other"
+            self.assertEqual(len(m.comparability_problems(run(), b)), 1)
+
+    # oracle: A
     # source: definition: a fingerprint that is not recorded on a side cannot be equal to anything, so two empty
     #   fingerprints are not "the same machine"
     # shares: comparability_problems (the code under test)
