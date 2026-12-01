@@ -125,6 +125,10 @@ fn binary_ln_unit_agm_bounds(
   work_precision : Int32,
   mutation~ : AgmLnMutation = agm_ln_no_mutation,
 ) -> (Binary, Binary)? {
+  // The enclosure is returned at `work_precision` (`with_precision` aborts
+  // above `binary_precision_max`): decline before any work, the other routes
+  // of `binary_ln_unit_bounds` decide.
+  guard work_precision <= binary_precision_max else { return None }
   guard value.classify() == FpClass::Finite &&
     !value.is_zero() &&
     !value.is_sign_minus() else {
