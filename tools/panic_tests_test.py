@@ -75,12 +75,12 @@ class CommandTest(unittest.TestCase):
 
 
 class StageTest(unittest.TestCase):
-    def test_the_quick_gate_has_the_stage_in_the_moon_lane_after_native(self) -> None:
+    def test_the_quick_gate_runs_the_stage_in_the_checks_lane_with_its_own_target_directory(self) -> None:
         stages = run_ci.stages_for("quick", 4)
-        names = [stage.name for stage in stages]
-        self.assertLess(names.index("TEST: native"), names.index(run_ci.PANIC_STAGE_NAME))
-        stage = stages[names.index(run_ci.PANIC_STAGE_NAME)]
-        self.assertEqual(stage.lane, "moon")
+        stage = next(stage for stage in stages if stage.name == run_ci.PANIC_STAGE_NAME)
+        self.assertEqual(stage.lane, "checks")
+        self.assertIn(f"CODEX_MOON_TARGET_DIR={run_ci.CHECKS_TARGET_DIR}", stage.command)
+        self.assertEqual(stage.after, run_ci.DOCS_EXAMPLES_STAGE_NAME)
         self.assertIn("panic_tests.py", " ".join(stage.command))
 
 

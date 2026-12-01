@@ -187,12 +187,14 @@ QUICK_LANES: dict[str, tuple[str, str | None]] = {
     "TEST: js": ("moon", None),
     "TEST: wasm": ("moon", None),
     "TEST: wasm-gc": ("moon", None),
-    PANIC_STAGE_NAME: ("moon", None),
     # The "checks" lane runs beside the native tests with its own target directory
     # (`CHECKS_TARGET_DIR`), the "conformance" lane with the directories of the conformance CLI and
     # of the IEEE smoke's scratch workspace. Both start after the manual examples, the only stage
     # that writes throwaway packages under `src` while the lanes run.
     OTHER_TARGETS_STAGE_NAME: ("checks", DOCS_EXAMPLES_STAGE_NAME),
+    # Not in the "moon" lane, the longest one: the stage runs in the "checks" lane with that lane's
+    # target directory, after the manual examples (which write throwaway packages under `src`).
+    PANIC_STAGE_NAME: ("checks", DOCS_EXAMPLES_STAGE_NAME),
     PACKAGE_STAGE_NAME: ("checks", None),
     "FORMAT: MoonBit sources": ("checks", None),
     "IMPORTS: package independence": ("python", None),
@@ -479,7 +481,7 @@ def stages_for(scope: str, jobs: int, reuse: bool = True) -> list[Stage]:
                 )
                 for target in QUICK_TEST_TARGETS
             ],
-            Stage(PANIC_STAGE_NAME, (sys.executable, "tools/panic_tests.py", "--jobs", str(jobs))),
+            Stage(PANIC_STAGE_NAME, (*CHECKS_ENV, sys.executable, "tools/panic_tests.py", "--jobs", str(jobs))),
             Stage(
                 IEEE_STAGE_NAME,
                 (
