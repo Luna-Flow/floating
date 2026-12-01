@@ -1,5 +1,7 @@
 import argparse
 import contextlib
+import dataclasses
+from collections.abc import Callable
 import io
 import itertools
 from unittest import mock
@@ -1177,7 +1179,10 @@ class RepinTest(QuietCommands):
 SOURCE = """///|
 pub fn pick(x : Int) -> Int {
   let text = "a { b } \\{x}"
+  let close = "}"
+  let open = "{ \\" {"
   let brace = '{'
+  let quote = '}'
   // a comment with }
   if x > 1 {
     x + 1
@@ -1330,6 +1335,76 @@ class SchemataTest(unittest.TestCase):
         assert problem is not None
         self.assertIn("git -C '/tmp/s dir' checkout -- .", problem)
         self.assertIn(sm.SWITCH_DIR, problem)
+
+    def test_a_site_that_occurs_twice_or_changes_nothing_is_not_guarded(self) -> None:
+        twice = SOURCE.replace("a * b", "x + 1", 1)  # "x + 1" now occurs twice
+        plan = schema_plan(schema_mutant("binary-X1", "x + 1", "x + 2"), text=twice)
+        self.assertEqual(plan.numbers, {})
+        self.assertIn("2 times", plan.fallback["binary-X1"])
+        unchanged = dataclasses.replace(schema_mutant("binary-X2", "x + 1", "x + 2"), replacement="x + 1")  # the old path: INVALID
+        plan = schema_plan(unchanged)
+        self.assertEqual(plan.numbers, {})
+        self.assertIn("changes nothing", plan.fallback["binary-X2"])
+
+    def test_error_lines_at_the_edges_of_a_variant_belong_to_it(self) -> None:
+        variants = {"library/src/binary/a.mbt": [(10, 20, "binary-X1")]}
+        for line, expected in ((9, 1), (10, 0), (20, 0), (21, 1)):
+            output = f"   ╭─[ library/src/binary/a.mbt:{line}:1 ]\n"
+            self.assertEqual(sm.attribute_errors(output, variants)[1], expected, line)
+
+    def test_the_batch_build_drops_the_mutant_whose_variant_fails_and_builds_again(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "library/src/binary").mkdir(parents=True)
+            (root / "library/src/binary/a.mbt").write_text(SOURCE, encoding="utf-8")
+            (root / "library/src/binary/moon.pkg").write_text("import {}\n", encoding="utf-8")
+            settings = sm.Settings(root, "none", [], 10, 100, False)
+            chosen = [schema_mutant("binary-X1", "x + 1", "x + 2"), schema_mutant("binary-X2", "a * b", "a + b")]
+            answers = []
+
+            def fake_check(_: sm.Settings, module: str = "library") -> sm.ProcessResult:
+                text = (root / "library/src/binary/a.mbt").read_text(encoding="utf-8")
+                answers.append(text.count("@mutant_switch.active("))
+                if "x + 2" in text:  # the variant of X1 does not compile
+                    line = text.split("\n").index(next(x for x in text.split("\n") if "x + 2" in x)) + 1
+                    return sm.ProcessResult(1, None, False, 0.1, f"Error: [4014]\n   ╭─[ library/src/binary/a.mbt:{line}:3 ]\n", "")
+                return sm.ProcessResult(0, None, False, 0.1, "Finished.\n", "")
+
+            with sm.SchemaTree(root) as tree, mock.patch.object(sm, "run_check", fake_check):
+                plan, left = sm.build_schema(settings, tree, chosen, log=lambda _: None)
+                self.assertEqual(answers, [2, 1])  # a second round without X1
+                self.assertEqual(plan.numbers, {"binary-X2": 1})
+                self.assertIn("rerun alone", left["binary-X1"])
+                self.assertNotIn("x + 2", (root / "library/src/binary/a.mbt").read_text(encoding="utf-8"))
+            self.assertEqual((root / "library/src/binary/a.mbt").read_text(encoding="utf-8"), SOURCE)  # restored
+            self.assertFalse((root / sm.SWITCH_DIR).exists())
+
+    def test_errors_outside_every_variant_guard_nothing_and_restore_the_tree(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "library/src/binary").mkdir(parents=True)
+            (root / "library/src/binary/a.mbt").write_text(SOURCE, encoding="utf-8")
+            (root / "library/src/binary/moon.pkg").write_text("import {}\n", encoding="utf-8")
+            settings = sm.Settings(root, "none", [], 10, 100, False)
+            chosen = [schema_mutant("binary-X1", "x + 1", "x + 2"), schema_mutant("binary-X2", "a * b", "a + b")]
+            outside = sm.ProcessResult(1, None, False, 0.1, "Error: [3001]\n   ╭─[ library/src/binary/a.mbt:1:1 ]\n", "")
+            with sm.SchemaTree(root) as tree, mock.patch.object(sm, "run_check", lambda *_: outside):
+                plan, left = sm.build_schema(settings, tree, chosen, log=lambda _: None)
+            self.assertEqual(plan.numbers, {})
+            self.assertEqual(sorted(left), ["binary-X1", "binary-X2"])
+            self.assertEqual((root / "library/src/binary/a.mbt").read_text(encoding="utf-8"), SOURCE)
+
+    def test_the_canary_needs_the_switch_on_to_pass_and_off_to_fail(self) -> None:
+        def reader(on: str, off: str) -> Callable[[sm.Settings, sm.Column], sm.MoonResult]:
+            def run(settings: sm.Settings, column: sm.Column) -> sm.MoonResult:
+                kind = on if settings.env.get(sm.SWITCH_ENV) == str(sm.SWITCH_CANARY) else off
+                return sm.MoonResult(kind, 1, 1 if kind == "pass" else 0, 0 if kind == "pass" else 1)
+            return run
+
+        settings = sm.Settings(Path("."), "none", [], 10, 100, False)
+        for on, off, expected in (("pass", "fail", True), ("pass", "pass", False), ("fail", "fail", False), ("build", "fail", False)):
+            with mock.patch.object(sm, "run_column", reader(on, off)):
+                self.assertEqual(sm.canary_ok(settings, log=lambda _: None), expected, (on, off))
 
     def test_the_switch_package_texts_use_the_environment_name(self) -> None:
         self.assertIn(sm.SWITCH_ENV, sm.SWITCH_STUB)
