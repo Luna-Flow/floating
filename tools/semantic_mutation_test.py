@@ -1322,6 +1322,15 @@ class SchemataTest(unittest.TestCase):
             self.assertEqual(sm.run_process([sys.executable, "-c", code], Path("."), 30).stdout.strip(), "none")
             self.assertEqual(sm.run_process([sys.executable, "-c", code], Path("."), 30, {sm.SWITCH_ENV: "3"}).stdout.strip(), "3")
 
+    def test_a_dirty_scratch_is_refused_with_the_cleaning_command(self) -> None:
+        with mock.patch.object(sm, "scratch_allowed", return_value=None), mock.patch.object(sm.Path, "exists", return_value=True), mock.patch.object(
+            sm, "git", side_effect=lambda repo, *a: " M x" if "status" in a else "abc"
+        ):
+            problem = sm.prepare_scratch(Path("/tmp/s dir"), "HEAD", Path("."))
+        assert problem is not None
+        self.assertIn("git -C '/tmp/s dir' checkout -- .", problem)
+        self.assertIn(sm.SWITCH_DIR, problem)
+
     def test_the_switch_package_texts_use_the_environment_name(self) -> None:
         self.assertIn(sm.SWITCH_ENV, sm.SWITCH_STUB)
         self.assertIn(str(sm.SWITCH_CANARY), sm.SWITCH_SOURCE)
