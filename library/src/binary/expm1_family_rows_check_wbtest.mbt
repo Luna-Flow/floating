@@ -32,3 +32,60 @@ test "expm1, exp2m1 and exp10m1 are rounded once, exactly: rows from decimal and
   assert_eq(count, rows.length())
   assert_true(count > 1000)
 }
+
+///|
+// oracle: A
+// source: expm1_enclosure_rows() of expm1_family_rows_wbtest.mbt, written by tools/generate_expm1_rows.py: an enclosure [lower, upper] of expm1(x) of 2 work + 64 bits from Python decimal (Decimal.exp at more than 0.30103 (2 work + 64) + 80 digits plus the leading zeros, widened by 10^-(digits - 10) of the value and rounded outward on the grid), library-ran: no
+// shares: Binary::from_hex_ctx reads the arguments and the bounds (level A through hex_ctx_rows); compare and sub_ctx at a precision above that of the bounds
+test "the enclosures of the series and of the exp route contain expm1(x) and are at most four ulps wide" {
+  let mut count = 0
+  for row in expm1_enclosure_rows() {
+    let (work, x_text, lower_text, upper_text) = row
+    let x = arith_row_operand(x_text, work)
+    let big = BinaryContext::new(precision=2 * work + 64)
+    let truth_low = Binary::from_hex_ctx(lower_text, big).unwrap().0
+    let truth_high = Binary::from_hex_ctx(upper_text, big).unwrap().0
+    // the three entries of the routes: the series below 1/4, the whole fast route, the bounds function
+    let candidates : Array[(String, (Binary, Binary)?)] = [
+      (
+        "small series",
+        if binary_top_bound(x) <= -2L {
+          binary_expm1_small_fixed_bounds(x, work)
+        } else {
+          None
+        },
+      ),
+      ("fast route", binary_expm1_fast_bounds(x, work)),
+      ("bounds", binary_expm1_bounds(x, work)),
+    ]
+    for candidate in candidates {
+      let (name, bounds) = candidate
+      match bounds {
+        None => ()
+        Some((lower, upper)) => {
+          let label = "\{name} x=\{x_text} work=\{work}"
+          assert_true(
+            lower.compare(truth_high) <= 0,
+            msg="\{label}: lower end above the value",
+          )
+          assert_true(
+            upper.compare(truth_low) >= 0,
+            msg="\{label}: upper end below the value",
+          )
+          // at most four ulps of `work` bits: width <= 2^(1 - work + 3) of the value
+          let width = upper.sub_ctx(lower, big).0
+          let limit = truth_low.mul_ctx(
+              Binary::make(BinCoeff::one(), 4 - work, 2),
+              big,
+            ).0
+          assert_true(
+            width.compare(limit) <= 0,
+            msg="\{label}: wider than four ulps",
+          )
+          count += 1
+        }
+      }
+    }
+  }
+  assert_true(count > 150)
+}
