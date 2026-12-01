@@ -933,20 +933,31 @@ reason and the last $w$, and the total forms return a quiet NaN with
 `invalid_operation`; neither returns an uncertified value. The pinned MPFR
 corpus never exhausts it.
 
-**Overflow thresholds.** Let $n = e_{\max} + 1$. The exponential overflows
-exactly when $x \ge T = n \ln 2$, and `expm1` when $x \ge T' = \ln(2^n + 1) = T + d$
-with $0 < d = \ln(1 + 2^{-n}) < 2^{-n}$. *Lemma:* $\ln q$ is irrational for every
+**Overflow thresholds.** Let $n = e_{\max} + 1$. The exact exponential reaches
+$2^{n}$ exactly when $x \ge T = n \ln 2$, and the exact $\operatorname{expm1}(x)$
+when $x \ge T' = \ln(2^n + 1) = T + d$ with $0 < d = \ln(1 + 2^{-n}) < 2^{-n}$.
+IEEE 754-2019 7.4 signals overflow when the result rounded as though the
+exponent range were unbounded exceeds the largest finite number, which is a
+condition on the rounded result: in every direction once the exact value is at
+least $2^{n}$, and for the nearest directions already from the midpoint just
+below it. The driver decides the cases below $2^{n}$ by
+`binary_certified_edge_rounding`; $T$ and $T'$ are the points where the
+enclosure itself leaves the range. *Lemma:* $\ln q$ is irrational for every
 rational $q > 0$, $q \ne 1$. If $\ln q = r$ with $r$ rational and nonzero, then
 $e^{r} = q$ is algebraic, but $e^{r}$ is transcendental for every nonzero
-algebraic $r$ (Lindemann–Weierstrass); and $\ln q = 0$ only for $q = 1$.
-Hence $T = \ln 2^n$ and $T' = \ln(2^n + 1)$ are irrational and no float equals
-either, so no argument is a tie of either side. For `exp` the side of $T$
-decides exactly. For `expm1` a float in $(T, T')$, an interval of width below
-$2^{-n}$, would not overflow although $x \ge T$; irrationality alone does not
-exclude such a float, so the caller requires $x \ge T_{\text{high}} + \text{margin}$
-(`inexact_above`), which is above $T'$ for every working precision below
-$2^{29}$, and refines inside the margin. For `exp10m1` the same lemma applies
-to $\log_{10} 2$ ($2^b = 10^a$ contradicts unique factorisation) and to
+algebraic $r$ (Hermite–Lindemann, a case of Lindemann–Weierstrass); and
+$\ln q = 0$ only for $q = 1$. Hence $T = \ln 2^n$ and $T' = \ln(2^n + 1)$ are
+irrational and no float equals either. That excludes the two points and
+nothing more: the flag `inexact_above` changes the result for every float in
+$[T, T')$, where `false` would decide overflow although $\operatorname{expm1}(x)
+< 2^{n}$, and `true` requires $x \ge T_{\text{high}} + \text{margin} > T'$
+(for working precisions below $2^{29}$). No float of at most $2^{28}$ bits is
+known to lie in $[T, T')$, an interval of width below $2^{-2^{30}}$; the
+library neither exhibits nor excludes one. For $T$ the published
+irrationality measure of $\ln 2$ (below 3.58, Marcovecchio 2009) would exclude
+one if it holds for all denominators $2^k n$ with $k \le 2^{28}$; this is not
+checked here and the caller does not rely on it. For `exp10m1` the same lemma
+applies to $\log_{10} 2$ ($2^b = 10^a$ contradicts unique factorisation) and to
 $\log_{10}(2^n + 1)$ ($(2^n + 1)^b = 10^a$ has an odd side and an even one).
 
 **Exact powers and roots.** An integral exponent with $|y| < 2^{31}$ goes to

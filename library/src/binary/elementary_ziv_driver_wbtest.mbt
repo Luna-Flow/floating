@@ -11,23 +11,31 @@
 // trigonometric callers and the `initial` of the pi-scaled caller.
 //
 // `inexact_above=true` of the expm1 caller. Let n = e_max + 1, T = n ln 2 and
-// T' = ln(2^n + 1). expm1(x) >= 2^n exactly when x >= T', and T' = T + d with
-// 0 < d = ln(1 + 2^-n) < 2^-n. Lemma: ln q is irrational for every rational
-// q > 0, q != 1. Proof: if ln q = r with r rational and nonzero, then e^r = q is
-// algebraic, but e^r is transcendental for every nonzero algebraic r
-// (Lindemann 1882, the Lindemann-Weierstrass theorem); ln q = 0 only for
-// q = 1. So T = ln(2^n) and T' = ln(2^n + 1) are irrational, and no binary
-// floating-point number (a dyadic rational) equals either. Hence no argument
-// is a tie of either side, and the flag `inexact_above=false` could only
-// differ from `true` for a float in the half-open interval (T, T'), of width
-// below 2^-n; irrationality alone does not exclude such a float (that needs a
-// measure of irrationality of ln 2), and the caller does not rely on it: with
-// `inexact_above=true` "at or above" requires x >= T_high + margin > T', which
-// is certain whatever floats exist. The same lemma with log10 2 (2^b = 10^a is
-// impossible by unique factorisation) and with (2^n + 1)^b = 10^a (odd against
-// even) covers `exp10m1` (`elementary_pm1.mbt`). The argument is on the binary
-// design page, section "Certified elementary functions", paragraph
-// "Overflow thresholds".
+// T' = ln(2^n + 1). The exact expm1(x) reaches 2^n exactly when x >= T', and
+// T' = T + d with 0 < d = ln(1 + 2^-n) < 2^-n. (IEEE 754-2019 7.4 signals
+// overflow when the result rounded as though the exponent range were unbounded
+// exceeds the largest finite number: in every direction once the exact value is
+// at least 2^n, and for the nearest directions already from the midpoint below
+// it; `binary_certified_edge_rounding` decides those cases, and T' is the
+// point where the enclosure itself leaves the range.) Lemma: ln q is
+// irrational for every rational q > 0, q != 1. Proof: if ln q = r with r
+// rational and nonzero, then e^r = q is algebraic, but e^r is transcendental
+// for every nonzero algebraic r (Hermite-Lindemann, a case of the
+// Lindemann-Weierstrass theorem); ln q = 0 only for q = 1. So T = ln(2^n) and
+// T' = ln(2^n + 1) are irrational, and no binary floating-point number (a
+// dyadic rational) equals either: this excludes the two points, nothing more.
+// The flag changes the result for every float x in [T, T'): `false` decides
+// "overflow" from x >= T_high although expm1(x) < 2^n there, `true` requires
+// x >= T_high + margin > T'. What is known: no float of at most 2^28 bits
+// (binary_precision_max) is known to lie in [T, T'), an interval of width
+// below 2^-(2^30); this repository neither exhibits nor excludes one. For T the
+// published irrationality measure of ln 2 (below 3.58, Marcovecchio 2009)
+// would exclude one, if it holds for all denominators 2^k n with k <= 2^28;
+// nothing here checks that, and the caller does not rely on it. The same lemma
+// with log10 2 (2^b = 10^a is impossible by unique factorisation) and with
+// (2^n + 1)^b = 10^a (odd against even) covers `exp10m1`
+// (`elementary_pm1.mbt`). The argument is on the binary design page, section
+// "Certified elementary functions", paragraph "Overflow thresholds".
 
 ///|
 fn ziv_driver_run(
