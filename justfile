@@ -76,7 +76,7 @@ decimal-kernel-ci:
 bin-kernel-ci:
     @sh tools/run_moon_clean_exec.sh test library/src/binary --target all --no-parallelize
 
-# Run a Maremark suite, or `just bench external run` for floating against MPFR and libmpdec.
+# Run a Maremark suite, or `just bench external run` for floating against MPFR, MPFI, libmpdec and decNumber.
 bench suite *args:
     @python3 tools/benchmark.py {{ suite }} {{ args }}
 

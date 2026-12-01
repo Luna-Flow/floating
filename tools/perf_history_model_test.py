@@ -92,6 +92,44 @@ class ImportTest(unittest.TestCase):
         self.assertEqual(c.references[0].median_ns, 25.0)
 
     # oracle: A
+    # source: hand-built producer documents: the kind decimal_gda_decnumber is the package decimal_gda measured against
+    #   decNumber, so the file has two entries for decimal_gda/add/16 and the case must carry both references
+    # shares: cases_from_external (the code under test)
+    def test_a_case_measured_against_two_libraries_has_two_references(self) -> None:
+        def entry(kind: str, tool: str, floating_ns: float, ratio: float) -> dict[str, object]:
+            return {"kind": kind, "op": "add", "size": 16, "status": "met", "reference_tool": tool,
+                    "floating": {"net": {"net_ns": floating_ns, "ci_low_ns": floating_ns, "ci_high_ns": floating_ns}},
+                    "reference": {"net": {"net_ns": 10.0}}, "ratio_net": {"ratio": ratio, "ci_low": ratio, "ci_high": ratio}}
+        doc = {"cases": [entry("decimal_gda", "libmpdec", 30.0, 3.0), entry("decimal_gda_decnumber", "decnumber", 31.0, 3.1)]}
+        (c,) = m.cases_from_external(doc)
+        self.assertEqual((c.package, c.median_ns), ("decimal_gda", 30.0))  # the floating time of the first entry
+        self.assertEqual([(r.library, r.ratio, r.context) for r in c.references],
+                         [("libmpdec", 3.0, "GDA context, allcr=1"), ("decnumber", 3.1, "")])
+        twice = {"cases": [entry("decimal_gda", "libmpdec", 30.0, 3.0), entry("decimal_gda", "libmpdec", 30.0, 3.0)]}
+        with self.assertRaises(ValueError):
+            m.cases_from_external(twice)
+        (iv,) = m.cases_from_external({"cases": [{**entry("interval", "mpfi", 20.0, 2.0), "op": "sin"}]})
+        self.assertEqual((iv.package, iv.op, iv.references[0].library), ("interval", "sin", "mpfi"))
+        (dec,) = m.cases_from_external({"cases": [entry("decimal", "libmpdec", 20.0, 2.0)]})
+        self.assertEqual(dec.references[0].context, "IEEE context, allcr=1")
+
+    # oracle: A
+    # source: hand-built meta of the producer: the library versions it records and the contexts the run file keeps
+    # shares: toolchain_from_external_meta and contexts_from_external_meta (the code under test)
+    def test_the_versions_and_contexts_of_all_four_references_are_recorded(self) -> None:
+        meta = {"libraries": {"mpfr_version": "4.2.2", "mpdecimal_version": "4.0.1", "gmp_version": "6.3.0", "mpfi_version": "1.5.5",
+                              "decnumber_version": "3.68", "decnumber_built": 1, "decnumber_dpun": 3, "cflags": "-O2"}}
+        tool = m.toolchain_from_external_meta(meta)
+        self.assertEqual({k: tool[k] for k in ("mpfr", "libmpdec", "mpfi", "decnumber")},
+                         {"mpfr": "4.2.2", "libmpdec": "4.0.1", "mpfi": "1.5.5", "decnumber": "3.68"})
+        self.assertEqual(m.contexts_from_external_meta(meta),
+                         {"libmpdec:decimal": "IEEE context, allcr=1", "libmpdec:decimal_gda": "GDA context, allcr=1",
+                          "decnumber": "extended, DECDPUN 3, -O2"})
+        built_without = {"libraries": {"decnumber_built": 0}}
+        self.assertNotIn("decnumber", m.contexts_from_external_meta(built_without))
+        self.assertEqual(sorted(m.toolchain_from_external_meta(built_without)), ["cc", "moon", "moonc"])
+
+    # oracle: A
     # source: hand derivation: 3 confirmatory valid observations of 1 us and 4 of 99 us that a filter must exclude;
     #   with the filter the median is 1000 ns, without it 99000 ns (the 99 us observations are the majority)
     # shares: nothing of the statistic code

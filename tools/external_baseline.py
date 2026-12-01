@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""External performance baseline: floating against MPFR and libmpdec (issue #20).
+"""External performance baseline: floating against MPFR, MPFI, libmpdec and decNumber (issue #20).
 
 One seeded generator writes the operands to a file that both sides read: the C
-harness (tools/external_baseline.c, MPFR for binary and libmpdec for `decimal_gda`)
-and the floating benchmarks (tooling/src/bench/external, run by Maremark on native in
+harness (tools/external_baseline.c: MPFR for `binary`, MPFI for `interval`, libmpdec for
+`decimal_gda` and `decimal`, decNumber for `decimal_gda_decnumber`) and the floating benchmarks (tooling/src/bench/external, run by Maremark on native in
 release mode).  The runner alternates the two sides in seeded AB/BA order over
 several rounds, collects raw JSONL, and reduces it to median ns per operation
 with two-level bootstrap intervals and floating/reference ratios.
@@ -47,7 +47,52 @@ BINARY_OPS: tuple[str, ...] = ("add", "mul", "div", "sqrt", "exp", "ln", "sin")
 DECIMAL_OPS: tuple[str, ...] = ("add", "mul", "div", "sqrt", "exp", "ln")
 BINARY_PRECISIONS: tuple[int, ...] = (53, 128, 512, 2048, 8192)
 DECIMAL_DIGITS: tuple[int, ...] = (16, 34, 100, 1000)
-REFERENCE_TOOL = {"binary": "mpfr", "decimal_gda": "libmpdec"}
+INTERVAL_OPS: tuple[str, ...] = BINARY_OPS
+
+# The 0.12 reference sets: which floating package is measured against which library, on which operands.
+# `decimal_gda_decnumber` is the same package and operands as `decimal_gda`, measured against decNumber.
+
+
+@dataclass(frozen=True)
+class Kind:
+    name: str
+    ops: tuple[str, ...]
+    unit: str  # "bits" or "digits": what the size of a case counts
+    reference_tool: str
+    operands: str  # the generator family: "binary" or "decimal"
+    stream: str  # the kind whose operand stream this kind reads, so that two references see the same operands
+    title: str  # heading of the tables of the report
+    library: str  # the reference as the tables name it
+
+
+KINDS: dict[str, Kind] = {
+    k.name: k
+    for k in (
+        Kind("binary", BINARY_OPS, "bits", "mpfr", "binary", "binary", "Binary: floating `binary` against MPFR", "MPFR"),
+        Kind("decimal_gda", DECIMAL_OPS, "digits", "libmpdec", "decimal", "decimal_gda",
+             "Decimal GDA: floating `decimal_gda` against libmpdec", "libmpdec"),
+        Kind("interval", INTERVAL_OPS, "bits", "mpfi", "binary", "binary",
+             "Interval: floating `interval` against MPFI (operands [x, x + ulp])", "MPFI"),
+        Kind("decimal", DECIMAL_OPS, "digits", "libmpdec", "decimal", "decimal_gda",
+             "Decimal: floating `decimal` against libmpdec (IEEE context)", "libmpdec"),
+        Kind("decimal_gda_decnumber", DECIMAL_OPS, "digits", "decnumber", "decimal", "decimal_gda",
+             "Decimal GDA: floating `decimal_gda` against decNumber", "decNumber"),
+    )
+}  # fmt: skip
+KIND_ORDER: tuple[str, ...] = tuple(KINDS)
+BASE_KINDS: tuple[str, ...] = ("binary", "decimal_gda")  # the kinds of the published summaries and pages
+DECNUMBER_KINDS: tuple[str, ...] = ("decimal_gda_decnumber",)  # need the decNumber sources
+REFERENCE_TOOL = {name: kind.reference_tool for name, kind in KINDS.items()}
+
+# decNumber 3.68 (ICU licence; not in the repository). The sources are given by `--decnumber-src DIR`, the directory
+# that holds decNumber.c; the files must be those of the pinned archive
+# https://speleotrove.com/decimal/decNumber-icu-368.zip (sha256 14ec2cf30b58758493a7661b78b80abfb281652b61a425b85cda83173518fe25,
+# the pin of tools/decnumber_probe.c).
+DECNUMBER_VERSION = "3.68"
+DECNUMBER_FILES: dict[str, str] = {
+    "decNumber.c": "5233d8704c47444abae213f479aa4f42aa65f02a16fc163dba4122b0d1abf362",
+    "decContext.c": "fd3cb9f0fd775949f7c2d018ba6c6a2cc483198c2b9340c8608d2bb2817d3521",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -57,13 +102,18 @@ REFERENCE_TOOL = {"binary": "mpfr", "decimal_gda": "libmpdec"}
 
 @dataclass(frozen=True)
 class Case:
-    kind: str  # "binary" or "decimal_gda"
+    kind: str  # a key of KINDS
     op: str
     size: int  # bits or decimal digits
 
     @property
     def id(self) -> str:
         return f"{self.kind}/{self.op}/{self.size}"
+
+    @property
+    def stream_id(self) -> str:
+        """The id of the operand stream: kinds that share one read the same operands."""
+        return f"{KINDS[self.kind].stream}/{self.op}/{self.size}"
 
     @staticmethod
     def parse(text: str) -> "Case":
@@ -75,21 +125,18 @@ def benchmark_cases(
     binary_precisions: Sequence[int] = BINARY_PRECISIONS,
     decimal_digits: Sequence[int] = DECIMAL_DIGITS,
     ops: Sequence[str] | None = None,
+    kinds: Sequence[str] | None = None,
 ) -> list[Case]:
-    """The measured cases, binary first, then decimal; `ops` filters by name."""
+    """The measured cases in the order of KIND_ORDER (a kind by its operations, then its sizes); `ops` filters by
+    name, `kinds` by kind (all of them when omitted); the bit sizes serve `binary` and `interval`, the digit sizes
+    the decimal kinds."""
     wanted = None if ops is None else set(ops)
-    cases = [
-        Case("binary", op, bits)
-        for op in BINARY_OPS
-        for bits in binary_precisions
-        if wanted is None or op in wanted
-    ]
-    cases += [
-        Case("decimal_gda", op, digits)
-        for op in DECIMAL_OPS
-        for digits in decimal_digits
-        if wanted is None or op in wanted
-    ]
+    chosen = KIND_ORDER if kinds is None else tuple(kind for kind in KIND_ORDER if kind in set(kinds))
+    cases: list[Case] = []
+    for name in chosen:
+        kind = KINDS[name]
+        sizes = binary_precisions if kind.unit == "bits" else decimal_digits
+        cases += [Case(name, op, size) for op in kind.ops for size in sizes if wanted is None or op in wanted]
     return cases
 
 
@@ -200,8 +247,8 @@ def generate_rows(seed: int, count: int, cases: Iterable[Case]) -> list[Row]:
     """`count` operand rows per case; every case has its own seeded stream."""
     rows: list[Row] = []
     for case in cases:
-        rng = random.Random(f"external-baseline:{seed}:{case.id}")
-        if case.kind == "binary":
+        rng = random.Random(f"external-baseline:{seed}:{case.stream_id}")
+        if KINDS[case.kind].operands == "binary":
             low, high, signed = _BINARY_RANGE[case.op]
             operand, arity = binary_operand, _BINARY_ARITY.get(case.op, 1)
         else:
@@ -710,8 +757,8 @@ def reduce_results(
 
 def _case_sort_key(case_id: str) -> tuple[int, int, int]:
     kind, op, size = case_id.split("/")
-    ops = BINARY_OPS if kind == "binary" else DECIMAL_OPS
-    return (0 if kind == "binary" else 1, ops.index(op) if op in ops else len(ops), int(size))
+    ops = KINDS[kind].ops
+    return (KIND_ORDER.index(kind), ops.index(op) if op in ops else len(ops), int(size))
 
 
 # ---------------------------------------------------------------------------
@@ -938,8 +985,8 @@ def format_ratio(value: float) -> str:
 def _table(kind: str, results: Sequence[Any], cell: Callable[[Any], str]) -> list[str]:
     selected = [r for r in results if r.kind == kind]
     sizes = sorted({r.size for r in selected})
-    ops = sorted({r.op for r in selected}, key=lambda op: (BINARY_OPS if kind == "binary" else DECIMAL_OPS).index(op))
-    unit = "bits" if kind == "binary" else "digits"
+    ops = sorted({r.op for r in selected}, key=lambda op: KINDS[kind].ops.index(op))
+    unit = KINDS[kind].unit
     lines = ["| op | " + " | ".join(f"{size} {unit}" for size in sizes) + " |"]
     lines.append("| --- | " + " | ".join("---:" for _ in sizes) + " |")
     by_key = {(r.op, r.size): r for r in selected}
@@ -971,17 +1018,19 @@ def raw_cell(result: CaseResult) -> str:
     return _interval(result.ratio_raw) + ("\\*" if result.noisy else "")
 
 
-def render_markdown(results: Sequence[CaseResult], protocol: dict[str, object] | None = None, validation: dict[str, object] | None = None) -> str:
+def render_markdown(
+    results: Sequence[CaseResult],
+    protocol: dict[str, object] | None = None,
+    validation: dict[str, object] | None = None,
+    unsupported: dict[str, str] | None = None,
+) -> str:
     """Net ratio, raw ratio, net times and null times, one set of tables per domain."""
     target = float(protocol["target_ratio"]) if protocol else stats.TARGET_RATIO  # type: ignore[arg-type]
     limit = float(protocol.get("limit_ratio", target)) if protocol else target  # type: ignore[arg-type]
     applies = bool(protocol["criterion_applies"]) if protocol else True
     runtime = str(protocol["target"]) if protocol else "native"
     out: list[str] = []
-    titles = {
-        "binary": ("Binary: floating `binary` against MPFR", "MPFR"),
-        "decimal_gda": ("Decimal GDA: floating `decimal_gda` against libmpdec", "libmpdec"),
-    }
+    titles = {name: (kind.title, kind.library) for name, kind in KINDS.items()}
     met = sum(1 for r in results if r.status == stats.MET)
     tolerated = sum(1 for r in results if r.status == stats.TOLERATED)
     not_met = sum(1 for r in results if r.status == stats.NOT_MET)
@@ -1045,6 +1094,12 @@ def render_markdown(results: Sequence[CaseResult], protocol: dict[str, object] |
         out += _table(kind, results, lambda r: format_ns(r.floating.null.median_ns))
         out += [""]
     notes: list[str] = []
+    if unsupported:
+        notes.append(
+            "Unsupported cases, not timed on either side (the library refuses them before timing): "
+            + ", ".join(f"`{case}` ({note})" for case, note in sorted(unsupported.items(), key=lambda item: _case_sort_key(item[0])))
+            + "."
+        )
     if unresolved:
         notes.append(
             "Unresolved cases (reason): "
@@ -1576,16 +1631,41 @@ def machine_description(c_info: dict[str, object], cc: str) -> dict[str, object]
     }
 
 
-def build_harness(out_dir: Path, prefix: Path, cc: str, cflags: str) -> Path:
+def decnumber_pin_problems(hashes: dict[str, str]) -> list[str]:
+    """What differs between the sha256 of the given decNumber sources and the pinned ones (empty: they are the pin)."""
+    return [
+        f"{name}: sha256 {hashes.get(name, 'missing')} is not the pinned {expected}"
+        for name, expected in DECNUMBER_FILES.items()
+        if hashes.get(name) != expected
+    ]
+
+
+def decnumber_sources(src: Path) -> dict[str, str]:
+    """The sha256 of each pinned source file of a decNumber directory, after checking that they are the pin."""
+    hashes = {name: sha256_file(src / name) for name in DECNUMBER_FILES if (src / name).is_file()}
+    problems = decnumber_pin_problems(hashes)
+    if problems:
+        raise RuntimeError(f"{src} is not decNumber {DECNUMBER_VERSION} as pinned: " + "; ".join(problems))
+    return hashes
+
+
+def build_harness(out_dir: Path, prefix: Path, cc: str, cflags: str, decnumber_src: Path | None = None) -> Path:
     binary = out_dir / "extbench"
     out_dir.mkdir(parents=True, exist_ok=True)
     flags = cflags.split()
+    sources = [str(C_SOURCE)]
+    defines: list[str] = []
+    if decnumber_src is not None:
+        decnumber_sources(decnumber_src)
+        # decNumber is built with the flags of the harness; DECNUMDIGITS 1 because the numbers are allocated by hand.
+        defines = ["-DEXTBENCH_DECNUMBER", "-DDECNUMDIGITS=1", f"-I{decnumber_src}"]
+        sources += [str(decnumber_src / "decNumber.c"), str(decnumber_src / "decContext.c")]
     command = [
         cc, *flags, "-std=c11", "-Wall", "-Wextra",
-        f"-DEXTBENCH_CFLAGS=\"{cflags}\"",
-        f"-I{prefix / 'include'}", str(C_SOURCE), "-o", str(binary),
+        f"-DEXTBENCH_CFLAGS=\"{cflags}\"", *defines,
+        f"-I{prefix / 'include'}", *sources, "-o", str(binary),
         f"-L{prefix / 'lib'}", f"-Wl,-rpath,{prefix / 'lib'}",
-        "-lmpfr", "-lgmp", "-lmpdec",
+        "-lmpfi", "-lmpfr", "-lgmp", "-lmpdec",
     ]  # fmt: skip
     completed = subprocess.run(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
     if completed.returncode != 0:
@@ -1628,11 +1708,35 @@ def parse_environment(items: Sequence[str]) -> dict[str, str]:
     return environment
 
 
+PROBE_MARKER = "EXTBENCH_PROBE="
+PROBE_OK, PROBE_UNSUPPORTED, PROBE_MISMATCH = "ok", "unsupported", "mismatch"
+
+
+def parse_probe(log: str) -> dict[str, tuple[str, str]]:
+    """The lines `EXTBENCH_PROBE=<case>|<state>|<note>` of an untimed probe of the floating side: case id to (state, note).
+
+    The state is `ok` (every operand of the case gave the reference result), `unsupported` (the library refuses
+    the case: the note says how) or `mismatch` (it ran and differed from the reference for the number of operands
+    in the note). A malformed line is an error, not a skipped case.
+    """
+    states: dict[str, tuple[str, str]] = {}
+    for line in log.splitlines():
+        if not line.startswith(PROBE_MARKER):
+            continue
+        parts = line[len(PROBE_MARKER) :].split("|", 2)
+        if len(parts) != 3 or parts[1] not in (PROBE_OK, PROBE_UNSUPPORTED, PROBE_MISMATCH):
+            raise ValueError(f"malformed probe line: {line!r}")
+        states[parts[0]] = (parts[1], parts[2])
+    return states
+
+
 def run_floating(inputs: Path, reference: Path | None, cases: Sequence[str], protocol: Protocol, seed: int, round_index: int,
-                 extra_environment: dict[str, str] | None = None, target: str = "native") -> str:  # fmt: skip
+                 extra_environment: dict[str, str] | None = None, target: str = "native", probe: bool = False) -> str:  # fmt: skip
     env = moon_environment()
     env.update(extra_environment or {})
     env.update(moon_protocol_env(protocol))
+    if probe:
+        env["EXTBENCH_PROBE"] = "1"
     env["EXTBENCH_INPUTS"] = str(inputs)
     env["EXTBENCH_CASES"] = ",".join(cases)
     env["EXTBENCH_SEED"] = str(seed)
@@ -1656,8 +1760,16 @@ def run_reference(binary: Path, inputs: Path, out: Path, cases: Sequence[str], p
         raise RuntimeError(f"C harness failed (round {round_index}):\n{completed.stdout}")
 
 
+def default_kinds(with_decnumber: bool) -> tuple[str, ...]:
+    """Every kind, except the decNumber kind when the decNumber sources are not given."""
+    return tuple(kind for kind in KIND_ORDER if with_decnumber or kind not in DECNUMBER_KINDS)
+
+
 def selected_cases(args: argparse.Namespace) -> list[Case]:
-    return benchmark_cases(args.binary_precisions, args.decimal_digits, args.ops)
+    kinds = args.kinds or default_kinds(getattr(args, "decnumber_src", None) is not None)
+    if "decimal_gda_decnumber" in kinds and getattr(args, "decnumber_src", None) is None:
+        raise ValueError("the kind decimal_gda_decnumber needs --decnumber-src (the pinned decNumber 3.68 sources)")
+    return benchmark_cases(args.binary_precisions, args.decimal_digits, args.ops, kinds)
 
 
 def prepare_inputs(args: argparse.Namespace, out_dir: Path) -> tuple[Path, list[Case]]:
@@ -1676,6 +1788,69 @@ def command_gen(args: argparse.Namespace) -> int:
     return 0
 
 
+@dataclass(frozen=True)
+class PreparedRun:
+    """What a run needs before the first timed side: the harness, its inputs and reference results, and the
+    verdict of the untimed probe of the floating side."""
+
+    binary: Path
+    info: dict[str, Any]
+    inputs: Path
+    reference: Path
+    cases: list[Case]
+    case_ids: list[str]  # the cases to time: the probed cases without the unsupported ones
+    unsupported: dict[str, str]
+    probed: dict[str, tuple[str, str]]
+
+
+def prepare_run(args: argparse.Namespace, out_dir: Path, protocol: Protocol, environment: dict[str, str], target: str) -> PreparedRun:
+    """Build the C harness, write the operands and the reference results, and probe the floating side against them (untimed).
+
+    A case that the library refuses is `unsupported` and is not timed on either side; a difference from the
+    reference is reported here and again by the timed rounds.
+    """
+    decnumber_src: Path | None = args.decnumber_src
+    binary = build_harness(out_dir, args.prefix, args.cc, args.cflags, decnumber_src)
+    info = json.loads(capture([str(binary), "info"]))
+    if decnumber_src is not None:
+        info["decnumber_version"] = DECNUMBER_VERSION
+        info["decnumber_sources_sha256"] = decnumber_sources(decnumber_src)
+    inputs, cases = prepare_inputs(args, out_dir)
+    case_ids = [c.id for c in cases]
+    # Reference results (MPFR, MPFI, libmpdec, decNumber) are the oracle the floating side is validated against.
+    reference = out_dir / "reference.txt"
+    completed = subprocess.run(
+        [str(binary), "reference", "--inputs", str(inputs), "--out", str(reference)],
+        text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
+    )  # fmt: skip
+    if completed.returncode != 0:
+        raise RuntimeError(f"reference run failed:\n{completed.stdout}")
+    probe_log = run_floating(inputs, reference, case_ids, protocol, args.seed, 0, environment, target, probe=True)
+    (out_dir / "probe.log").write_text(probe_log, encoding="utf-8")
+    probed = parse_probe(probe_log)
+    missing = [case for case in case_ids if case not in probed]
+    if missing:
+        raise RuntimeError("the probe of the floating side did not report: " + ", ".join(missing))
+    unsupported = {case: probed[case][1] for case in case_ids if probed[case][0] == PROBE_UNSUPPORTED}
+    for case in case_ids:
+        if probed[case][0] == PROBE_MISMATCH:
+            print(f"WARNING: before timing, floating differs from the reference in {case} ({probed[case][1]})")
+    for case, note in unsupported.items():
+        print(f"unsupported, not timed: {case} ({note})")
+    return PreparedRun(binary, info, inputs, reference, cases, [case for case in case_ids if case not in unsupported], unsupported, probed)
+
+
+def command_probe(args: argparse.Namespace) -> int:
+    """Everything of a run up to the first timed side, nothing timed: build, reference results, probe; exit 1 on a mismatch."""
+    target = valid_target(args.target)
+    out_dir: Path = args.out
+    out_dir.mkdir(parents=True, exist_ok=True)
+    prepared = prepare_run(args, out_dir, PRESETS["quick"], parse_environment(args.moon_env), target)
+    counts = {state: sum(1 for s, _ in prepared.probed.values() if s == state) for state in (PROBE_OK, PROBE_UNSUPPORTED, PROBE_MISMATCH)}
+    print(f"probe of {len(prepared.probed)} cases: {counts[PROBE_OK]} ok, {counts[PROBE_UNSUPPORTED]} unsupported, {counts[PROBE_MISMATCH]} mismatch")
+    return 1 if counts[PROBE_MISMATCH] else 0
+
+
 def command_run(args: argparse.Namespace) -> int:
     protocol = PRESETS[args.preset]
     target = valid_target(args.target)
@@ -1690,20 +1865,13 @@ def command_run(args: argparse.Namespace) -> int:
     if not args.resume:
         for stale in out_dir.glob("round-*"):
             shutil.rmtree(stale)
-    binary = build_harness(out_dir, args.prefix, args.cc, args.cflags)
-    info = json.loads(capture([str(binary), "info"]))
-    inputs, cases = prepare_inputs(args, out_dir)
-    case_ids = [c.id for c in cases]
-    # Reference results (MPFR / libmpdec) are the oracle the floating side is validated against.
-    reference = out_dir / "reference.txt"
-    completed = subprocess.run(
-        [str(binary), "reference", "--inputs", str(inputs), "--out", str(reference)],
-        text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
-    )  # fmt: skip
-    if completed.returncode != 0:
-        raise RuntimeError(f"reference run failed:\n{completed.stdout}")
+    prepared = prepare_run(args, out_dir, protocol, environment, target)
+    binary, info, inputs, reference = prepared.binary, prepared.info, prepared.inputs, prepared.reference
+    cases, case_ids, unsupported = prepared.cases, prepared.case_ids, prepared.unsupported
     meta = machine_description(info, args.cc)
     meta.update({
+        "kinds": sorted({case.split("/")[0] for case in case_ids} | {case.split("/")[0] for case in unsupported}, key=KIND_ORDER.index),
+        "unsupported_cases": unsupported,
         "input_seed": args.input_seed,
         "order_seed": args.seed,
         "inputs_sha256": sha256_file(inputs),
@@ -1824,6 +1992,7 @@ def command_quick(args: argparse.Namespace) -> int:
     """
     protocol = PRESETS["quick"]
     protocol = Protocol(**{**asdict(protocol), "rounds": args.rounds})
+    args.kinds = args.kinds or list(BASE_KINDS)  # the stored summary has the reference medians of these kinds only
     stored = stored_medians(json.loads(args.stored.read_text(encoding="utf-8")))
     out_dir: Path = args.out
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1875,11 +2044,13 @@ def finish(collected: Collected, protocol: Protocol, seed: int, meta: dict[str, 
     document["validation_failed_cases"] = sorted(invalid)
     validation = validation_document(collected)
     document["validation"] = validation
+    unsupported = {str(case): str(note) for case, note in dict(meta.get("unsupported_cases") or {}).items()}  # type: ignore[call-overload]
+    document["unsupported_cases"] = dict(sorted(unsupported.items()))
     if invalid:
         print("WARNING: floating differs from the MPFR/libmpdec reference in: " + ", ".join(sorted(invalid)))
     (out_dir / "results.json").write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     (out_dir / "samples.json").write_text(json.dumps(samples_document(collected), sort_keys=True) + "\n", encoding="utf-8")
-    markdown = render_markdown(results, document["protocol"], validation)  # type: ignore[arg-type]
+    markdown = render_markdown(results, document["protocol"], validation, unsupported)  # type: ignore[arg-type]
     (out_dir / "results.md").write_text(markdown, encoding="utf-8")
     print(markdown)
     print(f"summary: {out_dir / 'results.json'}")
@@ -2107,6 +2278,10 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--binary-precisions", type=int, nargs="+", default=list(BINARY_PRECISIONS))
         p.add_argument("--decimal-gda-digits", "--decimal-digits", dest="decimal_digits", type=int, nargs="+", default=list(DECIMAL_DIGITS))
         p.add_argument("--ops", nargs="+", default=None, help="restrict to these operation names")
+        p.add_argument("--kinds", nargs="+", choices=list(KIND_ORDER), default=None,
+                       help="restrict to these kinds (default: every kind; the decNumber kind only with --decnumber-src)")  # fmt: skip
+        p.add_argument("--decnumber-src", type=Path, default=Path(os.environ["EXTBENCH_DECNUMBER_SRC"]) if os.environ.get("EXTBENCH_DECNUMBER_SRC") else None,
+                       help=f"directory with the pinned decNumber {DECNUMBER_VERSION} sources (decNumber.c, decContext.c); also EXTBENCH_DECNUMBER_SRC")  # fmt: skip
 
     gen = sub.add_parser("gen", help="write the shared operand file")
     common(gen)
@@ -2118,7 +2293,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--rounds", type=int, default=None, help="override the preset's number of AB/BA rounds")
     run.add_argument("--seed", type=int, default=INPUT_SEED, help="seed of the round order and of the bootstrap")
     run.add_argument("--prefix", type=Path, default=Path(os.environ.get("EXTBENCH_PREFIX", "/opt/homebrew")),
-                     help="prefix holding include/ and lib/ of MPFR, GMP and mpdecimal")  # fmt: skip
+                     help="prefix holding include/ and lib/ of MPFR, MPFI, GMP and mpdecimal")  # fmt: skip
     run.add_argument("--no-gate", action="store_true", help="do not wait for a quiet machine before each timed side")
     run.add_argument("--resume", action="store_true", help="reuse finished sides of an interrupted run in --out")
     run.add_argument("--cc", default=os.environ.get("CC", "cc"))
@@ -2132,6 +2307,17 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--moon-env", action="append", default=[], metavar="KEY=VALUE",
                      help="environment variable for the moon process that builds and runs the floating side (how a configuration is selected is defined by the kernel work); repeatable")  # fmt: skip
     run.set_defaults(func=command_run)
+
+    probe = sub.add_parser("probe", help="build, write the reference results and check the floating side against them; nothing is timed")
+    common(probe)
+    probe.add_argument("--seed", type=int, default=INPUT_SEED)
+    probe.add_argument("--prefix", type=Path, default=Path(os.environ.get("EXTBENCH_PREFIX", "/opt/homebrew")),
+                       help="prefix holding include/ and lib/ of MPFR, MPFI, GMP and mpdecimal")  # fmt: skip
+    probe.add_argument("--cc", default=os.environ.get("CC", "cc"))
+    probe.add_argument("--cflags", default=os.environ.get("EXTBENCH_CFLAGS", "-O2"))
+    probe.add_argument("--target", choices=list(TARGETS), default="native")
+    probe.add_argument("--moon-env", action="append", default=[], metavar="KEY=VALUE", help="environment variable for the moon process; repeatable")
+    probe.set_defaults(func=command_probe)
 
     quick = sub.add_parser("quick", help="floating side only, against the stored reference medians")
     common(quick)

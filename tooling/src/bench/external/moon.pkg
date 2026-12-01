@@ -1,7 +1,9 @@
 import {
   "Luna-Flow/floating-tools/bench" @benchkit,
   "Luna-Flow/floating/binary",
+  "Luna-Flow/floating/decimal" @decimal_core,
   "Luna-Flow/floating/decimal_gda" @gda,
+  "Luna-Flow/floating/interval" @ivl,
   "Luna-Flow/mare_mark/env_detect",
   "Luna-Flow/mare_mark/event",
   "Luna-Flow/mare_mark/model",

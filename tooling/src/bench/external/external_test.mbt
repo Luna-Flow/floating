@@ -374,7 +374,10 @@ fn decimal_text(values : Array[@gda.Decimal]) -> String {
 }
 
 ///|
+/// `kind` is `decimal_gda` or `decimal_gda_decnumber`: the same package and operands, measured against libmpdec
+/// or against decNumber (the reference file decides which).
 fn decimal_spec(
+  kind : String,
   op : String,
   size : Int32,
   inputs : Array[InputRow],
@@ -393,7 +396,7 @@ fn decimal_spec(
   guard function is Some(f) else { return None }
   Some(
     @benchkit.immutable_bench(
-      "external/decimal_gda/" + op,
+      "external/" + kind + "/" + op,
       op,
       [size],
       digits => digits.to_string() + "digit",
@@ -439,6 +442,489 @@ fn decimal_spec(
   )
 }
 
+// ---------------------------------------------------------------------------
+// Interval cases
+// ---------------------------------------------------------------------------
+
+///|
+/// An interval case: every operand `x` of the input is the interval `[x, x + ulp]` (`ulp` of the precision
+/// `size`), not a point, because a point takes a shortcut in the package. `expected` is the canonical text of the
+/// two endpoints of the MPFI result, `lower upper`, read by the parser of `canonical.mbt`.
+struct IntervalCase {
+  size : Int32
+  count : Int32
+  a : Array[@ivl.Interval]
+  b : Array[@ivl.Interval]
+  expected : Array[String]
+  expected_values : Array[@ivl.Interval]
+  out : Array[@ivl.Interval]
+}
+
+///|
+fn interval_operand(text : String, size : Int32) -> @ivl.Interval {
+  let low = binary_value(text, size)
+  let high = low.next_up_ctx(@binary.BinaryContext::new(precision=size)).0
+  @ivl.Interval::from_bounds(low, high, precision=size)
+}
+
+///|
+fn interval_bounds_text(value : @ivl.Interval) -> String {
+  match
+    (
+      canonical_binary(value.lower_bound().to_hex()),
+      canonical_binary(value.upper_bound().to_hex()),
+    ) {
+    (Some(low), Some(high)) => low + " " + high
+    _ => "unreadable " + value.lower_bound().to_hex()
+  }
+}
+
+///|
+fn interval_case(
+  size : Int32,
+  inputs : Array[InputRow],
+  references : Array[InputRow],
+) -> IntervalCase {
+  let count = inputs.length()
+  let a = inputs.map(row => interval_operand(row.a, size))
+  let b = inputs.map(row => {
+    interval_operand(if row.b.is_empty() { row.a } else { row.b }, size)
+  })
+  let expected = if references.is_empty() {
+    inputs.map(_ => "")
+  } else {
+    references.map(row => {
+      match (canonical_binary(row.a), canonical_binary(row.b)) {
+        (Some(low), Some(high)) => low + " " + high
+        _ => abort("cannot read the interval reference result " + row.a)
+      }
+    })
+  }
+  let expected_values = if references.is_empty() {
+    a.copy()
+  } else {
+    references.map(row => {
+      @ivl.Interval::from_bounds(
+        binary_value(row.a, size),
+        binary_value(row.b, size),
+        precision=size,
+      )
+    })
+  }
+  { size, count, a, b, expected, expected_values, out: a.copy(), }
+}
+
+///|
+fn interval_function(
+  op : String,
+) -> ((@ivl.Interval, @ivl.Interval) -> @ivl.Interval)? {
+  match op {
+    "add" => Some((x, y) => x.add(y))
+    "mul" => Some((x, y) => x.mul(y))
+    "div" => Some((x, y) => x.div(y))
+    "sqrt" => Some((x, _) => x.sqrt())
+    "exp" => Some((x, _) => x.exp())
+    "ln" => Some((x, _) => x.ln())
+    "sin" => Some((x, _) => x.sin())
+    _ => None
+  }
+}
+
+///|
+/// See `binary_null`.
+let interval_null : Ref[(@ivl.Interval, @ivl.Interval) -> @ivl.Interval] = {
+  val: (x, _) => x,
+}
+
+///|
+/// Canonical text of both endpoints against the endpoints of the library's result: MPFI and the package
+/// must both round the lower end down and the upper end up, so the enclosures agree to the last bit.
+fn interval_matches(
+  expected : Array[String],
+  actual : Array[@ivl.Interval],
+) -> Bool {
+  expected.length() == actual.length() &&
+  all_equal(expected.length(), i => {
+    interval_bounds_text(actual[i]) == expected[i]
+  })
+}
+
+///|
+fn interval_text(values : Array[@ivl.Interval]) -> String {
+  values.map(interval_bounds_text).join(",")
+}
+
+///|
+fn interval_spec(
+  op : String,
+  size : Int32,
+  inputs : Array[InputRow],
+  references : Array[InputRow],
+) -> @runner.BenchSpec[
+  Int32,
+  IntervalCase,
+  IntervalCase,
+  Array[String],
+  Array[@ivl.Interval],
+  Unit,
+  Array[@ivl.Interval]?,
+  Array[@ivl.Interval]?,
+]? {
+  let function = interval_function(op)
+  guard function is Some(f) else { return None }
+  Some(
+    @benchkit.immutable_bench(
+      "external/interval/" + op,
+      op,
+      [size],
+      bits => bits.to_string() + "bit",
+      _ => {
+        let prepared = interval_case(size, inputs, references)
+        if references.is_empty() {
+          for i in 0..<prepared.count {
+            let value = f(prepared.a[i], prepared.b[i])
+            prepared.expected_values[i] = value
+            prepared.expected[i] = interval_bounds_text(value)
+          }
+        }
+        prepared
+      },
+      input => op + ":" + input.size.to_string() + ":" + input.count.to_string(),
+      [
+        @runner.Implementation::stateless("floating", "0.11.0", input => {
+          for i in 0..<input.count {
+            input.out[i] = f(input.a[i], input.b[i])
+          }
+          @model.OperationResult::completed(input.out, ())
+        }),
+        @runner.Implementation::stateless("null", "0.11.0", input => {
+          for i in 0..<input.count {
+            input.out[i] = (interval_null.val)(
+              input.expected_values[i],
+              input.b[i],
+            )
+          }
+          @model.OperationResult::completed(input.out, ())
+        }),
+      ],
+      input => input.expected,
+      interval_matches,
+      input => op + ":" + input.size.to_string(),
+      interval_text,
+    ),
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Decimal cases of the `decimal` package (IEEE context)
+// ---------------------------------------------------------------------------
+
+///|
+/// A case of the `decimal` package, against libmpdec in the IEEE context of the same precision (see
+/// `tools/external_baseline.c`, `libmpdec_context`): `DecimalContext::new(precision=size)`, round half even,
+/// `e_max = max(999999, 1000 * size)`, `e_min = 1 - e_max`, clamp.
+struct CoreDecimalCase {
+  size : Int32
+  count : Int32
+  context : @decimal_core.DecimalContext
+  a : Array[@decimal_core.Decimal]
+  b : Array[@decimal_core.Decimal]
+  expected : Array[String]
+  expected_values : Array[@decimal_core.Decimal]
+  out : Array[@decimal_core.Decimal]
+}
+
+///|
+fn core_decimal_context(size : Int32) -> @decimal_core.DecimalContext {
+  @decimal_core.DecimalContext::new(precision=size)
+}
+
+///|
+fn core_decimal_value(
+  text : String,
+  context : @decimal_core.DecimalContext,
+) -> @decimal_core.Decimal {
+  @decimal_core.Decimal::from_string_ctx(text, context).0
+}
+
+///|
+fn core_decimal_case(
+  size : Int32,
+  inputs : Array[InputRow],
+  references : Array[InputRow],
+) -> CoreDecimalCase {
+  let context = core_decimal_context(size)
+  let a = inputs.map(row => core_decimal_value(row.a, context))
+  let b = inputs.map(row => {
+    core_decimal_value(if row.b.is_empty() { row.a } else { row.b }, context)
+  })
+  let expected = if references.is_empty() {
+    inputs.map(_ => "")
+  } else {
+    references.map(row => {
+      match canonical_decimal(row.a) {
+        Some(text) => text
+        None => abort("cannot read the decimal reference result " + row.a)
+      }
+    })
+  }
+  let expected_values = if references.is_empty() {
+    a.copy()
+  } else {
+    references.map(row => core_decimal_value(row.a, context))
+  }
+  {
+    size,
+    count: inputs.length(),
+    context,
+    a,
+    b,
+    expected,
+    expected_values,
+    out: a.copy(),
+  }
+}
+
+///|
+fn core_decimal_flagged(
+  op : String,
+) -> ((
+  @decimal_core.Decimal,
+  @decimal_core.Decimal,
+  @decimal_core.DecimalContext,
+) -> (@decimal_core.Decimal, @decimal_core.DecimalFlags))? {
+  match op {
+    "add" => Some((x, y, c) => x.add_ctx(y, c))
+    "mul" => Some((x, y, c) => x.mul_ctx(y, c))
+    "div" => Some((x, y, c) => x.div_ctx(y, c))
+    "sqrt" => Some((x, _, c) => x.sqrt_ctx(c))
+    "exp" => Some((x, _, c) => x.exp_ctx(c))
+    "ln" => Some((x, _, c) => x.ln_ctx(c))
+    _ => None
+  }
+}
+
+///|
+fn core_decimal_function(
+  op : String,
+) -> ((
+  @decimal_core.Decimal,
+  @decimal_core.Decimal,
+  @decimal_core.DecimalContext,
+) -> @decimal_core.Decimal)? {
+  match core_decimal_flagged(op) {
+    Some(f) => Some((x, y, c) => f(x, y, c).0)
+    None => None
+  }
+}
+
+///|
+/// See `binary_null`.
+let core_decimal_null : Ref[
+  (@decimal_core.Decimal, @decimal_core.Decimal, @decimal_core.DecimalContext) -> @decimal_core.Decimal,
+] = { val: (x, _, _) => x, }
+
+///|
+/// See `decimal_matches`.
+fn core_decimal_matches(
+  expected : Array[String],
+  actual : Array[@decimal_core.Decimal],
+) -> Bool {
+  expected.length() == actual.length() &&
+  all_equal(expected.length(), i => {
+    canonical_decimal(actual[i].to_string()) == Some(expected[i])
+  })
+}
+
+///|
+fn core_decimal_text(values : Array[@decimal_core.Decimal]) -> String {
+  values.map(value => value.to_string()).join(",")
+}
+
+///|
+fn core_decimal_spec(
+  op : String,
+  size : Int32,
+  inputs : Array[InputRow],
+  references : Array[InputRow],
+) -> @runner.BenchSpec[
+  Int32,
+  CoreDecimalCase,
+  CoreDecimalCase,
+  Array[String],
+  Array[@decimal_core.Decimal],
+  Unit,
+  Array[@decimal_core.Decimal]?,
+  Array[@decimal_core.Decimal]?,
+]? {
+  let function = core_decimal_function(op)
+  guard function is Some(f) else { return None }
+  Some(
+    @benchkit.immutable_bench(
+      "external/decimal/" + op,
+      op,
+      [size],
+      digits => digits.to_string() + "digit",
+      _ => {
+        let prepared = core_decimal_case(size, inputs, references)
+        if references.is_empty() {
+          for i in 0..<prepared.count {
+            let value = f(prepared.a[i], prepared.b[i], prepared.context)
+            prepared.expected_values[i] = value
+            prepared.expected[i] = match canonical_decimal(value.to_string()) {
+              Some(text) => text
+              None =>
+                abort("cannot read the printed result " + value.to_string())
+            }
+          }
+        }
+        prepared
+      },
+      input => op + ":" + input.size.to_string() + ":" + input.count.to_string(),
+      [
+        @runner.Implementation::stateless("floating", "0.11.0", input => {
+          for i in 0..<input.count {
+            input.out[i] = f(input.a[i], input.b[i], input.context)
+          }
+          @model.OperationResult::completed(input.out, ())
+        }),
+        @runner.Implementation::stateless("null", "0.11.0", input => {
+          for i in 0..<input.count {
+            input.out[i] = (core_decimal_null.val)(
+              input.expected_values[i],
+              input.b[i],
+              input.context,
+            )
+          }
+          @model.OperationResult::completed(input.out, ())
+        }),
+      ],
+      input => input.expected,
+      core_decimal_matches,
+      input => op + ":" + input.size.to_string(),
+      core_decimal_text,
+    ),
+  )
+}
+
+// ---------------------------------------------------------------------------
+// The probe: an untimed pass of every case against the reference results
+// ---------------------------------------------------------------------------
+
+///|
+/// How many operands of the case differ from the reference result, by one comparison per operand.
+fn count_mismatches(count : Int32, same : (Int32) -> Bool) -> Int32 {
+  let mut differing = 0
+  for i in 0..<count {
+    if !same(i) {
+      differing += 1
+    }
+  }
+  differing
+}
+
+///|
+/// The verdict of the probe for one case: `("ok", "")`, `("mismatch", "<n> of <m> operands")` or
+/// `("unsupported", "<why>")` when the library refuses the case (the `not_computed` flag of an elementary
+/// function of the `decimal` package whose context is outside the range of the certified functions). The
+/// results are compared with the reference results, so the references must be given.
+fn probe_case(
+  kind : String,
+  op : String,
+  size : Int32,
+  inputs : Array[InputRow],
+  references : Array[InputRow],
+) -> (String, String) {
+  guard !references.is_empty() else {
+    abort(
+      "the probe compares with the reference results: none given for " + kind,
+    )
+  }
+  let total = inputs.length()
+  let verdict = (differing : Int32) => {
+    if differing == 0 {
+      ("ok", "")
+    } else {
+      (
+        "mismatch",
+        differing.to_string() + " of " + total.to_string() + " operands",
+      )
+    }
+  }
+  match kind {
+    "binary" =>
+      match binary_function(op) {
+        Some(f) => {
+          let prepared = binary_case(size, inputs, references)
+          verdict(
+            count_mismatches(total, i => {
+              binary_matches([prepared.expected[i]], [
+                f(prepared.a[i], prepared.b[i]),
+              ])
+            }),
+          )
+        }
+        None => ("unsupported", "no operation " + op)
+      }
+    "decimal_gda" | "decimal_gda_decnumber" =>
+      match decimal_function(op) {
+        Some(f) => {
+          let prepared = decimal_case(size, inputs, references)
+          verdict(
+            count_mismatches(total, i => {
+              decimal_matches([prepared.expected[i]], [
+                f(prepared.a[i], prepared.b[i], prepared.context),
+              ])
+            }),
+          )
+        }
+        None => ("unsupported", "no operation " + op)
+      }
+    "interval" =>
+      match interval_function(op) {
+        Some(f) => {
+          let prepared = interval_case(size, inputs, references)
+          verdict(
+            count_mismatches(total, i => {
+              interval_matches([prepared.expected[i]], [
+                f(prepared.a[i], prepared.b[i]),
+              ])
+            }),
+          )
+        }
+        None => ("unsupported", "no operation " + op)
+      }
+    "decimal" =>
+      match core_decimal_flagged(op) {
+        Some(f) => {
+          let prepared = core_decimal_case(size, inputs, references)
+          let refused = total > 0 &&
+            f(prepared.a[0], prepared.b[0], prepared.context).1.not_computed()
+          if refused {
+            (
+              "unsupported",
+              "the result is not computed (flag not_computed) in the default context of " +
+              size.to_string() +
+              " digits, e_max " +
+              prepared.context.e_max().to_string() +
+              "; the certified elementary functions accept e_max up to 999999",
+            )
+          } else {
+            verdict(
+              count_mismatches(total, i => {
+                core_decimal_matches([prepared.expected[i]], [
+                  f(prepared.a[i], prepared.b[i], prepared.context).0,
+                ])
+              }),
+            )
+          }
+        }
+        None => ("unsupported", "no operation " + op)
+      }
+    _ => abort("unknown kind " + kind)
+  }
+}
+
 ///|
 // oracle: A
 // source: grouping written out from the three-row input text: two cases (binary/add/53 with rows 0 and 1,
@@ -482,8 +968,13 @@ test "external binary and decimal_gda plans compile" {
   let decimal = parse_cases("decimal_gda mul 4 0 1234E-3 5678E-2")
     .get("decimal_gda/mul/4")
     .unwrap()
-  ignore(decimal_spec("mul", 4, decimal, []).unwrap().compile().unwrap())
-  assert_true(decimal_spec("sin", 4, decimal, []) is None)
+  ignore(
+    decimal_spec("decimal_gda", "mul", 4, decimal, [])
+    .unwrap()
+    .compile()
+    .unwrap(),
+  )
+  assert_true(decimal_spec("decimal_gda", "sin", 4, decimal, []) is None)
 }
 
 ///|
@@ -528,4 +1019,110 @@ test "external validation compares text: the sign of zero, the cohort and a wron
   assert_false(decimal_matches(["12E-1"], [one_point_twenty]))
   assert_false(decimal_matches(["120E-2"], [twelve_tenths]))
   assert_false(decimal_matches(["13E-1"], [twelve_tenths]))
+}
+
+///|
+// oracle: A
+// source: 0xa5p-3 is 165/8 = 20.625 and its ulp at 8 bits is 1/8, so the upper end is 166/8 = 83/4 = 0xa6p-3;
+//   as canonical text the lower end is the odd integer 165 = 0b10100101 with exponent -3 and the upper end the odd
+//   integer 83 = 0b1010011 with exponent -2 (derived by hand)
+// shares: interval_operand, interval_bounds_text and canonical_binary (the code under test)
+test "interval operands are the interval from a number to the next number" {
+  assert_eq(
+    interval_bounds_text(interval_operand("0xa5p-3", 8)),
+    "0b10100101p-3 0b1010011p-2",
+  )
+}
+
+///|
+// oracle: A
+// source: the references are written out by hand. Binary at 8 bits: 20.625 + 73.5 = 94.125, which lies between 94 and
+//   94.5 (the spacing of 8-bit numbers between 64 and 128 is 1/2) and rounds to 94 = 0x2fp1. Interval: the sum of
+//   [20.625, 20.75] and [73.5, 74] is [94.125, 94.75], rounded outwards to [94, 95] = 0x2fp1 and 0x5fp0. Decimal at
+//   4 digits: 1.234 + 56.78 = 58.014, which rounds to 58.01 = 5801E-2 (half even; the dropped digit is 4); in the
+//   decimal kinds the cohort is part of the text
+// shares: probe_case and the case builders (the code under test); every expected text is a literal
+test "the probe agrees with a reference and counts the operands that differ" {
+  let row = (kind, a, b) => { kind, op: "add", size: 8, index: 0, a, b, }
+  let binary = [row("binary", "0xa5p-3", "0x93p-1")]
+  assert_eq(
+    probe_case("binary", "add", 8, binary, [row("binary", "0x2fp1", "")]),
+    ("ok", ""),
+  )
+  assert_eq(
+    probe_case("binary", "add", 8, binary, [row("binary", "0x5fp0", "")]),
+    ("mismatch", "1 of 1 operands"),
+  )
+  let interval = [row("interval", "0xa5p-3", "0x93p-1")]
+  assert_eq(
+    probe_case("interval", "add", 8, interval, [
+      row("interval", "0x2fp1", "0x5fp0"),
+    ]),
+    ("ok", ""),
+  )
+  // one end 1 ulp too tight: not the enclosure MPFI would give
+  assert_eq(
+    probe_case("interval", "add", 8, interval, [
+      row("interval", "0x2fp1", "0x2fp1"),
+    ]),
+    ("mismatch", "1 of 1 operands"),
+  )
+  let decimal = (kind : String) => {
+    kind,
+    op: "add",
+    size: 4,
+    index: 0,
+    a: "1234E-3",
+    b: "5678E-2",
+  }
+  let reference = (kind : String, text : String) => {
+    kind,
+    op: "add",
+    size: 4,
+    index: 0,
+    a: text,
+    b: "",
+  }
+  for kind in ["decimal", "decimal_gda", "decimal_gda_decnumber"] {
+    assert_eq(
+      probe_case(kind, "add", 4, [decimal(kind)], [reference(kind, "5801E-2")]),
+      ("ok", ""),
+    )
+    assert_eq(
+      probe_case(kind, "add", 4, [decimal(kind)], [reference(kind, "5802E-2")]),
+      ("mismatch", "1 of 1 operands"),
+    )
+    // the same value in another cohort is a different text
+    assert_eq(
+      probe_case(kind, "add", 4, [decimal(kind)], [reference(kind, "58010E-3")]),
+      ("mismatch", "1 of 1 operands"),
+    )
+  }
+}
+
+///|
+// oracle: A
+// source: the default context of a precision n has e_max = max(999999, 1000 n) and e_min = 1 - e_max
+//   (IEEE 754-2019 3.3, and the documented default of DecimalContext::new), which is 999999 for 16, 34 and 100 digits
+//   and 1000000 for 1000; the certified elementary functions accept e_max up to 999999 only, so exp and ln at 1000
+//   digits are refused (written out from the documentation of decimal_context_e_max_limit)
+// shares: core_decimal_context and probe_case (the code under test)
+test "the decimal context of a row, and the two elementary cells that the package refuses" {
+  for size in [16, 34, 100, 1000] {
+    let context = core_decimal_context(size)
+    let e_max = if 1000 * size > 999999 { 1000 * size } else { 999999 }
+    assert_eq(context.e_max(), e_max)
+    assert_eq(context.e_min(), 1 - e_max)
+    assert_eq(context.precision(), size)
+  }
+  let operand = [
+    { kind: "decimal", op: "exp", size: 1000, index: 0, a: "1E0", b: "", },
+  ]
+  let refused = probe_case("decimal", "exp", 1000, operand, operand)
+  assert_eq(refused.0, "unsupported")
+  assert_true(refused.1.contains("e_max 1000000"))
+  let ln = [
+    { kind: "decimal", op: "ln", size: 1000, index: 0, a: "2E0", b: "", },
+  ]
+  assert_eq(probe_case("decimal", "ln", 1000, ln, ln).0, "unsupported")
 }

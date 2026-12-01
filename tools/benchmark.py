@@ -2,7 +2,7 @@
 """Run the unified Maremark benchmark packages and persist their JSONL events.
 
 `benchmark.py external ...` runs the external baseline against MPFR and
-libmpdec instead (tools/external_baseline.py).
+libmpdec, MPFI and decNumber instead (tools/external_baseline.py).
 """
 
 from __future__ import annotations
@@ -136,7 +136,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     arguments = sys.argv[1:] if argv is None else argv
     if arguments and arguments[0] == "external":
-        # `just bench external ...`: floating against MPFR and libmpdec.
+        # `just bench external ...`: floating against MPFR, MPFI, libmpdec and decNumber.
         import external_baseline
 
         return external_baseline.main(arguments[1:])
