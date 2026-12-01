@@ -908,5 +908,142 @@ class ValidationTests(unittest.TestCase):
         self.assertIn("VALIDATION FAILED", " ".join(eb.validation_paragraph({"status": eb.VALIDATION_FAILED, "detail": "4"})))
 
 
+class KindTests(unittest.TestCase):
+    """The five kinds: which package is measured against which library, and the cases of each."""
+
+    def test_the_table_of_kinds_names_the_reference_of_each(self) -> None:
+        self.assertEqual(
+            {name: (k.reference_tool, k.unit) for name, k in eb.KINDS.items()},
+            {
+                "binary": ("mpfr", "bits"),
+                "decimal_gda": ("libmpdec", "digits"),
+                "interval": ("mpfi", "bits"),
+                "decimal": ("libmpdec", "digits"),
+                "decimal_gda_decnumber": ("decnumber", "digits"),
+            },
+        )
+        self.assertEqual(eb.REFERENCE_TOOL["interval"], "mpfi")
+        self.assertEqual(eb.BASE_KINDS, ("binary", "decimal_gda"))
+
+    def test_every_kind_has_its_matrix_of_cases(self) -> None:
+        cases = eb.benchmark_cases()
+        per_kind = {kind: sum(1 for c in cases if c.kind == kind) for kind in eb.KIND_ORDER}
+        # 7 operations by 5 bit sizes; 6 operations by 4 digit sizes
+        self.assertEqual(per_kind, {"binary": 35, "decimal_gda": 24, "interval": 35, "decimal": 24, "decimal_gda_decnumber": 24})
+        self.assertEqual(len(cases), 142)
+        self.assertIn("sin", {c.op for c in cases if c.kind == "interval"})
+        self.assertNotIn("sin", {c.op for c in cases if c.kind in ("decimal", "decimal_gda_decnumber")})
+        self.assertEqual(len(eb.benchmark_cases(kinds=eb.BASE_KINDS)), 59)
+        self.assertEqual([c.kind for c in eb.benchmark_cases([53], [16], ["add"], ["decimal", "binary"])], ["binary", "decimal"])
+
+    def test_the_default_kinds_need_the_decnumber_sources_for_that_kind(self) -> None:
+        self.assertNotIn("decimal_gda_decnumber", eb.default_kinds(False))
+        self.assertEqual(eb.default_kinds(True), eb.KIND_ORDER)
+
+    def test_kinds_that_share_a_stream_read_the_same_operands(self) -> None:
+        rows = eb.generate_rows(5, 3, eb.benchmark_cases([53], [34], ["add"], ["binary", "interval", "decimal_gda", "decimal", "decimal_gda_decnumber"]))
+        by_kind = {kind: [(r.a, r.b) for r in rows if r.kind == kind] for kind in eb.KIND_ORDER}
+        self.assertEqual(by_kind["binary"], by_kind["interval"])
+        self.assertEqual(by_kind["decimal_gda"], by_kind["decimal"])
+        self.assertEqual(by_kind["decimal_gda"], by_kind["decimal_gda_decnumber"])
+        self.assertNotEqual(by_kind["binary"][0][0], by_kind["decimal_gda"][0][0])
+
+    def test_the_operands_of_the_existing_kinds_did_not_change(self) -> None:
+        # The stream of a kind that has its own is named by the case id, as before the kinds were added.
+        self.assertEqual(eb.Case("binary", "add", 53).stream_id, "binary/add/53")
+        self.assertEqual(eb.Case("decimal_gda", "ln", 16).stream_id, "decimal_gda/ln/16")
+        self.assertEqual(eb.Case("decimal", "ln", 16).stream_id, "decimal_gda/ln/16")
+
+    def test_cases_sort_by_kind_then_operation_then_size(self) -> None:
+        ids = ["decimal/add/16", "interval/sin/53", "binary/ln/53", "decimal_gda/add/16", "interval/add/128", "interval/add/53"]
+        self.assertEqual(
+            sorted(ids, key=eb._case_sort_key),
+            ["binary/ln/53", "decimal_gda/add/16", "interval/add/53", "interval/add/128", "interval/sin/53", "decimal/add/16"],
+        )
+
+    def test_selected_cases_refuse_the_decnumber_kind_without_its_sources(self) -> None:
+        args = eb.build_parser().parse_args(["gen", "--kinds", "decimal_gda_decnumber"])
+        args.decnumber_src = None
+        with self.assertRaises(ValueError):
+            eb.selected_cases(args)
+        args.kinds = None
+        self.assertEqual(len(eb.selected_cases(args)), 118)  # every kind but the decNumber one
+        args.decnumber_src = Path("/somewhere")
+        self.assertEqual(len(eb.selected_cases(args)), 142)
+
+    def test_the_tables_name_each_kind_by_its_library(self) -> None:
+        results = [
+            eb.CaseResult(  # only the fields the tables read
+                case="interval/add/53", kind="interval", op="add", size=53, reference_tool="mpfi",
+                reference=_side(10.0), floating=_side(20.0), ratio_raw=eb.RatioStats(2.0, 1.9, 2.1),
+                ratio_net=eb.RatioStats(2.0, 1.9, 2.1), status=stats.MET, raw_status=stats.MET, borderline=False,
+                reason="", drift=False, order=False, warm=False, noisy=False,
+            )
+        ]  # fmt: skip
+        text = eb.render_markdown(results)
+        self.assertIn("Interval: floating `interval` against MPFI", text)
+        self.assertIn("Net ratio floating / MPFI", text)
+        self.assertIn("| add | 2.00 [1.90, 2.10] met |", text)
+
+    def test_unsupported_cases_are_listed_with_their_note(self) -> None:
+        text = eb.render_markdown([], None, None, {"decimal/ln/1000": "not computed", "decimal/exp/1000": "not computed"})
+        self.assertIn("Unsupported cases, not timed on either side", text)
+        self.assertIn("`decimal/exp/1000` (not computed), `decimal/ln/1000` (not computed)", text)
+        self.assertNotIn("Unsupported", eb.render_markdown([], None, None, {}))
+
+
+def _side(ns: float) -> eb.SideResult:
+    cell = eb.CellStats(ns, ns, ns, 1.0, 0.0, 1, 10, 100)
+    return eb.SideResult(raw=cell, null=cell, net=eb.NetStats(ns, ns, ns, 10, 0.0, 0.0, 0.0))
+
+
+class ProbeTests(unittest.TestCase):
+    def test_probe_lines_are_read_per_case(self) -> None:
+        log = (
+            "noise\n"
+            "EXTBENCH_PROBE=binary/add/53|ok|\n"
+            "EXTBENCH_PROBE=decimal/ln/1000|unsupported|not computed|with a bar\n"
+            "EXTBENCH_PROBE=interval/sin/53|mismatch|2 of 8 operands\n"
+        )
+        self.assertEqual(
+            eb.parse_probe(log),
+            {
+                "binary/add/53": (eb.PROBE_OK, ""),
+                "decimal/ln/1000": (eb.PROBE_UNSUPPORTED, "not computed|with a bar"),
+                "interval/sin/53": (eb.PROBE_MISMATCH, "2 of 8 operands"),
+            },
+        )
+
+    def test_a_malformed_probe_line_is_an_error_not_a_skipped_case(self) -> None:
+        for line in ("EXTBENCH_PROBE=binary/add/53", "EXTBENCH_PROBE=binary/add/53|fine|", "EXTBENCH_PROBE="):
+            with self.assertRaises(ValueError):
+                eb.parse_probe(line)
+
+
+class DecNumberPinTests(unittest.TestCase):
+    def test_only_the_pinned_files_are_accepted(self) -> None:
+        pinned = dict(eb.DECNUMBER_FILES)
+        self.assertEqual(eb.decnumber_pin_problems(pinned), [])
+        self.assertEqual(eb.DECNUMBER_VERSION, "3.68")
+        changed = {**pinned, "decNumber.c": "0" * 64}
+        self.assertEqual(len(eb.decnumber_pin_problems(changed)), 1)
+        self.assertIn("decNumber.c", eb.decnumber_pin_problems(changed)[0])
+        self.assertIn("decContext.c", eb.decnumber_pin_problems({"decNumber.c": pinned["decNumber.c"]})[0])
+        self.assertEqual(len(eb.decnumber_pin_problems({})), 2)
+
+    def test_a_directory_that_is_not_the_pin_is_refused_before_building(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "decNumber.c").write_text("not the file")
+            with self.assertRaises(RuntimeError):
+                eb.decnumber_sources(Path(directory))
+
+    def test_the_pin_matches_the_probe_header(self) -> None:
+        text = (Path(__file__).resolve().parent / "decnumber_probe.c").read_text(encoding="utf-8")
+        self.assertIn("decNumber 3.68", text)
+        self.assertIn("14ec2cf30b58758493a7661b78b80abfb281652b61a425b85cda83173518fe25", text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,8 +1,8 @@
 /*
  * External performance baseline harness (issue #20).
  *
- * Times MPFR (binary) and libmpdec (`decimal_gda`) on the exact operand file that
- * the floating benchmarks read, with the measurement protocol of the
+ * Times the reference libraries on the exact operand file that the floating
+ * benchmarks read, with the measurement protocol of the
  * Maremark harness (warm-up, calibrated batches, exploratory then
  * confirmatory blocks) so that both sides are measured the same way.
  *
@@ -14,6 +14,14 @@
  *   extbench time --inputs FILE --out FILE [--cases LIST] [protocol options]
  *
  * A case is `kind/op/size` (for example `binary/add/53`, `decimal_gda/ln/34`).
+ * The kind names the floating package and the reference:
+ *
+ *   binary                 MPFR
+ *   decimal_gda            libmpdec, GDA context (precision n, exponent range +-999999, clamp 0)
+ *   decimal                libmpdec, IEEE context of the floating `decimal` package
+ *                          (precision n, emax = max(999999, 1000 n), emin = 1 - emax, clamp 1)
+ *   interval               MPFI, operands [x, x + ulp] of precision n
+ *   decimal_gda_decnumber  decNumber (only when built with -DEXTBENCH_DECNUMBER)
  */
 #define _POSIX_C_SOURCE 200809L
 #include <errno.h>
@@ -25,7 +33,12 @@
 
 #include <gmp.h>
 #include <mpdecimal.h>
+#include <mpfi.h>
 #include <mpfr.h>
+
+#ifdef EXTBENCH_DECNUMBER
+#include "decNumber.h"
+#endif
 
 #ifndef EXTBENCH_CFLAGS
 #define EXTBENCH_CFLAGS "unknown"
@@ -50,7 +63,7 @@ static uint64_t now_ns(void) {
 /* ------------------------------------------------------------------ */
 
 typedef struct {
-  char kind[16];
+  char kind[32];
   char op[16];
   int size;
   int idx;
@@ -126,7 +139,7 @@ static void load_inputs(const char *path, Inputs *inputs) {
 /* ------------------------------------------------------------------ */
 
 typedef struct {
-  char kind[16];
+  char kind[32];
   char op[16];
   int size;
 } CaseId;
@@ -198,136 +211,350 @@ static size_t select_rows(const Inputs *inputs, const CaseId *id, Row ***out) {
 /* A prepared case: operands parsed, results preallocated             */
 /* ------------------------------------------------------------------ */
 
+typedef enum { TOOL_MPFR, TOOL_MPDEC, TOOL_MPFI, TOOL_DECNUMBER } Tool;
+
+static const char *tool_name(Tool tool) {
+  switch (tool) {
+    case TOOL_MPFR: return "mpfr";
+    case TOOL_MPDEC: return "libmpdec";
+    case TOOL_MPFI: return "mpfi";
+    case TOOL_DECNUMBER: return "decnumber";
+  }
+  return "unknown";
+}
+
+static Tool tool_of(const char *kind) {
+  if (strcmp(kind, "binary") == 0) return TOOL_MPFR;
+  if (strcmp(kind, "decimal_gda") == 0 || strcmp(kind, "decimal") == 0) return TOOL_MPDEC;
+  if (strcmp(kind, "interval") == 0) return TOOL_MPFI;
+  if (strcmp(kind, "decimal_gda_decnumber") == 0) {
+#ifdef EXTBENCH_DECNUMBER
+    return TOOL_DECNUMBER;
+#else
+    die("this harness was built without decNumber (kind decimal_gda_decnumber)");
+#endif
+  }
+  die("unknown kind");
+  return TOOL_MPFR;
+}
+
+#ifdef EXTBENCH_DECNUMBER
+/* decNumber is compiled with DECNUMDIGITS 1: a number of `digits` digits is allocated by hand. */
+static decNumber *dn_new(int digits) {
+  size_t units = ((size_t)digits + DECDPUN - 1) / DECDPUN + 2;
+  decNumber *number = malloc(sizeof(decNumber) + units * sizeof(decNumberUnit));
+  if (number == NULL) die("out of memory");
+  return number;
+}
+#endif
+
 typedef struct {
   Op op;
-  int is_binary;
+  Tool tool;
+  int size;
   size_t n;
-  /* binary */
+  /* MPFR (binary) */
   mpfr_t *ba, *bb, *br;
-  /* decimal */
+  /* MPFI (interval) */
+  mpfi_t *ia, *ib, *ir;
+  /* libmpdec (decimal_gda, decimal) */
   mpd_t **da, **db, **dr;
   mpd_context_t dctx;
+#ifdef EXTBENCH_DECNUMBER
+  /* decNumber (decimal_gda_decnumber) */
+  decNumber **na, **nb, **nr;
+  decContext nctx;
+#endif
 } Prepared;
+
+/*
+ * The libmpdec context of a decimal kind.  `decimal_gda` is the GDA context of the
+ * floating `decimal_gda` package: precision n, exponent range +-999999, no clamp.
+ * `decimal` is the context of the floating `decimal` package (DecimalContext::new with the
+ * precision n): precision n, emax = max(999999, 1000 n), emin = 1 - emax, clamp (IEEE 754-2019
+ * 3.3).  Both round half even, trap nothing and ask for correctly rounded exp and ln (allcr).
+ */
+static void libmpdec_context(mpd_context_t *ctx, const char *kind, int size) {
+  mpd_defaultcontext(ctx);
+  ctx->prec = size;
+  ctx->round = MPD_ROUND_HALF_EVEN;
+  ctx->traps = 0;
+  ctx->allcr = 1;
+  if (strcmp(kind, "decimal") == 0) {
+    long emax = 1000L * size > 999999L ? 1000L * size : 999999L;
+    ctx->emax = emax;
+    ctx->emin = 1 - emax;
+    ctx->clamp = 1;
+  } else {
+    ctx->emax = 999999;
+    ctx->emin = -999999;
+    ctx->clamp = 0;
+  }
+}
 
 static void prepare(Prepared *p, const CaseId *id, Row **rows, size_t n) {
   memset(p, 0, sizeof *p);
   p->op = parse_op(id->op);
+  p->tool = tool_of(id->kind);
+  p->size = id->size;
   p->n = n;
-  p->is_binary = strcmp(id->kind, "binary") == 0;
-  if (p->is_binary) {
-    p->ba = malloc(n * sizeof(mpfr_t));
-    p->bb = malloc(n * sizeof(mpfr_t));
-    p->br = malloc(n * sizeof(mpfr_t));
-    for (size_t i = 0; i < n; i++) {
-      mpfr_init2(p->ba[i], id->size);
-      mpfr_init2(p->bb[i], id->size);
-      mpfr_init2(p->br[i], id->size);
-      /* Operands have at most `size` significant bits: parsing is exact. */
-      if (mpfr_set_str(p->ba[i], rows[i]->a, 0, MPFR_RNDN) != 0) die("inexact operand a");
-      const char *b = rows[i]->b != NULL ? rows[i]->b : rows[i]->a;
-      if (mpfr_set_str(p->bb[i], b, 0, MPFR_RNDN) != 0) die("inexact operand b");
+  switch (p->tool) {
+    case TOOL_MPFR:
+      p->ba = malloc(n * sizeof(mpfr_t));
+      p->bb = malloc(n * sizeof(mpfr_t));
+      p->br = malloc(n * sizeof(mpfr_t));
+      for (size_t i = 0; i < n; i++) {
+        mpfr_init2(p->ba[i], id->size);
+        mpfr_init2(p->bb[i], id->size);
+        mpfr_init2(p->br[i], id->size);
+        /* Operands have at most `size` significant bits: parsing is exact. */
+        if (mpfr_set_str(p->ba[i], rows[i]->a, 0, MPFR_RNDN) != 0) die("inexact operand a");
+        const char *b = rows[i]->b != NULL ? rows[i]->b : rows[i]->a;
+        if (mpfr_set_str(p->bb[i], b, 0, MPFR_RNDN) != 0) die("inexact operand b");
+      }
+      break;
+    case TOOL_MPFI: {
+      /* An operand x of the rows is the interval [x, x + ulp] (the next number of the precision
+         upwards), not a point: a point interval takes a shortcut in the floating package. */
+      p->ia = malloc(n * sizeof(mpfi_t));
+      p->ib = malloc(n * sizeof(mpfi_t));
+      p->ir = malloc(n * sizeof(mpfi_t));
+      mpfr_t low, high;
+      mpfr_init2(low, id->size);
+      mpfr_init2(high, id->size);
+      for (size_t i = 0; i < n; i++) {
+        mpfi_init2(p->ia[i], id->size);
+        mpfi_init2(p->ib[i], id->size);
+        mpfi_init2(p->ir[i], id->size);
+        for (int side = 0; side < 2; side++) {
+          const char *text = side == 0 ? rows[i]->a : (rows[i]->b != NULL ? rows[i]->b : rows[i]->a);
+          if (mpfr_set_str(low, text, 0, MPFR_RNDN) != 0) die("inexact interval operand");
+          mpfr_set(high, low, MPFR_RNDN);
+          mpfr_nextabove(high);
+          mpfi_interv_fr(side == 0 ? p->ia[i] : p->ib[i], low, high);
+        }
+      }
+      mpfr_clear(low);
+      mpfr_clear(high);
+      break;
     }
-  } else {
-    mpd_defaultcontext(&p->dctx);
-    p->dctx.prec = id->size;
-    p->dctx.emax = 999999;
-    p->dctx.emin = -999999;
-    p->dctx.round = MPD_ROUND_HALF_EVEN;
-    p->dctx.traps = 0;
-    p->dctx.clamp = 0;
-    p->dctx.allcr = 1; /* correctly rounded exp and ln in all cases */
-    p->da = malloc(n * sizeof(mpd_t *));
-    p->db = malloc(n * sizeof(mpd_t *));
-    p->dr = malloc(n * sizeof(mpd_t *));
-    for (size_t i = 0; i < n; i++) {
-      uint32_t status = 0;
-      p->da[i] = mpd_qnew();
-      p->db[i] = mpd_qnew();
-      p->dr[i] = mpd_qnew();
-      mpd_qset_string(p->da[i], rows[i]->a, &p->dctx, &status);
-      const char *b = rows[i]->b != NULL ? rows[i]->b : rows[i]->a;
-      mpd_qset_string(p->db[i], b, &p->dctx, &status);
-      if (status != 0) die("inexact or invalid decimal operand");
+    case TOOL_MPDEC:
+      libmpdec_context(&p->dctx, id->kind, id->size);
+      p->da = malloc(n * sizeof(mpd_t *));
+      p->db = malloc(n * sizeof(mpd_t *));
+      p->dr = malloc(n * sizeof(mpd_t *));
+      for (size_t i = 0; i < n; i++) {
+        uint32_t status = 0;
+        p->da[i] = mpd_qnew();
+        p->db[i] = mpd_qnew();
+        p->dr[i] = mpd_qnew();
+        mpd_qset_string(p->da[i], rows[i]->a, &p->dctx, &status);
+        const char *b = rows[i]->b != NULL ? rows[i]->b : rows[i]->a;
+        mpd_qset_string(p->db[i], b, &p->dctx, &status);
+        if (status != 0) die("inexact or invalid decimal operand");
+      }
+      break;
+    case TOOL_DECNUMBER:
+#ifdef EXTBENCH_DECNUMBER
+    {
+      /* The context of the floating `decimal_gda` package: precision n, exponent range +-999999, no clamp,
+         round half even, extended arithmetic, nothing trapped. */
+      decContextDefault(&p->nctx, DEC_INIT_BASE);
+      p->nctx.digits = id->size;
+      p->nctx.emin = -999999;
+      p->nctx.emax = 999999;
+      p->nctx.round = DEC_ROUND_HALF_EVEN;
+      p->nctx.traps = 0;
+      p->nctx.clamp = 0;
+      /* Operands are read exactly: a context of their own that neither shortens nor shifts them. */
+      decContext wide;
+      decContextDefault(&wide, DEC_INIT_BASE);
+      wide.digits = id->size;
+      wide.emin = -999999999;
+      wide.emax = 999999999;
+      wide.traps = 0;
+      p->na = malloc(n * sizeof(decNumber *));
+      p->nb = malloc(n * sizeof(decNumber *));
+      p->nr = malloc(n * sizeof(decNumber *));
+      for (size_t i = 0; i < n; i++) {
+        p->na[i] = dn_new(id->size);
+        p->nb[i] = dn_new(id->size);
+        p->nr[i] = dn_new(id->size);
+        wide.status = 0;
+        decNumberFromString(p->na[i], rows[i]->a, &wide);
+        decNumberFromString(p->nb[i], rows[i]->b != NULL ? rows[i]->b : rows[i]->a, &wide);
+        if (wide.status != 0) die("inexact or invalid decNumber operand");
+      }
     }
+#else
+      die("built without decNumber");
+#endif
+      break;
   }
 }
 
 static void release(Prepared *p) {
   for (size_t i = 0; i < p->n; i++) {
-    if (p->is_binary) {
-      mpfr_clear(p->ba[i]);
-      mpfr_clear(p->bb[i]);
-      mpfr_clear(p->br[i]);
-    } else {
-      mpd_del(p->da[i]);
-      mpd_del(p->db[i]);
-      mpd_del(p->dr[i]);
+    switch (p->tool) {
+      case TOOL_MPFR:
+        mpfr_clear(p->ba[i]);
+        mpfr_clear(p->bb[i]);
+        mpfr_clear(p->br[i]);
+        break;
+      case TOOL_MPFI:
+        mpfi_clear(p->ia[i]);
+        mpfi_clear(p->ib[i]);
+        mpfi_clear(p->ir[i]);
+        break;
+      case TOOL_MPDEC:
+        mpd_del(p->da[i]);
+        mpd_del(p->db[i]);
+        mpd_del(p->dr[i]);
+        break;
+      case TOOL_DECNUMBER:
+#ifdef EXTBENCH_DECNUMBER
+        free(p->na[i]);
+        free(p->nb[i]);
+        free(p->nr[i]);
+#endif
+        break;
     }
   }
   free(p->ba);
   free(p->bb);
   free(p->br);
+  free(p->ia);
+  free(p->ib);
+  free(p->ir);
   free(p->da);
   free(p->db);
   free(p->dr);
+#ifdef EXTBENCH_DECNUMBER
+  free(p->na);
+  free(p->nb);
+  free(p->nr);
+#endif
 }
 
 /* One pass: the operation applied to every operand of the case. */
 static void pass(Prepared *p) {
   size_t n = p->n;
-  if (p->is_binary) {
-    mpfr_t *a = p->ba, *b = p->bb, *r = p->br;
-    switch (p->op) {
-      case OP_ADD:
-        for (size_t i = 0; i < n; i++) mpfr_add(r[i], a[i], b[i], MPFR_RNDN);
-        break;
-      case OP_MUL:
-        for (size_t i = 0; i < n; i++) mpfr_mul(r[i], a[i], b[i], MPFR_RNDN);
-        break;
-      case OP_DIV:
-        for (size_t i = 0; i < n; i++) mpfr_div(r[i], a[i], b[i], MPFR_RNDN);
-        break;
-      case OP_SQRT:
-        for (size_t i = 0; i < n; i++) mpfr_sqrt(r[i], a[i], MPFR_RNDN);
-        break;
-      case OP_EXP:
-        for (size_t i = 0; i < n; i++) mpfr_exp(r[i], a[i], MPFR_RNDN);
-        break;
-      case OP_LN:
-        for (size_t i = 0; i < n; i++) mpfr_log(r[i], a[i], MPFR_RNDN);
-        break;
-      case OP_SIN:
-        for (size_t i = 0; i < n; i++) mpfr_sin(r[i], a[i], MPFR_RNDN);
-        break;
+  switch (p->tool) {
+    case TOOL_MPFR: {
+      mpfr_t *a = p->ba, *b = p->bb, *r = p->br;
+      switch (p->op) {
+        case OP_ADD:
+          for (size_t i = 0; i < n; i++) mpfr_add(r[i], a[i], b[i], MPFR_RNDN);
+          break;
+        case OP_MUL:
+          for (size_t i = 0; i < n; i++) mpfr_mul(r[i], a[i], b[i], MPFR_RNDN);
+          break;
+        case OP_DIV:
+          for (size_t i = 0; i < n; i++) mpfr_div(r[i], a[i], b[i], MPFR_RNDN);
+          break;
+        case OP_SQRT:
+          for (size_t i = 0; i < n; i++) mpfr_sqrt(r[i], a[i], MPFR_RNDN);
+          break;
+        case OP_EXP:
+          for (size_t i = 0; i < n; i++) mpfr_exp(r[i], a[i], MPFR_RNDN);
+          break;
+        case OP_LN:
+          for (size_t i = 0; i < n; i++) mpfr_log(r[i], a[i], MPFR_RNDN);
+          break;
+        case OP_SIN:
+          for (size_t i = 0; i < n; i++) mpfr_sin(r[i], a[i], MPFR_RNDN);
+          break;
+      }
+      break;
     }
-  } else {
-    mpd_t **a = p->da, **b = p->db, **r = p->dr;
-    mpd_context_t *ctx = &p->dctx;
-    uint32_t status = 0;
-    switch (p->op) {
-      case OP_ADD:
-        for (size_t i = 0; i < n; i++) mpd_qadd(r[i], a[i], b[i], ctx, &status);
-        break;
-      case OP_MUL:
-        for (size_t i = 0; i < n; i++) mpd_qmul(r[i], a[i], b[i], ctx, &status);
-        break;
-      case OP_DIV:
-        for (size_t i = 0; i < n; i++) mpd_qdiv(r[i], a[i], b[i], ctx, &status);
-        break;
-      case OP_SQRT:
-        for (size_t i = 0; i < n; i++) mpd_qsqrt(r[i], a[i], ctx, &status);
-        break;
-      case OP_EXP:
-        for (size_t i = 0; i < n; i++) mpd_qexp(r[i], a[i], ctx, &status);
-        break;
-      case OP_LN:
-        for (size_t i = 0; i < n; i++) mpd_qln(r[i], a[i], ctx, &status);
-        break;
-      case OP_SIN:
-        die("libmpdec has no sin");
-        break;
+    case TOOL_MPFI: {
+      mpfi_t *a = p->ia, *b = p->ib, *r = p->ir;
+      switch (p->op) {
+        case OP_ADD:
+          for (size_t i = 0; i < n; i++) mpfi_add(r[i], a[i], b[i]);
+          break;
+        case OP_MUL:
+          for (size_t i = 0; i < n; i++) mpfi_mul(r[i], a[i], b[i]);
+          break;
+        case OP_DIV:
+          for (size_t i = 0; i < n; i++) mpfi_div(r[i], a[i], b[i]);
+          break;
+        case OP_SQRT:
+          for (size_t i = 0; i < n; i++) mpfi_sqrt(r[i], a[i]);
+          break;
+        case OP_EXP:
+          for (size_t i = 0; i < n; i++) mpfi_exp(r[i], a[i]);
+          break;
+        case OP_LN:
+          for (size_t i = 0; i < n; i++) mpfi_log(r[i], a[i]);
+          break;
+        case OP_SIN:
+          for (size_t i = 0; i < n; i++) mpfi_sin(r[i], a[i]);
+          break;
+      }
+      break;
     }
-    (void)status;
+    case TOOL_MPDEC: {
+      mpd_t **a = p->da, **b = p->db, **r = p->dr;
+      mpd_context_t *ctx = &p->dctx;
+      uint32_t status = 0;
+      switch (p->op) {
+        case OP_ADD:
+          for (size_t i = 0; i < n; i++) mpd_qadd(r[i], a[i], b[i], ctx, &status);
+          break;
+        case OP_MUL:
+          for (size_t i = 0; i < n; i++) mpd_qmul(r[i], a[i], b[i], ctx, &status);
+          break;
+        case OP_DIV:
+          for (size_t i = 0; i < n; i++) mpd_qdiv(r[i], a[i], b[i], ctx, &status);
+          break;
+        case OP_SQRT:
+          for (size_t i = 0; i < n; i++) mpd_qsqrt(r[i], a[i], ctx, &status);
+          break;
+        case OP_EXP:
+          for (size_t i = 0; i < n; i++) mpd_qexp(r[i], a[i], ctx, &status);
+          break;
+        case OP_LN:
+          for (size_t i = 0; i < n; i++) mpd_qln(r[i], a[i], ctx, &status);
+          break;
+        case OP_SIN:
+          die("libmpdec has no sin");
+          break;
+      }
+      (void)status;
+      break;
+    }
+    case TOOL_DECNUMBER:
+#ifdef EXTBENCH_DECNUMBER
+    {
+      decNumber **a = p->na, **b = p->nb, **r = p->nr;
+      decContext *ctx = &p->nctx;
+      switch (p->op) {
+        case OP_ADD:
+          for (size_t i = 0; i < n; i++) decNumberAdd(r[i], a[i], b[i], ctx);
+          break;
+        case OP_MUL:
+          for (size_t i = 0; i < n; i++) decNumberMultiply(r[i], a[i], b[i], ctx);
+          break;
+        case OP_DIV:
+          for (size_t i = 0; i < n; i++) decNumberDivide(r[i], a[i], b[i], ctx);
+          break;
+        case OP_SQRT:
+          for (size_t i = 0; i < n; i++) decNumberSquareRoot(r[i], a[i], ctx);
+          break;
+        case OP_EXP:
+          for (size_t i = 0; i < n; i++) decNumberExp(r[i], a[i], ctx);
+          break;
+        case OP_LN:
+          for (size_t i = 0; i < n; i++) decNumberLn(r[i], a[i], ctx);
+          break;
+        case OP_SIN:
+          die("decNumber has no sin");
+          break;
+      }
+    }
+#endif
+      break;
   }
 }
 
@@ -341,16 +568,37 @@ static void pass(Prepared *p) {
  */
 static void pass_null(Prepared *p) {
   size_t n = p->n;
-  if (p->is_binary) {
-    mpfr_t *a = p->ba, *b = p->bb, *r = p->br;
-    for (size_t i = 0; i < n; i++)
-      __asm__ volatile("" : : "r"(a[i]), "r"(b[i]), "r"(r[i]) : "memory");
-  } else {
-    mpd_t **a = p->da, **b = p->db, **r = p->dr;
-    mpd_context_t *ctx = &p->dctx;
-    uint32_t status = 0;
-    for (size_t i = 0; i < n; i++)
-      __asm__ volatile("" : : "r"(a[i]), "r"(b[i]), "r"(r[i]), "r"(ctx), "r"(&status) : "memory");
+  switch (p->tool) {
+    case TOOL_MPFR: {
+      mpfr_t *a = p->ba, *b = p->bb, *r = p->br;
+      for (size_t i = 0; i < n; i++)
+        __asm__ volatile("" : : "r"(a[i]), "r"(b[i]), "r"(r[i]) : "memory");
+      break;
+    }
+    case TOOL_MPFI: {
+      mpfi_t *a = p->ia, *b = p->ib, *r = p->ir;
+      for (size_t i = 0; i < n; i++)
+        __asm__ volatile("" : : "r"(a[i]), "r"(b[i]), "r"(r[i]) : "memory");
+      break;
+    }
+    case TOOL_MPDEC: {
+      mpd_t **a = p->da, **b = p->db, **r = p->dr;
+      mpd_context_t *ctx = &p->dctx;
+      uint32_t status = 0;
+      for (size_t i = 0; i < n; i++)
+        __asm__ volatile("" : : "r"(a[i]), "r"(b[i]), "r"(r[i]), "r"(ctx), "r"(&status) : "memory");
+      break;
+    }
+    case TOOL_DECNUMBER:
+#ifdef EXTBENCH_DECNUMBER
+    {
+      decNumber **a = p->na, **b = p->nb, **r = p->nr;
+      decContext *ctx = &p->nctx;
+      for (size_t i = 0; i < n; i++)
+        __asm__ volatile("" : : "r"(a[i]), "r"(b[i]), "r"(r[i]), "r"(ctx) : "memory");
+    }
+#endif
+      break;
   }
 }
 
@@ -361,15 +609,49 @@ static void pass_null(Prepared *p) {
 static void reference_case(FILE *out, const CaseId *id, Prepared *p) {
   pass(p);
   for (size_t i = 0; i < p->n; i++) {
-    if (p->is_binary) {
-      char *text = NULL;
-      if (mpfr_asprintf(&text, "%Ra", p->br[i]) < 0) die("mpfr_asprintf failed");
-      fprintf(out, "%s %s %d %zu %s\n", id->kind, id->op, id->size, i, text);
-      mpfr_free_str(text);
-    } else {
-      char *text = mpd_to_sci(p->dr[i], 0);
-      fprintf(out, "%s %s %d %zu %s\n", id->kind, id->op, id->size, i, text);
-      mpd_free(text);
+    switch (p->tool) {
+      case TOOL_MPFR: {
+        char *text = NULL;
+        if (mpfr_asprintf(&text, "%Ra", p->br[i]) < 0) die("mpfr_asprintf failed");
+        fprintf(out, "%s %s %d %zu %s\n", id->kind, id->op, id->size, i, text);
+        mpfr_free_str(text);
+        break;
+      }
+      case TOOL_MPFI: {
+        /* both endpoints of the result: `lower upper` */
+        mpfr_t low, high;
+        mpfr_init2(low, id->size);
+        mpfr_init2(high, id->size);
+        mpfi_get_left(low, p->ir[i]);
+        mpfi_get_right(high, p->ir[i]);
+        char *low_text = NULL;
+        char *high_text = NULL;
+        if (mpfr_asprintf(&low_text, "%Ra", low) < 0 || mpfr_asprintf(&high_text, "%Ra", high) < 0)
+          die("mpfr_asprintf failed");
+        fprintf(out, "%s %s %d %zu %s %s\n", id->kind, id->op, id->size, i, low_text, high_text);
+        mpfr_free_str(low_text);
+        mpfr_free_str(high_text);
+        mpfr_clear(low);
+        mpfr_clear(high);
+        break;
+      }
+      case TOOL_MPDEC: {
+        char *text = mpd_to_sci(p->dr[i], 0);
+        fprintf(out, "%s %s %d %zu %s\n", id->kind, id->op, id->size, i, text);
+        mpd_free(text);
+        break;
+      }
+      case TOOL_DECNUMBER:
+#ifdef EXTBENCH_DECNUMBER
+      {
+        char *text = malloc((size_t)id->size + 32);
+        if (text == NULL) die("out of memory");
+        decNumberToString(p->nr[i], text);
+        fprintf(out, "%s %s %d %zu %s\n", id->kind, id->op, id->size, i, text);
+        free(text);
+      }
+#endif
+        break;
     }
   }
 }
@@ -435,7 +717,7 @@ static long calibrate(FILE *out, const CaseId *id, Prepared *p, const Protocol *
   fprintf(out,
           "{\"type\":\"calibration\",\"tool\":\"%s\",\"round\":%d,\"case\":\"%s/%s/%d\","
           "\"variant\":\"%s\",\"iterations\":%ld,\"elapsed_us\":%.3f,\"retries\":%ld}\n",
-          p->is_binary ? "mpfr" : "libmpdec", round, id->kind, id->op, id->size,
+          tool_name(p->tool), round, id->kind, id->op, id->size,
           null_variant ? "null" : "case", iterations, elapsed, retries);
   return iterations;
 }
@@ -466,7 +748,7 @@ static void time_case(FILE *out, const CaseId *id, Prepared *p, const Protocol *
               "\"variant\":\"%s\",\"null_first\":%s,"
               "\"phase\":\"%s\",\"block\":%d,\"iterations\":%ld,\"ops_per_iteration\":%zu,"
               "\"elapsed_us\":%.3f}\n",
-              p->is_binary ? "mpfr" : "libmpdec", round, id->kind, id->op, id->size,
+              tool_name(p->tool), round, id->kind, id->op, id->size,
               null_variant ? "null" : "case", null_first ? "true" : "false",
               exploratory ? "exploratory" : "confirmatory",
               exploratory ? block : block - proto->exploratory,
@@ -481,15 +763,25 @@ static void time_case(FILE *out, const CaseId *id, Prepared *p, const Protocol *
 /* ------------------------------------------------------------------ */
 
 static void print_info(void) {
+#ifdef EXTBENCH_DECNUMBER
+  const int decnumber_built = 1;
+  const int decnumber_dpun = DECDPUN;
+#else
+  const int decnumber_built = 0;
+  const int decnumber_dpun = 0;
+#endif
   printf("{\"mpfr_version\":\"%s\",\"mpfr_header_version\":\"%s\",\"gmp_version\":\"%s\","
          "\"gmp_header_version\":\"%d.%d.%d\",\"gmp_build_cc\":\"%s\",\"gmp_build_cflags\":\"%s\","
          "\"mpdecimal_version\":\"%s\",\"mpdecimal_header_version\":\"%s\","
+         "\"mpfi_version\":\"%s\",\"mpfi_header_version\":\"%s\","
+         "\"decnumber_built\":%d,\"decnumber_dpun\":%d,"
          "\"mpfr_tls\":%d,\"mpfr_decimal_p\":%d,"
          "\"mpfr_gmpinternals\":%d,\"mpfr_float128\":%d,\"mpfr_sharedcache\":%d,"
          "\"mpfr_threshold_cache\":\"%s\",\"cflags\":\"%s\",\"cc\":\"%s\"}\n",
          mpfr_get_version(), MPFR_VERSION_STRING, gmp_version, __GNU_MP_VERSION,
          __GNU_MP_VERSION_MINOR, __GNU_MP_VERSION_PATCHLEVEL, __GMP_CC, __GMP_CFLAGS,
-         mpd_version(), MPD_VERSION, mpfr_buildopt_tls_p(),
+         mpd_version(), MPD_VERSION, mpfi_get_version(), MPFI_VERSION_STRING,
+         decnumber_built, decnumber_dpun, mpfr_buildopt_tls_p(),
          mpfr_buildopt_decimal_p(), mpfr_buildopt_gmpinternals_p(), mpfr_buildopt_float128_p(),
          mpfr_buildopt_sharedcache_p(), mpfr_buildopt_tune_case(),
          EXTBENCH_CFLAGS,

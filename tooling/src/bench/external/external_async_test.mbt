@@ -83,9 +83,11 @@ async test "external baseline floating" {
   let round = env_int("EXTBENCH_ROUND", 0)
   let detected = @env_detect.detect(
     compiler_flags="moon --release",
-    dtype_abi="binary+decimal_gda",
+    dtype_abi="binary+decimal_gda+interval+decimal",
     concurrency=1,
   )
+  // EXTBENCH_PROBE=1: no timing; one `EXTBENCH_PROBE=<case>|<state>|<note>` line per case (see `probe_case`).
+  let probe = env_text("EXTBENCH_PROBE") is Some("1")
   let mut failures = 0
   let unvalidated : Array[String] = []
   for id in case_ids {
@@ -96,6 +98,11 @@ async test "external baseline floating" {
     let reference_rows = references.get(id).unwrap_or([])
     if reference_rows.is_empty() {
       unvalidated.push(id)
+    }
+    if probe {
+      let (state, note) = probe_case(kind, op, size, rows, reference_rows)
+      println("EXTBENCH_PROBE=" + id + "|" + state + "|" + note)
+      continue
     }
     let distinct : Map[String, Bool] = Map([])
     for row in rows {
@@ -112,8 +119,20 @@ async test "external baseline floating" {
             @benchkit.run(spec, detected.snapshot, stream, seed, protocol)
           None => abort("unknown binary operation " + op)
         }
-      "decimal_gda" =>
-        match decimal_spec(op, size, rows, reference_rows) {
+      "decimal_gda" | "decimal_gda_decnumber" =>
+        match decimal_spec(kind, op, size, rows, reference_rows) {
+          Some(spec) =>
+            @benchkit.run(spec, detected.snapshot, stream, seed, protocol)
+          None => abort("unknown decimal operation " + op)
+        }
+      "interval" =>
+        match interval_spec(op, size, rows, reference_rows) {
+          Some(spec) =>
+            @benchkit.run(spec, detected.snapshot, stream, seed, protocol)
+          None => abort("unknown interval operation " + op)
+        }
+      "decimal" =>
+        match core_decimal_spec(op, size, rows, reference_rows) {
           Some(spec) =>
             @benchkit.run(spec, detected.snapshot, stream, seed, protocol)
           None => abort("unknown decimal operation " + op)
@@ -137,6 +156,9 @@ async test "external baseline floating" {
       " distinct=" +
       distinct.length().to_string(),
     )
+  }
+  if probe {
+    return
   }
   if unvalidated.is_empty() {
     println("EXTBENCH_FAILED=" + failures.to_string())

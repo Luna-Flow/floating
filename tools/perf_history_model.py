@@ -17,7 +17,7 @@ import json
 import math
 import random
 import statistics
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Iterable, Optional
 
 SCHEMA = "perf-history-v1"
@@ -192,24 +192,44 @@ def combine_ratio(base: tuple[float, float, float], head: tuple[float, float, fl
 # ---------------------------------------------------------------------------
 
 EXTERNAL_REFERENCE = {"binary": "mpfr", "decimal_gda": "libmpdec", "decimal": "libmpdec", "interval": "mpfi"}
+# The kind of a results.json case names the floating package and the reference: `decimal_gda_decnumber` is the
+# package `decimal_gda` measured against decNumber (a second reference of the cases of `decimal_gda`).
+EXTERNAL_KIND_PACKAGE = {"decimal_gda_decnumber": "decimal_gda"}
+# What the context of each reference is, by library and kind: the key of `Run.reference_contexts` is `library:package`.
+EXTERNAL_CONTEXTS = {"libmpdec:decimal": "IEEE context, allcr=1", "libmpdec:decimal_gda": "GDA context, allcr=1"}
 
 
 def cases_from_external(doc: dict[str, Any], arg_class: str = "baseline-random") -> tuple[Case, ...]:
-    """`tools/external_baseline.py` results.json (schema v2) to cases."""
-    cases: list[Case] = []
+    """`tools/external_baseline.py` results.json (schema v2) to cases.
+
+    A case of the same package, operation and size that the file measures against two references (`decimal_gda`
+    against libmpdec and against decNumber) is one case with two references: the floating time is that of the
+    first entry, the second only adds its reference.
+    """
+    cases: dict[Key, Case] = {}
     for c in doc["cases"]:
         net = c["floating"]["net"]
-        package = normalise_package(str(c["kind"]))
+        kind = str(c["kind"])
+        package = normalise_package(EXTERNAL_KIND_PACKAGE.get(kind, kind))
         ratio = c.get("ratio_net") or {}
         library = str(c.get("reference_tool", EXTERNAL_REFERENCE.get(package, "")))
         refs: tuple[Ref, ...] = ()
         if ratio:
             ref_net = c.get("reference", {}).get("net", {})
             refs = (Ref(library, float(ratio["ratio"]), float(ratio["ci_low"]), float(ratio["ci_high"]),
-                        float(ref_net["net_ns"]) if "net_ns" in ref_net else None, str(c.get("status", ""))),)
-        cases.append(Case(package, str(c["op"]), int(c["size"]), arg_class, "", float(net["net_ns"]),
-                          float(net["ci_low_ns"]), float(net["ci_high_ns"]), METHOD_EXTERNAL, refs))
-    return tuple(cases)
+                        float(ref_net["net_ns"]) if "net_ns" in ref_net else None, str(c.get("status", "")),
+                        EXTERNAL_CONTEXTS.get(f"{library}:{package}", "")),)
+        case = Case(package, str(c["op"]), int(c["size"]), arg_class, "", float(net["net_ns"]),
+                    float(net["ci_low_ns"]), float(net["ci_high_ns"]), METHOD_EXTERNAL, refs)
+        known = cases.get(case.key)
+        if known is None:
+            cases[case.key] = case
+            continue
+        again = {r.library for r in known.references} & {r.library for r in refs}
+        if again:
+            raise ValueError(f"{key_text(case.key)} is measured twice against {', '.join(sorted(again))}")
+        cases[case.key] = replace(known, references=known.references + refs)
+    return tuple(cases.values())
 
 
 def cases_from_suite_events(events: Iterable[dict[str, Any]], arg_class: str = "suite-exact",
@@ -517,7 +537,19 @@ def machine_from_external_meta(meta: dict[str, Any]) -> dict[str, str]:
 def toolchain_from_external_meta(meta: dict[str, Any]) -> dict[str, str]:
     libs = meta.get("libraries", {})
     out = {"moon": str(meta.get("moon", "")), "moonc": str(meta.get("moonc", "")), "cc": str(meta.get("cc", ""))}
-    for name, field_name in (("mpfr", "mpfr_version"), ("libmpdec", "mpdecimal_version"), ("gmp", "gmp_version")):
+    for name, field_name in (("mpfr", "mpfr_version"), ("libmpdec", "mpdecimal_version"), ("gmp", "gmp_version"),
+                             ("mpfi", "mpfi_version"), ("decnumber", "decnumber_version")):
         if field_name in libs:
             out[name] = str(libs[field_name])
+    return out
+
+
+def contexts_from_external_meta(meta: dict[str, Any]) -> dict[str, str]:
+    """The reference contexts of a window, as `Run.reference_contexts` keys them (`library[:package]`), from the
+    meta of `external_baseline.py`: the context rules of libmpdec and, when decNumber was built, its build option
+    (DECDPUN changes its speed)."""
+    libs = meta.get("libraries", {})
+    out = {key: text for key, text in EXTERNAL_CONTEXTS.items()}
+    if libs.get("decnumber_built"):
+        out["decnumber"] = f"extended, DECDPUN {libs.get('decnumber_dpun', '?')}, {libs.get('cflags', '')}".rstrip(", ")
     return out

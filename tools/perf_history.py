@@ -238,7 +238,7 @@ def cmd_record(args: argparse.Namespace) -> int:
     date = args.date or date_of_meta(meta) or datetime.date.today().isoformat()
     machine = model.machine_from_external_meta(meta) if meta else local_machine()
     toolchain = model.toolchain_from_external_meta(meta) if meta else local_toolchain()
-    contexts = dict(item.split("=", 1) for item in args.reference_context)
+    contexts = {**(model.contexts_from_external_meta(meta) if meta else {}), **dict(item.split("=", 1) for item in args.reference_context)}
     given = getattr(args, "conditions", None)
     conditions = given if given else (conditions_from_meta(meta) if meta else local_conditions())
     run = build_run(external, events, statistic=args.suite_statistic, tag=args.tag, origin=args.origin, note=args.note, commit=commit, date=date,
