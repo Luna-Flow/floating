@@ -767,13 +767,19 @@ class AcceptedEntryTest(unittest.TestCase):
         data = json.loads((sm.REGISTRY_DIR / sm.APPROVERS_FILE).read_text(encoding="utf-8"))
         self.assertEqual(data, {"approvers": [{"name": "KCN-judu", "github": "KCN-judu"}]})  # a session does not choose who may approve; the maintainer's review of a change here is the control
 
-    def test_the_committed_entries_are_pending_and_name_no_approver(self) -> None:
-        accepted = sm.load_registry(sm.REGISTRY_DIR)[1]
-        self.assertTrue(accepted)
-        for a in accepted:
-            self.assertFalse(a.formal, f"{a.mutant}: no maintainer approval is recorded; do not mark it accepted without one")
+    def test_the_committed_entries_follow_the_maintainers_decision(self) -> None:
+        accepted = {a.mutant: a for a in sm.load_registry(sm.REGISTRY_DIR)[1]}
+        self.assertEqual(sorted(accepted), ["certified-C01", "certified-C02", "certified-C03", "certified-C04"])
+        for name in ("certified-C01", "certified-C03"):  # decided 2026-12-01
+            a = accepted[name]
+            self.assertTrue(a.formal, name)
+            self.assertEqual((a.approved_by, a.approved_on), ("KCN-judu", "2026-12-01"))
+        for name in ("certified-C02", "certified-C04"):  # C02: a test is required; C04: the proof of irrationality is awaited
+            a = accepted[name]
+            self.assertFalse(a.formal, f"{name}: not accepted yet")
             self.assertEqual((a.approved_by, a.approval_reference, a.approved_on), ("", "", ""))
-        self.assertIn("termination and resource bound", next(a.note for a in accepted if a.mutant == "certified-C02"))
+        self.assertIn("test is required", accepted["certified-C02"].note)
+        self.assertIn("proof", accepted["certified-C04"].note)
 
 
 class AcceptanceTest(unittest.TestCase):
