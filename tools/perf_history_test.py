@@ -345,16 +345,12 @@ class MeasureTest(unittest.TestCase):
             self.assertIn("slot.sh run bench", message)
             self.assertFalse((root / "out").exists())
 
-    def test_slot_detection_helpers(self) -> None:
-        self.assertEqual(ph.lock_pid("perf-verify 2026-12-01 10:32:05 pid=73663"), 73663)
-        self.assertIsNone(ph.lock_pid("perf-verify 2026-12-01"))
-        self.assertIsNone(ph.lock_pid("x pid=abc"))
-        parents = {30: 20, 20: 10, 10: 1}
-        self.assertTrue(ph.is_ancestor(10, 30, parents))
-        self.assertTrue(ph.is_ancestor(30, 30, parents))
-        self.assertFalse(ph.is_ancestor(40, 30, parents))
-        self.assertFalse(ph.is_ancestor(30, 10, parents))
-        self.assertFalse(ph.is_ancestor(5, 30, {30: 30}))  # a cycle ends
+    def test_slot_detection_reads_the_environment(self) -> None:
+        for kind, expected in (("bench", True), ("heavy", False), ("", False)):
+            with mock.patch.dict(os.environ, {"SLOT_KIND": kind}):
+                self.assertEqual(ph.bench_slot_held(), expected)
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertFalse(ph.bench_slot_held())
 
     def test_format_prints_the_excluded_variants(self) -> None:
         c = m.compare_cases([case(variant="core/x"), case(op="mul", variant="kernel/y")], [case(variant="core/x")])
