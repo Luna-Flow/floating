@@ -50,6 +50,7 @@ GENERATORS = frozenset(
         "generate_decimal_to_bin_rows.py",
         "generate_div_long_rows.py",
         "generate_enclosure_rows.py",
+        "generate_expm1_rows.py",
         "generate_exponent_field_rows.py",
         "generate_function_boundary_rows.py",
         "generate_hex_agree_rows.py",

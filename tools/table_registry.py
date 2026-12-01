@@ -46,6 +46,7 @@ MODULES: tuple[str, ...] = (
     "generate_decimal_to_bin_rows",
     "generate_div_long_rows",
     "generate_enclosure_rows",
+    "generate_expm1_rows",
     "generate_exponent_field_rows",
     "generate_function_boundary_rows",
     "generate_hex_agree_rows",
