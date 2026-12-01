@@ -1,0 +1,24 @@
+{
+  "sets": {
+    "external": {
+      "title": "external reference set: MPFR, libmpdec (IEEE context), decNumber, MPFI",
+      "mark_target": false,
+      "packages": {
+        "binary": {"library": "mpfr", "label": "MPFR {mpfr}"},
+        "decimal": {"library": "libmpdec", "label": "libmpdec {libmpdec}"},
+        "decimal_gda": {"library": "decnumber", "label": "decNumber {decnumber}"},
+        "interval": {"library": "mpfi", "label": "MPFI {mpfi}"}
+      }
+    },
+    "internal": {
+      "title": "internal reference set: decimal_gda against libmpdec, target 3 marked",
+      "mark_target": true,
+      "packages": {
+        "binary": {"library": "mpfr", "label": "MPFR {mpfr}"},
+        "decimal": {"library": "libmpdec", "label": "libmpdec {libmpdec}"},
+        "decimal_gda": {"library": "libmpdec", "label": "libmpdec {libmpdec}"},
+        "interval": {"library": "mpfi", "label": "MPFI {mpfi}"}
+      }
+    }
+  }
+}

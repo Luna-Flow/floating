@@ -1,0 +1,80 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+import perf_history_model as m
+import perf_history_plot as p
+from perf_history_model_test import case, run
+
+
+def ref_set(mark: bool) -> p.ReferenceSet:
+    return p.reference_set_from_json({"sets": {"s": {"mark_target": mark, "title": "t", "packages": {
+        "binary": {"library": "mpfr", "label": "MPFR {mpfr}"}, "interval": {"library": "mpfi", "label": "MPFI {mpfi}"}}}}}, "s")
+
+
+class LayoutTest(unittest.TestCase):
+    # oracle: A
+    # source: the scale is symmetric on the log axis by definition: ratio 1 is the middle, 1/span and span the ends
+    # shares: colour_position (the code under test)
+    def test_colour_position(self) -> None:
+        self.assertEqual(p.colour_position(1.0, 3.0), 0.5)
+        self.assertAlmostEqual(p.colour_position(3.0, 3.0), 1.0)
+        self.assertAlmostEqual(p.colour_position(1 / 3, 3.0), 0.0)
+        self.assertEqual(p.colour_position(100.0, 3.0), 1.0)
+
+    # oracle: A
+    # source: hand-built comparison and cases; the expected cells follow from the rules stated in the docstrings
+    # shares: past_panels, reference_panels, csv_rows (the code under test)
+    def test_past_panels_hatch_one_sided_cells(self) -> None:
+        c = m.compare_cases([case("add"), case("mul")], [case("add", median=200.0), case("div")])
+        panel = next(x for x in p.past_panels(c, "B", "H") if x.package == "binary")
+        self.assertEqual(panel.cells[("add", 53)].text, "2.00")
+        self.assertIsNone(panel.cells[("mul", 53)].value)
+        self.assertEqual(panel.cells[("mul", 53)].text, "B only")
+        self.assertEqual(panel.cells[("div", 53)].text, "H only")
+        self.assertEqual(panel.ops, ("add", "mul", "div"))
+
+    def test_reference_panels_outline_and_missing(self) -> None:
+        refs = (m.Ref("mpfr", 4.0, 3.5, 4.5),)
+        cases = (case("add", 53, refs=refs), case("mul", 53, refs=(m.Ref("mpfr", 1.5, 1.4, 1.6),)))
+        for mark in (True, False):
+            panels = {x.package: x for x in p.reference_panels(cases, ref_set(mark), run(), "")}
+            self.assertEqual(panels["binary"].cells[("add", 53)].outline, mark)
+            self.assertFalse(panels["binary"].cells[("mul", 53)].outline)
+            self.assertEqual(panels["binary"].cells[("ln", 53)].text, "no counterpart")
+            self.assertIn("MPFR", panels["binary"].title)
+            self.assertIn("(version not recorded)", panels["interval"].title)
+            self.assertEqual(panels["decimal"].title, "decimal: no reference in this set")
+
+    def test_unknown_reference_set(self) -> None:
+        with self.assertRaises(ValueError):
+            p.reference_set_from_json({"sets": {}}, "external")
+
+    def test_csv_rows(self) -> None:
+        refs = (m.Ref("mpfr", 2.0, 1.9, 2.1, None, "met"),)
+        rows = p.csv_rows(p.reference_panels((case("add", 53, refs=refs),), ref_set(False), run(), ""))
+        self.assertEqual(rows[0], ["package", "op", "precision", "value", "low", "high", "status", "note"])
+        self.assertEqual(rows[1], ["binary", "add", "53", "2.0000", "1.9000", "2.1000", "met", ""])
+        self.assertEqual(sum(1 for r in rows if r[7] == "no counterpart"), len(rows) - 2)
+
+
+class RenderTest(unittest.TestCase):
+    # oracle: S, the file is written and non-empty
+    # source: no expected image; the layout is tested above, this only runs the drawing code
+    # shares: render (the code under test)
+    def test_render_writes_a_png(self) -> None:
+        try:
+            import matplotlib  # noqa: F401
+        except ImportError:
+            self.skipTest("matplotlib is not installed (needed by heatmap only)")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "a.png"
+            panels = p.reference_panels((case("add", 53, refs=(m.Ref("mpfr", 4.0, 3.5, 4.5),)),), ref_set(True), run(), "")
+            p.render(panels, out, "title", "reference", 9.0, ("note",))
+            self.assertGreater(out.stat().st_size, 1000)
+
+
+if __name__ == "__main__":
+    unittest.main()

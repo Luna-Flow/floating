@@ -9,6 +9,10 @@ module goes here (see `CONTRIBUTING.md`, "Release Checklist").
 
 ## Unreleased
 
+**Added**
+
+- `tools/perf_history.py`: a performance history. `record` normalises the output of `tools/external_baseline.py` and of the package suites into one run file in `testdata/perf_history/runs/` (commit, toolchain, machine fingerprint, conditions, per case the median with a 95 percent interval and its method); `measure --base <tag|commit> --head <commit>` builds both versions and runs them paired and interleaved in one window; `compare`, `heatmap` (the past image, and the reference image with `--reference-set external|internal`) and `trend` read any recorded runs, refuse runs of different machines or toolchains unless `--allow-cross-machine`, and list cases present on one side only. The history starts with the external baseline run of 2026-11-21 and the audit of 14340b91, recorded as historical imports. `heatmap` needs matplotlib.
+
 ## 0.12.0 - 2026-11-26
 
 ### 0.12.0 summary
