@@ -41,6 +41,18 @@
    "change": "accepted",
    "reason": "Accepted as a survivor on the maintainer's decision of 2026-12-01 (\"我觉得你说的ok，按你的来\", on the manager's recommendation: a start precision is a cost parameter and no representable operand shows the difference). Approver KCN-judu; approval_reference https://github.com/Luna-Flow/floating/pull/958. The mutant and its obligation are unchanged; no test kills it, and the entry says when to look again.",
    "original_obligation": "default first working precision is precision + 64 (callers: their own start)"
+  },
+  {
+   "id": "certified-C02",
+   "change": "accepted",
+   "reason": "Resolution of the survivor entry, not an acceptance: the maintainer did not accept this survivor on 2026-12-01 (a test is required), and the test landed with PR 960 (library/src/binary/elementary_ziv_driver_wbtest.mbt:408, test \"Ziv driver: the trigonometric work limit stops the loop at a small value\") and kills the mutant. The entry leaves accepted_survivors.json; the mutant stays in the registry as an ordinary killed mutant.",
+   "original_obligation": "the caller's work bound and initial precision are respected"
+  },
+  {
+   "id": "certified-C04",
+   "change": "accepted",
+   "reason": "Resolution of the survivor entry, not an acceptance: the maintainer did not accept this survivor on 2026-12-01 (a test is required), and the test landed with PR 960 (library/src/binary/elementary_ziv_driver_wbtest.mbt:472, test \"expm1 overflow side: inexact_above keeps the floats between T and T' undecided\") and kills the mutant. The entry leaves accepted_survivors.json; the mutant stays in the registry as an ordinary killed mutant.",
+   "original_obligation": "the edge side is decided from the argument"
   }
  ]
 }
