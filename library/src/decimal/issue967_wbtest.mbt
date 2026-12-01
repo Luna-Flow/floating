@@ -144,3 +144,30 @@ test "issue 967: the largest argument that reaches the split overflows" {
   assert_true(n.is_infinite() && n.is_sign_minus())
   assert_eq(pm1_flags_text(nf), "xo")
 }
+
+///|
+// oracle: A
+// source: CPython decimal (libmpdec), run 2026-12-01, Context(prec=34, Emax=999999, Emin=-999998, clamp=1), 600-digit power rounded once: 123.4^12345.6 = 3.470847705493501098719897598183279E+25818 and 1234.5^12345.6 = 2.053304667690827035987373930429325E+38166; the switch between the single-interval path and the split path is where `(|adjusted(base)| + 1) * 10^(adjusted(exponent) + 1)` reaches 400,000: 3 * 10^5 for 123.4 (single interval), 4 * 10^5 for 1234.5 (split), written out
+// shares: pm1_exact, pm1_flags_text, decimal_power_scaled_applies (the switch), pow_ctx (the code under test)
+test "issue 967: pow just below and just above the switch to the split path" {
+  let ctx = DecimalContext::new(precision=34, e_max=999_999)
+  let y = pm1_exact("12345.6")
+  assert_false(decimal_power_scaled_applies(pm1_exact("123.4"), y))
+  assert_true(decimal_power_scaled_applies(pm1_exact("1234.5"), y))
+  let (below, below_flags) = pm1_exact("123.4").pow_ctx(y, ctx)
+  assert_eq(
+    below.total_order_compare(
+      pm1_exact("3.470847705493501098719897598183279E+25818"),
+    ),
+    0,
+  )
+  assert_eq(pm1_flags_text(below_flags), "x")
+  let (above, above_flags) = pm1_exact("1234.5").pow_ctx(y, ctx)
+  assert_eq(
+    above.total_order_compare(
+      pm1_exact("2.053304667690827035987373930429325E+38166"),
+    ),
+    0,
+  )
+  assert_eq(pm1_flags_text(above_flags), "x")
+}
