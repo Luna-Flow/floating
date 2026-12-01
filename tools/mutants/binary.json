@@ -1150,6 +1150,105 @@
    ],
    "validity": "The exact quotient is finished at the wrong exponent.",
    "source": "fix-964 (#964), PR 971, review D7"
+  },
+  {
+   "id": "binary-W10",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "guard binary_directed_precision_in_range(precision) else {",
+   "replacement": "guard true else {",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "directed_pair guard removed",
+   "source": "review 972 (D7)"
+  },
+  {
+   "id": "binary-W11",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "precision >= 1 && precision <= binary_precision_max",
+   "replacement": "precision >= 1",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "directed helper no upper bound",
+   "source": "review 972 (D7)"
+  },
+  {
+   "id": "binary-W12",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "precision >= 1 && precision <= binary_precision_max",
+   "replacement": "precision >= 1 && precision < binary_precision_max",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "directed helper strict",
+   "source": "review 972 (D7)"
+  },
+  {
+   "id": "binary-W13",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/binary/elementary_certified.mbt",
+   "site": "precision >= 1 && precision <= binary_precision_max",
+   "replacement": "precision >= 0 && precision <= binary_precision_max",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "directed helper lower bound 0",
+   "source": "review 972 (D7)"
+  },
+  {
+   "id": "binary-W14",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/binary/elementary_agm_ln.mbt",
+   "site": "work_precision <= binary_precision_max",
+   "replacement": "work_precision < binary_precision_max",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "agm helper strict",
+   "source": "review 972 (D7)"
+  },
+  {
+   "id": "binary-W15",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/binary/elementary_agm_ln.mbt",
+   "site": "work_precision <= binary_precision_max",
+   "replacement": "work_precision <= binary_precision_max + 1",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "agm helper +1",
+   "source": "review 972 (D7)"
+  },
+  {
+   "id": "binary-W16",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/binary/elementary_agm_ln.mbt",
+   "site": "guard binary_ln_agm_work_in_range(work_precision) else { return None }",
+   "replacement": "guard true else { return None }",
+   "obligation": "the unit AGM enclosure of ln is not computed at a work precision above binary_precision_max, where `Binary::with_precision` would abort at its return",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/binary/work_bound_issue943_wbtest.mbt::ln AGM enclosure declines a work precision above binary_precision_max*"
+   ],
+   "validity": "without the guard the call at work precision 268,435,457 computes the whole enclosure at more than 2^28 bits (hours) and only then aborts; the guarded call returns None at once, so the only observable difference is the time (and the late abort), a termination kill",
+   "source": "review 972 (D7), author's argument in the PR body",
+   "kill_kind": "termination"
   }
  ]
 }

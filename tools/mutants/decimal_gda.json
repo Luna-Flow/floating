@@ -1198,6 +1198,62 @@
    ],
    "validity": "A long operand in a directed rounding mode is not rounded first by try_ln, so the result differs from ln.",
    "source": "bug #895, fix PR #911 reversed"
+  },
+  {
+   "id": "decimal_gda-W6",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "Int64::min(Int64::max(128L, need.to_int64() * 4L + 64L), 2_147_483_647L).to_int()",
+   "replacement": "Int32::max(128, need * 4 + 64)",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal_gda/certified_work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "gda: Int32 arithmetic (the old formula)",
+   "source": "review 972 (D7)"
+  },
+  {
+   "id": "decimal_gda-W7",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "Int64::min(Int64::max(128L, need.to_int64() * 4L + 64L), 2_147_483_647L).to_int()",
+   "replacement": "Int64::max(128L, need.to_int64() * 4L + 64L).to_int()",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal_gda/certified_work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "gda: no saturation",
+   "source": "review 972 (D7)"
+  },
+  {
+   "id": "decimal_gda-W8",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "Int64::min(Int64::max(128L, need.to_int64() * 4L + 64L), 2_147_483_647L).to_int()",
+   "replacement": "Int64::min(Int64::max(128L, need.to_int64() * 4L + 64L), 2_147_483_646L).to_int()",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal_gda/certified_work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "gda: saturation 2^31-2",
+   "source": "review 972 (D7)"
+  },
+  {
+   "id": "decimal_gda-W9",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/decimal_gda/certified_math.mbt",
+   "site": "need.to_int64() * 4L + 64L",
+   "replacement": "need.to_int64() * 4L + 63L",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal_gda/certified_work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "gda: +63",
+   "source": "review 972 (D7)"
   }
  ]
 }
