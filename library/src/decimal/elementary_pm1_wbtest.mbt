@@ -806,8 +806,9 @@ test "pm1 the tiny-argument shortcut gives the Ziv loop's result" {
           let x = pm1_exact(text)
           for op in ops {
             match decimal_pm1_tiny_scaled(x, op, ctx) {
-              None => ()
-              Some(fast) => {
+              Ok(None) => ()
+              Err(_) => abort("tiny shortcut refused")
+              Ok(Some(fast)) => {
                 decided += 1
                 let slow = decimal_certified_unary_result(x, ctx, op.name(), fn(
                   input,

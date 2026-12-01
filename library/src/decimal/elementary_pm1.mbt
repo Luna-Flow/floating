@@ -158,17 +158,29 @@ fn DecimalPm1::slope(
 /// result is accepted only when both round to one representation with one
 /// flag set, which then is the correctly rounded `f(x)` with its flags (the
 /// argument of `decimal_certified_unary_result`; `f(x)` is irrational).
-/// Otherwise `None`, and the Ziv loop decides: the results are those of the
-/// loop, only cheaper.
+/// Otherwise `Ok(None)`, and the Ziv loop decides: the results are those of the
+/// loop, only cheaper. A working precision above `binary_precision_max` (the
+/// largest precision of an `Interval`) is the certification failure of
+/// `certified_bound_failure`, checked before any enclosure is built.
 fn decimal_pm1_tiny_scaled(
   value : Decimal,
   operation : DecimalPm1,
   ctx : DecimalContext,
-) -> (Decimal, DecimalFlags)? {
-  guard ctx.precision > 0 else { return None }
+) -> Result[(Decimal, DecimalFlags)?, @def.ArithmeticError] {
+  guard ctx.precision > 0 else { return Ok(None) }
   let adjusted = adjusted_exponent64(value)
-  guard adjusted <= -(ctx.precision.to_int64() + 12L) else { return None }
+  guard adjusted <= -(ctx.precision.to_int64() + 12L) else { return Ok(None) }
   let work = decimal_certified_work_precision(value, ctx)
+  guard decimal_certified_work_in_range(work) else {
+    return Err(
+      @internal.certified_bound_failure(
+        operation.name(),
+        decimal_math_target_precision(ctx),
+        work,
+        0,
+      ),
+    )
+  }
   // |x| < 10^(adjusted + 1) <= 2^t with t = ceil(3.3 (adjusted + 1)), as
   // 3.3 < log2 10 and adjusted + 1 < 0; 2^(t + 2) >= 4 |x|, capped at the
   // working precision (a larger bound is still a bound).
@@ -193,14 +205,14 @@ fn decimal_pm1_tiny_scaled(
   )
   let slope = match operation.slope(work) {
     Ok(slope) => slope
-    Err(_) => return None
+    Err(_) => return Ok(None)
   }
   let scaled = decimal_to_certified_ball(coefficient, work)
     .mul(slope)
     .mul(factor)
   guard !scaled.is_empty() &&
     !scaled.is_member(@binary.Binary::zero(precision=scaled.precision())) else {
-    return None
+    return Ok(None)
   }
   // The scaled endpoints are moderate: convert them in the widest math
   // context, so that no range representative replaces them.
@@ -210,7 +222,7 @@ fn decimal_pm1_tiny_scaled(
     upper is Some(upper) &&
     lower.class == FpClass::Finite &&
     upper.class == FpClass::Finite else {
-    return None
+    return Ok(None)
   }
   let shift = fn(endpoint : Decimal) -> Decimal {
     { ..endpoint, exponent10: endpoint.exponent10 + value.exponent10, }
@@ -220,9 +232,9 @@ fn decimal_pm1_tiny_scaled(
   let upper_result = decimal_apply_finite_ctx(shift(upper), target_ctx)
   if lower_result.0.total_order_compare(upper_result.0) == 0 &&
     lower_result.1 == upper_result.1 {
-    Some(lower_result)
+    Ok(Some(lower_result))
   } else {
-    None
+    Ok(None)
   }
 }
 
@@ -487,8 +499,9 @@ fn Decimal::try_pm1_ctx(
     None => ()
   }
   match decimal_pm1_tiny_scaled(self, operation, ctx) {
-    Some(result) => return Ok(result)
-    None => ()
+    Ok(Some(result)) => return Ok(result)
+    Ok(None) => ()
+    Err(error) => return Err(error)
   }
   if operation.is_exp() {
     decimal_exp_m1_finite(self, operation, ctx)

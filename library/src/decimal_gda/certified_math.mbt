@@ -70,10 +70,11 @@ fn decimal_certified_conservative_work_precision(
   } else {
     1
   }
-  Int32::max(
-    128,
-    Int32::max(digits, decimal_math_target_precision(ctx)) * 4 + 64,
-  )
+  // In 64 bits and saturated: `digits * 4 + 64` wrapped in `Int32` for more
+  // than about 536 million digits and gave 128. A value above
+  // `binary_precision_max` is then refused by the budget of the loop.
+  let need = Int32::max(digits, decimal_math_target_precision(ctx))
+  Int64::min(Int64::max(128L, need.to_int64() * 4L + 64L), 2_147_483_647L).to_int()
 }
 
 ///|

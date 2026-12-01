@@ -42,6 +42,14 @@ fn decimal_certified_work_precision(
 }
 
 ///|
+/// Whether a working precision can be the precision of an `Interval`
+/// (`1..=binary_precision_max`); the check made before an enclosure is built
+/// at a precision that no loop has bounded.
+fn decimal_certified_work_in_range(work : Int32) -> Bool {
+  work >= 1 && work <= @binary.binary_precision_max
+}
+
+///|
 /// The refinement budget of a decimal certified loop: the working precision is a
 /// binary precision, so the loop stops before it would pass
 /// `binary_precision_max`, the largest precision of an `Interval`.

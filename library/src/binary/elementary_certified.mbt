@@ -1657,6 +1657,14 @@ fn binary_directed_pair_from_bounds(
 }
 
 ///|
+/// Whether `precision` is one a `BinaryContext` can have
+/// (`1..=binary_precision_max`); `directed_pair` checks it before building its
+/// contexts, which abort outside it.
+fn binary_directed_precision_in_range(precision : Int32) -> Bool {
+  precision >= 1 && precision <= binary_precision_max
+}
+
+///|
 /// The shell of `try_exp_directed_pair` and `try_ln_directed_pair`: the two
 /// directed contexts are built once; an operand of the class the pair handles
 /// (exp: finite, nonzero, not certainly out of range in either direction; ln:
@@ -1668,6 +1676,20 @@ fn Binary::directed_pair(
   precision : Int32,
   is_exp : Bool,
 ) -> Result[(Binary, Binary), @def.ArithmeticError] {
+  guard binary_directed_precision_in_range(precision) else {
+    return Err(
+      @internal.certified_bound_failure(
+        if is_exp {
+          "try_exp_directed_pair"
+        } else {
+          "try_ln_directed_pair"
+        },
+        precision,
+        precision,
+        0,
+      ),
+    )
+  }
   let downward = BinaryContext::new(
     precision~,
     rounding=BinaryRoundingMode::RoundTowardNegative,
