@@ -17,7 +17,7 @@
   "os": "Darwin 27.2.1",
   "os_family": "Darwin"
  },
- "note": "historical import of the audit of 14340b91 (issue 355 state), native and native-portable; same libmpdec context as the r2 import. Source: .tmp/plan-0.12/bench-audit-*-14340b91.json",
+ "note": "historical import of the audit of 14340b91 (issue 355 state), measured 2026-11-21 06:32 UTC, native and native-portable; same libmpdec context as the r2 import. Source: .tmp/plan-0.12/bench-audit-*-14340b91.json",
  "origin": "historical import",
  "reference_contexts": {
   "libmpdec:decimal_gda": "GDA extended context, allcr=1"

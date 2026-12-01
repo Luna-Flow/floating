@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from typing import Any, Callable, cast
 
 import perf_history_model as m
 
@@ -212,6 +213,8 @@ class CompareTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.find_run(runs, "a")  # a one-letter prefix of a commit is not an identifier
         with self.assertRaises(ValueError):
+            m.find_run(runs, "")  # an empty spec does not match the empty tag of a run
+        with self.assertRaises(ValueError):
             m.find_run(runs, "aaa")
         with self.assertRaises(ValueError):
             m.find_run([run("run-c", commit="cccc1111"), run("run-d", commit="cccc2222")], "cccc")
@@ -220,6 +223,78 @@ class CompareTest(unittest.TestCase):
         self.assertEqual([m.verdict_of(2.9, 2.8), m.verdict_of(3.2, 2.9), m.verdict_of(4.0, 3.5)], ["met", "unresolved", "not_met"])
         self.assertEqual([m.verdict_of(3.0, 3.0), m.verdict_of(3.01, 3.0)], ["met", "unresolved"])  # the upper end at the target is met
         self.assertEqual(m.verdict_of(3.5, 3.5), "not_met")
+
+
+def good_doc() -> dict[str, Any]:
+    ref = m.Ref("mpfr", 2.0, 1.9, 2.1, 5.0, "met", "RNDN")
+    return m.run_to_json(run(cases=(case(refs=(ref,)), case("mul"))))
+
+
+def broken(edit: Callable[[dict[str, Any]], None]) -> dict[str, Any]:
+    doc = good_doc()
+    edit(doc)
+    return doc
+
+
+class StrictLoaderTest(unittest.TestCase):
+    # oracle: A
+    # source: the schema rules stated in the docstring of run_from_json (types, finite positive medians, low <= median <= high,
+    #   ISO date, non-empty fingerprint fields, unique keys, non-empty states); each document below breaks exactly one rule
+    # shares: run_from_json and run_to_json (the code under test)
+    def test_good_document_loads(self) -> None:
+        self.assertEqual(len(m.run_from_json(good_doc()).states["native"]), 2)
+
+    def test_each_broken_rule_is_refused_with_its_field(self) -> None:
+        def case0(doc: dict[str, Any]) -> dict[str, Any]:
+            return cast(dict[str, Any], doc["states"]["native"][0])
+        edits: list[tuple[str, Callable[[dict[str, Any]], None]]] = [
+            ("median_ns", lambda d: case0(d).update(median_ns=float("nan"))),
+            ("median_ns", lambda d: case0(d).update(median_ns=0.0)),
+            ("median_ns", lambda d: case0(d).update(median_ns="12.5")),
+            ("median_ns", lambda d: case0(d).update(median_ns=True)),
+            ("median_ns", lambda d: case0(d).update(median_ns=float("inf"), ci_high_ns=float("inf"))),
+            ("ci_low_ns <= median_ns", lambda d: case0(d).update(ci_low_ns=case0(d)["ci_high_ns"] * 2)),
+            ("ci_low_ns <= median_ns", lambda d: case0(d).update(ci_high_ns=1.0)),
+            ("precision", lambda d: case0(d).update(precision="53")),
+            ("precision", lambda d: case0(d).update(precision=0)),
+            ("package", lambda d: case0(d).update(package="")),
+            ("date", lambda d: d.update(date="yesterday")),
+            ("date", lambda d: d.update(date="2026-1-5")),
+            ("origin", lambda d: d.update(origin="guess")),
+            ("states", lambda d: d.update(states={})),
+            ("states.native", lambda d: d["states"].update(native=[])),
+            ("machine", lambda d: d["machine"].update(cpu="")),
+            ("machine", lambda d: d.update(machine={})),
+            ("toolchain", lambda d: d["toolchain"].update(moonc="")),
+            ("toolchain", lambda d: d.update(toolchain=[])),
+            ("duplicate case key", lambda d: d["states"]["native"].append(dict(case0(d)))),
+            ("references[0]", lambda d: case0(d)["references"][0].update(ratio_low=5.0)),
+            ("references[0]", lambda d: case0(d)["references"][0].update(median_ns=-1.0)),
+            ("schema", lambda d: d.update(schema="other")),
+            ("id", lambda d: d.pop("id")),
+        ]
+        for needle, edit in edits:
+            with self.assertRaises(m.RunFormatError, msg=needle) as error:
+                m.run_from_json(broken(edit))
+            self.assertIn(needle, str(error.exception))
+
+    # oracle: A
+    # source: definition: a fingerprint that is not recorded on a side cannot be equal to anything, so two empty
+    #   fingerprints are not "the same machine"
+    # shares: comparability_problems (the code under test)
+    def test_missing_fingerprints_are_not_equal(self) -> None:
+        bare = m.Run("r", "measured", "2026-11-21", "abcdef12", "", {}, {}, {}, {"native": ()})
+        problems = m.comparability_problems(bare, bare)
+        self.assertGreaterEqual(len(problems), len(m.MACHINE_FIELDS) + len(m.TOOLCHAIN_FIELDS) + len(m.CONDITION_FIELDS))
+        self.assertTrue(all("not recorded" in p for p in problems[:3]))
+
+    # oracle: A
+    # source: hand derivation: resampling 2 values {1, 3} with replacement gives a median (the mean of the two draws)
+    #   1 with probability 1/4, 2 with 1/2 and 3 with 1/4, so the 2.5 percent point is 1 and the 97.5 percent point 3
+    # shares: bootstrap_median_ci (the code under test)
+    def test_bootstrap_percentiles_by_hand(self) -> None:
+        self.assertEqual(m.bootstrap_median_ci([1.0, 3.0], 4000, 5), (2.0, 1.0, 3.0))
+        self.assertEqual(m.bootstrap_median_ci([7.0, 7.0, 7.0], 100, 1), (7.0, 7.0, 7.0))
 
 
 class JsonTest(unittest.TestCase):
@@ -231,7 +306,7 @@ class JsonTest(unittest.TestCase):
         r = run(cases=(case(refs=(ref,)),))
         self.assertEqual(m.run_from_json(m.run_to_json(r)), r)
         self.assertEqual(m.run_filename("2026-11-21", "14340b91ec83", "audit"), "2026-11-21-14340b91-audit.json")
-        with self.assertRaises(ValueError):
+        with self.assertRaises(m.RunFormatError):
             m.run_from_json({"schema": "other"})
 
 

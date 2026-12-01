@@ -17,7 +17,7 @@
   "os": "Darwin 27.2.1",
   "os_family": "Darwin"
  },
- "note": "historical import of the external baseline run of 2026-11-21 at b83409dd (three states). libmpdec context of the decimal_gda rows: prec = digits, emax 999999, emin -999999, round half even, traps off, clamp 0, allcr 1 (tools/external_baseline.c). Source: .tmp/ext-0.12-20261121/r2",
+ "note": "historical import of the external baseline run started 2026-11-21 05:15 JST (2026-11-20T20:15:58Z; the date of this run file is the UTC date) at b83409dd, three states. libmpdec context of the decimal_gda rows: prec = digits, emax 999999, emin -999999, round half even, traps off, clamp 0, allcr 1 (tools/external_baseline.c). Source: .tmp/ext-0.12-20261121/r2",
  "origin": "historical import",
  "reference_contexts": {
   "libmpdec:decimal_gda": "GDA extended context, allcr=1",

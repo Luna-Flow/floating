@@ -12,7 +12,10 @@ A run is `testdata/perf_history/runs/<date>-<short sha>[-<tag>].json` (see perf_
 `record` reads a window directory: `<DIR>/<state>/results.json` (tools/external_baseline.py, one per
 state) and `<DIR>/suites/**/*.jsonl` (the package suites of `just bench <suite>`, native only).
 Nothing here times anything by itself: `measure` only starts the existing runners, each process
-through `probe.sh run <owner> --nice 0 --max 1`, and must itself run inside `slot.sh run bench`.
+through `probe.sh run <owner> --nice 0 --max 1`, and must itself run inside `slot.sh run bench`:
+slot.sh exports no marker, so `measure` refuses unless the bench lock of the scheduler exists and the
+pid it records is an ancestor of the process. `--dry-run` prints the plan and changes nothing. A run
+file is never replaced without `record --force`; a malformed file is named and skipped, not fatal.
 """
 
 from __future__ import annotations
@@ -168,8 +171,10 @@ def local_machine() -> dict[str, str]:
 
 
 def local_toolchain() -> dict[str, str]:
-    return {"moon": run_text(["moon", "version"]).splitlines()[0] if run_text(["moon", "version"]) else "",
-            "cc": run_text(["cc", "--version"]).splitlines()[0] if run_text(["cc", "--version"]) else ""}
+    def first_line(argv: Sequence[str]) -> str:
+        lines = run_text(argv).splitlines()
+        return lines[0] if lines else ""
+    return {"moon": first_line(["moon", "version"]), "moonc": first_line(["moonc", "-v"]), "cc": first_line(["cc", "--version"])}
 
 
 def local_conditions() -> dict[str, str]:
@@ -207,8 +212,24 @@ def execute_steps(steps: Sequence[Step]) -> list[tuple[Step, int]]:
     return results
 
 
+def read_run(path: Path) -> model.Run:
+    """One run file; a file that cannot be read or does not follow the schema is an error naming it."""
+    try:
+        return model.run_from_json(json.loads(path.read_text()))
+    except (OSError, json.JSONDecodeError, model.RunFormatError) as error:
+        raise SystemExit(f"{path}: {error}") from error
+
+
 def load_runs(runs_dir: Path) -> list[model.Run]:
-    return [model.run_from_json(json.loads(p.read_text())) for p in sorted(runs_dir.glob("*.json"))]
+    """Every readable run of the directory; a bad file is reported by name on stderr and skipped, so
+    one malformed file does not stop the commands that do not need it."""
+    runs: list[model.Run] = []
+    for path in sorted(runs_dir.glob("*.json")):
+        try:
+            runs.append(model.run_from_json(json.loads(path.read_text())))
+        except (OSError, json.JSONDecodeError, model.RunFormatError) as error:
+            print(f"warning: skipping {path.name}: {error}", file=sys.stderr)
+    return runs
 
 
 def load_aliases(path: Path) -> model.Aliases:
@@ -254,9 +275,15 @@ def cmd_record(args: argparse.Namespace) -> int:
     out_dir = Path(args.runs_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / (run.run_id + ".json")
+    if path.exists() and not getattr(args, "force", False):
+        raise SystemExit(f"{path} exists: the history is append-only (use --force to replace it)")
     path.write_text(model.dumps(run))
     print(f"recorded {path} ({sum(len(c) for c in run.states.values())} cases, states {', '.join(sorted(run.states))})")
     return 0
+
+
+def tree_head(path: Path) -> str:
+    return run_text(["git", "-C", str(path), "rev-parse", "HEAD"])
 
 
 def worktree(rev: str, path: Path) -> None:
@@ -280,9 +307,11 @@ def cmd_measure(args: argparse.Namespace) -> int:
         return 0
     if not bench_slot_held(common):
         raise SystemExit("measure times things: run it as `sh .tmp/sched/slot.sh run bench <owner> -- python3 tools/perf_history.py measure ...`")
-    for name, rev in (("base", args.base), ("head", args.head)):
+    for name, rev, sha in (("base", args.base, base_sha), ("head", args.head, head_sha)):
         if not trees[name].exists():
             worktree(rev, trees[name])
+        elif tree_head(trees[name]) != sha:
+            raise SystemExit(f"{trees[name]} is at {tree_head(trees[name])!r}, not at {rev} ({sha[:12]}): refusing to measure another version")
     conditions = local_conditions()
     failed = [(s, code) for s, code in execute_steps(steps) if code != 0]
     if failed:
@@ -300,8 +329,11 @@ def cmd_measure(args: argparse.Namespace) -> int:
 def resolve(runs_dir: Path, spec: str) -> model.Run:
     path = Path(spec)
     if path.suffix == ".json" and path.exists():
-        return model.run_from_json(json.loads(path.read_text()))
-    return model.find_run(load_runs(runs_dir), spec)
+        return read_run(path)
+    try:
+        return model.find_run(load_runs(runs_dir), spec)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
 
 
 def comparison_of(args: argparse.Namespace) -> tuple[model.Comparison, list[str], model.Run, model.Run]:
@@ -314,11 +346,21 @@ def comparison_of(args: argparse.Namespace) -> tuple[model.Comparison, list[str]
         raise SystemExit("refusing to compare: " + "; ".join(problems) + " (use --allow-cross-machine)")
     if problems:
         notes.append("CROSS-MACHINE / CROSS-TOOLCHAIN comparison: " + "; ".join(problems))
+    for r in (base, head):
+        if args.state not in r.states:
+            raise SystemExit(f"run {r.run_id} has no state {args.state!r}; it has: {', '.join(sorted(r.states))}")
     aliases = load_aliases(HISTORY / "case_aliases.json")
     base_cases = [model.apply_aliases(c, aliases, base.date) for c in base.states.get(args.state, ())]
     head_cases = [model.apply_aliases(c, aliases, head.date) for c in head.states.get(args.state, ())]
     variants = tuple(args.variant) if args.variant else model.DEFAULT_VARIANTS
-    return model.compare_cases(base_cases, head_cases, variants), notes, base, head
+    try:
+        comparison = model.compare_cases(base_cases, head_cases, variants)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
+    if not comparison.rows:
+        raise SystemExit(f"nothing to compare: {base.run_id} and {head.run_id} share no case in state {args.state!r}"
+                         f" (base only {len(comparison.only_base)}, head only {len(comparison.only_head)})")
+    return comparison, notes, base, head
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
@@ -331,6 +373,8 @@ def cmd_heatmap(args: argparse.Namespace) -> int:
     out = Path(args.out)
     if args.reference:
         run = resolve(Path(args.runs_dir), args.run)
+        if args.state not in run.states:
+            raise SystemExit(f"run {run.run_id} has no state {args.state!r}; it has: {', '.join(sorted(run.states))}")
         spec = plot.reference_set_from_json(json.loads((HISTORY / "reference_sets.json").read_text()), args.reference_set)
         panels = plot.reference_panels(run.states.get(args.state, ()), spec, run)
         title = f"time(floating) / time(reference), {args.state}, net ratio ({spec.title})"
@@ -347,16 +391,23 @@ def cmd_heatmap(args: argparse.Namespace) -> int:
 
 
 def cmd_trend(args: argparse.Namespace) -> int:
-    package, op, precision = args.case.split("/")
+    package, op, precision = args.case
     rows: list[tuple[str, str, str, float, float, float]] = []
     for run in sorted(load_runs(Path(args.runs_dir)), key=lambda r: (r.date, r.run_id)):
         for c in run.states.get(args.state, ()):
-            if c.package == package and c.op == op and c.precision == int(precision) and model.variant_selected(c.variant, model.DEFAULT_VARIANTS):
+            if c.package == package and c.op == op and c.precision == precision and model.variant_selected(c.variant, model.DEFAULT_VARIANTS):
                 rows.append((run.date, run.run_id, c.variant, c.median_ns, c.ci_low_ns, c.ci_high_ns))
     print("| date | run | variant | median ns | low | high |\n| --- | --- | --- | ---: | ---: | ---: |")
     for d, rid, v, m, lo, hi in rows:
         print(f"| {d} | {rid} | {v} | {m:.1f} | {lo:.1f} | {hi:.1f} |")
     return 0 if rows else 1
+
+
+def case_spec(text: str) -> tuple[str, str, int]:
+    parts = text.split("/")
+    if len(parts) != 3 or not parts[2].isdigit() or not parts[0] or not parts[1]:
+        raise argparse.ArgumentTypeError(f"{text!r}: a case is package/op/precision, for example binary/ln/512")
+    return parts[0], parts[1], int(parts[2])
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -373,6 +424,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="median: pooled confirmatory observations with a bootstrap interval; min: the statistic of benchmark_compare.py")
     r.add_argument("--commit", default="")
     r.add_argument("--date", default="")
+    r.add_argument("--force", action="store_true", help="replace an existing run file")
     r.add_argument("--reference-context", action="append", default=[], metavar="LIBRARY[:PACKAGE]=TEXT")
     r.set_defaults(func=cmd_record)
     m = sub.add_parser("measure", help="build two versions and run them interleaved (inside slot.sh run bench)")
@@ -402,16 +454,20 @@ def build_parser() -> argparse.ArgumentParser:
             c.add_argument("--out", required=True)
         c.set_defaults(func=func)
     t = sub.add_parser("trend", help="one case over all recorded runs")
-    t.add_argument("--case", required=True, help="package/op/precision, for example binary/ln/512")
+    t.add_argument("--case", required=True, type=case_spec, help="package/op/precision, for example binary/ln/512")
     t.add_argument("--state", default="native", choices=STATES)
     t.set_defaults(func=cmd_trend)
     return p
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    args = build_parser().parse_args(argv)
-    if args.command in ("compare", "heatmap") and not getattr(args, "reference", False) and not (args.base and args.head):
-        raise SystemExit("--base and --head are required (or --reference --run)")
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command == "heatmap" and args.reference:
+        if not args.run:
+            parser.error("heatmap --reference needs --run RUN")
+    elif args.command in ("compare", "heatmap") and not (args.base and args.head):
+        parser.error("--base and --head are required (or heatmap --reference --run)")
     return int(args.func(args))
 
 
