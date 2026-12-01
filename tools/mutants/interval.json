@@ -841,7 +841,7 @@
    "expected_tests": [
     "library/src/interval/interval_basics_wbtest.mbt"
    ],
-   "validity": "[-3,-1]*[-2,1]: upper bound 3 instead of 6.",
+   "validity": "[-3,-1]*[-2,1]: upper bound -3 instead of 6.",
    "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
    "prior": "KILLED"
   },
@@ -1331,7 +1331,7 @@
    "expected_tests": [
     "library/src/interval/interval_basics_wbtest.mbt"
    ],
-   "validity": "[-2,-1]/[-5,-3]: lower bound 1/5 instead of 1/3... wrong corner.",
+   "validity": "[-2,-1]/[-5,-3]: lower bound 1/3 instead of 1/5 (the corner a.hi/b.hi in place of a.hi/b.lo).",
    "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
    "prior": "KILLED"
   },
@@ -1346,7 +1346,7 @@
    "expected_tests": [
     "library/src/interval/interval_basics_wbtest.mbt"
    ],
-   "validity": "[-2,1]/[-5,-3]: lower bound 1/5... wrong corner.",
+   "validity": "[-2,1]/[-5,-3]: lower bound 2/3 instead of -1/3 (the corner a.lo/b.hi in place of a.hi/b.hi): a bound that excludes quotients below it.",
    "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
    "prior": "KILLED"
   },
@@ -1525,7 +1525,7 @@
     "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
    ],
    "validity": "[1,2]/[3,+inf): the quotient bound for the infinite end goes to div_ctx instead of 0.",
-   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (stored zero sign; 1788 12.12.8 fixes the sign of the numeric functions inf and sup)",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the hull of the quotients of a finite numerator end over an infinite divisor end has the end 0, the infimum or supremum of x/y as y grows) and 12.12.8 (the sign of a zero bound of inf and sup; the stored sign is a project contract)",
    "prior": "SURVIVED"
   },
   {
@@ -2129,7 +2129,7 @@
     "library/src/interval/interval_decorated_wbtest.mbt"
    ],
    "validity": "Every critical index range is computed with pi/2.",
-   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the enclosure of pi used to find the critical points of sin)",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 and 12.10.2: the enclosure of pi locates the critical points of sin; taking pi/2 for pi gives wrong critical indices, so a bound can miss an extremum and the result is no longer valid",
    "prior": "KILLED"
   },
   {
@@ -2216,7 +2216,7 @@
     "library/src/interval/bottom_table_check_wbtest.mbt"
    ],
    "validity": "Interval::from_int(3) aborts.",
-   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.2 (4) and NOTE 3 (a nonempty interval [x, x] has x <= x, x < +inf, x > -inf; Empty is the one representation of the empty set); the check that the implementation adds (NaN rejection, abort on a violation) is a project contract",
    "prior": "KILLED"
   },
   {
@@ -2231,7 +2231,7 @@
     "library/src/interval/interval_text_wbtest.mbt"
    ],
    "validity": "from_bounds(+inf, +inf) is accepted.",
-   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.2 (4) and NOTE 3 (a nonempty interval [x, x] has x <= x, x < +inf, x > -inf; Empty is the one representation of the empty set); the check that the implementation adds (NaN rejection, abort on a violation) is a project contract",
    "prior": "KILLED"
   },
   {
@@ -2250,7 +2250,7 @@
     "library/src/interval/with_precision_inclusion_wbtest.mbt"
    ],
    "validity": "store_interval of a lower bound of 53 bits at 24 bits rounds up (inward).",
-   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 12.12.10 with 12.8.1 (conversion is the T-hull: the unique tightest T-interval containing x, validity requirement (26)); an infinity keeps its sign; relabelling is a project contract of the interval type (doc/manual/floating/design/interval.md)",
    "prior": "KILLED"
   },
   {
@@ -2270,7 +2270,7 @@
     "library/src/interval/far_addend_bottom_wbtest.mbt"
    ],
    "validity": "store_interval of an upper bound of 53 bits at 24 bits rounds down (inward).",
-   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 12.12.10 with 12.8.1 (conversion is the T-hull: the unique tightest T-interval containing x, validity requirement (26)); an infinity keeps its sign; relabelling is a project contract of the interval type (doc/manual/floating/design/interval.md)",
    "prior": "KILLED"
   },
   {
@@ -2286,7 +2286,7 @@
     "library/src/interval/pow_reverse_reference_wbtest.mbt"
    ],
    "validity": "A lower bound -inf at 53 bits becomes +inf at 24 bits.",
-   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 12.12.10 with 12.8.1 (conversion is the T-hull: the unique tightest T-interval containing x, validity requirement (26)); an infinity keeps its sign; relabelling is a project contract of the interval type (doc/manual/floating/design/interval.md)",
    "prior": "KILLED"
   },
   {
@@ -2305,7 +2305,7 @@
     "library/src/interval/with_precision_inclusion_wbtest.mbt"
    ],
    "validity": "A lower bound at another precision is rounded up (inward).",
-   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 12.12.10 with 12.8.1 (conversion is the T-hull: the unique tightest T-interval containing x, validity requirement (26)); an infinity keeps its sign; relabelling is a project contract of the interval type (doc/manual/floating/design/interval.md)",
    "prior": "KILLED"
   },
   {
@@ -2321,7 +2321,7 @@
     "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
    ],
    "validity": "An inverted pair of bounds is stored.",
-   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.2 (4) and NOTE 3 (a nonempty interval [x, x] has x <= x, x < +inf, x > -inf; Empty is the one representation of the empty set); the check that the implementation adds (NaN rejection, abort on a violation) is a project contract",
    "prior": "SURVIVED"
   },
   {
@@ -2338,7 +2338,7 @@
     "library/src/interval/pow_reverse_reference_wbtest.mbt"
    ],
    "validity": "An upper bound +inf at 53 bits becomes -inf at 24 bits.",
-   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 12.12.10 with 12.8.1 (conversion is the T-hull: the unique tightest T-interval containing x, validity requirement (26)); an infinity keeps its sign; relabelling is a project contract of the interval type (doc/manual/floating/design/interval.md)",
    "prior": "KILLED"
   },
   {
@@ -2347,13 +2347,13 @@
    "file": "library/src/interval/interval_decorated.mbt",
    "site": "let operation_decoration = if other.interval_.contains_zero() {\n    Trv\n  } else {\n    Com\n  }",
    "replacement": "let operation_decoration = if other.interval_.contains_zero() {\n    Def\n  } else {\n    Com\n  }",
-   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (IEEE 1788-2015 11.6) and com on a bounded box where the quotient is defined",
+   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (the box is not a subset of the domain, so not def or better: IEEE 1788-2015 11.2 (10), 11.6) and com on a bounded box inside the domain whose computed quotient is bounded (11.2 (10)); the min-rule combines it with the input decorations (11.6 (18), (19))",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
     "library/src/interval/route_guards_wbtest.mbt::decorated div: a divisor box*"
    ],
    "validity": "Trv replaced by Def",
-   "source": "review 974 delta (D7)"
+   "source": "IEEE 1788-2015 11.2 (10) (com, def, trv) and 11.6 (18), (19) (min-rule); x/[0,0] is empty, 10.4. Mutant proposed by reviewer D7 (review of PR 974)"
   },
   {
    "id": "interval-DV2",
@@ -2361,13 +2361,13 @@
    "file": "library/src/interval/interval_decorated.mbt",
    "site": "let operation_decoration = if other.interval_.contains_zero() {\n    Trv\n  } else {\n    Com\n  }",
    "replacement": "let operation_decoration = if other.interval_.lo_.is_zero() && other.interval_.hi_.is_zero() {\n    Trv\n  } else {\n    Com\n  }",
-   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (IEEE 1788-2015 11.6) and com on a bounded box where the quotient is defined",
+   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (the box is not a subset of the domain, so not def or better: IEEE 1788-2015 11.2 (10), 11.6) and com on a bounded box inside the domain whose computed quotient is bounded (11.2 (10)); the min-rule combines it with the input decorations (11.6 (18), (19))",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
     "library/src/interval/route_guards_wbtest.mbt::decorated div: a divisor box*"
    ],
    "validity": "only the point 0 gives trv",
-   "source": "review 974 delta (D7)"
+   "source": "IEEE 1788-2015 11.2 (10) (com, def, trv) and 11.6 (18), (19) (min-rule); x/[0,0] is empty, 10.4. Mutant proposed by reviewer D7 (review of PR 974)"
   },
   {
    "id": "interval-DV3",
@@ -2375,13 +2375,13 @@
    "file": "library/src/interval/interval_decorated.mbt",
    "site": "let operation_decoration = if other.interval_.contains_zero() {\n    Trv\n  } else {\n    Com\n  }",
    "replacement": "let operation_decoration = if other.interval_.contains_zero() {\n    Trv\n  } else {\n    Dac\n  }",
-   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (IEEE 1788-2015 11.6) and com on a bounded box where the quotient is defined",
+   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (the box is not a subset of the domain, so not def or better: IEEE 1788-2015 11.2 (10), 11.6) and com on a bounded box inside the domain whose computed quotient is bounded (11.2 (10)); the min-rule combines it with the input decorations (11.6 (18), (19))",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
     "library/src/interval/route_guards_wbtest.mbt::decorated div: a divisor box*"
    ],
    "validity": "com replaced by dac",
-   "source": "review 974 delta (D7)"
+   "source": "IEEE 1788-2015 11.2 (10) (com, def, trv) and 11.6 (18), (19) (min-rule); x/[0,0] is empty, 10.4. Mutant proposed by reviewer D7 (review of PR 974)"
   },
   {
    "id": "interval-DV4",
@@ -2389,13 +2389,13 @@
    "file": "library/src/interval/interval_decorated.mbt",
    "site": "let operation_decoration = if other.interval_.contains_zero() {\n    Trv\n  } else {\n    Com\n  }",
    "replacement": "let operation_decoration = if !other.interval_.contains_zero() {\n    Trv\n  } else {\n    Com\n  }",
-   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (IEEE 1788-2015 11.6) and com on a bounded box where the quotient is defined",
+   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (the box is not a subset of the domain, so not def or better: IEEE 1788-2015 11.2 (10), 11.6) and com on a bounded box inside the domain whose computed quotient is bounded (11.2 (10)); the min-rule combines it with the input decorations (11.6 (18), (19))",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
     "library/src/interval/route_guards_wbtest.mbt::decorated div: a divisor box*"
    ],
    "validity": "branches swapped",
-   "source": "review 974 delta (D7)"
+   "source": "IEEE 1788-2015 11.2 (10) (com, def, trv) and 11.6 (18), (19) (min-rule); x/[0,0] is empty, 10.4. Mutant proposed by reviewer D7 (review of PR 974)"
   },
   {
    "id": "interval-DV5",
@@ -2403,13 +2403,13 @@
    "file": "library/src/interval/interval_decorated.mbt",
    "site": "let operation_decoration = if other.interval_.contains_zero() {\n    Trv\n  } else {\n    Com\n  }",
    "replacement": "let operation_decoration = Com",
-   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (IEEE 1788-2015 11.6) and com on a bounded box where the quotient is defined",
+   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (the box is not a subset of the domain, so not def or better: IEEE 1788-2015 11.2 (10), 11.6) and com on a bounded box inside the domain whose computed quotient is bounded (11.2 (10)); the min-rule combines it with the input decorations (11.6 (18), (19))",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
     "library/src/interval/route_guards_wbtest.mbt::decorated div: a divisor box*"
    ],
    "validity": "trv never",
-   "source": "review 974 delta (D7)"
+   "source": "IEEE 1788-2015 11.2 (10) (com, def, trv) and 11.6 (18), (19) (min-rule); x/[0,0] is empty, 10.4. Mutant proposed by reviewer D7 (review of PR 974)"
   },
   {
    "id": "interval-DV6",
@@ -2417,13 +2417,13 @@
    "file": "library/src/interval/interval_decorated.mbt",
    "site": "let operation_decoration = if other.interval_.contains_zero() {\n    Trv\n  } else {\n    Com\n  }",
    "replacement": "let operation_decoration = Trv",
-   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (IEEE 1788-2015 11.6) and com on a bounded box where the quotient is defined",
+   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (the box is not a subset of the domain, so not def or better: IEEE 1788-2015 11.2 (10), 11.6) and com on a bounded box inside the domain whose computed quotient is bounded (11.2 (10)); the min-rule combines it with the input decorations (11.6 (18), (19))",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
     "library/src/interval/route_guards_wbtest.mbt::decorated div: a divisor box*"
    ],
    "validity": "trv always",
-   "source": "review 974 delta (D7)"
+   "source": "IEEE 1788-2015 11.2 (10) (com, def, trv) and 11.6 (18), (19) (min-rule); x/[0,0] is empty, 10.4. Mutant proposed by reviewer D7 (review of PR 974)"
   }
  ]
 }
