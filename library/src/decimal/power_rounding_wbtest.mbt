@@ -135,20 +135,26 @@ test "decimal power returns exact non-integral powers" {
 }
 
 ///|
-/// The math functions are defined only on contexts with precision and
-/// exponent range within 999_999: an `e_max` above it leaves the context
-/// restricted and a non-integral power signals Invalid context rather than
-/// computing.
+/// The math functions are defined only on contexts whose precision is within
+/// their engineering limit (`elementary_precision_limit`, 999_999 by default):
+/// above it the context is restricted and a non-integral power signals Invalid
+/// context rather than computing. The exponent range no longer restricts
+/// (#967).
 // oracle: A, S
-// source: arithmetic for the integral power 2^10 = 1024; the rejection of a non-integral power in a context beyond the 999,999 limits (NaN with not_computed and no invalid operation) is the library's documented design limit (level S)
-// shares: Decimal::from_string (the local d: builds the operands), to_string and power_case (print value and flags), pow_ctx, pown_ctx, rootn_ctx and hypot_ctx (the code under test)
+// source: the rejection of a non-integral power in a context above its precision limit (NaN with not_computed and no invalid operation) is the library's documented design limit (level S)
+// shares: Decimal::from_string (the local d: builds the operands), pow_ctx (the code under test)
 test "decimal power rejects contexts outside the math function range" {
   let d = fn(text : String) { Decimal::from_string(text).unwrap() }
-  let default_e_min = DecimalContext::new(precision=34, e_max=1_000_000)
+  let default_e_min = DecimalContext::new(precision=34).with_elementary_precision_limit(
+    Some(33),
+  )
   let (value, flags) = d("4").pow_ctx(d("2048.5"), default_e_min)
   assert_true(value.is_nan())
   // S4: a context beyond the kernels is not computed, which is not an invalid operation
   assert_true(flags.not_computed() && !flags.invalid_operation())
-  // An integral power is unaffected by the math function restriction.
-  assert_eq(power_case(d("2").pow_ctx(d("10"), default_e_min)), "1024")
+  // The exponent range does not restrict (#967): the same power is computed.
+  let wide = DecimalContext::new(precision=34, e_max=1_000_000)
+  let (value, flags) = d("4").pow_ctx(d("2048.5"), wide)
+  assert_false(value.is_nan())
+  assert_false(flags.not_computed())
 }

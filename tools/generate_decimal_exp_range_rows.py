@@ -29,6 +29,8 @@ table in the test file quotes the clauses. Flags use the letters of
 from __future__ import annotations
 
 import decimal
+import os
+import random
 import sys
 from decimal import Decimal
 from pathlib import Path
@@ -57,7 +59,14 @@ CONTEXTS = [
     ("decimal64", 16, -383, 384, True),
     ("decimal128", 34, -6143, 6144, True),
     ("wide", 34, -999998, 999999, True),
+    # e_max 10^6, 10^8 and 999,999,999 (#967): the exponentials split off the
+    # power of ten, so these contexts are not restricted; three roundings each.
+    ("wide1e6", 34, -999999, 1000000, True),
+    ("wide1e8", 34, -99999999, 100000000, True),
+    ("widemax", 34, -999999998, 999999999, True),
 ]
+WIDE_967 = ("wide1e6", "wide1e8", "widemax")
+WIDE_967_ROUNDINGS = ("half_even", "ceiling", "down")
 for _name, _precision, _e_min, _e_max, _clamp in CONTEXTS:  # the table emits only IEEE formats
     context_rules.check_ieee_decimal_context(_precision, "half_even", _e_min, _e_max, int(_clamp), "b")
 # 1 / log10(base) rounded up: the factor of the coarse decision.
@@ -117,6 +126,15 @@ def true_value(op: str, x: Decimal, y: Decimal | None, n: int | None) -> Decimal
         if x == x.to_integral_value():
             return Decimal(f"1E{int(x)}")
         return exp_of(W.multiply(x, LN10))
+    if op == "exp10m1" and x == x.to_integral_value() and x >= 1:
+        # 10^n - 1 for an integer n: exact for n <= 450, otherwise the value
+        # 10^n - 10^(n - 450) (450 nines), which lies in the same open rounding
+        # cell for every target precision below 440 (10^n itself would be
+        # rounded by the 400-digit working context and lose the "- 1").
+        n = int(x)
+        if n <= 450:
+            return Decimal(10) ** n - 1
+        return Decimal("9" * 450 + f"E{n - 450}")
     if op == "expm1" or op == "exp2m1" or op == "exp10m1":
         scale = {"expm1": Decimal(1), "exp2m1": LN2, "exp10m1": LN10}[op]
         e = exp_of(W.multiply(x, scale))
@@ -133,11 +151,15 @@ def true_value(op: str, x: Decimal, y: Decimal | None, n: int | None) -> Decimal
         return -value if (op == "sinh" and x < 0) else value
     if op == "rootn":  # x^(1/n), x > 0
         return exp_of(W.ln(x) / n)
-    if op == "pow":  # 3^y
-        return exp_of(W.multiply(y, LN3))
+    if op == "pow":  # base^y; the base is `x`, or 3 where the row has none
+        return exp_of(W.multiply(y, LN3 if x is None else W.ln(x)))
     if op == "powr":  # 2^y (y not an integer)
         return exp_of(W.multiply(y, LN2))
     if op == "pown":  # x^n, x > 0
+        if abs(n) <= 1_000_000:
+            # Correctly rounded and exact where the power is representable
+            # (1E+999999 cubed), unlike exp(n ln x), which is never exact.
+            return W.power(x, Decimal(n))
         return exp_of(W.multiply(Decimal(n), W.ln(x)))
     if op == "compound":  # (1 + x)^n
         return exp_of(W.multiply(Decimal(n), W.ln(1 + x)))
@@ -310,11 +332,46 @@ def binary_args(op: str, spec) -> list[tuple]:
         elif op == "rsqrt":
             x = trim(exp_of(-2 * lt), digits)
             # The operand must itself lie in the format (else invalid context).
-            if x.adjusted() <= e_max and x >= Decimal(1).scaleb(etiny):
+            # and in the operand range of the math functions (adjusted exponent + 1
+            # not below -1999996).
+            if x.adjusted() <= e_max and x >= Decimal(1).scaleb(etiny) and x.adjusted() + 1 >= -1999996:
                 rows.append((x, None, None))
-    if op == "rsqrt":
+    if op == "rsqrt" and Decimal(3).scaleb(etiny).adjusted() + 1 >= -1999996:
         rows.append((Decimal(3).scaleb(etiny), None, None))
     return rows
+
+
+# Seeded random rows for the wide contexts (#967): a differential against libmpdec in
+# contexts whose range reaches 10^9. `EXP_RANGE_RANDOM` rows per operation, rounding and
+# context (default 40; larger runs are made once, with the same code).
+RANDOM_PER_OP = int(os.environ.get("EXP_RANGE_RANDOM", "40"))
+RANDOM_UNARY = ("exp", "exp2", "exp10", "expm1", "exp2m1", "exp10m1", "sinh", "cosh")
+RANDOM_BASES = (Decimal(3), Decimal(2), Decimal("0.7"), Decimal("1.5"), Decimal("10.5"), Decimal("0.0123"))
+
+
+def random_rows(spec, rounding) -> list[tuple]:
+    """Arguments drawn near both range limits, from a generator seeded by the context."""
+    name, precision, e_min, e_max, _ = spec
+    rng = random.Random(f"967/{name}/{rounding}")
+    etiny = e_min - precision + 1
+    out = []
+    scale = {"exp": Decimal(1), "exp2": LN2, "exp10": LN10, "expm1": Decimal(1),
+             "exp2m1": LN2, "exp10m1": LN10, "sinh": Decimal(1), "cosh": Decimal(1)}
+    for op in RANDOM_UNARY:
+        for _ in range(RANDOM_PER_OP):
+            # |result| = 10^t with t within 4 of the range limit, on a random side.
+            side = rng.random() < 0.5 and op in ("exp", "exp2", "exp10")
+            t = rng.uniform(-4, 4) + (etiny if side else e_max + 1)
+            x = W.ln(Decimal(10)) * Decimal(repr(t)) / scale[op]
+            x = trim(x, rng.randint(6, 34))
+            if x != 0:
+                out.append((op, x, None, None))
+    for _ in range(RANDOM_PER_OP):
+        base = rng.choice(RANDOM_BASES)
+        t = rng.uniform(-4, 4) + (etiny if rng.random() < 0.5 else e_max + 1)
+        y = Decimal(repr(t)) * W.ln(Decimal(10)) / W.ln(base)
+        out.append(("pow", base, trim(y, rng.randint(8, 34)), None))
+    return out
 
 
 def row(spec, rounding, op, x, y, n):
@@ -344,6 +401,8 @@ def all_rows() -> list[tuple]:
     seen = set()
     for spec in CONTEXTS:
         for rounding in ROUNDINGS:
+            if spec[0] in WIDE_967 and rounding not in WIDE_967_ROUNDINGS:
+                continue
             for op in ("exp", "exp2", "exp10") + UNARY_OTHER:
                 for x in args_for(op, spec):
                     key = (spec[0], rounding, op, fmt(x))
@@ -396,6 +455,11 @@ def all_rows() -> list[tuple]:
             if spec in TINY_CONTEXTS:
                 for x, count in ROOTN_ARGS:
                     r = row(spec, rounding, "rootn", x, None, count)
+                    if r:
+                        rows.append(r)
+            if spec[0] in WIDE_967:
+                for op, x, y, n in random_rows(spec, rounding):
+                    r = row(spec, rounding, op, x, y, n)
                     if r:
                         rows.append(r)
             for op in BINARY:

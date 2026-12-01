@@ -311,7 +311,10 @@ fn elementary_outcome_table() -> Array[
 test "decimal elementary functions: domain, could-not-compute and ordinary outcomes" {
   let d = fn(s : String) { Decimal::from_string(s).unwrap() }
   let ctx = DecimalContext::decimal64()
-  let restricted = DecimalContext::new(precision=34, e_max=1_000_000)
+  // the exponent range no longer restricts (#967); the precision limit does
+  let restricted = DecimalContext::new(precision=34).with_elementary_precision_limit(
+    Some(33),
+  )
   let table = elementary_outcome_table()
   assert_eq(table.length(), 39)
   for row in table {

@@ -363,7 +363,11 @@ test "pm1 restricted contexts and operands are not computed" {
   // `decimal_math_operand_out_of_range` (adjusted exponent below -1,999,997 or
   // above 999,999), is not computed (S4): `Err` in the `try_` form (the
   // `certification-failure` below), NaN with `not_computed` in the plain form.
-  let wide = DecimalContext::new(precision=16, e_max=1_000_000)
+  // a precision above the limit of the context (the exponent range no longer
+  // restricts, #967)
+  let wide = DecimalContext::new(precision=16).with_elementary_precision_limit(
+    Some(15),
+  )
   let ctx = DecimalContext::new(precision=16, e_max=999_999)
   let out = StringBuilder()
   for op in pm1_ops {
