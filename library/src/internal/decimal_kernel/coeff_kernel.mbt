@@ -274,20 +274,17 @@ pub fn DecCoeff::digits10(self : DecCoeff) -> Int32 {
 
 ///|
 pub fn DecCoeff::to_string(self : DecCoeff) -> String {
-  let top = dec_coeff_unit_len(self) - 1
-  let result = StringBuilder(capacity=self.digits10())
-  result.write_string(dec_coeff_limb_at(self, top).to_string())
-  for index = top - 1; index >= 0; index = index - 1 {
-    // nine digits of the unit by constant divisors, zero padded
-    let unit = dec_coeff_limb_at(self, index).reinterpret_as_int()
-    let mut divisor = 100000000
-    let mut rest = unit
-    for _ in 0..<dec_coeff_dpun {
-      let digit = rest / divisor
-      result.write_char(Int32::unsafe_to_char(48 + digit))
-      rest -= digit * divisor
-      divisor /= 10
+  let mut index = dec_coeff_unit_len(self) - 1
+  let result = StringBuilder()
+  result.write_string(dec_coeff_limb_at(self, index).to_string())
+  while index > 0 {
+    index -= 1
+    let unit = dec_coeff_limb_at(self, index)
+    let digits = unit.to_string()
+    for _ in 0..<(dec_coeff_dpun - digits.length()) {
+      result.write_char('0')
     }
+    result.write_string(digits)
   }
   result.to_string()
 }
