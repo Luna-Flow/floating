@@ -579,6 +579,39 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div_parts(
       )
     }
   }
+  // a quotient of at most 64 bits, exact or not: an odd divisor has an inverse
+  // modulo 2^64, and an exact quotient below 2^(gap + 1) is the low word of the
+  // dividend times that inverse; any other word is not a quotient and the
+  // attempt ends after a few instructions without an allocation
+  let gap = dividend_bits - divisor_bits
+  if exact_first &&
+    scale > 0 &&
+    gap >= 0 &&
+    gap < binary_ctx_div_exact_first_bits {
+    let low = bin_coeff_word(divisor, 0)
+    if (low & 1UL) == 1UL {
+      let mut inverse = low
+      for _ in 0..<5 {
+        inverse = inverse * (2UL - low * inverse)
+      }
+      let candidate = bin_coeff_word(dividend, 0) * inverse
+      if candidate != 0UL && binary_fast_bits(candidate) <= gap + 1 {
+        let quotient = Coeff::from_uint64(candidate)
+        if quotient.mul(divisor).compare(dividend) == 0 {
+          return Some(
+            binary_coeff_fast_finish(
+              negative,
+              quotient,
+              exponent,
+              precision,
+              false,
+              mode~,
+            ),
+          )
+        }
+      }
+    }
+  }
   // short division: an approximate quotient with guard bits, used only when
   // its rounding is certain (the exact division handles every other case)
   let short_scale = scale + bin_coeff_short_division_guard_bits

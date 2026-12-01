@@ -26,17 +26,18 @@
 let binary_ctx_coeff_route_enabled : Ref[Bool] = Ref(true)
 
 ///|
-/// The smallest gap `dividend_bits - divisor_bits` (the width of the quotient
-/// if it is exact) for which `div_ctx` tries one exact division at scale 0
-/// before the short division (`binary_coeff_fast_div_parts`, `exact_first`).
-/// One limb: below it the quotient is a word, the attempt costs about 1,200
-/// instructions at 512 bits whether it succeeds or not, and an operand pair of
-/// the same width (gap 0, the usual inexact division) loses a third of what the
-/// short division saved. Measured as instructions and cycles per call, median
-/// of 5 (`divq` rows inexact, `dive` rows exact, context precision = dividend
-/// bits); the tables are in the body of the pull request that set this value
-/// (fix-964) and in `.tmp/fix-964/sweep*.txt`.
-let binary_ctx_div_exact_first_bits : Int32 = 64
+/// The gap `dividend_bits - divisor_bits` (the width of the quotient if it is
+/// exact) from which `div_ctx` tries one exact division at scale 0 before the
+/// short division; below it (gap 0 to 62) a Hensel test of the low word decides
+/// an exact quotient of at most 63 bits without an allocation
+/// (`binary_coeff_fast_div_parts`). The attempt at scale 0 costs about 1,400
+/// instructions at 512 bits whether it succeeds or not, so it is made only
+/// where the quotient is wide enough that the Hensel word no longer filters
+/// (an inexact quotient of gap 63 passes it half of the time or more). Measured
+/// as instructions and cycles per call at 512-bit divisors, gaps 0 to 128,
+/// exact and inexact, for c7edb734, 57ba4187 and the heads: `.tmp/fix-964/cross.md`
+/// (table also in the body of pull request 971).
+let binary_ctx_div_exact_first_bits : Int32 = 63
 
 ///|
 fn binary_ctx_range_default(context : BinaryContext) -> Bool {
