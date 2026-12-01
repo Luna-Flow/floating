@@ -23,6 +23,118 @@
    "approved_by": "KCN-judu",
    "approval_reference": "https://github.com/Luna-Flow/floating/pull/958",
    "approved_on": "2026-12-01"
+  },
+  {
+   "mutant": "interval-R19",
+   "status": "pending approval",
+   "argument": "In `extended_directed_add` the mutant guards the infinite second addend `b` with an infinite `a`. The line above returns `a` when `a` is infinite, so a finite `a` with an infinite `b` reaches `directed_add`, that is `Binary::add_ctx`, whose arm `(_, Infinity)` (binary/context_arithmetic.mbt) returns the infinity of `b`'s sign at the context precision; `store_interval` relabels an infinite bound to the result precision anyway. The result is the same bound for every input, so no test can tell the two apart.",
+   "look_again": "when `add_ctx` loses its `(_, Infinity)` arm, or `extended_directed_add` stops delegating a finite plus infinite sum to it",
+   "proposed_by": "loop round 2a worker (session loop2a-interval)",
+   "proposed_on": "2026-12-01"
+  },
+  {
+   "mutant": "interval-R21",
+   "status": "pending approval",
+   "argument": "`center_bits` is `precision + center_margin + 2`. The exact center sums the bounds with `odd_sum`, which rounds toward zero to `bits` bits and makes the result odd when inexact; a later rounding to at most `bits - 2` bits is then the rounding of the exact sum. The mutant has `bits = precision + 65536`, and the later rounding is to at most `precision` bits, so `precision <= bits - 2` holds with 65534 bits to spare. The cap `min(binary_precision_max, ...)` acts the same in both: at precisions within 65538 of the maximum both have `bits` equal to the maximum (the original and the mutant lack the two bits there alike). The sum is exact for a gap up to the margin, inexact beyond, in both. No input separates the results.",
+   "look_again": "when the final rounding of the center can be to more than `bits - 2` bits, or `center_margin` is lowered below 2",
+   "proposed_by": "loop round 2a worker (session loop2a-interval)",
+   "proposed_on": "2026-12-01"
+  },
+  {
+   "mutant": "interval-M20",
+   "status": "pending approval",
+   "argument": "`multiplication_bounds` sends an operand with an infinite bound to route B (all four corners through `extended_mul_both`). The mutant sends it through the sign ladder instead. Both build every corner with the same convention (`extended_mul`: 0 times infinity is 0, an infinite product has the sign of the product of the signs), and the ladder selects the extreme corner by the sign classes, which is the corner route B selects by minimum and maximum. Evidence: the grid dump (loop-round-2a/zz_grid_wbtest.mbt: 318,780 results of mul, div, add, sqrt, ln and sin over 2 x 2 precisions, endpoints -inf, -5 to 10, dyadic fractions, +inf) differs from the unmutated library in 0 lines for this mutant. This is a grid, not a proof.",
+   "look_again": "when the ladder gets an arm for an infinite end that route B does not have, or the zero-times-infinity convention changes",
+   "proposed_by": "loop round 2a worker (session loop2a-interval)",
+   "proposed_on": "2026-12-01"
+  },
+  {
+   "mutant": "interval-V13",
+   "status": "pending approval",
+   "argument": "The last line of `div_interval_impl` is unreachable: after D0 and D1 the denominator is non-empty and not [0,0]; D3 sends every denominator without 0 to the nonzero-denominator quotient; D4 returns for bl < 0 < bh; a denominator that reaches D6 contains 0 and is not strictly straddling, so bl = 0 or bh = 0; D6 takes bl = 0 and D7 takes bh = 0, each returning in both of its arms. The route probe of loop round 1 found 0 calls of D8 over 360,000 grid calls (loop-round-1/interval.md, graph interval-div.md 1.4).",
+   "look_again": "when a guard above it is changed so that a denominator can pass D4, D6 and D7",
+   "proposed_by": "loop round 2a worker (session loop2a-interval)",
+   "proposed_on": "2026-12-01"
+  },
+  {
+   "mutant": "interval-V35",
+   "status": "pending approval",
+   "argument": "The mutant changes only the sign of a zero endpoint that is stored (`lo_` or `hi_`). Interval equality and `identical` compare by value, `lower_bound` returns -0 and `upper_bound` +0 for a zero bound whatever sign is stored (interval.mbt, the comment of `lower_bound`), and the library code that reads a stored bound does not depend on the sign of a zero. The grid dump of the round differs in 0 lines. Conditional: a consumer that reads the sign of a stored zero would see it (`canonical_interval_endpoint` is killed by an atan2 test, interval-T25), so a test that chains the result into such a consumer could separate them; none is known for this site. Site: a finite numerator end over an infinite denominator end, 0 from the arm or +-0 from `div_ctx`.",
+   "look_again": "when a consumer is found that reads the stored zero sign of a quotient bound",
+   "proposed_by": "loop round 2a worker (session loop2a-interval)",
+   "proposed_on": "2026-12-01"
+  },
+  {
+   "mutant": "interval-S03",
+   "status": "pending approval",
+   "argument": "The mutant changes only the sign of a zero endpoint that is stored (`lo_` or `hi_`). Interval equality and `identical` compare by value, `lower_bound` returns -0 and `upper_bound` +0 for a zero bound whatever sign is stored (interval.mbt, the comment of `lower_bound`), and the library code that reads a stored bound does not depend on the sign of a zero. The grid dump of the round differs in 0 lines. Conditional: a consumer that reads the sign of a stored zero would see it (`canonical_interval_endpoint` is killed by an atan2 test, interval-T25), so a test that chains the result into such a consumer could separate them; none is known for this site. Site: a zero lower end of `sqrt`, +0 from the arm or the root of the stored zero.",
+   "look_again": "when a consumer is found that reads the stored zero sign of a root bound",
+   "proposed_by": "loop round 2a worker (session loop2a-interval)",
+   "proposed_on": "2026-12-01"
+  },
+  {
+   "mutant": "interval-N05",
+   "status": "pending approval",
+   "argument": "With a lower end of 0 the mutant evaluates `try_ln_ctx(0, down)` instead of taking the arm for `l <= 0`. The kernel returns Ok(-inf) for the logarithm of a zero (IEEE 754-2019 9.2.1: log(+-0) is -inf), and the arm stores `-inf` as the lower bound with the upper end of the arm's own `try_ln_ctx`; the two results are `[-inf, ln_up(h)]` in both cases. The grid dump has lower ends 0 and differs in 0 lines. Conditional on the kernel result for a zero argument.",
+   "look_again": "when `try_ln_ctx` of a zero stops returning -inf, or the arm changes",
+   "proposed_by": "loop round 2a worker (session loop2a-interval)",
+   "proposed_on": "2026-12-01"
+  },
+  {
+   "mutant": "interval-N08",
+   "status": "pending approval",
+   "argument": "The total `ln` returns Entire when `try_ln` is an `Err` (a resource limit of the kernel, issue 449). No input class of the route probe reaches the `Err` (loop-round-1 graph interval-ln.md, N9: 0 calls), and a test needs an argument whose logarithm exceeds a kernel limit; the cheap inputs of the grid do not.",
+   "look_again": "when an input that makes `try_ln_ctx` fail is known and cheap",
+   "proposed_by": "loop round 2a worker (session loop2a-interval)",
+   "proposed_on": "2026-12-01"
+  },
+  {
+   "mutant": "interval-T02",
+   "status": "pending approval",
+   "argument": "Not equivalent: the work-limit test `precision + adjusted exponent + 96 > 8,000,000` becomes `>=`. The two differ only for an argument whose working precision is exactly 8,000,000 bits, whose evaluation needs the reduction of an argument of about 8 million bits (pi at 8 million bits, minutes). Such a test belongs to a resource stage, not the unit tests.",
+   "look_again": "when a resource stage for sin of multi-million-bit arguments exists",
+   "proposed_by": "loop round 2a worker (session loop2a-interval)",
+   "proposed_on": "2026-12-01"
+  },
+  {
+   "mutant": "interval-T03",
+   "status": "pending approval",
+   "argument": "Not equivalent: the limit becomes 4,000,000. The two differ only for an argument whose working precision lies in (4,000,000, 8,000,000], which `try_sin` then computes (the reduction of an argument of millions of bits, minutes) against an error `Err` and Entire. Needs the same resource stage as interval-T02.",
+   "look_again": "when a resource stage for sin of multi-million-bit arguments exists",
+   "proposed_by": "loop round 2a worker (session loop2a-interval)",
+   "proposed_on": "2026-12-01"
+  },
+  {
+   "mutant": "interval-T19",
+   "status": "pending approval",
+   "argument": "`trig_initial_work` adds the magnitude bits of the argument to the working precision of the pi enclosure. Without them the enclosure has `precision + 96 + 48` bits and the quotient `2 x / pi` of an argument of exponent e has an error of about 2^(e - precision - 144). An interval narrow enough to need the index (width below pi) has precision above e, so the error is below 2^-144 and the index range, built to be conservative (never too small), changes only for an endpoint within that distance of a critical point. The grid dump differs in 0 lines. Conditional: an argument within 2^-144 of k pi/2 at a huge exponent would separate them; none is known.",
+   "look_again": "when a test with an endpoint within 2^-(precision) of a multiple of pi/2 at a huge exponent exists",
+   "proposed_by": "loop round 2a worker (session loop2a-interval)",
+   "proposed_on": "2026-12-01"
+  },
+  {
+   "mutant": "interval-T23",
+   "status": "pending approval",
+   "argument": "The mutant changes only the sign of a zero endpoint that is stored (`lo_` or `hi_`). Interval equality and `identical` compare by value, `lower_bound` returns -0 and `upper_bound` +0 for a zero bound whatever sign is stored (interval.mbt, the comment of `lower_bound`), and the library code that reads a stored bound does not depend on the sign of a zero. The grid dump of the round differs in 0 lines. Conditional: a consumer that reads the sign of a stored zero would see it (`canonical_interval_endpoint` is killed by an atan2 test, interval-T25), so a test that chains the result into such a consumer could separate them; none is known for this site. Site: the lower end of a sine-like result.",
+   "look_again": "when a consumer is found that reads the stored zero sign of a sine-like bound",
+   "proposed_by": "loop round 2a worker (session loop2a-interval)",
+   "proposed_on": "2026-12-01"
+  },
+  {
+   "mutant": "interval-T24",
+   "status": "pending approval",
+   "argument": "The mutant changes only the sign of a zero endpoint that is stored (`lo_` or `hi_`). Interval equality and `identical` compare by value, `lower_bound` returns -0 and `upper_bound` +0 for a zero bound whatever sign is stored (interval.mbt, the comment of `lower_bound`), and the library code that reads a stored bound does not depend on the sign of a zero. The grid dump of the round differs in 0 lines. Conditional: a consumer that reads the sign of a stored zero would see it (`canonical_interval_endpoint` is killed by an atan2 test, interval-T25), so a test that chains the result into such a consumer could separate them; none is known for this site. Site: the upper end of a sine-like result.",
+   "look_again": "when a consumer is found that reads the stored zero sign of a sine-like bound",
+   "proposed_by": "loop round 2a worker (session loop2a-interval)",
+   "proposed_on": "2026-12-01"
+  },
+  {
+   "mutant": "interval-H07",
+   "status": "pending approval",
+   "argument": "`store_interval` validates its bounds again although every public constructor (`from_bounds`, `checked_interval`) validates them with `interval_validation_error` before it and every operation stores bounds it computed in order. The check is a defence against a library defect and is not observable through the public interface. A `test \"panic ...\"` that calls `store_interval` with an inverted pair passes with and without the mutant in this toolchain (a panic test that does not panic passes: checked), so no test can kill it.",
+   "look_again": "when a panic test can fail, or a path from public input to `store_interval` with unvalidated bounds exists",
+   "proposed_by": "loop round 2a worker (session loop2a-interval)",
+   "proposed_on": "2026-12-01"
   }
  ]
 }

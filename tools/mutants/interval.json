@@ -588,7 +588,8 @@
    "obligation": "an inexact upper endpoint that is tiny (after rounding) raises underflow, IEEE 754-2019 7.5",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
-    "library/src/interval/context_rounding_wbtest.mbt::apply_ctx raises underflow for a tiny inexact endpoint"
+    "library/src/interval/context_rounding_wbtest.mbt::apply_ctx raises underflow for a tiny inexact endpoint",
+    "library/src/interval/context_rounding_wbtest.mbt::apply_ctx raises underflow for a tiny inexact upper endpoint"
    ],
    "validity": "an inexact tiny upper endpoint no longer reports underflow",
    "source": "bug #71, fix PR #91 reversed"
@@ -718,6 +719,1704 @@
    ],
    "validity": "The comparison of two hexadecimal literals is inverted, so a reversed pair is accepted and a valid pair is rejected.",
    "source": "bug #663, fix PR #665 reversed"
+  },
+  {
+   "id": "interval-M01",
+   "family": "interval: product sign ladder",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    if a_nonnegative && b_nonnegative {\n      return (\n        extended_mul(\n          a.lo_,\n          b.lo_,\n          precision,\n          BinaryRoundingMode::RoundTowardNegative,",
+   "replacement": "    if a_nonnegative && b_nonnegative {\n      return (\n        extended_mul(\n          a.lo_,\n          b.lo_,\n          precision,\n          BinaryRoundingMode::RoundTowardPositive,",
+   "obligation": "Both operands nonnegative: the lower bound is the product of the lower ends rounded down.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/exponent_range_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/pow_nat_894_wbtest.mbt"
+   ],
+   "validity": "The lower bound of [1,2]*[3,5] rounds up: an inward bound.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M02",
+   "family": "interval: product sign ladder",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    if a_nonpositive && b_nonpositive {\n      return (\n        extended_mul(\n          a.hi_,\n          b.hi_,",
+   "replacement": "    if a_nonpositive && b_nonpositive {\n      return (\n        extended_mul(\n          a.lo_,\n          b.lo_,",
+   "obligation": "Both operands nonpositive: the lower bound is the product of the upper ends.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/pow_nat_894_wbtest.mbt"
+   ],
+   "validity": "[-3,-1]*[-5,-2] takes the corner lo*lo as lower bound.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M03",
+   "family": "interval: product sign ladder",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    if a_nonnegative && b_nonpositive {\n      return (\n        extended_mul(\n          a.hi_,\n          b.lo_,",
+   "replacement": "    if a_nonnegative && b_nonpositive {\n      return (\n        extended_mul(\n          a.lo_,\n          b.lo_,",
+   "obligation": "a >= 0, b <= 0: the lower bound is a.hi * b.lo.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "[1,2]*[-5,-3] takes lo*lo as the lower bound.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M04",
+   "family": "interval: product sign ladder",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    if a_nonpositive && b_nonnegative {\n      return (\n        extended_mul(\n          a.lo_,\n          b.hi_,\n          precision,\n          BinaryRoundingMode::RoundTowardNegative,\n        ),\n        extended_mul(\n          a.hi_,\n          b.lo_,\n          precision,\n          BinaryRoundingMode::RoundTowardPositive,",
+   "replacement": "    if a_nonpositive && b_nonnegative {\n      return (\n        extended_mul(\n          a.lo_,\n          b.hi_,\n          precision,\n          BinaryRoundingMode::RoundTowardNegative,\n        ),\n        extended_mul(\n          a.hi_,\n          b.lo_,\n          precision,\n          BinaryRoundingMode::RoundTowardNegative,",
+   "obligation": "a <= 0, b >= 0: the upper bound a.hi * b.lo is rounded up.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/exponent_range_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "The upper bound of [-2,-1]*[3,5] rounds down: an inward bound.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M05",
+   "family": "interval: product straddling arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    if a_straddles && b_nonnegative && !b_zero {\n      return (\n        extended_mul(\n          a.lo_,\n          b.hi_,",
+   "replacement": "    if a_straddles && b_nonnegative && !b_zero {\n      return (\n        extended_mul(\n          a.lo_,\n          b.lo_,",
+   "obligation": "a straddles, b >= 0: the lower bound is a.lo * b.hi (the corner with the largest magnitude).",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "[-2,1]*[1,3]: the lower bound -2 instead of -6.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M06",
+   "family": "interval: product straddling arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    if a_straddles && b_nonpositive && !b_zero {\n      return (\n        extended_mul(\n          a.hi_,\n          b.lo_,\n          precision,\n          BinaryRoundingMode::RoundTowardNegative,\n        ),\n        extended_mul(\n          a.lo_,\n          b.lo_,",
+   "replacement": "    if a_straddles && b_nonpositive && !b_zero {\n      return (\n        extended_mul(\n          a.hi_,\n          b.lo_,\n          precision,\n          BinaryRoundingMode::RoundTowardNegative,\n        ),\n        extended_mul(\n          a.hi_,\n          b.lo_,",
+   "obligation": "a straddles, b <= 0: the upper bound is a.lo * b.lo.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "[-2,1]*[-3,-1]: the upper bound -1... instead of 6 (missing corner).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M07",
+   "family": "interval: product straddling arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    if b_straddles && a_nonnegative && !a_zero {\n      return (\n        extended_mul(\n          a.hi_,\n          b.lo_,",
+   "replacement": "    if b_straddles && a_nonnegative && !a_zero {\n      return (\n        extended_mul(\n          a.lo_,\n          b.lo_,",
+   "obligation": "b straddles, a >= 0: the lower bound is a.hi * b.lo.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "[1,3]*[-2,1]: lower bound -2 instead of -6.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M08",
+   "family": "interval: product straddling arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    if b_straddles && a_nonpositive && !a_zero {\n      return (\n        extended_mul(\n          a.lo_,\n          b.hi_,\n          precision,\n          BinaryRoundingMode::RoundTowardNegative,\n        ),\n        extended_mul(\n          a.lo_,\n          b.lo_,",
+   "replacement": "    if b_straddles && a_nonpositive && !a_zero {\n      return (\n        extended_mul(\n          a.lo_,\n          b.hi_,\n          precision,\n          BinaryRoundingMode::RoundTowardNegative,\n        ),\n        extended_mul(\n          a.lo_,\n          b.hi_,",
+   "obligation": "b straddles, a <= 0: the upper bound is a.lo * b.lo.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "[-3,-1]*[-2,1]: upper bound 3 instead of 6.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M09",
+   "family": "interval: product general corners",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    return (bin_min(lower_left, lower_right), bin_max(upper_left, upper_right))",
+   "replacement": "    return (bin_max(lower_left, lower_right), bin_max(upper_left, upper_right))",
+   "obligation": "Both straddle: the lower bound is the smaller of a.lo*b.hi and a.hi*b.lo.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "[-2,3]*[-4,5]: lower bound -12 replaced by the larger corner -10.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M10",
+   "family": "interval: product general corners",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    let upper_right = extended_mul(\n      a.hi_,\n      b.hi_,\n      precision,\n      BinaryRoundingMode::RoundTowardPositive,",
+   "replacement": "    let upper_right = extended_mul(\n      a.hi_,\n      b.hi_,\n      precision,\n      BinaryRoundingMode::RoundTowardNegative,",
+   "obligation": "Both straddle: the corner a.hi*b.hi is rounded up for the upper bound.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "An inexact corner product rounds down: an inward upper bound.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M11",
+   "family": "interval: product unbounded route",
+   "file": "library/src/interval/interval.mbt",
+   "site": "      Some(m) => Some(bin_min(m, d))",
+   "replacement": "      Some(m) => Some(bin_max(m, d))",
+   "obligation": "Route B: the lower bound is the minimum of the four corner lower products.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "[0,+inf)*[-1,2]: lower bound taken as the maximum corner.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M12",
+   "family": "interval: product unbounded route",
+   "file": "library/src/interval/interval.mbt",
+   "site": "      Some(m) => Some(bin_max(m, u))",
+   "replacement": "      Some(m) => Some(bin_min(m, u))",
+   "obligation": "Route B: the upper bound is the maximum of the four corner upper products.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "(-inf,1]*[2,3]: upper bound taken as the minimum corner.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M13",
+   "family": "interval: product unbounded route",
+   "file": "library/src/interval/interval.mbt",
+   "site": "      negative~,\n      mode=BinaryRoundingMode::RoundTowardNegative,\n    ),\n    @binary.Binary::make(",
+   "replacement": "      negative~,\n      mode=BinaryRoundingMode::RoundTowardPositive,\n    ),\n    @binary.Binary::make(",
+   "obligation": "extended_mul_both: the first product is rounded toward negative (the lower corner).",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/directed_bounds_wbtest.mbt"
+   ],
+   "validity": "A corner product with a long coefficient: the lower corner is rounded up (inward).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M14",
+   "family": "interval: product unbounded route",
+   "file": "library/src/interval/interval.mbt",
+   "site": "      negative~,\n      mode=BinaryRoundingMode::RoundTowardPositive,\n    ),\n  )",
+   "replacement": "      negative~,\n      mode=BinaryRoundingMode::RoundTowardNegative,\n    ),\n  )",
+   "obligation": "extended_mul_both: the second product is rounded toward positive (the upper corner).",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/directed_bounds_wbtest.mbt"
+   ],
+   "validity": "The upper corner is rounded down (inward).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M15",
+   "family": "interval: product unbounded route",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  let negative = a.is_sign_minus() != b.is_sign_minus()\n  (\n    @binary.Binary::make(",
+   "replacement": "  let negative = a.is_sign_minus() == b.is_sign_minus()\n  (\n    @binary.Binary::make(",
+   "obligation": "The sign of a corner product is the exclusive or of the signs.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/directed_bounds_wbtest.mbt"
+   ],
+   "validity": "(-inf,1]*[2,3] with finite corners: wrong sign of the finite corner products.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M16",
+   "family": "interval: product zero and infinity arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  if a.is_zero() || b.is_zero() {\n    return @binary.Binary::zero(precision~)\n  }\n  if a.classify() == FpClass::Infinity || b.classify() == FpClass::Infinity {\n    let negative = a.signum() != b.signum()",
+   "replacement": "  if a.is_zero() && b.is_zero() {\n    return @binary.Binary::zero(precision~)\n  }\n  if a.classify() == FpClass::Infinity || b.classify() == FpClass::Infinity {\n    let negative = a.signum() != b.signum()",
+   "obligation": "An endpoint product 0 times infinity is 0 (IEEE 1788-2015 9.2 convention for interval products).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "[0,1]*[0,+inf): the corner 0*inf becomes infinite.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M17",
+   "family": "interval: product zero and infinity arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    let negative = a.signum() != b.signum()\n    return @binary.Binary::inf(negative~, precision~)\n  }\n  directed_mul(",
+   "replacement": "    let negative = a.signum() == b.signum()\n    return @binary.Binary::inf(negative~, precision~)\n  }\n  directed_mul(",
+   "obligation": "An infinite endpoint product has the sign of the product of the signs.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "[1,2]*[1,+inf): the infinite corner gets the wrong sign.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M18",
+   "family": "interval: product precision",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  let precision = Int32::max(a.precision_, b.precision_)\n  if a.is_empty() || b.is_empty() {\n    return empty_interval(precision)\n  }\n  let (lo, hi) = multiplication_bounds(a, b, precision)",
+   "replacement": "  let precision = Int32::min(a.precision_, b.precision_)\n  if a.is_empty() || b.is_empty() {\n    return empty_interval(precision)\n  }\n  let (lo, hi) = multiplication_bounds(a, b, precision)",
+   "obligation": "The result precision of a binary interval operation is the larger of the operand precisions.",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/interval/perf_bundle_wbtest.mbt"
+   ],
+   "validity": "Operands of 24 and 53 bits: the product is computed and stored at 24 bits.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project decision (12.6.2 leaves the output type open; the library takes the larger precision: doc/manual/floating/design/interval.md)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M19",
+   "family": "interval: product empty",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  if a.is_empty() || b.is_empty() {\n    return empty_interval(precision)\n  }\n  let (lo, hi) = multiplication_bounds(a, b, precision)",
+   "replacement": "  if a.is_empty() && b.is_empty() {\n    return empty_interval(precision)\n  }\n  let (lo, hi) = multiplication_bounds(a, b, precision)",
+   "obligation": "The product with an empty operand is empty (IEEE 1788-2015 12.10.2).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "Empty * [1,2] reaches the ladder with the bounds of the empty interval.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-M20",
+   "family": "interval: product route choice",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  if a.is_common_interval() && b.is_common_interval() {\n    let a_nonnegative",
+   "replacement": "  if a.is_common_interval() || b.is_common_interval() {\n    let a_nonnegative",
+   "obligation": "An operand with an infinite bound takes route B (all corners, extended arms).",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "[-inf,1]*[2,3] takes the sign ladder with an infinite end.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the defined pairs), 12.10.2 (mul is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-V01",
+   "family": "interval: quotient arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  if b.lo_.is_zero() && b.hi_.is_zero() {\n    return empty_interval(precision)\n  }\n  if a.lo_.is_zero() && a.hi_.is_zero() {",
+   "replacement": "  if b.lo_.is_zero() && b.hi_.is_zero() {\n    return whole_real(precision)\n  }\n  if a.lo_.is_zero() && a.hi_.is_zero() {",
+   "obligation": "D1: division by [0,0] is empty (IEEE 1788-2015 Table 9.1, point domain excludes 0).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/interval/domain_edges_wbtest.mbt",
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "[1,2]/[0,0] is Entire instead of empty.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V02",
+   "family": "interval: quotient arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  if a.is_empty() || b.is_empty() {\n    return empty_interval(precision)\n  }\n  if b.lo_.is_zero() && b.hi_.is_zero() {",
+   "replacement": "  if a.is_empty() && b.is_empty() {\n    return empty_interval(precision)\n  }\n  if b.lo_.is_zero() && b.hi_.is_zero() {",
+   "obligation": "D0: the quotient with an empty operand is empty.",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "Empty / [1,2] reaches the later arms.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V03",
+   "family": "interval: quotient arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  if a.lo_.is_zero() && a.hi_.is_zero() {\n    return zero_radius_interval(@binary.Binary::zero(precision~), precision)",
+   "replacement": "  if a.lo_.is_zero() {\n    return zero_radius_interval(@binary.Binary::zero(precision~), precision)",
+   "obligation": "D2: only [0,0] / b (b without 0 or with 0 inside, not [0,0]) is [0,0].",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "[0,5]/[1,2] returns [0,0].",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V04",
+   "family": "interval: quotient arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  if b.lo_.signum() == Sign::Negative && b.hi_.signum() == Sign::Positive {\n    return whole_real(precision)",
+   "replacement": "  if b.lo_.signum() != Sign::Positive && b.hi_.signum() != Sign::Negative {\n    return whole_real(precision)",
+   "obligation": "D4: a denominator [0, d] with d > 0 is not strictly straddling; only bl < 0 < bh gives Entire.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/domain_edges_wbtest.mbt",
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt",
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "[1,2]/[0,4] is Entire instead of [1/4, +inf).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V05",
+   "family": "interval: quotient arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  if a.lo_.signum() == Sign::Negative && a.hi_.signum() == Sign::Positive {\n    return whole_real(precision)",
+   "replacement": "  if a.lo_.signum() == Sign::Negative || a.hi_.signum() == Sign::Positive {\n    return whole_real(precision)",
+   "obligation": "D5: a straddling numerator over a one-sided-zero denominator is Entire; a one-signed numerator is not.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/domain_edges_wbtest.mbt",
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt",
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "[1,2]/[0,4] (and [-2,-1]/[0,4]) become Entire.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V06",
+   "family": "interval: quotient arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    let finite = if is_pos_inf(b.hi_) {",
+   "replacement": "    let finite = if is_neg_inf(b.hi_) {",
+   "obligation": "D6a: b = [0, +inf) has the finite part [0,0].",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "[1,2]/[0,+inf) takes QNZ on an infinite point denominator.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V07",
+   "family": "interval: quotient arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    if a.hi_.signum() == Sign::Positive {\n      return store_interval(finite.lo_, pos_inf(precision), precision)\n    }\n    return store_interval(neg_inf(precision), finite.hi_, precision)\n  }\n  if b.hi_.is_zero() {",
+   "replacement": "    if a.hi_.signum() == Sign::Positive {\n      return store_interval(finite.hi_, pos_inf(precision), precision)\n    }\n    return store_interval(neg_inf(precision), finite.hi_, precision)\n  }\n  if b.hi_.is_zero() {",
+   "obligation": "D6b: a.hi > 0 over [0,d]: the lower bound is the finite lower end of the quotient, the upper bound +inf.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "[1,2]/[0,4]: lower bound 1/2 instead of 1/4 (inward, too narrow).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V08",
+   "family": "interval: quotient arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    return store_interval(neg_inf(precision), finite.hi_, precision)\n  }\n  if b.hi_.is_zero() {",
+   "replacement": "    return store_interval(neg_inf(precision), finite.lo_, precision)\n  }\n  if b.hi_.is_zero() {",
+   "obligation": "D6b: a.hi <= 0 over [0,d]: the upper bound is the finite upper end of the quotient.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "[-2,-1]/[0,4]: upper bound -1/4 replaced by -1/2... (narrow).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V09",
+   "family": "interval: quotient arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    let finite = if is_neg_inf(b.lo_) {",
+   "replacement": "    let finite = if is_pos_inf(b.lo_) {",
+   "obligation": "D7a: b = (-inf, 0] has the finite part [0,0].",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "[1,2]/(-inf,0] takes QNZ on an infinite point denominator.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V10",
+   "family": "interval: quotient arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    if a.hi_.signum() == Sign::Positive {\n      return store_interval(neg_inf(precision), finite.hi_, precision)\n    }",
+   "replacement": "    if a.hi_.signum() == Sign::Positive {\n      return store_interval(finite.lo_, pos_inf(precision), precision)\n    }",
+   "obligation": "D7b: a.hi > 0 over [-d,0]: the result is (-inf, finite.hi].",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/domain_edges_wbtest.mbt",
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt",
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "[1,2]/[-4,0]: the result [lo, +inf) instead of (-inf, hi].",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V11",
+   "family": "interval: quotient arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    return store_interval(finite.lo_, pos_inf(precision), precision)\n  }\n  whole_real(precision)",
+   "replacement": "    return store_interval(finite.hi_, pos_inf(precision), precision)\n  }\n  whole_real(precision)",
+   "obligation": "D7b: a.hi <= 0 over [-d,0]: the lower bound is the finite lower end.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "[-2,-1]/[-4,0]: lower bound 1/4 replaced by 1/2.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V12",
+   "family": "interval: quotient arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "      let one_sided = Interval::from_bounds(b.hi_, b.hi_, precision~)",
+   "replacement": "      let one_sided = Interval::from_bounds(b.lo_, b.hi_, precision~)",
+   "obligation": "D6: the finite part uses the point denominator [bh, bh].",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "[1,2]/[0,4]: QNZ sees the denominator [0,4], with a zero lower end.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V13",
+   "family": "interval: quotient arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    return store_interval(finite.lo_, pos_inf(precision), precision)\n  }\n  whole_real(precision)\n}",
+   "replacement": "    return store_interval(finite.lo_, pos_inf(precision), precision)\n  }\n  empty_interval(precision)\n}",
+   "obligation": "D8: the fallthrough (unreachable: after D1 and D4 a denominator with 0 inside has bl = 0 or bh = 0).",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "No input reaches the fallthrough.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-V14",
+   "family": "interval: quotient precision",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  let precision = Int32::max(a.precision_, b.precision_)\n  if a.is_empty() || b.is_empty() {\n    return empty_interval(precision)\n  }\n  if b.lo_.is_zero() && b.hi_.is_zero() {",
+   "replacement": "  let precision = Int32::min(a.precision_, b.precision_)\n  if a.is_empty() || b.is_empty() {\n    return empty_interval(precision)\n  }\n  if b.lo_.is_zero() && b.hi_.is_zero() {",
+   "obligation": "The result precision of a binary interval operation is the larger of the operand precisions.",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "Operands of 24 and 53 bits: the quotient is computed and stored at 24 bits.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project decision (12.6.2 leaves the output type open; the library takes the larger precision: doc/manual/floating/design/interval.md)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V15",
+   "family": "interval: quotient arms",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  if b.lo_.is_zero() {\n    let zero = @binary.Binary::zero(precision~)",
+   "replacement": "  if b.lo_.is_zero() && !is_pos_inf(b.hi_) {\n    let zero = @binary.Binary::zero(precision~)",
+   "obligation": "D6: the denominator [0, +inf) is a one-sided-zero denominator with the finite part [0,0].",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "[1,2]/[0,+inf) falls through to Entire instead of [0,+inf).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V20",
+   "family": "interval: quotient corner choice (QNZ)",
+   "file": "library/src/interval/interval.mbt",
+   "site": "          denominator.hi_\n        } else {\n          denominator.lo_\n        },",
+   "replacement": "          denominator.lo_\n        } else {\n          denominator.lo_\n        },",
+   "obligation": "b > 0, a >= 0: the lower bound is a.lo / b.hi.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/mul_rev_wbtest.mbt"
+   ],
+   "validity": "[1,2]/[3,5]: lower bound 1/3 instead of 1/5.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V21",
+   "family": "interval: quotient corner choice (QNZ)",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    } else {\n      extended_division_bound(numerator.lo_, denominator.lo_, precision, false)\n    }",
+   "replacement": "    } else {\n      extended_division_bound(numerator.lo_, denominator.hi_, precision, false)\n    }",
+   "obligation": "b > 0, a straddling: the lower bound is a.lo / b.lo.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "[-2,1]/[3,5]: lower bound -2/5 instead of -2/3.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V22",
+   "family": "interval: quotient corner choice (QNZ)",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  } else if numerator_nonnegative {\n    extended_division_bound(numerator.hi_, denominator.hi_, precision, false)",
+   "replacement": "  } else if numerator_nonnegative {\n    extended_division_bound(numerator.lo_, denominator.hi_, precision, false)",
+   "obligation": "b < 0, a >= 0: the lower bound is a.hi / b.hi.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "[1,2]/[-5,-3]: lower bound -1/3 instead of -2/3.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V23",
+   "family": "interval: quotient corner choice (QNZ)",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    extended_division_bound(numerator.hi_, denominator.lo_, precision, false)\n  } else {",
+   "replacement": "    extended_division_bound(numerator.hi_, denominator.hi_, precision, false)\n  } else {",
+   "obligation": "b < 0, a <= 0: the lower bound is a.hi / b.lo.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "[-2,-1]/[-5,-3]: lower bound 1/5 instead of 1/3... wrong corner.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V24",
+   "family": "interval: quotient corner choice (QNZ)",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  } else {\n    extended_division_bound(numerator.hi_, denominator.hi_, precision, false)\n  }\n  let upper",
+   "replacement": "  } else {\n    extended_division_bound(numerator.lo_, denominator.hi_, precision, false)\n  }\n  let upper",
+   "obligation": "b < 0, a straddling: the lower bound is a.hi / b.hi.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "[-2,1]/[-5,-3]: lower bound 1/5... wrong corner.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V25",
+   "family": "interval: quotient corner choice (QNZ)",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    if numerator_nonnegative {\n      extended_division_bound(numerator.hi_, denominator.lo_, precision, true)\n    } else if numerator_nonpositive {",
+   "replacement": "    if numerator_nonnegative {\n      extended_division_bound(numerator.hi_, denominator.hi_, precision, true)\n    } else if numerator_nonpositive {",
+   "obligation": "b > 0, a >= 0: the upper bound is a.hi / b.lo.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/mul_rev_wbtest.mbt",
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "[1,2]/[3,5]: upper bound 2/5 instead of 2/3.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V26",
+   "family": "interval: quotient corner choice (QNZ)",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    } else if numerator_nonpositive {\n      extended_division_bound(numerator.hi_, denominator.hi_, precision, true)",
+   "replacement": "    } else if numerator_nonpositive {\n      extended_division_bound(numerator.lo_, denominator.hi_, precision, true)",
+   "obligation": "b > 0, a <= 0: the upper bound is a.hi / b.hi.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "[-2,-1]/[3,5]: upper bound -1/5 replaced by -2/5.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V27",
+   "family": "interval: quotient corner choice (QNZ)",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    } else {\n      extended_division_bound(numerator.hi_, denominator.lo_, precision, true)\n    }\n  } else if numerator_nonnegative {",
+   "replacement": "    } else {\n      extended_division_bound(numerator.hi_, denominator.hi_, precision, true)\n    }\n  } else if numerator_nonnegative {",
+   "obligation": "b > 0, a straddling: the upper bound is a.hi / b.lo.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "[-2,1]/[3,5]: upper bound 1/5 instead of 1/3.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V28",
+   "family": "interval: quotient corner choice (QNZ)",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  } else if numerator_nonnegative {\n    extended_division_bound(numerator.lo_, denominator.lo_, precision, true)",
+   "replacement": "  } else if numerator_nonnegative {\n    extended_division_bound(numerator.lo_, denominator.hi_, precision, true)",
+   "obligation": "b < 0, a >= 0: the upper bound is a.lo / b.lo.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/mul_rev_wbtest.mbt"
+   ],
+   "validity": "[1,2]/[-5,-3]: upper bound -1/3 replaced by -1/5.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V29",
+   "family": "interval: quotient corner choice (QNZ)",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  } else if numerator_nonpositive {\n    extended_division_bound(numerator.lo_, denominator.hi_, precision, true)",
+   "replacement": "  } else if numerator_nonpositive {\n    extended_division_bound(numerator.hi_, denominator.hi_, precision, true)",
+   "obligation": "b < 0, a <= 0: the upper bound is a.lo / b.hi.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "[-2,-1]/[-5,-3]: upper bound 2/3 replaced by 1/3.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V30",
+   "family": "interval: quotient corner choice (QNZ)",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  } else {\n    extended_division_bound(numerator.lo_, denominator.hi_, precision, true)\n  }\n  store_interval(lower, upper, precision)",
+   "replacement": "  } else {\n    extended_division_bound(numerator.hi_, denominator.hi_, precision, true)\n  }\n  store_interval(lower, upper, precision)",
+   "obligation": "b < 0, a straddling: the upper bound is a.lo / b.hi.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "[-2,1]/[-5,-3]: upper bound 2/5... wrong corner.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V31",
+   "family": "interval: quotient corner choice (QNZ)",
+   "file": "library/src/interval/interval.mbt",
+   "site": "      extended_division_bound(numerator.lo_, denominator.lo_, precision, false)\n    }",
+   "replacement": "      extended_division_bound(numerator.lo_, denominator.lo_, precision, true)\n    }",
+   "obligation": "b > 0, a straddling: the lower bound is rounded down.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "[-2,1]/[3,5] with an inexact quotient: lower bound rounded up (inward).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V32",
+   "family": "interval: quotient corner choice (QNZ)",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    extended_division_bound(numerator.lo_, denominator.hi_, precision, true)\n  }\n  store_interval(lower, upper, precision)",
+   "replacement": "    extended_division_bound(numerator.lo_, denominator.hi_, precision, false)\n  }\n  store_interval(lower, upper, precision)",
+   "obligation": "b < 0, a straddling: the upper bound is rounded up.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "[-2,1]/[-5,-3] with an inexact quotient: upper bound rounded down (inward).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V33",
+   "family": "interval: quotient endpoint bound and direction",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  let rounding = if upper {\n    @binary.BinaryRoundingMode::RoundTowardPositive\n  } else {\n    @binary.BinaryRoundingMode::RoundTowardNegative\n  }\n  numerator.div_ctx(",
+   "replacement": "  let rounding = if upper {\n    @binary.BinaryRoundingMode::RoundTowardNegative\n  } else {\n    @binary.BinaryRoundingMode::RoundTowardPositive\n  }\n  numerator.div_ctx(",
+   "obligation": "directed_division rounds toward positive for an upper bound and toward negative for a lower bound.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/mul_rev_wbtest.mbt",
+    "library/src/interval/route_guards_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "Every inexact quotient bound is rounded inward.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V34",
+   "family": "interval: quotient endpoint bound and direction",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    let negative = numerator.signum() != denominator.signum()\n    return @binary.Binary::inf(negative~, precision~)",
+   "replacement": "    let negative = numerator.signum() == denominator.signum()\n    return @binary.Binary::inf(negative~, precision~)",
+   "obligation": "An infinite numerator end over a finite nonzero denominator end has the sign of the quotient.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "[1,+inf)/[2,3]: the upper bound is -inf.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the quotients over the pairs with y != 0; x/[0,0] is empty), 12.10.2 (div is a basic operation: tightest; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-V35",
+   "family": "interval: quotient endpoint bound and direction",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  if numerator.is_zero() || denominator.classify() == FpClass::Infinity {\n    return @binary.Binary::zero(precision~)\n  }",
+   "replacement": "  if numerator.is_zero() {\n    return @binary.Binary::zero(precision~)\n  }",
+   "obligation": "A finite numerator end over an infinite denominator end is 0.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "[1,2]/[3,+inf): the quotient bound for the infinite end goes to div_ctx instead of 0.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (stored zero sign; 1788 12.12.8 fixes the sign of the numeric functions inf and sup)",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-S01",
+   "family": "interval: square root",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  if self.hi_.signum() == Sign::Negative {\n    return empty_interval(self.precision_)\n  }\n  let lower",
+   "replacement": "  if self.hi_.signum() != Sign::Positive {\n    return empty_interval(self.precision_)\n  }\n  let lower",
+   "obligation": "Q1: the square root of [l, 0] is [0, 0]; only an interval below 0 is empty.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/domain_edges_wbtest.mbt"
+   ],
+   "validity": "sqrt([-1, 0]) is empty instead of [0, 0].",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of sqrt over its domain [0, inf)), 12.10.2 (basic operation: tightest)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-S02",
+   "family": "interval: square root",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  let lower = if self.lo_.signum() == Sign::Negative || self.lo_.is_zero() {\n    @binary.Binary::zero(precision=self.precision_)",
+   "replacement": "  let lower = if self.lo_.is_zero() {\n    @binary.Binary::zero(precision=self.precision_)",
+   "obligation": "Q2: the part of the interval below zero is clipped; the lower bound is 0.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/domain_edges_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/interval_decorated_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "sqrt([-4, 9]) takes the square root of a negative lower end.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of sqrt over its domain [0, inf)), 12.10.2 (basic operation: tightest)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-S03",
+   "family": "interval: square root",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  let lower = if self.lo_.signum() == Sign::Negative || self.lo_.is_zero() {\n    @binary.Binary::zero(precision=self.precision_)",
+   "replacement": "  let lower = if self.lo_.signum() == Sign::Negative {\n    @binary.Binary::zero(precision=self.precision_)",
+   "obligation": "Q2: a zero lower end gives the lower bound 0.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "sqrt([0, 4]): the zero arm is left; the root of 0 must still give a canonical +0.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (stored zero sign; 1788 12.12.8 fixes the sign of the numeric functions inf and sup)",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-S04",
+   "family": "interval: square root",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    directed_sqrt(self.lo_, self.precision_, false)",
+   "replacement": "    directed_sqrt(self.lo_, self.precision_, true)",
+   "obligation": "Q2: the lower bound is rounded down.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "sqrt([2,3]): lower bound rounded up (inward).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of sqrt over its domain [0, inf)), 12.10.2 (basic operation: tightest)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-S05",
+   "family": "interval: square root",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    directed_sqrt(self.hi_, self.precision_, true)",
+   "replacement": "    directed_sqrt(self.hi_, self.precision_, false)",
+   "obligation": "Q3: the upper bound is rounded up.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/algebraic_reverse_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "sqrt([2,3]): upper bound rounded down (inward).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of sqrt over its domain [0, inf)), 12.10.2 (basic operation: tightest)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-S06",
+   "family": "interval: square root",
+   "file": "library/src/interval/interval.mbt",
+   "site": "    directed_sqrt(self.hi_, self.precision_, true)",
+   "replacement": "    directed_sqrt(self.lo_, self.precision_, true)",
+   "obligation": "Q3: the upper bound is the root of the upper end.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/domain_edges_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/interval_decorated_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "sqrt([2,3]) is [sqrt 2, sqrt 2].",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of sqrt over its domain [0, inf)), 12.10.2 (basic operation: tightest)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-S07",
+   "family": "interval: square root",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  let upper = if is_pos_inf(self.hi_) {\n    pos_inf(self.precision_)\n  } else {\n    directed_sqrt(",
+   "replacement": "  let upper = if is_pos_inf(self.hi_) {\n    @binary.Binary::zero(precision=self.precision_)\n  } else {\n    directed_sqrt(",
+   "obligation": "Q3: an infinite upper end gives +inf.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "sqrt([1, +inf)) is [1, 0].",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of sqrt over its domain [0, inf)), 12.10.2 (basic operation: tightest)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-S08",
+   "family": "interval: square root",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  let rounding = if upper {\n    @binary.BinaryRoundingMode::RoundTowardPositive\n  } else {\n    @binary.BinaryRoundingMode::RoundTowardNegative\n  }\n  x.sqrt_ctx(",
+   "replacement": "  let rounding = if upper {\n    @binary.BinaryRoundingMode::RoundTowardNegative\n  } else {\n    @binary.BinaryRoundingMode::RoundTowardPositive\n  }\n  x.sqrt_ctx(",
+   "obligation": "directed_sqrt rounds toward positive for an upper bound.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/algebraic_reverse_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "Every inexact square root bound is rounded inward.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of sqrt over its domain [0, inf)), 12.10.2 (basic operation: tightest)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-N01",
+   "family": "interval: logarithm",
+   "file": "library/src/interval/elementary.mbt",
+   "site": "  if self.hi_.compare(zero) <= 0 {\n    return Ok(empty_interval(self.precision_))",
+   "replacement": "  if self.hi_.compare(zero) < 0 {\n    return Ok(empty_interval(self.precision_))",
+   "obligation": "N1: ln of an interval with upper end <= 0 is empty (domain (0, inf)).",
+   "obligation_kind": "standard conformance",
+   "expected_tests": [
+    "library/src/interval/domain_edges_wbtest.mbt",
+    "library/src/interval/elementary_point_pair_wbtest.mbt"
+   ],
+   "validity": "ln([-1, 0]) and ln([0,0]) are not empty.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of log over (0, inf)), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-N02",
+   "family": "interval: logarithm",
+   "file": "library/src/interval/elementary.mbt",
+   "site": "  if self.lo_.compare(self.hi_) == 0 {\n    return self.lo_\n      .try_ln_directed_pair",
+   "replacement": "  if self.lo_.compare(self.hi_) <= 0 {\n    return self.lo_\n      .try_ln_directed_pair",
+   "obligation": "N2: only a point interval takes the directed pair of one value.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/domain_edges_wbtest.mbt",
+    "library/src/interval/elementary_point_pair_wbtest.mbt",
+    "library/src/interval/interval_decorated_wbtest.mbt"
+   ],
+   "validity": "ln([1,2]) is the enclosure of ln 1.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of log over (0, inf)), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-N03",
+   "family": "interval: logarithm",
+   "file": "library/src/interval/elementary.mbt",
+   "site": "    rounding=@binary.BinaryRoundingMode::RoundTowardPositive,\n  )\n  let upper = self.hi_.try_ln_ctx(upward)",
+   "replacement": "    rounding=@binary.BinaryRoundingMode::RoundTowardNegative,\n  )\n  let upper = self.hi_.try_ln_ctx(upward)",
+   "obligation": "N3a: the upper bound of ln is rounded up.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/elementary_point_pair_wbtest.mbt"
+   ],
+   "validity": "ln([2,3]): upper bound rounded down (inward).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of log over (0, inf)), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-N04",
+   "family": "interval: logarithm",
+   "file": "library/src/interval/elementary.mbt",
+   "site": "    rounding=@binary.BinaryRoundingMode::RoundTowardNegative,\n  )\n  self.lo_\n  .try_ln_ctx(downward)",
+   "replacement": "    rounding=@binary.BinaryRoundingMode::RoundTowardPositive,\n  )\n  self.lo_\n  .try_ln_ctx(downward)",
+   "obligation": "N4: the lower bound of ln is rounded down.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/elementary_point_pair_wbtest.mbt"
+   ],
+   "validity": "ln([2,3]): lower bound rounded up (inward).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of log over (0, inf)), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-N05",
+   "family": "interval: logarithm",
+   "file": "library/src/interval/elementary.mbt",
+   "site": "  if self.lo_.compare(zero) <= 0 {\n    return upper.map(",
+   "replacement": "  if self.lo_.compare(zero) < 0 {\n    return upper.map(",
+   "obligation": "N3: a lower end of 0 gives the lower bound -inf.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "ln([0, 2]): the logarithm of 0 is evaluated instead of -inf.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of log over (0, inf)), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-N06",
+   "family": "interval: logarithm",
+   "file": "library/src/interval/elementary.mbt",
+   "site": "      store_interval(neg_inf(self.precision_), result.0, self.precision_)",
+   "replacement": "      store_interval(zero, result.0, self.precision_)",
+   "obligation": "N3: the lower bound of ln([l, h]) with l <= 0 < h is -inf.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/domain_edges_wbtest.mbt"
+   ],
+   "validity": "ln([-1, 2]) is [0, ln 2].",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of log over (0, inf)), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-N07",
+   "family": "interval: logarithm",
+   "file": "library/src/interval/elementary.mbt",
+   "site": "      store_interval(lower.0, upper_result.0, self.precision_)",
+   "replacement": "      store_interval(lower.0, lower.0, self.precision_)",
+   "obligation": "N4: the upper bound is the logarithm of the upper end.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/elementary_point_pair_wbtest.mbt"
+   ],
+   "validity": "ln([2,3]) is the point [ln 2, ln 2] rounded down.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of log over (0, inf)), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-N08",
+   "family": "interval: logarithm",
+   "file": "library/src/interval/elementary.mbt",
+   "site": "  match self.try_ln() {\n    Ok(result) => result\n    Err(_) => whole_real(self.precision_)",
+   "replacement": "  match self.try_ln() {\n    Ok(result) => result\n    Err(_) => empty_interval(self.precision_)",
+   "obligation": "The total ln is Entire when the kernel cannot certify a bound (issue 449).",
+   "obligation_kind": "error reporting",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "A resource failure gives empty.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of log over (0, inf)), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-T01",
+   "family": "interval: sine route",
+   "file": "library/src/interval/elementary.mbt",
+   "site": "  if !self.is_common_interval() {\n    return Ok(unit_interval(self.precision_))\n  }\n  let initial_work = Int32::max(\n    trig_initial_work(self.lo_, self.precision_),\n    trig_initial_work(self.hi_, self.precision_),\n  )\n  guard !trig_work_limit_exceeded(self) else {\n    return Err(\n      interval_range_resource_failure(\"sin\"",
+   "replacement": "  if !self.is_common_interval() {\n    return Ok(self)\n  }\n  let initial_work = Int32::max(\n    trig_initial_work(self.lo_, self.precision_),\n    trig_initial_work(self.hi_, self.precision_),\n  )\n  guard !trig_work_limit_exceeded(self) else {\n    return Err(\n      interval_range_resource_failure(\"sin\"",
+   "obligation": "T1: sin of an unbounded interval is [-1, 1].",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_decorated_wbtest.mbt",
+    "library/src/interval/power_trigonometric_wbtest.mbt"
+   ],
+   "validity": "sin([1, +inf)) is [1, +inf).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T02",
+   "family": "interval: sine route",
+   "file": "library/src/interval/power_trigonometric.mbt",
+   "site": "  Int64::max(0L, adjusted) + value.precision_.to_int64() + 96L > trig_work_limit",
+   "replacement": "  Int64::max(0L, adjusted) + value.precision_.to_int64() + 96L >= trig_work_limit",
+   "obligation": "T2: the work limit is exceeded when the working precision is above 8,000,000 bits.",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "An argument whose working precision is exactly 8,000,000 reports a resource failure.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (the documented work limit of the argument reduction)",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-T03",
+   "family": "interval: sine route",
+   "file": "library/src/interval/power_trigonometric.mbt",
+   "site": "let trig_work_limit : Int64 = 8_000_000L",
+   "replacement": "let trig_work_limit : Int64 = 4_000_000L",
+   "obligation": "T2: the work limit is 8,000,000 bits of working precision.",
+   "obligation_kind": "resource and termination",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "An argument with a working precision between 4 and 8 million bits reports a resource failure.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (the documented work limit of the argument reduction)",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-T04",
+   "family": "interval: sine route",
+   "file": "library/src/interval/elementary.mbt",
+   "site": "  if self.lo_.is_zero() || self.lo_.compare(self.hi_) != 0 {\n    return None",
+   "replacement": "  if self.lo_.is_zero() || self.lo_.compare(self.hi_) == 0 {\n    return None",
+   "obligation": "T3: only a nonzero point takes the point route.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/perf_bundle_wbtest.mbt",
+    "library/src/interval/power_trigonometric_wbtest.mbt",
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "sin([1, 2]) takes the point route and returns the enclosure of sin 1.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T05",
+   "family": "interval: sine route",
+   "file": "library/src/interval/elementary.mbt",
+   "site": "    evaluate(self.lo_, downward).bind(fn(lower) {\n      evaluate(self.lo_, upward).map(fn(upper) {",
+   "replacement": "    evaluate(self.lo_, upward).bind(fn(lower) {\n      evaluate(self.lo_, downward).map(fn(upper) {",
+   "obligation": "T3: the point route rounds the lower bound down and the upper bound up.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/huge_argument_trig_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/power_trigonometric_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "sin([1,1]): the bounds come from the wrong directions.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T06",
+   "family": "interval: sine hull",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "    (signed_coeff_mod4(lo_index) + shift) % 4 == 0",
+   "replacement": "    (signed_coeff_mod4(lo_index) + shift) % 4 == 2",
+   "obligation": "A zero crossing at an integer index: sine increases through residue 0.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/interval_decorated_wbtest.mbt",
+    "library/src/interval/power_trigonometric_wbtest.mbt"
+   ],
+   "validity": "sin([-0.5, 0.5]) is treated as decreasing.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T07",
+   "family": "interval: sine hull",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "    arc == 0 || arc == 3",
+   "replacement": "    arc == 1 || arc == 2",
+   "obligation": "Strictly inside an arc: sine increases on arcs of residue 0 and 3.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "sin([0.5, 1]) is treated as decreasing.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T08",
+   "family": "interval: sine hull",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "  let lower_source = if both_zero || increasing { self.lo_ } else { self.hi_ }",
+   "replacement": "  let lower_source = if both_zero || !increasing { self.lo_ } else { self.hi_ }",
+   "obligation": "With no extremum inside, the lower bound is evaluated at the lower end of the arc direction.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/power_trigonometric_wbtest.mbt",
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "sin([0.5, 1]): lower bound from the upper end.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T09",
+   "family": "interval: sine hull",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "  let upper_source = if both_zero || !increasing { self.lo_ } else { self.hi_ }",
+   "replacement": "  let upper_source = if both_zero || increasing { self.lo_ } else { self.hi_ }",
+   "obligation": "With no extremum inside, the upper bound is evaluated at the upper end of the arc direction.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/power_trigonometric_wbtest.mbt",
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "sin([0.5, 1]): upper bound from the lower end.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T10",
+   "family": "interval: sine hull",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "          Ok(b) => bin_min(a.0, b.0)",
+   "replacement": "          Ok(b) => bin_max(a.0, b.0)",
+   "obligation": "A maximum inside: the lower bound is the smaller of the two endpoint values.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/power_trigonometric_wbtest.mbt"
+   ],
+   "validity": "sin([1, 2]) lower bound is the larger endpoint value.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T11",
+   "family": "interval: sine hull",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "          Ok(b) => bin_max(a.0, b.0)",
+   "replacement": "          Ok(b) => bin_min(a.0, b.0)",
+   "obligation": "A minimum inside: the upper bound is the larger of the two endpoint values.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt"
+   ],
+   "validity": "sin([4, 5]) upper bound is the smaller endpoint value.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T12",
+   "family": "interval: sine hull",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "    @binary.Binary::from_int(-1, precision~)\n  } else if has_max {",
+   "replacement": "    @binary.Binary::from_int(-2, precision~)\n  } else if has_max {",
+   "obligation": "A minimum inside: the lower bound is exactly -1.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/perf_bundle_wbtest.mbt"
+   ],
+   "validity": "sin([4, 5]) has the lower bound -2.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T13",
+   "family": "interval: sine hull",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "    @binary.Binary::one(precision~)\n  } else if has_min {",
+   "replacement": "    @binary.Binary::zero(precision~)\n  } else if has_min {",
+   "obligation": "A maximum inside: the upper bound is exactly 1.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/elementary_composed_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/interval_decorated_wbtest.mbt",
+    "library/src/interval/perf_bundle_wbtest.mbt",
+    "library/src/interval/power_trigonometric_wbtest.mbt"
+   ],
+   "validity": "sin([1, 2]) has the upper bound 0.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T14",
+   "family": "interval: sine critical indices",
+   "file": "library/src/interval/power_trigonometric.mbt",
+   "site": "      if !ceil && inexact {\n        coeff_increment(quotient)",
+   "replacement": "      if ceil && inexact {\n        coeff_increment(quotient)",
+   "obligation": "A negative value: the lower index is the ceiling (magnitude rounded down) and the upper index the floor.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/perf_bundle_wbtest.mbt",
+    "library/src/interval/power_trigonometric_wbtest.mbt",
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "Index of a negative argument rounded in the wrong direction.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T15",
+   "family": "interval: sine critical indices",
+   "file": "library/src/interval/power_trigonometric.mbt",
+   "site": "      if ceil && inexact {\n        coeff_increment(quotient)",
+   "replacement": "      if !ceil && inexact {\n        coeff_increment(quotient)",
+   "obligation": "A positive value: the lower index is the ceiling and the upper index the floor.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/perf_bundle_wbtest.mbt",
+    "library/src/interval/power_trigonometric_wbtest.mbt",
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "Index of a positive argument rounded in the wrong direction.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T16",
+   "family": "interval: sine critical indices",
+   "file": "library/src/interval/power_trigonometric.mbt",
+   "site": "  let pi = if negative == upper { pi_upper } else { pi_lower }",
+   "replacement": "  let pi = if negative != upper { pi_upper } else { pi_lower }",
+   "obligation": "The quotient bound divides by the end of the pi enclosure that gives the conservative index.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/perf_bundle_wbtest.mbt"
+   ],
+   "validity": "The index range is one too small or too large near a critical point.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T17",
+   "family": "interval: sine critical indices",
+   "file": "library/src/interval/power_trigonometric.mbt",
+   "site": "    trig_quotient_round(value.lo_, pi.lo_, pi.hi_, upper=false, ceil=true),",
+   "replacement": "    trig_quotient_round(value.lo_, pi.lo_, pi.hi_, upper=false, ceil=false),",
+   "obligation": "The lower index of the range is the ceiling of 2 lo / pi.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/perf_bundle_wbtest.mbt",
+    "library/src/interval/power_trigonometric_wbtest.mbt",
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "A critical point at the lower end is missed.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T18",
+   "family": "interval: sine critical indices",
+   "file": "library/src/interval/power_trigonometric.mbt",
+   "site": "    trig_quotient_round(value.hi_, pi.lo_, pi.hi_, upper=true, ceil=false),",
+   "replacement": "    trig_quotient_round(value.hi_, pi.lo_, pi.hi_, upper=true, ceil=true),",
+   "obligation": "The upper index of the range is the floor of 2 hi / pi.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/perf_bundle_wbtest.mbt",
+    "library/src/interval/power_trigonometric_wbtest.mbt",
+    "library/src/interval/route_guards_wbtest.mbt"
+   ],
+   "validity": "A critical point beyond the upper end is reported.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T19",
+   "family": "interval: sine critical indices",
+   "file": "library/src/interval/power_trigonometric.mbt",
+   "site": "    Some(top) => Int32::max(0, top + 1)\n    None => 0",
+   "replacement": "    Some(top) => 0\n    None => 0",
+   "obligation": "The working precision of the argument reduction grows with the magnitude of the argument.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "A large argument is reduced with a pi enclosure that is too coarse.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (a cost parameter of the argument reduction; the enclosure stays valid by 12.10.2)",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-T20",
+   "family": "interval: sine critical indices",
+   "file": "library/src/interval/power_trigonometric.mbt",
+   "site": "  if signed_coeff_compare(lower, upper) > 0 {\n    return false\n  }",
+   "replacement": "  if signed_coeff_compare(lower, upper) >= 0 {\n    return false\n  }",
+   "obligation": "An index range with one index (lower = upper) can contain a critical residue.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/interval_decorated_wbtest.mbt",
+    "library/src/interval/perf_bundle_wbtest.mbt",
+    "library/src/interval/power_trigonometric_wbtest.mbt"
+   ],
+   "validity": "sin([pi/2, pi/2 + tiny]): the range [1,1] reports no maximum.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T21",
+   "family": "interval: sine critical indices",
+   "file": "library/src/interval/elementary_composed.mbt",
+   "site": "  let two = @binary.Binary::from_int(2, precision=2)",
+   "replacement": "  let two = @binary.Binary::from_int(1, precision=2)",
+   "obligation": "The enclosure of pi is the double of the enclosure of pi/2.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_reverse_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt",
+    "library/src/interval/certified_pi_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/interval_decorated_wbtest.mbt"
+   ],
+   "validity": "Every critical index range is computed with pi/2.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the enclosure of pi used to find the critical points of sin)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T22",
+   "family": "interval: sine critical indices",
+   "file": "library/src/interval/elementary_composed.mbt",
+   "site": "    bound(@binary.BinaryRoundingMode::RoundTowardNegative),\n    bound(@binary.BinaryRoundingMode::RoundTowardPositive),",
+   "replacement": "    bound(@binary.BinaryRoundingMode::RoundTowardPositive),\n    bound(@binary.BinaryRoundingMode::RoundTowardNegative),",
+   "obligation": "The enclosure of pi has RD(pi) as its lower end and RU(pi) as its upper end.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_reverse_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt",
+    "library/src/interval/certified_pi_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/interval_decorated_wbtest.mbt"
+   ],
+   "validity": "The enclosure of pi is inverted (the store rejects it or the range is wrong).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the enclosure of pi used to find the critical points of sin)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-T23",
+   "family": "interval: sine canonical zeros",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "    canonical_interval_endpoint(self.lo_, self.precision_),\n    canonical_interval_endpoint(self.hi_, self.precision_),",
+   "replacement": "    self.lo_,\n    canonical_interval_endpoint(self.hi_, self.precision_),",
+   "obligation": "A zero endpoint of an elementary result is +0 (set-based endpoints identify the signed zeros).",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "A sine result with a lower end -0 keeps the sign.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (stored zero sign; 1788 12.12.8 fixes the sign of the numeric functions inf and sup)",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-T24",
+   "family": "interval: sine canonical zeros",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "    canonical_interval_endpoint(self.lo_, self.precision_),\n    canonical_interval_endpoint(self.hi_, self.precision_),",
+   "replacement": "    canonical_interval_endpoint(self.lo_, self.precision_),\n    self.hi_,",
+   "obligation": "A zero endpoint of an elementary result is +0.",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "A sine result with an upper end -0 keeps the sign.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (stored zero sign; 1788 12.12.8 fixes the sign of the numeric functions inf and sup)",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-T25",
+   "family": "interval: sine canonical zeros",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  if value.is_zero() {\n    @binary.Binary::zero(precision~)\n  } else {\n    value\n  }",
+   "replacement": "  if value.is_zero() {\n    value\n  } else {\n    value\n  }",
+   "obligation": "canonical_interval_endpoint maps either zero to +0.",
+   "obligation_kind": "representation invariant",
+   "expected_tests": [
+    "library/src/interval/atan2_wbtest.mbt"
+   ],
+   "validity": "A -0 endpoint stays -0.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (stored zero sign; 1788 12.12.8 fixes the sign of the numeric functions inf and sup)",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-H01",
+   "family": "interval: store and relabel",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  } else if lo.compare(hi) > 0 {\n    Some(\"interval lower bound must not exceed upper bound\")",
+   "replacement": "  } else if lo.compare(hi) >= 0 {\n    Some(\"interval lower bound must not exceed upper bound\")",
+   "obligation": "A point interval [x, x] is valid.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/algebraic_reverse_wbtest.mbt",
+    "library/src/interval/atan2_classes_wbtest.mbt",
+    "library/src/interval/atan2_reverse_wbtest.mbt",
+    "library/src/interval/atan2_tiny_quotient_wbtest.mbt",
+    "library/src/interval/atan2_wbtest.mbt",
+    "library/src/interval/bottom_table_check_wbtest.mbt"
+   ],
+   "validity": "Interval::from_int(3) aborts.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-H02",
+   "family": "interval: store and relabel",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  } else if is_pos_inf(lo) {\n    Some(\"interval lower bound must not be positive infinity\")",
+   "replacement": "  } else if false {\n    Some(\"interval lower bound must not be positive infinity\")",
+   "obligation": "An interval whose lower bound is +inf is invalid.",
+   "obligation_kind": "error reporting",
+   "expected_tests": [
+    "library/src/interval/interval_text_wbtest.mbt"
+   ],
+   "validity": "from_bounds(+inf, +inf) is accepted.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-H03",
+   "family": "interval: store and relabel",
+   "file": "library/src/interval/interval.mbt",
+   "site": "          precision,\n          @binary.BinaryRoundingMode::RoundTowardNegative,\n        )\n      }\n    FpClass::Infinity =>",
+   "replacement": "          precision,\n          @binary.BinaryRoundingMode::RoundTowardPositive,\n        )\n      }\n    FpClass::Infinity =>",
+   "obligation": "A lower bound that is relabelled to another precision is rounded down (outward).",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/bottom_table_check_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt",
+    "library/src/interval/cancel_bottom_wbtest.mbt",
+    "library/src/interval/constructor_inclusion_wbtest.mbt",
+    "library/src/interval/with_precision_inclusion_wbtest.mbt"
+   ],
+   "validity": "store_interval of a lower bound of 53 bits at 24 bits rounds up (inward).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-H04",
+   "family": "interval: store and relabel",
+   "file": "library/src/interval/interval.mbt",
+   "site": "          precision,\n          @binary.BinaryRoundingMode::RoundTowardPositive,\n        )\n      }\n    FpClass::Infinity =>",
+   "replacement": "          precision,\n          @binary.BinaryRoundingMode::RoundTowardNegative,\n        )\n      }\n    FpClass::Infinity =>",
+   "obligation": "An upper bound that is relabelled to another precision is rounded up (outward).",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/bottom_table_check_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt",
+    "library/src/interval/cancel_bottom_wbtest.mbt",
+    "library/src/interval/constructor_inclusion_wbtest.mbt",
+    "library/src/interval/endpoint_rounding_wbtest.mbt",
+    "library/src/interval/far_addend_bottom_wbtest.mbt"
+   ],
+   "validity": "store_interval of an upper bound of 53 bits at 24 bits rounds down (inward).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-H05",
+   "family": "interval: store and relabel",
+   "file": "library/src/interval/interval.mbt",
+   "site": "          @binary.BinaryRoundingMode::RoundTowardNegative,\n        )\n      }\n    FpClass::Infinity =>\n      if x.precision() == precision {\n        x\n      } else {\n        @binary.Binary::inf(negative=x.is_sign_minus(), precision~)",
+   "replacement": "          @binary.BinaryRoundingMode::RoundTowardNegative,\n        )\n      }\n    FpClass::Infinity =>\n      if x.precision() == precision {\n        x\n      } else {\n        @binary.Binary::inf(negative=false, precision~)",
+   "obligation": "An infinite lower bound relabelled to another precision keeps its sign.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/with_precision_inclusion_wbtest.mbt",
+    "library/src/interval/pow_reverse_reference_wbtest.mbt"
+   ],
+   "validity": "A lower bound -inf at 53 bits becomes +inf at 24 bits.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-H06",
+   "family": "interval: store and relabel",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  {\n    lo_: lower_round_bound(lo, precision),",
+   "replacement": "  {\n    lo_: upper_round_bound(lo, precision),",
+   "obligation": "store_interval relabels the lower bound with the downward rule.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/bottom_table_check_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt",
+    "library/src/interval/cancel_bottom_wbtest.mbt",
+    "library/src/interval/constructor_inclusion_wbtest.mbt",
+    "library/src/interval/with_precision_inclusion_wbtest.mbt"
+   ],
+   "validity": "A lower bound at another precision is rounded up (inward).",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-H07",
+   "family": "interval: store and relabel",
+   "file": "library/src/interval/interval.mbt",
+   "site": "  validate_interval(lo, hi)\n  let precision = checked_precision(precision)\n  {\n    lo_:",
+   "replacement": "  let precision = checked_precision(precision)\n  {\n    lo_:",
+   "obligation": "store_interval rejects bounds that are NaN, inverted or with the wrong infinity.",
+   "obligation_kind": "error reporting",
+   "expected_tests": [
+    "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
+   ],
+   "validity": "An inverted pair of bounds is stored.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "prior": "SURVIVED"
+  },
+  {
+   "id": "interval-H08",
+   "family": "interval: store and relabel",
+   "file": "library/src/interval/interval.mbt",
+   "site": "          @binary.BinaryRoundingMode::RoundTowardPositive,\n        )\n      }\n    FpClass::Infinity =>\n      if x.precision() == precision {\n        x\n      } else {\n        @binary.Binary::inf(negative=x.is_sign_minus(), precision~)",
+   "replacement": "          @binary.BinaryRoundingMode::RoundTowardPositive,\n        )\n      }\n    FpClass::Infinity =>\n      if x.precision() == precision {\n        x\n      } else {\n        @binary.Binary::inf(negative=true, precision~)",
+   "obligation": "An infinite upper bound relabelled to another precision keeps its sign.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/interval/interval_text_wbtest.mbt",
+    "library/src/interval/with_precision_inclusion_wbtest.mbt",
+    "library/src/interval/pow_reverse_reference_wbtest.mbt"
+   ],
+   "validity": "An upper bound +inf at 53 bits becomes -inf at 24 bits.",
+   "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: project contract (invariants of the interval type: doc/manual/floating/design/interval.md), not a clause of IEEE 1788-2015",
+   "prior": "KILLED"
+  },
+  {
+   "id": "interval-DV1",
+   "family": "interval: decorated division",
+   "file": "library/src/interval/interval_decorated.mbt",
+   "site": "let operation_decoration = if other.interval_.contains_zero() {\n    Trv\n  } else {\n    Com\n  }",
+   "replacement": "let operation_decoration = if other.interval_.contains_zero() {\n    Def\n  } else {\n    Com\n  }",
+   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (IEEE 1788-2015 11.6) and com on a bounded box where the quotient is defined",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt::decorated div: a divisor box*"
+   ],
+   "validity": "Trv replaced by Def",
+   "source": "review 974 delta (D7)"
+  },
+  {
+   "id": "interval-DV2",
+   "family": "interval: decorated division",
+   "file": "library/src/interval/interval_decorated.mbt",
+   "site": "let operation_decoration = if other.interval_.contains_zero() {\n    Trv\n  } else {\n    Com\n  }",
+   "replacement": "let operation_decoration = if other.interval_.lo_.is_zero() && other.interval_.hi_.is_zero() {\n    Trv\n  } else {\n    Com\n  }",
+   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (IEEE 1788-2015 11.6) and com on a bounded box where the quotient is defined",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt::decorated div: a divisor box*"
+   ],
+   "validity": "only the point 0 gives trv",
+   "source": "review 974 delta (D7)"
+  },
+  {
+   "id": "interval-DV3",
+   "family": "interval: decorated division",
+   "file": "library/src/interval/interval_decorated.mbt",
+   "site": "let operation_decoration = if other.interval_.contains_zero() {\n    Trv\n  } else {\n    Com\n  }",
+   "replacement": "let operation_decoration = if other.interval_.contains_zero() {\n    Trv\n  } else {\n    Dac\n  }",
+   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (IEEE 1788-2015 11.6) and com on a bounded box where the quotient is defined",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt::decorated div: a divisor box*"
+   ],
+   "validity": "com replaced by dac",
+   "source": "review 974 delta (D7)"
+  },
+  {
+   "id": "interval-DV4",
+   "family": "interval: decorated division",
+   "file": "library/src/interval/interval_decorated.mbt",
+   "site": "let operation_decoration = if other.interval_.contains_zero() {\n    Trv\n  } else {\n    Com\n  }",
+   "replacement": "let operation_decoration = if !other.interval_.contains_zero() {\n    Trv\n  } else {\n    Com\n  }",
+   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (IEEE 1788-2015 11.6) and com on a bounded box where the quotient is defined",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt::decorated div: a divisor box*"
+   ],
+   "validity": "branches swapped",
+   "source": "review 974 delta (D7)"
+  },
+  {
+   "id": "interval-DV5",
+   "family": "interval: decorated division",
+   "file": "library/src/interval/interval_decorated.mbt",
+   "site": "let operation_decoration = if other.interval_.contains_zero() {\n    Trv\n  } else {\n    Com\n  }",
+   "replacement": "let operation_decoration = Com",
+   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (IEEE 1788-2015 11.6) and com on a bounded box where the quotient is defined",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt::decorated div: a divisor box*"
+   ],
+   "validity": "trv never",
+   "source": "review 974 delta (D7)"
+  },
+  {
+   "id": "interval-DV6",
+   "family": "interval: decorated division",
+   "file": "library/src/interval/interval_decorated.mbt",
+   "site": "let operation_decoration = if other.interval_.contains_zero() {\n    Trv\n  } else {\n    Com\n  }",
+   "replacement": "let operation_decoration = Trv",
+   "obligation": "the decoration of x / y is trv when the divisor box contains 0 (IEEE 1788-2015 11.6) and com on a bounded box where the quotient is defined",
+   "obligation_kind": "regression of a named issue",
+   "expected_tests": [
+    "library/src/interval/route_guards_wbtest.mbt::decorated div: a divisor box*"
+   ],
+   "validity": "trv always",
+   "source": "review 974 delta (D7)"
   }
  ]
 }

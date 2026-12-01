@@ -1003,10 +1003,15 @@ class AcceptedEntryTest(unittest.TestCase):
     def test_the_committed_entries_follow_the_maintainers_decision(self) -> None:
         accepted = {a.mutant: a for a in sm.load_registry(sm.REGISTRY_DIR)[1]}
         # C02 and C04 left the list when tests killed their mutants (elementary_ziv_driver_wbtest.mbt)
-        self.assertEqual(sorted(accepted), ["certified-C01", "certified-C03"])
+        formal_names = sorted(name for name, a in accepted.items() if a.formal)
+        self.assertEqual(formal_names, ["certified-C01", "certified-C03"])
         for name, a in accepted.items():  # decided 2026-12-01
-            self.assertTrue(a.formal, name)
-            self.assertEqual((a.approved_by, a.approved_on), ("KCN-judu", "2026-12-01"))
+            if a.formal:
+                self.assertEqual((a.approved_by, a.approved_on), ("KCN-judu", "2026-12-01"), name)
+            else:  # a proposal of a worker: pending, never counted as accepted (loop round 2a, interval)
+                self.assertEqual(a.status, "pending approval", name)
+                self.assertTrue(name.startswith("interval-"), name)
+                self.assertEqual((a.approved_by, a.approval_reference, a.approved_on), ("", "", ""), name)
 
 
 class AcceptanceTest(unittest.TestCase):
