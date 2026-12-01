@@ -498,6 +498,21 @@ fn decimal_compound_certified(
       _ => ()
     }
   }
+  if reach >= 400_000L {
+    return decimal_scaled_exp_result(
+      ctx,
+      "compound",
+      decimal_certified_work_bits(value, ctx) +
+      (64L - n.to_int64().abs().clz().to_int64()),
+      fn(precision) {
+        decimal_try_certified_ball(value, precision).bind(fn(ball) {
+          ball
+          .try_log1p()
+          .map(fn(log) { log.mul(@interval.Interval::from_int(n, precision~)) })
+        })
+      },
+    )
+  }
   decimal_certified_unary_result(value, ctx, "compound", fn(input) {
     let precision = input.precision()
     match input.try_log1p() {

@@ -361,6 +361,15 @@ fn decimal_exp_m1_finite(
       )
     }
   }
+  if !value.negative && decimal_scaled_exp_applies(value) {
+    return decimal_scaled_exp_unary(
+      value,
+      ctx,
+      operation.name(),
+      operation.base(),
+      shape=Minus1,
+    )
+  }
   decimal_certified_unary_result(value, ctx, operation.name(), fn(input) {
     operation.evaluate(input)
   })

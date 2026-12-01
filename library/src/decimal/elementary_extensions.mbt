@@ -580,6 +580,10 @@ fn Decimal::try_unary_elementary_ctx(
       }
     _ => ()
   }
+  match decimal_exp_family_coarse_overflow(operation, self, ctx) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
   match decimal_certified_saturated_unary_result(self, operation, ctx) {
     Some(result) => return Ok(result)
     None => ()
@@ -595,6 +599,30 @@ fn Decimal::try_unary_elementary_ctx(
     match decimal_exp_tiny_result(self, ctx) {
       Some(result) => return Ok(result)
       None => ()
+    }
+  }
+  // Large arguments of the exponentials: the power of ten is split off in
+  // decimal (scaled_exp.mbt), so the binary kernel never sees the exponent.
+  if decimal_scaled_exp_applies(self) {
+    match operation {
+      Exp2 => return decimal_scaled_exp_unary(self, ctx, "exp2", 2)
+      Exp10 => return decimal_scaled_exp_unary(self, ctx, "exp10", 10)
+      Expm1 =>
+        if !self.negative {
+          return decimal_scaled_exp_unary(self, ctx, "expm1", 0, shape=Minus1)
+        }
+      Sinh | Cosh => {
+        let magnitude = { ..self, negative: false, }
+        return decimal_scaled_exp_unary(
+          magnitude,
+          ctx,
+          operation.name(),
+          0,
+          shape=if operation == Sinh { HalfMinus } else { HalfPlus },
+          negate=operation == Sinh && self.negative,
+        )
+      }
+      _ => ()
     }
   }
   // sin, cos and tan of a huge integer operand: the operand is exactly a binary
