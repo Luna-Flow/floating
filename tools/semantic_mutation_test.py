@@ -763,9 +763,9 @@ class AcceptedEntryTest(unittest.TestCase):
         self.assertIn("status must be", self.parse()[1][0])
         self.assertIn("unknown fields ['owner']", self.parse(status="pending approval", proposed_by="w", proposed_on="d", owner="manager")[1][0])
 
-    def test_the_committed_allow_list_is_empty_until_the_maintainer_adds_a_person(self) -> None:
+    def test_the_committed_allow_list_is_the_maintainer_alone(self) -> None:
         data = json.loads((sm.REGISTRY_DIR / sm.APPROVERS_FILE).read_text(encoding="utf-8"))
-        self.assertEqual(data, {"approvers": []})  # a session does not choose who may approve
+        self.assertEqual(data, {"approvers": [{"name": "KCN-judu", "github": "KCN-judu"}]})  # a session does not choose who may approve; the maintainer's review of a change here is the control
 
     def test_the_committed_entries_are_pending_and_name_no_approver(self) -> None:
         accepted = sm.load_registry(sm.REGISTRY_DIR)[1]

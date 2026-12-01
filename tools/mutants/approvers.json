@@ -1,5 +1,8 @@
 {
  "approvers": [
-  "KCN-judu"
+  {
+   "name": "KCN-judu",
+   "github": "KCN-judu"
+  }
  ]
 }
