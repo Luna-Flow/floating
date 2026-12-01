@@ -139,6 +139,9 @@ DEPENDENCY_STAGE = Stage(
 # tool listing the slowest test files. The maintainer decides later whether the
 # threshold becomes a failure.
 NATIVE_TEST_STAGE_NAME = "TEST: native"
+# Every panic-named test on wasm-gc (`tools/panic_tests.py`): the native runner does not check them
+# (moonbitlang/core#5043, Luna-Flow/floating#975). Remove this stage when core#5043 is fixed.
+PANIC_STAGE_NAME = "TEST: panic tests on wasm-gc"
 NATIVE_TEST_WARN_SECONDS = 150.0
 
 # Front-end check of the other targets with `--deny-warn`: a change to a
@@ -184,6 +187,7 @@ QUICK_LANES: dict[str, tuple[str, str | None]] = {
     "TEST: js": ("moon", None),
     "TEST: wasm": ("moon", None),
     "TEST: wasm-gc": ("moon", None),
+    PANIC_STAGE_NAME: ("moon", None),
     # The "checks" lane runs beside the native tests with its own target directory
     # (`CHECKS_TARGET_DIR`), the "conformance" lane with the directories of the conformance CLI and
     # of the IEEE smoke's scratch workspace. Both start after the manual examples, the only stage
@@ -475,6 +479,7 @@ def stages_for(scope: str, jobs: int, reuse: bool = True) -> list[Stage]:
                 )
                 for target in QUICK_TEST_TARGETS
             ],
+            Stage(PANIC_STAGE_NAME, (sys.executable, "tools/panic_tests.py", "--jobs", str(jobs))),
             Stage(
                 IEEE_STAGE_NAME,
                 (

@@ -142,6 +142,7 @@ class RunCiTests(unittest.TestCase):
                     "TEST",
                     "SMOKE",
                     "TEST",
+                    "TEST",
                     "SMOKE",
                     "SMOKE",
                     "SMOKE",
@@ -185,6 +186,7 @@ class RunCiTests(unittest.TestCase):
                 "DEPENDENCIES: fetch",
                 "DOCS: manual examples",
                 "TEST: native",
+                "TEST: panic tests on wasm-gc",
             ],
         )
         self.assertEqual(
