@@ -343,6 +343,21 @@ fn add_signed_impl(a : Binary, b : Binary, flip : Bool) -> Binary {
       None => ()
     }
   }
+  add_signed_wide(a, b, flip, precision)
+}
+
+///|
+/// The coefficient route and its general fallback, kept out of the one-word and
+/// two-word paths of `add_signed_impl` so that those keep a small frame (the
+/// compiler inlines a function with one caller, and the wide path then saves
+/// twelve callee-saved registers in the prologue of every plain add).
+#inline(never)
+fn add_signed_wide(
+  a : Binary,
+  b : Binary,
+  flip : Bool,
+  precision : Int32,
+) -> Binary {
   match binary_coeff_fast_add_signed(a, b, flip) {
     Some(result) => result
     None => {
@@ -367,6 +382,14 @@ fn mul_bin_impl(a : Binary, b : Binary) -> Binary {
       None => ()
     }
   }
+  mul_bin_wide(a, b, precision)
+}
+
+///|
+/// The coefficient route and its general fallback of `mul_bin_impl`, out of line
+/// for the reason given at `add_signed_wide`.
+#inline(never)
+fn mul_bin_wide(a : Binary, b : Binary, precision : Int32) -> Binary {
   match binary_coeff_fast_mul(a, b) {
     Some(result) => result
     None => a.mul_ctx(b, binary_working_context(precision)).0
