@@ -1677,18 +1677,22 @@ fn Binary::directed_pair(
   is_exp : Bool,
 ) -> Result[(Binary, Binary), @def.ArithmeticError] {
   guard binary_directed_precision_in_range(precision) else {
-    return Err(
-      @internal.certified_bound_failure(
-        if is_exp {
-          "try_exp_directed_pair"
-        } else {
-          "try_ln_directed_pair"
-        },
-        precision,
-        precision,
-        0,
-      ),
-    )
+    // A precision below 1 is an invalid argument (`BinaryContext::try_new`
+    // gives the same kind); one above `binary_precision_max` is a request for
+    // an enclosure above the bound.
+    let name = if is_exp {
+      "try_exp_directed_pair"
+    } else {
+      "try_ln_directed_pair"
+    }
+    if precision < 1 {
+      return Err(
+        @def.ArithmeticError::domain_error(
+          "\{name}: precision must be within 1..=\{binary_precision_max} (got \{precision})",
+        ),
+      )
+    }
+    return Err(@internal.certified_bound_failure(name, precision, precision, 0))
   }
   let downward = BinaryContext::new(
     precision~,

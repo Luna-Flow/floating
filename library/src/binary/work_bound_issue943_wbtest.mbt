@@ -1,6 +1,6 @@
 ///|
 // oracle: A
-// source: `binary_precision_max` = 268,435,456 (binary/context.mbt; the manual): a context precision of 268,435,456 is the largest accepted, 268,435,457 and 0 are refused by `BinaryContext::new` with an abort; the failure of a refused precision is the certification failure of stage EnclosurePropagation and reason RefinementBudgetExhausted (`certified_bound_failure`, #928)
+// source: `binary_precision_max` = 268,435,456 (binary/context.mbt; the manual): a context precision of 268,435,456 is the largest accepted, 268,435,457 and 0 are refused by `BinaryContext::new` with an abort; an argument below 1 is an invalid argument and gives the domain error of `BinaryContext::try_new`; the failure of a precision above the bound is the certification failure of stage EnclosurePropagation and reason RefinementBudgetExhausted (`certified_bound_failure`, #928)
 // shares: binary_directed_precision_in_range and Binary::directed_pair are the code under test
 test "directed pair refuses a precision above binary_precision_max (#943)" {
   assert_true(binary_directed_precision_in_range(268435456))
@@ -8,6 +8,18 @@ test "directed pair refuses a precision above binary_precision_max (#943)" {
   assert_true(!binary_directed_precision_in_range(268435457))
   assert_true(!binary_directed_precision_in_range(0))
   assert_true(!binary_directed_precision_in_range(2147483647))
+  for precision in [0, -1, -2147483648] {
+    for
+      pair in [
+        Binary::from_int(2).try_exp_directed_pair(precision),
+        Binary::from_int(2).try_ln_directed_pair(precision),
+      ] {
+      match pair {
+        Err(error) => assert_true(error.is_domain_error())
+        Ok(_) => abort("accepted precision \{precision}")
+      }
+    }
+  }
   for precision in [268435457, 536870912, 2147483647] {
     for
       pair in [

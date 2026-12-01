@@ -1855,7 +1855,7 @@ pub fn Binary::try_exp_directed_pair(Self, Int32) -> Result[(Self, Self), @arith
 pub fn Binary::try_ln_directed_pair(Self, Int32) -> Result[(Self, Self), @arithmetic.ArithmeticError]
 ```
 
-`x.try_exp_directed_pair(p)` returns the values of `x.try_exp_ctx` at precision $p$ under `RoundTowardNegative` and under `RoundTowardPositive`, as `(low, high)`, and the error of the first of the two calls that fails; `try_ln_directed_pair` is the same for `try_ln_ctx`. For every operand the result is exactly what the two calls give. Where one certified enclosure can decide both roundings (a finite $x \ne 0$ with an in-range result for `exp`, a finite positive $x \ne 1$ for `ln`) it costs one evaluation instead of two; every other operand is answered by the two calls themselves.
+`x.try_exp_directed_pair(p)` returns the values of `x.try_exp_ctx` at precision $p$ under `RoundTowardNegative` and under `RoundTowardPositive`, as `(low, high)`, and the error of the first of the two calls that fails; `try_ln_directed_pair` is the same for `try_ln_ctx`. For every operand the result is exactly what the two calls give. Where one certified enclosure can decide both roundings (a finite $x \ne 0$ with an in-range result for `exp`, a finite positive $x \ne 1$ for `ln`) it costs one evaluation instead of two; every other operand is answered by the two calls themselves. A precision $p$ below 1 is an invalid argument and returns a domain error, as `BinaryContext::try_new` does; a precision above `binary_precision_max` (268,435,456) returns the certification failure with the reason `RefinementBudgetExhausted` and the stage `EnclosurePropagation`; neither aborts.
 
 ### `Binary::log1p`, `Binary::log1p_ctx`, `Binary::try_log1p_ctx`
 
