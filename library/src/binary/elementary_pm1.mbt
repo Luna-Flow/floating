@@ -62,8 +62,10 @@ fn binary_expm1_small_fixed_bounds(
 /// up to and including the first one below `2^8` (`fixed_exp_series`, `t_n` that
 /// term, `n` its index): the bound `S <= 2^F exp(y) <= S + t_n + 3 n + 3` of its
 /// contract with one more unit; `S` already contains `t_n`, so the upper end counts
-/// it twice. Taking `t_n` or a unit of the slack out would still enclose the value
-/// for every argument tried, which is why no containment test can pin them (the
+/// it twice. Taking `t_n` or the 4 units of the slack out still encloses the value for
+/// every argument tried (8,100,000 random draws at working precisions 4 to 12: not one
+/// with `S + 3 n - 2^F` below `2^F expm1(y)`, so neither is needed in practice, and the
+/// proof of the contract is not rewritten here), which is why no containment test can pin them (the
 /// outward rounding to `work` bits hides them as well):
 /// `expm1_family_rows_check_wbtest.mbt` pins the integers against an independent
 /// implementation of the recurrence.

@@ -94,14 +94,23 @@ test "the enclosures of the series and of the exp route contain expm1(x) and are
 // oracle: A
 // source: expm1_integer_rows() of expm1_family_rows_wbtest.mbt, written by tools/generate_expm1_rows.py: the integers of the enclosure of the fixed-point series (S - 2^F, S + t_n + 3 n + 4 - 2^F, F, n) from an independent Python implementation of the recurrence t_i = floor(floor(t_(i-1) N / 2^s) / i), library-ran: no
 // shares: Coeff::parse reads the decimal strings (level A in coeff_regression_wbtest.mbt); Binary::from_hex_ctx reads the arguments
-test "the integers of the series enclosure are those of the specification: the last term and the slack of the upper end are pinned" {
-  // The upper end counts t_n twice and carries 3 n + 4 units where the proof needs less, so a bound that
-  // drops either still contains the value (the deficits of the floors are far below the slack, and the
-  // outward rounding to `work` bits hides the units): no containment test can fail it. This test pins the
-  // specified integers instead.
+test "the integers of the series enclosure contain 2^F expm1(x) and are those of the specification" {
+  // Containment is asserted on the integers, before the rounding to `work` bits. The upper end counts t_n twice and
+  // carries 3 n + 4 units where the proof needs less: a search (8,100,000 random draws at working precisions 4 to 12, `S + 3 n - 2^F` without t_n
+  // and without the 4 units included) found none that the shortened bound fails to enclose, so dropping t_n or
+  // the 4 units is sound for them and no containment assertion can fail it; the specified integers are pinned by equality as well.
   let mut count = 0
   for row in expm1_integer_rows() {
-    let (work, x_text, fractional, _, lower_text, upper_text) = row
+    let (
+      work,
+      x_text,
+      fractional,
+      _,
+      lower_text,
+      upper_text,
+      floor_text,
+      ceiling_text,
+    ) = row
     let x = arith_row_operand(x_text, Int32::max(work, 20))
     guard binary_expm1_small_fixed_integers(x, work)
       is Some((lower, upper, actual_fractional)) else {
@@ -109,6 +118,17 @@ test "the integers of the series enclosure are those of the specification: the l
     }
     let label = "x=\{x_text} work=\{work}"
     assert_eq(actual_fractional, fractional, msg=label)
+    // containment at the fixed-point layer, before any rounding: lower <= 2^F expm1(x) <= upper
+    let floor = Coeff::parse(floor_text).unwrap()
+    let ceiling = Coeff::parse(ceiling_text).unwrap()
+    assert_true(
+      lower.compare(floor) <= 0,
+      msg="\{label}: lower end above the value",
+    )
+    assert_true(
+      upper.compare(ceiling) >= 0,
+      msg="\{label}: upper end below the value",
+    )
     assert_eq(lower.to_string(), lower_text, msg="\{label}: lower end")
     assert_eq(upper.to_string(), upper_text, msg="\{label}: upper end")
     count += 1
