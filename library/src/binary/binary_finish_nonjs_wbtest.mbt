@@ -190,7 +190,7 @@ test "bin_finish_words equals binary_round_dyadic in every mode" {
       // exact magnitude
       let expected = binary_round_dyadic(negative, magnitude, exponent, context).0
       let (words, count) = finish_test_words(magnitude, random.below(3))
-      let actual = bin_finish_words(
+      let actual : Binary = bin_finish_words(
         negative, words, count, exponent, precision, false, mode,
       )
       assert_true(fast_test_same(actual, expected))
@@ -204,7 +204,7 @@ test "bin_finish_words equals binary_round_dyadic in every mode" {
             context,
           ).0
         let (words, count) = finish_test_words(magnitude, random.below(3))
-        let actual = bin_finish_words(
+        let actual : Binary = bin_finish_words(
           negative, words, count, exponent, precision, true, mode,
         )
         assert_true(fast_test_same(actual, expected))
