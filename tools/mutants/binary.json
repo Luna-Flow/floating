@@ -1249,6 +1249,208 @@
    "validity": "without the guard the call at work precision 268,435,457 computes the whole enclosure at more than 2^28 bits (hours) and only then aborts; the guarded call returns None at once, so the only observable difference is the time (and the late abort), a termination kill",
    "source": "review 972 (D7), author's argument in the PR body",
    "kill_kind": "termination"
+  },
+  {
+   "id": "binary-P01",
+   "family": "representation: route choice: band edge 128/129",
+   "file": "library/src/binary/bin_finish_ctx_pair_nonjs.mbt",
+   "site": "  precision <= binary_pair_precision_limit &&\n  !(precision",
+   "replacement": "  precision < binary_pair_precision_limit &&\n  !(precision",
+   "obligation": "The two-word route takes the contexts above the limit of the one-word route (62 bits; 60 for div) up to 128 bits, and two one-word operands within that limit stay with the one-word route (guard of the band, one decision, no second copy).",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word route: the route choice*",
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word route: add, sub, mul and div*"
+   ],
+   "validity": "A context of exactly 128 bits leaves the route (the route is not taken at the widest precision the two words hold); the cell test sees the band, and the rows at 128 reach a result only if the route runs: the cell test is the observer.",
+   "source": "loop 2b PR A (two-word contextual route)"
+  },
+  {
+   "id": "binary-P02",
+   "family": "representation: route choice: band edge 62/63",
+   "file": "library/src/binary/bin_finish_ctx_pair_nonjs.mbt",
+   "site": "  guard binary_ctx_pair_band(left, right, context.precision, 62) &&\n    binary_ctx_range_default(context) else {\n    return None\n  }\n  binary_pair_add_signed_with(",
+   "replacement": "  guard binary_ctx_pair_band(left, right, context.precision, 63) &&\n    binary_ctx_range_default(context) else {\n    return None\n  }\n  binary_pair_add_signed_with(",
+   "obligation": "The two-word route takes the contexts above the limit of the one-word route (62 bits; 60 for div) up to 128 bits, and two one-word operands within that limit stay with the one-word route (guard of the band, one decision, no second copy).",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word route: the route choice*"
+   ],
+   "validity": "A context of 63 bits with one-word operands is no longer taken by the route (the one-word route declines it).",
+   "source": "loop 2b PR A (two-word contextual route)"
+  },
+  {
+   "id": "binary-P03",
+   "family": "representation: route choice: band edge 62/63",
+   "file": "library/src/binary/bin_finish_ctx_pair_nonjs.mbt",
+   "site": "  guard binary_ctx_pair_band(left, right, context.precision, 62) &&\n    binary_ctx_range_default(context) else {\n    return None\n  }\n  binary_pair_add_signed_with(",
+   "replacement": "  guard binary_ctx_pair_band(left, right, context.precision, 61) &&\n    binary_ctx_range_default(context) else {\n    return None\n  }\n  binary_pair_add_signed_with(",
+   "obligation": "The two-word route takes the contexts above the limit of the one-word route (62 bits; 60 for div) up to 128 bits, and two one-word operands within that limit stay with the one-word route (guard of the band, one decision, no second copy).",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word route: the route choice*"
+   ],
+   "validity": "A context of 62 bits with one-word operands is taken a second time by the route after the one-word route declined it.",
+   "source": "loop 2b PR A (two-word contextual route)"
+  },
+  {
+   "id": "binary-P04",
+   "family": "representation: route choice: band edge 62/63",
+   "file": "library/src/binary/bin_finish_ctx_pair_nonjs.mbt",
+   "site": "  guard binary_ctx_pair_band(left, right, context.precision, 62) &&\n    binary_ctx_range_default(context) else {\n    return None\n  }\n  binary_pair_mul_with(",
+   "replacement": "  guard binary_ctx_pair_band(left, right, context.precision, 63) &&\n    binary_ctx_range_default(context) else {\n    return None\n  }\n  binary_pair_mul_with(",
+   "obligation": "The two-word route takes the contexts above the limit of the one-word route (62 bits; 60 for div) up to 128 bits, and two one-word operands within that limit stay with the one-word route (guard of the band, one decision, no second copy).",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word route: the route choice*"
+   ],
+   "validity": "As P02 for the product.",
+   "source": "loop 2b PR A (two-word contextual route)"
+  },
+  {
+   "id": "binary-P05",
+   "family": "representation: route choice: band edge 60/61",
+   "file": "library/src/binary/bin_finish_ctx_pair_nonjs.mbt",
+   "site": "  guard binary_ctx_pair_band(left, right, context.precision, 60) &&\n    binary_ctx_range_default(context) else {\n    return None\n  }\n  binary_pair_div_with(",
+   "replacement": "  guard binary_ctx_pair_band(left, right, context.precision, 61) &&\n    binary_ctx_range_default(context) else {\n    return None\n  }\n  binary_pair_div_with(",
+   "obligation": "The two-word route takes the contexts above the limit of the one-word route (62 bits; 60 for div) up to 128 bits, and two one-word operands within that limit stay with the one-word route (guard of the band, one decision, no second copy).",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word route: the route choice*"
+   ],
+   "validity": "A quotient context of 61 bits with one-word operands leaves the route (the one-word quotient route takes only 60).",
+   "source": "loop 2b PR A (two-word contextual route)"
+  },
+  {
+   "id": "binary-P06",
+   "family": "representation: route choice: band edge 60/61",
+   "file": "library/src/binary/bin_finish_ctx_pair_nonjs.mbt",
+   "site": "  guard binary_ctx_pair_band(left, right, context.precision, 60) &&\n    binary_ctx_range_default(context) else {\n    return None\n  }\n  binary_pair_div_with(",
+   "replacement": "  guard binary_ctx_pair_band(left, right, context.precision, 59) &&\n    binary_ctx_range_default(context) else {\n    return None\n  }\n  binary_pair_div_with(",
+   "obligation": "The two-word route takes the contexts above the limit of the one-word route (62 bits; 60 for div) up to 128 bits, and two one-word operands within that limit stay with the one-word route (guard of the band, one decision, no second copy).",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word route: the route choice*"
+   ],
+   "validity": "A quotient context of 60 bits with one-word operands is taken by the route that the one-word route has already decided.",
+   "source": "loop 2b PR A (two-word contextual route)"
+  },
+  {
+   "id": "binary-P07",
+   "family": "representation: route choice: one-word operands",
+   "file": "library/src/binary/bin_finish_ctx_pair_nonjs.mbt",
+   "site": "!(precision <= words_limit && left.is_word() && right.is_word())",
+   "replacement": "!(precision <= words_limit && (left.is_word() || right.is_word()))",
+   "obligation": "The two-word route takes the contexts above the limit of the one-word route (62 bits; 60 for div) up to 128 bits, and two one-word operands within that limit stay with the one-word route (guard of the band, one decision, no second copy).",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word route: the route choice*"
+   ],
+   "validity": "A one-word operand with a two-word operand in a narrow context is left to the general route.",
+   "source": "loop 2b PR A (two-word contextual route)"
+  },
+  {
+   "id": "binary-P08",
+   "family": "representation: route choice: exponent range",
+   "file": "library/src/binary/bin_finish_ctx_pair_nonjs.mbt",
+   "site": "  guard binary_ctx_pair_band(left, right, context.precision, 62) &&\n    binary_ctx_range_default(context) else {\n    return None\n  }\n  binary_pair_add_signed_with(",
+   "replacement": "  guard binary_ctx_pair_band(left, right, context.precision, 62) &&\n    true else {\n    return None\n  }\n  binary_pair_add_signed_with(",
+   "obligation": "The route answers only in a context of the default exponent range: the kernels have no overflow, underflow or subnormal rule.",
+   "obligation_kind": "project-defined contract",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word route: what it declines*"
+   ],
+   "validity": "A context of the bounded range is answered by the route, which cannot overflow or underflow.",
+   "source": "loop 2b PR A (two-word contextual route)"
+  },
+  {
+   "id": "binary-P09",
+   "family": "rounding: two-word rounding direction",
+   "file": "library/src/binary/binary_fast_pair_nonjs.mbt",
+   "site": "    if bin_finish_round_up(mode, negative, round_bit, below, (low & 1UL) == 1UL) {",
+   "replacement": "    if bin_finish_round_up(mode, !negative, round_bit, below, (low & 1UL) == 1UL) {",
+   "obligation": "The kept bits are incremented by the decision of bin_finish_round_up: toward positive for a positive result, toward negative for a negative one (IEEE 754-2019 4.3.2).",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word route: add, sub, mul and div*",
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word rounding*"
+   ],
+   "validity": "The sign of the result is used negated: RoundTowardPositive and RoundTowardNegative are exchanged.",
+   "source": "loop 2b PR A (two-word contextual route)"
+  },
+  {
+   "id": "binary-P10",
+   "family": "rounding: two-word carry",
+   "file": "library/src/binary/binary_fast_pair_nonjs.mbt",
+   "site": "        high += 1UL\n        if high == 0UL {\n          // 2^128: the kept bits were all ones",
+   "replacement": "        high += 0UL\n        if high == 0UL {\n          // 2^128: the kept bits were all ones",
+   "obligation": "The increment of the kept bits carries from the low word into the high word.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word route: add, sub, mul and div*",
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word rounding*"
+   ],
+   "validity": "A carry out of an all-ones low word is lost.",
+   "source": "loop 2b PR A (two-word contextual route)"
+  },
+  {
+   "id": "binary-P11",
+   "family": "rounding: two-word sticky",
+   "file": "library/src/binary/binary_fast_pair_nonjs.mbt",
+   "site": "      below = shift > 1 && (word0 & ((1UL << (shift - 1)) - 1UL)) != 0UL",
+   "replacement": "      below = false",
+   "obligation": "The bits below the round bit are the sticky information of the rounding decision and of the inexact flag.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word route: add, sub, mul and div*",
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word rounding*"
+   ],
+   "validity": "A result slightly above a tie rounds as a tie, a directed result misses its increment, inexact misses a dropped part.",
+   "source": "loop 2b PR A (two-word contextual route)"
+  },
+  {
+   "id": "binary-P12",
+   "family": "rounding: two-word sticky",
+   "file": "library/src/binary/binary_fast_pair_nonjs.mbt",
+   "site": "      below = needed &&\n        binary_pair_low_nonzero(word3, word2, word1, word0, round_index)",
+   "replacement": "      below = false",
+   "obligation": "As P11 for a shift of 64 bits or more or a value of more than 192 bits (the products).",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word route: add, sub, mul and div*",
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word rounding*"
+   ],
+   "validity": "The sticky information of a wide shift is lost.",
+   "source": "loop 2b PR A (two-word contextual route)"
+  },
+  {
+   "id": "binary-P13",
+   "family": "flags and errors: two-word inexact",
+   "file": "library/src/binary/binary_fast_pair_nonjs.mbt",
+   "site": "    inexact = round_bit || below",
+   "replacement": "    inexact = below",
+   "obligation": "The inexact flag is raised exactly when a nonzero part is dropped.",
+   "obligation_kind": "flags and exceptions",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word route: add, sub, mul and div*",
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word rounding*"
+   ],
+   "validity": "A result that drops exactly the round bit is reported exact.",
+   "source": "loop 2b PR A (two-word contextual route)"
+  },
+  {
+   "id": "binary-P14",
+   "family": "rounding: two-word sticky",
+   "file": "library/src/binary/binary_fast_pair_nonjs.mbt",
+   "site": "          _ => true\n        }\n      }",
+   "replacement": "          _ => false\n        }\n      }",
+   "obligation": "A result type without evidence still computes the sticky information when a directed mode needs it.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_pair_nonjs_wbtest.mbt::two-word rounding*"
+   ],
+   "validity": "A directed rounding of a wide shift without evidence loses its sticky bit.",
+   "source": "loop 2b PR A (two-word contextual route)"
   }
  ]
 }

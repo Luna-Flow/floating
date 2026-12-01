@@ -380,7 +380,7 @@ fn binary_pair_add_reference(left : Binary, right : Binary) -> Binary? {
     let carry1b = if word1 < partial1 { 1UL } else { 0UL }
     let word2 = left2 + right2 + carry1a + carry1b
     Some(
-      binary_pair_round(
+      binary_pair_round_with(
         left.negative(),
         0UL,
         word2,
@@ -388,6 +388,7 @@ fn binary_pair_add_reference(left : Binary, right : Binary) -> Binary? {
         word0,
         target,
         precision,
+        RoundTiesToEven,
       ),
     )
   } else {
@@ -408,7 +409,7 @@ fn binary_pair_add_reference(left : Binary, right : Binary) -> Binary? {
       let borrow1b = if partial1 < borrow0 { 1UL } else { 0UL }
       let word2 = left2 - right2 - borrow1a - borrow1b
       Some(
-        binary_pair_round(
+        binary_pair_round_with(
           left.negative(),
           0UL,
           word2,
@@ -416,6 +417,7 @@ fn binary_pair_add_reference(left : Binary, right : Binary) -> Binary? {
           word0,
           target,
           precision,
+          RoundTiesToEven,
         ),
       )
     } else {
@@ -427,7 +429,7 @@ fn binary_pair_add_reference(left : Binary, right : Binary) -> Binary? {
       let borrow1b = if partial1 < borrow0 { 1UL } else { 0UL }
       let word2 = right2 - left2 - borrow1a - borrow1b
       Some(
-        binary_pair_round(
+        binary_pair_round_with(
           right.negative(),
           0UL,
           word2,
@@ -435,6 +437,7 @@ fn binary_pair_add_reference(left : Binary, right : Binary) -> Binary? {
           word0,
           target,
           precision,
+          RoundTiesToEven,
         ),
       )
     }

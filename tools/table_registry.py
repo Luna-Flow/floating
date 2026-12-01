@@ -52,6 +52,7 @@ MODULES: tuple[str, ...] = (
     "generate_hex_agree_rows",
     "generate_hex_ctx_rows",
     "generate_interchange_rows",
+    "generate_pair_ctx_rows",
     "generate_round_rows",
     "generate_to_binary_large_rows",
 )
