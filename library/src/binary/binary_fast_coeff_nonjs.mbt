@@ -550,6 +550,38 @@ fn binary_div_exact_first_route(
 }
 
 ///|
+/// The exact quotient `dividend / divisor` when it is below `2^(gap + 1)` and
+/// below `2^64`, else `None` (no quotient, an inexact one, a zero low word). An
+/// odd divisor has an inverse modulo `2^64` (Newton: each step doubles the
+/// correct bits from the 3 of `low * low = 1 mod 8`, so five steps give 96), and
+/// an exact quotient is the low word of the dividend times that inverse; the
+/// candidate is kept only if it is nonzero and has at most `gap + 1` bits, and
+/// then verified by the product with the divisor in full width, so a wrong
+/// candidate is rejected and never returned. `gap` is
+/// `dividend_bits - divisor_bits` (at most 62 at the call site).
+fn binary_div_low_word_quotient(
+  dividend : Coeff,
+  divisor : Coeff,
+  gap : Int32,
+) -> UInt64? {
+  let low = bin_coeff_word(divisor, 0)
+  guard (low & 1UL) == 1UL else { return None }
+  let mut inverse = low
+  for _ in 0..<5 {
+    inverse = inverse * (2UL - low * inverse)
+  }
+  let candidate = bin_coeff_word(dividend, 0) * inverse
+  guard candidate != 0UL && binary_fast_bits(candidate) <= gap + 1 else {
+    return None
+  }
+  if Coeff::from_uint64(candidate).mul(divisor).compare(dividend) == 0 {
+    Some(candidate)
+  } else {
+    None
+  }
+}
+
+///|
 /// The quotient of two finite non-zero operands given by their parts.
 fn[R : BinaryFinishResult] binary_coeff_fast_div_parts(
   negative : Bool,
@@ -601,37 +633,27 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div_parts(
       )
     }
   }
-  // a quotient of at most 64 bits, exact or not: an odd divisor has an inverse
-  // modulo 2^64, and an exact quotient below 2^(gap + 1) is the low word of the
-  // dividend times that inverse; any other word is not a quotient and the
-  // attempt ends after a few instructions without an allocation
-  let gap = dividend_bits - divisor_bits
-  if exact_first &&
-    scale > 0 &&
-    gap >= 0 &&
-    gap < binary_ctx_div_exact_first_bits {
-    let low = bin_coeff_word(divisor, 0)
-    if (low & 1UL) == 1UL {
-      let mut inverse = low
-      for _ in 0..<5 {
-        inverse = inverse * (2UL - low * inverse)
-      }
-      let candidate = bin_coeff_word(dividend, 0) * inverse
-      if candidate != 0UL && binary_fast_bits(candidate) <= gap + 1 {
-        let quotient = Coeff::from_uint64(candidate)
-        if quotient.mul(divisor).compare(dividend) == 0 {
-          return Some(
-            binary_coeff_fast_finish(
-              negative,
-              quotient,
-              exponent,
-              precision,
-              false,
-              mode~,
-            ),
-          )
-        }
-      }
+  // a quotient of fewer than 64 bits (the gap is below the constant): decided
+  // by the low word, without an allocation unless it is exact
+  if exact_route == 2 {
+    match
+      binary_div_low_word_quotient(
+        dividend,
+        divisor,
+        dividend_bits - divisor_bits,
+      ) {
+      Some(word) =>
+        return Some(
+          binary_coeff_fast_finish(
+            negative,
+            Coeff::from_uint64(word),
+            exponent,
+            precision,
+            false,
+            mode~,
+          ),
+        )
+      None => ()
     }
   }
   // short division: an approximate quotient with guard bits, used only when
