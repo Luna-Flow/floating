@@ -13,8 +13,7 @@ A run is `testdata/perf_history/runs/<date>-<short sha>[-<tag>].json` (see perf_
 state) and `<DIR>/suites/**/*.jsonl` (the package suites of `just bench <suite>`, native only).
 Nothing here times anything by itself: `measure` only starts the existing runners, each process
 through `probe.sh run <owner> --nice 0 --max 1`, and must itself run inside `slot.sh run bench`:
-slot.sh exports no marker, so `measure` refuses unless the bench lock of the scheduler exists and the
-pid it records is an ancestor of the process. `--dry-run` prints the plan and changes nothing. A run
+`measure` refuses unless SLOT_KIND=bench, which slot.sh exports into every job. `--dry-run` prints the plan and changes nothing. A run
 file is never replaced without `record --force`; a malformed file is named and skipped, not fatal.
 """
 
@@ -116,26 +115,6 @@ def conditions_from_meta(meta: dict[str, Any]) -> dict[str, str]:
             "seed": str(meta.get("order_seed", "")), "target": str(meta.get("target", "native"))}
 
 
-def lock_pid(owner_text: str) -> Optional[int]:
-    """The pid recorded by slot.sh in the owner file of a held slot (`<owner> <date> <time> pid=<n>`)."""
-    for token in owner_text.split():
-        if token.startswith("pid=") and token[4:].isdigit():
-            return int(token[4:])
-    return None
-
-
-def is_ancestor(pid: int, start: int, parents: dict[int, int]) -> bool:
-    """Whether `pid` is `start` or one of its ancestors in the parent table."""
-    seen: set[int] = set()
-    current = start
-    while current > 0 and current not in seen:
-        if current == pid:
-            return True
-        seen.add(current)
-        current = parents.get(current, 0)
-    return False
-
-
 def format_comparison(c: model.Comparison, notes: Sequence[str]) -> str:
     lines = [*notes, "", "| package | op | precision | class | variant | base ns | head ns | ratio | low | high |",
              "| --- | --- | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |"]
@@ -182,23 +161,9 @@ def local_conditions() -> dict[str, str]:
     return {"power": battery[0] if battery else "", "load_start": f"{os.getloadavg()[0]:.2f}", "preset": "suites", "target": "native"}
 
 
-def process_parents() -> dict[int, int]:
-    table: dict[int, int] = {}
-    for line in run_text(["ps", "-axo", "pid=,ppid="]).splitlines():
-        parts = line.split()
-        if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
-            table[int(parts[0])] = int(parts[1])
-    return table
-
-
-def bench_slot_held(common: Path) -> bool:
-    """Whether this process runs inside a `slot.sh run bench` job: the bench lock exists and the
-    pid it records is an ancestor of this process."""
-    owner = common / ".tmp" / "sched" / "locks" / "bench" / "owner"
-    if not owner.exists():
-        return False
-    pid = lock_pid(owner.read_text())
-    return pid is not None and is_ancestor(pid, os.getpid(), process_parents())
+def bench_slot_held() -> bool:
+    """Whether this process runs inside a `slot.sh run bench` job: slot.sh exports SLOT_KIND into every job."""
+    return os.environ.get("SLOT_KIND") == "bench"
 
 
 def execute_steps(steps: Sequence[Step]) -> list[tuple[Step, int]]:
@@ -305,7 +270,7 @@ def cmd_measure(args: argparse.Namespace) -> int:
         for s in steps:
             print(f"{s.tree} r{s.round} {s.label}: {' '.join(s.argv)}")
         return 0
-    if not bench_slot_held(common):
+    if not bench_slot_held():
         raise SystemExit("measure times things: run it as `sh .tmp/sched/slot.sh run bench <owner> -- python3 tools/perf_history.py measure ...`")
     for name, rev, sha in (("base", args.base, base_sha), ("head", args.head, head_sha)):
         if not trees[name].exists():
