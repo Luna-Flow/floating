@@ -22,7 +22,7 @@ let sq_inf : Double = 1.0e308 * 10.0
 
 ///|
 // oracle: A
-// source: the set {sqrt x : x in a, x >= 0} by hand for every class of the partition of interval-sqrt.md: empty and an upper end below zero are empty, the part below zero is clipped, [-1, 0] is [0, 0] (the point 0 is in the domain), an infinite upper end gives +inf, perfect squares give exact roots
+// source: IEEE 1788-2015 10.4 and 12.10.1 (27) / 12.10.2 (tightest): the hull of {sqrt x : x in a, x >= 0} by hand for every class of the partition of interval-sqrt.md: empty and an upper end below zero are empty, the part below zero is clipped, [-1, 0] is [0, 0] (the point 0 is in the domain), an infinite upper end gives +inf, perfect squares give exact roots
 // shares: Interval::from_bounds and Binary::from_double build the operands and the expected values; Interval::identical and is_empty read the result
 test "sqrt: every class of the partition, with exact roots" {
   assert_true(Interval::empty(precision=53).sqrt().is_empty())
