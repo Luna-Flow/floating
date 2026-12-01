@@ -1126,3 +1126,28 @@ test "the decimal context of a row, and the two elementary cells that the packag
   ]
   assert_eq(probe_case("decimal", "ln", 1000, ln, ln).0, "unsupported")
 }
+
+///|
+// oracle: A, S
+// source: A: the verdicts on the operation names are written out (add and sin are known to the interval plan, mul to the
+//   decimal plan, sin is not and nope is neither); S: the plans only have to compile
+// shares: parse_cases (reads the rows of the written operand text), interval_spec, core_decimal_spec and
+//   BenchSpec::compile (the code under test)
+test "external interval and decimal plans compile" {
+  let interval = parse_cases(
+      (
+        #|interval add 8 0 0xa5p-3 0x93p-1
+        #|interval add 8 1 0xc1p-2 -0xb7p-3
+      ),
+    )
+    .get("interval/add/8")
+    .unwrap()
+  ignore(interval_spec("add", 8, interval, []).unwrap().compile().unwrap())
+  assert_true(interval_spec("sin", 8, interval, []) is Some(_))
+  assert_true(interval_spec("nope", 8, interval, []) is None)
+  let decimal = parse_cases("decimal mul 4 0 1234E-3 5678E-2")
+    .get("decimal/mul/4")
+    .unwrap()
+  ignore(core_decimal_spec("mul", 4, decimal, []).unwrap().compile().unwrap())
+  assert_true(core_decimal_spec("sin", 4, decimal, []) is None)
+}
