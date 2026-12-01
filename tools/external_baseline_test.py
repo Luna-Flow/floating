@@ -1077,6 +1077,20 @@ class FakeHarnessTests(unittest.TestCase):
         everything_ok = "".join(f"EXTBENCH_PROBE={case}|ok|\n" for case in self.CASES)
         self.assertEqual(self.run_prepare(everything_ok, command=True)[1], 0)
 
+    def test_the_meta_of_a_run_carries_what_was_not_timed(self) -> None:
+        import argparse
+
+        prepared, _ = self.run_prepare(self.LOG_ALL)
+        assert prepared is not None
+        args = argparse.Namespace(input_seed=5, seed=7, preset="standard", cflags="-O2")
+        meta = eb.run_meta(prepared, args, "native", {"K": "V"}, "native", "i" * 8, "r" * 8, {})
+        self.assertEqual(meta["unsupported_cases"], {"interval/add/53": "the library refuses it"})
+        self.assertEqual(meta["mismatched_cases"], {"decimal/add/16": "3 of 8 operands"})
+        self.assertEqual(meta["kinds"], ["binary", "interval", "decimal"])
+        self.assertEqual((meta["input_seed"], meta["order_seed"], meta["preset"]), (5, 7, "standard"))
+        self.assertEqual((meta["inputs_sha256"], meta["reference_sha256"], meta["floating_environment"]), ("i" * 8, "r" * 8, {"K": "V"}))
+        self.assertEqual((meta["floating_configuration"], meta["target"], meta["c_flags"], meta["operands_per_case"]), ("native", "native", "-O2", 8))
+
     def test_results_and_report_list_what_was_not_timed(self) -> None:
         import json
         import tempfile

@@ -1878,6 +1878,37 @@ def command_probe(args: argparse.Namespace) -> int:
     return 1 if counts[PROBE_MISMATCH] else 0
 
 
+def run_meta(
+    prepared: PreparedRun,
+    args: argparse.Namespace,
+    configuration: str,
+    environment: dict[str, str],
+    target: str,
+    inputs_sha256: str,
+    reference_sha256: str,
+    runtime: dict[str, str],
+) -> dict[str, object]:
+    """What a run adds to the machine description in its summary: the kinds, what was not timed and why, the seeds,
+    the checksums of the files both sides read, and the build."""
+    kinds = {case.split("/")[0] for case in [*prepared.case_ids, *prepared.unsupported, *prepared.mismatched]}
+    return {
+        "kinds": sorted(kinds, key=KIND_ORDER.index),
+        "unsupported_cases": prepared.unsupported,
+        "mismatched_cases": prepared.mismatched,
+        "input_seed": args.input_seed,
+        "order_seed": args.seed,
+        "inputs_sha256": inputs_sha256,
+        "reference_sha256": reference_sha256,
+        "operands_per_case": OPERANDS_PER_CASE,
+        "preset": args.preset,
+        "c_flags": args.cflags,
+        "floating_configuration": configuration,
+        "floating_environment": environment,
+        "target": target,
+        "runtime": runtime,
+    }
+
+
 def command_run(args: argparse.Namespace) -> int:
     protocol = PRESETS[args.preset]
     target = valid_target(args.target)
@@ -1896,22 +1927,7 @@ def command_run(args: argparse.Namespace) -> int:
     binary, info, inputs, reference = prepared.binary, prepared.info, prepared.inputs, prepared.reference
     cases, case_ids, unsupported, mismatched = prepared.cases, prepared.case_ids, prepared.unsupported, prepared.mismatched
     meta = machine_description(info, args.cc)
-    meta.update({
-        "kinds": sorted({case.split("/")[0] for case in [*case_ids, *unsupported, *mismatched]}, key=KIND_ORDER.index),
-        "unsupported_cases": unsupported,
-        "mismatched_cases": mismatched,
-        "input_seed": args.input_seed,
-        "order_seed": args.seed,
-        "inputs_sha256": sha256_file(inputs),
-        "reference_sha256": sha256_file(reference),
-        "operands_per_case": OPERANDS_PER_CASE,
-        "preset": args.preset,
-        "c_flags": args.cflags,
-        "floating_configuration": configuration,
-        "floating_environment": environment,
-        "target": target,
-        "runtime": runtime_versions(target),
-    })  # fmt: skip
+    meta.update(run_meta(prepared, args, configuration, environment, target, sha256_file(inputs), sha256_file(reference), runtime_versions(target)))
     (out_dir / "machine.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     collected = Collected()
     collected.distinct_operands = distinct_operand_counts(generate_rows(args.input_seed, OPERANDS_PER_CASE, cases))
