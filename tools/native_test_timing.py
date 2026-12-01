@@ -96,10 +96,21 @@ def run(command: tuple[str, ...]) -> tuple[int, str, float]:
     return process.returncode, process.stdout + process.stderr, time.monotonic() - start
 
 
+INSTALL_COMMAND = "moon check --target native --no-mbti"
+
+
+def build_failure(path: Path, output: str) -> str:
+    """The message of a failed build; a fresh worktree has no installed dependencies and `--frozen` refuses to fetch them."""
+    hint = ""
+    if "frozen" in output and "installed" in output:
+        hint = f"\nthe dependencies are not installed in this checkout (`--frozen`): run `{INSTALL_COMMAND}` in {REPO_ROOT} once, then run this tool again"
+    return f"build of {path} failed:\n{output}{hint}"
+
+
 def time_file(path: Path) -> dict:
     code, output, _ = run(moon_command(path, build_only=True))
     if code != 0:
-        raise ToolError(f"build of {path} failed:\n{output}")
+        raise ToolError(build_failure(path, output))
     code, output, seconds = run(moon_command(path, build_only=False))
     if code != 0:
         raise ToolError(f"{path} failed:\n{output}")

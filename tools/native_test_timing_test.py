@@ -27,6 +27,13 @@ class NativeTestTimingTests(unittest.TestCase):
         self.assertEqual(build[:-1], run)
         self.assertIn("library/src/decimal/a_wbtest.mbt", run)
 
+    def test_a_frozen_build_failure_names_the_command_that_installs_the_dependencies(self) -> None:
+        output = "error: `frozen` is set, but new modules need to be installed"
+        message = timing.build_failure(Path("library/src/interval/a_wbtest.mbt"), output)
+        self.assertIn(output, message)
+        self.assertIn(f"run `{timing.INSTALL_COMMAND}`", message)
+        self.assertNotIn("run `", timing.build_failure(Path("a_wbtest.mbt"), "error: type mismatch"))
+
     def test_total_line_is_parsed_from_the_last_match(self) -> None:
         text = "Total tests: 3, passed: 3, failed: 0.\nTotal tests: 9, passed: 8, failed: 1.\n"
         self.assertEqual(timing.parse_total(text), (9, 8, 1))

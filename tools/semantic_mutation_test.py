@@ -484,6 +484,59 @@ class SchedulingTest(unittest.TestCase):
         self.assertEqual([c.path for c in got], ["library/src/binary/README.mbt.md", "library/src/binary/a_wbtest.mbt", "library/src/binary/b_test.mbt"])
 
 
+class PackageColumnsTest(unittest.TestCase):
+    """Package mode: a column that selects no test is left out, so a mutant that no running column kills is SURVIVED, not UNRESOLVED."""
+
+    def setUp(self) -> None:
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = Path(self.dir.name)
+        package = self.root / "library/src/binary"
+        package.mkdir(parents=True)
+        (package / "a_wbtest.mbt").write_text('test "a" {\n}\n', encoding="utf-8")
+        (package / "b_wbtest.mbt").write_text('test "b" {\n}\n', encoding="utf-8")
+        (package / "data_wbtest.mbt").write_text("let table : Array[Int] = []\n", encoding="utf-8")
+        (package / "README.mbt.md").write_text("no tests here\n", encoding="utf-8")
+        self.mutant = mutant(expected_tests=["library/src/binary/a_wbtest.mbt"])
+
+    def tearDown(self) -> None:
+        self.dir.cleanup()
+
+    def test_has_tests_reads_test_blocks(self) -> None:
+        self.assertTrue(sm.has_tests('x\ntest "a" {\n}\n'))
+        self.assertTrue(sm.has_tests('async test "a" {\n}\n'))
+        self.assertFalse(sm.has_tests("let t = 1\n// test \"not a block\"\n"))
+
+    def test_package_mode_leaves_out_columns_without_a_test_and_names_them(self) -> None:
+        columns, left_out = sm.mutant_columns(self.root, self.mutant, [], "package")
+        self.assertEqual([c.path for c in columns], ["library/src/binary/a_wbtest.mbt", "library/src/binary/b_wbtest.mbt"])
+        self.assertEqual(sorted(left_out), ["library/src/binary/README.mbt.md", "library/src/binary/data_wbtest.mbt"])
+
+    def test_an_expected_column_stays_even_without_a_test(self) -> None:
+        kept = mutant(expected_tests=["library/src/binary/data_wbtest.mbt"])
+        columns, _ = sm.mutant_columns(self.root, kept, [], "package")
+        self.assertIn("library/src/binary/data_wbtest.mbt", [c.path for c in columns])
+
+    def test_expected_and_explicit_modes_are_unchanged(self) -> None:
+        self.assertEqual(sm.mutant_columns(self.root, self.mutant, [], "expected"), (self.mutant.columns(), []))
+        explicit = [sm.parse_column("library/src/binary/b_wbtest.mbt")]
+        self.assertEqual(sm.mutant_columns(self.root, self.mutant, explicit, "package"), (explicit, []))
+
+    def test_baseline_only_honours_the_package_columns(self) -> None:
+        ran: list[str] = []
+
+        def fake(settings: sm.Settings, column: sm.Column) -> sm.MoonResult:
+            ran.append(column.path)
+            return sm.MoonResult("pass", 1, 1, 0)
+
+        settings = sm.Settings(self.root, "none", [], 10.0, 100.0, False)
+        with mock.patch("semantic_mutation.run_column", fake):
+            self.assertEqual(sm.baseline_report(settings, [self.mutant], [], "package"), 0)
+            self.assertEqual(sorted(ran), ["library/src/binary/a_wbtest.mbt", "library/src/binary/b_wbtest.mbt"])
+            ran.clear()
+            sm.baseline_report(settings, [self.mutant], [], "expected")
+        self.assertEqual(ran, ["library/src/binary/a_wbtest.mbt"])
+
+
 class RunMutantTest(unittest.TestCase):
     """The application of a mutant, with a fake `moon test`: the file is mutated while it runs and
     restored after it, whatever happens."""
