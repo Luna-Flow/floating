@@ -128,7 +128,7 @@ fn binary_ln_unit_agm_bounds(
   // The enclosure is returned at `work_precision` (`with_precision` aborts
   // above `binary_precision_max`): decline before any work, the other routes
   // of `binary_ln_unit_bounds` decide.
-  guard work_precision <= binary_precision_max else { return None }
+  guard binary_ln_agm_work_in_range(work_precision) else { return None }
   guard value.classify() == FpClass::Finite &&
     !value.is_zero() &&
     !value.is_sign_minus() else {
@@ -227,6 +227,13 @@ fn binary_ln_unit_agm_bounds(
       ),
     ),
   )
+}
+
+///|
+/// Whether the enclosure of the AGM route can be returned at `work_precision`
+/// (`Binary::with_precision` takes at most `binary_precision_max` bits).
+fn binary_ln_agm_work_in_range(work_precision : Int32) -> Bool {
+  work_precision <= binary_precision_max
 }
 
 ///|

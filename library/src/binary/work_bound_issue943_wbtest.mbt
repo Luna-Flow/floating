@@ -40,6 +40,10 @@ test "ln AGM enclosure declines a work precision above binary_precision_max (#94
       Binary::from_int(-1),
       BinaryContext::new(precision=8),
     ).0
+  assert_true(binary_ln_agm_work_in_range(268435456))
+  assert_true(binary_ln_agm_work_in_range(64))
+  assert_true(!binary_ln_agm_work_in_range(268435457))
+  assert_true(!binary_ln_agm_work_in_range(2147483647))
   for work in [268435457, 536870912, 2147483647] {
     assert_true(binary_ln_unit_agm_bounds(value, work) is None)
   }

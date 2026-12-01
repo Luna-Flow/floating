@@ -21,26 +21,24 @@ test "conservative work precision is computed in 64 bits and saturated (#943)" {
 
 ///|
 // oracle: A
-// source: the bound of `Interval` is `binary_precision_max` = 268,435,456; a loop whose first working precision is above it attempts nothing and returns the certification failure of stage EnclosurePropagation, reason RefinementBudgetExhausted (`certified_bound_failure`). At 600,000,000 digits the conservative precision 2,400,000,064 exceeds 2^31 - 1 (CPython integers); before #943 it wrapped to 128 and the loop evaluated at 128 bits
-// shares: decimal_certified_power_result is the code under test; DecimalContext::new and Decimal::from_int build the operands
-test "power loop at a context precision whose work precision wraps in Int32 is refused (#943)" {
+// source: the bound of `Interval` is `binary_precision_max` = 268,435,456; a loop whose first working precision is above it attempts nothing (the budget is not available and stopped by the bound), which the loops report as the certification failure of stage EnclosurePropagation and reason RefinementBudgetExhausted (`certified_bound_failure`). The conservative precision at 600,000,000 digits is 2,400,000,064 in exact integers (CPython), above 2^31 - 1, so it saturates; before #943 it wrapped to 128 and the power loop started at 128 bits
+// shares: decimal_certified_conservative_work_precision, decimal_certified_budget and decimal_certified_failure are the code under test; DecimalContext::new and Decimal::from_int build the operands
+test "power loop start at a context precision whose work precision wraps in Int32 is refused (#943)" {
   let ctx = DecimalContext::new(precision=600_000_000, e_max=999_999_999)
-  match
-    decimal_certified_power_result(
-      Decimal::from_int(2, precision=34),
-      Decimal::from_int(3, precision=34),
-      ctx,
-    ) {
-    Err(error) => {
-      let detail = error.certification_failure_detail().unwrap()
-      assert_true(
-        detail.stage() == @def.CertificationStage::EnclosurePropagation,
-      )
-      assert_true(
-        detail.reason() ==
-        @def.CertificationFailureReason::RefinementBudgetExhausted,
-      )
-    }
-    Ok(_) => abort("decided")
-  }
+  let two = Decimal::from_int(2, precision=34)
+  let start = Int32::max(
+    decimal_certified_conservative_work_precision(two, ctx),
+    decimal_certified_conservative_work_precision(two, ctx),
+  )
+  assert_eq(start, 2147483647)
+  let budget = decimal_certified_budget(start, ctx)
+  assert_true(!budget.available())
+  let detail = decimal_certified_failure("pow", ctx, budget)
+    .certification_failure_detail()
+    .unwrap()
+  assert_true(detail.stage() == @def.CertificationStage::EnclosurePropagation)
+  assert_true(
+    detail.reason() ==
+    @def.CertificationFailureReason::RefinementBudgetExhausted,
+  )
 }

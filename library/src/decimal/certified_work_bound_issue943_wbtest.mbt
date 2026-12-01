@@ -27,3 +27,28 @@ test "pm1 tiny shortcut refuses a work precision above binary_precision_max (#94
     }
   }
 }
+
+///|
+// oracle: S
+// source: pins an invariant of the implementation, not a value of the standard. `math_context_is_restricted` refuses every elementary function in a context whose precision is above `elementary_precision_limit` (999,999 digits by default) with the context-limit error (reason ResourceLimit) before `decimal_pm1_tiny_scaled` runs, so a context precision of 80,807,094 digits or more (a work precision above `binary_precision_max`) never reaches the shortcut through the public functions named by #943. The only way through them to a work precision above the bound is an operand of more than 80,807,093 coefficient digits, which no test builds; the whitebox calls above are the tests of the guard
+// shares: the four public functions are the code under test
+test "pm1 public functions refuse a context of 80,807,094 digits before the shortcut (#943)" {
+  let value = Decimal::from_string("1E-999999990").unwrap()
+  let ctx = DecimalContext::new(precision=80_807_094, e_max=999_999_999)
+  for
+    result in [
+      value.try_exp2m1_ctx(ctx),
+      value.try_exp10m1_ctx(ctx),
+      value.try_log2p1_ctx(ctx),
+      value.try_log10p1_ctx(ctx),
+    ] {
+    match result {
+      Err(error) =>
+        assert_true(
+          error.certification_failure_detail().unwrap().reason() ==
+          @def.CertificationFailureReason::ResourceLimit,
+        )
+      Ok(_) => abort("decided")
+    }
+  }
+}
