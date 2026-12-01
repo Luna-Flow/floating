@@ -238,3 +238,59 @@ test "unit add/sub carries, borrows and a multiplier, written out" {
   assert_eq(acc4[0], 999999999U)
   assert_eq(acc4[1], 9U)
 }
+
+///|
+fn unit_add_sub_value(units : Array[UInt32], count : Int32) -> BigInt {
+  let base = BigInt::from_int(1000000000)
+  let mut value = 0N
+  let mut index = count
+  while index > 0 {
+    index -= 1
+    value = value * base + BigInt::from_int64(units[index].to_int64())
+  }
+  value
+}
+
+///|
+// oracle: B
+// source: the value a + m * b * (10^9)^bshift formed in BigInt from the units and compared with the value of the written units (sign of the length for a negative result); the routes are the branch-free loop (non-negative multiplier, at most dec_coeff_branch_free_max_units units) and the range-tested signed loop (everything else), so the lengths run across the bound on both sides
+// shares: nothing of dec_coeff_unit_add_sub; core BigInt multiplication and addition only
+// primitives: BigInt::from_int64, +, * of moonbitlang/core (level A: the core test suite)
+test "unit add/sub value equals the BigInt sum on both sides of the branch-free bound" {
+  let state = Ref(0x9E3779B97F4A7C15UL)
+  let base = BigInt::from_int(1000000000)
+  let bound = dec_coeff_branch_free_max_units
+  let mut checked = 0
+  for alength in [1, 5, bound - 1, bound, bound + 1, bound + 4] {
+    for blength in [1, 6, bound, bound + 1] {
+      for bshift in [0, 1, 3] {
+        for m in [1, 7, 100000000, 0, -1, -100000000] {
+          for _ in 0..<4 {
+            let a = unit_add_sub_units(state, alength, 0)
+            let b = unit_add_sub_units(state, blength, 0)
+            let acc : Array[UInt32] = []
+            let n = dec_coeff_unit_add_sub(
+              a, alength, b, blength, bshift, acc, m,
+            )
+            let mut shift = 1N
+            for _ in 0..<bshift {
+              shift = shift * base
+            }
+            let expected = unit_add_sub_value(a, alength) +
+              BigInt::from_int(m) * unit_add_sub_value(b, blength) * shift
+            let written = if n < 0 { -n } else { n }
+            let got = unit_add_sub_value(acc, written)
+            let signed = if n < 0 { 0N - got } else { got }
+            if signed != expected {
+              fail(
+                "unit add/sub value differs: alength \{alength} blength \{blength} bshift \{bshift} m \{m}",
+              )
+            }
+            checked += 1
+          }
+        }
+      }
+    }
+  }
+  assert_true(checked > 1000)
+}
