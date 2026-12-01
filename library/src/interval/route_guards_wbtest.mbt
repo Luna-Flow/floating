@@ -171,7 +171,7 @@ test "sin: the arc direction chooses the end of each bound" {
 
 ///|
 // oracle: A
-// source: IEEE 1788-2015 11.6, the min-rule dw = min{dv0, dv1, ...} with com > dac > def > trv > ill: the local decoration dv0 of a quotient is trv when the divisor box contains 0 (the quotient is not defined everywhere on the box, 11.6 NOTE 2) and com when it is defined and continuous on a bounded box; inputs decorated com give the local decoration; the empty result of x / [0, 0] (10.4) carries trv
+// source: IEEE 1788-2015 11.2 (10) for the decorations (com: the box is a bounded nonempty subset of the domain, the operation is continuous there and the computed interval is bounded; def: a nonempty subset of the domain; trv: always true) and 11.6 (18), (19) for the min-rule dw = min{dv0, dv1, ...} with com > dac > def > trv > ill: the local decoration dv0 of a quotient is trv when the divisor box contains 0 (the box is not a subset of the domain) and com on bounded boxes inside the domain with a bounded quotient; the empty result of x / [0, 0] (10.4) carries trv
 // shares: Interval::from_bounds, DecoratedInterval::new and Decoration build the operands and the expected values; DecoratedInterval::div is the code under test
 test "decorated div: a divisor box with 0 gives trv, a divisor without 0 gives com" {
   let dec = fn(lo : Double, hi : Double) {
