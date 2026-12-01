@@ -1703,7 +1703,7 @@ msgstr ""
 #: manual/floating/design/binary.md:2213
 #: manual/floating/design/binary_checked.md:333
 #: manual/floating/design/decimal.md:1493
-#: manual/floating/design/decimal_checked.md:301
+#: manual/floating/design/decimal_checked.md:300
 #: manual/floating/design/decimal_gda.md:1169
 #: manual/floating/design/decimal_gda_checked.md:262
 #: manual/floating/design/def.md:318
@@ -4145,7 +4145,7 @@ msgstr ""
 #: manual/floating/api/binary.md:2710
 #: manual/floating/api/binary_checked.md:844
 #: manual/floating/api/decimal.md:2525
-#: manual/floating/api/decimal_checked.md:418
+#: manual/floating/api/decimal_checked.md:417
 #: manual/floating/api/decimal_gda.md:1983
 #: manual/floating/api/decimal_gda_checked.md:318
 #: manual/floating/api/def.md:448
@@ -6589,7 +6589,7 @@ msgstr ""
 
 #: manual/floating-tools/api/semantic.md:384
 #: manual/floating/api/binary_checked.md:846
-#: manual/floating/api/decimal_checked.md:420
+#: manual/floating/api/decimal_checked.md:419
 #: manual/floating/api/decimal_gda_checked.md:320
 #: manual/floating/api/def.md:450
 #: manual/floating/api/interval_checked.md:533
@@ -6901,7 +6901,7 @@ msgstr ""
 #: manual/floating/design/binary.md:2140
 #: manual/floating/design/binary_checked.md:201
 #: manual/floating/design/decimal.md:1425
-#: manual/floating/design/decimal_checked.md:211
+#: manual/floating/design/decimal_checked.md:210
 #: manual/floating/design/decimal_gda.md:1116
 #: manual/floating/design/decimal_gda_checked.md:205
 #: manual/floating/design/def.md:182
@@ -6956,7 +6956,7 @@ msgstr ""
 #: manual/floating/design/binary.md:2188
 #: manual/floating/design/binary_checked.md:320
 #: manual/floating/design/decimal.md:1472
-#: manual/floating/design/decimal_checked.md:289
+#: manual/floating/design/decimal_checked.md:288
 #: manual/floating/design/decimal_gda.md:1152
 #: manual/floating/design/decimal_gda_checked.md:253
 #: manual/floating/design/def.md:306
@@ -15647,7 +15647,7 @@ msgid "The rounding-direction attribute (IEEE 754-2019 4.3)."
 msgstr ""
 
 #: manual/floating/api/decimal.md:548
-msgid "`precision` and `e_max` must each be in `1..=999,999,999`. IEEE 754-2019 3.7 requires a language that supports an extendable format specified by precision alone to define $e_{\\max}$ as at least $1000p$ when decimal precision is at least 51 digits. The library sets its default `e_max` to $\\max(999{,}999,1000p)$. Every operation of the package runs in the whole range, the certified elementary functions included (since #967 they no longer refuse an `e_max` above 999,999)."
+msgid "`precision` and `e_max` must each be in `1..=999,999,999`. IEEE 754-2019 3.7 requires a language that supports an extendable format specified by precision alone to define $e_{\\max}$ as at least $1000p$ when decimal precision is at least 51 digits. The library sets its default `e_max` to $\\max(999{,}999,1000p)$. Every operation of the package runs in the whole range, the certified elementary functions included; `decimal_gda` keeps decNumber's limit of 999,999 on the exponent range of its elementary functions."
 msgstr ""
 
 #: manual/floating/api/decimal.md:556
@@ -16933,7 +16933,7 @@ msgid "These methods record an error only when `try_*_ctx` returns `Err` with a 
 msgstr ""
 
 #: manual/floating/api/decimal_checked.md:386
-msgid "[!IMPORTANT] As an implementation limit, these operations require a context precision within the context's `elementary_precision_limit` (999,999 digits by default; `with_elementary_precision_limit(None)` removes it). A context above it returns NaN with `not_computed`; the `try_` forms return `Err` with a certification failure. The exponent range is not limited: any `e_max` up to 999,999,999 is computed, and so is a precision of 1,000 digits or more with its default range (the limit of 999,999 in `e_max` that these operations had until [#967](https://github.com/Luna-Flow/floating/issues/967) was decNumber's `DEC_MAX_MATH`; it still holds in `decimal_gda`)."
+msgid "[!IMPORTANT] As an implementation limit, these operations require a context precision within the context's `elementary_precision_limit` (999,999 digits by default; `with_elementary_precision_limit(None)` removes it). A context above it returns NaN with `not_computed`; the `try_` forms return `Err` with a certification failure. The exponent range is not limited: any `e_max` up to 999,999,999 is computed, and so is a precision of 1,000 digits or more with its default range. `decimal_gda` keeps decNumber's limit of 999,999 on `e_max` (`DEC_MAX_MATH`)."
 msgstr ""
 
 #: manual/floating/api/decimal_gda.md:1
@@ -23070,11 +23070,11 @@ msgid "*Soundness.* Every trim moves towards the chosen side (down for the lower
 msgstr ""
 
 #: manual/floating/design/decimal.md:1292
-msgid "The elementary functions and the `pow` family refuse contexts with $p$ above the field `elementary_precision_limit` of the context (`Some(999_999)` by default and `None` for no limit, an escape entry with no guarantee of time or memory) for an ordinary operand; the exponent range of the context is not limited (it was, at 999,999, until [#967](https://github.com/Luna-Flow/floating/issues/967)); the special operands and the exact points of IEEE 754-2019 9.2.1 are answered first, in every context, and the limit is tested before the first step that computes (`not_computed`, and `Err` of the certification-failure kind in the `try_` forms; the decNumber limit of the precision, see the `decimal_gda` design page), which bounds the size of the exact bound conversions."
+msgid "The elementary functions and the `pow` family refuse contexts with $p$ above the field `elementary_precision_limit` of the context (`Some(999_999)` by default and `None` for no limit, an escape entry with no guarantee of time or memory) for an ordinary operand; the exponent range of the context is not limited; the special operands and the exact points of IEEE 754-2019 9.2.1 are answered first, in every context, and the limit is tested before the first step that computes (`not_computed`, and `Err` of the certification-failure kind in the `try_` forms; the decNumber limit of the precision, see the `decimal_gda` design page), which bounds the size of the exact bound conversions."
 msgstr ""
 
 #: manual/floating/design/decimal.md:1296
-msgid "*The exponentials split off the power of ten.* The binary ball kernel holds binary exponents of about $\\pm 2^{30}$, while a result near $10^{e_{\\max}}$ with $e_{\\max}$ up to $10^9$ has a binary exponent of $3.3\\cdot 10^9$. So `exp`, `exp2`, `exp10`, `expm1`, `exp2m1`, `exp10m1`, `sinh`, `cosh`, `pow` and `compound`, for an argument $z$ (in natural-logarithm units) whose magnitude reaches $10^6$, never form $e^z$ as one interval. With $k = \\operatorname{round}(z / \\ln 10)$ and $r = z - k \\ln 10$, $e^z = 10^k e^r$ holds for every integer $k$, so the choice of $k$ (read from the midpoint of an enclosure, in 64-bit arithmetic) cannot make the result wrong, only $r$ larger. The enclosure of $r$ is formed with 96 extra working bits (the cancellation of $z - k\\ln 10$ costs at most 31), the enclosure of $e^r$ lies in about $[0.1, 10]$, its endpoints are converted to decimals outward as usual, and $k$ is added to their decimal exponents, an exact operation. The two scaled endpoints are rounded to the context and must agree in value and flags, as for every certified result; overflow, underflow and the subnormal range are thus decided from the exact exponent $k + e$ and never from a binary exponent. The coarse decisions that precede the loop (an argument beyond $\\pm k(e_{\\max}+1)$ or $\\pm k(1-e_{\\mathrm{tiny}})$, $k = 3, 4, 1$ for $e^x, 2^x, 10^x$, and the corresponding overflow of `expm1`, `sinh` and `cosh` at $3(e_{\\max}+3)$) keep $|k| \\le 1.8\\cdot 10^9$, so $k + e$ stays in `Int32`. For `expm1`, `exp2m1`, `exp10m1`, `sinh` and `cosh` of a positive argument the factor $(1 - e^{-x})$, $(1 - e^{-2x})/2$ or $(1 + e^{-2x})/2$ is an interval $1 \\mp [0, 10^{-M}]$ with $M = \\min(k - 1, \\text{working digits} + 12)$, a bound of $e^{-x} < 10^{-(k-1)}$, so it has an ordinary exponent too. Arguments below $10^6$ keep the single-interval route."
+msgid "*The exponentials split off the power of ten.* The binary ball kernel holds binary exponents of about $\\pm 2^{30}$, while a result near $10^{e_{\\max}}$ with $e_{\\max}$ up to $10^9$ has a binary exponent of $3.3\\cdot 10^9$. So `exp`, `exp2`, `exp10`, `expm1`, `exp2m1`, `exp10m1`, `sinh`, `cosh`, `pow` and `compound`, for an argument $z$ (in natural-logarithm units) whose magnitude reaches $10^6$, never form $e^z$ as one interval. With $k = \\operatorname{round}(z / \\ln 10)$ and $r = z - k \\ln 10$, $e^z = 10^k e^r$ holds for every integer $k$, so the choice of $k$ (read from the midpoint of an enclosure, in 64-bit arithmetic) cannot make the result wrong, only $r$ larger. The enclosure of $r$ is formed with 96 extra working bits (the absolute error of $z$ is about $|z|\\,2^{-w}$ at $w$ working bits, and $|z| \\le 3(e_{\\max}+3) < 2^{32}$ after the coarse decisions, so the subtraction $z - k\\ln 10$ loses at most 32 bits; the other 64 are margin for $z = x \\ln b$ and $y \\ln x$), the enclosure of $e^r$ lies in about $[0.1, 10]$, its endpoints are converted to decimals outward as usual, and $k$ is added to their decimal exponents, an exact operation. The two scaled endpoints are rounded to the context and must agree in value and flags, as for every certified result; overflow, underflow and the subnormal range are thus decided from the exact exponent $k + e$ and never from a binary exponent. The coarse decisions that precede the loop (an argument beyond $\\pm k(e_{\\max}+1)$ or $\\pm k(1-e_{\\mathrm{tiny}})$, $k = 3, 4, 1$ for $e^x, 2^x, 10^x$, and the corresponding overflow of `expm1`, `sinh` and `cosh` at $3(e_{\\max}+3)$) keep $|k| \\le 1.8\\cdot 10^9$, so $k + e$ stays in `Int32`. For `expm1`, `exp2m1`, `exp10m1`, `sinh` and `cosh` of a positive argument the factor $(1 - e^{-x})$, $(1 - e^{-2x})/2$ or $(1 + e^{-2x})/2$ is an interval $1 \\mp [0, 10^{-M}]$ with $M = \\min(k - 1, \\text{working digits} + 12)$, a bound of $e^{-x} < 10^{-(k-1)}$, so it has an ordinary exponent too. Arguments below $10^6$ keep the single-interval route."
 msgstr ""
 
 #: manual/floating/design/decimal.md:1298
@@ -23106,7 +23106,7 @@ msgid "Algorithm"
 msgstr ""
 
 #: manual/floating/design/decimal.md:1322
-#: manual/floating/design/decimal_checked.md:284
+#: manual/floating/design/decimal_checked.md:283
 #: manual/floating/design/decimal_gda_checked.md:248
 #: manual/floating/design/def.md:299
 msgid "Cost"
@@ -23483,110 +23483,110 @@ msgid "Before-rounding tininess detection (IEEE 754-2019 7.5) is the only rule. 
 msgstr ""
 
 #: manual/floating/design/decimal_checked.md:161
-msgid "The mathematical functions `exp`, `ln`, `log10` and `pow` restrict their context to a precision within `DecimalContext::elementary_precision_limit` (999,999 digits by default); the exponent range is not restricted. Above the limit the result is NaN with `not_computed`, and the `try_` forms, which the pipeline calls, return `Err` (private check `math_context_is_restricted` in `library/src/decimal`). The limit of 999,999 on the exponent range was decNumber's `DEC_MAX_MATH`, not a rule of the GDA operation text; decTest requires it (`power.decTest` powx4001 to powx4005 and the matching rows of `exp`, `ln` and `log10`) and GDA's Invalid context condition permits it.[^gda] `decimal` lifted it ([#967](https://github.com/Luna-Flow/floating/issues/967)), `decimal_gda` keeps it. In `decimal` only a precision above the `elementary_precision_limit` of the context disables the functions, which the API page and tutorial point out. `pow` and `pown` with an integral exponent, and `pow` with exponent $0.5$ (a square root), are the exceptions in the exponent limits: like arithmetic operations, they accept contexts up to $\\pm 999\\,999\\,999$; the precision limit applies to them as to the others."
+msgid "The mathematical functions `exp`, `ln`, `log10` and `pow` restrict their context to a precision within `DecimalContext::elementary_precision_limit` (999,999 digits by default); the exponent range is not restricted. Above the limit the result is NaN with `not_computed`, and the `try_` forms, which the pipeline calls, return `Err` (private check `math_context_is_restricted` in `library/src/decimal`). The limit of 999,999 on the exponent range was decNumber's `DEC_MAX_MATH`, not a rule of the GDA operation text; decTest requires it (`power.decTest` powx4001 to powx4005 and the matching rows of `exp`, `ln` and `log10`) and GDA's Invalid context condition permits it.[^gda] `decimal` has no limit on the exponent range of its certified functions; `decimal_gda` keeps it. In `decimal` only a precision above the `elementary_precision_limit` of the context disables the functions, which the API page and tutorial point out. `pow` and `pown` with an integral exponent, and `pow` with exponent $0.5$ (a square root), are the exceptions in the exponent limits: like arithmetic operations, they accept contexts up to $\\pm 999\\,999\\,999$; the precision limit applies to them as to the others."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:179
+#: manual/floating/design/decimal_checked.md:178
 msgid "M. Cowlishaw, *General Decimal Arithmetic Specification*, version 1.70, \"Context\" (the Invalid context condition under \"Exceptional conditions\") and the decTest rows named above."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:183
+#: manual/floating/design/decimal_checked.md:182
 msgid "From flags to arithmetic diagnostics"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:185
+#: manual/floating/design/decimal_checked.md:184
 msgid "The contextual trait implementations of `Decimal` in Luna-Flow/arithmetic report `ArithmeticDiagnostics`, six Booleans combined by `ArithmeticDiagnostics::combine` with field-wise OR. The private helper `contextual_diagnostics` in `library/src/decimal/traits.mbt` maps flags to diagnostics by keeping the three shared coordinates (`inexact`, `overflow`, `underflow`) and leaving the other three false. Let this projection be $\\pi : \\mathbb{F} \\to \\{0,1\\}^{6}$. A coordinate projection commutes with field-wise OR:"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:199
+#: manual/floating/design/decimal_checked.md:198
 msgid "so $\\pi$ is a monoid homomorphism, and by induction"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:205
+#: manual/floating/design/decimal_checked.md:204
 msgid "Converting the accumulated flags once at the end therefore gives the same diagnostics as converting each step and combining them. The conditions that the trait implementation turns into an `ArithmeticError` (division by zero and the invalid-operation family tested by `DecimalFlags::has_error`) are not coordinates of $\\pi$. The pipeline retains them as flags."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:213
+#: manual/floating/design/decimal_checked.md:212
 msgid "Accumulated flags are the union of per-step flags"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:215
+#: manual/floating/design/decimal_checked.md:214
 msgid "**Theorem.** Let a pipeline be constructed with flags $r_0$ (from `from_decimal`, `parse` or a numeric constructor) and then undergo successful steps $1, \\dots, n$ with raised flags $r_1, \\dots, r_n$ (including `with_context` and `apply`), with no `clear_flags` in between and with plain steps only (a step with a pipeline as its right operand also joins the flags of that pipeline, `raised` with its `raised` and `flags` with its `flags`; the `flags` of an operand can exceed its `raised`, so the equation below then holds only with the `flags` of those operands also joined on the right side). Then"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:229
+#: manual/floating/design/decimal_checked.md:228
 msgid "*Proof.* Every constructor sets $r = F = r_0$, which is the case $n = 0$. If $F_{k} = \\bigvee_{i \\le k} r_i$, a successful step $k+1$ goes through `record` (or the identical update in `with_context`) and sets $F_{k+1} = F_k \\lor r_{k+1} = \\bigvee_{i \\le k+1} r_i$ by associativity, and $r = r_{k+1}$. $\\square$"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:235
+#: manual/floating/design/decimal_checked.md:234
 msgid "Commutativity and idempotence of $\\lor$ mean that $F_n$ does not depend on the order of the steps or on the number of times a signal was raised. Since `contains` is a homomorphism,"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:243
+#: manual/floating/design/decimal_checked.md:242
 msgid "This test checks the theorem on a three-step pipeline. The accumulated flags equal the OR of each step's raised flags, regardless of the order used to combine them."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:264
+#: manual/floating/design/decimal_checked.md:263
 msgid "After `clear_flags`, the theorem holds again with $r_0 = \\mathbf{0}$ from that point. $F$ is monotone along a pipeline: $F_k \\subseteq F_{k+1}$."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:267
+#: manual/floating/design/decimal_checked.md:266
 msgid "Errors are absorbing"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:269
+#: manual/floating/design/decimal_checked.md:268
 msgid "**Theorem.** If a state has $\\varepsilon = \\mathrm{Some}(e)$, every operation except `clear_flags` returns it unchanged. `clear_flags` changes only $r$ and $F$."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:273
+#: manual/floating/design/decimal_checked.md:272
 msgid "*Proof.* `record`, `record_result` and `with_context` first check the guard `self.error_ is None`; when it fails, they return `self`. Every arithmetic method uses `record` or `record_result`. `clear_flags` updates only the two flag fields. $\\square$"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:278
+#: manual/floating/design/decimal_checked.md:277
 msgid "Therefore, the first error is the one reported, the value remains that before the failing step (and the flags too, except that a step with a pipeline operand joins the flags of the operand), and `result()` returns $\\mathrm{Err}(e)$. Without an error, `result()` returns $\\mathrm{Ok}((v, F))$, the writer monad's output."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:286
+#: manual/floating/design/decimal_checked.md:285
 msgid "A step adds one 6-field OR and a constant-size state copy to the delegated decimal operation."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:291
+#: manual/floating/design/decimal_checked.md:290
 msgid "**Errors for IEEE exceptions.** This conflicts with IEEE default exception handling and the package's purpose; contextual traits already provide that model for single operations."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:294
+#: manual/floating/design/decimal_checked.md:293
 msgid "**Merging pipelines.** No canonical rule exists for two contexts; see the preceding decision."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:296
+#: manual/floating/design/decimal_checked.md:295
 msgid "**Mutable flags.** Luna-Flow represents context and status as values, so an immutable state can be forked and compared."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:298
+#: manual/floating/design/decimal_checked.md:297
 msgid "**Storing the per-step history.** The union answers the audit question at constant size. Callers that need a history can keep the states they need."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:303
+#: manual/floating/design/decimal_checked.md:302
 msgid "This package has no arithmetic of its own; every result comes from `decimal`."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:304
+#: manual/floating/design/decimal_checked.md:303
 msgid "It exposes no alternate exception handling. IEEE flags never stop the pipeline. Stop-or-divert handling for an operation on a signal is the [`decimal_gda_checked`](decimal_gda_checked.md) contract."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:307
+#: manual/floating/design/decimal_checked.md:306
 msgid "It has no operators, no operation that combines two contexts (the context of the left pipeline wins), and no implicit context changes."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:309
+#: manual/floating/design/decimal_checked.md:308
 msgid "Only certification failures of elementary functions become errors. If a delegated operation aborts, the pipeline aborts; the state model cannot turn an abort into an error."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:312
+#: manual/floating/design/decimal_checked.md:311
 msgid "It defines no accuracy of its own. Flags report exactly what `decimal` returned."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:314
+#: manual/floating/design/decimal_checked.md:313
 msgid "Its context is the IEEE decimal context of `decimal`. GDA contexts that retain status flags belong to `decimal_gda`."
 msgstr ""
 

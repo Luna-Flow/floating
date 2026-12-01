@@ -123,3 +123,24 @@ test "issue 967: pow near the range limits does not wrap an Int32" {
   assert_eq(low.total_order_compare(pm1_exact("1E-1000000031")), 0)
   assert_eq(pm1_flags_text(low_flags), "xu")
 }
+
+///|
+// oracle: A
+// source: arithmetic: e^3000000000 = 10^(1.30e9) exceeds 10^1000000000, the first power of ten above the largest finite number of the context (e_max 999,999,999), so sinh, cosh and expm1 overflow, sinh with the sign of the argument; 3000000000 is just under the coarse overflow bound 3 (e_max + 3) = 3000000009, the largest argument that reaches the split, with |z| above 2^31 (the cancellation of z - k ln 10 loses 32 bits there, 96 are reserved)
+// shares: pm1_exact, pm1_flags_text, try_sinh_ctx, try_cosh_ctx, try_expm1_ctx (the code under test)
+test "issue 967: the largest argument that reaches the split overflows" {
+  let ctx = DecimalContext::new(precision=34, e_max=999_999_999)
+  let x = pm1_exact("3000000000")
+  let (s, sf) = x.sinh_ctx(ctx)
+  assert_true(s.is_infinite() && !s.is_sign_minus())
+  assert_eq(pm1_flags_text(sf), "xo")
+  let (c, cf) = x.cosh_ctx(ctx)
+  assert_true(c.is_infinite())
+  assert_eq(pm1_flags_text(cf), "xo")
+  let (m, mf) = x.expm1_ctx(ctx)
+  assert_true(m.is_infinite())
+  assert_eq(pm1_flags_text(mf), "xo")
+  let (n, nf) = pm1_exact("-3000000000").sinh_ctx(ctx)
+  assert_true(n.is_infinite() && n.is_sign_minus())
+  assert_eq(pm1_flags_text(nf), "xo")
+}
