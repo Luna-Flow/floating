@@ -797,6 +797,14 @@ fn dec_coeff_carry_quotient(carry : Int64) -> Int64 {
 let dec_coeff_branch_free_max_units : Int32 = 13
 
 ///|
+/// The route of `dec_coeff_unit_add_sub`: true for the branch-free unsigned
+/// loop (a non-negative multiplier and at most 13 units), false for the
+/// range-tested signed loop.
+fn dec_coeff_uses_branch_free(m : Int32, max_c : Int32) -> Bool {
+  m >= 0 && max_c <= dec_coeff_branch_free_max_units
+}
+
+///|
 pub fn dec_coeff_unit_add_sub(
   a : Array[UInt32],
   alength : Int32,
@@ -837,7 +845,7 @@ pub fn dec_coeff_unit_add_sub(
   }
   dec_coeff_ensure_length(c, max_c + 1)
 
-  if m >= 0 && max_c <= dec_coeff_branch_free_max_units {
+  if dec_coeff_uses_branch_free(m, max_c) {
     // the sum of non-negative terms: unsigned arithmetic, one multiply-high for
     // the carry, no sign test
     let unsigned_base = 1000000000UL

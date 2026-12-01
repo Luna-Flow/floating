@@ -294,3 +294,18 @@ test "unit add/sub value equals the BigInt sum on both sides of the branch-free 
   }
   assert_true(checked > 1000)
 }
+
+///|
+// oracle: A
+// source: the crossover stated in the pull request of issue 965 (measured cycles per call): the branch-free loop for a non-negative multiplier and at most 13 units (117 digits), the signed loop otherwise; the cells are written out
+// shares: nothing
+test "unit add/sub route: branch-free only for a non-negative multiplier up to 13 units" {
+  assert_true(dec_coeff_uses_branch_free(1, 1))
+  assert_true(dec_coeff_uses_branch_free(0, 12))
+  assert_true(dec_coeff_uses_branch_free(100000000, 13))
+  assert_true(!dec_coeff_uses_branch_free(1, 14))
+  assert_true(!dec_coeff_uses_branch_free(1, 57))
+  assert_true(!dec_coeff_uses_branch_free(-1, 1))
+  assert_true(!dec_coeff_uses_branch_free(-100000000, 13))
+  assert_true(!dec_coeff_uses_branch_free(-1, 14))
+}
