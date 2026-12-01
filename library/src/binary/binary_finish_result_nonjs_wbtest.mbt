@@ -732,7 +732,7 @@ test "contextual mul in a bounded range overflows with its flags (T3)" {
 
 ///|
 // oracle: A
-// source: as T2, for div_ctx: 2^7 / 2^70 = 2^-63 is below half the smallest subnormal number (2^-59) of p = 53, e_max = 7: zero with inexact and underflow; the other two overflow
+// source: as T2, for div_ctx: 2^7 / 2^70 = 2^-63 is below half (2^-59) of the smallest subnormal number 2^-58 of p = 53, e_max = 7: zero with inexact and underflow; the other two overflow
 // shares: as T1; div_ctx is the code under test
 test "contextual div in a bounded range underflows and overflows with its flags (T4)" {
   fb_run(fb_rows_t4)
