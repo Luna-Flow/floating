@@ -33,22 +33,53 @@ fn bin_finish_round_up(
 }
 
 ///|
-/// The record of the contextual coefficient route (`bin_finish_ctx_coeff_nonjs.mbt`)
-/// of what `bin_finish_words` did: 0 while nobody asks (the plain operations), 1
-/// after a call that dropped nothing, 2 after a call that dropped a non-zero part
-/// (the result is inexact). The route sets it to 1 before its one call and
-/// resets it to 0 after reading it; `bin_finish_words` writes it only while it is
-/// not 0. One word of global state, read once on the plain path: the library has
-/// no thread, `bin_finish_words` has no suspension point, and the route allows
-/// none between its two writes, so no other call can see or overwrite it; an
-/// `abort` between them ends the process.
-let binary_finish_state : Ref[Int32] = Ref(0)
+/// What a finisher returns: the rounded value, with the rounding evidence for
+/// the contextual route. The plain operations take `Binary`, which drops the
+/// evidence (`track` is false: the evidence is not computed); the contextual
+/// route takes `(Binary, BinaryFlags)` (`track` is true), the value with the
+/// flags the finisher raised. The type decides at compile time (each use is a
+/// separate instance of the generic functions), so the plain route pays for
+/// no evidence and no pair, and no state is shared between two calls: the
+/// evidence is a result of the call, not a record kept for the caller.
+priv trait BinaryFinishResult {
+  fn track() -> Bool
+  fn make(Binary, Bool) -> Self
+}
+
+///|
+impl BinaryFinishResult for Binary with fn track() {
+  false
+}
+
+///|
+impl BinaryFinishResult for Binary with fn make(value, _inexact) {
+  value
+}
+
+///|
+impl BinaryFinishResult for (Binary, BinaryFlags) with fn track() {
+  true
+}
+
+///|
+impl BinaryFinishResult for (Binary, BinaryFlags) with fn make(value, inexact) {
+  (
+    value,
+    if inexact {
+      binary_inexact_flags(false)
+    } else {
+      BinaryFlags::new()
+    },
+  )
+}
 
 ///|
 /// Rounds the non-zero magnitude held in `words` (little-endian, the first
 /// `count` words, the top ones may be zero) times `2^exponent`, plus a tiny
 /// positive amount when `sticky`, to `precision` bits in the direction `mode`,
-/// and builds the result with an odd coefficient.
+/// and builds the result with an odd coefficient. The result type `R` says
+/// whether the rounding evidence (inexact: a non-zero part was dropped) is
+/// returned with the value.
 ///
 /// `sticky` is only allowed when the magnitude has more than `precision`
 /// bits. The array is modified and kept by the result: the caller must own it
@@ -64,7 +95,7 @@ let binary_finish_state : Ref[Int32] = Ref(0)
 /// the lowest zero bit at or above the rounding position and the coefficient
 /// is `(magnitude >> q) | 1` (all kept bits set: `q` is the bit length and
 /// the coefficient is 1).
-fn bin_finish_words(
+fn[R : BinaryFinishResult] bin_finish_words(
   negative : Bool,
   words : FixedArray[UInt64],
   count : Int32,
@@ -72,17 +103,15 @@ fn bin_finish_words(
   precision : Int32,
   sticky : Bool,
   mode : BinaryRoundingMode,
-) -> Binary {
+) -> R {
   let mut top = count - 1
   while words.unsafe_get(top) == 0UL {
     top -= 1
   }
   let bits = 64 * top + 64 - words.unsafe_get(top).reinterpret_as_int64().clz()
   let mut increment = false
+  let mut inexact = false
   let mut position = 0
-  if binary_finish_state.val != 0 {
-    binary_finish_state.val = 1
-  }
   if bits <= precision {
     let mut first = 0
     while words.unsafe_get(first) == 0UL {
@@ -109,15 +138,8 @@ fn bin_finish_words(
       }
     }
     increment = bin_finish_round_up(mode, negative, round_bit, below, lsb)
-    if binary_finish_state.val != 0 {
-      binary_finish_state.val = if round_bit ||
-        below ||
-        bin_finish_low_nonzero(words, round_index) {
-        2
-      } else {
-        1
-      }
-    }
+    inexact = R::track() &&
+      (round_bit || below || bin_finish_low_nonzero(words, round_index))
     let mut index = shift / 64
     let offset = shift % 64
     if increment {
@@ -193,10 +215,13 @@ fn bin_finish_words(
   if increment {
     words.unsafe_set(0, words.unsafe_get(0) | 1UL)
   }
-  finite_normalized(
-    negative,
-    bin_coeff_from_words(words, length),
-    exponent + position,
-    precision,
+  R::make(
+    finite_normalized(
+      negative,
+      bin_coeff_from_words(words, length),
+      exponent + position,
+      precision,
+    ),
+    inexact,
   )
 }

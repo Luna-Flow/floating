@@ -55,25 +55,31 @@ fn binary_coeff_result_precision(
 /// bits), to `precision` bits, to nearest even, and builds the result with an
 /// odd coefficient. The magnitude is copied once into a fresh array, which
 /// `bin_finish_words` rounds and normalises in place and keeps.
-fn binary_coeff_fast_finish(
+fn[R : BinaryFinishResult] binary_coeff_fast_finish(
   negative : Bool,
   magnitude : Coeff,
   exponent : Int32,
   precision : Int32,
   inexact : Bool,
   mode~ : BinaryRoundingMode = BinaryRoundingMode::RoundTiesToEven,
-) -> Binary {
+) -> R {
   let bits = magnitude.bit_length()
   if bits <= precision {
     let zeros = magnitude.ctz()
     if zeros == 0 {
-      return finite_normalized(negative, magnitude, exponent, precision)
+      return R::make(
+        finite_normalized(negative, magnitude, exponent, precision),
+        false,
+      )
     }
-    return finite_normalized(
-      negative,
-      magnitude.shift_right(zeros),
-      exponent + zeros,
-      precision,
+    return R::make(
+      finite_normalized(
+        negative,
+        magnitude.shift_right(zeros),
+        exponent + zeros,
+        precision,
+      ),
+      false,
     )
   }
   let count = (bits + 63) / 64
@@ -93,7 +99,7 @@ fn binary_coeff_fast_finish(
 /// ones possibly zero) to `precision` bits and builds the value: rounded in place, no
 /// coefficient box between the kernel and the result. The array must be fresh
 /// (the array forms of the kernel guarantee it).
-fn binary_coeff_fast_finish_array(
+fn[R : BinaryFinishResult] binary_coeff_fast_finish_array(
   negative : Bool,
   words : FixedArray[UInt64],
   count : Int32,
@@ -101,7 +107,7 @@ fn binary_coeff_fast_finish_array(
   precision : Int32,
   inexact : Bool,
   mode~ : BinaryRoundingMode = BinaryRoundingMode::RoundTiesToEven,
-) -> Binary {
+) -> R {
   bin_finish_words(negative, words, count, exponent, precision, inexact, mode)
 }
 
@@ -179,13 +185,13 @@ fn bin_window_negate(words : FixedArray[UInt64], count : Int32) -> Unit {
 /// (design page, "Finishing a wide result in place", and the note on far-apart
 /// operands). Returns `None` for an exact zero sum and outside the range of
 /// the coefficient paths; the general path then answers.
-fn binary_coeff_fast_add_signed(
+fn[R : BinaryFinishResult] binary_coeff_fast_add_signed(
   left : Binary,
   right : Binary,
   flip : Bool,
   result_precision~ : Int32 = 0,
   mode~ : BinaryRoundingMode = BinaryRoundingMode::RoundTiesToEven,
-) -> Binary? {
+) -> R? {
   // `right` with its sign flipped when `flip` (a subtraction), without a new value.
   // Two wide operands are read by one match; any other pair through the
   // accessors (a small operand builds its coefficient once).
@@ -243,7 +249,7 @@ fn binary_coeff_fast_add_signed(
 
 ///|
 /// The sum of two finite non-zero operands given by their parts.
-fn binary_coeff_fast_add_parts(
+fn[R : BinaryFinishResult] binary_coeff_fast_add_parts(
   left_negative : Bool,
   left_coefficient : Coeff,
   left_exponent : Int32,
@@ -252,7 +258,7 @@ fn binary_coeff_fast_add_parts(
   right_exponent : Int32,
   precision : Int32,
   mode : BinaryRoundingMode,
-) -> Binary? {
+) -> R? {
   guard binary_coeff_fast_scalars_ok(precision, left_exponent, right_exponent) else {
     return None
   }
@@ -347,12 +353,12 @@ fn binary_coeff_fast_add_parts(
 }
 
 ///|
-fn binary_coeff_fast_mul(
+fn[R : BinaryFinishResult] binary_coeff_fast_mul(
   left : Binary,
   right : Binary,
   result_precision~ : Int32 = 0,
   mode~ : BinaryRoundingMode = BinaryRoundingMode::RoundTiesToEven,
-) -> Binary? {
+) -> R? {
   match (left.0, right.0) {
     (
       FinBig(
@@ -405,7 +411,7 @@ fn binary_coeff_fast_mul(
 
 ///|
 /// The product of two finite non-zero operands given by their parts.
-fn binary_coeff_fast_mul_parts(
+fn[R : BinaryFinishResult] binary_coeff_fast_mul_parts(
   negative : Bool,
   left_coefficient : Coeff,
   left_exponent : Int32,
@@ -413,7 +419,7 @@ fn binary_coeff_fast_mul_parts(
   right_exponent : Int32,
   precision : Int32,
   mode : BinaryRoundingMode,
-) -> Binary? {
+) -> R? {
   guard binary_coeff_fast_scalars_ok(precision, left_exponent, right_exponent) else {
     return None
   }
@@ -462,12 +468,12 @@ fn binary_coeff_fast_mul_parts(
 }
 
 ///|
-fn binary_coeff_fast_div(
+fn[R : BinaryFinishResult] binary_coeff_fast_div(
   left : Binary,
   right : Binary,
   result_precision~ : Int32 = 0,
   mode~ : BinaryRoundingMode = BinaryRoundingMode::RoundTiesToEven,
-) -> Binary? {
+) -> R? {
   match (left.0, right.0) {
     (
       FinBig(
@@ -520,7 +526,7 @@ fn binary_coeff_fast_div(
 
 ///|
 /// The quotient of two finite non-zero operands given by their parts.
-fn binary_coeff_fast_div_parts(
+fn[R : BinaryFinishResult] binary_coeff_fast_div_parts(
   negative : Bool,
   dividend : Coeff,
   left_exponent : Int32,
@@ -528,7 +534,7 @@ fn binary_coeff_fast_div_parts(
   right_exponent : Int32,
   precision : Int32,
   mode : BinaryRoundingMode,
-) -> Binary? {
+) -> R? {
   guard binary_coeff_fast_scalars_ok(precision, left_exponent, right_exponent) else {
     return None
   }

@@ -371,9 +371,15 @@ test "coefficient paths decline what they do not cover" {
   )
   assert_true(binary_coeff_fast_add(one, Binary::zero(precision=100)) is None)
   assert_true(binary_coeff_fast_add(one, Binary::nan(precision=100)) is None)
-  assert_true(binary_coeff_fast_mul(one, Binary::inf(precision=100)) is None)
-  assert_true(binary_coeff_fast_div(one, Binary::zero(precision=100)) is None)
-  assert_true(binary_coeff_fast_div(Binary::zero(precision=100), one) is None)
+  assert_true(
+    (binary_coeff_fast_mul(one, Binary::inf(precision=100)) : Binary?) is None,
+  )
+  assert_true(
+    (binary_coeff_fast_div(one, Binary::zero(precision=100)) : Binary?) is None,
+  )
+  assert_true(
+    (binary_coeff_fast_div(Binary::zero(precision=100), one) : Binary?) is None,
+  )
   assert_true(binary_coeff_fast_sqrt(one.neg()) is None)
   assert_true(binary_coeff_fast_sqrt(Binary::zero(precision=100)) is None)
   // exact cancellation is left to the general path
@@ -396,7 +402,7 @@ test "coefficient paths decline what they do not cover" {
     binary_value_e_max - 200,
     128,
   )
-  assert_true(binary_coeff_fast_mul(huge, huge) is None)
+  assert_true((binary_coeff_fast_mul(huge, huge) : Binary?) is None)
 }
 
 ///|

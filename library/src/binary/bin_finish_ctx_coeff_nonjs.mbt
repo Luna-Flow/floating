@@ -14,12 +14,13 @@
 // route needs no test of its own for it (`bin_finish_ctx_coeff_nonjs_wbtest.mbt`
 // runs the limit and the width above it).
 //
-// Global state: `binary_ctx_coeff_route_enabled` (a switch for the reference run
-// of the white-box test, true in production; the tests are the only writer) and
-// `binary_finish_state` (the record of the finisher, set by `binary_ctx_coeff_begin`
-// and cleared by `binary_ctx_coeff_result`; see its comment for why one call
-// cannot see another's). Nothing between the two raises an error, and an `abort`
-// ends the process.
+// The rounding evidence is a result, not a record: the part functions of
+// `binary_fast_coeff_nonjs.mbt` are generic in the result type of the finisher
+// (`BinaryFinishResult`), and this route asks for `(Binary, BinaryFlags)`, the
+// value with the flag the finisher raised, where the plain operations ask for
+// `Binary`. The one remaining global is `binary_ctx_coeff_route_enabled`, a
+// switch for the reference run of the white-box test (true in production; the
+// tests are the only writer).
 
 ///|
 let binary_ctx_coeff_route_enabled : Ref[Bool] = Ref(true)
@@ -28,33 +29,6 @@ let binary_ctx_coeff_route_enabled : Ref[Bool] = Ref(true)
 fn binary_ctx_range_default(context : BinaryContext) -> Bool {
   context.range_e_max() == binary_value_e_max &&
   context.range_e_min() == binary_value_e_min
-}
-
-///|
-/// The value with the flag the finisher recorded (set on entry of the route by
-/// `binary_ctx_coeff_begin`).
-fn binary_ctx_coeff_result(result : Binary?) -> (Binary, BinaryFlags)? {
-  let inexact = binary_finish_state.val == 2
-  binary_finish_state.val = 0
-  match result {
-    Some(value) =>
-      Some(
-        (
-          value,
-          if inexact {
-            binary_inexact_flags(false)
-          } else {
-            BinaryFlags::new()
-          },
-        ),
-      )
-    None => None
-  }
-}
-
-///|
-fn binary_ctx_coeff_begin() -> Unit {
-  binary_finish_state.val = 1
 }
 
 ///|
@@ -96,15 +70,12 @@ fn binary_ctx_add_coeff(
     right.coefficient_bits() <= context.precision else {
     return None
   }
-  binary_ctx_coeff_begin()
-  binary_ctx_coeff_result(
-    binary_coeff_fast_add_signed(
-      left,
-      right,
-      flip,
-      result_precision=context.precision,
-      mode=context.rounding,
-    ),
+  binary_coeff_fast_add_signed(
+    left,
+    right,
+    flip,
+    result_precision=context.precision,
+    mode=context.rounding,
   )
 }
 
@@ -121,14 +92,11 @@ fn binary_ctx_mul_coeff(
     binary_ctx_coeff_words(left) + binary_ctx_coeff_words(right) >= 4 else {
     return None
   }
-  binary_ctx_coeff_begin()
-  binary_ctx_coeff_result(
-    binary_coeff_fast_mul(
-      left,
-      right,
-      result_precision=context.precision,
-      mode=context.rounding,
-    ),
+  binary_coeff_fast_mul(
+    left,
+    right,
+    result_precision=context.precision,
+    mode=context.rounding,
   )
 }
 
@@ -142,13 +110,10 @@ fn binary_ctx_div_coeff(
   guard binary_ctx_coeff_route_enabled.val && binary_ctx_range_default(context) else {
     return None
   }
-  binary_ctx_coeff_begin()
-  binary_ctx_coeff_result(
-    binary_coeff_fast_div(
-      left,
-      right,
-      result_precision=context.precision,
-      mode=context.rounding,
-    ),
+  binary_coeff_fast_div(
+    left,
+    right,
+    result_precision=context.precision,
+    mode=context.rounding,
   )
 }
