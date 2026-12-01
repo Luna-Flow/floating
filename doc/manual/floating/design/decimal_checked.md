@@ -164,16 +164,13 @@ context to a precision within `DecimalContext::elementary_precision_limit`
 limit the result is NaN with `not_computed`, and the `try_` forms, which the
 pipeline calls, return `Err` (private check `math_context_is_restricted` in
 `library/src/decimal`).
-The limit of 999,999 on the exponent range was decNumber's `DEC_MAX_MATH`, not
-a rule of the GDA operation text; decTest requires it (`power.decTest` powx4001
-to powx4005 and the matching rows of `exp`, `ln` and `log10`) and GDA's Invalid
-context condition permits it.[^gda] `decimal` has no limit on the exponent range of its certified functions;
-`decimal_gda` keeps it. In `decimal` only a precision above the `elementary_precision_limit` of the
-context disables the functions, which the API page and tutorial point out.
-`pow` and `pown` with an integral
-exponent, and `pow` with exponent $0.5$ (a square root), are the exceptions in
-the exponent limits: like arithmetic operations, they accept contexts up to
-$\pm 999\,999\,999$; the precision limit applies to them as to the others.
+`decimal` has no limit on the exponent range of its certified functions: every
+function, `pow` and `pown` with an integral exponent and `pow` with exponent
+$0.5$ included, accepts contexts up to $\pm 999\,999\,999$, and the precision
+limit applies to all of them. `decimal_gda` keeps decNumber's limit of 999,999
+(`DEC_MAX_MATH`, not a rule of the GDA operation text): decTest requires it
+(`power.decTest` powx4001 to powx4005 and the matching rows of `exp`, `ln` and
+`log10`) and GDA's Invalid context condition permits it.[^gda]
 
 [^gda]: M. Cowlishaw, *General Decimal Arithmetic Specification*, version
     1.70, "Context" (the Invalid context condition under "Exceptional

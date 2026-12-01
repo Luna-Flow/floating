@@ -549,8 +549,9 @@ pub fn DecimalContext::try_new(precision? : Int32, e_max? : Int32, rounding? : D
 requires a language that supports an extendable format specified by precision
 alone to define $e_{\max}$ as at least $1000p$ when decimal precision is at
 least 51 digits. The library sets its default `e_max` to
-$\max(999{,}999,1000p)$. Every operation of the package runs in the whole range,
-the certified elementary functions included; `decimal_gda` keeps decNumber's
+$\max(999{,}999,1000p)$. Every operation of the package accepts every exponent range
+of a context, the certified elementary functions included (they still have the
+precision limit and the operand range described below); `decimal_gda` keeps decNumber's
 limit of 999,999 on the exponent range of its elementary functions.
 
 `new()` therefore creates format $(34,999{,}999)$, not decimal128; use
