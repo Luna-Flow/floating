@@ -848,6 +848,27 @@ def moon_command(column: Column, arguments: Sequence[str] = TEST_ARGUMENTS) -> l
     return ["moon", "test", *arguments, *column.moon_arguments()]
 
 
+HAS_TEST = re.compile(r"^\s*(async\s+)?test\b", re.M)
+
+
+def has_tests(text: str) -> bool:
+    """Whether a test file declares at least one `test` block (a support or data file, or a README without one, selects no test)."""
+    return HAS_TEST.search(text) is not None
+
+
+def drop_testless(columns: Sequence[Column], keep: Collection[str], read: Callable[[str], str]) -> tuple[list[Column], list[str]]:
+    """Columns that select no test leave a package run (every mutant would only get INCONCLUSIVE cells and no SURVIVED status);
+    the columns whose key is in `keep` (the expected ones, named by the registry) stay. Returns the kept columns and the dropped paths."""
+    kept: list[Column] = []
+    dropped: list[str] = []
+    for column in columns:
+        if column.key in keep or has_tests(read(column.path)):
+            kept.append(column)
+        else:
+            dropped.append(column.path)
+    return kept, dropped
+
+
 def package_columns(test_files: Iterable[str], expected: Sequence[Column]) -> list[Column]:
     """Every test file of the package directories of the expected columns (sorted, no repeats)."""
     directories = {c.path if not TEST_FILE.search(c.path) else c.path.rsplit("/", 1)[0] for c in expected}
@@ -1652,7 +1673,7 @@ def command_run(args: argparse.Namespace) -> int:
     try:
         with Lock(scratch):
             if args.baseline_only:
-                return baseline_report(settings, chosen)
+                return baseline_report(settings, chosen, explicit, args.columns)
             results = run_all(settings, chosen, explicit, args.columns, args.schema, stats)
     except RuntimeError as error:
         print(f"semantic_mutation: {error}", file=sys.stderr)
@@ -1668,10 +1689,17 @@ def command_run(args: argparse.Namespace) -> int:
     return run_exit_status(args.strict, reasons)
 
 
-def baseline_report(settings: Settings, chosen: Sequence[Mutant]) -> int:
+def baseline_report(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Column] = (), mode: str = "expected") -> int:
     """The unmutated run of every column the selection names: a column that runs no test (a
     selector that matches nothing) or fails is a registry or baseline problem, not a survivor."""
-    columns = {c.key: c for m in chosen for c in m.columns()}
+    columns: dict[str, Column] = {}
+    left_out: set[str] = set()
+    for m in chosen:
+        planned, dropped = mutant_columns(settings.scratch, m, explicit, mode)
+        columns.update({c.key: c for c in planned})
+        left_out.update(dropped)
+    if left_out:
+        print(f"{len(left_out)} package columns select no test and are left out: {', '.join(sorted(left_out))}", flush=True)
     problems = 0
     for key, column in sorted(columns.items()):
         result = run_column(settings, column)
@@ -1679,6 +1707,25 @@ def baseline_report(settings: Settings, chosen: Sequence[Mutant]) -> int:
         print(f"{result.kind}\t{result.total} tests\t{result.seconds:.1f}s\t{key}\t{result.reason}", flush=True)
     print(f"{len(columns)} columns, {problems} not passing")
     return 1 if problems else 0
+
+
+def mutant_columns(scratch: Path, m: Mutant, explicit: Sequence[Column], mode: str) -> tuple[list[Column], list[str]]:
+    """The columns a mutant runs and the package columns left out because they select no test."""
+    if explicit:
+        return list(explicit), []
+    expected = m.columns()
+    if mode != "package":
+        return expected, []
+    directories = {c.path if not TEST_FILE.search(c.path) else c.path.rsplit("/", 1)[0] for c in expected}
+    known = {e.key for e in expected}
+    extra = [c for c in package_columns(test_files_in(scratch, directories), expected) if c.key not in known]
+
+    def read(path: str) -> str:
+        file = scratch / path
+        return file.read_text(encoding="utf-8") if file.is_file() else ""
+
+    kept, left_out = drop_testless(extra, (), read)
+    return list(expected) + kept, left_out
 
 
 def run_all(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Column], mode: str, schema: bool = False, stats: dict[str, Any] | None = None) -> list[dict[str, Any]]:
@@ -1692,17 +1739,17 @@ def run_all(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Col
             cache[path] = parse_test_levels(file.read_text(encoding="utf-8")) if file.is_file() else {}
         return cache[path]
 
+    dropped: set[str] = set()
+
     def columns_of(m: Mutant) -> list[Column]:
-        if explicit:
-            return list(explicit)
-        if mode == "package":
-            expected = m.columns()
-            first = [c for c in expected]
-            extra = [c for c in package_columns(test_files_in(scratch, {c.path if not TEST_FILE.search(c.path) else c.path.rsplit("/", 1)[0] for c in expected}), expected) if c.key not in {e.key for e in first}]
-            return first + extra
-        return m.columns()
+        columns, left_out = mutant_columns(scratch, m, explicit, mode)
+        dropped.update(left_out)
+        return columns
 
     plans = {m.id: columns_of(m) for m in chosen}
+    if dropped:
+        print(f"{len(dropped)} package columns select no test and are left out: {', '.join(sorted(dropped))}", flush=True)
+        stats["columns_without_tests"] = sorted(dropped)
     if settings.build_only:  # one check per module touched by the expected tests
         plans = {m.id: [Column(f"{c.module}/")] for m in chosen for c in m.columns()[:1]}
     warm = warm_columns(chosen, plans)
