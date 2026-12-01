@@ -272,3 +272,468 @@ test "plain and contextual operations agree where their contracts overlap" {
   assert_true(before.0.identical(after.0))
   assert_eq(before.1, after.1)
 }
+
+///|
+// oracle: A
+// source: hand derivation: 3 * 2^-5 and 12 * 2^-5 = 3 * 2^-3 have at most 53 bits, so the result is the operand itself (the odd coefficient 3, exponents -5 and -3) and nothing is dropped: the flag is exact in every mode, for both signs. Production never reaches this branch of `binary_coeff_fast_finish`: its only caller, the remainder fallback of `binary_coeff_fast_div_parts`, divides `dividend * 2^scale` with `scale = max(0, p + 2 + divisor_bits - dividend_bits)`, so the quotient has at least p + 1 bits (p + 2 when scale is 0) and `bits <= precision` never holds; the test calls the function directly at the pair type, where the evidence is returned (at `Binary` it is dropped)
+// shares: Coeff::from_uint64 and make_coeff build the expected values; binary_coeff_fast_finish is the code under test
+test "binary_coeff_fast_finish: a magnitude that already fits is exact at the pair type, both sub-branches" {
+  for mode in cc_modes {
+    for negative in [false, true] {
+      // odd coefficient: no trailing zero bits to remove
+      let (a, af) : (Binary, BinaryFlags) = binary_coeff_fast_finish(
+        negative,
+        Coeff::from_uint64(3UL),
+        -5,
+        53,
+        false,
+        mode~,
+      )
+      assert_true(
+        a.identical(
+          Binary::make_coeff(Coeff::from_uint64(3UL), -5, 53, negative~),
+        ),
+      )
+      assert_false(af.inexact())
+      // 12 = 3 * 2^2: two trailing zero bits removed, exponent raised by 2
+      let (b, bf) : (Binary, BinaryFlags) = binary_coeff_fast_finish(
+        negative,
+        Coeff::from_uint64(12UL),
+        -5,
+        53,
+        false,
+        mode~,
+      )
+      assert_true(
+        b.identical(
+          Binary::make_coeff(Coeff::from_uint64(3UL), -3, 53, negative~),
+        ),
+      )
+      assert_false(bf.inexact())
+    }
+  }
+}
+
+// Review tests T1 to T4 of #961 (mutants of the rewrite that the first tests did not kill): the
+// flags of the far subtraction and addition (the sticky bit of the sum), and the
+// bounded-range guard of the add, mul and div routes (overflow and underflow flags).
+// Expected values: derived by an independent integer oracle (Python `Fraction`, one rounding
+// per mode, the exponent range of IEEE 754-2019 3.4: the largest finite number is
+// (2^p - 1) 2^(e_max + 1 - p), the exponent of the smallest normal number 1 - e_max),
+// agreeing with the values D8 derived by hand and printed (the T1 values
+// -(2^139 - 1) 2^-5075 and -115792089237316195423570985008687907853269818512141090924973471032030594596865 2^-5192,
+// 2^113 - 1 + ...); none comes from the library. A row is (name, operation, x, x bits, y, y bits,
+// precision, e_max (-1: the default range), mode, kind, expected, inexact, overflow, underflow).
+
+///|
+fn fb_hex(source : String, precision : Int32) -> Binary {
+  match Binary::from_hex(source, precision) {
+    Ok(value) => value
+    Err(_) => abort("fb_hex: " + source)
+  }
+}
+
+///|
+fn fb_run(
+  rows : Array[
+    (
+      String,
+      String,
+      String,
+      Int32,
+      String,
+      Int32,
+      Int32,
+      Int32,
+      BinaryRoundingMode,
+      String,
+      String,
+      Bool,
+      Bool,
+      Bool,
+    ),
+  ],
+) -> Unit raise {
+  for r in rows {
+    let (
+      name,
+      op,
+      xs,
+      xp,
+      ys,
+      yp,
+      p,
+      emax,
+      mode,
+      kind,
+      expected,
+      inexact,
+      overflow,
+      underflow,
+    ) = r
+    let x = fb_hex(xs, xp)
+    let y = fb_hex(ys, yp)
+    let context = if emax < 0 {
+      BinaryContext::new(precision=p, rounding=mode)
+    } else {
+      BinaryContext::new(precision=p, e_max=emax, rounding=mode)
+    }
+    let (value, flags) = match op {
+      "add" => x.add_ctx(y, context)
+      "sub" => x.sub_ctx(y, context)
+      "mul" => x.mul_ctx(y, context)
+      _ => x.div_ctx(y, context)
+    }
+    let label = name +
+      " " +
+      op +
+      " " +
+      xs +
+      " " +
+      ys +
+      " " +
+      mode.to_repr().to_string()
+    let want = match kind {
+      "finite" => fb_hex(expected, p)
+      "inf" => Binary::inf(negative=expected == "-", precision=p)
+      _ => Binary::zero(precision=p)
+    }
+    if !value.identical(want) || value.precision() != want.precision() {
+      println("FB value \{label}: got \{value.to_hex()} want \{want.to_hex()}")
+    }
+    assert_true(value.identical(want))
+    assert_eq(value.precision(), want.precision())
+    if flags.inexact() != inexact ||
+      flags.overflow() != overflow ||
+      flags.underflow() != underflow {
+      println("FB flags \{label}")
+    }
+    assert_eq(flags.inexact(), inexact)
+    assert_eq(flags.overflow(), overflow)
+    assert_eq(flags.underflow(), underflow)
+  }
+}
+
+///|
+let fb_rows_t1 : Array[
+  (
+    String,
+    String,
+    String,
+    Int32,
+    String,
+    Int32,
+    Int32,
+    Int32,
+    BinaryRoundingMode,
+    String,
+    String,
+    Bool,
+    Bool,
+    Bool,
+  ),
+] = [
+  (
+    "T1a sub far, sticky below half",
+    "sub",
+    "-0x1p-4936",
+    53,
+    "-0x1ffffffffffffffffffffffffffffffffp-5204",
+    129,
+    256,
+    -1,
+    BinaryRoundingMode::RoundTiesToAway,
+    "finite",
+    "-0x7ffffffffffffffffffffffffffffffffffp-5075",
+    true,
+    false,
+    false,
+  ),
+  (
+    "T1a sub far, sticky below half",
+    "sub",
+    "-0x1p-4936",
+    53,
+    "-0x1ffffffffffffffffffffffffffffffffp-5204",
+    129,
+    256,
+    -1,
+    BinaryRoundingMode::RoundTiesToEven,
+    "finite",
+    "-0x7ffffffffffffffffffffffffffffffffffp-5075",
+    true,
+    false,
+    false,
+  ),
+  (
+    "T1a sub far, sticky below half",
+    "sub",
+    "-0x1p-4936",
+    53,
+    "-0x1ffffffffffffffffffffffffffffffffp-5204",
+    129,
+    256,
+    -1,
+    BinaryRoundingMode::RoundTowardNegative,
+    "finite",
+    "-0xffffffffffffffffffffffffffffffffffe00000000000000000000000000001p-5192",
+    true,
+    false,
+    false,
+  ),
+  (
+    "T1b add far, sticky below half",
+    "add",
+    "0x1ffffffffffffffffffffffffffffp0",
+    113,
+    "-0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffp-255",
+    255,
+    256,
+    -1,
+    BinaryRoundingMode::RoundTiesToAway,
+    "finite",
+    "0xffffffffffffffffffffffffffffp1",
+    true,
+    false,
+    false,
+  ),
+]
+
+///|
+let fb_rows_t2 : Array[
+  (
+    String,
+    String,
+    String,
+    Int32,
+    String,
+    Int32,
+    Int32,
+    Int32,
+    BinaryRoundingMode,
+    String,
+    String,
+    Bool,
+    Bool,
+    Bool,
+  ),
+] = [
+  (
+    "T2 add overflow",
+    "add",
+    "0x1p7",
+    53,
+    "0x1p70",
+    53,
+    53,
+    7,
+    BinaryRoundingMode::RoundTiesToAway,
+    "inf",
+    "+",
+    true,
+    true,
+    false,
+  ),
+  (
+    "T2 sub overflow",
+    "sub",
+    "0x1p7",
+    53,
+    "0x1p70",
+    53,
+    53,
+    7,
+    BinaryRoundingMode::RoundTiesToAway,
+    "inf",
+    "-",
+    true,
+    true,
+    false,
+  ),
+  (
+    "T2 add largest finite",
+    "add",
+    "0x1p5",
+    53,
+    "0x1p135",
+    53,
+    65,
+    7,
+    BinaryRoundingMode::RoundTowardNegative,
+    "finite",
+    "0x1ffffffffffffffffp-57",
+    true,
+    true,
+    false,
+  ),
+]
+
+///|
+let fb_rows_t3 : Array[
+  (
+    String,
+    String,
+    String,
+    Int32,
+    String,
+    Int32,
+    Int32,
+    Int32,
+    BinaryRoundingMode,
+    String,
+    String,
+    Bool,
+    Bool,
+    Bool,
+  ),
+] = [
+  (
+    "T3 mul overflow",
+    "mul",
+    "0x1p0",
+    53,
+    "0x1f64341551f925138ebbb4efdec55f889p2",
+    129,
+    62,
+    127,
+    BinaryRoundingMode::RoundTowardPositive,
+    "inf",
+    "+",
+    true,
+    true,
+    false,
+  ),
+  (
+    "T3 mul overflow",
+    "mul",
+    "0x1p0",
+    53,
+    "0x1ffffffffffffffffffffffffffffffffp2",
+    129,
+    256,
+    7,
+    BinaryRoundingMode::RoundTowardPositive,
+    "inf",
+    "+",
+    true,
+    true,
+    false,
+  ),
+  (
+    "T3 mul overflow",
+    "mul",
+    "-0x17d32511b3390efd559e1b682e1cbd639p0",
+    129,
+    "0x1p64",
+    53,
+    1,
+    127,
+    BinaryRoundingMode::RoundTiesToAway,
+    "inf",
+    "-",
+    true,
+    true,
+    false,
+  ),
+]
+
+///|
+let fb_rows_t4 : Array[
+  (
+    String,
+    String,
+    String,
+    Int32,
+    String,
+    Int32,
+    Int32,
+    Int32,
+    BinaryRoundingMode,
+    String,
+    String,
+    Bool,
+    Bool,
+    Bool,
+  ),
+] = [
+  (
+    "T4 div underflow",
+    "div",
+    "0x1p7",
+    53,
+    "0x1p70",
+    53,
+    53,
+    7,
+    BinaryRoundingMode::RoundTiesToAway,
+    "zero",
+    "0",
+    true,
+    false,
+    true,
+  ),
+  (
+    "T4 div largest finite",
+    "div",
+    "0x1p0",
+    53,
+    "0x1p-65",
+    53,
+    200,
+    7,
+    BinaryRoundingMode::RoundTowardZero,
+    "finite",
+    "0xffffffffffffffffffffffffffffffffffffffffffffffffffp-192",
+    true,
+    true,
+    false,
+  ),
+  (
+    "T4 div overflow",
+    "div",
+    "0x1p5",
+    53,
+    "0x1p-59",
+    53,
+    62,
+    7,
+    BinaryRoundingMode::RoundTowardPositive,
+    "inf",
+    "+",
+    true,
+    true,
+    false,
+  ),
+]
+
+///|
+// oracle: A
+// source: integer oracle and D8's hand derivation (header above): a far subtraction and a far addition whose dropped part is below half: the value is the rounded one and only the inexact flag tells it from an exact result (the sticky bit of the sum)
+// shares: Binary::from_hex builds the operands and expected values; sub_ctx and add_ctx are the code under test
+test "contextual far add and sub: the sticky bit of the sum raises inexact (T1)" {
+  fb_run(fb_rows_t1)
+}
+
+///|
+// oracle: A
+// source: integer oracle and D8's hand derivation (header above): in a bounded exponent range the route does not apply and the sum overflows: infinity or the largest finite number with inexact and overflow
+// shares: as T1; add_ctx and sub_ctx are the code under test
+test "contextual add in a bounded range overflows with its flags (T2)" {
+  fb_run(fb_rows_t2)
+}
+
+///|
+// oracle: A
+// source: as T2, for mul_ctx
+// shares: as T1; mul_ctx is the code under test
+test "contextual mul in a bounded range overflows with its flags (T3)" {
+  fb_run(fb_rows_t3)
+}
+
+///|
+// oracle: A
+// source: as T2, for div_ctx: 2^7 / 2^70 = 2^-63 is below half the smallest subnormal number (2^-59) of p = 53, e_max = 7: zero with inexact and underflow; the other two overflow
+// shares: as T1; div_ctx is the code under test
+test "contextual div in a bounded range underflows and overflows with its flags (T4)" {
+  fb_run(fb_rows_t4)
+}
