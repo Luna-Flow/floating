@@ -506,6 +506,54 @@ class PackageColumnsTest(unittest.TestCase):
         self.assertTrue(sm.has_tests('async test "a" {\n}\n'))
         self.assertFalse(sm.has_tests("let t = 1\n// test \"not a block\"\n"))
 
+    def test_has_tests_needs_the_word_test_at_the_start_of_a_line(self) -> None:
+        for text in ("tests = 1\n", "testing()\n", "test_x(1)\n", "let test = 1\n", "x test \"a\" {\n"):
+            self.assertFalse(sm.has_tests(text), text)
+        for text in ('  test "a" {\n}\n', '\ttest "a" {\n}\n', 'let x = 1\n    async test "a" {\n}\n'):
+            self.assertTrue(sm.has_tests(text), text)
+
+    def test_a_file_that_vanished_is_not_a_test_column(self) -> None:
+        columns = [sm.Column("library/src/binary/gone_wbtest.mbt"), sm.Column("library/src/binary/a_wbtest.mbt")]
+        texts = {"library/src/binary/a_wbtest.mbt": 'test "a" {\n}\n'}
+        kept, dropped = sm.drop_testless(columns, texts.get)
+        self.assertEqual(([c.path for c in kept], dropped), (["library/src/binary/a_wbtest.mbt"], ["library/src/binary/gone_wbtest.mbt"]))
+        with mock.patch("semantic_mutation.test_files_in", return_value=["library/src/binary/gone_wbtest.mbt", "library/src/binary/b_wbtest.mbt"]):
+            columns2, left_out = sm.mutant_columns(self.root, self.mutant, [], "package")
+        self.assertEqual(left_out, ["library/src/binary/gone_wbtest.mbt"])
+        self.assertNotIn("library/src/binary/gone_wbtest.mbt", [c.path for c in columns2])
+
+    def test_baseline_only_runs_the_explicit_columns(self) -> None:
+        ran: list[str] = []
+
+        def fake(settings: sm.Settings, column: sm.Column) -> sm.MoonResult:
+            ran.append(column.path)
+            return sm.MoonResult("pass", 1, 1, 0)
+
+        settings = sm.Settings(self.root, "none", [], 10.0, 100.0, False)
+        with mock.patch("semantic_mutation.run_column", fake):
+            sm.baseline_report(settings, [self.mutant], [sm.parse_column("library/src/binary/b_wbtest.mbt")], "package")
+        self.assertEqual(ran, ["library/src/binary/b_wbtest.mbt"])
+
+    def test_run_all_records_and_prints_the_left_out_columns(self) -> None:
+        settings = sm.Settings(self.root, "none", [], 10.0, 100.0, False)
+        stats: dict = {}
+        out = io.StringIO()
+        with mock.patch("semantic_mutation.baseline", return_value={}), mock.patch("semantic_mutation.warm_columns", return_value=set()), mock.patch(
+            "semantic_mutation.run_mutant", return_value={"id": self.mutant.id, "status": "SURVIVED", "seconds": 0.0}
+        ), contextlib.redirect_stdout(out):
+            sm.run_all(settings, [self.mutant], [], "package", False, stats)
+        expected = ["library/src/binary/README.mbt.md", "library/src/binary/data_wbtest.mbt"]
+        self.assertEqual(stats["columns_without_tests"], expected)
+        self.assertIn("2 package columns select no test and are left out: " + ", ".join(expected), out.getvalue())
+
+    def test_the_report_meta_lists_the_left_out_columns_in_every_mode(self) -> None:
+        stats = {"columns_without_tests": ["a.mbt"], "schema_guarded": 3}
+        plain = sm.report_meta("rev", "none", stats, False)
+        self.assertEqual(plain["columns_without_tests"], ["a.mbt"])
+        self.assertNotIn("schema", plain)
+        self.assertEqual(sm.report_meta("rev", "none", stats, True)["schema"], stats)
+        self.assertEqual(sm.report_meta("rev", "none", {}, False)["columns_without_tests"], [])
+
     def test_package_mode_leaves_out_columns_without_a_test_and_names_them(self) -> None:
         columns, left_out = sm.mutant_columns(self.root, self.mutant, [], "package")
         self.assertEqual([c.path for c in columns], ["library/src/binary/a_wbtest.mbt", "library/src/binary/b_wbtest.mbt"])

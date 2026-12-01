@@ -856,13 +856,14 @@ def has_tests(text: str) -> bool:
     return HAS_TEST.search(text) is not None
 
 
-def drop_testless(columns: Sequence[Column], keep: Collection[str], read: Callable[[str], str]) -> tuple[list[Column], list[str]]:
-    """Columns that select no test leave a package run (every mutant would only get INCONCLUSIVE cells and no SURVIVED status);
-    the columns whose key is in `keep` (the expected ones, named by the registry) stay. Returns the kept columns and the dropped paths."""
+def drop_testless(columns: Sequence[Column], read: Callable[[str], str | None]) -> tuple[list[Column], list[str]]:
+    """Columns that select no test leave a package run (every mutant would only get INCONCLUSIVE cells and no SURVIVED status).
+    A file that cannot be read (it vanished after the selection) is not a test column either. Returns the kept columns and the dropped paths."""
     kept: list[Column] = []
     dropped: list[str] = []
     for column in columns:
-        if column.key in keep or has_tests(read(column.path)):
+        text = read(column.path)
+        if text is not None and has_tests(text):
             kept.append(column)
         else:
             dropped.append(column.path)
@@ -1678,7 +1679,7 @@ def command_run(args: argparse.Namespace) -> int:
     except RuntimeError as error:
         print(f"semantic_mutation: {error}", file=sys.stderr)
         return 2
-    meta = {"revision": rev_sha, "scheduler": args.scheduler, "load_average_end": [round(x, 2) for x in os.getloadavg()], "date": time.strftime("%F %T"), **({"schema": stats} if args.schema else {})}
+    meta = report_meta(rev_sha, args.scheduler, stats, args.schema)
     reasons = acceptance(results, [m.id for m in chosen], accepted)
     verdict = {"mode": "strict" if args.strict else "exploratory", "executed": True, "accepted": not reasons, "reasons": reasons}
     out: dict[str, Any] = {"schema": 2, "meta": meta, "results": results, "matrix": matrix(results), "cuts": report_cuts(results, accepted), "acceptance": verdict}
@@ -1687,6 +1688,14 @@ def command_run(args: argparse.Namespace) -> int:
     print(format_report(results, accepted, meta))
     print(format_acceptance(verdict))
     return run_exit_status(args.strict, reasons)
+
+
+def report_meta(rev_sha: str, scheduler: str, stats: Mapping[str, Any], schema: bool) -> dict[str, Any]:
+    """The `meta` of a report; the package columns left out for want of a test are listed in every mode, the schema stats only with `--schema`."""
+    return {
+        "revision": rev_sha, "scheduler": scheduler, "load_average_end": [round(x, 2) for x in os.getloadavg()], "date": time.strftime("%F %T"),
+        "columns_without_tests": list(stats.get("columns_without_tests", [])), **({"schema": dict(stats)} if schema else {}),
+    }
 
 
 def baseline_report(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Column] = (), mode: str = "expected") -> int:
@@ -1720,11 +1729,11 @@ def mutant_columns(scratch: Path, m: Mutant, explicit: Sequence[Column], mode: s
     known = {e.key for e in expected}
     extra = [c for c in package_columns(test_files_in(scratch, directories), expected) if c.key not in known]
 
-    def read(path: str) -> str:
+    def read(path: str) -> str | None:
         file = scratch / path
-        return file.read_text(encoding="utf-8") if file.is_file() else ""
+        return file.read_text(encoding="utf-8") if file.is_file() else None
 
-    kept, left_out = drop_testless(extra, (), read)
+    kept, left_out = drop_testless(extra, read)
     return list(expected) + kept, left_out
 
 
