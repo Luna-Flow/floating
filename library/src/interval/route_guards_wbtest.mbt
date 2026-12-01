@@ -1,5 +1,5 @@
 // Route guards of the interval operations (loop round 2a): the arms of the quotient, the empty
-// operand of the product of and the arc direction of the sine hull.
+// operand of the product and the arc direction of the sine hull.
 // Every expected interval below is written out by hand from the set definition of the operation
 // (IEEE 1788-2015 9.2, 10.4, Table 9.1, 12.10.2); nothing is computed by the code under test.
 
