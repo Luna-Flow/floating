@@ -292,10 +292,10 @@ test "expm1 enclosures: the fast route contains the true value and is not wider 
 
 ///|
 // oracle: E
-// source: the floating-point series route at twice the working precision (an enclosure of the true value narrower by `work` bits); many arguments below 1/4 at small working precisions, where the last term of the fixed-point series is small and the slack of the bound (3 n + 4 units) is what keeps the upper end above the true value
+// source: the floating-point series route at twice the working precision (an enclosure of the true value narrower by `work` bits); many arguments below 1/4 at small working precisions; this test checks containment only and does not pin the slack or the last term of the upper end (both are looser than the proof needs: expm1_family_rows_check_wbtest.mbt pins the integers)
 // underneath: elementary_fixed_series_nonjs_wbtest.mbt (the contract of fixed_exp_series: S <= 2^F exp(y) <= S + t_n + 3 n + 3, checked against BigInt, level A)
 // shares: nothing
-test "expm1 small-argument enclosures: the slack and the last term of the fixed-point upper end are needed" {
+test "expm1 small-argument enclosures contain the true value at working precisions 4 to 47" {
   let state = Ref(0x9E3779B97F4A7C15UL)
   let mut failures = 0
   let mut cases = 0
