@@ -543,12 +543,22 @@ test "coefficient route at 1,048,576 bits and above equals the general route" {
 }
 
 ///|
-// oracle: S
-// source: a property of the route and not a value: the finisher's record word (`binary_finish_state`) is back to 0 after every call of the route, taken or declined, so a later plain operation never pays for the recording (a missing reset is a speed leak that no result shows)
-// shares: nothing
-test "the finisher's record word is 0 after every route call" {
+/// After a call of the route (taken or declined) the next operation, an exact and
+/// an inexact one whose flags are derived by hand (`fr_cases`), still has its
+/// own evidence: nothing of the call before is carried over.
+fn cc_next_flags_are_its_own() -> Unit raise {
+  let cases = fr_cases(BinaryRoundingMode::RoundTiesToEven)
+  fr_check(cases[0], "exact after a route call")
+  fr_check(cases[1], "inexact after a route call")
+}
+
+///|
+// oracle: A
+// source: derivation by hand in `fr_cases` (binary_finish_result_nonjs_wbtest.mbt): a product of 139 bits is exact at p = 139 and an inexact tie at p = 138; after every call of the route, taken or declined, the next exact operation reports no flag and the next inexact one reports inexact. This replaces the check that the finisher's record word (`binary_finish_state`, removed by #961) is back to 0, a speed property of that record; the evidence is now a result of the call, so the property left to check is that no earlier call changes the evidence of a later one
+// shares: Coeff::add and shift_left build the operands and the expected values; the operations under test are add_ctx, sub_ctx, mul_ctx and div_ctx
+test "no evidence outlives a route call: the next operation reports its own flags" {
   let state = Ref(0x2545F4914F6CDD1DUL)
-  assert_eq(binary_finish_state.val, 0)
+  cc_next_flags_are_its_own()
   let wide = cc_operand(state, 200, 0, -300, false)
   let other = cc_operand(state, 200, 3, -280, true)
   for
@@ -563,7 +573,7 @@ test "the finisher's record word is 0 after every route call" {
     ] {
     for operation in [0, 1, 2, 3] {
       ignore(cc_run(operation, wide, other, context))
-      assert_eq(binary_finish_state.val, 0)
+      cc_next_flags_are_its_own()
     }
   }
   // a declined route: operands of one word, a bounded range, a zero
@@ -573,7 +583,7 @@ test "the finisher's record word is 0 after every route call" {
       BinaryContext::new(precision=200),
     ),
   )
-  assert_eq(binary_finish_state.val, 0)
+  cc_next_flags_are_its_own()
   ignore(wide.add_ctx(Binary::zero(), BinaryContext::new(precision=200)))
-  assert_eq(binary_finish_state.val, 0)
+  cc_next_flags_are_its_own()
 }
