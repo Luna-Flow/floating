@@ -171,3 +171,73 @@ test "issue 967: pow just below and just above the switch to the split path" {
   )
   assert_eq(pm1_flags_text(above_flags), "x")
 }
+
+///|
+fn issue967_shape_rows() -> Array[(String, String, String)] {
+  [
+    (
+      "minus1", "30", "1.06864745815234621469904686500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e+13",
+    ),
+    (
+      "sinh", "30", "5.34323729076223107349523428000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e+12",
+    ),
+    (
+      "cosh", "30", "5.34323729076223107349523437000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e+12",
+    ),
+    (
+      "minus1", "25.5", "1.18716009131169650965201023000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e+11",
+    ),
+    (
+      "sinh", "25.5", "5.93580045660848254825962998000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e+10",
+    ),
+    (
+      "cosh", "25.5", "5.93580045660848254826047232500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e+10",
+    ),
+  ]
+}
+
+///|
+// oracle: A
+// source: CPython decimal (libmpdec), run 2026-12-01, `python3 -I`, 400-digit context, values printed to 141 significant digits: exp(x) - 1, sinh(x) and cosh(x) for x = 30 and 25.5; at these arguments k = round(x / ln 10) is 13 and 11, so the factor bound is 10^-12 and 10^-10, far above the width of the enclosure at 200 bits (about 10^-58) and above the true correction e^-x (9.4e-14 and 8.4e-12) or e^-2x
+// shares: pm1_exact (Decimal::from_string), decimal_scaled_exp_enclosure and decimal_certified_endpoints (the code under test), Decimal::compare (reads the result)
+test "issue 967: the shaped enclosures contain the true value (sign of the correction factor)" {
+  let ctx = DecimalContext::new(precision=34)
+  let wide = DecimalContext::raw(34, -999_999_999, 999_999_999)
+  for row in issue967_shape_rows() {
+    let (name, x_text, truth) = row
+    let shape = match name {
+      "minus1" => Minus1
+      "sinh" => HalfMinus
+      _ => HalfPlus
+    }
+    let x = pm1_exact(x_text)
+    let enclosure = decimal_scaled_exp_enclosure(
+      fn(precision) { decimal_try_certified_ball(x, precision) },
+      shape,
+      name,
+      ctx,
+      200,
+    )
+    match enclosure {
+      Ok((interval, k)) => {
+        let (lower, upper) = decimal_certified_endpoints(interval, wide)
+        guard lower is Some(lower) && upper is Some(upper) else {
+          fail("\{name}(\{x_text}): no endpoints")
+        }
+        let shift = fn(d : Decimal) {
+          { ..d, exponent10: d.exponent10 + k.to_int(), }
+        }
+        let value = pm1_exact(truth)
+        assert_true(
+          shift(lower).compare(value) <= 0,
+          msg="\{name}(\{x_text}): the lower end is above the true value",
+        )
+        assert_true(
+          shift(upper).compare(value) >= 0,
+          msg="\{name}(\{x_text}): the upper end is below the true value",
+        )
+      }
+      Err(_) => fail("\{name}(\{x_text}): no enclosure")
+    }
+  }
+}
