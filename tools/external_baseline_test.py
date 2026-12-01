@@ -1020,6 +1020,125 @@ class ProbeTests(unittest.TestCase):
                 eb.parse_probe(line)
 
 
+class FakeHarnessTests(unittest.TestCase):
+    """`prepare_run` and `command_probe` with a fake C harness and a canned probe log of the floating side: what is
+    timed and what is reported does not depend on the real libraries."""
+
+    CASES = ("binary/add/53", "interval/add/53", "decimal/add/16")
+
+    def run_prepare(self, probe_log: str, command: object = None) -> tuple[eb.PreparedRun | None, int | None]:
+        import argparse
+        import subprocess
+        import tempfile
+        from unittest import mock
+
+        args = argparse.Namespace(
+            decnumber_src=None, prefix=Path("/nowhere"), cc="cc", cflags="-O2", seed=1, input_seed=5,
+            binary_precisions=[53], decimal_digits=[16], ops=["add"], kinds=["binary", "interval", "decimal"],
+            moon_env=[], target="native", out=None, skip_if_missing=False,
+        )  # fmt: skip
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            args.out = out
+            finished = subprocess.CompletedProcess([], 0, stdout="")
+            with (
+                mock.patch.object(eb, "build_harness", return_value=out / "extbench"),
+                mock.patch.object(eb, "capture", return_value="{}"),
+                mock.patch.object(eb.subprocess, "run", return_value=finished),
+                mock.patch.object(eb, "run_floating", return_value=probe_log),
+            ):
+                if command is None:
+                    return eb.prepare_run(args, out, eb.PRESETS["quick"], {}, "native"), None
+                return None, eb.command_probe(args)
+
+    LOG_ALL = (
+        "EXTBENCH_PROBE=binary/add/53|ok|\n"
+        "EXTBENCH_PROBE=interval/add/53|unsupported|the library refuses it\n"
+        "EXTBENCH_PROBE=decimal/add/16|mismatch|3 of 8 operands\n"
+    )
+
+    def test_an_unsupported_and_a_mismatched_case_are_not_timed(self) -> None:
+        prepared, _ = self.run_prepare(self.LOG_ALL)
+        assert prepared is not None
+        self.assertEqual(prepared.case_ids, ["binary/add/53"])
+        self.assertEqual(prepared.unsupported, {"interval/add/53": "the library refuses it"})
+        self.assertEqual(prepared.mismatched, {"decimal/add/16": "3 of 8 operands"})
+        self.assertEqual([c.id for c in prepared.cases], list(self.CASES))  # the inputs and the reference still cover all of them
+
+    def test_a_case_the_probe_did_not_report_is_an_error(self) -> None:
+        log = "EXTBENCH_PROBE=binary/add/53|ok|\nEXTBENCH_PROBE=decimal/add/16|ok|\n"
+        with self.assertRaisesRegex(RuntimeError, "interval/add/53"):
+            self.run_prepare(log)
+
+    def test_probe_exits_1_on_a_mismatch_and_0_otherwise(self) -> None:
+        self.assertEqual(self.run_prepare(self.LOG_ALL, command=True)[1], 1)
+        unsupported_only = self.LOG_ALL.replace("mismatch|3 of 8 operands", "ok|")
+        self.assertEqual(self.run_prepare(unsupported_only, command=True)[1], 0)
+        everything_ok = "".join(f"EXTBENCH_PROBE={case}|ok|\n" for case in self.CASES)
+        self.assertEqual(self.run_prepare(everything_ok, command=True)[1], 0)
+
+    def test_results_and_report_list_what_was_not_timed(self) -> None:
+        import json
+        import tempfile
+
+        collected = eb.Collected()
+        ReductionTests.fill(collected, "binary/add/53", floating=(20.0, 10.0), reference=(5.0, 1.0))
+        meta: dict[str, object] = {
+            "unsupported_cases": {"decimal/ln/1000": "not computed"},
+            "mismatched_cases": {"interval/add/53": "3 of 8 operands"},
+            "target": "native", "floating_configuration": "native",
+        }  # fmt: skip
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            eb.finish(collected, ReductionTests.PROTOCOL, 1, meta, out)
+            document = json.loads((out / "results.json").read_text(encoding="utf-8"))
+            report = (out / "results.md").read_text(encoding="utf-8")
+        self.assertEqual(document["unsupported_cases"], {"decimal/ln/1000": "not computed"})
+        self.assertEqual(document["mismatched_cases"], {"interval/add/53": "3 of 8 operands"})
+        self.assertEqual([c["case"] for c in document["cases"]], ["binary/add/53"])  # no ratio for either
+        self.assertIn("Unsupported cases, not timed on either side", report)
+        self.assertIn("`decimal/ln/1000` (not computed)", report)
+        self.assertIn("Cases whose results differ from the reference, not timed and with no ratio", report)
+        self.assertIn("`interval/add/53` (3 of 8 operands)", report)
+        self.assertEqual(document["protocol"]["floating_configuration"], "native")
+
+
+class FloatingEnvironmentTests(unittest.TestCase):
+    def test_the_files_of_a_run_are_given_to_moon_by_absolute_path(self) -> None:
+        import subprocess
+        from unittest import mock
+
+        finished = subprocess.CompletedProcess([], 0, stdout="")
+        with mock.patch.object(eb.subprocess, "run", return_value=finished) as run:
+            eb.run_floating(Path("rel/inputs.txt"), Path("rel/reference.txt"), ["binary/add/53"], eb.PRESETS["quick"], 1, 0, probe=True)
+        env = run.call_args.kwargs["env"]
+        self.assertTrue(Path(env["EXTBENCH_INPUTS"]).is_absolute())
+        self.assertTrue(Path(env["EXTBENCH_REFERENCE"]).is_absolute())
+        self.assertEqual(env["EXTBENCH_PROBE"], "1")
+        self.assertEqual(env["EXTBENCH_CASES"], "binary/add/53")
+
+
+class SkipTests(unittest.TestCase):
+    def test_missing_headers_name_what_the_prefix_lacks(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            prefix = Path(directory)
+            self.assertEqual(eb.missing_headers(prefix), ["gmp.h", "mpfr.h", "mpfi.h", "mpdecimal.h"])
+            (prefix / "include").mkdir()
+            for name in ("gmp.h", "mpfr.h", "mpdecimal.h"):
+                (prefix / "include" / name).write_text("")
+            self.assertEqual(eb.missing_headers(prefix), ["mpfi.h"])
+
+    def test_probe_skips_without_the_libraries_when_asked(self) -> None:
+        import argparse
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            args = argparse.Namespace(prefix=Path(directory), skip_if_missing=True)
+            self.assertEqual(eb.command_probe(args), 0)  # nothing is built or run: no other attribute is read
+
+
 class DecNumberPinTests(unittest.TestCase):
     def test_only_the_pinned_files_are_accepted(self) -> None:
         pinned = dict(eb.DECNUMBER_FILES)

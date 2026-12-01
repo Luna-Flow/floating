@@ -1023,6 +1023,7 @@ def render_markdown(
     protocol: dict[str, object] | None = None,
     validation: dict[str, object] | None = None,
     unsupported: dict[str, str] | None = None,
+    mismatched: dict[str, str] | None = None,
 ) -> str:
     """Net ratio, raw ratio, net times and null times, one set of tables per domain."""
     target = float(protocol["target_ratio"]) if protocol else stats.TARGET_RATIO  # type: ignore[arg-type]
@@ -1094,6 +1095,13 @@ def render_markdown(
         out += _table(kind, results, lambda r: format_ns(r.floating.null.median_ns))
         out += [""]
     notes: list[str] = []
+    if mismatched:
+        notes.append(
+            "**Cases whose results differ from the reference, not timed and with no ratio** (the probe compared every "
+            "operand before timing): "
+            + ", ".join(f"`{case}` ({note})" for case, note in sorted(mismatched.items(), key=lambda item: _case_sort_key(item[0])))
+            + "."
+        )
     if unsupported:
         notes.append(
             "Unsupported cases, not timed on either side (the library refuses them before timing): "
@@ -1737,12 +1745,13 @@ def run_floating(inputs: Path, reference: Path | None, cases: Sequence[str], pro
     env.update(moon_protocol_env(protocol))
     if probe:
         env["EXTBENCH_PROBE"] = "1"
-    env["EXTBENCH_INPUTS"] = str(inputs)
+    # `moon test` runs the benchmark from the package directory: the files are given by absolute path.
+    env["EXTBENCH_INPUTS"] = str(inputs.resolve())
     env["EXTBENCH_CASES"] = ",".join(cases)
     env["EXTBENCH_SEED"] = str(seed)
     env["EXTBENCH_ROUND"] = str(round_index)
     if reference is not None:
-        env["EXTBENCH_REFERENCE"] = str(reference)
+        env["EXTBENCH_REFERENCE"] = str(reference.resolve())
     completed = subprocess.run(
         moon_command(target=target), cwd=REPO_ROOT, env=env, text=True,
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
@@ -1798,16 +1807,17 @@ class PreparedRun:
     inputs: Path
     reference: Path
     cases: list[Case]
-    case_ids: list[str]  # the cases to time: the probed cases without the unsupported ones
+    case_ids: list[str]  # the cases to time: the probed cases without the unsupported and the mismatched ones
     unsupported: dict[str, str]
+    mismatched: dict[str, str]
     probed: dict[str, tuple[str, str]]
 
 
 def prepare_run(args: argparse.Namespace, out_dir: Path, protocol: Protocol, environment: dict[str, str], target: str) -> PreparedRun:
     """Build the C harness, write the operands and the reference results, and probe the floating side against them (untimed).
 
-    A case that the library refuses is `unsupported` and is not timed on either side; a difference from the
-    reference is reported here and again by the timed rounds.
+    A case that the library refuses is `unsupported`, and a case whose results differ from the reference is
+    `mismatched`; neither is timed on either side, and both are listed in the results and the report.
     """
     decnumber_src: Path | None = args.decnumber_src
     binary = build_harness(out_dir, args.prefix, args.cc, args.cflags, decnumber_src)
@@ -1832,16 +1842,33 @@ def prepare_run(args: argparse.Namespace, out_dir: Path, protocol: Protocol, env
     if missing:
         raise RuntimeError("the probe of the floating side did not report: " + ", ".join(missing))
     unsupported = {case: probed[case][1] for case in case_ids if probed[case][0] == PROBE_UNSUPPORTED}
-    for case in case_ids:
-        if probed[case][0] == PROBE_MISMATCH:
-            print(f"WARNING: before timing, floating differs from the reference in {case} ({probed[case][1]})")
+    mismatched = {case: probed[case][1] for case in case_ids if probed[case][0] == PROBE_MISMATCH}
+    for case, note in mismatched.items():
+        print(f"WARNING: floating differs from the reference in {case} ({note}): not timed")
     for case, note in unsupported.items():
         print(f"unsupported, not timed: {case} ({note})")
-    return PreparedRun(binary, info, inputs, reference, cases, [case for case in case_ids if case not in unsupported], unsupported, probed)
+    timed = [case for case in case_ids if case not in unsupported and case not in mismatched]
+    return PreparedRun(binary, info, inputs, reference, cases, timed, unsupported, mismatched, probed)
+
+
+REQUIRED_HEADERS: tuple[str, ...] = ("gmp.h", "mpfr.h", "mpfi.h", "mpdecimal.h")
+
+
+def missing_headers(prefix: Path) -> list[str]:
+    """The headers of the C libraries of the harness that `prefix/include` lacks."""
+    return [name for name in REQUIRED_HEADERS if not (prefix / "include" / name).is_file()]
 
 
 def command_probe(args: argparse.Namespace) -> int:
-    """Everything of a run up to the first timed side, nothing timed: build, reference results, probe; exit 1 on a mismatch."""
+    """Everything of a run up to the first timed side, nothing timed: build, reference results, probe; exit 1 on a mismatch.
+
+    With `--skip-if-missing` a machine without the C libraries (GMP, MPFR, MPFI, libmpdec under `--prefix`) skips
+    the probe and exits 0, as the gate does.
+    """
+    missing = missing_headers(args.prefix)
+    if args.skip_if_missing and missing:
+        print(f"skipped: no {', '.join(missing)} under {args.prefix / 'include'}")
+        return 0
     target = valid_target(args.target)
     out_dir: Path = args.out
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1867,11 +1894,12 @@ def command_run(args: argparse.Namespace) -> int:
             shutil.rmtree(stale)
     prepared = prepare_run(args, out_dir, protocol, environment, target)
     binary, info, inputs, reference = prepared.binary, prepared.info, prepared.inputs, prepared.reference
-    cases, case_ids, unsupported = prepared.cases, prepared.case_ids, prepared.unsupported
+    cases, case_ids, unsupported, mismatched = prepared.cases, prepared.case_ids, prepared.unsupported, prepared.mismatched
     meta = machine_description(info, args.cc)
     meta.update({
-        "kinds": sorted({case.split("/")[0] for case in case_ids} | {case.split("/")[0] for case in unsupported}, key=KIND_ORDER.index),
+        "kinds": sorted({case.split("/")[0] for case in [*case_ids, *unsupported, *mismatched]}, key=KIND_ORDER.index),
         "unsupported_cases": unsupported,
+        "mismatched_cases": mismatched,
         "input_seed": args.input_seed,
         "order_seed": args.seed,
         "inputs_sha256": sha256_file(inputs),
@@ -2046,11 +2074,13 @@ def finish(collected: Collected, protocol: Protocol, seed: int, meta: dict[str, 
     document["validation"] = validation
     unsupported = {str(case): str(note) for case, note in dict(meta.get("unsupported_cases") or {}).items()}  # type: ignore[call-overload]
     document["unsupported_cases"] = dict(sorted(unsupported.items()))
+    mismatched = {str(case): str(note) for case, note in dict(meta.get("mismatched_cases") or {}).items()}  # type: ignore[call-overload]
+    document["mismatched_cases"] = dict(sorted(mismatched.items()))
     if invalid:
         print("WARNING: floating differs from the MPFR/libmpdec reference in: " + ", ".join(sorted(invalid)))
     (out_dir / "results.json").write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     (out_dir / "samples.json").write_text(json.dumps(samples_document(collected), sort_keys=True) + "\n", encoding="utf-8")
-    markdown = render_markdown(results, document["protocol"], validation, unsupported)  # type: ignore[arg-type]
+    markdown = render_markdown(results, document["protocol"], validation, unsupported, mismatched)  # type: ignore[arg-type]
     (out_dir / "results.md").write_text(markdown, encoding="utf-8")
     print(markdown)
     print(f"summary: {out_dir / 'results.json'}")
@@ -2316,6 +2346,7 @@ def build_parser() -> argparse.ArgumentParser:
     probe.add_argument("--cc", default=os.environ.get("CC", "cc"))
     probe.add_argument("--cflags", default=os.environ.get("EXTBENCH_CFLAGS", "-O2"))
     probe.add_argument("--target", choices=list(TARGETS), default="native")
+    probe.add_argument("--skip-if-missing", action="store_true", help="exit 0 without probing when the headers of the C libraries are not under --prefix")
     probe.add_argument("--moon-env", action="append", default=[], metavar="KEY=VALUE", help="environment variable for the moon process; repeatable")
     probe.set_defaults(func=command_probe)
 
