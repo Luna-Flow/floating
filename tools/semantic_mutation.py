@@ -868,6 +868,7 @@ def moon_command(column: Column, arguments: Sequence[str] = TEST_ARGUMENTS) -> l
 PANIC_TEST_NAME = re.compile(r'^\s*(?:async\s+)?test\s+"(panic[^"]*)"', re.M)
 PANIC_GLOB = "panic*"
 PANIC_TARGET = "wasm-gc"
+PANIC_RERUN_REASON = f"not killed on native, its panic columns run on {PANIC_TARGET} in one rewritten build"
 
 
 def panic_test_names(text: str) -> list[str]:
@@ -1849,11 +1850,12 @@ def run_all(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Col
                 native_plans = {m.id: native_columns(plans[m.id]) for m in guarded}  # the mutant switch reads the environment in C: native only
                 base = baseline(settings, [c for m in guarded for c in native_plans[m.id]], warm)  # switches off: the batch build happens here
                 stats["schema_baseline_seconds"] = round(time.time() - started, 1)
-                for m in guarded:
+                for m in list(guarded):
                     done[m.id] = run_mutant(settings, m, native_plans[m.id], base, levels, switch=plan.numbers[m.id])
                     if needs_panic_run(plans[m.id], done[m.id]):
                         del done[m.id]  # not killed on native: the wasm-gc panic columns decide, in one rewritten build
-                        print(f"{m.id}\tnot killed on native, its panic columns run on {PANIC_TARGET} in one build", flush=True)
+                        guarded.remove(m)
+                        fallback[m.id] = PANIC_RERUN_REASON
                         continue
                     print(f"{m.id}\t{done[m.id]['status']}\t{done[m.id]['seconds']}s\tschema {plan.numbers[m.id]}\tload {os.getloadavg()[0]:.1f}", flush=True)
         stats["schema_guarded"] = len(guarded)
