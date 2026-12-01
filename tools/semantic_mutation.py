@@ -1556,7 +1556,9 @@ def prepare_scratch(scratch: Path, rev: str, repo_root: Path) -> str | None:
     if want != have:
         return f"{scratch} is on {have[:10] or 'no commit'}, not on {rev} ({want[:10]})"
     if git(scratch, "status", "--porcelain", "--untracked-files=no"):
-        return f"{scratch} has uncommitted changes: clean it (this tool restores its own edits, so they are not its own)"
+        q = shlex.quote(str(scratch))
+        return (f"{scratch} has uncommitted changes (this tool restores its own edits, so they are not its own; a killed run may have left them). "
+                f"Clean it with: git -C {q} checkout -- . && git -C {q} clean -fd -- {SWITCH_DIR}")
     return None
 
 
