@@ -26,6 +26,19 @@
 let binary_ctx_coeff_route_enabled : Ref[Bool] = Ref(true)
 
 ///|
+/// The smallest gap `dividend_bits - divisor_bits` (the width of the quotient
+/// if it is exact) for which `div_ctx` tries one exact division at scale 0
+/// before the short division (`binary_coeff_fast_div_parts`, `exact_first`).
+/// One limb: below it the quotient is a word, the attempt costs about 1,200
+/// instructions at 512 bits whether it succeeds or not, and an operand pair of
+/// the same width (gap 0, the usual inexact division) loses a third of what the
+/// short division saved. Measured as instructions and cycles per call, median
+/// of 5 (`divq` rows inexact, `dive` rows exact, context precision = dividend
+/// bits); the tables are in the body of the pull request that set this value
+/// (fix-964) and in `.tmp/fix-964/sweep*.txt`.
+let binary_ctx_div_exact_first_bits : Int32 = 64
+
+///|
 fn binary_ctx_range_default(context : BinaryContext) -> Bool {
   context.range_e_max() == binary_value_e_max &&
   context.range_e_min() == binary_value_e_min
@@ -115,5 +128,6 @@ fn binary_ctx_div_coeff(
     right,
     result_precision=context.precision,
     mode=context.rounding,
+    exact_first=true,
   )
 }

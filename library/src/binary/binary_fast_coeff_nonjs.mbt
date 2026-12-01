@@ -473,6 +473,7 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div(
   right : Binary,
   result_precision~ : Int32 = 0,
   mode~ : BinaryRoundingMode = BinaryRoundingMode::RoundTiesToEven,
+  exact_first~ : Bool = false,
 ) -> R? {
   match (left.0, right.0) {
     (
@@ -499,6 +500,7 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div(
           result_precision, left_precision, right_precision,
         ),
         mode,
+        exact_first~,
       )
     _ => {
       guard left.class() == FpClass::Finite && right.class() == FpClass::Finite else {
@@ -519,6 +521,7 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div(
           right.precision_(),
         ),
         mode,
+        exact_first~,
       )
     }
   }
@@ -534,6 +537,7 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div_parts(
   right_exponent : Int32,
   precision : Int32,
   mode : BinaryRoundingMode,
+  exact_first~ : Bool = false,
 ) -> R? {
   guard binary_coeff_fast_scalars_ok(precision, left_exponent, right_exponent) else {
     return None
@@ -548,6 +552,33 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div_parts(
   // the quotient of `dividend * 2^scale / divisor` has at least
   // `precision + 2` bits
   let scale = Int32::max(0, precision + 2 + divisor_bits - dividend_bits)
+  // an exact quotient (the interval layer divides exact operands in a context
+  // of about three times their width): the short division below cannot certify
+  // the rounding of an exact quotient and declines after its whole pass, and
+  // the scaled division then repeats the work at the full scale. One division
+  // at scale 0 answers it, at the cost of the quotient's own width, when the
+  // quotient is wide enough to be worth the extra call (see
+  // `binary_ctx_div_exact_first_bits`).
+  if exact_first &&
+    scale > 0 &&
+    dividend_bits - divisor_bits >= binary_ctx_div_exact_first_bits &&
+    bin_coeff_div_scaled_ok(dividend, 0, divisor) {
+    // the packed `2 * q + s`: the remainder is zero exactly when `s` is 0
+    let packed = bin_words_div_scaled_quotient(dividend, 0, divisor)
+    if (packed.unsafe_get(0) & 1UL) == 0UL {
+      return Some(
+        binary_coeff_fast_finish_array(
+          negative,
+          packed,
+          packed.length(),
+          exponent - 1,
+          precision,
+          false,
+          mode~,
+        ),
+      )
+    }
+  }
   // short division: an approximate quotient with guard bits, used only when
   // its rounding is certain (the exact division handles every other case)
   let short_scale = scale + bin_coeff_short_division_guard_bits
