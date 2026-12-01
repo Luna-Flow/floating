@@ -232,7 +232,10 @@ test "an ordinary operand in a restricted context is still not computed (#478)" 
   assert_eq(special_call("exp", "0.5", "", a), "certification-failure")
   assert_eq(special_call("ln", "0.5", "", a), "certification-failure")
   assert_eq(special_call("sin", "0.5", "", a), "certification-failure")
-  let b = DecimalContext::new(precision=34, e_max=999_999_999)
+  // the exponent range does not restrict (#967): the limit is the precision
+  let b = DecimalContext::new(precision=34).with_elementary_precision_limit(
+    Some(33),
+  )
   assert_eq(special_call("ln", "0.5", "", b), "certification-failure")
   assert_eq(special_call("sin", "0.5", "", b), "certification-failure")
   assert_eq(special_call("exp", "0.5", "", b), "certification-failure")

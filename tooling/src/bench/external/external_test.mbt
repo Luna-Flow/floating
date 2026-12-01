@@ -844,7 +844,7 @@ fn base_kind(kind : String) -> String {
 ///|
 /// The verdict of the probe for one case: `("ok", "")`, `("mismatch", "<n> of <m> operands")` or
 /// `("unsupported", "<why>")` when the library refuses the case (the `not_computed` flag of an elementary
-/// function of the `decimal` package whose context is outside the range of the certified functions). The
+/// function of the `decimal` package whose context is outside the limits of the certified functions, a precision above their limit). The
 /// results are compared with the reference results, so the references must be given.
 fn probe_case(
   kind : String,
@@ -1142,10 +1142,11 @@ test "the probe agrees with a reference and counts the operands that differ" {
 // oracle: A
 // source: the default context of a precision n has e_max = max(999999, 1000 n) and e_min = 1 - e_max
 //   (IEEE 754-2019 3.3, and the documented default of DecimalContext::new), which is 999999 for 16, 34 and 100 digits
-//   and 1000000 for 1000; the certified elementary functions accept e_max up to 999999 only, so exp and ln at 1000
-//   digits are refused (written out from the documentation of decimal_context_e_max_limit)
+//   and 1000000 for 1000; the certified elementary functions no longer refuse an e_max above 999999 (#967), so exp
+//   and ln at 1000 digits are computed: the verdict is a comparison with the written reference, not "unsupported"
+//   (the reference here is the operand itself, which is not exp(1) or ln(2), so the verdict is "mismatch")
 // shares: core_decimal_context and probe_case (the code under test)
-test "the decimal context of a row, and the two elementary cells that the package refuses" {
+test "the decimal context of a row, and the two elementary cells that the package now computes" {
   for size in [16, 34, 100, 1000] {
     let context = core_decimal_context(size)
     let e_max = if 1000 * size > 999999 { 1000 * size } else { 999999 }
@@ -1156,13 +1157,12 @@ test "the decimal context of a row, and the two elementary cells that the packag
   let operand = [
     { kind: "decimal", op: "exp", size: 1000, index: 0, a: "1E0", b: "", },
   ]
-  let refused = probe_case("decimal", "exp", 1000, operand, operand)
-  assert_eq(refused.0, "unsupported")
-  assert_true(refused.1.contains("e_max 1000000"))
+  let computed = probe_case("decimal", "exp", 1000, operand, operand)
+  assert_eq(computed.0, "mismatch")
   let ln = [
     { kind: "decimal", op: "ln", size: 1000, index: 0, a: "2E0", b: "", },
   ]
-  assert_eq(probe_case("decimal", "ln", 1000, ln, ln).0, "unsupported")
+  assert_eq(probe_case("decimal", "ln", 1000, ln, ln).0, "mismatch")
 }
 
 ///|

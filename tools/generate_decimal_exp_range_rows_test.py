@@ -36,9 +36,26 @@ class WorkingContextTest(unittest.TestCase):
         decimal.setcontext(fresh)
 
     def test_context_names_and_clamp(self) -> None:
-        self.assertEqual([c[0] for c in gen.CONTEXTS], ["narrow", "decimal32", "decimal64", "decimal128", "wide"])
+        self.assertEqual([c[0] for c in gen.CONTEXTS], ["narrow", "decimal32", "decimal64", "decimal128", "wide", "wide1e6", "wide1e8", "widemax"])
+        # the wide contexts of #967: IEEE formats (e_min = 1 - e_max) with e_max 10^6, 10^8 and 999,999,999
+        self.assertEqual({c[0]: c[3] for c in gen.CONTEXTS if c[0] in gen.WIDE_967}, {"wide1e6": 1000000, "wide1e8": 100000000, "widemax": 999999999})
         self.assertTrue(all(c[4] for c in gen.CONTEXTS))
         self.assertEqual(gen.PREC, 400)
+
+    def test_true_value_of_exact_powers_is_exact(self) -> None:
+        # (1E+999999)^3 = 1E+2999997 exactly (no inexact flag in the table), and 10^n - 1 for n beyond the
+        # 400 digits of the working context is the 450-nines representative, which rounds like 10^n - 1.
+        self.assertEqual(gen.true_value("pown", Decimal("1E+999999"), None, 3), Decimal("1E+2999997"))
+        self.assertEqual(gen.true_value("exp10m1", Decimal(3), None, None), Decimal(999))
+        self.assertEqual(gen.true_value("exp10m1", Decimal(1000), None, None), Decimal("9" * 450 + "E+550"))
+
+    def test_random_rows_are_seeded(self) -> None:
+        spec = next(c for c in gen.CONTEXTS if c[0] == "widemax")
+        first = gen.random_rows(spec, "half_even")
+        self.assertEqual(first, gen.random_rows(spec, "half_even"))
+        self.assertNotEqual(first, gen.random_rows(spec, "ceiling"))
+        self.assertEqual({row[0] for row in first}, set(gen.RANDOM_UNARY) | {"pow"})
+        self.assertLessEqual(len(first), 9 * gen.RANDOM_PER_OP)
 
     def test_letters(self) -> None:
         self.assertEqual(gen.letters({}), "-")

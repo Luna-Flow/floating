@@ -62,7 +62,7 @@ fn exp_range_call(
     "rootn" => a.try_rootn_ctx(exp_range_int(y), ctx)
     "sinh" => a.try_sinh_ctx(ctx)
     "cosh" => a.try_cosh_ctx(ctx)
-    "pow" => pm1_exact("3").try_pow_ctx(pm1_exact(y), ctx)
+    "pow" => a.try_pow_ctx(pm1_exact(y), ctx)
     "powr" => pm1_exact("2").try_powr_ctx(pm1_exact(y), ctx)
     "pown" => a.try_pown_ctx(exp_range_int(y), ctx)
     "compound" => a.try_compound_ctx(exp_range_int(y), ctx)

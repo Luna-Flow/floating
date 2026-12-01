@@ -251,7 +251,9 @@ test "decimal checked elementary: domain case, could-not-compute case and ordina
   assert_true(domain.error() is None)
   let restricted = DecimalChecked::from_decimal(
     @decimal.Decimal::from_int(2, precision=16),
-    @decimal.DecimalContext::new(precision=34, e_max=1_000_000),
+    @decimal.DecimalContext::new(precision=34).with_elementary_precision_limit(
+      Some(33),
+    ),
   ).exp()
   match restricted.error() {
     Some(error) => {
@@ -301,7 +303,9 @@ test "decimal checked right operand: an error of either pipeline stops the opera
   let context = @decimal.DecimalContext::decimal64()
   // an Err pipeline: an ordinary operand in a context beyond the limit of the
   // elementary functions is not computed
-  let wide = @decimal.DecimalContext::new(precision=34, e_max=999_999_999)
+  let wide = @decimal.DecimalContext::new(precision=34).with_elementary_precision_limit(
+    Some(33),
+  )
   let err = DecimalChecked::from_int(2, wide).exp()
   assert_true(err.is_err())
   let one = DecimalChecked::from_int(1, context)
