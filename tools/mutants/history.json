@@ -1,3 +1,22 @@
 {
- "entries": []
+ "entries": [
+  {
+   "id": "decimal-S08",
+   "change": "replacement",
+   "reason": "PR 946 replaced the midpoint test (squaring the midpoint with dec_coeff_multiply_by_unit_repr(radicand, 4)) by the equivalent comparison remainder > root, since 4 n - (2 s + 1)^2 = 4 (remainder - s) - 1; the code the mutant pinned no longer exists. The same defect class (a wrong tie decision at the exact midpoint) is carried by this mutant on the new site: the replacement '> 0' to '>= 0' on the remainder comparison flips the tie at remainder = root, the same wrong decision the old multiplier 3 for 4 produced.",
+   "original_obligation": "the rounding position of a root is decided by comparing 4 n with (2 s + 1)^2, the exact midpoint test"
+  },
+  {
+   "id": "decimal-S08",
+   "change": "tests",
+   "reason": "PR 946 replaced the midpoint test (squaring the midpoint with dec_coeff_multiply_by_unit_repr(radicand, 4)) by the equivalent comparison remainder > root, since 4 n - (2 s + 1)^2 = 4 (remainder - s) - 1; the code the mutant pinned no longer exists. The same defect class (a wrong tie decision at the exact midpoint) is carried by this mutant on the new site: the expected tests are now ieee_ops_rows_exec_wbtest.mbt and sqrt_route_wbtest.mbt (level A CPython decimal rows and the exact-midpoint grid); sqrt_tininess_wbtest.mbt checks tininess flags, not the midpoint, and never carried this obligation after the change.",
+   "original_obligation": "the rounding position of a root is decided by comparing 4 n with (2 s + 1)^2, the exact midpoint test"
+  },
+  {
+   "id": "decimal-S08",
+   "change": "obligation",
+   "reason": "PR 946 replaced the midpoint test (squaring the midpoint with dec_coeff_multiply_by_unit_repr(radicand, 4)) by the equivalent comparison remainder > root, since 4 n - (2 s + 1)^2 = 4 (remainder - s) - 1; the code the mutant pinned no longer exists. The same defect class (a wrong tie decision at the exact midpoint) is carried by this mutant on the new site: the obligation is reworded for the new form of the same test (remainder > s instead of 4 n against (2 s + 1)^2); it states the same exact-midpoint decision.",
+   "original_obligation": "the rounding position of a root is decided by comparing 4 n with (2 s + 1)^2, the exact midpoint test"
+  }
+ ]
 }
