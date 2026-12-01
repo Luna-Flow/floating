@@ -1,7 +1,7 @@
 // Route guards of the interval operations (loop round 2a): the arms of the quotient, the empty
 // operand of the product and the arc direction of the sine hull.
 // Every expected interval below is written out by hand from the set definition of the operation
-// (IEEE 1788-2015 9.2, 10.4, Table 9.1, 12.10.2); nothing is computed by the code under test.
+// (IEEE 1788-2015 10.4 for the hull of the defined pairs, 12.10.2 for the tightest result and Empty in, Empty out, 11.6 for the decorations); nothing is computed by the code under test.
 
 ///|
 fn rg_bound(x : Double) -> @binary.Binary {
@@ -64,7 +64,7 @@ test "div: an empty operand gives the empty interval, in either position" {
 
 ///|
 // oracle: A
-// source: the set {x / y : x in a, y in b, y != 0} (IEEE 1788-2015 Table 9.1, division) worked by hand: a numerator [0, d] is not the point 0, so only [0, 0] / b is [0, 0]; the endpoints are exact binary fractions
+// source: IEEE 1788-2015 10.4 (x / y = hull of the quotients over the pairs for which the quotient is defined) and 12.10.2 (tightest), worked by hand: a numerator [0, d] is not the point 0, so only [0, 0] / b is [0, 0]; the endpoints are exact binary fractions
 // shares: Interval::from_bounds builds the operands and the expected values; Interval::identical compares
 test "div: a numerator with a zero end is not the point zero" {
   assert_true(rg(0.0, 5.0).div(rg(1.0, 2.0)).identical(rg(0.0, 5.0)))
@@ -77,7 +77,7 @@ test "div: a numerator with a zero end is not the point zero" {
 
 ///|
 // oracle: A
-// source: the set {x / y : x in a, y in b, y != 0} worked by hand for a denominator with one end 0: y in (0, 4] gives x / y in [1/4, inf) for x in [1, 2], y in [-4, 0) gives (-inf, -1/4], and so on by sign; an infinite denominator end gives the end 0 of the finite part; a straddling numerator over a one-sided-zero denominator is Entire
+// source: IEEE 1788-2015 10.4 (hull of the quotients over the pairs where y != 0) and 12.10.2 (tightest), worked by hand for a denominator with one end 0: y in (0, 4] gives x / y in [1/4, inf) for x in [1, 2], y in [-4, 0) gives (-inf, -1/4], and so on by sign; an infinite denominator end gives the end 0 of the finite part; a straddling numerator over a one-sided-zero denominator is Entire
 // shares: Interval::from_bounds builds the operands and the expected values; Interval::identical compares
 test "div: the denominators [0, d] and [d, 0] and their infinite forms" {
   assert_true(rg(1.0, 2.0).div(rg(0.0, 4.0)).identical(rg(0.25, rg_inf)))
@@ -102,7 +102,7 @@ test "div: the denominators [0, d] and [d, 0] and their infinite forms" {
 
 ///|
 // oracle: A
-// source: the project rule that an operation on operands of different precisions has the larger precision, and outward rounding (IEEE 1788-2015 10.2): 1 / 3 at 53 bits lies between 6004799503160661 * 2^-54 and 6004799503160662 * 2^-54 (floor and ceiling of 2^54 / 3, written out)
+// source: IEEE 1788-2015 12.6.2 (a mixed-type operation is computed from the exact inputs and is as tight as 12.10.1 (27) and 12.10.2 require; 12.6.2 leaves the output type open) and the project decision that the result takes the larger precision (doc/manual/floating/api/interval.md, doc/manual/floating/design/interval.md): 1 / 3 at 53 bits lies between 6004799503160661 * 2^-54 and 6004799503160662 * 2^-54 (floor and ceiling of 2^54 / 3, written out)
 // shares: Binary::make, BinCoeff::from_uint64 and Interval::from_bounds build the operands and the expected ends; Interval::precision and Binary::identical read the result
 test "div of mixed precisions uses the larger precision" {
   let one24 = Interval::from_bounds(
@@ -141,7 +141,7 @@ test "div of mixed precisions uses the larger precision" {
 
 ///|
 // oracle: A
-// source: sin on an interval inside one arc is monotone, rising where cos > 0: the values of sin at 0.5, 1, 1.5, 2, 3 are the doubles 0.479425538604203, 0.8414709848078965, 0.9974949866040544, 0.9092974268256817, 0.1411200080598672 (Python math.sin, the C library, within one ulp), checked as bounds with a tolerance of 2^-45 beside the exact dyadic arguments
+// source: IEEE 1788-2015 10.4 (the hull of the range, here sin on an interval inside one arc, which is monotone) and calculus; the test checks the enclosure and a tolerance of 2^-45, not tightest ends: rising where cos > 0: the values of sin at 0.5, 1, 1.5, 2, 3 are the doubles 0.479425538604203, 0.8414709848078965, 0.9974949866040544, 0.9092974268256817, 0.1411200080598672 (Python math.sin, the C library, within one ulp), checked as bounds with a tolerance of 2^-45 beside the exact dyadic arguments
 // shares: Interval::from_bounds and Binary::from_double build the arguments and the expected values; Binary::compare reads the ends
 test "sin: the arc direction chooses the end of each bound" {
   let tol = @binary.Binary::make(@binary.BinCoeff::one(), -45, 53)
@@ -167,4 +167,26 @@ test "sin: the arc direction chooses the end of each bound" {
   let r5 = rg(-3.0, -2.0).sin()
   assert_true(near(r5.lower_bound(), -0.9092974268256817))
   assert_true(near(r5.upper_bound(), -0.1411200080598672))
+}
+
+///|
+// oracle: A
+// source: IEEE 1788-2015 11.6, the min-rule dw = min{dv0, dv1, ...} with com > dac > def > trv > ill: the local decoration dv0 of a quotient is trv when the divisor box contains 0 (the quotient is not defined everywhere on the box, 11.6 NOTE 2) and com when it is defined and continuous on a bounded box; inputs decorated com give the local decoration; the empty result of x / [0, 0] (10.4) carries trv
+// shares: Interval::from_bounds, DecoratedInterval::new and Decoration build the operands and the expected values; DecoratedInterval::div is the code under test
+test "decorated div: a divisor box with 0 gives trv, a divisor without 0 gives com" {
+  let dec = fn(lo : Double, hi : Double) {
+    DecoratedInterval::new(rg(lo, hi), decoration=Com)
+  }
+  assert_eq(dec(1.0, 2.0).div(dec(2.0, 4.0)).decoration(), Com)
+  assert_eq(dec(0.0, 5.0).div(dec(1.0, 2.0)).decoration(), Com)
+  assert_eq(dec(1.0, 2.0).div(dec(0.0, 4.0)).decoration(), Trv)
+  assert_eq(dec(1.0, 2.0).div(dec(-4.0, 0.0)).decoration(), Trv)
+  assert_eq(dec(1.0, 2.0).div(dec(-1.0, 1.0)).decoration(), Trv)
+  assert_eq(dec(1.0, 2.0).div(dec(0.0, 0.0)).decoration(), Trv)
+  assert_true(dec(1.0, 2.0).div(dec(0.0, 0.0)).interval().is_empty())
+  // the min-rule: an input decorated def or trv lowers the result
+  let def_box = DecoratedInterval::new(rg(1.0, 2.0), decoration=Def)
+  assert_eq(def_box.div(dec(2.0, 4.0)).decoration(), Def)
+  let trv_box = DecoratedInterval::new(rg(1.0, 2.0), decoration=Trv)
+  assert_eq(dec(2.0, 4.0).div(trv_box).decoration(), Trv)
 }

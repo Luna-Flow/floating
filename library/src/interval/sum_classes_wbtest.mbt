@@ -152,7 +152,7 @@ test "interval add and sub: the rounding direction of each end" {
 
 ///|
 // oracle: A
-// source: worked by hand from the project rule that an operation on operands of different precisions has the larger precision, and from outward rounding (IEEE 1788-2015 10.2): [1, 1] at 24 bits plus [2^-30, 2^-30] at 53 bits is the point 1 + 2^-30, which a 53-bit result holds exactly (coefficient 2^30 + 1, exponent -30) and a 24-bit result would round to [1, 1 + 2^-23]; the subtraction mirrors it
+// source: worked by hand from IEEE 1788-2015 12.6.2 and 12.10.2 (the tightest sum of the exact inputs; 12.6.2 leaves the output type open) and the project decision that the result takes the larger precision (doc/manual/floating/api/interval.md, doc/manual/floating/design/interval.md): [1, 1] at 24 bits plus [2^-30, 2^-30] at 53 bits is the point 1 + 2^-30, which a 53-bit result holds exactly (coefficient 2^30 + 1, exponent -30) and a 24-bit result would round to [1, 1 + 2^-23]; the subtraction mirrors it
 // shares: Binary::make and BinCoeff::from_uint64 build the operands and the expected ends; Interval::from_bounds builds the operands; Binary::identical and Interval::precision read the result
 test "interval add and sub of mixed precisions use the larger precision" {
   let one24 = Interval::from_bounds(
