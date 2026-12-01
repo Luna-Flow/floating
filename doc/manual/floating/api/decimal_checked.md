@@ -390,9 +390,8 @@ described under Observation.
 > returns NaN with `not_computed`; the `try_` forms return `Err` with a
 > certification failure. The exponent range is not limited: any `e_max` up to
 > 999,999,999 is computed, and so is a precision of 1,000 digits or more with
-> its default range (the limit of 999,999 in `e_max` that these operations had
-> until [#967](https://github.com/Luna-Flow/floating/issues/967) was
-> decNumber's `DEC_MAX_MATH`; it still holds in `decimal_gda`).
+> its default range. `decimal_gda` keeps decNumber's limit of 999,999 on
+> `e_max` (`DEC_MAX_MATH`).
 
 ```moonbit
 ///|

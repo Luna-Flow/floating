@@ -17,7 +17,7 @@
 /// used, the identity above is exact, so the rounding of `k` (from a midpoint
 /// of an enclosure, in 64-bit arithmetic) never affects soundness, only the
 /// size of `r`. The enclosure of `r` is `z - k ln 10` in ball arithmetic, which
-/// loses about `log2 |k| <= 31` bits to cancellation; the first working
+/// loses at most 32 bits to cancellation (the absolute error of `z` is about `|z| 2^-w`, and `|z| <= 3 (e_max + 3) < 2^32` once the callers' coarse decisions have run); the first working
 /// precision carries `decimal_scaled_exp_guard_bits` extra bits and the Ziv
 /// loop refines further as usual.
 ///
@@ -56,7 +56,7 @@ priv enum DecimalScaledShape {
 
 ///|
 /// Extra working bits of the first precision: the cancellation of `z - k ln 10`
-/// (at most 31 bits for `|k| < 2^31`) and the width of `z` itself, which for a
+/// (at most 32 bits: `|z| <= 3 (e_max + 3) < 2^32` after the coarse decisions) and the width of `z` itself, which for a
 /// product `y ln x` or `x ln b` grows with `|z|`.
 let decimal_scaled_exp_guard_bits : Int64 = 96L
 

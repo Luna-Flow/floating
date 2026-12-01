@@ -550,8 +550,8 @@ requires a language that supports an extendable format specified by precision
 alone to define $e_{\max}$ as at least $1000p$ when decimal precision is at
 least 51 digits. The library sets its default `e_max` to
 $\max(999{,}999,1000p)$. Every operation of the package runs in the whole range,
-the certified elementary functions included (since #967 they no longer refuse
-an `e_max` above 999,999).
+the certified elementary functions included; `decimal_gda` keeps decNumber's
+limit of 999,999 on the exponent range of its elementary functions.
 
 `new()` therefore creates format $(34,999{,}999)$, not decimal128; use
 `decimal128()` for that format. A precision above 999,999 has no default range
