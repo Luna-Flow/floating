@@ -16,3 +16,69 @@ test "the exact-first route of a quotient: the cells of its predicate, and plain
   assert_eq(binary_div_exact_first_route(false, 1, 64, 64), 0)
   assert_eq(binary_ctx_div_exact_first_bits, 63)
 }
+
+///|
+// oracle: A
+// source: integer arithmetic by hand with CPython (the dividend N, the divisor D, the expected quotient N / D when it is exact and below 2^64, and the gap N.bit_length() - D.bit_length() passed to the helper); the candidate rows follow the Newton inverse modulo 2^64 computed in Python, library-ran: no
+// shares: BinCoeff::parse and to_kernel build the operands
+test "the low-word quotient: exact quotients of 1 to 63 bits, and the candidates that the width filter or the product rejects" {
+  let rows : Array[(String, String, String, Int32, UInt64?)] = [
+    (
+      "quotient 1",
+      "1002091647748241930219385873477210150927",
+      "1002091647748241930219385873477210150927",
+      0,
+      Some(1UL),
+    ),
+    (
+      "40-bit exact",
+      "781768769160862906194440034909247290648242671609209",
+      "1002091647748241930219385873477210150927",
+      40,
+      Some(780136997367UL),
+    ),
+    (
+      "62-bit exact",
+      "2392823034605198410373090099671280788092881037160989843714",
+      "1002091647748241930219385873477210150927",
+      61,
+      Some(2387828538419625182UL),
+    ),
+    (
+      "63-bit exact at gap 62",
+      "4621332041103442713442492395549573241628957753017527380823",
+      "1002091647748241930219385873477210150927",
+      62,
+      Some(4611686018427400249UL),
+    ),
+    (
+      "inexact, candidate passes the width filter, rejected by the product",
+      "2392823034605198410373090099671280788134093659157270583629",
+      "1002091647748241930219385873477210150927",
+      61,
+      None,
+    ),
+    (
+      "zero low limb of the dividend",
+      "1606938044258990275541962092341162602522202993782792835301376",
+      "1002091647748241930219385873477210150927",
+      71,
+      None,
+    ),
+    ("even divisor", "12", "6", 1, None),
+    (
+      "inexact, candidate fails the width filter",
+      "781768769160862906194440034909247290648242671609210",
+      "1002091647748241930219385873477210150927",
+      40,
+      None,
+    ),
+  ]
+  for row in rows {
+    let (label, n_text, d_text, gap, expected) = row
+    let n = BinCoeff::parse(n_text).unwrap().to_kernel()
+    let d = BinCoeff::parse(d_text).unwrap().to_kernel()
+    assert_eq(n.bit_length() - d.bit_length(), gap, msg=label)
+    assert_eq(binary_div_low_word_quotient(n, d, gap), expected, msg=label)
+  }
+}

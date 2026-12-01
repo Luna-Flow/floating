@@ -1105,6 +1105,51 @@
    ],
    "validity": "The packed value is 2 q + s with s the remainder flag: the finished value is q * 2^(exponent - 1).",
    "source": "fix-964 (#964), PR 971"
+  },
+  {
+   "id": "binary-D964d",
+   "family": "rounding",
+   "file": "library/src/binary/binary_fast_coeff_nonjs.mbt",
+   "site": "if Coeff::from_uint64(candidate).mul(divisor).compare(dividend) == 0 {",
+   "replacement": "if Coeff::from_uint64(candidate).mul(divisor).compare(dividend) != 0 {",
+   "obligation": "div_ctx of a quotient narrower than 64 bits: the low-word candidate is the quotient only if the product with the divisor reproduces the dividend, and an exact quotient is finished with the exponent of the operands.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/div_ctx_exact_route_nonjs_wbtest.mbt",
+    "library/src/binary/bin_finish_ctx_coeff_nonjs_wbtest.mbt"
+   ],
+   "validity": "A wrong candidate is returned and an exact one dropped.",
+   "source": "fix-964 (#964), PR 971, review D7"
+  },
+  {
+   "id": "binary-D964e",
+   "family": "rounding",
+   "file": "library/src/binary/binary_fast_coeff_nonjs.mbt",
+   "site": "if Coeff::from_uint64(candidate).mul(divisor).compare(dividend) == 0 {",
+   "replacement": "if true {",
+   "obligation": "div_ctx of a quotient narrower than 64 bits: the low-word candidate is the quotient only if the product with the divisor reproduces the dividend, and an exact quotient is finished with the exponent of the operands.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/div_ctx_exact_route_nonjs_wbtest.mbt",
+    "library/src/binary/bin_finish_ctx_coeff_nonjs_wbtest.mbt"
+   ],
+   "validity": "An inexact quotient whose low-word candidate passes the width filter is returned as exact.",
+   "source": "fix-964 (#964), PR 971, review D7"
+  },
+  {
+   "id": "binary-D964f",
+   "family": "rounding",
+   "file": "library/src/binary/binary_fast_coeff_nonjs.mbt",
+   "site": "            Coeff::from_uint64(word),\n            exponent,",
+   "replacement": "            Coeff::from_uint64(word),\n            exponent + 1,",
+   "obligation": "div_ctx of a quotient narrower than 64 bits: the low-word candidate is the quotient only if the product with the divisor reproduces the dividend, and an exact quotient is finished with the exponent of the operands.",
+   "obligation_kind": "mathematical correctness",
+   "expected_tests": [
+    "library/src/binary/div_ctx_exact_route_nonjs_wbtest.mbt",
+    "library/src/binary/bin_finish_ctx_coeff_nonjs_wbtest.mbt"
+   ],
+   "validity": "The exact quotient is finished at the wrong exponent.",
+   "source": "fix-964 (#964), PR 971, review D7"
   }
  ]
 }
