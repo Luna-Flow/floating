@@ -528,6 +528,28 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div(
 }
 
 ///|
+/// The way a quotient is first tried for exactness: 0 not at all (the plain
+/// operations, `exact_first` false; a scale of 0, where the quotient is already
+/// the wide one; a dividend narrower than the divisor), 1 one division at scale
+/// 0 (gap `dividend_bits - divisor_bits` of `binary_ctx_div_exact_first_bits` or
+/// more), 2 the test of the low word (gap below it).
+fn binary_div_exact_first_route(
+  exact_first : Bool,
+  scale : Int32,
+  dividend_bits : Int32,
+  divisor_bits : Int32,
+) -> Int32 {
+  let gap = dividend_bits - divisor_bits
+  if !exact_first || scale <= 0 || gap < 0 {
+    0
+  } else if gap >= binary_ctx_div_exact_first_bits {
+    1
+  } else {
+    2
+  }
+}
+
+///|
 /// The quotient of two finite non-zero operands given by their parts.
 fn[R : BinaryFinishResult] binary_coeff_fast_div_parts(
   negative : Bool,
@@ -559,10 +581,10 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div_parts(
   // at scale 0 answers it, at the cost of the quotient's own width, when the
   // quotient is wide enough to be worth the extra call (see
   // `binary_ctx_div_exact_first_bits`).
-  if exact_first &&
-    scale > 0 &&
-    dividend_bits - divisor_bits >= binary_ctx_div_exact_first_bits &&
-    bin_coeff_div_scaled_ok(dividend, 0, divisor) {
+  let exact_route = binary_div_exact_first_route(
+    exact_first, scale, dividend_bits, divisor_bits,
+  )
+  if exact_route == 1 && bin_coeff_div_scaled_ok(dividend, 0, divisor) {
     // the packed `2 * q + s`: the remainder is zero exactly when `s` is 0
     let packed = bin_words_div_scaled_quotient(dividend, 0, divisor)
     if (packed.unsafe_get(0) & 1UL) == 0UL {

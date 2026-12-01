@@ -1063,6 +1063,48 @@
    ],
    "validity": "For a value near binary_value_e_min and a count above 2^28 the single power 10^count overflows and the conversion aborts.",
    "source": "bug #677, fix PR #691 reversed"
+  },
+  {
+   "id": "binary-D964a",
+   "family": "rounding",
+   "file": "library/src/binary/binary_fast_coeff_nonjs.mbt",
+   "site": "if (packed.unsafe_get(0) & 1UL) == 0UL {",
+   "replacement": "if (packed.unsafe_get(0) & 1UL) != 0UL {",
+   "obligation": "div_ctx of an exact quotient: a zero remainder of the division at scale 0 is the exact result, finished once with the exponent of the packed quotient (2 q); a non-zero remainder falls through to the rounded route.",
+   "obligation_kind": "value of a route (issue 964)",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_coeff_nonjs_wbtest.mbt"
+   ],
+   "validity": "An inexact quotient would be returned as exact, and an exact one rounded again.",
+   "source": "fix-964 (#964), PR 971"
+  },
+  {
+   "id": "binary-D964b",
+   "family": "rounding",
+   "file": "library/src/binary/binary_fast_coeff_nonjs.mbt",
+   "site": "          exponent - 1,",
+   "replacement": "          exponent,",
+   "obligation": "div_ctx of an exact quotient: a zero remainder of the division at scale 0 is the exact result, finished once with the exponent of the packed quotient (2 q); a non-zero remainder falls through to the rounded route.",
+   "obligation_kind": "value of a route (issue 964)",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_coeff_nonjs_wbtest.mbt"
+   ],
+   "validity": "The packed value is 2 q + s with s the remainder flag: the finished value is q * 2^(exponent - 1).",
+   "source": "fix-964 (#964), PR 971"
+  },
+  {
+   "id": "binary-D964c",
+   "family": "rounding",
+   "file": "library/src/binary/binary_fast_coeff_nonjs.mbt",
+   "site": "          exponent - 1,",
+   "replacement": "          exponent - 2,",
+   "obligation": "div_ctx of an exact quotient: a zero remainder of the division at scale 0 is the exact result, finished once with the exponent of the packed quotient (2 q); a non-zero remainder falls through to the rounded route.",
+   "obligation_kind": "value of a route (issue 964)",
+   "expected_tests": [
+    "library/src/binary/bin_finish_ctx_coeff_nonjs_wbtest.mbt"
+   ],
+   "validity": "The packed value is 2 q + s with s the remainder flag: the finished value is q * 2^(exponent - 1).",
+   "source": "fix-964 (#964), PR 971"
   }
  ]
 }
