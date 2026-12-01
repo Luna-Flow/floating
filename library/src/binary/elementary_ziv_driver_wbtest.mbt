@@ -3,14 +3,31 @@
 // One test per class of
 // `.tmp/plan-0.12/route-review/graph/binary-ziv-budget-loops.md`.
 //
-// Not pinned by a test (accepted risk, covered by the old-against-new
-// differential run recorded in the pull request): the arguments of the two
-// trigonometric callers (`initial`, `work_limit`, `range_if_never=true`) and
-// the `initial` of the pi-scaled caller, which a call can only observe through
-// an argument whose hardness lies between two start precisions or through a
-// reduction of 8,000,000 bits; and `inexact_above=true` of the expm1 caller,
-// which decides only for an argument that is exactly on the overflow threshold,
-// which no representable argument is.
+// The `work_limit` of the trigonometric caller is pinned by the last test of
+// this file (`try_trigonometric_limited` takes the limit as a parameter, the
+// public functions pass `binary_trig_work_limit`). Not pinned by a test
+// (accepted risk, covered by the old-against-new differential run recorded in
+// the pull request): the `initial` and `range_if_never=true` arguments of the two
+// trigonometric callers and the `initial` of the pi-scaled caller.
+//
+// `inexact_above=true` of the expm1 caller. Let n = e_max + 1, T = n ln 2 and
+// T' = ln(2^n + 1). expm1(x) >= 2^n exactly when x >= T', and T' = T + d with
+// 0 < d = ln(1 + 2^-n) < 2^-n. Lemma: ln q is irrational for every rational
+// q > 0, q != 1. Proof: if ln q = r with r rational and nonzero, then e^r = q is
+// algebraic, but e^r is transcendental for every nonzero algebraic r
+// (Lindemann 1882, the Lindemann-Weierstrass theorem); ln q = 0 only for
+// q = 1. So T = ln(2^n) and T' = ln(2^n + 1) are irrational, and no binary
+// floating-point number (a dyadic rational) equals either. Hence no argument
+// is a tie of either side, and the flag `inexact_above=false` could only
+// differ from `true` for a float in the half-open interval (T, T'), of width
+// below 2^-n; irrationality alone does not exclude such a float (that needs a
+// measure of irrationality of ln 2), and the caller does not rely on it: with
+// `inexact_above=true` "at or above" requires x >= T_high + margin > T', which
+// is certain whatever floats exist. The same lemma with log10 2 (2^b = 10^a is
+// impossible by unique factorisation) and with (2^n + 1)^b = 10^a (odd against
+// even) covers `exp10m1` (`elementary_pm1.mbt`). The argument is on the binary
+// design page, section "Certified elementary functions", paragraph
+// "Overflow thresholds".
 
 ///|
 fn ziv_driver_run(
@@ -370,4 +387,65 @@ test "hand-written Ziv loop: a counted limit stops before the working precision 
   for i in 1..<seen.length() {
     assert_true(seen[i] > seen[i - 1])
   }
+}
+
+///|
+// oracle: A
+// source: CPython `fractions` and `decimal`: x = 0x82ccdad1f484ccfa8096ea1929 * 2^-103 (a 104-bit odd coefficient, x = 1.02188...) was found by scanning the 24-bit rounding midpoints m = (2k + 1) * 2^-25 for an argument with sin x = m to within 2^-128 (the offset of x from asin(m) is below 2^-20 of the unit in the last place of x); the exact Taylor series of sin in Fractions gives sin x - m = +0.0024 * 2^-120 > 0, so the correctly rounded 24-bit result of round-to-nearest-even is (k + 1) * 2^-24 with k + 1 = 14312454 = 2 * 7156227, printed `7156227p-23`; the first working precision of the driver is max(24 + 1 + 96, 104 + 16) = 121 (the argument has binary exponent bound 1), where the enclosure of sin x cannot exclude the midpoint, and the second (121 + 60 = 181) decides it; no code of this library
+// shares: Binary::from_string builds the argument from its exact decimal expansion; try_trigonometric_limited is the code under test and takes the limit as a parameter; certification_failure_detail and its accessors read the failure; to_string prints the value
+test "Ziv driver: the trigonometric work limit stops the loop at a small value" {
+  let x = Binary::from_string(
+    "1.0218766713306081378033368712290860470636497267093877615960349942991758354082776349969208240509033203125",
+    precision=104,
+  ).unwrap()
+  let ctx = BinaryContext::new(precision=24).with_refinement_limit(None)
+  // Limit 120 is below the first working precision 121: the guard refuses.
+  match
+    x.try_trigonometric_limited(BinaryTrigonometricOperation::Sin, ctx, 120) {
+    Ok(_) => assert_true(false)
+    Err(error) =>
+      match error.certification_failure_detail() {
+        Some(detail) =>
+          assert_true(
+            detail.reason() == @def.CertificationFailureReason::ResourceLimit,
+          )
+        None => assert_true(false)
+      }
+  }
+  // Limit 121 = the first working precision: one round, which cannot decide.
+  match
+    x.try_trigonometric_limited(BinaryTrigonometricOperation::Sin, ctx, 121) {
+    Ok(_) => assert_true(false)
+    Err(error) =>
+      match error.certification_failure_detail() {
+        Some(detail) => {
+          assert_eq(detail.operation(), "sin")
+          assert_true(
+            detail.reason() ==
+            @def.CertificationFailureReason::RefinementBudgetExhausted,
+          )
+        }
+        None => assert_true(false)
+      }
+  }
+  // Limit 180 stops before the second round (181) as well.
+  assert_true(
+    x.try_trigonometric_limited(BinaryTrigonometricOperation::Sin, ctx, 180)
+    is Err(_),
+  )
+  // Limit 181 reaches the second round, which decides: k * 2^-24, inexact.
+  match
+    x.try_trigonometric_limited(BinaryTrigonometricOperation::Sin, ctx, 181) {
+    Ok((value, flags)) => {
+      assert_eq(value.to_string(), "7156227p-23")
+      assert_true(flags.inexact())
+    }
+    Err(_) => assert_true(false)
+  }
+  // The public entry uses the 8,000,000-bit limit and reaches the same value.
+  match x.try_sin_ctx(ctx) {
+    Ok((value, _)) => assert_eq(value.to_string(), "7156227p-23")
+    Err(_) => assert_true(false)
+  }
+  assert_eq(binary_trig_work_limit, 8_000_000)
 }

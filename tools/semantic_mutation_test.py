@@ -773,7 +773,8 @@ class AcceptedEntryTest(unittest.TestCase):
         for a in accepted:
             self.assertFalse(a.formal, f"{a.mutant}: no maintainer approval is recorded; do not mark it accepted without one")
             self.assertEqual((a.approved_by, a.approval_reference, a.approved_on), ("", "", ""))
-        self.assertIn("termination and resource bound", next(a.note for a in accepted if a.mutant == "certified-C02"))
+        # certified-C02 (the trig work limit) is killed by a test and is no longer a survivor
+        self.assertNotIn("certified-C02", [a.mutant for a in accepted])
 
 
 class AcceptanceTest(unittest.TestCase):

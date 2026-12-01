@@ -5632,6 +5632,19 @@ fn Binary::try_trigonometric_ctx(
   operation : BinaryTrigonometricOperation,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  self.try_trigonometric_limited(operation, context, binary_trig_work_limit)
+}
+
+///|
+/// `try_trigonometric_ctx` with the largest working precision of the reduction
+/// as a parameter, so that a white-box test can make the limit bind at a small
+/// value; the public functions always pass `binary_trig_work_limit`.
+fn Binary::try_trigonometric_limited(
+  self : Binary,
+  operation : BinaryTrigonometricOperation,
+  context : BinaryContext,
+  work_limit : Int32,
+) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
   match binary_nan_unary(self, context) {
     Some(result) => return Ok(result)
     None => ()
@@ -5656,14 +5669,14 @@ fn Binary::try_trigonometric_ctx(
       let required = context.precision.to_int64() +
         Int64::max(0L, adjusted_exponent) +
         96L
-      guard required <= binary_trig_work_limit.to_int64() else {
+      guard required <= work_limit.to_int64() else {
         return Err(
           binary_certification_failure(
             operation.name(),
             @def.CertificationStage::RangeReduction,
             @def.CertificationFailureReason::ResourceLimit,
             context.precision,
-            binary_trig_work_limit,
+            work_limit,
             0,
           ),
         )
@@ -5701,7 +5714,7 @@ fn Binary::try_trigonometric_ctx(
         context,
         fn(work) { binary_trigonometric_bounds(self, operation, work) },
         initial=Int32::max(required.to_int(), self.precision() + 16),
-        work_limit=binary_trig_work_limit,
+        work_limit~,
         range_if_never=true,
       )
     }

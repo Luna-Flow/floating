@@ -392,14 +392,14 @@
    "id": "certified-C02",
    "family": "certified: work limit ignored",
    "file": "library/src/binary/elementary_certified.mbt",
-   "site": "        work_limit=binary_trig_work_limit,\n        range_if_never=true,\n",
+   "site": "        work_limit~,\n        range_if_never=true,\n",
    "replacement": "        range_if_never=true,\n",
    "obligation": "the caller's work bound and initial precision are respected",
    "obligation_kind": "project-defined contract",
    "expected_tests": [
     "library/src/binary/elementary_ziv_driver_wbtest.mbt"
    ],
-   "validity": "trig caller work limit; accepted risk of PR 903",
+   "validity": "trig caller work limit; killed by the small-limit test through try_trigonometric_limited",
    "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id C02",
    "prior": "SURVIVED"
   },

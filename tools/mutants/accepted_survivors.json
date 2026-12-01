@@ -10,15 +10,6 @@
    "note": "A start precision or an edge-side argument of a caller. The proposal says no representable operand shows the difference; whether an untested call argument is acceptable is the maintainer's decision; the decision is recorded by the pull request that changes this entry."
   },
   {
-   "mutant": "certified-C02",
-   "status": "pending approval",
-   "argument": "Removing the trig work limit (binary_trig_work_limit) changes behaviour only for a reduction that needs the 8,000,000-bit cap; a test would need that reduction, which costs minutes and is not a regression gate.",
-   "look_again": "when the driver gains a test with a fixed hard-to-round argument at a start-precision boundary, or when a caller changes its start or work limit",
-   "proposed_by": "the author of PR 903 (accepted-risk text of the PR body and the test file header) and the reviewer session D7 (review 903-d7.md, judgement 'acceptable'); written into this registry by the tools session of PR 934; none of them is an approver",
-   "proposed_on": "2026-11-30",
-   "note": "This mutant removes the work limit of the trigonometric callers (binary_trig_work_limit): a termination and resource bound. That the results are equal for every operand that fits in memory does not decide whether the bound may stay untested; the maintainer decides, and an argument from equivalence of results is not sufficient."
-  },
-  {
    "mutant": "certified-C03",
    "status": "pending approval",
    "argument": "The pi-scaled caller's start (precision + 96) is a performance start, not a rounding rule: a different start reaches the same unique rounding; observable only through an argument between two start precisions.",
@@ -30,7 +21,7 @@
   {
    "mutant": "certified-C04",
    "status": "pending approval",
-   "argument": "inexact_above at the expm1 caller decides only for an argument exactly at the overflow threshold, and no representable argument is exactly there (documented in the file header of the driver tests).",
+   "argument": "inexact_above at the expm1 caller decides only for an argument exactly at the overflow threshold, and no representable argument is exactly there (irrationality of n ln 2 and ln(2^n + 1), proved in the file header of the driver tests and in the binary design page, paragraph Overflow thresholds).",
    "look_again": "when the expm1 caller or the overflow threshold changes, or a test of an argument within 2^-330 of the threshold is added",
    "proposed_by": "the author of PR 903 (accepted-risk text of the PR body and the test file header) and the reviewer session D7 (review 903-d7.md, judgement 'acceptable'); written into this registry by the tools session of PR 934; none of them is an approver",
    "proposed_on": "2026-11-30",

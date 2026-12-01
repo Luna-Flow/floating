@@ -933,6 +933,22 @@ reason and the last $w$, and the total forms return a quiet NaN with
 `invalid_operation`; neither returns an uncertified value. The pinned MPFR
 corpus never exhausts it.
 
+**Overflow thresholds.** Let $n = e_{\max} + 1$. The exponential overflows
+exactly when $x \ge T = n \ln 2$, and `expm1` when $x \ge T' = \ln(2^n + 1) = T + d$
+with $0 < d = \ln(1 + 2^{-n}) < 2^{-n}$. *Lemma:* $\ln q$ is irrational for every
+rational $q > 0$, $q \ne 1$. If $\ln q = r$ with $r$ rational and nonzero, then
+$e^{r} = q$ is algebraic, but $e^{r}$ is transcendental for every nonzero
+algebraic $r$ (Lindemann–Weierstrass); and $\ln q = 0$ only for $q = 1$.
+Hence $T = \ln 2^n$ and $T' = \ln(2^n + 1)$ are irrational and no float equals
+either, so no argument is a tie of either side. For `exp` the side of $T$
+decides exactly. For `expm1` a float in $(T, T')$, an interval of width below
+$2^{-n}$, would not overflow although $x \ge T$; irrationality alone does not
+exclude such a float, so the caller requires $x \ge T_{\text{high}} + \text{margin}$
+(`inexact_above`), which is above $T'$ for every working precision below
+$2^{29}$, and refines inside the margin. For `exp10m1` the same lemma applies
+to $\log_{10} 2$ ($2^b = 10^a$ contradicts unique factorisation) and to
+$\log_{10}(2^n + 1)$ ($(2^n + 1)^b = 10^a$ has an odd side and an even one).
+
 **Exact powers and roots.** An integral exponent with $|y| < 2^{31}$ goes to
 `pown`. A larger integral $y$ needs no filter: for $x = c \cdot 2^e$ with
 $c > 1$ odd, $c^{|y|}$ has more than $2^{31} > p + 1$ bits, and a power of two

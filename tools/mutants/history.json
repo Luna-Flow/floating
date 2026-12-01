@@ -17,6 +17,12 @@
    "change": "obligation",
    "reason": "PR 946 replaced the midpoint test (squaring the midpoint with dec_coeff_multiply_by_unit_repr(radicand, 4)) by the equivalent comparison remainder > root, since 4 n - (2 s + 1)^2 = 4 (remainder - s) - 1; the code the mutant pinned no longer exists. The same defect class (a wrong tie decision at the exact midpoint) is carried by this mutant on the new site: the obligation is reworded for the new form of the same test (remainder > s instead of 4 n against (2 s + 1)^2); it states the same exact-midpoint decision.",
    "original_obligation": "the rounding position of a root is decided by comparing 4 n with (2 s + 1)^2, the exact midpoint test"
+  },
+  {
+   "id": "certified-C02",
+   "change": "site",
+   "reason": "The trig caller of binary_ziv_round now passes the limit as the parameter `work_limit` of the white-box seam try_trigonometric_limited (the public functions pass binary_trig_work_limit to it), so the mutant's site moved from `work_limit=binary_trig_work_limit,` to `work_limit~,`; the removal it expresses is the same (the work limit argument dropped from the trig caller of the driver) and the new test `Ziv driver: the trigonometric work limit stops the loop at a small value` kills it.",
+   "original_obligation": "the caller's work bound and initial precision are respected"
   }
  ]
 }
