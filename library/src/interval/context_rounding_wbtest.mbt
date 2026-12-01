@@ -94,6 +94,22 @@ test "apply_ctx raises underflow for a tiny inexact endpoint" {
 }
 
 ///|
+// oracle: A
+// source: worked by hand from IEEE 754-2019 7.5 in a 4-bit context with e_max = 3 (e_min = -2, subnormal grid 2^-5): the lower end 2^-5 is exact, the upper end 2^-3 (1 + 2^-10) is tiny and not on the grid, so rounding up gives 5 * 2^-5 and the upper end alone is inexact and raises underflow
+// shares: IntervalContext::new, Interval::from_bounds, endpoint_rounding_value (a test helper that builds m * 2^e), IntervalFlags build the inputs and read the flags; apply_ctx is the code under test
+test "apply_ctx raises underflow for a tiny inexact upper endpoint" {
+  let lower = endpoint_rounding_value(1UL, -5, 53)
+  let upper = endpoint_rounding_value((1UL << 10) + 1UL, -13, 53)
+  let ctx = IntervalContext::new(precision=4, e_max=3)
+  let (r, flags) = Interval::from_bounds(lower, upper).apply_ctx(ctx)
+  assert_eq(r.lower_bound().compare(lower), 0)
+  assert_eq(r.upper_bound().compare(endpoint_rounding_value(5UL, -5, 4)), 0)
+  assert_true(flags.inexact())
+  assert_true(flags.underflow())
+  assert_false(flags.overflow())
+}
+
+///|
 // oracle: A, S
 // source: worked by hand from IEEE 754-2019 7.5: 2^-5 is an exact subnormal of the 4-bit context (no flag), and 17 * 2^-4 = 1.0625 needs 5 bits so it is inexact in the normal range without underflow; the containment check of the exact endpoint is self-consistency (S)
 // shares: IntervalContext::new, Interval::from_bounds, Interval::from_int, endpoint_rounding_value (a test helper that builds m * 2^e), IntervalFlags and Binary::from_int build the inputs and read the flags; midpoint_ctx and apply_ctx are the code under test
