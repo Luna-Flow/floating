@@ -89,6 +89,8 @@ class Comparison:
     only_base: tuple[Key, ...]
     only_head: tuple[Key, ...]
     warnings: tuple[str, ...]
+    excluded_base: tuple[Key, ...] = ()  # cases of a variant outside the selection, per side
+    excluded_head: tuple[Key, ...] = ()
 
 
 # ---------------------------------------------------------------------------
@@ -168,9 +170,11 @@ def bootstrap_median_ci(values: list[float], resamples: int, seed: int) -> tuple
 
 
 def log_se(median: float, low: float, high: float) -> float:
-    """Standard error of ln(median) read from a 95 percent interval (symmetric on the log scale)."""
-    if min(median, low, high) <= 0.0 or high < low:
-        return 0.0
+    """Standard error of ln(median) read from a 95 percent interval (symmetric on the log scale).
+    A time must be positive and the interval ordered; anything else is refused, because a zero
+    error would silently shrink the combined interval to that of the other side."""
+    if min(median, low, high) <= 0.0 or high < low or not (low <= median <= high):
+        raise ValueError(f"invalid interval: median {median}, low {low}, high {high}")
     return (math.log(high) - math.log(low)) / (2.0 * Z95)
 
 
@@ -246,15 +250,36 @@ def cases_from_suite_events(events: Iterable[dict[str, Any]], arg_class: str = "
 # ---------------------------------------------------------------------------
 
 
+MACHINE_FIELDS = ("cpu", "cores", "os_family", "arch", "memory_bytes")
+TOOLCHAIN_FIELDS = ("moon", "moonc", "cc")
+CONDITION_FIELDS = ("power", "preset", "target")
+LOAD_LIMIT = 4.0  # the 1 minute load average at the start of a window, above which a run is not comparable
+
+
+def load_of(run: Run) -> Optional[float]:
+    try:
+        return float(run.conditions.get("load_start", ""))
+    except ValueError:
+        return None
+
+
 def comparability_problems(base: Run, head: Run) -> tuple[str, ...]:
-    """Reasons why two runs must not be compared without `--allow-cross-machine`."""
+    """Reasons why two runs must not be compared without `--allow-cross-machine`: every field of the
+    machine fingerprint, the toolchain and the conditions (power, preset, target) must be equal, and
+    the load at the start of each run must be recorded and not above `LOAD_LIMIT`."""
     problems: list[str] = []
-    for field_name in ("cpu", "cores", "os_family", "arch"):
-        if base.machine.get(field_name) != head.machine.get(field_name):
-            problems.append(f"machine {field_name}: {base.machine.get(field_name)!r} against {head.machine.get(field_name)!r}")
-    for tool in ("moon", "moonc", "cc"):
-        if base.toolchain.get(tool) != head.toolchain.get(tool):
-            problems.append(f"toolchain {tool}: {base.toolchain.get(tool)!r} against {head.toolchain.get(tool)!r}")
+    for kind, names, a, b in (("machine", MACHINE_FIELDS, base.machine, head.machine),
+                              ("toolchain", TOOLCHAIN_FIELDS, base.toolchain, head.toolchain),
+                              ("conditions", CONDITION_FIELDS, base.conditions, head.conditions)):
+        for name in names:
+            if a.get(name) != b.get(name):
+                problems.append(f"{kind} {name}: {a.get(name)!r} against {b.get(name)!r}")
+    for side, r in (("base", base), ("head", head)):
+        load = load_of(r)
+        if load is None:
+            problems.append(f"{side} load at start not recorded")
+        elif load > LOAD_LIMIT:
+            problems.append(f"{side} load at start {load} above {LOAD_LIMIT}")
     return tuple(problems)
 
 
@@ -274,20 +299,41 @@ def find_run(runs: Iterable[Run], spec: str) -> Run:
 
 
 def compare_cases(base: Iterable[Case], head: Iterable[Case], variants: tuple[str, ...] = DEFAULT_VARIANTS) -> Comparison:
-    """Per case ratio head / base with the combined interval; cases on one side only are
-    returned in `only_base` and `only_head`, never dropped. Methods must agree per case."""
-    b = {c.key: c for c in base if variant_selected(c.variant, variants)}
-    h = {c.key: c for c in head if variant_selected(c.variant, variants)}
+    """Per case ratio head / base with the combined interval. Cases on one side only are returned
+    in `only_base` and `only_head`; cases of a variant outside `variants` are returned in
+    `excluded_base` and `excluded_head`; a case with an invalid interval keeps its ratio and gets a
+    NaN interval and a warning. Two cases that share a key (an alias merged them) are an error.
+    Methods must agree per case."""
+    ba, ha = list(base), list(head)
+    b = index_cases([c for c in ba if variant_selected(c.variant, variants)], "base")
+    h = index_cases([c for c in ha if variant_selected(c.variant, variants)], "head")
+    excluded_base = tuple(sorted(c.key for c in ba if not variant_selected(c.variant, variants)))
+    excluded_head = tuple(sorted(c.key for c in ha if not variant_selected(c.variant, variants)))
     rows: list[Row] = []
     warnings: list[str] = []
     for key in sorted(set(b) & set(h)):
         cb, ch = b[key], h[key]
         if cb.method != ch.method:
             warnings.append(f"{key_text(key)}: methods differ ({cb.method} against {ch.method})")
-        ratio, low, high = combine_ratio((cb.median_ns, cb.ci_low_ns, cb.ci_high_ns),
-                                         (ch.median_ns, ch.ci_low_ns, ch.ci_high_ns))
+        try:
+            ratio, low, high = combine_ratio((cb.median_ns, cb.ci_low_ns, cb.ci_high_ns),
+                                             (ch.median_ns, ch.ci_low_ns, ch.ci_high_ns))
+        except ValueError as error:
+            warnings.append(f"{key_text(key)}: {error}; the ratio has no interval")
+            ratio, low, high = ch.median_ns / cb.median_ns if cb.median_ns else math.nan, math.nan, math.nan
         rows.append(Row(key, cb.median_ns, ch.median_ns, ratio, low, high))
-    return Comparison(tuple(rows), tuple(sorted(set(b) - set(h))), tuple(sorted(set(h) - set(b))), tuple(warnings))
+    return Comparison(tuple(rows), tuple(sorted(set(b) - set(h))), tuple(sorted(set(h) - set(b))), tuple(warnings),
+                      excluded_base, excluded_head)
+
+
+def index_cases(cases: Iterable[Case], side: str) -> dict[Key, Case]:
+    """Cases by key; two cases with one key (after an alias merged them) are refused, not merged."""
+    out: dict[Key, Case] = {}
+    for c in cases:
+        if c.key in out:
+            raise ValueError(f"{side}: two cases share the key {key_text(c.key)} (an alias or a duplicate record)")
+        out[c.key] = c
+    return out
 
 
 def verdict_of(high: float, ratio: float, target: float = 3.0) -> str:

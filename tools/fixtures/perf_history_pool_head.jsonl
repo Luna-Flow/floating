@@ -1,0 +1,8 @@
+{"case": "binary/add", "dataset_id": 0, "implementation": "core/binary", "scale": "53bits", "status": "valid", "type": "validation"}
+{"case": "binary/add", "dataset_id": 0, "elapsed_us": 1.5, "implementation": "core/binary", "phase": "confirmatory", "scale": "53bits", "type": "observation", "valid": true}
+{"case": "binary/add", "dataset_id": 0, "elapsed_us": 1.8, "implementation": "core/binary", "phase": "confirmatory", "scale": "53bits", "type": "observation", "valid": true}
+{"case": "binary/add", "dataset_id": 0, "elapsed_us": 1.65, "implementation": "core/binary", "phase": "confirmatory", "scale": "53bits", "type": "observation", "valid": true}
+{"case": "binary/add", "dataset_id": 0, "implementation": "kernel/coefficient", "scale": "53bits", "status": "valid", "type": "validation"}
+{"case": "binary/add", "dataset_id": 0, "elapsed_us": 0.5, "implementation": "kernel/coefficient", "phase": "confirmatory", "scale": "53bits", "type": "observation", "valid": true}
+{"case": "binary/add", "dataset_id": 0, "elapsed_us": 0.6, "implementation": "kernel/coefficient", "phase": "confirmatory", "scale": "53bits", "type": "observation", "valid": true}
+{"case": "binary/add", "dataset_id": 0, "elapsed_us": 0.55, "implementation": "kernel/coefficient", "phase": "confirmatory", "scale": "53bits", "type": "observation", "valid": true}
