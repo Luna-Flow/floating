@@ -417,10 +417,13 @@ test "Ziv driver: the trigonometric work limit stops the loop at a small value" 
     Ok(_) => assert_true(false)
     Err(error) =>
       match error.certification_failure_detail() {
-        Some(detail) =>
+        Some(detail) => {
           assert_true(
             detail.reason() == @def.CertificationFailureReason::ResourceLimit,
           )
+          // The error reports the limit that was passed, not the constant.
+          assert_eq(detail.work_precision(), 120)
+        }
         None => assert_true(false)
       }
   }
