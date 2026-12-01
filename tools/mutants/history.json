@@ -29,6 +29,18 @@
    "change": "site",
    "reason": "The expm1 caller of binary_ziv_round now passes `edge_side` through binary_expm1_overflow_side (the choice inexact_above=true lives there, with the threshold count as a defaulted parameter for a white-box test), so the mutant's site moved from the closure in try_expm1_ctx to the body of that function; the edit is the same (inexact_above=true replaced by false in the expm1 choice) and the test `expm1 overflow side: inexact_above keeps the floats between T and T' undecided` kills it.",
    "original_obligation": "the edge side is decided from the argument"
+  },
+  {
+   "id": "certified-C01",
+   "change": "accepted",
+   "reason": "Accepted as a survivor on the maintainer's decision of 2026-12-01 (\"我觉得你说的ok，按你的来\", on the manager's recommendation: a start precision is a cost parameter and no representable operand shows the difference). Approver KCN-judu; approval_reference https://github.com/Luna-Flow/floating/pull/958. The mutant and its obligation are unchanged; no test kills it, and the entry says when to look again.",
+   "original_obligation": "default first working precision is precision + 64 (callers: their own start)"
+  },
+  {
+   "id": "certified-C03",
+   "change": "accepted",
+   "reason": "Accepted as a survivor on the maintainer's decision of 2026-12-01 (\"我觉得你说的ok，按你的来\", on the manager's recommendation: a start precision is a cost parameter and no representable operand shows the difference). Approver KCN-judu; approval_reference https://github.com/Luna-Flow/floating/pull/958. The mutant and its obligation are unchanged; no test kills it, and the entry says when to look again.",
+   "original_obligation": "default first working precision is precision + 64 (callers: their own start)"
   }
  ]
 }
