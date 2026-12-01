@@ -1776,6 +1776,76 @@
    ],
    "validity": "Without the surrogate route a value with a binary exponent beyond 2^22 in magnitude is refused with invalid_context although it is in range for a bounded precision.",
    "source": "bug #423, fix PR #426 reversed"
+  },
+  {
+   "id": "decimal-W1",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/decimal/elementary_pm1.mbt",
+   "site": "guard decimal_certified_work_in_range(work) else {",
+   "replacement": "guard true else {",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/certified_work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "pm1 guard removed",
+   "source": "review 972 (D7)"
+  },
+  {
+   "id": "decimal-W2",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "work >= 1 && work <= @binary.binary_precision_max",
+   "replacement": "work >= 1",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/certified_work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "pm1 helper no upper bound",
+   "source": "review 972 (D7)"
+  },
+  {
+   "id": "decimal-W3",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "work >= 1 && work <= @binary.binary_precision_max",
+   "replacement": "work >= 1 && work <= @binary.binary_precision_max + 1",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/certified_work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "pm1 helper +1",
+   "source": "review 972 (D7)"
+  },
+  {
+   "id": "decimal-W4",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "work >= 1 && work <= @binary.binary_precision_max",
+   "replacement": "work >= 1 && work < @binary.binary_precision_max",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/certified_work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "pm1 helper strict",
+   "source": "review 972 (D7)"
+  },
+  {
+   "id": "decimal-W5",
+   "family": "regression: work precision bound (#943)",
+   "file": "library/src/decimal/certified_math.mbt",
+   "site": "work >= 1 && work <= @binary.binary_precision_max",
+   "replacement": "work >= 0 && work <= @binary.binary_precision_max",
+   "obligation": "a work precision above binary_precision_max is a certification failure (or a declined route), never an abort or a wrapped value",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/decimal/certified_work_bound_issue943_wbtest.mbt"
+   ],
+   "validity": "pm1 helper lower bound 0",
+   "source": "review 972 (D7)"
   }
  ]
 }
