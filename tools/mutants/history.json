@@ -53,6 +53,18 @@
    "change": "accepted",
    "reason": "Resolution of the survivor entry, not an acceptance: the maintainer did not accept this survivor on 2026-12-01 (a test is required), and the test landed with PR 960 (library/src/binary/elementary_ziv_driver_wbtest.mbt:472, test \"expm1 overflow side: inexact_above keeps the floats between T and T' undecided\") and kills the mutant. The entry leaves accepted_survivors.json; the mutant stays in the registry as an ordinary killed mutant.",
    "original_obligation": "the edge side is decided from the argument"
+  },
+  {
+   "id": "decimal-K04",
+   "change": "replacement",
+   "reason": "The fix of issue 965 restored the range-tested signed carry loop of dec_coeff_unit_add_sub and its helper dec_coeff_carry_quotient (cycles per call decide; the branch-free loop was up to 2.4 times slower in cycles at 512 digits for a subtraction). The code the mutant pinned (the sign-mask borrow `remainder >> 63`) no longer exists. The same obligation, the floor division of a negative limb sum by the base, is carried on the restored site: the ceiling of the magnitude `-((-carry + base - 1L) / base)` replaced by the truncation `-((-carry) / base)` makes a borrow of exactly one wrong, the same defect the old mutant produced.",
+   "original_obligation": "the carry of a negative limb sum is the floor division by the base, a ceiling on the magnitude"
+  },
+  {
+   "id": "decimal-K04",
+   "change": "tests",
+   "reason": "The expected test list names the unit add/sub tests that exercise the restored helper (coeff_unit_add_sub_wbtest.mbt, killed in the run of the fix of issue 965) in place of coeff_oracle_wbtest.mbt, which does not call dec_coeff_unit_add_sub.",
+   "original_obligation": "the carry of a negative limb sum is the floor division by the base, a ceiling on the magnitude"
   }
  ]
 }
