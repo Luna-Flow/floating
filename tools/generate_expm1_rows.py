@@ -146,6 +146,43 @@ def build() -> list[tuple]:
     return rows
 
 
+def series_integers(work: int, x: tuple[bool, int, int]) -> tuple[int, int, int, int]:
+    """(lower, upper, F, n): the integers of the enclosure of the fixed-point series of exp without its first term, in units of
+    2^-F, from an independent implementation of the recurrence of `fixed_exp_series`: `t_0 = 2^F`, `t_i =
+    floor(floor(t_(i-1) N / 2^s) / i)` for the odd numerator `N` and `value = N / 2^s`, summed up to and including the first
+    term below 2^8; lower = S - 2^F, upper = S + t_n + (3 n + 4) - 2^F, `F = work + 16 + zeros`."""
+    _, mantissa, exponent = x
+    shift = -exponent
+    odd = mantissa >> ((mantissa & -mantissa).bit_length() - 1)
+    shift -= (mantissa & -mantissa).bit_length() - 1
+    zeros = shift - odd.bit_length()
+    fractional = work + 16 + zeros
+    term = 1 << fractional
+    total = term
+    index = 0
+    while True:
+        index += 1
+        term = ((term * odd) >> shift) // index
+        total += term
+        if term < 256:
+            break
+    return total - (1 << fractional), total + term + 3 * index + 4 - (1 << fractional), fractional, index
+
+
+def integer_rows() -> list[tuple]:
+    """(work, x, F, n, lower, upper) for arguments below 1/4 whose leading zeros are below work / 2."""
+    rng = random.Random(20261203)
+    rows: list[tuple] = []
+    for work in (4, 5, 8, 12, 24, 53, 64, 65, 117, 128, 200, 600):
+        for top in (-3, -4, -5, -work // 4 - 3, -work // 2):
+            if top > -3 or 2 * (-top - 1) >= work:
+                continue
+            x = argument(rng, max(1, min(work, 20)), top)
+            lower, upper, fractional, index = series_integers(work, x)
+            rows.append((work, hex_text(*x), fractional, index, lower, upper))
+    return rows
+
+
 def enclosure_rows() -> list[tuple]:
     """(work, x, lower, upper): hexSequences of a true value of expm1(x) enclosed to `2 work + 64` bits, for the direct test of
     the enclosures of the series and of the exp route (`lower <= expm1(x) <= upper` must be inside the enclosure under test)."""
@@ -193,6 +230,15 @@ def render_file(rows: list[tuple]) -> str:
     ]
     for work, x, low, high in enclosure_rows():
         lines.append(f'    ({work}, "{x}", "{low}", "{high}"),')
+    lines += ["  ]", "}", ""]
+    lines += [
+        "///|",
+        "/// (working precision, x, F, n, lower, upper): the integers of the enclosure of the fixed-point series, decimal strings.",
+        "fn expm1_integer_rows() -> Array[(Int32, String, Int32, Int32, String, String)] {",
+        "  [",
+    ]
+    for work, x, fractional, index, lower, upper in integer_rows():
+        lines.append(f'    ({work}, "{x}", {fractional}, {index}, "{lower}", "{upper}"),')
     lines += ["  ]", "}", ""]
     return "\n".join(lines)
 

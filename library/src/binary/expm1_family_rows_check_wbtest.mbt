@@ -89,3 +89,29 @@ test "the enclosures of the series and of the exp route contain expm1(x) and are
   }
   assert_true(count > 150)
 }
+
+///|
+// oracle: A
+// source: expm1_integer_rows() of expm1_family_rows_wbtest.mbt, written by tools/generate_expm1_rows.py: the integers of the enclosure of the fixed-point series (S - 2^F, S + t_n + 3 n + 4 - 2^F, F, n) from an independent Python implementation of the recurrence t_i = floor(floor(t_(i-1) N / 2^s) / i), library-ran: no
+// shares: Coeff::parse reads the decimal strings (level A in coeff_regression_wbtest.mbt); Binary::from_hex_ctx reads the arguments
+test "the integers of the series enclosure are those of the specification: the last term and the slack of the upper end are pinned" {
+  // The upper end counts t_n twice and carries 3 n + 4 units where the proof needs less, so a bound that
+  // drops either still contains the value (the deficits of the floors are far below the slack, and the
+  // outward rounding to `work` bits hides the units): no containment test can fail it. This test pins the
+  // specified integers instead.
+  let mut count = 0
+  for row in expm1_integer_rows() {
+    let (work, x_text, fractional, _, lower_text, upper_text) = row
+    let x = arith_row_operand(x_text, Int32::max(work, 20))
+    guard binary_expm1_small_fixed_integers(x, work)
+      is Some((lower, upper, actual_fractional)) else {
+      abort("the series declined \{x_text} at \{work}")
+    }
+    let label = "x=\{x_text} work=\{work}"
+    assert_eq(actual_fractional, fractional, msg=label)
+    assert_eq(lower.to_string(), lower_text, msg="\{label}: lower end")
+    assert_eq(upper.to_string(), upper_text, msg="\{label}: upper end")
+    count += 1
+  }
+  assert_true(count > 30)
+}

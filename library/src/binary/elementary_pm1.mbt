@@ -34,6 +34,43 @@ fn binary_expm1_small_fixed_bounds(
   value : Binary,
   work_precision : Int32,
 ) -> (Binary, Binary)? {
+  guard binary_expm1_small_fixed_integers(value, work_precision)
+    is Some((lower, upper, fractional)) else {
+    return None
+  }
+  Some(
+    (
+      Binary::make_coeff(
+        lower,
+        -fractional,
+        work_precision,
+        mode=BinaryRoundingMode::RoundTowardNegative,
+      ),
+      Binary::make_coeff(
+        upper,
+        -fractional,
+        work_precision,
+        mode=BinaryRoundingMode::RoundTowardPositive,
+      ),
+    ),
+  )
+}
+
+///|
+/// The integers of the enclosure of `binary_expm1_small_fixed_bounds`, in units of
+/// `2^-F`: `(S - 2^F, S + t_n + (3 n + 4) - 2^F, F)` for the sum `S` of the terms
+/// up to and including the first one below `2^8` (`fixed_exp_series`, `t_n` that
+/// term, `n` its index): the bound `S <= 2^F exp(y) <= S + t_n + 3 n + 3` of its
+/// contract with one more unit; `S` already contains `t_n`, so the upper end counts
+/// it twice. Taking `t_n` or a unit of the slack out would still enclose the value
+/// for every argument tried, which is why no containment test can pin them (the
+/// outward rounding to `work` bits hides them as well):
+/// `expm1_family_rows_check_wbtest.mbt` pins the integers against an independent
+/// implementation of the recurrence.
+fn binary_expm1_small_fixed_integers(
+  value : Binary,
+  work_precision : Int32,
+) -> (Coeff, Coeff, Int32)? {
   // `value < 1/4` with an odd coefficient `N` of `m` bits and `value = N / 2^shift`:
   // `shift >= 3` and `N < 2^(shift - 2)`, the conditions of `fixed_exp_series`'
   // contract (`y < 1`); the leading zeros are `shift - m`, minus the top bit `top`
@@ -56,18 +93,9 @@ fn binary_expm1_small_fixed_bounds(
   let slack = Coeff::from_uint64((3 * index + 4).to_uint64())
   Some(
     (
-      Binary::make_coeff(
-        sum.sub_checked(unit).unwrap(),
-        -fractional,
-        work_precision,
-        mode=BinaryRoundingMode::RoundTowardNegative,
-      ),
-      Binary::make_coeff(
-        sum.add(term).add(slack).sub_checked(unit).unwrap(),
-        -fractional,
-        work_precision,
-        mode=BinaryRoundingMode::RoundTowardPositive,
-      ),
+      sum.sub_checked(unit).unwrap(),
+      sum.add(term).add(slack).sub_checked(unit).unwrap(),
+      fractional,
     ),
   )
 }
