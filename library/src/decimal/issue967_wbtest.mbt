@@ -126,9 +126,9 @@ test "issue 967: pow near the range limits does not wrap an Int32" {
 
 ///|
 // oracle: A
-// source: arithmetic: e^3000000000 = 10^(1.30e9) exceeds 10^1000000000, the first power of ten above the largest finite number of the context (e_max 999,999,999), so sinh, cosh and expm1 overflow, sinh with the sign of the argument; 3000000000 is just under the coarse overflow bound 3 (e_max + 3) = 3000000009, the largest argument that reaches the split, with |z| above 2^31 (the cancellation of z - k ln 10 loses 32 bits there, 96 are reserved)
+// source: arithmetic: e^3000000000 = 10^(1.30e9) exceeds 10^1000000000, the first power of ten above the largest finite number of the context (e_max 999,999,999), so sinh, cosh and expm1 overflow, sinh with the sign of the argument; 3000000000 is just under the coarse overflow bound 3 (e_max + 3) = 3,000,000,006, so it is decided by the split, not by the coarse shortcut, with |z| above 2^31 (the cancellation of z - k ln 10 loses 32 bits there, 96 are reserved)
 // shares: pm1_exact, pm1_flags_text, try_sinh_ctx, try_cosh_ctx, try_expm1_ctx (the code under test)
-test "issue 967: the largest argument that reaches the split overflows" {
+test "issue 967: an argument just under the coarse overflow bound overflows through the split" {
   let ctx = DecimalContext::new(precision=34, e_max=999_999_999)
   let x = pm1_exact("3000000000")
   let (s, sf) = x.sinh_ctx(ctx)
@@ -176,29 +176,29 @@ test "issue 967: pow just below and just above the switch to the split path" {
 fn issue967_shape_rows() -> Array[(String, String, String)] {
   [
     (
-      "minus1", "30", "1.06864745815234621469904686500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e+13",
+      "minus1", "30", "1.06864745815234621469904686507414016500244950054730549902229114921084529447871315325380576868015252065687637205566984277354776270239419400779e+13",
     ),
     (
-      "sinh", "30", "5.34323729076223107349523428000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e+12",
+      "sinh", "30", "5.34323729076223107349523427858258598081137447815736637821792202126261302771416368420243574359654843444629749195015183287423072885835265898618e+12",
     ),
     (
-      "cosh", "30", "5.34323729076223107349523437000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e+12",
+      "cosh", "30", "5.34323729076223107349523437215881566921312052731568861200498947084583991707296784833562194320497677212246622860654659486124689816558928109171e+12",
     ),
     (
-      "minus1", "25.5", "1.18716009131169650965201023000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e+11",
+      "minus1", "25.5", "1.18716009131169650965201023040233373526449091282754098342267442638097384414108824078431787894306908281049860964050133700541105452026704585084e+11",
     ),
     (
-      "sinh", "25.5", "5.93580045660848254825962998000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e+10",
+      "sinh", "25.5", "5.93580045660848254825962997882394524395216074087456083854947369344636940169196336253725706434122989238227344088744086716833435248956613184600e+10",
     ),
     (
-      "cosh", "25.5", "5.93580045660848254826047232500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e+10",
+      "cosh", "25.5", "5.93580045660848254826047232519939210869274838740084899567727057036336903971891904530592172508946093572271265551757250288577619271310432666237e+10",
     ),
   ]
 }
 
 ///|
 // oracle: A
-// source: CPython decimal (libmpdec), run 2026-12-01, `python3 -I`, 400-digit context, values printed to 141 significant digits: exp(x) - 1, sinh(x) and cosh(x) for x = 30 and 25.5; at these arguments k = round(x / ln 10) is 13 and 11, so the factor bound is 10^-12 and 10^-10, far above the width of the enclosure at 200 bits (about 10^-58) and above the true correction e^-x (9.4e-14 and 8.4e-12) or e^-2x
+// source: CPython decimal (libmpdec), run 2026-12-01, `python3 -I`, 400-digit context, each value computed by a series sum of e^x and e^-x at 700 digits (independent of libmpdec's exp, which a cross-check agrees with to the digits shown) and printed to 141 significant digits: exp(x) - 1, sinh(x) and cosh(x) for x = 30 and 25.5; at these arguments k = round(x / ln 10) is 13 and 11, so the factor bound is 10^-12 and 10^-10, far above the width of the enclosure at 200 bits (about 10^-58) and above the true correction e^-x (9.4e-14 and 8.4e-12) or e^-2x
 // shares: pm1_exact (Decimal::from_string), decimal_scaled_exp_enclosure and decimal_certified_endpoints (the code under test), Decimal::compare (reads the result)
 test "issue 967: the shaped enclosures contain the true value (sign of the correction factor)" {
   let ctx = DecimalContext::new(precision=34)
