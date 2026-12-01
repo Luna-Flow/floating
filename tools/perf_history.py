@@ -113,6 +113,26 @@ def conditions_from_meta(meta: dict[str, Any]) -> dict[str, str]:
             "seed": str(meta.get("order_seed", "")), "target": str(meta.get("target", "native"))}
 
 
+def lock_pid(owner_text: str) -> Optional[int]:
+    """The pid recorded by slot.sh in the owner file of a held slot (`<owner> <date> <time> pid=<n>`)."""
+    for token in owner_text.split():
+        if token.startswith("pid=") and token[4:].isdigit():
+            return int(token[4:])
+    return None
+
+
+def is_ancestor(pid: int, start: int, parents: dict[int, int]) -> bool:
+    """Whether `pid` is `start` or one of its ancestors in the parent table."""
+    seen: set[int] = set()
+    current = start
+    while current > 0 and current not in seen:
+        if current == pid:
+            return True
+        seen.add(current)
+        current = parents.get(current, 0)
+    return False
+
+
 def format_comparison(c: model.Comparison, notes: Sequence[str]) -> str:
     lines = [*notes, "", "| package | op | precision | class | variant | base ns | head ns | ratio | low | high |",
              "| --- | --- | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |"]
@@ -121,6 +141,9 @@ def format_comparison(c: model.Comparison, notes: Sequence[str]) -> str:
         lines.append(f"| {p} | {o} | {n} | {a} | {v} | {r.base_ns:.1f} | {r.head_ns:.1f} | {r.ratio:.3f} | {r.low:.3f} | {r.high:.3f} |")
     lines += ["", f"Only in base ({len(c.only_base)}): " + (", ".join(model.key_text(k) for k in c.only_base) or "none"),
               f"Only in head ({len(c.only_head)}): " + (", ".join(model.key_text(k) for k in c.only_head) or "none")]
+    lines.append(f"Excluded by the variant filter: base {len(c.excluded_base)}, head {len(c.excluded_head)}"
+                 + (" (variants " + ", ".join(sorted({k[4] for k in c.excluded_base + c.excluded_head})) + ")"
+                    if c.excluded_base or c.excluded_head else ""))
     lines += [f"Warning: {w}" for w in c.warnings]
     return "\n".join(lines) + "\n"
 
@@ -147,6 +170,41 @@ def local_machine() -> dict[str, str]:
 def local_toolchain() -> dict[str, str]:
     return {"moon": run_text(["moon", "version"]).splitlines()[0] if run_text(["moon", "version"]) else "",
             "cc": run_text(["cc", "--version"]).splitlines()[0] if run_text(["cc", "--version"]) else ""}
+
+
+def local_conditions() -> dict[str, str]:
+    battery = run_text(["pmset", "-g", "batt"]).splitlines()
+    return {"power": battery[0] if battery else "", "load_start": f"{os.getloadavg()[0]:.2f}", "preset": "suites", "target": "native"}
+
+
+def process_parents() -> dict[int, int]:
+    table: dict[int, int] = {}
+    for line in run_text(["ps", "-axo", "pid=,ppid="]).splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+            table[int(parts[0])] = int(parts[1])
+    return table
+
+
+def bench_slot_held(common: Path) -> bool:
+    """Whether this process runs inside a `slot.sh run bench` job: the bench lock exists and the
+    pid it records is an ancestor of this process."""
+    owner = common / ".tmp" / "sched" / "locks" / "bench" / "owner"
+    if not owner.exists():
+        return False
+    pid = lock_pid(owner.read_text())
+    return pid is not None and is_ancestor(pid, os.getpid(), process_parents())
+
+
+def execute_steps(steps: Sequence[Step]) -> list[tuple[Step, int]]:
+    results: list[tuple[Step, int]] = []
+    for s in steps:
+        s.output.parent.mkdir(parents=True, exist_ok=True)
+        done = subprocess.run(list(s.argv), cwd=s.cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False)
+        (s.output.parent / (s.output.name + ".log")).write_text(done.stdout)
+        print(f"{s.tree} r{s.round} {s.label}: exit {done.returncode}", flush=True)
+        results.append((s, done.returncode))
+    return results
 
 
 def load_runs(runs_dir: Path) -> list[model.Run]:
@@ -189,8 +247,10 @@ def cmd_record(args: argparse.Namespace) -> int:
     machine = model.machine_from_external_meta(meta) if meta else local_machine()
     toolchain = model.toolchain_from_external_meta(meta) if meta else local_toolchain()
     contexts = dict(item.split("=", 1) for item in args.reference_context)
+    given = getattr(args, "conditions", None)
+    conditions = given if given else (conditions_from_meta(meta) if meta else local_conditions())
     run = build_run(external, events, statistic=args.suite_statistic, tag=args.tag, origin=args.origin, note=args.note, commit=commit, date=date,
-                    machine=machine, toolchain=toolchain, conditions=conditions_from_meta(meta), contexts=contexts)
+                    machine=machine, toolchain=toolchain, conditions=conditions, contexts=contexts)
     out_dir = Path(args.runs_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / (run.run_id + ".json")
@@ -213,26 +273,28 @@ def cmd_measure(args: argparse.Namespace) -> int:
     head_sha = run_text(["git", "rev-parse", args.head + "^{commit}"], REPO_ROOT)
     out = Path(args.out or REPO_ROOT / ".tmp" / "perf-history" / f"{today}-{base_sha[:8]}-{head_sha[:8]}")
     trees = {"base": Path(args.base_tree or out / "tree-base"), "head": Path(args.head_tree or out / "tree-head")}
-    for name, rev in (("base", args.base), ("head", args.head)):
-        if not trees[name].exists():
-            worktree(rev, trees[name])
     steps = measure_plan(trees, out, args.suite or SUITES, args.rounds, probe, args.owner, args.external_state)
     if args.dry_run:
         for s in steps:
             print(f"{s.tree} r{s.round} {s.label}: {' '.join(s.argv)}")
         return 0
-    failed = 0
-    for s in steps:
-        s.output.parent.mkdir(parents=True, exist_ok=True)
-        done = subprocess.run(list(s.argv), cwd=s.cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False)
-        (s.output.parent / (s.output.name + ".log")).write_text(done.stdout)
-        print(f"{s.tree} r{s.round} {s.label}: exit {done.returncode}", flush=True)
-        failed += done.returncode != 0
+    if not bench_slot_held(common):
+        raise SystemExit("measure times things: run it as `sh .tmp/sched/slot.sh run bench <owner> -- python3 tools/perf_history.py measure ...`")
+    for name, rev in (("base", args.base), ("head", args.head)):
+        if not trees[name].exists():
+            worktree(rev, trees[name])
+    conditions = local_conditions()
+    failed = [(s, code) for s, code in execute_steps(steps) if code != 0]
+    if failed:
+        for s, code in failed:
+            print(f"step failed: {s.tree} r{s.round} {s.label} (exit {code}); no run file is recorded", file=sys.stderr)
+        return 1
     for name, sha, tag in (("base", base_sha, args.base if len(args.base) < 40 and not args.base.startswith(base_sha[:8]) else ""), ("head", head_sha, "")):
         record_args = argparse.Namespace(run=str(out / name), external=[], tag=tag, origin="measured", note=f"measure {args.base}..{args.head}",
-                                         commit=sha, date=today, runs_dir=str(args.runs_dir), reference_context=[], suite_statistic="median")
+                                         commit=sha, date=today, runs_dir=str(args.runs_dir), reference_context=[], suite_statistic="median",
+                                         conditions=conditions)
         cmd_record(record_args)
-    return 1 if failed else 0
+    return 0
 
 
 def resolve(runs_dir: Path, spec: str) -> model.Run:

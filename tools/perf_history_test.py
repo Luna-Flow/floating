@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import stat
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 import perf_history as ph
 import perf_history_model as m
@@ -114,14 +117,15 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
 class BenchmarkCompareTest(unittest.TestCase):
-    # oracle: C, the older tool on the same stored suite events
+    # oracle: E, the older tool: an equivalent implementation of the same statistic
     # source: tools/benchmark_compare.py (minimum of the confirmatory observations per case and scale, ratio head / base)
-    #   on the stored events tools/fixtures/perf_history_suite_{base,head}.jsonl, whose head times are 1.5 times the base
-    #   times; `perf_history` with `--suite-statistic min` is the same statistic. The two differ in what they pool:
-    #   benchmark_compare takes the minimum over the implementations of a case, perf_history keeps each implementation
-    #   (one per case in the fixtures, so the numbers are equal); the default median statistic differs from the
-    #   minimum, which the second test shows
-    # shares: the stored events and json reading (the events are data), and nothing of the statistic code
+    #   on two small hand-made fixture event files, tools/fixtures/perf_history_suite_{base,head}.jsonl (head times 1.5
+    #   times the base times, one implementation per case: the numbers are equal), and on
+    #   tools/fixtures/perf_history_pool_{base,head}.jsonl, where one case has two implementations: benchmark_compare
+    #   takes the minimum over the implementations, so it reports ratio 1.0 where the core implementation is 1.5 times
+    #   slower; perf_history keeps the implementations apart and reports 1.5 and 1.0. The default median statistic
+    #   differs from the minimum, which the third test shows
+    # shares: the fixture files and json reading (data), and nothing of the statistic code
     def cases(self, name: str, statistic: str) -> tuple[m.Case, ...]:
         events = ph.read_jsonl([FIXTURES / name])
         return m.cases_from_suite_events(events, statistic=statistic)
@@ -140,6 +144,14 @@ class BenchmarkCompareTest(unittest.TestCase):
                 self.assertAlmostEqual(a, b, places=9)
             self.assertAlmostEqual(ratio, 1.5, places=9)
 
+    def test_pooling_of_implementations_is_the_difference(self) -> None:
+        import benchmark_compare as old
+        expected = old.compare(old.minima([FIXTURES / "perf_history_pool_base.jsonl"]), old.minima([FIXTURES / "perf_history_pool_head.jsonl"]))
+        self.assertEqual([round(r[4], 6) for r in expected], [1.0])  # the kernel implementation masks the core one
+        got = m.compare_cases(self.cases("perf_history_pool_base.jsonl", "min"), self.cases("perf_history_pool_head.jsonl", "min"),
+                              ("core/", "kernel/"))
+        self.assertEqual({r.key[4]: round(r.ratio, 6) for r in got.rows}, {"core/binary": 1.5, "kernel/coefficient": 1.0})
+
     def test_median_statistic_differs_from_the_minimum(self) -> None:
         low = {c.key: c for c in self.cases("perf_history_suite_base.jsonl", "min")}
         mid = {c.key: c for c in self.cases("perf_history_suite_base.jsonl", "median")}
@@ -147,6 +159,105 @@ class BenchmarkCompareTest(unittest.TestCase):
         self.assertTrue(all(mid[k].median_ns >= low[k].median_ns for k in low))
         self.assertTrue(any(mid[k].median_ns > low[k].median_ns for k in low))
         self.assertEqual({c.method for c in low.values()}, {m.METHOD_SUITE_MIN})
+
+
+FAKE_PROBE = """#!/bin/sh
+# fake probe.sh: skip the options up to `--`, then run the command (what the real one does without the group handling)
+while [ "$1" != "--" ]; do shift; done
+shift
+exec "$@"
+"""
+
+FAKE_BENCHMARK = """import json, pathlib, sys
+tree = pathlib.Path.cwd()
+if (tree / "fail").exists():
+    sys.exit(3)
+value = float((tree / "value.txt").read_text())
+out = pathlib.Path(sys.argv[sys.argv.index("--output") + 1])
+out.parent.mkdir(parents=True, exist_ok=True)
+rows = [{"type": "validation", "case": "binary/add", "dataset_id": 0, "scale": "53bits"}]
+rows += [{"type": "observation", "case": "binary/add", "dataset_id": 0, "implementation": "core/binary",
+          "elapsed_us": value, "phase": "confirmatory", "valid": True}] * 5
+out.write_text("".join(json.dumps(r) + "\\n" for r in rows))
+"""
+
+
+class MeasureTest(unittest.TestCase):
+    # oracle: A
+    # source: hand-built trees whose fake benchmark writes constant observations (1 us in base, 2 us in head), so
+    #   the recorded ratio is 2 by arithmetic; a failing step (exit 3) must record nothing; a run outside a bench slot
+    #   must be refused; the fake probe.sh stands for the scheduler's
+    # shares: the fake probe.sh and benchmark.py (test doubles), cmd_measure and execute_steps (the code under test)
+    def setup_trees(self, root: Path, fail_head: bool = False) -> tuple[Path, Path, Path]:
+        probe = root / "probe.sh"
+        probe.write_text(FAKE_PROBE)
+        probe.chmod(probe.stat().st_mode | stat.S_IXUSR)
+        trees = []
+        for name, value in (("base", "1.0"), ("head", "2.0")):
+            tree = root / name
+            (tree / "tools").mkdir(parents=True)
+            (tree / "tools" / "benchmark.py").write_text(FAKE_BENCHMARK)
+            (tree / "value.txt").write_text(value)
+            trees.append(tree)
+        if fail_head:
+            (trees[1] / "fail").write_text("")
+        return probe, trees[0], trees[1]
+
+    def measure(self, root: Path, probe: Path, base: Path, head: Path, held: bool) -> tuple[int, str]:
+        err = io.StringIO()
+        argv = ["--runs-dir", str(root / "runs"), "measure", "--base", "HEAD", "--head", "HEAD", "--rounds", "2", "--suite", "binary",
+                "--probe", str(probe), "--out", str(root / "out"), "--base-tree", str(base), "--head-tree", str(head), "--owner", "t"]
+        with mock.patch.object(ph, "bench_slot_held", return_value=held), redirect_stdout(io.StringIO()), redirect_stderr(err):
+            try:
+                code = ph.main(argv)
+            except SystemExit as exit_:
+                return 2, str(exit_)
+        return code, err.getvalue()
+
+    def test_success_records_two_runs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            probe, base, head = self.setup_trees(root)
+            code, _ = self.measure(root, probe, base, head, True)
+            self.assertEqual(code, 0)
+            runs = [m.run_from_json(json.loads(p.read_text())) for p in sorted((root / "runs").glob("*.json"))]
+            self.assertEqual(len(runs), 2)
+            self.assertEqual({r.origin for r in runs}, {"measured"})
+            medians = sorted(c.median_ns for r in runs for c in r.states["native"])
+            self.assertEqual(medians, [1000.0, 2000.0])
+
+    def test_a_failed_step_records_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            probe, base, head = self.setup_trees(root, fail_head=True)
+            code, err = self.measure(root, probe, base, head, True)
+            self.assertEqual(code, 1)
+            self.assertIn("exit 3", err)
+            self.assertFalse((root / "runs").exists() and list((root / "runs").glob("*.json")))
+
+    def test_refused_outside_a_bench_slot(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            probe, base, head = self.setup_trees(root)
+            code, message = self.measure(root, probe, base, head, False)
+            self.assertEqual(code, 2)
+            self.assertIn("slot.sh run bench", message)
+            self.assertFalse((root / "out").exists())
+
+    def test_slot_detection_helpers(self) -> None:
+        self.assertEqual(ph.lock_pid("perf-verify 2026-12-01 10:32:05 pid=73663"), 73663)
+        self.assertIsNone(ph.lock_pid("perf-verify 2026-12-01"))
+        self.assertIsNone(ph.lock_pid("x pid=abc"))
+        parents = {30: 20, 20: 10, 10: 1}
+        self.assertTrue(ph.is_ancestor(10, 30, parents))
+        self.assertTrue(ph.is_ancestor(30, 30, parents))
+        self.assertFalse(ph.is_ancestor(40, 30, parents))
+        self.assertFalse(ph.is_ancestor(30, 10, parents))
+        self.assertFalse(ph.is_ancestor(5, 30, {30: 30}))  # a cycle ends
+
+    def test_format_prints_the_excluded_variants(self) -> None:
+        c = m.compare_cases([case(variant="core/x"), case(op="mul", variant="kernel/y")], [case(variant="core/x")])
+        self.assertIn("Excluded by the variant filter: base 1, head 0 (variants kernel/y)", ph.format_comparison(c, []))
 
 
 if __name__ == "__main__":

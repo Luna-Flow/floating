@@ -14,7 +14,8 @@ def case(op: str = "add", precision: int = 53, median: float = 100.0, spread: fl
 def run(run_id: str = "r", date: str = "2026-11-21", commit: str = "abcdef12", tag: str = "", cpu: str = "Apple M4",
         moon: str = "moon 1", cases: tuple[m.Case, ...] = ()) -> m.Run:
     return m.Run(run_id, "measured", date, commit, tag, {"moon": moon, "moonc": "c1", "cc": "clang"},
-                 {"cpu": cpu, "cores": "10", "os_family": "Darwin", "arch": "arm64"}, {"power": "AC"},
+                 {"cpu": cpu, "cores": "10", "os_family": "Darwin", "arch": "arm64", "memory_bytes": "17179869184"},
+                 {"power": "AC", "preset": "standard", "target": "native", "load_start": "1.0"},
                  {"native": cases})
 
 
@@ -45,6 +46,36 @@ class StatisticsTest(unittest.TestCase):
         self.assertEqual(m.combine_ratio((10.0, 10.0, 10.0), (20.0, 20.0, 20.0)), (2.0, 2.0, 2.0))
 
 
+class IntervalArithmeticTest(unittest.TestCase):
+    # oracle: A
+    # source: hand derivation with Z = 1.959964: for the interval (100, 90, 111) of a median 100,
+    #   log_se = ln(111 / 90) / (2 Z) = 0.209721 / 3.919928 = 0.053501; two equal errors add in quadrature to
+    #   0.075663, so the ratio 1 gets the interval exp(-+ Z * 0.075663) = [0.8622, 1.1599]; for a head
+    #   (200, 150, 260) log_se = ln(260 / 150) / (2 Z) = 0.140321 and the combined error is
+    #   hypot(0.053501, 0.140321) = 0.150170, so the ratio 2 gets 2 * exp(-+ Z * 0.150170) = [1.4901, 2.6845]
+    # shares: nothing of the statistic code (the numbers are derived above)
+    def test_log_se_and_two_equal_errors(self) -> None:
+        self.assertAlmostEqual(m.log_se(100.0, 90.0, 111.0), 0.053501, places=6)
+        ratio, low, high = m.combine_ratio((100.0, 90.0, 111.0), (100.0, 90.0, 111.0))
+        self.assertEqual((round(ratio, 4), round(low, 4), round(high, 4)), (1.0, 0.8622, 1.1599))
+
+    def test_unequal_errors_use_both_sides(self) -> None:
+        ratio, low, high = m.combine_ratio((100.0, 90.0, 111.0), (200.0, 150.0, 260.0))
+        self.assertEqual((round(ratio, 4), round(low, 4), round(high, 4)), (2.0, 1.4901, 2.6845))
+        only_head = m.combine_ratio((100.0, 100.0, 100.0), (200.0, 150.0, 260.0))
+        self.assertEqual(round(only_head[1], 4), round(2.0 * __import__("math").exp(-1.959964 * 0.140321), 4))
+
+    def test_invalid_intervals_are_refused(self) -> None:
+        for bad in ((100.0, 0.0, 200.0), (100.0, 120.0, 110.0), (0.0, 0.0, 0.0), (100.0, 110.0, 120.0), (100.0, 90.0, 95.0)):
+            with self.assertRaises(ValueError):
+                m.log_se(*bad)
+        c = m.compare_cases([case(median=100.0, spread=1.0)], [case(median=200.0)])  # low = 0
+        self.assertEqual(len(c.rows), 1)
+        self.assertEqual(round(c.rows[0].ratio, 6), 2.0)
+        self.assertNotEqual(c.rows[0].low, c.rows[0].low)  # NaN, not the head's error alone
+        self.assertEqual(len(c.warnings), 1)
+
+
 class ImportTest(unittest.TestCase):
     # oracle: A
     # source: hand-built producer documents with the fields of tools/external_baseline.py results.json
@@ -59,6 +90,20 @@ class ImportTest(unittest.TestCase):
         self.assertEqual(c.references[0].library, "libmpdec")
         self.assertEqual(c.references[0].median_ns, 25.0)
 
+    # oracle: A
+    # source: hand derivation: 3 confirmatory valid observations of 1 us and 4 of 99 us that a filter must exclude;
+    #   with the filter the median is 1000 ns, without it 99000 ns (the 99 us observations are the majority)
+    # shares: nothing of the statistic code
+    def test_each_filter_decides_the_median(self) -> None:
+        def obs(value: float, phase: str, valid: bool) -> dict[str, object]:
+            return {"type": "observation", "case": "binary/add", "dataset_id": 0, "implementation": "core/binary",
+                    "elapsed_us": value, "phase": phase, "valid": valid, "scale": "53bits"}
+        good = [obs(1.0, "confirmatory", True)] * 3
+        for extra in ([obs(99.0, "exploratory", True)] * 4, [obs(99.0, "confirmatory", False)] * 4):
+            (c,) = m.cases_from_suite_events(good + extra, resamples=20)
+            self.assertEqual(c.median_ns, 1000.0)
+            self.assertEqual((c.ci_low_ns, c.ci_high_ns), (1000.0, 1000.0))
+
     def test_suite_events_use_confirmatory_valid_observations_only(self) -> None:
         def obs(value: float, phase: str = "confirmatory", valid: bool = True) -> dict[str, object]:
             return {"type": "observation", "case": "binary/elementary/exp", "dataset_id": 0, "implementation": "core/binary",
@@ -66,7 +111,7 @@ class ImportTest(unittest.TestCase):
         events: list[dict[str, object]] = [
             {"type": "validation", "case": "binary/elementary/exp", "dataset_id": 0, "scale": "128bits"},
             obs(1.0), obs(1.0), obs(1.0), obs(99.0, "exploratory"), obs(99.0, valid=False)]
-        (c,) = m.cases_from_suite_events(events, resamples=50)
+        (c,) = m.cases_from_suite_events(events, resamples=50)  # noqa: E501
         self.assertEqual((c.package, c.op, c.precision, c.variant, c.median_ns), ("binary", "exp", 128, "core/binary", 1000.0))
         self.assertEqual(m.cases_from_suite_events([obs(1.0)]), ())  # no scale: no precision, no case
 
@@ -84,6 +129,8 @@ class NamesTest(unittest.TestCase):
         self.assertEqual(m.apply_aliases(case(package="bin_float", op="multiply"), aliases, "2026-11-01").key[:2], ("binary", "mul"))
         self.assertEqual(m.apply_aliases(case(package="decimal"), aliases, "2026-11-01").package, "decimal_gda")
         self.assertEqual(m.apply_aliases(case(package="decimal"), aliases, "2026-11-21").package, "decimal")
+        self.assertEqual(m.apply_aliases(case(package="decimal"), aliases, "2026-11-19").package, "decimal")  # the split day itself
+        self.assertEqual(m.apply_aliases(case(package="decimal"), aliases, "2026-11-18").package, "decimal_gda")
         self.assertEqual(m.apply_aliases(case(op="ln"), aliases, "2026-11-21").op, "log")
 
     def test_case_id_and_package_names(self) -> None:
@@ -111,22 +158,68 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(len(c.warnings), 1)
         self.assertEqual(c.only_base, ())
 
-    def test_cross_machine_and_toolchain_problems(self) -> None:
+    # oracle: A
+    # source: definition of comparable: every field of the fingerprint, the toolchain and the conditions is equal
+    #   and the load at the start is recorded and at most 4; one changed field gives exactly one named problem
+    # shares: comparability_problems (the code under test)
+    def test_every_field_is_compared(self) -> None:
         a = run()
         self.assertEqual(m.comparability_problems(a, run()), ())
-        self.assertEqual(len(m.comparability_problems(a, run(cpu="Intel", moon="moon 2"))), 2)
+        for kind, names in (("machine", m.MACHINE_FIELDS), ("toolchain", m.TOOLCHAIN_FIELDS), ("conditions", m.CONDITION_FIELDS)):
+            for name in names:
+                b = run()
+                getattr(b, kind if kind != "conditions" else "conditions")[name] = "other"
+                problems = m.comparability_problems(a, b)
+                self.assertEqual(len(problems), 1, (kind, name))
+                self.assertIn(f"{kind} {name}", problems[0])
+
+    def test_load_must_be_recorded_and_low(self) -> None:
+        a, busy, unknown = run(), run(), run()
+        busy.conditions["load_start"] = "4.5"
+        unknown.conditions.pop("load_start")
+        self.assertEqual(m.comparability_problems(a, a)[:], ())
+        self.assertEqual(m.comparability_problems(a, busy), ("head load at start 4.5 above 4.0",))
+        self.assertEqual(m.comparability_problems(unknown, a), ("base load at start not recorded",))
+        edge = run()
+        edge.conditions["load_start"] = "4.0"
+        self.assertEqual(m.comparability_problems(a, edge), ())
+
+    # oracle: A
+    # source: hand-built: base (decimal 100 and decimal_gda 200) with the alias decimal -> decimal_gda is a collision,
+    #   which must be refused; a variant outside the selection is counted, not hidden
+    # shares: compare_cases and index_cases (the code under test)
+    def test_alias_collision_is_refused(self) -> None:
+        aliases = m.aliases_from_json({"packages": [{"from": "decimal", "to": "decimal_gda"}]})
+        cases = [m.apply_aliases(c, aliases, "2026-01-01") for c in (case(package="decimal", median=100.0), case(package="decimal_gda", median=200.0))]
+        with self.assertRaises(ValueError) as error:
+            m.compare_cases(cases, [case(package="decimal_gda")])
+        self.assertIn("share the key", str(error.exception))
+
+    def test_excluded_variants_are_listed(self) -> None:
+        base = [case(variant="core/binary"), case(variant="kernel/coefficient"), case(op="mul", variant="full/checked")]
+        head = [case(variant="core/binary"), case(variant="kernel/coefficient")]
+        c = m.compare_cases(base, head)
+        self.assertEqual([k[4] for k in c.excluded_base], ["kernel/coefficient", "full/checked"])
+        self.assertEqual([k[4] for k in c.excluded_head], ["kernel/coefficient"])
+        self.assertEqual(m.compare_cases(base, head, ("",)).excluded_base, tuple(sorted(k.key for k in base)))
 
     def test_find_run(self) -> None:
-        runs = [run("a", commit="aaaa1111", tag="v1"), run("b", commit="bbbb2222")]
-        self.assertEqual(m.find_run(runs, "v1").run_id, "a")
-        self.assertEqual(m.find_run(runs, "bbbb").run_id, "b")
+        runs = [run("run-a", commit="aaaa1111", tag="v1"), run("run-b", commit="bbbb2222")]
+        self.assertEqual(m.find_run(runs, "v1").run_id, "run-a")
+        self.assertEqual(m.find_run(runs, "bbbb").run_id, "run-b")
         with self.assertRaises(ValueError):
             m.find_run(runs, "zzzz")
         with self.assertRaises(ValueError):
-            m.find_run([run("a", commit="cccc1111"), run("b", commit="cccc2222")], "cccc")
+            m.find_run(runs, "a")  # a one-letter prefix of a commit is not an identifier
+        with self.assertRaises(ValueError):
+            m.find_run(runs, "aaa")
+        with self.assertRaises(ValueError):
+            m.find_run([run("run-c", commit="cccc1111"), run("run-d", commit="cccc2222")], "cccc")
 
     def test_verdict(self) -> None:
         self.assertEqual([m.verdict_of(2.9, 2.8), m.verdict_of(3.2, 2.9), m.verdict_of(4.0, 3.5)], ["met", "unresolved", "not_met"])
+        self.assertEqual([m.verdict_of(3.0, 3.0), m.verdict_of(3.01, 3.0)], ["met", "unresolved"])  # the upper end at the target is met
+        self.assertEqual(m.verdict_of(3.5, 3.5), "not_met")
 
 
 class JsonTest(unittest.TestCase):
