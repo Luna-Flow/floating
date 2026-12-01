@@ -1,7 +1,7 @@
 // Classes of `Interval::sqrt` (the graph interval-sqrt.md of loop round 2a): the empty interval, an
 // upper end below zero, the clipped negative part, a zero end, an infinite upper end, exact roots.
 // Every expected interval is written out by hand from the set {sqrt x : x in a, x >= 0}
-// (IEEE 1788-2015 Table 9.1); the ends are perfect squares, so no rounding is involved.
+// (IEEE 1788-2015 10.4, 12.10.1 (27) and 12.10.2; Table 9.1 gives the point domain only); the ends are perfect squares, so no rounding is involved.
 
 ///|
 fn sq_iv(lo : Double, hi : Double) -> Interval {
