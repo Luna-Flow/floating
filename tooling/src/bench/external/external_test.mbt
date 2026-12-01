@@ -504,11 +504,18 @@ fn interval_case(
     a.copy()
   } else {
     references.map(row => {
-      @ivl.Interval::from_bounds(
-        binary_value(row.a, size),
-        binary_value(row.b, size),
-        precision=size,
-      )
+      let low = binary_value(row.a, size)
+      let high = binary_value(row.b, size)
+      if low.compare(high) > 0 {
+        abort(
+          "the reference result of " +
+          row.case_id() +
+          " operand " +
+          row.index.to_string() +
+          " has its lower end above its upper end",
+        )
+      }
+      @ivl.Interval::from_bounds(low, high, precision=size)
     })
   }
   { size, count, a, b, expected, expected_values, out: a.copy(), }
@@ -883,6 +890,19 @@ fn probe_case(
     "interval" =>
       match interval_function(op) {
         Some(f) => {
+          // a reference whose lower end is above its upper end is no enclosure: a mismatch that names the case
+          let swapped = references
+            .filter(row => {
+              binary_value(row.a, size).compare(binary_value(row.b, size)) > 0
+            })
+            .length()
+          if swapped > 0 {
+            return (
+              "mismatch",
+              swapped.to_string() +
+              " reference results have the lower end above the upper end",
+            )
+          }
           let prepared = interval_case(size, inputs, references)
           verdict(
             count_mismatches(total, i => {
@@ -1040,7 +1060,7 @@ test "interval operands are the interval from a number to the next number" {
 //   94.5 (the spacing of 8-bit numbers between 64 and 128 is 1/2) and rounds to 94 = 0x2fp1. Interval: the sum of
 //   [20.625, 20.75] and [73.5, 74] is [94.125, 94.75], rounded outwards to [94, 95] = 0x2fp1 and 0x5fp0. Decimal at
 //   4 digits: 1.234 + 56.78 = 58.014, which rounds to 58.01 = 5801E-2 (half even; the dropped digit is 4); in the
-//   decimal kinds the cohort is part of the text
+//   decimal kinds the cohort is part of the text; a reference whose two ends are swapped is no enclosure
 // shares: probe_case and the case builders (the code under test); every expected text is a literal
 test "the probe agrees with a reference and counts the operands that differ" {
   let row = (kind, a, b) => { kind, op: "add", size: 8, index: 0, a, b, }
@@ -1059,6 +1079,13 @@ test "the probe agrees with a reference and counts the operands that differ" {
       row("interval", "0x2fp1", "0x5fp0"),
     ]),
     ("ok", ""),
+  )
+  // the two ends of the reference swapped (0x5fp0 above 0x2fp1): a mismatch, not an abort
+  assert_eq(
+    probe_case("interval", "add", 8, interval, [
+      row("interval", "0x5fp0", "0x2fp1"),
+    ]),
+    ("mismatch", "1 reference results have the lower end above the upper end"),
   )
   // one end 1 ulp too tight: not the enclosure MPFI would give
   assert_eq(

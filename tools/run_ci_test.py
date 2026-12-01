@@ -1,3 +1,4 @@
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -121,7 +122,7 @@ class RunCiTests(unittest.TestCase):
         test = next(stage for stage in stages if stage.name == "TEST: native")
         self.assertIn("--no-reuse", test.command)
 
-    def test_quick_scope_runs_native_tools_and_four_smokes(self) -> None:
+    def test_quick_scope_runs_native_tools_and_five_smokes(self) -> None:
         stages = run_ci.stages_for("quick", 4)
         names = [stage.name for stage in stages]
         self.assertEqual(
@@ -141,6 +142,7 @@ class RunCiTests(unittest.TestCase):
                     "TEST",
                     "SMOKE",
                     "TEST",
+                    "SMOKE",
                     "SMOKE",
                     "SMOKE",
                     "SMOKE",
@@ -167,6 +169,10 @@ class RunCiTests(unittest.TestCase):
         self.assertEqual(by_name["SMOKE: Random differential"][1], "tools/random_differential.py")
         self.assertEqual(by_name["SMOKE: Random differential"][2], "smoke")
         self.assertEqual(by_name["SMOKE: Interval"][-2:], ("interval", "--strict-supported"))
+        probe = by_name["SMOKE: External baseline"]
+        self.assertEqual(probe[:3], ("env", "CODEX_MOON_TARGET_DIR=_build/external-probe", sys.executable))
+        self.assertEqual(probe[3:6], ("tools/external_baseline.py", "probe", "--skip-if-missing"))
+        self.assertNotIn("decimal_gda_decnumber", probe)  # the decNumber sources are not in the repository
 
     def test_quick_lanes_keep_moon_stages_in_one_lane_in_order(self) -> None:
         stages = run_ci.stages_for("quick", 4)
@@ -187,7 +193,14 @@ class RunCiTests(unittest.TestCase):
         )
         self.assertEqual(
             lanes["conformance"],
-            ["SMOKE: IEEE 754", "SMOKE: DecimalGDA", "SMOKE: Binary", "SMOKE: Random differential", "SMOKE: Interval"],
+            [
+                "SMOKE: IEEE 754",
+                "SMOKE: DecimalGDA",
+                "SMOKE: Binary",
+                "SMOKE: Random differential",
+                "SMOKE: Interval",
+                "SMOKE: External baseline",
+            ],
         )
         self.assertEqual(
             lanes["python"],

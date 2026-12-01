@@ -202,6 +202,7 @@ QUICK_LANES: dict[str, tuple[str, str | None]] = {
     "SMOKE: Binary": ("conformance", None),
     "SMOKE: Random differential": ("conformance", None),
     "SMOKE: Interval": ("conformance", None),
+    "SMOKE: External baseline": ("conformance", None),
 }
 
 # The target directory of the cheap checks of the "side" lane: another one than `_build` of the "moon" lane,
@@ -523,6 +524,37 @@ def stages_for(scope: str, jobs: int, reuse: bool = True) -> list[Stage]:
                     "--backend",
                     "interval",
                     "--strict-supported",
+                ),
+            ),
+            # The untimed probe of the external baseline (tools/external_baseline.py): builds the C harness
+            # and compares the floating side with MPFR, MPFI and libmpdec on a few cases of each kind. It
+            # skips itself where those libraries are not installed. Its own target directory, because the
+            # release build of the benchmark package is not the one of the other stages.
+            Stage(
+                "SMOKE: External baseline",
+                (
+                    "env",
+                    "CODEX_MOON_TARGET_DIR=_build/external-probe",
+                    sys.executable,
+                    "tools/external_baseline.py",
+                    "probe",
+                    "--skip-if-missing",
+                    "--kinds",
+                    "binary",
+                    "decimal_gda",
+                    "interval",
+                    "decimal",
+                    "--ops",
+                    "add",
+                    "sqrt",
+                    "--binary-precisions",
+                    "53",
+                    "128",
+                    "--decimal-digits",
+                    "16",
+                    "34",
+                    "--out",
+                    ".tmp/external-probe",
                 ),
             ),
         ])
