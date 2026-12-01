@@ -42,6 +42,7 @@ options(
     "bin_finish_ctx_nonjs.mbt": [ "not", "js" ],
     "bin_finish_ctx_coeff_nonjs.mbt": [ "not", "js" ],
     "bin_finish_ctx_coeff_nonjs_wbtest.mbt": [ "not", "js" ],
+    "div_ctx_exact_route_nonjs_wbtest.mbt": [ "not", "js" ],
     "bin_finish_ctx_nonjs_wbtest.mbt": [ "not", "js" ],
     "binary_finish_nonjs_wbtest.mbt": [ "not", "js" ],
     "binary_finish_result_nonjs_wbtest.mbt": [ "not", "js" ],
