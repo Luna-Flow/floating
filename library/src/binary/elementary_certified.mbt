@@ -1825,12 +1825,24 @@ pub fn Binary::try_expm1_ctx(
         "expm1",
         context,
         fn(work) { binary_expm1_bounds(self, work) },
-        edge_side=fn(work) {
-          binary_exp_overflow_side(self, work, inexact_above=true)
-        },
+        edge_side=fn(work) { binary_expm1_overflow_side(self, work) },
       )
     }
   }
+}
+
+///|
+/// The side of the overflow threshold for `expm1`: `inexact_above=true`, because
+/// `expm1(x) < exp(x)` (see `binary_exp_overflow_side`). `count` is a parameter
+/// only so that a white-box test can use a small threshold whose margin
+/// interval holds representable arguments; the caller always passes the
+/// default.
+fn binary_expm1_overflow_side(
+  value : Binary,
+  work_precision : Int32,
+  count~ : Int32 = binary_value_e_max + 1,
+) -> Bool? {
+  binary_exp_overflow_side(value, work_precision, count~, inexact_above=true)
 }
 
 ///|

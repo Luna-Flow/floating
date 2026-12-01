@@ -23,6 +23,12 @@
    "change": "site",
    "reason": "The trig caller of binary_ziv_round now passes the limit as the parameter `work_limit` of the white-box seam try_trigonometric_limited (the public functions pass binary_trig_work_limit to it), so the mutant's site moved from `work_limit=binary_trig_work_limit,` to `work_limit~,`; the removal it expresses is the same (the work limit argument dropped from the trig caller of the driver) and the new test `Ziv driver: the trigonometric work limit stops the loop at a small value` kills it.",
    "original_obligation": "the caller's work bound and initial precision are respected"
+  },
+  {
+   "id": "certified-C04",
+   "change": "site",
+   "reason": "The expm1 caller of binary_ziv_round now passes `edge_side` through binary_expm1_overflow_side (the choice inexact_above=true lives there, with the threshold count as a defaulted parameter for a white-box test), so the mutant's site moved from the closure in try_expm1_ctx to the body of that function; the edit is the same (inexact_above=true replaced by false in the expm1 choice) and the test `expm1 overflow side: inexact_above keeps the floats between T and T' undecided` kills it.",
+   "original_obligation": "the edge side is decided from the argument"
   }
  ]
 }
