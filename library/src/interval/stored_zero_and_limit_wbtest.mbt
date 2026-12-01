@@ -2,10 +2,12 @@
 // reduction, and the validation of `store_interval` (loop round 2a, PR 980).
 //
 // Values: IEEE 1788-2015 10.4 (the hull over the defined pairs) and 12.10.2 (tightest for the basic
-// operations): a bound that is the real 0 is the number 0. The text form of the project
-// (`to_midpoint_radius_string`, doc/manual/floating/api/interval.md) prints a zero bound as `0`
-// whatever sign is stored; a stored -0 that leaks into the printer is a departure. The expected
-// strings are written out by hand.
+// operations) fix that a bound that is the real 0 is the number 0. The standard does not fix the sign
+// of a zero that is stored: 12.12.8 fixes only what the numeric functions `inf` and `sup` return
+// (-0 and +0). That `to_midpoint_radius_string` (doc/manual/floating/api/interval.md) prints a zero
+// bound as `0` whatever sign is stored is a project contract of the text form, and these tests pin
+// it: a stored -0 that reaches the printer is a departure from that contract, not from 1788. The
+// expected strings are written out by hand.
 
 ///|
 fn sz_nz() -> @binary.Binary {
