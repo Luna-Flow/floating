@@ -65,6 +65,48 @@
    "change": "tests",
    "reason": "The expected test list names the unit add/sub tests that exercise the restored helper (coeff_unit_add_sub_wbtest.mbt, killed in the run of the fix of issue 965) in place of coeff_oracle_wbtest.mbt, which does not call dec_coeff_unit_add_sub.",
    "original_obligation": "the carry of a negative limb sum is the floor division by the base, a ceiling on the magnitude"
+  },
+  {
+   "id": "interval-R19",
+   "change": "accepted",
+   "reason": "Accepted as a survivor on the maintainer's decision of 2026-12-01 (the maintainer selected all seven pending survivors of loop round 2a for acceptance, on their written arguments and reviewer D7's per-mutant verdict, review 980-d7.md). Approver KCN-judu; approval_reference https://github.com/Luna-Flow/floating/pull/981. The mutant and its obligation are unchanged; no test kills it, and the entry says when to look again.",
+   "original_obligation": "An infinite addend b is the result of the endpoint sum, also when a is finite."
+  },
+  {
+   "id": "interval-R21",
+   "change": "accepted",
+   "reason": "Accepted as a survivor on the maintainer's decision of 2026-12-01 (the maintainer selected all seven pending survivors of loop round 2a for acceptance, on their written arguments and reviewer D7's per-mutant verdict, review 980-d7.md). Approver KCN-judu; approval_reference https://github.com/Luna-Flow/floating/pull/981. The mutant and its obligation are unchanged; no test kills it, and the entry says when to look again.",
+   "original_obligation": "The exact center keeps two guard bits beyond precision + margin so that rounding the odd sum once equals rounding the exact center."
+  },
+  {
+   "id": "interval-M20",
+   "change": "accepted",
+   "reason": "Accepted as a survivor on the maintainer's decision of 2026-12-01 (the maintainer selected all seven pending survivors of loop round 2a for acceptance, on their written arguments and reviewer D7's per-mutant verdict, review 980-d7.md). Approver KCN-judu; approval_reference https://github.com/Luna-Flow/floating/pull/981. The mutant and its obligation are unchanged; no test kills it, and the entry says when to look again.",
+   "original_obligation": "An operand with an infinite bound takes route B (all corners, extended arms)."
+  },
+  {
+   "id": "interval-V13",
+   "change": "accepted",
+   "reason": "Accepted as a survivor on the maintainer's decision of 2026-12-01 (the maintainer selected all seven pending survivors of loop round 2a for acceptance, on their written arguments and reviewer D7's per-mutant verdict, review 980-d7.md). Approver KCN-judu; approval_reference https://github.com/Luna-Flow/floating/pull/981. The mutant and its obligation are unchanged; no test kills it, and the entry says when to look again.",
+   "original_obligation": "D8: the fallthrough (unreachable: after D1 and D4 a denominator with 0 inside has bl = 0 or bh = 0)."
+  },
+  {
+   "id": "interval-N05",
+   "change": "accepted",
+   "reason": "Accepted as a survivor on the maintainer's decision of 2026-12-01 (the maintainer selected all seven pending survivors of loop round 2a for acceptance, on their written arguments and reviewer D7's per-mutant verdict, review 980-d7.md). Approver KCN-judu; approval_reference https://github.com/Luna-Flow/floating/pull/981. The mutant and its obligation are unchanged; no test kills it, and the entry says when to look again.",
+   "original_obligation": "N3: a lower end of 0 gives the lower bound -inf."
+  },
+  {
+   "id": "interval-N08",
+   "change": "accepted",
+   "reason": "Accepted as a survivor on the maintainer's decision of 2026-12-01 (the maintainer selected all seven pending survivors of loop round 2a for acceptance, on their written arguments and reviewer D7's per-mutant verdict, review 980-d7.md). Approver KCN-judu; approval_reference https://github.com/Luna-Flow/floating/pull/981. The mutant and its obligation are unchanged; no test kills it, and the entry says when to look again.",
+   "original_obligation": "The total ln is Entire when the kernel cannot certify a bound (issue 449)."
+  },
+  {
+   "id": "interval-T19",
+   "change": "accepted",
+   "reason": "Accepted as a survivor on the maintainer's decision of 2026-12-01 (the maintainer selected all seven pending survivors of loop round 2a for acceptance, on their written arguments and reviewer D7's per-mutant verdict, review 980-d7.md). Approver KCN-judu; approval_reference https://github.com/Luna-Flow/floating/pull/981. The mutant and its obligation are unchanged; no test kills it, and the entry says when to look again.",
+   "original_obligation": "The working precision of the argument reduction grows with the magnitude of the argument."
   }
  ]
 }
