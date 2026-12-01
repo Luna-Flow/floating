@@ -422,14 +422,14 @@
    "id": "certified-C04",
    "family": "interval: edge side",
    "file": "library/src/binary/elementary_certified.mbt",
-   "site": "binary_exp_overflow_side(self, work, inexact_above=true)\n        },\n      )",
-   "replacement": "binary_exp_overflow_side(self, work, inexact_above=false)\n        },\n      )",
+   "site": "binary_exp_overflow_side(value, work_precision, count~, inexact_above=true)\n}",
+   "replacement": "binary_exp_overflow_side(value, work_precision, count~, inexact_above=false)\n}",
    "obligation": "the edge side is decided from the argument",
    "obligation_kind": "flags and exceptions",
    "expected_tests": [
     "library/src/binary/elementary_ziv_driver_wbtest.mbt"
    ],
-   "validity": "expm1 caller inexact_above; accepted risk of PR 903",
+   "validity": "expm1 caller inexact_above; killed by the small-count test through binary_expm1_overflow_side",
    "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id C04",
    "prior": "SURVIVED"
   },

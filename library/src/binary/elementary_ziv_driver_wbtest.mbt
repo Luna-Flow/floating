@@ -35,7 +35,11 @@
 // with log10 2 (2^b = 10^a is impossible by unique factorisation) and with
 // (2^n + 1)^b = 10^a (odd against even) covers `exp10m1`
 // (`elementary_pm1.mbt`). The argument is on the binary design page, section
-// "Certified elementary functions", paragraph "Overflow thresholds".
+// "Certified elementary functions", paragraph "Overflow thresholds". At the real
+// count the interval [T, T') holds no float known to us, so the choice of the
+// caller is pinned at a small count by the last test of this file
+// (`binary_expm1_overflow_side` takes the count as a parameter; the caller
+// passes the default).
 
 ///|
 fn ziv_driver_run(
@@ -456,4 +460,44 @@ test "Ziv driver: the trigonometric work limit stops the loop at a small value" 
     Err(_) => assert_true(false)
   }
   assert_eq(binary_trig_work_limit, 8_000_000)
+}
+
+///|
+// oracle: A
+// source: CPython `decimal` at 80 digits: n = 40, T = 40 ln 2 = 27.7258872223978123766..., T' = ln(2^40 + 1) = T + 0.9999999999995 * 2^-40; the binary64 numbers a * 2^-48 for a = 7804143460206700 (the first one at or above T) to a = 7804143460206955 (the last one below T') are the 256 floats of [T, T'), for which expm1(x) < 2^40 (the exact expm1 reaches 2^40 exactly at T'); a = 7804143460206700 + j for j >= 256 is at or above T' (written out by integer arithmetic on the same digits); no code of this library
+// shares: finite_from_parts and Coeff::from_uint64 build the argument; binary_expm1_overflow_side is the code under test (the choice `inexact_above=true` of the expm1 caller, with the small count 40 instead of e_max + 1) and binary_exp_overflow_side with its default flags is the comparison
+test "expm1 overflow side: inexact_above keeps the floats between T and T' undecided" {
+  let count = 40
+  let first = 7804143460206700UL
+  let mut unsafe_somewhere = false
+  for work in [44, 45, 46] {
+    for j in 0..<1024 {
+      let x = finite_from_parts(
+        false,
+        Coeff::from_uint64(first + j.to_uint64()),
+        -48,
+        53,
+      )
+      let side = binary_expm1_overflow_side(x, work, count~)
+      let plain = binary_exp_overflow_side(x, work, count~)
+      if j < 256 {
+        // expm1(x) < 2^40: "at or above" would be wrong.
+        assert_true(side != Some(true))
+        if plain == Some(true) {
+          unsafe_somewhere = true
+        }
+      }
+    }
+  }
+  // The comparison (no margin) is wrong for a float of [T, T') at one of the
+  // working precisions, so the loop above is not vacuous.
+  assert_true(unsafe_somewhere)
+  // Far above T' the margin is passed: decided.
+  let high = finite_from_parts(
+    false,
+    Coeff::from_uint64(first + 1023UL),
+    -48,
+    53,
+  )
+  assert_true(binary_expm1_overflow_side(high, 46, count~) == Some(true))
 }
