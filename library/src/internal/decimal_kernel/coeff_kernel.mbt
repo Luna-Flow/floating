@@ -776,6 +776,27 @@ fn dec_coeff_trim(
 }
 
 ///|
+fn dec_coeff_carry_quotient(carry : Int64) -> Int64 {
+  let base = 1000000000L
+  if carry >= 0L {
+    carry / base
+  } else {
+    -((-carry + base - 1L) / base)
+  }
+}
+
+///|
+/// Sums of at most this many units (117 digits) with a non-negative multiplier
+/// take the branch-free unsigned carry loop; longer sums and every subtraction
+/// take the range-tested signed loop. Chosen from cycles per call, not from
+/// instructions (the branch-free loop retires 24 % fewer instructions at 512
+/// digits and needs 43 % more cycles, issue 965): the branch-free loop is about
+/// 5 % faster up to 100 digits and equal at 117, the signed loop is faster from
+/// 128 digits on (table in the pull request of issue 965, decimal and
+/// decimal_gda, add and subtract, 16 to 1000 digits).
+let dec_coeff_branch_free_max_units : Int32 = 13
+
+///|
 pub fn dec_coeff_unit_add_sub(
   a : Array[UInt32],
   alength : Int32,
@@ -816,9 +837,7 @@ pub fn dec_coeff_unit_add_sub(
   }
   dec_coeff_ensure_length(c, max_c + 1)
 
-  let base = 1000000000L
-  let multiplier = m.to_int64()
-  if m >= 0 {
+  if m >= 0 && max_c <= dec_coeff_branch_free_max_units {
     // the sum of non-negative terms: unsigned arithmetic, one multiply-high for
     // the carry, no sign test
     let unsigned_base = 1000000000UL
@@ -851,39 +870,37 @@ pub fn dec_coeff_unit_add_sub(
     carry = carry_word.reinterpret_as_int64()
   } else {
     while c_index < min_c {
-      let total = carry +
-        a.unsafe_get(a_index).to_int64() +
-        b.unsafe_get(b_index).to_int64() * multiplier
+      carry += a[a_index].to_int64()
       a_index += 1
+      carry += b[b_index].to_int64() * m.to_int64()
       b_index += 1
-      // floor division by the base without a branch: the remainder of the
-      // truncating division is negative exactly when the total is
-      let quotient = total / base
-      let remainder = total - quotient * base
-      let borrow = remainder >> 63
-      c.unsafe_set(
-        c_index,
-        (remainder + (base & borrow)).to_int().reinterpret_as_uint(),
-      )
-      carry = quotient + borrow
+      if carry >= 0L && carry < 1000000000L {
+        c[c_index] = carry.to_int().reinterpret_as_uint()
+        carry = 0L
+      } else {
+        let next = dec_coeff_carry_quotient(carry)
+        c[c_index] = (carry - next * 1000000000L).to_int().reinterpret_as_uint()
+        carry = next
+      }
       c_index += 1
     }
+
     while c_index < max_c {
-      let total = if a_index < alength {
+      if a_index < alength {
+        carry += a[a_index].to_int64()
         a_index += 1
-        carry + a.unsafe_get(a_index - 1).to_int64()
       } else {
+        carry += b[b_index].to_int64() * m.to_int64()
         b_index += 1
-        carry + b.unsafe_get(b_index - 1).to_int64() * multiplier
       }
-      let quotient = total / base
-      let remainder = total - quotient * base
-      let borrow = remainder >> 63
-      c.unsafe_set(
-        c_index,
-        (remainder + (base & borrow)).to_int().reinterpret_as_uint(),
-      )
-      carry = quotient + borrow
+      if carry >= 0L && carry < 1000000000L {
+        c[c_index] = carry.to_int().reinterpret_as_uint()
+        carry = 0L
+      } else {
+        let next = dec_coeff_carry_quotient(carry)
+        c[c_index] = (carry - next * 1000000000L).to_int().reinterpret_as_uint()
+        carry = next
+      }
       c_index += 1
     }
   }
