@@ -186,12 +186,11 @@ class RunCiTests(unittest.TestCase):
                 "DEPENDENCIES: fetch",
                 "DOCS: manual examples",
                 "TEST: native",
-                "TEST: panic tests on wasm-gc",
             ],
         )
         self.assertEqual(
             lanes["checks"],
-            ["CHECK: other targets", "PACKAGE: published contents", "FORMAT: MoonBit sources"],
+            ["CHECK: other targets", "TEST: panic tests on wasm-gc", "PACKAGE: published contents", "FORMAT: MoonBit sources"],
         )
         self.assertEqual(
             lanes["conformance"],
@@ -218,7 +217,7 @@ class RunCiTests(unittest.TestCase):
     def test_the_cheap_checks_have_their_own_target_directory_and_nothing_else_uses_it(self) -> None:
         for stage in run_ci.stages_for("quick", 4):
             uses = "CODEX_MOON_TARGET_DIR=" + run_ci.CHECKS_TARGET_DIR in stage.command
-            self.assertEqual(uses, stage.name in ("CHECK: other targets", "PACKAGE: published contents", "FORMAT: MoonBit sources"), stage.name)
+            self.assertEqual(uses, stage.name in ("CHECK: other targets", "TEST: panic tests on wasm-gc", "PACKAGE: published contents", "FORMAT: MoonBit sources"), stage.name)
         self.assertNotEqual(run_ci.CHECKS_TARGET_DIR, "_build")
 
     def test_the_full_gate_keeps_the_default_target_directory(self) -> None:
