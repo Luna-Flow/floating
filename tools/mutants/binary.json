@@ -1071,7 +1071,7 @@
    "site": "if (packed.unsafe_get(0) & 1UL) == 0UL {",
    "replacement": "if (packed.unsafe_get(0) & 1UL) != 0UL {",
    "obligation": "div_ctx of an exact quotient: a zero remainder of the division at scale 0 is the exact result, finished once with the exponent of the packed quotient (2 q); a non-zero remainder falls through to the rounded route.",
-   "obligation_kind": "value of a route (issue 964)",
+   "obligation_kind": "mathematical correctness",
    "expected_tests": [
     "library/src/binary/bin_finish_ctx_coeff_nonjs_wbtest.mbt"
    ],
@@ -1085,7 +1085,7 @@
    "site": "          exponent - 1,",
    "replacement": "          exponent,",
    "obligation": "div_ctx of an exact quotient: a zero remainder of the division at scale 0 is the exact result, finished once with the exponent of the packed quotient (2 q); a non-zero remainder falls through to the rounded route.",
-   "obligation_kind": "value of a route (issue 964)",
+   "obligation_kind": "mathematical correctness",
    "expected_tests": [
     "library/src/binary/bin_finish_ctx_coeff_nonjs_wbtest.mbt"
    ],
@@ -1099,7 +1099,7 @@
    "site": "          exponent - 1,",
    "replacement": "          exponent - 2,",
    "obligation": "div_ctx of an exact quotient: a zero remainder of the division at scale 0 is the exact result, finished once with the exponent of the packed quotient (2 q); a non-zero remainder falls through to the rounded route.",
-   "obligation_kind": "value of a route (issue 964)",
+   "obligation_kind": "mathematical correctness",
    "expected_tests": [
     "library/src/binary/bin_finish_ctx_coeff_nonjs_wbtest.mbt"
    ],
