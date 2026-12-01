@@ -108,6 +108,9 @@ async test "external baseline floating" {
     for row in rows {
       distinct[row.a + " " + row.b] = true
     }
+    if kind.has_suffix("_check") {
+      abort("a check case is probed, never timed: " + id)
+    }
     let stream = @event.streaming_jsonl(
       line => println("MAREMARK_JSONL=" + line),
       "stdout://external/" + id + "/round-" + round.to_string(),

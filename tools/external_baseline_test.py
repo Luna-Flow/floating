@@ -1025,6 +1025,8 @@ class FakeHarnessTests(unittest.TestCase):
     timed and what is reported does not depend on the real libraries."""
 
     CASES = ("binary/add/53", "interval/add/53", "decimal/add/16")
+    CHECKS = ("binary_check/add/53", "decimal_check/add/16", "decimal_check/mul/16", "decimal_check/div/16")
+    CHECK_OK = "".join(f"EXTBENCH_PROBE={case}|ok|\n" for case in CHECKS)
 
     def run_prepare(self, probe_log: str, command: object = None) -> tuple[eb.PreparedRun | None, int | None]:
         import argparse
@@ -1055,7 +1057,7 @@ class FakeHarnessTests(unittest.TestCase):
         "EXTBENCH_PROBE=binary/add/53|ok|\n"
         "EXTBENCH_PROBE=interval/add/53|unsupported|the library refuses it\n"
         "EXTBENCH_PROBE=decimal/add/16|mismatch|3 of 8 operands\n"
-    )
+    ) + CHECK_OK
 
     def test_an_unsupported_and_a_mismatched_case_are_not_timed(self) -> None:
         prepared, _ = self.run_prepare(self.LOG_ALL)
@@ -1066,16 +1068,37 @@ class FakeHarnessTests(unittest.TestCase):
         self.assertEqual([c.id for c in prepared.cases], list(self.CASES))  # the inputs and the reference still cover all of them
 
     def test_a_case_the_probe_did_not_report_is_an_error(self) -> None:
-        log = "EXTBENCH_PROBE=binary/add/53|ok|\nEXTBENCH_PROBE=decimal/add/16|ok|\n"
+        log = "EXTBENCH_PROBE=binary/add/53|ok|\nEXTBENCH_PROBE=decimal/add/16|ok|\n" + self.CHECK_OK
         with self.assertRaisesRegex(RuntimeError, "interval/add/53"):
             self.run_prepare(log)
+        without_checks = "".join(f"EXTBENCH_PROBE={case}|ok|\n" for case in self.CASES)
+        with self.assertRaisesRegex(RuntimeError, "binary_check/add/53"):
+            self.run_prepare(without_checks)
 
     def test_probe_exits_1_on_a_mismatch_and_0_otherwise(self) -> None:
         self.assertEqual(self.run_prepare(self.LOG_ALL, command=True)[1], 1)
         unsupported_only = self.LOG_ALL.replace("mismatch|3 of 8 operands", "ok|")
         self.assertEqual(self.run_prepare(unsupported_only, command=True)[1], 0)
-        everything_ok = "".join(f"EXTBENCH_PROBE={case}|ok|\n" for case in self.CASES)
+        everything_ok = "".join(f"EXTBENCH_PROBE={case}|ok|\n" for case in (*self.CASES, *self.CHECKS))
         self.assertEqual(self.run_prepare(everything_ok, command=True)[1], 0)
+        failed_check = everything_ok.replace("decimal_check/mul/16|ok|", "decimal_check/mul/16|mismatch|1 of 4 operands")
+        self.assertEqual(self.run_prepare(failed_check, command=True)[1], 1)
+
+    def test_a_failed_check_case_is_not_timed_and_names_the_case(self) -> None:
+        import argparse
+        from unittest import mock
+
+        failed = self.CHECK_OK.replace("decimal_check/mul/16|ok|", "decimal_check/mul/16|mismatch|1 of 4 operands")
+        prepared, _ = self.run_prepare("".join(f"EXTBENCH_PROBE={case}|ok|\n" for case in self.CASES) + failed)
+        assert prepared is not None
+        self.assertEqual(prepared.check_failures, {"decimal_check/mul/16": "mismatch: 1 of 4 operands"})
+        self.assertEqual(prepared.case_ids, list(self.CASES))  # the checks are never in the timed list
+        args = argparse.Namespace(
+            preset="quick", target="native", configuration=None, moon_env=[], rounds=1, warmup_us=None, out=Path("/nonexistent-out"), resume=True,
+        )  # fmt: skip
+        with mock.patch.object(eb, "prepare_run", return_value=prepared), mock.patch.object(Path, "mkdir"):
+            with self.assertRaisesRegex(RuntimeError, "decimal_check/mul/16"):
+                eb.command_run(args)
 
     def test_the_meta_of_a_run_carries_what_was_not_timed(self) -> None:
         import argparse
@@ -1115,6 +1138,108 @@ class FakeHarnessTests(unittest.TestCase):
         self.assertIn("Cases whose results differ from the reference, not timed and with no ratio", report)
         self.assertIn("`interval/add/53` (3 of 8 operands)", report)
         self.assertEqual(document["protocol"]["floating_configuration"], "native")
+
+
+class CheckRowTests(unittest.TestCase):
+    """The check rows are ties and range limits by construction: the tests redo the arithmetic with integers and
+    fractions, not with a decimal library."""
+
+    @staticmethod
+    def value(text: str) -> "Fraction":
+        from fractions import Fraction
+
+        coefficient, exponent = text.split("E")
+        return Fraction(int(coefficient)) * Fraction(10) ** int(exponent)
+
+    @staticmethod
+    def digits(value: "Fraction") -> tuple[int, int]:
+        """`(coefficient, exponent)` of a decimal fraction with the fewest digits: no trailing zeros."""
+        exponent = 0
+        while value.denominator != 1:
+            value *= 10
+            exponent -= 1
+        coefficient = int(value)
+        while coefficient % 10 == 0 and coefficient != 0:
+            coefficient //= 10
+            exponent += 1
+        return coefficient, exponent
+
+    def test_decimal_add_mul_and_div_rows_are_exact_ties(self) -> None:
+        for kind in ("decimal", "decimal_gda", "decimal_gda_decnumber"):
+            for size in (16, 34, 100, 1000):
+                rows = {(r.op, r.index): r for r in eb.check_rows(kind, size)}
+                for op in ("add", "mul", "div"):
+                    for index in (0, 1):
+                        row = rows[(op, index)]
+                        a, b = self.value(row.a), self.value(row.b or "")
+                        exact = {"add": a + b, "mul": a * b, "div": a / b}[op]
+                        coefficient, _ = self.digits(exact)
+                        self.assertEqual(len(str(coefficient)), size + 1, (kind, size, op, index))
+                        self.assertEqual(coefficient % 10, 5)  # the dropped digit is exactly 5 and nothing follows
+                        # one row has an even digit before it, the other an odd digit: half even, half up and half down differ
+                        self.assertEqual((coefficient // 10) % 2, index, (kind, size, op, index))
+
+    def test_binary_add_rows_are_exact_ties(self) -> None:
+        for size in (53, 128, 8192):
+            rows = eb.check_rows("binary", size)
+            self.assertEqual([(r.op, r.index) for r in rows], [("add", 0), ("add", 1)])
+            for index, row in enumerate(rows):
+                from fractions import Fraction
+
+                def read(text: str) -> Fraction:
+                    mantissa, exponent = text[2:].split("p")
+                    return Fraction(int(mantissa, 16)) * Fraction(2) ** int(exponent)
+
+                total = read(row.a) + read(row.b or "")
+                scaled = total * 2  # a tie at ulp 1: a multiple of 1/2 that is not an integer
+                self.assertEqual(scaled.denominator, 1)
+                self.assertEqual(int(scaled) % 2, 1)
+                self.assertEqual(int(total) % 2, index)  # the integer below the tie is even for row 0 and odd for row 1
+                self.assertEqual(int(total).bit_length(), size)
+
+    def test_the_overflow_rows_sit_on_the_largest_exponent_of_the_context(self) -> None:
+        for kind, size, top in (("decimal", 16, 999999), ("decimal", 1000, 1000000), ("decimal_gda", 1000, 999999), ("decimal_gda_decnumber", 34, 999999)):
+            self.assertEqual(eb.decimal_emax(kind, size), top)
+            rows = {r.index: r for r in eb.check_rows(kind, size) if r.op == "mul"}
+
+            def product(row: eb.Row) -> tuple[int, int]:  # coefficient and exponent, never the number itself (a million digits)
+                (ca, ea), (cb, eb_) = (tuple(int(part) for part in text.split("E")) for text in (row.a, row.b or ""))
+                return ca * cb, ea + eb_
+
+            def adjusted(coefficient: int, exponent: int) -> int:
+                return exponent + len(str(coefficient)) - 1
+
+            for index in (2, 3, 4):  # the operands are readable in the context: no exponent above `e_max - p + 1`
+                for text in (rows[index].a, rows[index].b or ""):
+                    coefficient, exponent = (int(part) for part in text.split("E"))
+                    self.assertLessEqual(len(str(coefficient)), size)
+                    self.assertLessEqual(exponent, top - size + 1)
+            self.assertEqual(adjusted(*product(rows[2])), top)  # adjusted exponent is exactly the largest one
+            self.assertEqual(adjusted(*product(rows[3])), top + 1)  # one beyond: overflow
+            coefficient, exponent = product(rows[4])
+            self.assertEqual((coefficient, exponent), (1, top - size + 2))  # one digit, one above the largest exponent of p digits
+
+    def test_check_cases_exist_for_the_kinds_and_sizes_of_the_cases_only(self) -> None:
+        cases = eb.benchmark_cases([53, 128], [16], ["add"], ["binary", "interval", "decimal"])
+        ids = eb.check_case_ids(eb.check_rows_for(cases))
+        self.assertEqual(ids, ["binary_check/add/53", "binary_check/add/128", "decimal_check/add/16", "decimal_check/mul/16", "decimal_check/div/16"])
+        self.assertEqual(eb.check_rows("interval", 53), [])
+        self.assertTrue(all(r.kind.endswith(eb.CHECK_SUFFIX) for r in eb.check_rows_for(cases)))
+
+    def test_the_operand_file_carries_the_check_rows_after_the_cases(self) -> None:
+        import argparse
+        import tempfile
+
+        args = argparse.Namespace(
+            input_seed=5, binary_precisions=[53], decimal_digits=[16], ops=["add"], kinds=["binary", "decimal"], decnumber_src=None,
+        )  # fmt: skip
+        with tempfile.TemporaryDirectory() as directory:
+            inputs, cases = eb.prepare_inputs(args, Path(directory))
+            lines = inputs.read_text(encoding="utf-8").splitlines()[1:]
+        kinds = [line.split(" ")[0] for line in lines]
+        self.assertEqual(kinds[: 2 * eb.OPERANDS_PER_CASE], ["binary"] * eb.OPERANDS_PER_CASE + ["decimal"] * eb.OPERANDS_PER_CASE)
+        self.assertTrue(all(k.endswith("_check") for k in kinds[2 * eb.OPERANDS_PER_CASE :]))
+        self.assertEqual([c.id for c in cases], ["binary/add/53", "decimal/add/16"])  # the checks are not cases to time
 
 
 class FloatingEnvironmentTests(unittest.TestCase):
@@ -1162,7 +1287,10 @@ class DecNumberPinTests(unittest.TestCase):
         self.assertEqual(len(eb.decnumber_pin_problems(changed)), 1)
         self.assertIn("decNumber.c", eb.decnumber_pin_problems(changed)[0])
         self.assertIn("decContext.c", eb.decnumber_pin_problems({"decNumber.c": pinned["decNumber.c"]})[0])
-        self.assertEqual(len(eb.decnumber_pin_problems({})), 2)
+        self.assertEqual(len(eb.decnumber_pin_problems({})), len(eb.DECNUMBER_FILES))
+        # the headers are pinned as well: another DECDPUN is another decNumber.h
+        self.assertEqual({"decNumber.h", "decNumberLocal.h", "decContext.h", "decDPD.h"} - set(eb.DECNUMBER_FILES), set())
+        self.assertIn("decNumber.h", eb.decnumber_pin_problems({**pinned, "decNumber.h": "1" * 64})[0])
 
     def test_a_directory_that_is_not_the_pin_is_refused_before_building(self) -> None:
         import tempfile

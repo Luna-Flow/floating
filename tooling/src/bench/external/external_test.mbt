@@ -831,6 +831,17 @@ fn count_mismatches(count : Int32, same : (Int32) -> Bool) -> Int32 {
 }
 
 ///|
+/// A check case `<kind>_check` (see `check_rows` of tools/external_baseline.py) is the case of its kind with
+/// other operands; it is probed and never timed.
+fn base_kind(kind : String) -> String {
+  if kind.has_suffix("_check") {
+    kind[0:kind.length() - 6].to_owned()
+  } else {
+    kind
+  }
+}
+
+///|
 /// The verdict of the probe for one case: `("ok", "")`, `("mismatch", "<n> of <m> operands")` or
 /// `("unsupported", "<why>")` when the library refuses the case (the `not_computed` flag of an elementary
 /// function of the `decimal` package whose context is outside the range of the certified functions). The
@@ -858,7 +869,7 @@ fn probe_case(
       )
     }
   }
-  match kind {
+  match base_kind(kind) {
     "binary" =>
       match binary_function(op) {
         Some(f) => {
@@ -1177,4 +1188,39 @@ test "external interval and decimal plans compile" {
     .unwrap()
   ignore(core_decimal_spec("mul", 4, decimal, []).unwrap().compile().unwrap())
   assert_true(core_decimal_spec("sin", 4, decimal, []) is None)
+}
+
+///|
+// oracle: A
+// source: at 4 digits 1000 + 0.5 = 1000.5 is an exact tie between 1000 and 1001 and rounds half even to 1000 (even
+//   last digit), while 1001 + 0.5 = 1001.5 is a tie between 1001 and 1002 and rounds to 1002; a half up reference
+//   says 1001 for the first (derived by hand); the check kinds run as the kind they check
+// shares: probe_case and base_kind (the code under test)
+test "the check rows tell half even from half up in every decimal kind" {
+  let row = (kind : String, index : Int32, a : String, b : String) => {
+    kind,
+    op: "add",
+    size: 4,
+    index,
+    a,
+    b,
+  }
+  for
+    kind in [
+      "decimal_check", "decimal_gda_check", "decimal_gda_decnumber_check",
+    ] {
+    let inputs = [
+      row(kind, 0, "1000E0", "5E-1"),
+      row(kind, 1, "1001E0", "5E-1"),
+    ]
+    let half_even = [row(kind, 0, "1000E0", ""), row(kind, 1, "1002E0", "")]
+    assert_eq(probe_case(kind, "add", 4, inputs, half_even), ("ok", ""))
+    let half_up = [row(kind, 0, "1001E0", ""), row(kind, 1, "1002E0", "")]
+    assert_eq(
+      probe_case(kind, "add", 4, inputs, half_up),
+      ("mismatch", "1 of 2 operands"),
+    )
+  }
+  assert_eq(base_kind("binary_check"), "binary")
+  assert_eq(base_kind("interval"), "interval")
 }
