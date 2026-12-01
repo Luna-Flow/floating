@@ -1521,6 +1521,7 @@
    "obligation": "A finite numerator end over an infinite denominator end is 0.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
+    "library/src/interval/stored_zero_and_limit_wbtest.mbt",
     "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
    ],
    "validity": "[1,2]/[3,+inf): the quotient bound for the infinite end goes to div_ctx instead of 0.",
@@ -1569,6 +1570,7 @@
    "obligation": "Q2: a zero lower end gives the lower bound 0.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
+    "library/src/interval/stored_zero_and_limit_wbtest.mbt",
     "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
    ],
    "validity": "sqrt([0, 4]): the zero arm is left; the root of 0 must still give a canonical +0.",
@@ -1804,6 +1806,7 @@
    "obligation": "T2: the work limit is exceeded when the working precision is above 8,000,000 bits.",
    "obligation_kind": "resource and termination",
    "expected_tests": [
+    "library/src/interval/stored_zero_and_limit_wbtest.mbt",
     "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
    ],
    "validity": "An argument whose working precision is exactly 8,000,000 reports a resource failure.",
@@ -1819,6 +1822,7 @@
    "obligation": "T2: the work limit is 8,000,000 bits of working precision.",
    "obligation_kind": "resource and termination",
    "expected_tests": [
+    "library/src/interval/stored_zero_and_limit_wbtest.mbt",
     "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
    ],
    "validity": "An argument with a working precision between 4 and 8 million bits reports a resource failure.",
@@ -2157,6 +2161,7 @@
    "obligation": "A zero endpoint of an elementary result is +0 (set-based endpoints identify the signed zeros).",
    "obligation_kind": "representation invariant",
    "expected_tests": [
+    "library/src/interval/stored_zero_and_limit_wbtest.mbt",
     "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
    ],
    "validity": "A sine result with a lower end -0 keeps the sign.",
@@ -2172,6 +2177,7 @@
    "obligation": "A zero endpoint of an elementary result is +0.",
    "obligation_kind": "representation invariant",
    "expected_tests": [
+    "library/src/interval/stored_zero_and_limit_wbtest.mbt",
     "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
    ],
    "validity": "A sine result with an upper end -0 keeps the sign.",
@@ -2311,6 +2317,7 @@
    "obligation": "store_interval rejects bounds that are NaN, inverted or with the wrong infinity.",
    "obligation_kind": "error reporting",
    "expected_tests": [
+    "library/src/interval/stored_zero_and_limit_wbtest.mbt",
     "library/src/interval/ieee1788_arithmetic_wbtest.mbt"
    ],
    "validity": "An inverted pair of bounds is stored.",
