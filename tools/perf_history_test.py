@@ -17,12 +17,13 @@ from perf_history_model_test import case, run
 
 def external_doc(commit: str, ns: float, cpu: str = "Apple M4") -> dict[str, object]:
     return {"meta": {"git_revision": commit, "timestamp_utc": "2026-11-21T06:00:00Z", "cpu": cpu, "logical_cpus": 10,
+                     "arch": "arm64" if cpu.startswith("Apple") else "x86_64", "memory_bytes": "17179869184",
                      "os": "Darwin 27", "moon": "moon 1", "moonc": "c1", "cc": "clang", "power": ["AC Power"],
                      "load_average_start": [1.0], "preset": "standard", "order_seed": 1,
                      "libraries": {"mpfr_version": "4.2.2"}},
             "cases": [{"kind": "binary", "op": "add", "size": 53, "status": "met", "reference_tool": "mpfr",
                        "floating": {"net": {"net_ns": ns, "ci_low_ns": ns * 0.9, "ci_high_ns": ns * 1.1}},
-                       "reference": {"net": {"net_ns": 5.0}}, "ratio_net": {"ratio": ns / 5.0, "ci_low": 1.0, "ci_high": 3.0}}]}
+                       "reference": {"net": {"net_ns": 5.0}}, "ratio_net": {"ratio": ns / 5.0, "ci_low": ns / 5.5, "ci_high": ns / 4.5}}]}
 
 
 class PlanTest(unittest.TestCase):
@@ -45,7 +46,7 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(len(steps), 2 * 2 * 2 + 1)
 
 
-class RecordCompareTest(unittest.TestCase):
+class CliCase(unittest.TestCase):
     def window(self, root: Path, name: str, commit: str, ns: float, cpu: str = "Apple M4") -> Path:
         (root / name / "native").mkdir(parents=True)
         (root / name / "native" / "results.json").write_text(json.dumps(external_doc(commit, ns, cpu)))
@@ -57,6 +58,7 @@ class RecordCompareTest(unittest.TestCase):
             ph.main(["--runs-dir", str(runs), *argv])
         return buffer.getvalue()
 
+class RecordCompareTest(CliCase):
     # oracle: A
     # source: the producer document is hand-built, so the expected ratio is 20 / 10 = 2 by arithmetic
     # shares: cmd_record, comparison_of and the model functions (the code under test)
@@ -111,6 +113,101 @@ class RecordCompareTest(unittest.TestCase):
             self.invoke(runs, "record", "--run", str(self.window(root, "w1", "aaaa1111bbbb", 10.0)))
             out = self.invoke(runs, "trend", "--case", "binary/add/53")
             self.assertIn("| 2026-11-21 |", out)
+
+
+class GuardsTest(CliCase):
+    # oracle: A
+    # source: hand-built run files and arguments; the expected exit statuses and messages follow from the rules in the
+    #   perf_history docstring (append-only history, named bad files, no empty comparison, usage errors, dry run)
+    # shares: the CLI functions (the code under test)
+    def two_runs(self, root: Path) -> Path:
+        runs = root / "runs"
+        self.invoke(runs, "record", "--run", str(self.window(root, "w1", "aaaa1111bbbb", 10.0)), "--tag", "old")
+        self.invoke(runs, "record", "--run", str(self.window(root, "w2", "cccc2222dddd", 20.0)))
+        return runs
+
+    def failing(self, runs: Path, *argv: str) -> tuple[int, str]:
+        err = io.StringIO()
+        with redirect_stdout(io.StringIO()), redirect_stderr(err):
+            try:
+                status = ph.main(["--runs-dir", str(runs), *argv])
+            except SystemExit as exit_:
+                return (exit_.code if isinstance(exit_.code, int) else 1), f"{exit_}{err.getvalue()}"
+        return status, err.getvalue()
+
+    def test_compare_exits_zero_and_one_bad_file_is_named_not_fatal(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            runs = self.two_runs(Path(tmp))
+            (runs / "bad.json").write_text(json.dumps({"schema": m.SCHEMA, "id": "bad"}))
+            self.assertEqual(self.failing(runs, "compare", "--base", "old", "--head", "cccc")[0], 0)
+            self.assertEqual(self.failing(runs, "trend", "--case", "binary/add/53")[0], 0)
+            _, text = self.failing(runs, "compare", "--base", "old", "--head", "cccc")
+            self.assertIn("skipping bad.json", text)
+            code, message = self.failing(runs, "compare", "--base", str(runs / "bad.json"), "--head", "cccc")
+            self.assertEqual(code, 1)
+            self.assertIn("bad.json", message)
+
+    def test_missing_state_and_empty_comparison_are_errors(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            runs = self.two_runs(Path(tmp))
+            code, message = self.failing(runs, "compare", "--base", "old", "--head", "cccc", "--state", "native-c")
+            self.assertEqual(code, 1)
+            self.assertIn("has no state 'native-c'; it has: native", message)
+            other = json.loads((runs / "2026-11-21-cccc2222.json").read_text())
+            other["id"], other["commit"] = "other", "eeee5555ffff"
+            for c in other["states"]["native"]:
+                c["op"] = "sqrt"
+            (runs / "other.json").write_text(json.dumps(other))
+            code, message = self.failing(runs, "compare", "--base", "old", "--head", "other")
+            self.assertEqual(code, 1)
+            self.assertIn("nothing to compare", message)
+
+    def test_record_is_append_only(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            runs = self.two_runs(root)
+            code, message = self.failing(runs, "record", "--run", str(root / "w1"), "--tag", "old")
+            self.assertEqual(code, 1)
+            self.assertIn("append-only", message)
+            self.assertEqual(self.failing(runs, "record", "--run", str(root / "w1"), "--tag", "old", "--force")[0], 0)
+
+    def test_usage_errors_are_not_tracebacks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            runs = self.two_runs(Path(tmp))
+            for argv in (("heatmap", "--reference", "--out", "x.png"), ("trend", "--case", "bad"), ("trend", "--case", "binary/add/x"),
+                         ("compare", "--base", "old")):
+                code, message = self.failing(runs, *argv)
+                self.assertEqual(code, 2, argv)
+                self.assertIn("usage", message.lower())
+            self.assertEqual(self.failing(runs, "trend", "--case", "binary/ln/53")[0], 1)  # nothing recorded for the case
+
+    def test_head_older_than_base_is_noted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            runs = self.two_runs(Path(tmp))
+            doc = json.loads((runs / "2026-11-21-cccc2222.json").read_text())
+            doc["id"], doc["commit"], doc["date"] = "older", "9999aaaabbbb", "2026-11-01"
+            (runs / "older.json").write_text(json.dumps(doc))
+            out = self.invoke(runs, "compare", "--base", "old", "--head", "older")
+            self.assertIn("head (2026-11-01) is older than base (2026-11-21)", out)
+
+    def test_dry_run_changes_nothing_and_a_wrong_tree_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            probe = root / "probe.sh"
+            probe.write_text(FAKE_PROBE)
+            args = ["measure", "--base", "HEAD", "--head", "HEAD", "--probe", str(probe), "--out", str(root / "out"), "--base-tree", str(root / "b"),
+                    "--head-tree", str(root / "h"), "--external-state", "native-c", "--rounds", "1", "--suite", "binary"]
+            with mock.patch.object(ph, "worktree") as made:
+                code, _ = self.failing(root / "runs", *args, "--dry-run")
+            self.assertEqual(code, 0)
+            made.assert_not_called()
+            self.assertFalse((root / "out").exists() or (root / "b").exists())
+            (root / "b").mkdir()
+            (root / "h").mkdir()
+            with mock.patch.object(ph, "bench_slot_held", return_value=True), mock.patch.object(ph, "tree_head", return_value="0" * 40):
+                code, message = self.failing(root / "runs", *args)
+            self.assertEqual(code, 1)
+            self.assertIn("refusing to measure another version", message)
 
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -207,7 +304,11 @@ class MeasureTest(unittest.TestCase):
         err = io.StringIO()
         argv = ["--runs-dir", str(root / "runs"), "measure", "--base", "HEAD", "--head", "HEAD", "--rounds", "2", "--suite", "binary",
                 "--probe", str(probe), "--out", str(root / "out"), "--base-tree", str(base), "--head-tree", str(head), "--owner", "t"]
-        with mock.patch.object(ph, "bench_slot_held", return_value=held), redirect_stdout(io.StringIO()), redirect_stderr(err):
+        machine = {"cpu": "T", "cores": "1", "os": "Darwin 1", "os_family": "Darwin", "arch": "arm64", "memory_bytes": "1"}
+        chain = {"moon": "moon 1", "moonc": "c1", "cc": "clang"}
+        with mock.patch.object(ph, "bench_slot_held", return_value=held), mock.patch.object(ph, "local_machine", return_value=machine), \
+                mock.patch.object(ph, "local_toolchain", return_value=chain), mock.patch.object(ph, "tree_head", return_value=ph.run_text(["git", "rev-parse", "HEAD"], ph.REPO_ROOT)), \
+                redirect_stdout(io.StringIO()), redirect_stderr(err):
             try:
                 code = ph.main(argv)
             except SystemExit as exit_:

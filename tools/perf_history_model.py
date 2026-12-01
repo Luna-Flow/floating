@@ -12,6 +12,7 @@ Nothing here reads a file, runs a process or draws: `perf_history.py` does the e
 
 from __future__ import annotations
 
+import datetime
 import json
 import math
 import random
@@ -181,8 +182,8 @@ def log_se(median: float, low: float, high: float) -> float:
 def combine_ratio(base: tuple[float, float, float], head: tuple[float, float, float]) -> tuple[float, float, float]:
     """Ratio head / base of two medians with the interval from adding their log standard errors
     in quadrature (the two measurements are independent). Returns (ratio, low, high)."""
+    se = math.hypot(log_se(*base), log_se(*head))  # refuses invalid intervals (and so a zero median) first
     ratio = head[0] / base[0]
-    se = math.hypot(log_se(*base), log_se(*head))
     return ratio, ratio * math.exp(-Z95 * se), ratio * math.exp(Z95 * se)
 
 
@@ -272,7 +273,9 @@ def comparability_problems(base: Run, head: Run) -> tuple[str, ...]:
                               ("toolchain", TOOLCHAIN_FIELDS, base.toolchain, head.toolchain),
                               ("conditions", CONDITION_FIELDS, base.conditions, head.conditions)):
         for name in names:
-            if a.get(name) != b.get(name):
+            if not a.get(name) or not b.get(name):
+                problems.append(f"{kind} {name} not recorded: {a.get(name)!r} against {b.get(name)!r}")
+            elif a.get(name) != b.get(name):
                 problems.append(f"{kind} {name}: {a.get(name)!r} against {b.get(name)!r}")
     for side, r in (("base", base), ("head", head)):
         load = load_of(r)
@@ -320,7 +323,7 @@ def compare_cases(base: Iterable[Case], head: Iterable[Case], variants: tuple[st
                                              (ch.median_ns, ch.ci_low_ns, ch.ci_high_ns))
         except ValueError as error:
             warnings.append(f"{key_text(key)}: {error}; the ratio has no interval")
-            ratio, low, high = ch.median_ns / cb.median_ns if cb.median_ns else math.nan, math.nan, math.nan
+            ratio, low, high = (ch.median_ns / cb.median_ns if cb.median_ns > 0 else math.nan), math.nan, math.nan
         rows.append(Row(key, cb.median_ns, ch.median_ns, ratio, low, high))
     return Comparison(tuple(rows), tuple(sorted(set(b) - set(h))), tuple(sorted(set(h) - set(b))), tuple(warnings),
                       excluded_base, excluded_head)
@@ -362,15 +365,72 @@ def case_to_json(c: Case) -> dict[str, Any]:
     return out
 
 
-def case_from_json(d: dict[str, Any]) -> Case:
-    refs = tuple(
-        Ref(str(r["library"]), float(r["ratio"]), float(r["ratio_low"]), float(r["ratio_high"]),
-            None if r.get("median_ns") is None else float(r["median_ns"]), str(r.get("status", "")),
-            str(r.get("context", "")))
-        for r in d.get("references", [])
-    )
-    return Case(str(d["package"]), str(d["op"]), int(d["precision"]), str(d["arg_class"]), str(d["variant"]),
-                float(d["median_ns"]), float(d["ci_low_ns"]), float(d["ci_high_ns"]), str(d["method"]), refs)
+class RunFormatError(ValueError):
+    """A run file that does not follow the schema; the message names the offending field."""
+
+
+def _fail(where: str, what: str) -> RunFormatError:
+    return RunFormatError(f"{where}: {what}")
+
+
+def _text(d: dict[str, Any], key: str, where: str, empty_ok: bool = False) -> str:
+    value = d.get(key)
+    if not isinstance(value, str) or (not value and not empty_ok):
+        raise _fail(where, f"{key} must be {'a string' if empty_ok else 'a non-empty string'}, got {value!r}")
+    return value
+
+
+def _number(d: dict[str, Any], key: str, where: str) -> float:
+    value = d.get(key)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+        raise _fail(where, f"{key} must be a finite positive number, got {value!r}")
+    return float(value)
+
+
+def _interval(d: dict[str, Any], where: str, centre: str, low: str, high: str) -> tuple[float, float, float]:
+    c, lo, hi = _number(d, centre, where), _number(d, low, where), _number(d, high, where)
+    if not (lo <= c <= hi):
+        raise _fail(where, f"need {low} <= {centre} <= {high}, got {lo}, {c}, {hi}")
+    return c, lo, hi
+
+
+def _object(d: dict[str, Any], key: str, where: str) -> dict[str, Any]:
+    value = d.get(key)
+    if not isinstance(value, dict):
+        raise _fail(where, f"{key} must be an object, got {type(value).__name__}")
+    return value
+
+
+def _strings(d: dict[str, Any], key: str, where: str, required: tuple[str, ...]) -> dict[str, str]:
+    obj = _object(d, key, where)
+    for k, v in obj.items():
+        if not isinstance(v, str):
+            raise _fail(f"{where}.{key}", f"{k} must be a string, got {v!r}")
+    for k in required:
+        if not obj.get(k):
+            raise _fail(f"{where}.{key}", f"{k} is required and must not be empty")
+    return dict(obj)
+
+
+def case_from_json(d: dict[str, Any], where: str = "case") -> Case:
+    package, op = _text(d, "package", where), _text(d, "op", where)
+    precision = d.get("precision")
+    if isinstance(precision, bool) or not isinstance(precision, int) or precision <= 0:
+        raise _fail(where, f"precision must be a positive integer, got {precision!r}")
+    median, low, high = _interval(d, where, "median_ns", "ci_low_ns", "ci_high_ns")
+    refs: list[Ref] = []
+    for i, r in enumerate(d.get("references", [])):
+        w = f"{where}.references[{i}]"
+        if not isinstance(r, dict):
+            raise _fail(w, "must be an object")
+        ratio, rlow, rhigh = _interval(r, w, "ratio", "ratio_low", "ratio_high")
+        ref_ns = r.get("median_ns")
+        if ref_ns is not None and (isinstance(ref_ns, bool) or not isinstance(ref_ns, (int, float)) or not math.isfinite(ref_ns) or ref_ns <= 0):
+            raise _fail(w, f"median_ns must be null or a finite positive number, got {ref_ns!r}")
+        refs.append(Ref(_text(r, "library", w), ratio, rlow, rhigh, None if ref_ns is None else float(ref_ns),
+                        _text(r, "status", w, True), _text(r, "context", w, True)))
+    return Case(package, op, precision, _text(d, "arg_class", where), _text(d, "variant", where, True), median, low, high,
+                _text(d, "method", where), tuple(refs))
 
 
 def run_to_json(run: Run) -> dict[str, Any]:
@@ -383,12 +443,40 @@ def run_to_json(run: Run) -> dict[str, Any]:
 
 
 def run_from_json(d: dict[str, Any]) -> Run:
-    if d.get("schema") != SCHEMA:
-        raise ValueError(f"unsupported run schema {d.get('schema')!r}")
-    return Run(str(d["id"]), str(d["origin"]), str(d["date"]), str(d["commit"]), str(d.get("tag", "")),
-               dict(d["toolchain"]), dict(d["machine"]), dict(d["conditions"]),
-               {s: tuple(case_from_json(c) for c in cs) for s, cs in d["states"].items()},
-               dict(d.get("reference_contexts", {})), str(d.get("note", "")))
+    """The run of a parsed file; anything that does not follow the schema is a RunFormatError."""
+    if not isinstance(d, dict) or d.get("schema") != SCHEMA:
+        raise RunFormatError(f"unsupported run schema {d.get('schema') if isinstance(d, dict) else d!r}")
+    where = "run"
+    run_id, origin, date = _text(d, "id", where), _text(d, "origin", where), _text(d, "date", where)
+    if origin not in ("measured", "historical import"):
+        raise _fail(where, f"origin must be 'measured' or 'historical import', got {origin!r}")
+    try:
+        parsed = datetime.date.fromisoformat(date)
+    except ValueError as error:
+        raise _fail(where, f"date must be an ISO date YYYY-MM-DD, got {date!r}") from error
+    if parsed.isoformat() != date:
+        raise _fail(where, f"date must be an ISO date YYYY-MM-DD, got {date!r}")
+    commit = _text(d, "commit", where)
+    toolchain = _strings(d, "toolchain", where, TOOLCHAIN_FIELDS)
+    machine = _strings(d, "machine", where, MACHINE_FIELDS[:4])
+    conditions = _strings(d, "conditions", where, ())
+    contexts = _strings(d, "reference_contexts", where, ()) if "reference_contexts" in d else {}
+    raw_states = _object(d, "states", where)
+    if not raw_states:
+        raise _fail(where, "states must not be empty")
+    states: dict[str, tuple[Case, ...]] = {}
+    for state, raw in raw_states.items():
+        if not isinstance(raw, list) or not raw:
+            raise _fail(f"states.{state}", "must be a non-empty list of cases")
+        cases = tuple(case_from_json(c, f"states.{state}[{i}]") for i, c in enumerate(raw))
+        seen: dict[Key, int] = {}
+        for i, c in enumerate(cases):
+            if c.key in seen:
+                raise _fail(f"states.{state}[{i}]", f"duplicate case key {key_text(c.key)} (first at index {seen[c.key]})")
+            seen[c.key] = i
+        states[state] = cases
+    return Run(run_id, origin, date, commit, _text(d, "tag", where, True) if "tag" in d else "", toolchain, machine, conditions,
+               states, contexts, _text(d, "note", where, True) if "note" in d else "")
 
 
 def dumps(run: Run) -> str:

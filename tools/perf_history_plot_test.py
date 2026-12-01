@@ -48,6 +48,31 @@ class LayoutTest(unittest.TestCase):
             self.assertIn("(version not recorded)", panels["interval"].title)
             self.assertEqual(panels["decimal"].title, "decimal: no reference in this set")
 
+    # oracle: A
+    # source: hand-built cases with two reference results each (libmpdec 2.0 and decnumber 5.0); the set decides which one
+    #   a panel shows; the target outline follows the upper end of the interval (2.9 with high 3.1 is outlined, 3.2 with
+    #   high 3.0 is impossible, so 2.0 with high 3.0 is not)
+    # shares: reference_panels (the code under test)
+    def test_the_set_chooses_the_reference_library(self) -> None:
+        refs = (m.Ref("libmpdec", 2.0, 1.9, 2.1), m.Ref("decnumber", 5.0, 4.9, 5.1))
+        cases = (case("add", 16, package="decimal_gda", refs=refs),)
+        def panel(library: str) -> p.Panel:
+            spec = p.reference_set_from_json({"sets": {"s": {"mark_target": True, "packages": {
+                "decimal_gda": {"library": library, "label": library + " {libmpdec}"}}}}}, "s")
+            return next(x for x in p.reference_panels(cases, spec, run(), "") if x.package == "decimal_gda")
+        self.assertEqual(panel("libmpdec").cells[("add", 16)].text, "2.00")
+        self.assertEqual(panel("decnumber").cells[("add", 16)].text, "5.00")
+        self.assertIn("decnumber", panel("decnumber").title)
+        self.assertFalse(panel("libmpdec").cells[("add", 16)].outline)
+        self.assertTrue(panel("decnumber").cells[("add", 16)].outline)
+
+    def test_target_outline_follows_the_upper_end(self) -> None:
+        spec = ref_set(True)
+        edge = (case("add", 53, refs=(m.Ref("mpfr", 2.9, 2.5, 3.1),)), case("mul", 53, refs=(m.Ref("mpfr", 2.0, 1.9, 3.0),)))
+        cells = next(x for x in p.reference_panels(edge, spec, run(), "") if x.package == "binary").cells
+        self.assertTrue(cells[("add", 53)].outline)
+        self.assertFalse(cells[("mul", 53)].outline)  # the upper end at the target is met
+
     def test_unknown_reference_set(self) -> None:
         with self.assertRaises(ValueError):
             p.reference_set_from_json({"sets": {}}, "external")
