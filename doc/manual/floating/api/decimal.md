@@ -549,8 +549,9 @@ pub fn DecimalContext::try_new(precision? : Int32, e_max? : Int32, rounding? : D
 requires a language that supports an extendable format specified by precision
 alone to define $e_{\max}$ as at least $1000p$ when decimal precision is at
 least 51 digits. The library sets its default `e_max` to
-$\max(999{,}999,1000p)$; 999,999 is the widest range in which every package
-operation runs.
+$\max(999{,}999,1000p)$. Every operation of the package runs in the whole range,
+the certified elementary functions included (since #967 they no longer refuse
+an `e_max` above 999,999).
 
 `new()` therefore creates format $(34,999{,}999)$, not decimal128; use
 `decimal128()` for that format. A precision above 999,999 has no default range
@@ -1627,9 +1628,14 @@ rounds them once from the exact power or from refined directed bounds.
 > enclosure rounds it like any other.
 
 These operations return NaN with `not_computed`; the `try_` forms return `Err`
-of the certification-failure kind when $p > 999\,999$, $e_{\max} > 999\,999$,
-$e_{\min} < -999\,999$, or a finite operand has more than 999,999 digits or an
-adjusted exponent beyond about $\pm 10^6$.
+of the certification-failure kind when $p$ is above the elementary precision
+limit (999,999 by default), or a finite operand has more than 999,999 digits or
+an adjusted exponent beyond about $\pm 10^6$. The exponent range of the context
+is not a limit: `exp` and `ln` in `DecimalContext::new(precision=1000)`
+(`e_max` 1,000,000) and in a context with `e_max` 999,999,999 are computed, and
+the overflow, underflow and subnormal results of `exp`, `exp2`, `exp10`,
+`expm1`, `sinh`, `cosh`, `pow` and the other exponentials follow the range of
+the context.
 
 In such a context, cases listed in IEEE 754-2019 9.2.1 or Table 9.1 return
 values; other cases return `not_computed`. The listed cases are a NaN
@@ -2127,9 +2133,12 @@ test "decimal certified elementary functions" {
   inspect(d("0.5").sinpi_ctx(ctx).0, content="1")
   let down = ctx.with_rounding(@decimal.DecimalRoundingMode::RoundTowardZero)
   inspect(d("2").ln_ctx(down).0, content="0.6931471805599453")
-  // a context beyond the elementary kernels is not computed: `Err` in the `try_`
-  // form, a NaN with `not_computed` (and not `invalid_operation`) in the plain form
-  let beyond = @decimal.DecimalContext::new(e_max=999_999_999)
+  // a context beyond the elementary kernels (a precision above the limit) is not
+  // computed: `Err` in the `try_` form, a NaN with `not_computed` (and not
+  // `invalid_operation`) in the plain form
+  let beyond = @decimal.DecimalContext::new().with_elementary_precision_limit(
+    Some(33),
+  )
   match d("2").try_ln_ctx(beyond) {
     Ok(_) => fail("a context beyond the kernels must be an Err")
     Err(error) => inspect(error.is_certification_failure(), content="true")
@@ -2395,10 +2404,11 @@ Each `*_contextual` operation converts the context with
 operation and returns `Err(division_by_zero)` when `division_by_zero` was
 raised, `Err(domain_error)` when another `has_error` flag was raised, and
 otherwise `Ok` with diagnostics `inexact`, `overflow` and
-`underflow` copied from the flags. Because the
-converted context has the default exponent range, which the certified functions
-accept for precisions up to 999, `exp_contextual` works at the default range; an
-explicit `e_max` above 999,999 fails with `certification_failure` (`not_computed`). A result with `invalid_operation` is a `domain_error`; one with `not_computed` is a `certification_failure`; the `try_` forms return `Err` only for the second kind.
+`underflow` copied from the flags. The
+converted context has the default exponent range, which the certified
+functions accept for every precision up to their limit, so `exp_contextual`
+works at the default range, and at an explicit `e_max` up to 999,999,999. A
+precision above the limit fails with `certification_failure` (`not_computed`). A result with `invalid_operation` is a `domain_error`; one with `not_computed` is a `certification_failure`; the `try_` forms return `Err` only for the second kind.
 
 `zero_contextual` and `one_contextual` have the context precision.
 `epsilon_contextual` is $10^{1-p}$ (`next_up_ctx(1) - 1`).

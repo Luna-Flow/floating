@@ -18,7 +18,7 @@ lists every method.
 | see what only the last step did | [`raised()`](#audit-a-price-calculation) |
 | continue after a division by zero | [flagged values](#keep-going-after-a-division-by-zero) |
 | start a new audit period | [`clear_flags`](#start-a-new-audit-period) |
-| call `ln`, `exp` or `pow` in a pipeline | [a bounded context](#elementary-functions-need-a-bounded-context) |
+| call `ln`, `exp` or `pow` in a pipeline | [a precision within the limit](#elementary-functions-need-a-precision-within-the-limit) |
 | use an `ArithmeticContext` | [`from_arithmetic_context`](#start-from-a-luna-flowarithmetic-context) |
 | hand the result to the contextual traits | [`result()`](#hand-the-result-to-the-contextual-traits) |
 
@@ -159,13 +159,12 @@ the second phase reports no flags although the first one was inexact.
 
 ## Going further
 
-### Elementary functions need a bounded context
+### Elementary functions need a precision within the limit
 
 Mathematical functions (`exp`, `ln`, `pow`, the trigonometric family, …)
-follow the General Decimal Arithmetic restriction to precision and exponent
-limits within $\pm 999\,999$. Use one of the interchange contexts or explicit
-bounds; with a range above 999,999 they record an error (a certification
-failure) in the pipeline:
+compute in every exponent range, but refuse a precision above the context's
+`elementary_precision_limit` (999,999 digits by default); above it they record
+an error (a certification failure) in the pipeline:
 
 ```moonbit
 ///|
@@ -177,7 +176,9 @@ test "a bounded context for ln" {
   inspect(good.value().to_string(), content="2.302585092994045684017991454684364")
   let bad = @decimal_checked.DecimalChecked::from_int(
     10,
-    @decimal.DecimalContext::new(precision=34, e_max=999_999_999),
+    @decimal.DecimalContext::new(precision=34).with_elementary_precision_limit(
+      Some(33),
+    ),
   ).ln()
   // not computed (a context beyond the kernels): the error, not an invalid_operation flag
   inspect(bad.error().unwrap().is_certification_failure(), content="true")
@@ -247,8 +248,8 @@ combining the per-step diagnostics.
 - **Exceptional results are not errors.** NaN, infinities and rounded values
   are successes with flags. `is_err()` is true only for certification
   failures of elementary functions.
-- **Wide contexts disable the mathematical functions.** See above; this
-  applies to an `e_max` above 999,999.
+- **Very wide contexts disable the mathematical functions.** See above; this
+  applies to a precision above the limit, not to the exponent range.
 - **Binary sources.** `from_double(0.1, …)` converts the binary value of
   `0.1` rounded to 17 digits, not one tenth and not the exact binary value
   (in decimal128 it is `0.10000000000000001`); parse the string `"0.1"`
