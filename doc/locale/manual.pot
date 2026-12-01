@@ -920,11 +920,10 @@ msgstr ""
 #: manual/conformance/interval.md:130
 #: manual/floating-tools/design/bench/external.md:245
 #: manual/floating-tools/design/frontend/mpfr_expr.md:51
-#: manual/floating/api/decimal.md:2079
 #: manual/floating/api/decimal.md:2080
-#: manual/floating/api/decimal.md:2083
-#: manual/floating/api/decimal.md:2088
-#: manual/floating/api/decimal.md:2090
+#: manual/floating/api/decimal.md:2081
+#: manual/floating/api/decimal.md:2084
+#: manual/floating/api/decimal.md:2089
 #: manual/floating/api/decimal.md:2091
 #: manual/floating/api/decimal.md:2092
 #: manual/floating/api/decimal.md:2093
@@ -933,6 +932,7 @@ msgstr ""
 #: manual/floating/api/decimal.md:2096
 #: manual/floating/api/decimal.md:2097
 #: manual/floating/api/decimal.md:2098
+#: manual/floating/api/decimal.md:2099
 #: manual/floating/api/decimal_gda.md:527
 #: manual/floating/api/decimal_gda.md:598
 #: manual/floating/api/decimal_gda.md:599
@@ -1098,10 +1098,10 @@ msgstr ""
 #: manual/conformance/decimal_gda.md:10
 #: manual/floating/api/binary.md:45
 #: manual/floating/api/decimal.md:236
-#: manual/floating/api/decimal.md:907
-#: manual/floating/api/decimal.md:1132
-#: manual/floating/api/decimal.md:1187
-#: manual/floating/api/decimal.md:1912
+#: manual/floating/api/decimal.md:908
+#: manual/floating/api/decimal.md:1133
+#: manual/floating/api/decimal.md:1188
+#: manual/floating/api/decimal.md:1913
 #: manual/floating/api/decimal_checked.md:276
 #: manual/floating/api/decimal_gda.md:104
 #: manual/floating/api/decimal_gda.md:165
@@ -1703,7 +1703,7 @@ msgstr ""
 #: manual/floating/design/binary.md:2213
 #: manual/floating/design/binary_checked.md:333
 #: manual/floating/design/decimal.md:1493
-#: manual/floating/design/decimal_checked.md:300
+#: manual/floating/design/decimal_checked.md:297
 #: manual/floating/design/decimal_gda.md:1169
 #: manual/floating/design/decimal_gda_checked.md:262
 #: manual/floating/design/def.md:318
@@ -1784,7 +1784,7 @@ msgstr ""
 #: manual/floating-tools/verification.md:80
 #: manual/floating-tools/verification.md:200
 #: manual/floating-tools/verification.md:243
-#: manual/floating/api/decimal.md:2009
+#: manual/floating/api/decimal.md:2010
 #: manual/floating/api/decimal_gda.md:411
 #: manual/floating/api/decimal_gda.md:1018
 #: manual/floating/api/decimal_gda.md:1577
@@ -2204,8 +2204,8 @@ msgstr ""
 
 #: manual/conformance/decimal_gda.md:221
 #: manual/floating-tools/api/frontend/testfloat_expr.md:60
-#: manual/floating/api/decimal.md:1030
-#: manual/floating/api/decimal.md:1132
+#: manual/floating/api/decimal.md:1031
+#: manual/floating/api/decimal.md:1133
 #: manual/floating/api/decimal_gda.md:479
 #: manual/floating/api/decimal_gda.md:1036
 #: manual/floating/api/decimal_gda.md:1415
@@ -4144,7 +4144,7 @@ msgstr ""
 #: manual/floating-tools/api/semantic.md:382
 #: manual/floating/api/binary.md:2710
 #: manual/floating/api/binary_checked.md:844
-#: manual/floating/api/decimal.md:2525
+#: manual/floating/api/decimal.md:2526
 #: manual/floating/api/decimal_checked.md:417
 #: manual/floating/api/decimal_gda.md:1983
 #: manual/floating/api/decimal_gda_checked.md:318
@@ -4190,7 +4190,7 @@ msgstr ""
 #: manual/floating-tools/design/bench/decimal.md:33
 #: manual/floating-tools/design/bench/decimal_gda.md:30
 #: manual/floating-tools/design/bench/interval.md:33
-#: manual/floating/api/decimal.md:907
+#: manual/floating/api/decimal.md:908
 #: manual/floating/api/decimal_gda.md:1244
 #: manual/floating/api/decimal_gda.md:1306
 #: manual/floating/api/decimal_gda.md:1914
@@ -5302,7 +5302,7 @@ msgstr ""
 #: manual/floating-tools/api/semantic.md:345
 #: manual/floating/api/binary.md:2499
 #: manual/floating/api/binary_checked.md:824
-#: manual/floating/api/decimal.md:2328
+#: manual/floating/api/decimal.md:2329
 #: manual/floating/api/decimal_gda.md:1768
 #: manual/floating/api/def.md:434
 #: manual/floating/api/interval.md:2040
@@ -5338,7 +5338,7 @@ msgstr ""
 #: manual/floating-tools/api/internal/conformance.md:366
 #: manual/floating-tools/api/internal/runner_cli.md:211
 #: manual/floating-tools/api/numeric_expr.md:344
-#: manual/floating/api/decimal.md:2527
+#: manual/floating/api/decimal.md:2528
 #: manual/floating/api/decimal_gda.md:1985
 #: manual/floating/api/internal.md:542
 #: manual/floating/api/internal/binary_kernel.md:84
@@ -5676,7 +5676,7 @@ msgstr ""
 #: manual/floating-tools/api/frontend/mpfr_expr.md:158
 #: manual/floating/api/binary.md:1681
 #: manual/floating/api/binary_checked.md:494
-#: manual/floating/api/decimal.md:1591
+#: manual/floating/api/decimal.md:1592
 #: manual/floating/api/interval.md:1265
 #: manual/floating/api/interval_checked.md:431
 #: manual/floating/design/decimal_gda.md:510
@@ -6901,7 +6901,7 @@ msgstr ""
 #: manual/floating/design/binary.md:2140
 #: manual/floating/design/binary_checked.md:201
 #: manual/floating/design/decimal.md:1425
-#: manual/floating/design/decimal_checked.md:210
+#: manual/floating/design/decimal_checked.md:207
 #: manual/floating/design/decimal_gda.md:1116
 #: manual/floating/design/decimal_gda_checked.md:205
 #: manual/floating/design/def.md:182
@@ -6956,7 +6956,7 @@ msgstr ""
 #: manual/floating/design/binary.md:2188
 #: manual/floating/design/binary_checked.md:320
 #: manual/floating/design/decimal.md:1472
-#: manual/floating/design/decimal_checked.md:288
+#: manual/floating/design/decimal_checked.md:285
 #: manual/floating/design/decimal_gda.md:1152
 #: manual/floating/design/decimal_gda_checked.md:253
 #: manual/floating/design/def.md:306
@@ -13285,7 +13285,7 @@ msgstr ""
 
 #: manual/floating/api/binary.md:45
 #: manual/floating/api/binary.md:777
-#: manual/floating/api/decimal.md:597
+#: manual/floating/api/decimal.md:598
 #: manual/floating/api/decimal_gda.md:595
 msgid "Context"
 msgstr ""
@@ -13549,9 +13549,9 @@ msgid "`class_of` returns a value of [`IeeeClass`](def.md#ieeeclass), as shown i
 msgstr ""
 
 #: manual/floating/api/binary.md:429
-#: manual/floating/api/decimal.md:1162
-#: manual/floating/api/decimal.md:1912
-#: manual/floating/api/decimal.md:2009
+#: manual/floating/api/decimal.md:1163
+#: manual/floating/api/decimal.md:1913
+#: manual/floating/api/decimal.md:2010
 #: manual/floating/api/decimal_gda.md:261
 #: manual/floating/api/def.md:46
 #: manual/performance/binary.md:139
@@ -13932,7 +13932,7 @@ msgid "`x.ilogb()` is the same exponent as an integer: the $e$ with $2^e \\le |x
 msgstr ""
 
 #: manual/floating/api/binary.md:1180
-#: manual/floating/api/decimal.md:1355
+#: manual/floating/api/decimal.md:1356
 msgid "Comparison and ordering"
 msgstr ""
 
@@ -13981,24 +13981,24 @@ msgid "Clause 5.11 lists 22 predicates, 10 in Table 5.1 (with the common mathema
 msgstr ""
 
 #: manual/floating/api/binary.md:1279
-#: manual/floating/api/decimal.md:1467
+#: manual/floating/api/decimal.md:1468
 msgid "Table"
 msgstr ""
 
 #: manual/floating/api/binary.md:1279
-#: manual/floating/api/decimal.md:1467
+#: manual/floating/api/decimal.md:1468
 msgid "predicate"
 msgstr ""
 
 #: manual/floating/api/binary.md:1279
-#: manual/floating/api/decimal.md:1467
+#: manual/floating/api/decimal.md:1468
 msgid "true relations"
 msgstr ""
 
 #: manual/floating/api/binary.md:1281
 #: manual/floating/api/binary.md:1291
-#: manual/floating/api/decimal.md:1469
-#: manual/floating/api/decimal.md:1479
+#: manual/floating/api/decimal.md:1470
+#: manual/floating/api/decimal.md:1480
 #: manual/numeric_semantics.md:601
 #: manual/numeric_semantics.md:602
 #: manual/numeric_semantics.md:603
@@ -14009,74 +14009,74 @@ msgstr ""
 
 #: manual/floating/api/binary.md:1282
 #: manual/floating/api/binary.md:1292
-#: manual/floating/api/decimal.md:1470
-#: manual/floating/api/decimal.md:1480
+#: manual/floating/api/decimal.md:1471
+#: manual/floating/api/decimal.md:1481
 msgid "less, greater, unordered"
 msgstr ""
 
 #: manual/floating/api/binary.md:1283
 #: manual/floating/api/binary.md:1293
-#: manual/floating/api/decimal.md:1471
-#: manual/floating/api/decimal.md:1481
+#: manual/floating/api/decimal.md:1472
+#: manual/floating/api/decimal.md:1482
 msgid "greater"
 msgstr ""
 
 #: manual/floating/api/binary.md:1284
 #: manual/floating/api/binary.md:1294
-#: manual/floating/api/decimal.md:1472
-#: manual/floating/api/decimal.md:1482
+#: manual/floating/api/decimal.md:1473
+#: manual/floating/api/decimal.md:1483
 msgid "less, equal, unordered"
 msgstr ""
 
 #: manual/floating/api/binary.md:1285
 #: manual/floating/api/binary.md:1295
-#: manual/floating/api/decimal.md:1473
-#: manual/floating/api/decimal.md:1483
+#: manual/floating/api/decimal.md:1474
+#: manual/floating/api/decimal.md:1484
 msgid "equal, greater"
 msgstr ""
 
 #: manual/floating/api/binary.md:1286
 #: manual/floating/api/binary.md:1296
-#: manual/floating/api/decimal.md:1474
-#: manual/floating/api/decimal.md:1484
+#: manual/floating/api/decimal.md:1475
+#: manual/floating/api/decimal.md:1485
 msgid "less, unordered"
 msgstr ""
 
 #: manual/floating/api/binary.md:1287
 #: manual/floating/api/binary.md:1297
-#: manual/floating/api/decimal.md:1475
-#: manual/floating/api/decimal.md:1485
+#: manual/floating/api/decimal.md:1476
+#: manual/floating/api/decimal.md:1486
 msgid "less"
 msgstr ""
 
 #: manual/floating/api/binary.md:1288
 #: manual/floating/api/binary.md:1298
-#: manual/floating/api/decimal.md:1476
-#: manual/floating/api/decimal.md:1486
+#: manual/floating/api/decimal.md:1477
+#: manual/floating/api/decimal.md:1487
 msgid "equal, greater, unordered"
 msgstr ""
 
 #: manual/floating/api/binary.md:1289
 #: manual/floating/api/binary.md:1299
-#: manual/floating/api/decimal.md:1477
-#: manual/floating/api/decimal.md:1487
+#: manual/floating/api/decimal.md:1478
+#: manual/floating/api/decimal.md:1488
 msgid "less, equal"
 msgstr ""
 
 #: manual/floating/api/binary.md:1290
 #: manual/floating/api/binary.md:1300
-#: manual/floating/api/decimal.md:1478
-#: manual/floating/api/decimal.md:1488
+#: manual/floating/api/decimal.md:1479
+#: manual/floating/api/decimal.md:1489
 msgid "greater, unordered"
 msgstr ""
 
 #: manual/floating/api/binary.md:1301
-#: manual/floating/api/decimal.md:1489
+#: manual/floating/api/decimal.md:1490
 msgid "unordered"
 msgstr ""
 
 #: manual/floating/api/binary.md:1302
-#: manual/floating/api/decimal.md:1490
+#: manual/floating/api/decimal.md:1491
 msgid "less, equal, greater"
 msgstr ""
 
@@ -15647,214 +15647,214 @@ msgid "The rounding-direction attribute (IEEE 754-2019 4.3)."
 msgstr ""
 
 #: manual/floating/api/decimal.md:548
-msgid "`precision` and `e_max` must each be in `1..=999,999,999`. IEEE 754-2019 3.7 requires a language that supports an extendable format specified by precision alone to define $e_{\\max}$ as at least $1000p$ when decimal precision is at least 51 digits. The library sets its default `e_max` to $\\max(999{,}999,1000p)$. Every operation of the package runs in the whole range, the certified elementary functions included; `decimal_gda` keeps decNumber's limit of 999,999 on the exponent range of its elementary functions."
+msgid "`precision` and `e_max` must each be in `1..=999,999,999`. IEEE 754-2019 3.7 requires a language that supports an extendable format specified by precision alone to define $e_{\\max}$ as at least $1000p$ when decimal precision is at least 51 digits. The library sets its default `e_max` to $\\max(999{,}999,1000p)$. Every operation of the package accepts every exponent range of a context, the certified elementary functions included (they still have the precision limit and the operand range described below); `decimal_gda` keeps decNumber's limit of 999,999 on the exponent range of its elementary functions."
 msgstr ""
 
-#: manual/floating/api/decimal.md:556
+#: manual/floating/api/decimal.md:557
 msgid "`new()` therefore creates format $(34,999{,}999)$, not decimal128; use `decimal128()` for that format. A precision above 999,999 has no default range because $1000p$ exceeds the limit; pass `e_max`. `try_new` returns `Err(domain_error)` naming the invalid field. `new` aborts with a message that names it, as `BinaryContext::new` does. Use `try_new` for parameters from outside the program."
 msgstr ""
 
-#: manual/floating/api/decimal.md:563
+#: manual/floating/api/decimal.md:564
 msgid "IEEE 754-2019 3.7 NOTE 3 recommends $e_{\\max}\\ge2$. The library accepts 1, the least value for which $e_{\\min}\\le e_{\\max}$ under 3.3."
 msgstr ""
 
-#: manual/floating/api/decimal.md:566
+#: manual/floating/api/decimal.md:567
 msgid "The context's `rounding` attribute applies to finite results, infinities and every other use of the context; `rounding()` reports exactly the rounding direction applied. The commercial GDA rounding algorithm `round-half-up` corresponds to `RoundTiesToAway`. GDA's `round-half-down`, `round-up` and `round-05up` are not attributes of an IEEE 754-2019 decimal format and exist only in [`decimal_gda`](decimal_gda.md)."
 msgstr ""
 
-#: manual/floating/api/decimal.md:574
+#: manual/floating/api/decimal.md:575
 msgid "A context has no `clamp`, `extended` or `tininess` setting and no unlimited precision option. An IEEE format always has the exponent range associated with its quantum; subset arithmetic from the General Decimal Arithmetic appendix is not an IEEE format. To obtain exact results, choose a precision large enough for the digits. For example, a context with `digits(a) + digits(b)` digits and an `e_max` at least the exponent of the product makes `mul_ctx` exact."
 msgstr ""
 
-#: manual/floating/api/decimal.md:581
+#: manual/floating/api/decimal.md:582
 msgid "[!NOTE] Certified elementary functions accept contexts with $e_{\\max}\\le999{,}999$ and $p\\le999{,}999$. For $p\\le999$, `DecimalContext::new` defaults to the largest range inside that limit. A larger range, from explicit `e_max` or $p\\ge1000$, makes them return NaN with `not_computed`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:589
+#: manual/floating/api/decimal.md:590
 msgid "Construct the contexts for the IEEE 754-2019 interchange formats (IEEE 754-2019 3.6)."
 msgstr ""
 
-#: manual/floating/api/decimal.md:603
+#: manual/floating/api/decimal.md:604
 msgid "All three use `RoundTiesToEven` by default (pass `rounding~` for another attribute)."
 msgstr ""
 
-#: manual/floating/api/decimal.md:608
+#: manual/floating/api/decimal.md:609
 msgid "`from_arithmetic_context` converts the shared Luna-Flow context."
 msgstr ""
 
-#: manual/floating/api/decimal.md:614
+#: manual/floating/api/decimal.md:615
 msgid "The conversion copies precision and rounding. It ignores `clamp`, which every IEEE format has and whose default in `arithmetic` is `false`. A supplied `e_max` is used. A supplied `e_min` must equal $1-e_{\\max}$; otherwise the conversion returns `Err(domain_error)`. If only `e_min` is supplied, `e_max = 1 - e_min`; if neither is supplied, the default range of `new` is used. The conversion also returns `Err(domain_error)` for `AwayFromZero`, which is not an attribute of IEEE 754-2019 4.3, or for precision and `e_max` values outside their accepted ranges. GDA 1.70 sets no fixed limits; these limits are adopted from decNumber `decContext.h`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:626
+#: manual/floating/api/decimal.md:627
 msgid "Read the precision, rounding direction and exponent limits of a context."
 msgstr ""
 
-#: manual/floating/api/decimal.md:635
+#: manual/floating/api/decimal.md:636
 msgid "The context's `e_min` is always $1-e_{\\max}$."
 msgstr ""
 
-#: manual/floating/api/decimal.md:639
+#: manual/floating/api/decimal.md:640
 msgid "Read or set the refinement limit for certified elementary functions."
 msgstr ""
 
-#: manual/floating/api/decimal.md:646
+#: manual/floating/api/decimal.md:647
 msgid "The elementary functions evaluate an enclosure at increasing working precision until both ends round to the same result. The limit counts evaluations: `Some(n)` allows `n` evaluations (a value below 1 counts as 1), `Some(12)` is the default, and `None` removes this count limit. If the function does not decide a result within the limit, `try_*_ctx` returns the `CertificationFailure` error with the refinement count; the plain and `*_ctx` forms return NaN with `not_computed`. With `None`, evaluation stops when the working precision exceeds the larger of 8,000,000 bits and 256 times the initial working precision. The working precision is a binary precision, so in either mode the evaluation also stops after the last step whose next working precision is at most 268,435,456 bits (2^28, `binary_precision_max`, the largest precision of an `Interval`): `Some(n)` then allows fewer than `n` evaluations. A counted limit of about 40 steps or more reaches this stop from any start, and so does the default `Some(12)` from a start of about 2^21 bits (2,097,152); the time and memory such working precisions cost is a separate matter. The cap of `None` is lowered to that bound only for a first working precision above 1,048,576 bits (about 315,600 digits), where 256 times it passes 2^28; every such evaluation aborted at 2^28 bits before, so no result that was delivered is lost. This is a stop after the last representable step, not a refusal: a start above 2^28 bits is still refused at once. `try_*_ctx` then returns the `CertificationFailure` error with the reason `RefinementBudgetExhausted`, the stage `EnclosurePropagation` (a count that is used up first has the stage `TargetRounding`), and the last working precision of the loop, at most 2^28 bits; the plain and `*_ctx` forms return NaN with `not_computed`. No precision is attempted twice. The default changes no result. This field takes part in `==`, so contexts that differ only in this limit are unequal."
 msgstr ""
 
-#: manual/floating/api/decimal.md:690
+#: manual/floating/api/decimal.md:691
 msgid "Read or set the precision limit of the elementary functions and the `pow` family."
 msgstr ""
 
-#: manual/floating/api/decimal.md:698
+#: manual/floating/api/decimal.md:699
 msgid "For an ordinary operand, `Some(n)` causes the `pow` family and elementary functions to return `not_computed` when the context precision exceeds `n` digits. The `try_` forms return `Err`. The default is `Some(999_999)` digits, and `None` removes this implementation limit. Above the default limit, the library does not bound running time or memory and makes no guarantee; this range is not covered by the conformance gates. Results returned by these operations still come from the same certified kernels and are correctly rounded. The measured times for `pow(2, 0.5)` are 0.6 s at 100,000 digits, 14.7 s at 1,000,000 digits, and more than 300 s at 10,000,000 digits (release build, loaded machine)."
 msgstr ""
 
-#: manual/floating/api/decimal.md:708
+#: manual/floating/api/decimal.md:709
 msgid "When the certified kernel cannot represent the working precision (above 80,807,093 digits), functions that use it return the context-limit error, regardless of this limit. The square-root route of `pow` (exponent 0.5, `sqrt_ctx`) and the exact routes are not refused there. The cases listed in IEEE 754-2019 9.2.1 return values regardless of the precision limit. This field participates in `==`; `with_precision`, `with_e_max` and `with_rounding` preserve it."
 msgstr ""
 
-#: manual/floating/api/decimal.md:731
+#: manual/floating/api/decimal.md:732
 msgid "Derive a context by replacing its precision, exponent range or rounding direction."
 msgstr ""
 
-#: manual/floating/api/decimal.md:739
+#: manual/floating/api/decimal.md:740
 msgid "`with_precision` replaces the precision, and `with_e_max` replaces the exponent range; in the latter, `e_min` follows from `e_max`. Either method aborts when its argument is outside the limits accepted by `new`. `with_rounding` replaces the context's rounding direction."
 msgstr ""
 
-#: manual/floating/api/decimal.md:744
+#: manual/floating/api/decimal.md:745
 msgid "Rounding modes"
 msgstr ""
 
-#: manual/floating/api/decimal.md:748
+#: manual/floating/api/decimal.md:749
 msgid "`DecimalRoundingMode` lists the five IEEE 754-2019 4.3 rounding-direction attributes for decimal formats, using the spellings of `BinaryRoundingMode`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:762
+#: manual/floating/api/decimal.md:763
 msgid "Let $x>0$ lie strictly between adjacent representable coefficients $c$ and $c+1$, measured in units in the last place. `RoundTowardZero` returns $c$. `RoundTowardPositive` and `RoundTowardNegative` round toward $+\\infty$ and $-\\infty$, respectively, so their results depend on the sign. The nearest rounding directions, `RoundTiesToEven` and `RoundTiesToAway`, return the nearer coefficient; at an exact tie they choose the even coefficient and the one farther from zero, respectively. The kernels also use three rounding algorithms that a context cannot select: `HalfDown`, `Up` and `ZeroFiveUp`. Division uses `ZeroFiveUp` for its double-rounding guard digit, and certified functions use directed bounds."
 msgstr ""
 
-#: manual/floating/api/decimal.md:774
+#: manual/floating/api/decimal.md:775
 msgid "Map between `DecimalRoundingMode` and the shared `@arithmetic.RoundingMode`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:787
+#: manual/floating/api/decimal.md:788
 msgid "none (`from_arithmetic` returns `None`)"
 msgstr ""
 
-#: manual/floating/api/decimal.md:789
+#: manual/floating/api/decimal.md:790
 msgid "`to_arithmetic` returns `None` for `RoundTiesToAway`, which the shared enum does not contain. `DecimalContext::from_arithmetic_context` and the `_contextual` forms return `Err` for `AwayFromZero`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:793
+#: manual/floating/api/decimal.md:794
 msgid "Every context detects tininess before rounding (IEEE 754-2019 7.5). A non-zero exact result whose magnitude is below $10^{e_{\\min}}$ is tiny, regardless of the delivered value. An inexact tiny result raises `underflow`. Contexts have no option for the binary after-rounding rule."
 msgstr ""
 
-#: manual/floating/api/decimal.md:798
+#: manual/floating/api/decimal.md:799
 msgid "Status flags"
 msgstr ""
 
-#: manual/floating/api/decimal.md:802
+#: manual/floating/api/decimal.md:803
 msgid "`DecimalFlags` records the conditions raised by one operation."
 msgstr ""
 
-#: manual/floating/api/decimal.md:811
+#: manual/floating/api/decimal.md:812
 msgid "Flag"
 msgstr ""
 
-#: manual/floating/api/decimal.md:811
+#: manual/floating/api/decimal.md:812
 msgid "Set when"
 msgstr ""
 
-#: manual/floating/api/decimal.md:813
+#: manual/floating/api/decimal.md:814
 msgid "the result differs from the exact result"
 msgstr ""
 
-#: manual/floating/api/decimal.md:814
+#: manual/floating/api/decimal.md:815
 msgid "the result is tiny and inexact"
 msgstr ""
 
-#: manual/floating/api/decimal.md:815
+#: manual/floating/api/decimal.md:816
 msgid "the rounded result's adjusted exponent exceeds $e_{\\max}$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:816
+#: manual/floating/api/decimal.md:817
 msgid "finite operands produce an exact infinite result ($x/0$, $\\ln 0$, $\\log_2 0$, $\\log_{10} 0$, $\\operatorname{logb} 0$, $\\operatorname{log1p}(-1)$, $\\operatorname{log2p1}(-1)$, $\\operatorname{log10p1}(-1)$, $\\operatorname{rSqrt}(\\pm 0)$, $\\operatorname{compound}(-1, n<0)$, $\\operatorname{powr}(\\pm 0, y<0)$)"
 msgstr ""
 
-#: manual/floating/api/decimal.md:817
+#: manual/floating/api/decimal.md:818
 msgid "the result is not usefully definable (signaling NaN, $\\infty-\\infty$, $0\\times\\infty$, $0/0$, bad quantize, text that is not a number)"
 msgstr ""
 
-#: manual/floating/api/decimal.md:818
+#: manual/floating/api/decimal.md:819
 msgid "the library cannot compute a result within an implementation limit (a context beyond the elementary kernels, an operand beyond their range, an exact sum with an exponent gap beyond the work bound, or an undecided certification): the value is a NaN, `invalid_operation` is not raised, and the `try_` form returns `Err` of the certification-failure kind"
 msgstr ""
 
-#: manual/floating/api/decimal.md:820
+#: manual/floating/api/decimal.md:821
 msgid "IEEE 754-2019 7.2 to 7.6 defines the five IEEE flags; `not_computed` is an additional library flag. The General Decimal Arithmetic flags `rounded`, `subnormal`, `clamped`, `lost_digits`, `conversion_syntax`, `division_impossible`, `division_undefined` and `invalid_context` belong to `decimal_gda`, not `decimal`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:825
+#: manual/floating/api/decimal.md:826
 msgid "The fields are private. Read each flag with a method of the same name, such as `flags.inexact()` or `flags.division_by_zero()`. Flags do not accumulate implicitly."
 msgstr ""
 
-#: manual/floating/api/decimal.md:830
+#: manual/floating/api/decimal.md:831
 msgid "Create an empty flag set, combine two sets, or test whether a set contains an error condition."
 msgstr ""
 
-#: manual/floating/api/decimal.md:838
+#: manual/floating/api/decimal.md:839
 msgid "`new` clears every flag. `combine` takes the field-wise OR; it is associative, commutative and idempotent, and `new()` is its identity. `has_error` tests"
 msgstr ""
 
-#: manual/floating/api/decimal.md:845
+#: manual/floating/api/decimal.md:846
 msgid "This is the set of conditions for which IEEE 754-2019 delivers no usable number: 7.2 defines invalid operation as having no usefully definable result. A failed `from_string_ctx` raises `invalid_operation`, so `has_error` returns true. `has_error` excludes `overflow`, `underflow` and `inexact`: those deliver a usable result (IEEE 754-2019 7.4 to 7.6 define it, as 7.3 does for division by zero). `division_by_zero` is in the set only so that the checked forms of `Luna-Flow/arithmetic` can return `Err` for division by zero."
 msgstr ""
 
-#: manual/floating/api/decimal.md:868
+#: manual/floating/api/decimal.md:869
 msgid "Plain operations without a context"
 msgstr ""
 
-#: manual/floating/api/decimal.md:870
+#: manual/floating/api/decimal.md:871
 msgid "The operators and functions in this group take no context and return no flags. Use them for exact work or generic code over the Luna-Flow algebra traits. Use [context arithmetic](#context-arithmetic) when rounding, the exponent range or flags matter."
 msgstr ""
 
-#: manual/floating/api/decimal.md:875
+#: manual/floating/api/decimal.md:876
 msgid "Implement the arithmetic operators `+`, `-`, `*`, `/` and unary `-`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:885
+#: manual/floating/api/decimal.md:886
 msgid "Each operator runs the matching [context operation](#context-arithmetic) (`add_ctx`, `sub_ctx`, `mul_ctx` or `div_ctx`) in a private context and drops the flags. That context uses the larger precision of the operands, $\\max(p_a,p_b)$, round-half-even, the stored-value range (`decimal_value_e_max` = $2\\,147\\,483\\,646$, `decimal_value_e_tiny` = $-2\\,147\\,483\\,645$), and no fold-down. The result has precision $\\max(p_a,p_b)$. For checked division, call the trait method `DivChecked::div_checked(a, b, ctx)` (see [`parse_checked` and the checked traits](#decimalparse_checked-sqrt_checked-pow_nat_checked-pow_int_checked)); `Decimal::div_checked` is not an inherent method."
 msgstr ""
 
-#: manual/floating/api/decimal.md:896
+#: manual/floating/api/decimal.md:897
 msgid "An exact result uses the cohort member closest to the preferred exponent (IEEE 754-2019 5.4.1): $\\min(q_a,q_b)$ for `add` and `sub`, $q_a+q_b$ for `mul`, and $q_a-q_b$ for `div`. Thus `1.20 + 3.40` is `4.60`, `6.0 / 2` is `3.0`, `1.25 * 2.50` is `3.1250`, and `1.20 - 1.20` is `0.00`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:900
+#: manual/floating/api/decimal.md:901
 msgid "An inexact result has exactly $p$ digits at the least exponent, IEEE 754-2019 5.2, and is not reduced. At seven digits, `1 / 3` is `0.3333333`; a product of two five-digit values is rounded to five digits."
 msgstr ""
 
-#: manual/floating/api/decimal.md:903
+#: manual/floating/api/decimal.md:904
 msgid "For every value, `neg` flips the sign bit; this includes zeros and NaNs."
 msgstr ""
 
-#: manual/floating/api/decimal.md:905
+#: manual/floating/api/decimal.md:906
 msgid "Special values follow the context operations:"
 msgstr ""
 
-#: manual/floating/api/decimal.md:909
+#: manual/floating/api/decimal.md:910
 msgid "A NaN operand"
 msgstr ""
 
-#: manual/floating/api/decimal.md:909
+#: manual/floating/api/decimal.md:910
 msgid "A quiet NaN with the payload of the first NaN"
 msgstr ""
 
-#: manual/floating/api/decimal.md:910
+#: manual/floating/api/decimal.md:911
 msgid "$\\infty-\\infty$, $0\\times\\infty$, $0/0$ or $\\infty/\\infty$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:910
+#: manual/floating/api/decimal.md:911
 #: manual/floating/api/decimal_gda.md:215
 #: manual/floating/api/decimal_gda.md:1605
 #: manual/floating/api/def.md:51
@@ -15863,661 +15863,661 @@ msgstr ""
 msgid "NaN"
 msgstr ""
 
-#: manual/floating/api/decimal.md:911
+#: manual/floating/api/decimal.md:912
 msgid "Infinity with the sign of the exact quotient; the sign of zero counts, so `1 / -0` is $-\\infty$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:912
+#: manual/floating/api/decimal.md:913
 msgid "Zero product"
 msgstr ""
 
-#: manual/floating/api/decimal.md:912
+#: manual/floating/api/decimal.md:913
 msgid "Sign is the exclusive or of the operand signs"
 msgstr ""
 
-#: manual/floating/api/decimal.md:913
+#: manual/floating/api/decimal.md:914
 msgid "Finite value divided by infinity"
 msgstr ""
 
-#: manual/floating/api/decimal.md:913
+#: manual/floating/api/decimal.md:914
 msgid "Signed zero at the smallest exponent of the private context"
 msgstr ""
 
-#: manual/floating/api/decimal.md:914
+#: manual/floating/api/decimal.md:915
 msgid "Result above the private range"
 msgstr ""
 
-#: manual/floating/api/decimal.md:914
+#: manual/floating/api/decimal.md:915
 msgid "Overflow result of that context, which is infinity"
 msgstr ""
 
-#: manual/floating/api/decimal.md:915
+#: manual/floating/api/decimal.md:916
 msgid "Result below the private range"
 msgstr ""
 
-#: manual/floating/api/decimal.md:915
+#: manual/floating/api/decimal.md:916
 msgid "Round half-even to the smallest exponent, possibly producing signed zero"
 msgstr ""
 
-#: manual/floating/api/decimal.md:917
+#: manual/floating/api/decimal.md:918
 msgid "For example, `1E+2147483646 * 1E+2147483646` is `inf`, and `123E-2147483640 * 1E-10` is `0E-2147483645`. For every finite value inside the private range, `x + 0 == x`, `x - 0 == x` and `x * 1 == x` hold at any exponent. The sum or product uses the cohort member closest to the preferred exponent that holds the value in $p$ digits."
 msgstr ""
 
-#: manual/floating/api/decimal.md:938
+#: manual/floating/api/decimal.md:939
 msgid "Change only the sign bit of a value."
 msgstr ""
 
-#: manual/floating/api/decimal.md:946
+#: manual/floating/api/decimal.md:947
 msgid "Clear, copy or replace a sign bit without rounding or raising flags."
 msgstr ""
 
-#: manual/floating/api/decimal.md:948
+#: manual/floating/api/decimal.md:949
 msgid "They preserve the exponent, payload and NaN kind. `abs` clears the sign, `neg` flips it, `copy_sign` copies the second operand's sign bit, and `copy` returns the input value."
 msgstr ""
 
-#: manual/floating/api/decimal.md:954
+#: manual/floating/api/decimal.md:955
 msgid "`normalized` changes the cohort member; `with_precision` sets the precision of the value."
 msgstr ""
 
-#: manual/floating/api/decimal.md:962
+#: manual/floating/api/decimal.md:963
 msgid "`normalized` returns the reduced member of the cohort: it removes all trailing zeros and gives zero exponent 0. If the coefficient has more digits than the precision of the value, it first rounds half-even to that precision. It is the only operation in this package that strips trailing zeros; IEEE 754-2019 defines no such operation. To apply a context before reducing, call `x.apply_ctx(ctx).0.normalized()`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:969
+#: manual/floating/api/decimal.md:970
 msgid "`with_precision(p, mode)` rounds a finite value to $p$ digits with `mode`, reduces it and sets its precision to $p$. It changes only the precision of a special value. Neither function raises flags."
 msgstr ""
 
-#: manual/floating/api/decimal.md:975
+#: manual/floating/api/decimal.md:976
 msgid "Compute the square root of the value under its own format."
 msgstr ""
 
-#: manual/floating/api/decimal.md:981
+#: manual/floating/api/decimal.md:982
 msgid "`sqrt` runs `sqrt_ctx` in the plain operators' private context, with precision $p$. A negative non-zero operand returns NaN; IEEE 754-2019 7.2. The [`sqrt_checked` entry](#decimalparse_checked-sqrt_checked-pow_nat_checked-pow_int_checked) returns `Err` for this case. Both forms are correctly rounded half-even."
 msgstr ""
 
-#: manual/floating/api/decimal.md:986
+#: manual/floating/api/decimal.md:987
 msgid "Context arithmetic"
 msgstr ""
 
-#: manual/floating/api/decimal.md:988
+#: manual/floating/api/decimal.md:989
 msgid "Each function in this group takes a `DecimalContext` and returns `(result, flags)`. It rounds the exact result once to the context precision in the context's rounding direction, then applies the exponent range. Overflow gives the result for that rounding direction; see [overflow](../design/decimal.md#overflow). A result whose exact magnitude is below $10^{e_{\\min}}$ is rounded directly to the subnormal grid $10^{E_{\\text{tiny}}}$. A normal result is rounded only to $p$ digits even when its exact exponent is below $E_{\\text{tiny}}$. Large exponents are folded down to $e_{\\max}-p+1$."
 msgstr ""
 
-#: manual/floating/api/decimal.md:997
+#: manual/floating/api/decimal.md:998
 msgid "When the exact result fits, the operation uses its *preferred exponent*, so cohort information is preserved. NaN operands propagate as a quiet NaN with the sign and payload of the first NaN; the payload is cut to its low $p-1$ digits, as in `from_string_ctx` and the interchange encodings. A signaling NaN operand raises `invalid_operation`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1003
+#: manual/floating/api/decimal.md:1004
 msgid "Near the underflow threshold, the rounding determines the result. In decimal32, the exact product `3.000001E-45 * 1.500001E-45` is $4.500004500001\\cdot 10^{-90}$. It is a normal number even though its exact exponent is below $E_{\\text{tiny}}=-101$, and rounds once to seven digits as `4.500005E-90`. The quotient `1 / 1.9999999999998E+101` is $5.0000000000005\\cdot 10^{-102}$, which is subnormal. Its guarded quotient rounds once to the grid $10^{-101}$, giving `1E-101` with `inexact` and `underflow`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1014
+#: manual/floating/api/decimal.md:1015
 msgid "Add, subtract, multiply and divide return correctly rounded results."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1023
+#: manual/floating/api/decimal.md:1024
 msgid "The preferred exponents are $\\min(q_a,q_b)$ for addition and subtraction, $q_a+q_b$ for multiplication, and $q_a-q_b$ for division. An exact quotient uses the cohort member closest to its preferred exponent. An inexact quotient has $p$ digits, except a subnormal quotient, whose exponent is $E_{\\text{tiny}}$. A zero sum is $+0$ except under `Floor`, when it is $-0$ if either operand is negative, or when both operands are $-0$."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1030
+#: manual/floating/api/decimal.md:1031
 msgid "Result and flag"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1032
 #: manual/floating/api/decimal.md:1033
 #: manual/floating/api/decimal.md:1034
 #: manual/floating/api/decimal.md:1035
-#: manual/floating/api/decimal.md:1189
+#: manual/floating/api/decimal.md:1036
 #: manual/floating/api/decimal.md:1190
 #: manual/floating/api/decimal.md:1191
 #: manual/floating/api/decimal.md:1192
+#: manual/floating/api/decimal.md:1193
 msgid "NaN with `invalid_operation`"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1036
+#: manual/floating/api/decimal.md:1037
 msgid "finite non-zero $x/0$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1036
+#: manual/floating/api/decimal.md:1037
 msgid "Signed infinity with `division_by_zero`"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1037
+#: manual/floating/api/decimal.md:1038
 msgid "finite$/\\infty$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1037
+#: manual/floating/api/decimal.md:1038
 msgid "Signed zero with exponent $E_{\\text{tiny}}$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1039
+#: manual/floating/api/decimal.md:1040
 msgid "When an operand of `add_ctx` or `sub_ctx` lies below every rounding boundary of the sum, the operation does not align it digit by digit. It replaces that operand with a sticky unit of the same sign just below those boundaries, then rounds the sum once. See [addition with a far smaller addend](../design/decimal.md#addition-with-a-far-smaller-addend). At precision 7, `1598617.000000000001 - 0.000000000002` is `1598616` under `Down`, while `6.0000005E-73 + 1E-101` is `6.000001E-73` under `HalfEven`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1079
+#: manual/floating/api/decimal.md:1080
 msgid "`fma_ctx` computes $x \\cdot y + z$ with one rounding."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1085
+#: manual/floating/api/decimal.md:1086
 msgid "The product and its sum with `z` are formed exactly; only the sum is rounded. For $0\\times\\infty+z$, the result is invalid when `z` is a number or infinity. When `z` is a quiet NaN, the result is that NaN without `invalid_operation` (IEEE 754-2019 7.2 leaves whether to signal invalid operation implementation-defined). The expression $\\infty \\cdot y + (-\\infty)$ with opposite signs is invalid."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1094
+#: manual/floating/api/decimal.md:1095
 msgid "`sqrt_ctx` returns the correctly rounded square root of its operand."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1100
+#: manual/floating/api/decimal.md:1101
 msgid "The preferred exponent is $\\lfloor q/2 \\rfloor$. An exact root uses the cohort member closest to it; for example, `sqrt(0.0400)` is `0.20`. An inexact root has $p$ digits and raises `inexact`. The result preserves $\\sqrt{-0}=-0$ and $\\sqrt{+\\infty}=+\\infty$. A negative non-zero operand or $-\\infty$ gives NaN with `invalid_operation`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1108
+#: manual/floating/api/decimal.md:1109
 msgid "Round a value to the context or return its absolute value rounded to the context."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1115
+#: manual/floating/api/decimal.md:1116
 msgid "`apply_ctx` rounds a value to the precision and exponent range of the context. An exponent above $e_{\\max}-p+1$ is folded down. It quiets a NaN and keeps the sign of zero. `abs_ctx` returns $|x|$ rounded to the context; a signaling NaN raises `invalid_operation`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1121
+#: manual/floating/api/decimal.md:1122
 msgid "Compute the IEEE remainder of a value and a divisor."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1127
+#: manual/floating/api/decimal.md:1128
 msgid "`remainder_ctx(x, y)` returns $x-y\\cdot n$, where $n$ is $x/y$ rounded to the nearest integer, with ties to even. IEEE 754-2019 5.3.1 calls this operation *remainder*; GDA calls it *remainder-near*, which `decimal_gda` keeps. The result is exact when it fits and has preferred exponent $\\min(q_x,q_y)$. A zero result has the sign of $x$."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1134
+#: manual/floating/api/decimal.md:1135
 msgid "$x$ and zero, including zero and zero"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1134
 #: manual/floating/api/decimal.md:1135
+#: manual/floating/api/decimal.md:1136
 msgid "invalid operation"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1135
+#: manual/floating/api/decimal.md:1136
 msgid "infinity and $y$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1136
+#: manual/floating/api/decimal.md:1137
 msgid "$x$ and infinity"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1148
+#: manual/floating/api/decimal.md:1149
 msgid "Quantum and exponent operations"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1152
+#: manual/floating/api/decimal.md:1153
 msgid "Return the quantum of a value."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1158
+#: manual/floating/api/decimal.md:1159
 msgid "For a finite $x$, `quantum_ctx` returns $(0,q,1)$, or $10^q$, where $q$ is the exponent of $x$; this includes zeros. Thus `quantum_ctx(1.2300)` is `0.0001`. The exact result has preferred exponent $Q(x)$."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1162
+#: manual/floating/api/decimal.md:1163
 msgid "Result and flags"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1164
+#: manual/floating/api/decimal.md:1165
 msgid "Infinity, either sign"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1164
+#: manual/floating/api/decimal.md:1165
 msgid "$+\\infty$, no exception"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1165
+#: manual/floating/api/decimal.md:1166
 msgid "Quiet NaN"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1165
+#: manual/floating/api/decimal.md:1166
 msgid "propagated with its payload, no flag"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1166
+#: manual/floating/api/decimal.md:1167
 msgid "Signaling NaN"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1166
+#: manual/floating/api/decimal.md:1167
 msgid "quiet NaN with its payload; raises `invalid_operation` (6.2)"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1168
+#: manual/floating/api/decimal.md:1169
 msgid "The stored exponent is `exponent10`. IEEE 754-2019 5.3.2 says *should* for `quantum` and *shall* for `quantize`. Only a signaling NaN can raise a flag, but the operation takes a context and returns flags, like `logb_ctx` and `next_up_ctx` (`doc/manual/conventions.md`); there is no plain `quantum`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1175
+#: manual/floating/api/decimal.md:1176
 msgid "Round a value to the exponent of another value."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1181
+#: manual/floating/api/decimal.md:1182
 msgid "`x.quantize_ctx(y, ctx)` returns $x$ with exponent $q_y$, using the context's rounding direction when digits are dropped. It raises `inexact` if any dropped digit is nonzero. IEEE 754-2019 5.3.2 specifies `quantize` and its preferred exponent $Q(y)$."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1185
+#: manual/floating/api/decimal.md:1186
 msgid "The result is NaN with `invalid_operation` in these cases:"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1187
+#: manual/floating/api/decimal.md:1188
 #: manual/floating/api/decimal_gda.md:182
 #: manual/floating/api/interval.md:732
 msgid "Condition"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1189
+#: manual/floating/api/decimal.md:1190
 msgid "The target exponent is outside $[E_{\\text{tiny}},e_{\\max}]$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1190
+#: manual/floating/api/decimal.md:1191
 msgid "The resulting coefficient needs more than $p$ digits"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1191
+#: manual/floating/api/decimal.md:1192
 msgid "The adjusted exponent exceeds $e_{\\max}$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1192
+#: manual/floating/api/decimal.md:1193
 msgid "Exactly one operand is infinite"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1194
+#: manual/floating/api/decimal.md:1195
 msgid "Two infinities give the infinity of $x$. The quantum does not silently change to another value of the cohort range: if the result cannot have exponent $q_y$, the operation fails. A target exponent in $(e_{\\max}-p+1,e_{\\max}]$ is accepted as the fold-down exception; the result then has exponent $e_{\\max}-p+1$, like every other result. For example, quantizing `1E+384` to `1E+384` in decimal64 gives `1.000000000000000E+384`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1217
+#: manual/floating/api/decimal.md:1218
 msgid "Test whether two values have the same exponent."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1223
+#: manual/floating/api/decimal.md:1224
 msgid "IEEE 754-2019 5.7.3 defines `sameQuantum`: two finite values have the same quantum when their exponents are equal. Two infinities and two NaNs always have the same quantum; every other pair does not. The operation never raises flags."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1228
+#: manual/floating/api/decimal.md:1229
 msgid "Round a value to an integer."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1235
+#: manual/floating/api/decimal.md:1236
 msgid "A finite value with exponent $q \\ge 0$ is already integral and the functions return it unchanged, even when it has more than $p$ digits; the format's fold-down of its exponent still applies. For a value with $q < 0$, they quantize to exponent 0 using the context's rounding direction and an internal precision of $\\max(p, \\text{the digit count of the value})$. Thus the integral part is not rounded to $p$ digits: at precision 3, `12345.6` gives `12346`. `to_integral_exact_ctx` raises `inexact` when it discards non-zero digits; `to_integral_value_ctx` returns the same value with `inexact` cleared. Infinities are unchanged, and NaNs are quieted."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1245
+#: manual/floating/api/decimal.md:1246
 msgid "IEEE 754-2019 5.9 defines roundToIntegral for an operand in the context's format, which has at most $p$ digits; for such operands, these functions return the specified results. An operand with more than $p$ digits is not a value of the format, so 5.9 does not cover it and its result is implementation-defined. For such operands, this package leaves a longer integer unchanged and quantizes a fraction using $\\max(p, \\text{the digit count of the value})$ digits. This is the package's chosen GDA-style behavior: General Decimal Arithmetic rounds to an integral value at the precision of the operand."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1256
+#: manual/floating/api/decimal.md:1257
 msgid "Convert a decimal to a fixed-width integer, rounding in the context's rounding direction as specified by IEEE 754-2019 5.4.1 and 5.8."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1266
+#: manual/floating/api/decimal.md:1267
 msgid "These functions follow the interface of the `Binary` conversions with the same names. They round using the context's rounding direction: ties to even, toward zero, toward positive, toward negative or ties away, the five directions specified by IEEE 754-2019 5.8. A quiet or signaling NaN, an infinity, or a value outside the integer type's range produces `None` and raises `invalid_operation`. A negative value that rounds to zero produces `0`, also for an unsigned result; any other negative value is out of range for an unsigned type. With `exact=true` (`convertToIntegerExact`), a changed value raises `inexact`; without it, a valid conversion has no flags. Context precision and exponent range do not affect conversion: any integer that fits the target type converts exactly, regardless of its digit count. The conversion does not form $10^q$: `1E+999999` is out of range and `1E-999999` rounds to zero, or to one unit in a direction away from zero."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1282
+#: manual/floating/api/decimal.md:1283
 msgid "Scale a value by a power of ten or return its adjusted exponent."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1289
+#: manual/floating/api/decimal.md:1290
 msgid "`x.scaleb_ctx(n, ctx)` adds $n$ to the exponent of $x$ and returns $x \\cdot 10^n$. IEEE 754-2019 5.3.3 defines scaleB for integral counts only; the language defines behavior for a non-integral second operand, including an infinity. This package also requires $n$ to be finite and integral, with exponent 0, and $|n| \\le 2(e_{\\max}+p)$; otherwise it returns NaN and raises `invalid_operation`. The count bound follows the GDA `scaleb` rule, while `Binary::scaleb_ctx` clamps a larger count."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1297
+#: manual/floating/api/decimal.md:1298
 msgid "The scaled value is correctly rounded as a context result. A coefficient longer than $p$ digits is rounded to $p$ digits: scaling `12345678901234567890` by 0 in decimal64 gives `1.234567890123457E+19` with `inexact`. A subnormal result is rounded to $E_{\\text{tiny}}$. Overflow produces the result selected by the context's rounding direction and raises `overflow` and `inexact`; with decimal64 and `TowardZero`, scaling `9E+384` by 1 gives `9.999999999999999E+384`. Large exponents are folded down. A zero keeps its sign and its exponent is clamped to the range: scaling `0` by 700 in decimal64 gives `0E+369`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1322
+#: manual/floating/api/decimal.md:1323
 msgid "`logb_ctx(x)` returns the adjusted exponent $\\lfloor\\log_{10}|x|\\rfloor$ as an integer `Decimal`. For $\\pm0$ it returns $-\\infty$ with `division_by_zero`, and for $\\pm\\infty$ it returns $+\\infty$."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1326
+#: manual/floating/api/decimal.md:1327
 msgid "Adjacent values"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1330
+#: manual/floating/api/decimal.md:1331
 msgid "Return the neighboring representable values in a context."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1337
+#: manual/floating/api/decimal.md:1338
 msgid "`next_up_ctx` returns the least value in the context greater than `x`; `next_down_ctx` returns the greatest value less than `x`. The range includes subnormals down to $10^{E_{\\text{tiny}}}$ and the largest finite value $(10^{p}-1)\\,10^{e_{\\max}-p+1}$. For example, `next_up_ctx(-∞)` returns the most negative finite value. Finite results raise no flags. IEEE 754-2019 5.3.1 defines nextUp and nextDown only: the next-toward operation of GDA 1.70 is `next_toward` of `decimal_gda`, and this package has no `next_toward_ctx`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1359
+#: manual/floating/api/decimal.md:1360
 msgid "Compare two values numerically with `compare`. `Compare`, `==` and the comparison operators use this ordering."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1366
+#: manual/floating/api/decimal.md:1367
 msgid "`compare` returns $-1$, 0 or 1 by numeric value. It treats $-0$ and $+0$ as equal and treats every member of a cohort as equal. NaN has no numeric order, so `Compare` stays a total preorder (sorting never aborts): every NaN compares equal to every other NaN and greater than every non-NaN. `equal` (`==`) follows the same rule, including `NaN == NaN` as `true`. This is *not* IEEE equality; use [`compare_checked`](#decimalcompare_checked), `compare_quiet` or the predicates; these leave NaN unordered. The operator methods are listed under [trait implementations](#eq-and-compare-decimalequal-not_equal-op_lt-op_le-op_gt-op_ge)."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1390
+#: manual/floating/api/decimal.md:1391
 msgid "Use `compare_checked` for IEEE numeric comparison that returns an error for NaN."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1396
+#: manual/floating/api/decimal.md:1397
 msgid "When neither operand is NaN, it returns `Ok(compare(x, y))`. Otherwise it returns `Err(unordered_comparison)`. It implements `CompareChecked`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1401
+#: manual/floating/api/decimal.md:1402
 msgid "Compare values using the four-valued IEEE 754-2019 5.11 relation and return the associated flags."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1409
+#: manual/floating/api/decimal.md:1410
 msgid "The relation is `Less`, `Equal`, `Greater` or `Unordered` when an operand is NaN. Both forms treat $-0$ and $+0$ as equal and equate all members of a cohort. The quiet form raises `invalid_operation` only for a signaling NaN; the signaling form raises it for every unordered comparison. These functions match the corresponding `Binary` functions. The removed `compare_ctx` and `compare_signal_ctx` returned the GDA-style `Decimal` result $-1$, 0, 1 or NaN."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1416
+#: manual/floating/api/decimal.md:1417
 msgid "`Decimal::compare_quiet_equal` and the other comparison predicates"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1418
+#: manual/floating/api/decimal.md:1419
 msgid "The predicates of IEEE 754-2019 Tables 5.1 and 5.2 that `Binary` has."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1430
+#: manual/floating/api/decimal.md:1431
 msgid "Each predicate applies its corresponding quiet or signaling comparison and returns its flags. On an unordered pair, only `compare_quiet_unordered` returns true; the other predicates return false."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1434
+#: manual/floating/api/decimal.md:1435
 msgid "`Decimal::compare_quiet_not_equal` and the other comparison predicates of Tables 5.1 and 5.2"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1436
+#: manual/floating/api/decimal.md:1437
 msgid "These fifteen predicates complete the comparison predicates of IEEE 754-2019 5.11."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1456
+#: manual/floating/api/decimal.md:1457
 msgid "IEEE 754-2019 5.11 lists 22 comparison predicates: 10 in Table 5.1, including the predicates associated with the common mathematical symbols, and 12 in Table 5.2. Together with the seven predicates in the preceding entry, all 22 have a function here. Each function returns a Boolean and the flags raised by `compare_quiet` or `compare_signaling`; a quiet predicate raises `invalid_operation` only for a signaling NaN, while a signaling predicate raises it for every NaN operand. Each function's doc comment names its table row. Its name starts with `compare_`, followed by `quiet` or `signaling` and the table's predicate name in snake case. Predicates paired as negations in a table return opposite Boolean values and the same flags."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1495
+#: manual/floating/api/decimal.md:1496
 msgid "`total_order` and `total_order_mag` implement the IEEE 754-2019 5.10 predicates `totalOrder` and `totalOrderMag`; `total_order_compare` gives the same order as a three-way comparison."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1505
+#: manual/floating/api/decimal.md:1506
 msgid "`total_order(x, y)` is true when `x` is ordered at or before `y`. `total_order_compare(x, y)` returns `-1`, `0` or `1` for that order. It covers every representation:"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1514
+#: manual/floating/api/decimal.md:1515
 msgid "For equal finite values, the exponent orders the representations. Positive values with the smaller exponent come first ($1.00 < 1.0$); for negative values, those with the larger exponent come first. NaNs with the same sign and kind are ordered by payload, in reverse order for negative NaNs. `total_order_compare` returns 0 only for identical representations. `total_order_mag(x, y)` applies `total_order` to the absolute values. These functions take no context, perform no rounding and raise no flags."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1524
+#: manual/floating/api/decimal.md:1525
 msgid "Test whether two values are the same datum with `identical`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1530
+#: manual/floating/api/decimal.md:1531
 msgid "`x.identical(y)` is true when the class, sign, signaling bit, coefficient (the payload for a NaN), exponent and precision label are all equal. Unlike `==`, it distinguishes values with equal numerical value but different cohort members (`1.20` and `1.2`). Unlike `total_order_compare`, it also compares the precision label. A zero and its negative are not identical, nor are NaNs with different payloads."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1549
+#: manual/floating/api/decimal.md:1550
 msgid "Select values by numeric order without a context."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1558
+#: manual/floating/api/decimal.md:1559
 msgid "`min_num` and `max_num` select the other operand when exactly one is a quiet NaN. They return a quiet NaN when both operands are NaNs or either operand is signaling, and return the receiver when the values tie."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1562
+#: manual/floating/api/decimal.md:1563
 msgid "`clamp` returns `min` below the range, `max` above it, and the value, including a NaN, otherwise. It aborts when a bound is NaN or `min > max`. `clamp_checked` returns `Err(domain_error)` for those inputs."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1568
+#: manual/floating/api/decimal.md:1569
 msgid "Compute the IEEE 754-2019 9.6 minimum and maximum operations. The General Decimal Arithmetic `min`, `max`, `min-magnitude` and `max-magnitude` are in `decimal_gda`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1583
+#: manual/floating/api/decimal.md:1584
 msgid "`minimum_ctx` and `maximum_ctx` return a quiet NaN when either operand is a NaN. The `_number_` variants return the number when exactly one operand is a NaN. All four raise `invalid_operation` when either operand is signaling."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1587
+#: manual/floating/api/decimal.md:1588
 msgid "The magnitude variants compare $|x|$ and $|y|$. When the magnitudes are equal, they use the signed order. Ties are resolved by `total_order_compare`, so $-0 < +0$. The selected value is rounded to the context."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1593
+#: manual/floating/api/decimal.md:1594
 msgid "Each elementary function has two forms. `f_ctx(x, ctx)` returns `(result, flags)`. `try_f_ctx(x, ctx)` returns the same pair in `Ok`, or returns `Err` with an `ArithmeticError` when it cannot certify the result. The error's `certification_failure_detail()` names the operation, target precision and exhausted refinement limit. On certification failure, `f_ctx` returns NaN with `not_computed`; `try_f_ctx` returns `Err` of the certification-failure kind."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1600
+#: manual/floating/api/decimal.md:1601
 msgid "Transcendental results are **certified**. The implementation evaluates a guaranteed enclosure of $f(x)$ in [`interval`](interval.md) and accepts it only when both bounds round to the same `Decimal` with the same flags. The [design page](../design/decimal.md#certified-elementary-functions) describes the method. Since rounding is monotone, an accepted result is the rounding of $f(x)$ in every `DecimalRoundingMode`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1607
+#: manual/floating/api/decimal.md:1608
 msgid "The implementation decides exact cases before the enclosure loop. For example, $\\log_{10} 1000 = 3$, $e^0 = 1$, $\\sin 0 = 0$, $\\operatorname{cospi}(1) = -1$, $\\operatorname{tanpi}(0.25) = 1$, $\\operatorname{acos}(1) = 0$, $x^{0.5}$, exact roots such as `rootn_ctx(0.008, 3)` $= 0.2$, and exact norms such as `hypot_ctx(0.3, 0.4)` $= 0.5$ return without `inexact`. An exact binary result such as `pow_ctx(4, 1.5)` $= 8$ is returned exactly by the enclosure itself. Integer powers are not certified. [`pow_ctx`](#decimalpow_ctx-pown_ctx-rootn_ctx-hypot_ctx-try_pow_ctx-try_pown_ctx-try_rootn_ctx-try_hypot_ctx) rounds them once from the exact power or from refined directed bounds."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1616
+#: manual/floating/api/decimal.md:1617
 msgid "[!NOTE] **Exact non-integral powers.** A power whose exact result is representable decimal but not a binary fraction is decided in decimal before the loop, so in decimal64 `pow_ctx(0.0016, 0.25)` is `0.2`, `pow_ctx(32, 0.2)` is `2` and `pow_ctx(0.04, 1.5)` is `0.008`, all without `inexact` and in every rounding direction. The exponent is reduced to $p/q$ in lowest terms — a decimal exponent is $c \\cdot 10^{-k}$, so $q$ keeps only the twos and fives the coefficient cannot cancel — and the power is exact exactly when $x$ itself is a perfect $q$-th power. The root is taken first and then raised to $p$, so the test never handles a number longer than the result. It finds every exact result of at most `precision + 1` digits, the only ones that sit on a rounding boundary; a longer exact result lies inside its rounding cell and the enclosure rounds it like any other."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1630
+#: manual/floating/api/decimal.md:1631
 msgid "These operations return NaN with `not_computed`; the `try_` forms return `Err` of the certification-failure kind when $p$ is above the elementary precision limit (999,999 by default), or a finite operand has more than 999,999 digits or an adjusted exponent beyond about $\\pm 10^6$. The exponent range of the context is not a limit: `exp` and `ln` in `DecimalContext::new(precision=1000)` (`e_max` 1,000,000) and in a context with `e_max` 999,999,999 are computed, and the overflow, underflow and subnormal results of `exp`, `exp2`, `exp10`, `expm1`, `sinh`, `cosh`, `pow` and the other exponentials follow the range of the context."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1640
+#: manual/floating/api/decimal.md:1641
 msgid "In such a context, cases listed in IEEE 754-2019 9.2.1 or Table 9.1 return values; other cases return `not_computed`. The listed cases are a NaN operand; an infinite or zero operand; the exact points (`ln_ctx(1)`, `log2_ctx(1)`, `log10_ctx(1)`, `acos_ctx(1)`, `acospi_ctx(1)`, `acosh_ctx(1)` are `0`, `atanpi_ctx(+inf)` is `0.5`, `sinpi_ctx(n)` for an integer `n`, `cospi_ctx(n + 0.5)`, `tanpi_ctx` at integers and half-integers); domain errors (`invalid_operation`) and poles (`division_by_zero`); `compound`, `rootn` and `rsqrt` for the operands the clause lists; and the constants of `atan2`, `atan2pi` and `atan(+-inf)`. The context limit is tested after these cases and before the first computation. Exact results of ordinary operands not listed by the clause still return `not_computed`: `hypot_ctx(3, 4)`, `rsqrt_ctx(4)`, `log10_ctx(1E+5)`, `atanpi_ctx(1)`, `acospi_ctx(0)`, `sinpi_ctx(0.5)`, `cospi_ctx(1)`, `exp2_ctx(3)`, `rootn_ctx(8, 3)`. Accepting every context for ordinary operands is the subject of [#478](https://github.com/Luna-Flow/floating/issues/478). `decimal_gda` keeps the other order, which the decTest corpus requires."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1657
+#: manual/floating/api/decimal.md:1658
 msgid "The constants of `atan(+-inf)` and multiples of pi in `atan2` are computed at the context precision. At 1,000,000 digits that takes about 100 seconds each. From 80,807,094 digits, the result is `not_computed` at once because `decimal_certified_work_refusal` refuses a first working precision above `binary_precision_max`, 268,435,456 bits (`binary/context.mbt:43`); the first working precision is 3.321929 bits per digit plus 31 guard bits. The largest precision served is 80,807,093 digits. Integral powers in `decimal` support counts through 999,999,999 for positive exponents and -1,999,999,997 for negative exponents; these are adopted decNumber implementation limits, not limits imposed by GDA 1.70. Integer powers above those counts use bounded square-and-multiply when the exact exponent coefficient has at most 4,096 decimal digits. Larger coefficients are decided without expansion (see below). Thus `pow_ctx(2, 1E+9)` returns `inf` with `overflow` under `DecimalContext::new()`, and so does `pow_ctx(2, 1E+9999999)`, without expanding the exponent. The same large input to `decimal_gda` still follows the GDA adapter's decNumber count limit and returns `invalid_operation`; IEEE `decimal` and `decimal_gda` therefore intentionally differ on this input. Non-integral powers such as `pow_ctx(2, 1.5)` and `exp2_ctx(2)` remain subject to the elementary-function context limits."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1679
+#: manual/floating/api/decimal.md:1680
 msgid "Compute the General Decimal Arithmetic exponential and logarithms."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1690
+#: manual/floating/api/decimal.md:1691
 msgid "$e^x$ returns $1$ for $x=\\pm 0$, $+\\infty$ for $x=+\\infty$, and $+0$ for $x=-\\infty$. IEEE 754-2019 9.2.1 requires $\\ln(\\pm 0)$ and $\\log_{10}(\\pm 0)$ to return $-\\infty$ with `division_by_zero`; `log2_ctx`, `log1p_ctx` and `logb_ctx` do the same. General Decimal Arithmetic, followed by [`decimal_gda`](decimal_gda.md), raises no condition for these inputs."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1696
+#: manual/floating/api/decimal.md:1697
 msgid "Both logarithms return $+\\infty$ for $+\\infty$. They return NaN with `invalid_operation` for a negative value or $-\\infty$. In addition, $\\ln 1=0$, and $\\log_{10}$ of a power of ten returns its exact integer exponent. The implementation decides arguments that certainly make $e^x$ overflow or underflow without evaluating the exponential."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1704
+#: manual/floating/api/decimal.md:1705
 msgid "Compute powers, roots and the Euclidean norm."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1706
+#: manual/floating/api/decimal.md:1707
 msgid "The `pow` family (`pow_ctx`, `pown_ctx`, `powr_ctx` and their `try_` forms) has an implementation limit on context precision. By default, the limit is 999,999 decimal digits, the precision component of `DecimalContext::elementary_precision_limit`. Setting it to `None` or a larger value removes this limit without a guarantee. Above the default limit, the functions return the context-limit error immediately (`not_computed` in the plain form) for an ordinary operand. They do not compute even the exponent `0.5`, which would otherwise be a square root at that precision."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1715
+#: manual/floating/api/decimal.md:1716
 msgid "The cost is the reason for the limit: `pow(2, 0.5)` takes about 0.6 s at 100,000 digits, 14.7 s at 1,000,000 digits and more than 300 s at 10,000,000 digits. The special cases for `pow` listed in IEEE 754-2019 9.2.1 still return values at every context precision. `pown_ctx` applies `pow_ctx` to an integral exponent and shares the same limit, including for an exact integral power. `rootn_ctx` and `compound_ctx` were already under it. `sqrt_ctx` has no such limit because it is a basic operation (IEEE 754-2019 5.4.1)."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1734
+#: manual/floating/api/decimal.md:1735
 msgid "`pow_ctx(x, y)` implements the power operation of IEEE 754-2019 9.2. A signaling NaN operand is quieted and raises `invalid_operation` before the identities below apply. Otherwise, $x^{\\pm 0}=1$, including when $x$ is zero, infinite or a quiet NaN. Also, $\\operatorname{pow}(+1,y)=1$ for every $y$, including a quiet NaN, and $\\operatorname{pow}(-1,\\pm\\infty)=1$."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1740
+#: manual/floating/api/decimal.md:1741
 msgid "For any other base and an infinite exponent, the magnitude of the base determines the result: $|x|<1$ tends to zero for exponent $+\\infty$ and infinity for exponent $-\\infty$; $|x|>1$ gives the reverse. A negative base does not make these cases invalid."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1745
+#: manual/floating/api/decimal.md:1746
 msgid "For a zero base and negative integer exponent, the result is a signed infinity selected by the zero sign and exponent parity, with `division_by_zero`: $(-0)^{-1}=-\\infty$ and $(-0)^{-2}=+\\infty$. Positive integer powers preserve the zero sign according to parity: $(-0)^3=-0$ and $(-0)^2=+0$. Zero raised to a negative non-integer exponent returns positive infinity with `division_by_zero`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1752
+#: manual/floating/api/decimal.md:1753
 msgid "For integer powers within the bounded count, the implementation uses binary square-and-multiply. It returns an exact power when it fits in $p$ digits and otherwise returns the correctly rounded result. It also supports integral exponents outside the bounded count by certifying the magnitude. For an odd power of a negative base, it swaps the directed rounding directions before restoring the sign."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1759
+#: manual/floating/api/decimal.md:1760
 msgid "For large integer exponents, the implementation decides zero and infinity cases from the sign and parity without expanding the exponent. For example, `pown_ctx(-0, Int::max_value())` returns `-0`, `pown_ctx(-0, Int::min_value())` returns `+infinity` with `division_by_zero`, and `pown_ctx(-infinity, Int::min_value())` returns `+0`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1765
+#: manual/floating/api/decimal.md:1766
 msgid "For other integral exponents, the result is exact when the power fits in $p$ digits and correctly rounded otherwise. In decimal32, `pow_ctx(3.339434, 3)` returns `37.24077`; the exact cube is $37.240765000\\ldots$. The operation treats $x^{0.5}$ as `sqrt_ctx`. It certifies positive non-integer powers and treats a negative base with a finite non-integer exponent as invalid. These IEEE rules intentionally differ from [`decimal_gda`](decimal_gda.md), which follows General Decimal Arithmetic, including its invalid result for $0^0$ and the `powx2015` vector rounded to `1.00`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1775
+#: manual/floating/api/decimal.md:1776
 msgid ""
 "`pown_ctx(x, n)` converts the integer $n$ exactly, so $(-1)^{12345679}=-1$ at any precision. `rootn_ctx(x, n)` returns $x^{1/n}$ for integer $n\\n"
 "e 0$. An even root of a negative value and $n=0$ are invalid. For $n<0$, `rootn_ctx` returns infinity for $\\pm 0$ with `division_by_zero`. It returns an exactly representable root exactly; for example, `rootn_ctx(0.008, 3)` returns `0.2` with no flag."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1782
+#: manual/floating/api/decimal.md:1783
 msgid "`hypot_ctx(x, y)` returns $\\sqrt{x^2+y^2}$. It returns $+\\infty$ if either operand is infinite, even when the other is a quiet NaN. An exactly representable norm is returned exactly; when $y$ is zero, it returns $|x|$. For example, `hypot_ctx(0.3, 0.4)` returns `0.5`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1787
+#: manual/floating/api/decimal.md:1788
 msgid "The implementation never expands an integral exponent with more than 4,096 digits. For a base other than $\\pm 1$, $\\pm 0$ or $\\pm\\infty$, the magnitude $|y\\ln|x||$ is far beyond any context. The result is therefore the overflow or underflow value selected by the rounding direction; the base's relation to 1 and the exponent's sign determine which. The result sign follows parity. This case does not raise `invalid_operation`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1794
+#: manual/floating/api/decimal.md:1795
 msgid "A base with more than about 4,000 fractional digits still returns NaN with `invalid_operation` when it does not meet that bound."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1797
+#: manual/floating/api/decimal.md:1798
 msgid "For an exact result, `pow_ctx` and `pown_ctx` select the cohort member whose exponent is closest to the preferred exponent in IEEE 754-2019 9.2.2. For `pow_ctx(x, y)`, the preferred exponent is $\\lfloor y\\,q_x\\rfloor$; for `pown_ctx(x, n)`, it is $\\lfloor n\\,q_x\\rfloor$. Here $q_x$ is the exponent stored in $x$, and the cohort member must fit in $p$ digits. In decimal64, `pown_ctx(1.00, 2)` returns `1.0000`, `pown_ctx(-1.0, 3)` returns `-1.000`, and `pown_ctx(-1E+5, 5)` returns `-1E+25` exactly with no flags. The results of `pow_ctx(1.00, 1.5)` and `pow_ctx(4.00, 1.5)` are `1.000` and `8.000`. A negative exponent cannot reach a preferred exponent above the value, so `pown_ctx(1.00, -2)` returns `1`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1808
+#: manual/floating/api/decimal.md:1809
 msgid "IEEE 754-2019 defines no preferred exponent when $y$ is infinite or a NaN; `pow_ctx(1.00, Infinity)` therefore remains `1`. `decimal_gda` instead follows the exponent from repeated multiplication in General Decimal Arithmetic."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1814
+#: manual/floating/api/decimal.md:1815
 msgid "Evaluate the base-2 and base-10 exponentials and logarithms of IEEE 754-2019 9.2, including their forms near zero. Each function has the `f_ctx` and `try_f_ctx` shape described at the start of this section."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1833
+#: manual/floating/api/decimal.md:1834
 msgid "Compute $2^x - 1$, $10^x - 1$, $\\log_2(1 + x)$ and $\\log_{10}(1 + x)$ as specified by IEEE 754-2019 9.2. These forms avoid the cancellation in `exp2(x) - 1` and the rounding of `1 + x` near zero. Each function has the `f_ctx` and `try_f_ctx` shape described at the start of this section."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1849
+#: manual/floating/api/decimal.md:1850
 msgid "IEEE 754-2019 9.2.1 specifies the special values. For all four functions, $f(\\pm 0) = \\pm 0$ and $f(+\\infty) = +\\infty$. For `exp2m1` and `exp10m1`, $f(-\\infty)=-1$. For `log2p1` and `log10p1`, $f(-1)=-\\infty$ with `division_by_zero`; their domain is $[-1, +\\infty]$, so $x < -1$, including $-\\infty$, is invalid."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1855
+#: manual/floating/api/decimal.md:1856
 msgid "The exact results are $2^n - 1$ and $10^n - 1$ for integer $n$, and the integer $k$ when $1 + x = 2^k$ or $1 + x = 10^k$. Under IEEE 754-2019 9.2.2, these results have preferred exponent 0. Thus, in decimal64, `exp2m1_ctx(4)` returns `15`, `exp2m1_ctx(-1)` returns `-0.5`, `exp10m1_ctx(-2.0)` returns `-0.99`, and `log2p1_ctx(-0.50)` returns `-1`, all without flags."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1861
+#: manual/floating/api/decimal.md:1862
 msgid "A context that cannot hold an exact result rounds it and returns its flags. For example, `log2p1_ctx(32767)` at precision 1 returns `2E+1`, a midpoint, with `inexact`. The identity $\\operatorname{log2p1}(1)=1$ is exact, while $\\operatorname{log10p1}(1)=\\log_{10}2$. The rule $f(1)=+0$ of IEEE 754-2019 9.2.1 applies only to `log`, `log2` and `log10`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1867
+#: manual/floating/api/decimal.md:1868
 msgid "Results below the subnormal range are rounded, never replaced, so they keep the sign of $x$: `exp2m1_ctx(-1E-500)` returns `-0E-398` in decimal64 and `-1E-398` when rounding toward $-\\infty$. The same restricted contexts as `exp_ctx` return `not_computed`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1889
+#: manual/floating/api/decimal.md:1890
 msgid "Compute the reciprocal square root, compound and real-power operations of IEEE 754-2019 9.2. `rsqrt_ctx` returns $1/\\sqrt{x}$, `compound_ctx` returns $(1 + x)^n$ for an `Int32` $n$, and `powr_ctx` returns $x^y = e^{y \\ln x}$. Each operation has the `f_ctx`/`try_f_ctx` shape described at the start of this section."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1903
+#: manual/floating/api/decimal.md:1904
 msgid "`rsqrt_ctx` accepts $x$ in $[0, +\\infty]$. A negative input, including $-\\infty$, is invalid; $\\pm 0$ returns $\\pm\\infty$ with `division_by_zero`, and $+\\infty$ returns $+0$ (IEEE 754-2019 9.2.1). When $x = 2^{2i}5^{2j}$, the result is exact and has the preferred exponent $-\\lfloor Q(x)/2 \\rfloor$ (IEEE 754-2019 9.2.2). In decimal64, `rsqrt_ctx(4.00)` returns `0.5`, `rsqrt_ctx(1E+2)` returns `0.1`, and `rsqrt_ctx(1E-400)` returns `1E+200`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1910
+#: manual/floating/api/decimal.md:1911
 msgid "`compound_ctx(x, n)` follows these special cases from IEEE 754-2019 9.2.1:"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1914
+#: manual/floating/api/decimal.md:1915
 msgid "`compound(x, 0)` for $x \\ge -1$ or a quiet NaN"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1915
+#: manual/floating/api/decimal.md:1916
 msgid "`compound(x, n)` for $x < -1$, including when $n = 0$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1915
+#: manual/floating/api/decimal.md:1916
 #: manual/floating/api/decimal_gda.md:1038
 #: manual/floating/api/decimal_gda.md:1201
 msgid "invalid"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1916
+#: manual/floating/api/decimal.md:1917
 msgid "`compound(-1, n)` for $n < 0$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1916
+#: manual/floating/api/decimal.md:1917
 msgid "$+\\infty$ with `division_by_zero`"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1917
+#: manual/floating/api/decimal.md:1918
 msgid "`compound(-1, n)` for $n > 0$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1919
+#: manual/floating/api/decimal.md:1920
 msgid "`compound(+∞, n)` for $n > 0$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1920
+#: manual/floating/api/decimal.md:1921
 msgid "`compound(+∞, n)` for $n < 0$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:1922
+#: manual/floating/api/decimal.md:1923
 msgid "An exact result has preferred exponent $\\lfloor n \\min(0, Q(x)) \\rfloor$ (IEEE 754-2019 9.2.2). `compound_ctx(0.10, 2)` returns `1.2100`, and `compound_ctx(0.00, 3)` returns `1.000000`. Every `Int32` value of $n$ is accepted, including the `Int32` minimum $-2^{31}$."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1927
+#: manual/floating/api/decimal.md:1928
 msgid "`powr_ctx(x, y)` is $e^{y \\ln x}$, so its domain excludes $x < 0$ (invalid, also when $y$ is a quiet NaN). It returns a quiet NaN for a NaN operand even when $y = \\pm 0$, is invalid for `powr(±0, ±0)`, `powr(+∞, ±0)` and `powr(1, ±∞)`, and otherwise equals `pow_ctx` on $|x|$ (results, cohort and flags): `powr_ctx(-0, 3)` is `0` where `pow_ctx` gives `-0`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1951
+#: manual/floating/api/decimal.md:1952
 msgid "Compute the trigonometric functions of $x$ and $\\pi x$. Each has the `f_ctx`/`try_f_ctx` shape described at the start of this section."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1971
+#: manual/floating/api/decimal.md:1972
 msgid "Compute the inverse trigonometric functions. `atan2(y, x)` returns the angle of the point $(x, y)$. Each has the `f_ctx`/`try_f_ctx` shape described at the start of this section."
 msgstr ""
 
-#: manual/floating/api/decimal.md:1987
+#: manual/floating/api/decimal.md:1988
 msgid "Compute the inverse circular functions measured in half-revolutions: $\\operatorname{asin}(x)/\\pi$, $\\operatorname{acos}(x)/\\pi$, $\\operatorname{atan}(x)/\\pi$ and $\\operatorname{atan2}(y, x)/\\pi$. The ordinate is the receiver of `atan2pi_ctx`, as in `y.atan2pi_ctx(x, ctx)`, and its result is in $[-1, 1]$ (IEEE 754-2019 9.2). Each operation has the `f_ctx` and `try_f_ctx` shapes described at the start of this section."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2006
+#: manual/floating/api/decimal.md:2007
 msgid "IEEE 754-2019 9.2.1 gives these exact special cases; by Niven's theorem, they are the only exact results:"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2009
+#: manual/floating/api/decimal.md:2010
 msgid "Exact result"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2019
+#: manual/floating/api/decimal.md:2020
 msgid "zero and infinite operands"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2019
+#: manual/floating/api/decimal.md:2020
 msgid "the eleven results $\\pm 0$, $\\pm 1$, $\\pm\\tfrac12$, $\\pm\\tfrac14$ and $\\pm\\tfrac34$; the sign bit of a zero abscissa chooses the half-plane"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2020
+#: manual/floating/api/decimal.md:2021
 msgid "finite nonzero operands with $"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2020
+#: manual/floating/api/decimal.md:2021
 msgid "y"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2020
+#: manual/floating/api/decimal.md:2021
 msgid "x"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2020
+#: manual/floating/api/decimal.md:2021
 msgid "$\\pm\\tfrac14$ for $x > 0$; $\\pm\\tfrac34$ for $x < 0$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2022
+#: manual/floating/api/decimal.md:2023
 msgid "None of these results signals an exception. The functions use preferred exponent 0 (IEEE 754-2019 9.2.2): $\\tfrac12$, $\\tfrac14$, $\\tfrac34$ and 1 are returned as `0.5`, `0.25`, `0.75` and `1`, whatever the cohort of the operand. A context with precision 1 is too narrow for the constant, so it rounds the result and raises `inexact`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2028
+#: manual/floating/api/decimal.md:2029
 msgid "For $|x| > 1$, including $\\pm\\infty$, the result is invalid for `asinpi` and `acospi`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2031
+#: manual/floating/api/decimal.md:2032
 msgid "Every other result is inexact and correctly rounded. For example, $\\operatorname{asinPi}(\\pm\\tfrac12)=\\pm\\tfrac16$ and $\\operatorname{acosPi}(\\pm\\tfrac12)=\\tfrac13,\\tfrac23$ are not terminating decimals. For large $|x|$, `atanpi` approaches the representable values $\\pm\\tfrac12$ and $\\pm 1$ from one side; for tiny $|x|$, `acospi` does so; and for extreme ratios, `atan2pi` does so. At those values, the rounding direction decides between the anchor and its neighbour."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2057
+#: manual/floating/api/decimal.md:2058
 msgid "These functions are the hyperbolic functions and their inverses. Each has the `f_ctx`/`try_f_ctx` shape described at the start of this section."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2075
+#: manual/floating/api/decimal.md:2076
 msgid "Domain and special values of the functions in the seven groups above, from `exp2` to `atanh`:"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2077
+#: manual/floating/api/decimal.md:2078
 #: manual/floating/api/decimal_gda.md:1065
 #: manual/floating/api/decimal_gda.md:1192
 #: manual/floating/api/decimal_gda.md:1199
@@ -16529,227 +16529,227 @@ msgstr ""
 msgid "Function"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2077
+#: manual/floating/api/decimal.md:2078
 msgid "Invalid (`invalid_operation`)"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2077
+#: manual/floating/api/decimal.md:2078
 msgid "Pole (`division_by_zero`)"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2077
+#: manual/floating/api/decimal.md:2078
 msgid "Exact cases"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2079
+#: manual/floating/api/decimal.md:2080
 msgid "integer argument (via `pow_ctx`), $\\pm 0 \\mapsto 1$, $-\\infty \\mapsto 0$, $+\\infty \\mapsto +\\infty$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2081
+#: manual/floating/api/decimal.md:2082
 msgid "$1 \\mapsto 0$, exact binary powers ($0.125 \\mapsto -3$), $+\\infty \\mapsto +\\infty$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2083
+#: manual/floating/api/decimal.md:2084
 msgid "$\\pm0 \\mapsto \\pm0$, $-\\infty\\mapsto -1$, $+\\infty \\mapsto +\\infty$; integer $n$: $2^n - 1$, $10^n - 1$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2084
+#: manual/floating/api/decimal.md:2085
 msgid "$\\pm0 \\mapsto \\pm0$, $+\\infty \\mapsto +\\infty$; $1 + x = 2^k$ (resp. $10^k$) $\\mapsto k$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2086
+#: manual/floating/api/decimal.md:2087
 msgid "$x<-1$, $-\\infty$ (any $n$)"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2086
+#: manual/floating/api/decimal.md:2087
 msgid "$(x, 0) \\mapsto 1$, $(\\pm 0, n) \\mapsto 1$, $(-1, n>0) \\mapsto +0$, $+\\infty$ by the sign of $n$; exact powers"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2087
+#: manual/floating/api/decimal.md:2088
 msgid "NaN for a NaN operand; otherwise as `power` on $\\lvert x\\rvert$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2089
+#: manual/floating/api/decimal.md:2090
 msgid "`tanpi` at odd half-integers"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2089
+#: manual/floating/api/decimal.md:2090
 msgid "integers, half-integers, `tanpi` at odd quarter-integers ($\\pm 1$)"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2091
+#: manual/floating/api/decimal.md:2092
 msgid "$\\pm 0$; $\\pm\\infty \\mapsto \\pm\\pi/2$ (certified)"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2093
+#: manual/floating/api/decimal.md:2094
 msgid "$\\pm 0$; $\\pm 1 \\mapsto \\pm\\tfrac14$; $\\pm\\infty \\mapsto \\pm\\tfrac12$ (no exception)"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2094
+#: manual/floating/api/decimal.md:2095
 msgid "the eleven exact rows of 9.2.1 ($\\pm0$, $\\pm\\tfrac12$, $\\pm\\tfrac14$, $\\pm\\tfrac34$, $\\pm1$) and $\\lvert y\\rvert = \\lvert x\\rvert \\mapsto \\pm\\tfrac14, \\pm\\tfrac34$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2095
+#: manual/floating/api/decimal.md:2096
 msgid "$\\operatorname{atan2}(\\pm 0, x) = \\pm 0$ for $x = +0$ or $x > 0$, and $\\operatorname{atan2}(y, +\\infty) = \\pm 0$ for finite $y$; any other zero or infinite operand gives $\\pi$, $\\pi/2$, $\\pi/4$ or $3\\pi/4$ with the sign of $y$ (certified)"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2096
+#: manual/floating/api/decimal.md:2097
 msgid "$\\pm0\\mapsto\\pm0$; $\\sinh$, $\\operatorname{asinh}$ keep $\\pm\\infty$; $\\tanh(\\pm\\infty)=\\pm 1$"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2101
+#: manual/floating/api/decimal.md:2102
 msgid "These special values follow IEEE 754-2019 9.2.1: in decimal64, `atan2_ctx(-0, -1)` is `-3.141592653589793`, `atan2_ctx(+∞, -∞)` is `2.356194490192345` and `atan2_ctx(-1, +∞)` is `-0`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2157
+#: manual/floating/api/decimal.md:2158
 msgid "Interchange formats"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2161
+#: manual/floating/api/decimal.md:2162
 msgid "`DecimalInterchangeFormat` names an IEEE 754 decimal interchange format."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2173
+#: manual/floating/api/decimal.md:2174
 msgid "`context` returns `DecimalContext::decimal32()`, `decimal64()` or `decimal128()`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2178
+#: manual/floating/api/decimal.md:2179
 msgid "`DecimalInterchangeEncoding` selects how the coefficient is stored in the bits."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2189
+#: manual/floating/api/decimal.md:2190
 msgid "`DPD` stores three decimal digits per 10-bit declet (densely packed decimal); `BID` stores the coefficient as a binary integer. Functions without an encoding argument use `DPD`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2195
+#: manual/floating/api/decimal.md:2196
 msgid "These functions encode a value as interchange bits written in hexadecimal."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2202
+#: manual/floating/api/decimal.md:2203
 msgid "A finite value is first rounded with `apply_ctx` under the format context (its flags are returned), then encoded with its exponent, so the cohort is kept when it fits. The text is `#` followed by 8, 16 or 32 upper-case hex digits. Infinities are encoded with a zero trailing field. A NaN keeps its sign and kind, and its payload is stored as an integer, independent of the value's the precision of the value (IEEE 754-2019 3.5.2): a payload below $10^{p-1}$ is kept, and a longer one keeps its low $p-1$ digits, in DPD and BID alike. `NaN7` encodes to decimal64 as `#7C00000000000007` in both encodings."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2213
+#: manual/floating/api/decimal.md:2214
 msgid "These functions decode interchange hex text."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2220
+#: manual/floating/api/decimal.md:2221
 msgid "The text may have surrounding ASCII whitespace and a leading `#`; it must have exactly the format's number of hex digits, in either case. Anything else is an `Err` (a parse error) that says what was wrong: the number of digits wanted and found (`\"#A23003D\"` for decimal32 has 7 of 8), or the first character that is not a hexadecimal digit and its place among the digits. The length is checked first. No bit pattern of the right length is refused: decoding is exact and keeps the exponent, the sign of zero, the NaN kind and payload. Non-canonical encodings decode to the value IEEE 754 assigns them: a non-canonical DPD declet to its digits, a BID coefficient $\\ge 10^{p}$ to zero, an out-of-range BID NaN payload to 0; the unused exponent bits of infinities and NaNs are ignored. The result has the format's precision. `GdaInterchange::from_hex` of `decimal_gda` accepts the same texts and refuses the same ones, but its message is one sentence for both faults."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2257
+#: manual/floating/api/decimal.md:2258
 msgid "`DecimalInterchange` holds the raw bits of one interchange value together with its format and encoding."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2269
+#: manual/floating/api/decimal.md:2270
 msgid "Use it when bits must be inspected or kept exactly, including non-canonical encodings that a `Decimal` cannot represent. `format` and `encoding` return the format and encoding the bits belong to; `to_hex` writes `#` and the full-width upper-case hex digits."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2276
+#: manual/floating/api/decimal.md:2277
 msgid "These functions build an interchange value from text or from a `Decimal`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2285
+#: manual/floating/api/decimal.md:2286
 msgid "`from_hex` stores the bits unchanged (text rules and errors as in `from_interchange_hex`). `from_decimal` encodes like `to_interchange_hex` and returns the same flags. The forms without an encoding use `DPD`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2291
+#: manual/floating/api/decimal.md:2292
 msgid "These functions decode the stored bits."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2298
+#: manual/floating/api/decimal.md:2299
 msgid "Decoding is exact: `to_decimal_ctx` raises no flag."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2302
+#: manual/floating/api/decimal.md:2303
 msgid "These functions canonicalize the stored bits."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2309
+#: manual/floating/api/decimal.md:2310
 msgid "`canonical` decodes and re-encodes in the same format and encoding: every non-canonical declet, out-of-range BID coefficient, and unused bit of an infinity or NaN is replaced by its canonical form. It is idempotent. `is_canonical` tests whether the bits are already canonical."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2316
+#: manual/floating/api/decimal.md:2317
 msgid "These functions change only the sign bit of the stored bits."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2325
+#: manual/floating/api/decimal.md:2326
 msgid "All other bits, canonical or not, are kept. `copy_sign` aborts unless both operands have the same format and encoding."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2330
+#: manual/floating/api/decimal.md:2331
 msgid "`Zero`, `One`, `Ring` and the operator traits"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2332
+#: manual/floating/api/decimal.md:2333
 msgid "`Decimal` implements the Luna-Flow algebra traits through the plain operators."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2354
+#: manual/floating/api/decimal.md:2355
 msgid "`Zero::zero()` and `One::one()` are `Decimal::zero()` and `Decimal::one()`. The ring laws hold exactly for `+`, `-` and `*` as long as no result is rounded (a sum or a product whose exact coefficient fits the larger operand precision); a rounded result is only approximately associative. `FromNat` and `FromInteger` are documented under [construction](#the-fromnat-and-frominteger-implementations)."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2363
+#: manual/floating/api/decimal.md:2364
 msgid "`Decimal` implements the `floating` scalar trait."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2369
+#: manual/floating/api/decimal.md:2370
 msgid "The trait methods are `classify`, `signum`, `precision`, `with_precision` and `normalized`, all documented above; `@def.is_finite(x)` and the other generic predicates work through it."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2375
+#: manual/floating/api/decimal.md:2376
 msgid "These functions implement the contextual traits of [`Luna-Flow/arithmetic`](https://lunaflow.cn/en/arithmetic/)."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2402
+#: manual/floating/api/decimal.md:2403
 msgid "Each `*_contextual` operation converts the context with `DecimalContext::from_arithmetic_context`, runs the matching `*_ctx` operation and returns `Err(division_by_zero)` when `division_by_zero` was raised, `Err(domain_error)` when another `has_error` flag was raised, and otherwise `Ok` with diagnostics `inexact`, `overflow` and `underflow` copied from the flags. The converted context has the default exponent range, which the certified functions accept for every precision up to their limit, so `exp_contextual` works at the default range, and at an explicit `e_max` up to 999,999,999. A precision above the limit fails with `certification_failure` (`not_computed`). A result with `invalid_operation` is a `domain_error`; one with `not_computed` is a `certification_failure`; the `try_` forms return `Err` only for the second kind."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2413
+#: manual/floating/api/decimal.md:2414
 msgid "`zero_contextual` and `one_contextual` have the context precision. `epsilon_contextual` is $10^{1-p}$ (`next_up_ctx(1) - 1`). `min_normal_contextual` is $10^{e_{\\min}}$ of the converted context; its default $e_{\\min}$ is $1 - e_{\\max}$, that is $-999\\,998$ for the default range of `new` (precision 34). `max_finite_contextual` is $(10^{p}-1)\\,10^{e_{\\max}-p+1}$. `classify_contextual` is `classify`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2421
+#: manual/floating/api/decimal.md:2422
 msgid "These functions implement the checked traits of `Luna-Flow/arithmetic`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2436
+#: manual/floating/api/decimal.md:2437
 msgid "`parse_checked(s, ctx)` converts `ctx` to `DecimalContext` and uses `Decimal::from_string_ctx`, so the context's precision, rounding direction, exponent range applies. It returns the converted value; flags such as overflow remain available from `from_string_ctx`. Invalid syntax returns `Err(parse_error)`. `DivChecked::div_checked(x, y, ctx)` is `div_ctx` under the converted context; it returns `Err(division_by_zero)` for the division-by-zero flag and `Err(domain_error)` for the invalid-operation flag. `sqrt_checked` is `sqrt_ctx` under the converted context and fails for negative operands. `pow_nat_checked` and `pow_int_checked` call `pow_ctx` with the integer exponent converted exactly (with at least ten digits, which hold every accepted exponent), so at precision 7 `(-1).pow_int_checked(12345679, ctx)` is `-1`. They return `Ok(1)` for a zero or quiet-NaN base with exponent zero, `Err(division_by_zero)` for a zero base with a negative exponent, and `Err(domain_error)` for an invalid result such as a signaling NaN operand. `pow_nat_checked` returns `Err(unsupported)` for exponents above 999,999,999. `CompareChecked` is [`compare_checked`](#decimalcompare_checked)."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2454
+#: manual/floating/api/decimal.md:2455
 msgid "`Eq` and `Compare`: `Decimal::equal`, `not_equal`, `op_lt`, `op_le`, `op_gt`, `op_ge`"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2456
+#: manual/floating/api/decimal.md:2457
 msgid "These are the operator methods of `Eq` and `Compare`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2467
+#: manual/floating/api/decimal.md:2468
 msgid "They are defined by [`compare`](#decimalcompare): `x == y` is `compare(x, y) == 0`, `x < y` is `compare(x, y) < 0`, and so on. Cohort members are equal (`1.0 == 1.00`), $-0 = +0$, every NaN equals every NaN and is greater than every number. Use `total_order_compare` to tell representations apart."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2473
+#: manual/floating/api/decimal.md:2474
 msgid "Derived equality: `DecimalContext::equal`, `DecimalContext::not_equal`, `DecimalFlags::equal`, `DecimalFlags::not_equal`, `DecimalRoundingMode::equal`, `DecimalRoundingMode::not_equal`, `DecimalInterchangeFormat::equal`, `DecimalInterchangeFormat::not_equal`, `DecimalInterchangeEncoding::equal`, `DecimalInterchangeEncoding::not_equal`"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2475
+#: manual/floating/api/decimal.md:2476
 msgid "These are the derived `Eq` methods of the context, flag and enum types."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2490
+#: manual/floating/api/decimal.md:2491
 msgid "Contexts compare field by field (precision, rounding, exponent limits, refinement limit); flag sets compare all six fields. `DecimalContext::from_arithmetic_context(ArithmeticContext::decimal64())` is equal to `DecimalContext::decimal64()`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2495
+#: manual/floating/api/decimal.md:2496
 msgid "`Show` and `Debug`: `Decimal::to_string`, `output`, `to_repr`"
 msgstr ""
 
-#: manual/floating/api/decimal.md:2497
+#: manual/floating/api/decimal.md:2498
 msgid "`Decimal` implements `Show` and `Debug`."
 msgstr ""
 
-#: manual/floating/api/decimal.md:2506
+#: manual/floating/api/decimal.md:2507
 msgid "`to_string` formats a value in scientific notation without a context. Finite values use the scientific-string rule of [`to_sci_string`](#decimalto_sci_string-to_eng_string), so trailing zeros and the exponent are visible: `1.20`, `1E+3`, `1.2E-7`. Special values are written in lower case: `inf`, `-inf`, `nan`, `snan`, `-nan12`. `output` writes the same text to a logger. `to_repr` is the derived structural representation used by `debug_inspect` and `assert_eq`."
 msgstr ""
 
@@ -23106,7 +23106,7 @@ msgid "Algorithm"
 msgstr ""
 
 #: manual/floating/design/decimal.md:1322
-#: manual/floating/design/decimal_checked.md:283
+#: manual/floating/design/decimal_checked.md:280
 #: manual/floating/design/decimal_gda_checked.md:248
 #: manual/floating/design/def.md:299
 msgid "Cost"
@@ -23483,110 +23483,110 @@ msgid "Before-rounding tininess detection (IEEE 754-2019 7.5) is the only rule. 
 msgstr ""
 
 #: manual/floating/design/decimal_checked.md:161
-msgid "The mathematical functions `exp`, `ln`, `log10` and `pow` restrict their context to a precision within `DecimalContext::elementary_precision_limit` (999,999 digits by default); the exponent range is not restricted. Above the limit the result is NaN with `not_computed`, and the `try_` forms, which the pipeline calls, return `Err` (private check `math_context_is_restricted` in `library/src/decimal`). The limit of 999,999 on the exponent range was decNumber's `DEC_MAX_MATH`, not a rule of the GDA operation text; decTest requires it (`power.decTest` powx4001 to powx4005 and the matching rows of `exp`, `ln` and `log10`) and GDA's Invalid context condition permits it.[^gda] `decimal` has no limit on the exponent range of its certified functions; `decimal_gda` keeps it. In `decimal` only a precision above the `elementary_precision_limit` of the context disables the functions, which the API page and tutorial point out. `pow` and `pown` with an integral exponent, and `pow` with exponent $0.5$ (a square root), are the exceptions in the exponent limits: like arithmetic operations, they accept contexts up to $\\pm 999\\,999\\,999$; the precision limit applies to them as to the others."
+msgid "The mathematical functions `exp`, `ln`, `log10` and `pow` restrict their context to a precision within `DecimalContext::elementary_precision_limit` (999,999 digits by default); the exponent range is not restricted. Above the limit the result is NaN with `not_computed`, and the `try_` forms, which the pipeline calls, return `Err` (private check `math_context_is_restricted` in `library/src/decimal`). `decimal` has no limit on the exponent range of its certified functions: every function, `pow` and `pown` with an integral exponent and `pow` with exponent $0.5$ included, accepts contexts up to $\\pm 999\\,999\\,999$, and the precision limit applies to all of them. `decimal_gda` keeps decNumber's limit of 999,999 (`DEC_MAX_MATH`, not a rule of the GDA operation text): decTest requires it (`power.decTest` powx4001 to powx4005 and the matching rows of `exp`, `ln` and `log10`) and GDA's Invalid context condition permits it.[^gda]"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:178
+#: manual/floating/design/decimal_checked.md:175
 msgid "M. Cowlishaw, *General Decimal Arithmetic Specification*, version 1.70, \"Context\" (the Invalid context condition under \"Exceptional conditions\") and the decTest rows named above."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:182
+#: manual/floating/design/decimal_checked.md:179
 msgid "From flags to arithmetic diagnostics"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:184
+#: manual/floating/design/decimal_checked.md:181
 msgid "The contextual trait implementations of `Decimal` in Luna-Flow/arithmetic report `ArithmeticDiagnostics`, six Booleans combined by `ArithmeticDiagnostics::combine` with field-wise OR. The private helper `contextual_diagnostics` in `library/src/decimal/traits.mbt` maps flags to diagnostics by keeping the three shared coordinates (`inexact`, `overflow`, `underflow`) and leaving the other three false. Let this projection be $\\pi : \\mathbb{F} \\to \\{0,1\\}^{6}$. A coordinate projection commutes with field-wise OR:"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:198
+#: manual/floating/design/decimal_checked.md:195
 msgid "so $\\pi$ is a monoid homomorphism, and by induction"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:204
+#: manual/floating/design/decimal_checked.md:201
 msgid "Converting the accumulated flags once at the end therefore gives the same diagnostics as converting each step and combining them. The conditions that the trait implementation turns into an `ArithmeticError` (division by zero and the invalid-operation family tested by `DecimalFlags::has_error`) are not coordinates of $\\pi$. The pipeline retains them as flags."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:212
+#: manual/floating/design/decimal_checked.md:209
 msgid "Accumulated flags are the union of per-step flags"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:214
+#: manual/floating/design/decimal_checked.md:211
 msgid "**Theorem.** Let a pipeline be constructed with flags $r_0$ (from `from_decimal`, `parse` or a numeric constructor) and then undergo successful steps $1, \\dots, n$ with raised flags $r_1, \\dots, r_n$ (including `with_context` and `apply`), with no `clear_flags` in between and with plain steps only (a step with a pipeline as its right operand also joins the flags of that pipeline, `raised` with its `raised` and `flags` with its `flags`; the `flags` of an operand can exceed its `raised`, so the equation below then holds only with the `flags` of those operands also joined on the right side). Then"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:228
+#: manual/floating/design/decimal_checked.md:225
 msgid "*Proof.* Every constructor sets $r = F = r_0$, which is the case $n = 0$. If $F_{k} = \\bigvee_{i \\le k} r_i$, a successful step $k+1$ goes through `record` (or the identical update in `with_context`) and sets $F_{k+1} = F_k \\lor r_{k+1} = \\bigvee_{i \\le k+1} r_i$ by associativity, and $r = r_{k+1}$. $\\square$"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:234
+#: manual/floating/design/decimal_checked.md:231
 msgid "Commutativity and idempotence of $\\lor$ mean that $F_n$ does not depend on the order of the steps or on the number of times a signal was raised. Since `contains` is a homomorphism,"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:242
+#: manual/floating/design/decimal_checked.md:239
 msgid "This test checks the theorem on a three-step pipeline. The accumulated flags equal the OR of each step's raised flags, regardless of the order used to combine them."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:263
+#: manual/floating/design/decimal_checked.md:260
 msgid "After `clear_flags`, the theorem holds again with $r_0 = \\mathbf{0}$ from that point. $F$ is monotone along a pipeline: $F_k \\subseteq F_{k+1}$."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:266
+#: manual/floating/design/decimal_checked.md:263
 msgid "Errors are absorbing"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:268
+#: manual/floating/design/decimal_checked.md:265
 msgid "**Theorem.** If a state has $\\varepsilon = \\mathrm{Some}(e)$, every operation except `clear_flags` returns it unchanged. `clear_flags` changes only $r$ and $F$."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:272
+#: manual/floating/design/decimal_checked.md:269
 msgid "*Proof.* `record`, `record_result` and `with_context` first check the guard `self.error_ is None`; when it fails, they return `self`. Every arithmetic method uses `record` or `record_result`. `clear_flags` updates only the two flag fields. $\\square$"
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:277
+#: manual/floating/design/decimal_checked.md:274
 msgid "Therefore, the first error is the one reported, the value remains that before the failing step (and the flags too, except that a step with a pipeline operand joins the flags of the operand), and `result()` returns $\\mathrm{Err}(e)$. Without an error, `result()` returns $\\mathrm{Ok}((v, F))$, the writer monad's output."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:285
+#: manual/floating/design/decimal_checked.md:282
 msgid "A step adds one 6-field OR and a constant-size state copy to the delegated decimal operation."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:290
+#: manual/floating/design/decimal_checked.md:287
 msgid "**Errors for IEEE exceptions.** This conflicts with IEEE default exception handling and the package's purpose; contextual traits already provide that model for single operations."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:293
+#: manual/floating/design/decimal_checked.md:290
 msgid "**Merging pipelines.** No canonical rule exists for two contexts; see the preceding decision."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:295
+#: manual/floating/design/decimal_checked.md:292
 msgid "**Mutable flags.** Luna-Flow represents context and status as values, so an immutable state can be forked and compared."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:297
+#: manual/floating/design/decimal_checked.md:294
 msgid "**Storing the per-step history.** The union answers the audit question at constant size. Callers that need a history can keep the states they need."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:302
+#: manual/floating/design/decimal_checked.md:299
 msgid "This package has no arithmetic of its own; every result comes from `decimal`."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:303
+#: manual/floating/design/decimal_checked.md:300
 msgid "It exposes no alternate exception handling. IEEE flags never stop the pipeline. Stop-or-divert handling for an operation on a signal is the [`decimal_gda_checked`](decimal_gda_checked.md) contract."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:306
+#: manual/floating/design/decimal_checked.md:303
 msgid "It has no operators, no operation that combines two contexts (the context of the left pipeline wins), and no implicit context changes."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:308
+#: manual/floating/design/decimal_checked.md:305
 msgid "Only certification failures of elementary functions become errors. If a delegated operation aborts, the pipeline aborts; the state model cannot turn an abort into an error."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:311
+#: manual/floating/design/decimal_checked.md:308
 msgid "It defines no accuracy of its own. Flags report exactly what `decimal` returned."
 msgstr ""
 
-#: manual/floating/design/decimal_checked.md:313
+#: manual/floating/design/decimal_checked.md:310
 msgid "Its context is the IEEE decimal context of `decimal`. GDA contexts that retain status flags belong to `decimal_gda`."
 msgstr ""
 
