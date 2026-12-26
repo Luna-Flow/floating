@@ -8,7 +8,7 @@ notes live in this file.
 
 **Experimental**
 
-- Import `experimental/rh` explicitly to enclose the two Chebyshev functions. Small inputs use exact integer products. The analytic bounds for larger inputs assume the Riemann hypothesis. The stable packages do not depend on the experiment.
+- Import `experimental/rh` explicitly to enclose the two Chebyshev functions. Small inputs use exact integer products. The analytic bounds cover the full `UInt64` range without assuming RH. From 1423 for theta and 130 for psi, a scaled integer square root replaces the logarithm and pi. This can change both endpoints. The stable packages do not depend on the experiment.
 
 **Fixed**
 

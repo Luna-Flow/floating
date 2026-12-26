@@ -87,7 +87,7 @@ verified, and how) and a performance page (measurements and their method).
 
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |
-| `experimental/rh` encloses Chebyshev sums under the Riemann hypothesis | [tutorial](floating/tutorial/experimental/rh.md) | [API](floating/api/experimental/rh.md) | [design](floating/design/experimental/rh.md) |
+| `experimental/rh` encloses Chebyshev sums using finite-range bounds | [tutorial](floating/tutorial/experimental/rh.md) | [API](floating/api/experimental/rh.md) | [design](floating/design/experimental/rh.md) |
 
 ### Library infrastructure
 
