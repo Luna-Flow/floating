@@ -122,3 +122,15 @@ pub fn bin_limbs_product(
   }
   bin_limbs_product_portable(r, ro, a, ao, an, b, bo, bn)
 }
+
+///|
+fn bin_limbs_short(
+  r : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  an : Int32,
+  b : FixedArray[UInt64],
+  bn : Int32,
+  drop : Int32,
+) -> Unit {
+  bin_limbs_short_portable(r, a, an, b, bn, drop)
+}

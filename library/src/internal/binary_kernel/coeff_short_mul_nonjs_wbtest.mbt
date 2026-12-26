@@ -91,6 +91,43 @@ test "short product rounds like the exact product on random operands" {
 }
 
 ///|
+// oracle: B
+// source: short_mul_check compares the retained bits, inexactness and the side of halfway against an exact core BigInt product
+// shares: bin_coeff_sqrt_test_value (input generation), bin_coeff_test_from_bigint and Coeff::to_string (conversion)
+// primitives: core BigInt multiplication and shifts, Coeff::to_string checked in coeff_radix_nonjs_wbtest.mbt
+test "short product aligns the retained diagonals across limb boundaries" {
+  // At 2048 bits the shifts after the guard limb include 0, 1 and 63.
+  // At 1985 bits trimming one operand can also remove an entire limb.
+  for precision in [1985, 2048, 2049] {
+    for (x, y) in [(0, 0), (0, 1), (0, 63), (1, 63), (63, 63)] {
+      let left = bin_coeff_sqrt_test_value(precision - x, 271UL) | 1N
+      let right = bin_coeff_sqrt_test_value(precision - y, 947UL) | 1N
+      assert_true(short_mul_check(left, right, precision))
+      assert_true(short_mul_check(right, left, precision))
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: for B = 2^64, subtract the two dropped diagonals (B-1)^2 (1+2B) from (B^4-1)(B^3-1), then divide by B^2. The result is B^5-B^2-3B+3.
+// shares: nothing
+test "short product preserves the first carry when the two inputs share an array" {
+  let ones = 0xFFFF_FFFF_FFFF_FFFFUL
+  let input = FixedArray::make(5, ones)
+  let result = FixedArray::make(5, 0UL)
+  bin_limbs_short(result, input, 4, input, 3, 2)
+  assert_eq(result[0], 3UL)
+  assert_eq(result[1], ones - 2UL)
+  assert_eq(result[2], ones - 1UL)
+  assert_eq(result[3], ones)
+  assert_eq(result[4], ones)
+  for index in 0..<input.length() {
+    assert_eq(input[index], ones)
+  }
+}
+
+///|
 /// Structured operands whose product sits next to a grid point: powers of two
 /// plus or minus small numbers (`(2^k + 1) (2^k - 1) = 2^(2k) - 1`, squares of
 /// `2^k + 1`), all ones, a top limb just above half, trailing patterns. Every

@@ -155,6 +155,12 @@ static uint64_t luna_row_mul_1(uint64_t *r, const uint64_t *a, int32_t n, uint64
 static uint64_t luna_row_addmul_1(uint64_t *r, const uint64_t *a, int32_t n, uint64_t b) {
   uint64_t carry = 0;
   for (int32_t i = 0; i < n; i++) {
+#if defined(__SIZEOF_INT128__)
+    /* The product and both additions fit: (B-1)^2 + 2(B-1) == B^2-1. */
+    luna_u128 t = (luna_u128)a[i] * b + carry + r[i];
+    r[i] = (uint64_t)t;
+    carry = (uint64_t)(t >> 64);
+#else
     uint64_t hi, lo;
     luna_mul64(a[i], b, &hi, &lo);
     lo += carry;
@@ -163,6 +169,7 @@ static uint64_t luna_row_addmul_1(uint64_t *r, const uint64_t *a, int32_t n, uin
     hi += sum < lo;
     r[i] = sum;
     carry = hi;
+#endif
   }
   return carry;
 }
@@ -301,7 +308,25 @@ static inline void luna_school_with(luna_row_fn mul_row, luna_row_fn addmul_row,
   }
 }
 
-/* r[0 .. 2 len) = s[0 .. len)^2; `r` does not overlap `s` */
+/* Accumulate terms i+j >= drop, rebased so that the first retained
+ * diagonal starts at r[0]. The caller passes a fresh zeroed window
+ * of an + bn - drop limbs, with 0 <= drop < min(an, bn). */
+static inline void luna_short_with(luna_row_fn row, uint64_t *r, const uint64_t *a, int32_t an, const uint64_t *b, int32_t bn, int32_t drop) {
+  for (int32_t i = 0; i < bn; ++i) {
+    int32_t ao = i < drop ? drop - i : 0;
+    int32_t ro = i > drop ? i - drop : 0;
+    r[an - drop + i] = row(r + ro, a + ao, an - ao, b[i]);
+  }
+}
+
+MOONBIT_FFI_EXPORT void luna_short(uint64_t *r, const uint64_t *a, int32_t an, const uint64_t *b, int32_t bn, int32_t drop, int32_t mode) {
+  if (mode == 2) {
+    luna_short_with(luna_row_addmul_1_asm, r, a, an, b, bn, drop);
+  } else {
+    luna_short_with(luna_row_addmul_1, r, a, an, b, bn, drop);
+  }
+}
+
 MOONBIT_FFI_EXPORT void luna_school(uint64_t *r, int32_t ro, const uint64_t *a, int32_t ao, int32_t an, const uint64_t *b, int32_t bo, int32_t bn) {
   luna_school_with(luna_row_mul_1, luna_row_addmul_1, r, ro, a, ao, an, b, bo, bn);
 }
