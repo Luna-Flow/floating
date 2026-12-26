@@ -75,9 +75,7 @@ pub(all) enum TestFloatOperation {
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct TestFloatSpec {
-  // private fields
-}
+type TestFloatSpec
 ```
 
 ### `TestFloatSpec::parse`
@@ -168,9 +166,7 @@ is invalid.
 `TestFloatDocument` is a parsed vector file.
 
 ```mbti
-pub struct TestFloatDocument {
-  // private fields
-}
+type TestFloatDocument
 ```
 
 ### `TestFloatDocument::source`, `TestFloatDocument::spec`, `TestFloatDocument::cases`, `TestFloatDocument::case_count`
@@ -190,9 +186,7 @@ pub fn TestFloatDocument::case_count(Self) -> Int32
 `TestFloatCase` is one vector.
 
 ```mbti
-pub struct TestFloatCase {
-  // private fields
-}
+type TestFloatCase
 ```
 
 ### `TestFloatCase::id`, `TestFloatCase::line`
@@ -226,9 +220,7 @@ test "vector ids" {
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct ParseDiagnostic {
-  // private fields
-}
+type ParseDiagnostic
 ```
 
 ### `ParseDiagnostic::source`, `ParseDiagnostic::line`, `ParseDiagnostic::message`
@@ -277,9 +269,7 @@ Every selected vector is executable; there are no skipped vectors.
 `RunOptions` selects a shard.
 
 ```mbti
-pub struct RunOptions {
-  // private fields
-}
+type RunOptions
 ```
 
 ### `RunOptions::new`
@@ -309,9 +299,7 @@ pub fn RunOptions::shard_index(Self) -> Int32
 `CaseResult` is the outcome of one vector.
 
 ```mbti
-pub struct CaseResult {
-  // private fields
-}
+type CaseResult
 ```
 
 ### `CaseResult::id`, `CaseResult::passed`, `CaseResult::message`
@@ -335,9 +323,7 @@ first HEX when the column is a NaN),
 `RunSummary` aggregates a run.
 
 ```mbti
-pub struct RunSummary {
-  // private fields
-}
+type RunSummary
 ```
 
 ### `RunSummary::total_cases`, `RunSummary::selected_cases`, `RunSummary::passed_cases`, `RunSummary::failed_cases`
@@ -430,7 +416,7 @@ This snapshot is the generated `pkg.generated.mbti` of the package. It is the au
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating-tools/frontend/testfloat_expr"
 
 import {
@@ -446,17 +432,13 @@ pub fn parse_testfloat(String, String, TestFloatSpec) -> Result[TestFloatDocumen
 // Errors
 
 // Types and methods
-pub struct CaseResult {
-  // private fields
-}
+type CaseResult
 pub fn CaseResult::id(Self) -> String
 pub fn CaseResult::message(Self) -> String
 pub fn CaseResult::passed(Self) -> Bool
 
 #derive(Eq, @debug.Debug)
-pub struct ParseDiagnostic {
-  // private fields
-}
+type ParseDiagnostic
 pub fn ParseDiagnostic::equal(Self, Self) -> Bool
 pub fn ParseDiagnostic::line(Self) -> Int32
 pub fn ParseDiagnostic::message(Self) -> String
@@ -464,16 +446,12 @@ pub fn ParseDiagnostic::not_equal(Self, Self) -> Bool
 pub fn ParseDiagnostic::source(Self) -> String
 pub fn ParseDiagnostic::to_repr(Self) -> @debug.Repr
 
-pub struct RunOptions {
-  // private fields
-}
+type RunOptions
 pub fn RunOptions::new(shard_count? : Int32, shard_index? : Int32) -> Self
 pub fn RunOptions::shard_count(Self) -> Int32
 pub fn RunOptions::shard_index(Self) -> Int32
 
-pub struct RunSummary {
-  // private fields
-}
+type RunSummary
 pub fn RunSummary::arms(Self) -> Array[String]
 pub fn RunSummary::failed_cases(Self) -> Int32
 pub fn RunSummary::passed_cases(Self) -> Int32
@@ -482,15 +460,11 @@ pub fn RunSummary::selected_cases(Self) -> Int32
 pub fn RunSummary::success(Self) -> Bool
 pub fn RunSummary::total_cases(Self) -> Int32
 
-pub struct TestFloatCase {
-  // private fields
-}
+type TestFloatCase
 pub fn TestFloatCase::id(Self) -> String
 pub fn TestFloatCase::line(Self) -> Int32
 
-pub struct TestFloatDocument {
-  // private fields
-}
+type TestFloatDocument
 pub fn TestFloatDocument::case_count(Self) -> Int32
 pub fn TestFloatDocument::cases(Self) -> Array[TestFloatCase]
 pub fn TestFloatDocument::source(Self) -> String
@@ -523,9 +497,7 @@ pub fn TestFloatOperation::not_equal(Self, Self) -> Bool
 pub fn TestFloatOperation::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
-pub struct TestFloatSpec {
-  // private fields
-}
+type TestFloatSpec
 pub fn TestFloatSpec::equal(Self, Self) -> Bool
 pub fn TestFloatSpec::exact(Self) -> Bool
 pub fn TestFloatSpec::format(Self) -> @binary.BinaryInterchangeFormat

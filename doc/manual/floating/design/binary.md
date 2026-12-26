@@ -216,6 +216,12 @@ operation, including the elementary functions.
 
 ### Round once from exact data
 
+Finite addition and subtraction share one dispatcher. It tries a word,
+two words and the coefficient kernel in order. Subtraction passes a sign
+flip to each tier and constructs a negated operand only for the general
+fallback. Nonfinite subtraction still uses addition with the negated
+second operand, preserving the NaN payload and the signed infinity rules.
+
 **Problem.** A result must equal $\circ(r)$ for the exact real $r$, but $r$
 may need far more bits than $p$ (a product of two $p$-bit numbers has $2p$),
 or infinitely many (a quotient, a square root, $e^x$).
@@ -292,6 +298,13 @@ The coefficient is then $W \gg q$ written into the same array: the destination i
 **Problem.** $a/b$ with $a = c_a 2^{e_a}$, $b = c_b 2^{e_b}$ is a rational
 $N/D \cdot 2^{e}$ ($N = c_a$, $D = c_b$, $e = e_a - e_b$) whose binary
 expansion is usually infinite.
+
+When $D=1$, division changes only the sign and exponent of the
+dividend. The general route sends $N$ and $e$ to `binary_round_dyadic`
+directly. This also handles the reciprocal of an exact power of two in
+`rootn_ctx` without extending a one-bit coefficient to the full precision.
+The wide coefficient path can also finish the dividend directly. It
+copies the coefficient before any in-place rounding that would shorten it.
 
 **Choice.** First the exact leading exponent: with
 $k = \operatorname{bits}(N) - \operatorname{bits}(D)$,
@@ -386,9 +399,13 @@ $$
 $$
 
 where $\circ_{p,\infty}$ rounds to $p$ bits with an unbounded exponent range.
-The finalizer computes $\operatorname{top}(r)$ exactly and, for the
-after-rounding rule, a second split of the same magnitude at the precision
-shift alone. The two readings differ only for $r$ just below $2^{e_{\min}}$
+Rounding to $p$ bits can raise the leading exponent by at most one.
+For division and square root the finalizer therefore needs a second split
+only for inexact results with $\operatorname{top}(r)=e_{\min}-1$ under the
+after-rounding rule. Strictly below $2^{e_{\min}-p}$, half the least positive
+value, the sign and rounding direction already determine the result.
+Equality still goes through the full rounding step to distinguish ties.
+The two readings differ only for $r$ just below $2^{e_{\min}}$
 that rounds up to it at $p$ bits: for binary16, $r = 2^{-14} - 2^{-27}$ is
 tiny before rounding but rounds at 11 bits to $2^{-14}$, which is not tiny.
 
@@ -646,15 +663,23 @@ $0 < 1 - \varepsilon < 1$, so the same substitution applies to the borrowed
 form. The complete argument, including the subnormal shift, is in the
 attachment below.
 
+### Comparing shifted coefficients
+
+Before allocating a shift, `binary_compare_shifted` compares the two bit lengths plus their signed shifts in 64-bit arithmetic. Zero is handled separately. If the leading positions agree, the relative shift equals a difference of bit lengths and fits in 32 bits.
+
+On non-JS targets, two heap coefficients can be compared without a temporary array. For a relative left shift $64q+r$ with $0 \le r < 64$, word $i$ uses word $i-q$ shifted by $r$ and the high $r$ bits of word $i-q-1$. The scan starts at the high end and stops at the first difference. A whole-word shift reads one word at a time. If all shared words agree, the low $q$ words on the unshifted side must be checked against zero. Raw coefficients may be even. JS and inline operands use the existing integer operations.
+
 ### One aligned pass for the sum of wide operands
 
 **Problem.** The plain `add` of two coefficients wider than one word aligned each operand with a shift into a new array, added or compared and subtracted into a third, and then rounded: about ten passes over arrays of the size of the sum and six allocations, although the result needs $p$ bits.
 
-**Choice.** Let $X$ be the operand with the larger top bit $t$ and $Y$ the other, $e_X, e_Y$ the exponents of their lowest bits, and $K = p + 3$. The sum is formed in a window of $n = \lfloor (t - L) / 64 \rfloor + 1$ limbs whose bit 0 has weight $2^{L}$, with
+**Choice.** Let $X$ have the larger leading exponent, $t = \operatorname{top}(X) + 1$, and let $Y$ be the other operand. Write $e_X, e_Y$ for the exponents of their lowest bits. Set $K = p + 3$ and $E = \min(e_X,e_Y)$. Size the window using the lower bound $B$ and reserve one bit for a carry.
 
 $$
-L = \max\bigl(\min(e_X, e_Y),\ t - K\bigr).
+B = \max(E,t-K), \qquad n = \lfloor (t - B) / 64 \rfloor + 1.
 $$
+
+Bit zero of the window has weight $2^L$. When $t-E < 64n$, choose $L=E$. Both operands then fit exactly, one operand needs no shift, and a bit remains for the carry. Otherwise choose $L=B$ and keep the original rounding window. This choice never allocates another limb.
 
 So $n \le \lfloor (p + 3) / 64 \rfloor + 1$, whatever the exponent gap. One loop over the limbs reads both operands through their shifts (the word and bit shift are computed once) and writes $X \pm Y$ once. $X$ is never cut ($e_X \ge t - p > t - K$). When $Y$ reaches below the window, its dropped part is non-zero, because stored coefficients are odd (bit 0 of $Y$ is dropped), and that is the sticky flag; when $Y$ lies entirely below, none of its limbs is read. For a subtraction with a cut operand the loop starts with a borrow of one: $|X| - |Y| = (X - Y_t - 1) + (1 - f)$ with $Y_t$ the integer part and $0 < f < 1$, as in the previous section. The window then holds the exact result, or a truncated one with the sticky flag, which the finisher of the previous section rounds in place.
 
@@ -718,16 +743,25 @@ format.
 
 ### Neighbours, scaling and integral values
 
-`next_up_ctx(x)` adds a positive step $2^{\pi - 2}$ to $x$ and rounds toward
-$+\infty$, where $\pi = \min(e_{\min} - p,\ e(x),\ \operatorname{top}(x) - p)$.
-Every gap between consecutive points of $F$ next to $x$ is at least
-$2^{\min(e_{\min} - p + 1,\ \operatorname{top}(x) - p)}$ and $x$ itself is a
-multiple of $2^{e(x)}$, so $x < x + 2^{\pi - 2} < x^{+}$ for $x \in F$, and
-by the definition of RU the result is the least point of $F$ above $x$. The
-same argument works for an $x$ with more than $p$ bits, which is why such
-operands are accepted. The flags of this internal addition are discarded,
-because `nextUp` is quiet (clause 5.3.1) even when it steps from $\Omega$ to
-$+\infty$.
+`next_up_ctx` and `next_down_ctx` step directly on the grid of the context.
+For $|x|$ in binade $t$, the spacing is
+$2^q$ with $q = \max(e_{\min} - p + 1, t - p + 1)$.
+When stepping toward zero from an exact power of two, use the spacing of
+binade $t-1$ instead. The lower bound on $q$ keeps the spacing constant
+through the subnormal range.
+
+Write $u = |x| / 2^q$. The next larger magnitude is
+$(\lfloor u \rfloor + 1)2^q$ and the next smaller one is
+$(\lceil u \rceil - 1)2^q$. The stored coefficient is odd, so a right
+shift always discards a nonzero part. In that case the smaller neighbor
+is already the truncated magnitude. This also handles operands wider than
+the context without rounding them first.
+
+Either zero steps to the least nonzero magnitude in the requested direction.
+Stepping to zero preserves the operand's sign. At the upper boundary a step
+outward from the largest finite magnitude gives infinity quietly. An input
+beyond that boundary, including infinity, steps inward to the finite endpoint
+or outward to infinity. Every result carries the context precision.
 
 `scaleb_ctx(x, n)` (with `n` an integer-valued `Binary`) is the finalizer applied to $(c, e + n)$: exact in the
 normal range, correctly rounded with underflow and overflow outside it.
@@ -1105,6 +1139,13 @@ and target precisions however far apart the exponents are
 $10^6$ bits is still refused as a `certification_failure`; after the
 replacement it needs a precision near $500\,000$ bits.
 
+For the special angles in `atan`, `asin`, `acos` and `atan2` a shared loop
+rounds a signed multiple of $\pi$. The bounds on $\pi$ already have the
+working precision. Dividing them by two or four changes only the exponent.
+The $3\pi/4$ quadrants still need directed multiplication. Negating the
+angle exchanges the endpoints. A missing enclosure reports a range failure
+at that attempt with the name of the original operation.
+
 **`atan`, `asin`, `acos` and `atan2`: one evaluation chain for the pair.** The
 enclosure of $\operatorname{atan}$ over a pair $[a, b]$ is computed by one
 chain, not by one chain per bound. $\operatorname{atan}$ is odd and
@@ -1174,7 +1215,29 @@ commutes with directed rounding.
 
 **`rootn` and `rsqrt` by one integer root.** For $2 \le |n| \le 32$ (within the gate described below) the result is rounded in one step, without a Ziv loop. For a positive $x = c 2^{e}$ with $2^t \le x < 2^{t+1}$, the top bit of $x^{1/n}$ is $k = \lfloor t/n \rfloor$ ($t + 1 \le n (k + 1)$ because $t < n (k + 1)$ are integers); the top bit of $x^{-1/n}$ is $-k - 1$, or $-\lceil t/n \rceil$ when $c = 1$ ($x = 2^t$ exactly), by the same inequality on $1/x$. With $T$ the exponent of the last place of the rounded result (the subnormal grid included), take $g = T - 1$ (half a unit) and the integer
 $y = \lfloor x 2^{-n g} \rfloor$ (for $x^{1/n}$) or $\lfloor 2^{-n g} / x \rfloor$ (for $x^{-1/n}$);
-since $\lfloor v^{1/n} \rfloor = \lfloor \lfloor v \rfloor^{1/n} \rfloor$ for real $v \ge 0$ (an integer $r$ has $r^n \le v$ exactly when $r^n \le \lfloor v \rfloor$), $r_2 = \lfloor y^{1/n} \rfloor$ (the integer square root kernel for $n = 2$, the integer Newton root otherwise) is $\lfloor |x|^{\pm 1/n} / 2^{g} \rfloor$. The retained part is $r_2 \gg 1$, the round bit is the low bit of $r_2$, and the sticky bit is "the root is not exactly $r_2 2^{g}$", which holds unless $y$ was exact (no dropped bits, no remainder) and $y = r_2^n$: a boundary of any rounding direction is a multiple of half a unit, so a root strictly between $r_2$ and $r_2 + 1$ is on the same side of every boundary as $r_2$ with the sticky bit set. `binary_round_pack` then decides the result and the flags as for the square root, including the subnormal range and the tininess rule after rounding (a second root on the unbounded grid when it differs). The integer has about $n (p + 2)$ bits and the Newton steps of its root raise a number of that size to the power $n - 1$, so the path is used only where it is measurably faster than the certified `exp(ln(x) / n)` loop, which gets the fast `exp` and `ln` kernels from about 1500 bits on. Instructions retired, loop divided by integer root: for $n \le 12$ the integer root wins at every precision measured (53 to 32768 bits) by 2.4 to 300 times; for $13 \le n \le 32$ it wins by 6.7 to 49 times up to 1024 bits, but at 2048 bits $n = 16$ gains only 1.6 times, $n = 20$ 1.1 times, and $n = 24$ and $n = 32$ are 1.3 and 2.2 times slower. The gate is therefore $|n| \le 12$, or $|n| \le 32$ with context precision at most 1024 bits, and the loop elsewhere; the tests compare the public result with the loop on both sides of each bound. The exact roots of perfect powers are still decided before either path. Instructions retired per call (53, 128, 512 bits): `rsqrt` 57, 23 and 35 times fewer, `rootn` with $n = 3$ 2.1, 3.6 and 11 times fewer.
+since $\lfloor v^{1/n} \rfloor = \lfloor \lfloor v \rfloor^{1/n} \rfloor$ for real $v \ge 0$ (an integer $r$ has $r^n \le v$ exactly when $r^n \le \lfloor v \rfloor$), $r_2 = \lfloor y^{1/n} \rfloor$ (the integer square root kernel for $n = 2$, the integer Newton root otherwise) is $\lfloor |x|^{\pm 1/n} / 2^{g} \rfloor$. The retained part is $r_2 \gg 1$, the round bit is the low bit of $r_2$, and the sticky bit is "the root is not exactly $r_2 2^{g}$", which holds unless $y$ was exact (no dropped bits, no remainder) and $y = r_2^n$: a boundary of any rounding direction is a multiple of half a unit, so a root strictly between $r_2$ and $r_2 + 1$ is on the same side of every boundary as $r_2$ with the sticky bit set.
+
+Only a leading bit at $e_{\min}-1$ can cross the normal boundary when
+rounded to $p$ bits with unbounded exponents. For after-rounding tininess
+in that binade, use $g=T-2$ instead. The unbounded unit is $2^{T-1}$,
+so the split above gives the bits for its rounding. For the final value,
+shift the *unrounded* retained part right by one. Its low bit becomes
+the new round bit, and the old round and sticky bits together form the
+new sticky bit. This needs only one integer root and avoids double
+rounding. If the exact root is strictly below half the smallest
+subnormal or its leading bit exceeds $e_{\max}$, the result and flags
+are known without an integer root.
+
+Before constructing $y$, the implementation checks that
+$\operatorname{bits}(y) + (n-1)$ fits the signed 32-bit size used to
+initialize Newton iteration. For a reciprocal root, it also checks the
+width $1-ng-e$ of the numerator before division by $c$. A width that
+cannot be represented gives a `ResourceLimit` failure in `try_rootn_ctx`.
+On JS, the host can also reject the shift with a `RangeError`. Both
+shifted inputs are positive, so the kernel can signal this failure with
+zero without losing a valid result. The exact-root check runs first.
+
+The integer has about $n (p + 2)$ bits and the Newton steps of its root raise a number of that size to the power $n - 1$, so the path is used only where it is measurably faster than the certified `exp(ln(x) / n)` loop, which gets the fast `exp` and `ln` kernels from about 1500 bits on. Instructions retired, loop divided by integer root: for $n \le 12$ the integer root wins at every precision measured (53 to 32768 bits) by 2.4 to 300 times; for $13 \le n \le 32$ it wins by 6.7 to 49 times up to 1024 bits, but at 2048 bits $n = 16$ gains only 1.6 times, $n = 20$ 1.1 times, and $n = 24$ and $n = 32$ are 1.3 and 2.2 times slower. The gate is therefore $|n| \le 12$, or $|n| \le 32$ with context precision at most 1024 bits, and the loop elsewhere; the tests compare the public result with the loop on both sides of each bound. The exact roots of perfect powers are still decided before either path. Instructions retired per call (53, 128, 512 bits): `rsqrt` 57, 23 and 35 times fewer, `rootn` with $n = 3$ 2.1, 3.6 and 11 times fewer.
 
 ### Trigonometric functions of huge arguments
 

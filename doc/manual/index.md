@@ -83,6 +83,12 @@ verified, and how) and a performance page (measurements and their method).
 | `decimal_gda_checked`: GDA pipelines that thread status and stop at traps | [tutorial](floating/tutorial/decimal_gda_checked.md) | [API](floating/api/decimal_gda_checked.md) | [design](floating/design/decimal_gda_checked.md) |
 | `interval_checked`: interval pipelines that stop at the first error | [tutorial](floating/tutorial/interval_checked.md) | [API](floating/api/interval_checked.md) | [design](floating/design/interval_checked.md) |
 
+### Experimental packages
+
+| Part | Tutorial | API | Design |
+| --- | --- | --- | --- |
+| `experimental/rh` encloses Chebyshev sums under the Riemann hypothesis | [tutorial](floating/tutorial/experimental/rh.md) | [API](floating/api/experimental/rh.md) | [design](floating/design/experimental/rh.md) |
+
 ### Library infrastructure
 
 | Part | Tutorial | API | Design |

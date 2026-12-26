@@ -74,9 +74,7 @@ The result is `Ok(document)` when no diagnostic was produced, and otherwise
 `GdaDocument` is a parsed file: its source name and its rows in file order.
 
 ```mbti
-pub struct GdaDocument {
-  // private fields
-}
+type GdaDocument
 ```
 
 ### `GdaDocument::source`, `GdaDocument::cases`, `GdaDocument::case_count`
@@ -95,9 +93,7 @@ pub fn GdaDocument::case_count(Self) -> Int32
 `GdaCase` is one test row together with the context in force on its line.
 
 ```mbti
-pub struct GdaCase {
-  // private fields
-}
+type GdaCase
 ```
 
 ### `GdaCase::id`, `GdaCase::operation`, `GdaCase::normalized_operation`
@@ -144,9 +140,7 @@ applied to one `Expr::literal` per operand, all carrying the row's span.
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct GdaContext {
-  // private fields
-}
+type GdaContext
 ```
 
 It is a record of the directive values as written, not a
@@ -189,9 +183,7 @@ rows under it `Diagnostic` (see below).
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct ParseDiagnostic {
-  // private fields
-}
+type ParseDiagnostic
 ```
 
 ### `ParseDiagnostic::span`, `ParseDiagnostic::message`
@@ -271,9 +263,7 @@ operations that reject their operands give a failed row, not an abort.
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct RunOptions {
-  // private fields
-}
+type RunOptions
 ```
 
 ### `RunOptions::new`
@@ -339,9 +329,7 @@ model; the current executor never assigns it.
 `CaseResult` is the outcome of one selected row.
 
 ```mbti
-pub struct CaseResult {
-  // private fields
-}
+type CaseResult
 ```
 
 ### `CaseResult::id`, `CaseResult::disposition`, `CaseResult::passed`, `CaseResult::message`
@@ -368,9 +356,7 @@ pub fn CaseResult::message(Self) -> String
 `RunSummary` aggregates the results of a run.
 
 ```mbti
-pub struct RunSummary {
-  // private fields
-}
+type RunSummary
 ```
 
 ### `RunSummary::total_cases`, `RunSummary::selected_cases`
@@ -525,7 +511,7 @@ This snapshot is the generated `pkg.generated.mbti` of the package. It is the au
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating-tools/frontend/gda_expr"
 
 import {
@@ -548,17 +534,13 @@ pub(all) enum CaseDisposition {
   Unsupported(String)
 }
 
-pub struct CaseResult {
-  // private fields
-}
+type CaseResult
 pub fn CaseResult::disposition(Self) -> CaseDisposition
 pub fn CaseResult::id(Self) -> String
 pub fn CaseResult::message(Self) -> String
 pub fn CaseResult::passed(Self) -> Bool
 
-pub struct GdaCase {
-  // private fields
-}
+type GdaCase
 pub fn GdaCase::conditions(Self) -> Array[String]
 pub fn GdaCase::context(Self) -> GdaContext
 pub fn GdaCase::expected(Self) -> String
@@ -570,9 +552,7 @@ pub fn GdaCase::operation(Self) -> String
 pub fn GdaCase::span(Self) -> @numeric_expr.SourceSpan
 
 #derive(Eq, @debug.Debug)
-pub struct GdaContext {
-  // private fields
-}
+type GdaContext
 pub fn GdaContext::clamp(Self) -> Bool
 pub fn GdaContext::dectest(Self) -> String
 pub fn GdaContext::default() -> Self
@@ -585,17 +565,13 @@ pub fn GdaContext::precision(Self) -> Int32
 pub fn GdaContext::rounding(Self) -> String
 pub fn GdaContext::to_repr(Self) -> @debug.Repr
 
-pub struct GdaDocument {
-  // private fields
-}
+type GdaDocument
 pub fn GdaDocument::case_count(Self) -> Int32
 pub fn GdaDocument::cases(Self) -> Array[GdaCase]
 pub fn GdaDocument::source(Self) -> String
 
 #derive(Eq, @debug.Debug)
-pub struct ParseDiagnostic {
-  // private fields
-}
+type ParseDiagnostic
 pub fn ParseDiagnostic::equal(Self, Self) -> Bool
 pub fn ParseDiagnostic::message(Self) -> String
 pub fn ParseDiagnostic::not_equal(Self, Self) -> Bool
@@ -603,9 +579,7 @@ pub fn ParseDiagnostic::span(Self) -> @numeric_expr.SourceSpan
 pub fn ParseDiagnostic::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
-pub struct RunOptions {
-  // private fields
-}
+type RunOptions
 pub fn RunOptions::case_filter(Self) -> String
 pub fn RunOptions::deviations(Self) -> Array[(String, String, String, String?)]
 pub fn RunOptions::equal(Self, Self) -> Bool
@@ -616,9 +590,7 @@ pub fn RunOptions::shard_index(Self) -> Int32
 pub fn RunOptions::strict_supported(Self) -> Bool
 pub fn RunOptions::to_repr(Self) -> @debug.Repr
 
-pub struct RunSummary {
-  // private fields
-}
+type RunSummary
 pub fn RunSummary::diagnostic_cases(Self) -> Int32
 pub fn RunSummary::executable_cases(Self) -> Int32
 pub fn RunSummary::failed_cases(Self) -> Int32

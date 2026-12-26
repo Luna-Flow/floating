@@ -258,6 +258,25 @@ evaluation succeeds. When it runs out of its work budget the total form widens
 to the range of the function (for example $[-1, 1]$ for `sin`), and
 the `try_` form returns an `ArithmeticError` describing the failure.
 
+For a reciprocal cube root, consider which side of zero the argument reaches.
+On $[-8,0)$ the values run from $-1/2$ down toward $-\infty$. On $(0,8]$
+they are at least $1/2$. An interval covering both sides gives Entire, while
+the point zero alone gives Empty.
+
+```moonbit
+///|
+test "reciprocal cube root at zero" {
+  let zero = @binary.Binary::zero(precision=53)
+  let eight = @binary.Binary::from_int(8, precision=53)
+  let left = @interval.Interval::from_bounds(eight.neg(), zero)
+  let right = @interval.Interval::from_bounds(zero, eight)
+  inspect(show(left.rootn(-3), 3), content="[-inf, -5.00e-1]")
+  inspect(show(right.rootn(-3), 3), content="[5.00e-1, inf]")
+  assert_true(left.convex_hull(right).rootn(-3).is_entire())
+  assert_true(left.intersection(right).try_rootn(-3).unwrap().is_empty())
+}
+```
+
 ### Round to a target format
 
 `IntervalContext` describes a binary format (precision and exponent range).

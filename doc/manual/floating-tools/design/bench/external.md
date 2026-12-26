@@ -109,14 +109,13 @@ results.
 
 ### Oracle: the reference result of the same operands
 
-The C harness prints the correctly rounded MPFR (round to nearest even) and
-libmpdec (`HalfEven`, `allcr = 1`) results for every operand to a reference
-file. The `floating` benchmark reads that file as its oracle, so Maremark
-validates every `floating` output against the reference library before it is
-timed. A mismatch is reported (it would be a correctness finding) and the case
-is still timed, so the table never silently compares different results. The
-elementary functions of both libraries are correctly rounded, so for them,
-too, equal precision implies equal results.
+The C harness writes a reference file using MPFR, MPFI, libmpdec and, when
+selected, decNumber. The two GDA grids use the same operands. The interval
+grid starts at each binary operand and ends at its successor. An untimed
+probe compares each result with the corresponding reference. A failed
+context check stops the run. The runner lists unsupported and mismatched
+cases separately and excludes both from timing. Maremark validates the
+remaining cases again in every round.
 
 ### Same protocol on both sides
 

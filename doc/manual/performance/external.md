@@ -1,16 +1,15 @@
 <!-- historical-performance-baseline: 0.11.0 -->
-# External baseline: floating against MPFR and libmpdec
+# External reference benchmarks
 
 ## Contract
 
-This page records how much slower or faster `floating` is than the established
-C libraries on the same machine, with the same operands and the same
-measurement protocol: `binary` against MPFR for binary arithmetic and
-`decimal_gda` against libmpdec for GDA decimal arithmetic. It makes no API promise,
-and the numbers are evidence about one machine, one toolchain and one operand
-distribution, not a speed claim for every environment. Where `floating` is
-slower, the tables say so as measured; nothing here is tuned for the
-comparison, and no library code was changed for it.
+The current native benchmark compares `binary` with MPFR, `interval` with
+MPFI, `decimal` with libmpdec in its IEEE context, and `decimal_gda` with
+libmpdec and optionally decNumber. All five grids use the same protocol.
+The [case table](../floating-tools/api/bench/external.md#benchmark-cases)
+lists the operations, precisions and reference contexts. The historical
+two-grid results below cover only `binary` and `decimal_gda`. Each measurement
+applies to its machine, toolchain and input distribution.
 
 The ratio of a cell is the *net* time of `floating` divided by the net time of
 the reference library; above 1 means `floating` is slower. A net time is the
@@ -28,6 +27,10 @@ judged on the raw ratio (the median of the case blocks over the median of the
 case blocks, the number of 0.11.0), which is printed beside the net ratio. The
 measurements are native, release builds only.
 
+With all references enabled the five grids give 142 comparisons and 118 distinct workloads. The 24 GDA workloads have both a libmpdec and a decNumber reference. The internal reference set uses libmpdec for GDA and the external set uses decNumber. Each heatmap therefore contains 118 cells. A question mark preserves an unresolved result even when its point estimate looks favorable. The history comparison uses the time of `floating` itself and takes the GDA time from the libmpdec grid.
+
+When comparing revisions, keep the operands, compiler, reference builds and machine settings fixed. Retain the raw samples and machine records. A change in the reference time also changes the ratio to the reference. Report the time of `floating` on both revisions separately so this effect is visible. In a virtual machine, identify the host and the guest CPU settings and record how the host power state was observed.
+
 The method makes the number honest; it does not move the target. Computed from
 the 0.11.0 medians, with the floating floor then measured (9.21 ns per
 operation) and any reference floor between 0.4 and 1.1 ns, 43 of the 59 cases
@@ -36,8 +39,9 @@ multiplication at 100 digits (3.03) changes side.
 
 ## Machine and toolchain
 
-The table describes the run of 0.11.0; every summary records its own machine and
-toolchain in `meta`, and the sections of the new measurements state theirs.
+The table describes the run of 0.11.0. Each summary records its own machine and
+toolchain in `meta`. The operand and validation details in the next section
+describe that historical two-grid run.
 
 | Item | Value |
 | --- | --- |
@@ -382,6 +386,9 @@ names where the largest gaps are, not their cause.
   3.6 at 16 digits; the largest basic-operation ratios of the decimal side.
 
 ## What is not measured
+
+These exclusions apply to the historical 0.11.0 run. The current native
+benchmark also measures interval arithmetic against MPFI.
 
 - **Other targets.** JavaScript, WebAssembly and LLVM builds are not measured;
   the C libraries have no counterpart there.

@@ -34,9 +34,7 @@ file path), a line and a column.
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct SourceSpan {
-  // private fields
-}
+type SourceSpan
 ```
 
 The fields are private and immutable. Two spans are equal when the source,
@@ -84,9 +82,7 @@ test "source span accessors" {
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct Literal {
-  // private fields
-}
+type Literal
 ```
 
 The text is not parsed when the literal is built. Its meaning is decided by the
@@ -112,9 +108,7 @@ The default span is `SourceSpan::new("")`.
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct Operation {
-  // private fields
-}
+type Operation
 ```
 
 The package attaches no meaning to the name and does not record an arity. The
@@ -141,9 +135,7 @@ The default span is `SourceSpan::new("")`.
 `Expr` is an immutable expression tree.
 
 ```mbti
-pub struct Expr {
-  // private fields
-}
+type Expr
 ```
 
 The representation is private. Only the two constructors below create
@@ -345,7 +337,7 @@ This snapshot is the generated `pkg.generated.mbti` of the package. It is the au
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating-tools/numeric_expr"
 
 import {
@@ -364,16 +356,12 @@ pub(all) enum EvalError[E] {
   UnsupportedExpression(SourceSpan)
 }
 
-pub struct Expr {
-  // private fields
-}
+type Expr
 pub fn Expr::invoke(Operation, Array[Self]) -> Self
 pub fn Expr::literal(Literal) -> Self
 
 #derive(Eq, @debug.Debug)
-pub struct Literal {
-  // private fields
-}
+type Literal
 pub fn Literal::equal(Self, Self) -> Bool
 pub fn Literal::new(String, span? : SourceSpan) -> Self
 pub fn Literal::not_equal(Self, Self) -> Bool
@@ -382,9 +370,7 @@ pub fn Literal::span(Self) -> SourceSpan
 pub fn Literal::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
-pub struct Operation {
-  // private fields
-}
+type Operation
 pub fn Operation::equal(Self, Self) -> Bool
 pub fn Operation::name(Self) -> String
 pub fn Operation::new(String, span? : SourceSpan) -> Self
@@ -393,9 +379,7 @@ pub fn Operation::span(Self) -> SourceSpan
 pub fn Operation::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
-pub struct SourceSpan {
-  // private fields
-}
+type SourceSpan
 pub fn SourceSpan::column(Self) -> Int32
 pub fn SourceSpan::equal(Self, Self) -> Bool
 pub fn SourceSpan::line(Self) -> Int32

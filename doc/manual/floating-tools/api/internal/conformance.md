@@ -35,9 +35,7 @@ against the source.
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct SourceLocation {
-  // private fields
-}
+type SourceLocation
 ```
 
 ### `SourceLocation::new`
@@ -99,9 +97,7 @@ pub(all) enum CaseDisposition {
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct CaseResult {
-  // private fields
-}
+type CaseResult
 ```
 
 ### `CaseResult::new`, `CaseResult::executable`
@@ -137,9 +133,7 @@ pub fn CaseResult::message(Self) -> String
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct ShardSpec {
-  // private fields
-}
+type ShardSpec
 ```
 
 ### `ShardSpec::try_new`, `ShardSpec::new`
@@ -196,9 +190,7 @@ test "round-robin selection" {
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct RunSummary {
-  // private fields
-}
+type RunSummary
 ```
 
 ### `RunSummary::from_results`
@@ -367,7 +359,7 @@ This snapshot is the generated `pkg.generated.mbti` of the package. It is the au
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating-tools/internal/conformance"
 
 import {
@@ -391,9 +383,7 @@ pub fn CaseDisposition::not_equal(Self, Self) -> Bool
 pub fn CaseDisposition::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
-pub struct CaseResult {
-  // private fields
-}
+type CaseResult
 pub fn CaseResult::disposition(Self) -> CaseDisposition
 pub fn CaseResult::equal(Self, Self) -> Bool
 pub fn CaseResult::executable(String, Bool, message? : String) -> Self
@@ -405,9 +395,7 @@ pub fn CaseResult::passed(Self) -> Bool
 pub fn CaseResult::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
-pub struct RunSummary {
-  // private fields
-}
+type RunSummary
 pub fn RunSummary::diagnostic_cases(Self) -> Int32
 pub fn RunSummary::equal(Self, Self) -> Bool
 pub fn RunSummary::executable_cases(Self) -> Int32
@@ -427,9 +415,7 @@ pub fn RunSummary::total_cases(Self) -> Int32
 pub fn RunSummary::unsupported_cases(Self) -> Int32
 
 #derive(Eq, @debug.Debug)
-pub struct ShardSpec {
-  // private fields
-}
+type ShardSpec
 pub fn ShardSpec::count(Self) -> Int32
 pub fn ShardSpec::equal(Self, Self) -> Bool
 pub fn ShardSpec::index(Self) -> Int32
@@ -440,9 +426,7 @@ pub fn ShardSpec::to_repr(Self) -> @debug.Repr
 pub fn ShardSpec::try_new(Int32, Int32) -> Result[Self, String]
 
 #derive(Eq, @debug.Debug)
-pub struct SourceLocation {
-  // private fields
-}
+type SourceLocation
 pub fn SourceLocation::column(Self) -> Int32
 pub fn SourceLocation::equal(Self, Self) -> Bool
 pub fn SourceLocation::line(Self) -> Int32

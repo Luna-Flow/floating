@@ -729,9 +729,7 @@ rounding-direction attribute and the tininess rule.
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct BinaryContext {
-  // private fields
-}
+type BinaryContext
 ```
 
 A context is an immutable value; there is no global or thread state.
@@ -1108,8 +1106,25 @@ is $-\texttt{next\_up}(-x)$. The context's rounding direction is ignored. The
 operations are quiet: $\operatorname{nextUp}(\pm 0)$ is the smallest positive
 subnormal, $\operatorname{nextUp}(-\infty)$ is the most negative finite value,
 $\operatorname{nextUp}(\Omega) = +\infty$ with no overflow flag, and only a
-signaling NaN raises `invalid_operation`. An operand with more bits than the
-context precision is accepted.
+signaling NaN raises `invalid_operation`.
+
+IEEE 754-2019 5.3.1 specifies neighbors in the source format. These methods
+also accept an operand from a different format. They compare its exact value
+with the points of the context's format and give the result the context
+precision, including when the result is infinite.
+
+```moonbit
+///|
+test "binary neighbors at a different precision" {
+  let ctx = @binary.BinaryContext::new(precision=3, e_max=2)
+  let x = @binary.Binary::from_double(1.125)
+  inspect(x.next_down_ctx(ctx).0, content="1p0")
+  inspect(x.next_up_ctx(ctx).0, content="5p-2")
+  let (up, flags) = @binary.Binary::inf(precision=53).next_up_ctx(ctx)
+  inspect(up.precision(), content="3")
+  inspect(flags.overflow(), content="false")
+}
+```
 
 ### `Binary::scaleb_ctx`, `Binary::logb_ctx`, `Binary::ilogb`
 
@@ -1127,9 +1142,9 @@ count `n` is a `Binary`, the kind `logb_ctx` returns, as in `Decimal::scaleb_ctx
 and `decimal_gda`: it must be an integer value. A NaN count propagates (invalid
 for a signaling NaN); an infinite or non-integer count is a NaN with
 `invalid_operation`, for a receiver that is not a NaN (a NaN receiver propagates
-like a NaN count; an infinite receiver with a finite count is returned as it is); an integer count beyond the `Int32` range
-acts as the largest count of its sign, which overflows or underflows every
-finite non-zero value of any format. IEEE 754-2019 5.3.3 defines scaleB for integral counts only and leaves a
+like a NaN count; an infinite receiver with a finite count is returned as it is).
+Counts beyond `Int32` can give exact finite results. At 53 bits in the default range,
+$2^{-1073741874} \cdot 2^{2^{31}} = 2^{1073741774}$. IEEE 754-2019 5.3.3 defines scaleB for integral counts only and leaves a
 non-integral second operand (an infinity is not integral) to the language: the
 NaN with `invalid_operation` is this library's choice, as in `decimal`.
 `x.logb_ctx(ctx)` is $\lfloor \log_2 |x| \rfloor$ as an exact integral value
@@ -1562,9 +1577,7 @@ An encoded value: a format and its bit pattern.
 
 ```mbti
 #derive(Eq)
-pub struct BinaryInterchange {
-  // private fields
-}
+type BinaryInterchange
 ```
 
 Equality compares the format and the bits, so two encodings of NaN with
@@ -2011,6 +2024,16 @@ result is then $\pm r \cdot 2^{e/|n|}$ correctly rounded, or for $n < 0$ the
 correctly rounded reciprocal of it. So $\operatorname{rootn}(8, -3) = 1/2$
 without `inexact` in every rounding direction, and an exact square root of a
 6001-bit coefficient is found as well.
+
+For some degrees, rounding a nonexact root requires a scaled integer
+whose bit count grows with both the degree and the precision. If its
+width or the size calculation for the integer root exceeds the signed
+32-bit limit, `try_rootn_ctx` reports `ResourceLimit` at `RangeReduction`
+before allocating that integer. For example, this happens for
+$x = 2$, $n = -9$ and $p = 2^{28}$. On JS, a host BigInt size limit can
+also cause the scaling shift to report the same failure. The total method `rootn_ctx`
+returns a quiet NaN with `not_computed`. At the same precision,
+$x = 8$ and $n = -3$ give the exact result $1/2$ directly.
 
 ### `Binary::rsqrt`, `Binary::rsqrt_ctx`, `Binary::try_rsqrt_ctx`
 
@@ -2513,7 +2536,8 @@ structural question.
 
 ### `Binary::op_lt`, `Binary::op_le`, `Binary::op_gt`, `Binary::op_ge`
 
-The `Compare` methods behind `<`, `<=`, `>` and `>=`.
+These methods provide dot syntax for `<`, `<=`, `>` and `>=`. They use
+the same `Compare` ordering as the operators, including for NaNs.
 
 ```mbti
 pub fn Binary::op_lt(Self, Self) -> Bool
@@ -2616,8 +2640,8 @@ whose `inexact` and `rounded` are the inexact flag and whose `overflow` and
 
 ### `BinCoeff::op_lt`, `BinCoeff::op_le`, `BinCoeff::op_gt`, `BinCoeff::op_ge`, `BinCoeff::not_equal`
 
-The `Compare` and `Eq` methods of `BinCoeff`, behind `<`, `<=`, `>`, `>=` and
-`!=`.
+These methods provide dot syntax for the `BinCoeff` comparisons
+`<`, `<=`, `>`, `>=` and `!=`.
 
 ```mbti
 pub fn BinCoeff::op_lt(Self, Self) -> Bool
@@ -2711,7 +2735,7 @@ pub fn BinaryInterchange::not_equal(Self, Self) -> Bool
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating/binary"
 
 import {
@@ -3031,9 +3055,7 @@ pub impl Show for Binary
 pub impl Sub for Binary
 
 #derive(Eq, @debug.Debug)
-pub struct BinaryContext {
-  // private fields
-}
+type BinaryContext
 pub fn BinaryContext::binary128(rounding? : BinaryRoundingMode, tininess? : TininessDetection) -> Self
 pub fn BinaryContext::binary16(rounding? : BinaryRoundingMode, tininess? : TininessDetection) -> Self
 pub fn BinaryContext::binary32(rounding? : BinaryRoundingMode, tininess? : TininessDetection) -> Self
@@ -3072,9 +3094,7 @@ pub fn BinaryFlags::underflow(Self) -> Bool
 pub impl @debug.Debug for BinaryFlags
 
 #derive(Eq)
-pub struct BinaryInterchange {
-  // private fields
-}
+type BinaryInterchange
 pub fn BinaryInterchange::bits(Self) -> BinCoeff
 pub fn BinaryInterchange::equal(Self, Self) -> Bool
 pub fn BinaryInterchange::format(Self) -> BinaryInterchangeFormat

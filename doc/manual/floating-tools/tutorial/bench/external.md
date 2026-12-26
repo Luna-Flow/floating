@@ -1,8 +1,8 @@
 <!-- historical-performance-baseline: 0.11.0 -->
 # bench/external tutorial
 
-This page shows how to run the external baseline, `floating` against MPFR and
-libmpdec, and how to read what it writes. The measured ratios and the method
+This page shows how to compare `floating` with MPFR, MPFI, libmpdec and
+decNumber and how to read the results. The measured ratios and the method
 are on the [performance page](../../../performance/external.md); the
 toolkit and the statistics are in the [bench tutorial](../bench.md).
 
@@ -24,35 +24,72 @@ toolkit and the statistics are in the [bench tutorial](../bench.md).
 
 ## Quick start
 
-The baseline needs a C compiler and the headers and libraries of MPFR, GMP and
-mpdecimal. The runner looks for them under `/opt/homebrew`; set `--prefix` or
-`EXTBENCH_PREFIX` for another location. From the repository root:
+Install a C compiler and the headers and libraries of MPFR, MPFI, GMP and
+mpdecimal. Set `--prefix` or `EXTBENCH_PREFIX` for a location other than
+`/opt/homebrew`. Run the following from the repository root.
 
 ```bash
 just bench external run
 ```
 
-The run builds `tools/external_baseline.c`, writes the operand file, asks the
-C harness for the reference results, checks `floating` against them while it is
-timed, and alternates the two sides over seven rounds, waiting before each side until
-the machine is quiet (under 150% CPU used by other processes; `--no-gate`
-turns this off). Every block is a pair of the case and its null, so a run takes
-about twice as long as it did before the net-ratio method (about 40 minutes
-then), because the slowest cases (elementary functions at 8192 bits and 1000
-digits) run for hundreds of milliseconds per operation. Run it on AC power and close
-other heavy work: the load of other processes is the main source of noise. The
-files land in `.tmp/external`:
+The default grid has 118 cases. For the full 142 comparisons, point
+`--decnumber-src` at the directory containing `decNumber.c` from the pinned
+3.68 distribution. The runner verifies the source and header hashes.
+Use `probe` to check the results without timing. The standard run repeats
+this check automatically.
+
+```bash
+just bench external probe --decnumber-src "$DECNUMBER_SRC" --out .tmp/external-probe
+just bench external run --target native --configuration native --preset standard --decnumber-src "$DECNUMBER_SRC"
+```
+
+The runner builds `tools/external_baseline.c`, writes the operands and
+reference results, and times both sides over seven rounds. It waits for
+other processes to use less than 150% CPU before each side. Use AC power
+and keep other heavy jobs out of the measurement window. The default output
+directory is `.tmp/external`.
+
+On Linux the runner uses `ldd` to locate shared libraries of the reference
+harness and records their SHA-256 hashes in `machine.json` before and after
+timing. A change between available readings prevents reduction or resumption
+of mixed samples. Keep the raw rounds for diagnosis and repeat the run in a
+fresh directory. This check cannot identify changes to static libraries or
+to libraries used only by the floating side.
 
 | File | Content |
 | --- | --- |
 | `inputs.txt` | the operands both sides read |
-| `reference.txt` | MPFR and libmpdec results for those operands |
+| `reference.txt` | Results from the selected reference libraries |
 | `machine.json` | CPU, OS, compiler, library, `moon` and `moonc` versions, revision, checksums of the two files above |
 | `round-N/reference.jsonl`, `round-N/floating.jsonl`, `round-N/floating.log` | raw observations of each round |
 | `results.json`, `results.md` | raw and net times, null times, intervals, ratios, verdicts (schema `external-baseline-v2`) |
 | `samples.json` | the pairs of case and null blocks of every case, per side and round: everything `results.json` is computed from |
 
 ## Everyday tasks
+
+### Draw the performance heatmaps
+
+Keep each measurement in a separate directory. After two standard runs
+with the same inputs and toolchain, record both summaries and pass the
+printed run IDs as `BASE_ID` and `HEAD_ID`. Matplotlib is needed only for
+the heatmaps.
+
+```bash
+python3 tools/perf_history.py --runs-dir .tmp/history record --external native=.tmp/base/results.json --tag base
+python3 tools/perf_history.py --runs-dir .tmp/history record --external native=.tmp/head/results.json --tag head
+python3 tools/perf_history.py --runs-dir .tmp/history heatmap --base "$BASE_ID" --head "$HEAD_ID" --out .tmp/past.png
+python3 tools/perf_history.py --runs-dir .tmp/history heatmap --reference --reference-set external --run "$HEAD_ID" --out .tmp/external.png
+python3 tools/perf_history.py --runs-dir .tmp/history heatmap --reference --reference-set internal --run "$HEAD_ID" --out .tmp/internal.png
+```
+
+Each PNG has a matching CSV. A value below one means the numerator is
+faster. The history image divides the new time by the old time. The two
+reference images divide `floating` time by reference time. The external
+set uses decNumber for GDA. The internal set uses libmpdec and outlines
+cells whose upper confidence bound exceeds 3. A question mark identifies
+an unresolved case. The CSV preserves the recorded verdict. The history
+uses the first measured GDA time once per operation and precision, while
+each reference image uses the ratio measured against its own library.
 
 ### Restrict the matrix
 

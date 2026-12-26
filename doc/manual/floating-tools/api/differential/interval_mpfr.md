@@ -34,7 +34,7 @@ The package exports no MoonBit items.
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating-tools/differential/interval_mpfr"
 
 // Values

@@ -33,9 +33,7 @@ options; `itl` does not use them, `mpfr` takes only `--json`) and the arguments
 it did not consume.
 
 ```mbti
-pub struct CommonOptions {
-  // private fields
-}
+type CommonOptions
 ```
 
 ### `parse_common_options`
@@ -212,7 +210,7 @@ This snapshot is the generated `pkg.generated.mbti` of the package. It is the au
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating-tools/internal/runner_cli"
 
 import {
@@ -248,9 +246,7 @@ pub fn read_source(String, label? : String) -> Result[String, String]
 // Errors
 
 // Types and methods
-pub struct CommonOptions {
-  // private fields
-}
+type CommonOptions
 pub fn CommonOptions::json(Self) -> Bool
 pub fn CommonOptions::remaining(Self) -> Array[String]
 pub fn CommonOptions::shard_count(Self) -> Int32

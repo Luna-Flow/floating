@@ -94,7 +94,7 @@ This snapshot is the generated `pkg.generated.mbti` of the package. It is the au
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating/internal/decimal_kernel"
 
 import {
@@ -376,6 +376,5 @@ pub fn SignedDecCoeff::sub(Self, Self) -> Self
 // Type aliases
 
 // Traits
-
 ```
 <!-- generated-api-end -->

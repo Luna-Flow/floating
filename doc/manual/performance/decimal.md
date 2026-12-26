@@ -48,6 +48,30 @@ The all-suite run also covers binary, GDA, and interval kernels. Artifacts
 are comparable only under the conditions on the
 [performance index](index.md#what-the-measurements-claim).
 
+## Adjacent values and remainders at 5000 digits
+
+A one-off native comparison measured the decimal paths against `d1903472` on
+a Ryzen 9 9950X running Windows x64, with `moonc v1.0.0-rc3+59b6157b9`,
+Clang 23.1.8 at `-O2` and the system allocator. Both implementations ran in
+the same executable, alternating the order of each pair. The table gives
+the median microseconds per call over ten pairs after one warm-up pair.
+The input was the first 10,000 digits of the repeating sequence `123456789`,
+read at precision 10,000 before timing. The result context had precision
+5,000 and the default exponent range and rounding.
+
+| Operation | Calls per sample | Before (µs) | After (µs) |
+| --- | ---: | ---: | ---: |
+| `next_down_ctx(x)` | 30 | 401.87 | 1.52 |
+| `remainder_ctx(x, 1E+5000)` | 22 | 423.14 | 5.57 |
+| `remainder_ctx(x, 2E+5000)` | 22 | 415.94 | 417.49 |
+
+The adjacent-value calculation needs the retained digits and whether any
+discarded digit was nonzero. A single decimal shift supplies both. For an
+aligned divisor of $10^k$, the remainder calculation splits the coefficient
+at digit $k$ and keeps the quotient parity for ties. Other divisors still
+use general division. The last row shows the cost on one such input.
+These probes are separate from the Maremark suite.
+
 ## Semantic gate
 
 Optimized decimal routes must pass coefficient differential tests and the

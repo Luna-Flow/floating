@@ -37,6 +37,137 @@ Paired runs against the 32-bit implementation; the rows of the whole stage are p
 | `exp` and `ln` | Native | 2,048 bits | 2.0 times faster |
 | Multiplication | Wasm and Wasm-GC | below about 6,000 bits | 1.3 to 1.7 times faster |
 
+## Adjacent values
+
+`next_up_ctx` and `next_down_ctx` locate the neighboring multiple of the
+context's spacing directly. The previous implementation added a tiny
+positive step and rounded upward, using sign reversal for the downward
+direction. In the default exponent range that addition usually had to
+handle operands separated by more than a billion bits.
+
+Median nanoseconds per call over ten alternating AB/BA pairs on an AMD
+Ryzen 9 9950X running Windows, Wasm-GC release, moonc `59b6157b9` and
+`moonrun`. The builds differed only in `next.mbt` (baseline `d1903472`).
+Each block cycled through 1, -1.5, the binary64 approximation to 0.1
+and -3.75, first upward and then downward. After 4,000 warm-up calls the
+timed loop accumulated the result exponent and inexact bit. The checksums
+agreed in every pair. These measurements cover the four inputs on this
+backend.
+
+| Context | Timed calls per block | Addition (ns) | Direct step (ns) |
+| --- | ---: | ---: | ---: |
+| binary64 | 100,000 | 149.0 | 62.6 |
+| Default range, 53 bits | 100,000 | 129.0 | 25.8 |
+| Default range, 128 bits | 100,000 | 203.0 | 30.2 |
+| Default range, 512 bits | 40,000 | 233.7 | 59.8 |
+| Default range, 8,192 bits | 10,000 | 973.8 | 249.3 |
+
+## Integer roots near underflow
+
+The integer path of `rootn_ctx` now computes at most one integer root
+even when the result is subnormal. Just below the normal range, an extra
+bit of that root determines whether the unbounded rounding would have
+reached the normal range. Farther below, the leading bit alone settles
+tininess. Below half the smallest subnormal, the sign and rounding mode
+also settle the result.
+
+Median nanoseconds per call over ten alternating AB/BA pairs with the
+same Wasm-GC setup as the adjacent-value measurements. Each binary64
+block alternated inputs $3 \cdot 2^e$ and $5 \cdot 2^e$ for 1,500 warm-up
+and 10,000 timed calls. The checksums of the result exponent, inexact
+and underflow bits agreed in every pair. The baseline used the integer
+root implementation at `d1903472`.
+
+| Degree | Input exponent $e$ | Baseline (ns) | One root at most (ns) |
+| ---: | ---: | ---: | ---: |
+| 3 | 0 | 1,257.8 | 1,209.7 |
+| 3 | -3,070 | 1,010.9 | 585.3 |
+| 3 | -3,150 | 714.2 | 185.9 |
+| 3 | -3,300 | 594.4 | 52.6 |
+| -3 | 3,150 | 671.3 | 212.4 |
+
+## Dividing by a power of two on JS
+
+The general path of `div_ctx` recognizes a divisor with coefficient one
+and rounds the dividend with the adjusted sign and exponent. This saves
+padding a small exact quotient out to the target precision. The runs in
+this table predate the separate change to trailing-zero counting below.
+
+Median nanoseconds per call over ten alternating AB/BA pairs on the same
+machine with Node.js 26.15.1 and a release build. The inputs cycled
+through 1 and 5 divided by both signs of the divisor in the default
+exponent range. The baseline used `context_arithmetic.mbt` at `d1903472`.
+Checksums of the sign, result exponent and inexact bit agreed in every
+pair. The final row measures a divisor that still uses rational rounding.
+
+| Precision | Divisor magnitude | Warm-up calls | Timed calls | Baseline (ns) | Current (ns) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 53 | 2 | 5,000 | 40,000 | 599.3 | 211.9 |
+| 1,024 | 2 | 1,000 | 10,000 | 1,731.0 | 115.6 |
+| 8,192 | 2 | 200 | 2,000 | 17,154.6 | 114.4 |
+| 32,768 | 2 | 50 | 500 | 153,733.9 | 102.4 |
+| 53 | 3 | 5,000 | 40,000 | 534.8 | 537.8 |
+
+## Counting trailing zeros on JS
+
+The JS coefficient kernel used to shift the whole BigInt right once per
+32 trailing zeros. For a power of two this copied a quadratic number of
+bits. The new kernel inspects the low 64 bits first. When they are all
+zero in a nonzero coefficient $v$, the bit length of `v & -v` minus one
+gives the count in a single conversion to hexadecimal.
+
+The same Node.js release setup measured `Coeff::ctz` on alternating
+$3 \cdot 2^k$ and $5 \cdot 2^k$. Only the counting routine changed
+between builds. The table shows median nanoseconds per call over ten
+alternating AB/BA pairs, with a warm-up of one tenth of the timed calls.
+The accumulated counts agreed in every pair.
+
+| Trailing zeros $k$ | Timed calls | Repeated shifts (ns) | Low word and isolated bit (ns) |
+| ---: | ---: | ---: | ---: |
+| 0 | 500,000 | 10.8 | 9.9 |
+| 31 | 500,000 | 16.4 | 13.5 |
+| 32 | 500,000 | 21.7 | 21.1 |
+| 53 | 500,000 | 21.1 | 20.2 |
+| 64 | 200,000 | 52.3 | 53.3 |
+| 128 | 100,000 | 82.1 | 59.6 |
+| 1,024 | 30,000 | 618.8 | 172.9 |
+| 8,192 | 2,500 | 13,562.2 | 979.4 |
+| 32,768 | 400 | 144,700.8 | 3,748.1 |
+| 65,536 | 120 | 502,859.2 | 7,509.6 |
+
+## Compact exact results at very high precision
+
+At a destination precision of at least 65,536 bits, the general division
+and square root paths first test whether they can return a small dyadic
+result. For a numerator at most 64 bits wide and at least as large as
+the denominator, a zero remainder proves an integral quotient of the
+coefficients. For a coefficient at most 64 bits wide and an even
+exponent, a zero remainder from the integer square root proves an exact
+dyadic root. Both paths still apply the destination range and rounding.
+The cutoff keeps the extra work out of ordinary precisions.
+
+The same release setups as above ran ten alternating AB/BA pairs. Both
+builds used the improved trailing-zero counter. Each block used a
+65,536-bit context with $e_{\max}=1023$ and alternated the two listed
+inputs. The table gives median nanoseconds per call. Divisions used
+500 warm-up calls and 1,500 timed calls. Square roots used 8 warm-up and
+24 timed calls. The checksums of the exponent, precision and inexact
+bit agreed in every pair.
+
+| Operation | Inputs | JS before | JS after | Wasm-GC before | Wasm-GC after |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Divide by 3 | 9 and 15 | 24,334 | 283 | 7,381 | 73 |
+| Divide by 3 | 7 and 13 | 19,817 | 19,945 | 9,946 | 10,892 |
+| Divide by 7 | 1 and 3 | 19,752 | 19,994 | 10,058 | 10,810 |
+| Square root | 1 and 9 | 4,075,300 | 1,592 | 610,869 | 117 |
+| Square root | 17 and 33 | 4,947,390 | 4,909,629 | 2,197,094 | 2,196,013 |
+
+The two inexact division rows took 7–10% longer on Wasm-GC in this
+mixed run. In a division-only build with 1,500 warm-up and 4,000 timed
+calls per block they took 11,238 and 12,309 ns before the change and
+11,135 and 12,020 ns after it. The exact row went from 8,764 to 112 ns.
+The benefit depends on how often the coefficients divide exactly.
+
 ## Multiplication
 
 Balanced multiplication uses schoolbook below 32 64-bit limbs (2,048 bits on LLVM, Wasm and Wasm-GC and on Native with the portable and C rows; 48 limbs on Native with the assembly rows), then Karatsuba on limb arrays (a few small temporaries per step, no intermediate `BinCoeff`), Toom-3, and a two-prime Montgomery NTT with CRT when transform bounds fit. Unbalanced inputs use block multiplication or overlap-add. Native and LLVM select Toom-3 and NTT multiplication at 4,096 64-bit limbs and NTT square at 3,584; Wasm and Wasm-GC at 2,048 and 1,536 (the values of the version before the 64-bit limbs, 4,096 and 3,072 in 32-bit limbs, halved; not measured again on those targets). A 64-bit limb product costs four `i64.mul` on Wasm, so from 160 limbs (10,240 bits) Wasm and Wasm-GC split the operands into 32-bit limbs, multiply there with the same Karatsuba and pack the result back (the conversions are linear); squaring uses the 32-bit half-product schoolbook from 80 limbs. On Native and LLVM the square dispatch runs the word Karatsuba square from its cutoff (see Squaring below), never the recursive multiplication; on Wasm and Wasm-GC the schoolbook square runs below 384 64-bit limbs (768 of 32 bits) and Toom-3 from there. Cutoffs measured per target with paired runs of coefficient multiplication at 1,024 to 65,536 bits.

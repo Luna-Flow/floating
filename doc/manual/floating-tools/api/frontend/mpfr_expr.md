@@ -80,13 +80,9 @@ Flags are not compared.
 has no public methods.
 
 ```mbti
-pub struct MpfrDocument {
-  // private fields
-}
+type MpfrDocument
 
-pub struct MpfrCase {
-  // private fields
-}
+type MpfrCase
 ```
 
 ### `MpfrDocument::source`, `MpfrDocument::case_count`
@@ -137,13 +133,9 @@ zero or invalid flag is raised.
 public methods.
 
 ```mbti
-pub struct MpfrPowDocument {
-  // private fields
-}
+type MpfrPowDocument
 
-pub struct MpfrPowCase {
-  // private fields
-}
+type MpfrPowCase
 ```
 
 ### `MpfrPowDocument::source`, `MpfrPowDocument::case_count`
@@ -206,9 +198,7 @@ example a certification failure) the row fails with the message
 `MpfrElementaryDocument` is a parsed elementary file.
 
 ```mbti
-pub struct MpfrElementaryDocument {
-  // private fields
-}
+type MpfrElementaryDocument
 ```
 
 ### `MpfrElementaryDocument::source`, `MpfrElementaryDocument::case_count`
@@ -255,9 +245,7 @@ raised. A literal rejected by the parser fails the row.
 the parser and the number of rows.
 
 ```mbti
-pub struct MpfrStrtofrDocument {
-  // private fields
-}
+type MpfrStrtofrDocument
 
 pub fn MpfrStrtofrDocument::source(Self) -> String
 pub fn MpfrStrtofrDocument::case_count(Self) -> Int32
@@ -298,9 +286,7 @@ value.
 ### `MpfrDecimalOutputDocument`, `MpfrDecimalOutputDocument::source`, `MpfrDecimalOutputDocument::case_count`
 
 ```mbti
-pub struct MpfrDecimalOutputDocument {
-  // private fields
-}
+type MpfrDecimalOutputDocument
 
 pub fn MpfrDecimalOutputDocument::source(Self) -> String
 pub fn MpfrDecimalOutputDocument::case_count(Self) -> Int32
@@ -405,9 +391,7 @@ id is the first field of the row.
 parsed from, `case_count` the number of rows and `case_ids` their ids in order.
 
 ```mbti
-pub struct MpfrDecimalRandomDocument {
-  // private fields
-}
+type MpfrDecimalRandomDocument
 pub fn MpfrDecimalRandomDocument::source(Self) -> String
 pub fn MpfrDecimalRandomDocument::case_count(Self) -> Int32
 pub fn MpfrDecimalRandomDocument::case_ids(Self) -> Array[String]
@@ -435,9 +419,7 @@ name the failing case of a batch.
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct ParseDiagnostic {
-  // private fields
-}
+type ParseDiagnostic
 ```
 
 ### `ParseDiagnostic::source`, `ParseDiagnostic::line`, `ParseDiagnostic::message`
@@ -460,9 +442,7 @@ value"`.
 `CaseResult` is the outcome of one row.
 
 ```mbti
-pub struct CaseResult {
-  // private fields
-}
+type CaseResult
 ```
 
 ### `CaseResult::id`, `CaseResult::passed`, `CaseResult::message`
@@ -485,9 +465,7 @@ formats) and the compared flags where the format compares flags.
 `RunSummary` aggregates the rows of one document.
 
 ```mbti
-pub struct RunSummary {
-  // private fields
-}
+type RunSummary
 ```
 
 ### `RunSummary::total_cases`, `RunSummary::passed_cases`, `RunSummary::failed_cases`
@@ -547,7 +525,7 @@ This snapshot is the generated `pkg.generated.mbti` of the package. It is the au
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating-tools/frontend/mpfr_expr"
 
 import {
@@ -586,69 +564,47 @@ pub fn parse_strtofr_data(String, String) -> Result[MpfrStrtofrDocument, Array[P
 // Errors
 
 // Types and methods
-pub struct CaseResult {
-  // private fields
-}
+type CaseResult
 pub fn CaseResult::id(Self) -> String
 pub fn CaseResult::message(Self) -> String
 pub fn CaseResult::passed(Self) -> Bool
 
-pub struct MpfrCase {
-  // private fields
-}
+type MpfrCase
 
-pub struct MpfrDecimalOutputDocument {
-  // private fields
-}
+type MpfrDecimalOutputDocument
 pub fn MpfrDecimalOutputDocument::case_count(Self) -> Int32
 pub fn MpfrDecimalOutputDocument::source(Self) -> String
 
-pub struct MpfrDecimalRandomDocument {
-  // private fields
-}
+type MpfrDecimalRandomDocument
 pub fn MpfrDecimalRandomDocument::case_count(Self) -> Int32
 pub fn MpfrDecimalRandomDocument::case_ids(Self) -> Array[String]
 pub fn MpfrDecimalRandomDocument::source(Self) -> String
 
-pub struct MpfrDocument {
-  // private fields
-}
+type MpfrDocument
 pub fn MpfrDocument::case_count(Self) -> Int32
 pub fn MpfrDocument::source(Self) -> String
 
-pub struct MpfrElementaryDocument {
-  // private fields
-}
+type MpfrElementaryDocument
 pub fn MpfrElementaryDocument::case_count(Self) -> Int32
 pub fn MpfrElementaryDocument::source(Self) -> String
 
-pub struct MpfrPowCase {
-  // private fields
-}
+type MpfrPowCase
 
-pub struct MpfrPowDocument {
-  // private fields
-}
+type MpfrPowDocument
 pub fn MpfrPowDocument::case_count(Self) -> Int32
 pub fn MpfrPowDocument::source(Self) -> String
 
-pub struct MpfrRandomDocument {
-  // private fields
-}
+type MpfrRandomDocument
 pub fn MpfrRandomDocument::case_count(Self) -> Int32
 pub fn MpfrRandomDocument::case_ids(Self) -> Array[String]
 pub fn MpfrRandomDocument::source(Self) -> String
 
-pub struct MpfrStrtofrDocument {
-  // private fields
-}
+type MpfrStrtofrDocument
 pub fn MpfrStrtofrDocument::case_count(Self) -> Int32
 pub fn MpfrStrtofrDocument::source(Self) -> String
 
 #derive(Eq, @debug.Debug)
-pub struct ParseDiagnostic {
-  // private fields
-}
+type ParseDiagnostic
 pub fn ParseDiagnostic::equal(Self, Self) -> Bool
 pub fn ParseDiagnostic::line(Self) -> Int32
 pub fn ParseDiagnostic::message(Self) -> String
@@ -656,9 +612,7 @@ pub fn ParseDiagnostic::not_equal(Self, Self) -> Bool
 pub fn ParseDiagnostic::source(Self) -> String
 pub fn ParseDiagnostic::to_repr(Self) -> @debug.Repr
 
-pub struct RunSummary {
-  // private fields
-}
+type RunSummary
 pub fn RunSummary::failed_cases(Self) -> Int32
 pub fn RunSummary::passed_cases(Self) -> Int32
 pub fn RunSummary::results(Self) -> Array[CaseResult]
@@ -668,6 +622,5 @@ pub fn RunSummary::total_cases(Self) -> Int32
 // Type aliases
 
 // Traits
-
 ```
 <!-- generated-api-end -->

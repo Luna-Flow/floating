@@ -687,10 +687,22 @@ the shorter scale. A test compares both routes for `multiply` and `divide`
 
 ### Division
 
-`divide` handles $0$, $\infty$ and exact divisions by powers of ten and by
-small exact divisors separately. Every other quotient takes three steps. Let
-$c_1$ and $c_2$ be the coefficients of the dividend and the divisor, and $p$ the
-precision of the context.
+Let $c_1$ and $c_2$ be the coefficients of the dividend and divisor, and
+let $p$ be the context precision. For a nonzero finite quotient the adjusted
+exponent is the difference of the adjusted exponents or one less. This bound
+can establish overflow or a result below one tenth of the smallest subnormal
+before the dividend is scaled.
+
+In an extended context the function checks for a short exact
+quotient when $d(c_1) + 4d(c_2) \le \lfloor p/4 \rfloor$. For a terminating
+quotient the reduced denominator is $2^a5^b \le c_2 < 2^{4d(c_2)}$. Scaling
+by $10^{4d(c_2)}$ therefore makes that quotient integral. A zero remainder
+allows the function to remove the extra zeros up to the ideal exponent and
+finalize the result. For example, `1.00 / 2` gives `0.50`. A nonzero remainder
+leaves rounding to the ordinary division paths.
+
+The general route handles $0$, $\infty$, powers of ten and small exact
+divisions separately. Its other quotients take three steps.
 
 1. Scale the dividend by $10^{T}$ with $T = p + d(c_2) + 2$. The scaled quotient
    is $Q = c_1 10^{T} / c_2$. Since $c_1 \ge 1$ and $c_2 < 10^{d(c_2)}$, the
@@ -702,7 +714,10 @@ precision of the context.
 
 Whether the quotient terminates is decided exactly: $c_1/c_2$ terminates iff
 $c_2 / \gcd(c_1, c_2)$ has no prime factors other than 2 and 5 (in the source:
-`has_finite_decimal_expansion_repr`). The decision selects the ideal-exponent
+`has_finite_decimal_expansion_repr`). Once division gives a remainder, the
+same predicate can use that remainder in place of the scaled numerator.
+Their difference is a multiple of the denominator, so divisibility by the
+part coprime to ten is unchanged. The decision selects the ideal-exponent
 cohort for exact quotients and forces `Inexact` with a $p$-digit coefficient
 for the others. An exact quotient that needs rounding, from any of these
 paths, goes to the subnormal grid only when its value is below
@@ -733,21 +748,28 @@ $\circ$, where $\circ_p(x)$ is $x$ rounded to $p$ digits by $\circ$. So
     first rounding, a sweep of $c_1 < 20$, $c_2 < 3000$, $p \le 3$ finds 12
     misrounded quotients.
 
+### Remainders
+
+Both remainder operations prepare the operands once and apply the same
+NaN, infinity and zero-divisor rules. They differ in the quotient.
+For `remainder(7, 2)` truncation gives a quotient of 3 and a remainder
+of 1. For `remainder_near(7, 2)` the nearest even quotient is 4 and
+the remainder is $-1$. A rounded or clamped intermediate quotient must
+never replace the exact integer in the subtraction. The two operations
+keep their own flag rules and share the final handling of an exact zero.
+
 ### Square root
 
-The function `sqrt` first tries an exact root. Let $c$ be the coefficient and
-$q$ the exponent of the operand. The function removes trailing zeros, makes
-the exponent even and takes the integer square root $(z, \rho)$ of $c$, with
-$z^2 + \rho = c$, by Newton's iteration, which updates the iterate $a$ by
-$a \leftarrow \lfloor (a + \lfloor c/a \rfloor)/2 \rfloor$. It accepts
-$\rho = 0$ and then pads towards the ideal exponent $\lfloor q/2 \rfloor$
-within $p$ digits (GDA 1.70, page 39 (square-root)). An exact root longer than
-$p$ digits is an exact result like any other, so the finalizer rounds it once,
-ties included: at $p = 1$, $\sqrt{2.25} = 1.5$ is a tie, which gives `2` under
-`HalfEven`, the rounding that `sqrt` always uses.
+For a positive finite operand $c\,10^q$, an exact root has ideal exponent
+$h=\lfloor q/2\rfloor$. An adjusted root exponent above $E_{\max}$ establishes
+overflow before scaling. Both extended and subset contexts use the prepared
+operand. When the plain path below declines, the function tests for a square
+at the ideal exponent if $d(c) \le \lfloor p/2 \rfloor$ and
+$h \ge E_{\mathrm{tiny}}$. It takes the integer square root of $c\,10^{q-2h}$, where
+$q-2h$ is 0 or 1. A zero remainder gives the exact coefficient directly,
+so `sqrt(4.0000)` delivers `2.00` without a precision-sized radicand.
 
-Otherwise the root is irrational and the package rounds it directly at the
-final position. The root exponent is
+The general path rounds at the final position. The root exponent is
 $f = \max(E_{\mathrm{tiny}}, \lfloor \hat q/2 \rfloor - p + 1)$, the scaled
 radicand is $M = c\,10^{q - 2f}$, and the integer root is
 $z = \lfloor \sqrt{M} \rfloor$. The increment is decided by comparing the
@@ -758,22 +780,15 @@ $$
 \iff 4M \gtrless (2z + 1)^2 .
 $$
 
-Rounding once at $f$ (not first at $p$ digits and then again at
-$E_{\mathrm{tiny}}$) avoids double rounding of tiny roots. Because exact roots
-were handled first, the comparison only ever decides an irrational root, which
-cannot equal a midpoint, so the strict comparison decides every rounding
-algorithm. When $q - 2f < 0$ the radicand $M$ is not an integer; the comparison
-is then made as $4c \gtrless (2z+1)^2\,10^{2f - q}$, still in integers, so no
-digit of $c$ is truncated. The GDA function `sqrt` always rounds half to even
-(GDA 1.70, page 39 (square-root)).
+Rounding once at $f$ avoids double rounding of tiny roots. For $q-2f<0$
+the comparison uses $4c \gtrless (2z+1)^2\,10^{2f-q}$ in integers.
+A perfect square whose root has digits below the final position goes
+through normalization, including ties. At $p=1$, $\sqrt{2.25}=1.5$ rounds
+to `2` under `HalfEven`, the rounding that `sqrt` always uses
+(GDA 1.70, page 39).
 
-The route above can be shortened for an operand that is certainly not a
-square. It takes one root to find out whether the operand is a square and, for
-a non-square, a second root at the final position, with a midpoint comparison
-that forms three products as long as the radicand. A random operand is never a
-square, and the second root already decides the rounding. What remains is to
-recognise a non-square without taking a root of it. The plain path (in the
-source: `decimal_sqrt_plain`) rests on two steps.
+The plain path (`decimal_sqrt_plain`) handles a normal root when residue
+tests rule out an exact result. It rests on two steps.
 
 1. One root decides the rounding. With $M$ and $z$ of the irrational root and
    $\rho = M - z^2$, the root is exact iff $\rho = 0$. Otherwise
@@ -792,8 +807,7 @@ source: `decimal_sqrt_plain`) rests on two steps.
    path takes an operand whose $k$ is odd, or whose $c_0$ is not a square
    modulo 64, 63, 65 or 11 (a remainder by a word each, from the lowest
    limbs). The operands that pass all four tests, every square and about one
-   non-square in 120, are left to the route above. A square therefore pays
-   the five remainders and does not pay a root twice as long as it needs.
+   non-square in 120, are left to the exact or general paths above.
 
 The path also requires:
 

@@ -56,9 +56,7 @@ fn gda_flags(f : @decimal_gda.GdaFlags) -> String {
 `GdaDecimalChecked` wraps one `GdaOutcome[@decimal_gda.Decimal]`.
 
 ```mbti
-pub struct GdaDecimalChecked {
-  // private fields
-}
+type GdaDecimalChecked
 ```
 
 The outcome is either `Completed(value, next_context, raised)` or
@@ -321,7 +319,7 @@ The following snapshot is the complete generated interface of the package.
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating/decimal_gda_checked"
 
 import {
@@ -333,9 +331,7 @@ import {
 // Errors
 
 // Types and methods
-pub struct GdaDecimalChecked {
-  // private fields
-}
+type GdaDecimalChecked
 pub fn GdaDecimalChecked::abs(Self) -> Self
 pub fn GdaDecimalChecked::add(Self, Self) -> Self
 pub fn GdaDecimalChecked::apply(Self) -> Self

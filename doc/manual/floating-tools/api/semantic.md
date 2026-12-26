@@ -50,9 +50,7 @@ positive denominator.
 
 ```mbti
 #derive(Eq)
-pub struct ExactRational {
-  // private fields
-}
+type ExactRational
 ```
 
 The fields are private, so every value is built by `ExactRational::new` or
@@ -385,7 +383,7 @@ The following snapshot is the complete generated interface of the package.
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating-tools/semantic"
 
 import {
@@ -406,9 +404,7 @@ pub fn[T] semantic_scalar_result(Result[T, @arithmetic.ArithmeticError], (T) -> 
 
 // Types and methods
 #derive(Eq)
-pub struct ExactRational {
-  // private fields
-}
+type ExactRational
 pub fn ExactRational::denominator(Self) -> @bigint.BigInt
 pub fn ExactRational::equal(Self, Self) -> Bool
 pub fn ExactRational::from_scaled_integer(@bigint.BigInt, Int32, Int32) -> Self
