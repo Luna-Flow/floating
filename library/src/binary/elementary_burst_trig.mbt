@@ -157,7 +157,7 @@ fn split_sin_state(
 /// in `s`, so `low = floor(sqrt(2^(2f) - s_high^2))` and
 /// `high = floor(sqrt(2^(2f) - s_low^2)) + 1`, both exact integer operations;
 /// `s_low = 0` gives `2^f` (the cosine is at most 1). `None` when
-/// `s_high > 2^f`.
+/// the sine bounds are reversed or exceed one.
 fn burst_cos_from_sine_bounds(
   s_low : Coeff,
   s_high : Coeff,
@@ -165,22 +165,37 @@ fn burst_cos_from_sine_bounds(
   mutation : BurstTrigMutation,
 ) -> (Coeff, Coeff)? {
   let one_unit = Coeff::one().shift_left(f)
-  guard s_high.compare(one_unit) <= 0 else { return None }
-  let square_one = Coeff::one().shift_left(2 * f)
-  let (low_arg, high_arg) = if mutation.cos_swap_ends {
-    (s_low, s_high)
-  } else {
-    (s_high, s_low)
+  guard s_high.compare(one_unit) <= 0 && s_high.sub_checked(s_low) is Ok(width) else {
+    return None
   }
-  let low = bin_coeff_sqrt_rem_kernel(
-      square_one.sub_checked(low_arg.square()).unwrap(),
-    ).0
-  let root = bin_coeff_sqrt_rem_kernel(
-      square_one.sub_checked(high_arg.square()).unwrap(),
-    ).0
-  let high = if s_low.is_zero() && !mutation.cos_swap_ends {
-    one_unit
-  } else if mutation.cos_no_plus_one {
+  let square_one = Coeff::one().shift_left(2 * f)
+  let low_arg = if mutation.cos_swap_ends { s_low } else { s_high }
+  let (low, remainder) = bin_coeff_sqrt_rem_kernel(
+    square_one.sub_checked(low_arg.square()).unwrap(),
+  )
+  if s_low.is_zero() && !mutation.cos_swap_ends {
+    return Some((low, one_unit))
+  }
+  let root = if mutation.cos_swap_ends {
+    bin_coeff_sqrt_rem_kernel(square_one.sub_checked(s_high.square()).unwrap()).0
+  } else {
+    // Maintain q^2 + r = 2^(2f) - s_low^2. The gap to (q + 1)^2 is
+    // 2q + 1. The step limit bounds work only, never the result.
+    let extra = width.mul(s_high.add(s_low))
+    for q = low, r = remainder.add(extra), steps = 0 {
+      let gap = q.shift_left(1).add(Coeff::one())
+      if r.compare(gap) < 0 {
+        break q
+      }
+      if steps == 8 {
+        break bin_coeff_sqrt_rem_kernel(
+            square_one.sub_checked(s_low.square()).unwrap(),
+          ).0
+      }
+      continue q.add(Coeff::one()), r.sub_checked(gap).unwrap(), steps + 1
+    }
+  }
+  let high = if mutation.cos_no_plus_one {
     root
   } else {
     root.add(Coeff::one())

@@ -434,3 +434,78 @@ test "cosine ball from a sine ball: the plus one of the upper end and the clamp"
   assert_true(low_swapped.compare(low_good) > 0)
   assert_true(high_swapped.compare(high_good) != 0)
 }
+
+///|
+// oracle: A, S
+// source: A from Python math.isqrt(4096 - s*s) for every integer 0 <= s <= 64, library-ran: no. The upper end adds one except at zero. S checks both mutation switches and the guard on reversed bounds.
+// shares: Coeff::from_uint64 encodes inputs and expected integers. Coeff::compare compares the endpoints.
+test "cosine bounds match all six-bit sine balls and both mutation switches" {
+  let roots = [
+    64, 63, 63, 63, 63, 63, 63, 63, 63, 63, 63, 63, 62, 62, 62, 62, 61, 61, 61, 61,
+    60, 60, 60, 59, 59, 58, 58, 58, 57, 57, 56, 55, 55, 54, 54, 53, 52, 52, 51, 50,
+    49, 49, 48, 47, 46, 45, 44, 43, 42, 41, 39, 38, 37, 35, 34, 32, 30, 29, 27, 24,
+    22, 19, 15, 11, 0,
+  ]
+  let normal = burst_trig_no_mutation
+  let swapped = { ..normal, cos_swap_ends: true, }
+  let truncated = { ..normal, cos_no_plus_one: true, }
+  let both = { ..swapped, cos_no_plus_one: true, }
+  // The grid includes root differences of 0, 1, ..., 8, 9 and larger.
+  for h in 0..<=64 {
+    for l in 0..<=h {
+      let upper = if l == 0 { 64 } else { roots[l] + 1 }
+      for
+        (mutation, expected_low, expected_high) in [
+          (normal, roots[h], upper),
+          (swapped, roots[l], roots[h] + 1),
+          (truncated, roots[h], roots[l]),
+          (both, roots[l], roots[h]),
+        ] {
+        let (low, high) = burst_cos_from_sine_bounds(
+          Coeff::from_uint64(l.to_uint64()),
+          Coeff::from_uint64(h.to_uint64()),
+          6,
+          mutation,
+        ).unwrap()
+        assert_eq(low.compare(Coeff::from_uint64(expected_low.to_uint64())), 0)
+        assert_eq(
+          high.compare(Coeff::from_uint64(expected_high.to_uint64())),
+          0,
+        )
+      }
+    }
+  }
+  assert_true(
+    burst_cos_from_sine_bounds(Coeff::one(), Coeff::zero(), 6, normal) is None,
+  )
+}
+
+///|
+// oracle: A
+// source: exact integers. For odd f, U = 2^f and M = 2^((f+1)/2), U^2 - M^2 = (U-1)^2 - 1 and (U-1)^2 <= U^2 - (M-1)^2 < U^2. At U-1 the radicand is M^2 - 1, at U it is zero. Add one to each upper root.
+// shares: Coeff::one, shift_left and sub_checked encode the stated integers. Coeff::compare checks the results.
+test "cosine roots cross a square and fall back across large gaps" {
+  for f in [63, 65, 127, 129, 255, 257, 2047, 8191] {
+    let unit = Coeff::one().shift_left(f)
+    let m = Coeff::one().shift_left((f + 1) / 2)
+    let (low, high) = burst_cos_from_sine_bounds(
+      m.sub_checked(Coeff::one()).unwrap(),
+      m,
+      f,
+      burst_trig_no_mutation,
+    ).unwrap()
+    assert_eq(
+      low.compare(unit.sub_checked(Coeff::from_uint64(2UL)).unwrap()),
+      0,
+    )
+    assert_eq(high.compare(unit), 0)
+    let (low, high) = burst_cos_from_sine_bounds(
+      unit.sub_checked(Coeff::one()).unwrap(),
+      unit,
+      f,
+      burst_trig_no_mutation,
+    ).unwrap()
+    assert_true(low.is_zero())
+    assert_eq(high.compare(m), 0)
+  }
+}
