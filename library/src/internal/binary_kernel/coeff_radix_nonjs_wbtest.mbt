@@ -4,6 +4,57 @@ fn radix_test_digits(radix : Int32) -> String {
 }
 
 ///|
+// oracle: B
+// source: The quotient q and remainder r are unique when q*d + r equals the input and 0 <= r < d. The top two words include (d-1, 2^64-1), which gives the largest possible numerator for a step.
+// shares: Core BigInt reconstructs the input and output directly from the words. The kernel only uses UInt64 arithmetic.
+// primitives: Core BigInt::from_uint64, shift, addition and multiplication are independent of the binary kernel.
+test "division by a small word preserves the integer identity in place and across arrays" {
+  let max = 0xffff_ffff_ffff_ffffUL
+  // 2^64 mod 0xffff0001 = 65535^2. With incoming remainder d-1
+  // and a full low word, the intermediate residual exceeds 2^63.
+  let divisors = [
+    1UL, 2UL, 3UL, 7UL, 20001UL, 1000000000UL, 0x7fff_ffffUL, 0x8000_0000UL, 0x8000_0001UL,
+    0xffff_0001UL, 0xffff_fffeUL, 0xffff_ffffUL,
+  ]
+  for n in [0, 1, 2, 3, 8, 33] {
+    let read = fn(words : FixedArray[UInt64]) {
+      let mut x = BigInt::from_int(0)
+      for i = n - 1; i >= 0; i = i - 1 {
+        x = (x << 64) + BigInt::from_uint64(words[i])
+      }
+      x
+    }
+    for d in divisors {
+      for top in [0UL, d - 1UL, d, max] {
+        for in_place in [false, true] {
+          let source = FixedArray::make(n + 1, max)
+          if n > 0 {
+            source[n - 1] = top
+          }
+          let target = if in_place {
+            source
+          } else {
+            FixedArray::make(n + 1, 0UL)
+          }
+          target[n] = 17UL
+          let x = read(source)
+          let r = bin_coeff_words_div_small(source, target, n, d)
+          assert_true(r < d)
+          assert_eq(
+            read(target) * BigInt::from_uint64(d) + BigInt::from_uint64(r),
+            x,
+          )
+          assert_eq(target[n], 17UL)
+          if !in_place {
+            assert_eq(read(source), x)
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
 // oracle: A, S
 // source: A: the texts written out for radixes 3, 10 and 36 at 1 to 130 chunks of digits, the digit counts at and next to the chunk edges: radix^(n - 1) is "1" followed by zeros, radix^n - 1 is the top digit n times and adding one gives "1" followed by n zeros; S: parse then print returns each text
 // shares: Coeff::parse and Coeff::to_radix_string are both sides of the first two checks; the carry check (add one) uses Coeff::add

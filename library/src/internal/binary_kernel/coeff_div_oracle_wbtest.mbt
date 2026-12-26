@@ -18,11 +18,12 @@
 ///
 /// Routes, and how it is known that a row takes one:
 ///
-/// - `div`: `Coeff::div_rem_checked`. A divisor of one limb below 2^32 takes the
-///   half-limb loop, otherwise below `bin_coeff_bz_division_min_words` (752, 352,
+/// - `div`: `Coeff::div_rem_checked`. For a multiword numerator and a divisor
+///   below 2^32 it uses the small-divisor loop. Otherwise it uses
+///   Knuth's division below `bin_coeff_bz_division_min_words` (752, 352,
 ///   208 limbs on the assembly rows, the C rows, the portable loops:
-///   `coeff_thresholds_native.mbt`, or 96 on Wasm and LLVM) Knuth's division,
-///   from there Burnikel-Ziegler
+///   `coeff_thresholds_native.mbt`, or 96 on Wasm and LLVM) and from there
+///   Burnikel-Ziegler
 ///   (`coeff_nonjs.mbt`, `Coeff::div_rem_checked`); Newton starts at 2^29 limbs
 ///   and no row reaches it. The rows run in every state of the limb tier, whose
 ///   threshold differs, so each state has rows on both sides of its own; the
