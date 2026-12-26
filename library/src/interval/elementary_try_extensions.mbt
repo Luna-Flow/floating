@@ -6,24 +6,35 @@ fn Interval::try_certified_monotone(
     (@binary.Binary, @binary.BinaryFlags),
     @def.ArithmeticError,
   ],
+  narrow? : NarrowMap,
 ) -> Result[Interval, @def.ArithmeticError] {
   if self.is_empty() {
     return Ok(self)
   }
-  let downward = @binary.BinaryContext::new(
-    precision=self.precision_,
-    rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
-  )
+  let lower_source = if increasing { self.lo_ } else { self.hi_ }
+  let upper_source = if increasing { self.hi_ } else { self.lo_ }
+  let lower = if narrow is Some(kind) &&
+    self.try_narrow_image(kind, lower_source, evaluate) is Some(image) {
+    if image.upper is Some(upper) {
+      return Ok(store_interval(image.lower, upper, self.precision_))
+    }
+    image.lower
+  } else {
+    let downward = @binary.BinaryContext::new(
+      precision=self.precision_,
+      rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
+    )
+    match evaluate(lower_source, downward) {
+      Ok(bound) => bound.0
+      Err(e) => return Err(e)
+    }
+  }
   let upward = @binary.BinaryContext::new(
     precision=self.precision_,
     rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
   )
-  let lower_source = if increasing { self.lo_ } else { self.hi_ }
-  let upper_source = if increasing { self.hi_ } else { self.lo_ }
-  evaluate(lower_source, downward).bind(fn(lower) {
-    evaluate(upper_source, upward).map(fn(upper) {
-      store_interval(lower.0, upper.0, self.precision_)
-    })
+  evaluate(upper_source, upward).map(fn(upper) {
+    store_interval(lower, upper.0, self.precision_)
   })
 }
 
@@ -326,8 +337,8 @@ fn trig_arc_increasing(
 /// values, given the critical index range `indices` (see
 /// `trig_arc_increasing`). A bound is `-1` / `1` when an extremum lies inside;
 /// otherwise it is a directed endpoint value. With no extremum inside the
-/// function is monotone, so each bound needs one evaluation (lower from the
-/// lower end of the arc direction, upper from the other). With one extremum of
+/// function is monotone, so the endpoint images determine the bounds.
+/// With one extremum of
 /// the opposite kind inside, the other bound is the best of both endpoints.
 /// Directed rounding is monotone, so these equal the min/max over all four
 /// directed endpoint values that the previous code evaluated.
@@ -339,62 +350,46 @@ fn Interval::try_sine_like_hull(
     (@binary.Binary, @binary.BinaryFlags),
     @def.ArithmeticError,
   ],
+  radian_slope~ : Bool = false,
 ) -> Result[Interval, @def.ArithmeticError] {
   let precision = self.precision_
   let has_min = index_range_contains_residue(indices.0, indices.1, 3 - shift)
   let has_max = index_range_contains_residue(indices.0, indices.1, 1 - shift)
-  let downward = @binary.BinaryContext::new(
-    precision~,
-    rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
-  )
-  let upward = @binary.BinaryContext::new(
-    precision~,
-    rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
-  )
-  let increasing = has_min ||
-    has_max ||
-    trig_arc_increasing(indices.0, indices.1, shift)
-  // For [+-0, +-0] the previous code took the value of the lower endpoint for
-  // both bounds (ties of min and max keep the first argument); keep the sign
-  // of that zero.
-  let both_zero = self.lo_.is_zero() && self.hi_.is_zero()
-  let lower_source = if both_zero || increasing { self.lo_ } else { self.hi_ }
-  let upper_source = if both_zero || !increasing { self.lo_ } else { self.hi_ }
-  let lower = if has_min {
-    @binary.Binary::from_int(-1, precision~)
-  } else if has_max {
-    match evaluate(self.lo_, downward) {
-      Ok(a) =>
-        match evaluate(self.hi_, downward) {
-          Ok(b) => bin_min(a.0, b.0)
-          Err(e) => return Err(e)
-        }
-      Err(e) => return Err(e)
+  if !has_min && !has_max {
+    let increasing = trig_arc_increasing(indices.0, indices.1, shift)
+    // A tie between zero endpoints keeps the sign of the first.
+    let arc = if self.lo_.is_zero() && self.hi_.is_zero() {
+      { ..self, hi_: self.lo_, }
+    } else {
+      self
     }
-  } else {
-    match evaluate(lower_source, downward) {
-      Ok(a) => a.0
-      Err(e) => return Err(e)
-    }
+    // The second derivative bound is valid in radians only.
+    let narrow = if radian_slope { Some(NarrowMap::Circular) } else { None }
+    return arc.try_certified_monotone(increasing, evaluate, narrow?)
   }
-  let upper = if has_max {
-    @binary.Binary::one(precision~)
-  } else if has_min {
-    match evaluate(self.lo_, upward) {
-      Ok(a) =>
-        match evaluate(self.hi_, upward) {
-          Ok(b) => bin_max(a.0, b.0)
-          Err(e) => return Err(e)
-        }
-      Err(e) => return Err(e)
-    }
-  } else {
-    match evaluate(upper_source, upward) {
-      Ok(a) => a.0
-      Err(e) => return Err(e)
-    }
+  if has_min && has_max {
+    return Ok(unit_interval(precision))
   }
-  Ok(store_interval(lower, upper, precision))
+  // The single interior extremum gives one bound exactly. For the
+  // other, take the better of the two images in the same direction.
+  let context = @binary.BinaryContext::new(
+    precision~,
+    rounding=if has_max {
+      BinaryRoundingMode::RoundTowardNegative
+    } else {
+      BinaryRoundingMode::RoundTowardPositive
+    },
+  )
+  evaluate(self.lo_, context).bind(fn(a) {
+    evaluate(self.hi_, context).map(fn(b) {
+      let one = @binary.Binary::one(precision~)
+      if has_max {
+        store_interval(bin_min(a.0, b.0), one, precision)
+      } else {
+        store_interval(one.neg(), bin_max(a.0, b.0), precision)
+      }
+    })
+  })
 }
 
 ///|

@@ -111,7 +111,7 @@ msgstr "共有ヘルパー、サマリー、シャーディング、ファイル
 #: manual/conformance/decimal_gda.md:29
 #: manual/conformance/interval.md:20
 #: manual/conformance/interval.md:150
-#: manual/floating/design/interval.md:1217
+#: manual/floating/design/interval.md:1225
 #: manual/floating/index.md:9
 #: manual/index.md:69
 msgid "Evidence"
@@ -1709,7 +1709,7 @@ msgstr "`just gate decimal` は native、Wasm、Wasm-GC、JavaScript で実行�
 #: manual/floating/design/decimal_gda_checked.md:262
 #: manual/floating/design/def.md:318
 #: manual/floating/design/internal.md:212
-#: manual/floating/design/interval.md:1249
+#: manual/floating/design/interval.md:1257
 #: manual/floating/design/interval_checked.md:172
 msgid "Boundaries"
 msgstr "境界"
@@ -1793,7 +1793,7 @@ msgstr "`decimal_gda` 向けの GDA 1.70 であり、仕様の演算または変
 #: manual/floating/design/binary_checked.md:122
 #: manual/floating/design/decimal_gda.md:129
 #: manual/floating/design/interval.md:377
-#: manual/floating/design/interval.md:860
+#: manual/floating/design/interval.md:868
 #: manual/performance/binary.md:157
 #: manual/performance/binary.md:208
 #: manual/performance/binary.md:226
@@ -3418,7 +3418,7 @@ msgid "Operations"
 msgstr "演算"
 
 #: manual/conformance/interval.md:150
-#: manual/floating/design/interval.md:1190
+#: manual/floating/design/interval.md:1198
 msgid "Tightness"
 msgstr "緊密性"
 
@@ -4205,7 +4205,7 @@ msgstr "ベンチマークケース"
 #: manual/floating/api/decimal_gda.md:1306
 #: manual/floating/api/decimal_gda.md:1943
 #: manual/floating/design/binary_checked.md:178
-#: manual/floating/design/interval.md:806
+#: manual/floating/design/interval.md:814
 msgid "Case"
 msgstr "ケース"
 
@@ -4979,7 +4979,7 @@ msgid "The harness writes mare_mark JSONL (`mmka_1`) to standard output, one eve
 msgstr "ランナーは mare_mark JSONL（`mmka_1`）を標準出力に 1 行 1 イベントで書き出します。他には何も出力しません。"
 
 #: manual/floating-tools/api/differential.md:65
-#: manual/floating/design/interval.md:747
+#: manual/floating/design/interval.md:755
 msgid "When"
 msgstr "いつ"
 
@@ -6876,7 +6876,7 @@ msgstr "中央値での速度低下が実用上意味のある大きさであり
 #: manual/floating/design/def.md:62
 #: manual/floating/design/internal.md:55
 #: manual/floating/design/internal/decimal_kernel.md:51
-#: manual/floating/design/interval.md:1002
+#: manual/floating/design/interval.md:1010
 #: manual/floating/design/interval_checked.md:60
 msgid "Design decisions"
 msgstr "設計上の判断"
@@ -6963,7 +6963,7 @@ msgstr "`environment` は各実行についてターゲット、プロファイ�
 #: manual/floating/design/def.md:182
 #: manual/floating/design/internal.md:139
 #: manual/floating/design/internal/decimal_kernel.md:317
-#: manual/floating/design/interval.md:1166
+#: manual/floating/design/interval.md:1174
 #: manual/floating/design/interval_checked.md:144
 msgid "Correctness and invariants"
 msgstr "正しさと不変条件"
@@ -7017,7 +7017,7 @@ msgstr "**スケール不変性。** すべてのサンプルに定数 $\\lambda
 #: manual/floating/design/decimal_gda_checked.md:253
 #: manual/floating/design/def.md:306
 #: manual/floating/design/internal.md:200
-#: manual/floating/design/interval.md:1230
+#: manual/floating/design/interval.md:1238
 #: manual/floating/design/interval_checked.md:159
 msgid "Alternatives rejected"
 msgstr "却下した代替案"
@@ -8411,7 +8411,7 @@ msgid "actual $v$"
 msgstr "実際の値 $v$"
 
 #: manual/floating-tools/design/frontend/gda_expr.md:92
-#: manual/floating/design/interval.md:596
+#: manual/floating/design/interval.md:604
 msgid "any"
 msgstr "任意"
 
@@ -8596,7 +8596,7 @@ msgid "ITF1788 cases list this tightest interval as the expected value for the o
 msgstr "ITF1788 のケースは、IEEE 1788 が最狭であることを要求する演算について、この最狭区間を期待値として記載しています。したがって、端点の等価性を比較するテストは一度に 2 つのことを検査します。*包含性*（結果が値域を包含すること）と*最狭性*（どの端点も 1 ulp 以上広すぎないこと）です。"
 
 #: manual/floating-tools/design/frontend/itl_expr.md:40
-#: manual/floating/design/interval.md:1204
+#: manual/floating/design/interval.md:1212
 #: manual/floating/tutorial/interval.md:308
 msgid "Decorations"
 msgstr "装飾"
@@ -13664,7 +13664,7 @@ msgid "Input"
 msgstr "入力"
 
 #: manual/floating/api/binary.md:429
-#: manual/floating/design/interval.md:747
+#: manual/floating/design/interval.md:755
 msgid "Class"
 msgstr "分類"
 
@@ -16661,7 +16661,7 @@ msgstr "`exp2` から `atanh` までの上記 7 つのグループの関数の�
 #: manual/floating/api/experimental/rh.md:9
 #: manual/floating/api/interval.md:973
 #: manual/floating/api/interval.md:2051
-#: manual/floating/design/interval.md:570
+#: manual/floating/design/interval.md:578
 #: manual/numeric_semantics.md:151
 msgid "Function"
 msgstr "関数"
@@ -17658,9 +17658,9 @@ msgstr "トラップ"
 
 #: manual/floating/api/decimal_gda.md:596
 #: manual/floating/design/decimal_gda.md:508
-#: manual/floating/design/interval.md:596
-#: manual/floating/design/interval.md:597
-#: manual/floating/design/interval.md:598
+#: manual/floating/design/interval.md:604
+#: manual/floating/design/interval.md:605
+#: manual/floating/design/interval.md:606
 #: manual/numeric_semantics.md:321
 msgid "no"
 msgstr "いいえ"
@@ -17673,7 +17673,7 @@ msgstr "DivisionByZero, InvalidOperation, Overflow, Underflow, Clamped"
 #: manual/floating/api/decimal_gda.md:598
 #: manual/floating/api/decimal_gda.md:599
 #: manual/floating/design/decimal_gda.md:508
-#: manual/floating/design/interval.md:595
+#: manual/floating/design/interval.md:603
 msgid "yes"
 msgstr "あり"
 
@@ -17760,7 +17760,7 @@ msgstr "厳密な結果が表現可能な隣り合う 2 つの値の間に厳密
 #: manual/floating/api/decimal_gda.md:726
 #: manual/floating/design/decimal_gda.md:337
 #: manual/floating/design/decimal_gda.md:506
-#: manual/floating/design/interval.md:747
+#: manual/floating/design/interval.md:755
 msgid "Rounding"
 msgstr "丸め"
 
@@ -26298,82 +26298,98 @@ msgid "**`sinpi`, `cospi`, `sin`, `cos`.** With the index range $K$ of the previ
 msgstr "**`sinpi`、`cospi`、`sin`、`cos`。** 前節の指数範囲 $K$ を用いて、各種の極値が内部にあれば評価なしで $\\pm 1$ となる。内部に極値がなければ $\\boldsymbol{x}$ は連続する 2 つの極値の間の 1 つの弧にあり、関数はそこで単調である。正弦は指数 $\\equiv 0 \\pmod 4$ を通るとき増加、$\\equiv 2$ を通るとき減少する($K$ が指数を含む場合)。そうでなければ弧は $k = \\lceil q^- \\rceil - 1$ で、$k \\equiv 0, 3$ なら増加、$k \\equiv 1, 2$ なら減少する。余弦は指数を 1 つずらした正弦である。下端は弧の方向で低い側の端の値を下向きに丸めたもの、上端は他方の端を上向きに丸めたものとなり、極値が 1 つ内部にあるときは反対側の端は 2 つの端のうち良い方である。"
 
 #: manual/floating/design/interval.md:447
+msgid "**Narrow intervals.** On a monotone interval of positive width $d$, let $a$ be the endpoint with the smaller image. A single trial rounds $f(a)$ down to $p+16$ bits and takes its successor. This encloses $f(a)$ in $[L,H]$. Rounding $L$ down to $p$ bits gives the exact lower endpoint for that precision because the grids are nested. Let $[u,v]$ enclose the increase from the smaller to the larger image. If $L+u$ and $H+v$ round up to the same $p$-bit value, it is the upper endpoint. If the sums disagree, keep the lower endpoint and evaluate the other endpoint directly. A failed first trial leaves both evaluations to the ordinary path."
+msgstr "**狭い区間。** 幅が $d$ の非退化な単調区間で、関数値が小さい方の端点を $a$ とする。試行では $f(a)$ を $p+16$ ビットに切り下げ、その後続数を求めて、$f(a)$ を $[L,H]$ に囲い込む。二つの精度の格子が入れ子になっているため、$L$ を $p$ ビットに切り下げればその精度で正しい下端が得られる。両端の関数値の差を正の向きに取って $[u,v]$ に囲い込む。$L+u$ と $H+v$ を切り上げた値が同じ $p$ ビット数になる場合、それが上端となる。丸めた和が異なる場合は下端を保持し、上端だけを直接評価する。最初の試行に失敗した場合は両端を通常の方法で評価する。"
+
+#: manual/floating/design/interval.md:449
+msgid "The trial requires an exact short width. For the exponential, $d \\leq \\exp(d)-1 \\leq d/(1-d)$ when $0 < d < 1$, by the series. Multiply these bounds by the positive enclosure of the smaller image. For the logarithm on $[x,y]$ with $x>0$, integration gives $d/y \\leq \\ln(y)-\\ln(x) \\leq d/x$. For sine and cosine on an arc without extrema, the derivative magnitude at $a$ is $\\sqrt{1-f(a)^2}$. It changes by at most $d$ because $|f''|\\leq 1$. Widen the derivative bounds by $d$ and multiply by the width. This last argument uses radians and does not apply to `sinpi` or `cospi`. All short bounds round outwards."
+msgstr "試行には幅を短い精度で正確に表せることが必要となる。指数関数では級数から $d \\leq \\exp(d)-1 \\leq d/(1-d)$ が $0 < d < 1$ で成り立つ。これらの境界に小さい方の関数値を囲む正の区間を掛ける。区間 $[x,y]$ 上の対数では、$x>0$ ならば積分により $d/y \\leq \\ln(y)-\\ln(x) \\leq d/x$ を得る。極値を含まない弧上の正弦と余弦では、$a$ における導関数の絶対値は $\\sqrt{1-f(a)^2}$ となる。その変化量は高々 $d$ である。これは $|f''|\\leq 1$ による。導関数の上下の境界をそれぞれ $d$ だけ広げ、幅を掛ける。この議論では角度をラジアンで表すため、`sinpi` と `cospi` には適用できない。短い精度での境界はすべて外向きに丸める。"
+
+#: manual/floating/design/interval.md:451
+msgid "The trial starts at $p\\geq 32$ and uses a finite width represented exactly in 32 bits. Write $w=d$ for the exponential and circular functions, or $w=d/2^{\\lfloor\\log_2 x\\rfloor}$ for the logarithm. The screen $\\lfloor\\log_2 w\\rfloor\\leq\\min(20-p,-\\lfloor p/2\\rfloor-8)$ keeps the effects of finite slope precision and curvature small. It also guarantees $d<1$ for the exponential. Proximity to a quarter turn, a tiny angle or a logarithm near zero can make the trial unprofitable. These checks only select the method. The two rounded sums certify the result."
+msgstr "試行は $p\\geq 32$ から行い、幅は有限で 32 ビットで正確に表せるものに限る。指数関数と三角関数では $w=d$、対数では $w=d/2^{\\lfloor\\log_2 x\\rfloor}$ とする。条件 $\\lfloor\\log_2 w\\rfloor\\leq\\min(20-p,-\\lfloor p/2\\rfloor-8)$ は傾きの丸めと曲率の影響を小さく抑え、指数関数では $d<1$ も保証する。角度が四分の一回転の整数倍に近い場合、角度が極小の場合、対数がゼロに近い場合には試行が割に合わないことがある。これらの判定は方法を選ぶためだけに用いる。結果は二つの丸めた和で保証する。"
+
+#: manual/floating/design/interval.md:453
+msgid "For a nonzero point in radians, `sin`, `cos` and `tan` need one downward evaluation. If it is exact, the upper endpoint is the same value. If it is inexact, the upper endpoint is its successor in the same format. The existing reduction limits and handling of signed zeros still apply."
+msgstr "ラジアン単位のゼロでない一点区間では、`sin`、`cos`、`tan` は切り下げ方向の評価を一度だけ行う。結果が正確なら上端も同じ値になる。不正確なら上端は同じ形式での後続数になる。引数還元の上限と符号付きゼロの扱いは従来どおりである。"
+
+#: manual/floating/design/interval.md:455
 msgid "**`sin`, `cos`, `tan` (`try_` forms).** Each bound value is the correctly rounded value of the binary kernel in the directed mode (`Binary::try_sin_ctx` and its siblings). For $|t| < 1$, $|2t/\\pi| < 1$. The ceiling is $1$ for $t > 0$ and $0$ otherwise, and the floor is $-1$ for $t < 0$ and $0$ otherwise. This avoids a denominator whose size grows with the magnitude of a negative exponent. If both bounds qualify, the index range $K$ needs no enclosure of $\\pi$. In particular $[0,0]$ needs no extra precision even at `binary_precision_max`. When $K$ requires an enclosure of $\\pi$, it is taken once from `certified_pi_interval` at $w + 48$ bits, where $w = p + m + 96$ is a working precision ($p$ the precision of the interval, $m = \\max(0, 1 + \\lfloor\\log_2 \\max(|a|,|b|)\\rfloor)$ for bounds $a,b$). Its width is about $2^{-(w + 47)}$. $K$ can hold a spurious index, only for $|\\xi - k\\pi/2| < 2^{-(p + 140)}$, an absolute bound that does not depend on the number of bits of the bound. A spurious extremum does not change a sine or cosine bound, because that close to an extremum the directed value already rounds to $\\pm 1$; a spurious pole makes the tangent the whole line, which keeps the inclusion property."
 msgstr "**`sin`、`cos`、`tan`（`try_` 形式）。** 各端の値は、2 進カーネル（`Binary::try_sin_ctx` と同種の関数）を方向付きの丸めモードで使って正しく丸めた値です。$|t| < 1$ なら $|2t/\\pi| < 1$ です。切り上げの結果は $t > 0$ のとき $1$、それ以外は $0$ です。切り捨ての結果は $t < 0$ のとき $-1$、それ以外は $0$ です。これにより、負の指数の絶対値とともに大きくなる分母の構築を避けられます。両端がこの条件を満たすとき、添字の範囲 $K$ を求めるのに $\\pi$ の包含区間は不要です。特に $[0,0]$ では `binary_precision_max` でも追加の精度が要りません。$K$ に $\\pi$ の包含区間が必要なときは、`certified_pi_interval` から $w + 48$ ビットで 1 回だけ取得します。ここで $w = p + m + 96$ は作業精度、$p$ は区間の精度で、$m = \\max(0, 1 + \\lfloor\\log_2 \\max(|a|,|b|)\\rfloor)$ です。$a,b$ は区間の両端です。包含区間の幅は約 $2^{-(w + 47)}$ です。$K$ が余分な添字を含む可能性があるのは $|\\xi - k\\pi/2| < 2^{-(p + 140)}$ の場合だけです。これは端のビット数に依存しない絶対的な限界です。余分な極値があっても、極値にこれだけ近ければ方向付き丸めですでに $\\pm 1$ となるため、正弦や余弦の端は変わりません。余分な極があると正接の結果は実数直線全体になりますが、包含性は保たれます。"
 
-#: manual/floating/design/interval.md:464
+#: manual/floating/design/interval.md:472
 msgid "The non-`try` `sin`, `cos` and `tan` are the `try_` forms with a fallback: when the kernel cannot certify a bound they return $[-1, 1]$ (Entire for `tan`), where the `try_` forms report an error."
 msgstr "非 `try` の `sin`、`cos`、`tan` はフォールバック付きの `try_` 形式です。カーネルが端を認証できない場合、`try_` 形式はエラーを報告するのに対し、これらは $[-1, 1]$（`tan` では Entire）を返します。"
 
-#: manual/floating/design/interval.md:468
+#: manual/floating/design/interval.md:476
 msgid "Certified evaluation of elementary-function bounds"
 msgstr "初等関数の端の認証付き評価"
 
-#: manual/floating/design/interval.md:470
+#: manual/floating/design/interval.md:478
 msgid "$e^{\\underline{x}}$ is not a dyadic number, so a bound needs a directed rounding of the exact value: $\\operatorname{RD}_p(f(a))$ is a valid lower bound and $\\operatorname{RU}_p(f(b))$ a valid upper bound by property (i). This package does not implement the series itself. Each bound is evaluated by the certified `try_*_ctx` function of [`binary`](binary.md) in an unbounded context of the interval's precision, rounded toward $-\\infty$ for a lower bound and toward $+\\infty$ for an upper bound; those functions refine a working precision until the two directed roundings agree (a Ziv-style acceptance test[^ziv]) and report a certification failure when the work limit runs out."
 msgstr "$e^{\\underline{x}}$ は 2 進有理数ではないので、端には厳密な値の方向付き丸めが必要です。$\\operatorname{RD}_p(f(a))$ は有効な下端、$\\operatorname{RU}_p(f(b))$ は有効な上端です（性質 (i) による）。このパッケージ自身は級数を実装しません。各端は、[`binary`](binary.md) の認証付き `try_*_ctx` 関数を、区間の精度の非有界な文脈で、下端は $-\\infty$ 方向、上端は $+\\infty$ 方向に丸めて評価します。それらの関数は、2 つの方向付き丸めが一致するまで作業精度を上げ（Ziv 式の受理判定[^ziv]）、作業上限を使い果たすと認証失敗を報告します。"
 
-#: manual/floating/design/interval.md:481
+#: manual/floating/design/interval.md:489
 msgid "What this package adds is the interval analysis around the point kernels: the domain restriction (an argument outside the domain is dropped, and the result is Empty when nothing is left, which is decided by comparisons before any kernel runs), the monotonicity and critical-point analysis of the previous section (which bound gives which bound, where an extremum of `sin` or a pole of `tan` lies), the handling of infinite bounds, and the fallback range. An enclosure of $\\pi$ is needed only to locate critical points and poles of the trigonometric functions, and for the fallbacks of the inverse trigonometric functions; it comes from the cached binary-splitting constant of `binary` (`atan(+inf)` is $\\pi/2$ correctly rounded in each direction, and the scaling by 2 is exact)."
 msgstr "このパッケージが加えるのは、点カーネルの周りの区間解析です。すなわち、定義域の制限（定義域外の引数は捨てられ、何も残らなければ結果は Empty で、これはどのカーネルも動く前に比較だけで決まります）、前節の単調性と臨界点の解析（どの端がどの限界を与えるか、`sin` の極値や `tan` の極がどこにあるか）、無限大の端の扱い、そしてフォールバックの値域です。$\\pi$ の包含区間は、三角関数の臨界点と極の位置の特定と、逆三角関数のフォールバックにだけ必要で、`binary` がキャッシュしている二分割定数から得られます（`atan(+inf)` は各方向に正しく丸めた $\\pi/2$ で、2 倍は厳密です）。"
 
-#: manual/floating/design/interval.md:493
+#: manual/floating/design/interval.md:501
 msgid "A. Ziv, \"Fast evaluation of elementary mathematical functions with correctly rounded last bit\", *ACM TOMS* 17(3), 1991; J.-M. Muller et al., *Handbook of Floating-Point Arithmetic*, 2nd ed., Birkhäuser, 2018, §10."
 msgstr "A. Ziv, \"Fast evaluation of elementary mathematical functions with correctly rounded last bit\", *ACM TOMS* 17(3), 1991; J.-M. Muller et al., *Handbook of Floating-Point Arithmetic*, 2nd ed., Birkhäuser, 2018, §10。"
 
-#: manual/floating/design/interval.md:497
+#: manual/floating/design/interval.md:505
 msgid "The IEEE 1788 decoration model"
 msgstr "IEEE 1788 の装飾モデル"
 
-#: manual/floating/design/interval.md:499
+#: manual/floating/design/interval.md:507
 msgid "A bare interval result says where the values lie, not whether the function was defined. IEEE 1788 attaches a *decoration* to each result of evaluating $f$ on a box $\\boldsymbol{x}$:"
 msgstr "単なる区間の結果は、値がどこにあるかを示すだけで、関数が定義されていたかどうかは示しません。IEEE 1788 は、ボックス $\\boldsymbol{x}$ 上で $f$ を評価した各結果に*装飾*（decoration）を付加します。"
 
-#: manual/floating/design/interval.md:503
+#: manual/floating/design/interval.md:511
 msgid "Decoration"
 msgstr "装飾"
 
-#: manual/floating/design/interval.md:503
+#: manual/floating/design/interval.md:511
 msgid "Property $p_d(f, \\boldsymbol{x})$"
 msgstr "性質 $p_d(f, \\boldsymbol{x})$"
 
-#: manual/floating/design/interval.md:505
+#: manual/floating/design/interval.md:513
 msgid "$\\boldsymbol{x}$ is non-empty and bounded, $\\boldsymbol{x} \\subseteq D_f$, $f$ is continuous at each point of $\\boldsymbol{x}$, and the result is bounded"
 msgstr "$\\boldsymbol{x}$ は空でなく有界、$\\boldsymbol{x} \\subseteq D_f$、$f$ は $\\boldsymbol{x}$ の各点で連続、かつ結果は有界"
 
-#: manual/floating/design/interval.md:506
+#: manual/floating/design/interval.md:514
 msgid "$\\boldsymbol{x}$ is non-empty, $\\boldsymbol{x} \\subseteq D_f$ and $f \\vert_{\\boldsymbol{x}}$ is continuous"
 msgstr "$\\boldsymbol{x}$ は空でなく、$\\boldsymbol{x} \\subseteq D_f$ かつ $f \\vert_{\\boldsymbol{x}}$ が連続"
 
-#: manual/floating/design/interval.md:507
+#: manual/floating/design/interval.md:515
 msgid "$\\boldsymbol{x}$ is non-empty and $\\boldsymbol{x} \\subseteq D_f$"
 msgstr "$\\boldsymbol{x}$ は空でなく、かつ $\\boldsymbol{x} \\subseteq D_f$"
 
-#: manual/floating/design/interval.md:508
+#: manual/floating/design/interval.md:516
 msgid "always true"
 msgstr "常に真"
 
-#: manual/floating/design/interval.md:509
+#: manual/floating/design/interval.md:517
 msgid "the value is NaI, not an interval"
 msgstr "値は NaI であり、区間ではない"
 
-#: manual/floating/design/interval.md:511
+#: manual/floating/design/interval.md:519
 msgid "The decorations are totally ordered by strength, $\\text{com} > \\text{dac} > \\text{def} > \\text{trv} > \\text{ill}$, because each property implies the next (continuity of $f$ at each point of $\\boldsymbol{x}$ implies continuity of the restriction, but not conversely: `atan2` restricted to a box lying on its branch cut from above is continuous, while `atan2` is not). A decorated operation $g$ applied to decorated inputs $(\\boldsymbol{y}_j, d_j)$ returns"
 msgstr "各性質は次の性質を含意するので、装飾は強さによって $\\text{com} > \\text{dac} > \\text{def} > \\text{trv} > \\text{ill}$ と全順序付けられます（$\\boldsymbol{x}$ の各点での $f$ の連続性は制限の連続性を含意しますが、逆は成り立ちません。上側から分枝切断上にあるボックスに制限した `atan2` は連続ですが、`atan2` 自体は連続ではありません）。装飾付きの入力 $(\\boldsymbol{y}_j, d_j)$ に適用された装飾付き演算 $g$ は次を返します。"
 
-#: manual/floating/design/interval.md:523
+#: manual/floating/design/interval.md:531
 msgid "*Why the minimum is sound.* Suppose $\\boldsymbol{y}_j$ was produced by $f_j$ on $\\boldsymbol{x}$ with property $p_{d_j}$, and $g$ has $p_{d_g}$ on the box of the $\\boldsymbol{y}_j$. If $d \\ge \\text{def}$, each $f_j$ is defined on $\\boldsymbol{x}$ with values in $\\boldsymbol{y}_j$ (inclusion property), and $g$ is defined on those values, so $g \\circ (f_1, \\dots, f_k)$ is defined on $\\boldsymbol{x}$. If $d \\ge \\text{dac}$, the same holds for continuity, because a composition of continuous functions is continuous. Boundedness for `com` is a property of the final result and is checked on it. By induction the decoration of a whole expression is a true statement about the expression on the input box. This is what interval existence proofs need: for example, if $\\boldsymbol{x}$ is bounded and $F(\\boldsymbol{x}) \\subseteq \\boldsymbol{x}$ with decoration at least `dac`, the function is continuous on the compact non-empty interval $\\boldsymbol{x}$ and maps it into itself, so Brouwer's theorem gives a fixed point in $\\boldsymbol{x}$. Boundedness matters: $\\xi \\mapsto \\xi + 1$ maps Entire into itself, continuously, without a fixed point. Without the decoration, $\\sqrt{[-1, 4]} = [0, 2]$ would wrongly suggest that $\\sqrt{\\cdot}$ is defined on $[-1, 4]$."
 msgstr "*最小値が健全である理由。* $\\boldsymbol{y}_j$ が $\\boldsymbol{x}$ 上の $f_j$ によって性質 $p_{d_j}$ を伴って生成され、$g$ が $\\boldsymbol{y}_j$ のボックス上で $p_{d_g}$ を持つとします。$d \\ge \\text{def}$ ならば、各 $f_j$ は $\\boldsymbol{x}$ 上で定義され、その値は $\\boldsymbol{y}_j$ に属し（包含性）、$g$ はそれらの値の上で定義されるので、$g \\circ (f_1, \\dots, f_k)$ は $\\boldsymbol{x}$ 上で定義されます。$d \\ge \\text{dac}$ ならば、連続関数の合成は連続なので、連続性についても同じことが成り立ちます。`com` の有界性は最終結果の性質であり、最終結果に対して検査されます。帰納法により、式全体の装飾は入力ボックス上の式についての真の命題になります。これは区間による存在証明が必要とするものです。たとえば $\\boldsymbol{x}$ が有界で、装飾が `dac` 以上で $F(\\boldsymbol{x}) \\subseteq \\boldsymbol{x}$ ならば、関数はコンパクトで空でない区間 $\\boldsymbol{x}$ 上で連続かつそれをそれ自身の中へ写すので、Brouwer の定理により $\\boldsymbol{x}$ 内に不動点が存在します。有界性は重要です。$\\xi \\mapsto \\xi + 1$ は Entire を連続的にそれ自身へ写しますが、不動点を持ちません。装飾がなければ、$\\sqrt{[-1, 4]} = [0, 2]$ は $\\sqrt{\\cdot}$ が $[-1, 4]$ 上で定義されていると誤って示唆してしまいます。"
 
-#: manual/floating/design/interval.md:542
+#: manual/floating/design/interval.md:550
 msgid "The package computes $d_g$ from the operands by the domain tests listed in the [API reference](../api/interval.md#decorated-intervals): division by an interval containing 0, a logarithm reaching $\\xi \\le 0$, `sqrt` below 0, a pole of `tanpi` or of a negative-degree `rootn` in the argument and so on give `trv`; `atan2` across its branch cut gives `def` (defined but discontinuous) and touching the cut from above gives `dac`. Set operations (`intersection`, `convex_hull`, `cancel_*`) are not point functions and always give `trv`. The result is made canonical: an empty result is always `trv` (the properties above require a non-empty box), and `com` on an unbounded result becomes `dac` (this is how overflow is reported). NaI, the result of an invalid decorated construction, absorbs every operation, and is distinct from $\\emptyset$, which is a valid set."
 msgstr "パッケージは、[API リファレンス](../api/interval.md#decorated-intervals)に列挙された定義域判定によって、オペランドから $d_g$ を計算します。0 を含む区間による除算、$\\xi \\le 0$ に達する対数、0 未満での `sqrt`、引数に `tanpi` や負の次数の `rootn` の極が含まれる場合などは `trv` を与えます。分枝切断をまたぐ `atan2` は `def`（定義されているが不連続）を与え、上側から切断に接する場合は `dac` を与えます。集合演算（`intersection`、`convex_hull`、`cancel_*`）は点関数ではないので、常に `trv` を与えます。結果は正準化されます。空の結果は常に `trv` であり（上記の性質はいずれも空でないボックスを必要とします）、非有界な結果の `com` は `dac` になります（オーバーフローはこのようにして報告されます）。不正な装飾付き構築の結果である NaI はすべての演算を吸収し、有効な集合である $\\emptyset$ とは区別されます。"
 
-#: manual/floating/design/interval.md:555
+#: manual/floating/design/interval.md:563
 msgid "Integer functions"
 msgstr "整数関数"
 
-#: manual/floating/design/interval.md:557
+#: manual/floating/design/interval.md:565
 msgid ""
 "`sign`, `ceil`, `floor`, `trunc`, `roundTiesToEven` and `roundTiesToAway` (IEEE 1788-2015 Table 9.1) are nondecreasing with integer values, so the bare result is $[f(\\underline{x}), f(\\overline{x})]$ and no rounding happens. Their decoration needs one observation: a function with values in $\\mathbb{Z}$ (or $\\{-1, 0, 1\\}$) restricted to an interval is continuous exactly when it is constant on it, by the intermediate value theorem. So the strongest decoration $d_g$ of 11.2 is `def` when $f(\\underline{x}) \\n"
 "e f(\\overline{x})$. When $f$ is constant, `dac` holds, and `com` holds when in addition $\\boldsymbol{x}$ is bounded and contains no point where $f$ is discontinuous on the real line. With $k = f(\\underline{x}) = f(\\overline{x})$ that last test is a bound comparison, because a constant box lies in a single step of the function:"
@@ -26381,56 +26397,56 @@ msgstr ""
 "`sign`、`ceil`、`floor`、`trunc`、`roundTiesToEven`、`roundTiesToAway`（IEEE 1788-2015 表 9.1）は整数値を取る非減少関数なので、素の結果は $[f(\\underline{x}), f(\\overline{x})]$ で、丸めは起きません。装飾には一つの観察が必要です。$\\mathbb{Z}$（または $\\{-1, 0, 1\\}$）に値を取る関数の区間への制限は、中間値の定理により、その区間上で定数であるときに限り連続です。したがって $f(\\underline{x}) \\n"
 "e f(\\overline{x})$ のとき、11.2 の最強の装飾 $d_g$ は `def` です。$f$ が定数なら `dac` が成り立ち、さらに $\\boldsymbol{x}$ が有界で $f$ の実数直線上の不連続点を含まなければ `com` が成り立ちます。$k = f(\\underline{x}) = f(\\overline{x})$ とすると、この最後の判定は端の比較になります。定数のボックスは関数の一つの段の中にあるからです："
 
-#: manual/floating/design/interval.md:570
+#: manual/floating/design/interval.md:578
 msgid "Points of discontinuity"
 msgstr "不連続点"
 
-#: manual/floating/design/interval.md:570
+#: manual/floating/design/interval.md:578
 msgid "$\\boldsymbol{x}$ contains one iff"
 msgstr "$\\boldsymbol{x}$ が不連続点を含む条件"
 
-#: manual/floating/design/interval.md:572
+#: manual/floating/design/interval.md:580
 msgid "integers, $\\operatorname{ceil}(n) = n$"
 msgstr "整数、$\\operatorname{ceil}(n) = n$"
 
-#: manual/floating/design/interval.md:573
+#: manual/floating/design/interval.md:581
 msgid "integers, $\\operatorname{floor}(n) = n$"
 msgstr "整数、$\\operatorname{floor}(n) = n$"
 
-#: manual/floating/design/interval.md:574
+#: manual/floating/design/interval.md:582
 msgid "nonzero integers"
 msgstr "0 以外の整数"
 
-#: manual/floating/design/interval.md:574
+#: manual/floating/design/interval.md:582
 msgid "$k > 0$: $\\underline{x} = k$; $k < 0$: $\\overline{x} = k$; $k = 0$: never"
 msgstr "$k > 0$：$\\underline{x} = k$、$k < 0$：$\\overline{x} = k$、$k = 0$：なし"
 
-#: manual/floating/design/interval.md:576
+#: manual/floating/design/interval.md:584
 msgid "$\\underline{x} = k - 1/2$ or $\\overline{x} = k + 1/2$"
 msgstr "$\\underline{x} = k - 1/2$ または $\\overline{x} = k + 1/2$"
 
-#: manual/floating/design/interval.md:578
+#: manual/floating/design/interval.md:586
 msgid "This is why the ITF1788 corpus has `ceil([1.1, 2.0]_com) = [2, 2]_dac` (the restriction is constant, but $2$ is a point of discontinuity) next to `floor([-1.2, -1.1]_com) = [-2, -2]_com`. An unbounded box is never `com`, and is `def` for `ceil`, `floor`, `trunc` and the roundings (the function is not constant on it), `dac` for `sign` on a half line that excludes 0. The corpus's 55 decorated integer-function cases and the tests of the package (each function with the jump as the lower bound, the upper bound, a point box and in the interior) agree with this rule."
 msgstr "ITF1788 コーパスに `ceil([1.1, 2.0]_com) = [2, 2]_dac`（制限は定数だが $2$ は不連続点）と `floor([-1.2, -1.1]_com) = [-2, -2]_com` が並ぶのはこのためです。非有界のボックスは `com` になりません。`ceil`、`floor`、`trunc` と丸め関数では `def`（関数がその上で定数でない）、0 を含まない半直線上の `sign` では `dac` です。コーパスの装飾付き整数関数 55 ケースと、パッケージのテスト（各関数について、跳びが下端、上端、点ボックス、内部にある場合）は、この規則と一致します。"
 
-#: manual/floating/design/interval.md:587
+#: manual/floating/design/interval.md:595
 msgid "Reverse multiplication and two-output division"
 msgstr "逆乗算と 2 出力除算"
 
-#: manual/floating/design/interval.md:589
+#: manual/floating/design/interval.md:597
 msgid "$\\boldsymbol{c} /_{\\text{set}} \\boldsymbol{b}$ (IEEE 1788-2015 10.5.5) is computed by cases on whether $0 \\in \\boldsymbol{c}$ and $0 \\in \\boldsymbol{b}$. Both intervals are nonempty (otherwise the set is empty)."
 msgstr "$\\boldsymbol{c} /_{\\text{set}} \\boldsymbol{b}$（IEEE 1788-2015 10.5.5）は、$0 \\in \\boldsymbol{c}$ と $0 \\in \\boldsymbol{b}$ が成り立つかで場合分けして計算します。どちらの区間も空でないとします（そうでなければ集合は空）。"
 
-#: manual/floating/design/interval.md:593
-#: manual/floating/design/interval.md:860
+#: manual/floating/design/interval.md:601
+#: manual/floating/design/interval.md:868
 msgid "Set"
 msgstr "集合"
 
-#: manual/floating/design/interval.md:595
+#: manual/floating/design/interval.md:603
 msgid "$\\mathbb{R}$: $x \\cdot 0 = 0 \\in \\boldsymbol{c}$ for every $x$"
 msgstr "$\\mathbb{R}$：すべての $x$ で $x \\cdot 0 = 0 \\in \\boldsymbol{c}$"
 
-#: manual/floating/design/interval.md:596
+#: manual/floating/design/interval.md:604
 msgid ""
 "the interval quotient $\\boldsymbol{c} / \\boldsymbol{b}$ (closed bounds; the bound 0 of an unattained limit is open when $0 \\n"
 "otin \\boldsymbol{c}$)"
@@ -26438,11 +26454,11 @@ msgstr ""
 "区間商 $\\boldsymbol{c} / \\boldsymbol{b}$（端は閉。$0 \\n"
 "otin \\boldsymbol{c}$ のとき、到達されない極限である端 0 は開）"
 
-#: manual/floating/design/interval.md:597
+#: manual/floating/design/interval.md:605
 msgid "empty"
 msgstr "空"
 
-#: manual/floating/design/interval.md:598
+#: manual/floating/design/interval.md:606
 msgid ""
 "only $y \\n"
 "e 0$ contributes: one or two components below"
@@ -26450,87 +26466,87 @@ msgstr ""
 "$y \\n"
 "e 0$ だけが寄与します。以下の 1 個または 2 個の成分"
 
-#: manual/floating/design/interval.md:600
+#: manual/floating/design/interval.md:608
 msgid "In the last row let $n$ be the bound of $\\boldsymbol{c}$ nearest to zero. The divisor values $y \\in [\\underline{b}, 0)$ give $x \\le n / \\underline{b}$ when $\\boldsymbol{c} > 0$ and $x \\ge n / \\underline{b}$ when $\\boldsymbol{c} < 0$; the values $y \\in (0, \\overline{b}]$ give $x \\ge n / \\overline{b}$ when $\\boldsymbol{c} > 0$ and $x \\le n / \\overline{b}$ when $\\boldsymbol{c} < 0$. A divisor side exists only when $\\underline{b} < 0$, respectively $\\overline{b} > 0$. The quotient $n / \\pm\\infty$ is 0 and is the unattained bound of the component, so that component is open there. A finite divisor bound gives an attained exact quotient. Each ray needs just one directed division at its finite end."
 msgstr "最後の行では、$n$ を $\\boldsymbol{c}$ の端のうちゼロに近い方とします。除数が $y \\in [\\underline{b}, 0)$ のとき、$\\boldsymbol{c} > 0$ なら $x \\le n / \\underline{b}$、$\\boldsymbol{c} < 0$ なら $x \\ge n / \\underline{b}$ です。除数が $y \\in (0, \\overline{b}]$ のとき、$\\boldsymbol{c} > 0$ なら $x \\ge n / \\overline{b}$、$\\boldsymbol{c} < 0$ なら $x \\le n / \\overline{b}$ です。除数の負の側が存在するのは $\\underline{b} < 0$ のとき、正の側が存在するのは $\\overline{b} > 0$ のときだけです。商 $n / \\pm\\infty$ は 0 であり、この成分では到達しない端なので、成分はそこで開です。除数の端が有限なら、その厳密な商に到達します。各半直線では有限の端で方向付き除算を 1 回行うだけで済みます。"
 
-#: manual/floating/design/interval.md:611
+#: manual/floating/design/interval.md:619
 msgid "The division uses the maximum precision of all operands, including the prior. If the `inexact` flag is set, the rounded bound lies strictly outside its component. Marking that bound open gives the exact intersection test. No representable prior endpoint lies strictly between an exact bound and its directed rounding at this precision. For example, at three bits the smallest enclosure of $1/3$ is $[5/16,6/16]$. A prior ending at $5/16$ misses the solution of $3x=1$."
 msgstr "除算には事前区間を含む全オペランドの精度の最大値を使います。`inexact` フラグが立つと、丸めた端はその成分の外側にあります。その端を開とすることで、共通部分の有無を厳密に判定できます。厳密な端とこの精度での方向付き丸めの結果の間には、表現可能な事前区間の端が存在しないためです。たとえば 3 ビット精度では $1/3$ の最小の包含区間は $[5/16,6/16]$ です。上端が $5/16$ の事前区間に $3x=1$ の解は含まれません。"
 
-#: manual/floating/design/interval.md:619
+#: manual/floating/design/interval.md:627
 msgid "`mul_rev_to_pair` closes the components. `mul_rev(b, c, x)` intersects each component, with its open bounds, with the closed interval $\\boldsymbol{x}$ and takes the hull of what is nonempty (a lower bound $L$ and upper bound $U$ meet when $L < U$, or $L = U$ and both bounds are closed). This is why the hull of the set and the intersection of $\\boldsymbol{x}$ with its hull differ: for $\\boldsymbol{b} = [-1, 1]$, $\\boldsymbol{c} = [1, 1]$ the set avoids $(-1, 1)$, so the prior $[0, 0.5]$ gives Empty. All 533 corpus cases of `mulRev`, `mulRevTen` and `mulRevToPair` agree with the construction."
 msgstr "`mul_rev_to_pair` は成分を閉じます。`mul_rev(b, c, x)` は各成分を（開端を保ったまま）閉区間 $\\boldsymbol{x}$ と交わらせ、空でないものの包を取ります（下端 $L$ と上端 $U$ が交わるのは $L < U$、または $L = U$ で両端が閉のときです）。集合の包と、$\\boldsymbol{x}$ とその包との交わりが異なるのはこのためです。$\\boldsymbol{b} = [-1, 1]$、$\\boldsymbol{c} = [1, 1]$ では集合は $(-1, 1)$ を避けるので、事前区間 $[0, 0.5]$ は Empty を与えます。コーパスの `mulRev`、`mulRevTen`、`mulRevToPair` の 533 ケースすべてがこの構成と一致します。"
 
-#: manual/floating/design/interval.md:628
+#: manual/floating/design/interval.md:636
 msgid "Reverse functions of even and monotone algebraic functions"
 msgstr "偶関数と単調な代数関数の逆関数"
 
-#: manual/floating/design/interval.md:630
+#: manual/floating/design/interval.md:638
 msgid "`sqr_rev`, `abs_rev`, `cosh_rev` and `pown_rev` (IEEE 1788-2015 10.5.4) share one scheme. The preimage of $\\boldsymbol{c}$ under $\\varphi$ is a union of at most two intervals, found from the inverse of $\\varphi$ at the bounds of $\\boldsymbol{c}$ after cutting $\\boldsymbol{c}$ to the range of $\\varphi$:"
 msgstr "`sqr_rev`、`abs_rev`、`cosh_rev`、`pown_rev`（IEEE 1788-2015 10.5.4）は同じ方式を共有します。$\\varphi$ による $\\boldsymbol{c}$ の原像は高々 2 個の区間の和で、$\\boldsymbol{c}$ を $\\varphi$ の値域に切り詰めた後、$\\boldsymbol{c}$ の端での $\\varphi$ の逆関数から求めます。"
 
-#: manual/floating/design/interval.md:635
+#: manual/floating/design/interval.md:643
 msgid "for an even $\\varphi$ ($x^2$, $\\lvert x\\rvert$, $\\cosh$, a positive even power $x^p$) with inverse $r$ on the positive side, and $\\boldsymbol{c}' = \\boldsymbol{c} \\cap \\text{range}$: the two pieces $[-r(\\overline{c'}), -r(\\underline{c'})]$ and $[r(\\underline{c'}), r(\\overline{c'})]$;"
 msgstr "偶関数 $\\varphi$（$x^2$、$\\lvert x\\rvert$、$\\cosh$、正の偶数次の $x^p$）で、正の側の逆関数を $r$、$\\boldsymbol{c}' = \\boldsymbol{c} \\cap \\text{range}$ とすると、二つの片 $[-r(\\overline{c'}), -r(\\underline{c'})]$ と $[r(\\underline{c'}), r(\\overline{c'})]$；"
 
-#: manual/floating/design/interval.md:639
+#: manual/floating/design/interval.md:647
 msgid "for an odd $x^p$ with $p > 0$, increasing: $[r(\\underline{c}), r(\\overline{c})]$;"
 msgstr "$p > 0$ の奇数次 $x^p$（増加）：$[r(\\underline{c}), r(\\overline{c})]$；"
 
-#: manual/floating/design/interval.md:640
+#: manual/floating/design/interval.md:648
 msgid "for a negative odd power, $x^p$ decreases on each side of the pole at zero. Invert the bounds of each sign separately in reverse order."
 msgstr "負の奇数乗では $x^p$ はゼロの極の両側でそれぞれ減少します。正負の枝ごとに、端点の順序を入れ替えて逆関数を適用します。"
 
-#: manual/floating/design/interval.md:642
+#: manual/floating/design/interval.md:650
 msgid "for a negative even power, $x^p$ decreases as $\\lvert x\\rvert$ grows. Invert the positive part of the target in reverse order, then reflect that piece to obtain the negative branch."
 msgstr "負の偶数乗では $x^p$ は $\\lvert x\\rvert$ が増すにつれて減少します。対象区間の正の部分に端点の順序を入れ替えて逆関数を適用し、得られた片を原点に関して反転して負の枝を求めます。"
 
-#: manual/floating/design/interval.md:646
+#: manual/floating/design/interval.md:654
 msgid "For either negative power, $x = 0$ is excluded. An infinite target bound gives $r = 0$ as a limit, so a piece end at zero is open."
 msgstr "どちらの負の冪でも $x = 0$ を除きます。対象区間の無限端では極限が $r = 0$ となるため、片のゼロ側の端は開きます。"
 
-#: manual/floating/design/interval.md:649
+#: manual/floating/design/interval.md:657
 msgid "Each nonlinear bound comes from one directed evaluation of `try_rootn_ctx` or `try_acosh_ctx` at the result precision. As in `mul_rev`, the `inexact` flag marks a rounded bound as open. Reflecting a piece exchanges both the bounds and their open flags. The result is the hull of the nonempty intersections with $\\boldsymbol{x}$. If certification fails, the corresponding bound widens to a bound of the range. For negative powers each branch still excludes zero. The trivial decoration (`trv`) is attached by the decorated forms. All 360 corpus cases of these functions in `libieeep1788_tests_rev.itl` and `abs_rev.itl` agree."
 msgstr "非線形な端はそれぞれ、結果の精度で `try_rootn_ctx` または `try_acosh_ctx` を方向付きで 1 回評価して求めます。`mul_rev` と同じく、`inexact` フラグが立った端は丸め後に開として扱います。片を反転するときは、両端の値と開端フラグを一緒に入れ替えます。結果は各片と $\\boldsymbol{x}$ との空でない共通部分の包です。認証に失敗した場合、該当する端を値域の端まで広げます。負のべきでは各分枝が引き続きゼロを除きます。装飾付きの形式は自明な装飾（`trv`）を付けます。`libieeep1788_tests_rev.itl` と `abs_rev.itl` のこれらの関数の 360 ケースすべてが一致します。"
 
-#: manual/floating/design/interval.md:659
+#: manual/floating/design/interval.md:667
 msgid "Reverse sine, cosine and tangent"
 msgstr "逆正弦・逆余弦・逆正接"
 
-#: manual/floating/design/interval.md:661
+#: manual/floating/design/interval.md:669
 msgid "`sin_rev`, `cos_rev` and `tan_rev` (IEEE 1788-2015 10.5.4) return the hull of the part of a periodic union of intervals that lies in the prior $\\boldsymbol{x}$. A piece bound has the form $t = \\tfrac{m}{2}\\pi + \\sigma\\,\\alpha(s)$ with an integer $m$, $\\sigma = \\pm 1$ and $\\alpha$ one of $\\arcsin$, $\\arccos$, $\\arctan$ of a bound $s$ of $\\boldsymbol{c}$ (a pole of $\\tan$ has no $\\alpha$). The result takes the piece bounds that matter, so the comparison of a prior bound with a piece bound has to be exact; a wrong answer there moves a result bound by a whole period (for example `sin_rev([0, 0], x = [RU(pi), 6])`)."
 msgstr "`sin_rev`、`cos_rev`、`tan_rev`（IEEE 1788-2015 10.5.4）は、区間の周期的な和のうち事前区間 $\\boldsymbol{x}$ に含まれる部分の包を返します。片の端は $t = \\tfrac{m}{2}\\pi + \\sigma\\,\\alpha(s)$ の形で、$m$ は整数、$\\sigma = \\pm 1$、$\\alpha$ は $\\boldsymbol{c}$ の端 $s$ の $\\arcsin$、$\\arccos$、$\\arctan$ のいずれかです（$\\tan$ の極には $\\alpha$ がありません）。結果は効く片の端で決まるので、事前区間の端と片の端の比較は厳密でなければなりません。ここで誤ると、結果の端が丸一周期ずれます（たとえば `sin_rev([0, 0], x = [RU(pi), 6])`）。"
 
-#: manual/floating/design/interval.md:669
+#: manual/floating/design/interval.md:677
 msgid "*Which piece bounds can be values.* If $t = d$ with $d$ a nonzero value, then $d$ is algebraic, and so is $s$. For $\\sin d = \\pm s$ the Lindemann-Weierstrass theorem says $e^{id}$ is transcendental, so $\\sin d$ cannot be algebraic; the same holds for $\\cos d$ and $\\tan d$. Every bound is therefore irrational (a pole $\\pm\\pi/2 + \\pi k$ and the bounds from $s = \\pm 1$ are nonzero rational multiples of $\\pi$) except $t = 0$, which needs $m = 0$ and $\\alpha = 0$: $\\arcsin 0$ and $\\arctan 0$, and $\\arccos 1$. Those bounds are compared with the prior by an exact test, and every other bound has a strict answer for every value $d$. A pole therefore never equals a value, and the trigonometric reverse functions need no open flag."
 msgstr "*どの片の端が値になりうるか。* $t = d$ で $d$ が 0 でない値なら、$d$ は代数的数で、$s$ もそうです。$\\sin d = \\pm s$ については、Lindemann-Weierstrass の定理により $e^{id}$ は超越数なので、$\\sin d$ は代数的数になれません。$\\cos d$ と $\\tan d$ も同様です。したがって端はすべて無理数です（極 $\\pm\\pi/2 + \\pi k$ と $s = \\pm 1$ から得られる端は $\\pi$ の 0 でない有理数倍）。例外は $t = 0$ で、これは $m = 0$ かつ $\\alpha = 0$、つまり $\\arcsin 0$、$\\arctan 0$、$\\arccos 1$ のときです。これらの端は事前区間と厳密なテストで比較し、それ以外の端はどの値 $d$ に対しても厳密な答えを持ちます。したがって極が値と等しくなることはなく、逆三角関数には開端のフラグは要りません。"
 
-#: manual/floating/design/interval.md:679
+#: manual/floating/design/interval.md:687
 msgid "*Comparison and rounding.* Each bound is evaluated as an enclosure at a working precision $w$, starting at $p + b + 96$ bits ($b = \\max(0, k + 1)$ for the adjusted exponent $k$ of the larger prior bound), from the certified enclosure of $\\pi$ and the certified `asin`, `acos`, `atan` of the exact point $s$. After the exact zero cases, $t$ lies strictly between the binary bounds of its enclosure. If its upper bound equals a prior bound $d$, then $t<d$. Equality at the lower bound gives $t>d$. For rounding, `next_up_ctx` finds the first value of the result format strictly above the lower bound. If it reaches or passes the upper bound, there is no representable value in the open interval. Rounding the two bounds outwards then gives exactly $\\operatorname{RD}(t)$ and $\\operatorname{RU}(t)$."
 msgstr "*比較と丸め。* 各端点を作業精度 $w$ の区間で囲みます。初期精度は $p + b + 96$ ビットで、事前区間の絶対値が大きい方の端点の調整済み指数を $k$ とすると $b = \\max(0, k + 1)$ です。$\\pi$ の精度保証付き区間と厳密な点 $s$ に対する精度保証付きの `asin`、`acos`、`atan` を使います。厳密に 0 になる場合を除くと、$t$ は包囲区間の二進の両端の間に厳密に入ります。上端が事前区間の端点 $d$ に等しければ $t<d$、下端が等しければ $t>d$ です。丸めには `next_up_ctx` で下端より真に大きい結果形式の最初の値を求めます。これが上端以上なら開区間内に表現可能な値はありません。両端を外向きに丸めるとちょうど $\\operatorname{RD}(t)$ と $\\operatorname{RU}(t)$ が得られます。"
 
-#: manual/floating/design/interval.md:690
+#: manual/floating/design/interval.md:698
 msgid "Otherwise the loop doubles $w$ until the iteration limit or until the next precision would exceed $2^{28}$ bits. The comparison uses at most 12 enclosures and rounding permits at most 12 doublings. An undecided comparison keeps the prior bound, so a piece that might intersect the prior survives. Rounding uses the last enclosure. The hull can then be wider. Tests cover a cap of 0 or 1 and use cached enclosures to exercise the last legal precision without allocating a large constant. All 136 pinned ITF1788 cases finish at the first precision $w = p + b + 96$."
 msgstr "それ以外の場合は、反復回数の上限に達するか次の精度が $2^{28}$ ビットを超えるまで $w$ を倍増します。比較に使う包囲区間は最大 12 個、丸めのための倍増は最大 12 回です。判定できないときは事前区間の端点を保持し、事前区間と交わる可能性がある部分を残します。丸めには最後の包囲区間を使うため、区間包が広くなることがあります。テストでは上限を 0 と 1 に設定し、さらにキャッシュ済みの区間で巨大な定数を確保せずに許容精度の最終段を調べます。固定した ITF1788 の全 136 ケースは初期精度 $w = p + b + 96$ で完了します。"
 
-#: manual/floating/design/interval.md:699
+#: manual/floating/design/interval.md:707
 msgid "*Pieces and indices.* A piece $[\\mathrm{lo}(k), \\mathrm{hi}(k)]$ belongs to a family with $m = \\text{offset} + \\text{period} \\cdot k$ (in units of $\\pi/2$, the period is 4 for $\\sin$ and $\\cos$ and 2 for $\\tan$). The first piece that reaches the lower prior bound $x_l$ has its upper bound in a window of a dozen consecutive values of $m$ around $2 x_l/\\pi$, which is computed exactly in rational arithmetic from the lower and upper bound of the enclosure of $\\pi$, widened by a stated margin: a bound lies in $[(m-2)\\pi/2, (m+2)\\pi/2]$ since $\\lvert\\alpha\\rvert \\le \\pi$, so a piece below the window cannot reach $x_l$ and the predecessor of a piece above it already does. The same holds at $x_h$ with the lower bounds. Every piece of the window is tested for meeting the prior (`hi >= x_l` and `lo <= x_h`, both exact), the lower bound of the result is the minimum over the met pieces of $x_l$ or $\\operatorname{RD}(\\mathrm{lo})$, and the upper bound the maximum of $x_h$ or $\\operatorname{RU}(\\mathrm{hi})$; no two transcendental bounds are compared with each other, since $\\operatorname{RD}$ is monotone. The work is two searches of a few pieces each, whatever the prior spans, and its cost follows the number of bits of the period index through the working precision. A singleton prior $[0,0]$ needs only a membership test of $f(0)$ in the target. For any other prior, a zero bound costs $p+96$ working bits because finding the first piece can still require $\\pi$. The same limit as in the forward functions applies. A bound of the prior whose reduction needs more than 8,000,000 working bits ($\\max(0, k) + p + 96$ for the adjusted exponent $k$ of the bound) is kept (valid, not tight). It is decided before any work (the working precision comes only from the bounds inside it, and a prior whose finite bounds are all beyond it is returned at once), so such a bound never costs $\\pi$ at its precision."
 msgstr "*片と添字。* 片 $[\\mathrm{lo}(k), \\mathrm{hi}(k)]$ は $m = \\text{offset} + \\text{period} \\cdot k$ を満たす族に属します（$\\pi/2$ を単位として、周期は $\\sin$ と $\\cos$ が 4、$\\tan$ が 2）。事前区間の下端 $x_l$ に届く最初の片の上端は、添字 $m$ の値が $2 x_l/\\pi$ の近くで 12 個連続する窓の中にあります。この窓は $\\pi$ の包含区間の下端と上端から有理数演算で厳密に求め、定めた余裕を持たせます。端は $[(m-2)\\pi/2, (m+2)\\pi/2]$ に入ります。これは $\\lvert\\alpha\\rvert \\le \\pi$ だからです。したがって窓より下の片は $x_l$ に届かず、窓より上の片の一つ前の片はすでに届きます。$x_h$ では下端について同様です。窓の各片が事前区間と交わるか（`hi >= x_l` かつ `lo <= x_h`、どちらも厳密）を調べます。結果の下端は交わる片についての $x_l$ または $\\operatorname{RD}(\\mathrm{lo})$ の最小値、上端は $x_h$ または $\\operatorname{RU}(\\mathrm{hi})$ の最大値です。$\\operatorname{RD}$ が単調なので、二つの超越数の端を互いに比べる必要はありません。事前区間が何周期にまたがっても探索は 2 回で、どちらも数個の片を調べるだけです。周期の添字のビット数に応じて作業精度が変わり、コストもそれに従います。事前区間が一点 $[0,0]$ なら、目標区間に $f(0)$ が含まれるかを調べるだけで済みます。それ以外の事前区間では、端がゼロでも $p+96$ 作業ビットが必要です。最初の片を求めるのに $\\pi$ が必要な場合があるからです。上限は前方向関数と同じです。還元に必要な作業ビット数が 8,000,000 を超える事前区間の端はそのまま残します（見積もりは $\\max(0, k) + p + 96$ で、$k$ は端の調整指数）。結果は有効ですが、最も狭いとは限りません。この判定は計算の開始前に行います。作業精度は上限内の端だけから決まり、有限の端がすべて上限を超える場合は事前区間をそのまま返すため、上限を超える端の精度で $\\pi$ を計算する必要はありません。"
 
-#: manual/floating/design/interval.md:721
+#: manual/floating/design/interval.md:729
 msgid "*Tightness against the corpus.* The tests compare the result with an enumeration of every piece (`trig_reverse_reference_wbtest.mbt`), with no index arithmetic in common with the implementation, over 4,200 random cases at precisions 24 and 53 that include priors with a bound next to a piece bound. Six distinct corpus cases (twelve with the decorated copies) have an expected value that is one or two ulps wider than the hull; they are listed on the [conformance page](../../conformance/interval.md)."
 msgstr "*コーパスに対する狭さ。* テストでは、結果を各片の列挙（`trig_reverse_reference_wbtest.mbt`）と比較します。この列挙は実装と指数の演算を共有せず、精度 24 と 53 で 4,200 個のランダムなケース（端が片の端のすぐ隣にある事前区間を含む）を扱います。6 個の異なるコーパスのケース（装飾付きの写しを含めて 12 個）では、期待値が包より 1〜2 ulp 広くなっています。それらは[適合性ページ](../../conformance/interval.md)に挙げています。"
 
-#: manual/floating/design/interval.md:728
+#: manual/floating/design/interval.md:736
 msgid "Reverse power with an interval exponent"
 msgstr "区間の指数を持つ逆べき乗"
 
-#: manual/floating/design/interval.md:730
+#: manual/floating/design/interval.md:738
 msgid "`pow_rev1(b, c, x)` (IEEE 1788-2015 10.5.4) reduces to the set division of `mul_rev` in logarithm coordinates (see the [API page](../api/interval.md#intervalpow_rev1)): the pieces of $\\exp(L /_{\\text{set}} \\boldsymbol{b})$ come from the same case split as $c /_{\\text{set}} b$ (whether $0 \\in L$, that is $1 \\in \\boldsymbol{c}$, and whether $0 \\in \\boldsymbol{b}$), with the sign of a bound of $L$ decided by comparing the bound of $\\boldsymbol{c}$ with 1. The bound $x = 0$ of a piece is open (it comes from $\\ln x \\to -\\infty$); the zero part $\\{0\\}$ is a piece of its own; $x = 1$ is open when it is the limit of a quotient by an unbounded $\\boldsymbol{b}$ and attained when $c_\\text{end} = 1$; every other finite bound is attained."
 msgstr "`pow_rev1(b, c, x)`（IEEE 1788-2015 10.5.4）は、対数座標で `mul_rev` の集合除算に帰着します（[API ページ](../api/interval.md#intervalpow_rev1)を参照）。$\\exp(L /_{\\text{set}} \\boldsymbol{b})$ の各片は、$c /_{\\text{set}} b$ と同じ場合分け（$0 \\in L$、すなわち $1 \\in \\boldsymbol{c}$ か、そして $0 \\in \\boldsymbol{b}$ か）から得られ、$L$ の端の符号は $\\boldsymbol{c}$ の端と 1 の比較で決まります。片の端 $x = 0$ は開で（$\\ln x \\to -\\infty$ から）、零の部分 $\\{0\\}$ は独立した片です。$x = 1$ は非有界な $\\boldsymbol{b}$ による商の極限であるときは開で、$c_\\text{end} = 1$ のときは到達されます。そのほかの有限の端はすべて到達されます。"
 
-#: manual/floating/design/interval.md:739
+#: manual/floating/design/interval.md:747
 msgid ""
 "*Exactness of a bound* $x = c^{1/\\beta}$, $c > 0$, $\\beta \\n"
 "e 0$ finite. Write $\\beta = s\\,u\\,2^j$ and $c = C\\,2^\\gamma$ with $u$ and $C$ odd, $p = 2^{\\max(-j, 0)}$ and $q = u\\,2^{\\max(j, 0)}$. Then $x = c^{s p / q}$ with $\\gcd(p, q) = 1$, and $x$ is rational iff $c$ is a perfect $q$-th power in $\\mathbb{Q}$, that is $C = m^q$ and $q \\mid \\gamma$ (for $C > 1$ this needs $q \\le \\operatorname{bitlen}(C)$, a comparison, and then one integer root; for $C = 1$ it needs $q \\mid \\gamma$, a divisibility test; no power of $c$ is formed). The value is then $(m\\,2^{\\gamma/q})^{s p}$. There are three classes of bound and each has its own line in the procedure:"
@@ -26538,83 +26554,83 @@ msgstr ""
 "*端の厳密性* $x = c^{1/\\beta}$、$c > 0$、$\\beta \\n"
 "e 0$ は有限とします。$\\beta = s\\,u\\,2^j$、$c = C\\,2^\\gamma$（$u$ と $C$ は奇数）、$p = 2^{\\max(-j, 0)}$、$q = u\\,2^{\\max(j, 0)}$ と書きます。すると $x = c^{s p / q}$ で $\\gcd(p, q) = 1$ であり、$x$ が有理数であることは、$c$ が $\\mathbb{Q}$ の完全 $q$ 乗であること、つまり $C = m^q$ かつ $q \\mid \\gamma$ であることと同値です（$C > 1$ では $q \\le \\operatorname{bitlen}(C)$ という比較の後に整数の根を 1 回、$C = 1$ では $q \\mid \\gamma$ の整除テストだけで、$c$ のべき乗は作りません）。値は $(m\\,2^{\\gamma/q})^{s p}$ です。端には 3 つの種類があり、手順にそれぞれ 1 行あります。"
 
-#: manual/floating/design/interval.md:747
+#: manual/floating/design/interval.md:755
 msgid "Comparison with a prior bound"
 msgstr "事前区間の端との比較"
 
-#: manual/floating/design/interval.md:749
+#: manual/floating/design/interval.md:757
 msgid "dyadic"
 msgstr "2 進有限小数"
 
-#: manual/floating/design/interval.md:749
+#: manual/floating/design/interval.md:757
 msgid "$s = +1$ or $m = 1$"
 msgstr "$s = +1$ または $m = 1$"
 
-#: manual/floating/design/interval.md:749
+#: manual/floating/design/interval.md:757
 msgid "exact (it is $m^p 2^{\\ldots}$)"
 msgstr "厳密（$m^p 2^{\\ldots}$ です）"
 
-#: manual/floating/design/interval.md:749
+#: manual/floating/design/interval.md:757
 msgid "exact `with_precision`"
 msgstr "厳密な `with_precision`"
 
-#: manual/floating/design/interval.md:750
+#: manual/floating/design/interval.md:758
 msgid "rational, not dyadic"
 msgstr "有理数、2 進有限小数でない"
 
-#: manual/floating/design/interval.md:750
+#: manual/floating/design/interval.md:758
 msgid "$s = -1$ and $m > 1$, for example $9^{1/(-2)} = 1/3$"
 msgstr "$s = -1$ かつ $m > 1$、たとえば $9^{1/(-2)} = 1/3$"
 
-#: manual/floating/design/interval.md:750
+#: manual/floating/design/interval.md:758
 msgid "exact cross-multiplication"
 msgstr "厳密な交差乗算"
 
-#: manual/floating/design/interval.md:750
+#: manual/floating/design/interval.md:758
 msgid "integer division with directed rounding"
 msgstr "向き付き丸めの整数除算"
 
-#: manual/floating/design/interval.md:751
+#: manual/floating/design/interval.md:759
 msgid "irrational"
 msgstr "無理数"
 
-#: manual/floating/design/interval.md:751
+#: manual/floating/design/interval.md:759
 msgid "otherwise"
 msgstr "それ以外"
 
-#: manual/floating/design/interval.md:751
+#: manual/floating/design/interval.md:759
 msgid "the loop below"
 msgstr "下のループ"
 
-#: manual/floating/design/interval.md:753
+#: manual/floating/design/interval.md:761
 msgid "A rational that is not dyadic is never a value, so its comparisons are strict without any refinement. An irrational value is not rational, so it differs from every value, and the loop terminates: the working precision starts at $p + 64 + e_t$, with $e_t$ the exponent of $t = \\ln(c)/\\beta$ (the result needs the absolute error of $t$ below $2^{-p}$), and doubles up to the cap of 12 as in `sin_rev`; at the cap an undecided comparison counts as met in both conditions and the bound written for that piece is the prior's own bound."
 msgstr "2 進有限小数でない有理数は表現可能な値と一致しないので、精度を上げずに厳密な大小関係が分かります。無理数もどの表現可能な値とも異なるため、判定ループは停止します。作業精度は $p + 64 + e_t$ から始めます。ここで $e_t$ は $t = \\ln(c)/\\beta$ の指数で、結果を求めるには $t$ の絶対誤差を $2^{-p}$ 未満に抑える必要があります。`sin_rev` と同じく作業精度を倍増し、反復の上限は 12 回です。上限に達した時点で未判定の比較は、どちらの条件でも満たされたものとし、その片には事前区間の対応する端を使います。"
 
-#: manual/floating/design/interval.md:760
+#: manual/floating/design/interval.md:768
 msgid "The shared refinement loop of `pow_rev1`, `pow_rev2` and the reverse `atan2` functions also stops before the working precision would exceed `binary_precision_max`. It rounds the last enclosure outward when one is available. If even the initial enclosure needs too many bits, the result keeps the prior end, including an infinite one. For `pow_rev1` the lower end is always at least zero. Dyadic and rational endpoints bypass this loop. Integer quotients with guard bits round directly to the requested precision, so their temporary coefficients need no wider binary format."
 msgstr "`pow_rev1`、`pow_rev2`、および `atan2` の逆演算が共有する反復ループは、作業精度が `binary_precision_max` を超える前にも停止します。すでに包含区間が得られている場合は、最後の包含区間を外向きに丸めます。最初の包含区間に必要なビット数さえ上限を超える場合、無限大の端も含め、事前区間の端をそのまま残します。`pow_rev1` の下端は常にゼロ以上です。2 進有限小数やその他の有理数の端はこのループを通りません。ガードビット付きの整数商を要求された精度に直接丸めるため、一時的な係数のために幅の広い 2 進形式を用意する必要はありません。"
 
-#: manual/floating/design/interval.md:769
+#: manual/floating/design/interval.md:777
 msgid "The sign of $t$ is exact, so $\\exp(t) > 1$ iff $t > 0$: the enclosure is strict at the value 1, and an exponent such as $\\beta = 2^{10^9}$, where $x = 1 + 2^{-10^9}\\ln c$, is decided at once ($\\operatorname{RD} = 1$, $\\operatorname{RU} = 1 + \\text{ulp}$). The range of stored values is decided with a certified upper bound of $\\ln 2$, by a test that is sufficient and never wrong. Above: every finite value is below $2^{e_{\\max}+1}$ ($e_{\\max}$ is the exponent of the leading bit), so if the enclosure of $t$ lies wholly at or above $(e_{\\max}+1)\\ln 2$ the enclosure of the value is [largest finite value at $w$ bits, $+\\infty$], built explicitly, and a lower bound then rounds down to the largest finite value of the result precision; the top binade $[2^{e_{\\max}}, 2^{e_{\\max}+1})$ is finite and goes through $\\exp$. Below: the stored values at $w$ bits go down to the leading bit $e_{\\min}-w+1$, so if the enclosure of $t$ lies wholly at or below $(e_{\\min}-w)\\ln 2$ the enclosure is $[0, 2^{e_{\\min}-w+1}]$, the smallest positive stored value at $w$ bits, and an upper bound rounds up to the smallest positive stored value of the result precision. Between the limits $\\exp$ is used, with gradual underflow (the enclosure is at most one quantum $2^{e_{\\min}-w+1}$ wide). `Interval::exp` of an interval with a bound past the range returns the range of the function $[0, +\\infty]$ at some precisions (issue [#569](https://github.com/Luna-Flow/floating/issues/569)); the point `exp` of the lower bound is a tight bound, so the two bounds give the enclosure. If the enclosure of $t$ straddles the upper limit, $\\exp$ returns an infinite upper bound; the loops stop with it only if its lower bound is checked to be at least $2^{e_{\\max}+1}(1 - 2^{-(w-64)})$ (the largest finite value at $w - 64$ bits), which says exactly that the upper bound is $+\\infty$ and the lower bound rounds down to the largest finite value of the result at every precision $p \\le w - 64$, hence at every further precision; otherwise the loops go on to their cap. If it straddles the lower limit the loops go on and terminate, since the quantum shrinks with $w$ while the value is fixed. An exact dyadic bound in the subnormal range is kept exact, at a datum precision of at least $e_{\\min} - \\text{low} + 1$ bits within `pow_value_budget`, where $\\text{low}$ is the exponent of the coefficient's lowest bit (the stored values at $P$ bits are the multiples of $2^{e_{\\min}-P+1}$; the leading-bit formula is too small for a coefficient of more than one bit), and the datum built is checked to carry the value asked (an exact class never carries a rounded value) (for example $2^{-2^{30}}$ is the stored value $2^{e_{\\min}-2}$, and $3 \\cdot 2^{e_{\\min}-5}$ needs 6 bits; the result for a point set is $[v, v]$ for every prior that contains it, in about 0.2 s); an exact bound above $2^{e_{\\max}+1}$ (for example $2^{(2^{30})}$), a rational bound in the subnormal range, and a dyadic bound below the budget are decided by the loop, which clamps at the limits (a rational is never a value, so its separation terminates at the first precision)."
 msgstr "$t$ の符号は厳密なので、$\\exp(t) > 1$ と $t > 0$ は同値です。このため包含区間が 1 のどちら側にあるかを厳密に判定できます。$\\beta = 2^{10^9}$ のような指数（このとき $x = 1 + 2^{-10^9}\\ln c$）でも丸めの結果はすぐに決まります（$\\operatorname{RD} = 1$、$\\operatorname{RU} = 1 + \\text{ulp}$）。格納値の範囲は、保証付きの $\\ln 2$ の上界を使って十分条件を調べるため、誤判定はありません。上側では、すべての有限値は $2^{e_{\\max}+1}$ 未満です（$e_{\\max}$ は最上位ビットの指数です）。$t$ の包含区間全体が $(e_{\\max}+1)\\ln 2$ 以上なら、値の包含区間 [$w$ ビットでの最大有限値, $+\\infty$] を明示的に構成し、その下端を結果精度での最大有限値に切り下げます。最上位の 2 進区間 $[2^{e_{\\max}}, 2^{e_{\\max}+1})$ の値は有限なので、$\\exp$ で評価します。下側では、$w$ ビットの格納値の最上位ビットの指数は $e_{\\min}-w+1$ まで下がります。$t$ の包含区間全体が $(e_{\\min}-w)\\ln 2$ 以下なら、値の包含区間は $[0, 2^{e_{\\min}-w+1}]$ となります。その上端は $w$ ビットで格納できる最小の正の値で、結果精度で格納できる最小の正の値に切り上げます。両限界の間では $\\exp$ を使い、漸次アンダーフローを許します。包含区間の幅は高々 1 量子 $2^{e_{\\min}-w+1}$ です。端の一方が範囲を超える区間に対して、`Interval::exp` は一部の精度で関数の値域 $[0, +\\infty]$ を返します（[#569](https://github.com/Luna-Flow/floating/issues/569)）。下端で点の `exp` を評価すれば下界を隙間なく求められるので、この下界と上界から包含区間を得ます。$t$ の包含区間が上限をまたぐ場合、$\\exp$ は上端に無限大を返します。ループがその結果を受け入れて停止するのは、下端が $2^{e_{\\max}+1}(1 - 2^{-(w-64)})$（$w - 64$ ビットでの最大有限値）以上と確認できたときだけです。これは、上端が $+\\infty$ であり、下端が $p \\le w - 64$ を満たすどの精度でも、したがって以後のどの精度でも、結果の最大有限値に切り下げられることを正確に示します。それ以外の場合、ループは上限まで続きます。下限をまたぐ場合もループは続きますが、値が固定されている一方で量子は $w$ が大きくなるにつれて小さくなるので、やがて停止します。非正規化数の範囲にある厳密な 2 進有限小数の端は、データ精度を $e_{\\min} - \\text{low} + 1$ ビット以上かつ `pow_value_budget` 以内にして厳密に保ちます。ここで $\\text{low}$ は係数の最下位ビットの指数です。$P$ ビットでの格納値は $2^{e_{\\min}-P+1}$ の倍数なので、係数が複数のビットからなる場合は最上位ビットから求めた精度では足りません。構築したデータが求めた値を保持していることも確認し、厳密なクラスに丸めた値が入るのを防ぎます。たとえば $2^{-2^{30}}$ は格納値 $2^{e_{\\min}-2}$ であり、$3 \\cdot 2^{e_{\\min}-5}$ には 6 ビットが必要です。単点集合に対しては、その点を含むどの事前区間でも約 0.2 秒で $[v, v]$ が得られます。$2^{e_{\\max}+1}$ より大きい厳密な端（たとえば $2^{(2^{30})}$）、非正規化数の範囲の有理数の端、予算内で表現できる範囲を下回る 2 進有限小数の端はループで判定し、限界で切り詰めます。ここでの有理数は表現可能な値と一致しないので、最初の精度で分離できます。"
 
-#: manual/floating/design/interval.md:773
+#: manual/floating/design/interval.md:781
 msgid "*Budgets*, in bits and not in terms of 53: the exactness test runs only for $C$ and $q$ within `pow_int_budget` = 65,536 bits (an exact 65,535-bit square takes about 80 ms, against about 20 ms for the forward `sqrt` of the same operand) and an exact result is materialised only within `pow_value_budget` = 262,144 bits (a value of millions of bits would be built only to be rounded to $p$ bits). Above a budget the bound goes to the loop with its documented fallback. The corpus needs none of this: its 429 cases need the first working precision of the loop at most ($w = p + 64 = 117$ at $p = 53$, measured), and the oracle reproduces all of them."
 msgstr "*予算*。53 ではなくビット数で表します。厳密性のテストは $C$ と $q$ が `pow_int_budget` = 65,536 ビット以内のときだけ実行し（同じオペランドで、厳密な 65,535 ビットの平方根は約 80 ms、前方向の `sqrt` は約 20 ms）、厳密な結果は `pow_value_budget` = 262,144 ビット以内のときだけ実体化します（数百万ビットの値は $p$ ビットに丸めるためだけに作ることになります）。予算を超えると、端は文書化されたフォールバックを伴うループに渡されます。コーパスはこれらを必要としません。429 ケースはループの最初の作業精度までで済み（$p = 53$ で $w = p + 64 = 117$、実測）、オラクルがすべてを再現します。"
 
-#: manual/floating/design/interval.md:781
+#: manual/floating/design/interval.md:789
 msgid "*Tests.* The definition tests cover the classes (including a 2000-bit perfect square and a $\\beta$ with 500 fractional bits), the open bounds at 0 and 1 against a prior that touches them from both sides, and exponents and prior bounds of magnitude $2^{\\pm 10^9}$. The reference test (`pow_reverse_reference_wbtest.mbt`) does not use the pieces: it evaluates the condition for a value $x$ with the forward `Interval::pow` at 200 bits, since $\\beta \\mapsto x^\\beta$ is monotone and its range over $\\boldsymbol{b}$ is the interval `pow(x, b)`, and checks, at precisions 24, 53 and 113, that every value certainly in the set is in the result, that a point a quarter of a value outside either bound that comes from a piece is not in the set, and that the value one step inside is not certainly outside while the next one is certainly inside. A sample runs in every test run; the long run is an interval gate stage."
 msgstr "*テスト。* 定義のテストは、端の種類（2000 ビットの完全平方と小数部 500 ビットの $\\beta$ を含む）、事前区間が 0 と 1 の開端に両側から触れる場合、大きさ $2^{\\pm 10^9}$ の指数と事前区間の端を扱います。参照テスト（`pow_reverse_reference_wbtest.mbt`）は片を使いません。値 $x$ について条件を 200 ビットの前方向 `Interval::pow` で評価します。$\\beta \\mapsto x^\\beta$ は単調で、$\\boldsymbol{b}$ 上の値域は区間 `pow(x, b)` だからです。精度 24、53、113 で、集合に確実に属する値はすべて結果に含まれること、片に由来する端から値の 1/4 だけ外側にある点は集合にないこと、1 つ内側の値が確実に外側ではなく、その次が確実に内側であることを検査します。標本は毎回のテスト実行で走り、長い実行は interval gate の段階です。"
 
-#: manual/floating/design/interval.md:791
+#: manual/floating/design/interval.md:799
 msgid "Reverse power with an interval base"
 msgstr "区間の底を持つ逆べき乗"
 
-#: manual/floating/design/interval.md:793
+#: manual/floating/design/interval.md:801
 msgid "`pow_rev2(a, c, x)` (IEEE 1788-2015 10.5.4) is the same set division with the roles exchanged (see the [API page](../api/interval.md#intervalpow_rev2)): the unknown is the exponent, and the set is $L /_{\\text{set}} M$ with $L = \\ln(\\boldsymbol{c} \\cap (0, +\\infty))$ and $M = \\ln(\\boldsymbol{a} \\cap (0, +\\infty))$, plus $(0, +\\infty)$ when $0 \\in \\boldsymbol{a}$ and $0 \\in \\boldsymbol{c}$. The pieces come from the same case split as `pow_rev1` (whether $1 \\in \\boldsymbol{c}$ and whether $1 \\in \\boldsymbol{a}$, the signs of the logarithms being comparisons with 1), and a piece bound is the quotient $\\ln(c_\\text{end}) / \\ln(a_\\text{end})$, with the infinities and the open 0 as in `pow_rev1` (here no value is mapped through $\\exp$, so there is no bound at 1)."
 msgstr "`pow_rev2(a, c, x)`（IEEE 1788-2015 10.5.4）は、役割を入れ替えた同じ集合除算です（[API ページ](../api/interval.md#intervalpow_rev2)を参照）。未知数は指数で、集合は $L /_{\\text{set}} M$（$L = \\ln(\\boldsymbol{c} \\cap (0, +\\infty))$、$M = \\ln(\\boldsymbol{a} \\cap (0, +\\infty))$）に、$0 \\in \\boldsymbol{a}$ かつ $0 \\in \\boldsymbol{c}$ のときの $(0, +\\infty)$ を加えたものです。片は `pow_rev1` と同じ場合分け（$1 \\in \\boldsymbol{c}$ かどうか、$1 \\in \\boldsymbol{a}$ かどうか。対数の符号は 1 との比較で決まります）から得られ、片の端は商 $\\ln(c_\\text{end}) / \\ln(a_\\text{end})$ で、無限大と開いた 0 は `pow_rev1` と同じです（ここでは $\\exp$ を通す値がないので、1 の端はありません）。"
 
-#: manual/floating/design/interval.md:802
+#: manual/floating/design/interval.md:810
 msgid ""
 "*Exactness of a bound* $r = \\ln(C)/\\ln(A)$ for values $A \\n"
 "e 1$ and $C > 0$. Write $A = \\alpha\\,2^i$ and $C = \\gamma\\,2^j$ with $\\alpha$ and $\\gamma$ odd and positive (the exponents $i$ and $j$ carry the sign of the logarithms). $r$ is rational iff $A$ and $C$ are multiplicatively dependent, and then:"
@@ -26622,15 +26638,15 @@ msgstr ""
 "*端の厳密性* 値 $A \\n"
 "e 1$、$C > 0$ に対する $r = \\ln(C)/\\ln(A)$。$A = \\alpha\\,2^i$、$C = \\gamma\\,2^j$（$\\alpha$ と $\\gamma$ は正の奇数。指数 $i$ と $j$ が対数の符号を持ちます）と書きます。$r$ が有理数であるのは $A$ と $C$ が乗法的に従属であるときに限り、そのとき次のようになります。"
 
-#: manual/floating/design/interval.md:806
+#: manual/floating/design/interval.md:814
 msgid "Bound"
 msgstr "端"
 
-#: manual/floating/design/interval.md:810
+#: manual/floating/design/interval.md:818
 msgid "exactly one of $\\alpha$, $\\gamma$ is 1"
 msgstr "$\\alpha$、$\\gamma$ のちょうど一方が 1"
 
-#: manual/floating/design/interval.md:810
+#: manual/floating/design/interval.md:818
 msgid ""
 "irrational ($C \\n"
 "e 1$)"
@@ -26638,129 +26654,129 @@ msgstr ""
 "無理数（$C \\n"
 "e 1$）"
 
-#: manual/floating/design/interval.md:811
+#: manual/floating/design/interval.md:819
 msgid "both exceed 1"
 msgstr "両方とも 1 より大きい"
 
-#: manual/floating/design/interval.md:811
+#: manual/floating/design/interval.md:819
 msgid "the multiplicative Euclidean algorithm gives $B$ with $\\alpha = B^{i'}$, $\\gamma = B^{j'}$ and $\\gcd(i', j') = 1$; $r = j'/i'$ iff $i\\,j' = j\\,i'$, else irrational"
 msgstr "乗法的ユークリッドの互除法が $\\alpha = B^{i'}$、$\\gamma = B^{j'}$、$\\gcd(i', j') = 1$ となる $B$ を与え、$i\\,j' = j\\,i'$ のときに限り $r = j'/i'$、そうでなければ無理数"
 
-#: manual/floating/design/interval.md:813
+#: manual/floating/design/interval.md:821
 msgid "The algorithm divides the larger odd integer by a power of the smaller, $y^k$ with $k = \\lfloor (\\operatorname{bitlen}(x) - 1) / \\operatorname{bitlen}(y) \\rfloor$ (so that $y^k \\le x$; it divides $x$ whenever both are powers of one base), and an inexact division proves independence; a high power of a small base ($3$ against $3^{40000}$) takes a few steps, not one per factor. The exponents of $B$ are recovered by running the steps backwards, and the exact check $\\alpha = B^{i'}$, $\\gamma = B^{j'}$ is made before the value is used. The value $j'/i'$ is a value iff the reduced denominator is a power of two (class dyadic), and otherwise a rational that is not a value (compared by exact cross-multiplication, rounded by integer division with directed rounding, the sign taken into account). An odd part beyond `pow_int_budget` = 65,536 bits gives the class Unknown, decided by the loop like an irrational bound."
 msgstr "このアルゴリズムは、大きい方の奇数を小さい方のべき $y^k$（$k = \\lfloor (\\operatorname{bitlen}(x) - 1) / \\operatorname{bitlen}(y) \\rfloor$。$y^k \\le x$ となり、両者が同じ底のべきなら $x$ を割り切ります）で割り、割り切れない除算は独立の証明になります。小さい底の高いべき（$3$ と $3^{40000}$）は、因子ごとに 1 ステップではなく、数ステップで済みます。$B$ の指数はステップを逆にたどって求め、値を使う前に厳密な検査 $\\alpha = B^{i'}$、$\\gamma = B^{j'}$ を行います。値 $j'/i'$ は既約分母が 2 の冪なら値（クラス dyadic）、そうでなければ値でない有理数です（厳密な交差乗算で比較し、符号を考慮した向き付き丸めの整数除算で丸めます）。奇数部が `pow_int_budget` = 65,536 ビットを超えるとクラスは Unknown になり、無理数の端と同様にループで判定します。"
 
-#: manual/floating/design/interval.md:823
+#: manual/floating/design/interval.md:831
 msgid "*Working precision.* The first working precision of the loop is $p + 64 + e_r$, with $e_r$ the exponent of the quotient: $\\ln$ has a relative error of about $2^{-w}$ also for an argument next to 1 (the enclosure of $\\ln(1 + 2^{-52})$ keeps its full width in bits), so only the integer part of the quotient costs bits. A base one unit from 1 gives a quotient of about $2^{51}$, and the tests check that its enclosure is tight (adjacent values) at precision 53."
 msgstr "*作業精度。* ループの最初の作業精度は $p + 64 + e_r$ で、$e_r$ は商の指数です。引数が 1 のすぐ隣でも $\\ln$ の相対誤差は約 $2^{-w}$ で（$\\ln(1 + 2^{-52})$ の包は全ビット幅を保ちます）、商の整数部だけがビットを必要とします。1 からちょうど 1 単位離れた底は約 $2^{51}$ の商を与え、テストはその包が精度 53 で密である（隣り合う値）ことを確認します。"
 
-#: manual/floating/design/interval.md:828
+#: manual/floating/design/interval.md:836
 msgid "*Budgets*, in bits: one call of the exactness test at the budget ($3^{41340}$ against $3$, 65,524 bits) takes about 7 ms, against about 6 ms for the forward `pow` of the same operand at 200 bits, so the budget of `pow_rev1` is kept. The corpus needs none of it: the oracle finds no irrational piece bound among its 375 statements (every bound is exact, a value or a rational), so the loop and its fallback are covered by the tests below and not by the corpus."
 msgstr "*予算*（ビット単位）。予算上限での厳密性検査 1 回（$3^{41340}$ と $3$、65,524 ビット）は約 7 ms で、同じオペランドの 200 ビットでの前進 `pow` は約 6 ms なので、`pow_rev1` の予算をそのまま使います。コーパスはこれを必要としません。オラクルは 375 の文に無理数の片の端を見つけず（どの端も厳密で、値か有理数です）、ループとそのフォールバックはコーパスではなく以下のテストが対象とします。"
 
-#: manual/floating/design/interval.md:832
+#: manual/floating/design/interval.md:840
 msgid "*Corpus.* Two statements of the corpus expect a value that is valid but wider than the hull (`powRev2 [0.25, 0.5] [2, inf]` expects Entire and `powRev2 [0.25, 1] [2, inf]` expects $[-\\infty, 0]$, where $a_0^\\beta \\ge 2$ with $a_0 < 1$ needs $\\beta \\le -1/2$); they are refinements, with the oracle (`tools/itl_pow2_reverse_oracle.py`, which derives the set from the corner quotients and shares no code with `interval`) giving 373 equal and 2 refined of 375 statements."
 msgstr "*コーパス。* コーパスの 2 つの文は、有効だが包より広い値を期待します（`powRev2 [0.25, 0.5] [2, inf]` は Entire を、`powRev2 [0.25, 1] [2, inf]` は $[-\\infty, 0]$ を期待しますが、$a_0 < 1$ で $a_0^\\beta \\ge 2$ には $\\beta \\le -1/2$ が必要です）。これらは refinement で、オラクル（`tools/itl_pow2_reverse_oracle.py`。角の商から集合を導き、`interval` とコードを共有しません）は 375 の文のうち 373 が等しく、2 が refined だと報告します。"
 
-#: manual/floating/design/interval.md:838
+#: manual/floating/design/interval.md:846
 msgid "*Tests.* The definition tests cover the classes (including the Euclid steps, $3$ against $3^{40000}$, and a beyond-budget odd part), exact and rounded rational bounds with their sign, the examples of the corpus, the open bounds at 0 against a prior that touches them, a base one unit from 1 on both sides, and bases, results and prior bounds of magnitude $2^{\\pm 10^9}$. The reference test (`pow_reverse2_reference_wbtest.mbt`) evaluates the condition for a value $\\beta$ with the forward `Interval::pow` at 200 bits (the range of $a_0^\\beta$ over $\\boldsymbol{a}$ is the interval `pow(a, beta)`) and checks, at precisions 24, 53 and 113, that every value certainly in the set is in the result, that a point a quarter of a value outside a bound that comes from a piece is not in the set, and that the value one step inside is not certainly outside while the next one is certainly inside. A sample runs in every test run; the long run is an interval gate stage."
 msgstr "*テスト。* 定義テストは、クラス（ユークリッドのステップ、$3$ と $3^{40000}$、予算超過の奇数部を含む）、符号付きの厳密および丸めた有理数の端、コーパスの例、触れる事前区間に対する 0 の開いた端、1 からちょうど 1 単位離れた両側の底、大きさ $2^{\\pm 10^9}$ の底、結果、事前区間の端を扱います。参照テスト（`pow_reverse2_reference_wbtest.mbt`）は、値 $\\beta$ について条件を 200 ビットの前進 `Interval::pow` で評価し（$\\boldsymbol{a}$ 上の $a_0^\\beta$ の値域は区間 `pow(a, beta)` です）、精度 24、53、113 で、集合に確実に属するすべての値が結果に入ること、片から来る端から値の 1/4 だけ外側にある点が集合に属さないこと、内側へ 1 つ進んだ値が確実に外とは言えず、その次が確実に内であることを確認します。サンプルは毎回のテスト実行で走り、長時間の実行は区間ゲートのステージです。"
 
-#: manual/floating/design/interval.md:848
+#: manual/floating/design/interval.md:856
 msgid "Reverse arctangent of two arguments"
 msgstr "2 引数アークタンジェントの逆演算"
 
-#: manual/floating/design/interval.md:850
+#: manual/floating/design/interval.md:858
 msgid "`atan2_rev1(b, c, x)` and `atan2_rev2(a, c, x)` (IEEE 1788-2015 10.5.4, equations (6) and (7), Table 10.1; see the [API page](../api/interval.md#intervalatan2_rev1-and-intervalatan2_rev2)). With $\\Theta = \\boldsymbol{c} \\cap (-\\pi, \\pi]$ the set is the projection of the sector $\\{\\, r(\\cos t, \\sin t) : r > 0,\\ t \\in \\Theta \\,\\}$ on the axis of the unknown (the ordinate for Rev1, the abscissa for Rev2), cut by the strip of the given operand: a point of the ray at the angle $t$ has the ordinate $r \\sin t$ and the abscissa $r \\cos t$. Away from the axis directions this is the product $y = b_0 \\tan t$ (Rev1) or $x_0 = a_0 \\cot t$ (Rev2) of an operand point and the trigonometric value, so each piece is an interval product, and the hull is taken over the pieces inside the prior as for `pow_rev1`. Write $b^+ = \\boldsymbol{b} \\cap (0, \\infty)$ and $b^- = \\boldsymbol{b} \\cap (-\\infty, 0)$ (likewise $a^\\pm$)."
 msgstr "`atan2_rev1(b, c, x)` と `atan2_rev2(a, c, x)`（IEEE 1788-2015 10.5.4、式 (6) と (7)、表 10.1。[API ページ](../api/interval.md#intervalatan2_rev1-and-intervalatan2_rev2)を参照）。$\\Theta = \\boldsymbol{c} \\cap (-\\pi, \\pi]$ とすると、集合は扇形 $\\{\\, r(\\cos t, \\sin t) : r > 0,\\ t \\in \\Theta \\,\\}$ を未知数の軸（Rev1 は縦座標、Rev2 は横座標）へ射影したもので、与えられた操作数の帯で切り取られます。角度 $t$ の半直線上の点は、縦座標が $r \\sin t$、横座標が $r \\cos t$ です。軸方向から離れると、操作数の点と三角関数の値の積 $y = b_0 \\tan t$（Rev1）または $x_0 = a_0 \\cot t$（Rev2）になるので、各片は区間の積で、`pow_rev1` と同様に事前区間内の片の包を取ります。$b^+ = \\boldsymbol{b} \\cap (0, \\infty)$、$b^- = \\boldsymbol{b} \\cap (-\\infty, 0)$ とします（$a^\\pm$ も同様）。"
 
-#: manual/floating/design/interval.md:860
+#: manual/floating/design/interval.md:868
 msgid "Piece"
 msgstr "片"
 
-#: manual/floating/design/interval.md:860
+#: manual/floating/design/interval.md:868
 msgid "Angles $t$"
 msgstr "角度 $t$"
 
-#: manual/floating/design/interval.md:860
+#: manual/floating/design/interval.md:868
 msgid "Needs"
 msgstr "条件"
 
-#: manual/floating/design/interval.md:862
-#: manual/floating/design/interval.md:863
-#: manual/floating/design/interval.md:864
-#: manual/floating/design/interval.md:865
+#: manual/floating/design/interval.md:870
+#: manual/floating/design/interval.md:871
+#: manual/floating/design/interval.md:872
+#: manual/floating/design/interval.md:873
 msgid "Rev1"
 msgstr "Rev1"
 
-#: manual/floating/design/interval.md:862
+#: manual/floating/design/interval.md:870
 msgid "right"
 msgstr "右"
 
-#: manual/floating/design/interval.md:863
+#: manual/floating/design/interval.md:871
 msgid "upper-left"
 msgstr "左上"
 
-#: manual/floating/design/interval.md:863
+#: manual/floating/design/interval.md:871
 msgid "$b^- \\cdot \\tan(\\Theta_{ul})$, a subset of $[0, \\infty)$; $\\tan \\pi = 0$ is attained"
 msgstr "$b^- \\cdot \\tan(\\Theta_{ul})$、$[0, \\infty)$ の部分集合。$\\tan \\pi = 0$ は到達される"
 
-#: manual/floating/design/interval.md:864
+#: manual/floating/design/interval.md:872
 msgid "lower-left"
 msgstr "左下"
 
-#: manual/floating/design/interval.md:864
+#: manual/floating/design/interval.md:872
 msgid "$b^- \\cdot \\tan(\\Theta_{ll})$, a subset of $(-\\infty, 0)$; the bound at $-\\pi$ is open"
 msgstr "$b^- \\cdot \\tan(\\Theta_{ll})$、$(-\\infty, 0)$ の部分集合。$-\\pi$ の端は開いている"
 
-#: manual/floating/design/interval.md:865
+#: manual/floating/design/interval.md:873
 msgid "up, down"
 msgstr "上、下"
 
-#: manual/floating/design/interval.md:865
+#: manual/floating/design/interval.md:873
 msgid "$t = \\pi/2$ or $t = -\\pi/2$ in $\\Theta$"
 msgstr "$t = \\pi/2$ または $t = -\\pi/2$ が $\\Theta$ に属する"
 
-#: manual/floating/design/interval.md:865
-#: manual/floating/design/interval.md:868
+#: manual/floating/design/interval.md:873
+#: manual/floating/design/interval.md:876
 msgid "$(0, +\\infty)$ or $(-\\infty, 0)$"
 msgstr "$(0, +\\infty)$ または $(-\\infty, 0)$"
 
-#: manual/floating/design/interval.md:866
-#: manual/floating/design/interval.md:867
-#: manual/floating/design/interval.md:868
+#: manual/floating/design/interval.md:874
+#: manual/floating/design/interval.md:875
+#: manual/floating/design/interval.md:876
 msgid "Rev2"
 msgstr "Rev2"
 
-#: manual/floating/design/interval.md:866
+#: manual/floating/design/interval.md:874
 msgid "upper half-plane"
 msgstr "上半平面"
 
-#: manual/floating/design/interval.md:866
+#: manual/floating/design/interval.md:874
 msgid "$a^+ \\cdot \\cot(\\Theta_u)$ ($\\cot$ decreases from $+\\infty$ to $-\\infty$)"
 msgstr "$a^+ \\cdot \\cot(\\Theta_u)$（$\\cot$ は $+\\infty$ から $-\\infty$ へ減少）"
 
-#: manual/floating/design/interval.md:867
+#: manual/floating/design/interval.md:875
 msgid "lower half-plane"
 msgstr "下半平面"
 
-#: manual/floating/design/interval.md:867
+#: manual/floating/design/interval.md:875
 msgid "$a^- \\cdot \\cot(\\Theta_l)$; the bound at $-\\pi$ is open"
 msgstr "$a^- \\cdot \\cot(\\Theta_l)$。$-\\pi$ の端は開いている"
 
-#: manual/floating/design/interval.md:868
+#: manual/floating/design/interval.md:876
 msgid "right, left"
 msgstr "右、左"
 
-#: manual/floating/design/interval.md:868
+#: manual/floating/design/interval.md:876
 msgid "$t = 0$ or $t = \\pi$ in $\\Theta$"
 msgstr "$t = 0$ または $t = \\pi$ が $\\Theta$ に属する"
 
-#: manual/floating/design/interval.md:870
+#: manual/floating/design/interval.md:878
 msgid "The tangent (cotangent) interval of a piece has one bound per bound of $\\Theta_r$: the tangent of a bound of $\\boldsymbol{c}$ inside the region, or the limit at a boundary of the region: $\\pm\\infty$ at $\\pm\\pi/2$ for the tangent (at $0$ and $\\pi$ for the cotangent), 0 at $-\\pi$, 0 and $\\pi$ for the tangent. Whether a bound of $\\boldsymbol{c}$ is below or above $-\\pi$, $-\\pi/2$, $0$, $\\pi/2$ or $\\pi$ is decided exactly, in seven zones (`atan2_zone`): $\\pi$ is irrational, so a value is never equal to a multiple of it, and only $0$ is an exact angle. The enclosure starts at 64 bits. Equality with a directed bound already decides the side of $\\pi$ or $\\pi/2$ by irrationality. Doubling the precision up to that of the angle therefore suffices, since no angle of that precision lies strictly between adjacent bounds. For a prior $[0,0]$ the axis tests alone decide the result. The product of the operand part with the trigonometric interval is monotone in each variable, so each extreme is the product of two bounds, chosen by the signs of the bounds of the trigonometric interval (no numerical comparison between corners is needed), and a bound is attained only if both factors are: the limit 0 of $b^+$ (when $0 \\in \\boldsymbol{b}$) and the infinities are not attained, $\\tan 0 = 0$ and $\\tan \\pi = 0$ are, and $\\tan(-\\pi) = 0$ is not."
 msgstr "各片の正接（余接）の区間には、$\\Theta_r$ の各端に対応する端があります。領域内にある $\\boldsymbol{c}$ の端の正接（余接）か、領域の境界での極限です。正接の $\\pm\\pi/2$ での極限と余接の $0$ および $\\pi$ での極限は $\\pm\\infty$ で、正接の $-\\pi$、0、$\\pi$ での極限は 0 です。$\\boldsymbol{c}$ の端が $-\\pi$、$-\\pi/2$、$0$、$\\pi/2$、$\\pi$ のそれぞれより下か上かは、七つの区間に分けて厳密に判定します（`atan2_zone`）。$\\pi$ は無理数なので、表現可能な値がそのゼロ以外の整数倍に等しくなることはなく、厳密な角度は $0$ だけです。包含区間の初期精度は 64 ビットです。無理数であるため、角度が方向付き丸めで得た端に等しい場合も、$\\pi$ または $\\pi/2$ のどちら側にあるかが分かります。したがって、精度は角度自体の精度に達するまで倍増すれば十分です。その精度の角度が隣接する二つの端の間に厳密に入ることはないからです。事前区間が $[0,0]$ の場合は、座標軸の検査だけで結果が決まります。オペランドの該当部分と三角関数の区間の積は各変数について単調なので、各極値は二つの端の積になります。三角関数の区間の端の符号からこれらの端を選べるので、各頂点の値を比較する必要はありません。積が端の値を取るのは両因子とも端の値を取る場合に限られます。$b^+$ の極限 0（$0 \\in \\boldsymbol{b}$ のとき）と無限大は取らず、$\\tan 0 = 0$ と $\\tan \\pi = 0$ は取りますが、$\\tan(-\\pi) = 0$ は取りません。"
 
-#: manual/floating/design/interval.md:885
+#: manual/floating/design/interval.md:893
 msgid ""
 "*Branch cut and origin.* The angle $\\pi$ is attained and $-\\pi$ never, so $\\pi \\in \\boldsymbol{c}$ puts $y = 0$ into the Rev1 set when $b^- \\n"
 "e \\emptyset$ (a bound of the upper-left piece, attained) and $x_0 < 0$ into the Rev2 set when $0 \\in \\boldsymbol{a}$, while a $\\boldsymbol{c}$ with lower bound $\\le -\\pi$ gives a lower-left piece whose bound at $-\\pi$ (the limit of $\\tan$ at $-\\pi$) is open. The origin is excluded: for $\\boldsymbol{b} = \\{0\\}$ there are only the up and down pieces, so $y = 0$ is not reachable and $\\operatorname{atan2Rev1}(\\{0\\}, \\{0\\})$ is Empty; for $\\boldsymbol{a} = \\{0\\}$ there are only the angles $0$ and $\\pi$, so $x_0 = 0$ is not in the set."
@@ -26768,171 +26784,171 @@ msgstr ""
 "*分岐切断と原点。* 角度 $\\pi$ は到達され $-\\pi$ は決して到達されないので、$b^- \\n"
 "e \\emptyset$ のとき $\\pi \\in \\boldsymbol{c}$ は $y = 0$ を Rev1 の集合に入れ（左上の片の到達される端）、$0 \\in \\boldsymbol{a}$ のとき $x_0 < 0$ を Rev2 の集合に入れます。下端が $\\le -\\pi$ の $\\boldsymbol{c}$ は左下の片を与え、その $-\\pi$ での端（$-\\pi$ での $\\tan$ の極限）は開いています。原点は除かれます。$\\boldsymbol{b} = \\{0\\}$ では上と下の片しかないので $y = 0$ には到達できず、$\\operatorname{atan2Rev1}(\\{0\\}, \\{0\\})$ は Empty です。$\\boldsymbol{a} = \\{0\\}$ では角度 $0$ と $\\pi$ しかないので、$x_0 = 0$ は集合に含まれません。"
 
-#: manual/floating/design/interval.md:892
+#: manual/floating/design/interval.md:900
 msgid "*Exactness of a bound.* The exact bounds are $0$ and the infinities. Every other bound is $b_\\text{end} \\tan(c_\\text{end})$ (Rev1) or $a_\\text{end} / \\tan(c_\\text{end})$ (Rev2) with a nonzero value operand bound and a nonzero value angle, which is irrational: $\\tan$ of a nonzero algebraic number is transcendental (Lindemann-Weierstrass) and a nonzero rational times a transcendental number is transcendental, so the bound differs from every value, comparisons with a prior bound are strict, and the loop of `pow_rev1` (the working precision doubles up to the cap of 12; an undecided comparison counts as met and the prior's own bound is written) terminates. No integer test and no budget are involved. The first working precision is $p + 96$: the forward `tan` of a point has a relative error of about $2^{-w}$ also next to $\\pi/2$, $0$ and $\\pi$ (the argument reduction runs at the working precision), and the loop needs the value to a relative $2^{-(p+2)}$. An angle one value from $\\pi$ gives a cotangent of order $2^{p}$ (the tests check the result is two adjacent values that contain the 200-bit reference)."
 msgstr "*端の厳密性。* 厳密な端は $0$ と無限大です。それ以外の端は $b_\\text{end} \\tan(c_\\text{end})$（Rev1）または $a_\\text{end} / \\tan(c_\\text{end})$（Rev2）で、操作数の端も角度も 0 でない値なので無理数です。0 でない代数的数の $\\tan$ は超越数（Lindemann-Weierstrass）で、0 でない有理数と超越数の積は超越数なので、端はどの値とも異なり、事前区間の端との比較は厳密で、`pow_rev1` のループ（作業精度を最大 12 回倍にし、未決の比較は満たされたものとして事前区間自身の端を書く）は終了します。整数の検査も予算もありません。最初の作業精度は $p + 96$ です。点に対する前進 `tan` は $\\pi/2$、$0$、$\\pi$ のすぐ隣でも相対誤差が約 $2^{-w}$ で（引数の簡約は作業精度で行います）、ループは値を相対 $2^{-(p+2)}$ で必要とします。$\\pi$ から値 1 つ分の角度は大きさ $2^{p}$ 程度の余接を与えます（テストは、結果が 200 ビットの参照値を含む隣り合う 2 つの値であることを確認します）。"
 
-#: manual/floating/design/interval.md:903
+#: manual/floating/design/interval.md:911
 msgid "*Evidence.* The ITF1788 corpus has no `atan2Rev` case, so the evidence is ours. `tools/itl_atan2_reverse_oracle.py` (pure Python, 260 digits, no `interval` code) derives the exact hull by polar rectangles (an angle interval times an operand part of one sign, with corner limits) and validates every expected hull by the forward definition of the operation, which shares nothing with the case analysis. For a fixed ordinate $y$, $\\operatorname{atan2}(y, b_0)$ is monotone and continuous in $b_0$ on each side of 0 (decreasing for $y > 0$, increasing for $y < 0$; for $y = 0$ it is 0 for $b_0 > 0$ and $\\pi$ for $b_0 < 0$), so its image over $\\boldsymbol{b}$ is an interval decided from the bounds of $\\boldsymbol{b}$, and $y$ is a member iff the image meets $\\boldsymbol{c}$ (Rev2 likewise, with the ordinate part split at 0). The validation tests an attained bound, three points a geometric step inside each piece bound ($10^{-9}$, $10^{-15}$, $10^{-30}$ relative) and six points beyond each bound of the hull, inside the prior ($10^{-30}$, $10^{-15}$, $10^{-9}$, $10^{-3}$, 1 and 100 relative). The generated file `testdata/interval/generated/atan2_rev.itl` (see its README) has 16,260 cases, run as the `atan2-reverse` phase, counted apart from the ITF1788 total. The reference test (`atan2_reverse_reference_wbtest.mbt`) evaluates membership of a value with the forward `Interval::atan2` of points at 200 bits (the same monotone image, with the cut treated explicitly) and checks, at precisions 24, 53 and 113, that every value certainly in the set is in the result, that a point a quarter of a value outside a bound that comes from a piece is not in the set, and that the value one step inside is not certainly outside while the next one is certainly inside. The maximum working precision on the generated corpus is 149 bits (the first working precision, $p + 96$ at $p = 53$; none of the 6,813 evaluations of the loop doubled it)."
 msgstr "*根拠。* ITF1788 コーパスには `atan2Rev` のケースがないので、根拠は私たち自身のものです。`tools/itl_atan2_reverse_oracle.py`（純粋な Python、260 桁、`interval` のコードなし）は、極座標の長方形（角度の区間と符号の定まった操作数の部分、角の極限）で厳密な hullを導き、場合分けと何も共有しない、その演算の前進の定義で、期待されるすべての包を検証します。固定された縦座標 $y$ について、$\\operatorname{atan2}(y, b_0)$ は 0 の各側で $b_0$ に関して単調かつ連続（$y > 0$ では減少、$y < 0$ では増加。$y = 0$ では $b_0 > 0$ で 0、$b_0 < 0$ で $\\pi$）なので、$\\boldsymbol{b}$ 上の像は $\\boldsymbol{b}$ の端から決まる区間で、$y$ が集合の元であるのは像が $\\boldsymbol{c}$ と交わるときに限ります（Rev2 も同様で、縦座標の部分は 0 で分けます）。検証では、到達される端、各片の端から幾何的に内側へ進んだ 3 点（相対 $10^{-9}$、$10^{-15}$、$10^{-30}$）、包の各端の外側で事前区間内の 6 点（相対 $10^{-30}$、$10^{-15}$、$10^{-9}$、$10^{-3}$、1、100）を確認します。生成されたファイル `testdata/interval/generated/atan2_rev.itl`（README を参照）は 16,260 ケースで、`atan2-reverse` フェーズとして実行され、ITF1788 の合計とは別に数えられます。参照テスト（`atan2_reverse_reference_wbtest.mbt`）は、200 ビットの点に対する前進 `Interval::atan2` で値の所属を判定し（同じ単調な像で、切断は別に扱います）、精度 24、53、113 で、集合に確実に属するすべての値が結果に入ること、片から来る端から値の 1/4 だけ外側にある点が集合に属さないこと、内側へ 1 つ進んだ値が確実に外とは言えず、その次が確実に内であることを確認します。生成コーパスでの最大作業精度は 149 ビット（最初の作業精度、$p = 53$ で $p + 96$。ループの 6,813 回の評価のどれもそれを倍にしませんでした）です。"
 
-#: manual/floating/design/interval.md:921
+#: manual/floating/design/interval.md:929
 msgid "Interval literals and text input"
 msgstr "区間リテラルとテキスト入力"
 
-#: manual/floating/design/interval.md:923
+#: manual/floating/design/interval.md:931
 msgid "`from_string` (IEEE 1788-2015 `textToInterval`, 9.7, 12.11, 12.12.7, 13.2; see the [API page](../api/interval.md#intervalfrom_string-and-decoratedintervalfrom_string)) is a hand-written parser of the portable grammar (Tables 9.5 and 12.2) over the characters of the string. A number literal is read into one of four exact descriptions: an infinity, a decimal $d \\cdot 10^{e}$ (the digits without the point and the exponent minus the number of digits after the point), a hexadecimal $h \\cdot 2^{e}$ (the exponent minus four times the number of hexadecimal digits after the point), or a rational $p/q$ with $q$ positive. An exponent field is saturated at $10^{15}$ in magnitude (beyond every range). The uncertain form $m?rve$ is turned into two decimal descriptions by the definition of 9.7.3: $\\operatorname{ulp}(m) = 10^{-k}$ with $k$ the number of digits after the point of $m$, the bounds are $(M \\mp r) 10^{e-k}$ with $M$ the integer of the digits (one ulp being $10^{-k}$; for the empty radius, half an ulp, as $(10M \\mp 5) 10^{e-k-1}$), the direction $u$ or $d$ keeps one side, and the radius $?$ is unbounded; the arithmetic is on big integers, so no rounding precedes the final one."
 msgstr "`from_string`（IEEE 1788-2015 `textToInterval`、9.7、12.11、12.12.7、13.2。[API ページ](../api/interval.md#intervalfrom_string-and-decoratedintervalfrom_string)を参照）は、文字列の文字に対する手書きの可搬な文法（表 9.5 と 12.2）のパーサです。数リテラルは 4 つの厳密な記述のどれかに読み込まれます。無限大、10 進 $d \\cdot 10^{e}$（小数点を除いた桁と、指数から小数点以下の桁数を引いたもの）、16 進 $h \\cdot 2^{e}$（指数から小数点以下の 16 進桁数の 4 倍を引いたもの）、分母が正の有理数 $p/q$ です。指数フィールドは $10^{15}$ で飽和します（どの範囲も超えています）。不確定形式 $m?rve$ は 9.7.3 の定義により 2 つの 10 進記述になります。$\\operatorname{ulp}(m) = 10^{-k}$（$k$ は $m$ の小数点以下の桁数）、端は $(M \\mp r) 10^{e-k}$（$M$ は桁の整数。半径が空なら半 ulp で $(10M \\mp 5) 10^{e-k-1}$）、方向 $u$ または $d$ は片側だけを残し、半径 $?$ は非有界です。演算は多倍長整数で行うので、最後の丸めの前に丸めはありません。"
 
-#: manual/floating/design/interval.md:934
+#: manual/floating/design/interval.md:942
 msgid "*Rounding.* Each bound is correctly rounded, outward and exactly: a decimal and a hexadecimal description go through the correctly rounded directed conversions of `Binary` (`from_string_ctx`, `from_hex_ctx`, which accept any exponent), and a rational is divided by integer division to a quotient of at least $p + 3$ bits with the sticky remainder (the same rule as the exact rational bounds of `pow_rev1`). A literal whose exact result is beyond the range of stored values is therefore decided by those conversions from the exponent without forming the value, and `1e400000000` has the lower bound the largest finite value and the upper bound $+\\infty$. Both converters accept an exponent field of any length (`from_hex_ctx` saturates it at $2^{60}$ like `from_string_ctx`; before issue 597 it rejected an exponent beyond $10^{12}$ and the parser clamped it). The invariants are checked: a failure of a converter or of the digit parser aborts instead of returning a bound."
 msgstr "*丸め。* 各端は、外向きに厳密に、正しく丸められます。10 進と 16 進の記述は `Binary` の正しく丸められる向き付き変換（`from_string_ctx`、`from_hex_ctx`。任意の指数を受け付けます）を通り、有理数は整数除算で $p + 3$ ビット以上の商と sticky な剰余を得ます（`pow_rev1` の厳密な有理数の端と同じ規則）。したがって格納値の範囲を超えるリテラルは、値を作らずに指数からこれらの変換が判定し、`1e400000000` の下端は最大の有限値、上端は $+\\infty$ になります。どちらの変換関数も任意の長さの指数フィールドを受け付けます（`from_hex_ctx` は `from_string_ctx` と同様に $2^{60}$ で飽和させます。issue 597 以前は $10^{12}$ を超える指数を拒否し、パーサが指数を切り詰めていました）。不変条件は検査されており、変換関数や桁のパーサが失敗したときは端を返さずに中止します。"
 
-#: manual/floating/design/interval.md:941
+#: manual/floating/design/interval.md:949
 msgid "*The order $l \\le u$.* It is decided from the exact results, so rounding never makes a nonempty literal Empty and an empty one nonempty: two decimal bounds are compared by the adjusted exponent and then the digit strings (trailing zeros removed, the shorter padded with zeros), which needs no power of ten whatever the exponent; two hexadecimal bounds are compared exactly by the position of the leading bit and then the aligned coefficients, without a power; any other pair is first separated by roundings at 64 bits and otherwise compared by cross-multiplication of the exact numerators and denominators, a power being formed only for an exponent of magnitude at most 65,536. A pair that is neither separated nor within that limit (two bounds of different radices that agree to 64 bits and have an exponent beyond 65,536) is undecided: 12.12.7 case (b) allows it and requires the result to contain both bounds, so the result is the hull of the four roundings (a false positive, which the standard permits; a false negative is not possible)."
 msgstr "*順序 $l \\le u$。* 厳密な結果から判定するので、丸めによって空でないリテラルが Empty になったり、空のものが空でなくなったりすることはありません。2 つの 10 進の端は、調整後の指数、次に桁の文字列（末尾の 0 を除き、短い方を 0 で埋める）で比較するので、指数がいくつでも 10 の冪は不要です。2 つの 16 進の端は、最上位ビットの位置、次に桁合わせした係数で厳密に比較するので、冪は不要です。それ以外の組はまず 64 ビットの丸めで分け、そうでなければ厳密な分子と分母の交差乗算で比較し、冪を作るのは指数の大きさが 65,536 以下のときだけです。分けられず、かつその限界を超える組（基数の異なる 2 つの端が 64 ビットで一致し、指数が 65,536 を超える場合）は未決です。12.12.7 の場合 (b) がこれを認め、結果が両方の端を含むことを求めるので、結果は 4 つの丸めの包です（標準が認める偽陽性で、偽陰性はありません）。"
 
-#: manual/floating/design/interval.md:950
+#: manual/floating/design/interval.md:958
 msgid "*Rejections.* Every failed call is an `Err` of the parse kind whose message names the rule of the grammar or of 12.11 that was broken (a missing digit, the exponent field of a hexadecimal literal, the denominator of a rational, the order of the bounds, an infinite bound on the wrong side, the characters after the literal, the decoration literal, a decoration not permitted for the value by 11.4, a decoration on a bare literal). The test table asserts the reason of every rejected string. A literal longer than `interval_literal_max_length` is not parsed and gives Entire (12.11.5)."
 msgstr "*拒否。* 失敗した呼び出しはすべて解析種別の `Err` で、メッセージは破られた文法または 12.11 の規則を示します（桁がない、16 進リテラルの指数フィールド、有理数の分母、端の順序、誤った側の無限大の端、リテラルの後の文字、装飾リテラル、11.4 で値に許されない装飾、裸のリテラルの装飾）。テスト表はすべての拒否される文字列の理由を検証します。`interval_literal_max_length` より長いリテラルは解析されず、Entire になります（12.11.5）。"
 
-#: manual/floating/design/interval.md:956
+#: manual/floating/design/interval.md:964
 msgid "*Evidence.* The independent oracle `tools/interval_literal_oracle.py` (pure Python, no `interval` code) evaluates a literal from whole-string patterns (a special form, the two bound strings of an inf-sup form cut at the comma, the groups of an uncertain pattern) to an exact `Fraction`, derives the uncertain form from the definition of the ulp, and rounds each bound with integer arithmetic against the range of stored values (gradual underflow to the quantum $2^{e_{\\min}-p+1}$, the largest finite value $(2^p - 1) 2^{e_{\\max}-p+1}$); it also checks every one of 20,000 rational literals against the rounded bounds by cross-multiplication (the rounded lower bound is not above the value and the value below it is below, and likewise for the upper bound). The generated table (9,919 literals: the vectors of Tables 9.4 and 12.1, the negative examples, and random decimal, hexadecimal, rational, uncertain, decorated and special literals at precisions 24, 53 and 113, bare and decorated) is compared with the parser in `interval_literal_wbtest.mbt`."
 msgstr "*根拠。* 独立したオラクル `tools/interval_literal_oracle.py`（純粋な Python、`interval` のコードなし）は、文字列全体のパターン（特殊形式、inf-sup 形式でカンマで切った 2 つの端の文字列、不確定形式のパターンの各グループ）からリテラルを厳密な `Fraction` に評価し、不確定形式を ulp の定義から導き、整数演算で格納値の範囲に対して各端を丸めます（量子 $2^{e_{\\min}-p+1}$ までの漸次アンダーフロー、最大の有限値 $(2^p - 1) 2^{e_{\\max}-p+1}$）。さらに 20,000 個の有理数リテラルのすべてについて、丸めた端を交差乗算で検査します（丸めた下端は値以下でその下の値は値より小さく、上端も同様）。生成された表（9,919 リテラル：表 9.4 と 12.1 のベクトル、否定例、精度 24、53、113 でのランダムな 10 進、16 進、有理数、不確定、装飾付き、特殊なリテラル。裸と装飾付き）は `interval_literal_wbtest.mbt` でパーサと比較されます。"
 
-#: manual/floating/design/interval.md:964
+#: manual/floating/design/interval.md:972
 msgid "Relations: certainly and possibly"
 msgstr "関係：確実に（certainly）と可能性として（possibly）"
 
-#: manual/floating/design/interval.md:966
+#: manual/floating/design/interval.md:974
 msgid "An interval stands for an unknown point, so a comparison of two intervals asks a quantified question. Two quantifiers give the useful relations:"
 msgstr "区間は未知の点を表すので、2 つの区間の比較は量化された問いになります。2 つの量化子から有用な関係が得られます。"
 
-#: manual/floating/design/interval.md:980
+#: manual/floating/design/interval.md:988
 msgid "For the first line, \"$\\Leftarrow$\" is $\\xi \\le \\overline{x} < \\underline{y} \\le \\eta$. For \"$\\Rightarrow$\": if $\\overline{x}$ and $\\underline{y}$ are finite they are elements, so $\\overline{x} < \\underline{y}$; if $\\overline{x} = +\\infty$ or $\\underline{y} = -\\infty$, a large $\\xi$ or a small $\\eta$ violates $\\xi < \\eta$, and the bound test is false as well. The second line is the nonempty intersection of two intervals. \"Possibly less\" is the negation of \"certainly not less\", so the two families are dual: `DefinitelyLt::definitely_lt(x, y)` is false exactly when some pair satisfies $\\xi \\ge \\eta$. With empty operands the universal statements would be vacuously true, which would let a caller prove anything from an empty enclosure; the `DefinitelyLt` and `DefinitelyLe` relations (and `Overlaps`, `MaybeEq`) therefore return false for empty operands, whereas the IEEE 1788 relation `precedes` ($\\forall\\xi\\,\\forall\\eta: \\xi \\le \\eta$) is defined to be vacuously true."
 msgstr "1 行目について、「$\\Leftarrow$」は $\\xi \\le \\overline{x} < \\underline{y} \\le \\eta$ から従います。「$\\Rightarrow$」について：$\\overline{x}$ と $\\underline{y}$ が有限ならそれらは要素なので $\\overline{x} < \\underline{y}$ です。$\\overline{x} = +\\infty$ または $\\underline{y} = -\\infty$ なら、大きな $\\xi$ または小さな $\\eta$ が $\\xi < \\eta$ を破り、端の判定も偽になります。2 行目は 2 つの区間の共通部分が空でないことです。「可能性として小さい」は「確実に小さくない」の否定なので、2 つの族は双対です。`DefinitelyLt::definitely_lt(x, y)` が偽になるのは、ある組が $\\xi \\ge \\eta$ を満たすときに限ります。空のオペランドでは全称命題は空虚に真となり、呼び出し側が空の包含区間から何でも証明できてしまいます。そのため `DefinitelyLt` と `DefinitelyLe` の関係（および `Overlaps`、`MaybeEq`）は空のオペランドに対して偽を返します。一方、IEEE 1788 の関係 `precedes`（$\\forall\\xi\\,\\forall\\eta: \\xi \\le \\eta$）は空虚に真となるよう定義されています。"
 
-#: manual/floating/design/interval.md:993
+#: manual/floating/design/interval.md:1001
 msgid "The set relations (`subset`, `interior`, `disjoint`, `==`) and the IEEE 1788 orders (`less`: $\\forall\\xi\\,\\exists\\eta\\, \\xi \\le \\eta$ and $\\forall\\eta\\,\\exists\\xi\\, \\xi \\le \\eta$, which reduces to comparing both bound pairs) are evaluated by bound comparisons in the same way. None of these relations is a total order, and the trait method `@lf_arith.Contains::contains(x, y)` is set inclusion $\\boldsymbol{y} \\subseteq \\boldsymbol{x}$, matching the enclosure reading of the [`arithmetic`](https://lunaflow.cn/en/arithmetic/) traits."
 msgstr "集合の関係（`subset`、`interior`、`disjoint`、`==`）と IEEE 1788 の順序（`less`：$\\forall\\xi\\,\\exists\\eta\\, \\xi \\le \\eta$ かつ $\\forall\\eta\\,\\exists\\xi\\, \\xi \\le \\eta$ で、両方の端の組を比較することに帰着します）も、同様に端の比較によって評価されます。これらの関係はいずれも全順序ではありません。またトレイトメソッド `@lf_arith.Contains::contains(x, y)` は集合の包含 $\\boldsymbol{y} \\subseteq \\boldsymbol{x}$ であり、[`arithmetic`](https://lunaflow.cn/en/arithmetic/) のトレイトにおける包含区間としての解釈と一致します。"
 
-#: manual/floating/design/interval.md:1004
+#: manual/floating/design/interval.md:1012
 msgid "Bounds, not midpoint and radius"
 msgstr "中点と半径ではなく端"
 
-#: manual/floating/design/interval.md:1006
+#: manual/floating/design/interval.md:1014
 msgid "*Problem.* An interval can be stored as bounds $[\\underline{x}, \\overline{x}]$ (inf–sup) or as a midpoint and radius $\\langle m, r\\rangle$, as in Arb.[^arb]"
 msgstr "*問題。* ボールは端 $[\\underline{x}, \\overline{x}]$（inf–sup）として保存することも、Arb のように中点と半径 $\\langle m, r\\rangle$ として保存することもできます。[^arb]"
 
-#: manual/floating/design/interval.md:1009
+#: manual/floating/design/interval.md:1017
 msgid "*Midpoint–radius arithmetic.* With $x = m_x + \\delta_x$, $|\\delta_x| \\le r_x$ and likewise for $y$:"
 msgstr "*中点・半径演算。* $x = m_x + \\delta_x$、$|\\delta_x| \\le r_x$ とし、$y$ も同様とすると、"
 
-#: manual/floating/design/interval.md:1019
+#: manual/floating/design/interval.md:1027
 msgid "With a rounded midpoint $m = \\operatorname{RN}_p(m_x \\circ m_y)$, the rounding error $|m - m_x \\circ m_y| \\le 2^{-p}|m|$ is added, so"
 msgstr "中点を丸めて $m = \\operatorname{RN}_p(m_x \\circ m_y)$ とすると、丸め誤差 $|m - m_x \\circ m_y| \\le 2^{-p}|m|$ が加わるので、"
 
-#: manual/floating/design/interval.md:1027
+#: manual/floating/design/interval.md:1035
 msgid "These are cheap (the radius needs only a few bits), but the product radius overestimates: for $\\boldsymbol{x} = \\boldsymbol{y} = \\langle 1, 1\\rangle = [0, 2]$ it gives $\\langle 1, 3\\rangle = [-2, 4]$ while the exact product is $[0, 4]$. Rump showed that the width can grow by a factor up to $1.5$ per multiplication compared to inf–sup.[^rump]"
 msgstr "これらは安価です（半径は数ビットしか必要としません）が、積の半径は過大評価になります。$\\boldsymbol{x} = \\boldsymbol{y} = \\langle 1, 1\\rangle = [0, 2]$ に対しては $\\langle 1, 3\\rangle = [-2, 4]$ を与えますが、厳密な積は $[0, 4]$ です。Rump は、inf–sup と比べて乗算 1 回あたり最大 $1.5$ 倍まで幅が増大しうることを示しました。[^rump]"
 
-#: manual/floating/design/interval.md:1033
+#: manual/floating/design/interval.md:1041
 msgid "*Options.* (a) midpoint–radius storage with low-precision radii; (b) bound storage with full-precision bounds; (c) both."
 msgstr "*選択肢。* (a) 低精度の半径を伴う中点と半径による保存、(b) 完全な精度の端による保存、(c) その両方。"
 
-#: manual/floating/design/interval.md:1036
+#: manual/floating/design/interval.md:1044
 msgid "*Chosen: (b).* IEEE 1788 is defined on bounds, half-unbounded and empty sets have no midpoint–radius form, and the hulls in the [bound formulas](#bound-formulas) are exact before rounding, so inf–sup results are as tight as the precision allows. The cost is that both bounds carry $p$ bits, so wide intervals at high precision store many useless bits. The midpoint–radius *view* (`from_midpoint_radius`, `midpoint`, `radius`) is kept for users who reason in $c \\pm r$, with the conversions derived [above](#from-midpointradius-to-bounds)."
 msgstr "*採用：(b)。* IEEE 1788 は端に基づいて定義されており、片側非有界な集合や空集合には中点と半径形式が存在せず、[端の公式](#bound-formulas)における包は丸める前は厳密なので、inf–sup の結果は精度が許す限り緊密です。代償として両方の端が $p$ ビットを持つため、高精度の広い区間では無駄なビットを多く保存することになります。$c \\pm r$ で考える利用者のために中点と半径の*ビュー*（`from_midpoint_radius`、`midpoint`、`radius`）を残しており、その変換は[上記](#from-midpointradius-to-bounds)で導いています。"
 
-#: manual/floating/design/interval.md:1045
+#: manual/floating/design/interval.md:1053
 msgid "J. van der Hoeven, \"Ball arithmetic\", 2009; F. Johansson, \"Arb: efficient arbitrary-precision midpoint-radius interval arithmetic\", *IEEE Trans. Computers* 66(8), 2017."
 msgstr "J. van der Hoeven, \"Ball arithmetic\", 2009; F. Johansson, \"Arb: efficient arbitrary-precision midpoint-radius interval arithmetic\", *IEEE Trans. Computers* 66(8), 2017。"
 
-#: manual/floating/design/interval.md:1049
+#: manual/floating/design/interval.md:1057
 msgid "S. M. Rump, \"Fast and parallel interval arithmetic\", *BIT* 39(3), 1999."
 msgstr "S. M. Rump, \"Fast and parallel interval arithmetic\", *BIT* 39(3), 1999。"
 
-#: manual/floating/design/interval.md:1052
+#: manual/floating/design/interval.md:1060
 msgid "Bound operations: one directed rounding of the exact result"
 msgstr "端演算：厳密な結果に対する 1 回の方向付き丸め"
 
-#: manual/floating/design/interval.md:1054
+#: manual/floating/design/interval.md:1062
 msgid "*Problem.* Bound candidates can be computed with directed rounding at each step, or exactly and rounded once. Rounding at each step would not give the tightest enclosure; forming the exact result of a sum or a product by hand costs alignment and bookkeeping the binary layer already does."
 msgstr "*問題。* 端の候補値は、各段階で方向付き丸めをして計算することも、厳密に計算して 1 回だけ丸めることもできます。各段階で丸めると最も狭い包含が得られません。和や積の厳密な結果を手作業で作ると、二進層がすでに行っている整列と記帳の手間がかかります。"
 
-#: manual/floating/design/interval.md:1059
+#: manual/floating/design/interval.md:1067
 msgid "*Chosen.* Every bound sum, difference and product of two `Binary` bounds is one directed contextual operation of `binary` (`add_ctx`, `sub_ctx`, `mul_ctx`, `fma_ctx`) in a context of the precision $p$ of the result and the direction of the bound: lower bounds toward $-\\infty$, upper bounds toward $+\\infty$, radii and widths upward. Each of them computes as if its exact operands were summed or multiplied exactly and rounds that value once, so by property (iii) the result is the tightest $p$-bit bound. The exponent range is the one of the library, so the three issues that an exact route had to handle itself belong to the binary layer:"
 msgstr "*選択。* 2 つの `Binary` 端の和、差、積は、いずれも `binary` の方向付き文脈演算（`add_ctx`、`sub_ctx`、`mul_ctx`、`fma_ctx`）1 回で、文脈は結果の精度 $p$ と端の方向です。下端は $-\\infty$ 向き、上端は $+\\infty$ 向き、半径と幅は上向きです。各演算は厳密なオペランドの和または積として計算し、その値を 1 回だけ丸めるので、性質 (iii) により、結果は最も狭い $p$ ビットの端になります。指数範囲はライブラリのものなので、厳密な経路が自分で処理しなければならなかった 3 つの問題は二進層が担います。"
 
-#: manual/floating/design/interval.md:1069
+#: manual/floating/design/interval.md:1077
 msgid "*Far addends.* Adding $A = 2^{10^9}$ and $s = 2^{-10^9}$ exactly aligns two coefficients over two billion bits (about 750 MB for one interval addition, issue #24). `add_ctx` does not align them: a term whose leading bit lies beyond the rounding position only decides the side of the rounding, and it is a sticky bit there. Soundness and tightness do not depend on a bound for the distance, and no precision label of an operand enters."
 msgstr "*遠く離れた加数。* $A = 2^{10^9}$ と $s = 2^{-10^9}$ を厳密に足すと、2 つの係数が 20 億ビットにわたって整列されます（区間の加算 1 回で約 750 MB、issue #24）。`add_ctx` はこのような整列を行いません。先頭ビットが丸め位置より下にある項は丸めの向きを決めるだけで、そこでは粘着ビットになります。健全性と緊密さは距離の上限に依存せず、オペランドの精度ラベルも関与しません。"
 
-#: manual/floating/design/interval.md:1075
+#: manual/floating/design/interval.md:1083
 msgid "*The edge of the exponent range.* A result beyond the range is clamped by the rounding direction of the operation: a lower bound to $-\\infty$ or the largest finite number, an upper bound to $+\\infty$ or the largest finite number, a tiny result to zero or the smallest positive number. This keeps, for example, $\\exp([10^9, 10^9])$ an enclosure $[\\text{largest finite}, +\\infty)$ instead of collapsing it."
 msgstr "*指数範囲の端。* 範囲を超える結果は、その演算の丸め方向で打ち切られます。下端は $-\\infty$ または最大の有限数、上端は $+\\infty$ または最大の有限数、きわめて小さい結果は 0 または最小の正数です。たとえば $\\exp([10^9, 10^9])$ は、潰れずに包含 $[\\text{largest finite}, +\\infty)$ のままになります。"
 
-#: manual/floating/design/interval.md:1081
+#: manual/floating/design/interval.md:1089
 msgid "*Gradual underflow.* A result below the normal range lies on the grid of the format, and the directed rounding goes to that grid, not to the grid of the few bits the exact result happens to have."
 msgstr "*段階的アンダーフロー。* 正規範囲より下の結果は形式の格子上にあり、方向付き丸めはその格子へ行います。厳密な結果がたまたま持つ少数のビットの格子へではありません。"
 
-#: manual/floating/design/interval.md:1085
+#: manual/floating/design/interval.md:1093
 msgid "The sign of a zero that is the result of an exact cancellation is the one of the direction ($-0$ toward $-\\infty$); it is not part of the interval (see the observers). Division and square root, whose exact results are not dyadic, are computed directly with directed rounding at precision $p$. The midpoint needs the exact half-sum of the two bounds, not a rounded one: it adds the bounds rounded toward zero to $p + 65{,}538$ bits and makes the result odd when that rounding was inexact (round to odd), so that the one rounding that follows, to at most $p$ bits in any direction, is the rounding of the exact result; an exponent gap of less than 65,536 places gives the exact center."
 msgstr "厳密な相殺の結果である零の符号は方向で決まります（$-\\infty$ 向きでは $-0$）。それは区間の一部ではありません（観測量を参照）。厳密な結果が二進有理数でない除算と平方根は、精度 $p$ の方向付き丸めで直接計算します。中点は 2 つの端の厳密な半和を必要とし、丸めた値では足りません。端を 0 向きに $p + 65{,}538$ ビットへ丸めて足し、その丸めが不正確だった場合は結果を奇数にします（奇数への丸め）。こうすると、その後に任意の向きで高々 $p$ ビットへ行う 1 回の丸めが、厳密な結果の丸めになります。指数の差が 65,536 桁未満なら中心は厳密です。"
 
-#: manual/floating/design/interval.md:1095
+#: manual/floating/design/interval.md:1103
 msgid "Contexts and double rounding"
 msgstr "コンテキストと二重丸め"
 
-#: manual/floating/design/interval.md:1097
+#: manual/floating/design/interval.md:1105
 msgid "`IntervalContext` carries a target precision $q$ and exponent range; `apply_ctx` rounds bounds outward into it, and the operations compute at the operands' precision $p$ and the context is applied to the result. Rounding twice is harmless for directed rounding when $q \\le p$:"
 msgstr "`IntervalContext` は対象の精度 $q$ と指数範囲を保持します。`apply_ctx` は端をその中へ外向きに丸め、演算はオペランドの精度 $p$ で計算し、結果にコンテキストを適用します。$q \\le p$ のとき、方向付き丸めでは 2 回丸めても害はありません。"
 
-#: manual/floating/design/interval.md:1106
+#: manual/floating/design/interval.md:1114
 msgid "because $F_q \\subseteq F_p$ (a $q$-bit significand is a $p$-bit one padded with zeros): every $f \\in F_q$ below $a$ is in $F_p$, hence below $\\operatorname{RD}_p(a)$, and conversely. So `(x + y).apply_ctx(ctx)` equals a single outward rounding of the exact sum into the context whenever the operands are at least as precise as the context. Overflow is resolved in the enclosing direction: an upper bound above the range becomes $+\\infty$, a positive lower bound becomes the largest finite number (still below the true value). Underflow rounds outward on the subnormal grid, so a tiny positive upper bound becomes the smallest subnormal and never 0. The flags are returned, never stored globally."
 msgstr "なぜなら $F_q \\subseteq F_p$（$q$ ビットの仮数は $p$ ビットの仮数をゼロで埋めたもの）だからです。$a$ 以下のすべての $f \\in F_q$ は $F_p$ に属し、したがって $\\operatorname{RD}_p(a)$ 以下であり、逆も成り立ちます。よってオペランドがコンテキストと同等以上の精度を持つ限り、`(x + y).apply_ctx(ctx)` は厳密な和をコンテキストへ一度だけ外向きに丸めたものに等しくなります。オーバーフローは包含する方向に解決されます。範囲を超える上端は $+\\infty$ になり、正の下端は最大の有限数（依然として真の値以下）になります。アンダーフローでは非正規化数の格子上で外向きに丸めるため、極小の正の上端は最小の非正規化数になり、決して 0 にはなりません。フラグは返されるのであり、大域的に保存されることはありません。"
 
-#: manual/floating/design/interval.md:1117
+#: manual/floating/design/interval.md:1125
 msgid "Total and `try_` forms"
 msgstr "total 形式と `try_` 形式"
 
-#: manual/floating/design/interval.md:1119
+#: manual/floating/design/interval.md:1127
 msgid "*Problem.* Certified evaluation can fail: the refinement limit may run out, or an argument may be too large to reduce. Aborting would break long computations; returning a silent wide interval hides a lost guarantee of tightness."
 msgstr "*問題。* 認証付き評価は失敗することがあります。精緻化の上限が尽きることもあれば、引数が大きすぎて還元できないこともあります。中断すれば長い計算が台無しになり、黙って広い区間を返せば、緊密さの保証が失われたことが隠されてしまいます。"
 
-#: manual/floating/design/interval.md:1124
+#: manual/floating/design/interval.md:1132
 msgid "*Chosen.* Both, with one kernel. The `try_` forms return an `ArithmeticError` with a certification detail (operation, stage, reason, precision). The total form is the `try_` form with a fallback: when the `try_` form fails it returns the range of the function over its domain, which keeps the inclusion property: $[0, +\\infty)$ for `exp`, `exp2`, `exp10` and `pow`, $[-1, +\\infty)$ for `expm1`, Entire for the logarithms, `sinh`, `asinh`, `atanh`, `tan`, `tanpi` and `log1p`, $[-1, 1]$ for `sin`, `cos`, `sinpi`, `cospi` and `tanh`, $[1, +\\infty)$ for `cosh`, $[0, +\\infty)$ for `acosh`, $[-\\pi/2, \\pi/2]$ for `atan` and `asin`, $[0, \\pi]$ for `acos`, $[-\\pi, \\pi]$ for `atan2`. For `rootn` the fallback is $[0,+\\infty)$ for an even degree and Entire for an odd degree. The $\\pi$ of a fallback is evaluated at no more than 64 bits and rounded outward, so the fallback of `atan`, `asin` and `acos` cannot fail at any precision; the fallback of `atan2` evaluates $\\pi$ at the full precision. The domain is decided before the kernel runs. A box with no point in the domain gives Empty. Degree zero is a parameter error for `try_rootn` and gives Empty for `rootn`. Trigonometric reduction is capped: when $\\max(0, k) + p + 96$ exceeds 8,000,000, with $k$ the adjusted exponent of the larger bound magnitude, reduction would need more working bits than the limit, so the `try_` forms report a resource limit and the total forms return the fallback."
 msgstr "*採用した方針。* 両方の形式を用意し、一つのカーネルを共有します。`try_` 形式は失敗時に、認証の詳細（演算、段階、理由、精度）を伴う `ArithmeticError` を返します。全域形式は `try_` 形式にフォールバックを加えたものです。`try_` 形式が失敗したときは、その関数の定義域上の値域を返し、包含性を保ちます。`exp`、`exp2`、`exp10`、`pow` では $[0, +\\infty)$、`expm1` では $[-1, +\\infty)$、対数関数、`sinh`、`asinh`、`atanh`、`tan`、`tanpi`、`log1p` では Entire、`sin`、`cos`、`sinpi`、`cospi`、`tanh` では $[-1, 1]$、`cosh` では $[1, +\\infty)$、`acosh` では $[0, +\\infty)$、`atan` と `asin` では $[-\\pi/2, \\pi/2]$、`acos` では $[0, \\pi]$、`atan2` では $[-\\pi, \\pi]$ です。`rootn` のフォールバックは次数が偶数なら $[0,+\\infty)$、奇数なら Entire です。フォールバックの $\\pi$ は高々 64 ビットで評価して外向きに丸めるため、`atan`、`asin`、`acos` のフォールバックはどの精度でも失敗しません。`atan2` のフォールバックは $\\pi$ を完全な精度で評価します。定義域の判定はカーネルの実行前に行います。入力のボックスに定義域の点が一つもなければ、結果は Empty です。次数がゼロの場合、`try_rootn` はパラメータエラーを報告し、`rootn` は Empty を返します。三角関数の引数還元には上限があります。$\\max(0, k) + p + 96$ が 8,000,000 を超えると、還元に必要な作業ビット数が上限を超えます。ここで $k$ は絶対値の大きい方の端の調整指数です。この場合、`try_` 形式はリソース制限を報告し、全域形式はフォールバック値を返します。"
 
-#: manual/floating/design/interval.md:1141
+#: manual/floating/design/interval.md:1149
 msgid "*Why one kernel.* Until this was settled the total forms of fifteen functions had a kernel of their own (exact-rational series), which aborted at a high precision (about 32,000 bits for `ln`, issue 449) and lost all relative accuracy for a tiny argument in the hyperbolic functions, while the `try_` forms used the `binary` kernels and had neither limit. Keeping two kernels for the same function meant two sets of bugs, and results that depended on which form the caller chose."
 msgstr "*なぜカーネルを 1 つにするのか。* これが決まるまで、15 個の関数の全域形式は独自のカーネル（厳密な有理数級数）を持っていました。それは高い精度で中止し（`ln` では約 32,000 ビット、issue 449）、双曲線関数では非常に小さい引数に対して相対精度を完全に失いましたが、`try_` 形式は `binary` のカーネルを使い、どちらの制限もありませんでした。同じ関数にカーネルが 2 つあると、欠陥も 2 組になり、呼び出し側がどちらの形式を選ぶかで結果が変わります。"
 
-#: manual/floating/design/interval.md:1149
+#: manual/floating/design/interval.md:1157
 msgid "Decorations in a separate type"
 msgstr "装飾は別の型に"
 
-#: manual/floating/design/interval.md:1151
+#: manual/floating/design/interval.md:1159
 msgid "*Problem.* Decorations cost a field and a minimum per operation, and most users do not need them."
 msgstr "*問題。* 装飾には演算ごとにフィールド 1 つと最小値の計算 1 回のコストがかかり、ほとんどの利用者はそれを必要としません。"
 
-#: manual/floating/design/interval.md:1154
+#: manual/floating/design/interval.md:1162
 msgid "*Chosen.* `Interval` is the bare set; `DecoratedInterval` wraps it with a decoration and the NaI state. Bare operations stay cheap and simple, and the decorated type cannot be mixed with bare values by accident."
 msgstr "*採用。* `Interval` は装飾なしの集合であり、`DecoratedInterval` はそれを装飾と NaI 状態でラップします。装飾なしの演算は安価で単純なままであり、装飾付きの型が誤って装飾なしの値と混ざることはありません。"
 
-#: manual/floating/design/interval.md:1158
+#: manual/floating/design/interval.md:1166
 msgid "The precision of the value"
 msgstr "値の精度"
 
-#: manual/floating/design/interval.md:1160
+#: manual/floating/design/interval.md:1168
 msgid "Each interval carries the precision of the value; binary operations use the larger precision of the value. This keeps a sequence of operations at the precision of its most precise input without a context argument, which is what a set-valued type needs to compose with operators (`x + y`). An `IntervalContext` is used when a specific format must be imposed."
 msgstr "各区間は値の精度を持ち、二項演算は値の大きい方の精度を用います。これにより、一連の演算はコンテキスト引数なしで、最も精度の高い入力の精度に保たれます。これは集合値の型が演算子（`x + y`）と組み合わせて使えるために必要なことです。特定の形式を課す必要がある場合は `IntervalContext` を用います。"
 
-#: manual/floating/design/interval.md:1168
+#: manual/floating/design/interval.md:1176
 msgid "Representation invariant"
 msgstr "表現不変条件"
 
-#: manual/floating/design/interval.md:1170
+#: manual/floating/design/interval.md:1178
 msgid ""
 "A non-empty `Interval` has non-NaN bounds, $\\underline{x} \\le \\overline{x}$, $\\underline{x} \\n"
 "e +\\infty$, $\\overline{x} \\n"
@@ -26942,91 +26958,91 @@ msgstr ""
 "e +\\infty$、$\\overline{x} \\n"
 "e -\\infty$、精度 $\\ge 1$ を満たします。すべての構築経路は `store_interval` で終わり、これがこの条件を検査し、満たさなければ中断します。空は端 $(+\\infty, -\\infty)$ を持つフラグです。"
 
-#: manual/floating/design/interval.md:1176
+#: manual/floating/design/interval.md:1184
 msgid "After validating a nonempty pair, `store_interval` keeps bounds already at the target precision. It converts the others with `Binary::with_precision`, rounding the lower bound down and the upper bound up. Each infinite bound keeps its sign."
 msgstr "`store_interval` は空でない区間の端点対を検証し、すでに目標精度の端点をそのまま保持する。それ以外の端点は `Binary::with_precision` で変換し、下端は下向き、上端は上向きに丸める。無限大の端点は符号を保つ。"
 
-#: manual/floating/design/interval.md:1181
+#: manual/floating/design/interval.md:1189
 msgid "Inclusion"
 msgstr "包含性"
 
-#: manual/floating/design/interval.md:1183
+#: manual/floating/design/interval.md:1191
 msgid "Each public operation $F$ of `Interval` satisfies $f(\\boldsymbol{x}) \\subseteq F(\\boldsymbol{x})$, by the bound formulas and Corollary 2 for arithmetic, by the critical-point analysis and certified bound enclosures for elementary functions, and by the fallbacks for uncertified cases. By the fundamental theorem, so does every composition."
 msgstr "`Interval` の各公開演算 $F$ は $f(\\boldsymbol{x}) \\subseteq F(\\boldsymbol{x})$ を満たします。算術については端の公式と系 2 により、初等関数については臨界点の解析と認証付きの端の包含区間により、認証できない場合についてはフォールバックによります。基本定理により、すべての合成も同様です。"
 
-#: manual/floating/design/interval.md:1192
+#: manual/floating/design/interval.md:1200
 msgid "Basic arithmetic, `sqr`, `pown`, `fma`, `abs`, `min`, `max`, `intersection`, `convex_hull` of non-empty operands and `sqrt` return the outward rounding of the exact hull, so each bound is within one ulp of optimal. Trigonometric and arctangent bounds are correctly directed roundings when certified; the other elementary functions are usually within a few ulps. Not tight: fallbacks; `pown` with $n < -4096$ and 0 inside (Entire);  `with_precision` and `normalized` round the bounds outward, which is the tightest enclosure and the identity on an interval already representable at the target precision, so `convex_hull` with an Empty operand and the checked capabilities do not widen either."
 msgstr "基本演算、`sqr`、`pown`、`fma`、`abs`、`min`、`max`、空でないオペランドに対する `intersection` と `convex_hull`、および `sqrt` は厳密な hullを外向きに丸めたものを返すので、各端は最適値から 1 ulp 以内です。三角関数と逆正接の端は、認証された場合には正しい方向付き丸めです。その他の初等関数は通常数 ulp 以内です。緊密でないものは、フォールバック、$n < -4096$ で 0 が内部にある場合の `pown`（Entire）です。`with_precision` と `normalized` は端を外向きに丸めます。これは最も狭い包含であり、目標の精度ですでに表現可能な区間に対しては恒等なので、Empty のオペランドを伴う `convex_hull` や checked の機能も区間を広げません。"
 
-#: manual/floating/design/interval.md:1206
+#: manual/floating/design/interval.md:1214
 msgid "The decoration of a result is a true statement about the function evaluated, by the induction argument above."
 msgstr "上記の帰納法の議論により、結果の装飾は評価された関数についての真の命題です。"
 
-#: manual/floating/design/interval.md:1209
+#: manual/floating/design/interval.md:1217
 msgid "Complexity"
 msgstr "計算量"
 
-#: manual/floating/design/interval.md:1211
+#: manual/floating/design/interval.md:1219
 msgid "Arithmetic performs at most four bound products or two sums, $O(M(p))$ for $p$-bit bounds with multiplication cost $M(p)$. Elementary functions cost one or two directed evaluations of the `binary` kernels at precision $p$ (see [`binary`](binary.md) for their cost), plus the index range for the trigonometric functions."
 msgstr "算術は高々 4 つの端の積または 2 つの和を計算し、乗算コストを $M(p)$ とすると $p$ ビットの端に対して $O(M(p))$ です。初等関数は、精度 $p$ で `binary` カーネルの方向付き評価を 1 回か 2 回行います（そのコストは [`binary`](binary.md) を参照）。三角関数ではこれに添字範囲の計算が加わります。"
 
-#: manual/floating/design/interval.md:1219
+#: manual/floating/design/interval.md:1227
 msgid "Package tests check directed bounds, the far-addend and exponent-range cases, decorations and relations; the pinned ITF1788 corpus runs 6,632 cases in strict mode (see [conformance](../../conformance/interval.md))."
 msgstr "パッケージのテストは、方向付きの端、離れた加数と指数範囲のケース、装飾、関係を検査します。固定された ITF1788 コーパスは strict モードで 6,632 ケースを実行します（[適合性](../../conformance/interval.md)を参照）。"
 
-#: manual/floating/design/interval.md:1223
+#: manual/floating/design/interval.md:1231
 msgid "Known limitations"
 msgstr "既知の制限"
 
-#: manual/floating/design/interval.md:1225
+#: manual/floating/design/interval.md:1233
 msgid "No limitation is open at present. Decorated `rootn` with a negative degree lowers the decoration to `trv` when 0 is in the argument, as the decoration rules of IEEE 1788-2015 11.6 require; `library/src/interval/interval_decorated_wbtest.mbt` checks degrees `-1`, `-2` and `-3`."
 msgstr "現時点で未解決の制限はありません。負の次数の装飾付き `rootn` は、引数に 0 を含むとき装飾を `trv` に下げます。これは IEEE 1788-2015 11.6 の装飾規則が求めるとおりで、`library/src/interval/interval_decorated_wbtest.mbt` が次数 `-1`、`-2`、`-3` を検査しています。"
 
-#: manual/floating/design/interval.md:1232
+#: manual/floating/design/interval.md:1240
 msgid "**Midpoint–radius storage** (Arb-style): cheaper radii, but overestimating products and no representation for half-unbounded sets; see [above](#bounds-not-midpoint-and-radius)."
 msgstr "**中点と半径による保存**（Arb 方式）：半径は安価ですが、積を過大評価し、片側非有界な集合を表現できません。[上記](#bounds-not-midpoint-and-radius)を参照してください。"
 
-#: manual/floating/design/interval.md:1235
+#: manual/floating/design/interval.md:1243
 msgid "**Hardware `Double` bounds with switched rounding directions:** fixed precision, process-global state, and rounding-direction control is not available on every MoonBit target."
 msgstr "**丸め方向を切り替えたハードウェアの `Double` 端：** 精度が固定され、プロセス全体の大域状態となり、しかも丸め方向の制御はすべての MoonBit ターゲットで利用できるわけではありません。"
 
-#: manual/floating/design/interval.md:1238
+#: manual/floating/design/interval.md:1246
 msgid "**Round to nearest and inflate by one ulp** (\"epsilon inflation\"): simpler, but about one ulp wider per bound than directed rounding, and only valid for operations whose nearest-rounded result is known to be within one ulp, which excludes most elementary function kernels."
 msgstr "**最近接に丸めて 1 ulp 膨らませる**（「イプシロン膨張」）：より単純ですが、方向付き丸めより端ごとに約 1 ulp 広くなり、最近接丸めの結果が 1 ulp 以内であることがわかっている演算でしか有効でないため、初等関数のカーネルの大半が除外されます。"
 
-#: manual/floating/design/interval.md:1242
+#: manual/floating/design/interval.md:1250
 msgid "**Aborting on uncertified elementary functions:** a single hard argument would stop a whole computation; the `try_` forms cover callers who need the failure."
 msgstr "**認証できない初等関数で中断すること：** 難しい引数が 1 つあるだけで計算全体が止まってしまいます。失敗を知る必要がある呼び出し側には `try_` 形式があります。"
 
-#: manual/floating/design/interval.md:1245
+#: manual/floating/design/interval.md:1253
 msgid "**Treating division by zero-containing intervals as an error:** IEEE 1788 defines these results as sets (Entire, half-unbounded or empty), and extended division is what makes interval Newton methods work."
 msgstr "**ゼロを含む区間による除算をエラーとして扱うこと：** IEEE 1788 はこれらの結果を集合（Entire、片側非有界、または空）として定義しており、拡張された除算こそが区間ニュートン法を機能させるものです。"
 
-#: manual/floating/design/interval.md:1251
+#: manual/floating/design/interval.md:1259
 msgid "The package deliberately does not:"
 msgstr "このパッケージは意図的に以下を行いません。"
 
-#: manual/floating/design/interval.md:1253
+#: manual/floating/design/interval.md:1261
 msgid "provide reverse versions of division and reciprocal (Table 10.1 does not require them: change `z = x / y` to `x = y z` and use `mul_rev`);"
 msgstr "除算と逆数の逆演算を提供しません（表 10.1 はそれらを要求しません。`z = x / y` を `x = y z` に変えて `mul_rev` を使います）。"
 
-#: manual/floating/design/interval.md:1255
+#: manual/floating/design/interval.md:1263
 msgid "promise tight results: fallbacks and the dependency problem may widen enclosures arbitrarily;"
 msgstr "緊密な結果を約束すること。フォールバックと依存性問題によって包含区間は任意に広がりえます。"
 
-#: manual/floating/design/interval.md:1257
+#: manual/floating/design/interval.md:1265
 msgid "define a total order on intervals;"
 msgstr "区間上の全順序を定義すること。"
 
-#: manual/floating/design/interval.md:1258
+#: manual/floating/design/interval.md:1266
 msgid "convert decimal data outward on its own: `from_double` and `exact` enclose binary values, and enclosing a decimal literal is the caller's job (see the [tutorial](../tutorial/interval.md#enclose-a-decimal-constant));"
 msgstr "10 進データを独自に外向き変換すること。`from_double` と `exact` は 2 進の値を包含するものであり、10 進リテラルを包含するのは呼び出し側の役割です（[チュートリアル](../tutorial/interval.md#enclose-a-decimal-constant)を参照）。"
 
-#: manual/floating/design/interval.md:1261
+#: manual/floating/design/interval.md:1269
 msgid "implement intervals over decimal bounds, complex intervals, interval vectors or matrices, or Taylor models;"
 msgstr "10 進の下端と上端による区間、複素区間、区間ベクトルや区間行列、テイラーモデルを実装すること。"
 
-#: manual/floating/design/interval.md:1263
+#: manual/floating/design/interval.md:1271
 msgid "report status through global flags: flags come back from `apply_ctx` and `midpoint_ctx` and decorations travel with values."
 msgstr "ステータスを大域フラグで報告すること。フラグは `apply_ctx` と `midpoint_ctx` から返され、装飾は値とともに受け渡されます。"
 

@@ -80,3 +80,19 @@ test "exp and ln of an interval with two ends are the directed bounds of the end
   assert_eq(ln_interval.lo_.compare(point_pair_end(4947709893870346UL, -52)), 0)
   assert_eq(ln_interval.hi_.compare(point_pair_end(4947709893871712UL, -52)), 0)
 }
+
+///|
+// oracle: A
+// source: Python decimal at 120 digits gives floor(2^53 ln(2)) and
+// ceil(2^52 ln(3)) below. The width excludes the narrow trial.
+// shares: Binary and Interval constructors and identical.
+test "logarithm rounds each endpoint of a wide interval outwards" {
+  let x = Interval::from_bounds(
+    @binary.Binary::from_int(2, precision=53),
+    @binary.Binary::from_int(3, precision=53),
+    precision=53,
+  )
+  let y = x.try_ln().unwrap()
+  assert_true(y.lo_.identical(point_pair_end(6243314768165359UL, -53)))
+  assert_true(y.hi_.identical(point_pair_end(4947709893870347UL, -52)))
+}

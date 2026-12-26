@@ -444,6 +444,14 @@ down at the lower bound of the arc direction and the upper bound the other
 bound rounded up; with one extremum inside, the opposite bound is the
 better of the two bounds.
 
+**Narrow intervals.** On a monotone interval of positive width $d$, let $a$ be the endpoint with the smaller image. A single trial rounds $f(a)$ down to $p+16$ bits and takes its successor. This encloses $f(a)$ in $[L,H]$. Rounding $L$ down to $p$ bits gives the exact lower endpoint for that precision because the grids are nested. Let $[u,v]$ enclose the increase from the smaller to the larger image. If $L+u$ and $H+v$ round up to the same $p$-bit value, it is the upper endpoint. If the sums disagree, keep the lower endpoint and evaluate the other endpoint directly. A failed first trial leaves both evaluations to the ordinary path.
+
+The trial requires an exact short width. For the exponential, $d \leq \exp(d)-1 \leq d/(1-d)$ when $0 < d < 1$, by the series. Multiply these bounds by the positive enclosure of the smaller image. For the logarithm on $[x,y]$ with $x>0$, integration gives $d/y \leq \ln(y)-\ln(x) \leq d/x$. For sine and cosine on an arc without extrema, the derivative magnitude at $a$ is $\sqrt{1-f(a)^2}$. It changes by at most $d$ because $|f''|\leq 1$. Widen the derivative bounds by $d$ and multiply by the width. This last argument uses radians and does not apply to `sinpi` or `cospi`. All short bounds round outwards.
+
+The trial starts at $p\geq 32$ and uses a finite width represented exactly in 32 bits. Write $w=d$ for the exponential and circular functions, or $w=d/2^{\lfloor\log_2 x\rfloor}$ for the logarithm. The screen $\lfloor\log_2 w\rfloor\leq\min(20-p,-\lfloor p/2\rfloor-8)$ keeps the effects of finite slope precision and curvature small. It also guarantees $d<1$ for the exponential. Proximity to a quarter turn, a tiny angle or a logarithm near zero can make the trial unprofitable. These checks only select the method. The two rounded sums certify the result.
+
+For a nonzero point in radians, `sin`, `cos` and `tan` need one downward evaluation. If it is exact, the upper endpoint is the same value. If it is inexact, the upper endpoint is its successor in the same format. The existing reduction limits and handling of signed zeros still apply.
+
 **`sin`, `cos`, `tan` (`try_` forms).** Each bound value is the correctly rounded value of the binary kernel in the
 directed mode (`Binary::try_sin_ctx` and its siblings). For $|t| < 1$,
 $|2t/\pi| < 1$. The ceiling is $1$ for $t > 0$ and $0$ otherwise, and

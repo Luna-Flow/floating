@@ -201,9 +201,11 @@ pub fn Interval::try_exp(
       .try_exp_directed_pair(self.precision_)
       .map(fn(pair) { store_interval(pair.0, pair.1, self.precision_) })
   }
-  self.try_certified_monotone(true, fn(value, context) {
-    value.try_exp_ctx(context)
-  })
+  self.try_certified_monotone(
+    true,
+    fn(value, context) { value.try_exp_ctx(context) },
+    narrow=Exponential,
+  )
 }
 
 ///|
@@ -255,27 +257,22 @@ pub fn Interval::try_ln(
       .try_ln_directed_pair(self.precision_)
       .map(fn(pair) { store_interval(pair.0, pair.1, self.precision_) })
   }
-  let upward = @binary.BinaryContext::new(
-    precision=self.precision_,
-    rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
-  )
-  let upper = self.hi_.try_ln_ctx(upward)
   if self.lo_.compare(zero) <= 0 {
-    return upper.map(fn(result) {
-      store_interval(neg_inf(self.precision_), result.0, self.precision_)
-    })
+    let upward = @binary.BinaryContext::new(
+      precision=self.precision_,
+      rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
+    )
+    return self.hi_
+      .try_ln_ctx(upward)
+      .map(fn(result) {
+        store_interval(neg_inf(self.precision_), result.0, self.precision_)
+      })
   }
-  let downward = @binary.BinaryContext::new(
-    precision=self.precision_,
-    rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
+  self.try_certified_monotone(
+    true,
+    fn(value, context) { value.try_ln_ctx(context) },
+    narrow=Logarithmic,
   )
-  self.lo_
-  .try_ln_ctx(downward)
-  .bind(fn(lower) {
-    upper.map(fn(upper_result) {
-      store_interval(lower.0, upper_result.0, self.precision_)
-    })
-  })
 }
 
 ///|
@@ -334,81 +331,72 @@ fn Interval::try_trig_point_interval(
     precision=self.precision_,
     rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
   )
-  let upward = @binary.BinaryContext::new(
-    precision=self.precision_,
-    rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
-  )
+  // When downward rounding is inexact the upward result is exactly
+  // its successor in the same format. Zero arguments take the signed
+  // endpoint path above. The scalar kernel reports any error unchanged.
   Some(
-    evaluate(self.lo_, downward).bind(fn(lower) {
-      evaluate(self.lo_, upward).map(fn(upper) {
-        store_interval(lower.0, upper.0, self.precision_)
-      })
+    evaluate(self.lo_, downward).map(fn(bound) {
+      let upper = if bound.1.inexact() {
+        bound.0.next_up_ctx(downward).0
+      } else {
+        bound.0
+      }
+      store_interval(bound.0, upper, self.precision_)
     }),
   )
+}
+
+///|
+fn Interval::try_radian_hull(
+  self : Interval,
+  operation : String,
+  shift : Int32,
+  evaluate : (@binary.Binary, @binary.BinaryContext) -> Result[
+    (@binary.Binary, @binary.BinaryFlags),
+    @def.ArithmeticError,
+  ],
+) -> Result[Interval, @def.ArithmeticError] {
+  if self.is_empty() {
+    return Ok(self)
+  }
+  if !self.is_common_interval() {
+    return Ok(unit_interval(self.precision_))
+  }
+  guard !trig_work_limit_exceeded(self) else {
+    let initial_work = Int32::max(
+      trig_initial_work(self.lo_, self.precision_),
+      trig_initial_work(self.hi_, self.precision_),
+    )
+    return Err(
+      interval_range_resource_failure(operation, self.precision_, initial_work),
+    )
+  }
+  if self.try_trig_point_interval(evaluate) is Some(result) {
+    return result.map(Interval::with_canonical_zero_endpoints)
+  }
+  let near = Ref(false)
+  let indices = trig_critical_indices(self, near_turn=near)
+  self
+  .try_sine_like_hull(indices, shift, evaluate, radian_slope=!near.val)
+  .map(Interval::with_canonical_zero_endpoints)
 }
 
 ///|
 pub fn Interval::try_sin(
   self : Interval,
 ) -> Result[Interval, @def.ArithmeticError] {
-  if self.is_empty() {
-    return Ok(self)
-  }
-  if !self.is_common_interval() {
-    return Ok(unit_interval(self.precision_))
-  }
-  let initial_work = Int32::max(
-    trig_initial_work(self.lo_, self.precision_),
-    trig_initial_work(self.hi_, self.precision_),
-  )
-  guard !trig_work_limit_exceeded(self) else {
-    return Err(
-      interval_range_resource_failure("sin", self.precision_, initial_work),
-    )
-  }
-  if self.try_trig_point_interval(fn(value, context) {
-      value.try_sin_ctx(context)
-    })
-    is Some(result) {
-    return result.map(Interval::with_canonical_zero_endpoints)
-  }
-  self
-  .try_sine_like_hull(trig_critical_indices(self), 0, fn(value, context) {
+  self.try_radian_hull("sin", 0, fn(value, context) {
     value.try_sin_ctx(context)
   })
-  .map(Interval::with_canonical_zero_endpoints)
 }
 
 ///|
 pub fn Interval::try_cos(
   self : Interval,
 ) -> Result[Interval, @def.ArithmeticError] {
-  if self.is_empty() {
-    return Ok(self)
-  }
-  if !self.is_common_interval() {
-    return Ok(unit_interval(self.precision_))
-  }
-  let initial_work = Int32::max(
-    trig_initial_work(self.lo_, self.precision_),
-    trig_initial_work(self.hi_, self.precision_),
-  )
-  guard !trig_work_limit_exceeded(self) else {
-    return Err(
-      interval_range_resource_failure("cos", self.precision_, initial_work),
-    )
-  }
-  if self.try_trig_point_interval(fn(value, context) {
-      value.try_cos_ctx(context)
-    })
-    is Some(result) {
-    return result.map(Interval::with_canonical_zero_endpoints)
-  }
-  self
-  .try_sine_like_hull(trig_critical_indices(self), 1, fn(value, context) {
+  self.try_radian_hull("cos", 1, fn(value, context) {
     value.try_cos_ctx(context)
   })
-  .map(Interval::with_canonical_zero_endpoints)
 }
 
 ///|
@@ -434,13 +422,16 @@ pub fn Interval::try_tan(
   // the hull the whole line; otherwise tangent is increasing on the arc.
   // A point (a nonzero dyadic rational) is no pole: the rational index
   // computation is skipped, as for sin and cos.
-  let is_point = !self.lo_.is_zero() && self.lo_.compare(self.hi_) == 0
-  if !is_point {
-    let indices = trig_critical_indices(self)
-    if index_range_contains_residue(indices.0, indices.1, 1) ||
-      index_range_contains_residue(indices.0, indices.1, 3) {
-      return Ok(whole_real(self.precision_))
-    }
+  if self.try_trig_point_interval(fn(value, context) {
+      value.try_tan_ctx(context)
+    })
+    is Some(result) {
+    return result.map(Interval::with_canonical_zero_endpoints)
+  }
+  let indices = trig_critical_indices(self)
+  if index_range_contains_residue(indices.0, indices.1, 1) ||
+    index_range_contains_residue(indices.0, indices.1, 3) {
+    return Ok(whole_real(self.precision_))
   }
   let downward = @binary.BinaryContext::new(
     precision=self.precision_,
