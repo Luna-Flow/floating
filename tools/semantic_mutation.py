@@ -507,6 +507,17 @@ FAILED_TEST = re.compile(r'^\[[^\]]*\] test (\S+?):(\d+) \("(.*)"\) failed', re.
 COMPILE_ERROR = re.compile(r"^Error: \[\d+\]", re.M)
 # A test that aborts (panic, SIGABRT) leaves no totals line, but names the active test.
 CRASH = re.compile(r'The test executable exited with signal.*?Active test at executable exit:\s*- (\S+?)/src/(\S+?):(\d+) "(.*)"', re.S)
+# Some native runtimes print a panic stack and exit 1 instead of raising
+# SIGABRT. The exit code by itself also covers runner failures.
+NATIVE_PANIC = re.compile(
+    r"^PanicError\n[ \t]+at [^\n]+\n(?:[ \t]+(?:at [^\n]+|\.\.\.)\n)*"
+    r"Error: failed to run test for target Native\n\nCaused by:\n"
+    r"[ \t]+Failed to run the test: [^\n]+\n"
+    r"[ \t]+The test executable exited with exit status: 1\n"
+    r"[ \t]+Active test at executable exit:\n"
+    r'[ \t]+- [^\n]+/src/(\S+\.mbt):\d+ "([^\n]+)"\s*\Z',
+    re.M,
+)
 
 
 def parse_moon_output(output: str, checking: bool = False) -> MoonResult:
@@ -523,6 +534,10 @@ def parse_moon_output(output: str, checking: bool = False) -> MoonResult:
         crash = CRASH.search(output)
         if crash:
             return MoonResult("fail", 1, 0, 1, ((crash.group(2), crash.group(4)),))  # an abort is a failing test
+        if output.count("The test executable exited with") == 1 and not COMPILE_ERROR.search(output):
+            panic = NATIVE_PANIC.search(output.replace("\r\n", "\n"))
+            if panic:
+                return MoonResult("fail", 1, 0, 1, ((panic.group(1), panic.group(2)),))
         return MoonResult("build" if COMPILE_ERROR.search(output) else "unknown", reason="no totals line")
     if any(row.executed == 0 for row in totals):
         return MoonResult("none", 0, 0, 0)

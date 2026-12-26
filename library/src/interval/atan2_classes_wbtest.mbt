@@ -105,3 +105,26 @@ test "interval atan2: every class of the partition" {
     "y across 0, x from 0: [-pi/2, pi/2]",
   )
 }
+
+///|
+// oracle: A
+// source: IEEE 1788-2015 Table 9.1 and 10.4. At negative x, atan2(0,x)
+// is pi while values for negative y approach -pi. On the positive
+// vertical axis the only defined angle is pi/2. The adjacent dyadics
+// follow from pi = 0x1.921fb54442d18469898cc51701b8...p1.
+// shares: at2c_iv constructs exact integer bounds. at2c_check reads the
+// written hexadecimal endpoints and compares them with Interval::identical.
+test "interval atan2 includes the edge of the cut but excludes the origin" {
+  at2c_check(
+    at2c_iv(-1, 0).try_atan2(at2c_iv(-1, -1)),
+    "-0x1.921fb54442d19p1",
+    "0x1.921fb54442d19p1",
+    "y reaches the cut from below",
+  )
+  at2c_check(
+    at2c_iv(0, 1).try_atan2(at2c_iv(0, 0)),
+    "0x1.921fb54442d18p0",
+    "0x1.921fb54442d19p0",
+    "the positive y-axis starts at the omitted origin",
+  )
+}
