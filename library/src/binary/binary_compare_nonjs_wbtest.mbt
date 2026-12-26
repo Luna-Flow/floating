@@ -186,3 +186,38 @@ test "word compare with signs and zeros equals the general path" {
     }
   }
 }
+
+///|
+// oracle: A
+// source: by integer arithmetic, L * 2^s is strictly between L * 2^s - 1 and L * 2^s + 1, and equal to L * 2^s even when its low words are zero. A common scale 2^-2000 preserves each order. Adding 2^(bits-2) - 1 increases the value even when the lowest differing word suggests the opposite order.
+// shares: Coeff::one, shift_left, add and sub_checked construct the integers. binary_compare_shifted scans words directly when both coefficients have more than 128 bits.
+test "aligned wide comparison: equal, adjacent and high-word differences" {
+  let one = Coeff::one()
+  for bits in [129, 191, 192, 193, 255, 256, 257, 511, 512, 513] {
+    for shift in [1, 2, 63, 64, 65, 127, 128, 129, 255, 256, 257, bits - 1] {
+      if shift >= bits {
+        continue
+      }
+      let left = if shift == bits - 1 {
+        one
+      } else {
+        one.shift_left(bits - shift - 1).add(one)
+      }
+      let equal = left.shift_left(shift)
+      let below = equal.sub_checked(one).unwrap()
+      let above = equal.add(one)
+      let e = shift - 2000
+      assert_eq(binary_compare_shifted(left, e, equal, -2000), 0)
+      assert_eq(binary_compare_shifted(equal, -2000, left, e), 0)
+      assert_eq(binary_compare_shifted(left, e, below, -2000), 1)
+      assert_eq(binary_compare_shifted(left, e, above, -2000), -1)
+      assert_eq(binary_compare_shifted(below, -2000, left, e), -1)
+      assert_eq(binary_compare_shifted(above, -2000, left, e), 1)
+      if shift < bits - 2 {
+        let high = below.add(one.shift_left(bits - 2))
+        assert_eq(binary_compare_shifted(left, e, high, -2000), -1)
+        assert_eq(binary_compare_shifted(high, -2000, left, e), 1)
+      }
+    }
+  }
+}

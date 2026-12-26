@@ -139,6 +139,23 @@ test "Coeff large arithmetic differential" {
 }
 
 ///|
+// oracle: A
+// source: For odd m, the exact power of two dividing m times 2^k is 2^k. The index crosses both word boundaries and all four possible leading digits of a hexadecimal power of two. By convention the zero coefficient has count zero.
+// shares: Coeff::from_uint64, shift_left and add build the operands
+test "Coeff trailing zeros across the low word and long zero runs" {
+  assert_eq(Coeff::zero().ctz(), 0)
+  let odd = Coeff::one().shift_left(8193).add(Coeff::from_uint64(13UL))
+  for m in [Coeff::one(), Coeff::from_uint64(3UL), odd] {
+    for
+      k in [
+        0, 1, 30, 31, 32, 33, 62, 63, 64, 65, 66, 67, 127, 128, 65535, 65536,
+      ] {
+      assert_eq(m.shift_left(k).ctz(), k)
+    }
+  }
+}
+
+///|
 // oracle: B, S
 // source: B: core BigInt << >> and bit_length, bit k as (n >> k) & 1, Euclid written in the test on BigInt (bin_coeff_test_bigint_gcd), 37^19 from BigInt::pow, the trailing zero count 93 of a value shifted by 93; S: the radix text round trip for radixes 2 to 36
 // shares: Coeff::parse, Coeff::to_string (the comparison goes through the decimal text, so a fault that is the same in both would pass; the text of powers of the radix is written out in the radix block); Coeff::parse and Coeff::to_radix_string are both sides of the round trip

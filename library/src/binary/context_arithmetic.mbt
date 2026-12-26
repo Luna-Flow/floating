@@ -139,15 +139,17 @@ fn binary_compare_shifted(
   if left.is_zero() || right.is_zero() {
     return left.compare(right)
   }
-  let left_bits = left.bit_length().to_int64() + left_shift.to_int64()
-  let right_bits = right.bit_length().to_int64() + right_shift.to_int64()
-  if left_bits != right_bits {
-    return if left_bits < right_bits { -1 } else { 1 }
+  let left_top = left.bit_length().to_int64() + left_shift.to_int64()
+  let right_top = right.bit_length().to_int64() + right_shift.to_int64()
+  if left_top != right_top {
+    return if left_top < right_top { -1 } else { 1 }
   }
+  // Equal top positions bound the shift difference by the difference of
+  // the coefficient lengths, even when the shifts themselves have opposite signs.
   if left_shift > right_shift {
-    left.shift_left(left_shift - right_shift).compare(right)
+    binary_compare_aligned(left, left_shift - right_shift, right)
   } else if right_shift > left_shift {
-    left.compare(right.shift_left(right_shift - left_shift))
+    -binary_compare_aligned(right, right_shift - left_shift, left)
   } else {
     left.compare(right)
   }

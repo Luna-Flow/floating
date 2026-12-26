@@ -107,16 +107,19 @@ pub extern "js" fn Coeff::bit_length(self : Coeff) -> Int32 =
   #|}
 
 ///|
+/// Count in the low word first. Beyond it, `value & -value` is the
+/// lowest set bit by itself. Its first hexadecimal digit is 1, 2, 4 or
+/// 8. Each remaining digit contributes four zeros. This avoids copying
+/// a shrinking BigInt once per 32 trailing zeros.
 pub extern "js" fn Coeff::ctz(self : Coeff) -> Int32 =
   #|(value) => {
+  #|  const low = Number(BigInt.asUintN(32, value));
+  #|  if (low !== 0) return 31 - Math.clz32(low & -low);
   #|  if (value === 0n) return 0;
-  #|  let count = 0;
-  #|  while ((value & 0xffffffffn) === 0n) {
-  #|    value >>= 32n;
-  #|    count += 32;
-  #|  }
-  #|  const low = Number(value & 0xffffffffn);
-  #|  return count + 31 - Math.clz32(low & -low);
+  #|  const high = Number(BigInt.asUintN(64, value) >> 32n);
+  #|  if (high !== 0) return 63 - Math.clz32(high & -high);
+  #|  const hex = (value & -value).toString(16);
+  #|  return (hex.length - 1) * 4 + 31 - Math.clz32(hex.charCodeAt(0) - 48);
   #|}
 
 ///|

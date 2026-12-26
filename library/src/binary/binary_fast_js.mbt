@@ -106,6 +106,12 @@ fn binary_pair_mul(_left : Binary, _right : Binary) -> Binary? {
 }
 
 ///|
+/// Use the host's integer shift and comparison on JS.
+fn binary_compare_aligned(left : Coeff, shift : Int32, right : Coeff) -> Int32 {
+  left.shift_left(shift).compare(right)
+}
+
+///|
 /// No word comparison on this target: 2 sends the caller to the general path.
 fn binary_compare_pair(_left : Binary, _right : Binary) -> Int32 {
   2

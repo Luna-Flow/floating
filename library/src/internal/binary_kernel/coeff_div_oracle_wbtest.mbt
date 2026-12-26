@@ -21,7 +21,8 @@
 /// - `div`: `Coeff::div_rem_checked`. A divisor of one limb below 2^32 takes the
 ///   half-limb loop, otherwise below `bin_coeff_bz_division_min_words` (752, 352,
 ///   208 limbs on the assembly rows, the C rows, the portable loops:
-///   `coeff_thresholds_native.mbt`) Knuth's division, from there Burnikel-Ziegler
+///   `coeff_thresholds_native.mbt`, or 96 on Wasm and LLVM) Knuth's division,
+///   from there Burnikel-Ziegler
 ///   (`coeff_nonjs.mbt`, `Coeff::div_rem_checked`); Newton starts at 2^29 limbs
 ///   and no row reaches it. The rows run in every state of the limb tier, whose
 ///   threshold differs, so each state has rows on both sides of its own; the
@@ -211,15 +212,20 @@ fn div_oracle_run(row : Array[String]) -> Bool raise {
 }
 
 ///|
-/// Runs the rows of one `where`; returns the row counts by route, and for `div`
+/// Runs a suite and returns the row counts by route, and for `div`
 /// the rows whose divisor is below and at or above the active threshold of the
 /// recursive division.
 fn div_oracle_run_where(where_ : String) -> Array[Int32] raise {
   // total, returned, div rows below the threshold, div rows at or above it,
   // knuth rows, bz rows, short rows, scaled rows, shortq rows
   let counts = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+  // On Wasm and LLVM the recursive threshold lies in the PR table. Include
+  // its dispatch cases in a standalone gate run to cover both sides of 96.
+  let include_pr_div = where_ == "gate" &&
+    bin_coeff_bz_division_min_words <= 130
   for row in oracle_rows(div_oracle_table) {
-    if row[5] != where_ {
+    if row[5] != where_ &&
+      !(include_pr_div && row[5] == "pr" && row[1] == "div") {
       continue
     }
     counts[0] += 1
