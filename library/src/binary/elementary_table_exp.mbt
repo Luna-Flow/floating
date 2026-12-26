@@ -207,21 +207,21 @@ fn binary_exp_bounds_table(
   let k = k1 + k2
   guard f > k + 8 else { return None }
   guard binary_exp_table_get(f, k1, k2) is Some(table) else { return None }
-  let j1 = reduced.shift_right(f - k1)
-  let rest1 = reduced.sub_checked(j1.shift_left(f - k1)).unwrap()
-  let j2 = rest1.shift_right(f - k)
-  let a = rest1.sub_checked(j2.shift_left(f - k)).unwrap()
-  guard j1.to_uint64() is Some(j1_value) &&
-    j1_value.to_int() < table.first_low.length() &&
-    j2.to_uint64() is Some(j2_value) &&
-    j2_value.to_int() < table.second_low.length() else {
+  // The table indices are adjacent fields of floor(2^k R_t).
+  // Since 0 <= R_t < ln 2 < 1 and k <= 14, both fit in Int32.
+  let prefix = reduced.shift_right(f - k)
+  guard prefix.to_uint64() is Some(index) else { return None }
+  let j1 = (index >> k2).to_int()
+  let j2 = (index & ((1UL << k2) - 1UL)).to_int()
+  guard j1 < table.first_low.length() && j2 < table.second_low.length() else {
     return None
   }
+  let a = reduced.sub_checked(prefix.shift_left(f - k)).unwrap()
   let (series_low, series_high) = binary_exp_taylor_fixed(a, f, k)
-  let first_low = table.first_low[j1_value.to_int()]
-  let first_high = table.first_high[j1_value.to_int()]
-  let second_low = table.second_low[j2_value.to_int()]
-  let second_high = table.second_high[j2_value.to_int()]
+  let first_low = table.first_low[j1]
+  let first_high = table.first_high[j1]
+  let second_low = table.second_low[j2]
+  let second_high = table.second_high[j2]
   let low = first_low
     .mul(second_low)
     .shift_right(f)
