@@ -149,6 +149,30 @@
    "change": "replacement",
    "reason": "One match arm now handles both nonfinite cases. The mutation keeps the negation for a nonfinite minuend and drops it for a finite one, matching the old inner arm and its infinity tests.",
    "original_obligation": "A finite minus an infinity is the negated infinity (IEEE 754-2019 6.1): the subtrahend is negated."
+  },
+  {
+   "id": "interval-H03",
+   "change": "site",
+   "reason": "After moving conversion to Binary::with_precision, change only the downward rounding of a lower endpoint to upward. The matching-precision return remains untouched.",
+   "original_obligation": "A lower bound that is relabelled to another precision is rounded down (outward)."
+  },
+  {
+   "id": "interval-H04",
+   "change": "site",
+   "reason": "After moving conversion to Binary::with_precision, change only the upward rounding of an upper endpoint to downward. The matching-precision return remains untouched.",
+   "original_obligation": "An upper bound that is relabelled to another precision is rounded up (outward)."
+  },
+  {
+   "id": "interval-H05",
+   "change": "replacement",
+   "reason": "The conversion now delegates infinity handling to Binary::with_precision. At the same precision the bound is returned unmodified. For a different precision the mutation relabels a negative infinity as positive. Only a lower bound can legally be negative infinity.",
+   "original_obligation": "An infinite lower bound relabelled to another precision keeps its sign."
+  },
+  {
+   "id": "interval-H08",
+   "change": "replacement",
+   "reason": "The upper bound now uses Binary::with_precision. Change the sign of positive infinity only when its precision changes, preserving the obligation and leaving the matching-precision path alone.",
+   "original_obligation": "An infinite upper bound relabelled to another precision keeps its sign."
   }
  ]
 }
