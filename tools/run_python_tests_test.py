@@ -208,7 +208,7 @@ class ShardedRunTests(unittest.TestCase):
             "sub",
             "    def test_subprocess_writes(self):\n"
             "        import subprocess, sys\n"
-            "        subprocess.run([sys.executable, '-c', \"import pathlib; pathlib.Path(%r).write_text('x')\"], check=True)\n"
+            "        subprocess.run([sys.executable, '-c', \"import sys, pathlib; pathlib.Path(sys.argv[1]).write_text('x')\", %r], check=True)\n"
             % str(self.root / "library/src/stray_wbtest.mbt"),
         )
         result = self.run_runner()

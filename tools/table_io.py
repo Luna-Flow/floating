@@ -221,7 +221,7 @@ def write_outputs(tool: str, built: Sequence[Output], stdout: TextIO | None = No
         if output.embedded:
             out.write(output.preface + output.text)
         else:
-            output.path.write_text(output.text, encoding="utf-8")
+            output.path.write_text(output.text, encoding="utf-8", newline="\n")
     if files:
         print(wrote_message(tool, files), file=out)
     return 0

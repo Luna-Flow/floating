@@ -76,7 +76,7 @@ class CaseIdTests(unittest.TestCase):
 class CommandTests(unittest.TestCase):
     def test_the_harness_command_records_the_replay_route(self) -> None:
         command = tool.harness_command("native", Path("/x/differential.exe"), Path("rows.txt"), 20261118, 500, "r1")
-        self.assertEqual(command[0], "/x/differential.exe")
+        self.assertEqual(command[0], str(Path("/x/differential.exe")))
         self.assertIn("--rows", command)
         self.assertEqual(command[command.index("--batch") + 1], "500")
         self.assertEqual(command[command.index("--target") + 1], "native")
@@ -85,9 +85,9 @@ class CommandTests(unittest.TestCase):
 
     def test_wasm_and_js_use_a_launcher(self) -> None:
         wasm = tool.harness_command("wasm", Path("/x/d.wasm"), Path("r"), 1, 10, "r")
-        self.assertEqual(wasm[1:3], ["/x/d.wasm", "--"])
+        self.assertEqual(wasm[1:3], [str(Path("/x/d.wasm")), "--"])
         js = tool.harness_command("js", Path("/x/d.js"), Path("r"), 1, 10, "r")
-        self.assertEqual(js[:2], ["node", "/x/d.js"])
+        self.assertEqual(js[:2], ["node", str(Path("/x/d.js"))])
 
     def test_large_seeds_fit_the_harness_option(self) -> None:
         command = tool.harness_command("native", Path("d"), Path("r"), 2**40 + 5, 10, "r")
@@ -170,7 +170,7 @@ class SharedBuildTests(unittest.TestCase):
         with patch.object(tool.shared_cli, "build_backend", return_value=Path("/x/mpfr-conformance.exe")) as build, patch.object(
             tool, "run_command"
         ) as own_build:
-            self.assertEqual(tool.conformance_cli("native"), ["/x/mpfr-conformance.exe"])
+            self.assertEqual(tool.conformance_cli("native"), [str(Path("/x/mpfr-conformance.exe"))])
         build.assert_called_once_with("mpfr")
         own_build.assert_not_called()  # no second release compile of tooling/src/cli
 

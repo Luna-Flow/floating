@@ -246,7 +246,7 @@ class RunTest(unittest.TestCase):
     def test_write_creates_the_files(self) -> None:
         target = self.root / "t_wbtest.mbt"
         self.assertEqual(self.call([], [table_io.Output(target, TABLE)]), 0)
-        self.assertEqual(target.read_text(encoding="utf-8"), TABLE)
+        self.assertEqual(target.read_bytes(), TABLE.encode("utf-8"))
         self.assertEqual(self.out.getvalue(), f"generate_x.py: wrote 1 file, {len(TABLE)} bytes\n")
         self.assertEqual(self.err.getvalue(), "")
 

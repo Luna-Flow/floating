@@ -49,7 +49,7 @@ def moon_command(path: Path, build_only: bool) -> tuple[str, ...]:
         "sh",
         "tools/run_moon_clean_exec.sh",
         "test",
-        str(path.relative_to(REPO_ROOT)),
+        path.relative_to(REPO_ROOT).as_posix(),
         "--target",
         "native",
         "--frozen",
@@ -116,7 +116,7 @@ def time_file(path: Path) -> dict:
         raise ToolError(f"{path} failed:\n{output}")
     totals = parse_total(output)
     return {
-        "file": str(path.relative_to(REPO_ROOT)),
+        "file": path.relative_to(REPO_ROOT).as_posix(),
         "tests": totals[0] if totals else 0,
         "seconds": seconds,
     }
