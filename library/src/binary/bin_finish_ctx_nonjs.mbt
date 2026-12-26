@@ -125,20 +125,21 @@ fn binary_ctx_add_words(
   flip : Bool,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags)? {
+  // Fin64 also represents both signed zeros. Leave them to the fallback.
+  guard left.0
+    is Fin64(negative=ln, word=left_word, exponent2=left_exponent, ..) &&
+    right.0 is Fin64(negative=rn, word=right_word, exponent2=right_exponent, ..) &&
+    left_word != 0UL &&
+    right_word != 0UL else {
+    return None
+  }
   let precision = context.precision
   guard precision <= 62 &&
     context.range_e_max() == binary_value_e_max &&
     context.range_e_min() == binary_value_e_min else {
     return None
   }
-  guard binary_fast_is_word(left) && binary_fast_is_word(right) else {
-    return None
-  }
-  let right_negative = right.negative() != flip
-  let left_word = binary_fast_word_of(left)
-  let right_word = binary_fast_word_of(right)
-  let left_exponent = left.exponent2_()
-  let right_exponent = right.exponent2_()
+  let right_negative = rn != flip
   guard left_exponent <= binary_fast_exponent_limit &&
     left_exponent >= -binary_fast_exponent_limit &&
     right_exponent <= binary_fast_exponent_limit &&
@@ -160,10 +161,10 @@ fn binary_ctx_add_words(
   let left_low = binary_fast_shl_low(left_word, left_shift)
   let right_high = binary_fast_shl_high(right_word, right_shift)
   let right_low = binary_fast_shl_low(right_word, right_shift)
-  let mut negative = left.negative()
+  let mut negative = ln
   let mut high = 0UL
   let mut low = 0UL
-  if left.negative() == right_negative {
+  if ln == right_negative {
     low = left_low + right_low
     let carry = if low < left_low { 1UL } else { 0UL }
     high = left_high + right_high + carry
@@ -210,26 +211,28 @@ fn binary_ctx_mul_words(
   right : Binary,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags)? {
+  // mul_ctx tries this before classifying the operands. The fallback handles
+  // signed zeros, infinities and NaNs, including invalid zero times infinity.
+  guard left.0
+    is Fin64(negative=ln, word=left_word, exponent2=left_exponent, ..) &&
+    right.0 is Fin64(negative=rn, word=right_word, exponent2=right_exponent, ..) &&
+    left_word != 0UL &&
+    right_word != 0UL else {
+    return None
+  }
   let precision = context.precision
   guard precision <= 62 &&
     context.range_e_max() == binary_value_e_max &&
     context.range_e_min() == binary_value_e_min else {
     return None
   }
-  guard binary_fast_is_word(left) && binary_fast_is_word(right) else {
-    return None
-  }
-  let left_word = binary_fast_word_of(left)
-  let right_word = binary_fast_word_of(right)
-  let left_exponent = left.exponent2_()
-  let right_exponent = right.exponent2_()
   guard left_exponent <= binary_fast_exponent_limit &&
     left_exponent >= -binary_fast_exponent_limit &&
     right_exponent <= binary_fast_exponent_limit &&
     right_exponent >= -binary_fast_exponent_limit else {
     return None
   }
-  let negative = left.negative() != right.negative()
+  let negative = ln != rn
   let high = binary_fast_mul_high(left_word, right_word)
   let low = left_word * right_word
   let decision = binary_round_decision_words(

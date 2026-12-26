@@ -1,13 +1,60 @@
 ///|
 /// Radix conversion kernels (issue #19, stage 4): the chunk loops of
 /// `Coeff::parse` and `Coeff::to_radix_string` below the divide-and-conquer
-/// cutoffs work in place on one 64-bit limb array, two 32-bit halves per limb
-/// and one 64 by 32 bit division or multiplication per half, instead of
-/// allocating a `Coeff` for every chunk through the 32-bit accessors.
+/// cutoffs work in place on one 64-bit limb array. Parsing multiplies by
+/// a chunk power and adds a digit group. Printing divides by that power
+/// and writes the remainder as a digit group.
+
+///|
+/// Divide by a positive divisor below 2^32, returning the remainder.
+/// Reading from high to low also permits in-place division.
+#cfg(target="native")
+pub fn bin_coeff_words_div_small(
+  source : FixedArray[UInt64],
+  target : FixedArray[UInt64],
+  len : Int32,
+  divisor : UInt64,
+) -> UInt64 {
+  if len == 0 {
+    return 0UL
+  }
+  if len == 1 {
+    let word = source.unsafe_get(0)
+    let q = word / divisor
+    target.unsafe_set(0, q)
+    return word - q * divisor
+  }
+  // B = 2^64 = m*d + r with 1 <= r <= d. For every word x,
+  // x/d - x*m/B = x*r/(d*B) < 1, so high(x*m) is floor(x/d)
+  // or one less. With incoming remainder h < d, write
+  // h*B + x = (h*m + high(x*m))*d + z. Then
+  // z = h*r + (x - high(x*m)*d) < d*d + d < B.
+  // Apply the same estimate to z and correct at most once.
+  let m = 0xffff_ffff_ffff_ffffUL / divisor
+  let r = 0UL - m * divisor
+  let mut remainder = 0UL
+  for i = len - 1; i >= 0; i = i - 1 {
+    let word = source.unsafe_get(i)
+    let estimate = bin_coeff_mul_high(word, m)
+    let z = remainder * r + (word - estimate * divisor)
+    let extra = bin_coeff_mul_high(z, m)
+    let q = remainder * m + estimate + extra
+    let left = z - extra * divisor
+    if left >= divisor {
+      remainder = left - divisor
+      target.unsafe_set(i, q + 1UL)
+    } else {
+      remainder = left
+      target.unsafe_set(i, q)
+    }
+  }
+  remainder
+}
 
 ///|
 /// `target[0 ..< len] = source[0 ..< len] / divisor` for `0 < divisor < 2^32`
 /// (`source` and `target` may be the same array); the remainder.
+#cfg(not(target="native"))
 pub fn bin_coeff_words_div_small(
   source : FixedArray[UInt64],
   target : FixedArray[UInt64],

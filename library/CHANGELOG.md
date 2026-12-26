@@ -32,9 +32,12 @@ notes live in this file.
 - GDA division and square root can return short exact results without padding to the context precision. The square root check also handles prepared subset operands. Decimal division reuses the remainder to test for termination, and IEEE decimal integral rounding uses the finite quantizer directly.
 - The decimal integer square root shares its output arrays across recursive calls and reuses the dividend for the low quotient square. This saves six temporary buffers per non-leaf call.
 - Binary division and square root skip precision-sized shifts for nonzero results strictly below half the least positive value. Only a result just below the normal range can need a second split for after-rounding tininess.
+- On the native backend, fixed-point series and radix conversion share a small-divisor loop that computes one reciprocal for a multiword dividend. A single word uses one division.
 - The long division step shared by decimal division and square root uses a single carry on JavaScript and WebAssembly. Native builds keep the product carry independent of the borrow.
+- Plain multiplication in `decimal` and `decimal_gda` rounds short products using at most two decimal words and can reuse the limb array of a fresh schoolbook product. The exponent and flags still account for every discarded digit.
 - Interval construction validates the endpoint pair and precision once, then converts only bounds whose precision changes.
 - Interval roots and reverse multiplication avoid repeated work on sign and zero boundaries. Reverse trigonometric functions decide a strict comparison when a nonzero endpoint's enclosure touches the prior bound.
+- On native and WebAssembly targets, binary addition, subtraction and multiplication with a context read the sign, coefficient and exponent together for single-word operands.
 
 **Compatibility**
 
