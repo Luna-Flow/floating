@@ -502,4 +502,22 @@ pub extend Decimal with @Luna-Flow/arithmetic.PowIntChecked::{pow_int_checked}
 pub extend Decimal with Eq::{not_equal, equal}
 
 ///|
-pub extend Decimal with Compare::{op_lt, op_le, op_ge, op_gt}
+// Keep dot calls available on both sides of the Compare method rename.
+pub fn Decimal::op_lt(self : Decimal, other : Decimal) -> Bool {
+  self < other
+}
+
+///|
+pub fn Decimal::op_le(self : Decimal, other : Decimal) -> Bool {
+  self <= other
+}
+
+///|
+pub fn Decimal::op_ge(self : Decimal, other : Decimal) -> Bool {
+  self >= other
+}
+
+///|
+pub fn Decimal::op_gt(self : Decimal, other : Decimal) -> Bool {
+  self > other
+}

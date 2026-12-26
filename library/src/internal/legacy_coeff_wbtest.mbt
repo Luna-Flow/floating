@@ -10,9 +10,9 @@ pub enum Coeff {
 ///|
 /// Signed coefficient with a canonical non-negative zero.
 #derive(Eq)
-pub struct SignedCoeff {
-  priv negative : Bool
-  priv magnitude : Coeff
+struct SignedCoeff {
+  negative : Bool
+  magnitude : Coeff
 }
 
 ///|

@@ -16,9 +16,9 @@ priv struct MpfrStrtofrCase {
 }
 
 ///|
-pub struct MpfrStrtofrDocument {
-  priv source : String
-  priv cases : Array[MpfrStrtofrCase]
+struct MpfrStrtofrDocument {
+  source : String
+  cases : Array[MpfrStrtofrCase]
 }
 
 ///|
@@ -36,9 +36,9 @@ priv enum MpfrDecimalOutputCase {
 }
 
 ///|
-pub struct MpfrDecimalOutputDocument {
-  priv source : String
-  priv cases : Array[MpfrDecimalOutputCase]
+struct MpfrDecimalOutputDocument {
+  source : String
+  cases : Array[MpfrDecimalOutputCase]
 }
 
 ///|

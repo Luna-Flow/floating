@@ -37,13 +37,13 @@ pub(all) enum TestFloatOperation {
 
 ///|
 #derive(Eq, Debug)
-pub struct TestFloatSpec {
-  priv function_name : String
-  priv format : @binary.BinaryInterchangeFormat
-  priv operation : TestFloatOperation
-  priv rounding : @binary.BinaryRoundingMode
-  priv tininess : @binary.TininessDetection
-  priv exact : Bool
+struct TestFloatSpec {
+  function_name : String
+  format : @binary.BinaryInterchangeFormat
+  operation : TestFloatOperation
+  rounding : @binary.BinaryRoundingMode
+  tininess : @binary.TininessDetection
+  exact : Bool
 }
 
 ///|
@@ -58,42 +58,42 @@ priv enum TestFloatExpected {
 }
 
 ///|
-pub struct TestFloatCase {
-  priv id : String
-  priv line : Int32
-  priv operands : Array[@binary.BinaryInterchange]
-  priv expected : TestFloatExpected
-  priv expected_flags : Int32
+struct TestFloatCase {
+  id : String
+  line : Int32
+  operands : Array[@binary.BinaryInterchange]
+  expected : TestFloatExpected
+  expected_flags : Int32
 }
 
 ///|
-pub struct TestFloatDocument {
-  priv source : String
-  priv spec : TestFloatSpec
-  priv cases : Array[TestFloatCase]
+struct TestFloatDocument {
+  source : String
+  spec : TestFloatSpec
+  cases : Array[TestFloatCase]
 }
 
 ///|
 #derive(Eq, Debug)
-pub struct ParseDiagnostic {
-  priv location : @conformance.SourceLocation
-  priv message : String
+struct ParseDiagnostic {
+  location : @conformance.SourceLocation
+  message : String
 }
 
 ///|
-pub struct CaseResult {
-  priv inner : @conformance.CaseResult
+struct CaseResult {
+  inner : @conformance.CaseResult
 }
 
 ///|
-pub struct RunOptions {
-  priv shard : @conformance.ShardSpec
+struct RunOptions {
+  shard : @conformance.ShardSpec
 }
 
 ///|
-pub struct RunSummary {
-  priv inner : @conformance.RunSummary
-  priv arms : Array[String]
+struct RunSummary {
+  inner : @conformance.RunSummary
+  arms : Array[String]
 }
 
 ///|

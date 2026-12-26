@@ -53,20 +53,20 @@ pub(all) enum GdaSignal {
 /// `division_undefined` or `invalid_context` is set. Build a set with `new` and
 /// `combine`.
 #derive(Eq)
-pub struct GdaFlags {
-  priv conversion_syntax : Bool
-  priv division_by_zero : Bool
-  priv division_impossible : Bool
-  priv division_undefined : Bool
-  priv invalid_context : Bool
-  priv invalid_operation : Bool
-  priv overflow : Bool
-  priv underflow : Bool
-  priv subnormal : Bool
-  priv inexact : Bool
-  priv rounded : Bool
-  priv clamped : Bool
-  priv lost_digits : Bool
+struct GdaFlags {
+  conversion_syntax : Bool
+  division_by_zero : Bool
+  division_impossible : Bool
+  division_undefined : Bool
+  invalid_context : Bool
+  invalid_operation : Bool
+  overflow : Bool
+  underflow : Bool
+  subnormal : Bool
+  inexact : Bool
+  rounded : Bool
+  clamped : Bool
+  lost_digits : Bool
 }
 
 ///|
@@ -74,16 +74,16 @@ pub struct GdaFlags {
 /// `GdaTrapSet::new()` enables none; `with_signal` enables or disables one.
 /// Read a trap-enabler with `contains` or the method of the signal's name.
 #derive(Eq)
-pub struct GdaTrapSet {
-  priv clamped : Bool
-  priv division_by_zero : Bool
-  priv inexact : Bool
-  priv invalid_operation : Bool
-  priv lost_digits : Bool
-  priv overflow : Bool
-  priv rounded : Bool
-  priv subnormal : Bool
-  priv underflow : Bool
+struct GdaTrapSet {
+  clamped : Bool
+  division_by_zero : Bool
+  inexact : Bool
+  invalid_operation : Bool
+  lost_digits : Bool
+  overflow : Bool
+  rounded : Bool
+  subnormal : Bool
+  underflow : Bool
 }
 
 ///|
@@ -97,18 +97,18 @@ pub struct GdaTrapSet {
 /// `Trapped`. Build one with `GdaContext::new`, `try_new`, `basic_default` or
 /// `decimal32`, `decimal64` and `decimal128`; the `with_*` methods return a
 /// changed copy.
-pub struct GdaContext {
-  priv precision_ : Int32
-  priv rounding_ : GdaRoundingMode
-  priv e_min_ : Int32
-  priv e_max_ : Int32
-  priv clamp_ : Bool
-  priv extended_ : Bool
-  priv flags_ : GdaFlags
-  priv traps_ : GdaTrapSet
+struct GdaContext {
+  precision_ : Int32
+  rounding_ : GdaRoundingMode
+  e_min_ : Int32
+  e_max_ : Int32
+  clamp_ : Bool
+  extended_ : Bool
+  flags_ : GdaFlags
+  traps_ : GdaTrapSet
   // derived from the fields above, built once by `GdaContext::new`
-  priv decimal_ : DecimalContext
-  priv mathematical_ : DecimalContext
+  decimal_ : DecimalContext
+  mathematical_ : DecimalContext
 }
 
 ///|

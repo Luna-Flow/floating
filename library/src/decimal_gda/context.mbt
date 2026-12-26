@@ -12,13 +12,13 @@
 /// the one of the context or constructor that made it; the GDA operations
 /// ignore it and use the precision of the context they receive.
 #derive(Debug)
-pub struct Decimal {
-  priv class : FpClass
-  priv negative : Bool
-  priv coefficient : DecCoeff
-  priv exponent10 : Int32
-  priv precision_ : Int32
-  priv signaling_nan : Bool
+struct Decimal {
+  class : FpClass
+  negative : Bool
+  coefficient : DecCoeff
+  exponent10 : Int32
+  precision_ : Int32
+  signaling_nan : Bool
 }
 
 ///|
@@ -52,9 +52,9 @@ pub(all) enum GdaInterchangeFormat {
 /// densely packed decimal (DPD) encoding, with its format. Build one with
 /// `from_decimal` or `from_hex`; read it back with `to_hex` and `to_decimal`.
 /// Unlike a `Decimal` it can hold a non-canonical encoding.
-pub struct GdaInterchange {
-  priv format : GdaInterchangeFormat
-  priv bits : BigInt
+struct GdaInterchange {
+  format : GdaInterchangeFormat
+  bits : BigInt
 }
 
 ///|

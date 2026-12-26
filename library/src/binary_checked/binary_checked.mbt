@@ -22,8 +22,8 @@ fn[A, B, E, C] bin_result_lift2_checked(
 /// explicit. An operation on a failed wrapper returns that failure, and a binary
 /// operation with two failed operands keeps the left one. It adds no flags,
 /// context or recovery; use `binary` directly for those.
-pub struct BinaryChecked {
-  priv inner : Result[@binary.Binary, @def.ArithmeticError]
+struct BinaryChecked {
+  inner : Result[@binary.Binary, @def.ArithmeticError]
 }
 
 ///|

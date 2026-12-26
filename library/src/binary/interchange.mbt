@@ -4,9 +4,9 @@
 /// differ, and `+0` differs from `-0`. Build one with `from_bits`, `from_hex` or
 /// `Binary::to_interchange`; decode it exactly with `to_binary`.
 #derive(Eq)
-pub struct BinaryInterchange {
-  priv format : BinaryInterchangeFormat
-  priv bits : Coeff
+struct BinaryInterchange {
+  format : BinaryInterchangeFormat
+  bits : Coeff
 }
 
 ///|

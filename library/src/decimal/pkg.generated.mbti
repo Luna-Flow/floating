@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating/decimal"
 
 import {
@@ -25,9 +25,7 @@ pub let decimal_value_e_tiny : Int32
 
 // Types and methods
 #derive(@debug.Debug)
-pub struct Decimal {
-  // private fields
-}
+type Decimal
 pub fn Decimal::abs(Self) -> Self
 pub fn Decimal::abs_contextual(Self, @arithmetic.ArithmeticContext) -> Result[@arithmetic.ArithmeticOutcome[Self], @arithmetic.ArithmeticError]
 pub fn Decimal::abs_ctx(Self, DecimalContext) -> (Self, DecimalFlags)
@@ -288,9 +286,7 @@ pub impl Show for Decimal
 pub impl Sub for Decimal
 
 #derive(Eq)
-pub struct DecimalContext {
-  // private fields
-}
+type DecimalContext
 pub fn DecimalContext::decimal128(rounding? : DecimalRoundingMode) -> Self
 pub fn DecimalContext::decimal32(rounding? : DecimalRoundingMode) -> Self
 pub fn DecimalContext::decimal64(rounding? : DecimalRoundingMode) -> Self
@@ -312,9 +308,7 @@ pub fn DecimalContext::with_refinement_limit(Self, Int32?) -> Self
 pub fn DecimalContext::with_rounding(Self, DecimalRoundingMode) -> Self
 
 #derive(Eq)
-pub struct DecimalFlags {
-  // private fields
-}
+type DecimalFlags
 pub fn DecimalFlags::combine(Self, Self) -> Self
 pub fn DecimalFlags::division_by_zero(Self) -> Bool
 pub fn DecimalFlags::equal(Self, Self) -> Bool
@@ -327,9 +321,7 @@ pub fn DecimalFlags::not_equal(Self, Self) -> Bool
 pub fn DecimalFlags::overflow(Self) -> Bool
 pub fn DecimalFlags::underflow(Self) -> Bool
 
-pub struct DecimalInterchange {
-  // private fields
-}
+type DecimalInterchange
 pub fn DecimalInterchange::abs(Self) -> Self
 pub fn DecimalInterchange::canonical(Self) -> Self
 pub fn DecimalInterchange::copy(Self) -> Self

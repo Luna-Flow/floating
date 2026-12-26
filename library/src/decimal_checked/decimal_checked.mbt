@@ -7,12 +7,12 @@
 /// Exceptional results (NaN, infinity, a rounded value) are values that set
 /// flags; an error is recorded when an elementary function cannot be certified,
 /// and an operation on a state with an error returns it.
-pub struct DecimalChecked {
-  priv value_ : @decimal.Decimal
-  priv context_ : @decimal.DecimalContext
-  priv raised_ : @decimal.DecimalFlags
-  priv flags_ : @decimal.DecimalFlags
-  priv error_ : @def.ArithmeticError?
+struct DecimalChecked {
+  value_ : @decimal.Decimal
+  context_ : @decimal.DecimalContext
+  raised_ : @decimal.DecimalFlags
+  flags_ : @decimal.DecimalFlags
+  error_ : @def.ArithmeticError?
 }
 
 ///|

@@ -14,11 +14,11 @@
 /// The sign of a stored zero is unspecified: the accessors decide.
 /// `store_interval` and `empty_interval` are the only writers of the fields.
 #derive(Debug)
-pub struct Interval {
-  priv lo_ : @binary.Binary
-  priv hi_ : @binary.Binary
-  priv precision_ : Int32
-  priv empty_ : Bool
+struct Interval {
+  lo_ : @binary.Binary
+  hi_ : @binary.Binary
+  precision_ : Int32
+  empty_ : Bool
 }
 
 ///|

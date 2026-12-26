@@ -15,8 +15,8 @@ fn[A, B, E, C] interval_result_lift2(
 /// failed wrapper returns that failure, and a binary operation with two failed
 /// operands keeps the left one. The wrapper stores no decorations and no
 /// `IntervalFlags`.
-pub struct IntervalChecked {
-  priv inner : Result[@interval.Interval, @def.ArithmeticError]
+struct IntervalChecked {
+  inner : Result[@interval.Interval, @def.ArithmeticError]
 }
 
 ///|

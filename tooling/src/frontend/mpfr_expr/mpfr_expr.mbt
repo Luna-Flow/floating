@@ -1,50 +1,54 @@
 ///|
-pub struct MpfrCase {
-  priv id : String
-  priv input : @binary.Binary
-  priv expected : @binary.Binary
-  priv output_precision : Int32
-  priv rounding : @binary.BinaryRoundingMode
+// The published row type is opaque. Only documents expose accessors.
+#warnings("-missing_priv")
+struct MpfrCase {
+  id : String
+  input : @binary.Binary
+  expected : @binary.Binary
+  output_precision : Int32
+  rounding : @binary.BinaryRoundingMode
 }
 
 ///|
-pub struct MpfrDocument {
-  priv source : String
-  priv cases : Array[MpfrCase]
+struct MpfrDocument {
+  source : String
+  cases : Array[MpfrCase]
 }
 
 ///|
-pub struct MpfrPowCase {
-  priv id : String
-  priv input : @binary.Binary
-  priv exponent : Int32
-  priv expected : @binary.Binary
-  priv output_precision : Int32
-  priv rounding : @binary.BinaryRoundingMode
-  priv inexact : Bool
+// The published row type is opaque. Only documents expose accessors.
+#warnings("-missing_priv")
+struct MpfrPowCase {
+  id : String
+  input : @binary.Binary
+  exponent : Int32
+  expected : @binary.Binary
+  output_precision : Int32
+  rounding : @binary.BinaryRoundingMode
+  inexact : Bool
 }
 
 ///|
-pub struct MpfrPowDocument {
-  priv source : String
-  priv cases : Array[MpfrPowCase]
+struct MpfrPowDocument {
+  source : String
+  cases : Array[MpfrPowCase]
 }
 
 ///|
 #derive(Eq, Debug)
-pub struct ParseDiagnostic {
-  priv location : @conformance.SourceLocation
-  priv message : String
+struct ParseDiagnostic {
+  location : @conformance.SourceLocation
+  message : String
 }
 
 ///|
-pub struct CaseResult {
-  priv inner : @conformance.CaseResult
+struct CaseResult {
+  inner : @conformance.CaseResult
 }
 
 ///|
-pub struct RunSummary {
-  priv inner : @conformance.RunSummary
+struct RunSummary {
+  inner : @conformance.RunSummary
 }
 
 ///|

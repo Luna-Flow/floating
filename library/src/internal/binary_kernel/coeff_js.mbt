@@ -498,9 +498,6 @@ pub extend Coeff with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend Coeff with Eq::{not_equal, equal}
 
 ///|
-pub extend Coeff with Compare::{op_lt, op_le, op_ge, op_gt}
-
-///|
 pub extend Coeff with Show::{output}
 
 ///|

@@ -1,9 +1,9 @@
 ///|
 #derive(Eq, Debug)
-pub struct SourceSpan {
-  priv source : String
-  priv line : Int32
-  priv column : Int32
+struct SourceSpan {
+  source : String
+  line : Int32
+  column : Int32
 }
 
 ///|
@@ -32,9 +32,9 @@ pub fn SourceSpan::column(self : SourceSpan) -> Int32 {
 
 ///|
 #derive(Eq, Debug)
-pub struct Literal {
-  priv raw : String
-  priv span : SourceSpan
+struct Literal {
+  raw : String
+  span : SourceSpan
 }
 
 ///|
@@ -57,9 +57,9 @@ pub fn Literal::span(self : Literal) -> SourceSpan {
 
 ///|
 #derive(Eq, Debug)
-pub struct Operation {
-  priv name : String
-  priv span : SourceSpan
+struct Operation {
+  name : String
+  span : SourceSpan
 }
 
 ///|
@@ -87,8 +87,8 @@ priv enum Atom {
 }
 
 ///|
-pub struct Expr {
-  priv term : @tt_syntax.Term[Atom]
+struct Expr {
+  term : @tt_syntax.Term[Atom]
 }
 
 ///|

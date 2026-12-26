@@ -29,9 +29,9 @@ priv struct DecimalRandomCase {
 }
 
 ///|
-pub struct MpfrDecimalRandomDocument {
-  priv source : String
-  priv cases : Array[DecimalRandomCase]
+struct MpfrDecimalRandomDocument {
+  source : String
+  cases : Array[DecimalRandomCase]
 }
 
 ///|

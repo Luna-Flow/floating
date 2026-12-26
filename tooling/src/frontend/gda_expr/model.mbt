@@ -1,13 +1,13 @@
 ///|
 #derive(Eq, Debug)
-pub struct GdaContext {
-  priv precision : Int32
-  priv rounding : String
-  priv min_exponent : Int32
-  priv max_exponent : Int32
-  priv clamp : Bool
-  priv extended : Bool
-  priv dectest : String
+struct GdaContext {
+  precision : Int32
+  rounding : String
+  min_exponent : Int32
+  max_exponent : Int32
+  clamp : Bool
+  extended : Bool
+  dectest : String
 }
 
 ///|
@@ -59,16 +59,16 @@ pub fn GdaContext::dectest(self : GdaContext) -> String {
 }
 
 ///|
-pub struct GdaCase {
-  priv id : String
-  priv operation : String
-  priv normalized_operation : String
-  priv operands : Array[String]
-  priv expected : String
-  priv conditions : Array[String]
-  priv context : GdaContext
-  priv expression : @numeric_expr.Expr
-  priv span : @numeric_expr.SourceSpan
+struct GdaCase {
+  id : String
+  operation : String
+  normalized_operation : String
+  operands : Array[String]
+  expected : String
+  conditions : Array[String]
+  context : GdaContext
+  expression : @numeric_expr.Expr
+  span : @numeric_expr.SourceSpan
 }
 
 ///|
@@ -117,9 +117,9 @@ pub fn GdaCase::span(self : GdaCase) -> @numeric_expr.SourceSpan {
 }
 
 ///|
-pub struct GdaDocument {
-  priv source : String
-  priv cases : Array[GdaCase]
+struct GdaDocument {
+  source : String
+  cases : Array[GdaCase]
 }
 
 ///|
@@ -139,9 +139,9 @@ pub fn GdaDocument::case_count(self : GdaDocument) -> Int32 {
 
 ///|
 #derive(Eq, Debug)
-pub struct ParseDiagnostic {
-  priv span : @numeric_expr.SourceSpan
-  priv message : String
+struct ParseDiagnostic {
+  span : @numeric_expr.SourceSpan
+  message : String
 }
 
 ///|
@@ -165,8 +165,8 @@ pub(all) enum CaseDisposition {
 }
 
 ///|
-pub struct CaseResult {
-  priv inner : @conformance.CaseResult
+struct CaseResult {
+  inner : @conformance.CaseResult
 }
 
 ///|
@@ -225,11 +225,11 @@ fn case_result(
 
 ///|
 #derive(Eq, Debug)
-pub struct RunOptions {
-  priv shard : @conformance.ShardSpec
-  priv strict_supported : Bool
-  priv case_filter : String
-  priv deviations : Array[(String, String, String, String?)]
+struct RunOptions {
+  shard : @conformance.ShardSpec
+  strict_supported : Bool
+  case_filter : String
+  deviations : Array[(String, String, String, String?)]
 }
 
 ///|
@@ -284,8 +284,8 @@ pub fn RunOptions::case_filter(self : RunOptions) -> String {
 }
 
 ///|
-pub struct RunSummary {
-  priv inner : @conformance.RunSummary
+struct RunSummary {
+  inner : @conformance.RunSummary
 }
 
 ///|

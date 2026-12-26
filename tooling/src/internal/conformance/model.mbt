@@ -1,9 +1,9 @@
 ///|
 #derive(Eq, @debug.Debug)
-pub struct SourceLocation {
-  priv source : String
-  priv line : Int32
-  priv column : Int32
+struct SourceLocation {
+  source : String
+  line : Int32
+  column : Int32
 }
 
 ///|
@@ -41,11 +41,11 @@ pub(all) enum CaseDisposition {
 
 ///|
 #derive(Eq, @debug.Debug)
-pub struct CaseResult {
-  priv id : String
-  priv disposition : CaseDisposition
-  priv passed : Bool
-  priv message : String
+struct CaseResult {
+  id : String
+  disposition : CaseDisposition
+  passed : Bool
+  message : String
 }
 
 ///|
@@ -89,9 +89,9 @@ pub fn CaseResult::message(self : CaseResult) -> String {
 
 ///|
 #derive(Eq, @debug.Debug)
-pub struct ShardSpec {
-  priv count : Int32
-  priv index : Int32
+struct ShardSpec {
+  count : Int32
+  index : Int32
 }
 
 ///|
@@ -131,17 +131,17 @@ pub fn ShardSpec::selects(self : ShardSpec, ordinal : Int32) -> Bool {
 
 ///|
 #derive(Eq, @debug.Debug)
-pub struct RunSummary {
-  priv total_cases : Int32
-  priv selected_cases : Int32
-  priv executable_cases : Int32
-  priv passed_cases : Int32
-  priv failed_cases : Int32
-  priv skipped_cases : Int32
-  priv diagnostic_cases : Int32
-  priv legacy_cases : Int32
-  priv unsupported_cases : Int32
-  priv results : Array[CaseResult]
+struct RunSummary {
+  total_cases : Int32
+  selected_cases : Int32
+  executable_cases : Int32
+  passed_cases : Int32
+  failed_cases : Int32
+  skipped_cases : Int32
+  diagnostic_cases : Int32
+  legacy_cases : Int32
+  unsupported_cases : Int32
+  results : Array[CaseResult]
 }
 
 ///|

@@ -1,8 +1,8 @@
 ///|
-pub struct CommonOptions {
-  priv json : Bool
-  priv shard : @conformance.ShardSpec
-  priv remaining : Array[String]
+struct CommonOptions {
+  json : Bool
+  shard : @conformance.ShardSpec
+  remaining : Array[String]
 }
 
 ///|
