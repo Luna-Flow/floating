@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
-import fcntl
 import hashlib
 import json
 import math
@@ -250,7 +249,21 @@ class Ledger:
     @contextlib.contextmanager
     def _locked(self) -> Iterator[None]:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with open(self.path.parent / (self.path.name + ".lock"), "w") as lock:
+        with open(self.path.parent / (self.path.name + ".lock"), "a+b") as lock:
+            if os.name == "nt":
+                import msvcrt
+
+                # Every writer locks the same byte, even in an empty lock file.
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+                try:
+                    yield
+                finally:
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+                return
+
+            import fcntl
+
             fcntl.flock(lock, fcntl.LOCK_EX)
             try:
                 yield

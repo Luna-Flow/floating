@@ -98,8 +98,8 @@ MUTATIONS: list[Mutation] = [
     Mutation(
         "binary-add", "library/src/binary/context_arithmetic.mbt",
         "Binary::add_ctx (the infinity branch)", r"binary\d+Binary\d+add__ctx$",
-        "    (FpClass::Infinity, FpClass::Infinity) =>\n      if self.negative() == other.negative() {\n        (\n          Binary::inf_raw(\n            if self.negative() {\n              Sign::Negative\n            } else {\n              Sign::Positive\n            },\n            precision=context.precision,\n          ),\n          BinaryFlags::new(),\n        )\n      } else {\n        (Binary::nan_raw(precision=context.precision), binary_invalid_flags())\n      }\n    (FpClass::Infinity, _) =>\n      (\n        Binary::inf_raw(\n          if self.negative() {",
-        "    (FpClass::Infinity, FpClass::Infinity) =>\n      if self.negative() != other.negative() {\n        (\n          Binary::inf_raw(\n            if self.negative() {\n              Sign::Negative\n            } else {\n              Sign::Positive\n            },\n            precision=context.precision,\n          ),\n          BinaryFlags::new(),\n        )\n      } else {\n        (Binary::nan_raw(precision=context.precision), binary_invalid_flags())\n      }\n    (FpClass::Infinity, _) =>\n      (\n        Binary::inf_raw(\n          if self.negative() {", "behavioural",
+        "(FpClass::Infinity, FpClass::Infinity) if self.negative() !=\n      other.negative() => binary_invalid_value(context)",
+        "(FpClass::Infinity, FpClass::Infinity) if self.negative() ==\n      other.negative() => binary_invalid_value(context)", "behavioural",
     ),
     Mutation(
         "binary-elementary", "library/src/binary/context_arithmetic.mbt",

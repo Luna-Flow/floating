@@ -77,6 +77,7 @@ import check_imports
 import code_fingerprint as cf
 import incremental as inc
 import kernel_units as ku
+from moon_test_summary import summaries
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LIBRARY = "Luna-Flow/floating"
@@ -265,7 +266,6 @@ def unit_key(
 
 
 NOT_FOUND = re.compile(r"package .*not found", re.IGNORECASE)
-TOTAL_TESTS = re.compile(r"Total tests: (\d+), passed: (\d+), failed: (\d+)")
 
 
 def judge(status: int, output: str) -> tuple[int, str]:
@@ -274,22 +274,27 @@ def judge(status: int, output: str) -> tuple[int, str]:
     tests and none failed, and no `not found` warning. The counts of several lines are summed. The second item is the problem, empty for a pass."""
     if status != 0:
         return status, f"moon exited {status}"
-    totals = TOTAL_TESTS.findall(output)
+    try:
+        totals = summaries(output)
+    except ValueError as error:
+        return 1, str(error)
     if NOT_FOUND.search(output):
         return 1, f"moon warned: {NOT_FOUND.search(output).group(0)}"  # type: ignore[union-attr]
     if not totals:
         return 1, "moon printed no `Total tests` line"
-    for index, (total_text, passed_text, failed_text) in enumerate(totals, start=1):
-        total, passed, failed = int(total_text), int(passed_text), int(failed_text)
-        if total == 0:
+    for index, row in enumerate(totals, start=1):
+        if row.executed == 0:
             return 1, f"moon ran 0 tests (`Total tests` line {index} of {len(totals)})"
-        if failed or passed != total:
-            return 1, f"moon reports {failed} failed, {passed} of {total} passed (`Total tests` line {index} of {len(totals)})"
+        if row.failed:
+            return 1, f"moon reports {row.failed} failed, {row.passed} of {row.executed} passed (`Total tests` line {index} of {len(totals)})"
     return 0, ""
 
 
 def test_count(output: str) -> int:
-    return sum(int(total) for total, _, _ in TOTAL_TESTS.findall(output))
+    try:
+        return sum(row.executed for row in summaries(output))
+    except ValueError:
+        return 0  # judge reports the invalid summary; the ledger has no reliable count
 
 
 def to_run(units: Sequence[Unit], actions: Mapping[str, str]) -> tuple[list[str], list[str]]:
@@ -364,8 +369,8 @@ def discover_packages(repo_root: Path) -> dict[str, Package]:
             relative = pkg.parent.relative_to(repo_root / root)
             if any(part.startswith("_") for part in relative.parts):
                 continue
-            pid = package_id(module, str(relative))
-            packages[pid] = Package(pid, str(pkg.parent.relative_to(repo_root)), tuple(check_imports.imports_of(pkg)))
+            pid = package_id(module, relative.as_posix())
+            packages[pid] = Package(pid, pkg.parent.relative_to(repo_root).as_posix(), tuple(check_imports.imports_of(pkg)))
     return packages
 
 

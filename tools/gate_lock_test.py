@@ -41,6 +41,8 @@ class DecideTest(unittest.TestCase):
     def test_the_real_pid_check(self) -> None:
         self.assertTrue(gate_lock.pid_alive(os.getpid()))
         self.assertFalse(gate_lock.pid_alive(2**22 + 12345))
+        for malformed in (0, -1, 2**64):
+            self.assertFalse(gate_lock.pid_alive(malformed))
 
 
 class HoldTest(unittest.TestCase):

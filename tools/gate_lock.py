@@ -76,13 +76,25 @@ def stale_message(holder: Holder | None, lock: Path) -> str:
 
 
 def pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
     try:
+        if os.name == "nt":
+            # os.kill(pid, 0) can send a console control event on Windows.
+            # A process handle becomes signalled when the process exits.
+            import _winapi
+
+            handle = _winapi.OpenProcess(_winapi.SYNCHRONIZE, False, pid)
+            try:
+                return _winapi.WaitForSingleObject(handle, 0) == _winapi.WAIT_TIMEOUT
+            finally:
+                _winapi.CloseHandle(handle)
         os.kill(pid, 0)
     except ProcessLookupError:
         return False
     except PermissionError:
         return True  # it exists, owned by someone else
-    except OSError:
+    except (OSError, OverflowError):
         return False
     return True
 

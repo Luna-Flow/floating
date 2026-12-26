@@ -1,3 +1,4 @@
+import multiprocessing
 import os
 import subprocess
 import sys
@@ -103,8 +104,10 @@ class RealAuditHookTest(unittest.TestCase):
         self.assertEqual(su.undeclared(audit, ("tools/check.py", "data/")), ["library", "other*.txt"])
 
     def test_writes_are_not_reads_and_outside_the_root_is_ignored(self) -> None:
-        audit = self.run_script("open('out.txt', 'w').write('x'); open('/etc/hosts').read()")
+        outside = str(Path(__file__).resolve())
+        audit = self.run_script(f"open('out.txt', 'w').write('x'); open({outside!r}).read()")
         self.assertNotIn("out.txt", audit.reads)
+        self.assertIn(outside, su.outside_reads(audit))
         self.assertEqual(su.undeclared(audit, ("tools/check.py", "data/")), [])
 
     def test_the_hook_does_not_change_what_the_stage_prints(self) -> None:
@@ -157,10 +160,11 @@ class RealAuditHookTest(unittest.TestCase):
     def test_a_file_created_by_one_process_of_the_run_and_read_by_another_is_the_runs_own(self) -> None:
         with tempfile.TemporaryDirectory() as other:
             made = Path(other).resolve() / "made.txt"
+            read_child = f"open({str(made)!r}).read()"
             audit = self.run_script(
                 "import subprocess, sys\n"
                 f"open({str(made)!r}, 'w').write('y')\n"
-                f"subprocess.run([sys.executable, '-c', \"open({str(made)!r}).read()\"], check=True)\n"
+                f"subprocess.run([sys.executable, '-c', {read_child!r}], check=True)\n"
             )
         self.assertEqual(su.outside_reads(audit), [])
 
@@ -262,20 +266,23 @@ class RealAuditHookTest(unittest.TestCase):
         launches = {
             "subprocess.Popen": "subprocess.run([sys.executable, '-c', 'pass'])",
             "subprocess.Popen, close_fds=False": "subprocess.run([sys.executable, '-c', 'pass'], close_fds=False)",
-            "os.system": "os.system('true')",
-            "os.posix_spawn": "os.waitpid(os.posix_spawn(sys.executable, [sys.executable, '-c', 'pass'], os.environ), 0)",
+            "os.system": "os.system('echo launched')",
             "os.spawnv": "os.spawnv(os.P_WAIT, sys.executable, [sys.executable, '-c', 'pass'])",
-            "os.fork": "pid = os.fork()\nif pid == 0:\n    os._exit(0)\nos.waitpid(pid, 0)",
             "os.execv": "os.execv(sys.executable, [sys.executable, '-c', 'pass'])",
-            "pty.spawn": "import pty\npty.spawn([sys.executable, '-c', 'pass'])",
         }
+        if hasattr(os, "posix_spawn"):
+            launches["os.posix_spawn"] = "os.waitpid(os.posix_spawn(sys.executable, [sys.executable, '-c', 'pass'], os.environ), 0)"
+        if hasattr(os, "fork"):
+            launches["os.fork"] = "pid = os.fork()\nif pid == 0:\n    os._exit(0)\nos.waitpid(pid, 0)"
+            launches["pty.spawn"] = "import pty\npty.spawn([sys.executable, '-c', 'pass'])"
         for name, launch in launches.items():
             audit = self.run_logged(f"import os, subprocess, sys\n{launch}\n")
             why = su.not_recorded_why(audit, sys.version)
             self.assertIn("launched a process", why, f"{name}: {why!r}\n{self.last_log}")
 
     def test_a_python_command_line_run_by_os_system_is_not_recorded(self) -> None:  # probe C
-        audit = self.run_logged("import os, sys\nos.system(f\"{sys.executable} -I -c 'print(open(\\\"other.txt\\\").read())'\")\n")
+        (self.root / "child.py").write_text("print(open('other.txt').read())\n")
+        audit = self.run_logged("import os, sys\nsys.exit(os.system(f'\"{sys.executable}\" -I child.py') != 0)\n")
         self.assertNotIn("other.txt", audit.reads)  # the child that did not load the hook read it
         self.assertIn("launched a process (os.system", su.not_recorded_why(audit, sys.version))
 
@@ -284,17 +291,24 @@ class RealAuditHookTest(unittest.TestCase):
             "import os, subprocess, sys\n"
             "args = [sys.executable, '-c', 'pass']\n"
             "subprocess.run(args, close_fds=False)\n"
-            "os.waitpid(os.posix_spawn(sys.executable, args, os.environ), 0)\n"
+            "if hasattr(os, 'posix_spawn'):\n"
+            "    os.waitpid(os.posix_spawn(sys.executable, args, os.environ), 0)\n"
+            "else:\n"
+            "    subprocess.run(args, check=True)\n"
         )
         self.assertGreaterEqual(len(audit.launches), 2, self.last_log)
         self.assertIn("launched a process", su.not_recorded_why(audit, sys.version))
 
     def test_a_shell_wrapper_named_like_python_is_a_launch(self) -> None:  # probe K
-        wrapper = self.root / "python-wrap.sh"
-        wrapper.write_text(f"#!/bin/sh\ncat other.txt\nexec {sys.executable} -c pass\n")
-        wrapper.chmod(0o755)
-        audit = self.run_logged(f"import subprocess\nsubprocess.run(['./python-wrap.sh'])\n")
-        self.assertNotIn("other.txt", audit.reads)  # `cat` is not seen
+        if os.name == "nt":
+            wrapper = self.root / "python-wrap.cmd"
+            wrapper.write_text(f'@type other.txt\n@"{sys.executable}" -c pass\n')
+        else:
+            wrapper = self.root / "python-wrap.sh"
+            wrapper.write_text(f'#!/bin/sh\ncat other.txt\nexec "{sys.executable}" -c pass\n')
+            wrapper.chmod(0o755)
+        audit = self.run_logged(f"import subprocess\nsubprocess.run([{str(wrapper)!r}], check=True)\n")
+        self.assertNotIn("other.txt", audit.reads)  # the shell's read is not seen
         self.assertIn("launched a process", su.not_recorded_why(audit, sys.version))
 
     def test_a_second_start_line_without_a_launch_event_is_not_recorded(self) -> None:
@@ -309,13 +323,14 @@ class RealAuditHookTest(unittest.TestCase):
             "    mp.set_start_method(%r)\n"
             "    p = mp.Process(target=work)\n    p.start()\n    p.join()\n"
         )
-        for method in ("fork", "spawn"):
+        for method in multiprocessing.get_all_start_methods():
             audit = self.run_logged(body % method)
             why = su.not_recorded_why(audit, sys.version)
             self.assertNotEqual(why, "", f"{method}\n{self.last_log}")
 
     def test_a_ctypes_event_keeps_a_run_from_being_recorded(self) -> None:
-        audit = self.run_logged("import ctypes\nctypes.CDLL(None)\n")
+        library = "kernel32.dll" if os.name == "nt" else None
+        audit = self.run_logged(f"import ctypes\nctypes.CDLL({library!r})\n")
         self.assertTrue(audit.unsafe, self.last_log)
         self.assertIn("foreign library", su.not_recorded_why(audit, sys.version))
 

@@ -222,6 +222,20 @@ class JudgeTest(unittest.TestCase):
         self.assertEqual(nu.test_count(SILENT_TEXT), 23)
         self.assertEqual(nu.test_count("none"), 0)
 
+    def test_skips_are_accounted_for_but_never_counted_as_executed(self) -> None:
+        current = "Total tests: 2218, passed: 2194, failed: 0, skipped: 24.\r\n"
+        self.assertEqual(nu.judge(0, current + SILENT_TEXT), (0, ""))
+        self.assertEqual(nu.test_count(current + SILENT_TEXT), 2194 + 23)
+        for bad in (
+            "Total tests: 3, passed: 0, failed: 0, skipped: 3.",
+            "Total tests: 3, passed: 1, failed: 1, skipped: 1.",
+            "Total tests: 3, passed: 2, failed: 0.",
+            "Total tests: 3, passed: 2, failed: 0, skipped: 2.",
+            "Total tests: 3, passed: 3, failed: 0, skipped: ?.",
+        ):
+            self.assertEqual(nu.judge(0, current + bad)[0], 1, bad)
+        self.assertEqual(nu.test_count(current + "Total tests: invalid"), 0)
+
     def test_the_wrong_name_dropped_silently_is_not_caught_by_the_output_alone(self) -> None:
         # moon drops an unknown name next to a known one without a word (23 tests, no warning):
         # that case is covered by the manifest check, not by `judge`
