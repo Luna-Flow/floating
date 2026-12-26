@@ -588,16 +588,18 @@ fn binary_div_word_inverse(low : UInt64) -> UInt64 {
 }
 
 ///|
-/// If N = D * q then q fits in gap + 1 bits, or k = floor(gap / 64) + 1
-/// words. Recover those words by cancelling one limb at a time, retaining
-/// an extra limb above q. D and N each have at least k + 1 limbs.
-/// After k steps the residual is (N - D * q) / 2^(64k) modulo 2^64.
-/// A nonzero residual rules out exactness. A zero only admits a candidate,
-/// which must reproduce the full dividend before it can be returned.
+/// Find an integer quotient below 2^(64*k + top_bits). For odd D
+/// the low k + 1 words of N and D determine a unique Q modulo
+/// 2^(64*(k+1)) with D*Q congruent to N. After cancelling k low words,
+/// recover the next word from the residual. The caller bounds N/D
+/// as above, so a word wider than top_bits rules out divisibility.
+/// Verify every survivor by the full product because changing N
+/// above the window leaves Q unchanged.
 fn binary_div_low_words_quotient(
   dividend : Coeff,
   divisor : Coeff,
   k : Int32,
+  top_bits~ : Int32 = 0,
 ) -> Coeff? {
   guard dividend.0 is Heap(n, nl) &&
     divisor.0 is Heap(d, dl) &&
@@ -608,16 +610,28 @@ fn binary_div_low_words_quotient(
   let low = d.unsafe_get(0)
   guard (low & 1UL) != 0UL else { return None }
   let inverse = binary_div_word_inverse(low)
-  let work = FixedArray::make(k + 1, 0UL)
-  FixedArray::unsafe_blit(work, 0, n, 0, k + 1)
-  for i in 0..<k {
-    let word = work.unsafe_get(i) * inverse
-    // Only the low k + 1 words matter. Reuse the cancelled position for q.
-    ignore(bin_limbs_submul_1(work, i, d, 0, k + 1 - i, word))
-    work.unsafe_set(i, word)
+  let q = if k == 1 {
+    // The two-word case needs no array. Only the carry of d[0] * q[0]
+    // and the low half of d[1] * q[0] affect the next word.
+    let first = n.unsafe_get(0) * inverse
+    let carry = binary_fast_mul_high(low, first)
+    let high = (n.unsafe_get(1) - carry - d.unsafe_get(1) * first) * inverse
+    guard binary_fast_bits(high) <= top_bits else { return None }
+    bin_coeff_inline(high, first)
+  } else {
+    let work = FixedArray::make(k + 1, 0UL)
+    FixedArray::unsafe_blit(work, 0, n, 0, k + 1)
+    for i in 0..<k {
+      let word = work.unsafe_get(i) * inverse
+      // Reuse the cancelled position for the quotient word.
+      ignore(bin_limbs_submul_1(work, i, d, 0, k + 1 - i, word))
+      work.unsafe_set(i, word)
+    }
+    let high = work.unsafe_get(k) * inverse
+    guard binary_fast_bits(high) <= top_bits else { return None }
+    work.unsafe_set(k, high)
+    bin_coeff_from_words(work, k + 1)
   }
-  guard work.unsafe_get(k) == 0UL else { return None }
-  let q = bin_coeff_from_words(work, k)
   if q.mul(divisor).compare(dividend) == 0 {
     Some(q)
   } else {
@@ -672,12 +686,15 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div_parts(
     exact_first, scale, dividend_bits, divisor_bits,
   )
   let gap = dividend_bits - divisor_bits
-  let words = gap / 64 + 1
+  // An integer quotient has at most gap + 1 bits. Inspect at least
+  // eight bits beyond that bound, using a whole extra word if needed.
+  // Bound the quadratic work to eight cancellations and require both
+  // operands to cover the k + 1 inspected words (#978).
+  let k = (gap + 8) / 64
   let wide = exact_route == 1 && bin_coeff_div_scaled_ok(dividend, 0, divisor)
-  // A low product costs quadratically in the number of quotient words.
-  // Limit it to four, with a heap divisor covering the extra word (#978).
-  if wide && words <= 4 && divisor_bits > Int32::max(128, words * 64) {
-    if binary_div_low_words_quotient(dividend, divisor, words) is Some(q) {
+  if wide && gap < 512 && divisor_bits > Int32::max(128, k * 64) {
+    let top_bits = Int32::max(0, gap + 1 - k * 64)
+    if binary_div_low_words_quotient(dividend, divisor, k, top_bits~) is Some(q) {
       return Some(
         binary_coeff_fast_finish(negative, q, exponent, precision, false, mode~),
       )
