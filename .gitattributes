@@ -4,3 +4,7 @@ testdata/binary/smoke/*.testfloat text eol=lf
 testdata/decimal/**/*.txt text eol=lf
 testdata/decimal/ieee/dectest_ieee_excerpt.json text eol=lf
 testdata/decimal_gda/**/*.decTest text eol=lf
+
+# Match the LF output of moon info on checkout, including on Windows.
+library/src/**/pkg.generated.mbti text eol=lf
+tooling/src/**/pkg.generated.mbti text eol=lf
