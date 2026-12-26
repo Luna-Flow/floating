@@ -598,7 +598,11 @@ test "div_ctx of an exact quotient equals the general route: gaps around one lim
   let mut differences = 0
   let mut cases = 0
   let mut exact_cases = 0
-  for quotient_bits in [1, 2, 33, 63, 64, 65, 66, 127, 128, 129, 300, 700] {
+  for
+    quotient_bits in [
+      1, 2, 33, 63, 64, 65, 66, 127, 128, 129, 191, 192, 193, 255, 256, 257, 300,
+      700,
+    ] {
     for divisor_bits in [2, 63, 64, 65, 128, 129, 200, 520] {
       for shape in [0, 1, 2] {
         let quotient = cc_coefficient(state, quotient_bits, shape)

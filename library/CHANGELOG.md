@@ -23,6 +23,7 @@ notes live in this file.
 
 **Performance**
 
+- `binary` directed division tests up to four low quotient words and one residual word when the divisor is wide enough ([#978](https://github.com/Luna-Flow/floating/issues/978)). It verifies any candidate by multiplying back at full width. On a Windows x86-64 Clang build with 512-bit divisors, inexact quotients at bit-length gaps 63, 64, 65, 96, 128 and 192 took 16–19% less time in a separate test of this change. Larger gaps from 256 bits keep the previous route.
 - `decimal` and `decimal_gda` truncate the coefficient directly to locate neighboring values, avoiding general division by a power of ten. In a native microbenchmark of a 10,000-digit operand at precision 5,000, `next_down_ctx` took 1.52 µs and `next_minus` took 1.41 µs, down from about 402 µs each. The IEEE decimal finite endpoint is now built directly from decimal units.
 - Finite binary addition and subtraction share one route. Multiplication tries the guarded single-word path before classifying special values. Signed powers of two avoid unnecessary quotient scaling. The inverse trigonometric functions reuse certified bounds for special angles.
 - Wide binary sums use spare bits in the working limbs when both inputs fit exactly. Comparing shifted heap coefficients reads aligned words without a temporary array on non-JS targets.
