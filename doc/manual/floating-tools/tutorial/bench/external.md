@@ -49,6 +49,16 @@ other processes to use less than 150% CPU before each side. Use AC power
 and keep other heavy jobs out of the measurement window. The default output
 directory is `.tmp/external`.
 
+To continue an interrupted run, pass `--resume` with the same output
+directory and options. You can increase `--rounds`. Before reusing samples,
+the runner checks the original files against a fresh probe and compares
+the seeds, protocol, target, build and revision. For a modified checkout
+it also checks the diff of tracked files. Use a fresh directory if
+untracked source files or unrecorded build settings have changed.
+The runner measures an incomplete side again. It rejects conflicting
+observations before overwriting evidence. Use `report` to recompute a
+complete older run whose metadata is insufficient for resumption.
+
 On Linux the runner uses `ldd` to locate shared libraries of the reference
 harness and records their SHA-256 hashes in `machine.json` before and after
 timing. A change between available readings prevents reduction or resumption

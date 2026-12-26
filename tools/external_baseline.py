@@ -26,8 +26,10 @@ import shutil
 import subprocess
 import sys
 import time
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any, Callable, Iterable, Sequence
 
 import benchmark_host as host
@@ -2085,6 +2087,113 @@ def run_meta(
     }
 
 
+def check_resume(out_dir: Path, previous: dict[str, Any], current: dict[str, Any]) -> None:
+    """Do not give existing observations a different set of operands, oracle or build."""
+    check_shared_libraries(previous, current.get("reference_shared_libraries"))
+    fields = (
+        "inputs_sha256", "reference_sha256", "input_seed", "order_seed", "operands_per_case",
+        "preset", "target", "floating_configuration", "floating_environment", "runtime",
+        "kinds", "unsupported_cases", "mismatched_cases", "libraries", "cc", "c_flags",
+        "moon", "moonc", "moon_native_cc_flags", "git_revision", "git_dirty", "cpu", "kernel", "arch", "os",
+    )
+    changed = [key for key in fields if key not in previous or previous[key] != current[key]]
+    for key in ("tracked_diff_sha256", "reference_shared_libraries"):
+        if previous.get(key) != current.get(key):
+            changed.append(key)
+    # Round i is seeded independently. Increasing the number of rounds leaves
+    # all previously measured plans intact. Never strand extra rounds for report.
+    old = dict(previous.get("measurement_protocol", {}))
+    new = dict(current["measurement_protocol"])
+    rounds = new.pop("rounds")
+    if old.pop("rounds", rounds + 1) > rounds or old != new:
+        changed.append("measurement_protocol")
+    allowed = {f"round-{i}" for i in range(rounds)}
+    if any(p.name not in allowed for p in out_dir.glob("round-*")):
+        changed.append("round directories")
+    for name, key in (("inputs.txt", "inputs_sha256"), ("reference.txt", "reference_sha256")):
+        path = out_dir / name
+        if not path.is_file() or sha256_file(path) != previous.get(key):
+            changed.append(name)
+    if changed:
+        raise RuntimeError("cannot resume: " + ", ".join(changed) + " changed or missing. Run again in a fresh output directory.")
+
+
+def complete_side(
+    events: list[dict[str, Any]], plan: RoundPlan, side: str, protocol: Protocol,
+) -> bool:
+    """A valid prefix can still be missing entire cases, blocks or pair members."""
+    reference = side == "reference"
+    variants = ("case", "null") if reference else ("floating", "null")
+    offset = 0 if reference else protocol.exploratory
+    expected = {
+        (case, block, variant) for case in plan.case_order
+        for block in range(offset, offset + protocol.confirmatory) for variant in variants
+    }
+    seen = set()
+    validated = Counter()
+    for event in events:
+        if event.get("round", None if reference else plan.index) != plan.index:
+            raise RuntimeError(f"wrong round in {side} data for round {plan.index}")
+        case = event.get("case") if reference else _floating_case_id(event)
+        variant = event.get("variant" if reference else "implementation")
+        if not reference and event.get("type") == "validation":
+            if event.get("status") != "valid" or case not in plan.case_order or variant not in variants:
+                raise RuntimeError(f"invalid validation for {case} in round {plan.index}")
+            validated[case, variant] += 1
+        if event.get("type") != "observation" or event.get("phase") != "confirmatory":
+            continue
+        key = (case, event.get("block" if reference else "block_id"), variant)
+        if key not in expected or key in seen or event.get("valid") is False:
+            raise RuntimeError(f"unexpected or duplicate observation {key} in {side} round {plan.index}")
+        seen.add(key)
+    if any(n > 1 for n in validated.values()):
+        raise RuntimeError(f"duplicate validation in round {plan.index}")
+    return seen == expected and (reference or len(validated) == len(plan.case_order) * len(variants))
+
+
+def check_timed_log(output: str, plan: RoundPlan) -> None:
+    """Maremark JSON does not identify the round. The harness's own per-case lines do."""
+    verdicts = [line for line in output.splitlines() if line.startswith(("EXTBENCH_FAILED=", "EXTBENCH_NOT_VALIDATED="))]
+    if verdicts != ["EXTBENCH_FAILED=0"]:
+        raise RuntimeError(f"missing or failed floating validation in round {plan.index}")
+    cases = []
+    for line in output.splitlines():
+        if not line.startswith("EXTBENCH_CASE="):
+            continue
+        match = re.fullmatch(
+            rf"EXTBENCH_CASE=(\S+) round={plan.index} passed=2 failed=0 validated=yes operands={OPERANDS_PER_CASE} distinct=([0-9]+)",
+            line,
+        )
+        if not match or not 1 <= int(match[2]) <= OPERANDS_PER_CASE:
+            raise RuntimeError(f"wrong round or invalid floating result: {line}")
+        cases.append(match[1])
+    if tuple(cases) != plan.case_order:
+        raise RuntimeError(f"floating case list differs from the plan for round {plan.index}")
+
+
+def reusable_sides(out_dir: Path, plans: Sequence[RoundPlan], protocol: Protocol) -> set[tuple[int, str]]:
+    """Check every existing side before writing metadata. Retake only interrupted sides."""
+    complete = set()
+    for plan in plans:
+        directory = out_dir / f"round-{plan.index}"
+        for side in TOOLS:
+            path = directory / f"{side}.jsonl"
+            if not path.is_file():
+                continue
+            events = parse_jsonl(path.read_text(encoding="utf-8"))
+            if side == "floating":
+                log = directory / "floating.log"
+                if not log.is_file():
+                    continue
+                output = log.read_text(encoding="utf-8")
+                if parse_jsonl(output, EVENT_MARKER) != events:
+                    raise RuntimeError(f"floating events disagree with {log}")
+                check_timed_log(output, plan)
+            if complete_side(events, plan, side, protocol):
+                complete.add((plan.index, side))
+    return complete
+
+
 def command_run(args: argparse.Namespace) -> int:
     protocol = PRESETS[args.preset]
     target = valid_target(args.target)
@@ -2099,7 +2208,24 @@ def command_run(args: argparse.Namespace) -> int:
     if not args.resume:
         for stale in out_dir.glob("round-*"):
             shutil.rmtree(stale)
-    prepared = prepare_run(args, out_dir, protocol, environment, target)
+    elif any(out_dir.glob("round-*")):
+        machine_path = out_dir / "machine.json"
+        if not machine_path.is_file():
+            raise RuntimeError("cannot resume: existing rounds have no machine.json. Run again in a fresh output directory.")
+        previous = json.loads(machine_path.read_text(encoding="utf-8"))
+        # The harness, operands, reference and probe are all regenerated by
+        # prepare_run. Stage them separately until their identity is checked.
+        with TemporaryDirectory(dir=out_dir) as stage:
+            return measure_run(args, Path(stage), protocol, environment, configuration, target, previous)
+    return measure_run(args, out_dir, protocol, environment, configuration, target)
+
+
+def measure_run(
+    args: argparse.Namespace, build_dir: Path, protocol: Protocol, environment: dict[str, str],
+    configuration: str, target: str, previous: dict[str, Any] | None = None,
+) -> int:
+    out_dir: Path = args.out
+    prepared = prepare_run(args, build_dir, protocol, environment, target)
     if prepared.check_failures:
         raise RuntimeError("not timing: the check cases differ from the reference, so a context is not the floating side's: " + ", ".join(sorted(prepared.check_failures)))
     binary, info, inputs, reference = prepared.binary, prepared.info, prepared.inputs, prepared.reference
@@ -2109,38 +2235,68 @@ def command_run(args: argparse.Namespace) -> int:
     machine_path = out_dir / "machine.json"
     if prepared.shared_libraries:
         meta["reference_shared_libraries"] = prepared.shared_libraries
+    if meta["git_dirty"]:
+        diff = subprocess.check_output(["git", "diff", "--binary", "--no-ext-diff", "HEAD"], cwd=REPO_ROOT)
+        meta["tracked_diff_sha256"] = hashlib.sha256(diff).hexdigest()
+    plans = plan_rounds(args.seed, protocol.rounds, prepared.case_ids)
+    reusable = set()
+    if previous is not None:
+        check_resume(out_dir, previous, meta)
+        reusable = reusable_sides(out_dir, plans, protocol)
+        for key in ("timestamp_utc", "load_average_start", "contention"):
+            if key in previous:
+                meta[key] = previous[key]
     machine_path.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     collected = Collected()
     collected.distinct_operands = recorded_operand_counts(inputs, str(meta["inputs_sha256"]))
-    plans = plan_rounds(args.seed, protocol.rounds, prepared.case_ids)
+    recorded = {(row["round"], row["side"]): row for row in meta.get("contention", [])}
     contention: list[dict[str, object]] = []
     for plan in plans:
         round_dir = out_dir / f"round-{plan.index}"
         round_dir.mkdir(exist_ok=True)
         c_order = list(plan.case_order)
         for side in (plan.first, "floating" if plan.first == "reference" else "reference"):
+            path = round_dir / "reference.jsonl"
+            log = round_dir / "floating.log"
+            jsonl = round_dir / "floating.jsonl"
+            reuse = (plan.index, side) in reusable
             started = time.monotonic()
-            therm_before = thermal_state()
-            if not args.no_gate and not args.resume:
+            therm_before = None if reuse else thermal_state()
+            if not args.no_gate and not reuse:
                 before = wait_until_quiet()
                 if before >= QUIET_CPU_PCT:
                     print(f"WARNING: machine still busy ({before:.0f}% other CPU) before round {plan.index} {side}")
             else:
                 before = -1.0
             if side == "reference":
-                path = round_dir / "reference.jsonl"
-                if not (args.resume and path.exists()):
-                    run_reference(binary, inputs, path, c_order, protocol, plan.index)
+                if not reuse:
+                    with TemporaryDirectory(dir=round_dir) as stage:
+                        temp = Path(stage) / path.name
+                        run_reference(binary, inputs, temp, c_order, protocol, plan.index)
+                        if not complete_side(parse_jsonl(temp.read_text(encoding="utf-8")), plan, side, protocol):
+                            raise RuntimeError(f"incomplete reference round {plan.index}")
+                        temp.replace(path)
                 add_reference_events(collected, plan.index, parse_jsonl(path.read_text(encoding="utf-8")))
             else:
-                log = round_dir / "floating.log"
-                jsonl = round_dir / "floating.jsonl"
-                if not (args.resume and jsonl.exists() and log.exists()):
+                if not reuse:
                     output = run_floating(inputs, reference, list(plan.case_order), protocol, args.seed, plan.index, environment, target)
-                    log.write_text(output, encoding="utf-8")
+                    check_timed_log(output, plan)
                     events = parse_jsonl(output, EVENT_MARKER)
-                    jsonl.write_text("".join(json.dumps(e, sort_keys=True) + "\n" for e in events), encoding="utf-8")
+                    if not complete_side(events, plan, side, protocol):
+                        raise RuntimeError(f"incomplete floating round {plan.index}")
+                    with TemporaryDirectory(dir=round_dir) as stage:
+                        temp = Path(stage) / jsonl.name
+                        temp.write_text("".join(json.dumps(e, sort_keys=True) + "\n" for e in events), encoding="utf-8")
+                        (Path(stage) / log.name).write_text(output, encoding="utf-8")
+                        temp.replace(jsonl)
+                        (Path(stage) / log.name).replace(log)
                 read_floating_round(collected, plan.index, round_dir)
+            if reuse:
+                # Reading a log cannot measure CPU contention during the original run.
+                if (plan.index, side) in recorded:
+                    contention.append(recorded[plan.index, side])
+                print(f"round {plan.index} {side}: reused", flush=True)
+                continue
             contention.append({"round": plan.index, "side": side, "other_cpu_pct_before": before, "other_cpu_pct_after": sample_foreign_cpu(),
                                "thermal_before": therm_before, "thermal_after": thermal_state()})  # fmt: skip
             print(f"round {plan.index} {side}: {time.monotonic() - started:.0f} s, other CPU {contention[-1]['other_cpu_pct_after']:.0f}%", flush=True)
