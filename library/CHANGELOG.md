@@ -34,6 +34,7 @@ notes live in this file.
 - The long division step shared by decimal division and square root uses a single carry on JavaScript and WebAssembly. Native builds keep the product carry independent of the borrow.
 - Interval construction validates the endpoint pair and precision once, then converts only bounds whose precision changes.
 - Interval roots and reverse multiplication avoid repeated work on sign and zero boundaries. Reverse trigonometric functions decide a strict comparison when a nonzero endpoint's enclosure touches the prior bound.
+- On native and WebAssembly targets, binary addition, subtraction and multiplication with a context read the sign, coefficient and exponent together for single-word operands.
 
 **Compatibility**
 
