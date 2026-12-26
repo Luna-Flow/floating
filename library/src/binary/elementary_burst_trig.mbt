@@ -220,10 +220,10 @@ fn burst_trig_split_stage_real(
   f : Int32,
   mutation : BurstTrigMutation,
 ) -> BurstRotation? {
-  let terms = Int32::max(
-    2,
-    fixed_split_terms(numerator, s, f) - mutation.split_reduce_terms,
-  )
+  guard fixed_split_terms(numerator, s, f) is Some(required) else {
+    return None
+  }
+  let terms = Int32::max(2, required - mutation.split_reduce_terms)
   let leaves = Int32::max(1, terms / 2)
   let powers = SplitPowers::new(numerator.square(), leaves)
   let state = split_sin_state(0, leaves, powers, s)
@@ -433,7 +433,9 @@ fn binary_trig_bounds_burst(
     chunk,
     boundary,
   ) {
-    let terms = fixed_split_terms(chunk, boundary, f)
+    guard fixed_split_terms(chunk, boundary, f) is Some(terms) else {
+      return false
+    }
     let stage = if terms >= split_min_terms {
       burst_trig_split_stage_real(chunk, boundary, f, mutation)
     } else {

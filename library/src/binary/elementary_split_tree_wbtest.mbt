@@ -284,10 +284,10 @@ fn burst_trig_split_stage(
   f : Int32,
   mutation : BurstTrigMutation,
 ) -> BurstRotation? {
-  let terms = Int32::max(
-    2,
-    fixed_split_terms(numerator, s, f) - mutation.split_reduce_terms,
-  )
+  guard fixed_split_terms(numerator, s, f) is Some(required) else {
+    return None
+  }
+  let terms = Int32::max(2, required - mutation.split_reduce_terms)
   let state = split_trig_state(0, terms, SplitPowers::new(numerator, terms), s)
   guard !state.re.negative && !state.im.negative else { return None }
   let bias = burst_trig_bias(mutation)

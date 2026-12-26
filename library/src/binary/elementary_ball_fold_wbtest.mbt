@@ -24,7 +24,9 @@ fn binary_exp_bounds_burst_reference(
     chunk,
     boundary,
   ) {
-    let terms = fixed_split_terms(chunk, boundary, f)
+    guard fixed_split_terms(chunk, boundary, f) is Some(terms) else {
+      return false
+    }
     let stage = if terms >= split_min_terms {
       burst_split_stage(chunk, boundary, f, mutation)
     } else {
