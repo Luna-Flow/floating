@@ -14,6 +14,7 @@ notes live in this file.
 
 - Reverse trigonometric refinement stops before doubling beyond the public precision limit. Inconclusive comparisons keep the prior bound and rounding uses the last available enclosure.
 - `binary` rounds very small dyadics and directed neighbors in the destination format, including when the input is wider. The root and power paths keep the degree sign separate from its magnitude on optimized native builds and reject unrepresentable shifts before allocation.
+- At very high working precision, the binary exponential could use a million terms even when the remaining series exceeded the error bound. The bit-burst kernel now declines if that count cannot prove the bound, leaving the caller to try another enclosure.
 - In `decimal` and extended `decimal_gda`, the round-to-integral operations retain the full integer part of operands wider than the context precision. Subset arithmetic still rounds operands before the operation.
 - Decorated reverse operations carry the largest input precision through NaI, including the precision of an optional prior. Negative-degree interval roots handle a zero endpoint and both sides of a pole.
 - `binary` now handles integral `scaleb_ctx` counts outside the `Int32` range. At 53 bits in the default range, scaling the smallest subnormal by a count of 2^31 gives 2^1073741774, one binade above the previous result. The exponent calculation also distinguishes a rounding tie from a result strictly below half the least subnormal.

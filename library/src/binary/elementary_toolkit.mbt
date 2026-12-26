@@ -181,22 +181,22 @@ fn fixed_exp_series(
 /// `sum_k N^k / (k! 2^(s k))` are provably below `2^-f` each in size, so that
 /// the tail is below 2 units: `2^f N^n < n! 2^(s n)` follows from
 /// `f + m n <= L(n) + s n` with `m = bits(N)` (so `N < 2^m`) and
-/// `L(n) = sum_{i <= n} (bits(i) - 1) <= log2 n!`.
-fn fixed_split_terms(numerator : Coeff, s : Int32, f : Int32) -> Int32 {
+/// `L(n) = sum_{i <= n} (bits(i) - 1) <= log2 n!`. A count at the
+/// resource limit still has to satisfy this inequality. If it does
+/// not, decline before constructing a tree with an unproved tail.
+fn fixed_split_terms(numerator : Coeff, s : Int32, f : Int32) -> Int32? {
   let m = numerator.bit_length().to_int64()
   let target = f.to_int64()
   let step = s.to_int64()
   let mut log_factorial = 0L
   let mut n = 1
   // Index 0 and 1 contribute nothing to L.
-  while n < 1000000 {
-    if target + m * n.to_int64() <= log_factorial + step * n.to_int64() {
-      return n
-    }
+  while target + m * n.to_int64() > log_factorial + step * n.to_int64() {
+    guard n < 1_000_000 else { return None }
     n += 1
     log_factorial += (bit_length_int(n) - 1).to_int64()
   }
-  n
+  Some(n)
 }
 
 ///|

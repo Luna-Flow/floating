@@ -78,10 +78,10 @@ fn burst_split_stage(
   f : Int32,
   mutation : BurstMutation,
 ) -> (Coeff, Coeff)? {
-  let terms = Int32::max(
-    2,
-    fixed_split_terms(numerator, s, f) - mutation.split_reduce_terms,
-  )
+  guard fixed_split_terms(numerator, s, f) is Some(required) else {
+    return None
+  }
+  let terms = Int32::max(2, required - mutation.split_reduce_terms)
   let state = split_exp_state(0, terms, SplitPowers::new(numerator, terms), s)
   let scaled = fixed_shift(state.t, f - state.q_shift)
   let lo = scaled.div_rem_checked(state.q).unwrap().0
@@ -155,7 +155,9 @@ fn binary_exp_bounds_burst(
     chunk,
     boundary,
   ) {
-    let terms = fixed_split_terms(chunk, boundary, f)
+    guard fixed_split_terms(chunk, boundary, f) is Some(terms) else {
+      return false
+    }
     let stage = if terms >= split_min_terms {
       burst_split_stage(chunk, boundary, f, mutation)
     } else {
