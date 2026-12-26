@@ -1336,10 +1336,10 @@ Multiplication dispatch:
 | from the Toom-3 threshold | Toom-3 | $O(n^{\log_3 5}) = O(n^{1.465})$ |
 | from the NTT threshold | two-prime NTT | $O(n \log n)$ |
 
-The Comba kernel accumulates a column of $n$ limb products in a `UInt64`
-only when $\min(n_a,n_b) \le 18$: a column sum plus incoming carry is at most
-$18(10^{9}-1)^{2} + 2\cdot 10^{10} < 1.8\cdot 10^{19} < 2^{64}$, while 19
-products could exceed $2^{64} \approx 1.845\cdot 10^{19}$.
+With $B=10^9$ and a shorter operand of at most 18 limbs, a Comba column
+and its incoming carry fit in a `UInt64`. The sum is below $18(B-1)^2+2\cdot 10^{10}<2^{64}$.
+For longer operands, the kernel splits the column into independent groups
+of 16 products and combines their remainders with the final group.
 
 The NTT splits the coefficients into base-$10^5$ digits and convolves them
 modulo the primes $p_1 = 998\,244\,353 = 119\cdot 2^{23} + 1$ and $p_2 =
@@ -1372,14 +1372,14 @@ from below; if it does not, or the final quotient correction takes more than
 $2n+8$ steps, the routine falls back to Burnikel–Ziegler, which itself falls
 back to Algorithm D on unsupported shapes.
 
-In step D4 of Algorithm D, JavaScript and WebAssembly use a complemented
-limb to subtract a trial quotient digit without branching on each borrow.
-For a numerator limb $u$, divisor limb $v$, trial digit $q$ and incoming
-carry $c$, each in $[0,B)$, set $t=vq+(B-1-u)+c$. Then $0\le t<B^2$.
-The outgoing carry is $\lfloor t/B\rfloor$ and the stored limb is
-$B-1-(t\bmod B)=u-vq-c+B\lfloor t/B\rfloor$. Native builds keep the
-product carry separate from the borrow. Both versions use the same
-trial-digit correction and add-back steps.
+In step D4 of Algorithm D, let $u$ be a numerator limb, $v$ a divisor
+limb, $q$ the trial digit and $c$ the incoming borrow, all in $[0,B)$.
+For $t=vq+(B-1-u)+c<B^2$, the stored limb is
+$B-1-(t\bmod B)=u-vq-c+B\lfloor t/B\rfloor$. The next borrow is
+$\lfloor t/B\rfloor$. JavaScript and WebAssembly divide $t$ directly.
+Native builds split $vq+(B-1-u)$ first, so division can start before
+$c$ is known. Adding $c$ to the remainder produces at most one carry.
+All targets use the same trial-digit correction and add-back steps.
 
 The integer square root with remainder $(s, \rho)$, $N = s^2 + \rho$ and
 $0 \le \rho \le 2s$, is Zimmermann's `SqrtRem`[^zimmermann] on limbs. With $n$

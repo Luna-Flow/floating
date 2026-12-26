@@ -206,56 +206,41 @@ both return one scalar or coefficient and allocate no tuple.
 
 ### Division and the product without scratch objects
 
-Knuth's algorithm D divides the normalized numerator in place: the numerator
-and the divisor are multiplied by $\lfloor B/(v_{n-1}+1) \rfloor$ into two
-`FixedArray[UInt64]` scratch arrays, each quotient limb is estimated from the
-top two limbs and the second limb of the divisor, corrected, and the product by
-the divisor is subtracted in place with a borrow; the quotient limbs go straight
-into the `Array[UInt32]` that becomes the result. The remainder is the
-normalized remainder divided by the normalization unit, which divides it
-exactly, so the old branch that multiplied the quotient back and corrected it
-was never taken and is gone (an abort now guards the invariant). The caller that
-needs only "the remainder is zero" reads the scratch array and builds nothing.
-`dec_coeff_div_scaled_inexact` is the division behind `decimal_gda`'s `divide`:
-the dividend $c\cdot 10^{s}$ is formed (a whole-limb shift and one multiplication
-by $10^{s \bmod 9}$) and normalized in the scratch array; with the remainder
-nonzero the exact quotient has a finite expansion iff the part $u$ of the divisor
-prime to 10 divides the remainder, and the valuations of 2 and 5 of the divisor,
-when below 9, are those of its lowest limb, so a divisor prime to 10 (the usual
-case) is decided with no division at all ($0 < r < u = $ divisor), and others
-need one division by a unit and a remainder test of a quotient of at most a few
-limbs. The schoolbook product reads the limbs of a `Limbs` value in place
-(a `Small` has two at most), accumulates by columns up to 18 limbs and by rows
-beyond, and stores limbs below the base into the result array directly.
+Knuth's algorithm D normalizes both operands into `FixedArray[UInt64]`
+buffers and updates the numerator in place. The quotient limbs go straight
+into the result array. `dec_coeff_div_scaled_inexact` skips the known zero
+limbs at the bottom of the scaled numerator $N=c\cdot10^s$ during normalization.
+Let $D=2^a5^b u$, with $u$ coprime to 10. A nonzero remainder $r$ gives
+a terminating quotient exactly when $u\mid r$. If the low limb shows
+$a,b<9$ and $s\ge 8$, then $2^a5^b$ divides both $N$ and $r$. Divisibility
+by $u$ would imply $D\mid r$, contradicting $0<r<D$. This case needs no
+additional division. If either valuation is unknown, the full test still runs.
+
+Normalization multiplies the operands by $\lfloor B/(v_{n-1}+1)\rfloor$.
+The top two numerator limbs and the leading divisor limb give the trial
+digit, which the next divisor limb can reduce. After subtracting the
+product and applying any add-back, the final remainder is still scaled
+by the normalization factor. Removing it is exact. A check for zero can
+read the buffer directly without constructing a remainder.
 
 ### The schoolbook product and square in column order
 
-Column $c$ of a product is $\sum_i a_i b_{c-i}$ and each term is at most
-$(B-1)^2 < 10^{18}$ with $B = 10^9$. The sum of a column is accumulated in one
-`UInt64` $s$ that starts at the carry of the previous column; after every 16
-terms it is folded, $q = \lfloor s/B \rfloor$, $s \leftarrow s - qB$, and $q$
-is added to a second counter, so that after a fold $s < B$. Between two folds
-$s < B + 16\,(B-1)^2 < 1.6\cdot 10^{19} + 10^{9} < 2^{64} \approx 1.8447\cdot 10^{19}$,
-and at the start of a column (no fold yet, $s$ = carry)
-$\text{carry} + 16\,(B-1)^2 < 2^{64}$ holds as long as
-$\text{carry} < 2.44\cdot 10^{18}$. The carry out of a column with $n$ terms is
-at most $\lfloor (\text{carry} + n\,(B-1)^2)/B \rfloor < \text{carry}/B + nB$; the
-result array has $\ell_a + \ell_b + 1 < 2^{31}$ limbs, so $n \le \min(\ell_a, \ell_b) < 2^{30}$ and,
-by induction on the columns, $\text{carry} < 1.08\cdot 10^{18}$: the accumulator
-cannot overflow for any operand the function can receive. When the shorter
-operand has at most 18 limbs no column has more than 18 terms, nothing needs to
-fold, every carry is below $1.9\cdot 10^{10}$ and a column sum is below
-$1.9\cdot 10^{10} + 18\,(B-1)^2 < 1.8000000019\cdot 10^{19} < 2^{64}$ (margin
-$4.4\cdot 10^{17}$). That case is its own function, the loop of the former
-column branch, on purpose: the grouped loop, with a fold count of 18 as well as
-16, or a plain `while` loop, makes the compiler emit a vectorized loop whose
-set-up costs 4 to 11 percent on columns of 16 to 18 terms (measured on 4, 12,
-16, 17 and 18 limbs), and the counting loop `for i in a..<=b` stays scalar and
-is the fastest below 19 limbs; longer operands fold every 16 terms as above. The loop
-has no stores inside and reads the limbs of a `Limbs` value in place, which
-lets the compiler keep both buffer pointers in registers and vectorize the
-groups of 16 (a variant that copied the operands to `FixedArray` was measured
-and was not faster).
+Column $c$ sums $a_i b_{c-i}$ in base $B=10^9$. If the shorter operand
+has at most 18 limbs, each sum fits with the incoming carry in one
+`UInt64`. For longer operands, reserve
+the last 1 to 16 terms and split each preceding group of 16 independently
+as $qB+r$. The quotients go to the outgoing carry. The final reduction
+combines the remainders, incoming carry and reserved terms. A column has
+$n<2^{30}$ terms because the result array has fewer than $2^{31}$ limbs.
+The outgoing carry is below $\mathrm{carry}/B+nB$, hence below
+$1.08\cdot10^{18}$ by induction. Even with $2^{26}$ remainders, the final
+sum stays below $1.08\cdot10^{18}+2^{26}B+16B^2<2^{64}$.
+
+For up to 18 limbs in the shorter operand, `dec_coeff_mul_columns_short`
+uses a scalar counting loop. In earlier measurements on 4, 12, 16, 17 and
+18 limbs, setting up a vectorized loop added 4 to 11 percent on columns
+of 16 to 18 terms. Both loops read the operands in place. Copying them to
+`FixedArray` gave no speedup in those measurements.
 
 The square sums the cross terms $a_i a_{c-i}$, $i < c - i$, once, in the same
 groups (starting at 0, so sixteen of them are below $1.6\cdot 10^{19}$), folds,
@@ -265,6 +250,10 @@ carry out is $\lfloor \text{value}/B \rfloor + 2q_{\text{total}}$. A doubled ter
 below $2\cdot 10^{18}$ and only 9 of them would fit a word; doubling after the
 sum keeps 16 per fold. With at most $\ell/2 < 2^{29}$ cross terms per column
 $2q_{\text{total}} < 2^{30} B$ and the carry stays below $1.08\cdot 10^{18}$ as for the product.
+
+The following native instruction counts predate independent reduction of
+product groups. They explain the existing Karatsuba thresholds. This change
+does not retune them.
 
 With the faster loops the Karatsuba thresholds of the native build were
 measured again (instructions per call, one level against the schoolbook

@@ -1357,3 +1357,67 @@ test "a nonzero remainder below one cannot produce the finite sentinel" {
     assert_eq(value.to_bigint(), expected)
   }
 }
+
+///|
+// oracle: A
+// source: (B^n-1)^2 = B^(2n)-2B^n+1, expanded in base B = 10^9.
+//   All products are maximal, including in the final group of a column.
+// shares: nothing
+test "full columns and tails of maximal limbs retain every carry" {
+  for n in [19, 31, 32, 33, 47, 48, 49, 112] {
+    let digits = Array::make(n, 999999999U)
+    let result = Array::make(2 * n + 1, 0U)
+    dec_coeff_mul_columns(digits, n, digits, n, result)
+    assert_eq(result[0], 1U)
+    for i in 1..<n {
+      assert_eq(result[i], 0U)
+      assert_eq(result[n + i], 999999999U)
+    }
+    assert_eq(result[n], 999999998U)
+    assert_eq(result[2 * n], 0U)
+  }
+}
+
+///|
+// oracle: A
+// source: for B = 10^9, subtracting (B-1)(B^4-1) from B^2 leaves
+//   B^2+(B-1) in four limbs and debt B-1. At the second limb the
+//   complemented product plus debt reaches B^2-1. At the third limb
+//   adding the old debt to the product's low limb carries.
+// shares: nothing
+test "Knuth D4 carries debt through maximal products at a nonzero offset" {
+  let numerator : FixedArray[UInt64] = [17UL, 0UL, 0UL, 1UL, 0UL, 23UL]
+  let divisor = FixedArray::make(4, 999999999UL)
+  let debt = dec_coeff_knuth_submul(numerator, 1, divisor, 4, 999999999UL)
+  assert_eq(debt, 999999999UL)
+  assert_eq(numerator, [17UL, 999999999UL, 0UL, 1UL, 0UL, 23UL])
+}
+
+///|
+// oracle: A
+// source: a = 10^27+1 is coprime to ten. Dividing a by 10^k*a always
+//   terminates, even with a nonzero scaled remainder. With a numerator
+//   m*a+1 the residual factor a repeats. A truncated digit 0 or 5 then
+//   increments under ZeroFiveUp. The low limb of 10^9*a is zero.
+// shares: dec_coeff_from_bigint_repr to build operands and to_bigint to read results
+test "scaled division distinguishes finite and repeating at the last known valuation" {
+  let a = 1000000000000000000000000001N
+  for
+    row in [
+      (a, 7, 100000000N, 0N),
+      (a + 1N, 7, 100000000N, 1N),
+      (a, 8, 100000000N, 0N),
+      (5N * a + 1N, 8, 100000000N, 6N),
+      (a + 1N, 9, 100000000N, 11N),
+      (a, 8, 1000000000N, 0N),
+      (a + 1N, 8, 1000000000N, 1N),
+    ] {
+    let (c, shift, factor, expected) = row
+    let q = dec_coeff_div_scaled_inexact(
+      dec_coeff_from_bigint_repr(c),
+      shift,
+      dec_coeff_from_bigint_repr(factor * a),
+    )
+    assert_eq(q.to_bigint(), expected)
+  }
+}
