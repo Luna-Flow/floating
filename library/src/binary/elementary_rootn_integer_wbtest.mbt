@@ -115,3 +115,45 @@ test "binary_rootn_integer_root equals binary_floor_nth_root on random radicands
   }
   assert_eq(differences, 0)
 }
+
+///|
+// oracle: A
+// source: integer arithmetic at degree 9. 9 * 238609293 = 2147483637, so a leading bit at 1 gives 2147483647 for bits + 8 and a leading bit at 2 gives 2147483648. The reciprocal numerator at grid -238609294 has 2147483647 bits for exponent 0 and one more for exponent -1, even when the quotient fits.
+// shares: nothing
+test "rootn checks the Newton and reciprocal widths before allocation" {
+  assert_true(binary_rootn_grid_fits(1, 1, 9, false, -238609293L))
+  assert_false(binary_rootn_grid_fits(2, 2, 9, false, -238609293L))
+  assert_true(binary_rootn_grid_fits(9, 0, 9, true, -238609294L))
+  assert_false(binary_rootn_grid_fits(9, -1, 9, true, -238609294L))
+}
+
+///|
+// oracle: A
+// source: p=3 and e_min=-1. The nearest-even boundary below 1/2 is 7/16 on the subnormal grid and 15/32 on the unbounded grid. Cubing gives 343/4096 and 3375/32768. Both 3/32 and 1/11 lie strictly between them, and both 7/64 and 1/9 lie above them but below 1/8. The value rounds to 1/2 in all four cases. Only the second pair loses underflow after rounding.
+// shares: Binary::make constructs inputs, to_string and to_testfloat_bits read the result
+test "rootn rounds subnormals once and tests tininess on the unbounded grid" {
+  for
+    (c, e, degree, after) in [
+      (3UL, -5, 3, 3),
+      (11UL, 0, -3, 3),
+      (7UL, -6, 3, 1),
+      (9UL, 0, -3, 1),
+    ] {
+    for negative in [false, true] {
+      let x = Binary::make(BinCoeff::from_uint64(c), e, 8, negative~)
+      for tininess in [BeforeRounding, AfterRounding] {
+        let context = BinaryContext::new(precision=3, e_max=2, tininess~)
+        let (result, flags) = x.try_rootn_ctx(degree, context).unwrap()
+        assert_eq(result.to_string(), if negative { "-1p-1" } else { "1p-1" })
+        assert_eq(
+          flags.to_testfloat_bits(),
+          if tininess == BeforeRounding {
+            3
+          } else {
+            after
+          },
+        )
+      }
+    }
+  }
+}

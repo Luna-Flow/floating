@@ -20,6 +20,7 @@ options(
     "elementary_thresholds_wasm.mbt": [ "wasm" ],
     "elementary_thresholds_wasm_gc.mbt": [ "wasm-gc" ],
     "binary_fast_js.mbt": [ "js" ],
+    "binary_rootn_shift_js_wbtest.mbt": [ "js" ],
     "bin_repr_js.mbt": [ "js" ],
     "binary_compare_nonjs.mbt": [ "not", "js" ],
     "binary_compare_nonjs_wbtest.mbt": [ "not", "js" ],
