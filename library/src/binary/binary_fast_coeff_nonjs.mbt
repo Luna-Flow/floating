@@ -176,8 +176,9 @@ fn bin_window_negate(words : FixedArray[UInt64], count : Int32) -> Unit {
 /// Sum of two finite non-zero operands, rounded to nearest even at the
 /// larger precision, for coefficients wider than one word. The operand `x`
 /// with the larger top bit is placed in a window of `count` limbs whose bit 0
-/// has weight `2^base`, `base = max(min(e_x, e_y), top - (p + 3))`: `y` is
-/// read through its shift in the same pass, and when it reaches below the
+/// has weight `2^base`. The window is sized for at most `p + 3` bits and
+/// a carry, then aligned to the lower exponent if both operands fit in
+/// those limbs. We read `y` in the same pass. When it reaches below the
 /// window its dropped part is non-zero (its coefficient is odd) and becomes
 /// the sticky bit; when it lies entirely below, none of its limbs is read.
 /// The window then holds the exact sum, or a truncated one with at least
@@ -287,11 +288,12 @@ fn[R : BinaryFinishResult] binary_coeff_fast_add_parts(
   let y_negative = if left_is_x { right_negative } else { left_negative }
   let top = Int32::max(left_top, right_top)
   let y_top = Int32::min(left_top, right_top)
-  let base = Int32::max(
-    Int32::min(x_exponent, y_exponent),
-    top - (precision + 3),
-  )
-  let count = (top - base) / 64 + 1
+  let common = Int32::min(x_exponent, y_exponent)
+  let lower = Int32::max(common, top - (precision + 3))
+  let count = (top - lower) / 64 + 1
+  // Spare bits in the allocated limbs can hold the exact low end. Use
+  // one unshifted operand in that case, leaving one bit for a carry.
+  let base = if top - common < 64 * count { common } else { lower }
   let x_shift = x_exponent - base
   let y_shift = y_exponent - base
   let sticky = y_shift < 0
@@ -602,6 +604,20 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div_parts(
   guard dividend_bits <= binary_coeff_fast_bits_limit &&
     divisor_bits <= binary_coeff_fast_bits_limit else {
     return None
+  }
+  // A unit coefficient leaves the dividend unchanged. Only the sign
+  // and exponent change before rounding to the destination precision.
+  if divisor_bits == 1 {
+    return Some(
+      binary_coeff_fast_finish(
+        negative,
+        dividend,
+        exponent,
+        precision,
+        false,
+        mode~,
+      ),
+    )
   }
   // the quotient of `dividend * 2^scale / divisor` has at least
   // `precision + 2` bits

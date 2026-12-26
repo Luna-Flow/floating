@@ -679,3 +679,39 @@ test "div_ctx of an exact quotient equals the general route: gaps around one lim
   assert_true(exact_cases > 1000)
   binary_ctx_coeff_route_enabled.val = true
 }
+
+///|
+// oracle: A
+// source: Let M = 2^512 - 1. For d from 3 through 65, upward rounding of M(2^d + 1) gives (2^d + 1)2^512 and upward rounding of M(2^d - 1) gives (2^d - 1)2^512. The gaps to these ceilings are 2^d + 1 and 2^d - 1, below the respective spacings 2^(d+1) and 2^d. For d >= 515 the smaller term is below one ulp of M*2^d. Negating both inputs and reversing the direction negates the result.
+// shares: cc_coefficient constructs all-ones or two-set-bit integers, Binary::make attaches exact exponents. Neither the window nor an arithmetic operation computes the expected values.
+test "wide sums reserve the carry and retain directed rounding at the window edges" {
+  let state = Ref(1UL)
+  let p = 512
+  for negative in [false, true] {
+    let mode = if negative {
+      BinaryRoundingMode::RoundTowardNegative
+    } else {
+      BinaryRoundingMode::RoundTowardPositive
+    }
+    let ctx = BinaryContext::new(precision=p, rounding=mode)
+    let b = cc_operand(state, p, 1, 0, negative)
+    for d in [3, 4, 16, 62, 63, 64, 65, 515, 516, 574, 575, 576] {
+      let a = cc_operand(state, p, 1, d, negative)
+      let upper = if d < p {
+        Binary::make(cc_coefficient(state, d + 1, 3), p, p, negative~)
+      } else {
+        Binary::make(BinCoeff::from_uint64(1UL), p + d, p, negative~)
+      }
+      let lower = if d < p {
+        Binary::make(cc_coefficient(state, d, 1), p, p, negative~)
+      } else {
+        a
+      }
+      let (sum, sf) = a.add_ctx(b, ctx)
+      let (difference, df) = a.sub_ctx(b, ctx)
+      assert_true(sum.identical(upper))
+      assert_true(difference.identical(lower))
+      assert_true(sf.inexact() && df.inexact())
+    }
+  }
+}

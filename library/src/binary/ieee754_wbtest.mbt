@@ -16,6 +16,32 @@ fn binary16_bits(value : Binary, context : BinaryContext) -> String {
 
 ///|
 // oracle: A
+// source: IEEE Std 754-2019 6.1 and 6.3. Any finite x minus +inf is -inf,
+//   and x minus -inf is +inf. Infinity minus itself is invalid.
+// shares: constructors supply the operands, accessors read the sign and flags
+test "subtraction preserves the order of finite and infinite operands" {
+  let context = BinaryContext::binary16()
+  for negative in [true, false] {
+    let infinity = Binary::inf(negative~)
+    for x in [Binary::one(), Binary::negative_zero()] {
+      let (difference, flags) = x.sub_ctx(infinity, context)
+      assert_true(difference.is_infinite())
+      assert_eq(difference.is_sign_minus(), !negative)
+      assert_eq(difference.precision(), 11)
+      assert_true(flags == BinaryFlags::new())
+      let (reverse, reverse_flags) = infinity.sub_ctx(x, context)
+      assert_true(reverse.is_infinite())
+      assert_eq(reverse.is_sign_minus(), negative)
+      assert_true(reverse_flags == BinaryFlags::new())
+    }
+    let (invalid, flags) = infinity.sub_ctx(infinity, context)
+    assert_true(invalid.is_quiet_nan())
+    assert_eq(flags.to_testfloat_bits(), 0x10)
+  }
+}
+
+///|
+// oracle: A
 // source: written out from the binary16 encoding of IEEE Std 754-2019 3.4 (1 sign bit, 5 exponent bits, 10 trailing significand bits; the leading trailing-significand bit 0x200 is the quiet bit, 6.2.1): 8000 is -0, FC01 is a negative signaling NaN with payload 1, 7E2A is a quiet NaN with payload 0x2A = 42
 // shares: binary16_value and binary16_bits encode the operands and decode the results with BinaryInterchange (the codec is also under test; the operand encodings and the result encodings are written by hand, so a symmetric codec error shows as a mismatch)
 test "IEEE 754 interchange preserves observable zero and NaN state" {

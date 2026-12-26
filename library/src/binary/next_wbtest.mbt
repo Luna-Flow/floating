@@ -88,3 +88,73 @@ test "nextUp of a wider operand is the least greater representable" {
     ),
   )
 }
+
+///|
+// oracle: A
+// source: the complete positive grids in units of 1/32, written from the binary formats with e_max=2 and p=1 or p=3. Scan the grid for the first strict neighbor of each input, including values between points and beyond both endpoints. A step to zero keeps the input sign.
+// shares: Binary::make constructs the inputs, coefficient, exponent2, precision, is_infinite and is_sign_minus observe the result, to_testfloat_bits reads the flags
+test "binary neighbors on and between every point of two small grids" {
+  for
+    (precision, grid) in [
+      (1, [16, 32, 64, 128]),
+      (
+        3,
+        [
+          4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192,
+          224,
+        ],
+      ),
+    ] {
+    for rounding in [RoundTowardPositive, RoundTowardNegative] {
+      let context = BinaryContext::new(precision~, e_max=2, rounding~)
+      for units in 0..<257 {
+        let mut below = 0
+        let mut above = -1
+        for point in grid {
+          if point < units {
+            below = point
+          } else if point > units {
+            above = point
+            break
+          }
+        }
+        for negative in [false, true] {
+          let x = Binary::make(
+            BinCoeff::from_uint64(units.to_uint64()),
+            -5,
+            9,
+            negative~,
+          )
+          for upward in [false, true] {
+            let (value, flags) = if upward {
+              x.next_up_ctx(context)
+            } else {
+              x.next_down_ctx(context)
+            }
+            let expected = if units == 0 || upward != negative {
+              above
+            } else {
+              below
+            }
+            assert_eq(flags.to_testfloat_bits(), 0)
+            assert_eq(value.precision(), precision)
+            assert_eq(
+              value.is_sign_minus(),
+              if units == 0 {
+                !upward
+              } else {
+                negative
+              },
+            )
+            assert_eq(value.is_infinite(), expected < 0)
+            if expected >= 0 {
+              let c = value.coefficient().to_uint64().unwrap()
+              assert_eq(c << (value.exponent2() + 5), expected.to_uint64())
+              assert_true(c == 0UL || (c & 1UL) == 1UL)
+            }
+          }
+        }
+      }
+    }
+  }
+}

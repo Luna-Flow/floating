@@ -286,11 +286,46 @@ test "sqrt_ctx with the remainder midpoint equals the reference split at the exp
           // not far below e_min. Below that `binary_round_sqrt` saturates a scale (2 * target does
           // not fit an Int32): the reference saturates the same way, and no independent oracle
           // exists for a value that cannot occur, so the equality there proved nothing.
-          if exponent + bits - 1 <= 1073741823 && exponent >= -1075838976 {
+          // Compare before adding. For exponent = Int32::MAX the sum would
+          // wrap, admit an impossible value, and overflow again in sqctx_odd.
+          if exponent <= binary_value_e_max - (bits - 1) &&
+            exponent >= -1075838976 {
             sqctx_check(sqctx_coeff(random, bits), exponent, context)
           }
         }
       }
+      for bits in [1, precision, 2 * precision + 1] {
+        let value = sqctx_coeff(random, bits)
+        sqctx_check(value, binary_value_e_max - (bits - 1), context)
+        sqctx_check(value, binary_value_e_min - (bits - 1), context)
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: For odd exponent e = 2k+1, sqrt(2^e) = sqrt(2)*2^k.
+//   At three bits the adjacent significands are 5/4 and 6/4 since
+//   25 < 32 < 36. Both roots are normal and neither is exact.
+// shares: Binary::make constructs dyadics. Binary::identical checks their
+//   values and precision. Neither the root split nor its exponent is used.
+test "directed roots at the largest and a subnormal input exponent stay normal" {
+  let one = BinCoeff::from_uint64(1UL)
+  for (exponent, k) in [(1073741823, 536870911), (-1073741823, -536870912)] {
+    let x = Binary::make(one, exponent, 3)
+    for
+      (rounding, digit) in [
+        (BinaryRoundingMode::RoundTowardNegative, 5UL),
+        (BinaryRoundingMode::RoundTowardPositive, 6UL),
+      ] {
+      let context = BinaryContext::new(precision=3, rounding~)
+      let (root, flags) = x.sqrt_ctx(context)
+      let expected = Binary::make(BinCoeff::from_uint64(digit), k - 2, 3)
+      assert_identical(root, expected)
+      assert_true(flags.inexact())
+      assert_false(flags.underflow())
+      assert_false(flags.overflow())
     }
   }
 }

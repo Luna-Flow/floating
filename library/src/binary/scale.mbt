@@ -1,19 +1,21 @@
 ///|
-/// The integer value of the second operand of scaleB as an `Int32`, or `None`
-/// when it is not an integer. An integer beyond the `Int32` range is clamped:
-/// every finite value then overflows or underflows exactly as it would for the
-/// clamped count, because the exponent range of a format is far inside it.
-fn scaleb_count(n : Binary) -> Int32? {
-  let wide = BinaryContext::new(precision=n.precision())
-  let (integral, flags) = n.to_integral_exact_ctx(wide)
-  guard !flags.inexact() else { return None }
-  if integral.is_zero() {
-    return Some(0)
+/// The finite count of scaleB. The span from the least subnormal to the
+/// highest binade can exceed 2^31, but even at the maximum precision it is
+/// less than 2^31 + 2^28. A count of magnitude 2^32 therefore suffices to
+/// represent every larger integer count, including for directed rounding.
+fn scaleb_count(n : Binary) -> Int64? {
+  if n.coefficient_is_zero() {
+    return Some(0L)
   }
-  if integral.exact_top() >= 31 {
-    return Some(if integral.negative() { -2147483647 - 1 } else { 2147483647 })
+  // The nonzero coefficient is odd, so a negative exponent means a fraction.
+  guard n.exponent2_() >= 0 else { return None }
+  let magnitude = if n.exact_top() >= 32 {
+    4294967296L
+  } else {
+    let coefficient = n.coefficient_().to_uint64().unwrap()
+    coefficient.reinterpret_as_int64() << n.exponent2_()
   }
-  integral.to_int_ctx(wide, exact=true).0
+  Some(if n.negative() { -magnitude } else { magnitude })
 }
 
 ///|
@@ -54,15 +56,24 @@ pub fn Binary::scaleb_ctx(
       )
   }
   if self.coefficient_is_zero() {
-    (finite_zero(self.negative(), context.precision), BinaryFlags::new())
-  } else {
-    binary_round_dyadic(
-      self.negative(),
-      self.coefficient_(),
-      binary_add_sat(self.exponent2_(), count),
-      context,
-    )
+    return (finite_zero(self.negative(), context.precision), BinaryFlags::new())
   }
+  let exponent = self.exponent2_().to_int64() + count
+  if exponent > context.range_e_max().to_int64() {
+    return binary_overflow_result(self.negative(), context)
+  }
+  // Below Int32::MIN the leading exponent is at most -2^31 - 1 +
+  // (2^28 - 1), strictly below even binary_value_e_min - 2^28.
+  // Otherwise the dyadic finalizer handles both range boundaries.
+  if exponent < -2147483648L {
+    return binary_tiny_nonzero_result(self.negative(), context)
+  }
+  binary_round_dyadic(
+    self.negative(),
+    self.coefficient_(),
+    exponent.to_int(),
+    context,
+  )
 }
 
 ///|
