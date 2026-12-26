@@ -387,3 +387,33 @@ test "sqrt plain declines the clamp fold-down of an exact root and agrees" {
   assert_true(decimal_sqrt_plain(value, math, math.precision) is None)
   assert_true(!sqrt_plain_check(value, ctx))
 }
+
+///|
+// oracle: A
+// source: GDA 1.70 pages 39 to 40 and 55. A subset result has neither a
+//   positive exponent when an integer fits nor a subnormal representation.
+//   Etiny is -42. sqrt(4E-20) is 2E-10 in the extended context and
+//   underflows in the subset context. The exact ideal exponent is -10.
+// shares: Decimal::from_string and Decimal::to_string
+test "subset exact roots preserve the ideal exponent and subset conditions" {
+  let d = (s : String) => Decimal::from_string(s).unwrap()
+  let ctx = GdaContext::new(precision=34, e_min=-9, e_max=9, extended=false)
+  for row in [("4", "2"), ("4.0000", "2.00"), ("10E-1", "1.0"), ("4E+2", "20")] {
+    let (x, expected) = row
+    let outcome = sqrt(d(x), ctx)
+    assert_eq(outcome.value().to_string(), expected)
+    assert_true(outcome.raised() == GdaFlags::new())
+  }
+  let tiny = sqrt(d("4E-20"), ctx)
+  assert_eq(tiny.value().to_string(), "0")
+  let flags = tiny.raised()
+  assert_true(flags.subnormal() && flags.underflow())
+  assert_true(flags.rounded() && flags.inexact())
+  assert_false(flags.clamped() || flags.lost_digits())
+  let ext = GdaContext::new(precision=34, e_min=-9, e_max=9)
+  let exact = sqrt(d("4E-20"), ext)
+  assert_eq(exact.value().to_string(), "2E-10")
+  let flags2 = exact.raised()
+  assert_true(flags2.subnormal())
+  assert_false(flags2.underflow() || flags2.rounded() || flags2.inexact())
+}

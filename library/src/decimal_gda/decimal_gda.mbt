@@ -558,6 +558,9 @@ pub fn divide(
     Some(outcome) => return outcome
     None => ()
   }
+  if gda_short_exact_quotient(lhs, rhs, ctx) is Some(outcome) {
+    return outcome
+  }
   match gda_div_plain(lhs, rhs, ctx) {
     Some(outcome) => return outcome
     None => ()

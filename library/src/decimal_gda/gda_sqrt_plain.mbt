@@ -105,6 +105,27 @@ fn gda_sqrt_certainly_not_square(
 }
 
 ///|
+// After the nonsquare path declines, a short coefficient can be tested
+// at the ideal exponent without padding to twice the context precision.
+// With q = 2 * ideal + b, b in {0, 1}, the integer root of c * 10^b is
+// exact iff its remainder is zero. Normalize it at that same ideal exponent.
+fn decimal_sqrt_short_exact(
+  operand : Decimal,
+  ctx : DecimalContext,
+) -> (Decimal, DecimalFlags)? {
+  let ideal = operand.exponent10 >> 1
+  guard ideal >= etiny(ctx) else { return None }
+  let radicand = if (operand.exponent10 & 1) == 0 {
+    operand.coefficient
+  } else {
+    dec_coeff_multiply_by_unit_repr(operand.coefficient, 10)
+  }
+  let (root, state) = dec_coeff_sqrt_rounding(radicand)
+  guard state == DecSqrtRemainder::Zero else { return None }
+  Some(decimal_sqrt_exact_result(root, ideal, ideal, ctx))
+}
+
+///|
 fn decimal_sqrt_plain(
   operand : Decimal,
   ctx : DecimalContext,
