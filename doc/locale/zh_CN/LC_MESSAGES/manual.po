@@ -373,7 +373,7 @@ msgid "`internal` and `internal/*`, `cli` and `cli/*`, `bench` and `bench/*`, `c
 msgstr "`internal` 与 `internal/*`、`cli` 与 `cli/*`、`bench` 与 `bench/*`、`consistency` 以及 `doc_examples` 属于实现与验证基础设施。某个符号出现在 `pkg.generated.mbti` 中，并不意味着它成为长期的应用契约；依赖它之前请先阅读该包的设计页面。"
 
 #: manual/architecture.md:276
-#: manual/floating/design/internal/binary_kernel.md:119
+#: manual/floating/design/internal/binary_kernel.md:123
 msgid "Invariants"
 msgstr "不变量"
 
@@ -25698,26 +25698,34 @@ msgid "Selection: `LUNA_FLOATING_PORTABLE` (portable loops) and `LUNA_FLOATING_L
 msgstr "选择方式：`LUNA_FLOATING_PORTABLE`（可移植循环）和 `LUNA_FLOATING_LIMBS=c`（C 行）在启动时读取一次；有汇编层的平台默认使用汇编，否则使用 C。差分测试在相同数组上比较三者，并记录实际运行的层。Linux arm64 尚未运行过；该层只对 Apple arm64 启用。"
 
 #: manual/floating/design/internal/binary_kernel.md:111
+msgid "The short product `bin_words_mul_short` reads the original coefficient limbs directly. It keeps the high diagonals in one fresh array and aligns the result once. With `B = 2^64`, `m = ceil(p / 64) + 1` and operand bit lengths `L` and `R`, the result scale is `E = L + R - 64m`. Terms on diagonals below `d = floor(E / 64) - 1` sum to less than `(d + 1) B^(d + 1)`. After scaling and truncation, the error is below `d + 2` units, within the existing bound of `m + 1`. If that bound leaves rounding uncertain, multiplication computes the exact product."
+msgstr "短乘积函数 `bin_words_mul_short` 直接读取原始系数的各个字。它用一个新数组保存高位对角线上的项，最后只对齐一次。设 `B = 2^64`、`m = ceil(p / 64) + 1`，两个操作数的位长分别为 `L` 和 `R`，则结果的缩放指数为 `E = L + R - 64m`。编号低于 `d = floor(E / 64) - 1` 的对角线上各项之和小于 `(d + 1) B^(d + 1)`。缩放并截断后的误差小于 `d + 2` 个单位，仍在原有的 `m + 1` 个单位的误差界内。若依据该界仍无法确定舍入结果，就计算精确乘积。"
+
+#: manual/floating/design/internal/binary_kernel.md:113
+msgid "On native targets, one call to `luna_short` processes all retained rows using the selected C or assembly implementation of `addmul_1`. With `unsigned __int128`, the product, carry and destination limb fit in a single accumulator because `(B - 1)^2 + 2(B - 1) = B^2 - 1`. The portable implementation uses the same diagonals."
+msgstr "在原生目标上，只需调用一次 `luna_short`，即可用选定的 `addmul_1` 的 C 或汇编实现处理所有保留的行。使用 `unsigned __int128` 时，乘积、进位和目标字之和可存入单个累加器，因为 `(B - 1)^2 + 2(B - 1) = B^2 - 1`。可移植实现也保留相同的对角线。"
+
+#: manual/floating/design/internal/binary_kernel.md:115
 msgid "Thresholds"
 msgstr "阈值"
 
-#: manual/floating/design/internal/binary_kernel.md:113
+#: manual/floating/design/internal/binary_kernel.md:117
 msgid "The cutoffs are named `*_min_words` or `*_words` (64-bit limbs) and chosen per target in `coeff_thresholds_<target>.mbt`. They are policy, not semantics: the dispatch tests cross every one of them and compare with the schoolbook result. The cutoffs of the elementary functions are not kernel policy and stay in `binary`."
 msgstr "分界点命名为 `*_min_words` 或 `*_words`（64 位肢），按目标在 `coeff_thresholds_<target>.mbt` 中选择。它们是策略而非语义：分派测试会恰好跨过每一个分界点，并与朴素乘法的结果比较。初等函数的分界点不是内核策略，仍留在 `binary`。"
 
-#: manual/floating/design/internal/binary_kernel.md:121
+#: manual/floating/design/internal/binary_kernel.md:125
 msgid "A `Heap` coefficient has `len >= 3` limbs, the top limb is nonzero, and no function mutates the array of an operand."
 msgstr "`Heap` 系数有 `len >= 3` 个肢，最高肢非零，且没有函数会修改操作数的数组。"
 
-#: manual/floating/design/internal/binary_kernel.md:123
+#: manual/floating/design/internal/binary_kernel.md:127
 msgid "The producers of fresh values (`Coeff::mul` for nonzero operands, `bin_coeff_div_scaled_quotient`, `bin_coeff_div_short_quotient`, `bin_coeff_mul_short`, `bin_coeff_sqrt_scaled_rounded`) return a `Heap` coefficient whose array no operand and no other value refers to; inline results and the shared `Coeff::zero()` carry no array, and a shift by zero returns its receiver. A caller may keep or modify such an array."
 msgstr "生成新值的函数（对非零操作数的 `Coeff::mul`、`bin_coeff_div_scaled_quotient`、`bin_coeff_div_short_quotient`、`bin_coeff_mul_short`、`bin_coeff_sqrt_scaled_rounded`）返回的 `Heap` 系数拥有一个数组，任何操作数和其他值都不引用它；内联结果和共享的 `Coeff::zero()` 不带数组，移位量为零时返回接收者本身。调用者可以保留或修改这样的数组。"
 
-#: manual/floating/design/internal/binary_kernel.md:124
+#: manual/floating/design/internal/binary_kernel.md:128
 msgid "`Inline64` and `Inline128` are the only representations of values below $2^{128}$; `bin_coeff_from_words` normalizes."
 msgstr "`Inline64` 和 `Inline128` 是低于 $2^{128}$ 的值的唯一表示；`bin_coeff_from_words` 会做规范化。"
 
-#: manual/floating/design/internal/binary_kernel.md:126
+#: manual/floating/design/internal/binary_kernel.md:130
 msgid "No function aborts except on a violated precondition (a negative shift, a radix of `to_radix_string` outside `2..=36`)."
 msgstr "除违反前置条件（负移位、`to_radix_string` 的基数超出 `2..=36`）外，没有函数会中止。"
 

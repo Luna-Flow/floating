@@ -373,7 +373,7 @@ msgid "`internal` and `internal/*`, `cli` and `cli/*`, `bench` and `bench/*`, `c
 msgstr ""
 
 #: manual/architecture.md:276
-#: manual/floating/design/internal/binary_kernel.md:119
+#: manual/floating/design/internal/binary_kernel.md:123
 msgid "Invariants"
 msgstr ""
 
@@ -25577,26 +25577,34 @@ msgid "Selection: `LUNA_FLOATING_PORTABLE` (portable loops) and `LUNA_FLOATING_L
 msgstr ""
 
 #: manual/floating/design/internal/binary_kernel.md:111
-msgid "Thresholds"
+msgid "The short product `bin_words_mul_short` reads the original coefficient limbs directly. It keeps the high diagonals in one fresh array and aligns the result once. With `B = 2^64`, `m = ceil(p / 64) + 1` and operand bit lengths `L` and `R`, the result scale is `E = L + R - 64m`. Terms on diagonals below `d = floor(E / 64) - 1` sum to less than `(d + 1) B^(d + 1)`. After scaling and truncation, the error is below `d + 2` units, within the existing bound of `m + 1`. If that bound leaves rounding uncertain, multiplication computes the exact product."
 msgstr ""
 
 #: manual/floating/design/internal/binary_kernel.md:113
+msgid "On native targets, one call to `luna_short` processes all retained rows using the selected C or assembly implementation of `addmul_1`. With `unsigned __int128`, the product, carry and destination limb fit in a single accumulator because `(B - 1)^2 + 2(B - 1) = B^2 - 1`. The portable implementation uses the same diagonals."
+msgstr ""
+
+#: manual/floating/design/internal/binary_kernel.md:115
+msgid "Thresholds"
+msgstr ""
+
+#: manual/floating/design/internal/binary_kernel.md:117
 msgid "The cutoffs are named `*_min_words` or `*_words` (64-bit limbs) and chosen per target in `coeff_thresholds_<target>.mbt`. They are policy, not semantics: the dispatch tests cross every one of them and compare with the schoolbook result. The cutoffs of the elementary functions are not kernel policy and stay in `binary`."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:121
+#: manual/floating/design/internal/binary_kernel.md:125
 msgid "A `Heap` coefficient has `len >= 3` limbs, the top limb is nonzero, and no function mutates the array of an operand."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:123
+#: manual/floating/design/internal/binary_kernel.md:127
 msgid "The producers of fresh values (`Coeff::mul` for nonzero operands, `bin_coeff_div_scaled_quotient`, `bin_coeff_div_short_quotient`, `bin_coeff_mul_short`, `bin_coeff_sqrt_scaled_rounded`) return a `Heap` coefficient whose array no operand and no other value refers to; inline results and the shared `Coeff::zero()` carry no array, and a shift by zero returns its receiver. A caller may keep or modify such an array."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:124
+#: manual/floating/design/internal/binary_kernel.md:128
 msgid "`Inline64` and `Inline128` are the only representations of values below $2^{128}$; `bin_coeff_from_words` normalizes."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:126
+#: manual/floating/design/internal/binary_kernel.md:130
 msgid "No function aborts except on a violated precondition (a negative shift, a radix of `to_radix_string` outside `2..=36`)."
 msgstr ""
 

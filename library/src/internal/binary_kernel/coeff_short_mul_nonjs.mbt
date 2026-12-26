@@ -49,15 +49,14 @@ pub let bin_decline_words : FixedArray[UInt64] = FixedArray::make(0, 0UL)
 /// `Coeff::zero()` (the caller then multiplies exactly). Requires
 /// `bin_coeff_mul_short_ok`; `m = bin_coeff_short_product_limbs(precision)`.
 ///
-/// Error bound. The operands are shifted left to `m` limbs with the top bit set
-/// (`A = left << (64 m - bits(left))`, likewise `B`; the low limb is zero because
-/// `bits <= precision <= 64 (m - 1)`). The rows of `bin_limbs_addmul_1`
-/// accumulate every limb product `a_j b_i B^(i+j)` with `i + j >= m - 1`;
-/// the others are dropped. Each dropped term is below `B^(i+j+2)`, and there are
-/// `s + 1` of them with `i + j = s <= m - 2`, so their sum is below
-/// `sum_{s=0}^{m-2} (s+1) B^(s+2) < m B^m`. The kept sum `S` therefore
-/// satisfies `S <= A B < S + m B^m`, and `H = floor(S / B^m)` (the top `m`
-/// limbs, `r[m ..< 2m)`) satisfies `H <= A B / B^m < H + m + 1`.
+/// Error bound. Write B = 2^64 and scale = bits(left) + bits(right) - 64 m.
+/// Keep just the terms a_j b_i B^(i+j) where i + j >= d,
+/// for d = floor(scale/64) - 1. In the supported window scale >= 64.
+/// Both bit lengths are at most 64(m-1), so d <= m-3.
+/// Each omitted diagonal s has s+1 terms smaller than B^(s+2).
+/// Their sum is below (d+1) B^(d+1), at most (d+1) 2^scale.
+/// The retained sum divided by 2^scale and rounded down therefore
+/// gives H <= left * right / 2^scale < H + d + 2 <= H + m + 1.
 ///
 /// Rounding. Let `bits` be the bit length of `H` (`64 m` or one less) and
 /// `s = bits - precision - 1 >= 62`. A grid point (a multiple of `2^s`: the
@@ -67,9 +66,7 @@ pub let bin_decline_words : FixedArray[UInt64] = FixedArray::make(0, 0UL)
 /// between two grid points, the result is inexact, and its rounding in every
 /// mode is that of `H`.
 ///
-/// Array form: the result is the array `product` of `2 * limbs` limbs (`limbs =
-/// bin_coeff_short_product_limbs(precision)`) whose first `limbs` limbs are `H`
-/// (the rest is scratch the caller ignores), or `bin_decline_words`. The
+/// Array form: return H in the first m limbs, or bin_decline_words. The
 /// array is fresh: no operand and no other value refers to it, and the caller
 /// may keep, hand on or modify it. (`bin_coeff_mul_short` below returns the
 /// same as a coefficient.)
@@ -84,33 +81,31 @@ pub fn bin_words_mul_short(
   precision : Int32,
 ) -> FixedArray[UInt64] {
   let limbs = bin_coeff_short_product_limbs(precision)
-  let a = bin_coeff_words_shifted(left, 64 * limbs - left.bit_length(), limbs)
-  let b = bin_coeff_words_shifted(right, 64 * limbs - right.bit_length(), limbs)
-  let product = FixedArray::make(2 * limbs, 0UL)
-  // row 0: the top limb of `a` times `b[0]`
-  let first = bin_limbs_mul_1(
-    product,
-    limbs - 1,
-    a,
-    limbs - 1,
-    1,
-    b.unsafe_get(0),
-  )
-  product.unsafe_set(limbs, first)
-  for row in 1..<limbs {
-    let carry = bin_limbs_addmul_1(
-      product,
-      limbs - 1,
-      a,
-      limbs - row - 1,
-      row + 1,
-      b.unsafe_get(row),
-    )
-    product.unsafe_set(limbs + row, carry)
+  let scale = left.bit_length() + right.bit_length() - 64 * limbs
+  guard scale >= 64 && left.0 is Heap(a, an) && right.0 is Heap(b, bn) else {
+    return bin_decline_words
   }
-  // H = product[limbs ..< 2 limbs); bit length, then the rounding window
-  let top = product.unsafe_get(2 * limbs - 1)
-  // the product of two left-aligned values has its top bit in the top limb
+  let drop = scale / 64 - 1
+  let product = FixedArray::make(an + bn - drop, 0UL)
+  bin_limbs_short(product, a, an, b, bn, drop)
+  // The rows already removed 64 * drop bits. Discard one guard limb and
+  // scale % 64 more bits. Because 64 * (an + bn) >= 64 * limbs + scale,
+  // the array has at least limbs + 1 words, or limbs + 2 when shift != 0.
+  let shift = scale % 64
+  if shift == 0 {
+    for index in 0..<limbs {
+      product.unsafe_set(index, product.unsafe_get(index + 1))
+    }
+  } else {
+    let back = 64 - shift
+    for index in 0..<limbs {
+      let low = product.unsafe_get(index + 1) >> shift
+      let high = product.unsafe_get(index + 2) << back
+      product.unsafe_set(index, low | high)
+    }
+  }
+  let top = product.unsafe_get(limbs - 1)
+  // The high limb of H is nonzero.
   guard top != 0UL else { return bin_decline_words }
   let bits = (limbs - 1) * 64 + bin_coeff_u64_bits(top)
   let spacing_bits = bits - precision - 1
@@ -118,7 +113,7 @@ pub fn bin_words_mul_short(
     return bin_decline_words
   }
   // r = H mod 2^spacing_bits must be nonzero and its complement at least
-  // `limbs + 1`; H starts at `product[limbs]`
+  // `limbs + 1`. H starts at `product[0]`.
   let words = spacing_bits / 64 + (if spacing_bits % 64 == 0 { 0 } else { 1 })
   let top_bits = spacing_bits - (words - 1) * 64
   let top_mask = if top_bits == 64 {
@@ -129,7 +124,7 @@ pub fn bin_words_mul_short(
   let mut remainder_nonzero = false
   let mut complement_large = false
   for index in 0..<words {
-    let raw = product.unsafe_get(limbs + index)
+    let raw = product.unsafe_get(index)
     let word = if index == words - 1 { raw & top_mask } else { raw }
     let full = if index == words - 1 {
       top_mask
@@ -151,11 +146,6 @@ pub fn bin_words_mul_short(
   if !remainder_nonzero || !complement_large {
     return bin_decline_words
   }
-  // H as a coefficient: the high `limbs` limbs of `product`, moved down in
-  // place (the array is ours and `from_words` keeps only the first `limbs`)
-  for index in 0..<limbs {
-    product.unsafe_set(index, product.unsafe_get(limbs + index))
-  }
   product
 }
 
@@ -173,5 +163,31 @@ pub fn bin_coeff_mul_short(
     Coeff::zero()
   } else {
     bin_coeff_from_words(words, bin_coeff_short_product_limbs(precision))
+  }
+}
+
+///|
+/// Accumulate the terms with i + j >= drop in a fresh zeroed array.
+/// Row i ends at an + i - drop, one word beyond the previous carry.
+fn bin_limbs_short_portable(
+  r : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  an : Int32,
+  b : FixedArray[UInt64],
+  bn : Int32,
+  drop : Int32,
+) -> Unit {
+  for i in 0..<bn {
+    let ao = Int32::max(0, drop - i)
+    let ro = Int32::max(0, i - drop)
+    let carry = bin_limbs_addmul_1_portable(
+      r,
+      ro,
+      a,
+      ao,
+      an - ao,
+      b.unsafe_get(i),
+    )
+    r.unsafe_set(an + i - drop, carry)
   }
 }

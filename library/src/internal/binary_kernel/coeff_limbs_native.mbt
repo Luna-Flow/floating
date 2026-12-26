@@ -507,3 +507,40 @@ pub fn bin_limbs_window_combine(
     )
   }
 }
+
+///|
+#borrow(r, a, b)
+extern "C" fn luna_short(
+  r : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  an : Int32,
+  b : FixedArray[UInt64],
+  bn : Int32,
+  drop : Int32,
+  mode : Int32,
+) -> Unit = "luna_short"
+
+///|
+fn bin_limbs_short(
+  r : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  an : Int32,
+  b : FixedArray[UInt64],
+  bn : Int32,
+  drop : Int32,
+) -> Unit {
+  if bin_limbs_mode != 0 {
+    guard drop >= 0 && drop < an && drop < bn else {
+      abort("binary_kernel invalid short product")
+    }
+    let n = an + bn - drop
+    bin_limbs_check_range(r, 0, n)
+    bin_limbs_check_range(a, 0, an)
+    bin_limbs_check_range(b, 0, bn)
+    bin_limbs_check_disjoint(r, 0, n, a, 0, an)
+    bin_limbs_check_disjoint(r, 0, n, b, 0, bn)
+    luna_short(r, a, an, b, bn, drop, bin_limbs_mode)
+  } else {
+    bin_limbs_short_portable(r, a, an, b, bn, drop)
+  }
+}
