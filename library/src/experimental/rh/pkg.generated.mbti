@@ -1,0 +1,20 @@
+// Generated file, DON'T EDIT IT
+package "Luna-Flow/floating/experimental/rh"
+
+import {
+  "Luna-Flow/arithmetic",
+  "Luna-Flow/floating/interval",
+}
+
+// Values
+pub fn chebyshev_psi(UInt64, precision? : Int32) -> Result[@interval.Interval, @arithmetic.ArithmeticError]
+
+pub fn chebyshev_theta(UInt64, precision? : Int32) -> Result[@interval.Interval, @arithmetic.ArithmeticError]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
