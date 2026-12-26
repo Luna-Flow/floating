@@ -15,12 +15,15 @@ fn signed_units_at_quantum_repr(
   let (quotient, exact) = if scale >= value.coefficient.digits10().to_int64() {
     (dec_coeff_zero(), false)
   } else {
-    let scale = scale.to_int()
-    let (quotient0, remainder) = dec_coeff_div_rem_repr(
+    // Truncating the magnitude gives the units toward zero. Only whether
+    // a nonzero digit was discarded matters for the opposite neighbor.
+    let (units, inexact) = dec_coeff_round_div_pow10(
       value.coefficient,
-      dec_coeff_power10_repr(scale),
+      scale.to_int(),
+      false,
+      Down,
     )
-    (quotient0, remainder.is_zero())
+    (units, !inexact)
   }
   if value.negative {
     let ceil = if quotient.is_zero() && !exact {
@@ -48,6 +51,7 @@ fn signed_units_at_quantum_repr(
 ///|
 fn next_quantum(
   value : Decimal,
+  adjusted : Int64,
   ctx : DecimalContext,
   toward_positive : Bool,
 ) -> Int32 {
@@ -57,12 +61,13 @@ fn next_quantum(
   } else {
     toward_positive
   }
+  // Only an exact power of ten has finer spacing toward zero.
+  // The kernel predicate covers positive powers, so include 10^0 here.
   let boundary_adjust = if !moving_away_from_zero &&
-    dec_coeff_compare_repr(
-      remove_factor10_repr(value.coefficient, 0).0,
-      dec_coeff_from_int(1),
-    ) ==
-    0 {
+    (
+      value.coefficient is DecCoeff::Small(1UL) ||
+      is_power_of_ten_coeff(value.coefficient)
+    ) {
     0
   } else {
     1
@@ -70,9 +75,7 @@ fn next_quantum(
   Int32::max(
     etiny(ctx),
     decimal_int_from_int64_clamped(
-      adjusted_exponent64(value) -
-      precision.to_int64() +
-      boundary_adjust.to_int64(),
+      adjusted - precision.to_int64() + boundary_adjust.to_int64(),
     ),
   )
 }
@@ -95,13 +98,29 @@ fn finite_next_candidate_repr(
 
 ///|
 fn max_finite_for(ctx : DecimalContext, negative : Bool) -> Decimal {
-  let precision = finite_precision_for(bigint_one(), ctx)
-  finite_with_exponent(
+  let precision = finite_precision_for_default(ctx)
+  finite_with_exponent_repr(
     negative,
-    pow10(precision) - bigint_one(),
+    dec_coeff_magnitude_sub_unit(dec_coeff_power10_repr(precision), 1),
     etop(ctx, precision),
     precision,
   )
+}
+
+///|
+// At infinity or beyond Emax the inward neighbor is the finite endpoint,
+// and the outward neighbor is infinity. No alignment at precision p is needed.
+fn next_outside_range(
+  negative : Bool,
+  ctx : DecimalContext,
+  toward_positive : Bool,
+) -> (Decimal, DecimalFlags) {
+  let result = if toward_positive == negative {
+    max_finite_for(ctx, negative)
+  } else {
+    Decimal::inf(negative~, precision=finite_precision_for_default(ctx))
+  }
+  (result, DecimalFlags::new())
 }
 
 ///|
@@ -110,39 +129,29 @@ fn decimal_next(
   ctx : DecimalContext,
   toward_positive : Bool,
 ) -> (Decimal, DecimalFlags) {
-  let precision = finite_precision_for(bigint_one(), ctx)
+  let precision = finite_precision_for_default(ctx)
   match value.class {
     FpClass::NaN => quiet_nan_operand(value, ctx)
     FpClass::Infinity =>
-      if value.negative {
-        if toward_positive {
-          (max_finite_for(ctx, true), DecimalFlags::new())
-        } else {
-          (Decimal::inf(negative=true, precision~), DecimalFlags::new())
-        }
-      } else if toward_positive {
-        (Decimal::inf(precision~), DecimalFlags::new())
-      } else {
-        (max_finite_for(ctx, false), DecimalFlags::new())
-      }
+      next_outside_range(value.negative, ctx, toward_positive)
     FpClass::Finite =>
       if value.coefficient.is_zero() {
-        let zero_quantum = if value.exponent10 < etiny(ctx) {
-          value.exponent10
-        } else {
-          etiny(ctx)
-        }
+        // The neighbors of either zero depend only on the destination format.
         (
-          finite_with_exponent(
+          finite_with_exponent_repr(
             !toward_positive,
-            bigint_one(),
-            zero_quantum,
+            dec_coeff_from_int(1),
+            etiny(ctx),
             precision,
           ),
           DecimalFlags::new(),
         )
       } else {
-        let quantum = next_quantum(value, ctx, toward_positive)
+        let adjusted = adjusted_exponent64(value)
+        if adjusted > ctx.e_max.to_int64() {
+          return next_outside_range(value.negative, ctx, toward_positive)
+        }
+        let quantum = next_quantum(value, adjusted, ctx, toward_positive)
         let (floor_units, ceil_units, exact) = signed_units_at_quantum_repr(
           value, quantum,
         )

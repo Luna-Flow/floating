@@ -98,6 +98,70 @@ fn Decimal::divide_integer_impl(
 }
 
 ///|
+/// Both remainder operations prepare the operands first. Only a finite
+/// dividend and a nonzero finite divisor proceed to the quotient.
+fn remainder_special(
+  lhs : Decimal,
+  rhs : Decimal,
+  ctx : DecimalContext,
+) -> (Decimal, DecimalFlags)? {
+  if quiet_nan_pair(lhs, rhs, ctx) is Some(result) {
+    return Some(result)
+  }
+  if lhs.class == FpClass::Infinity {
+    return Some(
+      (
+        Decimal::nan_raw(precision=finite_precision_for_default(ctx)),
+        invalid_flags(),
+      ),
+    )
+  }
+  if rhs.class == FpClass::Infinity {
+    return Some(apply_finite_ctx(lhs, ctx))
+  }
+  if rhs.is_zero() {
+    let flags = if lhs.is_zero() {
+      div_zero_flags(true)
+    } else {
+      invalid_flags()
+    }
+    return Some(
+      (Decimal::nan_raw(precision=finite_precision_for_default(ctx)), flags),
+    )
+  }
+  None
+}
+
+///|
+/// A zero remainder inherits the dividend's sign in extended mode. Subset
+/// arithmetic canonicalizes it to positive zero with exponent zero.
+fn finish_remainder(
+  lhs : Decimal,
+  negative : Bool,
+  magnitude : DecCoeff,
+  target : Int32,
+  ctx : DecimalContext,
+) -> (Decimal, DecimalFlags) {
+  let zero = magnitude.is_zero()
+  if zero && !ctx.extended {
+    return (
+      Decimal::zero_raw(precision=finite_precision_for_default(ctx)),
+      DecimalFlags::new(),
+    )
+  }
+  normalize_decimal_parts_ctx_repr(
+    if zero {
+      lhs.negative
+    } else {
+      negative
+    },
+    magnitude,
+    target,
+    ctx,
+  )
+}
+
+///|
 fn Decimal::remainder(
   self : Decimal,
   other : Decimal,
@@ -106,36 +170,8 @@ fn Decimal::remainder(
   let (lhs, rhs, operand_flags) = prepare_binary_operands_for_context(
     self, other, ctx,
   )
-  match quiet_nan_pair(lhs, rhs, ctx) {
-    Some((value, flags)) => return (value, operand_flags.combine(flags))
-    None => ()
-  }
-  if lhs.class == FpClass::Finite &&
-    rhs.class == FpClass::Finite &&
-    rhs.is_zero() {
-    let precision = finite_precision_for_default(ctx)
-    return if lhs.is_zero() {
-      (
-        Decimal::nan_raw(precision~),
-        operand_flags.combine(div_zero_flags(true)),
-      )
-    } else {
-      (Decimal::nan_raw(precision~), operand_flags.combine(invalid_flags()))
-    }
-  }
-  if lhs.class == FpClass::Finite && rhs.class == FpClass::Infinity {
-    let (value, flags) = if lhs.class == FpClass::Finite {
-      apply_finite_ctx(lhs, ctx)
-    } else {
-      (lhs, DecimalFlags::new())
-    }
+  if remainder_special(lhs, rhs, ctx) is Some((value, flags)) {
     return (value, operand_flags.combine(flags))
-  }
-  if lhs.class == FpClass::Infinity {
-    return (
-      Decimal::nan_raw(precision=finite_precision_for_default(ctx)),
-      operand_flags.combine(invalid_flags()),
-    )
   }
   let (quotient, quotient_flags0) = decimal_integer_quotient(
     lhs,
@@ -147,50 +183,30 @@ fn Decimal::remainder(
   if quotient.class == FpClass::NaN || quotient_flags.has_error() {
     return (quotient, quotient_flags)
   }
-  match (lhs.class, rhs.class) {
-    (FpClass::Finite, FpClass::Finite) => {
-      if quotient.is_zero() {
-        let (value, flags) = zero_quotient_remainder_result(lhs, rhs, ctx)
-        return (value, quotient_flags.combine(flags))
-      }
-      // The quotient rounded to the context may have overflowed or been
-      // clamped, and its flags describe it, not the remainder. The remainder
-      // is taken with the exact integer quotient, under the operand flags.
-      let exact_quotient = decimal_exact_integer_quotient_repr(lhs, rhs)
-      let (lhs_units, rhs_units, target) = decimal_division_common_magnitude_units(
-        lhs, rhs,
-      )
-      let product = dec_coeff_multiply_repr(exact_quotient, rhs_units)
-      // lhs - q * rhs with q of sign lhs.negative != rhs.negative, so the
-      // subtracted term has the sign of -lhs.
-      let (exact_negative, exact_magnitude) = dec_coeff_signed_add_repr(
-        lhs.negative,
-        lhs_units,
-        !lhs.negative,
-        product,
-      )
-      if exact_magnitude.is_zero() && !ctx.extended {
-        return (
-          Decimal::zero_raw(precision=finite_precision_for_default(ctx)),
-          operand_flags,
-        )
-      }
-      let negative = if exact_magnitude.is_zero() {
-        lhs.negative && ctx.extended
-      } else {
-        exact_negative
-      }
-      let (value, flags) = normalize_decimal_parts_ctx_repr(
-        negative, exact_magnitude, target, ctx,
-      )
-      (value, operand_flags.combine(flags))
-    }
-    _ =>
-      (
-        Decimal::nan_raw(precision=finite_precision_for_default(ctx)),
-        invalid_flags(),
-      )
+  if quotient.is_zero() {
+    let (value, flags) = zero_quotient_remainder_result(lhs, rhs, ctx)
+    return (value, quotient_flags.combine(flags))
   }
+  // The quotient rounded to the context may have overflowed or been
+  // clamped, and its flags describe it, not the remainder. The remainder
+  // is taken with the exact integer quotient, under the operand flags.
+  let exact_quotient = decimal_exact_integer_quotient_repr(lhs, rhs)
+  let (lhs_units, rhs_units, target) = decimal_division_common_magnitude_units(
+    lhs, rhs,
+  )
+  let product = dec_coeff_multiply_repr(exact_quotient, rhs_units)
+  // lhs - q * rhs with q of sign lhs.negative != rhs.negative, so the
+  // subtracted term has the sign of -lhs.
+  let (exact_negative, exact_magnitude) = dec_coeff_signed_add_repr(
+    lhs.negative,
+    lhs_units,
+    !lhs.negative,
+    product,
+  )
+  let (value, flags) = finish_remainder(
+    lhs, exact_negative, exact_magnitude, target, ctx,
+  )
+  (value, operand_flags.combine(flags))
 }
 
 ///|
@@ -202,36 +218,8 @@ fn Decimal::remainder_near(
   let (lhs, rhs, operand_flags) = prepare_binary_operands_for_context(
     self, other, ctx,
   )
-  match quiet_nan_pair(lhs, rhs, ctx) {
-    Some((value, flags)) => return (value, operand_flags.combine(flags))
-    None => ()
-  }
-  if lhs.class == FpClass::Finite &&
-    rhs.class == FpClass::Finite &&
-    rhs.is_zero() {
-    let precision = finite_precision_for_default(ctx)
-    return if lhs.is_zero() {
-      (
-        Decimal::nan_raw(precision~),
-        operand_flags.combine(div_zero_flags(true)),
-      )
-    } else {
-      (Decimal::nan_raw(precision~), operand_flags.combine(invalid_flags()))
-    }
-  }
-  if lhs.class == FpClass::Finite && rhs.class == FpClass::Infinity {
-    let (value, flags) = if lhs.class == FpClass::Finite {
-      apply_finite_ctx(lhs, ctx)
-    } else {
-      (lhs, DecimalFlags::new())
-    }
+  if remainder_special(lhs, rhs, ctx) is Some((value, flags)) {
     return (value, operand_flags.combine(flags))
-  }
-  if lhs.class == FpClass::Infinity {
-    return (
-      Decimal::nan_raw(precision=finite_precision_for_default(ctx)),
-      operand_flags.combine(invalid_flags()),
-    )
   }
   // GDA remainder-near is defined only when the nearest integer quotient has
   // at most `precision` digits (division impossible otherwise). The quotient
@@ -251,33 +239,13 @@ fn Decimal::remainder_near(
     let (value, flags) = zero_quotient_remainder_result(lhs, rhs, ctx)
     return (value, quotient_flags.combine(flags))
   }
-  match (lhs.class, rhs.class) {
-    (FpClass::Finite, FpClass::Finite) => {
-      let (exact_negative, exact_magnitude, target) = decimal_nearest_remainder_parts(
-        lhs, rhs,
-      )
-      if exact_magnitude.is_zero() && !ctx.extended {
-        return (
-          Decimal::zero_raw(precision=finite_precision_for_default(ctx)),
-          quotient_flags,
-        )
-      }
-      let negative = if exact_magnitude.is_zero() {
-        lhs.negative && ctx.extended
-      } else {
-        exact_negative
-      }
-      let (value, flags) = normalize_decimal_parts_ctx_repr(
-        negative, exact_magnitude, target, ctx,
-      )
-      (value, quotient_flags.combine(flags))
-    }
-    _ =>
-      (
-        Decimal::nan_raw(precision=finite_precision_for_default(ctx)),
-        invalid_flags(),
-      )
-  }
+  let (exact_negative, exact_magnitude, target) = decimal_nearest_remainder_parts(
+    lhs, rhs,
+  )
+  let (value, flags) = finish_remainder(
+    lhs, exact_negative, exact_magnitude, target, ctx,
+  )
+  (value, quotient_flags.combine(flags))
 }
 
 ///|
@@ -514,10 +482,18 @@ fn to_integral_finite(
     return (operand, operand_flags)
   }
   if operand.exponent10 >= 0 {
-    // Within the precision `apply_ctx` only applies the exponent range
-    // (the clamp fold-down of interchange formats); a longer integer is
-    // returned as it is instead of being rounded.
-    if ctx.precision <= 0 || operand.coefficient.digits10() <= ctx.precision {
+    // An integer is unchanged (GDA 1.70 p.39). Apply the interchange
+    // fold only where it preserves the value. An integer outside the
+    // exponent range must not overflow just because it has few digits.
+    if !ctx.extended ||
+      (
+        ctx.clamp &&
+        (ctx.precision <= 0 || operand.coefficient.digits10() <= ctx.precision) &&
+        (
+          operand.coefficient.is_zero() ||
+          adjusted_exponent64(operand) <= ctx.e_max.to_int64()
+        )
+      ) {
       let (result, flags) = operand.apply_ctx(ctx)
       return (result, operand_flags.combine(flags))
     }
@@ -529,11 +505,13 @@ fn to_integral_finite(
       operand_flags,
     )
   }
-  let work_ctx = if ctx.precision > 0 {
-    {
-      ..ctx,
-      precision: Int32::max(ctx.precision, operand.coefficient.digits10()),
-    }
+  // For a negative exponent the rounded integer has at most as many
+  // digits as the operand, even after a carry. Allow exponent 0 at that
+  // working precision so quantize neither rejects the integer nor appends
+  // fractional zeros just because the precision was widened.
+  let work_ctx = if ctx.extended && ctx.precision > 0 {
+    let precision = Int32::max(ctx.precision, operand.coefficient.digits10())
+    { ..ctx, precision, e_max: Int32::max(ctx.e_max, precision - 1), }
   } else {
     ctx
   }
@@ -541,6 +519,18 @@ fn to_integral_finite(
     Decimal::one_raw(precision=finite_precision_for_default(ctx)),
     work_ctx,
   )
+  // A context whose own Etop is negative still folds a representable
+  // integer at its original precision.
+  if ctx.extended &&
+    ctx.clamp &&
+    ctx.precision - 1 > ctx.e_max &&
+    result.coefficient.digits10() - 1 <= ctx.e_max {
+    return finalize_finite_ctx(
+      { ..result, precision_: ctx.precision, },
+      operand_flags.combine(flags),
+      ctx,
+    )
+  }
   (result, operand_flags.combine(flags))
 }
 

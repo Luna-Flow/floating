@@ -107,6 +107,18 @@
    "change": "accepted",
    "reason": "Accepted as a survivor on the maintainer's decision of 2026-12-01 (the maintainer selected all seven pending survivors of loop round 2a for acceptance, on their written arguments and reviewer D7's per-mutant verdict, review 980-d7.md). Approver KCN-judu; approval_reference https://github.com/Luna-Flow/floating/pull/981. The mutant and its obligation are unchanged; no test kills it, and the entry says when to look again.",
    "original_obligation": "The working precision of the argument reduction grows with the magnitude of the argument."
+  },
+  {
+   "id": "decimal-B118b",
+   "change": "replacement",
+   "reason": "The digit check now sits inside a clamp guard, so the same addition of 1000000 to the precision ends before a closing parenthesis. The replacement diff moves one space across the insertion. The decimal32 test checks that the fold does not round an eight-digit integer.",
+   "original_obligation": "an integer operand longer than the precision is returned unchanged, not rounded to the precision"
+  },
+  {
+   "id": "decimal_gda-B109b",
+   "change": "replacement",
+   "reason": "The precision comparison is now parenthesized inside the clamp branch. The inserted addition of 1000000 is unchanged apart from a boundary space. The test now exercises 12345 at precision three with clamp enabled as well as disabled.",
+   "original_obligation": "an integer operand longer than the precision is returned unchanged, not rounded"
   }
  ]
 }

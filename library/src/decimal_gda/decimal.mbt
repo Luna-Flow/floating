@@ -227,22 +227,17 @@ fn integer_quotient_by_power_of_ten_repr(
   if shift >= 0 {
     return Some(dec_coeff_shift_power10_repr(dividend.coefficient, shift))
   }
-  match exact_divide_by_power_of_ten_repr(dividend.coefficient, -shift) {
-    Some(exact) if !nearest => return Some(exact)
-    _ => ()
-  }
-  if !nearest {
-    let (quotient0, _) = dec_coeff_div_rem_repr(
-      dividend.coefficient,
-      dec_coeff_power10_repr(-shift),
-    )
-    return Some(quotient0)
-  }
+  // The magnitude quotient is a decimal right shift, including when the
+  // discarded digits are all zero. Only remainder-near rounds a tie to even.
   let (quotient0, _) = round_positive_decimal_div_pow10_repr(
     dividend.coefficient,
     -shift,
     false,
-    DecimalRoundingMode::HalfEven,
+    if nearest {
+      DecimalRoundingMode::HalfEven
+    } else {
+      DecimalRoundingMode::Down
+    },
   )
   Some(quotient0)
 }

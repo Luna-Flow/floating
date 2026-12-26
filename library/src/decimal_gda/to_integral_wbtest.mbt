@@ -52,6 +52,16 @@ test "to_integral keeps integral parts longer than the precision" {
     to_integral_show(round_to_integral_value(d("12345"), p3)),
     content="12345 []",
   )
+  // GDA 1.70 p.39 also preserves the integer in a clamped context.
+  inspect(
+    to_integral_show(
+      round_to_integral_exact(
+        d("12345"),
+        GdaContext::new(precision=3, clamp=true),
+      ),
+    ),
+    content="12345 []",
+  )
   inspect(
     to_integral_show(round_to_integral_exact(d("1.2345E+7"), p3)),
     content="1.2345E+7 []",

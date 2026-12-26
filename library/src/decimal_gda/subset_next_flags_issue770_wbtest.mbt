@@ -40,3 +40,20 @@ test "issue 770: next_plus and next_minus set no flags in a subset context, next
   assert_eq(bad, [])
   assert_eq(calls, 22)
 }
+
+///|
+// oracle: A
+// source: GDA 1.70 pp. 34 and 55-56. At precision 3, half-even operand
+// rounding discards nonzero digits. The next step adds no flags. The number
+// below the smallest normal 1.00E-9 is 9.9E-10, which rule S maps to zero.
+// shares: i754_run, its table dispatcher and the decimal string conversion.
+test "subset numeric neighbors retain operand rounding flags" {
+  let rows =
+    #|nextplus	3	half_even	9	-9	0	1.234	-	1.24	Inexact,Lost_digits,Rounded
+    #|nextminus	3	half_even	9	-9	0	1.001E-9	-	0	Inexact,Lost_digits,Rounded
+    #|nextminus	3	half_even	9	-9	0	-1.234	-	-1.24	Inexact,Lost_digits,Rounded
+    #|nextplus	3	half_even	9	-9	0	-1.001E-9	-	0	Inexact,Lost_digits,Rounded
+  let (calls, bad) = i754_run(rows)
+  assert_eq(bad, [])
+  assert_eq(calls, 4)
+}

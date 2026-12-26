@@ -1234,8 +1234,8 @@
    "id": "decimal-B118a",
    "family": "exponent and precision: to_integral working precision",
    "file": "library/src/decimal/quantize_ctx.mbt",
-   "site": "precision: Int32::max(ctx.precision, value.coefficient.digits10()),",
-   "replacement": "precision: ctx.precision,",
+   "site": "let precision = Int32::max(ctx.precision, value.coefficient.digits10())",
+   "replacement": "let precision = ctx.precision",
    "obligation": "to_integral never rounds the integral part to the context precision: the working precision is widened to the operand's length",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
@@ -1248,8 +1248,8 @@
    "id": "decimal-B118b",
    "family": "exponent and precision: to_integral integers",
    "file": "library/src/decimal/quantize_ctx.mbt",
-   "site": "if ctx.precision <= 0 || value.coefficient.digits10() <= ctx.precision {",
-   "replacement": "if ctx.precision <= 0 || value.coefficient.digits10() <= ctx.precision + 1000000 {",
+   "site": "(ctx.precision <= 0 || value.coefficient.digits10() <= ctx.precision) &&",
+   "replacement": "(ctx.precision <= 0 || value.coefficient.digits10() <= ctx.precision + 1000000) &&",
    "obligation": "an integer operand longer than the precision is returned unchanged, not rounded to the precision",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [

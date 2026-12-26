@@ -481,7 +481,7 @@ pub fn Decimal::div_ctx(
 }
 
 ///|
-// Quotients whose exponent arithmetic would leave `Int`. The adjusted exponent
+// Check the range before scaling a dividend to the precision. The adjusted exponent
 // of a / b is adj(a) - adj(b) or one less, so a quotient above e_max always
 // overflows, and one below 10^(etiny - 1) rounds like 10^(etiny - 2).
 fn division_beyond_exponent_range(
@@ -491,12 +491,6 @@ fn division_beyond_exponent_range(
 ) -> (Decimal, DecimalFlags)? {
   let difference = dividend.exponent10.to_int64() -
     divisor.exponent10.to_int64()
-  let guard_digits = (finite_precision_for_default(ctx) +
-  divisor.coefficient.digits10() +
-  2).to_int64()
-  guard difference > 2147483647L || difference - guard_digits < -2147483648L else {
-    return None
-  }
   let negative = dividend.negative != divisor.negative
   let adjusted = difference +
     (dividend.coefficient.digits10() - divisor.coefficient.digits10()).to_int64()
@@ -1073,6 +1067,11 @@ pub fn Decimal::sqrt_ctx(
         (Decimal::nan(precision~), invalid_flags())
       } else if decimal_sqrt_tiny_result(self, ctx) is Some(tiny) {
         tiny
+      } else if !self.coefficient.is_zero() &&
+        adjusted_exponent64(self) >> 1 > ctx.e_max.to_int64() {
+        // The root already exceeds the range before rounding. Scaling
+        // the radicand to twice the precision cannot change that decision.
+        decimal_overflow_result(false, ctx)
       } else {
         match exact_finite_sqrt(self, precision) {
           Some(root) =>

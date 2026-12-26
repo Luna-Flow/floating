@@ -991,11 +991,6 @@ fn abs_int(value : Int32) -> Int32 {
 }
 
 ///|
-fn divide_integer_zero_quotient_flags() -> DecimalFlags {
-  DecimalFlags::new()
-}
-
-///|
 fn decimal_nearest_remainder_parts(
   dividend : Decimal,
   divisor : Decimal,
