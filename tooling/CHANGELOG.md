@@ -11,7 +11,7 @@ module goes here (see `CONTRIBUTING.md`, "Release Checklist").
 
 **Fixed**
 
-- The native gate and the mutation runner validate both Moon test summary formats. Explicitly skipped tests are excluded from executed counts. Missing, inconsistent and all-skipped reports cannot establish a pass.
+- The native gate, the manual example checker and the mutation runner validate both Moon test summary formats. Explicitly skipped tests are excluded from executed counts. Missing, inconsistent and all-skipped reports cannot establish a pass. A later passing summary cannot hide an earlier failure.
 - On Windows the gate checks process liveness through a process handle. The decimal corpus frontend recognizes Windows path separators when matching the source file of a registered deviation.
 - The consistency tests cover extreme signed root degrees, directed rounding and calls to comparison methods. The manual checker also recognizes the experimental `@rh` import.
 - Performance history preserves the benchmark's verdict in each reference CSV. The heatmaps mark unresolved cells with a question mark. Recording checks the file against the history schema before writing it.

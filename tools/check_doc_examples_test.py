@@ -1,5 +1,8 @@
+import io
+import subprocess
 import unittest
-from pathlib import Path
+from contextlib import redirect_stderr, redirect_stdout
+from unittest.mock import patch
 
 import check_doc_examples as tool
 
@@ -37,10 +40,47 @@ class DocExamplesTests(unittest.TestCase):
         self.assertEqual(aliases["gda_expr"], "Luna-Flow/floating-tools/frontend/gda_expr")
         self.assertEqual(aliases["decimal"], "Luna-Flow/floating/decimal")
 
-    def test_totals_come_from_the_last_summary_line(self) -> None:
-        output = "Total tests: 1, passed: 1, failed: 0.\nTotal tests: 271, passed: 270, failed: 1.\n"
-        self.assertEqual(tool.parse_totals(output), (271, 270, 1))
-        self.assertIsNone(tool.parse_totals("no summary"))
+    def run_checker(self, stdout: str, stderr: str = "", status: int = 0) -> tuple[int, str]:
+        result = subprocess.CompletedProcess(["moon"], status, stdout, stderr)
+        log = io.StringIO()
+        with (
+            patch.object(tool, "GENERATED_ROOTS", ()),
+            patch.object(tool, "collect_pages", return_value=[page("example")]),
+            patch.object(tool, "write_package", return_value=tool.LIBRARY_GENERATED_ROOT / "example"),
+            patch.object(tool.subprocess, "run", return_value=result),
+            redirect_stdout(log),
+            redirect_stderr(log),
+        ):
+            code = tool.main([])
+        return code, log.getvalue()
+
+    def test_all_summaries_contribute_only_executed_tests(self) -> None:
+        old = "Total tests: 1, passed: 1, failed: 0."
+        current = "Total tests: 5, passed: 3, failed: 0, skipped: 2."
+        self.assertEqual(tool.parse_totals(old + "\r\n" + current), (4, 4, 0))
+        code, log = self.run_checker(old, current)
+        self.assertEqual(code, 0)
+        self.assertIn("4 tests pass", log)
+
+    def test_a_pass_cannot_mask_a_failed_empty_or_invalid_summary(self) -> None:
+        good = "Total tests: 1, passed: 1, failed: 0."
+        for bad in (
+            "Total tests: 2, passed: 0, failed: 1, skipped: 1.",
+            "Total tests: 2, passed: 0, failed: 0, skipped: 2.",
+            "Total tests: 0, passed: 0, failed: 0.",
+            "Total tests: 2, passed: 2, failed: 0, skipped: 1.",
+            "Total tests: 1, passed: 1, failed: 0, skipped: ?.",
+        ):
+            for output in (bad, bad + "\n" + good, good + "\n" + bad):
+                with self.subTest(output=output):
+                    code, log = self.run_checker(output)
+                    self.assertEqual(code, 1)
+                    self.assertIn(bad, log)
+                    self.assertNotIn("tests pass", log)
+
+    def test_a_pass_requires_a_summary_and_a_clean_exit(self) -> None:
+        self.assertEqual(self.run_checker("no summary")[0], 1)
+        self.assertEqual(self.run_checker("Total tests: 1, passed: 1, failed: 0.", status=1)[0], 1)
 
     def test_failures_are_attributed_to_pages_by_package_directory(self) -> None:
         pages = [page("getting_started"), page("verification")]

@@ -21,6 +21,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from moon_test_summary import summaries
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MANUAL_ROOT = REPO_ROOT / "doc" / "manual"
 # A page whose examples use a tools package (`TOOLS_ALIASES`) is compiled in the
@@ -164,9 +166,6 @@ def write_package(page: Page) -> Path:
     return directory
 
 
-TOTAL_RE = re.compile(r"Total tests:\s*(\d+),\s*passed:\s*(\d+),\s*failed:\s*(\d+)")
-
-
 def moon_test_command(directories: list[Path], target: str) -> tuple[str, ...]:
     """One `moon test` call over every generated page package.
 
@@ -191,12 +190,16 @@ def moon_test_command(directories: list[Path], target: str) -> tuple[str, ...]:
 
 
 def parse_totals(output: str) -> tuple[int, int, int] | None:
-    """(total, passed, failed) of the last `Total tests:` line, if any."""
-    found = list(TOTAL_RE.finditer(output))
-    if not found:
+    """Sum (executed, passed, failed) only if every summary accounts for a test run."""
+    try:
+        rows = summaries(output)
+    except ValueError:
         return None
-    total, passed, failed = (int(value) for value in found[-1].groups())
-    return total, passed, failed
+    if not rows or any(row.executed == 0 for row in rows):
+        return None
+    passed = sum(row.passed for row in rows)
+    failed = sum(row.failed for row in rows)
+    return passed + failed, passed, failed
 
 
 def failing_pages(output: str, pages: list[Page]) -> list[Page]:
@@ -214,7 +217,8 @@ def run_pages(
         capture_output=True,
         text=True,
     )
-    output = completed.stdout + completed.stderr
+    # A summary can start on stderr even if stdout has no trailing newline.
+    output = "\n".join((completed.stdout, completed.stderr))
     return completed.returncode == 0, output, parse_totals(output)
 
 
@@ -257,14 +261,16 @@ def main(argv: list[str] | None = None) -> int:
             runnable.append(page)
         if runnable:
             passed, output, totals = run_pages(runnable, directories, arguments.target)
-            if totals is not None:
-                tests = totals[0]
             if not passed or totals is None or totals[2] != 0:
                 blamed = failing_pages(output, runnable)
                 names = ", ".join(str(page.path.relative_to(REPO_ROOT)) for page in blamed)
+                if passed and totals is None:
+                    output = "missing, invalid or empty Moon test summary\n" + output
                 failures.append(
                     f"manual examples failed{f' (output names {names})' if names else ''}\n{output.rstrip()}"
                 )
+            else:
+                tests = totals[1]
     finally:
         if not arguments.keep:
             for root in GENERATED_ROOTS:
