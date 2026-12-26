@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional, Sequence
 
+import benchmark_host as host
 import perf_history_model as model
 import perf_history_plot as plot
 
@@ -57,7 +58,7 @@ class Step:
 
 
 def probe_wrap(probe: Path, owner: str, timeout_s: int, argv: Sequence[str]) -> tuple[str, ...]:
-    return ("sh", str(probe), "run", owner, "--nice", "0", "--max", "1", "--timeout", str(timeout_s), "--", *argv)
+    return ("sh", probe.as_posix(), "run", owner, "--nice", "0", "--max", "1", "--timeout", str(timeout_s), "--", *argv)
 
 
 def measure_plan(trees: dict[str, Path], out: Path, suites: Sequence[str], rounds: int, probe: Path, owner: str,
@@ -140,17 +141,14 @@ def run_text(argv: Sequence[str], cwd: Optional[Path] = None) -> str:
         done = subprocess.run(list(argv), cwd=cwd, capture_output=True, text=True, check=False)
     except OSError:
         return ""
-    return (done.stdout or done.stderr).strip()
+    return (done.stdout or done.stderr).strip() if done.returncode == 0 else ""
 
 
 def local_machine() -> dict[str, str]:
     cpu = run_text(["sysctl", "-n", "machdep.cpu.brand_string"]) or platform.processor() or platform.machine()
     memory = run_text(["sysctl", "-n", "hw.memsize"])
-    if not memory.isdigit():
-        try:
-            memory = str(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES"))
-        except (ValueError, OSError):
-            memory = ""
+    if not memory.isdigit() or int(memory) == 0:
+        memory = host.physical_memory_bytes()
     return {"cpu": cpu, "cores": str(os.cpu_count() or ""), "os": f"{platform.system()} {platform.release()}",
             "os_family": platform.system(), "arch": platform.machine(), "memory_bytes": memory}
 
@@ -164,7 +162,9 @@ def local_toolchain() -> dict[str, str]:
 
 def local_conditions() -> dict[str, str]:
     battery = run_text(["pmset", "-g", "batt"]).splitlines()
-    return {"power": battery[0] if battery else "", "load_start": f"{os.getloadavg()[0]:.2f}", "preset": "suites", "target": "native"}
+    loads = host.load_average()
+    load = f"{loads[0]:.2f}" if loads else ""
+    return {"power": battery[0] if battery else host.mains_status(), "load_start": load, "preset": "suites", "target": "native"}
 
 
 def bench_slot_held() -> bool:
@@ -248,6 +248,10 @@ def cmd_record(args: argparse.Namespace) -> int:
     path = out_dir / (run.run_id + ".json")
     if path.exists() and not getattr(args, "force", False):
         raise SystemExit(f"{path} exists: the history is append-only (use --force to replace it)")
+    try:
+        model.run_from_json(model.run_to_json(run))
+    except model.RunFormatError as error:
+        raise SystemExit(f"cannot record {path.name}: {error}") from error
     path.write_text(model.dumps(run))
     print(f"recorded {path} ({sum(len(c) for c in run.states.values())} cases, states {', '.join(sorted(run.states))})")
     return 0

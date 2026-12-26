@@ -135,9 +135,12 @@ def reference_panels(cases: Iterable[Case], ref_set: ReferenceSet, run: Run, var
                 if ref is None:
                     cells[(op, size)] = CellView("no counterpart", None)
                 else:
-                    miss = ref_set.mark_target and ref.ratio_high > TARGET
-                    cells[(op, size)] = CellView(format_ratio(ref.ratio), ref.ratio, miss, ref.ratio_low, ref.ratio_high,
-                                                 verdict_of(ref.ratio_high, ref.ratio, TARGET))
+                    # The baseline also checks interval width and positivity. The
+                    # ratio alone cannot recover its verdict for a noisy case.
+                    status = ref.status or verdict_of(ref.ratio_high, ref.ratio, TARGET)
+                    text = format_ratio(ref.ratio) + (" ?" if status == "unresolved" else "")
+                    outline = ref_set.mark_target and ref.ratio_high > TARGET
+                    cells[(op, size)] = CellView(text, ref.ratio, outline, ref.ratio_low, ref.ratio_high, status)
         title = panel_title(package, spec, run) if spec else f"{package}: no reference in this set"
         panels.append(Panel(package, title, ops, sizes, cells, UNITS[package]))
     return tuple(panels)
@@ -221,7 +224,7 @@ def render(panels: tuple[Panel, ...], out: Path, title: str, mode: str, span: fl
         for side in ax.spines.values():
             side.set_visible(False)
         ax.set_title(panel.title, loc="left", color=INK, fontsize=11)
-    ticks = [t for t in (1 / span, 0.5, 1.0, 2.0, TARGET, span) if 1 / span <= t <= span]
+    ticks = sorted({t for t in (1 / span, 0.5, 1.0, 2.0, TARGET, span) if 1 / span <= t <= span})
     cax = fig.add_axes((0.25, 0.155, 0.5, 0.016))
     colorbar = fig.colorbar(plt.cm.ScalarMappable(norm=Normalize(0, 1), cmap=cmap), cax=cax, orientation="horizontal")
     colorbar.set_ticks([colour_position(t, span) for t in ticks], labels=[f"{t:.2g}" for t in ticks])
@@ -231,8 +234,10 @@ def render(panels: tuple[Panel, ...], out: Path, title: str, mode: str, span: fl
     colorbar.set_label(f"ratio, log scale (blue: {low}; red: {high}; gray: 1)", color=MUTED)
     handles = [Patch(facecolor=SURFACE, edgecolor=MUTED, hatch="///", label="no data (reason in the cell)")]
     if any(c.outline for p in panels for c in p.cells.values()):
-        handles.append(Patch(facecolor="none", edgecolor=INK, linewidth=1.8, label="target 3 missed (upper end of the 95% interval above 3)"))
-    fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 0.05), labelcolor=MUTED, fontsize=9)
+        handles.append(Patch(facecolor="none", edgecolor=INK, linewidth=1.8, label="upper end of the 95% interval above 3"))
+    if any(c.status == "unresolved" for p in panels for c in p.cells.values()):
+        handles.append(Patch(visible=False, label="?  unresolved (excluded from targets met)"))
+    fig.legend(handles=handles, loc="lower center", ncol=len(handles), frameon=False, bbox_to_anchor=(0.5, 0.05), labelcolor=MUTED, fontsize=9)
     fig.text(0.05, 0.012, "\n".join(notes), color=MUTED, fontsize=8, va="bottom", ha="left")
     fig.suptitle(title, x=0.05, ha="left", color=INK, fontsize=13)
     fig.subplots_adjust(left=0.07, right=0.97, top=0.9, bottom=0.24, hspace=0.38, wspace=0.25)

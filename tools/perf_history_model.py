@@ -13,6 +13,7 @@ Nothing here reads a file, runs a process or draws: `perf_history.py` does the e
 from __future__ import annotations
 
 import datetime
+import hashlib
 import json
 import math
 import random
@@ -297,6 +298,10 @@ def comparability_problems(base: Run, head: Run) -> tuple[str, ...]:
                 problems.append(f"{kind} {name} not recorded: {a.get(name)!r} against {b.get(name)!r}")
             elif a.get(name) != b.get(name):
                 problems.append(f"{kind} {name}: {a.get(name)!r} against {b.get(name)!r}")
+    a_libs = base.toolchain.get("reference_shared_libraries")
+    b_libs = head.toolchain.get("reference_shared_libraries")
+    if a_libs and b_libs and a_libs != b_libs:
+        problems.append("reference shared libraries differ")
     for side, r in (("base", base), ("head", head)):
         load = load_of(r)
         if load is None:
@@ -537,6 +542,8 @@ def machine_from_external_meta(meta: dict[str, Any]) -> dict[str, str]:
 def toolchain_from_external_meta(meta: dict[str, Any]) -> dict[str, str]:
     libs = meta.get("libraries", {})
     out = {"moon": str(meta.get("moon", "")), "moonc": str(meta.get("moonc", "")), "cc": str(meta.get("cc", ""))}
+    if shared := meta.get("reference_shared_libraries"):
+        out["reference_shared_libraries"] = hashlib.sha256(json.dumps(shared, sort_keys=True).encode()).hexdigest()
     for name, field_name in (("mpfr", "mpfr_version"), ("libmpdec", "mpdecimal_version"), ("gmp", "gmp_version"),
                              ("mpfi", "mpfi_version"), ("decnumber", "decnumber_version")):
         if field_name in libs:

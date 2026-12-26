@@ -73,6 +73,25 @@ class LayoutTest(unittest.TestCase):
         self.assertTrue(cells[("add", 53)].outline)
         self.assertFalse(cells[("mul", 53)].outline)  # the upper end at the target is met
 
+    # oracle: A
+    # source: 2.8/1.6 exceeds the width limit 1.25 despite an upper end below 3.
+    #   The second interval crosses 3 but passes the width check, so it misses the native target.
+    # shares: reference_panels and csv_rows (the code under test)
+    def test_recorded_verdict_survives_plot_and_csv(self) -> None:
+        cases = (
+            case("add", refs=(m.Ref("mpfr", 2.1, 1.6, 2.8, None, "unresolved"),)),
+            case("mul", refs=(m.Ref("mpfr", 2.9, 2.8, 3.1, None, "not_met"),)),
+            case("div", refs=(m.Ref("mpfr", 2.0, 1.9, 2.1),)),
+        )
+        for mark in (False, True):
+            panels = p.reference_panels(cases, ref_set(mark), run())
+            cells = panels[0].cells
+            self.assertEqual(cells[("add", 53)].text, "2.10 ?")
+            self.assertFalse(cells[("add", 53)].outline)
+            self.assertEqual(cells[("mul", 53)].outline, mark)
+            statuses = {row[1]: row[6] for row in p.csv_rows(panels) if row[0] == "binary" and row[2] == "53"}
+            self.assertEqual([statuses[k] for k in ("add", "mul", "div")], ["unresolved", "not_met", "met"])
+
     def test_unknown_reference_set(self) -> None:
         with self.assertRaises(ValueError):
             p.reference_set_from_json({"sets": {}}, "external")
