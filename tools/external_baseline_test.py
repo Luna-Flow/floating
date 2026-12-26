@@ -1,3 +1,4 @@
+import json
 import random
 import unittest
 from dataclasses import asdict
@@ -8,6 +9,166 @@ from unittest import mock
 import benchmark_host as host
 import external_baseline as eb
 import external_stats as stats
+
+
+class ResumeTests(unittest.TestCase):
+    CASE_LINE = "EXTBENCH_CASE=binary/add/53 round=0 passed=2 failed=0 validated=yes operands=8 distinct=8\n"
+
+    def test_floating_round_only_appears_in_the_harness_case_line(self) -> None:
+        plan = eb.RoundPlan(0, "floating", ("binary/add/53",))
+        log = self.CASE_LINE + "EXTBENCH_FAILED=0\n"
+        eb.check_timed_log(log, plan)
+        for bad in (
+            log.replace("round=0", "round=1"), log.replace(self.CASE_LINE, ""),
+            self.CASE_LINE + log, log.replace("validated=yes", "validated=no"),
+            log.replace("add", "mul"), log.replace("passed=2", "passed=1"),
+            "EXTBENCH_FAILED=1\n" + log, self.CASE_LINE,
+        ):
+            with self.assertRaises(RuntimeError):
+                eb.check_timed_log(bad, plan)
+
+    @staticmethod
+    def reference(case):
+        return [dict(type="observation", phase="confirmatory", round=0, case=case, block=i, variant=v,
+                     iterations=2, ops_per_iteration=8, elapsed_us=10.0 if v == "case" else 2.0)
+                for i in range(eb.PRESETS["quick"].confirmatory) for v in ("case", "null")]
+
+    @staticmethod
+    def floating():
+        out = []
+        p = eb.PRESETS["quick"]
+        for v in ("floating", "null"):
+            common = dict(case="external/binary/add", scale="53bit", implementation=v)
+            out.append(dict(common, type="validation", status="valid"))
+            for i in range(p.confirmatory):
+                out.append(dict(common, type="observation", phase="confirmatory", block_id=i + p.exploratory,
+                                iterations=2, elapsed_us=4.0 if v == "floating" else 1.0, valid=True))
+        return out
+
+    def test_complete_side_needs_all_cases_and_both_members_of_every_block(self) -> None:
+        p = eb.PRESETS["quick"]
+        cases = ("binary/add/53", "binary/add/128")
+        plan = eb.RoundPlan(0, "reference", cases)
+        full = self.reference(cases[0]) + self.reference(cases[1])
+        self.assertTrue(eb.complete_side(full, plan, "reference", p))
+        for prefix in ([], self.reference(cases[0]), full[:-1]):
+            self.assertFalse(eb.complete_side(prefix, plan, "reference", p))
+        for conflict in (full + full[:1], [dict(full[0], round=1)], [dict(full[0], case="unknown")]):
+            with self.assertRaises(RuntimeError):
+                eb.complete_side(conflict, plan, "reference", p)
+        single = eb.RoundPlan(0, "floating", cases[:1])
+        rows = self.floating()
+        self.assertTrue(eb.complete_side(rows, single, "floating", p))
+        self.assertFalse(eb.complete_side(rows[:-1], single, "floating", p))
+        self.assertFalse(eb.complete_side(rows[1:], single, "floating", p))
+        with self.assertRaises(RuntimeError):
+            eb.complete_side(rows + rows[-1:], single, "floating", p)
+
+    def test_resuming_checks_the_run_before_overwriting_any_evidence(self) -> None:
+        info = dict(cpu="cpu", arch="arch", os="os", kernel="os", cc="cc", moon="moon", moonc="moonc", libraries={"version": 1},
+                    moon_native_cc_flags="-O2", git_revision="rev1", git_dirty=False)
+        oracle = b"oracle"
+
+        def prepare(args, root, protocol, environment, target):
+            inputs, reference = root / "inputs.txt", root / "reference.txt"
+            inputs.write_text(str(args.input_seed), encoding="utf-8")
+            reference.write_bytes(oracle)
+            (root / "probe.log").write_text(target, encoding="utf-8")
+            return eb.PreparedRun(root / "extbench", {}, inputs, reference, [], ["binary/add/53"], {}, {}, {}, {}, {})
+
+        with (
+            TemporaryDirectory() as directory,
+            mock.patch.object(eb, "prepare_run", side_effect=prepare),
+            mock.patch.object(eb, "machine_description", side_effect=lambda *_: dict(info)),
+            mock.patch.object(eb, "runtime_versions", return_value={}),
+            mock.patch.object(eb, "plan_rounds", return_value=[]) as plans,
+            mock.patch.object(eb, "recorded_operand_counts", return_value={}),
+            mock.patch.object(eb, "finish", return_value=0) as finish,
+        ):
+            root = Path(directory)
+            parser = eb.build_parser()
+            cmd = ["run", "--out", directory, "--rounds", "2", "--input-seed", "5", "--preset", "quick", "--no-gate"]
+            self.assertEqual(eb.command_run(parser.parse_args(cmd)), 0)
+            cmd.append("--resume")
+            (root / "round-0").mkdir()
+            (root / "round-0/reference.jsonl").write_bytes(b"original")
+
+            def snapshot():
+                return {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+            def reject(reason, *extra):
+                before = snapshot()
+                with self.assertRaisesRegex(RuntimeError, reason):
+                    eb.command_run(parser.parse_args(cmd + list(extra)))
+                self.assertEqual(snapshot(), before)
+
+            for reason, flag, value in (
+                ("inputs_sha256", "--input-seed", "6"),
+                ("order_seed", "--seed", "42"),
+                ("target", "--target", "js"),
+                ("floating_environment", "--moon-env", "K=V"),
+                ("measurement_protocol", "--warmup-us", "1234"),
+                ("measurement_protocol", "--rounds", "1"),
+            ):
+                with self.subTest(option=flag):
+                    reject(reason, flag, value)
+            oracle = b"changed"
+            reject("reference_sha256")
+            oracle = b"oracle"
+            info["git_revision"] = "rev2"
+            reject("git_revision")
+            info["git_revision"] = "rev1"
+            info["git_dirty"] = True
+            with mock.patch.object(eb.subprocess, "check_output", return_value=b"new diff"):
+                reject("tracked_diff_sha256")
+            info["git_dirty"] = False
+            (root / "reference.txt").write_bytes(b"stale")
+            reject("reference.txt")
+            (root / "reference.txt").write_bytes(oracle)
+            self.assertEqual(finish.call_count, 1)
+            self.assertEqual(eb.command_run(parser.parse_args(cmd + ["--rounds", "3"])), 0)
+            self.assertEqual(finish.call_count, 2)
+            meta = json.loads((root / "machine.json").read_text(encoding="utf-8"))
+            self.assertEqual(meta["measurement_protocol"]["rounds"], 3)
+            self.assertEqual((root / "round-0/reference.jsonl").read_bytes(), b"original")
+            rows = self.floating()
+            (root / "round-0/floating.jsonl").write_text("".join(json.dumps(e) + "\n" for e in rows), encoding="utf-8")
+            log = "".join(eb.EVENT_MARKER + json.dumps(e) + "\n" for e in rows) + self.CASE_LINE + "EXTBENCH_FAILED=0\n"
+            (root / "round-0/floating.log").write_text(log, encoding="utf-8")
+            reference = root / "round-0/reference.jsonl"
+            data = "".join(json.dumps(e) + "\n" for e in self.reference("binary/add/53"))
+            reference.write_text(data, encoding="utf-8")
+            meta["contention"] = [{"round": 0, "side": "reference", "other_cpu_pct_before": 12.5}]
+            (root / "machine.json").write_text(json.dumps(meta), encoding="utf-8")
+            plans.return_value = [eb.RoundPlan(0, "reference", ("binary/add/53",))]
+            with mock.patch.object(eb, "sample_foreign_cpu", side_effect=AssertionError("resampled CPU on replay")):
+                self.assertEqual(eb.command_run(parser.parse_args(cmd + ["--rounds", "3"])), 0)
+            self.assertEqual(json.loads((root / "machine.json").read_text(encoding="utf-8"))["contention"], meta["contention"])
+            (root / "round-0/floating.log").write_text(log.replace("round=0", "round=2"), encoding="utf-8")
+            reject("wrong round", "--rounds", "3")
+            (root / "round-0/floating.log").write_text(log, encoding="utf-8")
+            reference.write_text(data + data, encoding="utf-8")
+            reject("duplicate observation", "--rounds", "3")
+            reference.write_text(data.splitlines()[0], encoding="utf-8")
+
+            def rerun(binary, inputs, path, *args):
+                self.assertNotEqual(path, reference)
+                path.write_text(data, encoding="utf-8")
+
+            with (
+                mock.patch.object(eb, "run_reference", side_effect=rerun) as retake,
+                mock.patch.object(eb, "run_floating", side_effect=AssertionError("repeated a complete side")),
+                mock.patch.object(eb, "sample_foreign_cpu", return_value=0.0),
+                mock.patch.object(eb, "thermal_state", return_value={}),
+            ):
+                self.assertEqual(eb.command_run(parser.parse_args(cmd + ["--rounds", "3"])), 0)
+                retake.assert_called_once()
+                collected = finish.call_args.args[0]
+                self.assertEqual(len(collected.reference_pairs["binary/add/53"][0]), 4)
+                self.assertEqual(len(collected.floating_pairs["binary/add/53"][0]), 4)
+                self.assertEqual(reference.read_text(encoding="utf-8"), data)
+            (root / "machine.json").unlink()
+            reject("machine.json")
 
 
 class MachineDescriptionTests(unittest.TestCase):

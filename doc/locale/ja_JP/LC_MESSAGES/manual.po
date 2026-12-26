@@ -4864,13 +4864,13 @@ msgid "Test files"
 msgstr "テストファイル"
 
 #: manual/floating-tools/api/consistency.md:42
-#: manual/floating-tools/tutorial/bench/external.md:59
+#: manual/floating-tools/tutorial/bench/external.md:69
 msgid "File"
 msgstr "ファイル"
 
 #: manual/floating-tools/api/consistency.md:42
 #: manual/floating-tools/api/differential.md:65
-#: manual/floating-tools/tutorial/bench/external.md:59
+#: manual/floating-tools/tutorial/bench/external.md:69
 msgid "Content"
 msgstr "内容"
 
@@ -9797,7 +9797,7 @@ msgstr "これは次の意味です。`binary/mul` のデータセット 2 に�
 #: manual/floating-tools/tutorial/bench/binary.md:33
 #: manual/floating-tools/tutorial/bench/decimal.md:31
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:31
-#: manual/floating-tools/tutorial/bench/external.md:68
+#: manual/floating-tools/tutorial/bench/external.md:78
 #: manual/floating-tools/tutorial/bench/interval.md:31
 #: manual/floating-tools/tutorial/cli.md:38
 #: manual/floating-tools/tutorial/cli/dispatch.md:36
@@ -9887,7 +9887,7 @@ msgstr "plan-compiles テストはスキップしないでください。この�
 #: manual/floating-tools/tutorial/bench/binary.md:50
 #: manual/floating-tools/tutorial/bench/decimal.md:48
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:50
-#: manual/floating-tools/tutorial/bench/external.md:263
+#: manual/floating-tools/tutorial/bench/external.md:273
 #: manual/floating-tools/tutorial/bench/interval.md:48
 #: manual/floating-tools/tutorial/cli.md:73
 #: manual/floating-tools/tutorial/cli/dispatch.md:60
@@ -9937,7 +9937,7 @@ msgstr "[性能の索引](../../performance/index.md)と `performance/` のペ�
 #: manual/floating-tools/tutorial/bench/binary.md:58
 #: manual/floating-tools/tutorial/bench/decimal.md:56
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:58
-#: manual/floating-tools/tutorial/bench/external.md:276
+#: manual/floating-tools/tutorial/bench/external.md:286
 #: manual/floating-tools/tutorial/bench/interval.md:56
 #: manual/floating-tools/tutorial/cli.md:82
 #: manual/floating-tools/tutorial/cli/dispatch.md:66
@@ -9991,7 +9991,7 @@ msgstr "**僅差のときは、速い方ではなく安定した候補が選ば�
 #: manual/floating-tools/tutorial/bench/binary.md:64
 #: manual/floating-tools/tutorial/bench/decimal.md:62
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:64
-#: manual/floating-tools/tutorial/bench/external.md:285
+#: manual/floating-tools/tutorial/bench/external.md:295
 #: manual/floating-tools/tutorial/bench/interval.md:62
 #: manual/floating-tools/tutorial/cli.md:95
 #: manual/floating-tools/tutorial/cli/dispatch.md:74
@@ -10312,170 +10312,174 @@ msgid "The runner builds `tools/external_baseline.c`, writes the operands and re
 msgstr "ランナーは `tools/external_baseline.c` をビルドし、オペランドと参照結果を書き出し、両側を 7 ラウンド計測します。各側の計測前に他のプロセスの CPU 使用率の合計が 150% 未満になるまで待ちます。AC 電源を使い、計測中は他の高負荷の作業を止めてください。既定の出力ディレクトリは `.tmp/external` です。"
 
 #: manual/floating-tools/tutorial/bench/external.md:52
+msgid "To continue an interrupted run, pass `--resume` with the same output directory and options. You can increase `--rounds`. Before reusing samples, the runner checks the original files against a fresh probe and compares the seeds, protocol, target, build and revision. For a modified checkout it also checks the diff of tracked files. Use a fresh directory if untracked source files or unrecorded build settings have changed. The runner measures an incomplete side again. It rejects conflicting observations before overwriting evidence. Use `report` to recompute a complete older run whose metadata is insufficient for resumption."
+msgstr "中断した測定を再開するには、同じ出力ディレクトリとオプションに `--resume` を加える。`--rounds` は増やせる。サンプルを再利用する前に、新しい検査結果を元のファイルと照合し、シード、プロトコル、対象、ビルド、リビジョンを比較する。作業ツリーに変更があれば、追跡対象ファイルの差分も照合する。未追跡のソースや記録にないビルド設定が変わった場合は、新しいディレクトリを使う。片側が未完ならその側を再測定する。観測値に矛盾があれば元のデータを上書きする前に再開を拒否する。古い測定記録が完全でも再開に必要なメタデータが不足する場合は、`report` で再集計できる。"
+
+#: manual/floating-tools/tutorial/bench/external.md:62
 msgid "On Linux the runner uses `ldd` to locate shared libraries of the reference harness and records their SHA-256 hashes in `machine.json` before and after timing. A change between available readings prevents reduction or resumption of mixed samples. Keep the raw rounds for diagnosis and repeat the run in a fresh directory. This check cannot identify changes to static libraries or to libraries used only by the floating side."
 msgstr "Linux では、ランナーは `ldd` で参照プログラムの共有ライブラリを特定し、計測の前後に各 SHA-256 ハッシュを `machine.json` に記録します。取得できた記録の値が異なると、混在する標本の集計や計測の再開を拒否します。診断のために各ラウンドの生データを残し、新しいディレクトリで再計測してください。静的ライブラリや floating 側だけが使うライブラリの変更は検出できません。"
 
-#: manual/floating-tools/tutorial/bench/external.md:61
+#: manual/floating-tools/tutorial/bench/external.md:71
 msgid "the operands both sides read"
 msgstr "両側が読むオペランド"
 
-#: manual/floating-tools/tutorial/bench/external.md:62
+#: manual/floating-tools/tutorial/bench/external.md:72
 msgid "Results from the selected reference libraries"
 msgstr "選択した参照ライブラリの計算結果"
 
-#: manual/floating-tools/tutorial/bench/external.md:63
+#: manual/floating-tools/tutorial/bench/external.md:73
 msgid "CPU, OS, compiler, library, `moon` and `moonc` versions, revision, checksums of the two files above"
 msgstr "CPU、OS、コンパイラ、ライブラリ、`moon` と `moonc` のバージョン、リビジョン、上の 2 つのファイルのチェックサム"
 
-#: manual/floating-tools/tutorial/bench/external.md:64
+#: manual/floating-tools/tutorial/bench/external.md:74
 msgid "raw observations of each round"
 msgstr "各ラウンドの生の観測値"
 
-#: manual/floating-tools/tutorial/bench/external.md:65
+#: manual/floating-tools/tutorial/bench/external.md:75
 msgid "raw and net times, null times, intervals, ratios, verdicts (schema `external-baseline-v2`)"
 msgstr "生の時間とネット時間、null の時間、区間、比、判定（スキーマ `external-baseline-v2`）"
 
-#: manual/floating-tools/tutorial/bench/external.md:66
+#: manual/floating-tools/tutorial/bench/external.md:76
 msgid "the pairs of case and null blocks of every case, per side and round: everything `results.json` is computed from"
 msgstr "各ケースの、側とラウンドごとの、ケースのブロックと null のブロックのペア。`results.json` はこれから計算されます"
 
-#: manual/floating-tools/tutorial/bench/external.md:70
+#: manual/floating-tools/tutorial/bench/external.md:80
 msgid "Draw the performance heatmaps"
 msgstr "性能ヒートマップの描画"
 
-#: manual/floating-tools/tutorial/bench/external.md:72
+#: manual/floating-tools/tutorial/bench/external.md:82
 msgid "Keep each measurement in a separate directory. After two standard runs with the same inputs and toolchain, record both summaries and pass the printed run IDs as `BASE_ID` and `HEAD_ID`. Matplotlib is needed only for the heatmaps."
 msgstr "各測定は別のディレクトリに保存します。同じ入力とツールチェーンで 2 回の標準測定を終えたら、両方の要約を記録し、表示された実行 ID を `BASE_ID` と `HEAD_ID` として渡します。Matplotlib が必要なのはヒートマップの描画時だけです。"
 
-#: manual/floating-tools/tutorial/bench/external.md:85
+#: manual/floating-tools/tutorial/bench/external.md:95
 msgid "Each PNG has a matching CSV. A value below one means the numerator is faster. The history image divides the new time by the old time. The two reference images divide `floating` time by reference time. The external set uses decNumber for GDA. The internal set uses libmpdec and outlines cells whose upper confidence bound exceeds 3. A question mark identifies an unresolved case. The CSV preserves the recorded verdict. The history uses the first measured GDA time once per operation and precision, while each reference image uses the ratio measured against its own library."
 msgstr "各 PNG には対応する CSV があります。比が 1 未満なら分子側が高速です。履歴比較図では新しい時間を以前の時間で割ります。2 枚の参照図では `floating` の時間を参照先の時間で割ります。外部参照セットの GDA は decNumber、内部参照セットは libmpdec を使います。内部参照図では信頼区間の上端が 3 を超えるセルに枠を付けます。疑問符は判定保留を表します。CSV には測定時の判定が残ります。履歴比較では各演算と精度について最初に測った GDA の時間を一度だけ使い、各参照図では対応する参照先に対する実測比を使います。"
 
-#: manual/floating-tools/tutorial/bench/external.md:94
+#: manual/floating-tools/tutorial/bench/external.md:104
 msgid "Restrict the matrix"
 msgstr "マトリクスを絞る"
 
-#: manual/floating-tools/tutorial/bench/external.md:100
+#: manual/floating-tools/tutorial/bench/external.md:110
 msgid "A restricted run writes its own directory, so it never mixes with a full run."
 msgstr "絞った実行は独自のディレクトリに書き込むので、完全な実行と混ざることはありません。"
 
-#: manual/floating-tools/tutorial/bench/external.md:102
+#: manual/floating-tools/tutorial/bench/external.md:112
 msgid "Try a run quickly"
 msgstr "素早く試す"
 
-#: manual/floating-tools/tutorial/bench/external.md:108
+#: manual/floating-tools/tutorial/bench/external.md:118
 msgid "The `quick` preset uses short batches and two rounds, and is far noisier than the `standard` one. It exercises every path but is not a measurement to publish."
 msgstr "`quick` プリセットは短いバッチと 2 ラウンドを使い、`standard` よりはるかにノイズが多くなります。すべての経路を通りますが、公開できる測定ではありません。"
 
-#: manual/floating-tools/tutorial/bench/external.md:111
+#: manual/floating-tools/tutorial/bench/external.md:121
 msgid "Check the gaps quickly"
 msgstr "差を手早く確認する"
 
-#: manual/floating-tools/tutorial/bench/external.md:117
+#: manual/floating-tools/tutorial/bench/external.md:127
 msgid "`quick` times only `floating`, in two rounds with short batches, and divides by the MPFR and libmpdec medians stored in `testdata/external_baseline/summary-0.11.0.json` (`--stored` names another summary). Those reference timings do not change, so the C side is not built or run, and the runner does not wait for a quiet machine. The table shows the time of `floating`, the stored reference time, the ratio, the ratio of the stored run and a flag for ratios above `--flag-above` (10 by default). The machine state of the stored run differs from today's, so read a single absolute ratio as a guide and decide a change by timing the old and the new build alternately on the same machine. The floating results are checked against an untimed pass of the same function, not against the C library; only `run` validates against MPFR and libmpdec."
 msgstr "`quick` は `floating` だけを、短いバッチで 2 ラウンド計時し、`testdata/external_baseline/summary-0.11.0.json` に保存された MPFR と libmpdec の中央値で割ります（`--stored` で別の要約を指定できます）。これらの参照の計時は変わらないので、C 側はビルドも実行もされず、ランナーはマシンが静かになるのを待ちません。表には `floating` の時間、保存された参照の時間、比、保存された実行の比、`--flag-above`（既定は 10）を超える比へのフラグが示されます。保存された実行のマシンの状態は今日のものと異なるので、単独の絶対的な比は目安として読み、変更の判断は、同じマシンで古いビルドと新しいビルドを交互に計時して行ってください。`floating` の結果は、C ライブラリではなく、同じ関数の計時しない 1 パスと照合されます。MPFR と libmpdec に対して検証するのは `run` だけです。"
 
-#: manual/floating-tools/tutorial/bench/external.md:129
+#: manual/floating-tools/tutorial/bench/external.md:139
 msgid "Re-reduce and publish"
 msgstr "再集計と公開"
 
-#: manual/floating-tools/tutorial/bench/external.md:136
+#: manual/floating-tools/tutorial/bench/external.md:146
 msgid "`report` reduces the raw rounds in `.tmp/external` again, for example after a change of the statistics, without measuring (the rounds must come from a harness that writes null blocks). `publish` copies the compact summary into `testdata/external_baseline` as `summary-VERSION-CONFIGURATION.json`, one file per release and configuration, the samples as `samples-VERSION-CONFIGURATION.json.gz`, the tables as `summary-CONFIGURATION.md`, and regenerates the tables of that configuration in the [performance page](../../../performance/external.md); the raw JSONL stays out of the repository. The summaries of earlier releases (schema v1) keep their names."
 msgstr "`report` は、統計の変更後などに、測定せずに `.tmp/external` の生のラウンドをもう一度集約します（ラウンドは null ブロックを書き出すハーネスのものでなければなりません）。`publish` はコンパクトな要約を `testdata/external_baseline` に `summary-VERSION-CONFIGURATION.json` として、リリースと構成ごとに 1 ファイルでコピーし、サンプルを `samples-VERSION-CONFIGURATION.json.gz` として、表を `summary-CONFIGURATION.md` としてコピーし、[性能ページ](../../../performance/external.md)のその構成の表を再生成します。生の JSONL はリポジトリに入れません。以前のリリースの要約（スキーマ v1）は名前をそのまま保ちます。"
 
-#: manual/floating-tools/tutorial/bench/external.md:146
+#: manual/floating-tools/tutorial/bench/external.md:156
 msgid "Choose a configuration"
 msgstr "構成を選ぶ"
 
-#: manual/floating-tools/tutorial/bench/external.md:154
+#: manual/floating-tools/tutorial/bench/external.md:164
 msgid "`--target` chooses the `moon` target the floating side is built and run for (`native`, `wasm` under `moonrun`, `js` under node; the reference side stays the native C process), `--warmup-us` overrides the warm-up time, and `--configuration` names the build configuration of the floating side (lower-case letters, digits and hyphens; `native` for the native target and the target's name otherwise) and is recorded in the summary and in the names of the published files. `--moon-env` passes an environment variable to the `moon` process that builds and runs the floating side and can be repeated; how a configuration is selected, for example how the portable path is forced, is defined by the kernel work, not by the benchmark."
 msgstr "`--target` は `floating` 側をビルドして実行する `moon` のターゲットを選びます（`native`、`moonrun` の下の `wasm`、node の下の `js`。参照側はネイティブの C プロセスのままです）。`--warmup-us` はウォームアップ時間を上書きし、`--configuration` は `floating` 側のビルド構成に名前を付けます（小文字、数字、ハイフン。ネイティブのターゲットでは `native`、それ以外ではターゲット名）。要約と公開ファイルの名前に記録されます。`--moon-env` は `floating` 側をビルドして実行する `moon` プロセスに環境変数を渡し、繰り返し指定できます。構成の選び方、たとえば移植可能な経路をどう強制するかは、カーネル作業が定めるもので、ベンチマークが定めるものではありません。"
 
-#: manual/floating-tools/tutorial/bench/external.md:164
+#: manual/floating-tools/tutorial/bench/external.md:174
 msgid "Calibrate the warm-up of a runtime"
 msgstr "ランタイムのウォームアップを校正する"
 
-#: manual/floating-tools/tutorial/bench/external.md:170
+#: manual/floating-tools/tutorial/bench/external.md:180
 msgid "runs the calibration experiment of the [design page](../../design/bench/external.md#the-calibration-experiment-of-the-warm-up) on the floating side only (nothing is published): the warm-up drift of every case, warm-up time and repeat, and the smallest warm-up within the limit. It writes `warmup-<target>.json` under `--out`. It is run once per runtime, before any cell is measured, in the same bench window as the measurement."
 msgstr "[設計ページ](../../design/bench/external.md#the-calibration-experiment-of-the-warm-up)のウォームアップの校正実験を、`floating` 側だけで実行します（何も公開しません）。ケース、ウォームアップ時間、繰り返しごとのウォームアップのドリフトと、限度内に収まる最小のウォームアップが出力されます。`--out` の下に `warmup-<target>.json` を書き出します。ランタイムごとに、どのセルを測定するよりも前に、測定と同じベンチマークウィンドウの中で 1 回実行します。"
 
-#: manual/floating-tools/tutorial/bench/external.md:176
+#: manual/floating-tools/tutorial/bench/external.md:186
 msgid "Recompute a summary"
 msgstr "要約を再計算する"
 
-#: manual/floating-tools/tutorial/bench/external.md:182
+#: manual/floating-tools/tutorial/bench/external.md:192
 msgid "recomputes every case from the samples and the protocol of the summary and says how many cases agree with the stored numbers (the exit status is 1 when one differs)."
 msgstr "サンプルと要約の `protocol` から各ケースを再計算し、保存された数と一致したケースの数を示します（1 つでも異なれば終了ステータスは 1 です）。"
 
-#: manual/floating-tools/tutorial/bench/external.md:186
+#: manual/floating-tools/tutorial/bench/external.md:196
 msgid "Compare two releases"
 msgstr "2 つのリリースを比較する"
 
-#: manual/floating-tools/tutorial/bench/external.md:192
+#: manual/floating-tools/tutorial/bench/external.md:202
 msgid "prints the ratio of every case in both files, the change in percent, a verdict: `slower` when the interval of the new ratio lies entirely above the old one, `faster` when it lies entirely below, `same` otherwise, and which ratio was compared: the net ratios when both summaries are resolved v2 results of the case, the raw ratios otherwise (a v1 summary has only raw ratios). A line says when the two summaries are of different configurations. Ratios, not absolute times, are compared, so a faster machine does not hide a regression; the two runs should still come from the same machine class."
 msgstr "両方のファイルの各ケースの比、変化のパーセント、判定を表示します。判定は、新しい比の区間が古い区間より完全に上にあれば `slower`、完全に下にあれば `faster`、そうでなければ `same` です。さらに、どちらの比を比較したかも表示します。両方の要約でそのケースが判定済みの v2 の結果であればネット比、そうでなければ生の比です（v1 の要約には生の比しかありません）。2 つの要約が別の構成のものであれば、その旨の 1 行が出ます。絶対時間ではなく比を比較するので、速いマシンが退行を隠すことはありません。それでも 2 回の実行は同じ種類のマシンのものであるべきです。"
 
-#: manual/floating-tools/tutorial/bench/external.md:201
+#: manual/floating-tools/tutorial/bench/external.md:211
 msgid "Table of a run beside a release"
 msgstr "実行結果とリリースを並べた表"
 
-#: manual/floating-tools/tutorial/bench/external.md:209
+#: manual/floating-tools/tutorial/bench/external.md:219
 msgid "writes one table per new summary, that is per configuration, with a heading that names the bounds of the criterion and a line of counts (met, tolerated, not met, unresolved). A row has the case, the time of the reference and of `floating` (the net times of the new summary), the ratio of the old summary, the net ratio of the new one with its 95% interval, the verdict against the bounds recorded in the new summary, the quotient new over old (below 1 is faster) and the quotient of the raw ratios, new raw over old raw. The rows are sorted by package (`binary`, then `decimal_gda`), precision and operation. Without `--markdown` the Markdown goes to standard output; the CSV has the same rows for all configurations in one file, with a `configuration` column and plain numbers (nanoseconds and ratios), meant for a chart."
 msgstr "新しい要約ごと、つまり構成ごとに 1 つの表を書き出します。見出しには基準の境界が示され、件数（達成、許容、未達成、未解決）の行が付きます。各行には、ケース、参照と `floating` の時間（新しい要約のネット時間）、古い要約の比、新しい要約のネット比とその 95% 区間、新しい要約に記録された境界に対する判定、新を旧で割った商（1 未満は速くなったことを示します）、および生の比の商（新しい生の比を古い生の比で割ったもの）が入ります。行はパッケージ（`binary`、次に `decimal_gda`）、精度、演算の順に並びます。`--markdown` がなければ Markdown は標準出力に出ます。CSV はすべての構成の行を 1 つのファイルにまとめ、`configuration` 列と純粋な数値（ナノ秒と比）を持ち、グラフ用です。"
 
-#: manual/floating-tools/tutorial/bench/external.md:221
+#: manual/floating-tools/tutorial/bench/external.md:231
 msgid "The old summary may be of schema v1 (the 0.11.0 baseline) or v2. A v1 ratio is a ratio of medians (marked `(raw)`): the loop floor of the timing harness is in both of its times. The new net ratio has the floor subtracted on both sides, so the two are not the same quantity and the quotient new over old is indicative, above all for the small cases whose time is mostly floor. The column `raw new / old` divides the raw ratio of the new summary (every v2 case has one) by the raw ratio of the old one: the same quantity on both sides, medians with the floor in both times, so it is the like-for-like change since the old release; it is empty when either raw ratio is missing. The verdict is made on the net ratio, not on this quotient. An unresolved case shows its raw ratio, marked `(raw)`, and the verdict `unresolved (raw met)` or the like. The same old summary is used for every configuration; the heading of each section names the configuration of the new summary."
 msgstr "古い要約はスキーマ v1（0.11.0 の基準）でも v2 でも構いません。v1 の比は中央値の比（`(raw)` と表示）で、計測ハーネスのループの下限が両方の時間に含まれています。新しいネット比は両側から下限を引いているので、両者は同じ量ではなく、新を旧で割った商は目安にすぎません。時間の大半が下限である小さなケースでは特にそうです。`raw new / old` 列は、新しい要約の生の比（v2 のすべてのケースにあります）を古い要約の生の比で割ったもので、両側で同じ量（中央値の比、下限は両方の時間に含まれる）なので、古いリリース以降の同条件の変化です。どちらかの生の比がなければ空です。判定はこの商ではなくネット比で行います。未解決のケースは生の比を `(raw)` 付きで示し、判定は `unresolved (raw met)` などになります。すべての構成で同じ古い要約を使い、各節の見出しに新しい要約の構成が示されます。"
 
-#: manual/floating-tools/tutorial/bench/external.md:234
+#: manual/floating-tools/tutorial/bench/external.md:244
 msgid "The three states of the native limb primitives are three runs with their own output directory, each with an explicit configuration name and environment, so that their summaries sit side by side in one table (a name outside the table of criteria is judged like its target, here `native`, bound 3):"
 msgstr "ネイティブ limb プリミティブの 3 つの状態は、それぞれ独自の出力ディレクトリを持つ 3 回の実行で、構成名と環境変数を明示することで、それらの要約を 1 つの表に並べられます（判定基準の表にない名前は、そのターゲット、ここでは `native` と同じ境界 3 で判定されます）。"
 
-#: manual/floating-tools/tutorial/bench/external.md:247
+#: manual/floating-tools/tutorial/bench/external.md:257
 msgid "The configuration name is recorded in the summary and is the heading of its section; `native-c` is a name of this example, any lower-case name with letters, digits and hyphens is accepted. Use the same `--seed` and preset for all of them."
 msgstr "構成名は要約に記録され、その節の見出しになります。`native-c` はこの例の名前で、小文字、数字、ハイフンからなる名前なら何でも使えます。すべての実行で同じ `--seed` とプリセットを使ってください。"
 
-#: manual/floating-tools/tutorial/bench/external.md:251
+#: manual/floating-tools/tutorial/bench/external.md:261
 msgid "Read a ratio"
 msgstr "比を読む"
 
-#: manual/floating-tools/tutorial/bench/external.md:253
+#: manual/floating-tools/tutorial/bench/external.md:263
 msgid "A cell of the net table such as `2.80 [2.71, 2.93] met` is the net time of `floating` divided by the net time of the reference library, with a 95% bootstrap interval; above 1 means `floating` is slower. `met` says the upper end is at most 3. `unresolved, raw 3.77 not met` says the net ratio could not be resolved (the reason is listed under the tables) and the raw ratio, shown in its own table, decides. `d` and `o` after a cell flag a drift of the null time between rounds and an order effect; an asterisk after a net ratio says the interval contains the target, after a raw ratio that the cell spread more than the dispersion thresholds on the performance page."
 msgstr "ネット比の表の `2.80 [2.71, 2.93] met` のようなセルは、`floating` のネット時間を参照ライブラリのネット時間で割ったもので、95% ブートストラップ区間が付きます。1 より大きいと `floating` の方が遅いことを意味します。`met` は上端が 3 以下であることを示します。`unresolved, raw 3.77 not met` は、ネット比を判定できず（理由は表の下に並びます）、別の表にある生の比で判断することを意味します。セルの後の `d` と `o` は、null 時間のラウンド間のドリフトと、順序の影響を示します。ネット比の後のアスタリスクは区間が目標を含むこと、生の比の後のアスタリスクは、セルのばらつきが性能ページのばらつきのしきい値を超えたことを示します。"
 
-#: manual/floating-tools/tutorial/bench/external.md:265
+#: manual/floating-tools/tutorial/bench/external.md:275
 msgid "Add a case: extend the matrix constants of `tools/external_baseline.py` (for example `BINARY_PRECISIONS`) and the matching benchmark of `tooling/src/bench/external`; the operand file is read by both sides, so the new case is measured on the same inputs."
 msgstr "ケースを追加するには、`tools/external_baseline.py` のマトリクス定数（たとえば `BINARY_PRECISIONS`）と `tooling/src/bench/external` の対応するベンチマークを拡張します。両側が同じオペランドファイルを読むので、新しいケースも同じ入力で測定されます。"
 
-#: manual/floating-tools/tutorial/bench/external.md:269
+#: manual/floating-tools/tutorial/bench/external.md:279
 msgid "Understand the protocol: [bench/external design](../../design/bench/external.md) states why the sides alternate and defines the net ratio, the null and the rules of the verdict."
 msgstr "プロトコルを理解する：[bench/external 設計](../../design/bench/external.md)は、2 つの側が交互に走る理由を説明し、ネット比、null、判定の規則を定義しています。"
 
-#: manual/floating-tools/tutorial/bench/external.md:272
+#: manual/floating-tools/tutorial/bench/external.md:282
 msgid "Read the numbers: [external baseline](../../../performance/external.md) records the machine, the method and the ratios of the latest published release."
 msgstr "数値を読む: [外部ベースライン](../../../performance/external.md)に、マシン、方法、最新の公開リリースの比率が記録されています。"
 
-#: manual/floating-tools/tutorial/bench/external.md:278
+#: manual/floating-tools/tutorial/bench/external.md:288
 msgid "Compare runs only when `machine.json` agrees on CPU, compilers and library versions."
 msgstr "実行同士は、`machine.json` が CPU、コンパイラ、ライブラリのバージョンで一致しているときにだけ比較してください。"
 
-#: manual/floating-tools/tutorial/bench/external.md:280
+#: manual/floating-tools/tutorial/bench/external.md:290
 msgid "A validation failure is reported but does not stop the timing: look for `WARNING` lines and `validation_failed_cases` in `results.json`."
 msgstr "検証の失敗は報告されますが、計時は止まりません。`WARNING` の行と、`results.json` の `validation_failed_cases` を確認してください。"
 
-#: manual/floating-tools/tutorial/bench/external.md:282
+#: manual/floating-tools/tutorial/bench/external.md:292
 msgid "Do not run other heavy work during a measurement; the load average is recorded at the start and at the end only."
 msgstr "測定中は他の重い作業を実行しないでください。平均負荷は開始時と終了時にのみ記録されます。"
 
-#: manual/floating-tools/tutorial/bench/external.md:287
+#: manual/floating-tools/tutorial/bench/external.md:297
 msgid "[bench/external API](../../api/bench/external.md)"
 msgstr "[bench/external API](../../api/bench/external.md)"
 
-#: manual/floating-tools/tutorial/bench/external.md:288
+#: manual/floating-tools/tutorial/bench/external.md:298
 msgid "[bench/external design](../../design/bench/external.md)"
 msgstr "[bench/external 設計](../../design/bench/external.md)"
 
-#: manual/floating-tools/tutorial/bench/external.md:289
+#: manual/floating-tools/tutorial/bench/external.md:299
 msgid "[External baseline results](../../../performance/external.md)"
 msgstr "[外部ベースラインの結果](../../../performance/external.md)"
 
@@ -19092,16 +19096,16 @@ msgid "Scope and assumption"
 msgstr "適用範囲と仮定"
 
 #: manual/floating/api/experimental/rh.md:5
-msgid "Import `Luna-Flow/floating/experimental/rh` as `@rh` to opt in. The API is experimental. Only the large-input branch uses the Riemann hypothesis (RH) for the Riemann zeta function. The stable arithmetic packages have no dependency on this package."
-msgstr "実験的な API を使うには `Luna-Flow/floating/experimental/rh` を `@rh` として明示的にインポートします。リーマンゼータ関数に関するリーマン予想（RH）を使うのは、入力が大きい場合だけです。安定版の算術パッケージは本パッケージに依存しません。"
+msgid "Import `Luna-Flow/floating/experimental/rh` as `@rh` to opt in. The API is experimental. Finite-range theorems cover every supported argument without assuming the Riemann hypothesis. The stable arithmetic packages have no dependency on this package."
+msgstr "`Luna-Flow/floating/experimental/rh` を `@rh` としてインポートすると実験的 API を利用できる。有限範囲で証明された評価で全入力を扱えるため、リーマン予想を仮定する必要はない。安定版の算術パッケージはこのパッケージに依存しない。"
 
 #: manual/floating/api/experimental/rh.md:9
 msgid "Quantity enclosed"
 msgstr "区間に含まれる量"
 
 #: manual/floating/api/experimental/rh.md:9
-msgid "First integer using RH"
-msgstr "RH を使う最小の整数"
+msgid "First integer using analytic bounds"
+msgstr "解析的な評価を使う最小の整数"
 
 #: manual/floating/api/experimental/rh.md:11
 msgid "$\\theta(n)=\\sum_{p\\le n}\\log p$ over primes $p$"
@@ -19120,8 +19124,8 @@ msgid "Precision and errors"
 msgstr "精度とエラー"
 
 #: manual/floating/api/experimental/rh.md:20
-msgid "The optional `precision` is the binary precision of both endpoints, 53 by default. Valid values run from 1 through `@binary.binary_precision_max`. Invalid precision or failure to certify an elementary operation returns `Err`. A successful call returns a closed `@interval.Interval` with outward-rounded endpoints. Its width includes the analytic error where the RH bound applies. There is no guarantee of tightness."
-msgstr "省略可能な `precision` は両端点の二進精度を指定します。既定値は 53 ビットで、有効範囲は 1 から `@binary.binary_precision_max` までです。精度が無効な場合や初等関数の結果を保証できない場合は `Err` を返します。成功すると両端点を外向きに丸めた閉区間 `@interval.Interval` を返します。RH の評価式を使う場合、区間幅には解析的な誤差も含まれます。最も狭い区間になる保証はありません。"
+msgid "The optional `precision` is the binary precision of both endpoints, 53 by default. Valid values run from 1 through `@binary.binary_precision_max`. Invalid precision or failure to certify an elementary operation returns `Err`. A successful call returns a closed `@interval.Interval` with outward-rounded endpoints. Increasing precision can reduce rounding error. The width still includes any analytic uncertainty."
+msgstr "省略可能な `precision` は両端点の二進精度で、既定値は 53、範囲は 1 から `@binary.binary_precision_max` までである。精度が無効な場合や初等演算を保証できない場合は `Err` を返す。成功時は端点を外向きに丸めた閉区間 `@interval.Interval` を返す。精度を上げると丸め誤差が小さくなることがあるが、区間幅には解析的な評価の不確かさが残る。"
 
 #: manual/floating/api/experimental/rh.md:26
 msgid "See the [example](../../tutorial/experimental/rh.md) and the [bound and its derivation](../../design/experimental/rh.md)."
@@ -25338,8 +25342,8 @@ msgid "Analytic bound"
 msgstr "解析的な評価"
 
 #: manual/floating/design/experimental/rh.md:5
-msgid "The experimental package uses [Schoenfeld (1976), Theorem 10, equations (6.2) and (6.3)](https://doi.org/10.2307/2005976). Under RH, the absolute difference between $x$ and the corresponding Chebyshev function is strictly below $E(x)=\\sqrt{x}\\log^2(x)/(8\\pi)$ for $\\psi$ at $x\\ge 73.2$ and for $\\theta$ at $x\\ge 599$. Testing the integer argument before any floating-point conversion gives thresholds of 74 and 599 respectively. The closed interval $[x-E(x),x+E(x)]$ therefore encloses the value."
-msgstr "実験パッケージは [Schoenfeld（1976）の定理 10、式 (6.2) と (6.3)](https://doi.org/10.2307/2005976) を用います。RH の下で、$x$ と対応するチェビシェフ関数の値との差の絶対値は $E(x)=\\sqrt{x}\\log^2(x)/(8\\pi)$ より真に小さくなります。適用範囲は $\\psi$ では $x\\ge 73.2$、$\\theta$ では $x\\ge 599$ です。浮動小数点数に変換する前に整数の引数で判定するため、しきい値はそれぞれ 74 と 599 になります。したがって閉区間 $[x-E(x),x+E(x)]$ は関数値を含みます。"
+msgid "For $74\\le n<130$ (psi) and $599\\le n<1423$ (theta), use [Schoenfeld's bound](https://doi.org/10.2307/2005976) with radius $\\sqrt n\\log^2 n/(8\\pi)$. [Johnston, Proposition 3.1](https://arxiv.org/pdf/2109.02249#page=3) establishes it on these finite ranges. Above $10^{19}$ the same proposition gives multipliers $\\log n(\\log n-c)/(8\\pi)$ of $\\sqrt n$ with $c=3,2$ respectively. Since $\\log n<44.37$ and $\\pi>3.14$, use 74 for psi and 75 for theta."
+msgstr "$74\\le n<130$（psi）と $599\\le n<1423$（theta）には半径 $\\sqrt n\\log^2 n/(8\\pi)$ の [Schoenfeld の評価](https://doi.org/10.2307/2005976)を使う。[Johnston の命題 3.1](https://arxiv.org/pdf/2109.02249#page=3) はこの有限範囲での成立を示す。$10^{19}$ を超えると、同じ命題から $\\sqrt n$ の係数 $\\log n(\\log n-c)/(8\\pi)$ が得られ、順に $c=3,2$ である。$\\log n<44.37$ と $\\pi>3.14$ より psi に 74、theta に 75 を使える。"
 
 #: manual/floating/design/experimental/rh.md:12
 msgid "Small integers"
@@ -25354,12 +25358,12 @@ msgid "Directed rounding"
 msgstr "方向を指定した丸め"
 
 #: manual/floating/design/experimental/rh.md:22
-msgid "The working precision is at least 64 bits and normally includes eight guard bits above the requested precision, capped at the binary precision limit. Every `UInt64` center is exact. The interval for $\\pi$ comes from the certified inverse cosine of $-1$. The denominator stays positive, so outward interval arithmetic provides an upper bound on $E(x)$. Subtracting that upper bound downward and adding it upward preserves inclusion at the requested precision. The analytic branch has no loop over integers up to $n$."
-msgstr "作業精度は少なくとも 64 ビットで、通常は要求精度に 8 ビットのガードを加え、二進精度の上限で打ち切ります。`UInt64` の中心値はすべて厳密に表せます。$\\pi$ の区間は $-1$ に対する精度保証付きの逆余弦から求めます。分母は常に正なので、外向き丸めによる区間演算で $E(x)$ の上界が得られます。中心値からこの上界を引くときは下向きに、加えるときは上向きに丸めれば、要求精度での包含性を保てます。解析的な計算では $n$ までの整数を順に調べる必要はありません。"
+msgid "In the remaining ranges through $10^{19}$, [Büthe, Theorem 2](https://arxiv.org/pdf/1511.02032#page=2) gives $n\\pm0.94\\sqrt n$ for psi and $[n-1.95\\sqrt n,n-0.05\\sqrt n]$ for theta. The psi estimate improves on Schoenfeld's radius from 130. Scale by $2^s$, where $s=\\max(8,p+16-\\operatorname{bitlength}(n))$. Take the integer square root of $n\\,2^{2s}$. Round the root and rational product up for a radius, down for the amount subtracted at the upper theta endpoint. Rescale the exact integer endpoints and round outward. The logarithmic formula uses interval arithmetic."
+msgstr "残りの $10^{19}$ 以下の範囲で、[Büthe の定理 2](https://arxiv.org/pdf/1511.02032#page=2) は psi に $n\\pm0.94\\sqrt n$、theta に $[n-1.95\\sqrt n,n-0.05\\sqrt n]$ を与える。psi の半径は 130 から Schoenfeld のものより小さい。$s=\\max(8,p+16-\\operatorname{bitlength}(n))$ として $2^s$ 倍し、$n\\,2^{2s}$ の整数平方根を求める。半径では根と有理数との積をそれぞれ切り上げ、theta の上端から引く量では切り捨てる。整数の端点を元の尺度に戻し外向きに丸める。対数の式には区間演算を使う。"
 
 #: manual/floating/design/experimental/rh.md:32
-msgid "Independent tests use trial division, integer least common multiples and high-precision decimal evaluations with Machin's formula for $\\pi$. They exercise both sides of each cutoff, a center above $2^{53}$ and the largest `UInt64`. Numerical tests check the implementation of the bound. The mathematical assumption is explicit in the [API](../../api/experimental/rh.md)."
-msgstr "独立したテストでは試し割り、整数の最小公倍数、マチンの公式による $\\pi$ の高精度な十進評価を使います。各しきい値の両側、$2^{53}$ を超える中心値、`UInt64` の最大値を調べます。数値テストで検証するのは誤差評価の実装です。数学的な仮定は [API](../../api/experimental/rh.md) に明記しています。"
+msgid "Independent tests use trial division, integer least common multiples, decimal evaluation with Machin's formula for $\\pi$ and integer square roots. They cover adjacent inputs at each switch, a center above $2^{53}$ and the largest `UInt64`. They check the implementation of the bounds. The [API](../../api/experimental/rh.md) explains the scope of the guarantee."
+msgstr "独立テストでは試し割り、整数の最小公倍数、Machin の公式による $\\pi$ の高精度十進計算、整数平方根を使う。各切り替え点の両側、$2^{53}$ を超える中心、`UInt64` の最大値で評価の実装を検査する。保証範囲は [API](../../api/experimental/rh.md) を参照。"
 
 #: manual/floating/design/internal.md:1
 msgid "internal design"
@@ -28612,20 +28616,20 @@ msgid "Read the uncertainty"
 msgstr "不確かさの読み方"
 
 #: manual/floating/tutorial/experimental/rh.md:24
-msgid "At one million both functions use the same analytic enclosure under RH. Its center is one million. More bits refine the numerical evaluation of the endpoints, while the uncertainty from the theorem remains."
-msgstr "入力が 100 万のとき、どちらの関数も RH の下で同じ解析的な区間を使います。中心は 100 万です。ビット数を増やすと端点の計算精度は上がりますが、定理に由来する不確かさは残ります。"
+msgid "At one million the psi enclosure has radius 940. The upper theta endpoint lies below one million. More bits refine the numerical evaluation of the endpoints, while the uncertainty from the theorem remains."
+msgstr "百万での psi の区間半径は 940 で、theta の上端は百万未満になる。ビット数を増やすと端点の計算精度は上がるが、定理による不確かさは残る。"
 
 #: manual/floating/tutorial/experimental/rh.md:39
-msgid "Use the endpoints to answer a bound question. The midpoint alone cannot certify the value of either sum. See the [API](../../api/experimental/rh.md) for the cutoffs and the [design](../../design/experimental/rh.md) for the hypothesis."
-msgstr "境界について判断するには端点を使います。中点だけでは、どちらの和の値も保証できません。しきい値は [API](../../api/experimental/rh.md)、仮定は[設計](../../design/experimental/rh.md)を参照してください。"
+msgid "Use the endpoints to answer a bound question. The midpoint alone cannot certify the value of either sum. See the [API](../../api/experimental/rh.md) for the cutoffs and the [design](../../design/experimental/rh.md) for the bounds."
+msgstr "境界の判定には端点を使う。中点だけではどちらの和の値も保証できない。切り替え点は [API](../../api/experimental/rh.md)、評価は[設計](../../design/experimental/rh.md)を参照。"
 
 #: manual/floating/tutorial/experimental/rh.md:43
 msgid "Check a threshold before computing the product"
 msgstr "積を計算する前にしきい値を判定する"
 
 #: manual/floating/tutorial/experimental/rh.md:45
-msgid "For $n=100000$ the analytic interval for $\\theta(n)$ lies inside $[98332,101668]$. Under the stated hypothesis its lower endpoint settles whether the value exceeds $98000$. The interval straddles $100000$, so a comparison with that threshold requires a tighter enclosure. In that case one option is to form the integer product of the primes and enclose its logarithm. Increasing only the endpoint precision leaves this question open."
-msgstr "$n=100000$ のとき、$\\theta(n)$ の解析的な包含区間は $[98332,101668]$ に収まります。上記の仮定のもとで、下端だけから値が $98000$ を超えると分かります。一方、区間は $100000$ をまたぐため、このしきい値と比較するにはさらに狭い区間が必要です。この場合は素数の積を正確な整数として計算し、その対数を区間で囲む方法があります。端点の精度だけを上げても判定できません。"
+msgid "For $n=100000$ the analytic interval for $\\theta(n)$ lies inside $[99383,99985]$. Both endpoints lie below $100000$. The interval still straddles $99500$, so a comparison with that threshold requires a tighter enclosure. One option is to form the integer product of the primes and enclose its logarithm. Increasing only the endpoint precision leaves this question open."
+msgstr "$n=100000$ では $\\theta(n)$ の解析的な区間は $[99383,99985]$ に収まる。両端とも $100000$ より小さい。区間は $99500$ をまたぐため、このしきい値との比較にはより狭い区間が必要である。例えば素数の積を整数で求め、その対数を囲める。端点の精度だけを上げても判定できない。"
 
 #: manual/floating/tutorial/internal.md:1
 msgid "internal tutorial"
@@ -29828,8 +29832,8 @@ msgid "Experimental packages"
 msgstr "実験パッケージ"
 
 #: manual/index.md:90
-msgid "`experimental/rh` encloses Chebyshev sums under the Riemann hypothesis"
-msgstr "`experimental/rh` はリーマン予想の下でチェビシェフの和を区間で囲みます"
+msgid "`experimental/rh` encloses Chebyshev sums using finite-range bounds"
+msgstr "`experimental/rh` は有限範囲の評価でチェビシェフ和を囲む"
 
 #: manual/index.md:90
 msgid "[tutorial](floating/tutorial/experimental/rh.md)"

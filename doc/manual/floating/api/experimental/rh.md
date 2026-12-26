@@ -3,10 +3,10 @@
 ## Scope and assumption
 
 Import `Luna-Flow/floating/experimental/rh` as `@rh` to opt in. The API is experimental.
-Only the large-input branch uses the Riemann hypothesis (RH) for the Riemann zeta function.
+Finite-range theorems cover every supported argument without assuming the Riemann hypothesis.
 The stable arithmetic packages have no dependency on this package.
 
-| Function | Quantity enclosed | First integer using RH |
+| Function | Quantity enclosed | First integer using analytic bounds |
 | --- | --- | ---: |
 | `chebyshev_theta(n)` | $\theta(n)=\sum_{p\le n}\log p$ over primes $p$ | 599 |
 | `chebyshev_psi(n)` | $\psi(n)=\sum_{p^k\le n,\ k\ge 1}\log p$ over prime powers | 74 |
@@ -20,8 +20,8 @@ the exact integer product before enclosing its logarithm.
 The optional `precision` is the binary precision of both endpoints, 53 by default.
 Valid values run from 1 through `@binary.binary_precision_max`. Invalid precision or
 failure to certify an elementary operation returns `Err`. A successful call returns
-a closed `@interval.Interval` with outward-rounded endpoints. Its width includes the
-analytic error where the RH bound applies. There is no guarantee of tightness.
+a closed `@interval.Interval` with outward-rounded endpoints. Increasing precision
+can reduce rounding error. The width still includes any analytic uncertainty.
 
 See the [example](../../tutorial/experimental/rh.md) and the
 [bound and its derivation](../../design/experimental/rh.md).

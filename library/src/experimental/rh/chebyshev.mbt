@@ -1,11 +1,14 @@
 ///|
+using @binary_kernel {type Coeff}
+
+///|
 using @interval {type Interval, type IntervalContext}
 
 ///|
 /// Experimental. Enclose the natural logarithm of the product of the primes
-/// at most `n`. The empty product has logarithm zero. From 599 onward this
-/// uses Schoenfeld's bound under the Riemann hypothesis. The precision in
-/// bits controls rounding of the endpoints, not the analytic error.
+/// at most `n`. The empty product has logarithm zero. Analytic bounds
+/// start at 599 and use a square root alone from 1423. The precision
+/// controls endpoint rounding. Analytic uncertainty remains.
 /// An invalid precision or a failed elementary certification returns `Err`.
 pub fn chebyshev_theta(
   n : UInt64,
@@ -16,8 +19,8 @@ pub fn chebyshev_theta(
 
 ///|
 /// Experimental. Enclose the natural logarithm of lcm(1, ..., `n`), or zero
-/// for `n` below two. From 74 onward this uses Schoenfeld's bound under the
-/// Riemann hypothesis. Precision in bits controls endpoint rounding only.
+/// for `n` below two. Analytic bounds start at 74 and use a square root
+/// alone from 130. Precision in bits controls endpoint rounding only.
 /// An invalid precision or a failed elementary certification returns `Err`.
 pub fn chebyshev_psi(
   n : UInt64,
@@ -63,6 +66,11 @@ fn chebyshev(
     Ok(ctx) => ctx
     Err(error) => return Err(error)
   }
+  // Büthe's psi bound starts at 12. It improves on Schoenfeld's
+  // radius once log(n)^2 / (8*pi) exceeds 0.94, from 130 onward.
+  if n >= (if include_powers { 130UL } else { 1423UL }) {
+    return sqrt_enclosure(n, precision, include_powers~)
+  }
   // Keep the integer center exact. Eight guard bits also limit accumulated
   // outward rounding, even when the requested output already has 64 bits.
   let work = Int32::max(
@@ -98,4 +106,71 @@ fn chebyshev(
     radius.upper_bound(),
     precision~,
   )
+}
+
+///|
+/// Return ceil(x * a / b), with b positive.
+fn radius_ceiling(x : Coeff, a : UInt64, b : UInt64) -> Coeff {
+  let product = x.mul(Coeff::from_uint64(a))
+  if b == 1UL {
+    return product
+  }
+  let (q, rem) = product.div_rem_checked(Coeff::from_uint64(b)).unwrap()
+  if rem.is_zero() {
+    q
+  } else {
+    q.add(Coeff::one())
+  }
+}
+
+///|
+/// Büthe, Theorem 2 up to 10^19. Above it Johnston, Proposition 3.1
+/// bounds the multipliers by 74 for psi and 75 for theta throughout
+/// UInt64. See the design notes for the inequalities and references.
+fn sqrt_enclosure(
+  n : UInt64,
+  p : Int32,
+  include_powers~ : Bool,
+) -> Result[Interval, @def.ArithmeticError] {
+  // At least sixteen guard bits in the center and eight fractional
+  // bits even for low requested precision. No floating-point conversion.
+  let x = Coeff::from_uint64(n)
+  let s = Int32::max(8, p + 16 - x.bit_length())
+  let center = x.shift_left(s)
+  let (root, rem) = @binary_kernel.bin_coeff_sqrt_rem_kernel(
+    x.shift_left(2 * s),
+  )
+  let above = if rem.is_zero() { root } else { root.add(Coeff::one()) }
+  let finite = n <= 10000000000000000000UL
+  let radius = if !finite {
+    radius_ceiling(above, if include_powers { 74UL } else { 75UL }, 1UL)
+  } else if include_powers {
+    radius_ceiling(above, 47UL, 50UL)
+  } else {
+    radius_ceiling(above, 39UL, 20UL)
+  }
+  // n >= 130 with coefficient <= 1.95 or n > 10^19 with coefficient
+  // <= 75. Even with two upward roundings at scale 2^-s, radius < n.
+  let low = center.sub_checked(radius).unwrap()
+  let high = if finite && !include_powers {
+    // The upper theta endpoint also subtracts. Its correction needs
+    // a lower bound, so use the floor of the root and of the quotient.
+    let small = root.div_rem_checked(Coeff::from_uint64(20UL)).unwrap().0
+    center.sub_checked(small).unwrap()
+  } else {
+    center.add(radius)
+  }
+  let lo = @binary.Binary::make(
+    @binary.BinCoeff::from_kernel(low),
+    -s,
+    p,
+    mode=RoundTowardNegative,
+  )
+  let hi = @binary.Binary::make(
+    @binary.BinCoeff::from_kernel(high),
+    -s,
+    p,
+    mode=RoundTowardPositive,
+  )
+  Interval::try_from_bounds(lo, hi, precision=p)
 }
