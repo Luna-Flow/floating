@@ -349,7 +349,8 @@ fn dec_sqrt_leaf(
 ///|
 /// Root (`ceil(n / 2)` limbs) and remainder (one limb more) of the `n`-limb
 /// radicand `source[start ..< start + n]` (top limb not zero) into `root` and
-/// `rem`.
+/// `rem`. The distinct output buffers have at least those lengths. Each
+/// recursion level reads and writes only its own output prefixes.
 fn dec_sqrt_rec(
   source : FixedArray[UInt64],
   start : Int32,
@@ -371,51 +372,51 @@ fn dec_sqrt_rec(
   let high_len = n - 2 * block
   let high_roots = (high_len + 1) / 2
   let root_len = high_roots + block
-  let high_root : FixedArray[UInt64] = FixedArray::make(high_roots, 0UL)
-  let high_rem : FixedArray[UInt64] = FixedArray::make(high_roots + 1, 0UL)
+  // The child writes the high root and its remainder to the low prefixes.
+  // Keep the high root there until the capped-quotient correction is done.
   dec_sqrt_rec(
     source,
     start + 2 * block,
     high_len,
-    high_root,
-    high_rem,
+    root,
+    rem,
     depth=depth + 1,
     stats?,
   )
-  // D = high_rem * X + a1, halved: the dividend of the division by `s'`
+  // D = rem * X + a1, halved: the dividend of the division by `s'`
   let dividend_len = high_roots + block
   let dividend : FixedArray[UInt64] = FixedArray::make(dividend_len + 1, 0UL)
-  let whole : FixedArray[UInt64] = FixedArray::make(dividend_len + 1, 0UL)
+  // Halving reads and then overwrites each limb from high to low.
   for index in 0..<block {
-    whole.unsafe_set(index, source.unsafe_get(start + block + index))
+    dividend.unsafe_set(index, source.unsafe_get(start + block + index))
   }
   for index in 0..<(high_roots + 1) {
-    whole.unsafe_set(block + index, high_rem.unsafe_get(index))
+    dividend.unsafe_set(block + index, rem.unsafe_get(index))
   }
   let mut parity = 0UL
   let mut index = dividend_len
   while index >= 0 {
-    let current = parity * base + whole.unsafe_get(index)
+    let current = parity * base + dividend.unsafe_get(index)
     dividend.unsafe_set(index, current / 2UL)
     parity = current % 2UL
     index -= 1
   }
   let low_bit = parity
   // normalize the divisor `s'` (at least two limbs) and the dividend
-  let top = high_root.unsafe_get(high_roots - 1)
+  let top = root.unsafe_get(high_roots - 1)
   let unit = base / (top + 1UL)
-  let divisor : FixedArray[UInt64] = FixedArray::make(high_roots, 0UL)
-  let mut carry = 0UL
-  if unit == 1UL {
-    for position in 0..<high_roots {
-      divisor.unsafe_set(position, high_root.unsafe_get(position))
-    }
+  let divisor = if unit == 1UL {
+    root
   } else {
+    // The high remainder is already in dividend. Knuth reads exactly
+    // high_roots limbs of rem before the partial remainder overwrites them.
+    let mut carry = 0UL
     for position in 0..<high_roots {
-      let current = high_root.unsafe_get(position) * unit + carry
+      let current = root.unsafe_get(position) * unit + carry
       carry = current / base
-      divisor.unsafe_set(position, current - carry * base)
+      rem.unsafe_set(position, current - carry * base)
     }
+    // (top + 1) * unit <= base, so the normalized root fits.
     carry = 0UL
     for position in 0..<dividend_len {
       let current = dividend.unsafe_get(position) * unit + carry
@@ -423,6 +424,7 @@ fn dec_sqrt_rec(
       dividend.unsafe_set(position, current - carry * base)
     }
     dividend.unsafe_set(dividend_len, carry)
+    rem
   }
   let quotient : Array[UInt32] = Array::make(block + 1, 0U)
   dec_coeff_knuth_core(dividend, dividend_len, divisor, high_roots, quotient)
@@ -441,6 +443,30 @@ fn dec_sqrt_rec(
   if capped && stats is Some(record) {
     record.caps += 1
   }
+  // partial = u X + a0, u = 2 r + (D mod 2) (plus 2 s' when capped)
+  let partial_len = root_len + 1
+  // The division has finished. Initialize all root_len + 1 remainder limbs.
+  for position in 0..<block {
+    rem.unsafe_set(position, source.unsafe_get(start + position))
+  }
+  let mut carry = low_bit
+  for position in 0..<high_roots {
+    let current = dividend.unsafe_get(position) * 2UL + carry
+    carry = current / base
+    rem.unsafe_set(block + position, current - carry * base)
+  }
+  rem.unsafe_set(block + high_roots, carry)
+  if capped {
+    dec_sqrt_add_into(rem, block, high_roots + 1, root, high_roots)
+    dec_sqrt_add_into(rem, block, high_roots + 1, root, high_roots)
+  }
+  // Shift the high root in place, from high to low since the ranges
+  // overlap. The low block is now free for the quotient.
+  let mut position = high_roots
+  while position > 0 {
+    position -= 1
+    root.unsafe_set(block + position, root.unsafe_get(position))
+  }
   // the root: s' X + q, with q capped at X - 1
   for position in 0..<block {
     root.unsafe_set(
@@ -452,48 +478,25 @@ fn dec_sqrt_rec(
       },
     )
   }
-  for position in 0..<high_roots {
-    root.unsafe_set(block + position, high_root.unsafe_get(position))
+  // The dividend is consumed. Its buffer holds the square because
+  // 2 * block <= ceil(n / 2) = dividend_len.
+  let square = dividend
+  for position in 0..<(2 * block) {
+    square.unsafe_set(position, 0UL)
   }
-  // partial = u X + a0, u = 2 r + (D mod 2) (plus 2 s' when capped)
-  let partial_len = root_len + 1
-  let partial : FixedArray[UInt64] = FixedArray::make(partial_len, 0UL)
-  for position in 0..<block {
-    partial.unsafe_set(position, source.unsafe_get(start + position))
-  }
-  carry = low_bit
-  for position in 0..<high_roots {
-    let current = dividend.unsafe_get(position) * 2UL + carry
-    carry = current / base
-    partial.unsafe_set(block + position, current - carry * base)
-  }
-  partial.unsafe_set(block + high_roots, carry)
-  if capped {
-    dec_sqrt_add_into(partial, block, high_roots + 1, high_root, high_roots)
-    dec_sqrt_add_into(partial, block, high_roots + 1, high_root, high_roots)
-  }
-  let square : FixedArray[UInt64] = FixedArray::make(2 * block, 0UL)
   dec_sqrt_square(root, block, square)
   // `root` holds the root candidate; only its low `block` limbs are `q`
-  if dec_sqrt_compare(partial, partial_len, square, 2 * block) >= 0 {
-    for position in 0..<partial_len {
-      rem.unsafe_set(position, partial.unsafe_get(position))
-    }
-    dec_sqrt_sub_from(rem, partial_len, square, 2 * block)
-  } else {
+  if dec_sqrt_compare(rem, partial_len, square, 2 * block) < 0 {
     // r = partial + 2 s - 1 - q^2 and s = s - 1
     if stats is Some(record) {
       record.corrections += 1
     }
-    dec_sqrt_add_into(partial, 0, partial_len, root, root_len)
-    dec_sqrt_add_into(partial, 0, partial_len, root, root_len)
-    dec_sqrt_decrement(partial, partial_len)
-    dec_sqrt_sub_from(partial, partial_len, square, 2 * block)
-    for position in 0..<partial_len {
-      rem.unsafe_set(position, partial.unsafe_get(position))
-    }
+    dec_sqrt_add_into(rem, 0, partial_len, root, root_len)
+    dec_sqrt_add_into(rem, 0, partial_len, root, root_len)
+    dec_sqrt_decrement(rem, partial_len)
     dec_sqrt_decrement(root, root_len)
   }
+  dec_sqrt_sub_from(rem, partial_len, square, 2 * block)
 }
 
 ///|

@@ -1664,6 +1664,66 @@ fn dec_coeff_knuth_load(
 }
 
 ///|
+/// Knuth D4. Subtract the trial digit times the divisor from the low
+/// denominator_len limbs and return the amount to subtract at the top.
+/// Keep the product carry independent of the borrow on native targets.
+#cfg(not(any(target="js", target="wasm", target="wasm-gc")))
+#inline
+fn dec_coeff_knuth_submul(
+  numerator : FixedArray[UInt64],
+  shift : Int32,
+  denominator : FixedArray[UInt64],
+  denominator_len : Int32,
+  quotient_digit : UInt64,
+) -> UInt64 {
+  let base = dec_coeff_wide_base
+  let mut carry = 0UL
+  let mut borrow = 0UL
+  for index in 0..<denominator_len {
+    let product = denominator.unsafe_get(index) * quotient_digit + carry
+    carry = product / base
+    let subtrahend = product - carry * base + borrow
+    let target = shift + index
+    let value = numerator.unsafe_get(target)
+    if value < subtrahend {
+      numerator.unsafe_set(target, value + base - subtrahend)
+      borrow = 1UL
+    } else {
+      numerator.unsafe_set(target, value - subtrahend)
+      borrow = 0UL
+    }
+  }
+  carry + borrow
+}
+
+///|
+/// Knuth D4 with a single carry and no borrow branch. For base B and
+/// limbs u, v, q, c, the total t = v*q + (B-1-u) + c is below B^2.
+/// The digit B-1-(t mod B) equals u-v*q-c+B*floor(t/B).
+#cfg(any(target="js", target="wasm", target="wasm-gc"))
+#inline
+fn dec_coeff_knuth_submul(
+  numerator : FixedArray[UInt64],
+  shift : Int32,
+  denominator : FixedArray[UInt64],
+  denominator_len : Int32,
+  quotient_digit : UInt64,
+) -> UInt64 {
+  let base = dec_coeff_wide_base
+  let mut carry = 0UL
+  for index in 0..<denominator_len {
+    let target = shift + index
+    let complement = base - 1UL - numerator.unsafe_get(target)
+    let total = denominator.unsafe_get(index) * quotient_digit +
+      complement +
+      carry
+    carry = total / base
+    numerator.unsafe_set(target, base - 1UL - (total - carry * base))
+  }
+  carry
+}
+
+///|
 /// Knuth's Algorithm D on limbs of base 10^9. `numerator` (`numerator_len`
 /// limbs, one more limb of room, already multiplied by the normalization
 /// unit) is divided in place by `denominator` (`denominator_len >= 2` limbs,
@@ -1701,25 +1761,10 @@ fn dec_coeff_knuth_core(
         break
       }
     }
-    // numerator[shift..shift + denominator_len] -= quotient_digit * denominator
-    let mut carry = 0UL
-    let mut borrow = 0UL
-    for index in 0..<denominator_len {
-      let product = denominator.unsafe_get(index) * quotient_digit + carry
-      carry = product / base
-      let subtrahend = product - carry * base + borrow
-      let target = shift + index
-      let value = numerator.unsafe_get(target)
-      if value < subtrahend {
-        numerator.unsafe_set(target, value + base - subtrahend)
-        borrow = 1UL
-      } else {
-        numerator.unsafe_set(target, value - subtrahend)
-        borrow = 0UL
-      }
-    }
+    let top_subtrahend = dec_coeff_knuth_submul(
+      numerator, shift, denominator, denominator_len, quotient_digit,
+    )
     let top_target = shift + denominator_len
-    let top_subtrahend = carry + borrow
     let top_value = numerator.unsafe_get(top_target)
     if top_value < top_subtrahend {
       numerator.unsafe_set(top_target, top_value + base - top_subtrahend)
@@ -2011,6 +2056,17 @@ pub fn dec_coeff_div_rem_repr(
       dec_coeff_limb_at(denominator, 0).reinterpret_as_int(),
     )
     return (quotient, dec_coeff_from_int(residue))
+  }
+  // A multi-unit divisor 10^k has k >= 9, hence a zero low limb.
+  // Test that first to avoid scanning ordinary divisors. In base 10 the
+  // quotient and remainder are the digits above and below the cut.
+  if dec_coeff_limb_at(denominator, 0) == 0U &&
+    is_power_of_ten_coeff(denominator) {
+    let shift = denominator.digits10() - 1
+    return (
+      coeff_digit_slice(numerator, shift, numerator.digits10() - shift),
+      coeff_digit_slice(numerator, 0, shift),
+    )
   }
   match dec_coeff_division_algorithm(numerator, denominator) {
     Word => abort("word division was handled before dispatch")
