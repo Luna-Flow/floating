@@ -54,6 +54,7 @@ fn trig_quotient_round(
   pi_upper : @binary.Binary,
   upper~ : Bool,
   ceil~ : Bool,
+  near_turn? : Ref[Bool],
 ) -> SignedBinCoeff {
   if value.is_zero() {
     return signed_coeff_from_int(0)
@@ -72,6 +73,14 @@ fn trig_quotient_round(
     pi.coefficient()
   }
   let (quotient, remainder) = coeff_div_rem(numerator, denominator)
+  // Near an integer multiple of pi/2 one of the two functions is
+  // close to zero and the other to an extremum. A short slope often
+  // loses too many bits there. This hint cannot change either index.
+  if near_turn is Some(near) {
+    let cut = denominator.bit_length() - 16
+    near.val = remainder.bit_length() <= cut ||
+      coeff_sub(denominator, remainder).bit_length() <= cut
+  }
   let inexact = !coeff_is_zero(remainder)
   // the magnitude rounds up when the signed value rounds toward +inf for a positive value or
   // toward -inf for a negative one
@@ -132,7 +141,10 @@ fn trig_small_index(value : @binary.Binary, ceil~ : Bool) -> SignedBinCoeff? {
 /// is reported only for `|x - k pi/2| < 2^-(precision + 140)` or closer to
 /// an actual critical point. The rational form is kept because the quotient
 /// and the ceiling and floor of it are exact there.
-fn trig_critical_indices(value : Interval) -> (SignedBinCoeff, SignedBinCoeff) {
+fn trig_critical_indices(
+  value : Interval,
+  near_turn? : Ref[Bool],
+) -> (SignedBinCoeff, SignedBinCoeff) {
   // At [0, 0] the reduction work limit does not apply and a guarded
   // precision for pi could exceed binary_precision_max.
   let lo = trig_small_index(value.lo_, ceil=true)
@@ -148,7 +160,14 @@ fn trig_critical_indices(value : Interval) -> (SignedBinCoeff, SignedBinCoeff) {
   let first = match lo {
     Some(k) => k
     None =>
-      trig_quotient_round(value.lo_, pi.lo_, pi.hi_, upper=false, ceil=true)
+      trig_quotient_round(
+        value.lo_,
+        pi.lo_,
+        pi.hi_,
+        upper=false,
+        ceil=true,
+        near_turn?,
+      )
   }
   let last = match hi {
     Some(k) => k

@@ -173,6 +173,72 @@
    "change": "replacement",
    "reason": "The upper bound now uses Binary::with_precision. Change the sign of positive infinity only when its precision changes, preserving the obligation and leaving the matching-precision path alone.",
    "original_obligation": "An infinite upper bound relabelled to another precision keeps its sign."
+  },
+  {
+   "id": "interval-N03",
+   "change": "replacement",
+   "reason": "Both endpoints now use one logarithm callback. Force downward rounding there to turn the upper bound inward. The independent test on [2,3] exercises the ordinary two-endpoint path.",
+   "original_obligation": "N3a: the upper bound of ln is rounded up."
+  },
+  {
+   "id": "interval-N04",
+   "change": "replacement",
+   "reason": "The shared logarithm callback now performs both evaluations. Force upward rounding there to turn the lower bound inward on [2,3].",
+   "original_obligation": "N4: the lower bound of ln is rounded down."
+  },
+  {
+   "id": "interval-N07",
+   "change": "replacement",
+   "reason": "The shared monotone evaluator now supplies both logarithm arguments. Reusing the lower argument in its callback loses the upper endpoint on [2,3].",
+   "original_obligation": "N4: the upper bound is the logarithm of the upper end."
+  },
+  {
+   "id": "interval-T01",
+   "change": "site",
+   "reason": "The common radian hull now checks the input and chooses the range for both sine and cosine. The mutation still returns the unbounded input itself.",
+   "original_obligation": "T1: sin of an unbounded interval is [-1, 1]."
+  },
+  {
+   "id": "interval-T05",
+   "change": "replacement",
+   "reason": "The point route derives the upper endpoint as the successor of an inexact lower endpoint. Omitting the successor rounds the upper endpoint inward. T27 exercises the other direction separately, so both failures retain ordered bounds and reach the numerical assertions.",
+   "original_obligation": "T3: the point route rounds the lower bound down and the upper bound up."
+  },
+  {
+   "id": "interval-T09",
+   "change": "replacement",
+   "reason": "The shared monotone path selects the upper source by the forward direction. Negating that choice still evaluates the upper bound at the wrong endpoint.",
+   "original_obligation": "With no extremum inside, the upper bound is evaluated at the upper end of the arc direction."
+  },
+  {
+   "id": "interval-T10",
+   "change": "site",
+   "reason": "With one peak the two scalar evaluations now feed the interval constructor directly. Exchanging min and max still raises the lower endpoint incorrectly.",
+   "original_obligation": "A maximum inside: the lower bound is the smaller of the two endpoint values."
+  },
+  {
+   "id": "interval-T11",
+   "change": "site",
+   "reason": "With one trough the two scalar evaluations now feed the interval constructor directly. Exchanging max and min still lowers the upper endpoint incorrectly.",
+   "original_obligation": "A minimum inside: the upper bound is the larger of the two endpoint values."
+  },
+  {
+   "id": "interval-T12",
+   "change": "replacement",
+   "reason": "The single interior minimum is now the negation of one. Replacing it with -2 still violates the exact extremum.",
+   "original_obligation": "A minimum inside: the lower bound is exactly -1."
+  },
+  {
+   "id": "interval-T13",
+   "change": "replacement",
+   "reason": "For one interior peak, use the larger of the two endpoint images in place of 1. This misses the interior maximum but keeps an ordered interval so the numerical assertions can report the error.",
+   "original_obligation": "A maximum inside: the upper bound is exactly 1."
+  },
+  {
+   "id": "interval-T17",
+   "change": "site",
+   "reason": "The same lower quotient rounding takes an optional proximity hint. It still changes the ceiling of the lower quarter-turn index to a floor.",
+   "original_obligation": "The lower index of the range is the ceiling of 2 lo / pi."
   }
  ]
 }

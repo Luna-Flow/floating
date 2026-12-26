@@ -1695,8 +1695,8 @@
    "id": "interval-N03",
    "family": "interval: logarithm",
    "file": "library/src/interval/elementary.mbt",
-   "site": "    rounding=@binary.BinaryRoundingMode::RoundTowardPositive,\n  )\n  let upper = self.hi_.try_ln_ctx(upward)",
-   "replacement": "    rounding=@binary.BinaryRoundingMode::RoundTowardNegative,\n  )\n  let upper = self.hi_.try_ln_ctx(upward)",
+   "site": "    fn(value, context) { value.try_ln_ctx(context) },\n    narrow=Logarithmic,",
+   "replacement": "    fn(value, context) { value.try_ln_ctx(context.with_rounding(BinaryRoundingMode::RoundTowardNegative)) },\n    narrow=Logarithmic,",
    "obligation": "N3a: the upper bound of ln is rounded up.",
    "obligation_kind": "rounding",
    "expected_tests": [
@@ -1710,8 +1710,8 @@
    "id": "interval-N04",
    "family": "interval: logarithm",
    "file": "library/src/interval/elementary.mbt",
-   "site": "    rounding=@binary.BinaryRoundingMode::RoundTowardNegative,\n  )\n  self.lo_\n  .try_ln_ctx(downward)",
-   "replacement": "    rounding=@binary.BinaryRoundingMode::RoundTowardPositive,\n  )\n  self.lo_\n  .try_ln_ctx(downward)",
+   "site": "    fn(value, context) { value.try_ln_ctx(context) },\n    narrow=Logarithmic,",
+   "replacement": "    fn(value, context) { value.try_ln_ctx(context.with_rounding(BinaryRoundingMode::RoundTowardPositive)) },\n    narrow=Logarithmic,",
    "obligation": "N4: the lower bound of ln is rounded down.",
    "obligation_kind": "rounding",
    "expected_tests": [
@@ -1725,8 +1725,8 @@
    "id": "interval-N05",
    "family": "interval: logarithm",
    "file": "library/src/interval/elementary.mbt",
-   "site": "  if self.lo_.compare(zero) <= 0 {\n    return upper.map(",
-   "replacement": "  if self.lo_.compare(zero) < 0 {\n    return upper.map(",
+   "site": "  if self.lo_.compare(zero) <= 0 {\n    let upward = @binary.BinaryContext::new(",
+   "replacement": "  if self.lo_.compare(zero) < 0 {\n    let upward = @binary.BinaryContext::new(",
    "obligation": "N3: a lower end of 0 gives the lower bound -inf.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
@@ -1755,14 +1755,14 @@
    "id": "interval-N07",
    "family": "interval: logarithm",
    "file": "library/src/interval/elementary.mbt",
-   "site": "      store_interval(lower.0, upper_result.0, self.precision_)",
-   "replacement": "      store_interval(lower.0, lower.0, self.precision_)",
+   "site": "    fn(value, context) { value.try_ln_ctx(context) },\n    narrow=Logarithmic,",
+   "replacement": "    fn(_, context) { self.lo_.try_ln_ctx(context) },\n    narrow=Logarithmic,",
    "obligation": "N4: the upper bound is the logarithm of the upper end.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
     "library/src/interval/elementary_point_pair_wbtest.mbt"
    ],
-   "validity": "ln([2,3]) is the point [ln 2, ln 2] rounded down.",
+   "validity": "ln([2,3]) encloses only ln 2 when both bounds use the lower argument.",
    "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (the natural extension of log over (0, inf)), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
    "prior": "KILLED"
   },
@@ -1785,8 +1785,8 @@
    "id": "interval-T01",
    "family": "interval: sine route",
    "file": "library/src/interval/elementary.mbt",
-   "site": "  if !self.is_common_interval() {\n    return Ok(unit_interval(self.precision_))\n  }\n  let initial_work = Int32::max(\n    trig_initial_work(self.lo_, self.precision_),\n    trig_initial_work(self.hi_, self.precision_),\n  )\n  guard !trig_work_limit_exceeded(self) else {\n    return Err(\n      interval_range_resource_failure(\"sin\"",
-   "replacement": "  if !self.is_common_interval() {\n    return Ok(self)\n  }\n  let initial_work = Int32::max(\n    trig_initial_work(self.lo_, self.precision_),\n    trig_initial_work(self.hi_, self.precision_),\n  )\n  guard !trig_work_limit_exceeded(self) else {\n    return Err(\n      interval_range_resource_failure(\"sin\"",
+   "site": "  if !self.is_common_interval() {\n    return Ok(unit_interval(self.precision_))\n  }\n  guard !trig_work_limit_exceeded(self) else {",
+   "replacement": "  if !self.is_common_interval() {\n    return Ok(self)\n  }\n  guard !trig_work_limit_exceeded(self) else {",
    "obligation": "T1: sin of an unbounded interval is [-1, 1].",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
@@ -1850,17 +1850,19 @@
    "id": "interval-T05",
    "family": "interval: sine route",
    "file": "library/src/interval/elementary.mbt",
-   "site": "    evaluate(self.lo_, downward).bind(fn(lower) {\n      evaluate(self.lo_, upward).map(fn(upper) {",
-   "replacement": "    evaluate(self.lo_, upward).bind(fn(lower) {\n      evaluate(self.lo_, downward).map(fn(upper) {",
+   "site": "        bound.0.next_up_ctx(downward).0",
+   "replacement": "        bound.0",
    "obligation": "T3: the point route rounds the lower bound down and the upper bound up.",
    "obligation_kind": "rounding",
    "expected_tests": [
+    "library/src/interval/trig_point_wbtest.mbt",
+    "library/src/interval/trig_point_wbtest.mbt",
     "library/src/interval/huge_argument_trig_wbtest.mbt",
     "library/src/interval/interval_basics_wbtest.mbt",
     "library/src/interval/power_trigonometric_wbtest.mbt",
     "library/src/interval/bound_label_wbtest.mbt"
    ],
-   "validity": "sin([1,1]): the bounds come from the wrong directions.",
+   "validity": "For sin([1,1]) the upper endpoint is rounded down instead of up.",
    "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
    "prior": "KILLED"
   },
@@ -1900,8 +1902,8 @@
    "id": "interval-T08",
    "family": "interval: sine hull",
    "file": "library/src/interval/elementary_try_extensions.mbt",
-   "site": "  let lower_source = if both_zero || increasing { self.lo_ } else { self.hi_ }",
-   "replacement": "  let lower_source = if both_zero || !increasing { self.lo_ } else { self.hi_ }",
+   "site": "  let lower_source = if increasing { self.lo_ } else { self.hi_ }",
+   "replacement": "  let lower_source = if !increasing { self.lo_ } else { self.hi_ }",
    "obligation": "With no extremum inside, the lower bound is evaluated at the lower end of the arc direction.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
@@ -1917,8 +1919,8 @@
    "id": "interval-T09",
    "family": "interval: sine hull",
    "file": "library/src/interval/elementary_try_extensions.mbt",
-   "site": "  let upper_source = if both_zero || !increasing { self.lo_ } else { self.hi_ }",
-   "replacement": "  let upper_source = if both_zero || increasing { self.lo_ } else { self.hi_ }",
+   "site": "  let upper_source = if increasing { self.hi_ } else { self.lo_ }",
+   "replacement": "  let upper_source = if !increasing { self.hi_ } else { self.lo_ }",
    "obligation": "With no extremum inside, the upper bound is evaluated at the upper end of the arc direction.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
@@ -1934,8 +1936,8 @@
    "id": "interval-T10",
    "family": "interval: sine hull",
    "file": "library/src/interval/elementary_try_extensions.mbt",
-   "site": "          Ok(b) => bin_min(a.0, b.0)",
-   "replacement": "          Ok(b) => bin_max(a.0, b.0)",
+   "site": "        store_interval(bin_min(a.0, b.0), one, precision)",
+   "replacement": "        store_interval(bin_max(a.0, b.0), one, precision)",
    "obligation": "A maximum inside: the lower bound is the smaller of the two endpoint values.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
@@ -1950,8 +1952,8 @@
    "id": "interval-T11",
    "family": "interval: sine hull",
    "file": "library/src/interval/elementary_try_extensions.mbt",
-   "site": "          Ok(b) => bin_max(a.0, b.0)",
-   "replacement": "          Ok(b) => bin_min(a.0, b.0)",
+   "site": "        store_interval(one.neg(), bin_max(a.0, b.0), precision)",
+   "replacement": "        store_interval(one.neg(), bin_min(a.0, b.0), precision)",
    "obligation": "A minimum inside: the upper bound is the larger of the two endpoint values.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
@@ -1965,8 +1967,8 @@
    "id": "interval-T12",
    "family": "interval: sine hull",
    "file": "library/src/interval/elementary_try_extensions.mbt",
-   "site": "    @binary.Binary::from_int(-1, precision~)\n  } else if has_max {",
-   "replacement": "    @binary.Binary::from_int(-2, precision~)\n  } else if has_max {",
+   "site": "        store_interval(one.neg(), bin_max(a.0, b.0), precision)",
+   "replacement": "        store_interval(@binary.Binary::from_int(-2, precision~), bin_max(a.0, b.0), precision)",
    "obligation": "A minimum inside: the lower bound is exactly -1.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
@@ -1981,8 +1983,8 @@
    "id": "interval-T13",
    "family": "interval: sine hull",
    "file": "library/src/interval/elementary_try_extensions.mbt",
-   "site": "    @binary.Binary::one(precision~)\n  } else if has_min {",
-   "replacement": "    @binary.Binary::zero(precision~)\n  } else if has_min {",
+   "site": "        store_interval(bin_min(a.0, b.0), one, precision)",
+   "replacement": "        store_interval(bin_min(a.0, b.0), bin_max(a.0, b.0), precision)",
    "obligation": "A maximum inside: the upper bound is exactly 1.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
@@ -1992,7 +1994,7 @@
     "library/src/interval/perf_bundle_wbtest.mbt",
     "library/src/interval/power_trigonometric_wbtest.mbt"
    ],
-   "validity": "sin([1, 2]) has the upper bound 0.",
+   "validity": "sin([1,2]) uses the larger endpoint value and misses the interior peak at pi/2.",
    "source": "loop round 2a, domain mutant from the decision graph of the operation; standard: IEEE 1788-2015 10.4 (hull of the range of sin), 12.10.2 (not a basic operation: valid shall, accurate should; Empty in, Empty out)",
    "prior": "KILLED"
   },
@@ -2049,8 +2051,8 @@
    "id": "interval-T17",
    "family": "interval: sine critical indices",
    "file": "library/src/interval/power_trigonometric.mbt",
-   "site": "trig_quotient_round(value.lo_, pi.lo_, pi.hi_, upper=false, ceil=true)",
-   "replacement": "trig_quotient_round(value.lo_, pi.lo_, pi.hi_, upper=false, ceil=false)",
+   "site": "        upper=false,\n        ceil=true,\n        near_turn?,",
+   "replacement": "        upper=false,\n        ceil=false,\n        near_turn?,",
    "obligation": "The lower index of the range is the ceiling of 2 lo / pi.",
    "obligation_kind": "rounding",
    "expected_tests": [
@@ -2424,6 +2426,53 @@
    ],
    "validity": "trv always",
    "source": "IEEE 1788-2015 11.2 (10) (com, def, trv) and 11.6 (18), (19) (min-rule); x/[0,0] is empty, 10.4. Mutant proposed by reviewer D7 (review of PR 974)"
+  },
+  {
+   "id": "interval-N09",
+   "family": "interval: narrow image",
+   "file": "library/src/interval/narrow.mbt",
+   "site": "lower.is_finite() && !lower.is_zero() && lower.identical(upper)",
+   "replacement": "lower.is_finite() && !lower.is_zero() && lower.compare(upper) <= 0",
+   "obligation": "An ambiguous upper rounding may not be accepted as a certificate.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/narrow_wbtest.mbt"
+   ],
+   "validity": "For exp([0,2^-52]) at p=53 the two upward roundings differ. The upper bound needs a second evaluation.",
+   "source": "Directed endpoint certification for elementary interval functions. See doc/manual/floating/design/interval.md."
+  },
+  {
+   "id": "interval-T26",
+   "family": "interval: sine route",
+   "file": "library/src/interval/elementary_try_extensions.mbt",
+   "site": "  radian_slope~ : Bool = false,",
+   "replacement": "  radian_slope~ : Bool = true,",
+   "obligation": "The radian derivative bound is not valid for half turns.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/narrow_wbtest.mbt"
+   ],
+   "validity": "The increase in sinpi over [1/4,1/4+2^-53] exceeds two output ulps. A radian slope misses the factor pi.",
+   "source": "Directed endpoint certification for elementary interval functions. See doc/manual/floating/design/interval.md."
+  },
+  {
+   "id": "interval-T27",
+   "family": "interval: sine route",
+   "file": "library/src/interval/elementary.mbt",
+   "site": "      store_interval(bound.0, upper, self.precision_)",
+   "replacement": "      store_interval(upper, upper, self.precision_)",
+   "obligation": "The point route must retain the downward endpoint when deriving the upper endpoint.",
+   "obligation_kind": "rounding",
+   "expected_tests": [
+    "library/src/interval/trig_point_wbtest.mbt",
+    "library/src/interval/trig_point_wbtest.mbt",
+    "library/src/interval/huge_argument_trig_wbtest.mbt",
+    "library/src/interval/interval_basics_wbtest.mbt",
+    "library/src/interval/power_trigonometric_wbtest.mbt",
+    "library/src/interval/bound_label_wbtest.mbt"
+   ],
+   "validity": "For sin([1,1]) the lower endpoint is rounded up instead of down.",
+   "source": "Point intervals in radians in the interval design manual."
   }
  ]
 }
