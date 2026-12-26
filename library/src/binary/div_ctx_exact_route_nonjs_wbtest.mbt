@@ -108,3 +108,45 @@ test "exact div_ctx low words: all-ones quotients and a remainder above the insp
     }
   }
 }
+
+///|
+// oracle: A
+// source: integer identities. The odd divisor D > 1 divides D*q but cannot divide a power of two. Adding 2^(64*(k+1)) leaves every inspected word unchanged. A quotient with bit 64*k+h set exceeds the permitted width.
+// shares: core BigInt constructs the integers independently. BinCoeff::parse and to_kernel convert the inputs and the expected quotient.
+test "exact div_ctx low words: partial high words, full windows and misleading prefixes" {
+  let one = BigInt::from_int(1)
+  let d = (BigInt::from_int(3) << 511) + (one << 128) - one
+  let coeff = fn(x : BigInt) {
+    BinCoeff::parse(x.to_string()).unwrap().to_kernel()
+  }
+  let divisor = coeff(d)
+  // (gap, complete words, permitted bits in the next word)
+  let rows = [
+    (63, 1, 0),
+    (64, 1, 1),
+    (119, 1, 56),
+    (120, 2, 0),
+    (127, 2, 0),
+    (128, 2, 1),
+    (192, 3, 1),
+    (255, 4, 0),
+    (256, 4, 1),
+    (320, 5, 1),
+    (384, 6, 1),
+    (503, 7, 56),
+    (504, 8, 0),
+    (511, 8, 0),
+  ]
+  for (gap, k, h) in rows {
+    let q = (one << gap) + (one << 61) - one
+    let n = d * q
+    let probe = fn(value : BigInt) {
+      binary_div_low_words_quotient(coeff(value), divisor, k, top_bits=h)
+    }
+    assert_eq(coeff(n).bit_length() - divisor.bit_length(), gap)
+    assert_eq(probe(n).unwrap().compare(coeff(q)), 0)
+    assert_true(probe(n + (one << 1)) is None)
+    assert_true(probe(n + (one << (64 * (k + 1)))) is None)
+    assert_true(probe(d * ((one << (64 * k + h)) + one)) is None)
+  }
+}
