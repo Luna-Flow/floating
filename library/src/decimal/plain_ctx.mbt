@@ -322,6 +322,21 @@ fn decimal_div_plain(
   let precision = ctx.precision
   let lhs_digits = lhs.coefficient.digits10()
   let rhs_digits = rhs.coefficient.digits10()
+  // The adjusted exponent is upper or upper - 1. The plain path only
+  // takes normal results strictly below Emax, so decline before padding.
+  let upper = difference + (lhs_digits - rhs_digits).to_int64()
+  guard upper >= ctx.e_min.to_int64() && upper <= ctx.e_max.to_int64() else {
+    return None
+  }
+  // At a precision much larger than both operands, check for a short
+  // exact expansion before allocating the scaled numerator. The general
+  // route builds it with the factors of the reduced denominator.
+  if precision >= 128 &&
+    rhs_digits > 9 &&
+    rhs_digits <= (precision / 4 - lhs_digits) / 4 &&
+    has_finite_decimal_expansion_repr(lhs.coefficient, rhs.coefficient) {
+    return None
+  }
   let extra = Int32::max(0, precision + 2 + rhs_digits - lhs_digits)
   let negative = lhs.negative != rhs.negative
   // zero stands for a quotient with a finite decimal expansion

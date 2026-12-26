@@ -543,6 +543,11 @@ class CompileCommandTests(unittest.TestCase):
         self.assertEqual(cf.unhashed_sources(commands, {"library/src/k/stub.c", ".mooncakes/dep/fs/fs_native.c"}), [])
         self.assertEqual(cf.unhashed_sources(commands, {"library/src/k/stub.c"}), [".mooncakes/dep/fs/fs_native.c"])
 
+    def test_quoted_paths_and_windows_paths_name_the_same_stubs(self) -> None:
+        dry = r"""cc -c ".\library\src\my pkg\stub.c" './tooling/a.S' .\asm\foo.s -o .\asm\foo.o"""
+        self.assertEqual(cf.named_sources(dry), {"library/src/my pkg/stub.c", "tooling/a.S", "asm/foo.s"})
+        self.assertEqual(cf.named_sources("cc -DNAME=./decoy.c -I./header -o ./stub.o"), set())
+
     def test_moon_build_commands_uses_the_dry_run_and_none_when_it_prints_nothing(self) -> None:
         seen: list[list[str]] = []
 

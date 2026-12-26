@@ -3,10 +3,10 @@
 /// precision in bits and the exponent range `[1 - e_max, e_max]`; `e_min` is
 /// derived, not a parameter. `apply_ctx` and `midpoint_ctx` round into it and
 /// report `IntervalFlags`. Make one with `new` or a preset (`binary64`).
-pub struct IntervalContext {
-  priv precision : Int32
-  priv e_min : Int32
-  priv e_max : Int32
+struct IntervalContext {
+  precision : Int32
+  e_min : Int32
+  e_max : Int32
 }
 
 ///|
@@ -14,10 +14,10 @@ pub struct IntervalContext {
 /// `overflow` and `underflow`, each read with the accessor of the same name.
 /// `IntervalFlags::new` has none set and `combine` is the union of two sets.
 #derive(Eq)
-pub struct IntervalFlags {
-  priv inexact : Bool
-  priv overflow : Bool
-  priv underflow : Bool
+struct IntervalFlags {
+  inexact : Bool
+  overflow : Bool
+  underflow : Bool
 }
 
 ///|

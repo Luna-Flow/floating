@@ -141,11 +141,11 @@ def module_violations(root: Path) -> list[str]:
     for pkg_file in sorted((root / "library" / "src").rglob("moon.pkg")):
         for path in imports_of(pkg_file):
             if path == TOOLS_MODULE or path.startswith(TOOLS_MODULE + "/"):
-                found.append(f"{pkg_file.relative_to(root)} must not import {path}")
+                found.append(f"{pkg_file.relative_to(root).as_posix()} must not import {path}")
             elif not is_module_path(path) and "/" in path:
                 module = "/".join(path.split("/")[:2])
                 if module not in LIBRARY_DEPENDENCIES and not path.startswith("moonbitlang/core"):
-                    found.append(f"{pkg_file.relative_to(root)} must not import {path}")
+                    found.append(f"{pkg_file.relative_to(root).as_posix()} must not import {path}")
     return found
 
 

@@ -6,7 +6,37 @@ notes live in this file.
 
 ## Unreleased
 
+**Experimental**
+
+- Import `experimental/rh` explicitly to enclose the two Chebyshev functions. Small inputs use exact integer products. The analytic bounds for larger inputs assume the Riemann hypothesis. The stable packages do not depend on the experiment.
+
+**Fixed**
+
+- Reverse trigonometric refinement stops before doubling beyond the public precision limit. Inconclusive comparisons keep the prior bound and rounding uses the last available enclosure.
+- `binary` rounds very small dyadics and directed neighbors in the destination format, including when the input is wider. The root and power paths keep the degree sign separate from its magnitude on optimized native builds and reject unrepresentable shifts before allocation.
+- In `decimal` and extended `decimal_gda`, the round-to-integral operations retain the full integer part of operands wider than the context precision. Subset arithmetic still rounds operands before the operation.
+- Decorated reverse operations carry the largest input precision through NaI, including the precision of an optional prior. Negative-degree interval roots handle a zero endpoint and both sides of a pole.
+- `binary` now handles integral `scaleb_ctx` counts outside the `Int32` range. At 53 bits in the default range, scaling the smallest subnormal by a count of 2^31 gives 2^1073741774, one binade above the previous result. The exponent calculation also distinguishes a rounding tie from a result strictly below half the least subnormal.
+- `decimal` and `decimal_gda` accept the full range of scale counts allowed by the context and validate the count even for an infinite first operand. In `decimal` and extended `decimal_gda`, the neighbors of zero use the destination's smallest quantum. For a finite operand beyond the destination range, a step toward zero returns the finite endpoint with the same sign. In subset arithmetic, `next_plus` and `next_minus` retain operand rounding flags when a subnormal neighbor becomes zero.
+- `interval` handles zero at maximum precision in forward and reverse sine, cosine and tangent without requesting an out-of-range precision for pi. For endpoints of magnitude below one, the forward operations determine the quarter-turn indices directly. The fixed-point series in `binary` checks a multiplier against a power of two without constructing that power, preventing a JavaScript BigInt size error in reverse power evaluations with tiny arguments.
 - `decimal` and `decimal_gda`: the certified refinement loops (the exponential, logarithm, power, reciprocal and the elementary functions built on them) no longer abort once the working precision passes `binary_precision_max` (2^28 = 268,435,456 bits), the largest precision of an `Interval` ([#926](https://github.com/Luna-Flow/floating/issues/926)). Both modes now stop after the last step whose next working precision is at most that bound and return the certification failure with the reason `RefinementBudgetExhausted` (the reason #925 uses for a stop), the stage `EnclosurePropagation` (a count that is used up first keeps `TargetRounding`) and the last working precision; the plain forms return NaN with `not_computed` (`decimal`) or a positive NaN with Invalid operation (`decimal_gda`). The cap of the unbounded mode drops to 268,435,456 bits only for a first working precision above 1,048,576 bits (about 315,600 digits in `decimal`, 262,128 in `decimal_gda`); every such run aborted at 2^28 bits before, so no delivered result is lost. `decimal_to_certified_ball` of both packages gives the same failure for a precision outside `1..=binary_precision_max` instead of aborting. A value below the stop is unchanged, but the count at the end can be one lower: of 44,986 start and limit pairs checked against the old rule, 15,345 are identical and in 29,641 the new loop drops the last attempt whose successor does not fit (the old loop then goes on past 2^28 and aborts in 29,001 of them; in 640 it would have finished without aborting). Reaching the stop through the public API needs a very large working precision and was not run; the tests drive the loops with a recording stub.
+
+**Performance**
+
+- `binary` directed division tests up to four low quotient words and one residual word when the divisor is wide enough ([#978](https://github.com/Luna-Flow/floating/issues/978)). It verifies any candidate by multiplying back at full width. On a Windows x86-64 Clang build with 512-bit divisors, inexact quotients at bit-length gaps 63, 64, 65, 96, 128 and 192 took 16–19% less time in a separate test of this change. Larger gaps from 256 bits keep the previous route.
+- `decimal` and `decimal_gda` truncate the coefficient directly to locate neighboring values, avoiding general division by a power of ten. In a native microbenchmark of a 10,000-digit operand at precision 5,000, `next_down_ctx` took 1.52 µs and `next_minus` took 1.41 µs, down from about 402 µs each. The IEEE decimal finite endpoint is now built directly from decimal units.
+- Finite binary addition and subtraction share one route. Multiplication tries the guarded single-word path before classifying special values. Signed powers of two avoid unnecessary quotient scaling. The inverse trigonometric functions reuse certified bounds for special angles.
+- Wide binary sums use spare bits in the working limbs when both inputs fit exactly. Comparing shifted heap coefficients reads aligned words without a temporary array on non-JS targets.
+- GDA division and square root can return short exact results without padding to the context precision. The square root check also handles prepared subset operands. Decimal division reuses the remainder to test for termination, and IEEE decimal integral rounding uses the finite quantizer directly.
+- The decimal integer square root shares its output arrays across recursive calls and reuses the dividend for the low quotient square. This saves six temporary buffers per non-leaf call.
+- Binary division and square root skip precision-sized shifts for nonzero results strictly below half the least positive value. Only a result just below the normal range can need a second split for after-rounding tininess.
+- The long division step shared by decimal division and square root uses a single carry on JavaScript and WebAssembly. Native builds keep the product carry independent of the borrow.
+- Interval construction validates the endpoint pair and precision once, then converts only bounds whose precision changes.
+- Interval roots and reverse multiplication avoid repeated work on sign and zero boundaries. Reverse trigonometric functions decide a strict comparison when a nonzero endpoint's enclosure touches the prior bound.
+
+**Compatibility**
+
+- Opaque types and explicit comparison methods follow the current MoonBit compiler. Existing public method signatures and the privacy of the stored representation are preserved.
 
 **Performance** (instructions per call, same probe and machine for both builds; method and tables in the pull request)
 

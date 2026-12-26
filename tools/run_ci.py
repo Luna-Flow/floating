@@ -631,7 +631,18 @@ class Children:
             running = [process for process in self._running if process.poll() is None]
         for process in running:
             try:
-                os.killpg(process.pid, signal.SIGTERM)  # each stage is its own group
+                if os.name == "nt":
+                    # A stage can launch moon and test runners through sh.
+                    # Terminating just sh would leave its children running.
+                    stopped = subprocess.run(
+                        ["taskkill.exe", "/PID", str(process.pid), "/T", "/F"],
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+                    if stopped.returncode and process.poll() is None:
+                        process.terminate()
+                else:
+                    os.killpg(process.pid, signal.SIGTERM)  # each stage is its own group
             except (ProcessLookupError, PermissionError):
                 pass
 

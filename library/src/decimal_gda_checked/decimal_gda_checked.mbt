@@ -5,8 +5,8 @@
 /// and after a trap the pipeline stays trapped (`resume_defined` continues it).
 /// The right operand of a binary operation is a pipeline too: its conditions are
 /// merged into the result and its trap short-circuits.
-pub struct GdaDecimalChecked {
-  priv outcome_ : @decimal_gda.GdaOutcome[@decimal_gda.Decimal]
+struct GdaDecimalChecked {
+  outcome_ : @decimal_gda.GdaOutcome[@decimal_gda.Decimal]
 }
 
 ///|

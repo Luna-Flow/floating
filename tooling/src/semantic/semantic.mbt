@@ -51,8 +51,8 @@ fn ExactRat::new(numerator : BigInt, denominator : BigInt) -> ExactRat {
 
 ///|
 #derive(Eq)
-pub struct ExactRational {
-  priv inner : ExactRat
+struct ExactRational {
+  inner : ExactRat
 }
 
 ///|

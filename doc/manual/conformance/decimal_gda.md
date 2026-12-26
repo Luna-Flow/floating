@@ -95,10 +95,11 @@ the page states for any operation:
 - a result whose coefficient is zero has sign 0 and, unless the operation is `quantize`, exponent 0;
 - a subnormal result is not permitted: it is an Underflow, and the result is the zero of the subset,
   with `Underflow`, `Subnormal`, `Inexact`, and `Rounded` as `multiply` always gives (an operation
-  that raised `Clamped` keeps it, and `exp` raises it as well); `next_plus` and `next_minus` are the
-  exception, setting no flag for a numeric operand on GDA 1.70, page 34 (`next-plus` and
-  `next-minus`) and returning `0` without flags, while `next_toward` raises the four flags, as the
-  sum with an infinitesimal of page 35 (`next-toward`) does;
+  that raised `Clamped` keeps it, and `exp` raises it as well). For a numeric operand,
+  `next_plus` and `next_minus` return `0` for a subnormal neighbor without adding flags
+  (GDA 1.70, page 34, `next-plus` and `next-minus`). They retain flags raised during
+  operand rounding (page 56). For the same tiny step `next_toward` raises the four flags
+  of the sum with an infinitesimal (page 35, `next-toward`).
 - after the rounding of its result (unless the operation is `quantize`), a positive exponent is
   reduced to 0 when the coefficient then has at most precision digits.
 

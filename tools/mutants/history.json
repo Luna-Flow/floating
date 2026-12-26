@@ -107,6 +107,72 @@
    "change": "accepted",
    "reason": "Accepted as a survivor on the maintainer's decision of 2026-12-01 (the maintainer selected all seven pending survivors of loop round 2a for acceptance, on their written arguments and reviewer D7's per-mutant verdict, review 980-d7.md). Approver KCN-judu; approval_reference https://github.com/Luna-Flow/floating/pull/981. The mutant and its obligation are unchanged; no test kills it, and the entry says when to look again.",
    "original_obligation": "The working precision of the argument reduction grows with the magnitude of the argument."
+  },
+  {
+   "id": "decimal-B118b",
+   "change": "replacement",
+   "reason": "The digit check now sits inside a clamp guard, so the same addition of 1000000 to the precision ends before a closing parenthesis. The replacement diff moves one space across the insertion. The decimal32 test checks that the fold does not round an eight-digit integer.",
+   "original_obligation": "an integer operand longer than the precision is returned unchanged, not rounded to the precision"
+  },
+  {
+   "id": "decimal_gda-B109b",
+   "change": "replacement",
+   "reason": "The precision comparison is now parenthesized inside the clamp branch. The inserted addition of 1000000 is unchanged apart from a boundary space. The test now exercises 12345 at precision three with clamp enabled as well as disabled.",
+   "original_obligation": "an integer operand longer than the precision is returned unchanged, not rounded"
+  },
+  {
+   "id": "interval-R26",
+   "change": "site",
+   "reason": "The rational reverse-power endpoint now uses Binary::make to round directly at the target precision. The mutation still changes the upper rounding direction from positive to negative while leaving the lower endpoint unchanged.",
+   "original_obligation": "The upper end of a rational power class is RU of 2^e/den."
+  },
+  {
+   "id": "binary-R41",
+   "change": "replacement",
+   "reason": "The general add/subtract fallback now negates the subtrahend only when flip is set. The mutation removes that negation and keeps addition unchanged. The same wide and far subtraction tests exercise the fallback.",
+   "original_obligation": "x - y rounds the exact difference once: the subtrahend is negated on the general route."
+  },
+  {
+   "id": "binary-R42",
+   "change": "replacement",
+   "reason": "The shared fallback uses flip to select subtraction. Only that arm replaces addition of the negated operand with multiplication. The other arm keeps addition and the same subtraction tests apply.",
+   "original_obligation": "x - y rounds the exact difference once on the general route."
+  },
+  {
+   "id": "binary-R43",
+   "change": "site",
+   "reason": "The word route now receives the caller’s flip flag. Replacing it with false still changes only subtraction to addition, leaving the pair, coefficient and general routes intact.",
+   "original_obligation": "The word route of sub_ctx takes the flip flag: the second operand is subtracted, not added."
+  },
+  {
+   "id": "binary-R44",
+   "change": "replacement",
+   "reason": "One match arm now handles both nonfinite cases. The mutation keeps the negation for a nonfinite minuend and drops it for a finite one, matching the old inner arm and its infinity tests.",
+   "original_obligation": "A finite minus an infinity is the negated infinity (IEEE 754-2019 6.1): the subtrahend is negated."
+  },
+  {
+   "id": "interval-H03",
+   "change": "site",
+   "reason": "After moving conversion to Binary::with_precision, change only the downward rounding of a lower endpoint to upward. The matching-precision return remains untouched.",
+   "original_obligation": "A lower bound that is relabelled to another precision is rounded down (outward)."
+  },
+  {
+   "id": "interval-H04",
+   "change": "site",
+   "reason": "After moving conversion to Binary::with_precision, change only the upward rounding of an upper endpoint to downward. The matching-precision return remains untouched.",
+   "original_obligation": "An upper bound that is relabelled to another precision is rounded up (outward)."
+  },
+  {
+   "id": "interval-H05",
+   "change": "replacement",
+   "reason": "The conversion now delegates infinity handling to Binary::with_precision. At the same precision the bound is returned unmodified. For a different precision the mutation relabels a negative infinity as positive. Only a lower bound can legally be negative infinity.",
+   "original_obligation": "An infinite lower bound relabelled to another precision keeps its sign."
+  },
+  {
+   "id": "interval-H08",
+   "change": "replacement",
+   "reason": "The upper bound now uses Binary::with_precision. Change the sign of positive infinity only when its precision changes, preserving the obligation and leaving the matching-precision path alone.",
+   "original_obligation": "An infinite upper bound relabelled to another precision keeps its sign."
   }
  ]
 }

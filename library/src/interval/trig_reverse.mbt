@@ -12,13 +12,13 @@
 /// that are 0 are `asin 0`, `acos 1` and `atan 0` with `m2 = 0`; they are
 /// tested exactly. Every other end differs from every float, so its comparison
 /// with a prior end has a strict answer, found by raising the working precision
-/// until the enclosure of the end excludes the prior end. The value written as
-/// a result end is the outward rounding of an enclosure of the end that
-/// contains no float of the result precision, so it is exactly `RD(t)` or
-/// `RU(t)`. The refinement is capped at 12 doublings; at the cap a piece is
-/// treated as met and the rounding is that of the last enclosure (valid, and
-/// possibly one unit wider). Beyond the working-precision limit of the forward
-/// trigonometric functions the end of the prior is kept (valid, not tight).
+/// until the prior end is outside the open enclosure. The outward rounding
+/// of an enclosure with no float of the result precision strictly between
+/// its bounds gives exactly `RD(t)` or
+/// `RU(t)`. Refinement stops at the iteration cap or before doubling past
+/// the binary precision limit. At either limit a possible match counts as
+/// met and the last enclosure is rounded outwards. A prior end beyond the
+/// forward trigonometric work limit is kept as it is.
 
 ///|
 priv enum RevAlpha {
@@ -165,20 +165,6 @@ fn rev_alpha_same(a : RevAlpha, b : RevAlpha) -> Bool {
 }
 
 ///|
-fn rev_combine(end : RevEnd, half_pi : Interval, alpha : Interval) -> Interval {
-  let term = if signed_coeff_is_zero(end.m2) {
-    Interval::exact(@binary.Binary::zero(precision=1))
-  } else {
-    Interval::exact(rev_signed_to_bin(end.m2)) * half_pi
-  }
-  if end.sigma > 0 {
-    term + alpha
-  } else {
-    term - alpha
-  }
-}
-
-///|
 /// An enclosure of the end at `w` bits; at the first working precision it is
 /// computed once from the shared pieces and kept.
 fn rev_end_enclosure(end : RevEnd, w : Int32, rc : RevContext) -> Interval {
@@ -187,13 +173,25 @@ fn rev_end_enclosure(end : RevEnd, w : Int32, rc : RevContext) -> Interval {
       return rung.1
     }
   }
-  let enclosure = if w == rc.w0 {
-    rev_combine(end, rc.half_pi0, end.alpha_enc)
+  // Refining a principal end with a zero shift needs only the inverse
+  // function. Avoid computing a higher-precision pi for a zero multiple.
+  let term = if signed_coeff_is_zero(end.m2) {
+    Interval::exact(@binary.Binary::zero(precision=1))
   } else {
-    let pi = certified_pi_interval(w)
-    let half_pi = pi * Interval::exact(@binary.Binary::from_double(0.5))
-    rev_combine(end, half_pi, rev_alpha_enclosure(end.alpha, end.s, w))
+    let half_pi = if w == rc.w0 {
+      rc.half_pi0
+    } else {
+      certified_pi_interval(w) *
+      Interval::exact(@binary.Binary::from_double(0.5))
+    }
+    Interval::exact(rev_signed_to_bin(end.m2)) * half_pi
   }
+  let alpha = if w == rc.w0 {
+    end.alpha_enc
+  } else {
+    rev_alpha_enclosure(end.alpha, end.s, w)
+  }
+  let enclosure = if end.sigma > 0 { term + alpha } else { term - alpha }
   end.rungs.push((w, enclosure))
   enclosure
 }
@@ -201,7 +199,7 @@ fn rev_end_enclosure(end : RevEnd, w : Int32, rc : RevContext) -> Interval {
 ///|
 /// Compares the end `t` with the finite float `d`: `Below` for `t < d`, `Equal`
 /// for `t = d` (only a zero end), `Above` for `t > d`, and `Undecided` when the
-/// enclosure still contains `d` after `rc.cap` doublings (the documented fallback).
+/// last available enclosure still strictly straddles `d` (the documented fallback).
 fn rev_end_compare(
   end : RevEnd,
   d : @binary.Binary,
@@ -219,11 +217,15 @@ fn rev_end_compare(
   let mut w = rc.w0
   for _ in 0..<rc.cap {
     let enclosure = rev_end_enclosure(end, w, rc)
-    if enclosure.hi_.compare(d) < 0 {
+    // A nonzero end cannot equal either bound of its binary enclosure.
+    if enclosure.hi_.compare(d) <= 0 {
       return Below
     }
-    if enclosure.lo_.compare(d) > 0 {
+    if enclosure.lo_.compare(d) >= 0 {
       return Above
+    }
+    if w > @binary.binary_precision_max / 2 {
+      break
     }
     w = w * 2
   }
@@ -251,7 +253,7 @@ fn rev_may_be_at_most(order : RevOrder) -> Bool {
 ///|
 /// The directed rounding of the end to `precision` bits: `RD` for a lower end,
 /// `RU` for an upper end, decided by refining until the enclosure of the end
-/// contains no float of that precision.
+/// has no float of that precision strictly between its bounds.
 fn rev_end_rounded(
   end : RevEnd,
   upper : Bool,
@@ -263,10 +265,14 @@ fn rev_end_rounded(
   }
   let down = @binary.BinaryRoundingMode::RoundTowardNegative
   let up = @binary.BinaryRoundingMode::RoundTowardPositive
+  let context = @binary.BinaryContext::new(precision~)
   let mut w = rc.w0
   let mut enclosure = rev_end_enclosure(end, w, rc)
   for _ in 0..<rc.cap {
-    if enclosure.lo_.with_precision(precision, up).compare(enclosure.hi_) > 0 {
+    // next_up_ctx accepts a wider operand and returns the first target
+    // float strictly above it. Equality at the upper bound is harmless.
+    if w > @binary.binary_precision_max / 2 ||
+      enclosure.lo_.next_up_ctx(context).0.compare(enclosure.hi_) >= 0 {
       break
     }
     w = w * 2
@@ -433,11 +439,24 @@ fn rev_upper_end(
 /// `true` when the argument reduction at this end would need more working bits
 /// than the forward trigonometric functions allow.
 fn rev_end_beyond_limit(x : @binary.Binary, precision : Int32) -> Bool {
-  if x.is_zero() {
-    return false
-  }
-  let adjusted = x.ilogb().unwrap().to_int64()
+  // Finding the first piece next to a zero end still needs pi at p + 96 bits.
+  let adjusted = x.ilogb().unwrap_or(0).to_int64()
   Int64::max(0L, adjusted) + precision.to_int64() + 96L > trig_work_limit
+}
+
+///|
+/// For the prior {0} the only candidate is 0 itself. Decide it exactly
+/// even when the precision is above the argument reduction limit.
+fn Interval::trig_rev_zero(
+  self : Interval,
+  at_zero : Int32,
+  precision : Int32,
+) -> Interval {
+  if self.is_member(@binary.Binary::from_int(at_zero, precision=1)) {
+    Interval::from_int(0, precision~)
+  } else {
+    empty_interval(precision)
+  }
 }
 
 ///|
@@ -585,6 +604,9 @@ fn Interval::sin_rev_capped(
   cap : Int32,
 ) -> Interval {
   let (precision, prior) = rev_prior_precision(self, x)
+  if prior.lo_.is_zero() && prior.hi_.is_zero() {
+    return self.trig_rev_zero(0, precision)
+  }
   match rev_unit_part(self, precision) {
     None => empty_interval(precision)
     Some((s_lo, s_hi, full)) =>
@@ -628,6 +650,9 @@ fn Interval::cos_rev_capped(
   cap : Int32,
 ) -> Interval {
   let (precision, prior) = rev_prior_precision(self, x)
+  if prior.lo_.is_zero() && prior.hi_.is_zero() {
+    return self.trig_rev_zero(1, precision)
+  }
   match rev_unit_part(self, precision) {
     None => empty_interval(precision)
     Some((s_lo, s_hi, full)) =>
@@ -670,13 +695,16 @@ fn Interval::tan_rev_capped(
   cap : Int32,
 ) -> Interval {
   let (precision, prior) = rev_prior_precision(self, x)
+  if prior.lo_.is_zero() && prior.hi_.is_zero() {
+    return self.trig_rev_zero(0, precision)
+  }
   if self.is_empty() || prior.is_empty() {
     return empty_interval(precision)
   }
   if is_neg_inf(self.lo_) && is_pos_inf(self.hi_) {
     return Interval::from_bounds(prior.lo_, prior.hi_, precision~)
   }
-  // (atan lo + pi k, atan hi + pi k), the end of an unbounded c being a pole
+  // Finite ends atan(c) + pi k are included. Infinite ends map to open poles.
   let zero = @binary.Binary::zero(precision~)
   let lo = if is_neg_inf(self.lo_) {
     (-1, 1, AlphaZero, zero)

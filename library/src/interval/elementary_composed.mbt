@@ -53,6 +53,9 @@ fn first_odd_index_at_or_above(index : SignedBinCoeff) -> SignedBinCoeff {
 }
 
 ///|
+/// Enclose the real roots of degree `degree` over their domain. A negative
+/// degree excludes zero. If zero is an endpoint, only the side with defined
+/// points contributes. Degree zero gives the empty interval.
 pub fn Interval::rootn(self : Interval, degree : Int32) -> Interval {
   match self.try_rootn(degree) {
     Ok(result) => result
@@ -173,35 +176,69 @@ pub fn Interval::try_rootn(
   if self.is_empty() {
     return Ok(self)
   }
-  let zero = @binary.Binary::zero(precision=self.precision_)
+  if degree == 1 {
+    return if self.lo_.is_negative_zero() || self.hi_.is_negative_zero() {
+      Ok(self.with_canonical_zero_endpoints())
+    } else {
+      Ok(self)
+    }
+  }
   let evaluate = fn(value : @binary.Binary, context : @binary.BinaryContext) {
-    value.try_rootn_ctx(degree, context)
+    canonical_interval_endpoint(value, self.precision_).try_rootn_ctx(
+      degree, context,
+    )
   }
   if degree > 0 {
-    if degree % 2 == 0 {
-      if self.hi_.compare(zero) < 0 {
+    if degree % 2 == 0 && self.lo_.signum() == Sign::Negative {
+      if self.hi_.signum() == Sign::Negative {
         return Ok(empty_interval(self.precision_))
       }
-      let restricted = self.intersection(
-        store_interval(zero, pos_inf(self.precision_), self.precision_),
+      // The clipped lower end is exactly zero.
+      let precision = self.precision_
+      let up = @binary.BinaryContext::new(
+        precision~,
+        rounding=BinaryRoundingMode::RoundTowardPositive,
       )
-      return restricted.try_certified_monotone(true, evaluate)
+      return evaluate(self.hi_, up).map(fn(result) {
+        store_interval(@binary.Binary::zero(precision~), result.0, precision)
+      })
     }
     return self.try_certified_monotone(true, evaluate)
   }
-  if self.contains_zero() && degree % 2 != 0 {
+  // A negative root decreases on each component of its domain. At zero
+  // the sign of the limit comes from the side, never the stored zero.
+  let lo = self.lo_.signum()
+  let hi = self.hi_.signum()
+  let negative = lo == Sign::Negative && degree % 2 != 0
+  let positive = hi == Sign::Positive
+  if negative && positive {
     return Ok(whole_real(self.precision_))
   }
-  if degree % 2 == 0 {
-    if self.hi_.compare(zero) <= 0 {
-      return Ok(empty_interval(self.precision_))
-    }
-    let restricted = self.intersection(
-      store_interval(zero, pos_inf(self.precision_), self.precision_),
-    )
-    return restricted.try_certified_monotone(false, evaluate)
+  if !negative && !positive {
+    return Ok(empty_interval(self.precision_))
   }
-  self.try_certified_monotone(false, evaluate)
+  if lo == Sign::Positive || hi == Sign::Negative {
+    return self.try_certified_monotone(false, evaluate)
+  }
+  // Exactly one side reaches the pole. Only the opposite end needs a
+  // directed evaluation, including when an even root discards x < 0.
+  let precision = self.precision_
+  let end = if negative { self.lo_ } else { self.hi_ }
+  let rounding = if negative {
+    BinaryRoundingMode::RoundTowardPositive
+  } else {
+    BinaryRoundingMode::RoundTowardNegative
+  }
+  end
+  .try_rootn_ctx(degree, @binary.BinaryContext::new(precision~, rounding~))
+  .map(fn(result) {
+    let bound = canonical_interval_endpoint(result.0, precision)
+    if negative {
+      store_interval(neg_inf(precision), bound, precision)
+    } else {
+      store_interval(bound, pos_inf(precision), precision)
+    }
+  })
 }
 
 ///|

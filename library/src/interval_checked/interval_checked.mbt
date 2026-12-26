@@ -15,8 +15,8 @@ fn[A, B, E, C] interval_result_lift2(
 /// failed wrapper returns that failure, and a binary operation with two failed
 /// operands keeps the left one. The wrapper stores no decorations and no
 /// `IntervalFlags`.
-pub struct IntervalChecked {
-  priv inner : Result[@interval.Interval, @def.ArithmeticError]
+struct IntervalChecked {
+  inner : Result[@interval.Interval, @def.ArithmeticError]
 }
 
 ///|
@@ -288,10 +288,14 @@ pub fn IntervalChecked::mul_rev_to_pair(
   self : IntervalChecked,
   c : IntervalChecked,
 ) -> (IntervalChecked, IntervalChecked) {
-  (
-    self.bind(fn(b) { c.map(fn(cc) { b.mul_rev_to_pair(cc).0 }) }),
-    self.bind(fn(b) { c.map(fn(cc) { b.mul_rev_to_pair(cc).1 }) }),
-  )
+  match (self.inner, c.inner) {
+    (Err(_), _) => (self, self)
+    (_, Err(_)) => (c, c)
+    (Ok(b), Ok(target)) => {
+      let (u, v) = b.mul_rev_to_pair(target)
+      (IntervalChecked::ok(u), IntervalChecked::ok(v))
+    }
+  }
 }
 
 ///|

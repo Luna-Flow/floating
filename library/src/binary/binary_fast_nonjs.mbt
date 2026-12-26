@@ -17,6 +17,13 @@
 let binary_fast_exponent_limit : Int32 = 268435456
 
 ///|
+/// The integer root has checked the shift and bit count before this call.
+#inline
+fn binary_rootn_shift_left(value : Coeff, shift : Int32) -> Coeff {
+  value.shift_left(shift)
+}
+
+///|
 /// Whether `value` is finite with a nonzero one-word coefficient. A function
 /// returning `UInt64?` allocates a box for the `Some`, so the test and the word
 /// are two functions that return scalars.

@@ -251,14 +251,18 @@ fn quot_rational_round(
     } else {
       coeff_increment(quotient)
     }
-    exact_value(top, exponent).with_precision(
+    @binary.Binary::make(
+      top,
+      exponent,
       precision,
-      BinaryRoundingMode::RoundTowardPositive,
+      mode=BinaryRoundingMode::RoundTowardPositive,
     )
   } else {
-    exact_value(quotient, exponent).with_precision(
+    @binary.Binary::make(
+      quotient,
+      exponent,
       precision,
-      BinaryRoundingMode::RoundTowardNegative,
+      mode=BinaryRoundingMode::RoundTowardNegative,
     )
   }
   if negative {
@@ -522,6 +526,14 @@ fn Interval::pow_rev2_capped(
   if self.is_empty() || c.is_empty() || prior.is_empty() {
     return empty_interval(precision)
   }
+  if prior.lo_.is_zero() && prior.hi_.is_zero() {
+    return if self.hi_.signum() == Sign::Positive &&
+      c.is_member(@binary.Binary::one(precision~)) {
+      Interval::from_int(0, precision~)
+    } else {
+      empty_interval(precision)
+    }
+  }
   pow_reverse_hull(pow2_pieces(self, c, precision), prior, precision, cap)
 }
 
@@ -546,13 +558,7 @@ pub fn DecoratedInterval::pow_rev2(
   c : DecoratedInterval,
   x? : DecoratedInterval,
 ) -> DecoratedInterval {
-  let precision = Int32::max(self.interval_.precision_, c.interval_.precision_)
-  if self.is_nai() || c.is_nai() || (x is Some(prior) && prior.is_nai()) {
-    return DecoratedInterval::nai(precision~)
-  }
-  let result = match x {
-    Some(prior) => self.interval_.pow_rev2(c.interval_, x=prior.interval_)
-    None => self.interval_.pow_rev2(c.interval_)
-  }
-  DecoratedInterval::new(result, decoration=Trv)
+  self.rev_decorated_binary(c, x, fn(a, target, prior) {
+    a.pow_rev2(target, x?=prior)
+  })
 }

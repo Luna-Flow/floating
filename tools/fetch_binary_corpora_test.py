@@ -65,7 +65,7 @@ class ExtractZipTests(unittest.TestCase):
             destination = base / "out"
             fetcher.extract_zip(archive, destination, "root", members)
             self.assertEqual(
-                sorted(str(p.relative_to(destination)) for p in destination.rglob("*")),
+                sorted(p.relative_to(destination).as_posix() for p in destination.rglob("*")),
                 ["a.c", "empty", "sub", "sub/b.h"],
             )
             self.assertEqual((destination / "a.c").read_bytes(), b"AAA")

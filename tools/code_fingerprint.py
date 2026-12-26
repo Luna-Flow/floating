@@ -812,7 +812,7 @@ def hash_tree(paths: list[Path], root: Path) -> str:
     digest = hashlib.sha256()
     for path in sorted(paths):
         try:
-            label = str(path.relative_to(root))
+            label = path.relative_to(root).as_posix()
         except ValueError:
             label = str(path)
         digest.update(f"{label}:{file_hash(path)}\n".encode())
@@ -829,16 +829,24 @@ def compile_commands(dry_run_output: str, target_dir: Path, repo_root: Path) -> 
     for line in dry_run_output.splitlines():
         if not line.strip() or line.startswith("moonc "):
             continue
-        lines.append(line.replace(str(target_dir), "<target>").replace(str(repo_root), "<repo>"))
+        # Moon can print forward slashes even when the checkout uses Windows paths.
+        for path, token in ((target_dir, "<target>"), (repo_root, "<repo>")):
+            line = line.replace(str(path), token).replace(path.as_posix(), token)
+        lines.append(line)
     return "\n".join(lines)
 
 
-_COMPILED_SOURCE = re.compile(r"(?:^|\s)'?(\./[^\s']+\.(?:c|s|S))'?(?=\s|$)")
+_COMMAND_ARG = re.compile(r"""(?<!\S)(?:'([^']*)'|"([^"]*)"|(\S+))(?=\s|$)""")
 
 
 def named_sources(commands: str) -> set[str]:
     """Source files inside the checkout that the compile commands name (paths relative to it)."""
-    return {m.group(1)[2:] for m in _COMPILED_SOURCE.finditer(commands)}
+    sources = set()
+    for match in _COMMAND_ARG.finditer(commands):
+        arg = match[1] or match[2] or match[3] or ""
+        if arg.startswith(("./", ".\\")) and arg.endswith((".c", ".s", ".S")):
+            sources.add(arg[2:].replace("\\", "/"))
+    return sources
 
 
 def unhashed_sources(commands: str, hashed: set[str]) -> list[str]:
@@ -928,12 +936,14 @@ def collect_toolchain(
     for top in STUB_ROOTS:
         parts[f"stub-files:{top}"] = str(sum(1 for p in stubs if (repo_root / top) in p.parents))
     parts["native-stubs"] = hash_tree(stubs, repo_root)
-    parts["unhashed-sources"] = ",".join(
-        unhashed_sources(parts["compile-commands"], {str(p.relative_to(repo_root)) for p in stubs})
-    ) if build_commands is not None else ""
-    # Every stub is hashed; pastes matter in the headers and in the stubs that are compiled
-    # (all of them when the commands were not collected).
-    compiled = stubs if build_commands is None else [p for p in stubs if str(p.relative_to(repo_root)) in named_sources(build_commands)]
+    # Every stub is hashed. Check token pasting only in compiled stubs when commands are known.
+    compiled = stubs
+    parts["unhashed-sources"] = ""
+    if build_commands is not None:
+        named = named_sources(parts["compile-commands"])
+        by_name = {p.relative_to(repo_root).as_posix(): p for p in stubs}
+        parts["unhashed-sources"] = ",".join(sorted(named - by_name.keys()))
+        compiled = [p for name, p in by_name.items() if name in named]
     parts["token-pasting-headers"] = str(count_token_pastes(headers + compiled))
     option_files: list[Path] = []
     for top in ("library", "tooling"):

@@ -3,6 +3,21 @@
 /// paths of the other targets do not apply there.
 
 ///|
+/// A root workspace shifts a positive coefficient by a nonnegative
+/// amount. Zero is therefore an unambiguous capacity failure. The host
+/// may limit BigInt widths more strictly than our Int32 shift count.
+extern "js" fn binary_rootn_shift_left(value : Coeff, shift : Int32) -> Coeff =
+  #|(value, shift) => {
+  #|  const count = BigInt(shift);
+  #|  try {
+  #|    return value << count;
+  #|  } catch (error) {
+  #|    if (error instanceof RangeError) return 0n;
+  #|    throw error;
+  #|  }
+  #|}
+
+///|
 fn binary_fast_add_signed(
   _left : Binary,
   _right : Binary,
@@ -88,6 +103,12 @@ fn binary_pair_div(_left : Binary, _right : Binary) -> Binary? {
 ///|
 fn binary_pair_mul(_left : Binary, _right : Binary) -> Binary? {
   None
+}
+
+///|
+/// Use the host's integer shift and comparison on JS.
+fn binary_compare_aligned(left : Coeff, shift : Int32, right : Coeff) -> Int32 {
+  left.shift_left(shift).compare(right)
 }
 
 ///|

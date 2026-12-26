@@ -705,6 +705,13 @@ agree.
 
 ### Conversion to integers
 
+For a finite operand with negative exponent, the integral rounding
+operations call the finite quantizer at exponent zero directly. Their
+working precision is large enough to keep the integer part even when the
+input is wider than the destination. The final clamp still uses the
+original context. This route avoids constructing a decimal one to supply
+an exponent that is already known.
+
 `to_int_ctx` and its three siblings (IEEE 754-2019 5.4.1 and 5.8) share one
 function that rounds a finite value $c\,10^{q}$ to an integer in the direction
 of the context and checks the range, so the four types differ only in their
@@ -1365,6 +1372,15 @@ from below; if it does not, or the final quotient correction takes more than
 $2n+8$ steps, the routine falls back to Burnikel–Ziegler, which itself falls
 back to Algorithm D on unsupported shapes.
 
+In step D4 of Algorithm D, JavaScript and WebAssembly use a complemented
+limb to subtract a trial quotient digit without branching on each borrow.
+For a numerator limb $u$, divisor limb $v$, trial digit $q$ and incoming
+carry $c$, each in $[0,B)$, set $t=vq+(B-1-u)+c$. Then $0\le t<B^2$.
+The outgoing carry is $\lfloor t/B\rfloor$ and the stored limb is
+$B-1-(t\bmod B)=u-vq-c+B\lfloor t/B\rfloor$. Native builds keep the
+product carry separate from the borrow. Both versions use the same
+trial-digit correction and add-back steps.
+
 The integer square root with remainder $(s, \rho)$, $N = s^2 + \rho$ and
 $0 \le \rho \le 2s$, is Zimmermann's `SqrtRem`[^zimmermann] on limbs. With $n$
 limbs, $\ell = \lfloor (n-1)/4 \rfloor$ limbs per block and $X = 10^{9\ell}$,
@@ -1396,6 +1412,8 @@ white-box tests compare it with the Newton reference for every length from 3 to
 70 limbs, squares and their neighbours, powers of ten, every recursion depth
 from 0 to 6, a class that caps the quotient and a class built to take the
 correction step.
+
+The recursion shares the two output arrays. Each child writes the low prefixes for $s'$ and $\rho'$. After copying $\rho'$ into the dividend, the parent may use that prefix for the normalized divisor. Division finishes before the parent fills the remainder. A capped quotient still needs $s'$ in its original position. Once the cap adjustment is complete, the parent moves $s'$ upward from the high end to avoid overwriting unread words, then fills the low block with $q$. The consumed dividend has room for $q^2$ because $2\ell \le \lceil n/2 \rceil$. The code clears those limbs before squaring and subtracts the square once, after any correction. The input limbs remain read-only.
 
 [^zimmermann]: P. Zimmermann, "Karatsuba Square Root", INRIA research report
 RR-3805, 1999 (the algorithm and its proof, with the condition $a_3 \ge X/4$);

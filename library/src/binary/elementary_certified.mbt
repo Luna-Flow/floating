@@ -2717,9 +2717,7 @@ pub fn Binary::try_rootn_ctx(
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
   guard degree != 0 else { return Ok(binary_invalid_value(context)) }
-  let degree64 = degree.to_int64()
-  let magnitude_degree = if degree64 < 0L { -degree64 } else { degree64 }
-  let odd = magnitude_degree % 2L != 0L
+  let odd = (degree & 1) != 0
   match binary_nan_unary(self, context) {
     Some(result) => return Ok(result)
     None => ()
@@ -2790,7 +2788,7 @@ pub fn Binary::try_rootn_ctx(
       Ok(binary_invalid_value(context))
     FpClass::Finite => {
       let positive = self.abs()
-      if magnitude_degree == 1 {
+      if degree == 1 || degree == -1 {
         if degree < 0 {
           return Ok(
             Binary::one_raw(precision=context.precision).div_ctx(self, context),
@@ -2800,6 +2798,11 @@ pub fn Binary::try_rootn_ctx(
       }
       // An exact root r is returned as r, or as the correctly rounded 1 / r for
       // a negative degree; the Ziv loop below cannot certify an exact result.
+      // Keep sign and parity decisions on the original degree. In the
+      // native conformance CLI, GCC 13.3 at -O2 miscompiled the shared
+      // widened magnitude as unsigned -degree even for positive degrees.
+      // Take the unsigned magnitude here so Int32::MIN also fits.
+      let magnitude_degree = binary_abs_uint(degree).to_int64()
       match binary_exact_rootn_int64(self, magnitude_degree) {
         Some(exact) =>
           return Ok(
@@ -2814,7 +2817,7 @@ pub fn Binary::try_rootn_ctx(
         None => ()
       }
       if binary_rootn_integer_enabled(magnitude_degree, context.precision) {
-        return Ok(binary_rootn_integer(self, degree, context))
+        return binary_rootn_integer(self, degree, context)
       }
       binary_rootn_certified_loop(
         self, positive, degree, magnitude_degree, context,
@@ -4407,53 +4410,8 @@ pub fn Binary::try_atan_ctx(
   }
   match self.class() {
     FpClass::NaN => abort("unreachable NaN")
-    FpClass::Infinity => {
-      let mut work = context.precision + 64
-      let mut attempt = 0
-      while @internal.certified_refinement_continues(
-              context.refinement_limit,
-              attempt,
-              work,
-              context.precision,
-            ) {
-        match binary_pi_bounds(work) {
-          Some(pi) => {
-            let downward = binary_working_context(
-              work,
-              rounding=RoundTowardNegative,
-            )
-            let upward = binary_working_context(
-              work,
-              rounding=RoundTowardPositive,
-            )
-            let half = Binary::make_coeff(Coeff::one(), -1, work)
-            let bounds = if self.is_sign_minus() {
-              (
-                pi.1.mul_ctx(half, upward).0.neg(),
-                pi.0.mul_ctx(half, downward).0.neg(),
-              )
-            } else {
-              (pi.0.mul_ctx(half, downward).0, pi.1.mul_ctx(half, upward).0)
-            }
-            let (result, unique, flags) = binary_certified_inexact_target_rounding(
-              bounds.0,
-              bounds.1,
-              context,
-            )
-            if unique {
-              return Ok((result, flags))
-            }
-          }
-          None =>
-            return Err(
-              binary_range_failure_state("atan", context, work, attempt),
-            )
-        }
-        work = @internal.certified_step_work(work)
-        attempt += 1
-      }
-      Err(binary_refinement_failure_state("atan", context, work, attempt))
-    }
+    FpClass::Infinity =>
+      binary_round_pi_fraction("atan", 1, 1, self.is_sign_minus(), context)
     FpClass::Finite if self.is_zero() => Ok(self.apply_ctx(context))
     FpClass::Finite => {
       let mut work = Int32::max(context.precision + 64, self.precision() + 16)
@@ -4591,60 +4549,20 @@ pub fn Binary::try_asin_ctx(
     FpClass::NaN => abort("unreachable NaN")
     FpClass::Infinity => Ok(binary_invalid_value(context))
     FpClass::Finite => {
-      let one = Binary::one_raw(precision=self.precision())
-      if self.abs().compare(one) > 0 {
+      let cmp = self.abs().compare(Binary::one_raw(precision=self.precision()))
+      if cmp > 0 {
         return Ok(binary_invalid_value(context))
       }
       if self.is_zero() {
         return Ok(self.apply_ctx(context))
       }
-      if self.abs().compare(one) == 0 {
-        let mut work = context.precision + 64
-        let mut attempt = 0
-        while @internal.certified_refinement_continues(
-                context.refinement_limit,
-                attempt,
-                work,
-                context.precision,
-              ) {
-          match binary_pi_bounds(work) {
-            Some(pi) => {
-              let downward = binary_working_context(
-                work,
-                rounding=RoundTowardNegative,
-              )
-              let upward = binary_working_context(
-                work,
-                rounding=RoundTowardPositive,
-              )
-              let half = Binary::make_coeff(Coeff::one(), -1, work)
-              let bounds = if self.is_sign_minus() {
-                (
-                  pi.1.mul_ctx(half, upward).0.neg(),
-                  pi.0.mul_ctx(half, downward).0.neg(),
-                )
-              } else {
-                (pi.0.mul_ctx(half, downward).0, pi.1.mul_ctx(half, upward).0)
-              }
-              let (result, unique, flags) = binary_certified_inexact_target_rounding(
-                bounds.0,
-                bounds.1,
-                context,
-              )
-              if unique {
-                return Ok((result, flags))
-              }
-            }
-            None =>
-              return Err(
-                binary_range_failure_state("asin", context, work, attempt),
-              )
-          }
-          work = @internal.certified_step_work(work)
-          attempt += 1
-        }
-        return Err(
-          binary_refinement_failure_state("asin", context, work, attempt),
+      if cmp == 0 {
+        return binary_round_pi_fraction(
+          "asin",
+          1,
+          1,
+          self.is_sign_minus(),
+          context,
         )
       }
       // |x| <= 1/2: 0 < asin x - x <= |x|^3 (sign of x).
@@ -4713,61 +4631,20 @@ pub fn Binary::try_acos_ctx(
     Some(result) => return Ok(result)
     None => ()
   }
-  match self.class() {
-    FpClass::NaN => abort("unreachable acos NaN")
-    FpClass::Infinity => return Ok(binary_invalid_value(context))
-    FpClass::Finite =>
-      if self.abs().compare(Binary::one_raw(precision=self.precision())) > 0 {
-        return Ok(binary_invalid_value(context))
-      }
+  if self.is_infinite() {
+    return Ok(binary_invalid_value(context))
   }
-  if self.classify() == FpClass::Finite {
-    let one = Binary::one_raw(precision=self.precision())
-    if self.abs().compare(one) == 0 {
-      if self.compare(one) == 0 {
-        return Ok(
-          (Binary::zero_raw(precision=context.precision), BinaryFlags::new()),
-        )
-      }
-      let mut work = context.precision + 64
-      let mut attempt = 0
-      while @internal.certified_refinement_continues(
-              context.refinement_limit,
-              attempt,
-              work,
-              context.precision,
-            ) {
-        match binary_pi_bounds(work) {
-          Some(pi) => {
-            let downward = binary_working_context(
-              work,
-              rounding=RoundTowardNegative,
-            )
-            let upward = binary_working_context(
-              work,
-              rounding=RoundTowardPositive,
-            )
-            let (result, unique, flags) = binary_certified_inexact_target_rounding(
-              pi.0.apply_ctx(downward).0,
-              pi.1.apply_ctx(upward).0,
-              context,
-            )
-            if unique {
-              return Ok((result, flags))
-            }
-          }
-          None =>
-            return Err(
-              binary_range_failure_state("acos", context, work, attempt),
-            )
-        }
-        work = @internal.certified_step_work(work)
-        attempt += 1
-      }
-      return Err(
-        binary_refinement_failure_state("acos", context, work, attempt),
-      )
+  let cmp = self.abs().compare(Binary::one_raw(precision=self.precision()))
+  if cmp > 0 {
+    return Ok(binary_invalid_value(context))
+  }
+  if cmp == 0 {
+    if self.is_sign_minus() {
+      return binary_round_pi_fraction("acos", 1, 0, false, context)
     }
+    return Ok(
+      (Binary::zero_raw(precision=context.precision), BinaryFlags::new()),
+    )
   }
   let mut work = Int32::max(context.precision + 64, self.precision() + 16)
   let mut attempt = 0
@@ -4820,41 +4697,78 @@ pub fn Binary::acos(self : Binary) -> Binary {
 }
 
 ///|
+/// Round a nonzero signed multiple of pi / 2^shift. Missing pi bounds
+/// are a range failure at this attempt, before any further refinement.
+fn binary_round_pi_fraction(
+  operation : String,
+  numerator : Int32,
+  shift : Int32,
+  negative : Bool,
+  context : BinaryContext,
+) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
+  let mut work = context.precision + 64
+  let mut attempt = 0
+  while @internal.certified_refinement_continues(
+          context.refinement_limit,
+          attempt,
+          work,
+          context.precision,
+        ) {
+    match binary_pi_fraction_bounds(numerator, shift, negative, work) {
+      Some(bounds) => {
+        let (result, unique, flags) = binary_certified_inexact_target_rounding(
+          bounds.0,
+          bounds.1,
+          context,
+        )
+        if unique {
+          return Ok((result, flags))
+        }
+      }
+      None =>
+        return Err(
+          binary_range_failure_state(operation, context, work, attempt),
+        )
+    }
+    work = @internal.certified_step_work(work)
+    attempt += 1
+  }
+  Err(binary_refinement_failure_state(operation, context, work, attempt))
+}
+
+///|
 fn binary_pi_fraction_bounds(
   numerator : Int32,
   denominator_shift : Int32,
   negative : Bool,
   work_precision : Int32,
 ) -> (Binary, Binary)? {
-  match binary_pi_bounds(work_precision) {
-    Some(pi) => {
-      let downward = binary_working_context(
-        work_precision,
-        rounding=RoundTowardNegative,
-      )
-      let upward = binary_working_context(
-        work_precision,
-        rounding=RoundTowardPositive,
-      )
-      let factor = Binary::make_coeff(
-        Coeff::from_uint64(numerator.reinterpret_as_uint().to_uint64()),
-        -denominator_shift,
-        work_precision,
-      )
-      let positive = (
-        pi.0.mul_ctx(factor, downward).0,
-        pi.1.mul_ctx(factor, upward).0,
-      )
-      Some(
-        if negative {
-          (positive.1.neg(), positive.0.neg())
-        } else {
-          positive
-        },
-      )
-    }
-    None => None
+  guard binary_pi_bounds(work_precision) is Some(pi) else { return None }
+  // Both algorithms for pi deliver positive finite endpoints already
+  // rounded outward at work_precision. Dividing by 1, 2 or 4 changes
+  // only their exponents. Only the 3*pi/4 quadrants need a product.
+  let positive = if numerator == 1 {
+    (
+      pi.0.with_exponent2_(pi.0.exponent2_() - denominator_shift),
+      pi.1.with_exponent2_(pi.1.exponent2_() - denominator_shift),
+    )
+  } else {
+    let downward = binary_working_context(
+      work_precision,
+      rounding=RoundTowardNegative,
+    )
+    let upward = binary_working_context(
+      work_precision,
+      rounding=RoundTowardPositive,
+    )
+    let factor = Binary::make_coeff(
+      Coeff::from_uint64(numerator.reinterpret_as_uint().to_uint64()),
+      -denominator_shift,
+      work_precision,
+    )
+    (pi.0.mul_ctx(factor, downward).0, pi.1.mul_ctx(factor, upward).0)
   }
+  Some(if negative { (positive.1.neg(), positive.0.neg()) } else { positive })
 }
 
 ///|
@@ -4984,63 +4898,16 @@ pub fn Binary::try_atan2_ctx(
   } else {
     None
   }
-  match fraction {
-    Some((numerator, shift, negative)) => {
-      let mut work = context.precision + 64
-      let mut attempt = 0
-      while @internal.certified_refinement_continues(
-              context.refinement_limit,
-              attempt,
-              work,
-              context.precision,
-            ) {
-        match binary_pi_fraction_bounds(numerator, shift, negative, work) {
-          Some(bounds) => {
-            let (result, unique, flags) = binary_certified_inexact_target_rounding(
-              bounds.0,
-              bounds.1,
-              context,
-            )
-            if unique {
-              return Ok((result, flags))
-            }
-          }
-          None =>
-            return Err(
-              binary_range_failure_state("atan2", context, work, attempt),
-            )
-        }
-        work = @internal.certified_step_work(work)
-        attempt += 1
-      }
-      return Err(
-        binary_refinement_failure_state("atan2", context, work, attempt),
-      )
-    }
-    None => ()
-  }
-  if abscissa_infinite && !abscissa.is_sign_minus() {
-    return Ok(
-      (
-        if self.is_sign_minus() {
-          Binary::negative_zero_raw(precision=context.precision)
-        } else {
-          Binary::zero_raw(precision=context.precision)
-        },
-        BinaryFlags::new(),
-      ),
+  if fraction is Some((numerator, shift, negative)) {
+    return binary_round_pi_fraction(
+      "atan2", numerator, shift, negative, context,
     )
   }
-  if self.is_zero() {
+  // After the pi fractions, a zero ordinate or a positive infinite
+  // abscissa gives zero with the sign of the ordinate, including -0.
+  if abscissa_infinite || self.is_zero() {
     return Ok(
-      (
-        if self.is_negative_zero() {
-          Binary::negative_zero_raw(precision=context.precision)
-        } else {
-          Binary::zero_raw(precision=context.precision)
-        },
-        BinaryFlags::new(),
-      ),
+      (finite_zero(self.is_sign_minus(), context.precision), BinaryFlags::new()),
     )
   }
   // x > 0 and a quotient far below the exponent range. With D = top(y) -

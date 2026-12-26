@@ -51,9 +51,7 @@ fn flags(f : @decimal.DecimalFlags) -> String {
 `DecimalChecked` stores the state of an IEEE decimal pipeline.
 
 ```mbti
-pub struct DecimalChecked {
-  // private fields
-}
+type DecimalChecked
 ```
 
 Write a state as $\sigma = (v, c, r, F, \varepsilon)$: value $v$, context $c$,
@@ -420,7 +418,7 @@ The following snapshot is the complete generated interface of the package.
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating/decimal_checked"
 
 import {
@@ -434,9 +432,7 @@ import {
 // Errors
 
 // Types and methods
-pub struct DecimalChecked {
-  // private fields
-}
+type DecimalChecked
 pub fn DecimalChecked::abs(Self) -> Self
 pub fn DecimalChecked::acos(Self) -> Self
 pub fn DecimalChecked::acosh(Self) -> Self

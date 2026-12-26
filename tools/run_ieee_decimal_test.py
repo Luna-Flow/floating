@@ -1,6 +1,5 @@
 import contextlib
 import io
-import os
 import re
 import signal
 import unittest
@@ -233,7 +232,9 @@ class IeeeDecimalCorpusTests(unittest.TestCase):
             stale.write_text("old", encoding="utf-8")
             run_ieee_decimal.write_scratch_workspace(root, ["test \"a\" {\n}\n"])
             self.assertFalse(stale.exists())
-            self.assertIn(f'"{root.resolve() / "library"}"', (scratch / "moon.work").read_text(encoding="utf-8"))
+            workspace = (scratch / "moon.work").read_text(encoding="utf-8")
+            library = json.loads(workspace.splitlines()[1].strip().removesuffix(","))
+            self.assertEqual(library, (root.resolve() / "library").as_posix())
             self.assertIn('"Luna-Flow/floating@1.2.3"', (scratch / "gen/moon.mod").read_text(encoding="utf-8"))
             pkg = (scratch / run_ieee_decimal.SCRATCH_PACKAGE / "moon.pkg").read_text(encoding="utf-8")
             self.assertIn('"Luna-Flow/floating/decimal" @decimal', pkg)
@@ -303,7 +304,7 @@ class IeeeDecimalCorpusTests(unittest.TestCase):
 
             def fake_run(command: list[str], **_: object) -> subprocess.CompletedProcess[str]:
                 self.assertEqual(len(list((root / "library/src/decimal").glob(run_ieee_decimal.GENERATED_FIXTURE_GLOB))) > 0, True)
-                os.kill(os.getpid(), signal.SIGTERM)
+                signal.raise_signal(signal.SIGTERM)
                 raise AssertionError("the SIGTERM handler should have exited")
 
             with patch.object(run_ieee_decimal.subprocess, "run", fake_run):

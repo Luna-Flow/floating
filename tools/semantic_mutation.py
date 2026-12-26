@@ -85,6 +85,10 @@ from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+import benchmark_host as host
+from gate_lock import pid_alive
+from moon_test_summary import summaries
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 REGISTRY_DIR = REPO_ROOT / "tools" / "mutants"
 ACCEPTED_FILE = "accepted_survivors.json"
@@ -499,7 +503,6 @@ class MoonResult:
     seconds: float = 0.0
 
 
-TOTALS = re.compile(r"Total tests: (\d+), passed: (\d+), failed: (\d+)")
 FAILED_TEST = re.compile(r'^\[[^\]]*\] test (\S+?):(\d+) \("(.*)"\) failed', re.M)
 COMPILE_ERROR = re.compile(r"^Error: \[\d+\]", re.M)
 # A test that aborts (panic, SIGABRT) leaves no totals line, but names the active test.
@@ -512,16 +515,20 @@ def parse_moon_output(output: str, checking: bool = False) -> MoonResult:
     if checking:
         return MoonResult("build" if COMPILE_ERROR.search(output) else ("pass" if "Finished." in output else "unknown"))
     names = tuple(sorted({(m.group(1), m.group(3)) for m in FAILED_TEST.finditer(output)}))
-    m = TOTALS.search(output)
-    if m is None:
+    try:
+        totals = summaries(output)
+    except ValueError as error:
+        return MoonResult("inconsistent", reason=str(error))
+    if not totals:
         crash = CRASH.search(output)
         if crash:
             return MoonResult("fail", 1, 0, 1, ((crash.group(2), crash.group(4)),))  # an abort is a failing test
         return MoonResult("build" if COMPILE_ERROR.search(output) else "unknown", reason="no totals line")
-    total, passed, failed = (int(g) for g in m.groups())
-    if total == 0:
+    if any(row.executed == 0 for row in totals):
         return MoonResult("none", 0, 0, 0)
-    return MoonResult("fail" if failed else "pass", total, passed, failed, names)
+    passed = sum(row.passed for row in totals)
+    failed = sum(row.failed for row in totals)
+    return MoonResult("fail" if failed else "pass", passed + failed, passed, failed, names)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -556,17 +563,15 @@ def classify_run(proc: ProcessResult, checking: bool = False) -> MoonResult:
         return made("timeout", MoonResult("timeout"), "the run exceeded its time limit")
     clean = proc.exit_status == 0
     how = f"exit status {proc.exit_status}, signal {proc.term_signal}"
+    if parsed.kind == "inconsistent":
+        return made("inconsistent", parsed)
     if parsed.kind == "pass":
         if not clean:
             return made("abnormal", parsed, f"the output reports a pass but the process ended with {how}")
-        if not checking and parsed.passed + parsed.failed != parsed.total:
-            return made("inconsistent", parsed, "passed + failed != total")
         return made("pass", parsed)
     if parsed.kind == "fail":
         if clean:
             return made("inconsistent", parsed, "failed tests but exit status 0")
-        if not CRASH.search(proc.output) and parsed.passed + parsed.failed != parsed.total:
-            return made("inconsistent", parsed, "passed + failed != total")
         return made("fail", parsed)
     if parsed.kind == "none":
         return made("none", parsed) if clean else made("abnormal", parsed, f"no test ran and the process ended with {how}")
@@ -1352,15 +1357,14 @@ class Lock:
             except FileExistsError:
                 try:
                     pid = int(self.path.read_text().split()[0])
-                    os.kill(pid, 0)
-                except (ValueError, IndexError, ProcessLookupError, FileNotFoundError):
+                except (ValueError, IndexError, FileNotFoundError):
+                    pid = 0
+                if not pid_alive(pid):
                     self.path.unlink(missing_ok=True)
                     continue
-                except PermissionError:
-                    pass
                 raise RuntimeError(f"{self.path} is held by a running process: one writer per scratch worktree")
             with os.fdopen(fd, "w") as handle:
-                handle.write(f"{os.getpid()} {time.strftime('%F %T')}\n")
+                handle.write(f"{os.getpid()} {time.strftime('%Y-%m-%d %H:%M:%S')}\n")
             return self
         raise RuntimeError(f"cannot take {self.path}")
 
@@ -1372,6 +1376,10 @@ def run_process(command: Sequence[str], cwd: Path, timeout: float, extra_env: Ma
     """Run a command in its own process group and report how it ended. The group is killed on
     timeout, on an exception (SIGTERM, Ctrl-C) and after a normal exit (stragglers), by the
     recorded child pid only."""
+    # A mutant may leave descendants running even after a normal exit.
+    # Refuse it before launch on systems without POSIX group termination.
+    if not hasattr(os, "killpg"):
+        raise RuntimeError("semantic mutation execution requires POSIX process groups")
     started = time.time()
     env = {k: v for k, v in os.environ.items() if k != SWITCH_ENV}  # a switch is on only when this run says so
     env.update(extra_env)
@@ -1489,9 +1497,13 @@ def run_mutant(settings: Settings, mutant: Mutant, columns: Sequence[Column], ba
                 result = runner(settings, column)
                 confirmed = False
                 if result.timed_out and mutant.kill_kind == "termination":  # one timeout is not evidence: rerun once
-                    load_before = os.getloadavg()[0]
+                    load_before = host.load_average()
                     again = runner(settings, column)
-                    confirmed = termination_confirmed(result, again, base[column.key].seconds, settings.test_timeout, max(load_before, os.getloadavg()[0]), os.cpu_count() or 1)
+                    load_after = host.load_average()
+                    # Without both load readings the timeout cannot prove nontermination.
+                    confirmed = bool(load_before and load_after) and termination_confirmed(
+                        result, again, base[column.key].seconds, settings.test_timeout, max(load_before[0], load_after[0]), os.cpu_count() or 1,
+                    )
                     record["details"][column.key + "#rerun"] = {"timed_out": again.timed_out, "confirmed": confirmed}
                 if settings.build_only:  # built: nothing was run, so nothing is SURVIVED
                     status = {"build": "BUILD_FAILURE", "timeout": "TIMEOUT"}.get(result.kind, "NOT_EXECUTED" if result.kind == "pass" else "INFRASTRUCTURE_FAILURE")
@@ -1747,10 +1759,15 @@ def command_run(args: argparse.Namespace) -> int:
     return run_exit_status(args.strict, reasons)
 
 
+def load_text() -> str:
+    load = host.load_average()
+    return f"{load[0]:.1f}" if load else "unknown"
+
+
 def report_meta(rev_sha: str, scheduler: str, stats: Mapping[str, Any], schema: bool) -> dict[str, Any]:
     """The `meta` of a report; the package columns left out for want of a test are listed in every mode, the schema stats only with `--schema`."""
     return {
-        "revision": rev_sha, "scheduler": scheduler, "load_average_end": [round(x, 2) for x in os.getloadavg()], "date": time.strftime("%F %T"),
+        "revision": rev_sha, "scheduler": scheduler, "load_average_end": [round(x, 2) for x in host.load_average()], "date": time.strftime("%Y-%m-%d %H:%M:%S"),
         "columns_without_tests": list(stats.get("columns_without_tests", [])), **({"schema": dict(stats)} if schema else {}),
     }
 
@@ -1831,7 +1848,7 @@ def run_all(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Col
 
     def single(m: Mutant, base: Mapping[str, MoonResult]) -> None:
         done[m.id] = run_mutant(settings, m, plans[m.id], base, levels)
-        print(f"{m.id}\t{done[m.id]['status']}\t{done[m.id]['seconds']}s\tload {os.getloadavg()[0]:.1f}", flush=True)
+        print(f"{m.id}\t{done[m.id]['status']}\t{done[m.id]['seconds']}s\tload {load_text()}", flush=True)
 
     base: dict[str, MoonResult] = {}
     rest = list(chosen)
@@ -1857,7 +1874,7 @@ def run_all(settings: Settings, chosen: Sequence[Mutant], explicit: Sequence[Col
                         guarded.remove(m)
                         fallback[m.id] = PANIC_RERUN_REASON
                         continue
-                    print(f"{m.id}\t{done[m.id]['status']}\t{done[m.id]['seconds']}s\tschema {plan.numbers[m.id]}\tload {os.getloadavg()[0]:.1f}", flush=True)
+                    print(f"{m.id}\t{done[m.id]['status']}\t{done[m.id]['seconds']}s\tschema {plan.numbers[m.id]}\tload {load_text()}", flush=True)
         stats["schema_guarded"] = len(guarded)
         stats["schema_fallback"] = {m.id: fallback.get(m.id, "") for m in chosen if m.id not in {g.id for g in guarded}}
         rest = [m for m in chosen if m.id not in done]

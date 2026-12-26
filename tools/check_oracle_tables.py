@@ -97,7 +97,7 @@ def make_plan(
 
 
 def command(name: str, python: str = sys.executable) -> list[str]:
-    return [python, str(TOOLS / name), "--check"]
+    return [python, (TOOLS / name).as_posix(), "--check"]
 
 
 def status_of(returncode: int, output: str) -> str:

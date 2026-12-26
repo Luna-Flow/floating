@@ -5,6 +5,12 @@ let binary_int_min : Int32 = -2147483648
 let binary_int_max : Int32 = 2147483647
 
 ///|
+/// At this destination width, checking a one-word coefficient before
+/// scaling pays off for exact roots and quotients. See the binary
+/// performance notes for measurements including inexact controls.
+let binary_compact_exact_min_precision : Int32 = 65536
+
+///|
 fn binary_add_sat(left : Int32, right : Int32) -> Int32 {
   let value = left.to_int64() + right.to_int64()
   if value > 2147483647L {
@@ -139,15 +145,17 @@ fn binary_compare_shifted(
   if left.is_zero() || right.is_zero() {
     return left.compare(right)
   }
-  let left_bits = left.bit_length().to_int64() + left_shift.to_int64()
-  let right_bits = right.bit_length().to_int64() + right_shift.to_int64()
-  if left_bits != right_bits {
-    return if left_bits < right_bits { -1 } else { 1 }
+  let left_top = left.bit_length().to_int64() + left_shift.to_int64()
+  let right_top = right.bit_length().to_int64() + right_shift.to_int64()
+  if left_top != right_top {
+    return if left_top < right_top { -1 } else { 1 }
   }
+  // Equal top positions bound the shift difference by the difference of
+  // the coefficient lengths, even when the shifts themselves have opposite signs.
   if left_shift > right_shift {
-    left.shift_left(left_shift - right_shift).compare(right)
+    binary_compare_aligned(left, left_shift - right_shift, right)
   } else if right_shift > left_shift {
-    left.compare(right.shift_left(right_shift - left_shift))
+    -binary_compare_aligned(right, right_shift - left_shift, left)
   } else {
     left.compare(right)
   }
@@ -370,6 +378,12 @@ fn binary_round_dyadic(
       BinaryFlags::new(),
     )
   }
+  // Strictly below half the smallest quantum, the sign and rounding
+  // direction decide the result. The distance to the grid can exceed
+  // Int32 even when the exponent itself is representable.
+  if exact_top < binary_sub_sat(context.range_e_min(), context.precision) {
+    return binary_tiny_nonzero_result(negative, context)
+  }
   let precision_shift = Int32::max(0, bits - context.precision)
   let range_shift = Int32::max(
     0,
@@ -451,38 +465,57 @@ fn binary_round_rational(
   exponent2 : Int32,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags) {
+  // With one-word operands and a much wider destination, try the
+  // unscaled division first. A zero remainder proves the exact dyadic
+  // quotient. Below this crossover the extra division costs too much
+  // on inexact inputs.
+  if context.precision >= binary_compact_exact_min_precision &&
+    numerator.compare(denominator) >= 0 &&
+    numerator.bit_length() <= 64 {
+    let (quotient, remainder) = numerator.div_rem_checked(denominator).unwrap()
+    if remainder.is_zero() {
+      return binary_round_dyadic(negative, quotient, exponent2, context)
+    }
+  }
   let exact_top = binary_add_sat(
     binary_floor_log2_ratio(numerator, denominator),
     exponent2,
   )
+  if exact_top > context.range_e_max() {
+    return binary_overflow_result(negative, context)
+  }
+  if exact_top < binary_sub_sat(context.range_e_min(), context.precision) {
+    return binary_tiny_nonzero_result(negative, context)
+  }
   let target_exponent = binary_target_exponent(exact_top, context)
   let scale = binary_sub_sat(exponent2, target_exponent)
   let (retained, round_bit, sticky) = binary_split_scaled_quotient(
     numerator, denominator, scale,
   )
-  let unbounded_target = binary_sub_sat(exact_top, context.precision - 1)
-  let unbounded_scale = binary_sub_sat(exponent2, unbounded_target)
-  let (unbounded_retained, unbounded_guard, unbounded_sticky) = if target_exponent ==
-    unbounded_target {
-    (retained, round_bit, sticky)
+  // Rounding at precision p can raise the leading exponent by at most
+  // one. Only the binade below the smallest normal can cross its boundary.
+  let tininess_top = if exact_top == context.range_e_min() - 1 &&
+    context.tininess == AfterRounding &&
+    (round_bit || sticky) {
+    let finer = binary_sub_sat(target_exponent, 1)
+    let (whole, guard_bit, tail) = binary_split_scaled_quotient(
+      numerator,
+      denominator,
+      binary_sub_sat(exponent2, finer),
+    )
+    let rounded = binary_apply_round_bits(
+      whole,
+      guard_bit,
+      tail,
+      negative,
+      context.rounding,
+    )
+    binary_exact_top(rounded, finer)
   } else {
-    binary_split_scaled_quotient(numerator, denominator, unbounded_scale)
+    exact_top
   }
-  let unbounded_rounded = binary_apply_round_bits(
-    unbounded_retained,
-    unbounded_guard,
-    unbounded_sticky,
-    negative,
-    context.rounding,
-  )
   binary_round_pack(
-    negative,
-    retained,
-    round_bit,
-    sticky,
-    target_exponent,
-    exact_top,
-    binary_exact_top(unbounded_rounded, unbounded_target),
+    negative, retained, round_bit, sticky, target_exponent, exact_top, tininess_top,
     context,
   )
 }
@@ -550,9 +583,20 @@ fn binary_round_sqrt(
   exponent2 : Int32,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags) {
+  // A compact perfect square needs no 2p-bit radicand. The exponent
+  // must be even because the stored coefficient is odd.
+  if context.precision >= binary_compact_exact_min_precision &&
+    exponent2 % 2 == 0 &&
+    magnitude.bit_length() <= 64 &&
+    binary_exact_nth_root_coefficient(magnitude, 2) is Some(root) {
+    return binary_round_dyadic(false, root, exponent2 / 2, context)
+  }
   let exact_top = binary_floor_div2(binary_exact_top(magnitude, exponent2))
   if exact_top > context.range_e_max() {
     return binary_overflow_result(false, context)
+  }
+  if exact_top < binary_sub_sat(context.range_e_min(), context.precision) {
+    return binary_tiny_nonzero_result(false, context)
   }
   let target_exponent = binary_target_exponent(exact_top, context)
   let scale = binary_sub_sat(exponent2, binary_mul_sat(2, target_exponent))
@@ -560,35 +604,30 @@ fn binary_round_sqrt(
     magnitude, scale,
   )
   let (round_bit, sticky) = binary_sqrt_round_bits(exact, midpoint_comparison)
-  let unbounded_target = binary_sub_sat(exact_top, context.precision - 1)
-  let unbounded_scale = binary_sub_sat(
-    exponent2,
-    binary_mul_sat(2, unbounded_target),
-  )
-  let (unbounded_root, unbounded_exact, unbounded_midpoint_comparison) = if unbounded_scale ==
-    scale {
-    (floor_root, exact, midpoint_comparison)
+  // As for division, the finer grid only affects after-rounding
+  // tininess immediately below the normal boundary.
+  let tininess_top = if exact_top == context.range_e_min() - 1 &&
+    context.tininess == AfterRounding &&
+    (round_bit || sticky) {
+    let finer = binary_sub_sat(target_exponent, 1)
+    let (whole, is_exact, midpoint) = binary_sqrt_split(
+      magnitude,
+      binary_sub_sat(exponent2, binary_mul_sat(2, finer)),
+    )
+    let (guard_bit, tail) = binary_sqrt_round_bits(is_exact, midpoint)
+    let rounded = binary_apply_round_bits(
+      whole,
+      guard_bit,
+      tail,
+      false,
+      context.rounding,
+    )
+    binary_exact_top(rounded, finer)
   } else {
-    binary_sqrt_split(magnitude, unbounded_scale)
+    exact_top
   }
-  let (unbounded_guard, unbounded_sticky) = binary_sqrt_round_bits(
-    unbounded_exact, unbounded_midpoint_comparison,
-  )
-  let unbounded_rounded = binary_apply_round_bits(
-    unbounded_root,
-    unbounded_guard,
-    unbounded_sticky,
-    false,
-    context.rounding,
-  )
   binary_round_pack(
-    false,
-    floor_root,
-    round_bit,
-    sticky,
-    target_exponent,
-    exact_top,
-    binary_exact_top(unbounded_rounded, unbounded_target),
+    false, floor_root, round_bit, sticky, target_exponent, exact_top, tininess_top,
     context,
   )
 }
@@ -605,21 +644,28 @@ fn binary_nan_pair(
   precision : Int32,
 ) -> (Binary, BinaryFlags)? {
   if left.class() == FpClass::NaN || right.class() == FpClass::NaN {
-    let source = if left.class() == FpClass::NaN { left } else { right }
-    let invalid = left.is_signaling_nan() || right.is_signaling_nan()
-    Some(
-      (
-        binary_quiet_nan(source, precision),
-        if invalid {
-          binary_invalid_flags()
-        } else {
-          BinaryFlags::new()
-        },
-      ),
-    )
+    Some(binary_nan_result(left, right, precision))
   } else {
     None
   }
+}
+
+///|
+fn binary_nan_result(
+  left : Binary,
+  right : Binary,
+  precision : Int32,
+) -> (Binary, BinaryFlags) {
+  let source = if left.class() == FpClass::NaN { left } else { right }
+  let invalid = left.is_signaling_nan() || right.is_signaling_nan()
+  (
+    binary_quiet_nan(source, precision),
+    if invalid {
+      binary_invalid_flags()
+    } else {
+      BinaryFlags::new()
+    },
+  )
 }
 
 ///|
@@ -830,6 +876,30 @@ fn Binary::add_ctx_general(
 }
 
 ///|
+/// Both operands are finite. Subtraction flips the sign on each fast
+/// route and materializes the negation only if all three decline.
+#inline
+fn Binary::add_finite_ctx(
+  self : Binary,
+  other : Binary,
+  flip : Bool,
+  context : BinaryContext,
+) -> (Binary, BinaryFlags) {
+  match binary_ctx_add_words(self, other, flip, context) {
+    Some(result) => result
+    None => {
+      if binary_ctx_add_pair(self, other, flip, context) is Some(result) {
+        return result
+      }
+      if binary_ctx_add_coeff(self, other, flip, context) is Some(result) {
+        return result
+      }
+      self.add_ctx_general(if flip { other.neg() } else { other }, context)
+    }
+  }
+}
+
+///|
 /// Adds `self` and `other` and rounds the exact sum once under `context`. Returns
 /// the value, carrying the context precision, and the flags this operation raised.
 /// `inf + (-inf)` gives a quiet NaN with `invalid_operation`. An exact zero sum of
@@ -853,65 +923,17 @@ pub fn Binary::add_ctx(
   other : Binary,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags) {
-  match binary_nan_pair(self, other, context.precision) {
-    Some(result) => return result
-    None => ()
-  }
   match (self.class(), other.class()) {
-    (FpClass::Infinity, FpClass::Infinity) =>
-      if self.negative() == other.negative() {
-        (
-          Binary::inf_raw(
-            if self.negative() {
-              Sign::Negative
-            } else {
-              Sign::Positive
-            },
-            precision=context.precision,
-          ),
-          BinaryFlags::new(),
-        )
-      } else {
-        (Binary::nan_raw(precision=context.precision), binary_invalid_flags())
-      }
-    (FpClass::Infinity, _) =>
-      (
-        Binary::inf_raw(
-          if self.negative() {
-            Sign::Negative
-          } else {
-            Sign::Positive
-          },
-          precision=context.precision,
-        ),
-        BinaryFlags::new(),
-      )
-    (_, FpClass::Infinity) =>
-      (
-        Binary::inf_raw(
-          if other.negative() {
-            Sign::Negative
-          } else {
-            Sign::Positive
-          },
-          precision=context.precision,
-        ),
-        BinaryFlags::new(),
-      )
     (FpClass::Finite, FpClass::Finite) =>
-      match binary_ctx_add_words(self, other, false, context) {
-        Some(result) => result
-        None =>
-          match binary_ctx_add_pair(self, other, false, context) {
-            Some(result) => result
-            None =>
-              match binary_ctx_add_coeff(self, other, false, context) {
-                Some(result) => result
-                None => self.add_ctx_general(other, context)
-              }
-          }
-      }
-    _ => abort("unreachable Binary::add_ctx class pair")
+      self.add_finite_ctx(other, false, context)
+    (FpClass::NaN, _) | (_, FpClass::NaN) =>
+      binary_nan_result(self, other, context.precision)
+    (FpClass::Infinity, FpClass::Infinity) if self.negative() !=
+      other.negative() => binary_invalid_value(context)
+    (FpClass::Infinity, _) =>
+      (bin_repr_inf(self.negative(), context.precision), BinaryFlags::new())
+    (_, FpClass::Infinity) =>
+      (bin_repr_inf(other.negative(), context.precision), BinaryFlags::new())
   }
 }
 
@@ -926,26 +948,9 @@ pub fn Binary::sub_ctx(
   other : Binary,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags) {
-  match self.class() {
-    FpClass::Finite =>
-      match other.class() {
-        FpClass::Finite =>
-          match binary_ctx_add_words(self, other, true, context) {
-            Some(result) => result
-            // both finite: the class dispatch and the word route of `add_ctx` are
-            // already decided
-            None =>
-              match binary_ctx_add_pair(self, other, true, context) {
-                Some(result) => result
-                None =>
-                  match binary_ctx_add_coeff(self, other, true, context) {
-                    Some(result) => result
-                    None => self.add_ctx_general(other.neg(), context)
-                  }
-              }
-          }
-        _ => self.add_ctx(other.neg(), context)
-      }
+  match (self.class(), other.class()) {
+    (FpClass::Finite, FpClass::Finite) =>
+      self.add_finite_ctx(other, true, context)
     _ => self.add_ctx(other.neg(), context)
   }
 }
@@ -976,59 +981,65 @@ pub fn Binary::mul_ctx(
   other : Binary,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags) {
-  match binary_nan_pair(self, other, context.precision) {
-    Some(result) => return result
-    None => ()
-  }
-  let negative = self.negative() != other.negative()
-  match (self.class(), other.class()) {
-    (FpClass::Infinity, FpClass::Finite)
-    | (FpClass::Finite, FpClass::Infinity) if self.is_zero() || other.is_zero() =>
-      (Binary::nan_raw(precision=context.precision), binary_invalid_flags())
-    (FpClass::Infinity, _) | (_, FpClass::Infinity) =>
-      (
-        Binary::inf_raw(
-          if negative {
-            Sign::Negative
-          } else {
-            Sign::Positive
-          },
-          precision=context.precision,
-        ),
-        BinaryFlags::new(),
-      )
-    (FpClass::Finite, FpClass::Finite) =>
-      match binary_ctx_mul_words(self, other, context) {
-        Some(result) => result
-        None =>
-          match binary_ctx_mul_pair(self, other, context) {
-            Some(result) => result
-            None =>
-              match binary_ctx_mul_coeff(self, other, context) {
-                Some(result) => result
-                None => self.mul_ctx_general(other, context)
-              }
-          }
-      }
-    _ => abort("unreachable Binary::mul_ctx class pair")
+  // The word route already checks for two finite nonzero operands.
+  match binary_ctx_mul_words(self, other, context) {
+    Some(result) => result
+    None => self.mul_ctx_fallback(other, context)
   }
 }
 
 ///|
-/// The finite non-zero pair of `div_ctx`: the quotient of the coefficients rounded
-/// once by `binary_round_rational` (the general route).
+fn Binary::mul_ctx_fallback(
+  self : Binary,
+  other : Binary,
+  context : BinaryContext,
+) -> (Binary, BinaryFlags) {
+  let negative = self.negative() != other.negative()
+  match (self.class(), other.class()) {
+    (FpClass::Finite, FpClass::Finite) => {
+      if binary_ctx_mul_pair(self, other, context) is Some(result) {
+        return result
+      }
+      if binary_ctx_mul_coeff(self, other, context) is Some(result) {
+        return result
+      }
+      self.mul_ctx_general(other, context)
+    }
+    (FpClass::NaN, _) | (_, FpClass::NaN) =>
+      binary_nan_result(self, other, context.precision)
+    _ => {
+      if self.is_zero() || other.is_zero() {
+        return binary_invalid_value(context)
+      }
+      (bin_repr_inf(negative, context.precision), BinaryFlags::new())
+    }
+  }
+}
+
+///|
+/// General route for two finite non-zero operands of `div_ctx`.
 fn Binary::div_ctx_general(
   self : Binary,
   other : Binary,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags) {
-  binary_round_rational(
-    self.negative() != other.negative(),
-    self.coefficient_(),
-    other.coefficient_(),
-    binary_sub_sat(self.exponent2_(), other.exponent2_()),
-    context,
-  )
+  let negative = self.negative() != other.negative()
+  let exponent = binary_sub_sat(self.exponent2_(), other.exponent2_())
+  let denominator = other.coefficient_()
+  // Dividing by a signed power of two only changes sign and exponent.
+  // Keep the numerator compact instead of padding it out to the target
+  // precision and then stripping the zero bits again.
+  if denominator.compare(Coeff::one()) == 0 {
+    binary_round_dyadic(negative, self.coefficient_(), exponent, context)
+  } else {
+    binary_round_rational(
+      negative,
+      self.coefficient_(),
+      denominator,
+      exponent,
+      context,
+    )
+  }
 }
 
 ///|
@@ -1042,64 +1053,41 @@ pub fn Binary::div_ctx(
   other : Binary,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags) {
-  match binary_nan_pair(self, other, context.precision) {
-    Some(result) => return result
-    None => ()
-  }
   let negative = self.negative() != other.negative()
   match (self.class(), other.class()) {
-    (FpClass::Infinity, FpClass::Infinity) =>
-      (Binary::nan_raw(precision=context.precision), binary_invalid_flags())
-    (FpClass::Finite, FpClass::Finite) if self.is_zero() && other.is_zero() =>
-      (Binary::nan_raw(precision=context.precision), binary_invalid_flags())
-    (FpClass::Infinity, _) =>
-      (
-        Binary::inf_raw(
-          if negative {
-            Sign::Negative
-          } else {
-            Sign::Positive
-          },
-          precision=context.precision,
-        ),
-        BinaryFlags::new(),
-      )
-    (FpClass::Finite, FpClass::Finite) if other.is_zero() =>
-      (
-        Binary::inf_raw(
-          if negative {
-            Sign::Negative
-          } else {
-            Sign::Positive
-          },
-          precision=context.precision,
-        ),
-        binary_division_by_zero_flags(),
-      )
-    (_, FpClass::Infinity) =>
-      (
-        finite_from_parts(negative, Coeff::zero(), 0, context.precision),
-        BinaryFlags::new(),
-      )
-    (FpClass::Finite, FpClass::Finite) if self.is_zero() =>
-      (
-        finite_from_parts(negative, Coeff::zero(), 0, context.precision),
-        BinaryFlags::new(),
-      )
-    (FpClass::Finite, FpClass::Finite) =>
+    (FpClass::Finite, FpClass::Finite) => {
+      if other.is_zero() {
+        if self.is_zero() {
+          return binary_invalid_value(context)
+        }
+        return (
+          bin_repr_inf(negative, context.precision),
+          binary_division_by_zero_flags(),
+        )
+      }
+      if self.is_zero() {
+        return (finite_zero(negative, context.precision), BinaryFlags::new())
+      }
       match binary_ctx_div_words(self, other, context) {
         Some(result) => result
-        None =>
-          match binary_ctx_div_pair(self, other, context) {
-            Some(result) => result
-            None =>
-              match binary_ctx_div_coeff(self, other, context) {
-                Some(result) => result
-                None => self.div_ctx_general(other, context)
-              }
+        None => {
+          if binary_ctx_div_pair(self, other, context) is Some(result) {
+            return result
           }
+          if binary_ctx_div_coeff(self, other, context) is Some(result) {
+            return result
+          }
+          self.div_ctx_general(other, context)
+        }
       }
-    _ => abort("unreachable Binary::div_ctx class pair")
+    }
+    (FpClass::NaN, _) | (_, FpClass::NaN) =>
+      binary_nan_result(self, other, context.precision)
+    (FpClass::Infinity, FpClass::Infinity) => binary_invalid_value(context)
+    (FpClass::Infinity, _) =>
+      (bin_repr_inf(negative, context.precision), BinaryFlags::new())
+    (_, FpClass::Infinity) =>
+      (finite_zero(negative, context.precision), BinaryFlags::new())
   }
 }
 

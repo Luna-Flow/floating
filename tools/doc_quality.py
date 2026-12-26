@@ -93,7 +93,7 @@ def _package_paths(*roots: Path) -> set[str]:
     # Only the parts below a source root count: the checkout itself may live
     # under an underscore-prefixed directory.
     return {
-        str(path.parent.relative_to(source_root))
+        path.parent.relative_to(source_root).as_posix()
         for source_root in roots
         for path in source_root.rglob("moon.pkg")
         if not any(
@@ -121,7 +121,7 @@ def manual_pages() -> set[str]:
     for directory in (MANUAL_ROOT, *(module_manual_directory(m) for m in MODULE_MANUAL_DIRS)):
         if not directory.is_dir():
             raise FileNotFoundError(f"{directory}: manual directory not found")
-    return {str(path.relative_to(MANUAL_ROOT)) for path in MANUAL_ROOT.rglob("*.md")}
+    return {path.relative_to(MANUAL_ROOT).as_posix() for path in MANUAL_ROOT.rglob("*.md")}
 
 
 def chapter_page(chapter: str, package: str) -> Path:
@@ -192,7 +192,7 @@ def check_catalogs_present() -> list[str]:
     for locale in translation_locales():
         path = catalog_path(locale)
         if not path.exists():
-            errors.append(f"{path.relative_to(REPO_ROOT)}: missing translation catalog")
+            errors.append(f"{path.relative_to(REPO_ROOT).as_posix()}: missing translation catalog")
     return errors
 
 
@@ -232,13 +232,13 @@ def check_links() -> list[str]:
                 continue
             resolved, fragment = resolved_info
             if not resolved.is_relative_to(REPO_ROOT):
-                errors.append(f"{path.relative_to(REPO_ROOT)}: link leaves the repository {raw_target}")
+                errors.append(f"{path.relative_to(REPO_ROOT).as_posix()}: link leaves the repository {raw_target}")
                 continue
             if resolved.is_relative_to(ATTACHMENT_ROOT):
                 # Attachments resolve per locale; `lunadoc check` owns them.
                 continue
             if not resolved.exists():
-                errors.append(f"{path.relative_to(REPO_ROOT)}: broken link {raw_target}")
+                errors.append(f"{path.relative_to(REPO_ROOT).as_posix()}: broken link {raw_target}")
                 continue
             if resolved.is_file() and fragment:
                 anchors = {
@@ -246,7 +246,7 @@ def check_links() -> list[str]:
                     for _, heading in HEADING_RE.findall(resolved.read_text(encoding="utf-8"))
                 }
                 if fragment.lower() not in anchors:
-                    errors.append(f"{path.relative_to(REPO_ROOT)}: broken anchor {raw_target}")
+                    errors.append(f"{path.relative_to(REPO_ROOT).as_posix()}: broken anchor {raw_target}")
     return errors
 
 
@@ -299,7 +299,7 @@ def check_current_versions() -> list[str]:
             ]
             if stale:
                 errors.append(
-                    f"{path.relative_to(REPO_ROOT)}: stale {version} baseline; current is {current}"
+                    f"{path.relative_to(REPO_ROOT).as_posix()}: stale {version} baseline; current is {current}"
                 )
     return errors
 
@@ -315,7 +315,7 @@ def check_translated_versions() -> list[str]:
             for version in historical:
                 if version in msgstr and version not in msgid:
                     errors.append(
-                        f"{path.relative_to(REPO_ROOT)}: {', '.join(references)}: "
+                        f"{path.relative_to(REPO_ROOT).as_posix()}: {', '.join(references)}: "
                         f"translation adds stale {version} baseline"
                     )
     return errors
@@ -391,9 +391,9 @@ def check_package_readme_coverage() -> list[str]:
         # plain README.md and its behaviour lives in a library package.
         name = "README.md" if is_executable(directory) else "README.mbt.md"
         if not (directory / name).exists():
-            errors.append(f"{directory.relative_to(REPO_ROOT)}: missing {name}")
+            errors.append(f"{directory.relative_to(REPO_ROOT).as_posix()}: missing {name}")
         if is_executable(directory) and list(directory.glob("*.mbt.md")):
-            errors.append(f"{directory.relative_to(REPO_ROOT)}: a main package must not hold .mbt.md files")
+            errors.append(f"{directory.relative_to(REPO_ROOT).as_posix()}: a main package must not hold .mbt.md files")
     return errors
 
 
@@ -412,12 +412,12 @@ def check_api_snapshots() -> list[str]:
         text = path.read_text(encoding="utf-8")
         match = API_BLOCK_RE.search(text)
         if match is None:
-            errors.append(f"{path.relative_to(REPO_ROOT)}: missing generated API snapshot")
+            errors.append(f"{path.relative_to(REPO_ROOT).as_posix()}: missing generated API snapshot")
             continue
         actual = match.group(1).strip()
         expected = generated_interface(package)
         if actual != expected:
-            errors.append(f"{path.relative_to(REPO_ROOT)}: generated API snapshot is stale")
+            errors.append(f"{path.relative_to(REPO_ROOT).as_posix()}: generated API snapshot is stale")
     return errors
 
 
@@ -473,7 +473,7 @@ def check_conformance_functions() -> list[str]:
                     name = span.split("::")[-1]
                     if name not in words:
                         errors.append(
-                            f"{path.relative_to(REPO_ROOT)}:{number}: `{span}` is not in the interface of {package}"
+                            f"{path.relative_to(REPO_ROOT).as_posix()}:{number}: `{span}` is not in the interface of {package}"
                         )
     return errors
 
@@ -501,7 +501,7 @@ def check_evidence_paths() -> list[str]:
                 continue
             if not (REPO_ROOT / cited).exists():
                 errors.append(
-                    f"{path.relative_to(REPO_ROOT)}: cited path does not exist: {cited}"
+                    f"{path.relative_to(REPO_ROOT).as_posix()}: cited path does not exist: {cited}"
                 )
     return errors
 
@@ -537,7 +537,7 @@ def check_gda_claims() -> list[str]:
     for relative in decimal_pages:
         path = MANUAL_ROOT / relative
         if has_stale_gda_claim(path.read_text(encoding="utf-8")):
-            errors.append(f"{path.relative_to(REPO_ROOT)}: stale incomplete GDA claim")
+            errors.append(f"{path.relative_to(REPO_ROOT).as_posix()}: stale incomplete GDA claim")
     for locale in translation_locales():
         path = catalog_path(locale)
         if not path.exists():
@@ -547,10 +547,10 @@ def check_gda_claims() -> list[str]:
                 continue
             pages = {reference.rpartition(":")[0] for reference in references}
             if "manual/index.md" in pages and GDA_RESULT in msgid and GDA_RESULT not in msgstr:
-                errors.append(f"{path.relative_to(REPO_ROOT)}: index.md translation drops complete GDA result")
+                errors.append(f"{path.relative_to(REPO_ROOT).as_posix()}: index.md translation drops complete GDA result")
             if pages & {f"manual/{page}" for page in decimal_pages} and has_stale_gda_claim(msgstr):
                 errors.append(
-                    f"{path.relative_to(REPO_ROOT)}: {', '.join(references)}: stale incomplete GDA claim"
+                    f"{path.relative_to(REPO_ROOT).as_posix()}: {', '.join(references)}: stale incomplete GDA claim"
                 )
     return errors
 

@@ -557,3 +557,43 @@ test "coefficient mul equals the general path on structured and random operands"
   }
   assert_true(checked > 2000)
 }
+
+///|
+// oracle: A
+// source: At 129 bits, (2^129 + 1)/2 is halfway between 2^128 and 2^128 + 1. The lower integer is even. The plain quotient at 130 bits retains the full coefficient with exponent -1. The sign of each quotient is the XOR of the input signs.
+// shares: Coeff::shift_left and add, BinCoeff::from_kernel and Binary::make build operands and endpoints, identical and to_testfloat_bits check results
+test "the coefficient route rounds a signed power-of-two divisor only once" {
+  let one = Coeff::one()
+  let c = BinCoeff::from_kernel(one.shift_left(129).add(one))
+  let upper = BinCoeff::from_kernel(one.shift_left(128).add(one))
+  for sx in [false, true] {
+    let x = Binary::make(c, 0, 130, negative=sx)
+    for sy in [false, true] {
+      let y = Binary::make(BinCoeff::one(), 1, 53, negative=sy)
+      let negative = sx != sy
+      let exact = Binary::make(c, -1, 130, negative~)
+      assert_true(x.div(y).identical(exact))
+      for
+        rounding in [
+          BinaryRoundingMode::RoundTiesToEven,
+          RoundTiesToAway,
+          RoundTowardPositive,
+          RoundTowardNegative,
+          RoundTowardZero,
+        ] {
+        let ctx = BinaryContext::new(precision=129, rounding~)
+        let away = rounding == RoundTiesToAway ||
+          (negative && rounding == RoundTowardNegative) ||
+          (!negative && rounding == RoundTowardPositive)
+        let expected = if away {
+          Binary::make(upper, 0, 129, negative~)
+        } else {
+          Binary::make(BinCoeff::one(), 128, 129, negative~)
+        }
+        let (q, flags) = binary_ctx_div_coeff(x, y, ctx).unwrap()
+        assert_true(q.identical(expected))
+        assert_eq(flags.to_testfloat_bits(), 1)
+      }
+    }
+  }
+}

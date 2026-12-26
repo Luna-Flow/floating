@@ -1304,3 +1304,56 @@ test "one-division expansion test agrees with the second division" {
     finite_count > 50 && finite_count < denominators.length() * 6 - 50,
   )
 }
+
+///|
+// oracle: A
+// source: Euclidean division and denominator reduction by hand. The expansion
+//   terminates exactly when the reduced denominator has only factors 2 and 5.
+//   ZeroFiveUp increments a truncated zero or five only for a nonzero remainder.
+// shares: dec_coeff_from_int to build operands and to_bigint to read the result
+test "finite expansion is independent of a zero quotient and a zero remainder" {
+  for
+    row in [
+      (0, 3, 0N, true),
+      (1, 3, 1N, false),
+      (1, 4, 1N, true),
+      (3, 6, 1N, true),
+      (2, 6, 1N, false),
+      (6, 3, 2N, true),
+      (15, 3, 5N, true),
+      (16, 3, 6N, false),
+      (9, 6, 1N, true),
+      (3, 1536, 1N, true),
+      (1, 1536, 1N, false),
+      (3, 5859375, 1N, true),
+      (1, 5859375, 1N, false),
+    ] {
+    let (n, d, expected, finite) = row
+    let (rounded, actual) = dec_coeff_round_div_expansion(
+      dec_coeff_from_int(n),
+      dec_coeff_from_int(d),
+      false,
+      DecCoeffRounding::ZeroFiveUp,
+    )
+    assert_eq(rounded.to_bigint(), expected)
+    assert_eq(actual, finite)
+  }
+}
+
+///|
+// oracle: A
+// source: 1/3 repeats and 1/4 terminates. With a nonzero remainder, a
+//   truncated zero increments to one under ZeroFiveUp. A zero returned from
+//   dec_coeff_div_scaled_inexact is reserved for finite expansions.
+// shares: dec_coeff_from_int to build operands and to_bigint to read the result
+test "a nonzero remainder below one cannot produce the finite sentinel" {
+  for row in [(3, 1N), (4, 0N), (6, 1N), (25, 0N)] {
+    let (d, expected) = row
+    let value = dec_coeff_div_scaled_inexact(
+      dec_coeff_from_int(1),
+      0,
+      dec_coeff_from_int(d),
+    )
+    assert_eq(value.to_bigint(), expected)
+  }
+}

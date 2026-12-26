@@ -2,9 +2,154 @@ import random
 import unittest
 from dataclasses import asdict
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import mock
 
+import benchmark_host as host
 import external_baseline as eb
 import external_stats as stats
+
+
+class MachineDescriptionTests(unittest.TestCase):
+    def test_shared_libraries_skip_addresses_and_ignore_the_virtual_dso(self) -> None:
+        listing = (
+            "linux-vdso.so.1 (0x7fb7)\n"
+            "libc.so.6 => /lib path/libc.so.6 (0xaf00)\n"
+            "/lib64/ld-linux-x86-64.so.2 (0x7f00)\n"
+        )
+        with (
+            mock.patch.object(eb.platform, "system", return_value="Linux"),
+            mock.patch.object(eb, "capture", return_value=listing) as capture,
+            mock.patch.object(eb, "sha256_file", side_effect=lambda path: "hash-" + path.name) as digest,
+        ):
+            names = ("libc.so.6", "ld-linux-x86-64.so.2")
+            self.assertEqual(eb.reference_shared_libraries(Path("extbench")), {k: "hash-" + k for k in names})
+            self.assertEqual(digest.call_args_list[0], mock.call(Path("/lib path/libc.so.6")))
+            capture.return_value += "libmpfr.so.6 => not found\n"
+            self.assertEqual(eb.reference_shared_libraries(Path("extbench")), {})
+            capture.return_value = listing
+            digest.side_effect = FileNotFoundError
+            self.assertEqual(eb.reference_shared_libraries(Path("extbench")), {})
+
+    def test_a_change_in_just_one_library_rejects_reduction_and_resume(self) -> None:
+        import argparse
+        import json
+
+        first = {"libc.so.6": "before", "libm.so.6": "same"}
+        last = {**first, "libc.so.6": "after"}
+        meta = {"reference_shared_libraries": first}
+        eb.check_shared_libraries({}, first)
+        eb.check_shared_libraries(meta, {})
+        eb.check_shared_libraries(meta, dict(reversed(list(first.items()))))
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "round-0").mkdir()
+            (root / "machine.json").write_text(json.dumps(meta), encoding="utf-8")
+            previous = root / "inputs.txt"
+            previous.write_bytes(b"prior operands")
+            args = argparse.Namespace(decnumber_src=None, prefix=root, cc="cc", cflags="", resume=True)
+            with (
+                mock.patch.object(eb, "build_harness", return_value=root / "extbench"),
+                mock.patch.object(eb, "reference_shared_libraries", return_value=last),
+                self.assertRaisesRegex(RuntimeError, "changed: libc.so.6[.]"),
+            ):
+                eb.prepare_run(args, root, eb.PRESETS["quick"], {}, "native")
+            self.assertEqual(previous.read_bytes(), b"prior operands")
+            mixed = {**meta, "reference_shared_libraries_end": last}
+            with self.assertRaisesRegex(RuntimeError, "changed: libc.so.6[.]"):
+                eb.finish(eb.Collected(), eb.PRESETS["quick"], 1, mixed, root)
+            self.assertFalse((root / "results.json").exists())
+            (root / "machine.json").write_text(json.dumps(mixed), encoding="utf-8")
+            (root / "results.json").write_text("{}", encoding="utf-8")
+            with mock.patch.object(eb, "SUMMARY_DIR", root / "copies"), self.assertRaisesRegex(RuntimeError, "changed"):
+                eb.command_publish(argparse.Namespace(out=root))
+            self.assertFalse((root / "copies").exists())
+
+    def test_uses_observed_arch_and_memory_for_linux_history(self) -> None:
+        with mock.patch.object(eb.platform, "system", return_value="Linux"), \
+             mock.patch.object(eb.platform, "machine", return_value="aarch64"), \
+             mock.patch.object(eb, "capture", return_value="test"), \
+             mock.patch.object(eb, "moon_environment", return_value={}), \
+             mock.patch.object(eb, "moon_cc_flags", return_value=[]), \
+             mock.patch.object(host, "physical_memory_bytes", return_value="8589934592"), \
+             mock.patch.object(host, "mains_status", return_value=""), \
+             mock.patch.object(host, "load_average", return_value=()):
+            meta = eb.machine_description({}, "cc")
+        self.assertEqual(meta["arch"], "aarch64")
+        self.assertEqual(meta["memory_bytes"], "8589934592")
+        self.assertEqual(meta["power"], [])
+        self.assertEqual(meta["load_average_start"], ())
+
+    def test_unknown_memory_and_load_stay_empty(self) -> None:
+        with mock.patch.object(host, "os") as probe:
+            probe.name = "posix"
+            probe.sysconf.side_effect = [4096, 2048, -1, -1, OSError()]
+            self.assertEqual(host.physical_memory_bytes(), "8388608")
+            self.assertEqual(host.physical_memory_bytes(), "")
+            self.assertEqual(host.physical_memory_bytes(), "")
+            probe.getloadavg.side_effect = [OSError(), AttributeError()]
+            self.assertEqual(host.load_average(), ())
+            self.assertEqual(host.load_average(), ())
+
+    def test_only_observed_mains_sensors_supply_power_state(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(host.mains_status(root / "missing"), "")
+            self.assertEqual(host.mains_status(root), "")
+            for name, kind in (("BAT0", "Battery"), ("AC0", "Mains"), ("AC1", "Mains")):
+                (root / name).mkdir()
+                (root / name / "type").write_text(kind + "\n")
+                if name == "BAT0":
+                    self.assertEqual(host.mains_status(root), "")
+                else:
+                    (root / name / "online").write_text("0\n")
+            self.assertEqual(host.mains_status(root), "Mains offline")
+            (root / "AC1" / "online").write_text("1\n")
+            self.assertEqual(host.mains_status(root), "Mains online")
+            (root / "AC1" / "online").write_text("unknown\n")
+            self.assertEqual(host.mains_status(root), "")
+
+
+class ReplayedRoundTests(unittest.TestCase):
+    def test_report_uses_the_observed_validation_protocol_and_operand_file(self) -> None:
+        import argparse
+        import json
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            inputs = root / "inputs.txt"
+            inputs.write_text(
+                "# external-baseline inputs v1 seed=4 operands-per-case=2\n"
+                "binary add 53 0 1 2\nbinary add 53 1 1 2\n"
+                "binary ln 53 0 1\nbinary ln 53 1 2\nbinary_check mul 53 0 1 2\n",
+                encoding="utf-8",
+            )
+            settings = {**asdict(eb.PRESETS["quick"]), "warmup_time_us": 2718.0}
+            meta = {"inputs_sha256": eb.sha256_file(inputs), "order_seed": 5, "preset": "quick", "measurement_protocol": settings}
+            (root / "machine.json").write_text(json.dumps(meta), encoding="utf-8")
+            for index in range(2):
+                d = root / f"round-{index}"
+                d.mkdir()
+                (d / "reference.jsonl").write_text("", encoding="utf-8")
+                (d / "floating.jsonl").write_text("{}\n", encoding="utf-8")
+                (d / "floating.log").write_text(eb.EVENT_MARKER + "{}\nEXTBENCH_FAILED=0\n", encoding="utf-8")
+            with mock.patch.object(eb, "finish", return_value=0) as finish:
+                self.assertEqual(eb.command_report(argparse.Namespace(out=root)), 0)
+                collected, protocol = finish.call_args.args[:2]
+            self.assertEqual(eb.validation_document(collected)["status"], eb.VALIDATED)
+            self.assertEqual(collected.distinct_operands, {"binary/add/53": 1, "binary/ln/53": 2})
+            self.assertEqual(protocol.warmup_time_us, 2718.0)
+            self.assertEqual(protocol.rounds, 2)
+            (d / "floating.log").unlink()
+            with mock.patch("builtins.print"):
+                eb.read_floating_round(collected, 1, d)
+            self.assertEqual(eb.validation_document(collected)["status"], eb.VALIDATION_UNKNOWN)
+            (d / "floating.log").write_text("EXTBENCH_FAILED=0\n", encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "events disagree"):
+                eb.read_floating_round(collected, 1, d)
+            inputs.write_text("changed", encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "input checksum"):
+                eb.command_report(argparse.Namespace(out=root))
 
 
 class GenerationTests(unittest.TestCase):
@@ -400,7 +545,7 @@ class PublishNameTests(unittest.TestCase):
             (out / "samples.json").write_text('{"schema": "x"}\n', encoding="utf-8")
             (root / "library").mkdir()
             (root / "library" / "moon.mod").write_text('name = "x"\nversion = "9.9.9"\n', encoding="utf-8")
-            page = root / "doc" / "manual" / "performance" / "bench" / "external.md"
+            page = root / "doc" / "manual" / "performance" / "external.md"
             page.parent.mkdir(parents=True)
             start, end = eb.page_markers(configuration)
             page.write_text(f"before\n{start}\nold tables\n{end}\nafter\n", encoding="utf-8")
@@ -423,6 +568,12 @@ class PublishNameTests(unittest.TestCase):
     def test_publish_replaces_the_generated_tables_of_the_page(self) -> None:
         _, page = self.publish("0.12.0")
         self.assertEqual(page, "before\n<!-- external-baseline:native:start -->\n\n# results\n\n<!-- external-baseline:native:end -->\nafter\n")
+
+    def test_each_marked_table_exists_once_on_the_manual_page(self) -> None:
+        page = (eb.REPO_ROOT / "doc/manual/performance/external.md").read_text(encoding="utf-8")
+        for name in ("native", "native-portable", "js", "wasm"):
+            for marker in eb.page_markers(name):
+                self.assertEqual(page.count(marker), 1, marker)
 
     def test_the_stored_baseline_is_the_published_release_summary(self) -> None:
         self.assertEqual(eb.STORED_SUMMARY.name, "summary-0.11.0.json")

@@ -38,9 +38,9 @@ priv struct MpfrRandomCase {
 }
 
 ///|
-pub struct MpfrRandomDocument {
-  priv source : String
-  priv cases : Array[MpfrRandomCase]
+struct MpfrRandomDocument {
+  source : String
+  cases : Array[MpfrRandomCase]
 }
 
 ///|

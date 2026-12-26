@@ -3,7 +3,6 @@ import contextlib
 import dataclasses
 from collections.abc import Callable, Sequence
 import io
-import itertools
 from unittest import mock
 import json
 import os
@@ -217,6 +216,19 @@ Error: [4021]
 
 
 class ResultTest(unittest.TestCase):
+    def test_execution_count_excludes_only_explicit_consistent_skips(self) -> None:
+        def run(code: int, text: str) -> sm.MoonResult:
+            return sm.classify_run(sm.ProcessResult(code, None, False, 1.0, text, ""))
+
+        text = "Total tests: 3, passed: 2, failed: 0, skipped: 1.\n"
+        result = run(0, text)
+        self.assertEqual((result.kind, result.total), ("pass", 2))
+        self.assertEqual(sm.cell_status(result, "assertion", sm.MoonResult("pass", 3, 3, 0)), "INCONCLUSIVE")
+        self.assertEqual(run(0, text + "Total tests: 2, passed: 0, failed: 0, skipped: 2.").kind, "none")
+        self.assertEqual(run(0, text + "Total tests: 3, passed: 3, failed: 0, skipped: 1.").kind, "inconsistent")
+        self.assertEqual(run(1, text + "Total tests: 3, passed: 1, failed: 1, skipped: 1.").kind, "fail")
+        self.assertEqual(run(0, text + "Total tests: 3, passed: 1, failed: 1, skipped: 1.").kind, "inconsistent")
+
     def test_a_failing_run_names_its_failing_tests(self) -> None:
         r = sm.parse_moon_output(KILLED_OUTPUT)
         self.assertEqual((r.kind, r.total, r.passed, r.failed), ("fail", 7, 5, 2))
@@ -471,7 +483,8 @@ class SchedulingTest(unittest.TestCase):
             self.assertIn("contains", sm.scratch_allowed(Path(d).resolve(), repo, main) or "")
 
     def test_the_commands(self) -> None:
-        self.assertEqual(sm.slot_command(Path("/s/slot.sh"), "me"), ["sh", "/s/slot.sh", "run", "heavy", "me", "--"])
+        script = Path("/s/slot.sh")
+        self.assertEqual(sm.slot_command(script, "me"), ["sh", str(script), "run", "heavy", "me", "--"])
         file = sm.parse_column("library/src/binary/a_wbtest.mbt::Ziv*")
         self.assertEqual(file.module, "library")
         self.assertEqual(sm.moon_command(file), ["moon", "test", "--target", "native", "--frozen", "src/binary/a_wbtest.mbt", "-f", "Ziv*"])
@@ -797,16 +810,12 @@ class RunMutantTest(unittest.TestCase):
         self.base = {ZIV: sm.MoonResult("pass", 1, 1, 0, seconds=1.0)}
         self.settings.test_timeout = 60.0
         term = mutant(kill_kind="termination")
-        real = os.getloadavg
-        os.getloadavg = lambda: (0.5, 0.5, 0.5)
-        try:
+        with mock.patch.object(sm.host, "load_average", return_value=(0.5, 0.5, 0.5)):
             self.assertEqual(self.run_with(late, term, late)["status"], "KILLED")  # twice
             self.assertEqual(self.run_with(late, term, sm.MoonResult("pass", 1, 1, 0))["status"], "TIMEOUT")  # the rerun finished
             self.assertEqual(self.run_with(late, mutant(), late)["status"], "TIMEOUT")  # not a termination mutant
             self.base = {ZIV: sm.MoonResult("pass", 1, 1, 0, seconds=30.0)}
             self.assertEqual(self.run_with(late, term, late)["status"], "TIMEOUT")  # the baseline is itself slow
-        finally:
-            os.getloadavg = real
 
     def test_a_kill_must_repeat_a_flaky_failure_is_not_a_kill(self) -> None:
         killed = sm.MoonResult("fail", 1, 0, 1, (("binary/t_wbtest.mbt", "t"),), exit_status=1)
@@ -830,15 +839,13 @@ class RunMutantTest(unittest.TestCase):
         late = sm.MoonResult("timeout", timed_out=True, seconds=60.0)
         self.base = {ZIV: sm.MoonResult("pass", 1, 1, 0, seconds=1.0)}
         self.settings.test_timeout = 60.0
-        real_load, real_cpus = os.getloadavg, os.cpu_count
-        os.cpu_count = lambda: 4
-        try:
+        with mock.patch.object(os, "cpu_count", return_value=4):
             for loads, expected in (((0.5, 0.5), "KILLED"), ((100.0, 0.5), "TIMEOUT"), ((0.5, 100.0), "TIMEOUT")):
-                sequence = itertools.chain(loads, itertools.repeat(0.5))
-                os.getloadavg = lambda s=sequence: (next(s), 0.0, 0.0)  # type: ignore[misc]
-                self.assertEqual(self.run_with(late, mutant(kill_kind="termination"), late)["status"], expected, loads)
-        finally:
-            os.getloadavg, os.cpu_count = real_load, real_cpus
+                with mock.patch.object(sm.host, "load_average", side_effect=[(v, 0.0, 0.0) for v in loads]):
+                    self.assertEqual(self.run_with(late, mutant(kill_kind="termination"), late)["status"], expected, loads)
+        for loads in (((), (0.5,)), ((0.5,), ()), ((), ())):
+            with mock.patch.object(sm.host, "load_average", side_effect=loads):
+                self.assertEqual(self.run_with(late, mutant(kill_kind="termination"), late)["status"], "TIMEOUT", loads)
 
     def test_the_process_evidence_is_kept_in_the_record(self) -> None:
         r = self.run_with(sm.MoonResult("pass", 3, 3, 0, exit_status=0, seconds=2.0), m=mutant())
@@ -1557,6 +1564,7 @@ class SchemataTest(unittest.TestCase):
         self.assertEqual(sm.attribute_errors("Error: [1]\n no location\n", variants), (set(), 1))
         self.assertEqual(sm.attribute_errors("Finished.\n", variants), (set(), 0))
 
+    @unittest.skipUnless(hasattr(os, "killpg"), "mutation runs require POSIX process groups")
     def test_run_process_hands_only_the_chosen_switch_to_the_child(self) -> None:
         code = "import os; print(os.environ.get('FLOATING_MUTANT', 'none'))"
         with mock.patch.dict(os.environ, {sm.SWITCH_ENV: "7"}):
@@ -1569,7 +1577,7 @@ class SchemataTest(unittest.TestCase):
         ):
             problem = sm.prepare_scratch(Path("/tmp/s dir"), "HEAD", Path("."))
         assert problem is not None
-        self.assertIn("git -C '/tmp/s dir' checkout -- .", problem)
+        self.assertIn(f"git -C '{Path('/tmp/s dir')}' checkout -- .", problem)
         self.assertIn(sm.SWITCH_DIR, problem)
 
     def test_a_site_that_occurs_twice_or_changes_nothing_is_not_guarded(self) -> None:
@@ -1664,6 +1672,20 @@ class SchemataTest(unittest.TestCase):
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
 
+class ProcessPlatformTest(unittest.TestCase):
+    # oracle: A
+    # source: a platform without group termination must reject the run before creating children.
+    # shares: run_process (the code under test)
+    def test_no_process_is_started_without_group_termination(self) -> None:
+        with mock.patch.object(sm, "os", spec=[]), mock.patch.object(sm.subprocess, "Popen") as spawn:
+            with self.assertRaisesRegex(RuntimeError, "POSIX process groups"):
+                sm.run_process(["unreachable"], Path("."), 1)
+            spawn.assert_not_called()
+
+
+# The shell, signal numbers and process probes below are POSIX-specific.
+# On Windows even os.kill(pid, 0) requests termination.
+@unittest.skipUnless(hasattr(os, "killpg"), "mutation runs require POSIX process groups")
 class ProcessTest(unittest.TestCase):
     def test_a_command_that_runs_too_long_is_killed_by_its_group(self) -> None:
         r = sm.run_process(["sleep", "30"], Path("/"), 0.3)

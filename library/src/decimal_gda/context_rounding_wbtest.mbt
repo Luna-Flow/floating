@@ -206,3 +206,28 @@ test "gda scaleb rounds, clamps and overflows like other operations" {
     content="inf [inexact,overflow,rounded]",
   )
 }
+
+///|
+// oracle: A
+// source: With p=3, Emin=-9 and Emax=9, Etiny=-11. Applying a negative
+//   shift to 5E-11 and -51E-12 puts one value at a tie with zero and
+//   the other past it. The tie rounds to zero and retains its sign.
+// shares: Decimal::from_string and Decimal::to_string
+test "scaled subnormal ties preserve signed zero and clamping" {
+  let d = (s : String) => Decimal::from_string(s).unwrap()
+  let ctx = GdaContext::new(precision=3, e_min=-9, e_max=9)
+  for
+    row in [
+      ("-5E-11", "-1", "-0E-11", true),
+      ("-51E-12", "-1", "-1E-11", false),
+      ("5E-11", "-20", "0E-11", true),
+    ] {
+    let (x, n, expected, clamped) = row
+    let result = scaleb(d(x), d(n), ctx)
+    assert_eq(result.value().to_string(), expected)
+    let flags = result.raised()
+    assert_true(flags.subnormal() && flags.underflow())
+    assert_true(flags.rounded() && flags.inexact())
+    assert_eq(flags.clamped(), clamped)
+  }
+}

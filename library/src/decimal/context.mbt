@@ -14,13 +14,13 @@
 /// private; read them with the observers. Operations that take a
 /// `DecimalContext` return the rounded result and its `DecimalFlags`.
 #derive(Debug)
-pub struct Decimal {
-  priv class : FpClass
-  priv negative : Bool
-  priv coefficient : DecCoeff
-  priv exponent10 : Int32
-  priv precision_ : Int32
-  priv signaling_nan : Bool
+struct Decimal {
+  class : FpClass
+  negative : Bool
+  coefficient : DecCoeff
+  exponent10 : Int32
+  precision_ : Int32
+  signaling_nan : Bool
 }
 
 ///|
@@ -83,10 +83,10 @@ pub(all) enum DecimalInterchangeEncoding {
 /// non-canonical encoding, so use it when the bits must be inspected or kept
 /// exactly. Build one from hex text with `from_hex` or from a `Decimal` with
 /// `from_decimal`; read it back with `to_hex` and `to_decimal`.
-pub struct DecimalInterchange {
-  priv format : DecimalInterchangeFormat
-  priv encoding : DecimalInterchangeEncoding
-  priv bits : BigInt
+struct DecimalInterchange {
+  format : DecimalInterchangeFormat
+  encoding : DecimalInterchangeEncoding
+  bits : BigInt
 }
 
 ///|
@@ -103,21 +103,21 @@ pub struct DecimalInterchange {
 /// (any `e_max` up to `decimal_context_e_max_limit` is computed); see
 /// `refinement_limit` and `elementary_precision_limit`.
 #derive(Eq)
-pub struct DecimalContext {
-  priv precision : Int32
-  priv decimal_rounding : DecimalRound
-  priv e_min : Int32
-  priv e_max : Int32
+struct DecimalContext {
+  precision : Int32
+  decimal_rounding : DecimalRound
+  e_min : Int32
+  e_max : Int32
   // Whether finite results are members of the format of `precision` and
   // `e_max` (the exponent `q` of a result is at most `e_max - p + 1`, IEEE
   // 754-2019 3.3). Every public context sets it; the working contexts of the
   // library clear it where the digits of a result must not be folded down.
-  priv clamp : Bool
-  priv refinement_limit : Int32?
+  clamp : Bool
+  refinement_limit : Int32?
   // The largest precision for which the elementary functions and the `pow`
   // family compute an ordinary operand (`None`: no limit). It takes part in
   // `==` of contexts, like `refinement_limit`.
-  priv elementary_precision_limit : Int32?
+  elementary_precision_limit : Int32?
 }
 
 ///|
@@ -131,15 +131,15 @@ pub struct DecimalContext {
 /// such as `flags.inexact()`. `has_error` tests `invalid_operation`,
 /// `division_by_zero` and `not_computed`.
 #derive(Eq)
-pub struct DecimalFlags {
-  priv inexact : Bool
-  priv underflow : Bool
-  priv overflow : Bool
-  priv division_by_zero : Bool
-  priv invalid_operation : Bool
+struct DecimalFlags {
+  inexact : Bool
+  underflow : Bool
+  overflow : Bool
+  division_by_zero : Bool
+  invalid_operation : Bool
   // Raised when a result could not be computed at all (a limit of the
   // implementation, not a property of the operands): the value is NaN.
-  priv not_computed : Bool
+  not_computed : Bool
 }
 
 ///|

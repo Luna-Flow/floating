@@ -30,6 +30,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
 
+import benchmark_host as host
 import external_stats as stats
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -602,6 +603,39 @@ def distinct_operand_counts(rows: Iterable[Row]) -> dict[str, int]:
     for row in rows:
         seen.setdefault(f"{row.kind}/{row.op}/{row.size}", set()).add((row.a, row.b))
     return {case: len(operands) for case, operands in seen.items()}
+
+
+def recorded_operand_counts(inputs: Path, expected_hash: str | None) -> dict[str, int]:
+    """Read the actual v1 operand file, excluding the separate untimed checks."""
+    if not expected_hash or not inputs.is_file():
+        return {}
+    if sha256_file(inputs) != expected_hash:
+        raise RuntimeError(f"input checksum mismatch: {inputs}")
+    rows = []
+    for line in inputs.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        kind, op, size, index, *values = line.split()
+        if kind.endswith("_check"):
+            continue
+        if len(values) not in (1, 2):
+            raise ValueError(f"malformed input row in {inputs}")
+        rows.append(Row(kind, op, int(size), int(index), values[0], values[1] if len(values) == 2 else None))
+    return distinct_operand_counts(rows)
+
+
+def read_floating_round(collected: Collected, index: int, directory: Path) -> None:
+    """Use validation markers only for the events that produced them, for both run and report."""
+    events = parse_jsonl((directory / "floating.jsonl").read_text(encoding="utf-8"))
+    log = directory / "floating.log"
+    output = log.read_text(encoding="utf-8") if log.is_file() else ""
+    if output and parse_jsonl(output, EVENT_MARKER) != events:
+        raise RuntimeError(f"floating events disagree with {log}")
+    add_floating_events(collected, index, events)
+    state, detail = floating_validation_status(output)
+    collected.validation_status[index] = (state, detail)
+    if state != VALIDATED:
+        print(f"WARNING: floating output of round {index} is {state.upper()} ({detail}): see {log}")
 
 
 def validation_paragraph(validation: dict[str, object]) -> list[str]:
@@ -1604,6 +1638,37 @@ def capture(command: Sequence[str], **kwargs: object) -> str:
     return completed.stdout.strip()
 
 
+def reference_shared_libraries(binary: Path) -> dict[str, str]:
+    """Hash the Linux harness dependencies without recording ASLR addresses or installation paths."""
+    if platform.system() != "Linux":
+        return {}
+    listing = capture(["ldd", str(binary.resolve())])
+    libraries = {}
+    for line in listing.splitlines():
+        if "=> not found" in line:
+            return {}
+        # ldd lists the loader directly, other objects after "=>", and the in-memory vDSO without a file.
+        match = re.fullmatch(r"(?:\S+\s+=>\s+)?(/.+?)\s+\(0x[0-9a-fA-F]+\)", line.strip())
+        if match:
+            path = Path(match[1])
+            try:
+                libraries[path.name] = sha256_file(path)
+            except OSError:
+                return {}  # an incomplete reading cannot identify a change
+    return libraries
+
+
+def check_shared_libraries(meta: dict[str, Any], current: dict[str, str] | None = None) -> None:
+    """Reject mixed observations. Older summaries and systems without ldd have no fingerprint."""
+    initial = meta.get("reference_shared_libraries")
+    if not initial:
+        return
+    for observed in (meta.get("reference_shared_libraries_end"), current):
+        if observed and observed != initial:
+            changed = sorted(k for k in initial.keys() | observed.keys() if initial.get(k) != observed.get(k))
+            raise RuntimeError("reference libraries changed: " + ", ".join(changed) + ". Run again in a fresh output directory.")
+
+
 QUIET_CPU_PCT = 150.0  # other processes may use at most 1.5 cores before a timed side starts
 QUIET_POLLS = 3
 QUIET_POLL_SECONDS = 5.0
@@ -1703,23 +1768,25 @@ def machine_description(c_info: dict[str, object], cc: str) -> dict[str, object]
         cpu = next(
             (line.split(":", 1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines() if line.startswith("model name")),
             "unknown",
-        ) if Path("/proc/cpuinfo").exists() else "unknown"
-        memory = "unknown"
+        ) if Path("/proc/cpuinfo").exists() else platform.processor() or platform.machine() or "unknown"
+        memory = host.physical_memory_bytes()
         os_text = platform.release()
-        power = []
+        mains = host.mains_status()
+        power = [mains] if mains else []
         perf = []
     env = moon_environment()
     moon = capture(["moon", "version"], env=env)
     moonc = capture(["moonc", "-v"], env=env)
     return {
         "cpu": cpu,
+        "arch": platform.machine(),
         "logical_cpus": os.cpu_count(),
         "performance_cores_efficiency_cores": perf,
         "memory_bytes": memory,
         "os": f"{system} {os_text}",
         "kernel": platform.release(),
         "power": power,
-        "load_average_start": os.getloadavg(),
+        "load_average_start": host.load_average(),
         "python": platform.python_version(),
         "cc": capture([cc, "--version"]).splitlines()[0] if shutil.which(cc) else "unavailable",
         "moon": moon.splitlines()[0] if moon else "unknown",
@@ -1906,6 +1973,7 @@ class PreparedRun:
     mismatched: dict[str, str]
     check_failures: dict[str, str]  # check cases (ties, range limits) whose results differ from the reference
     probed: dict[str, tuple[str, str]]
+    shared_libraries: dict[str, str]
 
 
 def prepare_run(args: argparse.Namespace, out_dir: Path, protocol: Protocol, environment: dict[str, str], target: str) -> PreparedRun:
@@ -1916,6 +1984,10 @@ def prepare_run(args: argparse.Namespace, out_dir: Path, protocol: Protocol, env
     """
     decnumber_src: Path | None = args.decnumber_src
     binary = build_harness(out_dir, args.prefix, args.cc, args.cflags, decnumber_src)
+    shared = reference_shared_libraries(binary)
+    machine_path = out_dir / "machine.json"
+    if getattr(args, "resume", False) and machine_path.is_file() and any(out_dir.glob("round-*")):
+        check_shared_libraries(json.loads(machine_path.read_text(encoding="utf-8")), shared)
     info = json.loads(capture([str(binary), "info"]))
     if decnumber_src is not None:
         info["decnumber_version"] = DECNUMBER_VERSION
@@ -1947,7 +2019,7 @@ def prepare_run(args: argparse.Namespace, out_dir: Path, protocol: Protocol, env
     for case, note in check_failures.items():
         print(f"CHECK FAILED: {case} ({note}): a reference does not have the context of the floating side")
     timed = [case for case in case_ids if case not in unsupported and case not in mismatched]
-    return PreparedRun(binary, info, inputs, reference, cases, timed, unsupported, mismatched, check_failures, probed)
+    return PreparedRun(binary, info, inputs, reference, cases, timed, unsupported, mismatched, check_failures, probed, shared)
 
 
 REQUIRED_HEADERS: tuple[str, ...] = ("gmp.h", "mpfr.h", "mpfi.h", "mpdecimal.h")
@@ -2031,13 +2103,16 @@ def command_run(args: argparse.Namespace) -> int:
     if prepared.check_failures:
         raise RuntimeError("not timing: the check cases differ from the reference, so a context is not the floating side's: " + ", ".join(sorted(prepared.check_failures)))
     binary, info, inputs, reference = prepared.binary, prepared.info, prepared.inputs, prepared.reference
-    cases, case_ids, unsupported, mismatched = prepared.cases, prepared.case_ids, prepared.unsupported, prepared.mismatched
     meta = machine_description(info, args.cc)
+    meta["measurement_protocol"] = asdict(protocol)
     meta.update(run_meta(prepared, args, configuration, environment, target, sha256_file(inputs), sha256_file(reference), runtime_versions(target)))
-    (out_dir / "machine.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    machine_path = out_dir / "machine.json"
+    if prepared.shared_libraries:
+        meta["reference_shared_libraries"] = prepared.shared_libraries
+    machine_path.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     collected = Collected()
-    collected.distinct_operands = distinct_operand_counts(generate_rows(args.input_seed, OPERANDS_PER_CASE, cases))
-    plans = plan_rounds(args.seed, protocol.rounds, case_ids)
+    collected.distinct_operands = recorded_operand_counts(inputs, str(meta["inputs_sha256"]))
+    plans = plan_rounds(args.seed, protocol.rounds, prepared.case_ids)
     contention: list[dict[str, object]] = []
     for plan in plans:
         round_dir = out_dir / f"round-{plan.index}"
@@ -2065,19 +2140,17 @@ def command_run(args: argparse.Namespace) -> int:
                     log.write_text(output, encoding="utf-8")
                     events = parse_jsonl(output, EVENT_MARKER)
                     jsonl.write_text("".join(json.dumps(e, sort_keys=True) + "\n" for e in events), encoding="utf-8")
-                add_floating_events(collected, plan.index, parse_jsonl(jsonl.read_text(encoding="utf-8")))
-                state, detail = floating_validation_status(log.read_text(encoding="utf-8"))
-                collected.validation_status[plan.index] = (state, detail)
-                if state != VALIDATED:
-                    print(f"WARNING: floating output of round {plan.index} is {state.upper()} ({detail}): see {log}")
+                read_floating_round(collected, plan.index, round_dir)
             contention.append({"round": plan.index, "side": side, "other_cpu_pct_before": before, "other_cpu_pct_after": sample_foreign_cpu(),
                                "thermal_before": therm_before, "thermal_after": thermal_state()})  # fmt: skip
             print(f"round {plan.index} {side}: {time.monotonic() - started:.0f} s, other CPU {contention[-1]['other_cpu_pct_after']:.0f}%", flush=True)
     meta["contention"] = contention
-    meta["load_average_end"] = os.getloadavg()
+    meta["load_average_end"] = host.load_average()
+    if prepared.shared_libraries:
+        meta["reference_shared_libraries_end"] = reference_shared_libraries(binary)
     if platform.system() == "Darwin":
         meta["power_end"] = capture(["pmset", "-g", "batt"]).splitlines()[:1]
-    (out_dir / "machine.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    machine_path.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return finish(collected, protocol, args.seed, meta, out_dir)
 
 
@@ -2182,6 +2255,7 @@ def validation_document(collected: Collected) -> dict[str, object]:
 
 
 def finish(collected: Collected, protocol: Protocol, seed: int, meta: dict[str, object], out_dir: Path) -> int:
+    check_shared_libraries(meta)
     configuration = str(meta.get("floating_configuration", DEFAULT_CONFIGURATION))
     target = str(meta.get("target", "native"))
     criterion = criterion_for(configuration, target)
@@ -2213,13 +2287,15 @@ def command_report(args: argparse.Namespace) -> int:
     """Re-reduce the raw rounds of an earlier run without measuring again."""
     out_dir: Path = args.out
     meta = json.loads((out_dir / "machine.json").read_text(encoding="utf-8"))
-    preset = PRESETS[meta["preset"]]
-    protocol = Protocol(**{**asdict(preset), "rounds": len(list(out_dir.glob("round-*")))})
+    rounds = sorted(out_dir.glob("round-*"), key=lambda p: int(p.name.split("-")[1]))
+    settings = meta.get("measurement_protocol") or asdict(PRESETS[meta["preset"]])
+    protocol = Protocol(**{**settings, "rounds": len(rounds)})
     collected = Collected()
-    for round_dir in sorted(out_dir.glob("round-*"), key=lambda p: int(p.name.split("-")[1])):
+    collected.distinct_operands = recorded_operand_counts(out_dir / "inputs.txt", meta.get("inputs_sha256"))
+    for round_dir in rounds:
         index = int(round_dir.name.split("-")[1])
         add_reference_events(collected, index, parse_jsonl((round_dir / "reference.jsonl").read_text(encoding="utf-8")))
-        add_floating_events(collected, index, parse_jsonl((round_dir / "floating.jsonl").read_text(encoding="utf-8")))
+        read_floating_round(collected, index, round_dir)
     return finish(collected, protocol, int(meta["order_seed"]), meta, out_dir)
 
 
@@ -2254,8 +2330,13 @@ def command_publish(args: argparse.Namespace) -> int:
     releases (`summary-0.10.2.json`, `summary-0.11.0.json`, schema v1) keep their
     names and content.
     """
-    SUMMARY_DIR.mkdir(parents=True, exist_ok=True)
     document = json.loads((args.out / "results.json").read_text(encoding="utf-8"))
+    meta = document.get("meta", {})
+    check_shared_libraries(meta)
+    machine_path = args.out / "machine.json"
+    if machine_path.is_file():
+        check_shared_libraries(json.loads(machine_path.read_text(encoding="utf-8")), meta.get("reference_shared_libraries"))
+    SUMMARY_DIR.mkdir(parents=True, exist_ok=True)
     configuration = summary_configuration(document)
     version = args.version or module_version()
     raw = sorted(args.out.glob("round-*/*.jsonl")) + sorted(args.out.glob("round-*/*.log"))
@@ -2322,7 +2403,7 @@ def page_tables(configuration: str) -> str:
 
 def update_page(configuration: str) -> int:
     """Replace the generated tables of `configuration` in the manual page, when the page has its markers."""
-    page_path = REPO_ROOT / "doc" / "manual" / "performance" / "bench" / "external.md"
+    page_path = REPO_ROOT / "doc" / "manual" / "performance" / "external.md"
     page = page_path.read_text(encoding="utf-8")
     start, end = page_markers(configuration)
     if start not in page:
@@ -2398,6 +2479,10 @@ def command_compare(args: argparse.Namespace) -> int:
     new = json.loads(args.new.read_text(encoding="utf-8"))
     if summary_configuration(old) != summary_configuration(new):
         print(f"configurations differ: {summary_configuration(old)} (old) against {summary_configuration(new)} (new)")
+    old_libraries = old.get("meta", {}).get("reference_shared_libraries")
+    new_libraries = new.get("meta", {}).get("reference_shared_libraries")
+    if old_libraries and new_libraries and old_libraries != new_libraries:
+        print("WARNING: reference libraries differ between these measurements")
     changes = compare_summaries(old, new)
     print(render_changes(changes), end="")
     slower = [c.case for c in changes if c.verdict == "slower"]

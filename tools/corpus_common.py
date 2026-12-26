@@ -87,26 +87,26 @@ def content_length(response: object) -> int | None:
 
 def _download_once(url: str, expected_hash: str, destination: Path) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(
-        dir=destination.parent, delete=False
-    ) as stream:
-        temporary = Path(stream.name)
-        try:
+    stream = tempfile.NamedTemporaryFile(dir=destination.parent, delete=False)
+    temporary = Path(stream.name)
+    try:
+        # Close the temporary handle before replacing or removing the file on Windows.
+        with stream:
             with urllib.request.urlopen(url) as response:
                 shutil.copyfileobj(response, stream)
                 expected_length = content_length(response)
             stream.flush()
             os.fsync(stream.fileno())
-            check_complete(expected_length, temporary.stat().st_size)
-            actual_hash = sha256(temporary)
-            if actual_hash != expected_hash:
-                raise ValueError(
-                    f"downloaded checksum mismatch: expected {expected_hash}, "
-                    f"got {actual_hash}"
-                )
-            temporary.replace(destination)
-        finally:
-            temporary.unlink(missing_ok=True)
+        check_complete(expected_length, temporary.stat().st_size)
+        actual_hash = sha256(temporary)
+        if actual_hash != expected_hash:
+            raise ValueError(
+                f"downloaded checksum mismatch: expected {expected_hash}, "
+                f"got {actual_hash}"
+            )
+        temporary.replace(destination)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def download(

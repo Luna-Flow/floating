@@ -1625,7 +1625,7 @@ test "decimal scaleb repr construction matches bigint path" {
   let value = Decimal::from_string("12.34", precision=8).unwrap()
   for row in [(-2, "0.1234", "........"), (-10, "1E-9", "xr...us.")] {
     let (n, result, flags) = row
-    let actual = scaleb_finite_result_ctx(value, n, ctx)
+    let actual = scaleb_finite_result_ctx(value, n.to_int64(), ctx)
     assert_eq(
       (n, actual.0.to_string(), normalization_flags_text(actual.1)),
       (n, result, flags),

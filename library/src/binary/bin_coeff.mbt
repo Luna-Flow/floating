@@ -114,7 +114,25 @@ pub extend BinCoeff with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend BinCoeff with Eq::{not_equal, equal}
 
 ///|
-pub extend BinCoeff with Compare::{op_lt, op_le, op_ge, op_gt}
+// Keep dot calls available on both sides of the Compare method rename.
+pub fn BinCoeff::op_lt(self : BinCoeff, other : BinCoeff) -> Bool {
+  self < other
+}
+
+///|
+pub fn BinCoeff::op_le(self : BinCoeff, other : BinCoeff) -> Bool {
+  self <= other
+}
+
+///|
+pub fn BinCoeff::op_ge(self : BinCoeff, other : BinCoeff) -> Bool {
+  self >= other
+}
+
+///|
+pub fn BinCoeff::op_gt(self : BinCoeff, other : BinCoeff) -> Bool {
+  self > other
+}
 
 ///|
 pub extend BinCoeff with Show::{output}

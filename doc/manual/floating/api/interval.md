@@ -102,9 +102,7 @@ fn fmt(x : @interval.Interval) -> String {
 
 ```mbti
 #derive(@debug.Debug)
-pub struct Interval {
-  // private fields
-}
+type Interval
 ```
 
 A non-empty value satisfies $\underline{x} \le \overline{x}$, has no NaN
@@ -122,9 +120,7 @@ and [`Interval::identical`](#intervalidentical).
 [`Decoration`](#decoration), or the special value NaI (not an interval).
 
 ```mbti
-pub struct DecoratedInterval {
-  // private fields
-}
+type DecoratedInterval
 ```
 
 The decoration is kept canonical: an empty interval always carries `Trv`, an
@@ -204,9 +200,7 @@ precision in bits and the exponent range $[1 - e_{\max}, e_{\max}]$ (`e_min`
 is derived, not a parameter).
 
 ```mbti
-pub struct IntervalContext {
-  // private fields
-}
+type IntervalContext
 ```
 
 $e_{\min}$ and $e_{\max}$ follow IEEE 754-2019 3.3: a finite nonzero value $v$ with
@@ -220,9 +214,7 @@ when $e \ge e_{\min}$. See [Contexts and flags](#contexts-and-flags).
 
 ```mbti
 #derive(Eq)
-pub struct IntervalFlags {
-  // private fields
-}
+type IntervalFlags
 ```
 
 `inexact` is set when a bound (or, for `midpoint_ctx`, the midpoint)
@@ -990,13 +982,17 @@ before the optional prior. The functions:
 | `pown_rev`, $p$ odd and negative | the positive part of $\boldsymbol{c}$ gives positive $x$ and the negative part gives negative $x$, each by $\sqrt[p]{\cdot}$ with the pole 0 excluded |
 
 An Empty $\boldsymbol{c}$, or a $\boldsymbol{c}$ outside the range of the function
-(negative for `sqr_rev`, below 1 for `cosh_rev`), gives Empty. The root
-bounds are directed roundings of exact points, so the results are the
-tightest in the type. For a negative power the value $x = 0$ is not in the
+(negative for `sqr_rev`, below 1 for `cosh_rev`), gives Empty. The inverse
+bounds use the largest precision of the operands, including the prior.
+When the prior only touches a strictly rounded bound, that piece contributes
+nothing. For example, at three bits $5/4 < \sqrt{2} < 3/2$, so the prior
+$[0,5/4]$ gives Empty for `sqr_rev([2,2])`. Certified bounds give the
+tightest result in the type. If a bound cannot be certified, the result
+may widen within the prior. For a negative power the value $x = 0$ is not in the
 domain, so the component that ends at 0 (when $\boldsymbol{c}$ is unbounded above
 for an even $p$, or reaches the pole) is open there: with $\boldsymbol{c} =
 [1, +\infty)$ and $p = -2$ the set is $[-1, 0) \cup (0, 1]$ and the prior
-$[0, 0]$ gives Empty. The result precision is the largest of the operands'.
+$[0, 0]$ gives Empty.
 
 ```moonbit
 ///|
@@ -1006,12 +1002,19 @@ test "sqr_rev and pown_rev" {
   assert_true(c.sqr_rev(x=iv(0, 1)) == iv(1, 1))
   assert_true(iv(16, 81).pown_rev(4, x=iv(0, 5)) == iv(2, 3))
   assert_true(iv(1, 4).pown_rev(0) == @interval.Interval::entire())
+  let two = @interval.Interval::from_int(2, precision=3)
+  let prior = @interval.Interval::from_bounds(
+    @binary.Binary::zero(precision=3),
+    @binary.Binary::from_double(1.25, precision=3),
+  )
+  assert_true(two.sqr_rev(x=prior).is_empty())
+  assert_true(two.pown_rev(3, x=prior).is_empty())
 }
 ```
 
 ### `Interval::sin_rev`, `Interval::cos_rev` and `Interval::tan_rev`
 
-IEEE 1788-2015 10.5.4 and Table 10.1. Each is the hull of
+IEEE 1788-2015 10.5.4 and Table 10.1. Each operation encloses the hull of
 $\{\, x \in \boldsymbol{x} \mid \varphi(x) \in \boldsymbol{c} \,\}$ for the receiver
 $\boldsymbol{c}$ and the optional prior $\boldsymbol{x}$ (default Entire).
 
@@ -1021,28 +1024,41 @@ pub fn Interval::cos_rev(Self, x? : Self) -> Self
 pub fn Interval::tan_rev(Self, x? : Self) -> Self
 ```
 
-The preimage is a periodic union of intervals. With $\boldsymbol{c}' =
-\boldsymbol{c} \cap [-1, 1]$, $A = \arcsin \underline{c'}$ and $B = \arcsin
-\overline{c'}$, the preimage of `sin_rev` is $\bigcup_k [A + 2\pi k, B + 2\pi k]
-\cup [\pi - B + 2\pi k, \pi - A + 2\pi k]$; `cos_rev` and `tan_rev` are analogous
-(`tan_rev`: $\bigcup_k (\arctan \underline{c} + \pi k, \arctan \overline{c} + \pi k)$, a
-bound at $\pm\infty$ giving the pole $\pm\pi/2 + \pi k$, which is not in the domain).
+The preimage is a periodic union of intervals. For nonempty $\boldsymbol{c}' =
+\boldsymbol{c} \cap [-1, 1]$, let $A = \arcsin \underline{c'}$ and $B = \arcsin
+\overline{c'}$. The preimage for `sin_rev` is $\bigcup_k ([A + 2\pi k, B + 2\pi k]
+\cup [\pi - B + 2\pi k, \pi - A + 2\pi k])$. The construction for `cos_rev` is analogous.
+
+For `tan_rev` and a nonempty bounded target the preimage is
+$\bigcup_k [\arctan \underline{c} + \pi k, \arctan \overline{c} + \pi k]$.
+For each infinite target bound, replace the corresponding end by the pole
+$\pm\pi/2 + \pi k$ and leave that end open. Finite target bounds give closed ends.
+For example, the preimage of $[0,0]$ consists of the points $k\pi$.
+
 With the default prior the result is Entire for every $\boldsymbol{c}$ that meets the
-range of the function; $\boldsymbol{c}$ outside $[-1, 1]$ gives Empty for `sin_rev` and
-`cos_rev`, and $\boldsymbol{c} \supseteq [-1, 1]$ (`tan_rev`: $\boldsymbol{c} = $ Entire)
-returns the prior itself. With a bounded prior only the first and the last piece that
+range of the function. For `sin_rev` and `cos_rev`, a target $\boldsymbol{c}$ outside
+$[-1, 1]$ gives Empty, and $\boldsymbol{c} \supseteq [-1, 1]$ returns the prior itself.
+For `tan_rev` the corresponding full target is $\boldsymbol{c} = $ Entire.
+With a bounded prior only the first and the last piece that
 meet it matter, so the cost does not depend on how many periods the prior spans.
 
-The result is the hull of the true set in the type: every comparison of a prior
-end with a piece end is decided exactly, and an end of the result that comes from a
-piece is the exact directed rounding of that end (`RD` for a lower bound, `RU` for an upper
-end). This is the tightest result, and it can be narrower than a reference value that
-leaves an ulp of slack. For example `sin_rev([0, 0], x = [RU(pi), 7])` is
+When all comparisons and roundings are certified, the result is the tightest hull
+in the type. Each contributing piece end is rounded towards the outside
+(`RD` for a lower bound, `RU` for an upper bound).
+If refinement reaches its iteration or precision limit, the algorithm retains
+a possible intersection and rounds the last enclosure outwards. The result can
+then be wider.
+
+For example `sin_rev([0, 0], x = [RU(pi), 7])` is
 $[RD(2\pi), RU(2\pi)]$ and `sin_rev([0, 0], x = [RU(pi), 6])` is Empty. How the ends are
 decided is on the [design page](../design/interval.md#reverse-sine-cosine-and-tangent).
-The one limit is the forward trigonometric one: an end of the prior whose reduction needs more than
-8,000,000 working bits ($\max(0, k) + p + 96$ for the adjusted exponent $k$ of the end) is kept as it is (valid, not tight), decided before
-any work is done, and a prior whose finite ends are all beyond it is returned at once. For
+For the prior $[0,0]$, the result is $[0,0]$ if $\boldsymbol{c}$ contains the
+value at zero ($0$ for sine and tangent, $1$ for cosine) and Empty otherwise.
+This test is exact at every supported precision.
+For other priors, an end whose reduction needs more than 8,000,000 working bits
+is kept as it is. The cost estimate is $\max(0, k) + p + 96$ for the adjusted
+exponent $k$ of the end and $p + 96$ for a zero end. When every finite end
+exceeds the limit, the result is the prior itself. For
 a prior end of magnitude $2^e$ inside the limit the cost grows with $e$ like the cost of the
 forward functions of the
 [trigonometric functions section](#intervalsin-intervalcos-intervaltan-intervaltry_sin-intervaltry_cos-intervaltry_tan),
@@ -1089,8 +1105,10 @@ set. For example `pow_rev1([1, +inf), [2, +inf))` is $(1, +\infty)$, so with the
 result is Empty, and `pow_rev1([-1, 1], [0.5, 2])` is $(0, +\infty)$, so with the prior $[0, 0]$
 it is Empty.
 
-The result is the hull in the type: every comparison of a prior end with a piece end is exact and an
-end written to the result is the exact directed rounding of the piece end. The exact value of
+With certified comparisons and roundings the result is the tightest hull
+in the type. If refinement reaches its limit or needs a working precision
+above `binary_precision_max`, an unresolved comparison keeps the prior end.
+The base remains nonnegative. The exact value of
 $c^{1/\beta}$ is classified from the structure of $c$ and $\beta$ (no squaring): it is a float
 candidate (dyadic), a rational that is not a float (for example $9^{1/(-2)} = 1/3$), or irrational,
 and the last is decided by a loop that raises the working precision as `sin_rev` does. The
@@ -1139,8 +1157,10 @@ only touches such an end does not meet the set. For example `pow_rev2([2, +inf),
 $(0, 2]$, so with the prior $[-3, 0]$ the result is Empty, while with $\boldsymbol{c} = [1, 4]$ the
 end 0 is attained and the result is $[0, 0]$.
 
-The result is the hull in the type: every comparison of a prior end with a piece end is exact and an
-end written to the result is the exact directed rounding of the piece end. The value
+With certified comparisons and roundings the result is the tightest hull
+in the type. The same refinement limits and fallback as for `pow_rev1`
+apply. A prior of $[0,0]$ gives $[0,0]$ exactly when the base interval
+has a positive point and the target contains 1. The value
 $r = \ln(C)/\ln(A)$ of an end is classified from the structure of $A$ and $C$: it is rational iff $A$
 and $C$ are multiplicatively dependent, decided by the multiplicative Euclidean algorithm on the odd
 parts (an inexact division proves independence). A rational is a float iff its reduced denominator is
@@ -1188,8 +1208,11 @@ empty when $\boldsymbol{c}$ has no point in $(-\pi, \pi]$ (for example $[4, 5]$)
 Empty, and for the abscissa $\{0\}$ (Rev1) or the ordinate $\{0\}$ (Rev2) when $\boldsymbol{c}$ misses the
 angles $\pm\pi/2$ (Rev1) or $0$ and $\pi$ (Rev2); the origin is never part of the set.
 
-The result is the hull in the type: every comparison of a prior end with a piece end is exact, and an end written to
-the result is the exact directed rounding of the piece end. The exact ends are 0 and the infinities; every other end
+With certified comparisons and roundings the result is the tightest hull
+in the type. The same refinement limits and fallback as for `pow_rev1`
+apply to tangent and cotangent products. A prior of $[0,0]$ requires
+only the axis angles, so it is decided exactly even at maximum precision.
+The exact ends are 0 and the infinities. Every other end
 is $b_\text{end} \tan(c_\text{end})$ (Rev1) or $a_\text{end} / \tan(c_\text{end})$ (Rev2) of nonzero floats,
 which is irrational (the tangent of a nonzero algebraic number is transcendental), so it differs from every float
 and a loop that raises the working precision decides it, as in `sin_rev`. Whether an end of $\boldsymbol{c}$ is
@@ -1244,9 +1267,11 @@ $\boldsymbol{b} = [-1, 1]$, $\boldsymbol{c} = [1, 1]$ and $\boldsymbol{x} =
 bound 0 that is the unattained limit of a quotient by an unbounded
 $\boldsymbol{b}$ counts as open, so `mul_rev([1, +inf), [1, 1], x=[-1, 0])` is
 Empty (the set is $(0, 1]$) and with $\boldsymbol{x} = [0, 0.5]$ it is
-$[0, 0.5]$. The bounds of the components are quotients rounded outward, so
-the results are the tightest in the type. The result precision is the largest
-of the operands'.
+$[0, 0.5]$. Each quotient rounds outward at the largest precision of the
+operands, including the prior. A prior that only touches a strictly rounded
+quotient gives no solution on that component. For example, $3(5/16) < 1$,
+so at three bits `mul_rev([3,3], [1,1], x=[0,5/16])` is Empty even though
+$5/16$ is the lower bound of the enclosure of $1/3$.
 
 ```moonbit
 ///|
@@ -1402,21 +1427,33 @@ form falls back to $[0, +\infty)$.
 
 ### `Interval::rootn` and `Interval::try_rootn`
 
-`rootn(x, n)` returns an enclosure of the real $n$-th roots
-$\{\xi^{1/n}\}$: for even $n$ over $\xi \ge 0$, for odd $n$ over all reals,
-and for negative $n$ the reciprocal of the root.
+`rootn(x, n)` encloses the real $n$-th roots of the points in the domain.
+For $n > 0$, even degrees take only $\xi \ge 0$ and odd degrees take all real
+points. For $n < 0$, the function takes the reciprocal of the root of
+degree $|n|$, excluding zero.
 
 ```mbti
 pub fn Interval::rootn(Self, Int32) -> Self
 pub fn Interval::try_rootn(Self, Int32) -> Result[Self, @arithmetic.ArithmeticError]
 ```
 
-`rootn(x, 0)` is Empty; `try_rootn(x, 0)` is a domain
-error. `rootn(x, 1)` is `x` and `rootn(x, 2)` is `sqrt`. The total
-form is `try_rootn` with a fallback ($[0, +\infty)$ for an even degree, Entire
-for an odd one). For negative $n$, `try_rootn` returns Entire when an odd
-root's argument contains 0. Exact roots are returned exactly for every degree, so
-`try_rootn({8}, -3)` is $\{1/2\}$.
+`rootn(x, 0)` is Empty and `try_rootn(x, 0)` returns a domain error.
+`rootn(x, 1)` is `x` and `rootn(x, 2)` is `sqrt`. If certification fails,
+`try_rootn` returns the error and `rootn` falls back to $[0, +\infty)$ for an
+even degree or Entire for an odd degree.
+
+For negative degrees, the following table gives the result on intervals
+containing zero, with $a < 0 < b$ and $f(t) = t^{1/n}$. At an infinite end
+the limiting value is zero.
+
+| Argument | Odd $n < 0$ | Even $n < 0$ |
+| --- | --- | --- |
+| $[0,0]$ | Empty | Empty |
+| $[a,0]$ | $(-\infty,\operatorname{RU}_p(f(a))]$ | Empty |
+| $[0,b]$ | $[\operatorname{RD}_p(f(b)),+\infty)$ | $[\operatorname{RD}_p(f(b)),+\infty)$ |
+| $[a,b]$ | Entire | $[\operatorname{RD}_p(f(b)),+\infty)$ |
+
+The decoration is `trv` in all four cases because the argument includes zero.
 
 ```moonbit
 ///|
@@ -1428,6 +1465,10 @@ test "exact powers and roots" {
   inspect(p.lower_bound().to_string() + " " + p.upper_bound().to_string(), content="1p3 1p3")
   let r = iv(8, 8).try_rootn(-3).unwrap()
   inspect(r.lower_bound().to_string() + " " + r.upper_bound().to_string(), content="1p-1 1p-1")
+  inspect(fmt(iv(-8, 0).rootn(-3)), content="[-inf, -5.00000e-1]")
+  inspect(fmt(iv(0, 8).rootn(-3)), content="[5.00000e-1, inf]")
+  assert_true(iv(0, 0).try_rootn(-3).unwrap().is_empty())
+  assert_true(iv(-8, 8).rootn(-3).is_entire())
 }
 ```
 
@@ -1465,10 +1506,13 @@ interval) or at the bounds and the critical points. A critical point $k\pi/2$ in
 interval contributes the extremum $\pm 1$ of `sin`/`cos` (`sin` reaches $+1$
 at $k \equiv 1$ and $-1$ at $k \equiv 3 \pmod 4$, `cos` reaches $+1$ at
 $k \equiv 0$ and $-1$ at $k \equiv 2$); for `tan` an odd multiple of $\pi/2$
-inside the interval (a pole) makes the result Entire. The set of candidate
-indices $k$ is computed from the enclosure of $\pi$ and can only be too large,
-which widens but never invalidates the result. Unbounded arguments give
-$[-1, 1]$ (Entire for `tan`). When $\max(0, k) + p + 96$ exceeds 8,000,000, with $k$ the adjusted exponent of the larger bound magnitude, the `try_` forms return a resource-limit error
+inside the interval (a pole) makes the result Entire. For each bound $t$
+with $|t| < 1$, its sign determines the index bound exactly. Other bounds
+use an enclosure of $\pi$, which can only enlarge the set of candidate
+indices. Unbounded arguments give $[-1, 1]$ (Entire for `tan`).
+At $[0,0]$, both forms give $[0,0]$ for `sin` and `tan` and $[1,1]$ for `cos`
+at every supported precision. For other bounded nonempty arguments, when
+$\max(0, k) + p + 96$ exceeds 8,000,000, with $k$ the adjusted exponent of the larger bound magnitude, the `try_` forms return a resource-limit error
 without evaluating; the total forms return $[-1, 1]$ (Entire for `tan`), the
 same fallback they use when the certification budget (12 work precisions) is
 exhausted.
@@ -1764,6 +1808,26 @@ pub fn DecoratedInterval::is_nai(Self) -> Bool
 
 NaI has decoration `Ill` and an Empty interval (default precision 53), but it
 is not Empty: `is_empty` is false for NaI.
+
+For reverse operations the library records the largest precision of all
+interval operands, including the optional prior, even when the result is NaI.
+Use `interval().precision()` to read this metadata. Two NaI values are
+`identical` at any precisions. An explicit `apply_ctx` sets the precision
+to that of the context.
+
+```moonbit
+///|
+test "NaI precision in reverse operations" {
+  let c = @interval.DecoratedInterval::new(@interval.Interval::from_int(1, precision=3))
+  let x = @interval.DecoratedInterval::nai(precision=37)
+  let r = c.pown_rev(3, x~)
+  assert_true(r.is_nai())
+  assert_eq(r.interval().precision(), 37)
+  let (converted, _) = r.apply_ctx(@interval.IntervalContext::binary16())
+  assert_eq(converted.interval().precision(), 11)
+  assert_true(converted.identical(r))
+}
+```
 
 ### `DecoratedInterval::interval` and `DecoratedInterval::decoration`
 
@@ -2265,7 +2329,7 @@ authority when prose and interface disagree.
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating/interval"
 
 import {
@@ -2280,9 +2344,7 @@ pub let interval_literal_max_length : Int32
 // Errors
 
 // Types and methods
-pub struct DecoratedInterval {
-  // private fields
-}
+type DecoratedInterval
 pub fn DecoratedInterval::abs(Self) -> Self
 pub fn DecoratedInterval::abs_rev(Self, x? : Self) -> Self
 pub fn DecoratedInterval::acos(Self) -> Self
@@ -2398,9 +2460,7 @@ pub fn Decoration::to_string(Self) -> String
 pub impl Show for Decoration
 
 #derive(@debug.Debug)
-pub struct Interval {
-  // private fields
-}
+type Interval
 pub fn Interval::abs(Self) -> Self
 pub fn Interval::abs_rev(Self, x? : Self) -> Self
 pub fn Interval::acos(Self) -> Self
@@ -2559,9 +2619,7 @@ pub impl Neg for Interval
 pub impl Show for Interval
 pub impl Sub for Interval
 
-pub struct IntervalContext {
-  // private fields
-}
+type IntervalContext
 pub fn IntervalContext::binary128() -> Self
 pub fn IntervalContext::binary16() -> Self
 pub fn IntervalContext::binary32() -> Self
@@ -2575,9 +2633,7 @@ pub fn IntervalContext::with_e_max(Self, Int32) -> Self
 pub fn IntervalContext::with_precision(Self, Int32) -> Self
 
 #derive(Eq)
-pub struct IntervalFlags {
-  // private fields
-}
+type IntervalFlags
 pub fn IntervalFlags::combine(Self, Self) -> Self
 pub fn IntervalFlags::equal(Self, Self) -> Bool
 pub fn IntervalFlags::inexact(Self) -> Bool

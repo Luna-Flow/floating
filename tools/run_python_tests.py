@@ -61,7 +61,7 @@ def protected_relative(path: object, root: Path = REPO_ROOT) -> str | None:
         relative = resolved.relative_to(root.resolve())
     except (TypeError, ValueError, OSError):
         return None
-    return str(relative) if relative.parts and relative.parts[0] in PROTECTED else None
+    return relative.as_posix() if relative.parts and relative.parts[0] in PROTECTED else None
 
 
 def write_mode(mode: str) -> bool:
@@ -77,7 +77,7 @@ def record_protected_writes(
 
     def note(path: object, kind: str) -> None:
         relative = protected_relative(path, root)
-        if relative is not None and relative.split(os.sep)[0] in protected:
+        if relative is not None and relative.partition("/")[0] in protected:
             hits.append(f"{kind} {relative}")
 
     originals: list[tuple[object, str, object]] = []

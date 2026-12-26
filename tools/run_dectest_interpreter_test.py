@@ -195,13 +195,13 @@ class DecTestPureFunctionTests(unittest.TestCase):
             with mock.patch.object(RUNNER, "DEVIATIONS_PATH", missing):
                 self.assertEqual(
                     RUNNER.worker_command(*args),
-                    ["/x/gda", "--backend", "gda", "--json", "--shard-count", "3",
+                    [str(args[0]), "--backend", "gda", "--json", "--shard-count", "3",
                      "--shard-index", "1", "a.decTest", "b.decTest"],
                 )
             with mock.patch.object(RUNNER, "DEVIATIONS_PATH", present):
                 self.assertEqual(
                     RUNNER.worker_command(Path("/x/gda"), [Path("a.decTest")], 3, 1, "a1", True),
-                    ["/x/gda", "--backend", "gda", "--json", "--shard-count", "3",
+                    [str(args[0]), "--backend", "gda", "--json", "--shard-count", "3",
                      "--shard-index", "1", "--cases", "a1", "--strict-supported",
                      "--deviations", str(present), "a.decTest"],
                 )

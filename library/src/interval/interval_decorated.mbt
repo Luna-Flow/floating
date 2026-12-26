@@ -54,10 +54,10 @@ fn canonical_decoration(
 /// `Trv`, an unbounded one never `Com`, and only NaI carries `Ill`. `add`, `sub`,
 /// `mul` and `div` take the lowest of the decorations of their operands and of
 /// their own, and NaI in gives NaI out.
-pub struct DecoratedInterval {
-  priv interval_ : Interval
-  priv decoration_ : Decoration
-  priv nai_ : Bool
+struct DecoratedInterval {
+  interval_ : Interval
+  decoration_ : Decoration
+  nai_ : Bool
 }
 
 ///|

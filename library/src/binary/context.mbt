@@ -65,14 +65,14 @@ pub let binary_precision_max : Int32 = 268435456
 /// `binary128` build the interchange formats. A contextual operation reads the
 /// context and returns its result together with the `BinaryFlags` it raised.
 #derive(Eq, Debug)
-pub struct BinaryContext {
-  priv precision : Int32
-  priv rounding : BinaryRoundingMode
-  priv e_max : Int32
+struct BinaryContext {
+  precision : Int32
+  rounding : BinaryRoundingMode
+  e_max : Int32
   // 0 for every public context; the internal range shift of decimal parsing
-  priv e_min_offset : Int32
-  priv tininess : TininessDetection
-  priv refinement_limit : Int32?
+  e_min_offset : Int32
+  tininess : TininessDetection
+  refinement_limit : Int32?
 }
 
 ///|

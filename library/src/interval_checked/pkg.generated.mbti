@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating/interval_checked"
 
 import {
@@ -12,9 +12,7 @@ import {
 // Errors
 
 // Types and methods
-pub struct IntervalChecked {
-  // private fields
-}
+type IntervalChecked
 pub fn IntervalChecked::abs(Self) -> Self
 pub fn IntervalChecked::abs_rev(Self, x? : Self) -> Self
 pub fn IntervalChecked::acos(Self) -> Self

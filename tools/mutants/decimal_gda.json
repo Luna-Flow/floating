@@ -530,8 +530,8 @@
    "id": "decimal_gda-B109a",
    "family": "exponent and precision: to_integral working precision",
    "file": "library/src/decimal_gda/quantize_ctx.mbt",
-   "site": "precision: Int32::max(ctx.precision, operand.coefficient.digits10()),",
-   "replacement": "precision: ctx.precision,",
+   "site": "let precision = Int32::max(ctx.precision, operand.coefficient.digits10())",
+   "replacement": "let precision = ctx.precision",
    "obligation": "to_integral never rounds the integral part to the context precision: the working precision is widened to the operand's length",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
@@ -544,8 +544,8 @@
    "id": "decimal_gda-B109b",
    "family": "exponent and precision: to_integral integers",
    "file": "library/src/decimal_gda/quantize_ctx.mbt",
-   "site": "if ctx.precision <= 0 || operand.coefficient.digits10() <= ctx.precision {",
-   "replacement": "if ctx.precision <= 0 || operand.coefficient.digits10() <= ctx.precision + 1000000 {",
+   "site": "(ctx.precision <= 0 || operand.coefficient.digits10() <= ctx.precision) &&",
+   "replacement": "(ctx.precision <= 0 || operand.coefficient.digits10() <= ctx.precision + 1000000) &&",
    "obligation": "an integer operand longer than the precision is returned unchanged, not rounded",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
@@ -614,8 +614,8 @@
    "id": "decimal_gda-B144a",
    "family": "flags and errors: remainder flags",
    "file": "library/src/decimal_gda/quantize_ctx.mbt",
-   "site": "negative, exact_magnitude, target, ctx,\n      )\n      (value, operand_flags.combine(flags))",
-   "replacement": "negative, exact_magnitude, target, ctx,\n      )\n      (value, quotient_flags.combine(flags))",
+   "site": "lhs, exact_negative, exact_magnitude, target, ctx,\n  )\n  (value, operand_flags.combine(flags))",
+   "replacement": "lhs, exact_negative, exact_magnitude, target, ctx,\n  )\n  (value, quotient_flags.combine(flags))",
    "obligation": "the flags of the internal integer quotient (rounded, clamped, overflow, inexact) do not reach the remainder",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
@@ -727,8 +727,8 @@
    "id": "decimal_gda-B183",
    "family": "regression",
    "file": "library/src/decimal_gda/quantize_ctx.mbt",
-   "site": "      let exact_quotient = decimal_exact_integer_quotient_repr(lhs, rhs)\n      let (lhs_units, rhs_units, target) = decimal_division_common_magnitude_units(",
-   "replacement": "      let exact_quotient = quotient.coefficient\n      let (lhs_units, rhs_units, target) = decimal_division_common_magnitude_units(",
+   "site": "  let exact_quotient = decimal_exact_integer_quotient_repr(lhs, rhs)\n  let (lhs_units, rhs_units, target) = decimal_division_common_magnitude_units(",
+   "replacement": "  let exact_quotient = quotient.coefficient\n  let (lhs_units, rhs_units, target) = decimal_division_common_magnitude_units(",
    "obligation": "The remainder is taken with the exact integer quotient, not the quotient rounded or clamped to the context (GDA remainder).",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [

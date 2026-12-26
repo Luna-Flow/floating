@@ -91,7 +91,7 @@ fn binary_rootn_small_root(value : Coeff, n : Int32) -> (Coeff, Bool) {
 /// it) and take integer Newton steps from there, as `binary_floor_nth_root` does.
 fn binary_rootn_floor_root(y : Coeff, n : Int32) -> Coeff {
   let bits = y.bit_length()
-  let root_bits = (bits + n - 1) / n
+  let root_bits = (bits + (n - 1)) / n
   if root_bits <= binary_rootn_estimate_bits {
     return binary_rootn_small_root(y, n).0
   }
@@ -132,7 +132,7 @@ fn binary_rootn_integer_root(y : Coeff, n : Int32) -> (Coeff, Bool) {
       (Coeff::one(), y.compare(Coeff::one()) == 0)
     }
   }
-  if (bits + n - 1) / n <= binary_rootn_estimate_bits {
+  if (bits + (n - 1)) / n <= binary_rootn_estimate_bits {
     return binary_rootn_small_root(y, n)
   }
   let root = binary_rootn_floor_root(y, n)
@@ -142,7 +142,8 @@ fn binary_rootn_integer_root(y : Coeff, n : Int32) -> (Coeff, Bool) {
 ///|
 /// `floor(x^(s / n) / 2^grid)` for `x = coefficient * 2^exponent2` (positive,
 /// finite), `s = +1` or, with `reciprocal`, `-1`; and whether the value is
-/// exactly that integer.
+/// exactly that integer. A host that cannot represent the scaled
+/// coefficient or numerator gives `None`.
 ///
 /// `floor(v^(1/n)) = floor(floor(v)^(1/n))` for real `v >= 0` (an integer `r`
 /// satisfies `r^n <= v` exactly when `r^n <= floor(v)`), so the real value is
@@ -156,12 +157,14 @@ fn binary_rootn_integer_split(
   n : Int32,
   reciprocal : Bool,
   grid : Int64,
-) -> (Coeff, Bool) {
+) -> (Coeff, Bool)? {
   let exponent = exponent2.to_int64()
   if !reciprocal {
     let shift = exponent - n.to_int64() * grid
     let (y, y_exact) = if shift >= 0L {
-      (coefficient.shift_left(shift.to_int()), true)
+      let scaled = binary_rootn_shift_left(coefficient, shift.to_int())
+      guard !scaled.is_zero() else { return None }
+      (scaled, true)
     } else if -shift >= coefficient.bit_length().to_int64() {
       (Coeff::zero(), false)
     } else {
@@ -170,33 +173,58 @@ fn binary_rootn_integer_split(
       (y, y.shift_left(dropped).compare(coefficient) == 0)
     }
     let (root, perfect) = binary_rootn_integer_root(y, n)
-    return (root, y_exact && perfect)
+    return Some((root, y_exact && perfect))
   }
   let power = -n.to_int64() * grid - exponent
   if power < 0L {
     // 2^power / x < 1: the root is 0, the value is positive.
-    return (Coeff::zero(), false)
+    return Some((Coeff::zero(), false))
   }
-  let (y, remainder) = Coeff::one()
-    .shift_left(power.to_int())
-    .div_rem_checked(coefficient)
-    .unwrap()
+  let numerator = binary_rootn_shift_left(Coeff::one(), power.to_int())
+  guard !numerator.is_zero() else { return None }
+  let (y, remainder) = numerator.div_rem_checked(coefficient).unwrap()
   let (root, perfect) = binary_rootn_integer_root(y, n)
-  (root, remainder.is_zero() && perfect)
+  Some((root, remainder.is_zero() && perfect))
+}
+
+///|
+/// Check the selected grid before the split allocates a coefficient.
+/// A positive degree scales the operand, a negative one scales the numerator
+/// 1 before dividing by the coefficient. Both the bit length and the sum
+/// `bits + n - 1` used to size a Newton root must fit in Int32.
+fn binary_rootn_grid_fits(
+  top : Int32,
+  exponent2 : Int32,
+  n : Int32,
+  reciprocal : Bool,
+  grid : Int64,
+) -> Bool {
+  let scale = -n.to_int64() * grid
+  if reciprocal && scale - exponent2.to_int64() + 1L > 2147483647L {
+    return false
+  }
+  // The leading bit of 1/x is at -top for a power of two, -top-1 otherwise.
+  let leading = if reciprocal {
+    -top.to_int64() - (if top == exponent2 { 0L } else { 1L })
+  } else {
+    top.to_int64()
+  }
+  scale + leading + n.to_int64() <= 2147483647L
 }
 
 ///|
 /// The correctly rounded `x^(1/n)` (`n = degree > 0`) or `x^(-1/n)` (`degree < 0`)
 /// of a finite nonzero `x` (negative only for an odd degree), `2 <= |degree| <=
-/// binary_rootn_integer_max_degree`, in one step: the root is taken to `p + 1`
-/// bits on the grid of half a unit in the last place (`r2 = floor(root /
+/// binary_rootn_integer_max_degree`, in one step. The usual grid has a
+/// spacing of half a unit in the last place (`r2 = floor(root /
 /// 2^(target - 1))`), `r2 >> 1` is the retained part, the low bit of `r2` the
 /// round bit, and the root is above `r2` exactly when it is not exact, so
 /// the sticky bit is `not exact`. The nearest-even and directed decisions are
 /// then those of `binary_round_pack` on the exact value: a boundary of the
 /// rounding is an integer multiple of half an ulp, so a value strictly between
 /// `r2` and `r2 + 1` (in half ulps) lies on the same side of every boundary as
-/// `r2` with the sticky bit set.
+/// `r2` with the sticky bit set. At the normal boundary the same split on
+/// a quarter-ulp grid supplies one extra bit for after-rounding tininess.
 ///
 /// The top bit of the root is `floor(top(x) / n)` (positive degree: `x` is in
 /// `[2^t, 2^(t+1))`, so its root is in `[2^(t/n), 2^((t+1)/n))` and
@@ -207,7 +235,7 @@ fn binary_rootn_integer(
   value : Binary,
   degree : Int32,
   context : BinaryContext,
-) -> (Binary, BinaryFlags) {
+) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
   let negative = value.is_sign_minus()
   let reciprocal = degree < 0
   let n = if reciprocal { -degree } else { degree }
@@ -218,53 +246,67 @@ fn binary_rootn_integer(
   let exact_top = if !reciprocal {
     floor_top
   } else if coefficient.compare(Coeff::one()) == 0 {
-    -(-binary_floor_div_int32(-top, n))
+    binary_floor_div_int32(-top, n)
   } else {
     -floor_top - 1
   }
   if exact_top > context.range_e_max() {
-    return binary_overflow_result(negative, context)
+    return Ok(binary_overflow_result(negative, context))
+  }
+  if exact_top < context.range_e_min() - context.precision {
+    return Ok(binary_tiny_nonzero_result(negative, context))
   }
   let target_exponent = binary_target_exponent(exact_top, context)
-  let (r2, exact) = binary_rootn_integer_split(
-    coefficient,
-    exponent2,
-    n,
-    reciprocal,
-    target_exponent.to_int64() - 1L,
-  )
+  // Unbounded rounding can raise the leading bit by at most one. Only the
+  // binade just below e_min can change the after-rounding tininess decision.
+  // Its unbounded quantum is half of the subnormal quantum.
+  let finer = context.tininess == AfterRounding &&
+    exact_top == context.range_e_min() - 1
+  let grid = target_exponent.to_int64() - (if finer { 2L } else { 1L })
+  guard binary_rootn_grid_fits(top, exponent2, n, reciprocal, grid) &&
+    binary_rootn_integer_split(coefficient, exponent2, n, reciprocal, grid)
+    is Some((r2, exact)) else {
+    return Err(
+      binary_certification_failure(
+        "rootn",
+        @def.CertificationStage::RangeReduction,
+        @def.CertificationFailureReason::ResourceLimit,
+        context.precision,
+        context.precision,
+        0,
+      ),
+    )
+  }
   let retained = r2.shift_right(1)
   let round_bit = r2.test_bit(0)
   let sticky = !exact
-  let unbounded_target = binary_sub_sat(exact_top, context.precision - 1)
-  let (unbounded_retained, unbounded_guard, unbounded_sticky) = if unbounded_target ==
-    target_exponent {
-    (retained, round_bit, sticky)
-  } else {
-    let (u2, u_exact) = binary_rootn_integer_split(
-      coefficient,
-      exponent2,
-      n,
-      reciprocal,
-      unbounded_target.to_int64() - 1L,
+  if !finer {
+    return Ok(
+      binary_round_pack(
+        negative, retained, round_bit, sticky, target_exponent, exact_top, exact_top,
+        context,
+      ),
     )
-    (u2.shift_right(1), u2.test_bit(0), !u_exact)
   }
+  // For the flag only, round on the finer grid. For the value shift the
+  // unrounded bits one place further, folding the extra bit into sticky.
   let unbounded_rounded = binary_apply_round_bits(
-    unbounded_retained,
-    unbounded_guard,
-    unbounded_sticky,
-    negative,
-    context.rounding,
-  )
-  binary_round_pack(
-    negative,
     retained,
     round_bit,
     sticky,
-    target_exponent,
-    exact_top,
-    binary_exact_top(unbounded_rounded, unbounded_target),
-    context,
+    negative,
+    context.rounding,
+  )
+  Ok(
+    binary_round_pack(
+      negative,
+      retained.shift_right(1),
+      retained.test_bit(0),
+      round_bit || sticky,
+      target_exponent,
+      exact_top,
+      binary_exact_top(unbounded_rounded, target_exponent - 1),
+      context,
+    ),
   )
 }

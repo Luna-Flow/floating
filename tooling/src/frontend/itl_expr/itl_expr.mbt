@@ -1,10 +1,10 @@
 ///|
 #derive(Eq, Debug)
-pub struct ItlCase {
-  priv id_ : String
-  priv operation_ : String
-  priv operands_ : Array[String]
-  priv expected_ : String
+struct ItlCase {
+  id_ : String
+  operation_ : String
+  operands_ : Array[String]
+  expected_ : String
 }
 
 ///|
@@ -35,11 +35,11 @@ pub(all) enum ItlDisposition {
 }
 
 ///|
-pub struct ItlResult {
-  priv id_ : String
-  priv disposition_ : ItlDisposition
-  priv passed_ : Bool
-  priv message_ : String
+struct ItlResult {
+  id_ : String
+  disposition_ : ItlDisposition
+  passed_ : Bool
+  message_ : String
 }
 
 ///|
@@ -78,9 +78,9 @@ fn ItlResult::to_conformance(self : ItlResult) -> @conformance.CaseResult {
 }
 
 ///|
-pub struct RunSummary {
-  priv inner : @conformance.RunSummary
-  priv results_ : Array[ItlResult]
+struct RunSummary {
+  inner : @conformance.RunSummary
+  results_ : Array[ItlResult]
 }
 
 ///|

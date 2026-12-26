@@ -104,11 +104,14 @@ fn fixed_series_run(
   max_index : Int32,
   divisor : (Int32) -> UInt64,
 ) -> FixedSeries? {
-  guard multiplier.compare(Coeff::one().shift_left(shift)) <= 0 else {
+  // A tiny argument can have shift >= 2^30. Compare to 2^shift without
+  // building it: if the top bit is at shift it must be the only set bit.
+  let bits = multiplier.bit_length()
+  guard bits <= shift || (bits - 1 == shift && multiplier.ctz() == shift) else {
     return None
   }
   let limbs = Int32::max((term0.bit_length() + 63) / 64, 1)
-  let multiplier_limbs = Int32::max((multiplier.bit_length() + 63) / 64, 1)
+  let multiplier_limbs = Int32::max((bits + 63) / 64, 1)
   let power = FixedArray::make(limbs, 0UL)
   let scratch = FixedArray::make(limbs + multiplier_limbs, 0UL)
   let factor = FixedArray::make(multiplier_limbs, 0UL)

@@ -20,6 +20,7 @@ using @binary_kernel {
   bin_words_sqrt_scaled_rounded,
   bin_coeff_div_scaled_ok,
   bin_coeff_div_short_ok,
+  bin_limbs_submul_1,
   bin_words_div_short_quotient,
   bin_coeff_short_division_guard_bits,
   bin_words_div_scaled_quotient,
@@ -176,8 +177,9 @@ fn bin_window_negate(words : FixedArray[UInt64], count : Int32) -> Unit {
 /// Sum of two finite non-zero operands, rounded to nearest even at the
 /// larger precision, for coefficients wider than one word. The operand `x`
 /// with the larger top bit is placed in a window of `count` limbs whose bit 0
-/// has weight `2^base`, `base = max(min(e_x, e_y), top - (p + 3))`: `y` is
-/// read through its shift in the same pass, and when it reaches below the
+/// has weight `2^base`. The window is sized for at most `p + 3` bits and
+/// a carry, then aligned to the lower exponent if both operands fit in
+/// those limbs. We read `y` in the same pass. When it reaches below the
 /// window its dropped part is non-zero (its coefficient is odd) and becomes
 /// the sticky bit; when it lies entirely below, none of its limbs is read.
 /// The window then holds the exact sum, or a truncated one with at least
@@ -287,11 +289,12 @@ fn[R : BinaryFinishResult] binary_coeff_fast_add_parts(
   let y_negative = if left_is_x { right_negative } else { left_negative }
   let top = Int32::max(left_top, right_top)
   let y_top = Int32::min(left_top, right_top)
-  let base = Int32::max(
-    Int32::min(x_exponent, y_exponent),
-    top - (precision + 3),
-  )
-  let count = (top - base) / 64 + 1
+  let common = Int32::min(x_exponent, y_exponent)
+  let lower = Int32::max(common, top - (precision + 3))
+  let count = (top - lower) / 64 + 1
+  // Spare bits in the allocated limbs can hold the exact low end. Use
+  // one unshifted operand in that case, leaving one bit for a carry.
+  let base = if top - common < 64 * count { common } else { lower }
   let x_shift = x_exponent - base
   let y_shift = y_exponent - base
   let sticky = y_shift < 0
@@ -529,10 +532,8 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div(
 
 ///|
 /// The way a quotient is first tried for exactness: 0 not at all (the plain
-/// operations, `exact_first` false; a scale of 0, where the quotient is already
-/// the wide one; a dividend narrower than the divisor), 1 one division at scale
-/// 0 (gap `dividend_bits - divisor_bits` of `binary_ctx_div_exact_first_bits` or
-/// more), 2 the test of the low word (gap below it).
+/// operations, zero scale or a dividend narrower than the divisor), 1 the
+/// multiword test or the scale-zero division, 2 the single-word test.
 fn binary_div_exact_first_route(
   exact_first : Bool,
   scale : Int32,
@@ -551,13 +552,11 @@ fn binary_div_exact_first_route(
 
 ///|
 /// The exact quotient `dividend / divisor` when it is below `2^(gap + 1)` and
-/// below `2^64`, else `None` (no quotient, an inexact one, a zero low word). An
-/// odd divisor has an inverse modulo `2^64` (Newton: each step doubles the
-/// correct bits from the 3 of `low * low = 1 mod 8`, so five steps give 96), and
-/// an exact quotient is the low word of the dividend times that inverse; the
-/// candidate is kept only if it is nonzero and has at most `gap + 1` bits, and
-/// then verified by the product with the divisor in full width, so a wrong
-/// candidate is rejected and never returned. `gap` is
+/// below `2^64`, else `None` (no quotient, an inexact one, a zero low word).
+/// An exact quotient is the low word of the dividend times the inverse
+/// of the odd divisor modulo 2^64. Keep only a nonzero candidate of at most
+/// `gap + 1` bits, then verify its product with the divisor at full width.
+/// `gap` is
 /// `dividend_bits - divisor_bits` (at most 62 at the call site).
 fn binary_div_low_word_quotient(
   dividend : Coeff,
@@ -566,16 +565,61 @@ fn binary_div_low_word_quotient(
 ) -> UInt64? {
   let low = bin_coeff_word(divisor, 0)
   guard (low & 1UL) == 1UL else { return None }
-  let mut inverse = low
-  for _ in 0..<5 {
-    inverse = inverse * (2UL - low * inverse)
-  }
-  let candidate = bin_coeff_word(dividend, 0) * inverse
+  let candidate = bin_coeff_word(dividend, 0) * binary_div_word_inverse(low)
   guard candidate != 0UL && binary_fast_bits(candidate) <= gap + 1 else {
     return None
   }
   if Coeff::from_uint64(candidate).mul(divisor).compare(dividend) == 0 {
     Some(candidate)
+  } else {
+    None
+  }
+}
+
+///|
+/// Inverse of an odd word modulo 2^64. Newton doubles the number of correct
+/// bits at each step, starting with three since low * low = 1 modulo 8.
+fn binary_div_word_inverse(low : UInt64) -> UInt64 {
+  let mut inverse = low
+  for _ in 0..<5 {
+    inverse = inverse * (2UL - low * inverse)
+  }
+  inverse
+}
+
+///|
+/// If N = D * q then q fits in gap + 1 bits, or k = floor(gap / 64) + 1
+/// words. Recover those words by cancelling one limb at a time, retaining
+/// an extra limb above q. D and N each have at least k + 1 limbs.
+/// After k steps the residual is (N - D * q) / 2^(64k) modulo 2^64.
+/// A nonzero residual rules out exactness. A zero only admits a candidate,
+/// which must reproduce the full dividend before it can be returned.
+fn binary_div_low_words_quotient(
+  dividend : Coeff,
+  divisor : Coeff,
+  k : Int32,
+) -> Coeff? {
+  guard dividend.0 is Heap(n, nl) &&
+    divisor.0 is Heap(d, dl) &&
+    nl > k &&
+    dl > k else {
+    return None
+  }
+  let low = d.unsafe_get(0)
+  guard (low & 1UL) != 0UL else { return None }
+  let inverse = binary_div_word_inverse(low)
+  let work = FixedArray::make(k + 1, 0UL)
+  FixedArray::unsafe_blit(work, 0, n, 0, k + 1)
+  for i in 0..<k {
+    let word = work.unsafe_get(i) * inverse
+    // Only the low k + 1 words matter. Reuse the cancelled position for q.
+    ignore(bin_limbs_submul_1(work, i, d, 0, k + 1 - i, word))
+    work.unsafe_set(i, word)
+  }
+  guard work.unsafe_get(k) == 0UL else { return None }
+  let q = bin_coeff_from_words(work, k)
+  if q.mul(divisor).compare(dividend) == 0 {
+    Some(q)
   } else {
     None
   }
@@ -603,20 +647,42 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div_parts(
     divisor_bits <= binary_coeff_fast_bits_limit else {
     return None
   }
+  // A unit coefficient leaves the dividend unchanged. Only the sign
+  // and exponent change before rounding to the destination precision.
+  if divisor_bits == 1 {
+    return Some(
+      binary_coeff_fast_finish(
+        negative,
+        dividend,
+        exponent,
+        precision,
+        false,
+        mode~,
+      ),
+    )
+  }
   // the quotient of `dividend * 2^scale / divisor` has at least
   // `precision + 2` bits
   let scale = Int32::max(0, precision + 2 + divisor_bits - dividend_bits)
   // an exact quotient (the interval layer divides exact operands in a context
   // of about three times their width): the short division below cannot certify
   // the rounding of an exact quotient and declines after its whole pass, and
-  // the scaled division then repeats the work at the full scale. One division
-  // at scale 0 answers it, at the cost of the quotient's own width, when the
-  // quotient is wide enough to be worth the extra call (see
-  // `binary_ctx_div_exact_first_bits`).
+  // the scaled division then repeats the work at the full scale.
   let exact_route = binary_div_exact_first_route(
     exact_first, scale, dividend_bits, divisor_bits,
   )
-  if exact_route == 1 && bin_coeff_div_scaled_ok(dividend, 0, divisor) {
+  let gap = dividend_bits - divisor_bits
+  let words = gap / 64 + 1
+  let wide = exact_route == 1 && bin_coeff_div_scaled_ok(dividend, 0, divisor)
+  // A low product costs quadratically in the number of quotient words.
+  // Limit it to four, with a heap divisor covering the extra word (#978).
+  if wide && words <= 4 && divisor_bits > Int32::max(128, words * 64) {
+    if binary_div_low_words_quotient(dividend, divisor, words) is Some(q) {
+      return Some(
+        binary_coeff_fast_finish(negative, q, exponent, precision, false, mode~),
+      )
+    }
+  } else if wide {
     // the packed `2 * q + s`: the remainder is zero exactly when `s` is 0
     let packed = bin_words_div_scaled_quotient(dividend, 0, divisor)
     if (packed.unsafe_get(0) & 1UL) == 0UL {

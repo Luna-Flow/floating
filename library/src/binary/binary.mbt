@@ -1383,7 +1383,25 @@ pub extend Binary with @Luna-Flow/arithmetic.PowNatChecked::{pow_nat_checked}
 pub extend Binary with @Luna-Flow/arithmetic.PowIntChecked::{pow_int_checked}
 
 ///|
-pub extend Binary with Compare::{op_lt, op_le, op_ge, op_gt}
+// Keep dot calls available on both sides of the Compare method rename.
+pub fn Binary::op_lt(self : Binary, other : Binary) -> Bool {
+  self < other
+}
+
+///|
+pub fn Binary::op_le(self : Binary, other : Binary) -> Bool {
+  self <= other
+}
+
+///|
+pub fn Binary::op_ge(self : Binary, other : Binary) -> Bool {
+  self >= other
+}
+
+///|
+pub fn Binary::op_gt(self : Binary, other : Binary) -> Bool {
+  self > other
+}
 
 ///|
 pub extend Binary with Show::{output}

@@ -106,6 +106,21 @@ fn trig_initial_work(value : @binary.Binary, precision : Int32) -> Int32 {
 }
 
 ///|
+/// For |x| < 1, ceil(2x/pi) is 1 only for x > 0 and floor(2x/pi) is -1
+/// only for x < 0. Avoid a denominator as wide as a tiny endpoint's exponent.
+fn trig_small_index(value : @binary.Binary, ceil~ : Bool) -> SignedBinCoeff? {
+  if value.ilogb().unwrap_or(-1) >= 0 {
+    None
+  } else if ceil && value.signum() == Sign::Positive {
+    Some(signed_coeff_from_int(1))
+  } else if !ceil && value.signum() == Sign::Negative {
+    Some(signed_coeff_from_int(-1))
+  } else {
+    Some(signed_coeff_from_int(0))
+  }
+}
+
+///|
 /// Range of quarter-turn indices `k` with `k pi/2` inside `value`, from one
 /// enclosure of `pi` taken from `certified_pi_interval` (so a cached `pi`
 /// benefits this path). The enclosure has `work + 48` bits, which is tighter
@@ -118,15 +133,29 @@ fn trig_initial_work(value : @binary.Binary, precision : Int32) -> Int32 {
 /// an actual critical point. The rational form is kept because the quotient
 /// and the ceiling and floor of it are exact there.
 fn trig_critical_indices(value : Interval) -> (SignedBinCoeff, SignedBinCoeff) {
+  // At [0, 0] the reduction work limit does not apply and a guarded
+  // precision for pi could exceed binary_precision_max.
+  let lo = trig_small_index(value.lo_, ceil=true)
+  let hi = trig_small_index(value.hi_, ceil=false)
+  if lo is Some(first) && hi is Some(last) {
+    return (first, last)
+  }
   let work = Int32::max(
     trig_initial_work(value.lo_, value.precision_),
     trig_initial_work(value.hi_, value.precision_),
   )
   let pi = certified_pi_interval(work + 48)
-  (
-    trig_quotient_round(value.lo_, pi.lo_, pi.hi_, upper=false, ceil=true),
-    trig_quotient_round(value.hi_, pi.lo_, pi.hi_, upper=true, ceil=false),
-  )
+  let first = match lo {
+    Some(k) => k
+    None =>
+      trig_quotient_round(value.lo_, pi.lo_, pi.hi_, upper=false, ceil=true)
+  }
+  let last = match hi {
+    Some(k) => k
+    None =>
+      trig_quotient_round(value.hi_, pi.lo_, pi.hi_, upper=true, ceil=false)
+  }
+  (first, last)
 }
 
 ///|

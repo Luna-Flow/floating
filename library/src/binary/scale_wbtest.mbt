@@ -102,8 +102,8 @@ test "logB returns the leading-bit exponent" {
 
 ///|
 /// The count is a floating-point integer: a NaN propagates, an infinite or
-/// non-integer count is an invalid operation, a huge integer count overflows or
-/// underflows like the largest count would.
+/// non-integer count is an invalid operation, and counts of magnitude 2^100
+/// take every nonzero binary64 value out of range.
 
 ///|
 // oracle: A, S
@@ -138,7 +138,7 @@ test "scaleB takes its count as a floating-point integer" {
       assert_eq(flags.to_testfloat_bits(), 16)
     }
   }
-  // a count beyond the Int32 range behaves as the clamped count
+  // A count of magnitude 2^100 takes every nonzero binary64 out of range.
   let wide = BinaryContext::new(precision=200)
   let huge = Binary::from_int(1).scaleb_ctx(Binary::from_int(100), wide).0
   assert_true(huge.is_finite())
@@ -152,4 +152,93 @@ test "scaleB takes its count as a floating-point integer" {
     scale_show(Binary::inf().scaleb_ctx(Binary::from_int(7), context)),
     content="inf flags=0",
   )
+}
+
+///|
+// oracle: A
+// source: integer exponent addition for scaleB. At p=53 the smallest quantum is 2^-1073741874 and the highest power is 2^1073741823, a gap of 2147483697. One step beyond the gap gives overflow or half a quantum, which ties to zero under nearest-even.
+// shares: Binary::make, from_double and neg build exact inputs, scale_show prints value and flags
+test "scaleB crosses the full exponent span including subnormals" {
+  let context = BinaryContext::new(precision=53)
+  let low = Binary::make(BinCoeff::one(), -1073741874, 53)
+  let high = Binary::make(BinCoeff::one(), 1073741823, 53)
+  assert_eq(
+    scale_show(low.scaleb_ctx(Binary::from_double(2147483648.0), context)),
+    "1p1073741774 flags=0",
+  )
+  assert_eq(
+    scale_show(high.scaleb_ctx(Binary::from_double(-2147483649.0), context)),
+    "1p-1073741826 flags=0",
+  )
+  let beyond = Binary::from_double(2147483698.0)
+  assert_eq(scale_show(low.scaleb_ctx(beyond, context)), "inf flags=5")
+  assert_eq(scale_show(high.scaleb_ctx(beyond.neg(), context)), "0 flags=3")
+  let away = BinaryContext::new(precision=53, rounding=RoundTiesToAway)
+  assert_eq(
+    scale_show(high.scaleb_ctx(beyond.neg(), away)),
+    "1p-1073741874 flags=3",
+  )
+}
+
+///|
+// oracle: A
+// source: 2^32 and 2^100 exceed the entire exponent span at p=53. Toward positive infinity, a negative overflow gives -(2^53 - 1) * 2^(1073741823 - 52) and a tiny positive gives the smallest quantum. An integer plus 1/2 is an invalid count by the documented contract.
+// shares: Binary::make, from_double and neg build inputs, scale_show prints value and flags
+test "scaleB handles huge integer counts only after checking integrality" {
+  let context = BinaryContext::new(precision=53, rounding=RoundTowardPositive)
+  let low = Binary::make(BinCoeff::one(), -1073741874, 53, negative=true)
+  let high = Binary::make(BinCoeff::one(), 1073741823, 53)
+  for exponent in [32, 100] {
+    let count = Binary::make(BinCoeff::one(), exponent, 53)
+    assert_eq(
+      scale_show(low.scaleb_ctx(count, context)),
+      "-9007199254740991p1073741771 flags=5",
+    )
+    assert_eq(
+      scale_show(high.scaleb_ctx(count.neg(), context)),
+      "1p-1073741874 flags=3",
+    )
+  }
+  let (invalid, flags) = low.scaleb_ctx(
+    Binary::from_double(4294967296.5),
+    context,
+  )
+  assert_true(invalid.is_quiet_nan())
+  assert_eq(flags.to_testfloat_bits(), 16)
+}
+
+///|
+// oracle: A
+// source: The coefficient 2^65536 + 1 contributes 65536 to the leading exponent. At p=2^28 the smallest quantum is 2^-1342177277. Shifting by -1342242814 yields just above half that quantum. At or around -2^31 the magnitude is strictly below half, so only outward rounding can produce the quantum.
+// shares: Coeff::shift_left and add, BinCoeff::from_kernel and Binary::make build inputs, Binary::from_double provides exact counts, identical and to_testfloat_bits check results
+test "scaleB checks the signed exponent limit before narrowing a wide count" {
+  let precision = 268435456
+  let c = BinCoeff::from_kernel(
+    Coeff::one().shift_left(65536).add(Coeff::one()),
+  )
+  let nearest = BinaryContext::new(precision~)
+  for negative in [false, true] {
+    let x = Binary::make(c, 0, precision, negative~)
+    let unit = Binary::make(BinCoeff::one(), -1342177277, precision, negative~)
+    let zero = Binary::make(BinCoeff::zero(), 0, precision, negative~)
+    let outward = BinaryContext::new(
+      precision~,
+      rounding=if negative { RoundTowardNegative } else { RoundTowardPositive },
+    )
+    let (above, flags) = x.scaleb_ctx(
+      Binary::from_double(-1342242814.0),
+      nearest,
+    )
+    assert_true(above.identical(unit))
+    assert_eq(flags.to_testfloat_bits(), 3)
+    for count in [-2147483647.0, -2147483648.0, -2147483649.0] {
+      let n = Binary::from_double(count)
+      let (small, flags) = x.scaleb_ctx(n, nearest)
+      assert_true(small.identical(zero))
+      assert_eq(flags.to_testfloat_bits(), 3)
+      let (rounded, flags) = x.scaleb_ctx(n, outward)
+      assert_true(rounded.identical(unit))
+      assert_eq(flags.to_testfloat_bits(), 3)
+    }
+  }
 }

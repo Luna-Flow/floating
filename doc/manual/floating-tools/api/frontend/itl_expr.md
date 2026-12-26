@@ -62,9 +62,7 @@ diagnostic and `Err(diagnostics)` otherwise.
 
 ```mbti
 #derive(Eq, @debug.Debug)
-pub struct ItlCase {
-  // private fields
-}
+type ItlCase
 ```
 
 ### `ItlCase::id`, `ItlCase::operation`, `ItlCase::operands`, `ItlCase::expected`
@@ -190,9 +188,7 @@ pub(all) enum ItlDisposition {
 `ItlResult` is the outcome of one case.
 
 ```mbti
-pub struct ItlResult {
-  // private fields
-}
+type ItlResult
 ```
 
 ### `ItlResult::id`, `ItlResult::disposition`, `ItlResult::passed`, `ItlResult::message`
@@ -214,9 +210,7 @@ pub fn ItlResult::message(Self) -> String
 `RunSummary` aggregates a list of results.
 
 ```mbti
-pub struct RunSummary {
-  // private fields
-}
+type RunSummary
 ```
 
 ### `RunSummary::total_cases`, `RunSummary::executable_cases`, `RunSummary::passed_cases`, `RunSummary::failed_cases`
@@ -293,7 +287,7 @@ This snapshot is the generated `pkg.generated.mbti` of the package. It is the au
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating-tools/frontend/itl_expr"
 
 import {
@@ -311,9 +305,7 @@ pub fn summarize_results(Array[ItlResult]) -> RunSummary
 
 // Types and methods
 #derive(Eq, @debug.Debug)
-pub struct ItlCase {
-  // private fields
-}
+type ItlCase
 pub fn ItlCase::equal(Self, Self) -> Bool
 pub fn ItlCase::expected(Self) -> String
 pub fn ItlCase::id(Self) -> String
@@ -328,17 +320,13 @@ pub(all) enum ItlDisposition {
   Diagnostic(String)
 }
 
-pub struct ItlResult {
-  // private fields
-}
+type ItlResult
 pub fn ItlResult::disposition(Self) -> ItlDisposition
 pub fn ItlResult::id(Self) -> String
 pub fn ItlResult::message(Self) -> String
 pub fn ItlResult::passed(Self) -> Bool
 
-pub struct RunSummary {
-  // private fields
-}
+type RunSummary
 pub fn RunSummary::diagnostic_cases(Self) -> Int32
 pub fn RunSummary::executable_cases(Self) -> Int32
 pub fn RunSummary::failed_cases(Self) -> Int32

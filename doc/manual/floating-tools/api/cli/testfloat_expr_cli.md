@@ -77,7 +77,7 @@ test "testfloat runner usage errors" {
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating-tools/cli/testfloat_expr_cli"
 
 // Values

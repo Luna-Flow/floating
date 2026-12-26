@@ -120,3 +120,41 @@ test "gda interpreter judges a recorded deviation against the held flags" {
   assert_true(kinds[1].contains("status flags mismatch: expected Rounded"))
   assert_true(kinds[2].contains("status flags mismatch: expected Rounded"))
 }
+
+///|
+// oracle: A
+// source: Only the record for sample.decTest:d1 replaces 3 with 2.
+//   The basename and case id must both match, and 1 + 1 is exactly 2.
+// shares: parse_dectest builds the source documents, RunOptions::new supplies
+//   the single record, and the summary accessors read the verdicts.
+test "gda deviations match exact basenames on Windows and POSIX paths" {
+  let source =
+    #|precision: 9
+    #|rounding: half_up
+    #|d1 add 1 1 -> 3
+    #|d2 add 1 1 -> 3
+    #|
+  let options = @gda_expr.RunOptions::new(deviations=[
+    ("sample.decTest:d1", "3", "2", None),
+  ])
+  for
+    row in [
+      ("dir/sample.decTest", 1),
+      ("dir\\sample.decTest", 1),
+      ("C:\\data\\dir\\sample.decTest", 1),
+      ("C:/data\\sample.decTest", 1),
+      ("\\\\server\\share\\sample.decTest", 1),
+      ("dir\\other-sample.decTest", 0),
+      ("dir\\Sample.decTest", 0),
+      ("/dir/other\\sample.decTest", 0),
+    ] {
+    let (path, expected) = row
+    let document = @gda_expr.parse_dectest(path, source).unwrap()
+    let summary = @gda_expr.execute_documents([document], options~)
+    assert_eq(summary.passed_cases(), expected, msg=path)
+    assert_eq(summary.failed_cases(), 2 - expected, msg=path)
+    if expected == 1 {
+      assert_eq(summary.results()[0].message(), "deviation", msg=path)
+    }
+  }
+}

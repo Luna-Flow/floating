@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating/binary"
 
 import {
@@ -318,9 +318,7 @@ pub impl Show for Binary
 pub impl Sub for Binary
 
 #derive(Eq, @debug.Debug)
-pub struct BinaryContext {
-  // private fields
-}
+type BinaryContext
 pub fn BinaryContext::binary128(rounding? : BinaryRoundingMode, tininess? : TininessDetection) -> Self
 pub fn BinaryContext::binary16(rounding? : BinaryRoundingMode, tininess? : TininessDetection) -> Self
 pub fn BinaryContext::binary32(rounding? : BinaryRoundingMode, tininess? : TininessDetection) -> Self
@@ -359,9 +357,7 @@ pub fn BinaryFlags::underflow(Self) -> Bool
 pub impl @debug.Debug for BinaryFlags
 
 #derive(Eq)
-pub struct BinaryInterchange {
-  // private fields
-}
+type BinaryInterchange
 pub fn BinaryInterchange::bits(Self) -> BinCoeff
 pub fn BinaryInterchange::equal(Self, Self) -> Bool
 pub fn BinaryInterchange::format(Self) -> BinaryInterchangeFormat

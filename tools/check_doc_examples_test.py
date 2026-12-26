@@ -46,6 +46,8 @@ class DocExamplesTests(unittest.TestCase):
         pages = [page("getting_started"), page("verification")]
         output = "[Luna-Flow/floating/_generated_doc_examples/verification] test ... library/src/_generated_doc_examples/verification/README.mbt.md:12 failed"
         self.assertEqual([p.slug for p in tool.failing_pages(output, pages)], ["verification"])
+        windows = r"tooling\src\_generated_doc_examples\verification\README.mbt.md:12 failed"
+        self.assertEqual(tool.failing_pages(windows, pages), [pages[1]])
         self.assertEqual(tool.failing_pages("other output", pages), [])
 
     def test_checkable_blocks_skip_nocheck(self) -> None:

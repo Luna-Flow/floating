@@ -71,6 +71,7 @@ def alias_map() -> dict[str, str]:
         "arithmetic": "Luna-Flow/arithmetic",
         "luna": "Luna-Flow/luna-generic",
         "lf_alg": "Luna-Flow/luna-generic",
+        "rh": "Luna-Flow/floating/experimental/rh",
         "bigint": "moonbitlang/core/bigint",
         "debug": "moonbitlang/core/debug",
         "env": "moonbitlang/core/env",
@@ -155,7 +156,7 @@ def write_package(page: Page) -> Path:
     )
     body = "\n".join(f"```moonbit check\n{block}\n```\n" for block in page.blocks)
     directory.joinpath("README.mbt.md").write_text(
-        f"# Generated from {page.path.relative_to(REPO_ROOT)}\n\n"
+        f"# Generated from {page.path.relative_to(REPO_ROOT).as_posix()}\n\n"
         "Do not edit: `tools/check_doc_examples.py` regenerates and removes this\n"
         f"package on every run.\n\n{body}",
         encoding="utf-8",
@@ -182,7 +183,7 @@ def moon_test_command(directories: list[Path], target: str) -> tuple[str, ...]:
         "sh",
         "tools/run_moon_clean_exec.sh",
         "test",
-        *(str(directory.relative_to(REPO_ROOT)) for directory in directories),
+        *(directory.relative_to(REPO_ROOT).as_posix() for directory in directories),
         "--target",
         target,
         "--deny-warn",
@@ -200,7 +201,8 @@ def parse_totals(output: str) -> tuple[int, int, int] | None:
 
 def failing_pages(output: str, pages: list[Page]) -> list[Page]:
     """The pages whose generated package directory the output mentions."""
-    return [page for page in pages if f"{GENERATED_NAME}/{page.slug}/" in output]
+    paths = output.replace("\\", "/")
+    return [page for page in pages if f"{GENERATED_NAME}/{page.slug}/" in paths]
 
 
 def run_pages(

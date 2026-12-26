@@ -51,9 +51,7 @@ fn show(r : @binary_checked.BinaryChecked) -> String {
 `BinaryChecked` is either a successful `Binary` or an `ArithmeticError`.
 
 ```mbti
-pub struct BinaryChecked {
-  // private fields
-}
+type BinaryChecked
 ```
 
 The only field is private; it holds a `Result[@binary.Binary,
@@ -847,7 +845,7 @@ The following snapshot is the complete generated interface of the package.
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating/binary_checked"
 
 import {
@@ -860,9 +858,7 @@ import {
 // Errors
 
 // Types and methods
-pub struct BinaryChecked {
-  // private fields
-}
+type BinaryChecked
 pub fn BinaryChecked::abs(Self) -> Self
 pub fn BinaryChecked::acos(Self) -> Self
 pub fn BinaryChecked::acos_ctx(Self, @binary.BinaryContext) -> Self

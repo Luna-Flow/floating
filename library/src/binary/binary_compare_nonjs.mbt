@@ -179,3 +179,52 @@ fn binary_compare_signed_words(
     magnitude
   }
 }
+
+///|
+/// Compare left shifted by a positive number of bits with right. Their
+/// aligned bit lengths agree. Heap inputs borrow their used limbs once.
+fn binary_compare_aligned(left : Coeff, shift : Int32, right : Coeff) -> Int32 {
+  guard left.0 is Heap(a, an) && right.0 is Heap(b, bn) else {
+    return left.shift_left(shift).compare(right)
+  }
+  let words = shift / 64
+  let bits = shift % 64
+  // Equal leading bits imply bn - words is an, or an + 1 when
+  // shifting carries a partial word above a's top word.
+  let mut i = bn - 1
+  if bits == 0 {
+    while i >= words {
+      let x = a.unsafe_get(i - words)
+      let y = b.unsafe_get(i)
+      if x != y {
+        return if x < y { -1 } else { 1 }
+      }
+      i -= 1
+    }
+  } else {
+    let mut high = if bn - words == an { a.unsafe_get(an - 1) } else { 0UL }
+    while i > words {
+      let low = a.unsafe_get(i - words - 1)
+      let x = (high << bits) | (low >> (64 - bits))
+      let y = b.unsafe_get(i)
+      if x != y {
+        return if x < y { -1 } else { 1 }
+      }
+      high = low
+      i -= 1
+    }
+    let x = high << bits
+    let y = b.unsafe_get(words)
+    if x != y {
+      return if x < y { -1 } else { 1 }
+    }
+  }
+  // Padding below the shifted coefficient is zero. The right
+  // coefficient need not be odd in callers operating on raw Coeff.
+  for j in 0..<words {
+    if b.unsafe_get(j) != 0UL {
+      return -1
+    }
+  }
+  0
+}

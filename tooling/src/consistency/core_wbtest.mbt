@@ -4643,11 +4643,11 @@ test "decimal next plus and minus cover official zero and ultra-tiny representat
 ///|
 // oracle: A
 // source: IEEE 754-2019 5.3.1: nextUp(+-0) is the positive number of least magnitude and nextDown(+-0) the negative
-//   one, with the least possible exponent, here the least exponent of the context, by hand. The operand texts are
+//   one. Here Emin = 1 - 999 = -998 and Etiny = -998 - 9 + 1 = -1006, by hand. The operand texts are
 //   read by Decimal::from_string; no expected text is read: the results are checked by their coefficient
 //   (decimal_coeff_signed), exponent10, sign and flags.
 // shares: Decimal::from_string (reading the inputs)
-test "decimal next plus and minus preserve tiny zero cohort representatives" {
+test "decimal next plus and minus use Etiny even for zeros below it" {
   let ctx = @decimal.DecimalContext::new(precision=9, e_max=999)
   let zero_tiny = @decimal.Decimal::from_string("0E-1007", precision=32).unwrap()
   let neg_zero_tiny = @decimal.Decimal::from_string("-0E-1007", precision=32).unwrap()
@@ -4664,17 +4664,17 @@ test "decimal next plus and minus preserve tiny zero cohort representatives" {
     ctx,
   )
   assert_eq(decimal_coeff_signed(next_pos_zero_tiny), 1N)
-  assert_eq(next_pos_zero_tiny.exponent10(), -1007)
+  assert_eq(next_pos_zero_tiny.exponent10(), -1006)
   assert_false(next_pos_zero_tiny_flags.has_error())
   assert_eq(decimal_coeff_signed(next_neg_zero_tiny), 1N)
-  assert_eq(next_neg_zero_tiny.exponent10(), -1007)
+  assert_eq(next_neg_zero_tiny.exponent10(), -1006)
   assert_false(next_neg_zero_tiny.is_negative_zero())
   assert_false(next_neg_zero_tiny_flags.has_error())
   assert_eq(decimal_coeff_signed(prev_pos_zero_tiny), -1N)
-  assert_eq(prev_pos_zero_tiny.exponent10(), -1007)
+  assert_eq(prev_pos_zero_tiny.exponent10(), -1006)
   assert_false(prev_pos_zero_tiny_flags.has_error())
   assert_eq(decimal_coeff_signed(prev_neg_zero_tiny), -1N)
-  assert_eq(prev_neg_zero_tiny.exponent10(), -1007)
+  assert_eq(prev_neg_zero_tiny.exponent10(), -1006)
   assert_false(prev_neg_zero_tiny_flags.has_error())
 }
 

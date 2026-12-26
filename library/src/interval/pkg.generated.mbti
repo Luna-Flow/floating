@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating/interval"
 
 import {
@@ -13,9 +13,7 @@ pub let interval_literal_max_length : Int32
 // Errors
 
 // Types and methods
-pub struct DecoratedInterval {
-  // private fields
-}
+type DecoratedInterval
 pub fn DecoratedInterval::abs(Self) -> Self
 pub fn DecoratedInterval::abs_rev(Self, x? : Self) -> Self
 pub fn DecoratedInterval::acos(Self) -> Self
@@ -131,9 +129,7 @@ pub fn Decoration::to_string(Self) -> String
 pub impl Show for Decoration
 
 #derive(@debug.Debug)
-pub struct Interval {
-  // private fields
-}
+type Interval
 pub fn Interval::abs(Self) -> Self
 pub fn Interval::abs_rev(Self, x? : Self) -> Self
 pub fn Interval::acos(Self) -> Self
@@ -292,9 +288,7 @@ pub impl Neg for Interval
 pub impl Show for Interval
 pub impl Sub for Interval
 
-pub struct IntervalContext {
-  // private fields
-}
+type IntervalContext
 pub fn IntervalContext::binary128() -> Self
 pub fn IntervalContext::binary16() -> Self
 pub fn IntervalContext::binary32() -> Self
@@ -308,9 +302,7 @@ pub fn IntervalContext::with_e_max(Self, Int32) -> Self
 pub fn IntervalContext::with_precision(Self, Int32) -> Self
 
 #derive(Eq)
-pub struct IntervalFlags {
-  // private fields
-}
+type IntervalFlags
 pub fn IntervalFlags::combine(Self, Self) -> Self
 pub fn IntervalFlags::equal(Self, Self) -> Bool
 pub fn IntervalFlags::inexact(Self) -> Bool

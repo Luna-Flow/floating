@@ -118,6 +118,55 @@ fn gda_mul_plain(
 }
 
 ///|
+// For a d-digit divisor, a terminating quotient needs at most 4d places:
+// its reduced denominator is 2^a * 5^b < 10^d < 2^(4d). Probe at that
+// scale only when the numerator fits in a quarter of the requested width.
+// A nonzero remainder leaves the ordinary inexact path unchanged.
+fn gda_short_exact_quotient(
+  lhs : Decimal,
+  rhs : Decimal,
+  ctx : GdaContext,
+) -> GdaOutcome[Decimal]? {
+  guard ctx.extended_ &&
+    lhs.class == FpClass::Finite &&
+    rhs.class == FpClass::Finite &&
+    !lhs.coefficient.is_zero() &&
+    !rhs.coefficient.is_zero() else {
+    return None
+  }
+  let digits = rhs.coefficient.digits10()
+  guard digits <= (ctx.precision_ / 4 - lhs.coefficient.digits10()) / 4 else {
+    return None
+  }
+  // Reject a repeating expansion by a small divisor without allocating
+  // a scaled numerator (for example, 1 / 3).
+  if rhs.coefficient is DecCoeff::Small(_) &&
+    !has_finite_decimal_expansion_repr(lhs.coefficient, rhs.coefficient) {
+    return None
+  }
+  let shift = 4 * digits
+  let (quotient, remainder) = dec_coeff_div_rem_repr(
+    dec_coeff_shift_power10_repr(lhs.coefficient, shift),
+    rhs.coefficient,
+  )
+  guard remainder.is_zero() else { return None }
+  // Remove only guard zeros. Zeros already at the ideal exponent belong
+  // to the result, as in 1.00 / 2 = 0.50.
+  let (coefficient, exponent, _) = trim_trailing_decimal_zeros_repr(
+    quotient,
+    -shift,
+    max_drop=shift,
+  )
+  let (value, flags) = normalize_decimal_parts_ctx_wide_repr(
+    lhs.negative != rhs.negative,
+    coefficient,
+    lhs.exponent10.to_int64() - rhs.exponent10.to_int64() + exponent.to_int64(),
+    ctx.decimal_context(),
+  )
+  Some(complete_decimal_gda(value, ctx, flags))
+}
+
+///|
 fn gda_div_plain(
   lhs : Decimal,
   rhs : Decimal,
@@ -137,6 +186,12 @@ fn gda_div_plain(
   let precision = ctx.precision_
   let lhs_digits = lhs.coefficient.digits10()
   let rhs_digits = rhs.coefficient.digits10()
+  // The adjusted exponent is upper or upper - 1. The plain path only
+  // takes normal results strictly below Emax, so decline before padding.
+  let upper = difference + (lhs_digits - rhs_digits).to_int64()
+  guard upper >= ctx.e_min_.to_int64() && upper <= ctx.e_max_.to_int64() else {
+    return None
+  }
   let extra = Int32::max(0, precision + 2 + rhs_digits - lhs_digits)
   let negative = lhs.negative != rhs.negative
   // zero stands for a quotient with a finite decimal expansion

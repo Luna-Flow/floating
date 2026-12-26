@@ -14,11 +14,11 @@
 /// The sign of a stored zero is unspecified: the accessors decide.
 /// `store_interval` and `empty_interval` are the only writers of the fields.
 #derive(Debug)
-pub struct Interval {
-  priv lo_ : @binary.Binary
-  priv hi_ : @binary.Binary
-  priv precision_ : Int32
-  priv empty_ : Bool
+struct Interval {
+  lo_ : @binary.Binary
+  hi_ : @binary.Binary
+  precision_ : Int32
+  empty_ : Bool
 }
 
 ///|
@@ -309,48 +309,23 @@ fn midpoint_radius_interval(
 }
 
 ///|
+/// store_interval has checked the pair and the requested precision. The
+/// zero-product corner of fma uses an existing addend bound and the largest
+/// operand precision. Binary::with_precision preserves signed infinities.
 fn lower_round_bound(x : @binary.Binary, precision : Int32) -> @binary.Binary {
-  let precision = checked_precision(precision)
-  match x.classify() {
-    FpClass::Finite =>
-      if x.precision() == precision {
-        x
-      } else {
-        x.with_precision(
-          precision,
-          @binary.BinaryRoundingMode::RoundTowardNegative,
-        )
-      }
-    FpClass::Infinity =>
-      if x.precision() == precision {
-        x
-      } else {
-        @binary.Binary::inf(negative=x.is_sign_minus(), precision~)
-      }
-    FpClass::NaN => abort("interval bounds must not be NaN")
+  if x.precision() == precision {
+    x
+  } else {
+    x.with_precision(precision, BinaryRoundingMode::RoundTowardNegative)
   }
 }
 
 ///|
 fn upper_round_bound(x : @binary.Binary, precision : Int32) -> @binary.Binary {
-  let precision = checked_precision(precision)
-  match x.classify() {
-    FpClass::Finite =>
-      if x.precision() == precision {
-        x
-      } else {
-        x.with_precision(
-          precision,
-          @binary.BinaryRoundingMode::RoundTowardPositive,
-        )
-      }
-    FpClass::Infinity =>
-      if x.precision() == precision {
-        x
-      } else {
-        @binary.Binary::inf(negative=x.is_sign_minus(), precision~)
-      }
-    FpClass::NaN => abort("interval bounds must not be NaN")
+  if x.precision() == precision {
+    x
+  } else {
+    x.with_precision(precision, BinaryRoundingMode::RoundTowardPositive)
   }
 }
 

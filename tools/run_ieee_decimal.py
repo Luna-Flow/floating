@@ -1046,8 +1046,10 @@ def write_scratch_workspace(root: Path, chunks: list[str]) -> Path:
     package.mkdir(parents=True, exist_ok=True)
     for old in package.glob("ieee_corpus_generated_*_test.mbt"):
         old.unlink()
+    # A Windows separator in a quoted Moon string starts an escape sequence.
+    library = json.dumps((root.resolve() / "library").as_posix(), ensure_ascii=False)
     (scratch / "moon.work").write_text(
-        f'members = [\n  "{root.resolve() / "library"}",\n  "./gen",\n]\n', encoding="utf-8"
+        f'members = [\n  {library},\n  "./gen",\n]\n', encoding="utf-8"
     )
     (scratch / "gen/moon.mod").write_text(
         'name = "Luna-Flow/floating-ieee-smoke"\n\nversion = "0.0.0"\n\n'

@@ -298,3 +298,57 @@ test "Karatsuba root above 65,538 limbs (the recursion is deeper than 15)" {
   // and slightly above 10^(...) otherwise; either way it has ceil(n / 2) limbs
   assert_eq(dec_coeff_unit_len(root), (length + 1) / 2)
 }
+
+///|
+// oracle: A
+// source: In radix B = 10^9 the floor root of B^(2k) is B^k with zero remainder. One below that square the root is B^k - 1 with remainder 2B^k - 2. Its limbs are B-2, then k-1 copies of B-1, then 1. The leading root limbs 1 and B-1 require different divisor normalization.
+// shares: Only the radix and raw limb arrays. Every expected word is specified directly, without a division, product, conversion or second root routine.
+test "Karatsuba writes both outputs completely and leaves the source intact" {
+  let b = 1_000_000_000UL
+  let sentinel = b + 23UL
+  for k in [3, 4, 5, 8, 17, 32, 65] {
+    for exact in [false, true] {
+      let n = if exact { 2 * k + 1 } else { 2 * k }
+      let len = (n + 1) / 2
+      let source = FixedArray::make(n + 2, sentinel)
+      for i in 0..<n {
+        source[i + 1] = if exact {
+          if i == n - 1 {
+            1UL
+          } else {
+            0UL
+          }
+        } else {
+          b - 1UL
+        }
+      }
+      let root = FixedArray::make(len, sentinel)
+      let rem = FixedArray::make(len + 1, sentinel)
+      dec_sqrt_rec(source, 1, n, root, rem)
+      assert_eq(source[0], sentinel)
+      assert_eq(source[n + 1], sentinel)
+      if exact {
+        assert_eq(source[n], 1UL)
+        for i in 1..<n {
+          assert_eq(source[i], 0UL)
+        }
+        for i in 0..<k {
+          assert_eq(root[i], 0UL)
+        }
+        assert_eq(root[k], 1UL)
+        for i in 0..<(len + 1) {
+          assert_eq(rem[i], 0UL)
+        }
+      } else {
+        for i in 1..<(n + 1) {
+          assert_eq(source[i], b - 1UL)
+        }
+        for i in 0..<k {
+          assert_eq(root[i], b - 1UL)
+          assert_eq(rem[i], if i == 0 { b - 2UL } else { b - 1UL })
+        }
+        assert_eq(rem[k], 1UL)
+      }
+    }
+  }
+}

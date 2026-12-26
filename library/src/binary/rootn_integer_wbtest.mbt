@@ -138,7 +138,7 @@ fn rootn_compare(
   if binary_exact_rootn_int64(value, magnitude_degree.to_int64()) is Some(_) {
     return
   }
-  let fresh = binary_rootn_integer(value, degree, context)
+  let fresh = binary_rootn_integer(value, degree, context).unwrap()
   let reference = binary_rootn_certified_loop(
     value,
     value.abs(),
@@ -153,7 +153,7 @@ fn rootn_compare(
       rootn_checked.val += 1
     }
     // The loop could not certify (it fails at extreme ranges or budgets); the
-    // integer root has no such limit, so there is nothing to compare.
+    // integer workspaces of these test cases all fit.
     Err(_) => rootn_skipped_loop.val += 1
   }
 }

@@ -293,15 +293,7 @@ pub fn dec_coeff_round_div_expansion(
     abort("dec_coeff_round_div_expansion expects denominator > 0")
   }
   let (quotient, remainder) = dec_coeff_div_rem_repr(numerator, denominator)
-  let finite = if remainder.is_zero() {
-    true
-  } else {
-    let (without_tens, _, _) = trim_trailing_decimal_zeros_repr(denominator, 0)
-    let without_twos = dec_coeff_remove_factor_unit_repr(without_tens, 2)
-    let without_fives = dec_coeff_remove_factor_unit_repr(without_twos, 5)
-    dec_coeff_compare_repr(without_fives, dec_coeff_from_int(1)) == 0 ||
-    dec_coeff_div_rem_repr(remainder, without_fives).1.is_zero()
-  }
+  let finite = has_finite_decimal_expansion_repr(remainder, denominator)
   let rounded = if dec_coeff_should_increment(
       quotient, remainder, denominator, negative, mode,
     ) {
@@ -321,9 +313,22 @@ pub fn decimal_small_pow10(shift : Int32) -> Int32 {
 }
 
 ///|
+// Exactly 10^k with k > 0. In base 10^9 only the high limb may be
+// nonzero, and its sole nonzero digit must be a leading one.
 pub fn is_power_of_ten_coeff(coeff : DecCoeff) -> Bool {
-  let (reduced, _, dropped) = trim_trailing_decimal_zeros_repr(coeff, 0)
-  dropped > 0 && dec_coeff_compare_repr(reduced, dec_coeff_from_int(1)) == 0
+  let k = coeff.digits10() - 1
+  guard k > 0 else { return false }
+  let high = k / dec_coeff_dpun
+  guard dec_coeff_limb_at(coeff, high) ==
+    dec_coeff_powers[k % dec_coeff_dpun].reinterpret_as_uint() else {
+    return false
+  }
+  for index in 0..<high {
+    if dec_coeff_limb_at(coeff, index) != 0U {
+      return false
+    }
+  }
+  true
 }
 
 ///|

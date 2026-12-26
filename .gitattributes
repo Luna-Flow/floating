@@ -1,0 +1,6 @@
+# These fixtures are checked against SHA-256 digests of their exact bytes.
+testdata/binary/**/*.txt text eol=lf
+testdata/binary/smoke/*.testfloat text eol=lf
+testdata/decimal/**/*.txt text eol=lf
+testdata/decimal/ieee/dectest_ieee_excerpt.json text eol=lf
+testdata/decimal_gda/**/*.decTest text eol=lf

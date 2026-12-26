@@ -48,9 +48,7 @@ fn show(r : @interval_checked.IntervalChecked) -> String {
 `IntervalChecked` is either a successful `Interval` or an `ArithmeticError`.
 
 ```mbti
-pub struct IntervalChecked {
-  // private fields
-}
+type IntervalChecked
 ```
 
 The single private field holds a `Result[@interval.Interval,
@@ -268,8 +266,8 @@ pub fn IntervalChecked::round_ties_to_away(Self) -> Self
 
 These methods apply the `Interval` method of the same name to the interval part
 (see the [`interval` page](interval.md#intervalsqr_rev-intervalabs_rev-intervalpown_rev-and-intervalcosh_rev)).
-They cannot fail themselves; an earlier failure in the receiver or in the
-optional prior is passed on.
+An earlier failure in the receiver or in the optional prior is passed on.
+A prior touching only a strictly rounded bound gives a successful Empty.
 
 ```mbti
 pub fn IntervalChecked::sqr_rev(Self, x? : Self) -> Self
@@ -331,8 +329,9 @@ pub fn IntervalChecked::from_string(String, precision? : Int32) -> Self
 
 These methods apply `Interval::mul_rev` and `Interval::mul_rev_to_pair` to
 the interval parts (see the [`interval` page](interval.md#intervalmul_rev_to_pair-and-intervalmul_rev)).
-They cannot fail themselves; an earlier failure in an input is passed on, and
-for `mul_rev_to_pair` both outputs carry it. `x` is optional.
+`mul_rev` takes an optional prior `x`. A prior with no solution gives a
+successful Empty. An earlier failure in either input of `mul_rev_to_pair`
+is passed to both outputs, with the receiver's error first.
 
 ```mbti
 pub fn IntervalChecked::mul_rev(Self, Self, x? : Self) -> Self
@@ -382,8 +381,10 @@ non-negative exponent is a `pown`, and the trait form
 pub fn IntervalChecked::rootn(Self, Int32) -> Self
 ```
 
-Degree $0$ gives a `DomainError`. Even roots ignore the negative part of the
-interval (set semantics): the root of $[-1, 1]$ is $[0, 1]$.
+Degree $0$ gives a `DomainError`. Even roots ignore negative points, and
+negative degrees exclude zero. When no point remains, the result is a
+successful Empty. For example, `rootn(-3)` maps $[0,0]$ to Empty and $[-8,0]$
+to $(-\infty,-1/2]$. See the [interval root table](interval.md#intervalrootn-and-intervaltry_rootn).
 
 ### `IntervalChecked::pow`, `IntervalChecked::hypot`, `IntervalChecked::atan2`
 
@@ -534,7 +535,7 @@ The following snapshot is the complete generated interface of the package.
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating/interval_checked"
 
 import {
@@ -548,9 +549,7 @@ import {
 // Errors
 
 // Types and methods
-pub struct IntervalChecked {
-  // private fields
-}
+type IntervalChecked
 pub fn IntervalChecked::abs(Self) -> Self
 pub fn IntervalChecked::abs_rev(Self, x? : Self) -> Self
 pub fn IntervalChecked::acos(Self) -> Self

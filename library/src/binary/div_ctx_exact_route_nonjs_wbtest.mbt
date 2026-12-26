@@ -82,3 +82,29 @@ test "the low-word quotient: exact quotients of 1 to 63 bits, and the candidates
     assert_eq(binary_div_low_word_quotient(n, d, gap), expected, msg=label)
   }
 }
+
+///|
+// oracle: A
+// source: integer identities. D = 2^320 + 37 is odd and greater than 1, so D divides D*q but neither D*q + 2 nor D*q + 2^(64*(k+1)). The latter leaves every word of the low test unchanged.
+// shares: core BigInt constructs the integers independently. BinCoeff::parse and to_kernel convert the inputs and the expected quotient.
+test "exact div_ctx low words: all-ones quotients and a remainder above the inspected words" {
+  let one = BigInt::from_int(1)
+  let d = (one << 320) + BigInt::from_int(37)
+  let coeff = fn(x : BigInt) {
+    BinCoeff::parse(x.to_string()).unwrap().to_kernel()
+  }
+  let divisor = coeff(d)
+  for k in 1..<=4 {
+    let q = (one << (64 * k)) - one
+    let n = d * q
+    let dividend = coeff(n)
+    assert_eq(dividend.bit_length() - divisor.bit_length(), 64 * k - 1)
+    let exact = binary_div_low_words_quotient(dividend, divisor, k).unwrap()
+    assert_eq(exact.compare(coeff(q)), 0)
+    for extra in [one << 1, one << (64 * (k + 1))] {
+      assert_true(
+        binary_div_low_words_quotient(coeff(n + extra), divisor, k) is None,
+      )
+    }
+  }
+}

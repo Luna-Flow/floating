@@ -14,7 +14,7 @@ commits.
 | [decimal](decimal.md) | the Maremark suite of `decimal`: add, multiply and divide at 9 to 512 digits on the kernel, core and checked paths |
 | [decimal_gda](decimal_gda.md) | the Maremark suite and the quick fixture of `decimal_gda`, and the speedups of its small-coefficient fast paths and exponential |
 | [interval](interval.md) | the Maremark suite of `interval`: add, multiply and divide at 53 to 2,048 bits on the kernel, core and checked paths |
-| [external](external.md) | `floating` timed against MPFR and libmpdec on the same operands: method, machine and ratios |
+| [external](external.md) | Timings against MPFR, MPFI, libmpdec and decNumber on the same operands |
 
 ## Measurement method
 
@@ -31,9 +31,10 @@ cell is accepted only after its outputs agree with a reference: an exact `BigInt
 result for `decimal`, an exact binary result read as a singleton enclosure for
 `interval`, and the core result for the checked path of `decimal_gda`.
 
-The external baseline is run differently: `just bench external run` times
-`floating` against MPFR and libmpdec in native release builds, and
-[external](external.md) holds its protocol.
+The [external baseline](external.md) uses a separate protocol. The full
+native run compares all four packages with C libraries and repeats the
+`decimal_gda` grid with a second reference. The [tutorial](../floating-tools/tutorial/bench/external.md)
+shows how to include the pinned decNumber sources.
 
 Normal benchmark tests compile their plans but skip the timing, so an explicit
 benchmark command is required for a measurement.
@@ -51,9 +52,8 @@ and every threshold change still needs correctness tests on all targets.
 A figure that names an earlier release is the figure of that release's tree, and
 the page that carries it marks that release as a historical baseline.
 
-Equivalent performance of every target and every operation is not claimed. Where
-`floating` is slower than MPFR or libmpdec, [external](external.md) says so as
-measured, and nothing in the library was tuned for that comparison.
+Compare each operation at the same precision and on the same target.
+The [external tables](external.md) include cases where `floating` is slower.
 
 ## Semantic gate
 

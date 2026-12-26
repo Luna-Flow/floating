@@ -212,6 +212,19 @@ class CompareTest(unittest.TestCase):
                 self.assertEqual(len(problems), 1, (kind, name))
                 self.assertIn(f"{kind} {name}", problems[0])
 
+    def test_library_fingerprints_when_both_runs_have_them(self) -> None:
+        def fingerprint(libs):
+            meta = {"reference_shared_libraries": libs}
+            return m.toolchain_from_external_meta(meta)["reference_shared_libraries"]
+
+        a, b = run(), run()
+        a.toolchain["reference_shared_libraries"] = fingerprint({"libc": "1", "libm": "2"})
+        self.assertEqual(m.comparability_problems(a, b), ())  # old records have no digests
+        b.toolchain["reference_shared_libraries"] = fingerprint({"libm": "2", "libc": "1"})
+        self.assertEqual(m.comparability_problems(a, b), ())
+        b.toolchain["reference_shared_libraries"] = fingerprint({"libm": "2", "libc": "3"})
+        self.assertEqual(m.comparability_problems(a, b), ("reference shared libraries differ",))
+
     def test_load_must_be_recorded_and_low(self) -> None:
         a, busy, unknown = run(), run(), run()
         busy.conditions["load_start"] = "4.5"

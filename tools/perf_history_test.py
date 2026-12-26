@@ -101,6 +101,23 @@ class RecordCompareTest(CliCase):
                 self.invoke(root / "runs", "record", "--run", str(root / "empty"))
 
     # oracle: A
+    # source: the history schema requires a machine architecture. An old Linux
+    #   summary without it cannot be reconstructed from the plotting host.
+    # shares: cmd_record and the history reader (the code under test)
+    def test_record_does_not_leave_an_unreadable_run(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            window = self.window(root, "old", "aaaa1111bbbb", 10.0, cpu="QEMU Virtual CPU")
+            path = window / "native" / "results.json"
+            doc = json.loads(path.read_text())
+            doc["meta"]["os"] = "Linux 6"
+            del doc["meta"]["arch"]
+            path.write_text(json.dumps(doc))
+            with self.assertRaisesRegex(SystemExit, "arch"):
+                self.invoke(root / "runs", "record", "--run", str(window))
+            self.assertFalse(list((root / "runs").glob("*.json")))
+
+    # oracle: A
     # source: hand-built: two runs and a case present only in the older one
     # shares: format_comparison (the code under test)
     def test_format_lists_one_sided_cases(self) -> None:
@@ -305,7 +322,7 @@ class MeasureTest(unittest.TestCase):
     # shares: the fake probe.sh and benchmark.py (test doubles), cmd_measure and execute_steps (the code under test)
     def setup_trees(self, root: Path, fail_head: bool = False) -> tuple[Path, Path, Path]:
         probe = root / "probe.sh"
-        probe.write_text(FAKE_PROBE)
+        probe.write_bytes(FAKE_PROBE.encode())
         probe.chmod(probe.stat().st_mode | stat.S_IXUSR)
         trees = []
         for name, value in (("base", "1.0"), ("head", "2.0")):
@@ -421,9 +438,9 @@ class MeasureTest(unittest.TestCase):
 
     def test_slot_detection_reads_the_environment(self) -> None:
         for kind, expected in (("bench", True), ("heavy", False), ("", False)):
-            with mock.patch.dict(os.environ, {"SLOT_KIND": kind}):
+            with mock.patch.object(os, "environ", {"SLOT_KIND": kind}):
                 self.assertEqual(ph.bench_slot_held(), expected)
-        with mock.patch.dict(os.environ, {}, clear=True):
+        with mock.patch.object(os, "environ", {}):
             self.assertFalse(ph.bench_slot_held())
 
     def test_format_prints_the_excluded_variants(self) -> None:

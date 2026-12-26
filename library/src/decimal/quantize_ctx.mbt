@@ -18,27 +18,8 @@ pub fn Decimal::remainder_ctx(
   other : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  match quiet_nan_pair(self, other, ctx) {
-    Some(result) => return result
-    None => ()
-  }
-  if self.class == FpClass::Finite &&
-    other.class == FpClass::Finite &&
-    other.is_zero() {
-    let precision = finite_precision_for(bigint_one(), ctx)
-    return if self.is_zero() {
-      (Decimal::nan(precision~), div_zero_flags(true))
-    } else {
-      (Decimal::nan(precision~), invalid_flags())
-    }
-  }
-  if self.class == FpClass::Finite && other.class == FpClass::Infinity {
-    let (value, flags) = if self.class == FpClass::Finite {
-      apply_finite_ctx(self, ctx)
-    } else {
-      (self, DecimalFlags::new())
-    }
-    return (value, flags)
+  if quiet_nan_pair(self, other, ctx) is Some(result) {
+    return result
   }
   if self.class == FpClass::Infinity {
     return (
@@ -46,37 +27,38 @@ pub fn Decimal::remainder_ctx(
       invalid_flags(),
     )
   }
-  let quotient_flags = divide_integer_zero_quotient_flags()
-  // A zero dividend has the zero quotient whatever the divisor, and its exact
-  // remainder is the zero itself (IEEE 754-2019 5.3.1): the early branch skips
-  // the general route, which scales the divisor by 10^(Q(y) - Q(x)) and so
-  // costs time and memory in proportion to the exponent of the divisor.
-  if finite_nearest_integer_quotient_is_zero(self, other) {
-    let (value, flags) = zero_quotient_remainder_result(self, other, ctx)
-    return (value, quotient_flags.combine(flags))
+  if other.class == FpClass::Infinity {
+    return apply_finite_ctx(self, ctx)
   }
-  match (self.class, other.class) {
-    (FpClass::Finite, FpClass::Finite) => {
-      let (exact_negative, exact_magnitude, target) = decimal_nearest_remainder_parts(
-        self, other,
-      )
-
-      let negative = if exact_magnitude.is_zero() {
-        self.negative
-      } else {
-        exact_negative
-      }
-      let (value, flags) = normalize_decimal_parts_ctx_repr(
-        negative, exact_magnitude, target, ctx,
-      )
-      (value, quotient_flags.combine(flags))
+  if other.is_zero() {
+    let flags = if self.is_zero() {
+      div_zero_flags(true)
+    } else {
+      invalid_flags()
     }
-    _ =>
-      (
-        Decimal::nan(precision=finite_precision_for(bigint_one(), ctx)),
-        invalid_flags(),
-      )
+    return (
+      Decimal::nan(precision=finite_precision_for(bigint_one(), ctx)),
+      flags,
+    )
   }
+  // A zero quotient leaves the dividend, without scaling the divisor by
+  // the exponent gap. This includes a zero dividend and the half-way tie.
+  if finite_nearest_integer_quotient_is_zero(self, other) {
+    return zero_quotient_remainder_result(self, other, ctx)
+  }
+  let (negative, magnitude, target) = decimal_nearest_remainder_parts(
+    self, other,
+  )
+  normalize_decimal_parts_ctx_repr(
+    if magnitude.is_zero() {
+      self.negative
+    } else {
+      negative
+    },
+    magnitude,
+    target,
+    ctx,
+  )
 }
 
 ///|
@@ -129,35 +111,19 @@ pub fn Decimal::quantize_ctx(
   quantum : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  self.quantize_impl(quantum, quantum, ctx)
-}
-
-///|
-fn Decimal::quantize_impl(
-  self : Decimal,
-  quantum : Decimal,
-  original_quantum : Decimal,
-  ctx : DecimalContext,
-) -> (Decimal, DecimalFlags) {
   let precision = finite_precision_for_coeff(self.coefficient, ctx)
-  match quiet_nan_pair(self, quantum, ctx) {
-    Some(result) => result
-    None =>
-      match (self.class, quantum.class) {
-        (FpClass::Infinity, FpClass::Infinity) =>
-          (
-            self.with_precision_round(precision, ctx.decimal_rounding),
-            DecimalFlags::new(),
-          )
-        (FpClass::Infinity, _) | (_, FpClass::Infinity) =>
-          (Decimal::nan(precision~), invalid_flags())
-        (FpClass::Finite, FpClass::Finite) => {
-          let target = original_quantum.exponent10
-          quantize_finite_to_exponent(self, target, precision, ctx)
-        }
-        (FpClass::NaN, _) | (_, FpClass::NaN) =>
-          (Decimal::nan(precision~), invalid_flags())
-      }
+  if quiet_nan_pair(self, quantum, ctx) is Some(result) {
+    return result
+  }
+  match (self.class, quantum.class) {
+    (FpClass::Finite, FpClass::Finite) =>
+      quantize_finite_to_exponent(self, quantum.exponent10, precision, ctx)
+    (FpClass::Infinity, FpClass::Infinity) =>
+      (
+        self.with_precision_round(precision, ctx.decimal_rounding),
+        DecimalFlags::new(),
+      )
+    _ => (Decimal::nan(precision~), invalid_flags())
   }
 }
 
@@ -281,10 +247,15 @@ fn to_integral_finite(
     return (value, DecimalFlags::new())
   }
   if value.exponent10 >= 0 {
-    // Within the precision `apply_ctx` only applies the exponent range
-    // (the clamp fold-down of interchange formats); a longer integer is
-    // returned as it is instead of being rounded.
-    if ctx.precision <= 0 || value.coefficient.digits10() <= ctx.precision {
+    // An integer is unchanged (GDA 1.70 p.39). Apply the interchange
+    // fold only where it preserves the value. An integer outside the
+    // exponent range must not overflow just because it has few digits.
+    if ctx.clamp &&
+      (ctx.precision <= 0 || value.coefficient.digits10() <= ctx.precision) &&
+      (
+        value.coefficient.is_zero() ||
+        adjusted_exponent64(value) <= ctx.e_max.to_int64()
+      ) {
       return value.apply_ctx(ctx)
     }
     return (
@@ -295,18 +266,34 @@ fn to_integral_finite(
       DecimalFlags::new(),
     )
   }
+  // For a negative exponent the rounded integer has at most as many
+  // digits as the operand, even after a carry. Allow exponent 0 at that
+  // working precision so quantize neither rejects the integer nor appends
+  // fractional zeros just because the precision was widened.
   let work_ctx = if ctx.precision > 0 {
-    {
-      ..ctx,
-      precision: Int32::max(ctx.precision, value.coefficient.digits10()),
-    }
+    let precision = Int32::max(ctx.precision, value.coefficient.digits10())
+    { ..ctx, precision, e_max: Int32::max(ctx.e_max, precision - 1), }
   } else {
     ctx
   }
-  value.quantize_ctx(
-    Decimal::one(precision=finite_precision_for(bigint_one(), ctx)),
+  let (result, flags) = quantize_finite_to_exponent(
+    value,
+    0,
+    finite_precision_for_coeff(value.coefficient, work_ctx),
     work_ctx,
   )
+  // A context whose own Etop is negative still folds a representable
+  // integer at its original precision.
+  if ctx.clamp &&
+    ctx.precision - 1 > ctx.e_max &&
+    result.coefficient.digits10() - 1 <= ctx.e_max {
+    return finalize_finite_ctx(
+      { ..result, precision_: ctx.precision, },
+      flags,
+      ctx,
+    )
+  }
+  (result, flags)
 }
 
 ///|

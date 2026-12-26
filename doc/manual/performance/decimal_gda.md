@@ -18,11 +18,13 @@ The Maremark suite measures add, subtract, multiply, divide, FMA, and parse at
 with the full checked path and validates both against the core result before
 reporting layer overhead.
 
-Contexts may use the adopted decNumber maximum precision `999,999,999`, but
-operations at that boundary can be expensive. In debug-native measurements, `1 / 4` in
-`decimal_gda` did not finish within 40 seconds. Use a smaller precision for
-interactive work and reserve the maximum for compatibility or conformance
-checks.
+The maximum precision is `999,999,999`. A previous debug-native probe of
+`1 / 4` at this precision timed out after 40 seconds. The current extended
+context detects this short exact quotient before padding the dividend.
+A Wasm-GC release check at that precision returned `0.25` for `1 / 4` and
+`2.00` for `sqrt(4.0000)`, both without flags. Results that actually need
+all those digits, such as `1 / 3`, can still require substantial time and
+memory.
 
 ## Reading results
 
@@ -50,6 +52,47 @@ command is required for measurement, are on the [performance index](index.md#mea
 Before the plain-sum fast path of the [design page](../floating/design/decimal_gda.md#fast-paths-that-are-proven-equivalent), a 34-digit `add` made 28.9 allocations, and the native library libmpdec makes none; the method of this figure is not recorded.
 
 The certified exponential of an argument below 1000 in magnitude, in a context that holds every result (extended, not clamped, `e_min` at most -999,999 and `e_max` at least 999,999), starts from the binary enclosure alone: its midpoint, converted to decimal and padded to `precision + 8` digits, picks the rounding cell, and the enclosure at about 3.33 bits per digit plus 12 guard bits and 4 per decade of the argument certifies it. Previously only arguments in [1, 10) took this attempt, and every other argument evaluated the Taylor series in decimal arithmetic at four bits per digit plus 64, which dominated the cost. A hard case (an enclosure that straddles a cell boundary) falls back to the conservative precision and the decimal series, as before. White-box tests compare the result with that of the former procedure for 400 random arguments of 1 to 40 digits and adjusted exponents from -40 to 3 and for 150 arguments chosen so that the exponential lies within 10^-60 of a rounding midpoint (6,000 and 2,000 in a one-off run): the value, flags and cohort are the same. Paired native runs of `exp`: 3.9 times faster at 16 digits, 8.2 at 34, 22 at 100 and 305 at 1,000 digits.
+
+## Integer division and neighbors at 5000 digits
+
+For a power-of-ten divisor, `divide_integer` shifts the coefficient toward
+zero. For `remainder_near` the quotient instead rounds to nearest with ties
+to even. When the aligned divisor is $10^k$, the coefficient kernel splits
+the dividend at digit $k$ to recover both the quotient and the remainder.
+
+A one-off native comparison used the [decimal workload and measurement
+method](decimal.md#adjacent-values-and-remainders-at-5000-digits), with
+the same 10,000-digit input and an extended `GdaContext` of precision
+5,000. The table gives median microseconds per call against `d1903472`.
+The quotient has discarded nonzero digits. The last row uses a divisor
+outside the power-of-ten case.
+
+| Operation | Calls per sample | Before (µs) | After (µs) |
+| --- | ---: | ---: | ---: |
+| `next_minus(x)` | 30 | 401.71 | 1.41 |
+| `divide_integer(x, 1E+5000)` | 32 | 411.13 | 0.96 |
+| `remainder(x, 1E+5000)` | 16 | 883.47 | 11.30 |
+| `remainder_near(x, 1E+5000)` | 22 | 436.51 | 9.08 |
+| `remainder_near(x, 2E+5000)` | 22 | 854.24 | 855.68 |
+
+## Short exact results at high precision
+
+The [division](../floating/design/decimal_gda.md#division) and
+[square root](../floating/design/decimal_gda.md#square-root) paths can
+compute short exact results without working at the full context precision.
+A one-off comparison used the same [native build and pairing
+method](decimal.md#adjacent-values-and-remainders-at-5000-digits) against
+`d1903472`. The context had precision 10,000 and otherwise used the defaults.
+Each case checked the value, its representation and the raised conditions.
+Times are median microseconds per call. The two inexact cases measure the
+cost of falling back to the full calculation.
+
+| Operation | Calls per sample before / after | Before (µs) | After (µs) |
+| --- | ---: | ---: | ---: |
+| `divide(1, 4)` | 350 / 20,000 | 10.047 | 0.326 |
+| `divide(1, 3)` | 350 / 350 | 6.297 | 6.297 |
+| `sqrt(4)` | 24 / 20,000 | 597.723 | 0.248 |
+| `sqrt(2)` | 24 / 24 | 625.235 | 631.292 |
 
 ## Semantic gate
 

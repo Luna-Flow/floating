@@ -121,21 +121,25 @@ $rho$ or $rho - Y$ with the sign of $x$ adjusted accordingly.
 
 = nextUp
 
-#lemma[Lemma 6][Let $x$ be finite (any number of bits),
-$pi = min(e_min - p, e(x), op("top")(x) - p)$ for $x != 0$ and $pi = e_min - p$ for
-$x = 0$, where $e(x)$ is the stored exponent. Then $op("RU")(x + 2^(pi - 2))$ is
-the least element of $F$ greater than $x$ (or $+infinity$ beyond $Omega$).]
+#lemma[Lemma 6][Let $eta <= a = abs(x) <= Omega$, $t = op("top")(x)$ and
+$d(j) = max(eta, 2^(j - p + 1))$. The least magnitude strictly above $a$ is
+$(floor(a / d(t)) + 1) d(t)$, with a value above $Omega$ replaced by infinity.
+The greatest magnitude strictly below $a$ is $(ceil(a / d(j)) - 1) d(j)$,
+where $j = t - 1$ if $a = 2^t$ and $j = t$ otherwise.]
 
-#proof[Let $x^+$ be the least element of $F union {+infinity}$ greater than $x$, and
-assume first $x^+$ finite. Every point of $F$ is a multiple of
-$eta = 2^(e_min - p + 1)$, every point of $F$ of magnitude at least
-$2^(op("top")(x) - 1)$ is a multiple of $2^(op("top")(x) - p)$ (this covers the
-binade of $x$ and, for negative $x$, the binade just below it in magnitude),
-and $x$ is a multiple of $2^(e(x))$. Both $x$ and $x^+$ are therefore
-multiples of $2^pi$, so $x^+ - x >= 2^pi$ and
-$x < x + 2^(pi - 2) < x^+$. Since $op("RU")$ maps every point of $(x, x^+]$
-to $x^+$, the claim follows; if $x = Omega$ the same step rounds upward to
-$+infinity$. For $x = 0$, $x^+ = eta > 2^(e_min - p - 2)$.]
+#proof[The grid in the binade starting at $2^t$ consists of consecutive
+multiples of $d(t)$, with the same spacing up to its upper boundary. The
+first multiple strictly above $a$ therefore has index $floor(a / d(t)) + 1$.
+For a step down, the interval just below $a$ lies in this binade unless
+$a = 2^t$, when it lies in the previous binade. In either case the greatest
+strictly smaller index is $ceil(a / d(j)) - 1$. The spacing stays $eta$
+below the least normal value, including the step from $eta$ to zero.]
+
+For a positive operand `nextUp` takes the larger magnitude, and for a negative
+operand it takes the smaller one with a negative sign, including negative
+zero. For either zero the answer is $eta$. Magnitudes strictly between zero
+and $eta$ have neighbors zero and $eta$, and those above $Omega$ have
+neighbors $Omega$ and infinity. Reversing signs and directions gives `nextDown`.
 
 = Certification by enclosures
 

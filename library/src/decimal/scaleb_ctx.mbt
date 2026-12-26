@@ -1,28 +1,20 @@
 ///|
 // Public scale-by-power-of-ten context operation.
 
-fn scaleb_count(rhs : Decimal, ctx : DecimalContext) -> Int32? {
-  guard rhs.class == FpClass::Finite && rhs.exponent10 == 0 else { return None }
-  let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)
-  let limit64 = 2L * (ctx.e_max.to_int64() + precision.to_int64())
-  let limit = if limit64 <= 0L {
-    0
-  } else if limit64 >= 2147483647L {
-    2147483647
-  } else {
-    limit64.to_int()
+#inline
+fn scaleb_count(rhs : Decimal, ctx : DecimalContext) -> Int64? {
+  // The limit can reach 3,999,999,996. Every legal magnitude therefore
+  // has the Small representation (below 10^18), but may exceed Int32.
+  guard rhs.class == FpClass::Finite &&
+    rhs.exponent10 == 0 &&
+    rhs.coefficient is DecCoeff::Small(magnitude) else {
+    return None
   }
-  match dec_coeff_to_bounded_int(rhs.coefficient, limit) {
-    Some(value) =>
-      Some(
-        if rhs.negative && !rhs.coefficient.is_zero() {
-          -value
-        } else {
-          value
-        },
-      )
-    None => None
-  }
+  let limit = 2L *
+    (ctx.e_max.to_int64() + finite_precision_for_default(ctx).to_int64())
+  let value = magnitude.reinterpret_as_int64()
+  guard value <= limit else { return None }
+  Some(if rhs.negative { -value } else { value })
 }
 
 ///|
@@ -48,11 +40,11 @@ fn scaleb_int64_to_int(value : Int64) -> Int32 {
 ///|
 fn scaleb_finite_result_ctx(
   value : Decimal,
-  count : Int32,
+  count : Int64,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
   let precision = finite_precision_for_coeff(value.coefficient, ctx)
-  let target_exponent64 = value.exponent10.to_int64() + count.to_int64()
+  let target_exponent64 = value.exponent10.to_int64() + count
   if value.coefficient.is_zero() {
     // A zero keeps its sign; its exponent is clamped into the range the
     // context can represent, as for every other finalized zero.
@@ -108,13 +100,11 @@ fn scaleb_finite_result_ctx(
       )
     }
   }
-  // The exponent now lies between Etiny - digits - 2 and e_max, so it fits in
-  // an Int. Round the scaled value once like any other context result: to the
-  // context precision, or to Etiny when it is subnormal.
-  normalize_decimal_parts_ctx_repr(
+  // Etiny - digits - 2 can still be below Int32 for a large coefficient.
+  normalize_decimal_parts_ctx_wide_repr(
     value.negative,
     value.coefficient,
-    target_exponent64.to_int(),
+    target_exponent64,
     ctx,
   )
 }
@@ -125,24 +115,19 @@ pub fn Decimal::scaleb_ctx(
   other : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)
-  match quiet_nan_pair(self, other, ctx) {
-    Some(result) => result
-    None =>
-      match (self.class, other.class) {
-        (_, FpClass::Infinity) => (Decimal::nan(precision~), invalid_flags())
-        (FpClass::Infinity, FpClass::Finite) =>
-          (
-            self.with_precision_round(precision, ctx.decimal_rounding),
-            DecimalFlags::new(),
-          )
-        (FpClass::Finite, FpClass::Finite) =>
-          match scaleb_count(other, ctx) {
-            None => (Decimal::nan(precision~), invalid_flags())
-            Some(count) => scaleb_finite_result_ctx(self, count, ctx)
-          }
-        (FpClass::NaN, _) | (_, FpClass::NaN) =>
-          (Decimal::nan(precision~), invalid_flags())
-      }
+  if quiet_nan_pair(self, other, ctx) is Some(result) {
+    return result
+  }
+  let precision = finite_precision_for_default(ctx)
+  guard scaleb_count(other, ctx) is Some(count) else {
+    return (Decimal::nan(precision~), invalid_flags())
+  }
+  if self.class == FpClass::Infinity {
+    (
+      self.with_precision_round(precision, ctx.decimal_rounding),
+      DecimalFlags::new(),
+    )
+  } else {
+    scaleb_finite_result_ctx(self, count, ctx)
   }
 }

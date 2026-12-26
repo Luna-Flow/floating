@@ -56,9 +56,7 @@ subnormal is $E_{\text{tiny}} = e_{\min} - p + 1$.
 
 ```mbti
 #derive(@debug.Debug)
-pub struct Decimal {
-  // private fields
-}
+type Decimal
 ```
 
 A `Decimal` represents a finite value $(-1)^s c\,10^q$ (including $\pm 0$),
@@ -486,9 +484,7 @@ rule. It is the `Show` implementation; see
 
 ```mbti
 #derive(Eq)
-pub struct DecimalContext {
-  // private fields
-}
+type DecimalContext
 ```
 
 An IEEE 754-2019 decimal format has precision $p$, maximum adjusted exponent
@@ -804,9 +800,7 @@ option for the binary after-rounding rule.
 
 ```mbti
 #derive(Eq)
-pub struct DecimalFlags {
-  // private fields
-}
+type DecimalFlags
 ```
 
 | Flag | Set when |
@@ -1233,24 +1227,33 @@ pub fn Decimal::to_integral_exact_ctx(Self, DecimalContext) -> (Self, DecimalFla
 pub fn Decimal::to_integral_value_ctx(Self, DecimalContext) -> (Self, DecimalFlags)
 ```
 
-A finite value with exponent $q \ge 0$ is already integral and the functions
-return it unchanged, even when it has more than $p$ digits; the format's
-fold-down of its exponent still applies. For a value with $q < 0$, they
-quantize to exponent 0 using the context's rounding direction and an internal
-precision of $\max(p, \text{the digit count of the value})$. Thus the integral
-part is not rounded to $p$ digits: at precision 3, `12345.6` gives `12346`.
-`to_integral_exact_ctx` raises `inexact` when it discards non-zero digits;
-`to_integral_value_ctx` returns the same value with `inexact` cleared.
-Infinities are unchanged, and NaNs are quieted.
+For a finite operand with exponent $q \ge 0$, the value is already integral.
+With $q < 0$, both functions round to exponent 0 in the context's rounding
+direction. A representable integer still undergoes the format's exponent
+fold-down. Infinities are unchanged and signaling NaNs are quieted.
 
-IEEE 754-2019 5.9 defines roundToIntegral for an operand in the context's
-format, which has at most $p$ digits; for such operands, these functions return
-the specified results. An operand with more than $p$ digits is not a value of
-the format, so 5.9 does not cover it and its result is implementation-defined.
-For such operands, this package leaves a longer integer unchanged and
-quantizes a fraction using $\max(p, \text{the digit count of the value})$ digits.
-This is the package's chosen GDA-style behavior: General Decimal Arithmetic
-rounds to an integral value at the precision of the operand.
+`to_integral_exact_ctx` raises `inexact` when a discarded digit is nonzero.
+`to_integral_value_ctx` delivers the same value with `inexact` cleared.
+
+IEEE 754-2019 5.9 specifies roundToIntegral for operands in the destination
+format. For operands outside that format this package follows the integral
+rounding rule of GDA 1.70, page 39. It keeps the entire integer, even when
+it exceeds the precision or exponent range of the context. For a fraction
+the working precision is $\max(p,\text{operand digit count})$, with room
+for an integer carry. At precision 3 and $e_{\max}=2$, `999.5` rounds to
+`1000` and `1E+3` stays `1E+3`.
+
+```moonbit
+///|
+test "decimal integral rounding keeps all integer digits" {
+  let ctx = @decimal.DecimalContext::new(precision=3, e_max=2)
+  let d = (s : String) => @decimal.Decimal::from_string(s).unwrap()
+  let (value, flags) = d("999.5").to_integral_exact_ctx(ctx)
+  inspect(value, content="1000")
+  inspect(flags.inexact(), content="true")
+  inspect(d("1E+3").to_integral_value_ctx(ctx).0, content="1E+3")
+}
+```
 
 ### `Decimal::to_int_ctx`, `to_int64_ctx`, `to_uint_ctx`, `to_uint64_ctx`
 
@@ -1287,13 +1290,13 @@ pub fn Decimal::scaleb_ctx(Self, Self, DecimalContext) -> (Self, DecimalFlags)
 pub fn Decimal::logb_ctx(Self, DecimalContext) -> (Self, DecimalFlags)
 ```
 
-`x.scaleb_ctx(n, ctx)` adds $n$ to the exponent of $x$ and returns
-$x \cdot 10^n$. IEEE 754-2019 5.3.3 defines scaleB for integral counts only;
-the language defines behavior for a non-integral second operand, including an
-infinity. This package also requires $n$ to be finite and integral, with
-exponent 0, and $|n| \le 2(e_{\max}+p)$; otherwise it returns NaN and raises
-`invalid_operation`. The count bound follows the GDA `scaleb` rule, while
-`Binary::scaleb_ctx` clamps a larger count.
+`x.scaleb_ctx(n, ctx)` returns $x \cdot 10^n$. IEEE 754-2019 5.3.3 defines
+scaleB for integral counts. After NaN propagation this package requires a
+finite count with exponent 0 and $|n| \le 2(e_{\max}+p)$, following GDA
+`scaleb`. The bound applies in full even when it exceeds `Int32`. An invalid
+count gives NaN and `invalid_operation` even when $x$ is infinite. For
+example, `1` is a valid count and `1.0` has the wrong exponent.
+`Binary::scaleb_ctx` accepts every finite integral count.
 
 The scaled value is correctly rounded as a context result. A coefficient longer
 than $p$ digits is rounded to $p$ digits: scaling
@@ -1317,6 +1320,9 @@ test "decimal scaleb rounds like other context results" {
   inspect(zero, content="0E+369")
   inspect(flags.inexact(), content="false")
   inspect(d("12345678901234567890").scaleb_ctx(d("0"), c64).0, content="1.234567890123457E+19")
+  inspect(d("inf").scaleb_ctx(d("1.0"), c64).1.invalid_operation(), content="true")
+  let wide = @decimal.DecimalContext::new(precision=73_741_825, e_max=999_999_999)
+  inspect(d("1E-2147483645").scaleb_ctx(d("2147483648"), wide).0, content="1E+3")
 }
 ```
 
@@ -1335,21 +1341,29 @@ pub fn Decimal::next_up_ctx(Self, DecimalContext) -> (Self, DecimalFlags)
 pub fn Decimal::next_down_ctx(Self, DecimalContext) -> (Self, DecimalFlags)
 ```
 
-`next_up_ctx` returns the least value in the context greater than `x`;
-`next_down_ctx` returns the greatest value less than `x`. The range includes
-subnormals down to $10^{E_{\text{tiny}}}$ and the largest finite value
-$(10^{p}-1)\,10^{e_{\max}-p+1}$. For example, `next_up_ctx(-∞)` returns the
-most negative finite value. Finite results raise no flags. IEEE 754-2019 5.3.1
-defines nextUp and nextDown only: the next-toward operation of GDA 1.70 is
-`next_toward` of `decimal_gda`, and this package has no `next_toward_ctx`.
+`next_up_ctx` returns the least representable value greater than `x`, and
+`next_down_ctx` the greatest one less than `x`. From either signed zero they
+step to $+10^{E_{\text{tiny}}}$ and $-10^{E_{\text{tiny}}}$ respectively,
+regardless of the stored zero exponent.
+
+The finite endpoints have magnitude $(10^p-1)\,10^{e_{\max}-p+1}$. From
+outside those endpoints, including either infinity, a step toward zero
+returns the endpoint of the same sign. A step away returns the infinity
+of that sign. Numeric inputs raise no flags. IEEE 754-2019 5.3.1 defines
+nextUp and nextDown. GDA's directional operation is `decimal_gda.next_toward`.
 
 ```moonbit
 ///|
-test "decimal neighbours of one" {
+test "decimal neighbors of one, zero and an out-of-range value" {
   let ctx = @decimal.DecimalContext::decimal64()
   let one = @decimal.Decimal::one()
   inspect(one.next_up_ctx(ctx).0, content="1.000000000000001")
   inspect(one.next_down_ctx(ctx).0, content="0.9999999999999999")
+  let narrow = @decimal.DecimalContext::new(precision=3, e_max=2)
+  let d = (s : String) => @decimal.Decimal::from_string(s).unwrap()
+  inspect(d("-0E-99").next_up_ctx(narrow).0, content="0.001")
+  inspect(d("2E+3").next_down_ctx(narrow).0, content="999")
+  inspect(d("2E+3").next_up_ctx(narrow).0, content="inf")
 }
 ```
 
@@ -2259,9 +2273,7 @@ test "decimal64 interchange in both encodings" {
 with its format and encoding.
 
 ```mbti
-pub struct DecimalInterchange {
-  // private fields
-}
+type DecimalInterchange
 pub fn DecimalInterchange::format(Self) -> DecimalInterchangeFormat
 pub fn DecimalInterchange::encoding(Self) -> DecimalInterchangeEncoding
 pub fn DecimalInterchange::to_hex(Self) -> String
@@ -2454,7 +2466,7 @@ above 999,999,999. `CompareChecked` is
 
 ### `Eq` and `Compare`: `Decimal::equal`, `not_equal`, `op_lt`, `op_le`, `op_gt`, `op_ge`
 
-These are the operator methods of `Eq` and `Compare`.
+These methods provide dot syntax for the equality and ordering operators.
 
 ```mbti
 pub fn Decimal::equal(Self, Self) -> Bool
@@ -2529,7 +2541,7 @@ This snapshot is the generated `pkg.generated.mbti` of the package. It is the au
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating/decimal"
 
 import {
@@ -2556,9 +2568,7 @@ pub let decimal_value_e_tiny : Int32
 
 // Types and methods
 #derive(@debug.Debug)
-pub struct Decimal {
-  // private fields
-}
+type Decimal
 pub fn Decimal::abs(Self) -> Self
 pub fn Decimal::abs_contextual(Self, @arithmetic.ArithmeticContext) -> Result[@arithmetic.ArithmeticOutcome[Self], @arithmetic.ArithmeticError]
 pub fn Decimal::abs_ctx(Self, DecimalContext) -> (Self, DecimalFlags)
@@ -2819,9 +2829,7 @@ pub impl Show for Decimal
 pub impl Sub for Decimal
 
 #derive(Eq)
-pub struct DecimalContext {
-  // private fields
-}
+type DecimalContext
 pub fn DecimalContext::decimal128(rounding? : DecimalRoundingMode) -> Self
 pub fn DecimalContext::decimal32(rounding? : DecimalRoundingMode) -> Self
 pub fn DecimalContext::decimal64(rounding? : DecimalRoundingMode) -> Self
@@ -2843,9 +2851,7 @@ pub fn DecimalContext::with_refinement_limit(Self, Int32?) -> Self
 pub fn DecimalContext::with_rounding(Self, DecimalRoundingMode) -> Self
 
 #derive(Eq)
-pub struct DecimalFlags {
-  // private fields
-}
+type DecimalFlags
 pub fn DecimalFlags::combine(Self, Self) -> Self
 pub fn DecimalFlags::division_by_zero(Self) -> Bool
 pub fn DecimalFlags::equal(Self, Self) -> Bool
@@ -2858,9 +2864,7 @@ pub fn DecimalFlags::not_equal(Self, Self) -> Bool
 pub fn DecimalFlags::overflow(Self) -> Bool
 pub fn DecimalFlags::underflow(Self) -> Bool
 
-pub struct DecimalInterchange {
-  // private fields
-}
+type DecimalInterchange
 pub fn DecimalInterchange::abs(Self) -> Self
 pub fn DecimalInterchange::canonical(Self) -> Self
 pub fn DecimalInterchange::copy(Self) -> Self

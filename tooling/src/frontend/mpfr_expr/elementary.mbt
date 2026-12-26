@@ -58,9 +58,9 @@ priv struct MpfrElementaryCase {
 }
 
 ///|
-pub struct MpfrElementaryDocument {
-  priv source : String
-  priv cases : Array[MpfrElementaryCase]
+struct MpfrElementaryDocument {
+  source : String
+  cases : Array[MpfrElementaryCase]
 }
 
 ///|

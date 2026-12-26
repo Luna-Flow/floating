@@ -576,7 +576,10 @@ fn division_beyond_exponent_range(
   let near_boundary = difference > 1073741824L || difference < -1073741824L
   guard difference > 2147483647L ||
     difference - guard_digits < -2147483648L ||
-    near_boundary else {
+    near_boundary ||
+    // A wide precision can require billions of guard digits even when the
+    // input exponents themselves fit in Int32.
+    (ctx.extended && ctx.precision >= 128) else {
     return None
   }
   let negative = dividend.negative != divisor.negative
@@ -1409,16 +1412,19 @@ fn Decimal::sqrt_ctx_impl(
         (Decimal::nan_raw(precision~), invalid_flags())
       } else if decimal_sqrt_tiny_result(operand, ctx) is Some(tiny) {
         tiny
+      } else if adjusted_exponent64(operand) >> 1 > ctx.e_max.to_int64() {
+        // The root already exceeds the range before rounding. Scaling
+        // the radicand to twice the precision cannot change that decision.
+        decimal_overflow_result(false, ctx)
+      } else if plain &&
+        decimal_sqrt_plain(operand, ctx, precision) is Some(result) {
+        result
+      } else if plain &&
+        operand.coefficient.digits10() <= precision / 2 &&
+        decimal_sqrt_short_exact(operand, ctx) is Some(result) {
+        result
       } else {
-        let planned = if plain {
-          decimal_sqrt_plain(operand, ctx, precision)
-        } else {
-          None
-        }
-        match planned {
-          Some(result) => result
-          None => decimal_sqrt_general(operand, ctx, precision)
-        }
+        decimal_sqrt_general(operand, ctx, precision)
       }
   }
   let flags = operand_flags.combine(result.1)

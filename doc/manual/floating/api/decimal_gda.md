@@ -54,9 +54,7 @@ infinity, a quiet NaN or a signaling NaN).
 
 ```mbti
 #derive(@debug.Debug)
-pub struct Decimal {
-  // private fields
-}
+type Decimal
 ```
 
 A finite number keeps its exponent, so `2.50` and `2.5` are distinct members of
@@ -491,9 +489,7 @@ pub fn Decimal::same_quantum(Self, Self) -> Bool
 context and the enabled traps.
 
 ```mbti
-pub struct GdaContext {
-  // private fields
-}
+type GdaContext
 ```
 
 The policy is the precision $p \ge 1$, the rounding (a `GdaRoundingMode`),
@@ -554,12 +550,15 @@ extensions that the library keeps, and the official decTest files use both.
   and `next_toward(1234567891, 0)` is `1.23456788E+9`. The logical operations, the total orders and the
   classifications do not round their operands. Special values cannot be parsed, `divide` and `power` remove
   fractional trailing zeros, and `fma` is invalid.
-  - The result of every operation that takes a context obeys three rules (GDA 1.70, page 55 (Appendix A, The X3.274
-    subset)): a zero is $+0$ with exponent 0; a result below $E_{\min}$ (a subnormal result) is
-    $+0$ with exponent 0 and the flags `Underflow`, `Subnormal`, `Inexact` and `Rounded` (and
-    `Clamped`, where the operation raised it before, as `exp` does); and a
-    result with a positive exponent has exponent 0 when it then has at most $p$ digits. So
-    `reduce` of `1200` is `1200`, `scaleb(12, 2)` is `1200`, `remainder(1.4E+3, 5E+2)` is `400`,
+  - The result of every operation that takes a context obeys three rules (GDA 1.70,
+    page 55, Appendix A, The X3.274 subset). A zero is $+0$ with exponent 0.
+    A subnormal result below $E_{\min}$ becomes $+0$ with exponent 0 and the flags
+    `Underflow`, `Subnormal`, `Inexact` and `Rounded`. If the operation already
+    raised `Clamped`, as `exp` does, that flag remains set. A positive exponent
+    becomes 0 if the resulting coefficient has at most $p$ digits.
+    The steps `next_plus` and `next_minus` add no flags for a numeric operand,
+    even when a subnormal neighbor becomes zero. Flags from preparing the operand remain.
+    Thus `reduce` of `1200` is `1200`, `scaleb(12, 2)` is `1200`, `remainder(1.4E+3, 5E+2)` is `400`,
     `round_to_integral_value(1.2E+3)` is `1200`, `sqrt(1E+2)` is `10`, `power(-0, 3)` is $+0$ and `next_toward(0, 1)` is
     $+0$ with `Underflow`.
   - The copy operations (`copy`, `copy_abs`, `copy_negate`, `copy_sign`) take no context and are
@@ -781,9 +780,7 @@ library raises, which are the twelve conditions of the Exceptional conditions se
 
 ```mbti
 #derive(Eq)
-pub struct GdaFlags {
-  // private fields
-}
+type GdaFlags
 ```
 
 The fields are private. Each of the 13 conditions is read with a method of the
@@ -824,9 +821,7 @@ signals.
 
 ```mbti
 #derive(Eq)
-pub struct GdaTrapSet {
-  // private fields
-}
+type GdaTrapSet
 ```
 
 ### `GdaTrapSet::new`, `GdaTrapSet::with_signal`, `GdaTrapSet::contains`
@@ -1120,18 +1115,17 @@ pub fn round_to_integral_exact(Decimal, GdaContext) -> GdaOutcome[Decimal]
 pub fn round_to_integral_value(Decimal, GdaContext) -> GdaOutcome[Decimal]
 ```
 
-A value with exponent $\ge 0$ is already an integer and is returned
-unchanged, even when it is longer than $p$ digits (a `clamp` context still
-folds its exponent down).
+In an extended context an operand with a nonnegative exponent is already
+integral. A negative exponent calls for rounding to exponent 0 in the
+context's rounding mode (GDA 1.70, page 39). The operation keeps the
+integer part even when it exceeds $p$ digits or the context's exponent
+range. A clamped context still folds down an integer that fits the format.
 
-A value with negative exponent is quantized to exponent 0 at a working
-precision of $\max(p, \text{its digit count})$, as decNumber does, so the
-integral part is never rounded to $p$ digits: at precision 3, `12345.6` gives
-`12346`.
-
-`round_to_integral_exact` raises `Inexact` and `Rounded` when digits are
-dropped and `round_to_integral_value` never does. In a subset context the
-operand is first rounded to $p$ digits, with `LostDigits`.
+`round_to_integral_exact` raises `Rounded` when digits of a nonzero
+operand are discarded and `Inexact` when any discarded digit is nonzero.
+For example, `12345.0` raises only `Rounded`. `round_to_integral_value`
+suppresses both conditions for this step. In a subset context the initial
+rounding of the operand to $p$ digits can still signal `LostDigits`.
 
 ```moonbit
 ///|
@@ -1144,6 +1138,9 @@ test "round_to_integral keeps long integral parts" {
   let value = @decimal_gda.round_to_integral_value(d("12345.6"), p3)
   inspect(value.raised().inexact(), content="false")
   inspect(@decimal_gda.round_to_integral_exact(d("12345"), p3).value(), content="12345")
+  let small = @decimal_gda.GdaContext::new(precision=3, e_min=-1, e_max=2, clamp=true)
+  inspect(@decimal_gda.round_to_integral_exact(d("999.5"), small).value(), content="1000")
+  inspect(@decimal_gda.round_to_integral_value(d("1E+3"), small).value(), content="1E+3")
 }
 ```
 
@@ -1299,15 +1296,30 @@ pub fn scaleb(Decimal, Decimal, GdaContext) -> GdaOutcome[Decimal]
 pub fn logb(Decimal, GdaContext) -> GdaOutcome[Decimal]
 ```
 
-`scaleb(x, n)` returns $x \cdot 10^n$ by adding $n$ to the exponent. The operand $n$ must be an
-integer with exponent 0 and $|n| \le 2(E_{\max} + p)$; otherwise the result is invalid. The result
-then goes through the shared finalization:
+`scaleb(x, n)` returns $x \cdot 10^n$. After NaN propagation the count
+must be finite, with exponent 0 and $|n| \le 2(E_{\max} + p)$. The full
+range is accepted even when the bound exceeds `Int32`. An invalid count
+raises `InvalidOperation` even for an infinite $x$. For example, `1.0` has
+exponent $-1$ and fails the count check in an extended context. A subset
+context prepares both operands before the check.
 
 | Case | Result | Example |
 | --- | --- | --- |
 | a coefficient longer than $p$ digits | rounded | |
 | an overflow | $\pm\infty$ or the largest finite number, by the rounding algorithm | in decimal32 under `Down`, `scaleb(9E+96, 1)` is `9.999999E+96` |
 | a zero result | clamped into the exponent range | `scaleb(0E+300, 400)` in decimal64 is `0E+369` |
+
+```moonbit
+///|
+test "GDA scaleb checks the full count range" {
+  let d = (s : String) => @decimal_gda.Decimal::from_string(s).unwrap()
+  let ctx = @decimal_gda.GdaContext::new(precision=73_741_825)
+  let scaled = @decimal_gda.scaleb(d("1E-2147483645"), d("2147483648"), ctx)
+  inspect(scaled.value(), content="1E+3")
+  let bad = @decimal_gda.scaleb(d("inf"), d("2147483649"), ctx)
+  inspect(bad.raised().invalid_operation(), content="true")
+}
+```
 
 `logb(x)` returns $\hat q$ as an integer. `logb(0)` is $-\infty$ with `DivisionByZero`, and
 `logb(±∞)` is $+\infty$.
@@ -1322,11 +1334,30 @@ pub fn next_minus(Decimal, GdaContext) -> GdaOutcome[Decimal]
 pub fn next_toward(Decimal, Decimal, GdaContext) -> GdaOutcome[Decimal]
 ```
 
-`next_plus` returns the smallest representable number greater than $x$ in the context, and
-`next_minus` the largest smaller one. From a zero they step to $\pm 10^{E_{\mathrm{tiny}}}$, and
-past the largest finite number they reach $\pm\infty$. Neither raises flags for finite results (GDA 1.70, page 34); in a subset context a step below the
-normal range gives $+0$, since a subnormal result is not permitted, and still no flag
-([#770](https://github.com/Luna-Flow/floating/issues/770)).
+`next_plus` returns the least representable number greater than $x$, and
+`next_minus` the greatest one less than $x$. In an extended context they
+step from either signed zero to $\pm 10^{E_{\mathrm{tiny}}}$, regardless of the
+stored zero exponent. From outside the finite range, including infinity,
+the inward step returns the finite endpoint of the same sign and the
+outward step returns the infinity of that sign.
+
+For a numeric operand the step itself raises no flags (GDA 1.70, page 34).
+In a subset context a subnormal neighbor becomes $+0$ without adding flags
+([#770](https://github.com/Luna-Flow/floating/issues/770)). The step preserves
+any flags raised when rounding the operand first (page 56). For example, with
+three digits and `HalfEven`, `next_plus(1.234)` first rounds the operand to
+`1.23` and then returns `1.24` with `LostDigits`, `Inexact` and `Rounded`.
+
+```moonbit
+///|
+test "GDA neighbors use the destination range" {
+  let d = (s : String) => @decimal_gda.Decimal::from_string(s).unwrap()
+  let ctx = @decimal_gda.GdaContext::new(precision=3, e_min=-1, e_max=2)
+  inspect(@decimal_gda.next_minus(d("0E-99"), ctx).value(), content="-0.001")
+  inspect(@decimal_gda.next_plus(d("-2E+3"), ctx).value(), content="-999")
+  inspect(@decimal_gda.next_toward(d("2E+3"), d("0"), ctx).value(), content="999")
+}
+```
 
 `next_toward(x, y)` steps from $x$ towards $y$, returning $x$ (with the sign of $y$ for zeros) when
 they compare equal. When the step leaves the normal range, it raises `Overflow`, or `Underflow` and
@@ -1490,7 +1521,7 @@ total preorder and sorting never aborts. `compare_checked` returns
 
 ### Comparison operators
 
-Implement the operators of `Eq` and `Compare`.
+These methods provide dot syntax for the equality and ordering operators.
 
 ```mbti
 pub fn Decimal::equal(Self, Self) -> Bool
@@ -1677,9 +1708,7 @@ The contexts are the presets `GdaContext::decimal32()`, `decimal64()` and
 densely packed decimal (DPD) encoding.
 
 ```mbti
-pub struct GdaInterchange {
-  // private fields
-}
+type GdaInterchange
 ```
 
 ### `GdaInterchange::format`
@@ -1986,7 +2015,7 @@ This snapshot is the generated `pkg.generated.mbti` of the package. It is the au
 
 <!-- generated-api-start -->
 ```mbti
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/floating/decimal_gda"
 
 import {
@@ -2105,9 +2134,7 @@ pub fn try_power(Decimal, Decimal, GdaContext) -> Result[GdaOutcome[Decimal], @a
 
 // Types and methods
 #derive(@debug.Debug)
-pub struct Decimal {
-  // private fields
-}
+type Decimal
 pub fn Decimal::abs(Self) -> Self
 pub fn Decimal::abs_contextual(Self, @arithmetic.ArithmeticContext) -> Result[@arithmetic.ArithmeticOutcome[Self], @arithmetic.ArithmeticError]
 pub fn Decimal::add(Self, Self) -> Self
@@ -2222,9 +2249,7 @@ pub impl Neg for Decimal
 pub impl Show for Decimal
 pub impl Sub for Decimal
 
-pub struct GdaContext {
-  // private fields
-}
+type GdaContext
 pub fn GdaContext::basic_default() -> Self
 pub fn GdaContext::clamp(Self) -> Bool
 pub fn GdaContext::clear_flags(Self) -> Self
@@ -2251,9 +2276,7 @@ pub fn GdaContext::with_rounding(Self, GdaRoundingMode) -> Self
 pub fn GdaContext::with_traps(Self, GdaTrapSet) -> Self
 
 #derive(Eq)
-pub struct GdaFlags {
-  // private fields
-}
+type GdaFlags
 pub fn GdaFlags::clamped(Self) -> Bool
 pub fn GdaFlags::combine(Self, Self) -> Self
 pub fn GdaFlags::contains(Self, GdaSignal) -> Bool
@@ -2273,9 +2296,7 @@ pub fn GdaFlags::rounded(Self) -> Bool
 pub fn GdaFlags::subnormal(Self) -> Bool
 pub fn GdaFlags::underflow(Self) -> Bool
 
-pub struct GdaInterchange {
-  // private fields
-}
+type GdaInterchange
 pub fn GdaInterchange::canonical(Self) -> Self
 pub fn GdaInterchange::copy(Self) -> Self
 pub fn GdaInterchange::copy_abs(Self) -> Self
@@ -2339,9 +2360,7 @@ pub fn GdaSignal::equal(Self, Self) -> Bool
 pub fn GdaSignal::not_equal(Self, Self) -> Bool
 
 #derive(Eq)
-pub struct GdaTrapSet {
-  // private fields
-}
+type GdaTrapSet
 pub fn GdaTrapSet::clamped(Self) -> Bool
 pub fn GdaTrapSet::contains(Self, GdaSignal) -> Bool
 pub fn GdaTrapSet::division_by_zero(Self) -> Bool
