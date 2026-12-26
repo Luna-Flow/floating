@@ -26,11 +26,9 @@
 let binary_ctx_coeff_route_enabled : Ref[Bool] = Ref(true)
 
 ///|
-/// Below this gap a quotient fits in at most 63 bits, so the width of
-/// its low word alone can reject an inexact candidate. From gap 63 the
-/// low word can use all 64 bits. Test an extra limb for quotients of up
-/// to four words when the divisor permits it, or divide at scale zero
-/// (`binary_coeff_fast_div_parts`, #964 and #978).
+/// Below this gap one low word can reject an exact quotient by width.
+/// Wider quotients use a bounded low-word test or a scale-zero division
+/// (binary_coeff_fast_div_parts, #964 and #978).
 let binary_ctx_div_exact_first_bits : Int32 = 63
 
 ///|
