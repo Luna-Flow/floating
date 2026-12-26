@@ -499,3 +499,78 @@ test "regression: a prior end of 2^1000000000 returns at once" {
   let half_line = tr_box(huge, pos_inf(p), p)
   assert_true(c.sin_rev(x=half_line) == half_line)
 }
+
+///|
+// oracle: A
+// source: by hand, 29/64 < 1/2 - 1/24 < atan(1/2) < 1/2 - 1/24 + 1/160 < 15/32 by the alternating series. The last legal rung at 2^28 is (7/16, 1/2), excluding 9/16 but still straddling 31/64. Both limits are exact at 8 bits.
+// shares: tr_num and tr_box build small dyadic fixtures. RevEnd.rungs holds cached bounds. rev_end_compare and rev_end_rounded are under test.
+test "reverse trig: use the last legal precision and stop before the next" {
+  let num = fn(x) { tr_num(x, 8) }
+  let wide = tr_box(num(0.0), num(1.0), 8)
+  let last = tr_box(num(0.4375), num(0.5), 8)
+  let sentinel = tr_box(num(0.453125), num(0.46875), 8)
+  // Only the cache keys are large. Even an unchecked doubling would read a
+  // stricter sentinel and fail the assertions without computing a huge pi.
+  let rc : RevContext = {
+    w0: 262144,
+    half_pi0: tr_box(num(1.0), num(2.0), 8),
+    cap: 12,
+  }
+  let end : RevEnd = {
+    m2: signed_coeff_from_int(0),
+    sigma: 1,
+    alpha: AlphaAtan,
+    s: num(0.5),
+    alpha_enc: wide,
+    rungs: [],
+  }
+  let mut w = rc.w0
+  for _ in 0..<10 {
+    end.rungs.push((w, wide))
+    w = w * 2
+  }
+  end.rungs.push((268435456, last))
+  end.rungs.push((536870912, sentinel))
+  end.rungs.push((1073741824, sentinel))
+  assert_true(rev_end_compare(end, num(0.5625), rc) is Below)
+  assert_true(rev_end_compare(end, num(0.484375), rc) is Undecided)
+  assert_true(rev_end_rounded(end, false, 8, rc).compare(num(0.4375)) == 0)
+  assert_true(rev_end_rounded(end, true, 8, rc).compare(num(0.5)) == 0)
+}
+
+///|
+// oracle: A
+// source: by hand, the alternating series gives 29/64 < atan(1/2) < 15/32. At p=4 the adjacent bounds are 14/32 and 15/32. Equality with either enclosure endpoint settles the comparison. The wider interval (29/64, 1/2) still contains 15/32 strictly inside.
+// shares: tr_num and tr_box build exact dyadic fixtures. RevEnd.rungs records the cached enclosures. rev_end_compare and rev_end_rounded are under test.
+test "reverse trig: exclude both endpoints but keep an interior float" {
+  let num = fn(x) { tr_num(x, 8) }
+  let lo = num(0.4375)
+  let hi = num(0.46875)
+  let tight = tr_box(lo, hi, 8)
+  let rc : RevContext = {
+    w0: 64,
+    half_pi0: tr_box(num(1.0), num(2.0), 8),
+    cap: 1,
+  }
+  let end : RevEnd = {
+    m2: signed_coeff_from_int(0),
+    sigma: 1,
+    alpha: AlphaAtan,
+    s: num(0.5),
+    alpha_enc: tight,
+    rungs: [(64, tight)],
+  }
+  assert_true(rev_end_compare(end, lo, rc) is Above)
+  assert_true(rev_end_compare(end, hi, rc) is Below)
+  assert_true(rev_end_rounded(end, false, 4, rc).compare(lo) == 0)
+  assert_true(rev_end_rounded(end, true, 4, rc).compare(hi) == 0)
+  assert_true(end.rungs.length() == 1)
+  let wide = tr_box(num(0.453125), num(0.5), 8)
+  let next = tr_box(num(0.453125), hi, 8)
+  let other : RevEnd = {
+    ..end,
+    alpha_enc: wide,
+    rungs: [(64, wide), (128, next)],
+  }
+  assert_true(rev_end_rounded(other, true, 4, rc).compare(hi) == 0)
+}

@@ -119,6 +119,12 @@
    "change": "replacement",
    "reason": "The precision comparison is now parenthesized inside the clamp branch. The inserted addition of 1000000 is unchanged apart from a boundary space. The test now exercises 12345 at precision three with clamp enabled as well as disabled.",
    "original_obligation": "an integer operand longer than the precision is returned unchanged, not rounded"
+  },
+  {
+   "id": "interval-R26",
+   "change": "site",
+   "reason": "The rational reverse-power endpoint now uses Binary::make to round directly at the target precision. The mutation still changes the upper rounding direction from positive to negative while leaving the lower endpoint unchanged.",
+   "original_obligation": "The upper end of a rational power class is RU of 2^e/den."
   }
  ]
 }

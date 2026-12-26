@@ -82,20 +82,24 @@ fn atan2_zone(e : @binary.Binary) -> Int32 {
   let negative = e.signum() == Sign::Negative
   let magnitude = if negative { e.neg() } else { e }
   let half = Interval::exact(@binary.Binary::from_double(0.5))
-  let mut w = Int32::max(64, e.precision() + 16)
+  // Start with a short enclosure even for an angle stored at a very high
+  // precision. Equality with either directed bound decides the comparison
+  // because pi and pi/2 are irrational. At e's precision the adjacent
+  // bounds leave no representable angle strictly between them.
+  let mut w = 64
   let mut position = -1
   while position < 0 {
     let pi = certified_pi_interval(w)
     let half_pi = pi * half
-    if magnitude.compare(half_pi.lo_) < 0 {
+    if magnitude.compare(half_pi.lo_) <= 0 {
       position = 0
-    } else if magnitude.compare(half_pi.hi_) > 0 &&
-      magnitude.compare(pi.lo_) < 0 {
+    } else if magnitude.compare(half_pi.hi_) >= 0 &&
+      magnitude.compare(pi.lo_) <= 0 {
       position = 1
-    } else if magnitude.compare(pi.hi_) > 0 {
+    } else if magnitude.compare(pi.hi_) >= 0 {
       position = 2
     } else {
-      w = w * 2
+      w = Int32::min(w * 2, e.precision())
     }
   }
   if negative {
@@ -465,6 +469,18 @@ fn Interval::atan2_rev1_capped(
   if self.is_empty() || c.is_empty() || prior.is_empty() {
     return empty_interval(precision)
   }
+  if prior.lo_.is_zero() && prior.hi_.is_zero() {
+    // The positive axis has angle 0, the negative axis has angle +pi.
+    let right = self.hi_.signum() == Sign::Positive && c.contains_zero()
+    let left = self.lo_.signum() == Sign::Negative &&
+      atan2_zone(c.lo_) <= 5 &&
+      atan2_zone(c.hi_) == 6
+    return if right || left {
+      Interval::from_int(0, precision~)
+    } else {
+      empty_interval(precision)
+    }
+  }
   pow_reverse_hull(atan2_rev1_pieces(self, c), prior, precision, cap)
 }
 
@@ -480,6 +496,18 @@ fn Interval::atan2_rev2_capped(
   let precision = Int32::max(precision0, self.precision_)
   if self.is_empty() || c.is_empty() || prior.is_empty() {
     return empty_interval(precision)
+  }
+  if prior.lo_.is_zero() && prior.hi_.is_zero() {
+    // Only the two vertical axes contribute. The origin is excluded.
+    let z1 = atan2_zone(c.lo_)
+    let z2 = atan2_zone(c.hi_)
+    let up = self.hi_.signum() == Sign::Positive && z1 <= 4 && z2 >= 5
+    let down = self.lo_.signum() == Sign::Negative && z1 <= 1 && z2 >= 2
+    return if up || down {
+      Interval::from_int(0, precision~)
+    } else {
+      empty_interval(precision)
+    }
   }
   pow_reverse_hull(atan2_rev2_pieces(self, c), prior, precision, cap)
 }
@@ -518,15 +546,9 @@ pub fn DecoratedInterval::atan2_rev1(
   c : DecoratedInterval,
   x? : DecoratedInterval,
 ) -> DecoratedInterval {
-  let precision = Int32::max(self.interval_.precision_, c.interval_.precision_)
-  if self.is_nai() || c.is_nai() || (x is Some(prior) && prior.is_nai()) {
-    return DecoratedInterval::nai(precision~)
-  }
-  let result = match x {
-    Some(prior) => self.interval_.atan2_rev1(c.interval_, x=prior.interval_)
-    None => self.interval_.atan2_rev1(c.interval_)
-  }
-  DecoratedInterval::new(result, decoration=Trv)
+  self.rev_decorated_binary(c, x, fn(a, target, prior) {
+    a.atan2_rev1(target, x?=prior)
+  })
 }
 
 ///|
@@ -537,13 +559,7 @@ pub fn DecoratedInterval::atan2_rev2(
   c : DecoratedInterval,
   x? : DecoratedInterval,
 ) -> DecoratedInterval {
-  let precision = Int32::max(self.interval_.precision_, c.interval_.precision_)
-  if self.is_nai() || c.is_nai() || (x is Some(prior) && prior.is_nai()) {
-    return DecoratedInterval::nai(precision~)
-  }
-  let result = match x {
-    Some(prior) => self.interval_.atan2_rev2(c.interval_, x=prior.interval_)
-    None => self.interval_.atan2_rev2(c.interval_)
-  }
-  DecoratedInterval::new(result, decoration=Trv)
+  self.rev_decorated_binary(c, x, fn(a, target, prior) {
+    a.atan2_rev2(target, x?=prior)
+  })
 }

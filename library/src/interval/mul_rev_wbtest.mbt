@@ -184,3 +184,51 @@ test "mul_rev: results enclose c /set b at a small precision" {
   assert_true(v.lower_bound().compare(@binary.Binary::zero()) > 0)
   assert_eq(v.precision(), 8)
 }
+
+///|
+// oracle: A
+// source: at three bits, 5/16 and 3/8 are the adjacent bounds around 1/3. Neither singleton solves 3x = 1. Both endpoints and the midpoint of [1/4,3/8] solve 4x in [1,3/2].
+// shares: from_double and from_bounds build exactly representable intervals. identical observes the value and precision.
+test "mul_rev keeps open and closed flags when a singleton ties a piece endpoint" {
+  let point = fn(x) { Interval::from_double(x, precision=3) }
+  let one = point(1.0)
+  let target = Interval::from_bounds(
+    one.lower_bound(),
+    point(1.5).upper_bound(),
+  )
+  for x in [point(0.3125), point(0.375)] {
+    assert_true(point(3.0).mul_rev(one, x~).is_empty())
+  }
+  for x in [point(0.25), point(0.3125), point(0.375)] {
+    assert_true(point(4.0).mul_rev(target, x~).identical(x))
+  }
+}
+
+///|
+// oracle: A
+// source: at p=3 the smallest positive subnormal is d=2^(e_min-2).
+//   The solution of 2x=d is d/2, strictly between zero and d. At p=4
+//   it is representable. For 2x=2d, d is attained at either precision.
+//   Reflection gives the corresponding negative examples.
+// shares: Binary::make, Interval::from_int and exact build dyadic fixtures.
+//   is_empty and identical check the intersections and precision.
+test "mul_rev distinguishes a rounded subnormal boundary from a solution" {
+  let two = Interval::from_int(2, precision=3)
+  for negative in [false, true] {
+    let point = fn(offset, p) {
+      Interval::exact(
+        @binary.Binary::make(
+          @binary.BinCoeff::from_uint64(1UL),
+          @binary.binary_value_e_min - offset,
+          p,
+          negative~,
+        ),
+      )
+    }
+    let d = point(2, 3)
+    let half = point(3, 4)
+    assert_true(two.mul_rev(d, x=d).is_empty())
+    assert_true(two.mul_rev(point(1, 3), x=d).identical(d))
+    assert_true(two.mul_rev(d, x=half).identical(half))
+  }
+}

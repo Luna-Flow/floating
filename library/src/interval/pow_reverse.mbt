@@ -499,14 +499,18 @@ fn pow_rational_round(
     } else {
       coeff_increment(quotient)
     }
-    exact_value(top, exponent).with_precision(
+    @binary.Binary::make(
+      top,
+      exponent,
       precision,
-      BinaryRoundingMode::RoundTowardPositive,
+      mode=BinaryRoundingMode::RoundTowardPositive,
     )
   } else {
-    exact_value(quotient, exponent).with_precision(
+    @binary.Binary::make(
+      quotient,
+      exponent,
       precision,
-      BinaryRoundingMode::RoundTowardNegative,
+      mode=BinaryRoundingMode::RoundTowardNegative,
     )
   }
 }
@@ -568,6 +572,11 @@ fn PowCache::start(
   precision : Int32,
   compute : () -> Int32,
 ) -> Int32 {
+  // Every enclosure family needs at least 64 guard bits. Avoid even the
+  // preliminary logarithms when that precision is already out of range.
+  if precision + 64 > @binary.binary_precision_max {
+    return precision + 64
+  }
   for e in self.starts {
     if e.0 == kind && e.3 == precision && pow_key_same(e.1, e.2, a, b) {
       return e.4
@@ -681,6 +690,9 @@ fn pow_loop_compare(
 ) -> RevOrder {
   let mut w = start
   for _ in 0..<cap {
+    if w > @binary.binary_precision_max {
+      break
+    }
     let enc = enclosure(w)
     let hi_order = enc.hi.compare(d)
     if hi_order < 0 || (hi_order == 0 && enc.hi_open) {
@@ -709,6 +721,11 @@ fn pow_loop_round(
   precision : Int32,
   cap : Int32,
 ) -> @binary.Binary {
+  // A finite prior bound is already kept by an undecided comparison.
+  // Without a first enclosure, keep an infinite prior bound as well.
+  if start > @binary.binary_precision_max {
+    return if upper { pos_inf(precision) } else { neg_inf(precision) }
+  }
   let down = BinaryRoundingMode::RoundTowardNegative
   let up = BinaryRoundingMode::RoundTowardPositive
   let context = @binary.BinaryContext::new(precision~)
@@ -723,7 +740,10 @@ fn pow_loop_round(
       enc.lo.with_precision(precision, up)
     }
     let order = first.compare(enc.hi)
-    if enc.clamped || order > 0 || (order == 0 && enc.hi_open) {
+    if enc.clamped ||
+      order > 0 ||
+      (order == 0 && enc.hi_open) ||
+      w > @binary.binary_precision_max / 2 {
       break
     }
     w = w * 2
@@ -992,7 +1012,28 @@ fn Interval::pow_rev1_capped(
   if self.is_empty() || c.is_empty() || prior.is_empty() {
     return empty_interval(precision)
   }
-  pow_reverse_hull(pow_pieces(self, c, precision), prior, precision, cap)
+  if prior.hi_.signum() != Sign::Positive {
+    return if prior.hi_.is_zero() &&
+      self.hi_.signum() == Sign::Positive &&
+      c.contains_zero() {
+      Interval::from_int(0, precision~)
+    } else {
+      empty_interval(precision)
+    }
+  }
+  let result = pow_reverse_hull(
+    pow_pieces(self, c, precision),
+    prior,
+    precision,
+    cap,
+  )
+  // An undecided comparison can keep a negative prior end. Real pow only
+  // admits nonnegative bases.
+  if result.lo_.signum() == Sign::Negative {
+    store_interval(@binary.Binary::zero(precision~), result.hi_, precision)
+  } else {
+    result
+  }
 }
 
 ///|
@@ -1016,13 +1057,7 @@ pub fn DecoratedInterval::pow_rev1(
   c : DecoratedInterval,
   x? : DecoratedInterval,
 ) -> DecoratedInterval {
-  let precision = Int32::max(self.interval_.precision_, c.interval_.precision_)
-  if self.is_nai() || c.is_nai() || (x is Some(prior) && prior.is_nai()) {
-    return DecoratedInterval::nai(precision~)
-  }
-  let result = match x {
-    Some(prior) => self.interval_.pow_rev1(c.interval_, x=prior.interval_)
-    None => self.interval_.pow_rev1(c.interval_)
-  }
-  DecoratedInterval::new(result, decoration=Trv)
+  self.rev_decorated_binary(c, x, fn(a, target, prior) {
+    a.pow_rev1(target, x?=prior)
+  })
 }

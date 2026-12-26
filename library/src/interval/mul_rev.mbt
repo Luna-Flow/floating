@@ -6,10 +6,9 @@
 /// `mul_rev` is the hull of the part of that set that lies in the prior `x`.
 
 ///|
-/// A connected component of `c /set b`, with the information whether each
-/// finite endpoint belongs to it. An endpoint is open exactly when it is the
-/// limit 0 of a quotient by an unbounded `b`, which is never attained; this
-/// matters only when the prior `x` touches the component at that point.
+/// An outward-rounded connected component of a preimage. An open flag
+/// excludes an unattained limit or a bound strictly outside the exact piece
+/// due to directed rounding. This matters when the prior only touches it.
 priv struct RevPiece {
   lo : @binary.Binary
   lo_open : Bool
@@ -28,37 +27,41 @@ fn rev_piece(
 }
 
 ///|
-/// Lower or upper bound of the quotient `num / den` of finite `num` by a
-/// nonzero `den` that may be infinite (then the quotient is 0).
+fn rev_bound_context(precision : Int32, upper : Bool) -> @binary.BinaryContext {
+  @binary.BinaryContext::new(
+    precision~,
+    rounding=if upper {
+      BinaryRoundingMode::RoundTowardPositive
+    } else {
+      BinaryRoundingMode::RoundTowardNegative
+    },
+  )
+}
+
+///|
+/// A zero numerator attains zero even for an unbounded divisor interval.
+/// For a nonzero numerator both a limit at infinity and a strictly rounded
+/// quotient are unattained.
 fn rev_quotient_bound(
   num : @binary.Binary,
   den : @binary.Binary,
   precision : Int32,
   upper~ : Bool,
-) -> @binary.Binary {
-  if den.classify() == FpClass::Infinity {
-    return @binary.Binary::zero(precision~)
+) -> (@binary.Binary, Bool) {
+  if num.is_zero() || den.classify() == FpClass::Infinity {
+    return (@binary.Binary::zero(precision~), !num.is_zero())
   }
-  let q = Interval::exact(num, precision=num.precision()) /
-    Interval::exact(den, precision=den.precision())
-  let bound = if upper { q.hi_ } else { q.lo_ }
-  // a zero bound is stored as +0
-  if bound.is_zero() {
-    @binary.Binary::zero(precision~)
-  } else {
-    bound
-  }
-}
-
-///|
-fn rev_is_zero_bound(x : @binary.Binary) -> Bool {
-  x.is_zero()
+  let (q, flags) = num.div_ctx(den, rev_bound_context(precision, upper))
+  (canonical_interval_endpoint(q, precision), flags.inexact())
 }
 
 ///|
 /// The components of `c /set b` in increasing order (none when empty).
-fn mul_rev_pieces(b : Interval, c : Interval) -> Array[RevPiece] {
-  let precision = Int32::max(b.precision_, c.precision_)
+fn mul_rev_pieces(
+  b : Interval,
+  c : Interval,
+  precision : Int32,
+) -> Array[RevPiece] {
   let pieces : Array[RevPiece] = []
   if b.is_empty() || c.is_empty() {
     return pieces
@@ -72,14 +75,33 @@ fn mul_rev_pieces(b : Interval, c : Interval) -> Array[RevPiece] {
     return pieces
   }
   if !zero_in_b {
-    // y never vanishes: the set is the interval quotient c / b
-    let q = c / b
-    let lo = q.lo_
-    let hi = q.hi_
-    // 0 not in c: a bound 0 is the unattained limit of a quotient by an
-    // unbounded b (when 0 is in c, x = 0 is attained)
-    let lo_open = !zero_in_c && rev_is_zero_bound(lo)
-    let hi_open = !zero_in_c && rev_is_zero_bound(hi)
+    // For fixed y, the sign of y chooses the numerator. For a fixed
+    // numerator n, n/y decreases with y for n > 0 and increases for n < 0.
+    let (a, d) = if b.lo_.signum() == Sign::Positive {
+      (c.lo_, c.hi_)
+    } else {
+      (c.hi_, c.lo_)
+    }
+    let (lo, lo_open) = rev_quotient_bound(
+      a,
+      if a.signum() == Sign::Negative {
+        b.lo_
+      } else {
+        b.hi_
+      },
+      precision,
+      upper=false,
+    )
+    let (hi, hi_open) = rev_quotient_bound(
+      d,
+      if d.signum() == Sign::Negative {
+        b.hi_
+      } else {
+        b.lo_
+      },
+      precision,
+      upper=true,
+    )
     pieces.push(rev_piece(lo, lo_open, hi, hi_open))
     return pieces
   }
@@ -92,41 +114,29 @@ fn mul_rev_pieces(b : Interval, c : Interval) -> Array[RevPiece] {
   let near = if c_positive { c.lo_ } else { c.hi_ }
   let has_negative_y = b.lo_.signum() == Sign::Negative
   let has_positive_y = b.hi_.signum() == Sign::Positive
-  // y < 0 side, y > 0 side of the divisor
-  let from_negative = fn() {
-    // x * y in c with y in [b.lo, 0): x <= near / b.lo when c > 0,
-    // x >= near / b.lo when c < 0
-    let q_up = rev_quotient_bound(near, b.lo_, precision, upper=true)
-    let q_dn = rev_quotient_bound(near, b.lo_, precision, upper=false)
-    if c_positive {
-      rev_piece(neg_inf_bound, false, q_up, rev_is_zero_bound(q_up))
+  // Each side is a ray, so only the finite end needs a quotient.
+  let ray = fn(y : @binary.Binary, upper : Bool) {
+    let (q, open) = rev_quotient_bound(near, y, precision, upper~)
+    if upper {
+      rev_piece(neg_inf_bound, false, q, open)
     } else {
-      rev_piece(q_dn, rev_is_zero_bound(q_dn), pos_inf_bound, false)
+      rev_piece(q, open, pos_inf_bound, false)
     }
   }
-  let from_positive = fn() {
-    // y in (0, b.hi]: x >= near / b.hi when c > 0, x <= near / b.hi when c < 0
-    let q_up = rev_quotient_bound(near, b.hi_, precision, upper=true)
-    let q_dn = rev_quotient_bound(near, b.hi_, precision, upper=false)
-    if c_positive {
-      rev_piece(q_dn, rev_is_zero_bound(q_dn), pos_inf_bound, false)
-    } else {
-      rev_piece(neg_inf_bound, false, q_up, rev_is_zero_bound(q_up))
+  if c_positive {
+    if has_negative_y {
+      pieces.push(ray(b.lo_, true))
     }
-  }
-  if has_negative_y && has_positive_y {
-    // two components, the one for the negative y is the left one when c > 0
-    if c_positive {
-      pieces.push(from_negative())
-      pieces.push(from_positive())
-    } else {
-      pieces.push(from_positive())
-      pieces.push(from_negative())
+    if has_positive_y {
+      pieces.push(ray(b.hi_, false))
     }
-  } else if has_negative_y {
-    pieces.push(from_negative())
   } else {
-    pieces.push(from_positive())
+    if has_positive_y {
+      pieces.push(ray(b.hi_, true))
+    }
+    if has_negative_y {
+      pieces.push(ray(b.lo_, false))
+    }
   }
   pieces
 }
@@ -147,7 +157,7 @@ pub fn Interval::mul_rev_to_pair(
   c : Interval,
 ) -> (Interval, Interval) {
   let precision = Int32::max(self.precision_, c.precision_)
-  let pieces = mul_rev_pieces(self, c)
+  let pieces = mul_rev_pieces(self, c, precision)
   match pieces.length() {
     0 => (empty_interval(precision), empty_interval(precision))
     1 => (rev_piece_interval(pieces[0], precision), empty_interval(precision))
@@ -180,9 +190,20 @@ pub fn Interval::mul_rev(
     None => Interval::entire(precision~)
   }
   if prior.is_empty() {
-    return empty_interval(precision)
+    return if prior.precision_ == precision {
+      prior
+    } else {
+      empty_interval(precision)
+    }
   }
-  rev_hull_in_prior(mul_rev_pieces(self, c), prior, precision)
+  if prior.lo_.is_zero() && prior.hi_.is_zero() {
+    return if !self.is_empty() && c.contains_zero() {
+      Interval::from_int(0, precision~)
+    } else {
+      empty_interval(precision)
+    }
+  }
+  rev_hull_in_prior(mul_rev_pieces(self, c, precision), prior, precision)
 }
 
 ///|
@@ -225,15 +246,9 @@ pub fn DecoratedInterval::mul_rev(
   c : DecoratedInterval,
   x? : DecoratedInterval,
 ) -> DecoratedInterval {
-  let precision = Int32::max(self.interval_.precision_, c.interval_.precision_)
-  if self.is_nai() || c.is_nai() || (x is Some(prior) && prior.is_nai()) {
-    return DecoratedInterval::nai(precision~)
-  }
-  let result = match x {
-    Some(prior) => self.interval_.mul_rev(c.interval_, x=prior.interval_)
-    None => self.interval_.mul_rev(c.interval_)
-  }
-  DecoratedInterval::new(result, decoration=Trv)
+  self.rev_decorated_binary(c, x, fn(a, target, prior) {
+    a.mul_rev(target, x?=prior)
+  })
 }
 
 ///|
@@ -251,22 +266,16 @@ fn rev_hull_in_prior(
   let mut lo : @binary.Binary? = None
   let mut hi : @binary.Binary? = None
   for piece in pieces {
-    // intersection of the piece with the closed prior interval
-    let cmp_lo = piece.lo.compare(prior.lo_)
-    let (low, low_open) = if cmp_lo > 0 {
+    // The prior is closed, so on a tie the piece decides membership.
+    let (low, low_open) = if piece.lo.compare(prior.lo_) >= 0 {
       (piece.lo, piece.lo_open)
-    } else if cmp_lo < 0 {
+    } else {
       (prior.lo_, false)
-    } else {
-      (piece.lo, piece.lo_open)
     }
-    let cmp_hi = piece.hi.compare(prior.hi_)
-    let (high, high_open) = if cmp_hi < 0 {
+    let (high, high_open) = if piece.hi.compare(prior.hi_) <= 0 {
       (piece.hi, piece.hi_open)
-    } else if cmp_hi > 0 {
-      (prior.hi_, false)
     } else {
-      (piece.hi, piece.hi_open)
+      (prior.hi_, false)
     }
     let order = low.compare(high)
     let nonempty = order < 0 || (order == 0 && !low_open && !high_open)
