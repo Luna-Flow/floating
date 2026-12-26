@@ -19051,7 +19051,7 @@ msgid "Scope and assumption"
 msgstr ""
 
 #: manual/floating/api/experimental/rh.md:5
-msgid "Import `Luna-Flow/floating/experimental/rh` as `@rh` to opt in. The API is experimental. Only the large-input branch uses the Riemann hypothesis (RH) for the Riemann zeta function. The stable arithmetic packages have no dependency on this package."
+msgid "Import `Luna-Flow/floating/experimental/rh` as `@rh` to opt in. The API is experimental. Finite-range theorems cover every supported argument without assuming the Riemann hypothesis. The stable arithmetic packages have no dependency on this package."
 msgstr ""
 
 #: manual/floating/api/experimental/rh.md:9
@@ -19059,7 +19059,7 @@ msgid "Quantity enclosed"
 msgstr ""
 
 #: manual/floating/api/experimental/rh.md:9
-msgid "First integer using RH"
+msgid "First integer using analytic bounds"
 msgstr ""
 
 #: manual/floating/api/experimental/rh.md:11
@@ -19079,7 +19079,7 @@ msgid "Precision and errors"
 msgstr ""
 
 #: manual/floating/api/experimental/rh.md:20
-msgid "The optional `precision` is the binary precision of both endpoints, 53 by default. Valid values run from 1 through `@binary.binary_precision_max`. Invalid precision or failure to certify an elementary operation returns `Err`. A successful call returns a closed `@interval.Interval` with outward-rounded endpoints. Its width includes the analytic error where the RH bound applies. There is no guarantee of tightness."
+msgid "The optional `precision` is the binary precision of both endpoints, 53 by default. Valid values run from 1 through `@binary.binary_precision_max`. Invalid precision or failure to certify an elementary operation returns `Err`. A successful call returns a closed `@interval.Interval` with outward-rounded endpoints. Increasing precision can reduce rounding error. The width still includes any analytic uncertainty."
 msgstr ""
 
 #: manual/floating/api/experimental/rh.md:26
@@ -25211,7 +25211,7 @@ msgid "Analytic bound"
 msgstr ""
 
 #: manual/floating/design/experimental/rh.md:5
-msgid "The experimental package uses [Schoenfeld (1976), Theorem 10, equations (6.2) and (6.3)](https://doi.org/10.2307/2005976). Under RH, the absolute difference between $x$ and the corresponding Chebyshev function is strictly below $E(x)=\\sqrt{x}\\log^2(x)/(8\\pi)$ for $\\psi$ at $x\\ge 73.2$ and for $\\theta$ at $x\\ge 599$. Testing the integer argument before any floating-point conversion gives thresholds of 74 and 599 respectively. The closed interval $[x-E(x),x+E(x)]$ therefore encloses the value."
+msgid "For $74\\le n<130$ (psi) and $599\\le n<1423$ (theta), use [Schoenfeld's bound](https://doi.org/10.2307/2005976) with radius $\\sqrt n\\log^2 n/(8\\pi)$. [Johnston, Proposition 3.1](https://arxiv.org/pdf/2109.02249#page=3) establishes it on these finite ranges. Above $10^{19}$ the same proposition gives multipliers $\\log n(\\log n-c)/(8\\pi)$ of $\\sqrt n$ with $c=3,2$ respectively. Since $\\log n<44.37$ and $\\pi>3.14$, use 74 for psi and 75 for theta."
 msgstr ""
 
 #: manual/floating/design/experimental/rh.md:12
@@ -25227,11 +25227,11 @@ msgid "Directed rounding"
 msgstr ""
 
 #: manual/floating/design/experimental/rh.md:22
-msgid "The working precision is at least 64 bits and normally includes eight guard bits above the requested precision, capped at the binary precision limit. Every `UInt64` center is exact. The interval for $\\pi$ comes from the certified inverse cosine of $-1$. The denominator stays positive, so outward interval arithmetic provides an upper bound on $E(x)$. Subtracting that upper bound downward and adding it upward preserves inclusion at the requested precision. The analytic branch has no loop over integers up to $n$."
+msgid "In the remaining ranges through $10^{19}$, [Büthe, Theorem 2](https://arxiv.org/pdf/1511.02032#page=2) gives $n\\pm0.94\\sqrt n$ for psi and $[n-1.95\\sqrt n,n-0.05\\sqrt n]$ for theta. The psi estimate improves on Schoenfeld's radius from 130. Scale by $2^s$, where $s=\\max(8,p+16-\\operatorname{bitlength}(n))$. Take the integer square root of $n\\,2^{2s}$. Round the root and rational product up for a radius, down for the amount subtracted at the upper theta endpoint. Rescale the exact integer endpoints and round outward. The logarithmic formula uses interval arithmetic."
 msgstr ""
 
 #: manual/floating/design/experimental/rh.md:32
-msgid "Independent tests use trial division, integer least common multiples and high-precision decimal evaluations with Machin's formula for $\\pi$. They exercise both sides of each cutoff, a center above $2^{53}$ and the largest `UInt64`. Numerical tests check the implementation of the bound. The mathematical assumption is explicit in the [API](../../api/experimental/rh.md)."
+msgid "Independent tests use trial division, integer least common multiples, decimal evaluation with Machin's formula for $\\pi$ and integer square roots. They cover adjacent inputs at each switch, a center above $2^{53}$ and the largest `UInt64`. They check the implementation of the bounds. The [API](../../api/experimental/rh.md) explains the scope of the guarantee."
 msgstr ""
 
 #: manual/floating/design/internal.md:1
@@ -28447,11 +28447,11 @@ msgid "Read the uncertainty"
 msgstr ""
 
 #: manual/floating/tutorial/experimental/rh.md:24
-msgid "At one million both functions use the same analytic enclosure under RH. Its center is one million. More bits refine the numerical evaluation of the endpoints, while the uncertainty from the theorem remains."
+msgid "At one million the psi enclosure has radius 940. The upper theta endpoint lies below one million. More bits refine the numerical evaluation of the endpoints, while the uncertainty from the theorem remains."
 msgstr ""
 
 #: manual/floating/tutorial/experimental/rh.md:39
-msgid "Use the endpoints to answer a bound question. The midpoint alone cannot certify the value of either sum. See the [API](../../api/experimental/rh.md) for the cutoffs and the [design](../../design/experimental/rh.md) for the hypothesis."
+msgid "Use the endpoints to answer a bound question. The midpoint alone cannot certify the value of either sum. See the [API](../../api/experimental/rh.md) for the cutoffs and the [design](../../design/experimental/rh.md) for the bounds."
 msgstr ""
 
 #: manual/floating/tutorial/experimental/rh.md:43
@@ -28459,7 +28459,7 @@ msgid "Check a threshold before computing the product"
 msgstr ""
 
 #: manual/floating/tutorial/experimental/rh.md:45
-msgid "For $n=100000$ the analytic interval for $\\theta(n)$ lies inside $[98332,101668]$. Under the stated hypothesis its lower endpoint settles whether the value exceeds $98000$. The interval straddles $100000$, so a comparison with that threshold requires a tighter enclosure. In that case one option is to form the integer product of the primes and enclose its logarithm. Increasing only the endpoint precision leaves this question open."
+msgid "For $n=100000$ the analytic interval for $\\theta(n)$ lies inside $[99383,99985]$. Both endpoints lie below $100000$. The interval still straddles $99500$, so a comparison with that threshold requires a tighter enclosure. One option is to form the integer product of the primes and enclose its logarithm. Increasing only the endpoint precision leaves this question open."
 msgstr ""
 
 #: manual/floating/tutorial/internal.md:1
@@ -29663,7 +29663,7 @@ msgid "Experimental packages"
 msgstr ""
 
 #: manual/index.md:90
-msgid "`experimental/rh` encloses Chebyshev sums under the Riemann hypothesis"
+msgid "`experimental/rh` encloses Chebyshev sums using finite-range bounds"
 msgstr ""
 
 #: manual/index.md:90
