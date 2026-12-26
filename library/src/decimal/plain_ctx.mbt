@@ -250,28 +250,17 @@ fn decimal_mul_plain(
     return None
   }
   let precision = ctx.precision
-  let exact = dec_coeff_multiply_repr(lhs.coefficient, rhs.coefficient)
-  let digits = exact.digits10()
-  let adjusted = exponent64 + digits.to_int64() - 1L
-  guard decimal_plain_adjusted_in_range(adjusted, ctx) else { return None }
   let negative = lhs.negative != rhs.negative
-  if digits <= precision {
-    return decimal_plain_finish(
-      negative,
-      exact,
-      exponent64.to_int(),
-      false,
-      ctx,
-    )
-  }
-  let discard = digits - precision
-  let inexact = dec_coeff_discards_nonzero(exact, discard)
-  let magnitude = dec_coeff_round_pow10_coeff(
-    exact,
-    discard,
+  let { magnitude, digits, inexact, } = dec_coeff_product_rounded(
+    lhs.coefficient,
+    rhs.coefficient,
+    precision,
     negative,
     ctx.decimal_rounding.kernel(),
   )
+  let adjusted = exponent64 + digits.to_int64() - 1L
+  guard decimal_plain_adjusted_in_range(adjusted, ctx) else { return None }
+  let discard = Int32::max(0, digits - precision)
   decimal_plain_finish(
     negative,
     magnitude,

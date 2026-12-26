@@ -1096,8 +1096,8 @@ pub fn Coeff::bit_xor(self : Coeff, other : Coeff) -> Coeff {
 }
 
 ///|
-/// Quotient and remainder by a divisor below 2^32: one pass over a copy of the
-/// limbs, a 64 by 32 bit division per half-limb.
+/// Quotient and remainder by a divisor below 2^32 in one pass over a copy
+/// of the limbs. The small-divisor kernel overwrites the copy.
 fn bin_coeff_div_rem_word(
   numerator : Coeff,
   denominator : UInt32,

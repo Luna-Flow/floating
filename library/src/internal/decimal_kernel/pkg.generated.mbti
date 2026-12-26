@@ -151,6 +151,8 @@ pub fn dec_coeff_pow_unit_repr(Int32, Int32) -> DecCoeff
 
 pub fn dec_coeff_power10_repr(Int32) -> DecCoeff
 
+pub fn dec_coeff_product_rounded(DecCoeff, DecCoeff, Int32, Bool, DecCoeffRounding) -> DecCoeffRounded
+
 pub fn dec_coeff_round_accumulator(Array[UInt32], Int32, Int32, Bool, DecCoeffRounding) -> DecCoeff
 
 pub fn dec_coeff_round_div(DecCoeff, DecCoeff, Bool, DecCoeffRounding) -> DecCoeff
@@ -249,6 +251,12 @@ pub fn DecCoeff::digits10(Self) -> Int32
 pub fn DecCoeff::is_zero(Self) -> Bool
 pub fn DecCoeff::to_bigint(Self) -> @bigint.BigInt
 pub fn DecCoeff::to_string(Self) -> String
+
+pub struct DecCoeffRounded {
+  magnitude : DecCoeff
+  digits : Int32
+  inexact : Bool
+}
 
 #derive(Eq)
 pub(all) enum DecCoeffRounding {
