@@ -85,32 +85,25 @@ fn gda_mul_plain(
     return None
   }
   let precision = ctx.precision_
-  let exact = dec_coeff_multiply_repr(lhs.coefficient, rhs.coefficient)
-  let digits = exact.digits10()
+  let negative = lhs.negative != rhs.negative
+  let { magnitude, digits, inexact, } = dec_coeff_product_rounded(
+    lhs.coefficient,
+    rhs.coefficient,
+    precision,
+    negative,
+    ctx.decimal_.decimal_rounding.kernel(),
+  )
   let adjusted = exponent64 + digits.to_int64() - 1L
   guard adjusted >= ctx.e_min_.to_int64() && adjusted < ctx.e_max_.to_int64() else {
     return None
   }
-  let negative = lhs.negative != rhs.negative
-  if digits <= precision {
-    return Some(
-      gda_plain_finish(negative, exact, exponent64.to_int(), false, false, ctx),
-    )
-  }
-  let discard = digits - precision
-  let inexact = dec_coeff_discards_nonzero(exact, discard)
-  let magnitude = dec_coeff_round_pow10_coeff(
-    exact,
-    discard,
-    negative,
-    ctx.decimal_.decimal_rounding.kernel(),
-  )
+  let discard = Int32::max(0, digits - precision)
   Some(
     gda_plain_finish(
       negative,
       magnitude,
       exponent64.to_int() + discard,
-      true,
+      discard > 0,
       inexact,
       ctx,
     ),

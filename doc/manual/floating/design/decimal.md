@@ -468,19 +468,19 @@ rounding direction); a product and a quotient require nonzero operands. A
 quotient with a finite decimal expansion is left to the general route, because
 its exponent follows the ideal-exponent rules.
 
-The direct sum path forms the sum in one limb array and rounds it in place; a product
-is the exact product rounded at the digit count. A quotient is one division of
-$c_a \cdot 10^{k}$ with $k = \max(0, p + 2 + n_b - n_a)$ ($n_a$, $n_b$ the digit
-counts of the coefficients), which has at least $p + 2$ digits, rounded with
-`ZeroFiveUp` and then once to $p$ digits, which by the `ZeroFiveUp` lemma above equals one
-rounding of the exact quotient in every direction. The remainder test of that
-division tells a terminating quotient from a non-terminating one; for the cheap
-cases (equal coefficients, a divisor of one limb) the test is made before the
-division, so that an exact quotient does not pay for a division it discards. The flag
-sets are shared constants, like the empty set (`DecimalFlags` is an immutable
-record compared by value). A 34-digit `add_ctx` makes 5 allocations and 1,739
-instructions instead of 20 and 4,427, `mul_ctx` 8 and 2,500 instead of 14 and
-3,251, `div_ctx` 13 and 3,840 instead of 38 and 9,212.
+The direct sum path rounds the sum in its limb array. With $p \le 18$ and both coefficients below $10^{18}$,
+the product fits in two base-$10^{18}$ words. When rounding cuts into the upper word, a nonzero lower word
+signals an inexact result and puts an apparent midpoint strictly above half in magnitude.
+For two distinct coefficients in limb arrays, the kernel can round a schoolbook product in its fresh accumulator.
+Both product paths use the original digit count to check for tininess and choose the result exponent.
+
+A quotient uses one division of $c_a \cdot 10^{k}$ with $k = \max(0, p + 2 + n_b - n_a)$ ($n_a$, $n_b$ are
+the coefficient digit counts). The result has at least $p + 2$ digits. Rounding with `ZeroFiveUp` and then to $p$ digits
+gives a single rounding in every direction by the `ZeroFiveUp` lemma above. The remainder detects a terminating quotient.
+For equal coefficients or a one-limb divisor the kernel checks for termination before dividing. The flag sets are shared constants because `DecimalFlags` is immutable.
+
+The original 34-digit probe counted 5 allocations and 1,739 instructions for `add_ctx`, 8 and 2,500 for `mul_ctx`, and 13 and 3,840 for `div_ctx`.
+The general paths took 20 and 4,427, 14 and 3,251, and 38 and 9,212 respectively. These measurements predate the product changes.
 
 The general route defines the behavior; the direct paths must return the same
 result and flags. The white-box test compares both routes on random operands of 1 to

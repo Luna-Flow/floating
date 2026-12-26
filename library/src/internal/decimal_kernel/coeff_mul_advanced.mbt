@@ -811,3 +811,130 @@ pub fn dec_coeff_square_repr(value : DecCoeff) -> DecCoeff {
     Sparse | Unbalanced => abort("invalid decimal coefficient square dispatch")
   }
 }
+
+///|
+/// The two Small operands and the target precision fit in 18 digits each.
+/// Return the rounded coefficient, the *unrounded* digit count (for tininess
+/// and the preferred exponent), and whether a nonzero digit was dropped.
+fn dec_coeff_round_small_product(
+  x : UInt64,
+  y : UInt64,
+  precision : Int32,
+  negative : Bool,
+  mode : DecCoeffRounding,
+) -> DecCoeffRounded {
+  // B = 10^9. The middle column is below 2B^2 and the two halves of
+  // x*y = high*B^2 + low are both below B^2. No wide division is needed.
+  let base = dec_coeff_wide_base
+  let x1 = x / base
+  let x0 = x - x1 * base
+  let y1 = y / base
+  let y0 = y - y1 * base
+  let first = x0 * y0
+  let carry = first / base
+  let middle = x1 * y0 + x0 * y1 + carry
+  let upper = middle / base
+  let high = x1 * y1 + upper
+  let low = first - carry * base + (middle - upper * base) * base
+  let digits = if high == 0UL {
+    dec_coeff_small_digits(low)
+  } else {
+    18 + dec_coeff_small_digits(high)
+  }
+  let drop = digits - precision
+  if drop <= 0 {
+    return { magnitude: Small(low), digits, inexact: false, }
+  }
+  // The discarded suffix ends in the low half when drop <= 18. For a
+  // longer suffix the low half only distinguishes zero and exact ties.
+  let beyond = drop > 18
+  let shift = if beyond { drop - 18 } else { drop }
+  let word = if beyond { high } else { low }
+  let divisor = dec_coeff_word_powers10[shift]
+  let quotient = word / divisor
+  let rem = word - quotient * divisor
+  let mut kept = if beyond {
+    quotient
+  } else {
+    high * dec_coeff_word_powers10[18 - shift] + quotient
+  }
+  let sticky = beyond && low != 0UL
+  let inexact = rem != 0UL || sticky
+  if inexact {
+    let half = divisor >> 1
+    let cmp = if rem < half { -1 } else if rem > half || sticky { 1 } else { 0 }
+    if dec_coeff_pow10_round_increment(
+        (kept % base).to_uint(),
+        cmp,
+        negative,
+        mode,
+      ) {
+      kept += 1UL
+    }
+  }
+  // A carry to 10^18 needs a third limb until the caller shifts it by one.
+  let magnitude : DecCoeff = if kept == dec_coeff_small_limit {
+    dec_coeff_power10_repr(18)
+  } else {
+    Small(kept)
+  }
+  { magnitude, digits, inexact, }
+}
+
+///|
+/// Product at a positive precision. Keep the original digit count separate
+/// from a carry so the context can test the exponent before rounding.
+pub fn dec_coeff_product_rounded(
+  lhs : DecCoeff,
+  rhs : DecCoeff,
+  precision : Int32,
+  negative : Bool,
+  mode : DecCoeffRounding,
+) -> DecCoeffRounded {
+  // Only a fresh column accumulator can be rounded in place. A general
+  // product can alias an operand, in particular for multiplication by one.
+  // Preserve the zero and identity shortcuts of dec_coeff_multiply_repr.
+  let exact = if precision <= 18 &&
+    lhs is Small(x) &&
+    rhs is Small(y) &&
+    x > 1UL &&
+    y > 1UL {
+    // A single base-10^9 limb on each side needs only one word.
+    if x >= dec_coeff_wide_base || y >= dec_coeff_wide_base {
+      return dec_coeff_round_small_product(x, y, precision, negative, mode)
+    }
+    DecCoeff::Small(x * y)
+  } else if lhs is Limbs(_, _) &&
+    rhs is Limbs(_, _) &&
+    dec_coeff_compare_repr(lhs, rhs) != 0 {
+    let algorithm = dec_coeff_mul_algorithm(lhs, rhs)
+    if algorithm is Schoolbook {
+      let units = dec_coeff_schoolbook_units(lhs, rhs)
+      let len = dec_coeff_trim_units(units, units.length())
+      let digits = (len - 1) * dec_coeff_dpun +
+        dec_coeff_small_digits(units[len - 1].to_uint64())
+      units.truncate(len)
+      if digits <= precision {
+        return { magnitude: Limbs(units, digits), digits, inexact: false, }
+      }
+      return dec_coeff_round_nontrivial_owned(
+        units,
+        digits,
+        digits - precision,
+        negative,
+        mode,
+      )
+    }
+    dec_coeff_multiply_forced(algorithm, lhs, rhs)
+  } else {
+    dec_coeff_multiply_repr(lhs, rhs)
+  }
+  let digits = exact.digits10()
+  let discard = digits - precision
+  if discard <= 0 {
+    return { magnitude: exact, digits, inexact: false, }
+  }
+  let inexact = dec_coeff_discards_nonzero(exact, discard)
+  let magnitude = dec_coeff_round_pow10_coeff(exact, discard, negative, mode)
+  { magnitude, digits, inexact, }
+}

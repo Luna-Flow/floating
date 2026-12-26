@@ -3979,7 +3979,7 @@ msgstr "`bench` は `floating` の共通ベンチマークツールキットで�
 #: manual/floating/api/def.md:16
 #: manual/floating/api/internal.md:56
 #: manual/floating/api/internal/binary_kernel.md:23
-#: manual/floating/api/internal/decimal_kernel.md:18
+#: manual/floating/api/internal/decimal_kernel.md:16
 #: manual/floating/api/interval.md:48
 #: manual/floating/api/interval_checked.md:15
 msgid "Importing"
@@ -6081,7 +6081,7 @@ msgstr "`internal/conformance` は適合性フロントエンドが共有する�
 #: manual/floating-tools/api/internal/runner_cli.md:16
 #: manual/floating/api/internal.md:58
 #: manual/floating/api/internal/binary_kernel.md:25
-#: manual/floating/api/internal/decimal_kernel.md:20
+#: manual/floating/api/internal/decimal_kernel.md:18
 msgid "Inside the module, add the package to `moon.pkg`:"
 msgstr "モジュール内では、`moon.pkg` にパッケージを追加します。"
 
@@ -19390,17 +19390,17 @@ msgid "`internal/binary_kernel` holds the integer arithmetic on the coefficients
 msgstr "`internal/binary_kernel` は `Binary` の係数に必要な整数演算を提供します。非負の任意精度整数 `Coeff`、その比較、加算、減算、シフト、ビット演算、乗算アルゴリズム（教科書的乗算、Karatsuba、Toom-3、2 素数 NTT）、除算（Knuth のアルゴリズム D と Burnikel-Ziegler）、整数平方根、GCD、バイト列および任意の基数の文字列との相互変換であり、アルゴリズムを選ぶターゲット別のしきい値も含みます。すべての関数は引数の厳密な関数です。このパッケージは状態を送出せず、丸め方向、コンテキスト、フラグの概念も持ちません。それらは `binary` に属します。`internal/binary_kernel` は内部列挙型 `BinRepr`、すなわち `Binary` の表現も宣言します（ターゲットごとに 1 ファイル：`repr_nonjs.mbt` と `repr_js.mbt`）。`binary` の設計ページの「値の表現」の節を参照してください。内部パッケージであり、`Luna-Flow/floating` の外のコードからはインポートできません。`binary` の公開係数型 `BinCoeff` は `Coeff` 上の newtype で、そのメソッド（構築、変換、比較、問い合わせ）はこのパッケージに転送されます。算術はここにしかありません。`Coeff` という名前は `BinCoeff` のインターフェースに現れますが、モジュール外のユーザーはこのパッケージをインポートできないため、それに対して何も呼び出せず、比較もできません。[チュートリアル](../../tutorial/internal/binary_kernel.md)と[設計ページ](../../design/internal/binary_kernel.md)を参照してください。"
 
 #: manual/floating/api/internal/binary_kernel.md:33
-#: manual/floating/api/internal/decimal_kernel.md:28
+#: manual/floating/api/internal/decimal_kernel.md:26
 msgid "and bring the names a package uses into scope once, for example in a file of its own:"
 msgstr "そのうえで、パッケージが使う名前を、たとえば専用のファイルで一度だけスコープに入れます。"
 
 #: manual/floating/api/internal/binary_kernel.md:41
-#: manual/floating/api/internal/decimal_kernel.md:40
+#: manual/floating/api/internal/decimal_kernel.md:38
 msgid "The manual's example checker has no alias for internal subpackages, so the examples are marked `nocheck`."
 msgstr "本マニュアルのサンプル検査器には内部サブパッケージのエイリアスがないため、これらのサンプルは `nocheck` としています。"
 
 #: manual/floating/api/internal/binary_kernel.md:44
-#: manual/floating/api/internal/decimal_kernel.md:43
+#: manual/floating/api/internal/decimal_kernel.md:41
 msgid "The coefficient type"
 msgstr "係数の型"
 
@@ -19474,16 +19474,20 @@ msgid "internal/decimal_kernel API"
 msgstr "internal/decimal_kernel API"
 
 #: manual/floating/api/internal/decimal_kernel.md:5
-msgid "`internal/decimal_kernel` holds the integer arithmetic on decimal coefficients that `decimal` (IEEE 754) and `decimal_gda` (General Decimal Arithmetic) both need: a persistent coefficient type, addition, subtraction, comparison, shifts by powers of ten, digit counts, trailing-zero trimming, division by a limb, and the multiplication and division algorithms with their per-target thresholds. Every function is an exact function of its arguments. The package raises no condition and has no notion of a rounding direction, a context or a flag; those belong to the standard-specific finalizers of the two decimal packages. It is an internal package: code outside `Luna-Flow/floating` cannot import it, and neither decimal package exposes its types. See the [tutorial](../../tutorial/internal/decimal_kernel.md) and the [design page](../../design/internal/decimal_kernel.md)."
-msgstr "`internal/decimal_kernel` は、`decimal`（IEEE 754）と `decimal_gda`（General Decimal Arithmetic）が共に必要とする 10 進係数の整数演算を担います。永続的な係数の型、加算、減算、比較、10 のべきによるシフト、桁数の計算、末尾のゼロの除去、リム単位の除算、そしてターゲットごとの閾値を持つ乗算・除算アルゴリズムです。どの関数も引数の厳密な関数です。このパッケージは条件を一切発生させず、丸め方向、コンテキスト、フラグの概念も持ちません。それらは 2 つの 10 進パッケージそれぞれの、標準に依存する最終化ルーチンの役割です。これは内部パッケージで、`Luna-Flow/floating` の外のコードからはインポートできず、どちらの 10 進パッケージもその型を公開しません。[チュートリアル](../../tutorial/internal/decimal_kernel.md)と[設計ページ](../../design/internal/decimal_kernel.md)も参照してください。"
+msgid "`internal/decimal_kernel` implements integer arithmetic on decimal coefficients for `decimal` (IEEE 754) and `decimal_gda` (General Decimal Arithmetic). It provides a persistent coefficient type, addition, subtraction, comparison, shifts by powers of ten, digit counts, trailing-zero trimming and division by a limb. Multiplication and division choose algorithms according to the target. Rounding helpers accept an explicit direction. The two decimal packages apply their context rules and raise flags. Only code inside `Luna-Flow/floating` can import this package. Neither decimal package exposes its types. See the [tutorial](../../tutorial/internal/decimal_kernel.md) and the [design page](../../design/internal/decimal_kernel.md)."
+msgstr "`internal/decimal_kernel` は `decimal`（IEEE 754）と `decimal_gda`（一般十進算術）が使う十進係数の整数演算を実装します。永続的な係数型、加減算、比較、10 のべきによるシフト、桁数の計算、末尾のゼロの除去、1 リムによる除算を提供します。乗除算ではターゲットに応じてアルゴリズムを選びます。丸めの補助関数は丸め方向を明示的に受け取ります。コンテキストの規則を適用してフラグを立てるのは各十進パッケージです。このパッケージをインポートできるのは `Luna-Flow/floating` 内部のコードだけです。どちらの十進パッケージもこのパッケージの型を公開しません。[チュートリアル](../../tutorial/internal/decimal_kernel.md)と[設計](../../design/internal/decimal_kernel.md)を参照してください。"
 
-#: manual/floating/api/internal/decimal_kernel.md:47
+#: manual/floating/api/internal/decimal_kernel.md:45
 msgid "A non-negative integer, either `Small(UInt64)` for values below $10^{18}$ or `Limbs(units, digits)`: little-endian base-$10^9$ limbs without a leading zero limb, with the digit count cached. The value is persistent; no function mutates the limbs of an operand. The constructors are public because the two decimal packages pattern-match on them in a few fast paths; prefer the functions below."
 msgstr "非負整数で、$10^{18}$ 未満の値には `Small(UInt64)`、それ以外には `Limbs(units, digits)` を使います。後者は基数 $10^9$ のリトルエンディアンのリムで、先頭にゼロのリムを持たず、桁数をキャッシュします。値は永続的で、オペランドのリムを書き換える関数はありません。2 つの 10 進パッケージがいくつかの高速経路でパターンマッチするため、コンストラクタは公開されています。通常は以下の関数を使ってください。"
 
-#: manual/floating/api/internal/decimal_kernel.md:55
-msgid "The eight rounding directions (`HalfEven`, `HalfUp`, `HalfDown`, `Down`, `Ceiling`, `Floor`, `Up`, `ZeroFiveUp`) as a plain enum. It is a direction, not a status: each decimal package converts its own rounding-mode type into it with a total match, and the functions in the rounding family answer only whether a kept magnitude grows by one unit in the last place."
-msgstr "8 つの丸め方向（`HalfEven`、`HalfUp`、`HalfDown`、`Down`、`Ceiling`、`Floor`、`Up`、`ZeroFiveUp`）を表す単純な列挙型です。これは状態ではなく方向です。各 10 進パッケージは自分の丸めモードの型を、全域的な match でこれに変換し、丸めのグループの関数は、保持される値が最後の桁で 1 単位増えるかどうかだけに答えます。"
+#: manual/floating/api/internal/decimal_kernel.md:53
+msgid "Each decimal package maps its rounding modes to this enum with eight directions (`HalfEven`, `HalfUp`, `HalfDown`, `Down`, `Ceiling`, `Floor`, `Up`, `ZeroFiveUp`)."
+msgstr "各十進パッケージは、それぞれの丸めモードをこの列挙型の 8 方向（`HalfEven`、`HalfUp`、`HalfDown`、`Down`、`Ceiling`、`Floor`、`Up`、`ZeroFiveUp`）に対応付けます。"
+
+#: manual/floating/api/internal/decimal_kernel.md:56
+msgid "For positive precision, `dec_coeff_product_rounded` returns a `DecCoeffRounded` with the rounded magnitude, the digit count before rounding and a bit that records whether any discarded digit was nonzero. A carry can leave one extra digit for the caller to shift into the result exponent."
+msgstr "精度が正の場合、`dec_coeff_product_rounded` は `DecCoeffRounded` を返します。丸め後の絶対値、丸め前の桁数、および捨てた桁の中にゼロ以外の数字があったかを示すビットを保持します。繰り上がりで 1 桁増えた場合は、呼び出し側がシフトして結果の指数を調整します。"
 
 #: manual/floating/api/internal/decimal_kernel.md:63
 msgid "A sign and a `DecCoeff` magnitude, for algorithms whose intermediate values can be negative (Toom-3, the Newton reciprocal). Zero is never negative. The type is `pub`: its fields can be read, but a value is built only by this package."
@@ -23062,8 +23066,16 @@ msgid "The predicates are those of the finalizer turned around. The exact result
 msgstr "条件は確定処理の条件を裏返したものです。厳密な結果の調整指数を $a$ とすると、単純経路は $e_{\\min} \\le a \\le e_{\\max} - 1$ を要求します。すると結果は微小ではなく（非正規への丸めも `underflow` もない）、丸めが $10^{p}$ へ繰り上がっても調整指数は高々 $e_{\\max}$ なのでオーバーフローしません。丸めた結果の指数は $a - p + 1$、繰り上がりがあればその 1 つ上で、$E_{\\text{tiny}}$ を下回ることはありません。$p$ 桁に満たない厳密な結果では指数は厳密な結果の指数そのままで、クランプする文脈では $e_{\\max} - p + 1$ を超えないことを要求します（超えると確定処理が桁を折り畳みますが、それは一般経路が行います）。和ではさらに、小さい方の調整指数が $\\hat e_1 - p + 1$ を下回らないこと（吸収されるオペランドがない。その場合は独自の粘着経路を使います）と、厳密な和が非零であること（零の和の符号は丸め方向で決まります）を要求し、積と商では非零のオペランドを要求します。有限の十進展開を持つ商は、指数が理想指数の規則に従うので一般経路に任せます。"
 
 #: manual/floating/design/decimal.md:471
-msgid "The direct sum path forms the sum in one limb array and rounds it in place; a product is the exact product rounded at the digit count. A quotient is one division of $c_a \\cdot 10^{k}$ with $k = \\max(0, p + 2 + n_b - n_a)$ ($n_a$, $n_b$ the digit counts of the coefficients), which has at least $p + 2$ digits, rounded with `ZeroFiveUp` and then once to $p$ digits, which by the `ZeroFiveUp` lemma above equals one rounding of the exact quotient in every direction. The remainder test of that division tells a terminating quotient from a non-terminating one; for the cheap cases (equal coefficients, a divisor of one limb) the test is made before the division, so that an exact quotient does not pay for a division it discards. The flag sets are shared constants, like the empty set (`DecimalFlags` is an immutable record compared by value). A 34-digit `add_ctx` makes 5 allocations and 1,739 instructions instead of 20 and 4,427, `mul_ctx` 8 and 2,500 instead of 14 and 3,251, `div_ctx` 13 and 3,840 instead of 38 and 9,212."
-msgstr "和は 1 本のリム配列で作ってカーネルがその場で丸め、積は桁数で丸めた厳密な積です。商は $c_a \\cdot 10^{k}$ の 1 回の除算で、$k = \\max(0, p + 2 + n_b - n_a)$（$n_a$、$n_b$ は係数の桁数）により少なくとも $p + 2$ 桁を得て、`ZeroFiveUp` で丸め、次に $p$ 桁へ 1 回丸めます。上の `ZeroFiveUp` の補題により、これはどの丸め方向でも厳密な商を 1 回丸めたものに等しくなります。この除算の剰余の検査は有限展開の商と無限展開の商を区別します。安価な場合（係数が等しい、除数が 1 リム）では、この検査を除算の前に行い、厳密な商が捨てられる除算の費用を払わずに済むようにします。フラグ集合は空集合と同じく共有定数です（`DecimalFlags` は値で比較される不変レコードです）。34 桁の `add_ctx` は 5 回の割り当てと 1,739 命令になり（以前は 20 回と 4,427 命令）、`mul_ctx` は 8 回と 2,500 命令（以前は 14 回と 3,251 命令）、`div_ctx` は 13 回と 3,840 命令（以前は 38 回と 9,212 命令）です。"
+msgid "The direct sum path rounds the sum in its limb array. With $p \\le 18$ and both coefficients below $10^{18}$, the product fits in two base-$10^{18}$ words. When rounding cuts into the upper word, a nonzero lower word signals an inexact result and puts an apparent midpoint strictly above half in magnitude. For two distinct coefficients in limb arrays, the kernel can round a schoolbook product in its fresh accumulator. Both product paths use the original digit count to check for tininess and choose the result exponent."
+msgstr "加算の直接経路では和を格納したリム配列内で丸めます。積の精度が $p \\le 18$ で両方の係数が $10^{18}$ 未満なら、カーネルは基数 $10^{18}$ のワードを最大 2 個使います。丸め位置が上位ワード内にあり、下位ワードがゼロでなければ結果は不正確です。上位ワードがちょうど中点を示していても、実際の積の絶対値は中点より大きくなります。リム配列で表した異なる係数どうしの筆算による積は、新たに確保した累算器内で丸められます。どちらの経路でも、丸め前の桁数を使って微小性を判定し、結果の指数を決めます。"
+
+#: manual/floating/design/decimal.md:477
+msgid "A quotient uses one division of $c_a \\cdot 10^{k}$ with $k = \\max(0, p + 2 + n_b - n_a)$ ($n_a$, $n_b$ are the coefficient digit counts). The result has at least $p + 2$ digits. Rounding with `ZeroFiveUp` and then to $p$ digits gives a single rounding in every direction by the `ZeroFiveUp` lemma above. The remainder detects a terminating quotient. For equal coefficients or a one-limb divisor the kernel checks for termination before dividing. The flag sets are shared constants because `DecimalFlags` is immutable."
+msgstr "商は $c_a \\cdot 10^{k}$ を 1 回除算して求めます。ここで $k = \\max(0, p + 2 + n_b - n_a)$ とし、$n_a$ と $n_b$ は係数の桁数です。結果は少なくとも $p + 2$ 桁あります。上の `ZeroFiveUp` の補題により、`ZeroFiveUp` で丸めてから $p$ 桁に丸めると、どの丸め方向でも 1 回の丸めと同じ結果になります。剰余から商が有限小数かどうかを判定できます。係数が等しい場合や除数が 1 リムの場合は、除算の前に判定します。`DecimalFlags` は不変なので、フラグ集合は共有定数です。"
+
+#: manual/floating/design/decimal.md:482
+msgid "The original 34-digit probe counted 5 allocations and 1,739 instructions for `add_ctx`, 8 and 2,500 for `mul_ctx`, and 13 and 3,840 for `div_ctx`. The general paths took 20 and 4,427, 14 and 3,251, and 38 and 9,212 respectively. These measurements predate the product changes."
+msgstr "当初の 34 桁の測定では、`add_ctx` は 5 回の割り当てと 1,739 命令、`mul_ctx` は 8 回と 2,500 命令、`div_ctx` は 13 回と 3,840 命令を要しました。対応する汎用経路ではそれぞれ 20 回と 4,427 命令、14 回と 3,251 命令、38 回と 9,212 命令でした。これらは今回の乗算の変更前に測定した値です。"
 
 #: manual/floating/design/decimal.md:485
 msgid "The general route defines the behavior; the direct paths must return the same result and flags. The white-box test compares both routes on random operands of 1 to 130 digits, with mixed signs, cancellations, exponent gaps and carries, for every rounding direction, in clamped and unclamped formats with tight and storage-wide exponent ranges and operands at both ends of the range."
@@ -33686,6 +33698,12 @@ msgstr "平方根の各端は、方向付き丸めで一度ずつ評価するだ
 msgid "Performance evidence is subordinate to enclosure correctness. The 0.7.1 interval gate passes 4,656/4,656 selected strict ITF1788 cases, including the integer-power regression boundary, as the [semantic gate](index.md#semantic-gate) of the chapter requires. See [Conformance](../conformance/interval.md) and [Design](../floating/design/interval.md)."
 msgstr "performance evidence は enclosure correctness に従属します。0.7.1 interval gate は pinned strict ITF1788 case 4,656/4,656 を通過し、integer-power regression boundary も含みます。これはこの章の[意味論ゲート](index.md#semantic-gate)の要件です。[Conformance](../conformance/interval.md)と[Design](../floating/design/interval.md)を参照してください。"
 
+#~ msgid "The eight rounding directions (`HalfEven`, `HalfUp`, `HalfDown`, `Down`, `Ceiling`, `Floor`, `Up`, `ZeroFiveUp`) as a plain enum. It is a direction, not a status: each decimal package converts its own rounding-mode type into it with a total match, and the functions in the rounding family answer only whether a kept magnitude grows by one unit in the last place."
+#~ msgstr "8 つの丸め方向（`HalfEven`、`HalfUp`、`HalfDown`、`Down`、`Ceiling`、`Floor`、`Up`、`ZeroFiveUp`）を表す単純な列挙型です。これは状態ではなく方向です。各 10 進パッケージは自分の丸めモードの型を、全域的な match でこれに変換し、丸めのグループの関数は、保持される値が最後の桁で 1 単位増えるかどうかだけに答えます。"
+
+#~ msgid "The direct sum path forms the sum in one limb array and rounds it in place; a product is the exact product rounded at the digit count. A quotient is one division of $c_a \\cdot 10^{k}$ with $k = \\max(0, p + 2 + n_b - n_a)$ ($n_a$, $n_b$ the digit counts of the coefficients), which has at least $p + 2$ digits, rounded with `ZeroFiveUp` and then once to $p$ digits, which by the `ZeroFiveUp` lemma above equals one rounding of the exact quotient in every direction. The remainder test of that division tells a terminating quotient from a non-terminating one; for the cheap cases (equal coefficients, a divisor of one limb) the test is made before the division, so that an exact quotient does not pay for a division it discards. The flag sets are shared constants, like the empty set (`DecimalFlags` is an immutable record compared by value). A 34-digit `add_ctx` makes 5 allocations and 1,739 instructions instead of 20 and 4,427, `mul_ctx` 8 and 2,500 instead of 14 and 3,251, `div_ctx` 13 and 3,840 instead of 38 and 9,212."
+#~ msgstr "和は 1 本のリム配列で作ってカーネルがその場で丸め、積は桁数で丸めた厳密な積です。商は $c_a \\cdot 10^{k}$ の 1 回の除算で、$k = \\max(0, p + 2 + n_b - n_a)$（$n_a$、$n_b$ は係数の桁数）により少なくとも $p + 2$ 桁を得て、`ZeroFiveUp` で丸め、次に $p$ 桁へ 1 回丸めます。上の `ZeroFiveUp` の補題により、これはどの丸め方向でも厳密な商を 1 回丸めたものに等しくなります。この除算の剰余の検査は有限展開の商と無限展開の商を区別します。安価な場合（係数が等しい、除数が 1 リム）では、この検査を除算の前に行い、厳密な商が捨てられる除算の費用を払わずに済むようにします。フラグ集合は空集合と同じく共有定数です（`DecimalFlags` は値で比較される不変レコードです）。34 桁の `add_ctx` は 5 回の割り当てと 1,739 命令になり（以前は 20 回と 4,427 命令）、`mul_ctx` は 8 回と 2,500 命令（以前は 14 回と 3,251 命令）、`div_ctx` は 13 回と 3,840 命令（以前は 38 回と 9,212 命令）です。"
+
 #~ msgid "for a negative power, $x^p$ is decreasing on each side of the pole 0, so the roles of the two bounds swap, $x = 0$ is excluded, and the bound of a piece at 0 is open: the unbounded bound of $\\boldsymbol{c}$ gives $r = 0$, which is only a limit."
 #~ msgstr "負の冪では、$x^p$ は極 0 の両側でそれぞれ減少するので、2 つの端の役割が入れ替わり、$x = 0$ は除かれ、0 にある片の端は開です。$\\boldsymbol{c}$ の非有界な端は $r = 0$ を与えますが、これは極限にすぎません。"
 
@@ -38498,9 +38516,6 @@ msgstr "performance evidence は enclosure correctness に従属します。0.7.
 
 #~ msgid "`GdaContext::new` accepts positive `precision`, `GdaRoundingMode`, `e_min`, `e_max`, `clamp`, `extended`, and `GdaTrapSet`. It aborts for non-positive precision. `try_new` reports invalid precision or reversed exponent bounds as `ArithmeticError` instead."
 #~ msgstr "`GdaContext::new` は正の `precision`、`GdaRoundingMode`、`e_min`、`e_max`、 `clamp`、`extended`、`GdaTrapSet` を受け取り、非正 precision は abort します。 `try_new` は非正 precision または逆転 exponent bound を `ArithmeticError` で返します。"
-
-#~ msgid "Rounding modes are `HalfEven`, `HalfUp`, `HalfDown`, `Down`, `Ceiling`, `Floor`, `Up`, and `ZeroFiveUp`."
-#~ msgstr "Rounding mode は `HalfEven`、`HalfUp`、`HalfDown`、`Down`、`Ceiling`、`Floor`、 `Up`、`ZeroFiveUp` です。"
 
 #~ msgid "GDA package operations `sqrt`, `exp`, `ln`, and `log10` finalize with the specification-mandated half-even mathematical-function rule regardless of the context's general rounding setting. `power` and ordinary arithmetic remain sensitive to `GdaContext::rounding` as shown by official decTest vectors."
 #~ msgstr "GDA package operation の `sqrt`、`exp`、`ln`、`log10` は context の一般 rounding 設定に関係なく、仕様で定められた half-even mathematical-function rule で finalize します。`power` と通常 arithmetic は official decTest の複数 rounding vector が示すとおり `GdaContext::rounding` に従います。"

@@ -2212,10 +2212,8 @@ fn dec_coeff_mul_columns_short(
 let dec_coeff_column_fold : Int32 = 16
 
 ///|
-fn dec_coeff_mul_schoolbook(lhs : DecCoeff, rhs : DecCoeff) -> DecCoeff {
-  if lhs.is_zero() || rhs.is_zero() {
-    return dec_coeff_zero()
-  }
+/// Fresh, untrimmed product of nonzero operands.
+fn dec_coeff_schoolbook_units(lhs : DecCoeff, rhs : DecCoeff) -> Array[UInt32] {
   let lhs_len = dec_coeff_unit_len(lhs)
   let rhs_len = dec_coeff_unit_len(rhs)
   let result = Array::make(lhs_len + rhs_len + 1, 0U)
@@ -2226,6 +2224,15 @@ fn dec_coeff_mul_schoolbook(lhs : DecCoeff, rhs : DecCoeff) -> DecCoeff {
   } else {
     dec_coeff_mul_columns(lhs_view, lhs_len, rhs_view, rhs_len, result)
   }
+  result
+}
+
+///|
+fn dec_coeff_mul_schoolbook(lhs : DecCoeff, rhs : DecCoeff) -> DecCoeff {
+  if lhs.is_zero() || rhs.is_zero() {
+    return dec_coeff_zero()
+  }
+  let result = dec_coeff_schoolbook_units(lhs, rhs)
   dec_coeff_from_unit_accumulator(result, result.length())
 }
 
