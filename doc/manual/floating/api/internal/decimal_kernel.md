@@ -2,16 +2,14 @@
 
 ## Purpose
 
-`internal/decimal_kernel` holds the integer arithmetic on decimal coefficients
-that `decimal` (IEEE 754) and `decimal_gda` (General Decimal Arithmetic) both
-need: a persistent coefficient type, addition, subtraction, comparison,
-shifts by powers of ten, digit counts, trailing-zero trimming, division by a
-limb, and the multiplication and division algorithms with their per-target
-thresholds. Every function is an exact function of its arguments. The package
-raises no condition and has no notion of a rounding direction, a context or a flag;
-those belong to the standard-specific finalizers of the two decimal packages.
-It is an internal package: code outside `Luna-Flow/floating` cannot import it,
-and neither decimal package exposes its types. See the
+`internal/decimal_kernel` implements integer arithmetic on decimal coefficients
+for `decimal` (IEEE 754) and `decimal_gda` (General Decimal Arithmetic).
+It provides a persistent coefficient type, addition, subtraction, comparison,
+shifts by powers of ten, digit counts, trailing-zero trimming and division by
+a limb. Multiplication and division choose algorithms according to the target.
+Rounding helpers accept an explicit direction. The two decimal packages apply
+their context rules and raise flags. Only code inside `Luna-Flow/floating` can
+import this package. Neither decimal package exposes its types. See the
 [tutorial](../../tutorial/internal/decimal_kernel.md) and the
 [design page](../../design/internal/decimal_kernel.md).
 
@@ -52,11 +50,13 @@ packages pattern-match on them in a few fast paths; prefer the functions below.
 
 ### `DecCoeffRounding`
 
-The eight rounding directions (`HalfEven`, `HalfUp`, `HalfDown`, `Down`,
-`Ceiling`, `Floor`, `Up`, `ZeroFiveUp`) as a plain enum. It is a direction, not
-a status: each decimal package converts its own rounding-mode type into it with
-a total match, and the functions in the rounding family answer only whether a
-kept magnitude grows by one unit in the last place.
+Each decimal package maps its rounding modes to this enum with eight directions
+(`HalfEven`, `HalfUp`, `HalfDown`, `Down`, `Ceiling`, `Floor`, `Up`, `ZeroFiveUp`).
+
+For positive precision, `dec_coeff_product_rounded` returns a `DecCoeffRounded`
+with the rounded magnitude, the digit count before rounding and a bit that
+records whether any discarded digit was nonzero. A carry can leave one extra
+digit for the caller to shift into the result exponent.
 
 ### `SignedDecCoeff`
 
@@ -78,7 +78,7 @@ full names.
 | multiply | `dec_coeff_multiply_repr`, `dec_coeff_square_repr`, `dec_coeff_multiply_by_unit_repr` |
 | divide | `dec_coeff_div_rem_repr`, `dec_coeff_mod_repr`, `dec_coeff_div_rem_by_unit_repr`, `dec_coeff_div_rem_knuth_repr`, `dec_coeff_div_rem_burnikel_ziegler`, `dec_coeff_div_rem_newton_try` |
 | number theory | `dec_coeff_gcd_repr`, `dec_coeff_count_factor_unit_repr`, `dec_coeff_pow_unit_repr`, `dec_coeff_exact_power_repr`, `dec_coeff_exact_power_if_fits_repr` |
-| rounding decisions | `DecCoeffRounding`, `dec_coeff_should_increment`, `dec_coeff_round_div`, `dec_coeff_round_div_bigint`, `dec_coeff_round_div_pow10`, `dec_coeff_round_div_pow10_owned`, `dec_coeff_round_accumulator`, `dec_coeff_round_pow10_coeff`, `dec_coeff_discards_nonzero`, `dec_coeff_accumulator_digits`, `dec_coeff_accumulator_discards_nonzero`, `dec_coeff_round_to_digits`, `dec_coeff_huge_shift_rounded_unit`, `dec_coeff_sqrt_should_increment`, `dec_coeff_addend_rounding_step`, `dec_coeff_round_div_expansion`, `dec_coeff_div_scaled_inexact` |
+| rounding decisions | `DecCoeffRounding`, `DecCoeffRounded`, `dec_coeff_product_rounded`, `dec_coeff_should_increment`, `dec_coeff_round_div`, `dec_coeff_round_div_bigint`, `dec_coeff_round_div_pow10`, `dec_coeff_round_div_pow10_owned`, `dec_coeff_round_accumulator`, `dec_coeff_round_pow10_coeff`, `dec_coeff_discards_nonzero`, `dec_coeff_accumulator_digits`, `dec_coeff_accumulator_discards_nonzero`, `dec_coeff_round_to_digits`, `dec_coeff_huge_shift_rounded_unit`, `dec_coeff_sqrt_should_increment`, `dec_coeff_addend_rounding_step`, `dec_coeff_round_div_expansion`, `dec_coeff_div_scaled_inexact` |
 | exact helpers | `compare_finite_magnitude_repr`, `dec_coeff_integer_sqrt_rem_repr`, `dec_coeff_may_be_square`, `dec_coeff_floor_nth_root_repr`, `dec_coeff_exact_nth_root_repr`, `has_finite_decimal_expansion_repr`, `decimal_ln_atanh_scaled_coeff`, `decimal_round_scaled_coeff`, `decimal_floor_div_scaled_repr`, `dec_coeff_shift_power10_mod_wide_repr`, `dec_coeff_to_bounded_int`, `is_power_of_ten_coeff`, `decimal_small_pow10`, `dec_coeff_shift_power10_mod_repr` |
 | digit-wise logic | `logical_binary_digits_repr`, `coefficient_shift_digits_repr`, `coefficient_rotate_digits_repr`, `logical_coeff_digits_lsd`, `logical_coeff_from_digits_lsd` |
 | signed values | `SignedDecCoeff`, `SignedDecCoeff::add`, `SignedDecCoeff::neg`, `SignedDecCoeff::sub`, `dec_coeff_signed_compare_int_repr`, `dec_coeff_signed_step_unit_repr`, `signed_dec_coeff`, `signed_dec_coeff_from_int_product` |
@@ -247,6 +247,8 @@ pub fn dec_coeff_pow_unit_repr(Int32, Int32) -> DecCoeff
 
 pub fn dec_coeff_power10_repr(Int32) -> DecCoeff
 
+pub fn dec_coeff_product_rounded(DecCoeff, DecCoeff, Int32, Bool, DecCoeffRounding) -> DecCoeffRounded
+
 pub fn dec_coeff_round_accumulator(Array[UInt32], Int32, Int32, Bool, DecCoeffRounding) -> DecCoeff
 
 pub fn dec_coeff_round_div(DecCoeff, DecCoeff, Bool, DecCoeffRounding) -> DecCoeff
@@ -345,6 +347,12 @@ pub fn DecCoeff::digits10(Self) -> Int32
 pub fn DecCoeff::is_zero(Self) -> Bool
 pub fn DecCoeff::to_bigint(Self) -> @bigint.BigInt
 pub fn DecCoeff::to_string(Self) -> String
+
+pub struct DecCoeffRounded {
+  magnitude : DecCoeff
+  digits : Int32
+  inexact : Bool
+}
 
 #derive(Eq)
 pub(all) enum DecCoeffRounding {

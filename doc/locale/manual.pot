@@ -3979,7 +3979,7 @@ msgstr ""
 #: manual/floating/api/def.md:16
 #: manual/floating/api/internal.md:56
 #: manual/floating/api/internal/binary_kernel.md:23
-#: manual/floating/api/internal/decimal_kernel.md:18
+#: manual/floating/api/internal/decimal_kernel.md:16
 #: manual/floating/api/interval.md:48
 #: manual/floating/api/interval_checked.md:15
 msgid "Importing"
@@ -6077,7 +6077,7 @@ msgstr ""
 #: manual/floating-tools/api/internal/runner_cli.md:16
 #: manual/floating/api/internal.md:58
 #: manual/floating/api/internal/binary_kernel.md:25
-#: manual/floating/api/internal/decimal_kernel.md:20
+#: manual/floating/api/internal/decimal_kernel.md:18
 msgid "Inside the module, add the package to `moon.pkg`:"
 msgstr ""
 
@@ -19343,17 +19343,17 @@ msgid "`internal/binary_kernel` holds the integer arithmetic on the coefficients
 msgstr ""
 
 #: manual/floating/api/internal/binary_kernel.md:33
-#: manual/floating/api/internal/decimal_kernel.md:28
+#: manual/floating/api/internal/decimal_kernel.md:26
 msgid "and bring the names a package uses into scope once, for example in a file of its own:"
 msgstr ""
 
 #: manual/floating/api/internal/binary_kernel.md:41
-#: manual/floating/api/internal/decimal_kernel.md:40
+#: manual/floating/api/internal/decimal_kernel.md:38
 msgid "The manual's example checker has no alias for internal subpackages, so the examples are marked `nocheck`."
 msgstr ""
 
 #: manual/floating/api/internal/binary_kernel.md:44
-#: manual/floating/api/internal/decimal_kernel.md:43
+#: manual/floating/api/internal/decimal_kernel.md:41
 msgid "The coefficient type"
 msgstr ""
 
@@ -19427,15 +19427,19 @@ msgid "internal/decimal_kernel API"
 msgstr ""
 
 #: manual/floating/api/internal/decimal_kernel.md:5
-msgid "`internal/decimal_kernel` holds the integer arithmetic on decimal coefficients that `decimal` (IEEE 754) and `decimal_gda` (General Decimal Arithmetic) both need: a persistent coefficient type, addition, subtraction, comparison, shifts by powers of ten, digit counts, trailing-zero trimming, division by a limb, and the multiplication and division algorithms with their per-target thresholds. Every function is an exact function of its arguments. The package raises no condition and has no notion of a rounding direction, a context or a flag; those belong to the standard-specific finalizers of the two decimal packages. It is an internal package: code outside `Luna-Flow/floating` cannot import it, and neither decimal package exposes its types. See the [tutorial](../../tutorial/internal/decimal_kernel.md) and the [design page](../../design/internal/decimal_kernel.md)."
+msgid "`internal/decimal_kernel` implements integer arithmetic on decimal coefficients for `decimal` (IEEE 754) and `decimal_gda` (General Decimal Arithmetic). It provides a persistent coefficient type, addition, subtraction, comparison, shifts by powers of ten, digit counts, trailing-zero trimming and division by a limb. Multiplication and division choose algorithms according to the target. Rounding helpers accept an explicit direction. The two decimal packages apply their context rules and raise flags. Only code inside `Luna-Flow/floating` can import this package. Neither decimal package exposes its types. See the [tutorial](../../tutorial/internal/decimal_kernel.md) and the [design page](../../design/internal/decimal_kernel.md)."
 msgstr ""
 
-#: manual/floating/api/internal/decimal_kernel.md:47
+#: manual/floating/api/internal/decimal_kernel.md:45
 msgid "A non-negative integer, either `Small(UInt64)` for values below $10^{18}$ or `Limbs(units, digits)`: little-endian base-$10^9$ limbs without a leading zero limb, with the digit count cached. The value is persistent; no function mutates the limbs of an operand. The constructors are public because the two decimal packages pattern-match on them in a few fast paths; prefer the functions below."
 msgstr ""
 
-#: manual/floating/api/internal/decimal_kernel.md:55
-msgid "The eight rounding directions (`HalfEven`, `HalfUp`, `HalfDown`, `Down`, `Ceiling`, `Floor`, `Up`, `ZeroFiveUp`) as a plain enum. It is a direction, not a status: each decimal package converts its own rounding-mode type into it with a total match, and the functions in the rounding family answer only whether a kept magnitude grows by one unit in the last place."
+#: manual/floating/api/internal/decimal_kernel.md:53
+msgid "Each decimal package maps its rounding modes to this enum with eight directions (`HalfEven`, `HalfUp`, `HalfDown`, `Down`, `Ceiling`, `Floor`, `Up`, `ZeroFiveUp`)."
+msgstr ""
+
+#: manual/floating/api/internal/decimal_kernel.md:56
+msgid "For positive precision, `dec_coeff_product_rounded` returns a `DecCoeffRounded` with the rounded magnitude, the digit count before rounding and a bit that records whether any discarded digit was nonzero. A carry can leave one extra digit for the caller to shift into the result exponent."
 msgstr ""
 
 #: manual/floating/api/internal/decimal_kernel.md:63
@@ -22964,7 +22968,15 @@ msgid "The predicates are those of the finalizer turned around. The exact result
 msgstr ""
 
 #: manual/floating/design/decimal.md:471
-msgid "The direct sum path forms the sum in one limb array and rounds it in place; a product is the exact product rounded at the digit count. A quotient is one division of $c_a \\cdot 10^{k}$ with $k = \\max(0, p + 2 + n_b - n_a)$ ($n_a$, $n_b$ the digit counts of the coefficients), which has at least $p + 2$ digits, rounded with `ZeroFiveUp` and then once to $p$ digits, which by the `ZeroFiveUp` lemma above equals one rounding of the exact quotient in every direction. The remainder test of that division tells a terminating quotient from a non-terminating one; for the cheap cases (equal coefficients, a divisor of one limb) the test is made before the division, so that an exact quotient does not pay for a division it discards. The flag sets are shared constants, like the empty set (`DecimalFlags` is an immutable record compared by value). A 34-digit `add_ctx` makes 5 allocations and 1,739 instructions instead of 20 and 4,427, `mul_ctx` 8 and 2,500 instead of 14 and 3,251, `div_ctx` 13 and 3,840 instead of 38 and 9,212."
+msgid "The direct sum path rounds the sum in its limb array. With $p \\le 18$ and both coefficients below $10^{18}$, the product fits in two base-$10^{18}$ words. When rounding cuts into the upper word, a nonzero lower word signals an inexact result and puts an apparent midpoint strictly above half in magnitude. For two distinct coefficients in limb arrays, the kernel can round a schoolbook product in its fresh accumulator. Both product paths use the original digit count to check for tininess and choose the result exponent."
+msgstr ""
+
+#: manual/floating/design/decimal.md:477
+msgid "A quotient uses one division of $c_a \\cdot 10^{k}$ with $k = \\max(0, p + 2 + n_b - n_a)$ ($n_a$, $n_b$ are the coefficient digit counts). The result has at least $p + 2$ digits. Rounding with `ZeroFiveUp` and then to $p$ digits gives a single rounding in every direction by the `ZeroFiveUp` lemma above. The remainder detects a terminating quotient. For equal coefficients or a one-limb divisor the kernel checks for termination before dividing. The flag sets are shared constants because `DecimalFlags` is immutable."
+msgstr ""
+
+#: manual/floating/design/decimal.md:482
+msgid "The original 34-digit probe counted 5 allocations and 1,739 instructions for `add_ctx`, 8 and 2,500 for `mul_ctx`, and 13 and 3,840 for `div_ctx`. The general paths took 20 and 4,427, 14 and 3,251, and 38 and 9,212 respectively. These measurements predate the product changes."
 msgstr ""
 
 #: manual/floating/design/decimal.md:485

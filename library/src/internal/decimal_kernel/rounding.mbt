@@ -372,6 +372,30 @@ pub fn dec_coeff_round_div_pow10_owned(
     let value = dec_coeff_from_unit_accumulator(units, units.length())
     return dec_coeff_round_div_pow10(value, shift, negative, mode)
   }
+  let rounded = dec_coeff_round_nontrivial_owned(
+    units, digits, shift, negative, mode,
+  )
+  (rounded.magnitude, rounded.inexact)
+}
+
+///|
+/// The digit count is that of the exact coefficient, before rounding.
+#valtype
+pub struct DecCoeffRounded {
+  magnitude : DecCoeff
+  digits : Int32
+  inexact : Bool
+}
+
+///|
+/// Round an owned, trimmed array by 0 < shift < digits decimal places.
+fn dec_coeff_round_nontrivial_owned(
+  units : Array[UInt32],
+  digits : Int32,
+  shift : Int32,
+  negative : Bool,
+  mode : DecCoeffRounding,
+) -> DecCoeffRounded {
   let out_len = (digits - shift + dec_coeff_dpun - 1) / dec_coeff_dpun
   let info = dec_coeff_shift_right_info(
     units,
@@ -383,7 +407,8 @@ pub fn dec_coeff_round_div_pow10_owned(
   let has_remainder = (info & 1) == 1
   let increment = has_remainder &&
     dec_coeff_pow10_round_increment(units[0], (info >> 1) - 1, negative, mode)
-  (dec_coeff_finish_owned_units(units, out_len, increment), has_remainder)
+  let magnitude = dec_coeff_finish_owned_units(units, out_len, increment)
+  { magnitude, digits, inexact: has_remainder, }
 }
 
 ///|
