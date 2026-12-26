@@ -4864,13 +4864,13 @@ msgid "Test files"
 msgstr "测试文件"
 
 #: manual/floating-tools/api/consistency.md:42
-#: manual/floating-tools/tutorial/bench/external.md:59
+#: manual/floating-tools/tutorial/bench/external.md:69
 msgid "File"
 msgstr "文件"
 
 #: manual/floating-tools/api/consistency.md:42
 #: manual/floating-tools/api/differential.md:65
-#: manual/floating-tools/tutorial/bench/external.md:59
+#: manual/floating-tools/tutorial/bench/external.md:69
 msgid "Content"
 msgstr "内容"
 
@@ -9797,7 +9797,7 @@ msgstr "含义是：对于 `binary/mul` 的数据集 2，`core/binary` 路径与
 #: manual/floating-tools/tutorial/bench/binary.md:33
 #: manual/floating-tools/tutorial/bench/decimal.md:31
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:31
-#: manual/floating-tools/tutorial/bench/external.md:68
+#: manual/floating-tools/tutorial/bench/external.md:78
 #: manual/floating-tools/tutorial/bench/interval.md:31
 #: manual/floating-tools/tutorial/cli.md:38
 #: manual/floating-tools/tutorial/cli/dispatch.md:36
@@ -9887,7 +9887,7 @@ msgstr "保持 plan-compiles 测试不被跳过：它会在每次常规测试运
 #: manual/floating-tools/tutorial/bench/binary.md:50
 #: manual/floating-tools/tutorial/bench/decimal.md:48
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:50
-#: manual/floating-tools/tutorial/bench/external.md:263
+#: manual/floating-tools/tutorial/bench/external.md:273
 #: manual/floating-tools/tutorial/bench/interval.md:48
 #: manual/floating-tools/tutorial/cli.md:73
 #: manual/floating-tools/tutorial/cli/dispatch.md:60
@@ -9937,7 +9937,7 @@ msgstr "[性能总览](../../performance/index.md)和 `performance/` 页面记�
 #: manual/floating-tools/tutorial/bench/binary.md:58
 #: manual/floating-tools/tutorial/bench/decimal.md:56
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:58
-#: manual/floating-tools/tutorial/bench/external.md:276
+#: manual/floating-tools/tutorial/bench/external.md:286
 #: manual/floating-tools/tutorial/bench/interval.md:56
 #: manual/floating-tools/tutorial/cli.md:82
 #: manual/floating-tools/tutorial/cli/dispatch.md:66
@@ -9991,7 +9991,7 @@ msgstr "**近似平局时选更稳定者，而不是更快者。** `tune_dataset
 #: manual/floating-tools/tutorial/bench/binary.md:64
 #: manual/floating-tools/tutorial/bench/decimal.md:62
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:64
-#: manual/floating-tools/tutorial/bench/external.md:285
+#: manual/floating-tools/tutorial/bench/external.md:295
 #: manual/floating-tools/tutorial/bench/interval.md:62
 #: manual/floating-tools/tutorial/cli.md:95
 #: manual/floating-tools/tutorial/cli/dispatch.md:74
@@ -10312,170 +10312,174 @@ msgid "The runner builds `tools/external_baseline.c`, writes the operands and re
 msgstr "运行器构建 `tools/external_baseline.c`，写入操作数和参考结果，对双方分别计时七轮。每次开始对一方计时前，它会等待其他进程的 CPU 占用率合计低于 150%。请接通交流电源，测量期间暂停其他高负荷任务。默认输出目录为 `.tmp/external`。"
 
 #: manual/floating-tools/tutorial/bench/external.md:52
+msgid "To continue an interrupted run, pass `--resume` with the same output directory and options. You can increase `--rounds`. Before reusing samples, the runner checks the original files against a fresh probe and compares the seeds, protocol, target, build and revision. For a modified checkout it also checks the diff of tracked files. Use a fresh directory if untracked source files or unrecorded build settings have changed. The runner measures an incomplete side again. It rejects conflicting observations before overwriting evidence. Use `report` to recompute a complete older run whose metadata is insufficient for resumption."
+msgstr "要继续中断的运行，请使用 `--resume`，并沿用原有输出目录和选项。可以增大 `--rounds`。复用样本前，运行器会根据新探测结果核对原文件，并比较种子、协议、目标、构建和版本。如果工作树有改动，还会核对已跟踪文件的差异。若未跟踪的源码或未记录的构建设置有变化，请换用新目录。运行器会重新测量未完成的一侧。观测记录有冲突时，运行器会在覆盖原数据前拒绝续跑。旧记录完整但缺少续跑所需的元数据时，可用 `report` 重新汇总。"
+
+#: manual/floating-tools/tutorial/bench/external.md:62
 msgid "On Linux the runner uses `ldd` to locate shared libraries of the reference harness and records their SHA-256 hashes in `machine.json` before and after timing. A change between available readings prevents reduction or resumption of mixed samples. Keep the raw rounds for diagnosis and repeat the run in a fresh directory. This check cannot identify changes to static libraries or to libraries used only by the floating side."
 msgstr "在 Linux 上，运行程序用 `ldd` 定位参考程序的共享库，并在计时前后将各库的 SHA-256 哈希值记入 `machine.json`。若两次可用的记录不同，程序会拒绝汇总混合样本或继续相应的测量。请保留原始轮次用于诊断，在新目录中重测。该检查无法发现静态库的变化，也无法发现仅由 floating 一侧使用的库的变化。"
 
-#: manual/floating-tools/tutorial/bench/external.md:61
+#: manual/floating-tools/tutorial/bench/external.md:71
 msgid "the operands both sides read"
 msgstr "两侧读取的操作数"
 
-#: manual/floating-tools/tutorial/bench/external.md:62
+#: manual/floating-tools/tutorial/bench/external.md:72
 msgid "Results from the selected reference libraries"
 msgstr "所选参考库的运算结果"
 
-#: manual/floating-tools/tutorial/bench/external.md:63
+#: manual/floating-tools/tutorial/bench/external.md:73
 msgid "CPU, OS, compiler, library, `moon` and `moonc` versions, revision, checksums of the two files above"
 msgstr "CPU、操作系统、编译器、库、`moon` 和 `moonc` 的版本，修订版本，以及上面两个文件的校验和"
 
-#: manual/floating-tools/tutorial/bench/external.md:64
+#: manual/floating-tools/tutorial/bench/external.md:74
 msgid "raw observations of each round"
 msgstr "每一轮的原始观测值"
 
-#: manual/floating-tools/tutorial/bench/external.md:65
+#: manual/floating-tools/tutorial/bench/external.md:75
 msgid "raw and net times, null times, intervals, ratios, verdicts (schema `external-baseline-v2`)"
 msgstr "原始时间与净时间、null 时间、区间、比值、判定（schema `external-baseline-v2`）"
 
-#: manual/floating-tools/tutorial/bench/external.md:66
+#: manual/floating-tools/tutorial/bench/external.md:76
 msgid "the pairs of case and null blocks of every case, per side and round: everything `results.json` is computed from"
 msgstr "每个用例按侧和轮次的用例块与 null 块的配对：`results.json` 由它们计算而来"
 
-#: manual/floating-tools/tutorial/bench/external.md:70
+#: manual/floating-tools/tutorial/bench/external.md:80
 msgid "Draw the performance heatmaps"
 msgstr "绘制性能热图"
 
-#: manual/floating-tools/tutorial/bench/external.md:72
+#: manual/floating-tools/tutorial/bench/external.md:82
 msgid "Keep each measurement in a separate directory. After two standard runs with the same inputs and toolchain, record both summaries and pass the printed run IDs as `BASE_ID` and `HEAD_ID`. Matplotlib is needed only for the heatmaps."
 msgstr "将每次测量保存在单独的目录中。使用相同的输入和工具链完成两次标准运行后，记录两份摘要，将输出的运行 ID 分别作为 `BASE_ID` 和 `HEAD_ID`。只有绘制热图时需要 Matplotlib。"
 
-#: manual/floating-tools/tutorial/bench/external.md:85
+#: manual/floating-tools/tutorial/bench/external.md:95
 msgid "Each PNG has a matching CSV. A value below one means the numerator is faster. The history image divides the new time by the old time. The two reference images divide `floating` time by reference time. The external set uses decNumber for GDA. The internal set uses libmpdec and outlines cells whose upper confidence bound exceeds 3. A question mark identifies an unresolved case. The CSV preserves the recorded verdict. The history uses the first measured GDA time once per operation and precision, while each reference image uses the ratio measured against its own library."
 msgstr "每张 PNG 都有对应的 CSV。比值小于一表示分子一方更快。历史对比图用新耗时除以旧耗时。两张参考图用 `floating` 耗时除以参考耗时。外部参考集对 GDA 使用 decNumber。内部参考集使用 libmpdec，并给置信区间上界超过 3 的格子加框。问号表示无法下结论。CSV 保留测量时的判定。历史对比对每个运算和精度只计入首次测得的 GDA 耗时，各参考图分别使用对应参考库的实测比值。"
 
-#: manual/floating-tools/tutorial/bench/external.md:94
+#: manual/floating-tools/tutorial/bench/external.md:104
 msgid "Restrict the matrix"
 msgstr "限制矩阵范围"
 
-#: manual/floating-tools/tutorial/bench/external.md:100
+#: manual/floating-tools/tutorial/bench/external.md:110
 msgid "A restricted run writes its own directory, so it never mixes with a full run."
 msgstr "受限的运行写入它自己的目录，因此绝不会与完整运行混在一起。"
 
-#: manual/floating-tools/tutorial/bench/external.md:102
+#: manual/floating-tools/tutorial/bench/external.md:112
 msgid "Try a run quickly"
 msgstr "快速试跑"
 
-#: manual/floating-tools/tutorial/bench/external.md:108
+#: manual/floating-tools/tutorial/bench/external.md:118
 msgid "The `quick` preset uses short batches and two rounds, and is far noisier than the `standard` one. It exercises every path but is not a measurement to publish."
 msgstr "`quick` 预设使用较短的批次和两轮，噪声远大于 `standard` 预设。它会走遍每条路径，但不是可以发布的测量。"
 
-#: manual/floating-tools/tutorial/bench/external.md:111
+#: manual/floating-tools/tutorial/bench/external.md:121
 msgid "Check the gaps quickly"
 msgstr "快速检查差距"
 
-#: manual/floating-tools/tutorial/bench/external.md:117
+#: manual/floating-tools/tutorial/bench/external.md:127
 msgid "`quick` times only `floating`, in two rounds with short batches, and divides by the MPFR and libmpdec medians stored in `testdata/external_baseline/summary-0.11.0.json` (`--stored` names another summary). Those reference timings do not change, so the C side is not built or run, and the runner does not wait for a quiet machine. The table shows the time of `floating`, the stored reference time, the ratio, the ratio of the stored run and a flag for ratios above `--flag-above` (10 by default). The machine state of the stored run differs from today's, so read a single absolute ratio as a guide and decide a change by timing the old and the new build alternately on the same machine. The floating results are checked against an untimed pass of the same function, not against the C library; only `run` validates against MPFR and libmpdec."
 msgstr "`quick` 只对 `floating` 计时，用两轮短批，并除以存放在 `testdata/external_baseline/summary-0.11.0.json` 中的 MPFR 和 libmpdec 中位数（`--stored` 指定另一份汇总）。这些参考计时不会变化，所以不构建也不运行 C 一侧，运行器也不等待机器安静。表中显示 `floating` 的时间、存放的参考时间、比值、存放那次运行的比值，以及对高于 `--flag-above`（默认 10）的比值的标记。存放那次运行的机器状态与今天不同，所以单个绝对比值只能当作参考，要判断一次改动，请在同一台机器上交替对旧构建和新构建计时。`floating` 的结果是与同一函数的一次不计时的运行核对，而不是与 C 库核对；只有 `run` 会与 MPFR 和 libmpdec 验证。"
 
-#: manual/floating-tools/tutorial/bench/external.md:129
+#: manual/floating-tools/tutorial/bench/external.md:139
 msgid "Re-reduce and publish"
 msgstr "重新归约与发布"
 
-#: manual/floating-tools/tutorial/bench/external.md:136
+#: manual/floating-tools/tutorial/bench/external.md:146
 msgid "`report` reduces the raw rounds in `.tmp/external` again, for example after a change of the statistics, without measuring (the rounds must come from a harness that writes null blocks). `publish` copies the compact summary into `testdata/external_baseline` as `summary-VERSION-CONFIGURATION.json`, one file per release and configuration, the samples as `samples-VERSION-CONFIGURATION.json.gz`, the tables as `summary-CONFIGURATION.md`, and regenerates the tables of that configuration in the [performance page](../../../performance/external.md); the raw JSONL stays out of the repository. The summaries of earlier releases (schema v1) keep their names."
 msgstr "`report` 在不测量的情况下重新归约 `.tmp/external` 中的原始各轮，例如在统计方法改动之后（这些轮次必须来自会写出 null 块的测试程序）。`publish` 把紧凑的汇总复制到 `testdata/external_baseline`，命名为 `summary-VERSION-CONFIGURATION.json`，每个版本每种配置一个文件；把样本复制为 `samples-VERSION-CONFIGURATION.json.gz`，把表复制为 `summary-CONFIGURATION.md`，并重新生成[性能页面](../../../performance/external.md)中该配置的表；原始 JSONL 不进入仓库。早期版本的汇总（schema v1）保持原名。"
 
-#: manual/floating-tools/tutorial/bench/external.md:146
+#: manual/floating-tools/tutorial/bench/external.md:156
 msgid "Choose a configuration"
 msgstr "选择配置"
 
-#: manual/floating-tools/tutorial/bench/external.md:154
+#: manual/floating-tools/tutorial/bench/external.md:164
 msgid "`--target` chooses the `moon` target the floating side is built and run for (`native`, `wasm` under `moonrun`, `js` under node; the reference side stays the native C process), `--warmup-us` overrides the warm-up time, and `--configuration` names the build configuration of the floating side (lower-case letters, digits and hyphens; `native` for the native target and the target's name otherwise) and is recorded in the summary and in the names of the published files. `--moon-env` passes an environment variable to the `moon` process that builds and runs the floating side and can be repeated; how a configuration is selected, for example how the portable path is forced, is defined by the kernel work, not by the benchmark."
 msgstr "`--target` 选择构建并运行 `floating` 一侧所用的 `moon` 目标（`native`，`wasm` 在 `moonrun` 下，`js` 在 node 下；参考侧仍是原生 C 进程），`--warmup-us` 覆盖预热时间，`--configuration` 给 `floating` 一侧的构建配置命名（小写字母、数字和连字符；原生目标为 `native`，其他目标为目标名），并记录在汇总和发布文件的名字中。`--moon-env` 向构建并运行 `floating` 一侧的 `moon` 进程传入环境变量，可重复使用；配置如何选择，例如如何强制使用可移植路径，由内核工作定义，而不是由基准测试定义。"
 
-#: manual/floating-tools/tutorial/bench/external.md:164
+#: manual/floating-tools/tutorial/bench/external.md:174
 msgid "Calibrate the warm-up of a runtime"
 msgstr "校准运行时的预热"
 
-#: manual/floating-tools/tutorial/bench/external.md:170
+#: manual/floating-tools/tutorial/bench/external.md:180
 msgid "runs the calibration experiment of the [design page](../../design/bench/external.md#the-calibration-experiment-of-the-warm-up) on the floating side only (nothing is published): the warm-up drift of every case, warm-up time and repeat, and the smallest warm-up within the limit. It writes `warmup-<target>.json` under `--out`. It is run once per runtime, before any cell is measured, in the same bench window as the measurement."
 msgstr "只在 `floating` 一侧运行[设计页面](../../design/bench/external.md#the-calibration-experiment-of-the-warm-up)的校准实验（不发布任何东西）：输出每个用例、预热时间和重复的预热漂移，以及处于限度之内的最小预热。它在 `--out` 下写出 `warmup-<target>.json`。每种运行时在测量任何单元格之前运行一次，与测量在同一个基准测试窗口中。"
 
-#: manual/floating-tools/tutorial/bench/external.md:176
+#: manual/floating-tools/tutorial/bench/external.md:186
 msgid "Recompute a summary"
 msgstr "重新计算汇总"
 
-#: manual/floating-tools/tutorial/bench/external.md:182
+#: manual/floating-tools/tutorial/bench/external.md:192
 msgid "recomputes every case from the samples and the protocol of the summary and says how many cases agree with the stored numbers (the exit status is 1 when one differs)."
 msgstr "由样本和汇总的 protocol 重新计算每个用例，并说明有多少个用例与已存数字一致（有任何一个不同时退出状态为 1）。"
 
-#: manual/floating-tools/tutorial/bench/external.md:186
+#: manual/floating-tools/tutorial/bench/external.md:196
 msgid "Compare two releases"
 msgstr "比较两个版本"
 
-#: manual/floating-tools/tutorial/bench/external.md:192
+#: manual/floating-tools/tutorial/bench/external.md:202
 msgid "prints the ratio of every case in both files, the change in percent, a verdict: `slower` when the interval of the new ratio lies entirely above the old one, `faster` when it lies entirely below, `same` otherwise, and which ratio was compared: the net ratios when both summaries are resolved v2 results of the case, the raw ratios otherwise (a v1 summary has only raw ratios). A line says when the two summaries are of different configurations. Ratios, not absolute times, are compared, so a faster machine does not hide a regression; the two runs should still come from the same machine class."
 msgstr "打印两个文件中每个用例的比值、变化的百分比，以及判定：新比值的区间整体高于旧区间时为 `slower`，整体低于时为 `faster`，否则为 `same`；还有所比较的是哪一种比值：当两份汇总中该用例都是已判定的 v2 结果时比较净比值，否则比较原始比值（v1 汇总只有原始比值）。当两份汇总属于不同配置时，会有一行说明。比较的是比值而不是绝对时间，所以更快的机器不会掩盖退化；这两次运行仍应来自同一类机器。"
 
-#: manual/floating-tools/tutorial/bench/external.md:201
+#: manual/floating-tools/tutorial/bench/external.md:211
 msgid "Table of a run beside a release"
 msgstr "一次运行与某个发布并列的表"
 
-#: manual/floating-tools/tutorial/bench/external.md:209
+#: manual/floating-tools/tutorial/bench/external.md:219
 msgid "writes one table per new summary, that is per configuration, with a heading that names the bounds of the criterion and a line of counts (met, tolerated, not met, unresolved). A row has the case, the time of the reference and of `floating` (the net times of the new summary), the ratio of the old summary, the net ratio of the new one with its 95% interval, the verdict against the bounds recorded in the new summary, the quotient new over old (below 1 is faster) and the quotient of the raw ratios, new raw over old raw. The rows are sorted by package (`binary`, then `decimal_gda`), precision and operation. Without `--markdown` the Markdown goes to standard output; the CSV has the same rows for all configurations in one file, with a `configuration` column and plain numbers (nanoseconds and ratios), meant for a chart."
 msgstr "为每份新汇总（即每种配置）写出一张表，标题写明判据的界限，并有一行计数（达标、容许、未达标、未决）。每一行有：用例，参考和 `floating` 的时间（新汇总的净时间），旧汇总的比值，新汇总的净比值及其 95% 区间，按新汇总中记录的界限给出的判定，新比旧的商（低于 1 表示更快），以及原始比值之商，即新原始比值除以旧原始比值。各行按包（先 `binary`，后 `decimal_gda`）、精度和运算排序。不带 `--markdown` 时 Markdown 输出到标准输出；CSV 把所有配置的行放在同一个文件里，带 `configuration` 列和纯数值（纳秒和比值），用于画图。"
 
-#: manual/floating-tools/tutorial/bench/external.md:221
+#: manual/floating-tools/tutorial/bench/external.md:231
 msgid "The old summary may be of schema v1 (the 0.11.0 baseline) or v2. A v1 ratio is a ratio of medians (marked `(raw)`): the loop floor of the timing harness is in both of its times. The new net ratio has the floor subtracted on both sides, so the two are not the same quantity and the quotient new over old is indicative, above all for the small cases whose time is mostly floor. The column `raw new / old` divides the raw ratio of the new summary (every v2 case has one) by the raw ratio of the old one: the same quantity on both sides, medians with the floor in both times, so it is the like-for-like change since the old release; it is empty when either raw ratio is missing. The verdict is made on the net ratio, not on this quotient. An unresolved case shows its raw ratio, marked `(raw)`, and the verdict `unresolved (raw met)` or the like. The same old summary is used for every configuration; the heading of each section names the configuration of the new summary."
 msgstr "旧汇总可以是 schema v1（0.11.0 的基线）或 v2。v1 的比值是中位数之比（标为 `(raw)`）：计时框架的循环底噪同时在它的两个时间里。新的净比值在两侧都扣除了底噪，所以二者不是同一个量，新比旧的商只具有指示性，对时间主要是底噪的小用例尤其如此。`raw new / old` 一列用新汇总的原始比值（每个 v2 用例都有）除以旧汇总的原始比值：两侧是同一个量，即中位数之比，底噪都在两个时间里，所以它是相对旧发布的同口径变化；任一原始比值缺失时为空。判定依据的是净比值，而不是这个商。未决用例显示它的原始比值，标为 `(raw)`，判定为 `unresolved (raw met)` 之类。每种配置使用同一份旧汇总；每一节的标题写明新汇总的配置。"
 
-#: manual/floating-tools/tutorial/bench/external.md:234
+#: manual/floating-tools/tutorial/bench/external.md:244
 msgid "The three states of the native limb primitives are three runs with their own output directory, each with an explicit configuration name and environment, so that their summaries sit side by side in one table (a name outside the table of criteria is judged like its target, here `native`, bound 3):"
 msgstr "原生 limb 原语的三种状态是三次运行，各有自己的输出目录，并明确给出配置名和环境变量，这样它们的汇总可以并排放在一张表里（不在判据表中的名字按其目标来判定，这里是 `native`，界限 3）："
 
-#: manual/floating-tools/tutorial/bench/external.md:247
+#: manual/floating-tools/tutorial/bench/external.md:257
 msgid "The configuration name is recorded in the summary and is the heading of its section; `native-c` is a name of this example, any lower-case name with letters, digits and hyphens is accepted. Use the same `--seed` and preset for all of them."
 msgstr "配置名记录在汇总中，也是它那一节的标题；`native-c` 只是本例的名字，任何由小写字母、数字和连字符组成的名字都可以。所有运行使用相同的 `--seed` 和预设。"
 
-#: manual/floating-tools/tutorial/bench/external.md:251
+#: manual/floating-tools/tutorial/bench/external.md:261
 msgid "Read a ratio"
 msgstr "阅读比值"
 
-#: manual/floating-tools/tutorial/bench/external.md:253
+#: manual/floating-tools/tutorial/bench/external.md:263
 msgid "A cell of the net table such as `2.80 [2.71, 2.93] met` is the net time of `floating` divided by the net time of the reference library, with a 95% bootstrap interval; above 1 means `floating` is slower. `met` says the upper end is at most 3. `unresolved, raw 3.77 not met` says the net ratio could not be resolved (the reason is listed under the tables) and the raw ratio, shown in its own table, decides. `d` and `o` after a cell flag a drift of the null time between rounds and an order effect; an asterisk after a net ratio says the interval contains the target, after a raw ratio that the cell spread more than the dispersion thresholds on the performance page."
 msgstr "净比值表中形如 `2.80 [2.71, 2.93] met` 的单元格，是 `floating` 的净时间除以参考库的净时间，附带 95% 自助区间；大于 1 表示 `floating` 更慢。`met` 表示上端不大于 3。`unresolved, raw 3.77 not met` 表示净比值无法判定（原因列在表下），由单独表格中的原始比值决定。单元格后的 `d` 和 `o` 标记 null 时间在轮次之间的漂移和顺序效应；净比值后的星号表示区间包含目标值，原始比值后的星号表示该单元格的离散超过了性能页面上的离散阈值。"
 
-#: manual/floating-tools/tutorial/bench/external.md:265
+#: manual/floating-tools/tutorial/bench/external.md:275
 msgid "Add a case: extend the matrix constants of `tools/external_baseline.py` (for example `BINARY_PRECISIONS`) and the matching benchmark of `tooling/src/bench/external`; the operand file is read by both sides, so the new case is measured on the same inputs."
 msgstr "添加一个用例：扩展 `tools/external_baseline.py` 的矩阵常量（例如 `BINARY_PRECISIONS`）以及 `tooling/src/bench/external` 中对应的基准；两侧读取同一个操作数文件，因此新用例在相同输入上测量。"
 
-#: manual/floating-tools/tutorial/bench/external.md:269
+#: manual/floating-tools/tutorial/bench/external.md:279
 msgid "Understand the protocol: [bench/external design](../../design/bench/external.md) states why the sides alternate and defines the net ratio, the null and the rules of the verdict."
 msgstr "理解协议：[bench/external 设计](../../design/bench/external.md)说明了两侧为何交替，并定义了净比值、null 和判定规则。"
 
-#: manual/floating-tools/tutorial/bench/external.md:272
+#: manual/floating-tools/tutorial/bench/external.md:282
 msgid "Read the numbers: [external baseline](../../../performance/external.md) records the machine, the method and the ratios of the latest published release."
 msgstr "阅读数字：[外部基线](../../../performance/external.md)记录了机器、方法以及最新已发布版本的比值。"
 
-#: manual/floating-tools/tutorial/bench/external.md:278
+#: manual/floating-tools/tutorial/bench/external.md:288
 msgid "Compare runs only when `machine.json` agrees on CPU, compilers and library versions."
 msgstr "只有当 `machine.json` 在 CPU、编译器和库版本上一致时，才比较不同的运行。"
 
-#: manual/floating-tools/tutorial/bench/external.md:280
+#: manual/floating-tools/tutorial/bench/external.md:290
 msgid "A validation failure is reported but does not stop the timing: look for `WARNING` lines and `validation_failed_cases` in `results.json`."
 msgstr "验证失败会被报告，但不会中止计时：请查看 `WARNING` 行和 `results.json` 中的 `validation_failed_cases`。"
 
-#: manual/floating-tools/tutorial/bench/external.md:282
+#: manual/floating-tools/tutorial/bench/external.md:292
 msgid "Do not run other heavy work during a measurement; the load average is recorded at the start and at the end only."
 msgstr "测量期间不要运行其他重负载的工作；平均负载只在开始和结束时记录。"
 
-#: manual/floating-tools/tutorial/bench/external.md:287
+#: manual/floating-tools/tutorial/bench/external.md:297
 msgid "[bench/external API](../../api/bench/external.md)"
 msgstr "[bench/external API](../../api/bench/external.md)"
 
-#: manual/floating-tools/tutorial/bench/external.md:288
+#: manual/floating-tools/tutorial/bench/external.md:298
 msgid "[bench/external design](../../design/bench/external.md)"
 msgstr "[bench/external 设计](../../design/bench/external.md)"
 
-#: manual/floating-tools/tutorial/bench/external.md:289
+#: manual/floating-tools/tutorial/bench/external.md:299
 msgid "[External baseline results](../../../performance/external.md)"
 msgstr "[外部基线结果](../../../performance/external.md)"
 

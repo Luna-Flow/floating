@@ -16,6 +16,7 @@ module goes here (see `CONTRIBUTING.md`, "Release Checklist").
 - The consistency tests cover extreme signed root degrees, directed rounding and calls to comparison methods. The manual checker also recognizes the experimental `@rh` import.
 - Performance history preserves the benchmark's verdict in each reference CSV. The heatmaps mark unresolved cells with a question mark. Recording checks the file against the history schema before writing it.
 - External benchmark records include the machine architecture. The benchmark and history tools share memory and load probes, and read a Linux mains sensor when present. Missing sensors leave the power observation empty.
+- External benchmark resumption checks the saved operands, reference, sampling protocol and build before it reuses any rounds. A failed check leaves the original evidence intact.
 - On Linux, the external benchmark checks the reference harness's shared libraries for changes during a run or across a resume when both readings are available. The page command writes to `doc/manual/performance/external.md`.
 - Recomputing external results uses the saved measurement settings, counts distinct operands from the original input file, and restores validation from matching round logs. A missing log leaves the round unverified.
 - Use LF for hash-pinned input files and generated oracle tables on Windows. Close temporary corpus downloads before the atomic rename or cleanup. Report repository paths with forward slashes in checks and test timings.
