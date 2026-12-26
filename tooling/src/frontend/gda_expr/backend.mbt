@@ -1050,11 +1050,16 @@ fn compare_evaluated(
 }
 
 ///|
-/// The file name of a path: the text after the last `/`.
+/// Source labels can come from either host. Drive and UNC paths can mix
+/// separators. With no slash, accept a relative Windows path. Otherwise
+/// keep backslashes in POSIX file names.
 fn source_file_name(path : String) -> String {
+  let windows = !path.contains("/") ||
+    path.has_prefix("\\\\") ||
+    (path.length() >= 2 && path[1] == ':')
   let mut start = 0
   for index in 0..<path.length() {
-    if path[index] == '/' {
+    if path[index] == '/' || (windows && path[index] == '\\') {
       start = index + 1
     }
   }
@@ -1141,6 +1146,7 @@ pub fn execute_documents(
   let mut cached_model_context : GdaContext? = None
   let mut cached_resolved_context : ResolvedContext? = None
   for document in documents {
+    let file = source_file_name(document.source())
     for case in document.cases() {
       if !case_filter_matches(case.id(), options.case_filter()) {
         continue
@@ -1161,7 +1167,7 @@ pub fn execute_documents(
           resolved
         }
       }
-      let key = source_file_name(document.source()) + ":" + case.id()
+      let key = file + ":" + case.id()
       let mut held : String? = None
       let mut held_flags : Array[String]? = None
       for deviation in options.deviations() {
