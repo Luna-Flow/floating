@@ -241,3 +241,64 @@ test "the word route of div_ctx equals the general route" {
   println("div word route cases \{taken}, inexact \{inexact}")
   assert_true(taken > 3000 && inexact > 1000)
 }
+
+///|
+// oracle: A, S
+// source: A by exact arithmetic with x = 1 + 2^-63 and y = -1, rounding down at 62 bits. The spacings above 1 and 2 are 2^-61 and 2^-60. S checks that each operation takes the one-word route.
+// shares: Binary constructors encode the written dyadics. Binary::identical and BinaryFlags equality compare the results.
+test "one-word arithmetic reads the full word and applies the operand signs" {
+  let x = Binary::make(BinCoeff::from_uint64(0x8000000000000001UL), -63, 64)
+  let y = Binary::from_int(-1)
+  let ctx = BinaryContext::new(precision=62, rounding=RoundTowardNegative)
+  let (sum, sf) = binary_ctx_add_words(x, y, false, ctx).unwrap()
+  let (difference, df) = binary_ctx_add_words(x, y, true, ctx).unwrap()
+  let (product, pf) = binary_ctx_mul_words(x, y, ctx).unwrap()
+  assert_true(sum.identical(Binary::make(BinCoeff::one(), -63, 62)))
+  assert_true(difference.identical(Binary::from_int(2, precision=62)))
+  let rounded = Binary::make(
+    BinCoeff::from_uint64(0x2000000000000001UL),
+    -61,
+    62,
+    negative=true,
+  )
+  assert_true(product.identical(rounded))
+  assert_true(sf == BinaryFlags::new())
+  assert_true(df == BinaryFlags::from_bits(binary_flag_inexact))
+  assert_true(pf == BinaryFlags::from_bits(binary_flag_inexact))
+}
+
+///|
+// oracle: S
+// source: the one-word routes require two finite nonzero words and a default-range context of at most 62 bits. Only selection of the route is checked.
+// shares: Binary and BinaryContext constructors supply the inputs.
+test "one-word routes reject both operand orders and unsuitable contexts" {
+  let one = Binary::from_int(1)
+  let ctx = BinaryContext::new(precision=62)
+  for
+    other in [
+      Binary::zero(),
+      Binary::negative_zero(),
+      Binary::inf(),
+      Binary::inf(negative=true),
+      Binary::quiet_nan(),
+      Binary::signaling_nan(),
+      Binary::make_coeff(Coeff::one().shift_left(64).add(Coeff::one()), 0, 65),
+      Binary::make_coeff(Coeff::one().shift_left(128).add(Coeff::one()), 0, 129),
+    ] {
+    for (a, b) in [(one, other), (other, one)] {
+      assert_true(binary_ctx_add_words(a, b, false, ctx) is None)
+      assert_true(binary_ctx_add_words(a, b, true, ctx) is None)
+      assert_true(binary_ctx_mul_words(a, b, ctx) is None)
+    }
+  }
+  for
+    other_ctx in [
+      BinaryContext::new(precision=63),
+      BinaryContext::new(precision=11, e_max=15),
+    ] {
+    let two = Binary::from_int(2)
+    assert_true(binary_ctx_add_words(one, two, false, other_ctx) is None)
+    assert_true(binary_ctx_add_words(one, two, true, other_ctx) is None)
+    assert_true(binary_ctx_mul_words(one, two, other_ctx) is None)
+  }
+}
