@@ -93,13 +93,11 @@ fn burst_trig_bias(mutation : BurstTrigMutation) -> Coeff {
 }
 
 ///|
-/// Real binary-splitting state of `S(y^2) = sum_{k < n} (-y^2)^k / (2k+1)!` on the
-/// index range `[from, to)`, `y = N / 2^s`: `q = prod (2k)(2k+1)`,
-/// `q_shift = 2 s` per index from 1, `leaves` the number of indices from 1 and
-/// `t = q 2^q_shift (partial sum)` a signed integer. Merged as
-/// `t = t_left q_right 2^q_shift_right + (-1)^leaves_left (N^2)^leaves_left t_right`.
+/// The factored numerator of SplitExpState with N replaced by -N^2
+/// and Q_i = (2 i)(2 i + 1) * 2^(2 s) for i > 0. At the root
+/// this gives S(y^2) = sum_{k < n} (-y^2)^k / (2k+1)!.
+/// The sign of the right block changes for an odd left length.
 priv struct SplitSinState {
-  leaves : Int32
   q : Coeff
   q_shift : Int32
   t : SplitInt
@@ -112,38 +110,73 @@ fn split_sin_state(
   powers : SplitPowers,
   s : Int32,
 ) -> SplitSinState {
-  if to - from == 1 {
-    if from == 0 {
-      return {
-        leaves: 0,
-        q: Coeff::one(),
-        q_shift: 0,
-        t: SplitInt::make(false, Coeff::one()),
-      }
-    }
-    let k = from.to_uint64()
+  let len = to - from
+  let k = from.to_uint64() * 2UL
+  if len == 1 {
     return {
-      leaves: 1,
-      q: Coeff::from_uint64(2UL * k * (2UL * k + 1UL)),
-      q_shift: 2 * s,
-      t: SplitInt::make(true, powers.numerator),
+      q: if from == 0 {
+        Coeff::one()
+      } else {
+        Coeff::from_uint64(k * (k + 1UL))
+      },
+      q_shift: if from == 0 {
+        0
+      } else {
+        2 * s
+      },
+      t: SplitInt::make(false, Coeff::one()),
     }
   }
-  let middle = from + (to - from) / 2
+  if len == 2 && k < 65534UL {
+    // All four factors fit in 16 bits. Preserve the sign for the
+    // unbounded numerator tests as well as for chunks below one.
+    let next = (k + 2UL) * (k + 3UL)
+    let first = if from == 0 { 1UL } else { k * (k + 1UL) }
+    let left = Coeff::from_uint64(next).shift_left(2 * s)
+    let right = powers.numerator
+    let t = match left.sub_checked(right) {
+      Ok(diff) => SplitInt::make(false, diff)
+      Err(_) => SplitInt::make(true, right.sub_checked(left).unwrap())
+    }
+    let leaves = if from == 0 { 1 } else { 2 }
+    return { q: Coeff::from_uint64(first * next), q_shift: leaves * 2 * s, t, }
+  }
+  // k + 5 < 2^10 keeps the six-factor product in one word.
+  // When w = N^2 < 2^(2s), both c * 2^(2s) - w and
+  // b * c * 2^(4s) - w * (c * 2^(2s) - w) are positive.
+  // For larger numerators use the signed merge instead.
+  if len == 3 && k < 1019UL && powers.numerator.bit_length() <= 2 * s {
+    let b = (k + 2UL) * (k + 3UL)
+    let c = (k + 4UL) * (k + 5UL)
+    let a = if from == 0 { 1UL } else { k * (k + 1UL) }
+    let w = powers.numerator
+    let tail = Coeff::from_uint64(c).shift_left(2 * s).sub_checked(w).unwrap()
+    let t = Coeff::from_uint64(b * c)
+      .shift_left(4 * s)
+      .sub_checked(w.mul(tail))
+      .unwrap()
+    let leaves = if from == 0 { 2 } else { 3 }
+    return {
+      q: Coeff::from_uint64(a * b * c),
+      q_shift: leaves * 2 * s,
+      t: SplitInt::make(false, t),
+    }
+  }
+  let half = len / 2
+  let middle = from + half
   let left = split_sin_state(from, middle, powers, s)
   let right = split_sin_state(middle, to, powers, s)
-  let signed_right = if left.leaves % 2 == 1 {
+  let signed_right = if half % 2 == 1 {
     SplitInt::make(!right.t.negative, right.t.magnitude)
   } else {
     right.t
   }
   {
-    leaves: left.leaves + right.leaves,
     q: left.q.mul(right.q),
     q_shift: left.q_shift + right.q_shift,
     t: split_combine_t(
       left.t,
-      powers.get(left.leaves),
+      powers.get(half),
       signed_right,
       right.q,
       right.q_shift,
@@ -204,6 +237,9 @@ fn burst_cos_from_sine_bounds(
 }
 
 ///|
+/// Choose the fixed-point series below the split threshold. Otherwise
+/// use the certified term count for the following binary-splitting stage.
+///
 /// Binary-splitting stage by the real series of the sine: balls for `cos y` and
 /// `sin y` for `y = N / 2^s < 1` and `y <= pi / 2`. `sin y = y S(y^2)`, the
 /// partial sum over `n'` terms is the exact rational `T / (Q 2^q_shift)`,
@@ -219,9 +255,13 @@ fn burst_trig_split_stage_real(
   s : Int32,
   f : Int32,
   mutation : BurstTrigMutation,
+  split_min_terms~ : Int32 = 0,
 ) -> BurstRotation? {
   guard fixed_split_terms(numerator, s, f) is Some(required) else {
     return None
+  }
+  if required < split_min_terms {
+    return burst_trig_fixed_stage(numerator, s, f, mutation)
   }
   let terms = Int32::max(2, required - mutation.split_reduce_terms)
   let leaves = Int32::max(1, terms / 2)
@@ -265,16 +305,20 @@ fn burst_trig_split_stage_real(
 ///|
 /// `a * b` of two balls of the same scale `2^-f`: the midpoint of the product
 /// is `floor(a.mid b.mid / 2^f)` and the radius covers the floor and the cross
-/// terms, `(a.mid b.rad + b.mid a.rad + a.rad b.rad) / 2^f` rounded up, plus 1.
+/// terms, `(a.mid b.rad + b.mid a.rad + a.rad b.rad) / 2^f` rounded down, plus 2.
 fn burst_ball_mul(left : BurstBall, right : BurstBall, f : Int32) -> BurstBall {
-  let cross = left.mid
-    .mul(right.rad)
-    .add(right.mid.mul(left.rad))
-    .add(left.rad.mul(right.rad))
-  {
-    mid: left.mid.mul(right.mid).shift_right(f),
-    rad: cross.shift_right(f).add(Coeff::from_uint64(2UL)),
+  let rad = match
+    burst_short_cross(left.mid, right.mid, right.rad, left.rad, f, None) {
+    Some(n) => Coeff::from_uint64(n + 2UL)
+    None =>
+      left.mid
+      .mul(right.rad)
+      .add(right.mid.mul(left.rad))
+      .add(left.rad.mul(right.rad))
+      .shift_right(f)
+      .add(Coeff::from_uint64(2UL))
   }
+  { mid: left.mid.mul(right.mid).shift_right(f), rad, }
 }
 
 ///|
@@ -433,15 +477,16 @@ fn binary_trig_bounds_burst(
     chunk,
     boundary,
   ) {
-    guard fixed_split_terms(chunk, boundary, f) is Some(terms) else {
+    guard burst_trig_split_stage_real(
+        chunk,
+        boundary,
+        f,
+        mutation,
+        split_min_terms~,
+      )
+      is Some(stage_rotation) else {
       return false
     }
-    let stage = if terms >= split_min_terms {
-      burst_trig_split_stage_real(chunk, boundary, f, mutation)
-    } else {
-      burst_trig_fixed_stage(chunk, boundary, f, mutation)
-    }
-    guard stage is Some(stage_rotation) else { return false }
     if identity {
       running = stage_rotation
       identity = false

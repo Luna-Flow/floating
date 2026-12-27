@@ -54,3 +54,16 @@ fn fixed_series_run(
   }
   None
 }
+
+///|
+/// On JavaScript keep the direct BigInt products for cross terms.
+fn burst_short_cross(
+  _a : Coeff,
+  _b : Coeff,
+  _r : Coeff,
+  _s : Coeff,
+  _f : Int32,
+  _product : Coeff?,
+) -> UInt64? {
+  None
+}

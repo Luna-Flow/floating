@@ -1520,15 +1520,11 @@ kernel computes the true width and returns `None` when it exceeds that bound.
 
 *One full product per chunk.* The pair $(\ell, u)$ and the stage $[l, s]$ ($l \le e^{y} \cdot 2^F \le s$, both in units of $2^{-F}$) are folded as $(\lfloor \ell\, l / 2^F \rfloor,\; \lfloor u\, s / 2^F \rfloor + 1)$. Put $w = u - \ell$ and $r = s - l$. Both are short, and the kernel guarantees it: $r$ is below $2^{8} + 3 n + 5$ (the stage bound above), and $w$ never decreases from one fold to the next (each factor $l / 2^F \ge 1$ since $e^{y} \ge 1$), so $w$ is at most the final width, which the final check limits to $2^{g - 6} = 2^{42}$ units, one limb. Observed in 150 folds of the kernel at working precisions 2112 and 8256 bits (36 pseudo-random arguments with magnitudes from $2^{-20}$ to $2^{12}$): $w$ at most 9 bits and $r$ at most 8 bits. Then $u\, s = \ell\, l + \ell\, r + w\, s$ exactly, so the upper bound is formed from the product $\ell\, l$ that the lower bound already needs, plus two products by short numbers: one full product and two unbalanced ones instead of two full products. The integers are the same as before, so no error term arises and the width argument above is unchanged. The first chunk starts from $\ell = u = 2^F$ and is the stage itself, $(l, s + 1)$, without a product.
 
-*Cost.* A stage with $m$-bit numerator at position $b$ needs
-$n_b \approx F / (b + \log_2 n_b)$ terms, each a product of the shrinking term
-by an $m$-bit integer, a shift and a division by a one-limb integer. For
-$w = 8192$ the first chunk (16 bits) needs about 880 terms, the chunk at 65 to 261 bits about 120, the chunk at 261 to 1045 bits about 31, and the last chunks
+*Cost.* A stage with $m$-bit numerator at position $b$ needs $n_b \approx F / (b + \log_2 n_b)$ terms, each a product of the shrinking term by an $m$-bit integer, a shift and a division by a one-limb integer. For $w = 8192$ the first chunk (16 bits) needs about 880 terms, the chunk at 65 to 261 bits about 120, the chunk at 261 to 1045 bits about 31, and the last chunks
 fewer than 10. The early chunks have too many terms for the fixed-point loop;
 they are evaluated by **binary splitting** of $\sum_{i<n} N^i / (i!\, 2^{si})$
-with exact integers $(P, Q, T)$,
-$T = T_L Q_R 2^{s\,|R|} + P_L T_R$, $P = P_L P_R$, $Q = Q_L Q_R$. The enclosure
-then has no accumulated rounding: $\ell = \lfloor 2^{F} T / (Q 2^{sn}) \rfloor$,
+with exact integers $(P, Q, T)$, $T = T_L Q_R 2^{s\,|R|} + P_L T_R$, $P = P_L P_R$, $Q = Q_L Q_R$. The enclosure
+then has no accumulated rounding: $\ell = \lfloor 2^{F} T / (Q 2^{s(n-1)}) \rfloor$,
 $u = \ell + 3$ once $n$ is large enough that $N^n 2^{F} < n!\, 2^{sn}$ (an
 integer comparison on bit lengths), because then the tail is at most
 $2\, \tau_n < 2$ units. A stage is estimated (not yet measured) at 8 to 14 full
@@ -1536,7 +1532,11 @@ products independent of $N$, a fixed-point stage with $n$ terms costs $n$ unbala
 
 *Term limit.* The exponential and real sine trees require $F + m n \le L(n) + s n$, where $m$ counts the bits of $N$ and $L(n) = \sum_{i=1}^n \lfloor \log_2 i \rfloor$. If the test still fails at $n = 10^6$, the kernel declines before building a tree. A narrow interval alone cannot certify the omitted tail. The caller can try a different enclosure.
 
-*The merge of the tree computes the least that the integers need.* The values $(P, Q, T)$ are exact, so any way of forming them that gives the same integers gives the same enclosure and needs no new error bound; the tree of the stages of `exp` and of `sin` and `cos` forms them with less work than the textbook merge. (1) $P_L$ is only read when the node is a left child, and every node of one level has $N^{k}$ for the same few $k$ (the lengths of the ranges of a level differ by at most one), so $P$ is not carried: the merge reads $N^{\ell}$, with $\ell$ the number of indices $\ge 1$ of the left range, from a table of the powers of $N$ that makes each power once as a square or as a product of two smaller ones (about $2 \log_2 n$ powers for $n$ terms, 28 products for the 315 and 105 terms of the first two chunks at 2048 bits, against 418 products of $P$). (2) The shift by $s\,|R|$ and the sum are one operation, `Coeff::add_shifted_left`, equal to the shift followed by the sum, in one limb array instead of two. (3) A node of two leaves, indices $k \ge 1$, is written out: $Q = k (k+1)$, $T = N ((k+1) 2^{s} + N)$ (for `sin` and `cos` the real part is $-N N$ and the imaginary part $N (k+1) 2^{s}$), which replaces two leaf states and the general merge. The tests keep the old tree as a reference and compare the integers: equal for 390 combinations of numerator size ($1$ to $768$ bits), shift and term count, and the enclosures of the kernels are checked against the series at a working precision 256 bits higher.
+*Shared factors.* Set $D_0=1$. For the exponential use $z=N$ and $D_i=i\,2^s$ for $i>0$. For the sine use $z=-N^2$ and $D_i=(2i)(2i+1)\,2^{2s}$. A block $[a,b)$ has denominator $\prod_{j=a}^{b-1}D_j$ and numerator $T=\sum_{i=a}^{b-1} z^{i-a}\prod_{i<j<b}D_j$. Each leaf now has numerator 1. A split at $h$ multiplies the left numerator by the right denominator and adds $z^{h-a}T_R$. The power table supplies the magnitude and the left length determines the sign. Blocks of two or three terms use the same identity directly when the small factors fit in one word. At the root the rational sum is unchanged.
+
+*Term counts by bit length.* For $2^k\le n<2^{k+1}$, summing the complete groups and the last partial group gives $L(n)=k(n+1)-2^{k+1}+2$. The term test is linear in each group. Check its last permitted count, then solve for the least passing count in the first group that qualifies. Each chunk uses this count both to choose a method and to size the tree.
+
+*Short cross terms.* To compute $\lfloor(Ar+Bs+t)/2^F\rfloor$, use the product remainder for $t$ in an exponential fold and $t=rs$ in a trigonometric ball product. Outside JavaScript, for $F\ge88$, $A,B<2^{F+2}$ and $r,s<2^{28}$, put $K=2^{F-32}$ and $H=\lfloor A/K\rfloor r+\lfloor B/K\rfloor s+\lfloor t/K\rfloor$. The scaled sum lies in $[H,H+r+s+1)$. If $H$ and $H+r+s$ have the same quotient on division by $2^{32}$, that quotient is exact. Otherwise use full products. This keeps both endpoints and radii unchanged.
 
 *Implementation (`elementary_burst_exp.mbt`).* The kernel
 `binary_exp_bounds_burst` follows the construction above with these choices:
@@ -1866,7 +1866,7 @@ The fixed-point stage sums the even terms of the series of $e^{iy}$ for the
 cosine and the odd ones for the sine, with signs $+ - + - \dots$ in each, from
 the same sequence $t_i$ as in the `exp` stage (deficit below 3); each of the two
 alternating series decreases in size, so each sum is within $3n + t_n + 3$ of
-its value. The binary-splitting stage keeps a complex state: the leaf of an index
+its value. The reference tree in the tests keeps a complex state: the leaf of an index
 $i \ge 1$ is $(0, N)$ (the factor $i N$), $p = N^{\mathrm{leaves}}$,
 $q = \prod i$, and
 $t = t_L q_R 2^{s\,\mathrm{len}_R} + i^{\mathrm{leaves}_L} p_L t_R$, where
@@ -1875,7 +1875,7 @@ sums are exact rationals, the floors lose less than 1 unit, and the omitted
 terms are below 2 units, so each part is a ball of radius 2. The product of two
 balls with midpoints $a, b$ and radii $\alpha, \beta$ has midpoint
 $\lfloor a b / 2^F \rfloor$ and radius
-$\lceil (a \beta + b \alpha + \alpha \beta)/2^F \rceil + 2$, and the stages are
+$\lfloor (a \beta + b \alpha + \alpha \beta)/2^F \rfloor + 2$, and the stages are
 folded by rotation, $C' = C c - S s$ and $S' = S c + C s$ (four ball products;
 the first stage is not multiplied at all, and the last fold forms only the component the result reads, two ball products), with the midpoint of the difference
 required to be non-negative. The quadrant $n \bmod 4$ and the signs of $x$ and

@@ -509,3 +509,94 @@ test "cosine roots cross a square and fall back across large gaps" {
     assert_eq(high.compare(m), 0)
   }
 }
+
+///|
+// oracle: A
+// source: exact arithmetic for y=3/4. The three terms of exp are 1 + 3/4 + 9/32 = 65/32. The next term is 27/384. The sine series divided by y is 1 - 9/(16*6) + 81/(256*120) = 27921/30720, followed by -729/(4096*5040). The integers were calculated without the library.
+// shares: Coeff::from_uint64 constructs operands and written expected values. Coeff::compare compares them.
+test "split trees retain the exact factorial-scaled integers" {
+  for
+    (n, eq, es, et, sq, ss, st) in [
+      (3, 2UL, 4, 65UL, 120UL, 8, 27921UL),
+      (4, 6UL, 6, 807UL, 5040UL, 12, 18762183UL),
+    ] {
+    let ex = split_exp_state(
+      0,
+      n,
+      SplitPowers::new(Coeff::from_uint64(3UL), n),
+      2,
+    )
+    let sn = split_sin_state(
+      0,
+      n,
+      SplitPowers::new(Coeff::from_uint64(9UL), n),
+      2,
+    )
+    assert_eq(ex.q_shift, es)
+    assert_eq(ex.q.compare(Coeff::from_uint64(eq)), 0)
+    assert_eq(ex.t.compare(Coeff::from_uint64(et)), 0)
+    assert_eq(sn.q_shift, ss)
+    assert_eq(sn.q.compare(Coeff::from_uint64(sq)), 0)
+    assert_true(!sn.t.negative)
+    assert_eq(sn.t.magnitude.compare(Coeff::from_uint64(st)), 0)
+  }
+}
+
+///|
+// oracle: A
+// source: with a one-bit numerator the gain at term i is shift-1 plus floor(log2 i). For shift=1 the cumulative totals at 1..8 are 0,1,2,4,6,8,10,13. At 1023 the sum over 1..9 complete groups is 8194, then 8204 at 1024. The total at 999999 is 17951426. At shift 2^30, the second term gives a cumulative 2^31-1.
+// shares: Coeff::one supplies the numerator. Counts are from the arithmetic above.
+test "split term minima at binary boundaries and the count limit" {
+  for
+    (shift, target, n) in [
+      (1, 1, 2),
+      (1, 2, 3),
+      (1, 3, 4),
+      (1, 4, 4),
+      (1, 10, 7),
+      (1, 11, 8),
+      (1, 13, 8),
+      (1, 14, 9),
+      (1, 8194, 1023),
+      (1, 8195, 1024),
+      (1, 8204, 1024),
+      (1, 8205, 1025),
+      (1, 17951426, 999999),
+      (1, 17951427, 1000000),
+      (1_073_741_824, 2_147_483_647, 2),
+      (5, 4, 1),
+      (5, 5, 2),
+      (5, 20, 4),
+      (5, 21, 5),
+    ] {
+    assert_true(fixed_split_terms(Coeff::one(), shift, target) == Some(n))
+  }
+}
+
+///|
+// oracle: A
+// source: for the sine tree starting at i, a block of m positive indices contributes the product of the 2m consecutive integers starting at 2i. Python math.prod(range(2*i,2*i+2*m)), split at 2^64 with divmod, gives the words below. At i=0, s=1, N=7 the factored numerator of a pair is 6*4-49=-25.
+// shares: Coeff constructors, shift and addition assemble the explicit expected words. The power table supplies the squared numerator.
+test "sine blocks retain long denominators and negative pair numerators" {
+  let powers = SplitPowers::new(Coeff::one(), 3)
+  for
+    (i, m, hi, lo) in [
+      (509, 3, 0UL, 1129469233598853840UL),
+      (1024, 3, 4UL, 541929224983003136UL),
+      (32766, 2, 0UL, 18443929474263023640UL),
+      (32768, 2, 1UL, 1688897105297408UL),
+    ] {
+    let state = split_sin_state(i, i + m, powers, 1)
+    let q = Coeff::from_uint64(hi).shift_left(64).add(Coeff::from_uint64(lo))
+    assert_eq(state.q.compare(q), 0)
+    assert_eq(state.q_shift, 2 * m)
+  }
+  let signed = split_sin_state(
+    0,
+    2,
+    SplitPowers::new(Coeff::from_uint64(49UL), 2),
+    1,
+  )
+  assert_true(signed.t.negative)
+  assert_eq(signed.t.magnitude.compare(Coeff::from_uint64(25UL)), 0)
+}
