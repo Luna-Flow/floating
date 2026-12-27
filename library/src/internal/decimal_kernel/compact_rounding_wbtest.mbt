@@ -289,3 +289,48 @@ test "rounding reads the discarded block before writing any quotient limbs" {
     }
   }
 }
+
+///|
+// oracle: A
+// source: each pair consists of coprime equal-width integers. After removing
+// factors of 2 and 5 each divisor still has a nontrivial factor. Dividing
+// x * 10^p (or x * 10^(p-1) for x > y) directly gives the kept integer and
+// the exact remainder. These ratios cannot hit a midpoint.
+// shares: pow10, BigInt and coefficient conversion supply the exact data.
+// The reference does not use the guarded quotient or its decimal rounding.
+test "scaled quotients round across normalization and carry boundaries" {
+  for width in [34, 35, 37] {
+    let t = pow10(width)
+    // At width 35, p = 33 and divisor t-1 the combined multiplier
+    // equals 10^9. At width 34 and p = 36, scaling (t-1) by 100
+    // leaves the high limb below 10^9, while (t+1) gains a limb.
+    for
+      pair in [
+        // At p = width, x*10^p/y = x + 1/2 + 1/(2*y). Truncating
+        // the two guard places would invent a tie at the even x.
+        (t / 2N, t - 1N),
+        (t - 2N, t - 1N),
+        (t - 1N, t - 2N),
+        (t + 1N, 2N * t + 3N),
+        (2N * t + 3N, t + 1N),
+      ] {
+      let (x, y) = pair
+      let n = dec_coeff_from_bigint_repr(x)
+      let d = dec_coeff_from_bigint_repr(y)
+      for p in [16, 18, 19, 27, 33, 34, 35, 36, 37] {
+        let extra = if x < y { 2 } else { 3 }
+        let scaled = x * pow10(p + 2 - extra)
+        let q = scaled / y
+        let r = scaled % y
+        assert_true(r != 0N && r * 2N != y)
+        let expected = if r * 2N > y { q + 1N } else { q }
+        let result = dec_coeff_quotient_rounded(n, p + 2, d, p, false, HalfEven)
+        assert_eq(result.magnitude.to_bigint(), expected)
+        assert_eq(result.digits, p + extra)
+        assert_true(result.inexact)
+        assert_eq(n.to_bigint(), x)
+        assert_eq(d.to_bigint(), y)
+      }
+    }
+  }
+}

@@ -588,7 +588,7 @@ fn dec_coeff_part_prime_to_ten(d : UInt64) -> UInt64 {
 }
 
 ///|
-/// At precision p and shift = max(0, p + 2 + digits(d) - digits(n)),
+/// At precision p >= 1 and shift = max(0, p + 2 + digits(d) - digits(n)),
 /// return the rounded coefficient and the original number of digits in
 /// the guarded quotient. Zero requests the exact division route.
 pub fn dec_coeff_quotient_rounded(
@@ -599,6 +599,9 @@ pub fn dec_coeff_quotient_rounded(
   negative : Bool,
   mode : DecCoeffRounding,
 ) -> DecCoeffRounded {
+  guard precision >= 1 else {
+    abort("dec_coeff_quotient_rounded expects a positive precision")
+  }
   if denominator is Small(d) {
     if (d < dec_coeff_wide_base || numerator is Small(_)) &&
       has_finite_decimal_expansion_repr(numerator, denominator) {
@@ -608,18 +611,9 @@ pub fn dec_coeff_quotient_rounded(
       return dec_coeff_quotient_words(n, shift, d, precision, negative, mode)
     }
   }
-  let quotient = dec_coeff_div_scaled_inexact(numerator, shift, denominator)
-  let digits = quotient.digits10()
-  if digits <= precision {
-    return { magnitude: dec_coeff_zero(), digits, inexact: false, }
-  }
-  let magnitude = dec_coeff_round_pow10_coeff(
-    quotient,
-    digits - precision,
-    negative,
-    mode,
+  dec_coeff_div_scaled_finish(
+    numerator, shift, denominator, precision, negative, mode,
   )
-  { magnitude, digits, inexact: true, }
 }
 
 ///|
@@ -707,6 +701,27 @@ pub fn dec_coeff_div_scaled_inexact(
   shift : Int32,
   denominator : DecCoeff,
 ) -> DecCoeff {
+  dec_coeff_div_scaled_finish(
+    coefficient,
+    shift,
+    denominator,
+    0,
+    false,
+    DecCoeffRounding::ZeroFiveUp,
+  ).magnitude
+}
+
+///|
+/// A precision of zero requests the guarded quotient without further
+/// rounding. Only the Knuth path owns the array used for final rounding.
+fn dec_coeff_div_scaled_finish(
+  coefficient : DecCoeff,
+  shift : Int32,
+  denominator : DecCoeff,
+  precision : Int32,
+  negative : Bool,
+  mode : DecCoeffRounding,
+) -> DecCoeffRounded {
   guard !coefficient.is_zero() && !denominator.is_zero() && shift >= 0 else {
     abort(
       "dec_coeff_div_scaled_inexact expects nonzero operands and shift >= 0",
@@ -715,20 +730,18 @@ pub fn dec_coeff_div_scaled_inexact(
   let denominator_len = dec_coeff_unit_len(denominator)
   let whole = shift / dec_coeff_dpun
   let coefficient_len = dec_coeff_unit_len(coefficient)
-  // an upper bound of the limbs of the scaled numerator, and the exact count
-  // below; the algorithm is chosen on the exact count
-  let bound = whole + coefficient_len + 1
-  let lean = denominator_len >= 2 &&
-    dec_coeff_division_algorithm_for(bound, denominator) is Knuth &&
-    dec_coeff_division_algorithm_for(bound - 1, denominator) is Knuth
-  if !lean {
-    let (quotient, finite) = dec_coeff_round_div_expansion(
-      dec_coeff_shift_power10_repr(coefficient, shift),
-      denominator,
-      false,
-      DecCoeffRounding::ZeroFiveUp,
+  let scale = dec_coeff_small_powers10[shift - whole * dec_coeff_dpun]
+  // The incoming carry is less than scale, which divides the base.
+  // The top product alone therefore decides whether scaling adds a limb.
+  let top = dec_coeff_limb_at(coefficient, coefficient_len - 1).to_uint64()
+  let extra = if top * scale < dec_coeff_wide_base { 0 } else { 1 }
+  let numerator_len = whole + coefficient_len + extra
+  guard numerator_len >= denominator_len &&
+    denominator_len >= 2 &&
+    dec_coeff_division_algorithm_for(numerator_len, denominator) is Knuth else {
+    return dec_coeff_scaled_fallback(
+      coefficient, shift, denominator, precision, negative, mode,
     )
-    return if finite { dec_coeff_zero() } else { quotient }
   }
   let normalization = dec_coeff_wide_base /
     (dec_coeff_limb_at(denominator, denominator_len - 1).to_uint64() + 1UL)
@@ -737,15 +750,19 @@ pub fn dec_coeff_div_scaled_inexact(
     0UL,
   )
   dec_coeff_knuth_load(denominator, normalization, normalized_denominator)
-  // the scaled numerator: coefficient * 10^(shift mod 9), moved up `whole` limbs
   let normalized_numerator : FixedArray[UInt64] = FixedArray::make(
-    bound + 1,
+    numerator_len + 1,
     0UL,
   )
-  let scale = dec_coeff_small_powers10[shift - whole * dec_coeff_dpun]
+  // Both factors are below B = 10^9. When their product fits in B,
+  // one load computes both scales: each limb product plus the carry
+  // is below B^2. Otherwise normalize the scaled limbs in a second pass.
+  let combined = scale * normalization
+  let separate = combined > dec_coeff_wide_base
+  let multiplier = if separate { scale } else { combined }
   let mut carry = 0UL
   for index in 0..<coefficient_len {
-    let current = dec_coeff_limb_at(coefficient, index).to_uint64() * scale +
+    let current = dec_coeff_limb_at(coefficient, index).to_uint64() * multiplier +
       carry
     carry = current / dec_coeff_wide_base
     normalized_numerator.unsafe_set(
@@ -754,29 +771,19 @@ pub fn dec_coeff_div_scaled_inexact(
     )
   }
   normalized_numerator.unsafe_set(whole + coefficient_len, carry)
-  let numerator_len = if carry == 0UL { whole + coefficient_len } else { bound }
-  guard numerator_len >= denominator_len else {
-    let (quotient, finite) = dec_coeff_round_div_expansion(
-      dec_coeff_shift_power10_repr(coefficient, shift),
-      denominator,
-      false,
-      DecCoeffRounding::ZeroFiveUp,
-    )
-    return if finite { dec_coeff_zero() } else { quotient }
+  if separate {
+    carry = 0UL
+    for index in whole..<numerator_len {
+      let current = normalized_numerator.unsafe_get(index) * normalization +
+        carry
+      carry = current / dec_coeff_wide_base
+      normalized_numerator.unsafe_set(
+        index,
+        current - carry * dec_coeff_wide_base,
+      )
+    }
+    normalized_numerator.unsafe_set(numerator_len, carry)
   }
-  // normalize in place; the carry limb sits at index `numerator_len`
-  let mut multiply_carry = 0UL
-  // The first whole limbs are zero and the initial carry is zero.
-  for index in whole..<numerator_len {
-    let current = normalized_numerator.unsafe_get(index) * normalization +
-      multiply_carry
-    multiply_carry = current / dec_coeff_wide_base
-    normalized_numerator.unsafe_set(
-      index,
-      current - multiply_carry * dec_coeff_wide_base,
-    )
-  }
-  normalized_numerator.unsafe_set(numerator_len, multiply_carry)
   let quotient = Array::make(numerator_len - denominator_len + 1, 0U)
   dec_coeff_knuth_core(
     normalized_numerator, numerator_len, normalized_denominator, denominator_len,
@@ -790,7 +797,7 @@ pub fn dec_coeff_div_scaled_inexact(
     }
   }
   if remainder_zero {
-    return dec_coeff_zero()
+    return { magnitude: dec_coeff_zero(), digits: 1, inexact: false, }
   }
   // the quotient is below the exact one: is the expansion of the exact one
   // finite? It is iff the part `u` of the divisor prime to 10 divides the
@@ -824,14 +831,69 @@ pub fn dec_coeff_div_scaled_inexact(
       dec_coeff_div_rem_repr(remainder, part).1.is_zero()
   }
   if finite {
-    return dec_coeff_zero()
+    return { magnitude: dec_coeff_zero(), digits: 1, inexact: false, }
   }
   // ZeroFiveUp: a nonzero remainder bumps a last digit of 0 or 5
   let last = quotient[0].reinterpret_as_int() % 10
   if last == 0 || last == 5 {
     quotient[0] = quotient[0] + 1U
   }
-  dec_coeff_from_unit_accumulator(quotient, quotient.length())
+  let len = dec_coeff_trim_units(quotient, quotient.length())
+  let digits = (len - 1) * dec_coeff_dpun +
+    dec_coeff_small_digits(quotient[len - 1].to_uint64())
+  if precision == 0 {
+    let magnitude = dec_coeff_finish_owned_units(quotient, len, digits, false)
+    return { magnitude, digits, inexact: true, }
+  }
+  if digits <= precision {
+    return { magnitude: dec_coeff_zero(), digits, inexact: false, }
+  }
+  // The quotient is fresh. ZeroFiveUp leaves its last digit nonzero,
+  // so dropping at least one digit is inexact in every rounding mode.
+  if len < quotient.length() {
+    quotient.truncate(len)
+  }
+  dec_coeff_round_nontrivial_owned(
+    quotient,
+    digits,
+    digits - precision,
+    negative,
+    mode,
+  )
+}
+
+///|
+fn dec_coeff_scaled_fallback(
+  coefficient : DecCoeff,
+  shift : Int32,
+  denominator : DecCoeff,
+  precision : Int32,
+  negative : Bool,
+  mode : DecCoeffRounding,
+) -> DecCoeffRounded {
+  let (quotient, finite) = dec_coeff_round_div_expansion(
+    dec_coeff_shift_power10_repr(coefficient, shift),
+    denominator,
+    false,
+    DecCoeffRounding::ZeroFiveUp,
+  )
+  if finite {
+    return { magnitude: dec_coeff_zero(), digits: 1, inexact: false, }
+  }
+  let digits = quotient.digits10()
+  if precision == 0 {
+    return { magnitude: quotient, digits, inexact: true, }
+  }
+  if digits <= precision {
+    return { magnitude: dec_coeff_zero(), digits, inexact: false, }
+  }
+  let magnitude = dec_coeff_round_pow10_coeff(
+    quotient,
+    digits - precision,
+    negative,
+    mode,
+  )
+  { magnitude, digits, inexact: true, }
 }
 
 ///|
