@@ -63,6 +63,9 @@ static void rng_seed(rng_t *rng, u64 seed, u64 family, u64 index) {
   rng->state = state;
 }
 
+// Draw order is part of the seeded fixture format. C leaves the order of
+// function arguments and arithmetic operands unspecified, so draw those
+// values in separate statements, from left to right.
 static u64 rnd64(rng_t *rng) { return splitmix_next(&rng->state); }
 
 // Uniform in [low, high].
@@ -750,7 +753,8 @@ static long pick_precision(rng_t *rng) {
   if (x < 42) {
     static const long formats[] = {11, 24, 53, 64, 113, 237};
     static const long deltas[] = {-1, 0, 0, 1};
-    return formats[rnd_range(rng, 0, 5)] + deltas[rnd_range(rng, 0, 3)];
+    long format = formats[rnd_range(rng, 0, 5)];
+    return format + deltas[rnd_range(rng, 0, 3)];
   }
   if (x < 82) return rnd_log(rng, 2, PREC_MAX);
   if (x < 92) return rnd_range(rng, 64, 1000);
@@ -1091,7 +1095,9 @@ static void gen_arith(rng_t *rng, row_t *row, const op_t *op) {
   long pa = pick_operand_bits(rng, p);
   long pb = pick_operand_bits(rng, p);
   long pc = pick_operand_bits(rng, p);
-  int neg_a = chance(rng, 1, 2), neg_b = chance(rng, 1, 2), neg_c = chance(rng, 1, 2);
+  int neg_a = chance(rng, 1, 2);
+  int neg_b = chance(rng, 1, 2);
+  int neg_c = chance(rng, 1, 2);
   mpz_t m1, m2, m3;
   mpz_init(m1);
   mpz_init(m2);
@@ -1166,7 +1172,9 @@ static void gen_arith(rng_t *rng, row_t *row, const op_t *op) {
     long nq = subnormal_target ? clamp_long(target - grid + 1, 1, 20000) : pa;
     gen_mantissa(rng, m1, nq, 1);  // q
     gen_mantissa(rng, m2, pb, chance(rng, 1, 2));  // b
-    long lb = clamp_long(rnd_range(rng, -60, 60) + (chance(rng, 1, 5) ? rnd_range(rng, -1000000, 1000000) : 0), IMPL_EMIN / 2, IMPL_EMAX / 2);
+    long lb = rnd_range(rng, -60, 60);
+    if (chance(rng, 1, 5)) lb += rnd_range(rng, -1000000, 1000000);
+    lb = clamp_long(lb, IMPL_EMIN / 2, IMPL_EMAX / 2);
     long lq = subnormal_target ? grid : target - (long)mpz_sizeinbase(m1, 2) + 1;
     mpfr_t q;
     mpfr_init2(q, 2);
@@ -1222,7 +1230,8 @@ static void gen_arith(rng_t *rng, row_t *row, const op_t *op) {
       long lsb_a = rnd_range(rng, -50, 50);
       set_mz(row->a, m1, lsb_a, neg_a);
       set_mz(row->b, m2, grid - lsb_a, neg_b);
-      gen_mantissa(rng, m3, rnd_range(rng, 1, total), chance(rng, 1, 2));
+      long bc = rnd_range(rng, 1, total);
+      gen_mantissa(rng, m3, bc, chance(rng, 1, 2));
       set_mz(row->c, m3, grid, neg_c);
     } else {
       long la = clamp_long(product_lead / 2 + rnd_range(rng, -30, 30), IMPL_EMIN, IMPL_EMAX);
@@ -1340,7 +1349,10 @@ static void gen_strtofr(rng_t *rng, row_t *row) {
       long binary = chance(rng, 1, 2) ? emax : emin - rnd_range(rng, 0, p);
       e = binary * 30103L / 100000L + rnd_range(rng, -3, 3) - length;
     } else if (y < 90) e = rnd_range(rng, -400000000L, 400000000L);
-    else e = rnd_range(rng, 1000000000L, 900000000000L) * (chance(rng, 1, 2) ? 1 : -1);
+    else {
+      e = rnd_range(rng, 1000000000L, 900000000000L);
+      if (!chance(rng, 1, 2)) e = -e;
+    }
     row->literal = format_literal(rng, digits, e, neg);
     free(digits);
   } else {
@@ -1552,11 +1564,13 @@ static void gen_elem(rng_t *rng, row_t *row, const op_t *op) {
       mpfr_set_ui_2exp(row->a, 1, -e, MPFR_RNDN);
       mpfr_sub_ui(row->a, row->a, 1, MPFR_RNDN);
     } else {
-      make_dyadic(rng, row->a, pa, rnd_range(rng, -30, 6), neg && chance(rng, 1, 3));
+      long la = rnd_range(rng, -30, 6);
+      make_dyadic(rng, row->a, pa, la, neg && chance(rng, 1, 3));
       if (mpfr_cmp_si(row->a, -1) < 0) make_dyadic(rng, row->a, pa, -2, 1);
     }
   } else if (!strcmp(name, "powr")) {
-    make_dyadic(rng, row->a, pa, rnd_range(rng, -6, 6), chance(rng, 1, 12));
+    long la = rnd_range(rng, -6, 6);
+    make_dyadic(rng, row->a, pa, la, chance(rng, 1, 12));
     make_dyadic(rng, row->b, pb, rnd_range(rng, -6, 6), neg);
   } else if (!strcmp(name, "rootn")) {
     row->n = chance(rng, 1, 8) ? -rnd_range(rng, 1, 10) : rnd_range(rng, 2, 12);
@@ -1567,7 +1581,8 @@ static void gen_elem(rng_t *rng, row_t *row, const op_t *op) {
     if (chance(rng, 1, 25)) row->n = rnd_range(rng, 41, 100000);
     make_dyadic(rng, row->a, pa, rnd_range(rng, -3, 3), neg);
   } else if (!strcmp(name, "pow")) {
-    make_dyadic(rng, row->a, pa, rnd_range(rng, -6, 6), chance(rng, 1, 12));
+    long la = rnd_range(rng, -6, 6);
+    make_dyadic(rng, row->a, pa, la, chance(rng, 1, 12));
     long e = rnd_range(rng, -6, 6);
     make_dyadic(rng, row->b, pb, e, neg);
     if (mpfr_signbit(row->a) && !mpfr_integer_p(row->b)) {
