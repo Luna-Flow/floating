@@ -9,6 +9,8 @@ module goes here (see `CONTRIBUTING.md`, "Release Checklist").
 
 ## Unreleased
 
+- The consistency suite checks both ends of all 880 short-range Chebyshev enclosures. The opt-in native benchmark compares `non_rh` with `asm_rh` at the same word inputs and exercises wide coefficients separately. Use `CHEBYSHEV_BENCH=probe` to print the bounds or `CHEBYSHEV_BENCH=run` to include timings.
+
 - The numeric expression frontend now uses `Luna-Flow/type_theory` 0.4.2. The syntax API and the dependencies of the floating-point library are unchanged.
 
 - Nightly conformance jobs cache the raw reference inputs by suite and verify each file before use. Oracle table checks reuse a working MPFR installation or a matching, verified header when available.
