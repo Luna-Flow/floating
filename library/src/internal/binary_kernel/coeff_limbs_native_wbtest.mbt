@@ -801,3 +801,33 @@ test "submul propagates a full carry through zero, borrow and cancellation" {
     }
   }
 }
+
+///|
+// oracle: B
+// source: compare a triangular corner with the retained terms of the
+//   core BigInt product. The first row reads just one zero word. Later
+//   rows must overwrite stale storage, including the final carry.
+// shares: bin_limbs_pattern supplies operands. Modes 1 and 2 call the
+//   native entry points even when the portable override is active.
+// primitives: short_mul_retained uses core BigInt arithmetic and
+//   bin_limbs_big (level A in "bin_limbs_big reads the limbs least significant first").
+test "short corner with fewer rows than the drop in all row modes" {
+  let a = bin_limbs_pattern(24, 33UL)
+  let b = bin_limbs_pattern(24, 91UL)
+  for bn in [1, 2, 3, 4, 5, 7, 8, 9, 14, 15, 16, 17] {
+    let expected = short_mul_retained(a, 16, b, bn, 15)
+    let width = 1 + bn
+    for mode in [0, 1, 2] {
+      let r = FixedArray::make(width + 1, 0xA55AUL)
+      r[0] = 0UL
+      bin_limbs_check_short(r, a, 16, b, bn, 15)
+      if mode == 0 {
+        bin_limbs_short_portable(r, a, 16, b, bn, 15)
+      } else {
+        luna_short(r, a, 16, b, bn, 15, mode)
+      }
+      bin_limbs_assert_row(r, 0, width, expected)
+      assert_eq(r[width], 0xA55AUL)
+    }
+  }
+}

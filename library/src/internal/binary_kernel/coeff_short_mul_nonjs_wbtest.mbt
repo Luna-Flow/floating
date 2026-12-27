@@ -178,3 +178,195 @@ test "short product on products next to rounding boundaries" {
   assert_true(declined > 20)
   assert_true(returned > 20)
 }
+
+///|
+/// Exact product less the omitted low triangle. In row i the discarded
+/// part of a is its residue modulo B^(drop-i), B = 2^64.
+fn short_mul_retained(
+  a : FixedArray[UInt64],
+  an : Int32,
+  b : FixedArray[UInt64],
+  bn : Int32,
+  drop : Int32,
+) -> BigInt {
+  let x = bin_limbs_big(a, 0, an)
+  let mut kept = x * bin_limbs_big(b, 0, bn)
+  for i in 0..<Int32::min(drop, bn) {
+    let low = x & ((1N << (64 * (drop - i))) - 1N)
+    kept = kept - ((low * BigInt::from_uint64(b[i])) << (64 * i))
+  }
+  kept >> (64 * drop)
+}
+
+///|
+// oracle: B
+// source: core BigInt full product minus the discarded terms, including
+//   all carries from both corners. Check the unrounded integer itself.
+// shares: bin_limbs_big converts the arrays. The multiplication cutoff
+//   sets sizes only. The inputs may be two prefixes of one array.
+// primitives: bin_limbs_big (level A in "bin_limbs_big reads the limbs least significant first")
+test "split short products preserve every retained diagonal" {
+  let n = 4 * bin_coeff_words_karatsuba_cutoff
+  let mask = 0xffff_ffff_ffff_ffffUL
+  let random = { words_state: 0xD1A6_0A12_1055_7E57UL, }
+  for
+    (an, bn, drop) in [
+      (n - 2, n - 2, n - 4),
+      (n, n - 1, n - 2),
+      (n - 1, n, n - 3),
+      (n, n, n - 2),
+      (n, n, n - 3),
+      (2 * n, 2 * n, 2 * n - 2),
+    ] {
+    let a = FixedArray::makei(n + an, _ => random.next())
+    let b = FixedArray::makei(n + bn, _ => random.next())
+    for same in [true, false] {
+      let right = if same { a } else { b }
+      let before = a.copy()
+      let other = right.copy()
+      let expected = short_mul_retained(a, an, right, bn, drop)
+      let width = an + bn - drop
+      let result = FixedArray::make(width + 1, mask)
+      bin_limbs_short_split(result, a, an, right, bn, drop)
+      bin_limbs_assert_row(result, 0, width, expected)
+      assert_eq(result[width], mask)
+      for i in 0..<a.length() {
+        assert_eq(a[i], before[i])
+      }
+      for i in 0..<right.length() {
+        assert_eq(right[i], other[i])
+      }
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: X = B^h. The central product (X-2)(X-B^8+1) has high part
+//   X-B^8-1, with eight low all-one words. Its low part 2(B^8-1)
+//   plus the first corner carries through all eight. Compare the complete
+//   retained product against the independent core BigInt calculation.
+// shares: the cutoff sets the operand lengths.
+// primitives: short_mul_retained uses core multiplication and bin_limbs_big
+//   (level A in "bin_limbs_big reads the limbs least significant first").
+test "short corner carries through the high half of the central product" {
+  let n = 4 * bin_coeff_words_karatsuba_cutoff
+  let low = n / 2 - 1
+  let a = FixedArray::make(n, 0xffff_ffff_ffff_ffffUL)
+  let b = a.copy()
+  a[low] = 0xffff_ffff_ffff_fffeUL
+  b[low] = 1UL
+  for i in 1..<8 {
+    b[low + i] = 0UL
+  }
+  let expected = short_mul_retained(a, n, b, n, n - 2)
+  let result = FixedArray::make(n + 2, 0UL)
+  bin_limbs_short_split(result, a, n, b, n, n - 2)
+  bin_limbs_assert_row(result, 0, n + 2, expected)
+}
+
+///|
+// oracle: B, S
+// source: core BigInt gives the exact truncation, sticky part and side
+//   of halfway. At the grid the approximation must decline. The second
+//   exact example has product 3*2^(2p-3) + 3*2^(p-2), a halfway case.
+// shares: short_mul_check constructs the operands and reads the result.
+// primitives: short_mul_check compares against core BigInt as above.
+test "short product grid near the split threshold" {
+  let n = 4 * bin_coeff_words_karatsuba_cutoff
+  for words in [n - 3, n - 2, n - 1, n] {
+    let p = 64 * words
+    let top = 1N << (p - 1)
+    assert_false(short_mul_check(top, top, p))
+    assert_false(short_mul_check(top + 1N, top + (top >> 1), p))
+    for delta in [0, 1, 63] {
+      let x = bin_coeff_sqrt_test_value(p, 271UL) | 1N
+      let y = bin_coeff_sqrt_test_value(p - delta, 947UL) | 1N
+      assert_true(short_mul_check(x, y, p))
+      assert_true(short_mul_check(y, x, p))
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: the first eligible retained width is n. For p just past
+// (n - 5) * 64, both input word counts can still differ by one.
+// At the maximum precision, shortening both inputs by 63 bits
+// gives the largest possible retained window.
+// shares: short_mul_check constructs inputs and reads the result.
+// primitives: core BigInt product, quotient by a power of two and remainder.
+test "short product crosses a partial word and the widest retained window" {
+  let n = 4 * bin_coeff_words_karatsuba_cutoff
+  let edge = (n - 5) * 64
+  let last = 64 * (bin_coeff_short_product_max_limbs - 1)
+  for p in [edge, edge + 1, edge + 2, last - 1, last] {
+    let x = bin_coeff_sqrt_test_value(p - 63, 395UL) | 1N
+    let y = bin_coeff_sqrt_test_value(p - 63, 748UL) | 1N
+    let z = bin_coeff_sqrt_test_value(p, 589UL) | 1N
+    assert_true(short_mul_check(x, y, p))
+    assert_true(short_mul_check(x, z, p))
+    assert_true(short_mul_check(z, x, p))
+  }
+}
+
+///|
+// oracle: A
+// source: the retained width is n + 2 for these full-word inputs.
+// A three-word operand is too short to supply half of it. At exactly
+// n/2 + 1 words it supplies the high part but leaves no low part.
+// The latter product is away from a rounding boundary: dividing by
+// 2^bits leaves a fractional part of 1/4 + 2^(-bits).
+// shares: bin_coeff_test_from_bigint builds both inputs.
+test "short product declines a split with a missing low part" {
+  let n = 4 * bin_coeff_words_karatsuba_cutoff
+  let p = 64 * n
+  for bits in [192, 64 * (n / 2 + 1)] {
+    let x = bin_coeff_test_from_bigint((1N << bits) - 1N)
+    let y = bin_coeff_test_from_bigint((1N << p) - (1N << (bits - 2)) - 1N)
+    assert_false(bin_coeff_mul_short_ok(x, y, p))
+    assert_eq(bin_words_mul_short(x, y, p).length(), 0)
+    assert_eq(bin_words_mul_short(y, x, p).length(), 0)
+  }
+}
+
+///|
+// oracle: A, S
+// source: the first row must have positive length an - drop.
+// shares: only the shared guard is called, never the invalid FFI operation.
+test "panic short product rejects an empty first row" {
+  bin_limbs_check_short([0UL], [1UL], 1, [1UL], 1, 1)
+}
+
+///|
+// oracle: A, S
+// source: a negative drop would start after the intended diagonal.
+// shares: only the shared guard is called.
+test "panic short product rejects a negative drop" {
+  bin_limbs_check_short([0UL, 0UL, 0UL], [1UL], 1, [1UL], 1, -1)
+}
+
+///|
+// oracle: A, S
+// source: the multiplier must have at least one row.
+// shares: only the shared guard is called.
+test "panic short product rejects zero rows" {
+  bin_limbs_check_short([0UL], [1UL], 1, [1UL], 0, 0)
+}
+
+///|
+// oracle: A, S
+// source: an - drop + bn = 2, so one result word omits the carry.
+// shares: only the shared guard is called.
+test "panic short corner rejects a missing carry word" {
+  bin_limbs_check_short([0UL], [1UL, 2UL, 3UL], 3, [1UL], 1, 2)
+}
+
+///|
+// oracle: A, S
+// source: the two-word destination aliases the multiplier.
+// shares: only the shared guard is called.
+test "panic short corner rejects overlap with the multiplier" {
+  let r : FixedArray[UInt64] = [0UL, 1UL]
+  bin_limbs_check_short(r, [1UL, 2UL, 3UL], 3, r, 1, 2)
+}

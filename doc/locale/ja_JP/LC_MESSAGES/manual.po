@@ -373,7 +373,7 @@ msgid "`internal` and `internal/*`, `cli` and `cli/*`, `bench` and `bench/*`, `c
 msgstr "`internal` と `internal/*`、`cli` と `cli/*`、`bench` と `bench/*`、`consistency`、`doc_examples` は実装および検証のための基盤です。シンボルが `pkg.generated.mbti` に現れていても、長期的なアプリケーション契約になるとは限りません。依存する前にそのパッケージの設計ページを読んでください。"
 
 #: manual/architecture.md:276
-#: manual/floating/design/internal/binary_kernel.md:129
+#: manual/floating/design/internal/binary_kernel.md:131
 msgid "Invariants"
 msgstr "Invariant"
 
@@ -26176,30 +26176,34 @@ msgid "The short product `bin_words_mul_short` reads the original coefficient li
 msgstr "短積を求める `bin_words_mul_short` は元の係数のリムを直接読み取ります。上位の対角線上の項を新しい配列に蓄積し、最後に一度だけ桁をそろえます。`B = 2^64`、`m = ceil(p / 64) + 1` とし、オペランドのビット長を `L` と `R` とすると、結果のスケール指数は `E = L + R - 64m` です。番号が `d = floor(E / 64) - 1` より小さい対角線上の項の総和は `(d + 1) B^(d + 1)` 未満です。スケーリングと切り捨て後の誤差は `d + 2` 単位未満で、従来の上限 `m + 1` 単位に収まります。この上限から丸め結果を確定できなければ、正確な積を計算します。"
 
 #: manual/floating/design/internal/binary_kernel.md:119
-msgid "On native targets, one call to `luna_short` processes all retained rows using the selected C or assembly implementation of `addmul_1`. With `unsigned __int128`, the product, carry and destination limb fit in a single accumulator because `(B - 1)^2 + 2(B - 1) = B^2 - 1`. The portable implementation uses the same diagonals."
-msgstr "ネイティブターゲットでは `luna_short` を一度呼び出し、選択した `addmul_1` の C 実装またはアセンブリ実装で、残した行をすべて処理します。`unsigned __int128` を使う場合、`(B - 1)^2 + 2(B - 1) = B^2 - 1` が成り立つため、積と繰り上がりと書き込み先のリムの和は一つの累算器に収まります。移植可能な実装も同じ対角線を残します。"
+msgid "For a retained width below four times the Karatsuba threshold, one call to `luna_short` processes all retained rows on native targets with C or assembly kernels. Each row uses the selected `addmul_1`. With `unsigned __int128`, the product, carry and destination limb fit in a single accumulator because `(B - 1)^2 + 2(B - 1) = B^2 - 1`. The portable implementation uses the same diagonals."
+msgstr "保持するワード数が Karatsuba 法のしきい値の 4 倍未満なら、C またはアセンブリのカーネルを使う native ターゲットでは、`luna_short` を 1 回呼び出して保持する行をすべて処理する。各行は選択された `addmul_1` を使う。`unsigned __int128` が使える場合は、`(B - 1)^2 + 2(B - 1) = B^2 - 1` なので積と桁上がりと出力先のワードの和が 1 個の累積変数に収まる。移植可能な実装も同じ対角線を保持する。"
 
 #: manual/floating/design/internal/binary_kernel.md:121
+msgid "At or above that width, split the retained word count `w` into two nearly equal parts. Take that many high words from each operand. The counts of the remaining low words sum to `d`, so the entire high-by-high product is retained and the low-by-low product contributes nothing. Karatsuba computes the high product. Two triangular row passes reuse its scratch space to add the remaining terms with `i + j >= d`. This gives the same retained integer and the same error bound. The width test starts at 128 retained words for C rows and 192 for assembly rows. The portable short product stops below either threshold."
+msgstr "この幅に達したら、保持するワード数 `w` をほぼ等しく二つに分け、それぞれの数だけ両オペランドの上位ワードを取る。残りの下位ワード数の和は `d` なので、上位同士の積はすべて残り、下位同士の積はすべて除かれる。上位同士の積を Karatsuba 法で求め、作業領域を再利用して二つの三角形の領域から `i + j >= d` を満たす項を行ごとに加える。保持される整数と誤差限界は元の方法と同じになる。分割は C の行では保持幅 128 ワード、アセンブリの行では 192 ワードから始まる。移植可能な実装の短い積の上限はどちらのしきい値よりも小さい。"
+
+#: manual/floating/design/internal/binary_kernel.md:123
 msgid "Thresholds"
 msgstr "しきい値"
 
-#: manual/floating/design/internal/binary_kernel.md:123
+#: manual/floating/design/internal/binary_kernel.md:125
 msgid "The cutoffs are named `*_min_words` or `*_words` (64-bit limbs) and chosen per target in `coeff_thresholds_<target>.mbt`. They are policy, not semantics: the dispatch tests cross every one of them and compare with the schoolbook result. The cutoffs of the elementary functions are not kernel policy and stay in `binary`."
 msgstr "切り替え点は `*_min_words` または `*_words`（64 ビットリム）と名付けられ、ターゲットごとに `coeff_thresholds_<target>.mbt` で選ばれます。これらは意味論ではなく方針です。振り分けテストはすべての切り替え点をちょうど跨ぎ、教科書的乗算の結果と比較します。初等関数の切り替え点はカーネルの方針ではなく、`binary` に残ります。"
 
-#: manual/floating/design/internal/binary_kernel.md:131
+#: manual/floating/design/internal/binary_kernel.md:133
 msgid "A `Heap` coefficient has `len >= 3` limbs, the top limb is nonzero, and no function mutates the array of an operand."
 msgstr "`Heap` の係数は `len >= 3` 個のリムを持ち、最上位リムは 0 ではなく、どの関数もオペランドの配列を変更しません。"
 
-#: manual/floating/design/internal/binary_kernel.md:133
+#: manual/floating/design/internal/binary_kernel.md:135
 msgid "The producers of fresh values (`Coeff::mul` for nonzero operands, `bin_coeff_div_scaled_quotient`, `bin_coeff_div_short_quotient`, `bin_coeff_mul_short`, `bin_coeff_sqrt_scaled_rounded`) return a `Heap` coefficient whose array no operand and no other value refers to; inline results and the shared `Coeff::zero()` carry no array, and a shift by zero returns its receiver. A caller may keep or modify such an array."
 msgstr "新しい値を作る関数（非零のオペランドに対する `Coeff::mul`、`bin_coeff_div_scaled_quotient`、`bin_coeff_div_short_quotient`、`bin_coeff_mul_short`、`bin_coeff_sqrt_scaled_rounded`）は、どのオペランドも他の値も参照しない配列を持つ `Heap` 係数を返す。インライン結果と共有の `Coeff::zero()` は配列を持たず、シフト量が 0 のときはレシーバ自身を返す。呼び出し側はそのような配列を保持または変更してよい。"
 
-#: manual/floating/design/internal/binary_kernel.md:134
+#: manual/floating/design/internal/binary_kernel.md:136
 msgid "`Inline64` and `Inline128` are the only representations of values below $2^{128}$; `bin_coeff_from_words` normalizes."
 msgstr "`Inline64` と `Inline128` は $2^{128}$ 未満の値の唯一の表現であり、`bin_coeff_from_words` が正規化します。"
 
-#: manual/floating/design/internal/binary_kernel.md:136
+#: manual/floating/design/internal/binary_kernel.md:138
 msgid "No function aborts except on a violated precondition (a negative shift, a radix of `to_radix_string` outside `2..=36`)."
 msgstr "前提条件の違反（負のシフト、`to_radix_string` の基数が `2..=36` の範囲外）を除き、abort する関数はありません。"
 

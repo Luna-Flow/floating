@@ -116,7 +116,9 @@ For a subtraction row in C with `unsigned __int128`, let $B=2^{64}$, $P=ab+c$ an
 
 The short product `bin_words_mul_short` reads the original coefficient limbs directly. It keeps the high diagonals in one fresh array and aligns the result once. With `B = 2^64`, `m = ceil(p / 64) + 1` and operand bit lengths `L` and `R`, the result scale is `E = L + R - 64m`. Terms on diagonals below `d = floor(E / 64) - 1` sum to less than `(d + 1) B^(d + 1)`. After scaling and truncation, the error is below `d + 2` units, within the existing bound of `m + 1`. If that bound leaves rounding uncertain, multiplication computes the exact product.
 
-On native targets, one call to `luna_short` processes all retained rows using the selected C or assembly implementation of `addmul_1`. With `unsigned __int128`, the product, carry and destination limb fit in a single accumulator because `(B - 1)^2 + 2(B - 1) = B^2 - 1`. The portable implementation uses the same diagonals.
+For a retained width below four times the Karatsuba threshold, one call to `luna_short` processes all retained rows on native targets with C or assembly kernels. Each row uses the selected `addmul_1`. With `unsigned __int128`, the product, carry and destination limb fit in a single accumulator because `(B - 1)^2 + 2(B - 1) = B^2 - 1`. The portable implementation uses the same diagonals.
+
+At or above that width, split the retained word count `w` into two nearly equal parts. Take that many high words from each operand. The counts of the remaining low words sum to `d`, so the entire high-by-high product is retained and the low-by-low product contributes nothing. Karatsuba computes the high product. Two triangular row passes reuse its scratch space to add the remaining terms with `i + j >= d`. This gives the same retained integer and the same error bound. The width test starts at 128 retained words for C rows and 192 for assembly rows. The portable short product stops below either threshold.
 
 ## Thresholds
 
