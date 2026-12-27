@@ -373,7 +373,7 @@ msgid "`internal` and `internal/*`, `cli` and `cli/*`, `bench` and `bench/*`, `c
 msgstr "`internal` 与 `internal/*`、`cli` 与 `cli/*`、`bench` 与 `bench/*`、`consistency` 以及 `doc_examples` 属于实现与验证基础设施。某个符号出现在 `pkg.generated.mbti` 中，并不意味着它成为长期的应用契约；依赖它之前请先阅读该包的设计页面。"
 
 #: manual/architecture.md:276
-#: manual/floating/design/internal/binary_kernel.md:125
+#: manual/floating/design/internal/binary_kernel.md:127
 msgid "Invariants"
 msgstr "不变量"
 
@@ -26064,74 +26064,78 @@ msgid "The inner loops of the schoolbook product and square are row primitives o
 msgstr "教科书式乘法与平方的内层循环是基于 64 位肢的行原语：`mul_1`、`addmul_1`、`submul_1`（参数为数组和以肢为单位的偏移，返回一个进位肢），以及整体调用的 `school` 与 `sqr_school`。每个原语都有一个可移植的 MoonBit 函数（`coeff_limbs_portable_nonjs.mbt`、`coeff_words_nonjs.mbt`），它是参照实现；`luna_limbs.c` 中有同名的 C 函数。在 native 目标上，`coeff_limbs_native.mbt` 的包装函数每次调用先检查一次所有范围，再调用 C 函数；在 wasm、wasm-gc 和 llvm 上，`coeff_limbs_other_nonjs.mbt` 的包装函数调用可移植版本；JavaScript 没有肢循环。结果逐位相同；每个原语都有差分测试（`coeff_limbs_native_wbtest.mbt`），在长度 1 到 200、边界肢、每个位置的进位以及调用方使用的别名情形下比较两者。"
 
 #: manual/floating/design/internal/binary_kernel.md:59
+msgid "For a subtraction row in C with `unsigned __int128`, let $B=2^{64}$, $P=ab+c$ and $r$ be the current destination limb. The accumulator $T=P+(B-1-r)$ fits in two words because $T\\le(B-1)^2+2(B-1)=B^2-1$. Complementing the low word gives $(r-P)\\bmod B$. The high word equals $\\lceil(P-r)/B\\rceil$, including the outgoing borrow."
+msgstr "对于支持 `unsigned __int128` 的 C 减乘行，设 $B=2^{64}$、$P=ab+c$，当前目标字为 $r$。由于 $T\\le(B-1)^2+2(B-1)=B^2-1$，累加器 $T=P+(B-1-r)$ 恰可用两个字表示。低字取反得到 $(r-P)\\bmod B$。高字等于 $\\lceil(P-r)/B\\rceil$，其中已包含向下一字的借位。"
+
+#: manual/floating/design/internal/binary_kernel.md:61
 msgid "The C file uses `unsigned __int128` where the compiler defines `__SIZEOF_INT128__` (gcc, clang) and four 32-bit products elsewhere. The intrinsics of MSVC (`_umul128`, `__umulh`) are not used: they have not been compiled and run, so `cl` takes the 32-bit branch (known follow-up)."
 msgstr "C 文件在编译器定义了 `__SIZEOF_INT128__` 时（gcc、clang）使用 `unsigned __int128`，其他情况使用四个 32 位乘积。MSVC 的内建函数（`_umul128`、`__umulh`）未被使用：它们尚未编译和运行过，所以 `cl` 走 32 位分支（已知的后续工作）。"
 
-#: manual/floating/design/internal/binary_kernel.md:63
+#: manual/floating/design/internal/binary_kernel.md:65
 msgid "Test and benchmark knob: the environment variable `LUNA_FLOATING_PORTABLE`, read once at start, set to anything but empty or `0`, makes the native build run the portable loops. It changes speed only. `getenv` may warn on MSVC; that platform is untested."
 msgstr "测试与基准开关：环境变量 `LUNA_FLOATING_PORTABLE` 在启动时读取一次，设为非空且不为 `0` 的任何值时，native 构建运行可移植循环。它只改变速度。`getenv` 在 MSVC 上可能产生警告；该平台未经测试。"
 
-#: manual/floating/design/internal/binary_kernel.md:67
+#: manual/floating/design/internal/binary_kernel.md:69
 msgid "Measured on arm64 (Apple clang, release): about 21 to 23 instructions per limb pair in the portable loop, 11 to 12 in C. x86-64: the stub compiles and its tests run in CI, no instruction table (not measured)."
 msgstr "在 arm64（Apple clang，release）上的测量：可移植循环每个肢对约 21 到 23 条指令，C 为 11 到 12 条。x86-64：桩在 CI 中编译并运行测试，没有指令数表（未测量）。"
 
-#: manual/floating/design/internal/binary_kernel.md:70
+#: manual/floating/design/internal/binary_kernel.md:72
 msgid "Rows are not worth a C version for add, subtract and shifts: the portable loop is as short."
 msgstr "加法、减法和移位不值得做 C 版本：可移植循环已经同样短。"
 
-#: manual/floating/design/internal/binary_kernel.md:72
+#: manual/floating/design/internal/binary_kernel.md:74
 msgid "Assembly tier: on Apple arm64 (clang or gcc) the three rows, and through them `school` and `sqr_school`, have a third implementation in inline assembly in `luna_limbs.c`, written from the AArch64 instruction definitions. Four limbs per iteration, two carry chains in sequence: chain A adds the low words of the products and the high words of the previous limbs (`adds`, `adcs`, `adc`), chain B adds or subtracts the destination limbs, and the carry of chain B enters the next block as the initial flag (`cmp x, #1`). The lengths below a multiple of four are done first by the C row. Measured instructions per limb (arm64, row of 128 limbs): `mul_1` 4.9, `addmul_1` 6.9, `submul_1` 7.0 in assembly, 9.2, 12.1 and 13.1 in C. The floor of the loop: each limb needs a `mul`, a `umulh`, two carry additions and about 1.5 memory operations, 5.5 for `addmul_1`; the block adds 1.25 (finishing the chain A carry, the flag rebuild, the chain B carry, the loop). AArch64 has one carry flag and no multiply-accumulate with carry, so the two chains cannot be interleaved. Anywhere else the assembly entry points are the C rows."
 msgstr "汇编层：在 Apple arm64 上（clang 或 gcc），三个行原语以及基于它们的 `school` 和 `sqr_school` 有第三种实现，即 `luna_limbs.c` 中的内联汇编，依据 AArch64 指令定义编写。每次迭代处理四个肢，两条进位链依次执行：链 A 加上乘积的低字和前一个肢的高字（`adds`、`adcs`、`adc`），链 B 加上或减去目标肢，链 B 的进位作为初始标志进入下一个块（`cmp x, #1`）。不足四的倍数的长度先由 C 行处理。实测每肢指令数（arm64，128 肢的行）：汇编中 `mul_1` 为 4.9，`addmul_1` 为 6.9，`submul_1` 为 7.0；C 中分别为 9.2、12.1 和 13.1。循环的下限：每个肢需要一次 `mul`、一次 `umulh`、两次进位加法和约 1.5 次访存，`addmul_1` 为 5.5；每个块再加 1.25（结束链 A 的进位、重建标志、链 B 的进位、循环）。AArch64 只有一个进位标志，也没有带进位的乘加指令，所以两条链无法交错。在其他平台上，汇编入口就是 C 行。"
 
-#: manual/floating/design/internal/binary_kernel.md:87
+#: manual/floating/design/internal/binary_kernel.md:89
 msgid "On x86-64 with SSE2, the C window row can shift two adjacent limbs together using compiler vector operations. Each pair is copied from the source with `__builtin_memcpy`, so the source need only be aligned for a limb. A shifted pair also reads the preceding limb, which exists throughout the interior. Where the compiler provides the carry intrinsic, four additions share a carry chain without requiring ADX. Subtraction uses the complemented second operand and the same chain. The two sources may coincide. The destination must be disjoint from both."
 msgstr "在支持 SSE2 的 x86-64 上，C 窗口计算可使用编译器向量运算同时移位两个相邻字。每对字都用 `__builtin_memcpy` 从源数组复制，因此源地址只需按单个字对齐。移位时还会读取前一个字，内部循环保证该字存在。若编译器提供进位内建函数，四次加法即可共用一条进位链，无需 ADX。减法将第二个操作数按位取反后沿用这条进位链。两个源数组可以相同，目标数组不得与任一源数组重叠。"
 
-#: manual/floating/design/internal/binary_kernel.md:88
+#: manual/floating/design/internal/binary_kernel.md:90
 msgid "The hardware carry chains accept one bit. The binary operations always supply a bit. For a larger initial addend or borrow the window kernel uses scalar arithmetic throughout the row. Each limb adds the two overflow bits because both additions can overflow. For subtraction it complements the first operand and the result, so the same sum of overflow bits gives the outgoing borrow, which can be two."
 msgstr "硬件进位链只接受一位进位。二进制浮点运算始终传入一位。如果初始加数或借位更大，窗口内核会对整行使用标量运算。每个字内的两次加法都可能溢出，因此要将两个溢出位相加。减法时，对第一个操作数和结果分别取反，两个溢出位的和就是传出的借位，其值可为 2。"
 
-#: manual/floating/design/internal/binary_kernel.md:89
+#: manual/floating/design/internal/binary_kernel.md:91
 msgid "Window row in assembly: the interior of the window pass of the wide sum (`bin_limbs_window_combine`) has an assembly body on Apple arm64: four limbs per iteration, one carry chain through the four sums (`adcs`, or `sbcs` for a subtraction) with a loop counter that does not touch the flags, so the chain runs through every block boundary. There are twelve out-of-line loops, by add or subtract and by which operands are shifted (a shifted limb costs `lsr`, `lsl`, `orr`). Per limb: 3.0 with no operand shifted, 6.0 with one, 9.0 with both (12, 24 and 36 instructions per block in the disassembly), and 2.5 and 5.5 without a second operand (10 and 22 per block). The carry enters a loop as the C flag (`cmp x, #1`) and leaves it as `adc x, xzr, xzr`. The head, the tail and the remainder of up to three limbs stay the C code. A call costs about 55 instructions more than the C body and the interior saves 2.8 per limb at 16,384 bits, so the break-even is near 20 limbs; the assembly interior is used from 24 limbs (`bin_limbs_window_asm_min_count`) and the C body from 14. `add` and `sub` take 0.98 to 0.99 of the C tier's instructions at 2,048 bits, 0.93 at 4,096 and 0.80 at 16,384; below 1,792 bits the difference is within the spread of the runs."
 msgstr "窗口行的汇编实现：宽加法窗口遍历的内部部分（`bin_limbs_window_combine`）在 Apple arm64 上有汇编实现：每次迭代处理四个肢，四个和之间只有一条进位链（加法用 `adcs`，减法用 `sbcs`），循环计数器不触碰标志位，因此进位链贯穿每个块的边界。共有十二个独立的外联循环，按加法或减法以及哪些操作数需要移位区分（移位一个肢需要 `lsr`、`lsl`、`orr`）。每肢指令数：无操作数移位为 3.0，一个为 6.0，两个都移位为 9.0（反汇编中每块 12、24 和 36 条指令），没有第二个操作数时为 2.5 和 5.5（每块 10 和 22 条）。进位以 C 标志的形式进入循环（`cmp x, #1`），再以 `adc x, xzr, xzr` 读回。头部、尾部以及最多三个肢的余数仍然是 C 代码。一次调用比 C 主体多花约 55 条指令，而汇编内部部分在 16,384 位时每个肢少花 2.8 条，所以盈亏平衡点在 20 个肢附近；汇编内部部分从 24 个肢起使用（`bin_limbs_window_asm_min_count`），C 主体从 14 个肢起使用。`add` 和 `sub` 的指令数在 2,048 位时为 C 层的 0.98 至 0.99，4,096 位时为 0.93，16,384 位时为 0.80；1,792 位以下的差异在多次运行的波动范围之内。"
 
-#: manual/floating/design/internal/binary_kernel.md:106
+#: manual/floating/design/internal/binary_kernel.md:108
 msgid "`bin_limbs_product` (public, for the limb-array loops of `binary`): `r[ro ..< ro + an + bn] = a * b` in one call, rows over the limbs of `a` (pass the shorter operand or the multiplier as `a`), both lengths at least 1, `r` not overlapping the operands, every result limb written. On the native tiers with the C or assembly rows it is the schoolbook entry behind one set of range checks; on the portable tier and the other targets it is the loop of portable `mul_1` and `addmul_1` rows, so no target pays more. At 10 by 9 limbs it costs 868 instructions on the assembly tier and 1,145 on the C tier against 1,028 and 1,292 for `mul_1` and eight `addmul_1` through their wrappers (the wrappers and their checks are 134 of the C figure)."
 msgstr "`bin_limbs_product`（公开，供 `binary` 的肢数组循环使用）：一次调用完成 `r[ro ..< ro + an + bn] = a * b`，行遍历 `a` 的各个肢（把较短的操作数或乘数作为 `a`），两个长度至少为 1，`r` 不与操作数重叠，写满每一个结果肢。在使用 C 或汇编行的 native 层上，它是只经过一组范围检查的教科书乘法入口；在可移植层和其他目标上，它是可移植 `mul_1` 与 `addmul_1` 行的循环，因此任何目标都不会更慢。在 10 乘 9 个肢时，汇编层花费 868 条指令，C 层 1,145 条，而经过包装函数调用 `mul_1` 和八次 `addmul_1` 分别需要 1,028 和 1,292 条（包装函数及其检查占 C 层数字中的 134 条）。"
 
-#: manual/floating/design/internal/binary_kernel.md:107
+#: manual/floating/design/internal/binary_kernel.md:109
 msgid "Selection: `LUNA_FLOATING_PORTABLE` (portable loops) and `LUNA_FLOATING_LIMBS=c` (C rows) are read once at start; the default is assembly where the tier exists, else C. The differential test compares all three on the same arrays and logs the tier that ran. Linux arm64 has not been run; the tier is enabled for Apple arm64 only."
 msgstr "选择方式：`LUNA_FLOATING_PORTABLE`（可移植循环）和 `LUNA_FLOATING_LIMBS=c`（C 行）在启动时读取一次；有汇编层的平台默认使用汇编，否则使用 C。差分测试在相同数组上比较三者，并记录实际运行的层。Linux arm64 尚未运行过；该层只对 Apple arm64 启用。"
 
-#: manual/floating/design/internal/binary_kernel.md:113
+#: manual/floating/design/internal/binary_kernel.md:115
 msgid "The short product `bin_words_mul_short` reads the original coefficient limbs directly. It keeps the high diagonals in one fresh array and aligns the result once. With `B = 2^64`, `m = ceil(p / 64) + 1` and operand bit lengths `L` and `R`, the result scale is `E = L + R - 64m`. Terms on diagonals below `d = floor(E / 64) - 1` sum to less than `(d + 1) B^(d + 1)`. After scaling and truncation, the error is below `d + 2` units, within the existing bound of `m + 1`. If that bound leaves rounding uncertain, multiplication computes the exact product."
 msgstr "短乘积函数 `bin_words_mul_short` 直接读取原始系数的各个字。它用一个新数组保存高位对角线上的项，最后只对齐一次。设 `B = 2^64`、`m = ceil(p / 64) + 1`，两个操作数的位长分别为 `L` 和 `R`，则结果的缩放指数为 `E = L + R - 64m`。编号低于 `d = floor(E / 64) - 1` 的对角线上各项之和小于 `(d + 1) B^(d + 1)`。缩放并截断后的误差小于 `d + 2` 个单位，仍在原有的 `m + 1` 个单位的误差界内。若依据该界仍无法确定舍入结果，就计算精确乘积。"
 
-#: manual/floating/design/internal/binary_kernel.md:115
+#: manual/floating/design/internal/binary_kernel.md:117
 msgid "On native targets, one call to `luna_short` processes all retained rows using the selected C or assembly implementation of `addmul_1`. With `unsigned __int128`, the product, carry and destination limb fit in a single accumulator because `(B - 1)^2 + 2(B - 1) = B^2 - 1`. The portable implementation uses the same diagonals."
 msgstr "在原生目标上，只需调用一次 `luna_short`，即可用选定的 `addmul_1` 的 C 或汇编实现处理所有保留的行。使用 `unsigned __int128` 时，乘积、进位和目标字之和可存入单个累加器，因为 `(B - 1)^2 + 2(B - 1) = B^2 - 1`。可移植实现也保留相同的对角线。"
 
-#: manual/floating/design/internal/binary_kernel.md:117
+#: manual/floating/design/internal/binary_kernel.md:119
 msgid "Thresholds"
 msgstr "阈值"
 
-#: manual/floating/design/internal/binary_kernel.md:119
+#: manual/floating/design/internal/binary_kernel.md:121
 msgid "The cutoffs are named `*_min_words` or `*_words` (64-bit limbs) and chosen per target in `coeff_thresholds_<target>.mbt`. They are policy, not semantics: the dispatch tests cross every one of them and compare with the schoolbook result. The cutoffs of the elementary functions are not kernel policy and stay in `binary`."
 msgstr "分界点命名为 `*_min_words` 或 `*_words`（64 位肢），按目标在 `coeff_thresholds_<target>.mbt` 中选择。它们是策略而非语义：分派测试会恰好跨过每一个分界点，并与朴素乘法的结果比较。初等函数的分界点不是内核策略，仍留在 `binary`。"
 
-#: manual/floating/design/internal/binary_kernel.md:127
+#: manual/floating/design/internal/binary_kernel.md:129
 msgid "A `Heap` coefficient has `len >= 3` limbs, the top limb is nonzero, and no function mutates the array of an operand."
 msgstr "`Heap` 系数有 `len >= 3` 个肢，最高肢非零，且没有函数会修改操作数的数组。"
 
-#: manual/floating/design/internal/binary_kernel.md:129
+#: manual/floating/design/internal/binary_kernel.md:131
 msgid "The producers of fresh values (`Coeff::mul` for nonzero operands, `bin_coeff_div_scaled_quotient`, `bin_coeff_div_short_quotient`, `bin_coeff_mul_short`, `bin_coeff_sqrt_scaled_rounded`) return a `Heap` coefficient whose array no operand and no other value refers to; inline results and the shared `Coeff::zero()` carry no array, and a shift by zero returns its receiver. A caller may keep or modify such an array."
 msgstr "生成新值的函数（对非零操作数的 `Coeff::mul`、`bin_coeff_div_scaled_quotient`、`bin_coeff_div_short_quotient`、`bin_coeff_mul_short`、`bin_coeff_sqrt_scaled_rounded`）返回的 `Heap` 系数拥有一个数组，任何操作数和其他值都不引用它；内联结果和共享的 `Coeff::zero()` 不带数组，移位量为零时返回接收者本身。调用者可以保留或修改这样的数组。"
 
-#: manual/floating/design/internal/binary_kernel.md:130
+#: manual/floating/design/internal/binary_kernel.md:132
 msgid "`Inline64` and `Inline128` are the only representations of values below $2^{128}$; `bin_coeff_from_words` normalizes."
 msgstr "`Inline64` 和 `Inline128` 是低于 $2^{128}$ 的值的唯一表示；`bin_coeff_from_words` 会做规范化。"
 
-#: manual/floating/design/internal/binary_kernel.md:132
+#: manual/floating/design/internal/binary_kernel.md:134
 msgid "No function aborts except on a violated precondition (a negative shift, a radix of `to_radix_string` outside `2..=36`)."
 msgstr "除违反前置条件（负移位、`to_radix_string` 的基数超出 `2..=36`）外，没有函数会中止。"
 

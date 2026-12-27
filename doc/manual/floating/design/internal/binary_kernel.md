@@ -56,6 +56,8 @@ for bit; a differential test per primitive (`coeff_limbs_native_wbtest.mbt`)
 compares the two on lengths 1 to 200, edge limbs, carries through every position
 and the aliasing the callers use.
 
+For a subtraction row in C with `unsigned __int128`, let $B=2^{64}$, $P=ab+c$ and $r$ be the current destination limb. The accumulator $T=P+(B-1-r)$ fits in two words because $T\le(B-1)^2+2(B-1)=B^2-1$. Complementing the low word gives $(r-P)\bmod B$. The high word equals $\lceil(P-r)/B\rceil$, including the outgoing borrow.
+
 - The C file uses `unsigned __int128` where the compiler defines
   `__SIZEOF_INT128__` (gcc, clang) and four 32-bit products elsewhere. The
   intrinsics of MSVC (`_umul128`, `__umulh`) are not used: they have not been
