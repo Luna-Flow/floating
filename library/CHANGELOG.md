@@ -14,6 +14,7 @@ notes live in this file.
 
 **Performance**
 
+- On Native, LLVM and Wasm-GC, the integer square root of a single word now corrects a floating-point estimate with exact integer comparisons and returns the exact remainder.
 - For wide binary products, the native kernel can compute a full central product with Karatsuba and reuse its scratch space for the two remaining corners. It preserves the same rounding bound.
 - Two-word multiplication adds each cross-product carry to the corresponding high word. Wide shifts select the rounding bit and up to 128 retained bits from one window.
 - Directed interval products can return endpoint values without allocating flag tuples. Finite products reuse the endpoint order established by the sign cases and outward rounding.

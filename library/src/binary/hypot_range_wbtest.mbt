@@ -72,3 +72,36 @@ test "hypot with a zero operand is the other magnitude, exact, at any exponent" 
 test "hypot with a smaller operand next to the negligible bound is correctly rounded" {
   assert_true(fbr_check_group("hypot_negligible", 288, 0) > 0)
 }
+
+///|
+// oracle: A
+// source: Exact integer sums of squares and the midpoint (r + 1/2)^2 = r^2 + r + 1/4 for a 32-bit floor root r. All results are normal and inexact.
+// shares: Binary::make and BinCoeff::from_uint64 construct exact integers. Binary::identical and flag accessors check the public result.
+test "hypot_ctx corrects a square estimate and rounds across the 32-bit carry" {
+  let nearest = BinaryContext::new(precision=32)
+  let truncate = BinaryContext::new(precision=32, rounding=RoundTowardZero)
+  // For a = 2^31, a^2 + 65536^2 = (a + 1)^2 - 1.
+  // Its binary64 square root rounds to a + 1, but the floor is a.
+  let a = 2147483648UL
+  // For b = 2^32 - 1, 65535^2 < b and 65536^2 = b + 1.
+  // The two roots straddle b + 1/2. The latter rounds up to 2^32.
+  let b = 4294967295UL
+  // c = 65535^2. The exact remainder c is just below the rounding cutoff.
+  let c = 4294836225UL
+  for
+    (x, y, context, expected) in [
+      (a, 65536UL, nearest, 2147483649UL),
+      (a, 65536UL, truncate, a),
+      (c, 65535UL, nearest, c),
+      (b, 65535UL, nearest, b),
+      (b, 65536UL, nearest, 4294967296UL),
+    ] {
+    let left = Binary::make(BinCoeff::from_uint64(x), 0, 32)
+    let right = Binary::make(BinCoeff::from_uint64(y), 0, 32)
+    let (value, flags) = left.hypot_ctx(right, context)
+    let want = Binary::make(BinCoeff::from_uint64(expected), 0, 32)
+    assert_true(value.identical(want))
+    assert_eq(flags.to_testfloat_bits(), 1)
+    assert_false(flags.not_computed())
+  }
+}

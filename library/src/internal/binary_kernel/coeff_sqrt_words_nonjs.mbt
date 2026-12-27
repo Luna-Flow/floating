@@ -1,11 +1,9 @@
 ///|
-/// Integer square roots of one, two and four words without a bit-by-bit loop:
-/// a double-precision estimate refined by one Newton step on 128-bit
-/// arithmetic and settled by exact comparisons for up to 128 bits, and a
-/// word-level Karatsuba square root (Zimmermann's SqrtRem: the root of the
-/// upper half, one 128 by 64 bit division for the low half of the root) for up
-/// to 256 bits. The restoring loops they replace remain as the references of
-/// the tests (`bin_coeff_sqrt_rem_u128`, `bin_coeff_sqrt_rem_u256`).
+/// For a single word, correct a double-precision estimate by comparing
+/// exact squares. A two-word input can use one Newton step before the
+/// comparisons. For three or four words, Zimmermann's Karatsuba square
+/// root uses the root of the upper half and a 128-by-64 division for the
+/// lower half. The tests also exercise the restoring loops.
 
 ///|
 /// `floor(sqrt(value))`.

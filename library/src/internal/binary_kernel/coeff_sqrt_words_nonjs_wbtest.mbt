@@ -124,8 +124,43 @@ test "word square root of a word" {
 }
 
 ///|
+// oracle: B
+// source: core BigInt Newton iteration and the remainder N - r^2.
+// shares: Coeff input conversion and decimal output comparison.
+// primitives: core BigInt arithmetic and comparison.
+test "single-word root dispatch returns the exact remainder at square boundaries" {
+  // Cross the binary64 exact integer limit, the unsigned high bit and
+  // the one-word boundary. At k = 2^32, k^2 - 1 rounds to 2^64 in Double.
+  for
+    k in [
+      1N,
+      2N,
+      94906265N,
+      94906266N,
+      3037000499N,
+      3037000500N,
+      (1N << 32) - 1N,
+      1N << 32,
+    ] {
+    let square = k * k
+    // The central pair straddles the threshold for rounding to nearest.
+    for
+      n in [
+        square - 1N,
+        square,
+        square + 1N,
+        square + k,
+        square + k + 1N,
+        square + 2N * k,
+      ] {
+      bin_coeff_sqrt_test_check(n)
+    }
+  }
+}
+
+///|
 // oracle: A
-// source: written out: the root and the remainder of zero are zero at the 64-bit and 256-bit widths
+// source: The root and remainder of zero are zero at 128 and 256 bits.
 // shares: Coeff::zero builds the operand and is_zero reads the results; the fixed-width restoring roots are the code under test
 test "fixed-width restoring square roots return zero for zero at once" {
   let (root, remainder) = bin_coeff_sqrt_rem_u128(0UL, 0UL)
