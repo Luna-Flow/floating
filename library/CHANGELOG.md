@@ -19,6 +19,7 @@ notes live in this file.
 - For one-word inputs, `sqrt_ctx` can certify a short root with an integer square and round from its exact remainder. This also speeds up interval square roots.
 - Both decimal packages round compact sums in two words and short nonterminating quotients from the exact remainder. Larger sums reuse the rounding scan to set flags. Native builds replace per-limb division by powers of ten with a reciprocal multiply.
 - Binary `sin` and `cos` share one integer reduction across precisions. The fixed-point series evaluates only the required component. At high precision a tighter tail bound shortens the splitting tree, and a small final rotation needs only a quadratic correction.
+- On the native C backend, `sin` and `cos` can obtain the first 24 bits of the reduced angle as up to four signed rotations. A table of certified sine and cosine values replaces the first series evaluation at supported scales, including common 2048-bit inputs.
 - On native and WebAssembly targets, interval square roots can share a single root for equal or adjacent positive endpoints above 60 bits. Wider intervals keep the two directed evaluations.
 - Binary and decimal Burnikel–Ziegler division now writes quotient blocks directly into one output buffer. Assembly takes linear time in the number of quotient words, even for a long quotient with large gaps.
 - On the native C backend, binary logarithms now reduce the argument with three small tables of certified constants and evaluate the shorter series in blocks. This also speeds up logarithms of narrow intervals.

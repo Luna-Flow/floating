@@ -32,6 +32,13 @@ options(
     "elementary_fixed_rect_nonjs.mbt": [ "not", "js" ],
     "elementary_fixed_rect_nonjs_wbtest.mbt": [ "not", "js" ],
     "elementary_table_ln.mbt": [ "and", "native", [ "not", "llvm" ] ],
+    "elementary_table_trig.mbt": [ "and", "native", [ "not", "llvm" ] ],
+    "elementary_table_trig_words.mbt": [ "and", "native", [ "not", "llvm" ] ],
+    "elementary_table_trig_wbtest.mbt": [ "and", "native", [ "not", "llvm" ] ],
+    "elementary_table_trig_other.mbt": [
+      "not",
+      [ "and", "native", [ "not", "llvm" ] ],
+    ],
     "elementary_table_ln_words.mbt": [ "and", "native", [ "not", "llvm" ] ],
     "elementary_rect_ln.mbt": [ "and", "native", [ "not", "llvm" ] ],
     "elementary_table_ln_wbtest.mbt": [ "and", "native", [ "not", "llvm" ] ],
