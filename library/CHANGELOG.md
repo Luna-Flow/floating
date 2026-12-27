@@ -33,6 +33,7 @@ notes live in this file.
 
 **Correctness**
 
+- On Apple arm64 the internal multiply, add-multiply and subtract-multiply rows now read earlier writes when the destination starts one to three words after the source in the same array.
 - The internal binary window kernel now preserves a whole initial addend on Apple arm64. All backends that implement the kernel handle two simultaneous carries or borrows. Public floating-point operations already pass a single bit.
 
 **Documentation and tests**

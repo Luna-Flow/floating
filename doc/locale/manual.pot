@@ -373,7 +373,7 @@ msgid "`internal` and `internal/*`, `cli` and `cli/*`, `bench` and `bench/*`, `c
 msgstr ""
 
 #: manual/architecture.md:276
-#: manual/floating/design/internal/binary_kernel.md:127
+#: manual/floating/design/internal/binary_kernel.md:129
 msgid "Invariants"
 msgstr ""
 
@@ -25949,74 +25949,78 @@ msgid "For a subtraction row in C with `unsigned __int128`, let $B=2^{64}$, $P=a
 msgstr ""
 
 #: manual/floating/design/internal/binary_kernel.md:61
+msgid "**Overlapping rows on Apple arm64.** The scalar loop operates from low to high. The assembly loop reads four source words before writing a block of four results. If the destination in the same array starts one, two or three words after the source, a later input can depend on an earlier result in that block. In this case the row uses the scalar loop. With a displacement of four words or more, the needed writes have already completed in the scalar prefix or an earlier block. The schoolbook product, square and short product require separate output storage and bypass this check."
+msgstr ""
+
+#: manual/floating/design/internal/binary_kernel.md:63
 msgid "The C file uses `unsigned __int128` where the compiler defines `__SIZEOF_INT128__` (gcc, clang) and four 32-bit products elsewhere. The intrinsics of MSVC (`_umul128`, `__umulh`) are not used: they have not been compiled and run, so `cl` takes the 32-bit branch (known follow-up)."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:65
+#: manual/floating/design/internal/binary_kernel.md:67
 msgid "Test and benchmark knob: the environment variable `LUNA_FLOATING_PORTABLE`, read once at start, set to anything but empty or `0`, makes the native build run the portable loops. It changes speed only. `getenv` may warn on MSVC; that platform is untested."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:69
+#: manual/floating/design/internal/binary_kernel.md:71
 msgid "Measured on arm64 (Apple clang, release): about 21 to 23 instructions per limb pair in the portable loop, 11 to 12 in C. x86-64: the stub compiles and its tests run in CI, no instruction table (not measured)."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:72
+#: manual/floating/design/internal/binary_kernel.md:74
 msgid "Rows are not worth a C version for add, subtract and shifts: the portable loop is as short."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:74
+#: manual/floating/design/internal/binary_kernel.md:76
 msgid "Assembly tier: on Apple arm64 (clang or gcc) the three rows, and through them `school` and `sqr_school`, have a third implementation in inline assembly in `luna_limbs.c`, written from the AArch64 instruction definitions. Four limbs per iteration, two carry chains in sequence: chain A adds the low words of the products and the high words of the previous limbs (`adds`, `adcs`, `adc`), chain B adds or subtracts the destination limbs, and the carry of chain B enters the next block as the initial flag (`cmp x, #1`). The lengths below a multiple of four are done first by the C row. Measured instructions per limb (arm64, row of 128 limbs): `mul_1` 4.9, `addmul_1` 6.9, `submul_1` 7.0 in assembly, 9.2, 12.1 and 13.1 in C. The floor of the loop: each limb needs a `mul`, a `umulh`, two carry additions and about 1.5 memory operations, 5.5 for `addmul_1`; the block adds 1.25 (finishing the chain A carry, the flag rebuild, the chain B carry, the loop). AArch64 has one carry flag and no multiply-accumulate with carry, so the two chains cannot be interleaved. Anywhere else the assembly entry points are the C rows."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:89
+#: manual/floating/design/internal/binary_kernel.md:91
 msgid "On x86-64 with SSE2, the C window row can shift two adjacent limbs together using compiler vector operations. Each pair is copied from the source with `__builtin_memcpy`, so the source need only be aligned for a limb. A shifted pair also reads the preceding limb, which exists throughout the interior. Where the compiler provides the carry intrinsic, four additions share a carry chain without requiring ADX. Subtraction uses the complemented second operand and the same chain. The two sources may coincide. The destination must be disjoint from both."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:90
+#: manual/floating/design/internal/binary_kernel.md:92
 msgid "The hardware carry chains accept one bit. The binary operations always supply a bit. For a larger initial addend or borrow the window kernel uses scalar arithmetic throughout the row. Each limb adds the two overflow bits because both additions can overflow. For subtraction it complements the first operand and the result, so the same sum of overflow bits gives the outgoing borrow, which can be two."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:91
+#: manual/floating/design/internal/binary_kernel.md:93
 msgid "Window row in assembly: the interior of the window pass of the wide sum (`bin_limbs_window_combine`) has an assembly body on Apple arm64: four limbs per iteration, one carry chain through the four sums (`adcs`, or `sbcs` for a subtraction) with a loop counter that does not touch the flags, so the chain runs through every block boundary. There are twelve out-of-line loops, by add or subtract and by which operands are shifted (a shifted limb costs `lsr`, `lsl`, `orr`). Per limb: 3.0 with no operand shifted, 6.0 with one, 9.0 with both (12, 24 and 36 instructions per block in the disassembly), and 2.5 and 5.5 without a second operand (10 and 22 per block). The carry enters a loop as the C flag (`cmp x, #1`) and leaves it as `adc x, xzr, xzr`. The head, the tail and the remainder of up to three limbs stay the C code. A call costs about 55 instructions more than the C body and the interior saves 2.8 per limb at 16,384 bits, so the break-even is near 20 limbs; the assembly interior is used from 24 limbs (`bin_limbs_window_asm_min_count`) and the C body from 14. `add` and `sub` take 0.98 to 0.99 of the C tier's instructions at 2,048 bits, 0.93 at 4,096 and 0.80 at 16,384; below 1,792 bits the difference is within the spread of the runs."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:108
+#: manual/floating/design/internal/binary_kernel.md:110
 msgid "`bin_limbs_product` (public, for the limb-array loops of `binary`): `r[ro ..< ro + an + bn] = a * b` in one call, rows over the limbs of `a` (pass the shorter operand or the multiplier as `a`), both lengths at least 1, `r` not overlapping the operands, every result limb written. On the native tiers with the C or assembly rows it is the schoolbook entry behind one set of range checks; on the portable tier and the other targets it is the loop of portable `mul_1` and `addmul_1` rows, so no target pays more. At 10 by 9 limbs it costs 868 instructions on the assembly tier and 1,145 on the C tier against 1,028 and 1,292 for `mul_1` and eight `addmul_1` through their wrappers (the wrappers and their checks are 134 of the C figure)."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:109
+#: manual/floating/design/internal/binary_kernel.md:111
 msgid "Selection: `LUNA_FLOATING_PORTABLE` (portable loops) and `LUNA_FLOATING_LIMBS=c` (C rows) are read once at start; the default is assembly where the tier exists, else C. The differential test compares all three on the same arrays and logs the tier that ran. Linux arm64 has not been run; the tier is enabled for Apple arm64 only."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:115
+#: manual/floating/design/internal/binary_kernel.md:117
 msgid "The short product `bin_words_mul_short` reads the original coefficient limbs directly. It keeps the high diagonals in one fresh array and aligns the result once. With `B = 2^64`, `m = ceil(p / 64) + 1` and operand bit lengths `L` and `R`, the result scale is `E = L + R - 64m`. Terms on diagonals below `d = floor(E / 64) - 1` sum to less than `(d + 1) B^(d + 1)`. After scaling and truncation, the error is below `d + 2` units, within the existing bound of `m + 1`. If that bound leaves rounding uncertain, multiplication computes the exact product."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:117
+#: manual/floating/design/internal/binary_kernel.md:119
 msgid "On native targets, one call to `luna_short` processes all retained rows using the selected C or assembly implementation of `addmul_1`. With `unsigned __int128`, the product, carry and destination limb fit in a single accumulator because `(B - 1)^2 + 2(B - 1) = B^2 - 1`. The portable implementation uses the same diagonals."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:119
+#: manual/floating/design/internal/binary_kernel.md:121
 msgid "Thresholds"
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:121
+#: manual/floating/design/internal/binary_kernel.md:123
 msgid "The cutoffs are named `*_min_words` or `*_words` (64-bit limbs) and chosen per target in `coeff_thresholds_<target>.mbt`. They are policy, not semantics: the dispatch tests cross every one of them and compare with the schoolbook result. The cutoffs of the elementary functions are not kernel policy and stay in `binary`."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:129
+#: manual/floating/design/internal/binary_kernel.md:131
 msgid "A `Heap` coefficient has `len >= 3` limbs, the top limb is nonzero, and no function mutates the array of an operand."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:131
+#: manual/floating/design/internal/binary_kernel.md:133
 msgid "The producers of fresh values (`Coeff::mul` for nonzero operands, `bin_coeff_div_scaled_quotient`, `bin_coeff_div_short_quotient`, `bin_coeff_mul_short`, `bin_coeff_sqrt_scaled_rounded`) return a `Heap` coefficient whose array no operand and no other value refers to; inline results and the shared `Coeff::zero()` carry no array, and a shift by zero returns its receiver. A caller may keep or modify such an array."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:132
+#: manual/floating/design/internal/binary_kernel.md:134
 msgid "`Inline64` and `Inline128` are the only representations of values below $2^{128}$; `bin_coeff_from_words` normalizes."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:134
+#: manual/floating/design/internal/binary_kernel.md:136
 msgid "No function aborts except on a violated precondition (a negative shift, a radix of `to_radix_string` outside `2..=36`)."
 msgstr ""
 
