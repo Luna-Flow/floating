@@ -1705,7 +1705,7 @@ msgstr "`just gate decimal` は native、Wasm、Wasm-GC、JavaScript で実行�
 #: manual/floating/design/binary_checked.md:333
 #: manual/floating/design/decimal.md:1511
 #: manual/floating/design/decimal_checked.md:297
-#: manual/floating/design/decimal_gda.md:1183
+#: manual/floating/design/decimal_gda.md:1192
 #: manual/floating/design/decimal_gda_checked.md:262
 #: manual/floating/design/def.md:318
 #: manual/floating/design/internal.md:212
@@ -6958,7 +6958,7 @@ msgstr "`environment` は各実行についてターゲット、プロファイ�
 #: manual/floating/design/binary_checked.md:201
 #: manual/floating/design/decimal.md:1443
 #: manual/floating/design/decimal_checked.md:207
-#: manual/floating/design/decimal_gda.md:1130
+#: manual/floating/design/decimal_gda.md:1139
 #: manual/floating/design/decimal_gda_checked.md:205
 #: manual/floating/design/def.md:182
 #: manual/floating/design/internal.md:139
@@ -7013,7 +7013,7 @@ msgstr "**スケール不変性。** すべてのサンプルに定数 $\\lambda
 #: manual/floating/design/binary_checked.md:320
 #: manual/floating/design/decimal.md:1490
 #: manual/floating/design/decimal_checked.md:285
-#: manual/floating/design/decimal_gda.md:1166
+#: manual/floating/design/decimal_gda.md:1175
 #: manual/floating/design/decimal_gda_checked.md:253
 #: manual/floating/design/def.md:306
 #: manual/floating/design/internal.md:200
@@ -12931,7 +12931,7 @@ msgstr "**MPFR（2 進）**"
 #: manual/floating-tools/verification.md:200
 #: manual/floating-tools/verification.md:243
 #: manual/floating/design/decimal.md:1431
-#: manual/floating/design/decimal_gda.md:1122
+#: manual/floating/design/decimal_gda.md:1131
 msgid "native"
 msgstr "native"
 
@@ -22294,7 +22294,7 @@ msgid "Karatsuba square from"
 msgstr "Karatsuba 二乗、以上"
 
 #: manual/floating/design/binary.md:2124
-#: manual/floating/design/decimal_gda.md:1122
+#: manual/floating/design/decimal_gda.md:1131
 msgid "off"
 msgstr "無効"
 
@@ -23523,7 +23523,7 @@ msgstr "Toom-3 の閾値以上"
 
 #: manual/floating/design/decimal.md:1336
 #: manual/floating/design/decimal.md:1429
-#: manual/floating/design/decimal_gda.md:1120
+#: manual/floating/design/decimal_gda.md:1129
 msgid "Toom-3"
 msgstr "Toom-3"
 
@@ -23576,7 +23576,7 @@ msgid "The crossovers are measured per target and stored in target-specific file
 msgstr "切り替え点はターゲットごとに計測され、ターゲット固有のファイルに保存されています。"
 
 #: manual/floating/design/decimal.md:1429
-#: manual/floating/design/decimal_gda.md:1120
+#: manual/floating/design/decimal_gda.md:1129
 #: manual/performance/binary.md:31
 #: manual/performance/binary.md:177
 #: manual/performance/binary.md:226
@@ -23594,17 +23594,17 @@ msgid "Target"
 msgstr "ターゲット"
 
 #: manual/floating/design/decimal.md:1429
-#: manual/floating/design/decimal_gda.md:1120
+#: manual/floating/design/decimal_gda.md:1129
 msgid "Karatsuba mul / square"
 msgstr "Karatsuba mul/square"
 
 #: manual/floating/design/decimal.md:1429
-#: manual/floating/design/decimal_gda.md:1120
+#: manual/floating/design/decimal_gda.md:1129
 msgid "first NTT mul / square"
 msgstr "first NTT mul/square"
 
 #: manual/floating/design/decimal.md:1429
-#: manual/floating/design/decimal_gda.md:1120
+#: manual/floating/design/decimal_gda.md:1129
 #: manual/performance/binary.md:263
 msgid "Burnikel–Ziegler"
 msgstr "Burnikel–Ziegler"
@@ -23614,7 +23614,7 @@ msgid "Newton"
 msgstr "Newton"
 
 #: manual/floating/design/decimal.md:1431
-#: manual/floating/design/decimal_gda.md:1122
+#: manual/floating/design/decimal_gda.md:1131
 msgid "from 2,816"
 msgstr "2,816 以上"
 
@@ -23623,7 +23623,7 @@ msgid "disabled"
 msgstr "無効"
 
 #: manual/floating/design/decimal.md:1432
-#: manual/floating/design/decimal_gda.md:1123
+#: manual/floating/design/decimal_gda.md:1132
 msgid "LLVM"
 msgstr "LLVM"
 
@@ -24774,150 +24774,154 @@ msgid "Otherwise the evaluation is refined. The working precision grows, $w_{\\m
 msgstr "そうでなければ、評価を精緻化します。作業精度を $w_{\\mathrm{bits}} \\leftarrow w_{\\mathrm{bits}} + \\max(32, \\lfloor w_{\\mathrm{bits}}/2 \\rfloor)$ と増やし、ループを繰り返します。評価は最大 $L$ 回で、$L$ は `GdaContext` の精緻化の上限です（`GdaContext::refinement_limit`、既定は 12）。後述の開始値 $w_{\\mathrm{bits},0} \\ge 128$ 以降は増分が $\\lfloor w_{\\mathrm{bits}}/2 \\rfloor \\ge 64$ なので、各ステップで精度はおよそ 1.5 倍になり、12 回目の最後の評価は開始時の精度のおよそ $1.5^{11} \\approx 86$ 倍で行われます。"
 
 #: manual/floating/design/decimal_gda.md:1027
+msgid "In step 2, both bounds share one conversion for finite nonzero inputs in range with decimal exponent of magnitude below 4096. For a magnitude $c\\cdot10^{-k}$ with $k>0$, let $a$ and $b$ be the bit lengths of $c$ and $5^k$. At a working precision of $w$ bits, use $s=\\max(0,w+3+b-a)$. Since $c/5^k>2^{a-b-1}$, the integer quotient $\\lfloor c2^s/5^k\\rfloor$ has at least $w+3$ bits. A nonzero remainder sets its low bit. Each bound then rounds this same coefficient with binary exponent $-s-k$ in its own direction."
+msgstr "ステップ 2 では、有限かつ非ゼロの入力が範囲内にあり、十進指数の絶対値が 4096 未満なら、上下限に同じ変換結果を使う。絶対値が $c\\cdot10^{-k}$ で $k>0$ のとき、$c$ と $5^k$ のビット長をそれぞれ $a$ と $b$ とする。作業精度が $w$ ビットなら $s=\\max(0,w+3+b-a)$ とおく。$c/5^k>2^{a-b-1}$ なので、整数商 $\\lfloor c2^s/5^k\\rfloor$ は少なくとも $w+3$ ビットを持つ。余りがゼロでなければ商の最下位ビットを立てる。この係数と二進指数 $-s-k$ が表す値を上下限それぞれの方向に丸める。"
+
+#: manual/floating/design/decimal_gda.md:1036
 msgid "The starting precision is $w_{\\mathrm{bits},0} = \\max(128, 4D + 64)$ bits, where $D = \\max(d(c), p)$, $d(c)$ is the number of digits of the coefficient $c$ of $x$ and $p$ is the precision of the context. Four bits per decimal digit exceed $\\log_2 10 \\approx 3.32$, so the input is carried without loss of decimal information and 64 guard bits remain. For arguments with $\\hat q = 0$ in a wide, unclamped context with $p \\le 64$, a cheaper first attempt uses about $\\frac{10}{3} D + 12$ bits and falls back to $w_{\\mathrm{bits},0}$ if it cannot certify."
 msgstr "開始精度は $w_{\\mathrm{bits},0} = \\max(128, 4D + 64)$ ビットです。ここで $D = \\max(d(c), p)$、$d(c)$ は $x$ の係数 $c$ の桁数、$p$ はコンテキストの精度です。10 進 1 桁あたり 4 ビットは $\\log_2 10 \\approx 3.32$ を上回るので、入力は 10 進の情報を失わずに運ばれ、64 ビットのガードビットが残ります。$p \\le 64$ の広いクランプなしのコンテキストで $\\hat q = 0$ の引数に対しては、約 $\\frac{10}{3} D + 12$ ビットを使う安価な初回試行を行い、認証できなければ $w_{\\mathrm{bits},0}$ にフォールバックします。"
 
-#: manual/floating/design/decimal_gda.md:1036
+#: manual/floating/design/decimal_gda.md:1045
 msgid "The loop always stops, after at most $L$ evaluations (twelve by default). With `with_refinement_limit(None)` the count is unbounded, but the loop still stops when the working precision passes $\\max(8\\,000\\,000,\\ 256\\,w_{\\mathrm{bits},0})$ bits (at most $10^9$), with the same certification failure, so the work and the memory stay bounded."
 msgstr "ループは必ず停止し、評価は最大 $L$ 回（既定では 12 回）です。`with_refinement_limit(None)` では回数に上限がありませんが、それでも作業精度が $\\max(8\\,000\\,000,\\ 256\\,w_{\\mathrm{bits},0})$ ビット（最大 $10^9$）を超えるとループは停止し、同じ認証の失敗となるので、計算量とメモリは有界に保たれます。"
 
-#: manual/floating/design/decimal_gda.md:1042
+#: manual/floating/design/decimal_gda.md:1051
 msgid "The loop certifies a result whenever $f(x)$ is neither a representable number nor, for the half-way algorithms, a midpoint, and the refinement limit and the resource bound are large enough. The reason is that the enclosure shrinks to a point while $f(x)$ stays at a positive distance from every rounding boundary. For `exp`, `ln` and `log10` the condition on $f(x)$ holds for every operand that step 1 leaves. Representable numbers and midpoints are rational, so it is enough that $f(x)$ is irrational:"
 msgstr "ループは、$f(x)$ が表現可能な数でもなく、中間値型の丸めアルゴリズムでは中点でもなく、かつ精緻化の上限と資源上の上限が十分に大きいときは、必ず結果を認証します。理由は、包含区間は 1 点へ縮むのに対し、$f(x)$ はすべての丸めの境界から正の距離を保つからです。`exp`、`ln`、`log10` では、ステップ 1 が残したすべてのオペランドについて $f(x)$ に関するこの条件が成り立ちます。表現可能な数と中点は有理数なので、$f(x)$ が無理数であれば十分です。"
 
-#: manual/floating/design/decimal_gda.md:1050
+#: manual/floating/design/decimal_gda.md:1059
 msgid "For `exp`, $x$ is rational and not 0. By the Lindemann–Weierstrass theorem $\\mathrm{e}^x$ is transcendental, hence irrational."
 msgstr "`exp` では、$x$ は有理数で 0 ではありません。Lindemann–Weierstrass の定理により $\\mathrm{e}^x$ は超越数であり、したがって無理数です。"
 
-#: manual/floating/design/decimal_gda.md:1052
+#: manual/floating/design/decimal_gda.md:1061
 msgid "For `ln`, $x$ is rational and not 1. If $\\ln x$ were rational, it would be nonzero, and $x = \\mathrm{e}^{\\ln x}$ would be transcendental by the same theorem, which a rational $x$ is not. So $\\ln x$ is irrational."
 msgstr "`ln` では、$x$ は有理数で 1 ではありません。$\\ln x$ が有理数だとすると、それは 0 でなく、同じ定理により $x = \\mathrm{e}^{\\ln x}$ は超越数になりますが、有理数の $x$ は超越数ではありません。よって $\\ln x$ は無理数です。"
 
-#: manual/floating/design/decimal_gda.md:1055
+#: manual/floating/design/decimal_gda.md:1064
 msgid "For `log10`, $\\log_{10} x = \\ln x / \\ln 10$ is rational only for integral powers of ten, which step 1 decides."
 msgstr "`log10` では、$\\log_{10} x = \\ln x / \\ln 10$ が有理数になるのは 10 の整数べきの場合に限られ、それはステップ 1 で決まります。"
 
-#: manual/floating/design/decimal_gda.md:1058
+#: manual/floating/design/decimal_gda.md:1067
 msgid "If the refinement limit or the resource bound is exhausted, for example for a `power` whose exact result is a midpoint and is not caught in step 1, the `try_exp`, `try_ln`, `try_log10` and `try_power` functions return a certification failure and the GDA functions return NaN with `InvalidOperation`. An unproven result is never returned."
 msgstr "精緻化の上限または資源上の上限を使い果たした場合、たとえば正確な結果が中点で、ステップ 1 で捕捉されない `power` の場合は、`try_exp`、`try_ln`、`try_log10`、`try_power` は認証の失敗を返し、GDA の関数は `InvalidOperation` を伴う NaN を返します。証明されていない結果が返されることはありません。"
 
-#: manual/floating/design/decimal_gda.md:1064
+#: manual/floating/design/decimal_gda.md:1073
 msgid "The GDA functions `exp`, `ln`, `log10` and `sqrt` pass a copy of the context with `HalfEven` rounding, because the specification defines these functions as correctly rounded with round-half-even regardless of the rounding of the context (GDA 1.70, page 30 (exp); page 31 (ln and log10); page 39 (square-root)). `power` uses the rounding of the context, as the specification and its test vectors require."
 msgstr "GDA の関数 `exp`、`ln`、`log10`、`sqrt` は、`HalfEven` の丸めを設定したコンテキストのコピーを渡します。仕様がこれらの関数を、コンテキストの丸めにかかわらず、偶数への丸めで正しく丸められるものと定めているためです（GDA 1.70、30 ページ（exp）、31 ページ（ln と log10）、39 ページ（square-root））。`power` は、仕様とそのテストベクトルが要求するとおり、コンテキストの丸めを使います。"
 
-#: manual/floating/design/decimal_gda.md:1071
+#: manual/floating/design/decimal_gda.md:1080
 msgid "`power` reports a non-integer power as `Inexact` with $p$ digits even when the power happens to be exact (in the source: `decimal_power_noninteger_gda_result`; GDA 1.70, page 35 (power), calls every such result inexact). It never reports `Clamped` unless the result rounds to zero. The padded form of a nonzero result has an exponent of at most $E_{\\max} - p + 1$, so no fold-down is left to report, whatever route computed it (a square root for the exponent $0.5$, an exact rational power, a power of ten, the certified loop). The exact result is the correctly rounded one under every rounding algorithm, so a directed algorithm never adds a unit in the last place: `power(1E-5, 1.2)` is `1E-6` padded to $p$ digits with `Inexact` and `Rounded` in every rounding algorithm, as `power.decTest` rows powx2039 and powx2040 show for $1^y$ in `ceiling`."
 msgstr "`power` は、非整数のべきを、べきがたまたま厳密であっても、$p$ 桁の `Inexact` として報告します（ソースでは `decimal_power_noninteger_gda_result`。GDA 1.70、35 ページ（power）は、そのような結果をすべて不正確と呼んでいます）。結果がゼロに丸められる場合を除き、`Clamped` を報告することはありません。ゼロでない結果の補った形は指数が高々 $E_{\\max} - p + 1$ なので、どの経路で計算されたか（指数 $0.5$ の平方根、厳密な有理べき、10 のべき、認証ループ）にかかわらず、報告すべき折り畳みは残りません。厳密な結果はどの丸めアルゴリズムでも正しく丸められたものなので、方向付きアルゴリズムが最終桁の単位を加えることはありません。`power(1E-5, 1.2)` は、どの丸めアルゴリズムでも、`1E-6` を $p$ 桁に補ったもので、`Inexact` と `Rounded` を伴います。`power.decTest` の powx2039 と powx2040 の行が、`ceiling` での $1^y$ について同じことを示しています。"
 
-#: manual/floating/design/decimal_gda.md:1083
+#: manual/floating/design/decimal_gda.md:1092
 msgid "`exp`, `ln`, `log10`, `power` with a non-integer exponent other than 0.5 and `power` with an integer exponent above 999,999,999 or below $-1\\,999\\,999\\,997$ accept only contexts with $p$, $E_{\\max}$ and $-E_{\\min}$ at most 999,999 (`math_context_is_restricted`) and raise `InvalidContext` otherwise. This is an implementation limit, decNumber's `DEC_MAX_MATH`, and not a rule of the GDA operation text. The official decTest suite requires it (`power.decTest` powx4001 to powx4005 and the matching rows of `exp.decTest`, `ln.decTest` and `log10.decTest`), and GDA 1.70 permits it through the Invalid context condition, which covers a precision that exceeds the capability of the implementation (GDA 1.70, page 52 (Exceptional conditions)). The [API page](../api/decimal_gda.md#implementation-limit-of-exp-ln-log10-and-power) states the limit and the operands it applies to."
 msgstr "`exp`、`ln`、`log10`、0.5 以外の非整数の指数を持つ `power`、および 999,999,999 を超える、または $-1\\,999\\,999\\,997$ を下回る整数の指数を持つ `power` は、$p$、$E_{\\max}$、$-E_{\\min}$ がいずれも 999,999 以下のコンテキストだけを受け付け（`math_context_is_restricted`）、そうでなければ `InvalidContext` を発生させます。これは処理系限界、すなわち decNumber の `DEC_MAX_MATH` であり、GDA の演算本文の規則ではありません。公式の decTest スイートがこれを要求し（`power.decTest` の powx4001 から powx4005、および `exp.decTest`、`ln.decTest`、`log10.decTest` の対応する行）、GDA 1.70 は Invalid context 条件によってこれを許容しています。この条件は、実装の能力を超える精度を対象としています（GDA 1.70、52 ページ（Exceptional conditions））。[API ページ](../api/decimal_gda.md#implementation-limit-of-exp-ln-log10-and-power)に、この限界と、それが適用されるオペランドを記しています。"
 
-#: manual/floating/design/decimal_gda.md:1097
+#: manual/floating/design/decimal_gda.md:1106
 msgid "In subset arithmetic `ln` returns the correctly rounded result, as in the extended arithmetic. The legacy subset test row `ln116` encodes a result one unit in the last place larger in magnitude and is a recorded deviation of the corpus (see [conformance](../../conformance/decimal_gda.md))."
 msgstr "部分集合算術では、`ln` は拡張算術と同じく正しく丸められた結果を返します。古い部分集合のテスト行 `ln116` は、それより絶対値で末位の 1 単位大きい結果を符号化しており、コーパスの記録済みの逸脱です（[適合性](../../conformance/decimal_gda.md)を参照）。"
 
-#: manual/floating/design/decimal_gda.md:1102
+#: manual/floating/design/decimal_gda.md:1111
 msgid "A. Ziv, \"Fast evaluation of elementary mathematical functions with correctly rounded last bit\", *ACM TOMS* 17(3), 1991. On ball arithmetic see J. van der Hoeven, \"Ball arithmetic\", 2009, and F. Johansson, \"Arb: efficient arbitrary-precision midpoint-radius interval arithmetic\", *IEEE Trans. Computers* 66(8), 2017."
 msgstr "A. Ziv, \"Fast evaluation of elementary mathematical functions with correctly rounded last bit\", *ACM TOMS* 17(3), 1991. ボール演算については J. van der Hoeven, \"Ball arithmetic\", 2009、および F. Johansson, \"Arb: efficient arbitrary-precision midpoint-radius interval arithmetic\", *IEEE Trans. Computers* 66(8), 2017 を参照してください。"
 
-#: manual/floating/design/decimal_gda.md:1108
+#: manual/floating/design/decimal_gda.md:1117
 msgid "Coefficient representation and kernels"
 msgstr "係数の表現とカーネル"
 
-#: manual/floating/design/decimal_gda.md:1110
+#: manual/floating/design/decimal_gda.md:1119
 msgid "The kernel lives in `internal/decimal_kernel` and is shared with `decimal` ([why](#a-gda-package-independent-of-decimal)). A coefficient is either `Small(UInt64)` for values below $10^{18}$ or an array of base-$10^9$ limbs with a cached digit count. Both are persistent: operations never mutate operand limbs. Decimal limbs make digit counts, trailing-zero removal, the half-unit comparison and the `ZeroFiveUp` last-digit test constant-time or linear, without a binary-to-decimal conversion. Multiplication and division choose among schoolbook, Karatsuba, Toom-3, a dual-modulus NTT, Knuth's algorithm D, Burnikel–Ziegler and Newton reciprocal division by limb count, with thresholds per target:"
 msgstr "カーネルは `internal/decimal_kernel` にあり、`decimal` と共有されます（[理由](#a-gda-package-independent-of-decimal)）。係数は、$10^{18}$ 未満の値に対する `Small(UInt64)` か、桁数をキャッシュした基数 $10^9$ のリムの配列のどちらかです。どちらも永続的で、演算がオペランドのリムを書き換えることはありません。10 進のリムにより、桁数の計算、末尾のゼロの除去、半単位との比較、`ZeroFiveUp` の最終桁の判定が、2 進から 10 進への変換なしに定数時間または線形時間で行えます。乗算と除算は、リム数に応じて、筆算、Karatsuba、Toom-3、2 法 NTT、Knuth の Algorithm D、Burnikel–Ziegler、Newton の逆数除算から選択します。閾値はターゲットごとに次のとおりです。"
 
-#: manual/floating/design/decimal_gda.md:1120
+#: manual/floating/design/decimal_gda.md:1129
 msgid "Newton division"
 msgstr "Newton"
 
-#: manual/floating/design/decimal_gda.md:1124
+#: manual/floating/design/decimal_gda.md:1133
 msgid "Wasm, Wasm-GC, JS"
 msgstr "Wasm、Wasm-GC、JS"
 
-#: manual/floating/design/decimal_gda.md:1126
+#: manual/floating/design/decimal_gda.md:1135
 msgid "The thresholds are measured performance policy, not semantics: every kernel returns the exact product or quotient, so the choice cannot change a result or a flag. See [performance](../../performance/decimal_gda.md) for the measurements."
 msgstr "閾値は計測に基づく性能上の方針であり、意味論ではありません。どのカーネルも厳密な積または商を返すので、選択によって結果やフラグが変わることはありません。計測結果は[性能](../../performance/decimal_gda.md)を参照してください。"
 
-#: manual/floating/design/decimal_gda.md:1132
+#: manual/floating/design/decimal_gda.md:1141
 msgid "**Correct rounding.** Every finite result other than integer `power`, the [division case](#division) and the to-integral operations on integers longer than $p$ digits is correctly rounded: it is the exact result $x$ rounded once, to the returned result $\\hat x$. Let $u$ be the unit in the last place of $\\hat x$. Then $|\\hat x - x| \\le \\frac12 u$ in the half-way algorithms and $< u$ in the directed algorithms and `ZeroFiveUp`, and $|\\hat x - x|/|x| \\le \\frac12 10^{1-p}$ outside the subnormal range."
 msgstr "**正しい丸め。** 整数の `power`、[除算のケース](#division)、および $p$ 桁より長い整数に対する整数化演算を除くすべての有限の結果は、正しく丸められています。すなわち、厳密な結果 $x$ を 1 回だけ丸めて、返される結果 $\\hat x$ を得たものです。$u$ を $\\hat x$ の最終桁の単位とします。このとき、中間値型の丸めアルゴリズムでは $|\\hat x - x| \\le \\frac12 u$、方向付き丸めアルゴリズムと `ZeroFiveUp` では $< u$ であり、非正規化数の範囲外では $|\\hat x - x|/|x| \\le \\frac12 10^{1-p}$ です。"
 
-#: manual/floating/design/decimal_gda.md:1139
+#: manual/floating/design/decimal_gda.md:1148
 msgid "**Ideal cohort.** An exact result is returned at the representable exponent nearest to its ideal exponent, so operations on exact data keep their exponent (`2.50 × 3 = 7.50`)."
 msgstr "**理想のコホート。** 厳密な結果は、その理想指数に最も近い表現可能な指数で返されるので、厳密なデータに対する演算は指数を保ちます（`2.50 × 3 = 7.50`）。"
 
-#: manual/floating/design/decimal_gda.md:1142
+#: manual/floating/design/decimal_gda.md:1151
 msgid "**Independence of the flags.** The result $F(\\vec x, C)$ of an operation on $\\vec x$ in the context $C$ depends on $C$ only through its policy $\\pi(C)$ (see [Conditions, signals and traps](#conditions-signals-and-traps)): results never depend on the flags of the context or on the traps."
 msgstr "**フラグからの独立。** コンテキスト $C$ における $\\vec x$ への演算の結果 $F(\\vec x, C)$ は、$C$ に対してその方針 $\\pi(C)$ を通じてのみ依存します（[条件、シグナル、トラップ](#conditions-signals-and-traps)を参照）。結果がコンテキストのフラグやトラップに依存することはありません。"
 
-#: manual/floating/design/decimal_gda.md:1146
+#: manual/floating/design/decimal_gda.md:1155
 msgid "**Flags algebra.** The flags of a context only grow, and after a threaded sequence of operations they are the union of the sets of conditions the operations raise."
 msgstr "**フラグの代数。** コンテキストのフラグは増える一方で、受け渡された一連の演算の後では、それらは各演算が立てる条件の集合の和集合になります。"
 
-#: manual/floating/design/decimal_gda.md:1149
+#: manual/floating/design/decimal_gda.md:1158
 msgid "**Trap determinism.** At most one trap fires per operation, selected by a fixed total order; `Trapped` carries the same value as `Completed` would."
 msgstr "**トラップの決定性。** 1 つの演算で発火するトラップは高々 1 つで、固定された全順序によって選ばれます。`Trapped` は `Completed` が運ぶはずの値と同じ値を運びます。"
 
-#: manual/floating/design/decimal_gda.md:1151
+#: manual/floating/design/decimal_gda.md:1160
 msgid "**Proof before return.** A finite inexact result of `exp`, `ln`, `log10` or non-integer `power` is returned only together with a proof (Lemma 3 or 4 of the [rounding proofs](../../../attachments/design_decimal_gda_rounding.typ)) that it is the correctly rounded result; a failure to prove it yields NaN and `InvalidOperation`."
 msgstr "**返す前の証明。** `exp`、`ln`、`log10`、整数でない `power` の有限で厳密でない結果は、それが正しく丸められた結果であることの証明（[丸めの証明](../../../attachments/design_decimal_gda_rounding.typ)の補題 3 または 4）とともにしか返されません。証明できなければ NaN と `InvalidOperation` になります。"
 
-#: manual/floating/design/decimal_gda.md:1156
+#: manual/floating/design/decimal_gda.md:1165
 msgid "**Total order.** `compare_total` is a total order on triples (sign, then class, then value, then exponent, then payload), and `Decimal::compare` is a total preorder in which NaNs form one class above all other values."
 msgstr "**全順序。** `compare_total` は三つ組上の全順序（符号、次にクラス、次に値、次に指数、次にペイロード）であり、`Decimal::compare` は NaN がそれ以外のすべての値より上の 1 つのクラスをなす全前順序です。"
 
-#: manual/floating/design/decimal_gda.md:1159
+#: manual/floating/design/decimal_gda.md:1168
 msgid "**Checked results.** The pinned `official` test suite and the legacy `official0` suite pass all their legal executable rows ([conformance](../../conformance/decimal_gda.md)). These are finite sets of rows: no pinned row covers the tie in division in the half-way algorithms ([Division](#division)) or a to-integral operand longer than the precision."
 msgstr "**検証済みの結果。** 固定された `official` テストスイートと旧来の `official0` スイートは、正当で実行可能な行がすべて通ります（[適合性](../../conformance/decimal_gda.md)）。これらは有限の行の集合です。中間値型の丸めアルゴリズムにおける除算の同点（[除算](#division)）や、精度より長い整数化演算のオペランドを扱う固定された行はありません。"
 
-#: manual/floating/design/decimal_gda.md:1168
+#: manual/floating/design/decimal_gda.md:1177
 msgid "**A mutable or global current context.** Rejected because it makes results and flags depend on evaluation order and hidden state (see [the first design decision](#thread-status-through-gdaoutcome-not-global-state))."
 msgstr "**可変またはグローバルなカレントコンテキスト。** 結果とフラグが評価順序と隠れた状態に依存してしまうため不採用としました（[最初の設計判断](#thread-status-through-gdaoutcome-not-global-state)を参照）。"
 
-#: manual/floating/design/decimal_gda.md:1171
+#: manual/floating/design/decimal_gda.md:1180
 msgid "**Traps as errors.** Rejected because the GDA-defined result would be lost."
 msgstr "**エラーとしてのトラップ。** GDA で定義された結果が失われるため不採用としました。"
 
-#: manual/floating/design/decimal_gda.md:1172
+#: manual/floating/design/decimal_gda.md:1181
 msgid "**Sharing the engine with `decimal`.** Rejected because one standard's change could alter the other's results. A measured duplication is cheaper than an accidental semantic coupling."
 msgstr "**`decimal` とエンジンを共有すること。** 一方の標準の変更がもう一方の結果を変えうるため不採用としました。計測された重複は、偶発的な意味論上の結合よりも安上がりです。"
 
-#: manual/floating/design/decimal_gda.md:1175
+#: manual/floating/design/decimal_gda.md:1184
 msgid "**Binary floating point for elementary functions with a fixed number of guard digits.** Rejected because no fixed number of guard digits guarantees correct rounding (the table-maker's dilemma); a proof with refinement does, and fails visibly when it cannot be completed."
 msgstr "**固定数のガード桁を持つ 2 進浮動小数点による初等関数。** 固定数のガード桁では正しい丸めを保証できないため不採用としました（table-maker's dilemma）。精緻化を伴う証明は正しい丸めを保証し、完成できない場合は目に見える形で失敗します。"
 
-#: manual/floating/design/decimal_gda.md:1179
+#: manual/floating/design/decimal_gda.md:1188
 msgid "**Reducing every result.** Rejected because the exponent, and with it the quantum $10^q$, is part of a finite number in GDA. `reduce` removes the trailing zeros when the caller asks for it."
 msgstr "**すべての結果の末尾のゼロを除くこと。** GDA では、指数が、したがって量子 $10^q$ も、有限数の一部であるため不採用としました。`reduce` は、呼び出し側が求めたときに末尾のゼロを除きます。"
 
-#: manual/floating/design/decimal_gda.md:1185
+#: manual/floating/design/decimal_gda.md:1194
 msgid "The package implements the GDA operations and nothing else: no trigonometric, hyperbolic or other functions outside the specification, and no IEEE 754 operations."
 msgstr "パッケージは GDA の演算だけを実装し、それ以外は何も実装しません。仕様外の三角関数、双曲線関数、その他の関数はなく、IEEE 754 の演算もありません。"
 
-#: manual/floating/design/decimal_gda.md:1188
+#: manual/floating/design/decimal_gda.md:1197
 msgid "It does not parse `.decTest` files, run test suites or read files; that is [`frontend/gda_expr`](../../floating-tools/api/frontend/gda_expr.md) and the repository tools."
 msgstr "`.decTest` ファイルの解析、テストスイートの実行、ファイルの読み込みは行いません。それらは [`frontend/gda_expr`](../../floating-tools/api/frontend/gda_expr.md) とリポジトリのツールの役割です。"
 
-#: manual/floating/design/decimal_gda.md:1190
+#: manual/floating/design/decimal_gda.md:1199
 msgid "It provides DPD interchange and no BID interchange."
 msgstr "DPD の交換形式は提供しますが、BID の交換形式は提供しません。"
 
-#: manual/floating/design/decimal_gda.md:1191
+#: manual/floating/design/decimal_gda.md:1200
 msgid "It gives no correct rounding for integer powers beyond the GDA requirement."
 msgstr "整数べきについて GDA の要求を超える正しい丸めを与えません。"
 
-#: manual/floating/design/decimal_gda.md:1193
+#: manual/floating/design/decimal_gda.md:1202
 msgid "It provides no mutable or global context, and contexts carry no identity: two contexts with the same fields are interchangeable."
 msgstr "可変またはグローバルなコンテキストは提供せず、コンテキストは同一性を持ちません。同じフィールドを持つ 2 つのコンテキストは交換可能です。"
 
-#: manual/floating/design/decimal_gda.md:1195
+#: manual/floating/design/decimal_gda.md:1204
 msgid "`ParseChecked` is a value-only adapter over the GDA to-number conversion. It maps `ArithmeticContext` to the engine context, so the precision, the rounding, the exponent limits and the clamp apply. The returned `Result` cannot carry the flags or traps of GDA; a caller that needs them uses [`to_number`](../api/decimal_gda.md#to_number) with a `GdaContext`."
 msgstr "`ParseChecked` は GDA の to-number 変換に対する値のみのアダプターです。`ArithmeticContext` をエンジンのコンテキストに対応付けるので、精度、丸め、指数の限界、clamp が適用されます。返される `Result` は GDA のフラグやトラップを持てません。それらが必要な呼び出し側は、`GdaContext` とともに [`to_number`](../api/decimal_gda.md#to_number) を使います。"
 
-#: manual/floating/design/decimal_gda.md:1200
+#: manual/floating/design/decimal_gda.md:1209
 msgid "It stores no exponent beyond the [implementation limit on the exponents of a stored value](../api/decimal_gda.md#gda_value_e_max-gda_value_e_tiny): a finite number needs an exponent of at least $-2^{31}+3$ and an adjusted exponent of at most $2^{31}-2$, the range of the working context of the plain operators. The constructors reject a value outside it (they never replace it silently), context operations overflow or underflow against the context range, decided from the exact exponent, and the operations without a context overflow or underflow at the implementation limit."
 msgstr "[格納値の指数に関する処理系限界](../api/decimal_gda.md#gda_value_e_max-gda_value_e_tiny)を超える指数は格納しません。有限数には指数が $-2^{31}+3$ 以上、調整指数が $2^{31}-2$ 以下であることが必要で、これが普通の演算子の作業コンテキストの範囲です。コンストラクタは範囲外の値を拒否し（黙って置き換えることはありません）、コンテキストを使う演算は厳密な指数に基づいてコンテキストの範囲に対するオーバーフローまたはアンダーフローを決定し、コンテキストを使わない演算は処理系限界でオーバーフローまたはアンダーフローします。"
 

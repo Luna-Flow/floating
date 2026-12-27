@@ -1024,6 +1024,15 @@ is $y$), the evaluation has five steps.
    multiplies the precision by about 1.5 and the last of twelve evaluations runs
    at roughly $1.5^{11} \approx 86$ times the starting precision.
 
+In step 2, both bounds share one conversion for finite nonzero inputs
+in range with decimal exponent of magnitude below 4096. For a magnitude
+$c\cdot10^{-k}$ with $k>0$, let $a$ and $b$ be the bit lengths of $c$
+and $5^k$. At a working precision of $w$ bits, use
+$s=\max(0,w+3+b-a)$. Since $c/5^k>2^{a-b-1}$, the integer quotient
+$\lfloor c2^s/5^k\rfloor$ has at least $w+3$ bits. A nonzero remainder
+sets its low bit. Each bound then rounds this same coefficient with
+binary exponent $-s-k$ in its own direction.
+
 The starting precision is $w_{\mathrm{bits},0} = \max(128, 4D + 64)$ bits, where
 $D = \max(d(c), p)$, $d(c)$ is the number of digits of the coefficient $c$ of
 $x$ and $p$ is the precision of the context. Four bits per decimal digit exceed

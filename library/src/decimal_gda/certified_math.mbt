@@ -120,14 +120,37 @@ fn decimal_try_certified_ball(
       ),
     )
   }
-  let lower = value.to_binary_raw(
-    precision~,
-    mode=@binary.BinaryRoundingMode::RoundTowardNegative,
-  )
-  let upper = value.to_binary_raw(
-    precision~,
-    mode=@binary.BinaryRoundingMode::RoundTowardPositive,
-  )
+  let down = @binary.BinaryRoundingMode::RoundTowardNegative
+  let up = @binary.BinaryRoundingMode::RoundTowardPositive
+  let (lower, upper) = if value.class == FpClass::Finite &&
+    !value.coefficient.is_zero() &&
+    value.exponent10 > -decimal_parser_conversion_exponent &&
+    value.exponent10 < decimal_parser_conversion_exponent &&
+    decimal_to_binary_out_of_range(value, precision, down) is None {
+    // Range classification is independent of the rounding direction.
+    let (coefficient, exponent) = decimal_binary_parts(value, precision)
+    (
+      @binary.Binary::make(
+        coefficient,
+        exponent,
+        precision,
+        negative=value.negative,
+        mode=down,
+      ),
+      @binary.Binary::make(
+        coefficient,
+        exponent,
+        precision,
+        negative=value.negative,
+        mode=up,
+      ),
+    )
+  } else {
+    (
+      value.to_binary_raw(precision~, mode=down),
+      value.to_binary_raw(precision~, mode=up),
+    )
+  }
   @interval.Interval::try_from_bounds(lower, upper, precision~)
 }
 

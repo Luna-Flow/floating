@@ -648,6 +648,43 @@ fn decimal_coeff_pow5_divisibility(coeff : DecCoeff, k : Int32) -> Int32 {
 }
 
 ///|
+/// A common round-to-odd surrogate for all directions of a finite, nonzero
+/// conversion. Range checks and the large-exponent parser precede this step.
+fn decimal_binary_parts(
+  value : Decimal,
+  precision : Int32,
+) -> (@binary.BinCoeff, Int32) {
+  let magnitude = abs_bigint(coeff_bigint(value.coefficient))
+  if value.exponent10 >= 0 {
+    let product = magnitude * pow5(value.exponent10)
+    return (
+      @binary.BinCoeff::from_bytes_be(product.to_octets()),
+      value.exponent10,
+    )
+  }
+  let scale = -value.exponent10
+  // If a and b are the bit lengths of c and 5^k, c/5^k > 2^(a-b-1).
+  // This shift leaves at least precision+3 bits in the quotient. Marking
+  // its low bit on a nonzero remainder preserves the midpoint and sticky
+  // information for the final rounding in any direction.
+  let divisor = pow5(scale)
+  let shift = Int32::max(
+    0,
+    precision + 3 + divisor.bit_length() - magnitude.bit_length(),
+  )
+  let numerator = magnitude << shift
+  let truncated = numerator / divisor
+  // 5^k divides c*2^shift exactly when it divides c.
+  let exact = match decimal_coeff_pow5_divisibility(value.coefficient, scale) {
+    1 => true
+    0 => false
+    _ => truncated * divisor == numerator
+  }
+  let q = if exact { truncated } else { truncated | bigint_one() }
+  (@binary.BinCoeff::from_bytes_be(q.to_octets()), -(shift + scale))
+}
+
+///|
 fn Decimal::to_binary_raw(
   self : Decimal,
   precision~ : Int32 = self.precision_,
@@ -672,50 +709,12 @@ fn Decimal::to_binary_raw(
           None => ()
         }
       }
-      if self.exponent10 >= 0 {
-        let magnitude = coeff_bigint(self.coefficient) * pow5(self.exponent10)
-        return @binary.Binary::make(
-          @binary.BinCoeff::from_bytes_be(magnitude.to_octets()),
-          self.exponent10,
-          precision,
-          negative=self.negative,
-          mode~,
-        )
-      }
-      let scale = -self.exponent10
-      // 10^scale < 2^(4 * scale), so the quotient keeps at least precision + 3
-      // bits. Truncating it and setting its last bit when the division is
-      // inexact (round to odd) leaves two bits below the target position and a
-      // sticky bit, so Binary::make rounds the exact value once, in every
-      // mode; rounding the quotient in the target mode first would round a
-      // value just above a binary midpoint onto it, and ties-to-even would
-      // then go the wrong way.
-      //
-      // `c * 2^s / 10^k = (c * 2^(s - k)) / 5^k` (`s >= k`, since `s =
-      // precision + 4k + 2`): the divisor is 5^k, a third shorter than 10^k,
-      // and the division is exact exactly when 5^k divides `c` (the power of
-      // two is coprime to 5), which the decimal limbs answer (trailing zeros
-      // first, then a few divisions by 5, else one product) without a second
-      // big-integer division.
-      let binary_shift = precision + scale * 4 + 2
-      let numerator = abs_bigint(coeff_bigint(self.coefficient)) <<
-        (binary_shift - scale)
-      let divisor = pow5(scale)
-      let truncated = numerator / divisor
-      let exact = match
-        decimal_coeff_pow5_divisibility(self.coefficient, scale) {
-        1 => true
-        0 => false
-        // many factors 5 (a value written in decimal that is a dyadic rational,
-        // `c = m * 5^k`): one product instead of a division per factor
-        _ => truncated * divisor == numerator
-      }
-      let q = if exact { truncated } else { truncated | bigint_one() }
+      let (coefficient, exponent) = decimal_binary_parts(self, precision)
       @binary.Binary::make(
-        @binary.BinCoeff::from_bytes_be(q.to_octets()),
-        -binary_shift,
+        coefficient,
+        exponent,
         precision,
-        negative=self.signum() == Sign::Negative,
+        negative=self.negative,
         mode~,
       )
     }

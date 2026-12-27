@@ -469,3 +469,38 @@ test "to_binary_raw of 10^d * 10^-d and 5^d * 10^-d is exact (level A)" {
     }
   }
 }
+
+///|
+// oracle: A
+// source: adjacent two-bit dyadics by hand for the small rows. For the
+//   exponent boundary, Python integers with n/d = 10^e give q,r =
+//   divmod(n << max(0,-s), d << max(0,s)) for the s that puts q in
+//   [2,4). The two bounds are q*2^s and (q+1)*2^s since r is nonzero.
+// shares: Decimal::from_string builds the input. Interval::lower_bound,
+//   Interval::upper_bound and the Binary accessors read the output.
+test "certified input bounds straddle the zero-shift and parser boundaries" {
+  // At p=2 and k=1, the numerator shift reaches zero at coefficient 128.
+  for
+    row in [
+      ("127E-1", 3UL, 2, 1UL, 4),
+      ("128E-1", 3UL, 2, 1UL, 4),
+      ("-128E-1", 1UL, 4, 3UL, 2),
+      ("160E-1", 1UL, 4, 1UL, 4),
+      ("1E-4096", 1UL, -13607, 3UL, -13608),
+      ("1E-4095", 3UL, -13605, 1UL, -13603),
+      ("1E4095", 1UL, 13603, 3UL, 13602),
+      ("1E4096", 3UL, 13605, 1UL, 13607),
+    ] {
+    let (text, lo, le, hi, he) = row
+    let x = Decimal::from_string(text, precision=3).unwrap()
+    let ball = decimal_try_certified_ball(x, 2).unwrap()
+    let lower = ball.lower_bound()
+    let upper = ball.upper_bound()
+    assert_eq(lower.coefficient().to_uint64(), Some(lo), msg=text)
+    assert_eq(upper.coefficient().to_uint64(), Some(hi), msg=text)
+    assert_eq(lower.exponent2(), le, msg=text)
+    assert_eq(upper.exponent2(), he, msg=text)
+    assert_eq(lower.is_sign_minus(), text[0] == '-', msg=text)
+    assert_eq(upper.is_sign_minus(), text[0] == '-', msg=text)
+  }
+}

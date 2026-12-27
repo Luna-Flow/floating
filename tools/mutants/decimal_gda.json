@@ -670,8 +670,8 @@
    "id": "decimal_gda-B148",
    "family": "regression",
    "file": "library/src/decimal_gda/constructors.mbt",
-   "site": "      let binary_shift = precision + scale * 4 + 2\n      let numerator",
-   "replacement": "      let binary_shift = precision + scale * 4\n      let numerator",
+   "site": "    precision + 3 + divisor.bit_length() - magnitude.bit_length(),",
+   "replacement": "    precision + 1 + divisor.bit_length() - magnitude.bit_length(),",
    "obligation": "to_bin_float truncates the quotient and sets its last bit when inexact (round to odd) with two spare bits below the target, so the exact value is rounded once (no double rounding).",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
