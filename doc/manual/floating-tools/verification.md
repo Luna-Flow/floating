@@ -30,10 +30,8 @@ Translation catalogs are checked separately by `lunadoc check`, which the
   the pull-request gate run as incremental units (`tools/native_units.py`).
 - `nightly.yml` runs `just gate` for `quick`, `decimal`, `decimal_gda`,
   `binary` and `interval` as parallel jobs every night and on demand. It
-  caches the SHA-256-pinned upstream corpora by manifest hash (the hashes are
-  still verified after download) and uploads each `summary.json` as an
-  artifact, so the published results are reproduced outside maintainers'
-  machines. It runs the gates with `--no-reuse` and restores no ledger. It also runs the
+  uploads each `summary.json` as an artifact. It runs the gates with
+  `--no-reuse` and restores no ledger. It also runs the
   unit tests of the whole workspace on `native`, without reuse (the audit of the
   native units of the pull-request gate), `js`, `wasm`
   and `wasm-gc` (the pull-request gate tests native and only type-checks these;
@@ -52,6 +50,12 @@ Translation catalogs are checked separately by `lunadoc check`, which the
 - `docs.yml` runs the organization's `lunadoc check` workflow.
 - `publish.yml` builds, runs the documentation gate, the format check, an
   all-target `--deny-warn` check and the tests, then publishes to mooncakes.
+
+## Nightly downloads
+
+The binary, GDA and interval jobs each cache their own raw inputs. The key includes the test suite and the SHA-256 digest of its manifest. `tools/ci_corpus_downloads.py` checks every restored file against the manifest. It downloads only missing or damaged files and rejects an incorrect digest before replacement. Each job extracts its inputs and builds its own tools. The quick and IEEE decimal gates use committed inputs.
+
+The oracle table job first compiles and runs an MPFR probe. If the system lacks a usable header, `tools/ci_mpfr.sh` looks for a development package matching the installed runtime. It verifies a local archive or a fresh download against the APT index and tests the header with the system library. If any step fails, the job installs the build dependencies through APT.
 
 ## Quick-gate table of the π-inverse rows
 

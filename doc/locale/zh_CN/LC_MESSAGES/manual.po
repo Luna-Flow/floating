@@ -1782,9 +1782,9 @@ msgstr "面向 `decimal_gda` 的 GDA 1.70，规范中的每个运算或转换占
 
 #: manual/conformance/decimal_gda.md:29
 #: manual/conformance/decimal_gda.md:151
-#: manual/floating-tools/verification.md:80
-#: manual/floating-tools/verification.md:200
-#: manual/floating-tools/verification.md:243
+#: manual/floating-tools/verification.md:84
+#: manual/floating-tools/verification.md:204
+#: manual/floating-tools/verification.md:247
 #: manual/floating/api/decimal.md:2024
 #: manual/floating/api/decimal_gda.md:409
 #: manual/floating/api/decimal_gda.md:1013
@@ -12832,111 +12832,123 @@ msgid "`ci.yml` runs `just pr` on every pull request and every push to `main`. I
 msgstr "`ci.yml` 在每个拉取请求和每次推送到 `main` 时运行 `just pr`。它先恢复最新的验证账本，只有推送到 `main` 才会保存账本：GitHub 把缓存限定在创建它的引用上，因此拉取请求运行所保存的内容，`main` 和其他拉取请求都无法恢复。拉取请求闸门的 native 测试以增量单元运行（`tools/native_units.py`）。"
 
 #: manual/floating-tools/verification.md:31
-msgid "`nightly.yml` runs `just gate` for `quick`, `decimal`, `decimal_gda`, `binary` and `interval` as parallel jobs every night and on demand. It caches the SHA-256-pinned upstream corpora by manifest hash (the hashes are still verified after download) and uploads each `summary.json` as an artifact, so the published results are reproduced outside maintainers' machines. It runs the gates with `--no-reuse` and restores no ledger. It also runs the unit tests of the whole workspace on `native`, without reuse (the audit of the native units of the pull-request gate), `js`, `wasm` and `wasm-gc` (the pull-request gate tests native and only type-checks these; `QUICK_TEST_TARGETS` in `tools/run_ci.py` is the one line that adds a target to it), and, on an arm64 macOS runner, the tests of `internal/binary_kernel` and `binary` on native with the row primitives portable (`LUNA_FLOATING_PORTABLE=1`), forced to the C tier (`LUNA_FLOATING_LIMBS=c`) and in the default state; `tools/check_limbs_tier.py` fails the job when the runner is not arm64, a state reports another tier than expected, or the switch did not take (`override=1` in the portable and C states, `override=0` in the default state). The Linux runner is x86-64, so nothing else executes the arm64 code. `wasm-gc` runs the whole workspace except what needs `moonbitlang/async`, which has no wasm-gc runtime (its module initialiser is rejected by the runtime at validation); the workflow states the reason next to the job."
-msgstr "`nightly.yml` 每晚并按需把 `quick`、`decimal`、`decimal_gda`、`binary` 和 `interval` 作为并行作业运行 `just gate`。它按清单哈希缓存由 SHA-256 固定的上游语料（下载后仍会校验哈希），并把每个 `summary.json` 作为制品上传，使发布的结果能在维护者的机器之外复现。它以 `--no-reuse` 运行各闸门，且不恢复账本。它还在 `native`（不复用，是对拉取请求闸门 native 单元的审计）、`js`、`wasm` 和 `wasm-gc` 上运行整个工作区的单元测试（拉取请求的闸门对这些目标只做类型检查，只在 native 上测试；`tools/run_ci.py` 中的 `QUICK_TEST_TARGETS` 是给闸门加一个目标的那一行），并在 arm64 macOS 运行器上，以行原语为可移植（`LUNA_FLOATING_PORTABLE=1`）、强制使用 C 层（`LUNA_FLOATING_LIMBS=c`）和默认状态三种方式，在 native 上运行 `internal/binary_kernel` 和 `binary` 的测试；当运行器不是 arm64、某个状态报告的层级不是预期的层级，或开关未生效（可移植和 C 状态下为 `override=1`，默认状态下为 `override=0`）时，`tools/check_limbs_tier.py` 会使该作业失败。Linux 运行器是 x86-64，所以没有别的东西会执行 arm64 代码。`wasm-gc` 运行整个工作区，只排除需要 `moonbitlang/async` 的部分，该包没有 wasm-gc 运行时（其模块初始化函数在验证时被运行时拒绝）；工作流在该作业旁边写明了原因。"
+msgid "`nightly.yml` runs `just gate` for `quick`, `decimal`, `decimal_gda`, `binary` and `interval` as parallel jobs every night and on demand. It uploads each `summary.json` as an artifact. It runs the gates with `--no-reuse` and restores no ledger. It also runs the unit tests of the whole workspace on `native`, without reuse (the audit of the native units of the pull-request gate), `js`, `wasm` and `wasm-gc` (the pull-request gate tests native and only type-checks these; `QUICK_TEST_TARGETS` in `tools/run_ci.py` is the one line that adds a target to it), and, on an arm64 macOS runner, the tests of `internal/binary_kernel` and `binary` on native with the row primitives portable (`LUNA_FLOATING_PORTABLE=1`), forced to the C tier (`LUNA_FLOATING_LIMBS=c`) and in the default state; `tools/check_limbs_tier.py` fails the job when the runner is not arm64, a state reports another tier than expected, or the switch did not take (`override=1` in the portable and C states, `override=0` in the default state). The Linux runner is x86-64, so nothing else executes the arm64 code. `wasm-gc` runs the whole workspace except what needs `moonbitlang/async`, which has no wasm-gc runtime (its module initialiser is rejected by the runtime at validation); the workflow states the reason next to the job."
+msgstr "`nightly.yml` 每晚并按需把 `quick`、`decimal`、`decimal_gda`、`binary` 和 `interval` 作为并行作业运行 `just gate`。每个作业都会上传 `summary.json` 作为制品。它以 `--no-reuse` 运行各闸门，且不恢复账本。它还在 `native`（不复用，是对拉取请求闸门 native 单元的审计）、`js`、`wasm` 和 `wasm-gc` 上运行整个工作区的单元测试（拉取请求的闸门对这些目标只做类型检查，只在 native 上测试；`tools/run_ci.py` 中的 `QUICK_TEST_TARGETS` 是给闸门加一个目标的那一行），并在 arm64 macOS 运行器上，以行原语为可移植（`LUNA_FLOATING_PORTABLE=1`）、强制使用 C 层（`LUNA_FLOATING_LIMBS=c`）和默认状态三种方式，在 native 上运行 `internal/binary_kernel` 和 `binary` 的测试；当运行器不是 arm64、某个状态报告的层级不是预期的层级，或开关未生效（可移植和 C 状态下为 `override=1`，默认状态下为 `override=0`）时，`tools/check_limbs_tier.py` 会使该作业失败。Linux 运行器是 x86-64，所以没有别的东西会执行 arm64 代码。`wasm-gc` 运行整个工作区，只排除需要 `moonbitlang/async` 的部分，该包没有 wasm-gc 运行时（其模块初始化函数在验证时被运行时拒绝）；工作流在该作业旁边写明了原因。"
 
-#: manual/floating-tools/verification.md:52
+#: manual/floating-tools/verification.md:50
 msgid "`docs.yml` runs the organization's `lunadoc check` workflow."
 msgstr "`docs.yml` 运行组织的 `lunadoc check` 工作流。"
 
-#: manual/floating-tools/verification.md:53
+#: manual/floating-tools/verification.md:51
 msgid "`publish.yml` builds, runs the documentation gate, the format check, an all-target `--deny-warn` check and the tests, then publishes to mooncakes."
 msgstr "`publish.yml` 执行构建，运行文档关卡、格式检查、全目标 `--deny-warn` 检查和测试，然后发布到 mooncakes。"
 
+#: manual/floating-tools/verification.md:54
+msgid "Nightly downloads"
+msgstr "夜间任务的下载缓存"
+
 #: manual/floating-tools/verification.md:56
+msgid "The binary, GDA and interval jobs each cache their own raw inputs. The key includes the test suite and the SHA-256 digest of its manifest. `tools/ci_corpus_downloads.py` checks every restored file against the manifest. It downloads only missing or damaged files and rejects an incorrect digest before replacement. Each job extracts its inputs and builds its own tools. The quick and IEEE decimal gates use committed inputs."
+msgstr "二进制、GDA 和区间任务分别缓存各自的原始输入。缓存键包含测试套件名和清单的 SHA-256 摘要。`tools/ci_corpus_downloads.py` 会按清单逐个校验恢复的文件，仅下载缺失或损坏的文件。若摘要不符，下载的文件不会替换原文件。各任务独立解压输入并构建工具。快速检查和 IEEE 十进制检查使用仓库内的输入。"
+
+#: manual/floating-tools/verification.md:58
+msgid "The oracle table job first compiles and runs an MPFR probe. If the system lacks a usable header, `tools/ci_mpfr.sh` looks for a development package matching the installed runtime. It verifies a local archive or a fresh download against the APT index and tests the header with the system library. If any step fails, the job installs the build dependencies through APT."
+msgstr "校验参考表时，任务先编译运行一个 MPFR 测试程序。如果系统没有可用的头文件，`tools/ci_mpfr.sh` 会查找与已安装运行库版本一致的开发包。脚本根据 APT 索引校验本机存档或新下载的包，再用系统库测试头文件。如果这条路径失败，任务会通过 APT 安装构建依赖。"
+
+#: manual/floating-tools/verification.md:60
 msgid "Quick-gate table of the π-inverse rows"
 msgstr "π 反函数行的快速门禁表"
 
-#: manual/floating-tools/verification.md:58
+#: manual/floating-tools/verification.md:62
 msgid "The rows of `asinpi`, `acospi`, `atanpi` and `atan2pi` are the largest table of the repository. The quick gate (`just pr`, the native test stage of CI) compiles all 9,691 of them into `library/src/decimal/elementary_pi_inverse_rows_wbtest.mbt` (1.1 MB of source), and the same rows are data (`testdata/decimal/ieee/rows/pi_inverse.txt`, `mpfr-decimal-random-v2` rows, see `tooling/src/frontend/mpfr_expr`) that `just gate decimal` and the nightly run feed to the release-built conformance CLI on native, Wasm, Wasm-GC and JavaScript. Both compare value, cohort (`total_order_compare`) and all flags exactly."
 msgstr "`asinpi`、`acospi`、`atanpi` 与 `atan2pi` 的行是仓库中最大的表。快速门禁（`just pr`，即 CI 的原生测试阶段）把全部 9,691 行编译进 `library/src/decimal/elementary_pi_inverse_rows_wbtest.mbt`（1.1 MB 源码）；同样的行也是数据（`testdata/decimal/ieee/rows/pi_inverse.txt`，`mpfr-decimal-random-v2` 行，见 `tooling/src/frontend/mpfr_expr`），由 `just gate decimal` 和夜间运行交给 release 构建的一致性 CLI，在原生、Wasm、Wasm-GC 和 JavaScript 上执行。两者都精确比较值、同值类（`total_order_compare`）和全部标志。"
 
-#: manual/floating-tools/verification.md:67
+#: manual/floating-tools/verification.md:71
 msgid "This was not always so. While about 50 `atan2pi` rows with an operand of `1E-1999996` cost 90 % of a 466 s debug run, the quick gate compiled only a deterministic sample. After the `atan2pi` path for tiny operands was fixed the full table of 19,134 rows (the table before the 0.12 context restriction, 2.2 MB of source) ran in 2.4 s of a debug native build (4,416 sampled rows: 0.5 s) and added about 1.4 s to the build, under the 5 s the quick gate allows it, so the sample was dropped. The mechanism stays in the generator (`tools/generate_decimal_pi_inverse_rows.py`) as an option: `--sample-step N` compiles every row that is not the rounding of an MPFR enclosure (the exact Niven values and the other cases decided by exact rational arithmetic) and, of the MPFR rows stratified by (operation, rounding mode), one row in N, taken equidistantly in generation order (a stratum shorter than N keeps its middle row). The data file is always the full table."
 msgstr "过去并非如此。当时约 50 条操作数为 `1E-1999996` 的 `atan2pi` 行占去 466 秒 debug 运行的 90%，快速门禁只编译一份确定性抽样。修复 `atan2pi` 对极小操作数的路径之后，含 19,134 行的全表（0.12 收紧上下文之前的表，源码 2.2 MB）在 debug 原生构建下 2.4 秒即可跑完（4,416 行的抽样为 0.5 秒），构建只多了约 1.4 秒，低于快速门禁允许的 5 秒，因此抽样被取消。该机制仍作为生成器（`tools/generate_decimal_pi_inverse_rows.py`）的选项保留：`--sample-step N` 编译所有不是 MPFR 包络舍入结果的行（精确 Niven 值和由精确有理数运算决定的其他情形），并对按（运算，舍入模式）分层的 MPFR 行，按生成顺序等距地每 N 行取一行（短于 N 的层保留其中间行）。数据文件始终是全表。"
 
-#: manual/floating-tools/verification.md:80
+#: manual/floating-tools/verification.md:84
 msgid "Exact rows"
 msgstr "精确行"
 
-#: manual/floating-tools/verification.md:80
+#: manual/floating-tools/verification.md:84
 msgid "MPFR rows"
 msgstr "MPFR 行"
 
-#: manual/floating-tools/verification.md:80
-#: manual/floating-tools/verification.md:86
+#: manual/floating-tools/verification.md:84
+#: manual/floating-tools/verification.md:90
 msgid "Total"
 msgstr "合计"
 
-#: manual/floating-tools/verification.md:88
+#: manual/floating-tools/verification.md:92
 msgid "`python3 tools/generate_decimal_pi_inverse_rows.py --check` fails if either table is stale or if the compiled table is not a subset of the full table, and `--strata` prints the counts of every stratum. Go back to a sample (start with `--sample-step 8` and set `SAMPLE_STEP` in the generator) when the debug native run of the `pi inverse generated rows` test exceeds about 5 s again: measure it with `python3 tools/native_test_timing.py --package library/src/decimal`, not by assumption."
 msgstr "若任一表已过期，或编译进去的表不是全表的子集，`python3 tools/generate_decimal_pi_inverse_rows.py --check` 即失败，`--strata` 则打印每一层的行数。当 `pi inverse generated rows` 测试在 debug 原生构建下的运行再次超过约 5 秒时，回到抽样（先用 `--sample-step 8`，并在生成器中设置 `SAMPLE_STEP`）：用 `python3 tools/native_test_timing.py --package library/src/decimal` 测量，而不是凭假设。"
 
-#: manual/floating-tools/verification.md:95
+#: manual/floating-tools/verification.md:99
 msgid "Shared conformance runner"
 msgstr "共享的符合性运行器"
 
-#: manual/floating-tools/verification.md:97
+#: manual/floating-tools/verification.md:101
 msgid "All suites use one dispatcher:"
 msgstr "所有 suite 使用同一个 dispatcher："
 
-#: manual/floating-tools/verification.md:104
+#: manual/floating-tools/verification.md:108
 msgid "`decimal` is the independent IEEE decimal corpus; `decimal_gda` is the GDA `.decTest` corpus; `binary` combines TestFloat and MPFR sources; `interval` uses ITF1788."
 msgstr "`decimal` 是独立的 IEEE 十进制语料；`decimal_gda` 是 GDA `.decTest` 语料；`binary` 组合了 TestFloat 与 MPFR 数据源；`interval` 使用 ITF1788。"
 
-#: manual/floating-tools/verification.md:108
+#: manual/floating-tools/verification.md:112
 msgid "`smoke` runs committed fixtures without downloading anything. `plan` prints the deterministic task list. `fetch` verifies pinned provenance before installing ignored data below `.tmp/`. `run` executes the chosen suite. Backend-specific filters, phases, targets, strict mode, sharding and JSON output are documented in `testdata/binary/README.md`, `testdata/decimal/README.md` (IEEE `decimal`), `testdata/decimal_gda/README.md` and `testdata/interval/README.md`."
 msgstr "`smoke` 运行已提交的 fixture，不下载任何内容。`plan` 打印确定性的任务列表。`fetch` 先校验固定的来源，再将被忽略的数据安装到 `.tmp/` 之下。`run` 执行所选的测试套件。各后端特有的过滤器、阶段、目标、严格模式、分片以及 JSON 输出见 `testdata/binary/README.md`、`testdata/decimal/README.md`（IEEE `decimal`）、`testdata/decimal_gda/README.md` 与 `testdata/interval/README.md`。"
 
-#: manual/floating-tools/verification.md:115
+#: manual/floating-tools/verification.md:119
 msgid "External performance baseline"
 msgstr "外部性能基线"
 
-#: manual/floating-tools/verification.md:117
+#: manual/floating-tools/verification.md:121
 msgid "`just bench external run` times `floating` against MPFR and libmpdec on the same operands and records the ratios; every `floating` result is first compared with the result of the reference library for the same operand. The method, machine and results are on the [external baseline page](../performance/external.md). It is evidence about speed, not a conformance gate, and is not part of `just pr`."
 msgstr "`just bench external run` 在相同的操作数上对 `floating` 与 MPFR 和 libmpdec 计时并记录比值；每个 `floating` 结果都先与参考库对同一操作数的结果比较。方法、机器和结果见[外部基线页面](../performance/external.md)。它是关于速度的证据，不是一致性门禁，也不属于 `just pr`。"
 
-#: manual/floating-tools/verification.md:123
+#: manual/floating-tools/verification.md:127
 msgid "Interval differential stage against MPFR"
 msgstr "对照 MPFR 的区间差分阶段"
 
-#: manual/floating-tools/verification.md:125
+#: manual/floating-tools/verification.md:129
 msgid "`python3 tools/interval_diff.py run` checks `Interval` against MPFR with no timing. A seeded generator writes rows of operand intervals for `add`, `sub`, `mul`, `div`, `sqr`, `sqrt`, `fma`, `exp` and `ln`; `tools/interval_mpfr_oracle.c` computes the tightest result of every row with MPFR directly (one directed rounding per bound, in the exponent range and with the gradual underflow of `binary`, defined once in `tools/mpfr_ours.h`); the test of `tooling/src/differential/interval_mpfr` runs the rows on `Interval` and compares both bounds as canonical text. IEEE 1788-2015 12.10.2 makes the first seven operations tightest, so the bounds must be equal; `exp` and `ln` are only required to be valid, so their result must enclose the tightest one and must not be wider than 1,024 units of the last place (the standard says \"should be accurate\"), with `exp` rows at the overflow and underflow thresholds and `ln` rows at the ends of the range. The classes of operands are ordinary values, results one unit from the overflow threshold on both sides, results and operands in the subnormal band, operands whose exponents differ by far more than the precision, operands with fewer bits than the precision, bounds with more bits than the precision (the interval rounds them outward), and intervals with a zero bound. A class that does not reach its band is an error of the generator, decided from the oracle's own flags. The stage is part of `just gate interval`. An oracle in Python integers, which shares nothing with MPFR, decides every arithmetic row with nothing but CPython and is the required one; MPFR decides all rows, `exp` and `ln` included, when its headers are found, and the two must agree on every arithmetic row. The report says which oracles ran and how many rows each decided, and on a machine without MPFR it lists the rows only MPFR decides as not checked. For `exp` and `ln` it also reports the excess over the tightest bound in units of the last place. A row that differs from MPFR today is listed with its issue in `tools/interval_diff_known.txt`; a new difference, or a listed row that agrees again, fails the run."
 msgstr "`python3 tools/interval_diff.py run` 不计时地把 `Interval` 与 MPFR 对照。种子固定的生成器为 `add`、`sub`、`mul`、`div`、`sqr`、`sqrt`、`fma`、`exp`、`ln` 写出操作数区间的行；`tools/interval_mpfr_oracle.c` 直接用 MPFR 为每一行算出最紧的结果（每个端点一次定向舍入，使用 `binary` 的指数范围和渐进下溢，定义在 `tools/mpfr_ours.h` 里一次）；`tooling/src/differential/interval_mpfr` 的测试在 `Interval` 上运行这些行，并把两个端点按规范化文本比较。IEEE 1788-2015 12.10.2 要求前七种运算取最紧结果，所以端点必须相等；`exp` 和 `ln` 只要求有效，所以它们的结果必须包含最紧结果，并且不比它宽出 1,024 个末位单位（标准说它们应当是准确的），`exp` 的行在上溢和下溢阈值处，`ln` 的行在范围的两端。操作数分为：普通值、结果在上溢阈值两侧各差一个单位、结果和操作数落在次正规带、指数相差远超精度的操作数、有效位少于精度的操作数、位数多于精度的端点（区间向外取整）、以及带零端点的区间。某一类没有到达它要去的带，是生成器的错误，由预言机自己的标志判定。这个阶段是 `just gate interval` 的一部分。用 Python 整数写成的预言机与 MPFR 不共享任何东西，只需要 CPython 就能判定每一个算术行，是必需的那个；找到 MPFR 的头文件时，MPFR 判定所有行（包括 `exp` 和 `ln`），两者必须在每个算术行上一致。报告说明哪些预言机运行了、各判定了多少行；在没有 MPFR 的机器上，只有它能判定的行会被列为未检查。对 `exp` 和 `ln`，它还报告超出最紧端点的量，以末位单位计。今天与 MPFR 不同的行连同它的 issue 列在 `tools/interval_diff_known.txt` 里；出现新的差异，或某个已列出的行重新一致，运行都会失败。"
 
-#: manual/floating-tools/verification.md:153
+#: manual/floating-tools/verification.md:157
 msgid "Randomized differential testing"
 msgstr "随机差分测试"
 
-#: manual/floating-tools/verification.md:155
+#: manual/floating-tools/verification.md:159
 msgid "The fixed corpora above check rows someone chose. The randomized campaign (`just random-diff`, [tutorial](tutorial/differential.md), [design](design/differential.md)) generates seeded cases and compares the library with two independent implementations: GNU MPFR 4.2.2 (GMP 6.3.0) for `binary` and libmpdec 4.0.0 (Python 3.13 `decimal`) for `decimal_gda` (the IEEE `decimal` package is checked against MPFR, below). Both are oracles, not specifications: every disagreement was read against IEEE 754-2019 or the General Decimal Arithmetic 1.70 text before it was called a bug."
 msgstr "上面的固定语料检查的是某人选定的行。随机测试活动（`just random-diff`、[教程](tutorial/differential.md)、[设计](design/differential.md)）生成带种子的用例，并把库与两个独立实现比较：`binary` 对照 GNU MPFR 4.2.2（GMP 6.3.0），`decimal_gda` 对照 libmpdec 4.0.0（Python 3.13 的 `decimal`）（IEEE `decimal` 包对照 MPFR，见下）。两者都是预言机而不是规范：每一个不一致在被称为缺陷之前，都对照 IEEE 754-2019 或通用十进制算术 1.70 的文本读过。"
 
-#: manual/floating-tools/verification.md:164
+#: manual/floating-tools/verification.md:168
 msgid "**What is varied.** Binary: output precisions 2 to 10,000 (a mix of small, format-sized, log-uniform and large), operand widths independent of the output precision, all five MPFR directions plus the nearest-away wrapper, unbounded contexts and bounded ones (binary16/32/64/128 ranges and random ranges) with both tininess rules, operand exponents at the overflow threshold, the smallest normal number and in the subnormal range, exact halfway and near-halfway results (precision one bit below the exact result), cancellation, alignment gaps around the precision, zeros, infinities and NaNs, decimal text in both directions (`strtofr` with exact halfway literals, `getstr` with 1 to 1,200 digits, the shortest round-trip form) and 28 elementary functions (including `pow`, `pown`, `rootn`, `hypot` and `atan2`). Decimal: decimal32/64/128 contexts and random GDA contexts (precision up to 5,000, Emax up to 999,999,999, all eight rounding modes, clamp on and off), the same structured operands, string conversion (`apply`, `tosci`, `toeng`) and `exp`, `ln`, `log10`, `power`. Every value and every flag (inexact, overflow, underflow, invalid, division by zero; the GDA conditions for decimal) is compared."
 msgstr "**变化的内容。** 二进制：输出精度 2 到 10,000（小精度、格式大小、对数均匀和大精度混合），与输出精度无关的操作数宽度，全部五种 MPFR 方向加就近远离包装，无界上下文和有界上下文（binary16/32/64/128 范围与随机范围）以及两种 tininess 规则，位于上溢阈值、最小正规数和次正规范围内的操作数指数，精确平局和近平局结果（精度比精确结果少一位），抵消，围绕精度的对齐间隔，零、无穷和 NaN，两个方向的十进制文本（带精确平局字面量的 `strtofr`、1 到 1,200 位的 `getstr`、最短往返形式）以及 28 个初等函数（包括 `pow`、`pown`、`rootn`、`hypot` 和 `atan2`）。十进制：decimal32/64/128 上下文和随机 GDA 上下文（精度最高 5,000，Emax 最高 999,999,999，全部八种舍入模式，clamp 开与关），同样的结构化操作数，字符串转换（`apply`、`tosci`、`toeng`）以及 `exp`、`ln`、`log10`、`power`。每个值和每个标志（inexact、overflow、underflow、invalid、除零；十进制为 GDA 条件）都参与比较。"
 
-#: manual/floating-tools/verification.md:182
+#: manual/floating-tools/verification.md:186
 msgid "**Reproducibility.** Case `I` of family `F` under seed `S` is a pure function of `(S, F, I)`; the seed of every run below is 20261118. Each run is recorded as mare_mark JSONL (validations per batch of 1,000 cases, delta-debugged failures, replay commands) and summarized in `summary.json` next to it. The record of a backend stays in `.tmp/random-diff/<run>/records-<backend>.jsonl`."
 msgstr "**可重现性。** 种子 `S` 下族 `F` 的用例 `I` 是 `(S, F, I)` 的纯函数；下面每次运行的种子都是 20261118。每次运行都记录为 mare_mark JSONL（每批 1,000 个用例的验证、差分最小化的失败、重放命令），并在旁边的 `summary.json` 中汇总。每个后端的记录保存在 `.tmp/random-diff/<run>/records-<backend>.jsonl`。"
 
-#: manual/floating-tools/verification.md:188
+#: manual/floating-tools/verification.md:192
 msgid "**Cases run, per operation and backend.** Native: 26,900,000 cases (28,900,000 executed, counting 2,000,000 `sqrt` cases made before the MPFR defect filter); Wasm, JavaScript and Wasm-GC: 2,730,000 each. Wasm-GC has no mare_mark runtime (the runner needs `moonbitlang/async`), so it ran the same corpora through the synchronous `floating-conformance` runner without the JSONL record. The three other backends ran the first 200,000 (binary) or 100,000 (`decimal_gda`) cases of each family of the native run, so their failing batches can be compared with it: Wasm and JavaScript fail on exactly the same batches as native within that range."
 msgstr "**按运算和后端统计的用例数。** native：26,900,000 个用例（实际执行 28,900,000 个，包含在 MPFR 缺陷过滤之前运行的 2,000,000 个 `sqrt` 用例）；Wasm、JavaScript 和 Wasm-GC 各 2,730,000 个。Wasm-GC 没有 mare_mark 运行时（运行器需要 `moonbitlang/async`），所以它通过同步的 `floating-conformance` 运行器运行同样的语料，没有 JSONL 记录。其他三个后端运行的是 native 运行中每个族的前 200,000 个（二进制）或 100,000 个（`decimal_gda`）用例，因此它们的失败批可以与 native 比较：在该范围内，Wasm 和 JavaScript 的失败批与 native 完全相同。"
 
-#: manual/floating-tools/verification.md:198
+#: manual/floating-tools/verification.md:202
 msgid "**MPFR (binary)**"
 msgstr "**MPFR（二进制）**"
 
-#: manual/floating-tools/verification.md:200
-#: manual/floating-tools/verification.md:243
+#: manual/floating-tools/verification.md:204
+#: manual/floating-tools/verification.md:247
 #: manual/floating/design/decimal.md:1431
 #: manual/floating/design/decimal_gda.md:1131
 msgid "native"
 msgstr "native"
 
-#: manual/floating-tools/verification.md:200
-#: manual/floating-tools/verification.md:243
+#: manual/floating-tools/verification.md:204
+#: manual/floating-tools/verification.md:247
 #: manual/performance/binary.md:181
 #: manual/performance/binary.md:232
 #: manual/performance/binary.md:247
@@ -12947,14 +12959,14 @@ msgstr "native"
 msgid "Wasm"
 msgstr "Wasm"
 
-#: manual/floating-tools/verification.md:200
-#: manual/floating-tools/verification.md:243
+#: manual/floating-tools/verification.md:204
+#: manual/floating-tools/verification.md:247
 #: manual/floating/design/internal/binary_kernel.md:41
 msgid "JavaScript"
 msgstr "JavaScript"
 
-#: manual/floating-tools/verification.md:200
-#: manual/floating-tools/verification.md:243
+#: manual/floating-tools/verification.md:204
+#: manual/floating-tools/verification.md:247
 #: manual/performance/binary.md:34
 #: manual/performance/binary.md:180
 #: manual/performance/binary.md:233
@@ -12968,381 +12980,381 @@ msgstr "JavaScript"
 msgid "Wasm-GC"
 msgstr "Wasm-GC"
 
-#: manual/floating-tools/verification.md:239
-#: manual/floating-tools/verification.md:258
+#: manual/floating-tools/verification.md:243
+#: manual/floating-tools/verification.md:262
 msgid "**total**"
 msgstr "**合计**"
 
-#: manual/floating-tools/verification.md:241
+#: manual/floating-tools/verification.md:245
 msgid "**libmpdec (`decimal_gda`)**"
 msgstr "**libmpdec（`decimal_gda`）**"
 
-#: manual/floating-tools/verification.md:260
+#: manual/floating-tools/verification.md:264
 msgid "(`sqrt` on native: the table counts the 2,000,000 cases of the final run; the first run of 2,000,000 `sqrt` cases, made before the MPFR defect filter, is not counted: 2,000,000.)"
 msgstr "（native 的 `sqrt`：表中统计的是最终运行的 2,000,000 个用例；在 MPFR 缺陷过滤之前的第一次 2,000,000 个 `sqrt` 用例运行不计入：2,000,000。）"
 
-#: manual/floating-tools/verification.md:262
+#: manual/floating-tools/verification.md:266
 msgid "**Names.** The family prefixes `dec-` (`decimal_gda` against libmpdec) and `decm-` (IEEE `decimal` against MPFR), and the option `--decm`, are now `decimal_gda-`, `decimal-` and `--decimal`; the old spellings are deprecated aliases. The run logs below quote the commands as they were run."
 msgstr "**名称。** 族前缀 `dec-`（`decimal_gda` 对照 libmpdec）和 `decm-`（IEEE `decimal` 对照 MPFR）以及选项 `--decm`，现在分别是 `decimal_gda-`、`decimal-` 和 `--decimal`；旧写法是已弃用的别名。下面的运行日志按当时运行的命令原样引用。"
 
-#: manual/floating-tools/verification.md:267
+#: manual/floating-tools/verification.md:271
 msgid "**MPFR enclosures (decimal elementary functions)**, a third corpus (`mpfr-decimal-random-v2`, `just random-diff run --decimal`). The IEEE `decimal` package's elementary functions are checked against MPFR through certified enclosures, not single results: 2048-bit directed operand bounds, 768-bit directed results on every corner, one ulp of slack, both endpoints rounded to the context with Python `decimal`; a row exists only if the endpoints agree and the rounded value lies outside the enclosure (so exact results are not sampled here). Contexts are decimal32/64/128 and random ones (precision 1 to 120, exponent range up to ±20,000; since 0.12 only legal contexts: the five rounding directions of IEEE 754-2019 4.3, `e_min = 1 - e_max`, clamp, tininess before rounding; the campaign counts below are those of the runs before that change); operands are drawn so that results reach overflow, underflow and the subnormal range. Native: 559,979 cases, 20,000 for each of 28 functions (`exp exp2 exp10 expm1 sinh cosh ln log2 log10 log1p sin cos tan sinpi cospi tanpi atan tanh asinh asin acos atanh acosh pow hypot atan2 rootn pown`; `cospi` and `tanh` have a few candidates that never certify within eight attempts); Wasm, JavaScript and Wasm-GC: 55,996 each (the first 2,000 of every function)."
 msgstr "**MPFR 包络（十进制初等函数）**，第三个语料（`mpfr-decimal-random-v2`，`just random-diff run --decimal`）。IEEE `decimal` 包的初等函数是通过经过认证的包络而不是单个结果来对照 MPFR 检查的：2048 位定向操作数界，在每个角点上取 768 位定向结果，再留一个 ulp 的余量，两个端点用 Python `decimal` 按上下文舍入；只有当两个端点一致且舍入值落在包络之外时才产生一行（所以这里不抽取精确结果）。上下文包括 decimal32/64/128 和随机上下文（精度 1 到 120，指数范围至 ±20,000；自 0.12 起只用合法的上下文：IEEE 754-2019 4.3 的五种舍入方向，`e_min = 1 - e_max`，clamp，舍入前的微小性；下面的运行次数是该改动之前的运行结果）；操作数的取法使结果能到达上溢、下溢和次正规范围。Native：559,979 个用例，28 个函数（`exp exp2 exp10 expm1 sinh cosh ln log2 log10 log1p sin cos tan sinpi cospi tanpi atan tanh asinh asin acos atanh acosh pow hypot atan2 rootn pown`）各 20,000 个；`cospi` 与 `tanh` 有少量候选在八次尝试内始终无法认证）；Wasm、JavaScript 和 Wasm-GC 各 55,996 个（每个函数的前 2,000 个）。"
 
-#: manual/floating-tools/verification.md:282
+#: manual/floating-tools/verification.md:286
 msgid "**Outcome.**"
 msgstr "**结果。**"
 
-#: manual/floating-tools/verification.md:284
+#: manual/floating-tools/verification.md:288
 msgid "*Binary arithmetic, string conversion and `shortest`*: no disagreement in 16,500,000 native cases (plus 1,650,000 on each of the other three backends) apart from the MPFR defect below. Every one of the 5 rounding directions, both tininess rules, the exponent limits and the subnormal range were exercised; a mutation check (swapping the two tininess rules, or nearest-even with nearest-away, in the executor) fails 0.15% to 2.8% of the rows, so the rows that decide those cases are present."
 msgstr "*二进制算术、字符串转换和 `shortest`*：在 16,500,000 个 native 用例中没有不一致（其他三个后端各另有 1,650,000 个），仅有下面的 MPFR 缺陷。全部 5 种舍入方向、两种 tininess 规则、指数极限和次正规范围都被覆盖；变异检查（在执行器中交换两种 tininess 规则，或交换就近偶与就近远离）使 0.15% 到 2.8% 的行失败，所以决定这些情形的行确实存在。"
 
-#: manual/floating-tools/verification.md:291
+#: manual/floating-tools/verification.md:295
 msgid "*Decimal elementary functions against MPFR*: 26 of the 28 functions agree with MPFR in value, cohort and flags in every one of their 20,000 native cases, and the same rows pass on Wasm, JavaScript and Wasm-GC. Two disagreements, with the identical failing ids on all four backends: `atan2` returns the zero of an underflowed result with exponent 0 instead of the least exponent `e_min - p + 1` (54 of 20,000 rows, e.g. `atan2(1E-500, 9)` in decimal64 gives `0`, not `0E-398`; IEEE 754-2019 5.2: an inexact result uses the cohort member of least possible exponent), and `exp` raises no Underflow and Subnormal for a result that underflows to the smallest subnormal when `precision = 1`, the non-standard `AfterRounding` tininess option is selected and the direction is `Up`, `Ceiling` or `ZeroFiveUp` (22 of 20,000 rows; the smallest subnormal equals the smallest normal number then, and the library's own after-rounding rule says the result is tiny; the standard rule for decimal formats, tininess before rounding, was correct). Both are reported separately and become regression rows when fixed."
 msgstr "*十进制初等函数对照 MPFR*：28 个函数中的 26 个，在各自 20,000 个 native 用例里，值、cohort 和标志都与 MPFR 一致，同样的行在 Wasm、JavaScript 和 Wasm-GC 上也通过。有两处不一致，四个后端上失败的 id 完全相同：`atan2` 对下溢结果的零返回指数 0，而不是最小指数 `e_min - p + 1`（20,000 行中有 54 行，例如 decimal64 里 `atan2(1E-500, 9)` 给出 `0` 而不是 `0E-398`；IEEE 754-2019 5.2：不精确的结果使用最小可能指数的 cohort 成员）；以及 `exp` 在 `precision = 1`、选用非标准的 `AfterRounding` tininess 选项、方向为 `Up`、`Ceiling` 或 `ZeroFiveUp` 时，对下溢到最小次正规数的结果不引发 Underflow 与 Subnormal（20,000 行中有 22 行；此时最小次正规数等于最小正规数，而库自己的舍入后规则认为该结果是 tiny；十进制格式的标准规则，即舍入前检测 tininess，是正确的）。两者另行报告，修复后成为回归行。"
 
-#: manual/floating-tools/verification.md:306
+#: manual/floating-tools/verification.md:310
 msgid "*Decimal `exp2m1`, `exp10m1`, `log2p1` and `log10p1`* ([#236](https://github.com/Luna-Flow/floating/issues/236)): families `decm-exp2m1`, `decm-exp10m1`, `decm-log2p1` and `decm-log10p1`, seed 20261118, 250,000 native cases each (1,000,000 in all) agree with MPFR in value, cohort and all eight flags, and so do 100,000 cases each on Wasm, Wasm-GC and JavaScript (400,000 per target, 1,200,000 in all, 804 validated batches, run on 2026-11-19 with `just random-diff run --family decm-exp2m1 --family decm-exp10m1 --family decm-log2p1 --family decm-log10p1 --count 100000 --seed 20261118 --target wasm --target wasm-gc --target js`). On the final code the native 1,000,000 cases of seed 20261118 were run again (1,000 validated batches) and a second seed, 20261202, with 100,000 cases per function on native, Wasm, Wasm-GC and JavaScript (400,000 per target, 1,600,000 in all, 1,204 validated batches), both on 2026-11-19 and both without a disagreement. Exact results are not sampled here; they, the clusters near the integers and near -1, the tiny arguments and the tininess and clamp boundaries are the 7,175 rows of `library/src/decimal/elementary_pm1_rows_wbtest.mbt` (exact rational arithmetic and certified MPFR enclosures, `tools/generate_decimal_pm1_rows.py`), which pass on native, Wasm, Wasm-GC and JavaScript."
 msgstr "*十进制 `exp2m1`、`exp10m1`、`log2p1` 与 `log10p1`*（[#236](https://github.com/Luna-Flow/floating/issues/236)）：族 `decm-exp2m1`、`decm-exp10m1`、`decm-log2p1` 与 `decm-log10p1`，种子 20261118，每个 250,000 个 native 用例（共 1,000,000 个）在值、同值类与全部八个标志上都与 MPFR 一致；Wasm、Wasm-GC 与 JavaScript 上每个函数各 100,000 个用例（每个目标 400,000 个，共 1,200,000 个，804 个经过校验的批次）同样一致，于 2026-11-19 用 `just random-diff run --family decm-exp2m1 --family decm-exp10m1 --family decm-log2p1 --family decm-log10p1 --count 100000 --seed 20261118 --target wasm --target wasm-gc --target js` 运行。在最终代码上，种子 20261118 的 1,000,000 个 native 用例又运行了一遍（1,000 个经过校验的批次），另有第二个种子 20261202：native、Wasm、Wasm-GC 与 JavaScript 上每个函数各 100,000 个用例（每个目标 400,000 个，共 1,600,000 个，1,204 个经过校验的批次）；两者都于 2026-11-19 运行，均无分歧。这里不抽取精确结果；精确结果、整数附近与 -1 附近的聚集情形、微小参数以及微小性与 clamp 的边界由 `library/src/decimal/elementary_pm1_rows_wbtest.mbt` 的 7,175 行覆盖（精确有理数运算与认证的 MPFR 包络，`tools/generate_decimal_pm1_rows.py`），它们在 native、Wasm、Wasm-GC 与 JavaScript 上通过。"
 
-#: manual/floating-tools/verification.md:325
+#: manual/floating-tools/verification.md:329
 msgid "*Decimal `rsqrt`, `compound` and `powr`* ([#236](https://github.com/Luna-Flow/floating/issues/236)): families `decm-rsqrt`, `decm-compound` and `decm-powr`; `compound` rows are certified from exact arithmetic (the rational $(1+x)^n$, an exact decimal $1 + nx \\pm 2(nx)^2$ for $|x| < 10^{-150}$, or libmpdec $\\exp(n\\ln(1+x))$ with a proven slack), never from `mpfr_compound_si`, which MPFR 4.2.2 rounds wrongly for $n < 0$ in the directed modes. Seed 20261118: 250,000 native cases per function (750,000) and 100,000 per function on each of Wasm, Wasm-GC and JavaScript (900,000); seed 20261202: 100,000 per function on native, Wasm, Wasm-GC and JavaScript (1,200,000); all on 2026-11-19 and all in agreement in value, cohort and flags. The 8,459 rows of `library/src/decimal/elementary_rcp_rows_wbtest.mbt` (`tools/generate_decimal_rcp_rows.py`) add the exact cases, the preferred exponents, the `Int32` minimum of `compound`, operands down to $10^{-1\\,999\\,997}$ and the range limits, on all four targets."
 msgstr "*十进制 `rsqrt`、`compound` 与 `powr`*（[#236](https://github.com/Luna-Flow/floating/issues/236)）：族 `decm-rsqrt`、`decm-compound` 与 `decm-powr`；`compound` 的行由精确运算认证（有理数 $(1+x)^n$；$|x| < 10^{-150}$ 时的精确十进制数 $1 + nx \\pm 2(nx)^2$；或带有已证明余量的 libmpdec $\\exp(n\\ln(1+x))$），从不取自 `mpfr_compound_si`，因为 MPFR 4.2.2 在定向舍入下对 $n < 0$ 舍入错误。种子 20261118：每个函数 250,000 个 native 用例（共 750,000 个），以及 Wasm、Wasm-GC 与 JavaScript 上每个函数各 100,000 个（共 900,000 个）；种子 20261202：native、Wasm、Wasm-GC 与 JavaScript 上每个函数各 100,000 个（共 1,200,000 个）；均于 2026-11-19 运行，在值、同值类与标志上全部一致。`library/src/decimal/elementary_rcp_rows_wbtest.mbt` 的 8,459 行（`tools/generate_decimal_rcp_rows.py`）在全部四个目标上补充了精确情形、首选指数、`compound` 的 `Int32` 最小值、低至 $10^{-1\\,999\\,997}$ 的操作数以及范围边界。"
 
-#: manual/floating-tools/verification.md:340
+#: manual/floating-tools/verification.md:344
 msgid "*Decimal `exp`, `exp2` and `exp10` at the range limits* ([#363](https://github.com/Luna-Flow/floating/issues/363)): families `decimal-exp`, `decimal-exp2` and `decimal-exp10`, 100,000 native cases per function for seed 334 and for seed 20261120 (600,000) and 20,000 per function on each of Wasm, Wasm-GC and JavaScript for seed 334 (180,000), run on 2026-11-20, in agreement with MPFR in value, cohort and flags. The generator reaches the failing arguments only rarely (case `m334.exp2.30728` is one of them), so the boundaries are covered by deterministic rows: `library/src/decimal/exp_range_rows_wbtest.mbt` (`tools/generate_decimal_exp_range_rows.py`, Python `decimal` at 400 digits, a cross-check only) holds 8,305 rows for the context of the issue, decimal32, decimal64, decimal128 and a wide context, the five rounding directions, at results just inside and outside the range and at the thresholds of the decision; they also cover `expm1`, `exp2m1`, `exp10m1`, `sinh`, `cosh`, `pow`, `powr`, `pown`, `compound` and `rsqrt`, none of which failed before the change."
 msgstr "*范围极限处的十进制 `exp`、`exp2` 和 `exp10`*（[#363](https://github.com/Luna-Flow/floating/issues/363)）：族 `decimal-exp`、`decimal-exp2` 和 `decimal-exp10`，种子 334 与种子 20261120 在 native 上每个函数各 100,000 个用例（共 600,000），种子 334 在 Wasm、Wasm-GC 和 JavaScript 上每个函数各 20,000 个（共 180,000），于 2026-11-20 运行，其值、同值类和标志与 MPFR 一致。生成器只是偶尔才会产生出错的参数（用例 `m334.exp2.30728` 就是其中之一），因此边界由确定性的行覆盖：`library/src/decimal/exp_range_rows_wbtest.mbt`（`tools/generate_decimal_exp_range_rows.py`，用 400 位的 Python `decimal`，仅作交叉核对）含有 8,305 行，覆盖该问题的上下文、decimal32、decimal64、decimal128 和一个宽上下文，五种舍入方向，位于刚好在范围内外的结果以及该决策的阈值处；它们也覆盖 `expm1`、`exp2m1`、`exp10m1`、`sinh`、`cosh`、`pow`、`powr`、`pown`、`compound` 和 `rsqrt`，这些函数在改动前都没有失败。"
 
-#: manual/floating-tools/verification.md:355
+#: manual/floating-tools/verification.md:359
 msgid "*Decimal `asinPi`, `acosPi`, `atanPi` and `atan2Pi`* ([#236](https://github.com/Luna-Flow/floating/issues/236)): families `decimal-asinpi`, `decimal-acospi`, `decimal-atanpi` and `decimal-atan2pi`, certified by `mpfr_asinpi`, `mpfr_acospi`, `mpfr_atanpi` and `mpfr_atan2pi`. Seed 20261118: 100,000 native cases per function (400,000) and 20,000 per function on each of Wasm, Wasm-GC and JavaScript (240,000), 564 validated batches, run on 2026-11-19 with `just random-diff run --family decimal-asinpi --family decimal-acospi --family decimal-atanpi --family decimal-atan2pi --count 100000 --seed 20261118 --target native` and the same with `--count 20000 --target wasm --target wasm-gc --target js`, in agreement with MPFR in value, cohort and all eight flags. The 9,691 rows of `testdata/decimal/ieee/rows/pi_inverse.txt` (`tools/generate_decimal_pi_inverse_rows.py`) add the exact Niven values at the preferred exponent 0, the clusters next to $\\pm\\tfrac12$ and $\\pm 1$ in the five rounding directions on both sides, operands down to $10^{-1\\,999\\,996}$ and the range limits of decimal32/64/128. They run in the full gate and the nightly run on all four targets, and all of them run in the quick gate (see [Quick-gate table of the π-inverse rows](#quick-gate-table-of-the-π-inverse-rows))."
 msgstr "*十进制 `asinPi`、`acosPi`、`atanPi` 与 `atan2Pi`*（[#236](https://github.com/Luna-Flow/floating/issues/236)）：族 `decimal-asinpi`、`decimal-acospi`、`decimal-atanpi` 与 `decimal-atan2pi`，分别由 `mpfr_asinpi`、`mpfr_acospi`、`mpfr_atanpi` 与 `mpfr_atan2pi` 认证。种子 20261118：每个函数 native 100,000 例（共 400,000），Wasm、Wasm-GC 与 JavaScript 各每个函数 20,000 例（共 240,000），564 个已验证批次，于 2026-11-19 运行，命令为 `just random-diff run --family decimal-asinpi --family decimal-acospi --family decimal-atanpi --family decimal-atan2pi --count 100000 --seed 20261118 --target native`，以及同样的 `--count 20000 --target wasm --target wasm-gc --target js`，在数值、同值类与全部八个标志上与 MPFR 一致。`testdata/decimal/ieee/rows/pi_inverse.txt` 的 9,691 行（`tools/generate_decimal_pi_inverse_rows.py`）补充了首选指数 0 的精确 Niven 值、$\\pm\\tfrac12$ 与 $\\pm 1$ 附近五种舍入方向两侧的聚集情形、小至 $10^{-1\\,999\\,996}$ 的操作数，以及 decimal32/64/128 的范围极限。这些行在完整门禁与夜间运行中于四个目标上执行，快速门禁则运行全部这些行（见 [π 反函数行的快速门禁表](#quick-gate-table-of-the-π-inverse-rows)）。"
 
-#: manual/floating-tools/verification.md:373
+#: manual/floating-tools/verification.md:377
 msgid "*Binary elementary functions*: one finding in 1,000,000 native cases (and 300,000 on the other backends): `exp2` of exactly −2^30 returned +0 with no flags where the result 2^−1073741824 is an exact subnormal (13 cases, [#271](https://github.com/Luna-Flow/floating/issues/271)). It is fixed, and its rows are regression rows of `testdata/binary/random-regressions.txt`. After the fix two seeds (20261118 and 20261201) agree with MPFR in 1,000,000 native `elem` cases each. The random sample reaches the range limits rarely, so `tools/range_boundary_rows.py` generates the thresholds directly: for every precision from 2 to 300, six contexts (unbounded, the binary16, 32, 64 and 128 ranges, `e_min = -6`) and the thresholds log2(result) in {q − 1, q, e_min, e_max, e_max + 1}, the arguments of `exp`, `exp2`, `exp10`, `expm1`, `pow`, `pown` and `rootn` are placed on each threshold and at relative offsets of 2^−20 to 2^−64, rounding direction and tininess rule cycling (1,269,554 rows). That sweep found four more disagreements, all fixed with regression rows or tests: `pow` of an exact power of two below 2^e_min ([#272](https://github.com/Luna-Flow/floating/issues/272)), the underflow flag of `pown` under after-rounding tininess near the implementation limit ([#273](https://github.com/Luna-Flow/floating/issues/273)), `expm1` just past its overflow threshold ([#274](https://github.com/Luna-Flow/floating/issues/274)) and `pown` of a value between half and the whole smallest subnormal, rounded to the wrong neighbour ([#278](https://github.com/Luna-Flow/floating/issues/278)); after the fixes it agrees with MPFR in all 1,269,554 rows. A probe of the neighbouring `hypot` found that operands with an exponent beyond ±2^29 give 0 or infinity without flags ([#275](https://github.com/Luna-Flow/floating/issues/275), fixed): the random generator does not draw such operands and the sweep does not include that function."
 msgstr "*二进制初等函数*：在 1,000,000 个 native 用例（其他后端各 300,000 个）中有一个发现：对 −2^30 整数做 `exp2` 时，结果 2^−1073741824 是精确的次正规数，却返回 +0 且没有任何标志（13 个用例，[#271](https://github.com/Luna-Flow/floating/issues/271)）。该问题已修复，其行成为 `testdata/binary/random-regressions.txt` 的回归行。修复之后，两个种子（20261118 与 20261201）在各 1,000,000 个 native `elem` 用例中都与 MPFR 一致。随机样本很少触及范围极限，因此 `tools/range_boundary_rows.py` 直接生成阈值：对 2 到 300 的每个精度、六种上下文（无界、binary16、32、64、128 的范围、`e_min = -6`）以及阈值 log2(结果) ∈ {q − 1, q, e_min, e_max, e_max + 1}，把 `exp`、`exp2`、`exp10`、`expm1`、`pow`、`pown`、`rootn` 的参数放在每个阈值上以及相对偏移 2^−20 到 2^−64 处，舍入方向与 tininess 规则循环取用（1,269,554 行）。该扫描又发现四处不一致，均已修复并附有回归行或测试：`pow` 对低于 2^e_min 的精确 2 的幂（[#272](https://github.com/Luna-Flow/floating/issues/272)）、`pown` 在实现极限附近舍入后 tininess 下的 underflow 标志（[#273](https://github.com/Luna-Flow/floating/issues/273)）、`expm1` 刚过上溢阈值时的结果（[#274](https://github.com/Luna-Flow/floating/issues/274)），以及 `pown` 对介于最小次正规数的一半与整个最小次正规数之间的值舍入到了错误的邻点（[#278](https://github.com/Luna-Flow/floating/issues/278)）；修复后它与 MPFR 在全部 1,269,554 行上一致。对相邻的 `hypot` 做的探测发现，指数超出 ±2^29 的操作数会得到 0 或无穷且没有标志（[#275](https://github.com/Luna-Flow/floating/issues/275)，已修复）：随机生成器不会产生这样的操作数，扫描也不包含该函数。"
 
-#: manual/floating-tools/verification.md:401
+#: manual/floating-tools/verification.md:405
 msgid "*`rSqrt`, `compound` and `powr`* (family `elem3` of the generator): 1,000,000 native cases and 100,000 on each of Wasm, JavaScript and Wasm-GC agree with MPFR 4.2.2, and so do 718,824 range-boundary rows (precisions 2 to 300, six contexts, both tininess rules; the thresholds of $1/\\sqrt{x}$, $(1 + x)^n$ for $n \\in \\{\\pm 3, \\pm 7, \\pm 100\\}$ and $x^y$ with $y$ placed on $\\log_2$ of each threshold). The comparison needed two corrections of the oracle, both documented in `testdata/binary/README.md`: `mpfr_compound_si` is wrong for a negative `n` in the directed modes and near the range limits (proved with exact rational arithmetic on all 2,017 boundary rows; the rows use the exact rational instead), and `mpfr_rec_sqrt(-0)` is +inf where the standard says -inf. The library had no disagreement in either case."
 msgstr "*`rSqrt`、`compound` 和 `powr`*（生成器的 `elem3` 族）：原生 1,000,000 个用例，以及 Wasm、JavaScript 和 Wasm-GC 各 100,000 个用例都与 MPFR 4.2.2 一致，718,824 行范围边界行也一致（精度 2 到 300，六种上下文，两种 tininess 规则；覆盖 $1/\\sqrt{x}$ 的阈值、$n \\in \\{\\pm 3, \\pm 7, \\pm 100\\}$ 时 $(1 + x)^n$ 的阈值，以及 $y$ 取在各阈值 $\\log_2$ 上的 $x^y$）。比较需要对预言做两处修正，均记录在 `testdata/binary/README.md`：`mpfr_compound_si` 在 $n$ 为负的定向舍入以及范围极限附近是错的（对全部 2,017 个边界行用精确有理数运算证明；这些行改用精确有理数），`mpfr_rec_sqrt(-0)` 返回 +inf 而标准要求 -inf。两种情况下库都没有不一致。"
 
-#: manual/floating-tools/verification.md:412
+#: manual/floating-tools/verification.md:416
 msgid "*`asinPi`, `acosPi`, `atanPi` and `atan2Pi`* (family `elem4` of the generator): 1,000,000 native cases and 100,000 on each of Wasm, JavaScript and Wasm-GC agree with MPFR 4.2.2 (`mpfr_asinpi`, `mpfr_acospi`, `mpfr_atanpi`, `mpfr_atan2pi`), and so do 1,654,315 range-boundary rows (precisions 2 to 300, six contexts, both tininess rules): the underflow thresholds ($\\operatorname{asinPi}(x) \\approx x/\\pi$ at $x = \\pi 2^{k}$), the anchors $\\pm 1/2$ and $\\pm 1$ for $\\operatorname{atanPi}$ of a huge argument, $\\operatorname{acosPi}$ of a tiny one and $\\operatorname{atan2Pi}$ of an extreme ratio (leading-exponent difference $D$ from $\\pm(p + 4)$ to $\\pm(p + 12)$, around the point $|D| = p + 8$ where the library switches to the anchor rule), and arguments next to $\\pm 1$. 11,661 `atan2pi` rows with operands more than 100,000 binades apart are not oracle rows: `mpfr_atan2pi` of MPFR 4.2.2 slows down with the exponent difference (5 s at 2^(2*10^7)), so they are skipped and covered by `library/src/binary/pi_inverse_wbtest.mbt` against an independent model and against `atanpi` of an exact power of two. The library had no disagreement."
 msgstr "*`asinPi`、`acosPi`、`atanPi` 和 `atan2Pi`*（生成器的 `elem4` 族）：原生 1,000,000 个用例，以及 Wasm、JavaScript 和 Wasm-GC 各 100,000 个用例都与 MPFR 4.2.2（`mpfr_asinpi`、`mpfr_acospi`、`mpfr_atanpi`、`mpfr_atan2pi`）一致，1,654,315 行范围边界行也一致（精度 2 到 300，六种上下文，两种 tininess 规则）：下溢阈值（$x = \\pi 2^{k}$ 处 $\\operatorname{asinPi}(x) \\approx x/\\pi$）、巨大参数的 $\\operatorname{atanPi}$、微小参数的 $\\operatorname{acosPi}$ 以及极端比值的 $\\operatorname{atan2Pi}$ 在 $\\pm 1/2$ 和 $\\pm 1$ 处的锚点（最高位指数差 $D$ 从 $\\pm(p + 4)$ 到 $\\pm(p + 12)$，覆盖库切换到锚点规则的 $|D| = p + 8$ 附近），以及 $\\pm 1$ 附近的参数。11,661 个操作数相差超过 100,000 个二进制数量级的 `atan2pi` 行不是预言行：MPFR 4.2.2 的 `mpfr_atan2pi` 随指数差变慢（2^(2*10^7) 时 5 秒），所以被跳过，改由 `library/src/binary/pi_inverse_wbtest.mbt` 对照独立模型以及精确 2 的幂的 `atanpi` 来覆盖。库没有不一致。"
 
-#: manual/floating-tools/verification.md:428
+#: manual/floating-tools/verification.md:432
 msgid "*Decimal arithmetic*: `multiply`, `divide`, `squareroot`, `apply`, `tosci` and `toeng` agreed with libmpdec in all 6,000,000 native cases. `add`, `subtract` and `fma` disagreed in 83 of 3,000,000 (overflow reported when an operand rounds past Nmax: [#264](https://github.com/Luna-Flow/floating/issues/264)). The campaign's first run had 10 further disagreements whose operand was above Emax; decTest converts operands subject to the directives, so they are a property of the rows, not findings (the generator now keeps operands within Emax)."
 msgstr "*十进制算术*：`multiply`、`divide`、`squareroot`、`apply`、`tosci` 和 `toeng` 在全部 6,000,000 个 native 用例中与 libmpdec 一致。`add`、`subtract` 和 `fma` 在 3,000,000 个中有 83 个不一致（当操作数舍入越过 Nmax 时报告溢出：[#264](https://github.com/Luna-Flow/floating/issues/264)）。测试活动的第一次运行还有 10 个操作数高于 Emax 的不一致；decTest 按指令转换操作数，所以它们是这些行的性质，而不是发现（生成器现在把操作数保持在 Emax 之内）。"
 
-#: manual/floating-tools/verification.md:436
+#: manual/floating-tools/verification.md:440
 msgid "*Decimal `power`*: 100,000 native cases disagreed with libmpdec in at least 300 of them; four defects are filed: the sign of an overflowing result ([#265](https://github.com/Luna-Flow/floating/issues/265)), trailing zeros of inexact results ([#266](https://github.com/Luna-Flow/floating/issues/266)), a spurious Clamped ([#267](https://github.com/Luna-Flow/floating/issues/267)) and missing Subnormal and Underflow ([#268](https://github.com/Luna-Flow/floating/issues/268)). One more symptom (the exact result `power(0.05, -8) = 2.56E+10` raises Rounded) is not filed yet. `exp`, `ln` and `log10` agreed in all 300,000 native cases."
 msgstr "*十进制 `power`*：100,000 个 native 用例中至少有 300 个与 libmpdec 不一致；已提交四个缺陷：溢出结果的符号（[#265](https://github.com/Luna-Flow/floating/issues/265)）、不精确结果的尾随零（[#266](https://github.com/Luna-Flow/floating/issues/266)）、多余的 Clamped（[#267](https://github.com/Luna-Flow/floating/issues/267)）以及缺失的 Subnormal 和 Underflow（[#268](https://github.com/Luna-Flow/floating/issues/268)）。另有一个现象（精确结果 `power(0.05, -8) = 2.56E+10` 带有 Rounded）尚未提交。`exp`、`ln` 和 `log10` 在全部 300,000 个 native 用例中一致。"
 
-#: manual/floating-tools/verification.md:446
+#: manual/floating-tools/verification.md:450
 msgid "**Known intentional differences, filtered where the rows are generated.** The numbers above exclude, and the test-data READMEs document, these cases: MPFR has no subnormals (emulated with `mpfr_subnormalize`; nearest-away rows that would be subnormal are drawn in nearest-even) and its range is one binade narrower than that of `Binary` at the extreme limits (the rows set MPFR's range to the row's own range, so those limits are compared); NaN payloads are not compared; the decimal elementary functions answer `Invalid_context` when |Emax| or |Emin| reaches 10^6 (the decNumber `DEC_MAX_MATH` limit the package adopts as a deliberate implementation limit, which decTest requires and GDA 1.70's Invalid context condition permits, but which the operation text does not state; opt-in `decimal_gda-*wide` families sample those contexts); libmpdec decides Subnormal and Underflow of `exp`, `ln`, `log10` and `power` after rounding where GDA 1.70 says before any rounding, so elementary rows keep Emin below 0; `apply` of a signaling NaN is not specified; `tosci` and `toeng` apply the context precision as decTest specifies."
 msgstr "**已知的有意差异，在生成行时过滤。** 上述数字排除了下列情形，测试数据 README 也有记录：MPFR 没有次正规数（用 `mpfr_subnormalize` 仿真；会成为次正规数的就近远离行改用就近偶抽取），并且它的范围在极限处比 Binary 窄一个二进制位（行把 MPFR 的范围设为该行自己的范围，因此这些极限是被比较的）；不比较 NaN 载荷；当 |Emax| 或 |Emin| 达到 10^6 时，十进制初等函数回答 `Invalid_context`（这是该包采用的 decNumber `DEC_MAX_MATH` 限制，是一项有意的实现限制，decTest 要求它，GDA 1.70 的 Invalid context 条件允许它，但运算正文并未规定；可选的 `decimal_gda-*wide` 族会抽样这些上下文）；对 `exp`、`ln`、`log10` 和 `power`，libmpdec 在舍入后判定 Subnormal 和 Underflow，而 GDA 1.70 说的是任何舍入之前，所以初等函数行把 Emin 保持在 0 以下；signaling NaN 的 `apply` 没有规定；`tosci` 和 `toeng` 按 decTest 的规定应用上下文精度。"
 
-#: manual/floating-tools/verification.md:460
+#: manual/floating-tools/verification.md:464
 msgid "**An oracle defect.** `mpfr_sqrt` of MPFR 4.2.2 (Homebrew bottle, arm64) reports an exact result, or a result on the wrong side of the root, for some operands with an odd binary exponent whose precision is near the output precision (`tools/mpfr_sqrt_ternary_repro.c` is a standalone reproducer). The first run of 2,000,000 `sqrt` cases had 22 failing batches from it; the generator now checks each `sqrt` row with exact arithmetic and draws the case again when MPFR is wrong, and the final run of 2,000,000 `sqrt` cases agreed in all cases. This is a claim about the Homebrew build used here, not about every MPFR release."
 msgstr "**一个预言机缺陷。** MPFR 4.2.2（Homebrew 瓶装版，arm64）的 `mpfr_sqrt`，对某些二进制指数为奇数、精度接近输出精度的操作数，会报告精确结果或给出在根错误一侧的结果（`tools/mpfr_sqrt_ternary_repro.c` 是一个独立的复现程序）。首次运行的 2,000,000 个 `sqrt` 用例中有 22 个失败批源于此；生成器现在用精确算术检查每个 `sqrt` 行，并在 MPFR 出错时重新抽取该用例，最终运行的 2,000,000 个 `sqrt` 用例全部一致。这是关于我所用 Homebrew 构建的说法，不是关于每个 MPFR 版本的说法。"
 
-#: manual/floating-tools/verification.md:469
+#: manual/floating-tools/verification.md:473
 msgid "**Not covered.** Operations the oracles lack (`rem`, `roundToIntegral`, the integer conversions, `scaleB`/`logB`, decimal operations other than the thirteen families); NaN payload policy; nearest-away results in the subnormal range; decimal contexts with |Emax| or |Emin| of 10^6 or more for the elementary functions; precisions above 700 for the binary elementary functions; the LLVM backend; interval arithmetic. The campaign samples a finite space with fixed seeds: the counts are what was run, not a proof of absence."
 msgstr "**未覆盖。** 预言机不提供的运算（`rem`、`roundToIntegral`、整数转换、`scaleB`/`logB`、十三个族之外的十进制运算）；NaN 载荷策略；次正规范围内的就近远离结果；初等函数 |Emax| 或 |Emin| 达到 10^6 或更大的十进制上下文；二进制初等函数中大于 700 的精度；LLVM 后端；区间算术。该测试活动用固定种子抽样一个有限空间：计数是实际运行的数量，不是不存在缺陷的证明。"
 
-#: manual/floating-tools/verification.md:477
+#: manual/floating-tools/verification.md:481
 msgid "Incremental verification"
 msgstr "增量验证"
 
-#: manual/floating-tools/verification.md:479
+#: manual/floating-tools/verification.md:483
 msgid "A full `just gate binary` took about 19 minutes on 2026-11-21 on one development machine with 3 jobs, 17 of them the 534 TestFloat tasks. Incremental verification does not run a verification unit again when what it could depend on has not changed, and says so in the report. It is available for the binary gate (`just verify binary`, or `python3 tools/conformance.py run --backend binary --incremental`); the full gates stay, nightly and before a release, as the audit."
 msgstr "2026-11-21 在一台开发机上用 3 个并行任务，完整的 `just gate binary` 约需 19 分钟，其中 534 个 TestFloat 任务占 17 分钟。增量验证在一个验证单元可能依赖的内容没有变化时不再运行该单元，并在报告中如实说明。它适用于二进制门禁（`just verify binary`，或 `python3 tools/conformance.py run --backend binary --incremental`）；完整门禁照旧保留，在夜间和发布前作为审计运行。"
 
-#: manual/floating-tools/verification.md:485
+#: manual/floating-tools/verification.md:489
 msgid "What a unit is, and what \"reused\" means"
 msgstr "单元是什么，“复用”是什么意思"
 
-#: manual/floating-tools/verification.md:487
+#: manual/floating-tools/verification.md:491
 msgid "A unit is one TestFloat task (operation, format, rounding, tininess) or one MPFR corpus file. A unit is **reused** when its key is in the ledger: the recorded result of the same unit, run on the commit the report names, is cited and the unit is not executed in this run. A reused unit is never counted as run: the report has separate lines for the units executed in this run, the sampled reruns and the reused units, and the `TOTAL` line says that it counts only what was executed."
 msgstr "一个单元是一个 TestFloat 任务（运算、格式、舍入、微小性判定）或一个 MPFR 语料文件。当单元的键在账本中时，该单元被**复用**：引用报告中指明的提交上同一单元的已记录结果，本次运行不执行该单元。被复用的单元绝不计入“已运行”：报告对本次运行执行的单元、抽样重跑和被复用的单元分行列出，`TOTAL` 行也说明它只统计已执行的部分。"
 
-#: manual/floating-tools/verification.md:493
+#: manual/floating-tools/verification.md:497
 msgid "The key of a unit is the hash of:"
 msgstr "一个单元的键是以下各项的哈希："
 
-#: manual/floating-tools/verification.md:495
+#: manual/floating-tools/verification.md:499
 msgid "part"
 msgstr "部分"
 
-#: manual/floating-tools/verification.md:495
+#: manual/floating-tools/verification.md:499
 msgid "what it is"
 msgstr "内容"
 
-#: manual/floating-tools/verification.md:497
+#: manual/floating-tools/verification.md:501
 msgid "frame"
 msgstr "框架"
 
-#: manual/floating-tools/verification.md:497
+#: manual/floating-tools/verification.md:501
 msgid "the fingerprint of the compiled code reachable from the entry of the frontend (`run` of the TestFloat or MPFR frontend), start-up code included, the dispatcher covered by its own text and the operation functions left out"
 msgstr "从前端入口（TestFloat 或 MPFR 前端的 `run`）可达的已编译代码的指纹，包含启动代码；分发函数只按其自身文本计入，各运算函数不计入"
 
-#: manual/floating-tools/verification.md:498
+#: manual/floating-tools/verification.md:502
 msgid "arms"
 msgstr "运算分支"
 
-#: manual/floating-tools/verification.md:498
+#: manual/floating-tools/verification.md:502
 msgid "the fingerprints of the operation functions (`arm_add`, ...) that the process recorded at run time (the summary prints them as `arms`)"
 msgstr "进程在运行时记录的运算函数（`arm_add` 等）的指纹（摘要将其输出为 `arms`）"
 
-#: manual/floating-tools/verification.md:499
+#: manual/floating-tools/verification.md:503
 msgid "input"
 msgstr "输入"
 
-#: manual/floating-tools/verification.md:499
+#: manual/floating-tools/verification.md:503
 msgid "the sha256 of the data, or for TestFloat the sha256 of the generator binary with its arguments and seed"
 msgstr "数据的 sha256；对 TestFloat 则是生成器二进制文件的 sha256 加上其参数和种子"
 
-#: manual/floating-tools/verification.md:500
+#: manual/floating-tools/verification.md:504
 msgid "arguments"
 msgstr "参数"
 
-#: manual/floating-tools/verification.md:500
+#: manual/floating-tools/verification.md:504
 msgid "the arguments of the interpreter"
 msgstr "解释器的参数"
 
-#: manual/floating-tools/verification.md:501
+#: manual/floating-tools/verification.md:505
 msgid "toolchain"
 msgstr "工具链"
 
-#: manual/floating-tools/verification.md:501
+#: manual/floating-tools/verification.md:505
 msgid "`moon`, `moonc`, the C compiler, the compile and link command lines that `moon` prints, the runtime sources, headers and objects, the native stub sources of the library and of the dependencies, and the environment variables the stubs read (`LUNA_FLOATING_PORTABLE`, `LUNA_FLOATING_LIMBS`)"
 msgstr "`moon`、`moonc`、C 编译器、`moon` 打印出的编译和链接命令行、运行时的源文件、头文件和目标文件、库及其依赖的原生桩源文件，以及桩文件读取的环境变量（`LUNA_FLOATING_PORTABLE`、`LUNA_FLOATING_LIMBS`）"
 
-#: manual/floating-tools/verification.md:502
+#: manual/floating-tools/verification.md:506
 msgid "verifier"
 msgstr "验证器"
 
-#: manual/floating-tools/verification.md:502
+#: manual/floating-tools/verification.md:506
 msgid "the `tools/` modules the runner has imported, so a change to a judging tool reruns everything"
 msgstr "运行器导入的 `tools/` 模块，因此判定工具的任何变化都会使所有单元重跑"
 
-#: manual/floating-tools/verification.md:503
+#: manual/floating-tools/verification.md:507
 msgid "normalisations"
 msgstr "规范化"
 
-#: manual/floating-tools/verification.md:503
+#: manual/floating-tools/verification.md:507
 msgid "the set of normalisations of the fingerprint, and the version of the key"
 msgstr "指纹所用规范化的集合，以及键的版本"
 
-#: manual/floating-tools/verification.md:505
+#: manual/floating-tools/verification.md:509
 msgid "The fingerprint is taken from the C file that the native backend generates (about 18 MB, 6,300 definitions). It splits the file into definitions and hashes each one after four normalisations and nothing else: `#line` directives are deleted; names that are local to one definition are renamed by kind and order of appearance; names that carry a compiler counter (closures, records, string literals, generic instances) are renamed by where they are first referenced; and object-header layout indices are replaced by the layout entry they select. The last is the only one that rests on a fact about the runtime (the index is read only as a table position) and it is a flag of the tool (`layout=True`, `--no-layout` to compare). Whatever it cannot attribute to a definition goes into a residue that is part of every key. When in doubt a unit runs."
 msgstr "指纹取自原生后端生成的 C 文件（约 18 MB，约 6,300 个定义）。它把文件拆成定义，并在四种规范化之后对每个定义取哈希，除此之外不做任何改动：删除 `#line` 指令；按种类和出现顺序重命名只在一个定义内部使用的名字；按首次被引用的位置重命名带有编译器计数器的名字（闭包、记录、字符串字面量、泛型实例）；并把对象头的布局索引替换为它所选择的布局条目。最后一种是唯一依赖运行时事实的规范化（该索引只被当作表中的位置读取），它是工具的一个开关（`layout=True`，用 `--no-layout` 做比较）。无法归入某个定义的部分进入残余，残余是每个键的一部分。有疑问时单元就运行。"
 
-#: manual/floating-tools/verification.md:515
+#: manual/floating-tools/verification.md:519
 msgid "The guards"
 msgstr "防护措施"
 
-#: manual/floating-tools/verification.md:517
+#: manual/floating-tools/verification.md:521
 msgid "Every run executes a random 2 % of the units it would reuse (at least one), prints the seed (`--sample-seed` fixes it) and compares the result with the ledger. A difference is a defect of the system, not a verification failure: the exit status is 70 and the line stops."
 msgstr "每次运行都会真实执行它本会复用的单元中随机的 2 %（至少一个），打印种子（`--sample-seed` 可固定），并与账本比较结果。出现差异是系统本身的缺陷，不是验证失败：退出状态为 70，该行停止。"
 
-#: manual/floating-tools/verification.md:520
+#: manual/floating-tools/verification.md:524
 msgid "The key is bound to the executable that runs: `build_backend` writes `<exe>.build.json` with the hashes of the executable and of the C file; any mismatch, or a key that cannot be formed (an entry that is not in the build, a parse error), prints `incremental disabled: <reason>`, runs every unit and records nothing."
 msgstr "键与实际运行的可执行文件绑定：`build_backend` 写出 `<exe>.build.json`，记录可执行文件和 C 文件的哈希；任何不一致，或无法生成键（入口不在构建中、解析错误），都会打印 `incremental disabled: <原因>`，运行所有单元且不记录任何结果。"
 
-#: manual/floating-tools/verification.md:524
+#: manual/floating-tools/verification.md:528
 msgid "A unit is recorded only when it passed. The process says which frontend ran, and a mismatch with the unit is a defect."
 msgstr "只有通过的单元才会被记录。进程会说明运行了哪个前端，与单元不符即为缺陷。"
 
-#: manual/floating-tools/verification.md:526
+#: manual/floating-tools/verification.md:530
 msgid "The system has its own mutation test (`python3 tools/verify_mutation.py`): edits to the kernel, to `binary` arithmetic and elementary functions, to `interval`, to both decimal packages, to the TestFloat frontend and to an initialiser. For every edit that a vector or corpus can see, the whole selection is also run on the mutated build, and a unit that fails there must not have been reused (the check that shares no code with the keys); comment-only and formatting-only edits must change no key. `python3 tools/verify_mutation.py --stages` does the same for the whole-stage units of the `decimal` and `decimal_gda` gates, on keys: an edit or a comment in a package a stage reaches, an edited corpus row and a comment in the oracle program must change the key of exactly the stages that read them, an edit outside every stage must change none, and the edited oracle row must make the stage fail."
 msgstr "系统自带变异测试（`python3 tools/verify_mutation.py`）：对内核、`binary` 的算术和初等函数、`interval`、两个十进制包、TestFloat 前端和一个初始化器分别做修改。对于向量或语料库能发现的修改，还会在被修改的构建上运行整个选集，在那里失败的单元不得被复用（这是与键不共享任何代码的检查）；只改注释或只改格式的修改不得改变任何键。`python3 tools/verify_mutation.py --stages` 对 `decimal` 与 `decimal_gda` 门禁的整阶段单元做同样的检查，基于键：对某阶段所到达的包的修改或注释、被修改的语料行、以及预言程序中的注释，必须恰好改变读取它们的那些阶段的键；任何阶段之外的修改不得改变任何键；被修改的预言行必须使该阶段失败。"
 
-#: manual/floating-tools/verification.md:533
+#: manual/floating-tools/verification.md:537
 msgid "The ledger"
 msgstr "账本"
 
-#: manual/floating-tools/verification.md:535
+#: manual/floating-tools/verification.md:539
 msgid "`.tmp/verification-ledger/ledger.jsonl` of the main checkout, shared by all worktrees on the machine (`--ledger` or `LUNA_VERIFICATION_LEDGER` chooses another). It is append-only and not committed; a record holds the key, its components (frame, input, toolchain, verifier, arm fingerprints), the result, the commit, the date, the host and the path of the log. A result recorded from a dirty tree is as valid as any: the key is of the code that was built, the commit is information only (shown as `+dirty`), so the ledger is never cleaned by commit."
 msgstr "`.tmp/verification-ledger/ledger.jsonl`，位于主检出目录，由本机所有工作树共享（`--ledger` 或 `LUNA_VERIFICATION_LEDGER` 可指定其他位置）。它只追加、不提交；一条记录包含键、键的各组成部分（框架、输入、工具链、验证器、各运算分支的指纹）、结果、提交、日期、主机和日志路径。来自脏工作树的结果同样有效：键对应的是被构建的代码，提交只是信息（显示为 `+dirty`），所以绝不按提交清理账本。"
 
-#: manual/floating-tools/verification.md:542
+#: manual/floating-tools/verification.md:546
 msgid "What a change costs"
 msgstr "一次修改的代价"
 
-#: manual/floating-tools/verification.md:544
+#: manual/floating-tools/verification.md:548
 msgid "Measured by replaying the keys over 30 consecutive commits of `main` (2026-11-21, 62ac93e0 to 95fae256, one build per commit, `tools/verify_replay.py`), by the cause of the change:"
 msgstr "在 `main` 的 30 个连续提交上重放键的测量（2026-11-21，62ac93e0 到 95fae256，每个提交一次构建，`tools/verify_replay.py`），按变化的原因分类："
 
-#: manual/floating-tools/verification.md:547
+#: manual/floating-tools/verification.md:551
 msgid "kind of change"
 msgstr "变化的种类"
 
-#: manual/floating-tools/verification.md:547
+#: manual/floating-tools/verification.md:551
 msgid "commits"
 msgstr "提交数"
 
-#: manual/floating-tools/verification.md:547
+#: manual/floating-tools/verification.md:551
 msgid "units that would run (of 538)"
 msgstr "会运行的单元（共 538 个）"
 
-#: manual/floating-tools/verification.md:549
+#: manual/floating-tools/verification.md:553
 msgid "no key changes (documentation, tests, code no unit reaches)"
 msgstr "没有任何键变化（文档、测试、没有单元可达的代码）"
 
-#: manual/floating-tools/verification.md:550
+#: manual/floating-tools/verification.md:554
 msgid "only the MPFR frontend changes"
 msgstr "只有 MPFR 前端变化"
 
-#: manual/floating-tools/verification.md:550
+#: manual/floating-tools/verification.md:554
 msgid "4 (the MPFR files, under a second)"
 msgstr "4（MPFR 文件，不到一秒）"
 
-#: manual/floating-tools/verification.md:551
+#: manual/floating-tools/verification.md:555
 msgid "code that every TestFloat task reaches changes"
 msgstr "每个 TestFloat 任务都会到达的代码变化"
 
-#: manual/floating-tools/verification.md:551
-#: manual/floating-tools/verification.md:552
+#: manual/floating-tools/verification.md:555
+#: manual/floating-tools/verification.md:556
 msgid "538 (the whole stage)"
 msgstr "538（整个阶段）"
 
-#: manual/floating-tools/verification.md:552
+#: manual/floating-tools/verification.md:556
 msgid "the start-up code changes (the initialisers of top-level values)"
 msgstr "启动代码变化（顶层值的初始化器）"
 
-#: manual/floating-tools/verification.md:554
+#: manual/floating-tools/verification.md:558
 msgid "The start-up code is part of every key, so one changed initialiser reruns every unit; in this window that happened once. Few commits rerun the whole stage, because most changes are in code that no TestFloat task reaches."
 msgstr "启动代码是每个键的一部分，所以一个初始化器的变化会使所有单元重跑；在这个窗口里这种情况出现了一次。很少有提交会重跑整个阶段，因为大多数变化发生在没有 TestFloat 任务可达的代码里。"
 
-#: manual/floating-tools/verification.md:558
+#: manual/floating-tools/verification.md:562
 msgid "The kernel stages"
 msgstr "内核阶段"
 
-#: manual/floating-tools/verification.md:560
+#: manual/floating-tools/verification.md:564
 msgid "The seven kernel stages of the binary gate (the product routes and the oracles under three states of the limb tier, and the oracle tables) took about 220 s and always ran in full. The package under test, `library/src/internal/binary_kernel`, is a leaf of the module: it imports only `moonbitlang/core/...`, so nothing else of the repository is compiled into its test executable. Each stage under each state is therefore a unit of its own, keyed by the content of the package's files (sources, tests, row tables, the native stub, `moon.pkg`) and of the module files, the command line (which holds the state), the `moon test` wrapper, the build commands that `moon test --dry-run` prints, the toolchain, the variables of the environment that `moon` and the stubs read, the verifier and, for the oracle tables, `tools/kernel_oracle.py` and the Python version. The key is of file content, which is coarser than code: a comment-only edit of the package reruns all seven. The program checks the two assumptions behind it: the package imports only `moonbitlang/core/...` (otherwise no kernel unit is reused) and `tools/kernel_oracle.py` imports only the standard library (otherwise that unit runs)."
 msgstr "二进制门禁的七个内核阶段（三种极限状态下的乘积路径和预言机，以及预言机表）原本约需 220 秒，并且总是完整运行。被测的包 `library/src/internal/binary_kernel` 是模块的叶子：它只导入 `moonbitlang/core/...`，所以仓库的其他部分都不会被编译进它的测试可执行文件。因此，每个状态下的每个阶段都是一个单独的单元，其键由以下各项构成：包内文件（源文件、测试、行表、原生桩、`moon.pkg`）和模块文件的内容、命令行（其中包含状态）、`moon test` 包装脚本、`moon test --dry-run` 打印的构建命令、工具链、`moon` 和桩文件读取的环境变量、验证器，以及对预言机表而言的 `tools/kernel_oracle.py` 和 Python 版本。该键基于文件内容，比基于代码更粗：只改注释的修改也会让七个阶段全部重跑。程序检查其背后的两个假设：包只导入 `moonbitlang/core/...`（否则不复用任何内核单元），`tools/kernel_oracle.py` 只导入标准库（否则该单元运行）。"
 
-#: manual/floating-tools/verification.md:573
+#: manual/floating-tools/verification.md:577
 msgid "A reused kernel stage is printed as `REUSED` with the commit it ran on and is not executed. A stage that ran is recorded when it passes and when its files are still those of the key (a stage runs for minutes: an edit meanwhile is reported as \"passed but not recorded\"). Each reusable stage is rerun with probability 2 %, drawn per stage (the \"at least one\" rule of the TestFloat units would rerun a stage on every run with only seven units); the seed is printed, and a sampled stage that fails although its key is recorded as passing is a defect of the system (status 70). `just verify binary` runs the stages this way; `--full-kernel` runs them in full."
 msgstr "被复用的内核阶段以 `REUSED` 打印，并标明它运行时所在的提交，且不被执行。运行过的阶段在通过、且其文件仍是键所对应的内容时被记录（阶段要运行数分钟：其间的修改会被报告为“通过但未记录”）。每个可复用的阶段以 2 % 的概率被重跑，逐阶段抽取（TestFloat 单元的“至少一个”规则在只有七个单元时会让每次运行都重跑一个阶段）；种子会被打印，如果一个键已被记录为通过的阶段在抽样重跑时失败，就是增量系统自身的缺陷（状态 70）。`just verify binary` 这样运行这些阶段；`--full-kernel` 则完整运行它们。"
 
-#: manual/floating-tools/verification.md:581
+#: manual/floating-tools/verification.md:585
 msgid "The stages of the interval, GDA and decimal gates"
 msgstr "区间、GDA 与十进制门禁的各阶段"
 
-#: manual/floating-tools/verification.md:583
+#: manual/floating-tools/verification.md:587
 msgid "`just verify interval`, `just verify decimal_gda` and `just verify decimal` run five whole stages as units, with the same ledger, `REUSED` lines, 2 % sampling and exit status 70 as the kernel stages. Two are `moon test` stages (the reverse trigonometric reference tests of `interval`, and the package tests of `decimal_gda`): the key is the content of the packages and of everything they import inside the two modules, read from `moon.pkg`, with the module files, the command, the build commands of `moon test --dry-run`, the toolchain and the verifier. A package whose closure imports the file system, the environment or async is not keyed, because a test that cannot import them cannot read a data file at run time; and a `moon test` run that selects no test, or a package that is not found, fails instead of passing. The other two are Python stages (the oracle checks of the interval gate, about two minutes, and the table of the decimal kernel oracle of the `decimal` gate, which recomputes the committed rows of `library/src/internal/decimal_kernel` from CPython integers and compares them): its key is a declared set of files and directories written in `tools/stage_units.py`, chosen from an audit of one run and rounded up to whole directories, with the `sys.version` of the interpreter of the stage command (asked of that interpreter, not taken from the verifier) and the directory of the audit hook, which is an input of every unit. What a run happened to open is not a key, so every real run of the stage executes under an audit hook: the process of the stage reports what it opens and lists, and a read of anything below the repository outside the declared set fails the stage with exit status 70 and the path: the declaration cannot go stale silently. A path with a `.git` or `__pycache__` part is left out of the key of a declared directory, so a read of one is undeclared too, unless the unit declares that very file. Every such run also gets an empty directory of its own as the cache of compiled modules (`PYTHONPYCACHEPREFIX`), so that a compiled module of the tree, stale or made by hand, cannot run in place of a source file that the key covers."
 msgstr "`just verify interval`、`just verify decimal_gda` 和 `just verify decimal` 把五个完整阶段作为单元运行，使用与内核阶段相同的账本、`REUSED` 行、2 % 抽样和退出状态 70。其中两个是 `moon test` 阶段（`interval` 的反三角参考测试，以及 `decimal_gda` 的包测试）：键是这些包以及它们在两个模块内所导入的一切的内容，由 `moon.pkg` 读出，再加上模块文件、命令、`moon test --dry-run` 的构建命令、工具链和验证器。闭包导入文件系统、环境或 async 的包不会取键，因为不能导入它们的测试也无法在运行时读取数据文件；并且没有选中任何测试、或找不到包的 `moon test` 运行会判为失败，而不是通过。另外两个是 Python 阶段（区间门禁的预言检查，约两分钟；以及 `decimal` 门禁的十进制内核预言表，它从 CPython 整数重新计算 `library/src/internal/decimal_kernel` 中已提交的行并加以比较）：它们的键是 `tools/stage_units.py` 中写明的一组声明的文件和目录，依据一次运行的审计选出并扩大到整个目录。再加上该阶段命令所用解释器的 `sys.version`（向该解释器询问，而不是取自验证器）以及审计钩子所在的目录，后者是每个单元的输入。运行时碰巧打开了什么并不是键，所以该阶段的每次真实运行都在审计钩子下执行：阶段的进程会报告它打开和列出了什么，读取仓库中声明集合之外的任何内容都会使该阶段以退出状态 70 和路径失败：声明不会悄悄过期。路径中含有 `.git` 或 `__pycache__` 部分的文件不在已声明目录的键内，所以读取这样的文件同样是未声明的，除非该单元声明了这个文件本身。每次这样的运行还会得到一个专属的空目录，作为已编译模块的缓存（`PYTHONPYCACHEPREFIX`），这样树中已编译的模块，无论是过期的还是手工制作的，都不能取代键所覆盖的源文件而运行。"
 
-#: manual/floating-tools/verification.md:604
+#: manual/floating-tools/verification.md:608
 msgid "A pass of a Python stage is recorded only when the log of the hook shows that the audit saw the whole run. The log must hold exactly one start line, the one of the stage's own process, and no launch event: nothing that starts or replaces a process (`subprocess.Popen`, `os.posix_spawn`, `os.exec*`, `os.spawn*`, `os.system`, `os.fork`, `os.forkpty`, `pty.spawn`, `os.startfile`, `webbrowser.open`) and no `ctypes` event. A Python process started with `-I`, `-E` or `-S` writes no start line; a second start line without a launch event is another Python process, for example a `multiprocessing` child. A stage that starts children through one of these events is therefore never recorded, whatever the children read; if a later unit needs children, that is a design of its own. Besides, the start line has the version of the key, the stage read no compiled module from the tree, and it read or listed nothing outside the repository except the standard library of the interpreter (not its site-packages), the directories that are entries of the interpreter's own `sys.path` at start-up (the import system looking for a module; opening a file below one of them is still an outside read), the cache directory of the run, and what the run created before reading it (a file that did not exist and that an open with `O_CREAT` creates, whatever the mode, as `tempfile` does; a directory that `os.mkdir` creates, and everything below it). A file that existed is not the run's own, with any mode. A read or a listing outside the repository that the key does not cover (a cache file, a toolchain file, a shared library, an installed package, a directory of another tool) does not fail the stage; the stage passes, `verify` says why it was not recorded, and the stage runs again next time. A stage that imports an installed package is therefore never recorded."
 msgstr "只有当钩子的日志表明审计看到了整个运行时，Python 阶段的通过才会被记录。日志中必须恰好有一条起始行，即阶段自身进程的那一条，并且没有启动事件：没有任何启动或替换进程的事件（`subprocess.Popen`、`os.posix_spawn`、`os.exec*`、`os.spawn*`、`os.system`、`os.fork`、`os.forkpty`、`pty.spawn`、`os.startfile`、`webbrowser.open`），也没有 `ctypes` 事件。以 `-I`、`-E` 或 `-S` 启动的 Python 进程不会写起始行；没有启动事件的第二条起始行意味着另一个 Python 进程，例如 `multiprocessing` 子进程。因此通过这些事件启动子进程的阶段永远不会被记录，无论子进程读了什么；如果以后某个单元需要子进程，那是另一项设计。此外，起始行的版本与键中的相同，阶段没有从树中读取已编译的模块，并且除了解释器的标准库（不含其 site-packages）、解释器自身 `sys.path` 在启动时的各目录（导入系统在查找模块；打开其中的文件仍然是仓库之外的读取）、该次运行的缓存目录，以及运行在读取之前自己创建的内容（以 `O_CREAT` 打开而创建的、原本不存在的文件，无论何种模式，`tempfile` 即如此；由 `os.mkdir` 创建的目录及其下的一切）之外，没有读取或列出仓库之外的任何内容。已存在的文件不是本次运行自己的，无论以何种模式打开。读取或列出仓库之外且键未覆盖的内容（缓存文件、工具链文件、共享库、已安装的包、其他工具的目录）不会使阶段失败；阶段通过，`verify` 说明未被记录的原因，下次该阶段会再次运行。因此导入了已安装的包的阶段永远不会被记录。"
 
-#: manual/floating-tools/verification.md:623
+#: manual/floating-tools/verification.md:627
 msgid "The audit is a check against an honest mistake, not a sandbox. It finds an input that the author of a stage forgot to declare, through the events that CPython reports. A stage written to deceive it, for example by starting a process through a private or foreign-function interface that raises no launch event (`_posixsubprocess.fork_exec`, `ctypes`), is outside what it claims. One such route is not a deception but a configuration: `multiprocessing` with the `spawn` method after `set_executable` of a program that is not Python starts the child through `_posixsubprocess.fork_exec`, raises no launch event and writes no second start line, so that run is recorded although a child ran. The stage scripts are code of the repository and are reviewed as such, and the 2 % reruns of the verifier exist for what a key misses. A `ctypes` event, which is a call into a foreign library, is still refused."
 msgstr "审计是针对无心之失的检查，而不是沙箱。它通过 CPython 报告的事件，找出阶段作者忘记声明的输入。为了欺骗它而写的阶段，例如通过不产生启动事件的私有接口或外部函数接口（`_posixsubprocess.fork_exec`、`ctypes`）启动进程，不在它所声称的范围内。有一种这样的途径并非欺骗而是一种配置：以 `spawn` 方法使用 `multiprocessing` 并在 `set_executable` 指向一个不是 Python 的程序之后，子进程经由 `_posixsubprocess.fork_exec` 启动，不产生启动事件，也不写第二条起始行，所以该次运行会被记录，尽管有子进程运行过。阶段脚本是仓库的代码，会按代码来审查，而验证器的 2 % 重跑正是为键所遗漏的内容而设。`ctypes` 事件，即对外部库的调用，仍然会被拒绝。"
 
-#: manual/floating-tools/verification.md:633
+#: manual/floating-tools/verification.md:637
 msgid "What the audit still cannot see: `os.stat`, `os.path.exists`, `os.path.isfile`, `os.path.getsize`, `os.path.getmtime`, `os.access` and `os.readlink` raise no audit event, so a stage whose result depends on whether a file exists, how large or how old it is, or where a link points, without opening it, is not seen (only a directory that the key lists as a whole covers a new file in it); a stage whose result depends only on whether an installed package exists is not seen either, because the import system's own listing of the package directories is not counted; environment variables, the clock, random numbers and sockets are not files and the hook does not log them; and a process started through an interface that raises no launch event is not seen. The oracle checks of the interval gate need the ITF1788 corpus, which the continuous-integration runner does not have, so the real unit is not run there; two tests that run on every interpreter show that a stage that reads only declared files, and a stage that imports only standard-library modules, are recorded."
 msgstr "审计仍然看不到的内容：`os.stat`、`os.path.exists`、`os.path.isfile`、`os.path.getsize`、`os.path.getmtime`、`os.access` 和 `os.readlink` 不产生审计事件，所以结果取决于某个文件是否存在、有多大或多旧、或链接指向哪里而不打开它的阶段是看不到的（只有键整体列出的目录才能覆盖其中新增的文件）；结果仅取决于某个已安装的包是否存在的阶段同样看不到，因为导入系统自身对包目录的列出不计入；环境变量、时钟、随机数和套接字不是文件，钩子不记录它们；通过不产生启动事件的接口启动的进程也看不到。区间门禁的预言检查需要 ITF1788 语料库，持续集成的运行器没有它，所以真实单元不在那里运行；两个在每个解释器上都运行的测试表明，只读取已声明文件的阶段，以及只导入标准库模块的阶段，都会被记录。"
 
-#: manual/floating-tools/verification.md:645
+#: manual/floating-tools/verification.md:649
 msgid "The fifth is the interval corpus run (the IEEE 1788 stage): a Python runner that builds `tooling/src/cli` and runs the executable on the corpus files, so no audit hook can see what it reads. Its key is the content of the packages that the executable imports inside the two modules, the module files, the build commands of `moon --dry-run` for the executable, the wrapper, the content of `testdata/interval/`, the content of every file of `tools/` that the runner can import (read from the syntax tree; a dynamic or relative import disables the unit), the interpreter's version, the toolchain, the verifier and the environment. A pass needs exit status 0 and exactly one `PASS  TOTAL  n/n passed` line with n above zero. The key is of source files, not of compiled code, so any edit of those packages reruns the stage; the stage is mostly the build of the executable (the 22,892 cases run in under a second), which is what a reuse skips. In a fresh worktree the first recorded key may never be formed again: the toolchain digest counts the stub files under `.mooncakes`, which exist only after the dependency stage ran. The cost is one false rerun, never a false reuse."
 msgstr "第五个是区间语料库运行（IEEE 1788 阶段）：一个 Python 运行器构建 `tooling/src/cli`，并在语料文件上运行该可执行文件，因此任何审计钩子都看不到它读取了什么。它的键是：可执行文件在两个模块内导入的各个包的内容、模块文件、可执行文件的 `moon --dry-run` 构建命令、包装脚本、`testdata/interval/` 的内容、运行器可能导入的 `tools/` 中每个文件的内容（从语法树读取；动态导入或相对导入会使该单元失效）、解释器版本、工具链、验证器和环境。通过需要退出状态为 0，并且恰好有一行 `PASS  TOTAL  n/n passed` 且 n 大于零。键基于源文件而不是编译后的代码，因此对这些包的任何修改都会重新运行该阶段；该阶段的大部分时间是构建可执行文件（22,892 个用例的运行不到一秒），而复用正是跳过这一部分。在全新的工作树中，第一次记录的键可能不会再次形成：工具链摘要会统计 `.mooncakes` 下的桩文件，而它们只在依赖阶段运行之后才存在。代价是一次多余的重新运行，绝不会是错误的复用。"
 
-#: manual/floating-tools/verification.md:658
+#: manual/floating-tools/verification.md:662
 msgid "The stages that stay full are listed by `verify`: the differential stage of the interval gate (it builds a C oracle against the host's MPFR and GMP), and the three short stages of the GDA gate (the frontend tests and the two decTest corpora, about seven seconds)."
 msgstr "仍保持完整运行的阶段由 `verify` 列出：区间门禁的差分阶段（它针对主机的 MPFR 和 GMP 构建一个 C 预言程序），以及 GDA 门禁的三个短阶段（前端测试和两个 decTest 语料库，约七秒）。"
 
-#: manual/floating-tools/verification.md:662
+#: manual/floating-tools/verification.md:666
 msgid "The native tests of the quick gate"
 msgstr "快速门禁的原生测试"
 
-#: manual/floating-tools/verification.md:664
+#: manual/floating-tools/verification.md:668
 msgid "`tools/native_units.py` runs `moon test --target native` of the packages as units (the six heavy packages one each, the rest in one unit). The key of a unit hashes every file of the packages of the unit itself, and of the packages it only imports every file except the test files: `_wbtest.mbt`, `_test.mbt` and `.mbt.md`. Moon compiles those into the test executables of their own package, never into a package that imports it, so an edit of a test file of `interval` reruns the `interval` unit and not `decimal` or `decimal_gda`. The program checks the naming against moon's own dry run: a build of a package that is not a test build and names a test file turns the rule off, and the key says which rule was used. Replayed over 30 consecutive commits of `main` (2026-11-25, 139e339b to 526b2a3e), the rule reduced the units that would run from 61 to 27 and the release run time of the blocks they hold from 777 s to 417 s. A key per test block was measured and rejected: only release builds write C that can be fingerprinted, every block of the heavy packages reaches a shared mutable cache, and reading the C of the packages above a changed one cost more than the reuse saved."
 msgstr "`tools/native_units.py` 把各个包的 `moon test --target native` 作为单元运行（六个重包各占一个单元，其余合为一个单元）。单元的键对该单元自身所含各包的每个文件取哈希；对只被导入的包，则取除测试文件（`_wbtest.mbt`、`_test.mbt` 和 `.mbt.md`）之外的每个文件。Moon 只把这些文件编译进其所属包的测试可执行文件，从不编译进导入它的包，所以修改 `interval` 的测试文件只会重跑 `interval` 单元，而不会重跑 `decimal` 或 `decimal_gda`。程序用 moon 自己的 dry run 检查这一命名约定：若某个非测试构建的包构建中出现了测试文件，该规则即被关闭，键中记录所用的规则。在 `main` 的连续 30 个提交（2026-11-25，139e339b 至 526b2a3e）上回放，这一规则使会运行的单元从 61 个减到 27 个，所含测试块的 release 运行时间从 777 秒减到 417 秒。按测试块取键的方案已测量并否决：只有 release 构建会写出可取指纹的 C 代码；重包的每个测试块都会触及共享的可变缓存；读取被改动包之上各包的 C 代码所花的时间超过复用所省的时间。"
 
-#: manual/floating-tools/verification.md:677
+#: manual/floating-tools/verification.md:681
 msgid "What it does not cover"
 msgstr "不在范围内的部分"
 
-#: manual/floating-tools/verification.md:679
+#: manual/floating-tools/verification.md:683
 msgid "The decimal gate (`just gate decimal` runs generated `moon test` fixtures on native, Wasm, Wasm-GC and JavaScript), the elementary gate, the other `moon test` stages (units per test block), the other targets, and the full stages listed above are outside this version."
 msgstr "十进制门禁（`just gate decimal` 在 native、Wasm、Wasm-GC 和 JavaScript 上运行生成的 `moon test` 夹具）、elementary 门禁、其他 `moon test` 阶段（按测试块划分单元）、其他目标，以及上文列出的仍完整运行的阶段，都不在这一版本的范围内。"
 
-#: manual/floating-tools/verification.md:683
+#: manual/floating-tools/verification.md:687
 msgid "Reproducibility"
 msgstr "可复现性"
 
-#: manual/floating-tools/verification.md:685
+#: manual/floating-tools/verification.md:689
 msgid "External artifacts are pinned by revision and SHA-256 in each corpus manifest (`testdata/*/corpora.json`). Builds use backend-named outputs and isolated target directories so that parallel jobs do not overwrite each other. Shards select deterministic case indices, and merged summaries keep exact totals and failed IDs. Large generated fixtures are split across files (the IEEE decimal public-API fixture is written 400 tests per file) so that every toolchain compiles them."
 msgstr "外部产物在各语料清单（`testdata/*/corpora.json`）中按版本和 SHA-256 固定。构建使用以后端命名的输出和隔离的目标目录，使并行任务不会相互覆盖。分片选取确定性的用例索引，合并后的汇总保留精确的总数和失败 ID。大型生成 fixture 被拆分到多个文件中（IEEE 十进制公开 API fixture 每个文件写入 400 个测试），以便每种工具链都能编译。"
 
-#: manual/floating-tools/verification.md:693
+#: manual/floating-tools/verification.md:697
 msgid "The MoonBit frontends parse and execute numeric rows. Python orchestrates downloads, task planning, subprocesses, target selection and aggregation. An optional oracle is never silently replaced by a weaker one; a missing requirement is reported explicitly."
 msgstr "MoonBit 前端负责解析并执行数值行。Python 负责编排下载、任务规划、子进程、目标选择和结果汇总。可选的判定实现（oracle）绝不会被悄悄替换为更弱的实现；缺失的前提条件会被明确报告。"
 
-#: manual/floating-tools/verification.md:698
+#: manual/floating-tools/verification.md:702
 msgid "Performance evidence is separate from semantic conformance. Benchmark manifests pin the baseline source, dependencies, toolchain, target, schedule, sample count and dispersion limits, and a performance threshold never changes correctness. See the [performance index](../performance/index.md) and the per-package performance pages."
 msgstr "性能证据与语义符合性相互独立。基准测试清单固定了基线源码、依赖、工具链、目标、调度、样本数和离散度上限，且性能阈值从不改变正确性。参见[性能总览](../performance/index.md)以及各包的性能页面。"
 
-#: manual/floating-tools/verification.md:704
+#: manual/floating-tools/verification.md:708
 msgid "Failure triage"
 msgstr "失败排查"
 
-#: manual/floating-tools/verification.md:706
+#: manual/floating-tools/verification.md:710
 msgid "Re-run the failing backend with the smallest case, ID filter, phase or shard that reproduces it."
 msgstr "用能复现问题的最小用例、ID 过滤器、阶段或分片重新运行失败的后端。"
 
-#: manual/floating-tools/verification.md:708
+#: manual/floating-tools/verification.md:712
 msgid "Distinguish parse diagnostics, unsupported cases, legacy classifications, executable mismatches and infrastructure failures."
 msgstr "区分解析诊断、不受支持的用例、旧有分类、可执行结果不匹配以及基础设施故障。"
 
-#: manual/floating-tools/verification.md:710
+#: manual/floating-tools/verification.md:714
 msgid "Record the expected value, actual value, flags, context, target, corpus revision and command."
 msgstr "记录期望值、实际值、标志、上下文、目标、语料版本和命令。"
 
-#: manual/floating-tools/verification.md:712
+#: manual/floating-tools/verification.md:716
 msgid "Run the matching white-box package test to decide whether the defect is in parsing, arithmetic, interchange or aggregation."
 msgstr "运行对应的白盒包测试，以判断缺陷位于解析、算术、交换格式还是汇总环节。"
 
-#: manual/floating-tools/verification.md:714
+#: manual/floating-tools/verification.md:718
 msgid "After a fix, run the focused case, the committed smoke fixture, the backend gate, and finally `just pr` or `just ci`."
 msgstr "修复后，依次运行针对性用例、已提交的冒烟 fixture、后端关卡，最后运行 `just pr` 或 `just ci`。"
 
-#: manual/floating-tools/verification.md:717
+#: manual/floating-tools/verification.md:721
 msgid "Do not weaken strict support, discard flags, or change the denominator to make a failing gate pass."
 msgstr "不得通过降低 strict support、丢弃 flags 或改写分母让失败 gate 变绿。"
 
-#: manual/floating-tools/verification.md:720
+#: manual/floating-tools/verification.md:724
 msgid "Release gate"
 msgstr "发布关卡"
 
-#: manual/floating-tools/verification.md:722
+#: manual/floating-tools/verification.md:726
 msgid "Before publishing:"
 msgstr "发布前："
 
-#: manual/floating-tools/verification.md:724
+#: manual/floating-tools/verification.md:728
 msgid "align `library/moon.mod`, `library/README.md`, the manual and `library/CHANGELOG.md`;"
 msgstr "使 `library/moon.mod`、`library/README.md`、手册与 `library/CHANGELOG.md` 保持一致；"
 
-#: manual/floating-tools/verification.md:725
+#: manual/floating-tools/verification.md:729
 msgid "run `just docs`, `lunadoc check`, and inspect generated interface differences;"
 msgstr "运行 `just docs`、`lunadoc check`，并检查生成接口的差异；"
 
-#: manual/floating-tools/verification.md:727
+#: manual/floating-tools/verification.md:731
 msgid "run `just pr` while iterating;"
 msgstr "迭代期间运行 `just pr`；"
 
-#: manual/floating-tools/verification.md:728
+#: manual/floating-tools/verification.md:732
 msgid "run `just ci` on the release candidate;"
 msgstr "对候选发布版本运行 `just ci`；"
 
-#: manual/floating-tools/verification.md:729
+#: manual/floating-tools/verification.md:733
 msgid "publish through the repository's `publish.yml` GitHub Actions workflow."
 msgstr "通过仓库的 `publish.yml` GitHub Actions 工作流发布。"
 
-#: manual/floating-tools/verification.md:731
+#: manual/floating-tools/verification.md:735
 msgid "Local `moon publish` is not the Luna-Flow release path, because the organization's credentials are supplied by the workflow."
 msgstr "本地 `moon publish` 不是 Luna-Flow 的发布途径，因为组织的凭据由工作流提供。"
 

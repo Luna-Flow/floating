@@ -66,20 +66,37 @@ jobs:
       - name: toolchain
         run: moon version --all
 
-      # Pinned upstream corpora are verified by SHA-256 after download, so the
-      # cache only saves bandwidth; the key changes whenever a pin changes.
-      - name: cache pinned corpora
-        uses: actions/cache@v6
+      # Each scope restores only its pinned archives and data files. The
+      # gate still validates and extracts them and builds its own tools.
+      - name: list pinned downloads
+        if: matrix.scope == 'binary' || matrix.scope == 'decimal_gda' || matrix.scope == 'interval'
+        id: pins
+        run: python3 tools/ci_corpus_downloads.py ${{ matrix.scope }} --plan >> "$GITHUB_OUTPUT"
+
+      # Caches are immutable. A missing or damaged file gets a new entry
+      # under the same manifest prefix, so the next run finds the repair.
+      - name: restore pinned downloads
+        if: steps.pins.outputs.paths
+        id: restore
+        continue-on-error: true
+        uses: actions/cache/restore@v6
         with:
-          path: |
-            .tmp/binary-conformance/downloads
-            .tmp/binary-conformance/vendor
-            testdata/decimal_gda/dectest.zip
-            testdata/decimal_gda/dectest0.zip
-            testdata/decimal_gda/official
-            testdata/decimal_gda/official0
-            testdata/interval/*.zip
-          key: corpora-${{ hashFiles('testdata/*/corpora.json') }}
+          path: ${{ steps.pins.outputs.paths }}
+          key: ${{ steps.pins.outputs.prefix }}${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ steps.pins.outputs.prefix }}
+
+      - name: verify and fetch pinned downloads
+        if: steps.pins.outputs.paths
+        id: downloads
+        run: python3 tools/ci_corpus_downloads.py ${{ matrix.scope }} >> "$GITHUB_OUTPUT"
+
+      - name: save verified downloads
+        if: steps.downloads.outputs.changed == 'true' && steps.restore.outputs.cache-primary-key
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.pins.outputs.paths }}
+          key: ${{ steps.restore.outputs.cache-primary-key }}
 
       - name: update registry
         run: sh tools/run_moon_clean_exec.sh update
@@ -242,8 +259,11 @@ jobs:
       - name: install just
         uses: extractions/setup-just@v4
 
-      - name: install the C compiler and MPFR
+      # Try the installed toolchain or a verified header matching the system
+      # runtime before refreshing the package lists and installing system-wide.
+      - name: prepare the C compiler and MPFR
         run: |
+          if bash tools/ci_mpfr.sh; then exit 0; fi
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential libmpfr-dev libgmp-dev
 
