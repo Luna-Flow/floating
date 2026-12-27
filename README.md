@@ -53,6 +53,14 @@ Corpus provenance and options are described in
 [`testdata/decimal_gda`](./testdata/decimal_gda/README.md) (GDA) and
 [`testdata/interval`](./testdata/interval/README.md).
 
+## Native builds
+
+For `--target native --release` builds that generate C, we recommend GCC
+where supported, especially on Linux x86-64. On Windows, use an MSVC-compatible
+toolchain with C++ tools and the Windows SDK. See
+[native builds and debugging](./doc/manual/getting_started.md#native-builds-and-debugging)
+to check the compiler and try direct object generation in debug builds.
+
 ## License
 
 Apache-2.0. See [LICENSE](./LICENSE).

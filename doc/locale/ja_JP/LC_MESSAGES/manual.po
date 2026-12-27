@@ -29634,22 +29634,42 @@ msgid "`SemanticScalar` compares mathematical values across packages and drops p
 msgstr "`SemanticScalar` はパッケージをまたいで数学的な値を比較し、精度、指数、符号付きゼロ、ペイロード、装飾、フラグを捨てます。"
 
 #: manual/getting_started.md:202
+msgid "Native builds and debugging"
+msgstr "ネイティブビルドとデバッグ"
+
+#: manual/getting_started.md:204
+msgid "For `--target native --release` builds that generate C, we recommend GCC where supported, especially on Linux x86-64. On Windows, install C++ tools and the Windows SDK and use `cl.exe` or `clang-cl.exe`. MoonBit does not support MinGW for this target."
+msgstr "`--target native --release` で C コードを生成する場合、Linux x86-64 をはじめ GCC をサポートする環境では GCC を推奨します。Windows では C++ ツールと Windows SDK をインストールし、`cl.exe` または `clang-cl.exe` を使ってください。MoonBit はこのターゲットで MinGW をサポートしていません。"
+
+#: manual/getting_started.md:209
+msgid "To select GCC explicitly in a Linux application, use the [native link options](https://docs.moonbitlang.com/en/latest/toolchain/moon/package.html#native-backend-link-options) in its `moon.pkg`. Keep the compiler for generated C (`cc`) and C stubs (`stub-cc`) consistent."
+msgstr "Linux アプリケーションで GCC を明示的に指定するには、アプリケーションの `moon.pkg` で[ネイティブのリンクオプション](https://docs.moonbitlang.com/en/latest/toolchain/moon/package.html#native-backend-link-options)を設定します。生成された C コード（`cc`）と C スタブ（`stub-cc`）には同じコンパイラを指定してください。"
+
+#: manual/getting_started.md:218
+msgid "On x86-64 Linux (GNU) and Windows (MSVC), recent MoonBit toolchains can [emit object files directly](https://www.moonbitlang.com/updates/2026/07/13/moonbit-0-10-4-release) in debug builds. In a fresh shell, run `export MOONBIT_NEW_NATIVE=1` in Bash or `$env:MOONBIT_NEW_NATIVE = '1'` in PowerShell. From the repository root with dependencies installed, compare the two build plans."
+msgstr "x86-64 の Linux（GNU）と Windows（MSVC）では、最近の MoonBit ツールチェーンでデバッグビルド時に[オブジェクトファイルを直接生成](https://www.moonbitlang.com/updates/2026/07/13/moonbit-0-10-4-release)できます。新しいシェルを開き、Bash では `export MOONBIT_NEW_NATIVE=1`、PowerShell では `$env:MOONBIT_NEW_NATIVE = '1'` を実行します。依存関係をインストールしたら、リポジトリのルートで両方のビルド計画を比較します。"
+
+#: manual/getting_started.md:229
+msgid "Inspect the output of `moonc link-core`. In debug mode, a platform target and `cli.o` or `cli.obj` indicate direct object generation. Release mode still uses `-target native` and emits `cli.c`. Check which compiler compiles that file. If the command uses `/usr/bin/cc`, run `/usr/bin/cc --version` to identify it. Both builds compile `luna_limbs.c` and link an executable. Omit `--dry-run` to build it."
+msgstr "`moonc link-core` の出力を確認します。デバッグビルドでターゲットに個別のプラットフォームが指定され、`cli.o` または `cli.obj` が出力される場合は、オブジェクトファイルを直接生成しています。リリースビルドでは引き続き `-target native` で `cli.c` を生成します。このファイルのコンパイルに使うコマンドを確認し、`/usr/bin/cc` なら `/usr/bin/cc --version` でコンパイラを特定できます。どちらのビルドでも `luna_limbs.c` をコンパイルし、リンクして実行ファイルを作ります。実際にビルドするには `--dry-run` を外します。"
+
+#: manual/getting_started.md:236
 msgid "Continue reading"
 msgstr "次に読むもの"
 
-#: manual/getting_started.md:204
+#: manual/getting_started.md:238
 msgid "[Numeric semantics](./numeric_semantics.md) defines rounding, ulp, flags, exponent, signed zero, NaN and enclosures with their derivations."
 msgstr "[数値意味論](./numeric_semantics.md)では、丸め、ulp、フラグ、指数、符号付きゼロ、NaN、包含区間を、その導出とともに定義しています。"
 
-#: manual/getting_started.md:206
+#: manual/getting_started.md:240
 msgid "[Architecture](./architecture.md) explains the package layers and the certified elementary functions."
 msgstr "[アーキテクチャ](./architecture.md)では、パッケージのレイヤーと認証付き初等関数を説明しています。"
 
-#: manual/getting_started.md:208
+#: manual/getting_started.md:242
 msgid "[Verification](./floating-tools/verification.md) lists the gates and [Conformance](./conformance/index.md) states the exact scope of each claim."
 msgstr "[検証](./floating-tools/verification.md)はゲートを一覧し、[適合性](./conformance/index.md)は各主張の正確な範囲を示します。"
 
-#: manual/getting_started.md:210
+#: manual/getting_started.md:244
 msgid "Each package has a tutorial, an API reference and a design page; start with the [`binary` tutorial](./floating/tutorial/binary.md), the [`decimal` tutorial](./floating/tutorial/decimal.md) or the [`interval` tutorial](./floating/tutorial/interval.md)."
 msgstr "各パッケージにはチュートリアル、API リファレンス、設計ページがあります。まずは [`binary` チュートリアル](./floating/tutorial/binary.md)、[`decimal` チュートリアル](./floating/tutorial/decimal.md)、または [`interval` チュートリアル](./floating/tutorial/interval.md)から始めてください。"
 

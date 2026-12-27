@@ -29634,22 +29634,42 @@ msgid "`SemanticScalar` compares mathematical values across packages and drops p
 msgstr "`SemanticScalar` 跨包比较数学值，并丢弃精度、指数、带符号零、payload、装饰和标志。"
 
 #: manual/getting_started.md:202
+msgid "Native builds and debugging"
+msgstr "原生构建与调试"
+
+#: manual/getting_started.md:204
+msgid "For `--target native --release` builds that generate C, we recommend GCC where supported, especially on Linux x86-64. On Windows, install C++ tools and the Windows SDK and use `cl.exe` or `clang-cl.exe`. MoonBit does not support MinGW for this target."
+msgstr "使用 `--target native --release` 构建并生成 C 代码时，我们建议在支持 GCC 的平台上使用 GCC，尤其是 Linux x86-64。在 Windows 上，请安装 C++ 工具和 Windows SDK，并使用 `cl.exe` 或 `clang-cl.exe`。MoonBit 的这个目标不支持 MinGW。"
+
+#: manual/getting_started.md:209
+msgid "To select GCC explicitly in a Linux application, use the [native link options](https://docs.moonbitlang.com/en/latest/toolchain/moon/package.html#native-backend-link-options) in its `moon.pkg`. Keep the compiler for generated C (`cc`) and C stubs (`stub-cc`) consistent."
+msgstr "要在 Linux 应用中明确指定 GCC，请在应用的 `moon.pkg` 中设置[原生链接选项](https://docs.moonbitlang.com/en/latest/toolchain/moon/package.html#native-backend-link-options)。请为生成的 C 代码（`cc`）和 C 桩代码（`stub-cc`）指定相同的编译器。"
+
+#: manual/getting_started.md:218
+msgid "On x86-64 Linux (GNU) and Windows (MSVC), recent MoonBit toolchains can [emit object files directly](https://www.moonbitlang.com/updates/2026/07/13/moonbit-0-10-4-release) in debug builds. In a fresh shell, run `export MOONBIT_NEW_NATIVE=1` in Bash or `$env:MOONBIT_NEW_NATIVE = '1'` in PowerShell. From the repository root with dependencies installed, compare the two build plans."
+msgstr "在 x86-64 Linux（GNU）和 Windows（MSVC）上，较新的 MoonBit 工具链可以在调试构建中[直接生成目标文件](https://www.moonbitlang.com/updates/2026/07/13/moonbit-0-10-4-release)。打开新的终端，在 Bash 中执行 `export MOONBIT_NEW_NATIVE=1`，或在 PowerShell 中执行 `$env:MOONBIT_NEW_NATIVE = '1'`。安装依赖后，在仓库根目录下比较两种构建计划。"
+
+#: manual/getting_started.md:229
+msgid "Inspect the output of `moonc link-core`. In debug mode, a platform target and `cli.o` or `cli.obj` indicate direct object generation. Release mode still uses `-target native` and emits `cli.c`. Check which compiler compiles that file. If the command uses `/usr/bin/cc`, run `/usr/bin/cc --version` to identify it. Both builds compile `luna_limbs.c` and link an executable. Omit `--dry-run` to build it."
+msgstr "查看 `moonc link-core` 的输出。调试构建中，若目标为具体平台，输出为 `cli.o` 或 `cli.obj`，则表示直接生成了目标文件。发布构建仍使用 `-target native` 并生成 `cli.c`。查看编译该文件的命令，若使用 `/usr/bin/cc`，可运行 `/usr/bin/cc --version` 确认编译器。两种构建都会编译 `luna_limbs.c` 并链接成可执行文件。去掉 `--dry-run` 即可实际构建。"
+
+#: manual/getting_started.md:236
 msgid "Continue reading"
 msgstr "继续阅读"
 
-#: manual/getting_started.md:204
+#: manual/getting_started.md:238
 msgid "[Numeric semantics](./numeric_semantics.md) defines rounding, ulp, flags, exponent, signed zero, NaN and enclosures with their derivations."
 msgstr "[数值语义](./numeric_semantics.md)定义了舍入、ulp、标志、指数、带符号零、NaN 和包络，并给出其推导。"
 
-#: manual/getting_started.md:206
+#: manual/getting_started.md:240
 msgid "[Architecture](./architecture.md) explains the package layers and the certified elementary functions."
 msgstr "[架构](./architecture.md)解释了包的分层以及经认证的初等函数。"
 
-#: manual/getting_started.md:208
+#: manual/getting_started.md:242
 msgid "[Verification](./floating-tools/verification.md) lists the gates and [Conformance](./conformance/index.md) states the exact scope of each claim."
 msgstr "[验证](./floating-tools/verification.md)列出各个关卡，[符合性](./conformance/index.md)说明每项结论的确切范围。"
 
-#: manual/getting_started.md:210
+#: manual/getting_started.md:244
 msgid "Each package has a tutorial, an API reference and a design page; start with the [`binary` tutorial](./floating/tutorial/binary.md), the [`decimal` tutorial](./floating/tutorial/decimal.md) or the [`interval` tutorial](./floating/tutorial/interval.md)."
 msgstr "每个包都有教程、API 参考和设计页面；可以从 [`binary` 教程](./floating/tutorial/binary.md)、[`decimal` 教程](./floating/tutorial/decimal.md)或 [`interval` 教程](./floating/tutorial/interval.md)开始。"
 

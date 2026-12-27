@@ -29477,22 +29477,42 @@ msgid "`SemanticScalar` compares mathematical values across packages and drops p
 msgstr ""
 
 #: manual/getting_started.md:202
-msgid "Continue reading"
+msgid "Native builds and debugging"
 msgstr ""
 
 #: manual/getting_started.md:204
+msgid "For `--target native --release` builds that generate C, we recommend GCC where supported, especially on Linux x86-64. On Windows, install C++ tools and the Windows SDK and use `cl.exe` or `clang-cl.exe`. MoonBit does not support MinGW for this target."
+msgstr ""
+
+#: manual/getting_started.md:209
+msgid "To select GCC explicitly in a Linux application, use the [native link options](https://docs.moonbitlang.com/en/latest/toolchain/moon/package.html#native-backend-link-options) in its `moon.pkg`. Keep the compiler for generated C (`cc`) and C stubs (`stub-cc`) consistent."
+msgstr ""
+
+#: manual/getting_started.md:218
+msgid "On x86-64 Linux (GNU) and Windows (MSVC), recent MoonBit toolchains can [emit object files directly](https://www.moonbitlang.com/updates/2026/07/13/moonbit-0-10-4-release) in debug builds. In a fresh shell, run `export MOONBIT_NEW_NATIVE=1` in Bash or `$env:MOONBIT_NEW_NATIVE = '1'` in PowerShell. From the repository root with dependencies installed, compare the two build plans."
+msgstr ""
+
+#: manual/getting_started.md:229
+msgid "Inspect the output of `moonc link-core`. In debug mode, a platform target and `cli.o` or `cli.obj` indicate direct object generation. Release mode still uses `-target native` and emits `cli.c`. Check which compiler compiles that file. If the command uses `/usr/bin/cc`, run `/usr/bin/cc --version` to identify it. Both builds compile `luna_limbs.c` and link an executable. Omit `--dry-run` to build it."
+msgstr ""
+
+#: manual/getting_started.md:236
+msgid "Continue reading"
+msgstr ""
+
+#: manual/getting_started.md:238
 msgid "[Numeric semantics](./numeric_semantics.md) defines rounding, ulp, flags, exponent, signed zero, NaN and enclosures with their derivations."
 msgstr ""
 
-#: manual/getting_started.md:206
+#: manual/getting_started.md:240
 msgid "[Architecture](./architecture.md) explains the package layers and the certified elementary functions."
 msgstr ""
 
-#: manual/getting_started.md:208
+#: manual/getting_started.md:242
 msgid "[Verification](./floating-tools/verification.md) lists the gates and [Conformance](./conformance/index.md) states the exact scope of each claim."
 msgstr ""
 
-#: manual/getting_started.md:210
+#: manual/getting_started.md:244
 msgid "Each package has a tutorial, an API reference and a design page; start with the [`binary` tutorial](./floating/tutorial/binary.md), the [`decimal` tutorial](./floating/tutorial/decimal.md) or the [`interval` tutorial](./floating/tutorial/interval.md)."
 msgstr ""
 
