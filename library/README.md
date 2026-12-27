@@ -28,6 +28,12 @@ import {
 }
 ```
 
+For native release builds that generate C, we recommend GCC where supported,
+especially on Linux x86-64. On Windows, use an MSVC-compatible toolchain with
+C++ tools and the Windows SDK. See
+[native builds and debugging](https://github.com/Luna-Flow/floating/blob/main/doc/manual/getting_started.md#native-builds-and-debugging)
+for compiler settings and a way to check the build plan.
+
 ## Quick start
 
 ```moonbit

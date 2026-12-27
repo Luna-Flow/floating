@@ -199,6 +199,40 @@ erases semantics the standards make observable.
 - `SemanticScalar` compares mathematical values across packages and drops
   precision, exponent, signed zero, payloads, decorations and flags.
 
+## Native builds and debugging
+
+For `--target native --release` builds that generate C, we recommend GCC
+where supported, especially on Linux x86-64. On Windows, install C++ tools
+and the Windows SDK and use `cl.exe` or `clang-cl.exe`. MoonBit does not
+support MinGW for this target.
+
+To select GCC explicitly in a Linux application, use the
+[native link options](https://docs.moonbitlang.com/en/latest/toolchain/moon/package.html#native-backend-link-options)
+in its `moon.pkg`. Keep the compiler for generated C (`cc`) and C stubs
+(`stub-cc`) consistent.
+
+```moonbit nocheck
+options(link: { "native": { "cc": "gcc", "stub-cc": "gcc" } })
+```
+
+On x86-64 Linux (GNU) and Windows (MSVC), recent MoonBit toolchains can
+[emit object files directly](https://www.moonbitlang.com/updates/2026/07/13/moonbit-0-10-4-release)
+in debug builds. In a fresh shell, run `export MOONBIT_NEW_NATIVE=1` in Bash
+or `$env:MOONBIT_NEW_NATIVE = '1'` in PowerShell. From the repository root
+with dependencies installed, compare the two build plans.
+
+```bash
+moon build tooling/src/cli --frozen --target native --dry-run
+moon build tooling/src/cli --frozen --target native --release --dry-run
+```
+
+Inspect the output of `moonc link-core`. In debug mode, a platform target
+and `cli.o` or `cli.obj` indicate direct object generation. Release mode
+still uses `-target native` and emits `cli.c`. Check which compiler compiles
+that file. If the command uses `/usr/bin/cc`, run `/usr/bin/cc --version`
+to identify it. Both builds compile `luna_limbs.c` and link an executable.
+Omit `--dry-run` to build it.
+
 ## Continue reading
 
 - [Numeric semantics](./numeric_semantics.md) defines rounding, ulp, flags,
