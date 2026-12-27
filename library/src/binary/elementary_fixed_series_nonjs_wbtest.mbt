@@ -701,3 +701,38 @@ test "fixed_series_run contract: None and Some at the exact limits" {
     None => abort("zero term")
   }
 }
+
+///|
+// oracle: A, S
+// source: exact arithmetic in units M=2^f. Two midpoints M/4, each radius 1, give floor((M/2+1)/M)=0. Replacing the final 1 by the remainder of 7M+3M/4 gives 1. M-1 and 1 with radii 1 give floor((M+1)/M)=1. For A=B=3M and r=s=2^28-1 the result is 6r=1610612730 since r*s<M. S checks ambiguous carries and inputs outside the single-word range decline the shortcut.
+// shares: Coeff constructors, shifts, addition and subtraction build operands. The values and branch expectations are written out independently.
+test "short cross sums distinguish the product remainder and uncertain carries" {
+  let z = Coeff::zero()
+  let one = Coeff::one()
+  for f in [88, 95, 96, 97, 159, 512, 2113] {
+    let m = one.shift_left(f)
+    let q = one.shift_left(f - 2)
+    let almost = m.sub_checked(one).unwrap()
+    let p = Coeff::from_uint64(31UL).shift_left(f - 2)
+    assert_true(burst_short_cross(q, q, one, one, f, None) == Some(0UL))
+    assert_true(burst_short_cross(q, q, one, one, f, Some(p)) == Some(1UL))
+    assert_true(burst_short_cross(almost, one, one, one, f, None) is None)
+    assert_true(burst_short_cross(almost, z, one, z, f, None) is None)
+    let large = Coeff::from_uint64(268435455UL)
+    let triple = Coeff::from_uint64(3UL).shift_left(f)
+    assert_true(
+      burst_short_cross(triple, triple, large, large, f, None) ==
+      Some(1610612730UL),
+    )
+    let a : BurstBall = { mid: almost, rad: one, }
+    let b : BurstBall = { mid: one, rad: one, }
+    assert_eq(burst_ball_mul(a, b, f).rad.compare(Coeff::from_uint64(3UL)), 0)
+    assert_true(
+      burst_short_cross(m, q, one.shift_left(28), one, f, None) is None,
+    )
+    assert_true(
+      burst_short_cross(m.shift_left(2), q, one, one, f, None) is None,
+    )
+  }
+  assert_true(burst_short_cross(one, one, one, one, 87, None) is None)
+}

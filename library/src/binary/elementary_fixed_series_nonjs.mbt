@@ -159,3 +159,57 @@ fn fixed_series_run(
   }
   None
 }
+
+///|
+/// The low word after shifting right by k, with zero extension.
+fn burst_window(value : Coeff, k : Int32) -> UInt64 {
+  let q = k / 64
+  let t = k % 64
+  let low = bin_coeff_word(value, q)
+  if t == 0 {
+    low
+  } else {
+    (low >> t) | (bin_coeff_word(value, q + 1) << (64 - t))
+  }
+}
+
+///|
+/// Try to obtain exactly floor((A*r + B*s + t) / 2^f). With a full
+/// product P, t is P mod 2^f. Without one it is r*s. Keep the 32
+/// bits immediately below the binary point. The omitted fractions
+/// contribute less than r+s+1 to this short sum, so equal floors
+/// certify the integer. Otherwise the caller uses full coefficients.
+fn burst_short_cross(
+  a : Coeff,
+  b : Coeff,
+  r : Coeff,
+  s : Coeff,
+  f : Int32,
+  product : Coeff?,
+) -> UInt64? {
+  // The prefixes of a and b fit in 34 bits. Even after adding
+  // the 32-bit tail and u + v the sum fits in UInt64.
+  // For f >= 88, r*s
+  // is below 2^(f-32), so its whole contribution can be omitted.
+  guard f >= 88 &&
+    a.bit_length() - f <= 2 &&
+    b.bit_length() - f <= 2 &&
+    r.bit_length() <= 28 &&
+    s.bit_length() <= 28 else {
+    return None
+  }
+  let k = f - 32
+  let u = bin_coeff_word(r, 0)
+  let v = bin_coeff_word(s, 0)
+  let tail = match product {
+    None => 0UL
+    Some(p) => burst_window(p, k) & 0xffffffffUL
+  }
+  let low = burst_window(a, k) * u + burst_window(b, k) * v + tail
+  let result = low >> 32
+  if (low + u + v) >> 32 == result {
+    Some(result)
+  } else {
+    None
+  }
+}

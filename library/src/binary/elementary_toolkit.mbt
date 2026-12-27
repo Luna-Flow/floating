@@ -185,18 +185,26 @@ fn fixed_exp_series(
 /// resource limit still has to satisfy this inequality. If it does
 /// not, decline before constructing a tree with an unproved tail.
 fn fixed_split_terms(numerator : Coeff, s : Int32, f : Int32) -> Int32? {
-  let m = numerator.bit_length().to_int64()
-  let target = f.to_int64()
-  let step = s.to_int64()
-  let mut log_factorial = 0L
-  let mut n = 1
-  // Index 0 and 1 contribute nothing to L.
-  while target + m * n.to_int64() > log_factorial + step * n.to_int64() {
-    guard n < 1_000_000 else { return None }
-    n += 1
-    log_factorial += (bit_length_int(n) - 1).to_int64()
+  let limit = 1_000_000
+  let step = s.to_int64() - numerator.bit_length().to_int64()
+  if f.to_int64() <= step {
+    return Some(1)
   }
-  Some(n)
+  // For 2^k <= n < 2^(k+1), summing complete groups and the last
+  // partial one gives L(n) = k(n+1) - 2^(k+1) + 2. Within a group
+  // we need n * rate >= target. The first passing group contains
+  // the minimum count, since the previous endpoint already failed.
+  // At the final group check the actual limit before dividing.
+  for k in 1..<bit_length_int(limit) {
+    let next = 2L << k
+    let last = Int64::min(limit.to_int64(), next - 1L)
+    let rate = step + k.to_int64()
+    let target = f.to_int64() + next - k.to_int64() - 2L
+    if rate > 0L && last * rate >= target {
+      return Some(((target + rate - 1L) / rate).to_int())
+    }
+  }
+  None
 }
 
 ///|
@@ -321,10 +329,12 @@ fn SplitPowers::get(self : SplitPowers, k : Int32) -> Coeff {
 }
 
 ///|
-/// Splitting state of `sum_{k<n} N^k / (k! 2^(s k))` on `[from, to)` without the
-/// power `p = N^leaves`: the merge needs only `p` of the left range, which is
-/// `N^(number of indices >= 1 of the left range)` from `SplitPowers`, and the
-/// final value uses `q`, `q_shift` and `t` only.
+/// Factored splitting state on [a, b). Put Q_0 = 1 and Q_i = i * 2^s
+/// for i > 0. The stored denominator q * 2^q_shift is the product of
+/// Q_i on this range. The stored numerator is
+///   t = sum_{a <= i < b} N^(i-a) * product_{i < j < b} Q_j.
+/// Each leaf now has t = 1. A merge at m needs N^(m-a), even for
+/// a = 0. At the root t over the denominator is the original sum.
 priv struct SplitExpState {
   q : Coeff
   q_shift : Int32
@@ -332,46 +342,65 @@ priv struct SplitExpState {
 }
 
 ///|
-/// The series of `exp(N / 2^s)` on `[from, to)`: `q = prod i`, `q_shift = s` per
-/// index from 1 and `t = q 2^q_shift sum`, exact integers, merged as
-/// `t = t_left q_right 2^q_shift_right + N^leaves_left t_right`.
+/// Evaluate two and three consecutive leaves directly. The shift
+/// tracks the nonzero indices only, since Q_0 = 1.
 fn split_exp_state(
   from : Int32,
   to : Int32,
   powers : SplitPowers,
   s : Int32,
 ) -> SplitExpState {
-  if to - from == 1 {
-    if from == 0 {
-      return { q: Coeff::one(), q_shift: 0, t: Coeff::one(), }
-    }
+  let len = to - from
+  if len == 1 {
     return {
-      q: Coeff::from_uint64(from.to_uint64()),
-      q_shift: s,
-      t: powers.numerator,
+      q: Coeff::from_uint64(Int32::max(1, from).to_uint64()),
+      q_shift: if from == 0 {
+        0
+      } else {
+        s
+      },
+      t: Coeff::one(),
     }
   }
-  if to - from == 2 && from >= 1 {
-    // Two leaves directly: `q = from (from + 1)`, `q_shift = 2 s` and
-    // `t = N (from + 1) 2^s + N N`, the merge of the two leaves without their
-    // states.
-    let next = Coeff::from_uint64((from + 1).to_uint64())
+  if len == 2 {
+    let next = (from + 1).to_uint64()
     return {
-      q: Coeff::from_uint64(from.to_uint64() * (from + 1).to_uint64()),
-      q_shift: 2 * s,
-      t: powers.numerator.mul(next.shift_left(s).add(powers.numerator)),
+      q: Coeff::from_uint64(Int32::max(1, from).to_uint64() * next),
+      q_shift: if from == 0 {
+        s
+      } else {
+        2 * s
+      },
+      t: Coeff::from_uint64(next).add_shifted_left(s, powers.numerator),
     }
   }
-  let middle = from + (to - from) / 2
+  // The largest of the three factors must fit in 21 bits.
+  if len == 3 && from <= 2_097_149 {
+    let b = (from + 1).to_uint64()
+    let c = b + 1UL
+    let tail = Coeff::from_uint64(c).add_shifted_left(s, powers.numerator)
+    return {
+      q: Coeff::from_uint64(Int32::max(1, from).to_uint64() * b * c),
+      q_shift: if from == 0 {
+        2 * s
+      } else {
+        3 * s
+      },
+      t: Coeff::from_uint64(b * c).add_shifted_left(
+        2 * s,
+        powers.numerator.mul(tail),
+      ),
+    }
+  }
+  let middle = from + len / 2
   let left = split_exp_state(from, middle, powers, s)
   let right = split_exp_state(middle, to, powers, s)
-  let leaves_left = middle - Int32::max(from, 1)
   {
     q: left.q.mul(right.q),
     q_shift: left.q_shift + right.q_shift,
     t: left.t
     .mul(right.q)
-    .add_shifted_left(right.q_shift, right.t.mul(powers.get(leaves_left))),
+    .add_shifted_left(right.q_shift, right.t.mul(powers.get(len / 2))),
   }
 }
 

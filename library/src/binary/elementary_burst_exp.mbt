@@ -68,18 +68,25 @@ fn burst_fixed_stage(
 }
 
 ///|
+/// Choose the fixed-point series below the split threshold. Otherwise
+/// use the certified term count for the following binary-splitting stage.
+///
 /// Binary-splitting stage: `(lo, hi)` in units of `2^-f` enclosing `exp(N/2^s)`
 /// for `N / 2^s < 1`. The partial sum over `n` terms is the exact rational
-/// `t / (q 2^(s n))`, so `lo = floor(2^f t / (q 2^(s n)))` is below it by less
+/// `t / (q 2^(s (n-1)))`, so `lo = floor(2^f t / (q 2^(s (n-1))))` is below it by less
 /// than 1 unit, and the tail is below 2 units by the choice of `n`.
 fn burst_split_stage(
   numerator : Coeff,
   s : Int32,
   f : Int32,
   mutation : BurstMutation,
+  split_min_terms~ : Int32 = 0,
 ) -> (Coeff, Coeff)? {
   guard fixed_split_terms(numerator, s, f) is Some(required) else {
     return None
+  }
+  if required < split_min_terms {
+    return burst_fixed_stage(numerator, s, f, mutation)
   }
   let terms = Int32::max(2, required - mutation.split_reduce_terms)
   let state = split_exp_state(0, terms, SplitPowers::new(numerator, terms), s)
@@ -109,8 +116,18 @@ fn burst_exp_fold(
   f : Int32,
 ) -> (Coeff, Coeff) {
   let product = lower.mul(stage_low)
-  let total = product.add(lower.mul(stage_spread)).add(spread.mul(stage_high))
-  (product.shift_right(f), total.shift_right(f).add(Coeff::one()))
+  let low = product.shift_right(f)
+  let high = match
+    burst_short_cross(lower, stage_high, stage_spread, spread, f, Some(product)) {
+    Some(n) => low.add(Coeff::from_uint64(n + 1UL))
+    None =>
+      product
+      .add(lower.mul(stage_spread))
+      .add(spread.mul(stage_high))
+      .shift_right(f)
+      .add(Coeff::one())
+  }
+  (low, high)
 }
 
 ///|
@@ -155,15 +172,10 @@ fn binary_exp_bounds_burst(
     chunk,
     boundary,
   ) {
-    guard fixed_split_terms(chunk, boundary, f) is Some(terms) else {
+    guard burst_split_stage(chunk, boundary, f, mutation, split_min_terms~)
+      is Some((stage_low, stage_high)) else {
       return false
     }
-    let stage = if terms >= split_min_terms {
-      burst_split_stage(chunk, boundary, f, mutation)
-    } else {
-      burst_fixed_stage(chunk, boundary, f, mutation)
-    }
-    guard stage is Some((stage_low, stage_high)) else { return false }
     if first {
       // The running pair is `(2^f, 2^f)`: the products are the stage itself.
       lower = stage_low
