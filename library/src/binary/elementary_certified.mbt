@@ -5254,26 +5254,34 @@ fn binary_trigonometric_bounds(
   operation : BinaryTrigonometricOperation,
   work_precision : Int32,
 ) -> (Binary, Binary)? {
-  if work_precision >= binary_trig_burst_min_precision {
-    let burst = match operation {
-      BinaryTrigonometricOperation::Sin =>
-        binary_trig_bounds_burst(value, false, work_precision)
-      BinaryTrigonometricOperation::Cos =>
-        binary_trig_bounds_burst(value, true, work_precision)
-      BinaryTrigonometricOperation::Tan => None
+  if operation != BinaryTrigonometricOperation::Tan {
+    let cosine = operation == BinaryTrigonometricOperation::Cos
+    let bounds = if work_precision >= binary_trig_burst_min_precision {
+      binary_trig_bounds_burst(value, cosine, work_precision)
+    } else {
+      binary_trig_bounds_fixed(value, cosine, work_precision)
     }
-    match burst {
-      Some(bounds) => return Some(bounds)
-      None => ()
+    if bounds is Some(_) {
+      return bounds
     }
   }
   binary_trigonometric_bounds_series(value, operation, work_precision)
 }
 
 ///|
-/// The enclosure of `sin`, `cos` or `tan` by the reduction with an enclosure of
-/// `pi / 2` and the series: the path below the bit-burst threshold and the
-/// reference of its tests.
+/// A large argument needs extra bits for cancellation during reduction.
+/// The series itself needs only the precision of the result.
+fn binary_trig_series_precision(top : Int64, work_precision : Int32) -> Int32 {
+  if top > 256L {
+    Int32::max(64, work_precision - top.to_int())
+  } else {
+    work_precision
+  }
+}
+
+///|
+/// Directed reduction by an enclosure of pi/2. This remains the tangent
+/// path, the fallback for sine and cosine, and the reference for tests.
 fn binary_trigonometric_bounds_series(
   value : Binary,
   operation : BinaryTrigonometricOperation,
@@ -5302,16 +5310,10 @@ fn binary_trigonometric_bounds_series(
     upper.compare(quarter_pi.1) <= 0 else {
     return None
   }
-  // The reduction needed `work_precision` bits for the cancellation of a huge
-  // argument (its top bound is `top`); the reduced argument lies in
-  // (-pi/4, pi/4) and the series needs only the precision of the result:
-  // `work_precision - top`. The enclosure is rounded outward to it first.
-  let top = binary_top_bound(value)
-  let series_precision = if top > 256L {
-    Int32::max(64, work_precision - top.to_int())
-  } else {
-    work_precision
-  }
+  let series_precision = binary_trig_series_precision(
+    binary_top_bound(value),
+    work_precision,
+  )
   if series_precision >= work_precision {
     return binary_reduced_trigonometric_bounds(
       lower, upper, quadrant, operation, work_precision,

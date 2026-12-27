@@ -403,17 +403,54 @@ test "hand-written Ziv loop: a counted limit stops before the working precision 
 
 ///|
 // oracle: A
-// source: CPython `fractions` and `decimal`: x = 0x82ccdad1f484ccfa8096ea1929 * 2^-103 (a 104-bit odd coefficient, x = 1.02188...) was found by scanning the 24-bit rounding midpoints m = (2k + 1) * 2^-25 for an argument with sin x = m to within 2^-128 (the offset of x from asin(m) is below 2^-20 of the unit in the last place of x); the exact Taylor series of sin in Fractions gives sin x - m = +0.0024 * 2^-120 > 0, so the correctly rounded 24-bit result of round-to-nearest-even is (k + 1) * 2^-24 with k + 1 = 14312454 = 2 * 7156227, printed `7156227p-23`; the first working precision of the driver is max(24 + 1 + 96, 104 + 16) = 121 (the argument has binary exponent bound 1), where the enclosure of sin x cannot exclude the midpoint, and the second (121 + 60 = 181) decides it; no code of this library
-// shares: Binary::from_string builds the argument from its exact decimal expansion; try_trigonometric_limited is the code under test and takes the limit as a parameter; certification_failure_detail and its accessors read the failure; to_string prints the value
-test "Ziv driver: the trigonometric work limit stops the loop at a small value" {
+// source: exact alternating Taylor sums for sin(x), 22 and 23 terms, with
+// x = 0x82ccdad1f484ccfa8096ea1929 * 2^-103. Subtract (2k+1) * 2^-25,
+// k = 14312453. The gap in units of 2^-147 lies in (318925, 318926).
+// The nearest-even midpoint and the value above it both round to
+// (k+1) * 2^-24 = 7156227 * 2^-23. The sharper enclosure suffices at 121.
+// shares: Binary::from_string reads the exact decimal input. Binary::to_string
+// and BinaryFlags::inexact expose the value and flag.
+test "Ziv driver: the tighter sine enclosure decides the even upper neighbor" {
   let x = Binary::from_string(
     "1.0218766713306081378033368712290860470636497267093877615960349942991758354082776349969208240509033203125",
     precision=104,
   ).unwrap()
   let ctx = BinaryContext::new(precision=24).with_refinement_limit(None)
-  // Limit 120 is below the first working precision 121: the guard refuses.
+  assert_true(
+    x.try_trigonometric_limited(BinaryTrigonometricOperation::Sin, ctx, 120)
+    is Err(_),
+  )
+  for limit in [121, 180, 181] {
+    let (value, flags) = x
+      .try_trigonometric_limited(BinaryTrigonometricOperation::Sin, ctx, limit)
+      .unwrap()
+    assert_eq(value.to_string(), "7156227p-23")
+    assert_true(flags.inexact())
+  }
+  let (value, flags) = x.try_sin_ctx(ctx).unwrap()
+  assert_eq(value.to_string(), "7156227p-23")
+  assert_true(flags.inexact())
+}
+
+///|
+// oracle: A
+// source: x = 3 * 2^-64, p = 130, ulp = 2^-192. The first two sine terms
+// give m = x - x^3/6 = x - 4.5 ulps. Alternation gives
+// x^5/120 - x^7/5040 < sin(x) - m < x^5/120, strictly between 2^-319
+// and 2^-318. Thus the result is x - 4 ulps = (3 * 2^126 - 1) * 2^-190.
+// The fixed series at work 226 has 226+20+63 = 309 fractional bits.
+// Its error allowance straddles m. Work 339 can resolve the gap.
+// shares: Binary::from_hex constructs exact dyadics. The failure detail,
+// assert_identical and BinaryFlags::inexact expose the outcomes.
+test "Ziv driver: the trigonometric work limit stops the loop at a small value" {
+  let x = Binary::from_hex("0x3p-64", 130).unwrap()
+  let expected = Binary::from_hex(
+    "0xbfffffffffffffffffffffffffffffffp-190", 130,
+  ).unwrap()
+  let ctx = BinaryContext::new(precision=130).with_refinement_limit(None)
+  // The first working precision is 226. The range guard refuses 225.
   match
-    x.try_trigonometric_limited(BinaryTrigonometricOperation::Sin, ctx, 120) {
+    x.try_trigonometric_limited(BinaryTrigonometricOperation::Sin, ctx, 225) {
     Ok(_) => assert_true(false)
     Err(error) =>
       match error.certification_failure_detail() {
@@ -422,14 +459,14 @@ test "Ziv driver: the trigonometric work limit stops the loop at a small value" 
             detail.reason() == @def.CertificationFailureReason::ResourceLimit,
           )
           // The error reports the limit that was passed, not the constant.
-          assert_eq(detail.work_precision(), 120)
+          assert_eq(detail.work_precision(), 225)
         }
         None => assert_true(false)
       }
   }
-  // Limit 121 = the first working precision: one round, which cannot decide.
+  // At 226 the first enclosure still crosses the midpoint.
   match
-    x.try_trigonometric_limited(BinaryTrigonometricOperation::Sin, ctx, 121) {
+    x.try_trigonometric_limited(BinaryTrigonometricOperation::Sin, ctx, 226) {
     Ok(_) => assert_true(false)
     Err(error) =>
       match error.certification_failure_detail() {
@@ -443,23 +480,23 @@ test "Ziv driver: the trigonometric work limit stops the loop at a small value" 
         None => assert_true(false)
       }
   }
-  // Limit 180 stops before the second round (181) as well.
+  // The next precision is 339. A limit of 338 still permits only one round.
   assert_true(
-    x.try_trigonometric_limited(BinaryTrigonometricOperation::Sin, ctx, 180)
+    x.try_trigonometric_limited(BinaryTrigonometricOperation::Sin, ctx, 338)
     is Err(_),
   )
-  // Limit 181 reaches the second round, which decides: k * 2^-24, inexact.
+  // Limit 339 reaches the second round, which resolves the midpoint.
   match
-    x.try_trigonometric_limited(BinaryTrigonometricOperation::Sin, ctx, 181) {
+    x.try_trigonometric_limited(BinaryTrigonometricOperation::Sin, ctx, 339) {
     Ok((value, flags)) => {
-      assert_eq(value.to_string(), "7156227p-23")
+      assert_identical(value, expected)
       assert_true(flags.inexact())
     }
     Err(_) => assert_true(false)
   }
   // The public entry uses the 8,000,000-bit limit and reaches the same value.
   match x.try_sin_ctx(ctx) {
-    Ok((value, _)) => assert_eq(value.to_string(), "7156227p-23")
+    Ok((value, _)) => assert_identical(value, expected)
     Err(_) => assert_true(false)
   }
   assert_eq(binary_trig_work_limit, 8_000_000)

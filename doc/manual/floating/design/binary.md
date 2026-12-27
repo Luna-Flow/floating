@@ -928,15 +928,14 @@ $$
 $$
 
 with tail $\sum_{k \ge m} z^{2k+1}/(2k+1) \le \frac{z^{2m+1}}{2m+1} \cdot
-\frac{1}{1 - z^2}$, the bound the code adds. The trigonometric functions
-reduce $x$ by an enclosure of $\pi/2$ (the cached binary-splitting $\pi$, see
-"Where $\pi$ comes from" below) at
-$w \ge p + \max(0, \operatorname{top}(x) + 1) + 96$ bits, so the quadrant
-$k = \operatorname{round}(x / (\pi/2))$ is the same integer at both ends of
-the enclosure; otherwise the attempt is repeated at a higher precision. This
-is the Payne–Hanek idea realised by brute precision instead of a stored table
-of $2/\pi$; its cost grows with $\log_2|x|$, so inputs needing more than
-8,000,000 bits are refused with `ResourceLimit` rather than run for minutes.
+\frac{1}{1 - z^2}$, the bound the code adds. For trigonometric functions
+let $k=1+\operatorname{top}(x)$, so $|x|<2^k$. The first working precision
+is at least $p+\max(0,k)+96$ bits to allow for cancellation in reduction by
+$\pi/2$. Sine and cosine can enclose the reduction error in fixed point.
+The directed method used by `tan` and as a fallback checks that the two
+endpoints select the same nearest integer quotient. An undecided enclosure
+triggers refinement. The work grows with $\log_2|x|$, and a reduction
+needing more than 8,000,000 bits fails with `ResourceLimit`.
 
 **Budget.** The loop starts at $w_0 = p + 64$ (for some functions at the
 operand precision plus 16 when that is larger) and steps
@@ -1236,6 +1235,27 @@ commutes with directed rounding.
 
 **Corners by sign.** The product of two intervals $[a_0, a_1] \cdot [b_0, b_1]$ is not the minimum and maximum of four rounded products. With $a$ nonnegative, the smallest $a b$ over the box is $a_0 b_0$ if $b_0 \ge 0$ and $a_1 b_0$ otherwise (take the smallest $b$, then the $a$ that suits its sign), and the largest is $a_1 b_1$ if $b_1 \ge 0$ and $a_0 b_1$ otherwise; a nonpositive $a$ is $-|a|$ and a mixed $a$ with a sign-definite $b$ swaps the roles; two mixed intervals still take the four corners. The quotient by a positive interval $[d_0, d_1]$ has the lower bound $n_0 / d_1$ if $n_0 \ge 0$ and $n_0 / d_0$ otherwise, and the upper bound $n_1 / d_0$ if $n_1 \ge 0$ and $n_1 / d_1$ otherwise. Directed rounding is monotone, so the rounded exact extreme equals the extreme of the rounded corners. One thing is not monotone: the sign of a zero end depends on which of several equal candidates is kept, so when an end is zero the four-candidate form is used and the results stay bit-identical.
 
+**Fixed-point sine and cosine.** Below the target's bit-burst threshold,
+`binary_trig_bounds_fixed` evaluates one alternating series. For $0<|x|\le1$
+the series accepts the argument directly when it fits the fixed-point scale.
+This avoids computing $\pi$, even between $\pi/4$ and $1$. For $|x|>1$,
+`fixed_trig_reduce` supplies a dyadic angle and the signed component to use.
+The integer reduction below is shared with bit-burst. Here its base scale is
+$B=w_s+20$, with $w_s=w$ for $k\le256$ and $w_s=\max(64,w-k)$ otherwise,
+where $k=1+\operatorname{top}(x)$.
+
+For an angle $y=X/2^F$ in $(0,1]$, put $Q=\lfloor X^2/2^F\rfloor$.
+The first term is $T_0=X$ for sine and $T_0=2^F$ for cosine. Subsequent terms
+are $T_i=\lfloor\lfloor T_{i-1}Q/2^F\rfloor/D_i\rfloor$, with
+$D_i=2i(2i+1)$ for sine and $D_i=(2i-1)2i$ for cosine. In units of $2^{-F}$
+the deficit satisfies $0\le d_i\le(d_{i-1}y^2+2)/D_i+1\le4$ by induction.
+At the first $T_j<16$ the alternating tail is below $16+4$ units.
+The kernel encloses the sum through $T_{j-1}$ with radius $4j+24$,
+adding two units for a reduced angle. It caps the cosine at one, applies
+the sign and rounds both endpoints outward once. The usual Ziv loop decides
+the result and flags. The directed interval method below handles `tan`
+and any declined sine or cosine enclosure.
+
 **Trigonometric functions: no reduction near zero, one series for a point.** If both ends of the argument enclosure lie strictly inside $(-\pi/4, \pi/4)$ (the lower bound of $\pi/4$ is half the lower bound of $\pi/2$, exact), then $x / (\pi/2) \in (-\tfrac12, \tfrac12)$ at both ends, the nearest integer is $0$ for both, the product $0 \cdot \pi/2$ is $0$ and the reduced argument is the input itself; the division by $\pi/2$ and the multiplication back are skipped, and the result is the one of the general path. When the reduced pair is a point (equal ends) the series is evaluated once and its two ends are used for both bounds, as evaluating twice gives the same value; `tan` takes the quotient corner by the sign of the cosine enclosure (a negative cosine uses $n / d = (-n) / (-d)$). The same point shortcut is used in `exp2`, `exp10`, `pow`, `rootn`, `log1p`, `asinh`, `acosh`, `atanh`, `expm1`-based `exp2m1` and `exp10m1`, and `compound`: `binary_bounds_at_ends` takes the lower bound of the evaluation at the lower argument and the upper bound of the evaluation at the upper argument, and evaluates once when the two arguments are equal.
 
 **Trigonometric functions: one series at the midpoint of a reduced interval.** When the argument needs the reduction, the reduced enclosure $[\ell, u]$ of $x - n \pi/2$ has two distinct ends (it comes from both bounds of $\pi$). Sine and cosine are 1-Lipschitz ($|\sin'| = |\cos| \le 1$, $|\cos'| = |\sin| \le 1$). Take any value $m$ (here the midpoint $(\ell + u)/2$ rounded to nearest at the working precision) and $h = \max(u - m,\ m - \ell)$ with both differences rounded upward; then every $x \in [\ell, u]$ has $|x - m| \le h$, so $|f(x) - f(m)| \le h$ and $f(x) \in [f(m)_{\mathrm{low}} - h,\ f(m)_{\mathrm{high}} + h]$ with the two sums rounded outward, where $[f(m)_{\mathrm{low}}, f(m)_{\mathrm{high}}]$ is the series enclosure at $m$. Soundness does not need $m$ to lie in $[\ell, u]$, since $h$ covers both distances whatever $m$ is. The widened enclosure is then clamped to what is known of the function: the range bounds $-1$ and $1$ for both functions (and the cosine keeps its upper bound $1$ when $0 \in [\ell, u]$), and, for a sine whose reduced interval has ends of one sign, the sign (the lower bound is at least $0$ when $\ell > 0$, the upper bound at most $0$ when $u < 0$). The clamp matters by this rule: a widened end that crosses a bound the true value sits on, or within the directed-rounding unit of at every work precision, never converges, while one that crosses a bound the true value is strictly inside of converges as refinement shrinks $h$. The cosine of a tiny argument is $1 - x^2/2$, closer to $1$ than the work precision resolves, so the unclamped upper bound $1 + h$ lies above the breakpoint $1$ for ever and a directed rounding never reaches one value. No other result is of that kind: the sine of a point interval is not widened (its upper bound is the series' own), and for the distinct ends of `sinpi` and `tanpi` of a tiny argument the widened upper bound exceeds the two-ended one by at most one unit of the work precision, which is the strictly inside kind. The bound $1$ is then decided by `binary_inexact_inner_endpoint`, inside `binary_certified_inexact_target_rounding` (the step of every refinement loop of these functions): the result is known not to be representable, so an enclosure end that is a rounding breakpoint of the target format is moved strictly inside, and $[1 - d, 1]$ certifies a directed rounding. The same holds for $-1$, which only the quadrant maps produce (as the negation of the capped cosine upper bound). Near the bottom of the exponent range the ends and $h$ are rounded to the quantum of the work precision (a value of width $w$ stores nothing below $2^{e_{\min} - (w - 1)}$); while at least 64 bits of the product lie above the quantum, $h$ is a few quanta against a midpoint of many bits and the lower bound of the sine stays positive, and where fewer remain (the smallest subnormal of a wide precision used at a narrow one) the widened lower bound can reach $0$ or below and is clamped at $0$, as the two-ended lower bound was at most the quantum. One series is evaluated instead of two, the half-width enters the radius as an upper bound, and nothing else changes: `tan` takes the quotient of the two enclosures as before, so it needs no derivative bound of its own, and the widened cosine enclosure still excludes $0$ wherever the two-ended one did (the reduced argument is within $\pi/4$, so the cosine is at least $0.7071$ and $h$ is a few units of the working precision). The new enclosure contains the exact result and is at most $u - \ell$ wider on each side than the two-ended one (where the derivative is small the two-ended enclosure was narrower than the interval); $u - \ell$ is a few units of the working precision (for a huge argument the ends are first rounded outward to the series precision, so it is of the order of the series error already in the enclosure), so the uniqueness test of the final rounding and the refinement loop are unchanged and can only retry when the result lies within $u - \ell$ of a rounding boundary. The tests keep the two-ended function and check that the new enclosure lies inside the old one widened by $2 (u - \ell)$ plus a few units, that both contain the enclosure at a working precision 256 bits higher, that `tan` declines exactly where the old one does, and a named test of an argument with an exponent of a few thousand. A sweep of `sin`, `cos`, `tan`, `sinpi`, `cospi` and `tanpi` of $\pm 2^e$ and $\pm 3 \cdot 2^e$ for $e$ from $-60$ down to the bottom of the range, of the smallest subnormals of each tested precision and the quanta above them, and of values just above, at and below multiples of $\pi/2$, in the five rounding directions at precisions $2$, $3$, $24$, $53$ and $113$, pins every value and flag to the two-ended form, requires no NaN, and fails if a case takes more refinement rounds than the two-ended form plus one.
@@ -1268,19 +1288,17 @@ The integer has about $n (p + 2)$ bits and the Newton steps of its root raise a 
 
 ### Trigonometric functions of huge arguments
 
-`sin`, `cos` and `tan` of an argument $x$ with $2^{k-1} \le |x| < 2^k$ reduce $x$ modulo
-$\pi/2$, which cancels the top $k$ bits of $x$: the reduction needs $\pi$ to
-$p + k + 96$ bits for a result of $p$ bits. The reduced argument lies in
-$(-\pi/4, \pi/4)$ and the series needs only the precision of the result, so
-for $k > 256$ the enclosure of the reduced argument is rounded outward to
-$p + 96$ bits before the series (the reduction and the series are separate
-precisions). The working precision of the reduction is limited to
-8,000,000 bits, so that every argument of the decimal operand range
-($10^{999999} < 2^{3321929}$) is evaluated; a larger work size is a
-`ResourceLimit` certification failure. The `decimal` driver passes a huge
-integer operand to `Binary` exactly (an integer $c \cdot 10^e$ is a dyadic
-rational) at the result precision, and `interval` evaluates a point interval
-by two directed evaluations without the rational index computation.
+For $2^{k-1}\le |x|<2^k$ and $k>256$, the initial reduction budget for a
+$p$-bit result includes $k$ bits for cancellation. The directed method
+rounds the reduced interval outward to $\max(64,w-k)$ bits before running
+the series. The fixed-point series uses the same precision for the series
+and retains the extra bits in its integer reduction. Bit-burst uses its own
+scale as described below. The reduction limit of 8,000,000 bits covers
+the decimal exponent range ($10^{999999} < 2^{3321929}$). A larger
+working precision fails with `ResourceLimit`. The `decimal` driver passes
+a large integer argument to `Binary` exactly since an integer $c \cdot 10^e$
+is dyadic. For a point interval, `interval` evaluates both rounding
+directions directly and skips the rational index calculation.
 
 The cost grows faster than linearly in $k$ because $\pi$ at $k$ bits is
 computed by binary splitting with a quasi-linear product (a call recomputes
@@ -1462,14 +1480,11 @@ the kernels before the extraction.
    bit-burst (`fixed_burst_chunks`), used by the `exp` and the `sin`/`cos`
    kernels.
 
-The guard-bit constants (`binary_exp_fixed_guard_bits` 16,
-`binary_exp_table_guard_bits` 16, `binary_exp_burst_guard_bits` 48 and the
-64 extra bits of the `sin`/`cos` burst) stay separate on purpose: they are
-tuned per kernel (they set the width of the final enclosure, which the width
-checks compare with the working precision), and changing one changes the
-enclosure, which this refactor must not do. The mutation hooks (`BurstMutation`, `BurstLnMutation`,
-`BurstTrigMutation`) stay in the kernels, since they name the kernel's own
-proof obligations.
+The fixed trigonometric series uses 20 guard bits, the fixed and table
+exponential kernels use 16, and bit-burst uses 48. The shared sine and
+cosine reduction reserves up to 64 additional bits for cancellation near
+multiples of $\pi/2$. The mutation hooks (`BurstMutation`, `BurstLnMutation`,
+`BurstTrigMutation`) exercise each kernel's proof obligations.
 
 **`exp`, by ln 2 reduction and bit-burst.** For finite $x \neq 0$ with
 $|x| < 2^{30}$ (larger magnitudes are decided before the loop or fall back),
@@ -1829,71 +1844,56 @@ about 12 to 15 at 2048 bits; an earlier run on a quiet machine gave
 
 The enclosure is verified by the same tests as the Newton step (containment of the exact result shown by the series at 256 bits more, no wider than the Newton enclosure, declined outside its range, mutated kernels caught). The results of `ln`, `log2`, `log10` and the inverse hyperbolic functions are correctly rounded from either enclosure, so they do not depend on which one ran.
 
-**`sin` and `cos`, by complex bit-burst.** With $H = \lfloor 2^{G} \pi/2
-\rfloor / 2^{G}$, $G = F + \operatorname{bits}(n) + 2$, the quadrant integer
-$n = \operatorname{round}(x / H)$ and $R = x - nH$ (exact, $|R| \le 0.8$ after
-a correction of $n$), the true reduced argument $r = x - n \pi/2$ satisfies
-$|r - R| \le |n|\,2^{1-G} \le 2^{-F}$. Sine and cosine are 1-Lipschitz, so
-$\sin r \in \sin R \pm 2^{-F}$ and likewise for the cosine; truncating
-$|R|$ to $F$ bits costs one more unit. The quadrant $n \bmod 4$ maps
-$(\sin r, \cos r)$ to the result, as in `binary_reduced_trigonometric_bounds`.
-For $y = N/2^s < 1$ the real and imaginary parts of the series of
-$e^{iy}$ are the even and odd terms of the same sequence $t_i$ as above, with
-signs $(-1)^{\lfloor i/2 \rfloor}$, so a stage costs the same as an `exp` stage
-and gives both $\cos y$ and $\sin y$. The deficits satisfy the same bound
-$d_i < 3$, and each of the two alternating series has terms that decrease in
-size ($y^2 / ((i+1)(i+2)) < 1$), so the tail after $t_n < 2^{8}$ is at most
-$t_n + 3$ in size and the enclosure is $S_{\mathrm{cos}}$ or $S_{\mathrm{sin}}
-\pm (t_n + 3n + 3)$. Stages are folded by rotation,
-$(C, S) \leftarrow (C c - S s,\; S c + C s)$, with four products and interval
-bounds on non-negative integers; all partial angles lie in $[0, 0.8]$, so all
-four factors are non-negative and the difference of bounds is checked to be
-non-negative. Because the merge costs four full products per stage, the stages
-are fewer than for `exp` (factor 4 to 8 between chunk boundaries), and the last
-stage computes only the requested one of the two values. For $|R| < 2^{-16}$
-the existing series stays. Projection at 8192 bits: 4 to 6 ms, against 64 ms
-today (16 ms projected for the fixed-point branch); `tan` and the
-$\pi$-scaled functions follow.
+**Integer reduction for sine and cosine.** For $k=1+\operatorname{top}(x)$
+in $[-64,4096]$, `fixed_trig_reduce` uses a base scale $B$, $F_0=B+64$ and
+$G=F_0+\max(1,k)+2$. It takes the cached bounds on $\pi$ at $G+3$ bits
+rounded up to a multiple of 64 and floors both bounds on $\pi/2$ to the grid
+of $2^{-G}$. It checks that the grid points are equal or adjacent. The lower
+point $H$ therefore satisfies $0\le\pi/2-H<2^{1-G}$. One Euclidean division
+on this grid gives the nearest integer $n$ to $|x|/H$ and the exact
+remainder $R=|x|-nH$ with $|R|\le H/2$. Since $H>1$ and $|x|<2^k$,
+$n\le 2^{\max(1,k)}$. For this same integer $n$ the true residual
+$r=|x|-n\pi/2$ satisfies $|r-R|\le n\,2^{1-G}\le 2^{-F_0-1}$.
 
-*Implementation of the `sin` and `cos` step (`elementary_burst_trig.mbt`).*
-`binary_trig_bounds_burst` (hooked into `binary_trigonometric_bounds` for `sin`
-and `cos`; `tan` keeps the series) follows the construction above for
-$2^{-64} \le |x| < 2^{4096}$. With $F_0 = w + 112$ and
-$G = F_0 + \max(1, \operatorname{top}(x)) + 2$, the nearest integer $n$ to
-$|x| / H$, $H = \lfloor 2^{G} \pi/2 \rfloor / 2^{G}$, comes from one Euclidean
-division of integers, $R = |x| - nH$ is exact with $|R| \le H/2$, and the
-true reduced argument $r = |x| - n\pi/2$ satisfies
-$|r - R| \le n\, 2^{1-G} \le 2^{-(F_0+1)}$. The working scale is
-$F = w + 48 + \mathrm{lz}$ with $\mathrm{lz} = \max(0, 2 - \operatorname{top}(R))$
-(declined above 64, so $R$ near a multiple of $\pi/2$ keeps $w$ significant
-bits of a sine), and $R_t = \lfloor 2^{F} |R| \rfloor / 2^{F}$ satisfies
-$|r - \operatorname{sign}(R) R_t| \le 1.5 \cdot 2^{-F}$, so by the Lipschitz
-bound the sine and cosine of $r$ are within 2 units of those of
-$\operatorname{sign}(R) R_t$. $R_t$ is cut into chunks at 16, 64, 256, ... bits as
-for `exp`. A chunk is a *ball*: a midpoint and a radius in units of $2^{-F}$.
-The fixed-point stage sums the even terms of the series of $e^{iy}$ for the
-cosine and the odd ones for the sine, with signs $+ - + - \dots$ in each, from
-the same sequence $t_i$ as in the `exp` stage (deficit below 3); each of the two
-alternating series decreases in size, so each sum is within $3n + t_n + 3$ of
-its value. The reference tree in the tests keeps a complex state: the leaf of an index
-$i \ge 1$ is $(0, N)$ (the factor $i N$), $p = N^{\mathrm{leaves}}$,
-$q = \prod i$, and
-$t = t_L q_R 2^{s\,\mathrm{len}_R} + i^{\mathrm{leaves}_L} p_L t_R$, where
-multiplying by $i^m$ only permutes and negates the two components; the partial
-sums are exact rationals, the floors lose less than 1 unit, and the omitted
-terms are below 2 units, so each part is a ball of radius 2. The product of two
-balls with midpoints $a, b$ and radii $\alpha, \beta$ has midpoint
-$\lfloor a b / 2^F \rfloor$ and radius
-$\lfloor (a \beta + b \alpha + \alpha \beta)/2^F \rfloor + 2$, and the stages are
-folded by rotation, $C' = C c - S s$ and $S' = S c + C s$ (four ball products;
-the first stage is not multiplied at all, and the last fold forms only the component the result reads, two ball products), with the midpoint of the difference
-required to be non-negative. The quadrant $n \bmod 4$ and the signs of $x$ and
-$R$ select which component is the result. It declines for $|x| < 2^{-64}$,
-$|x| \ge 2^{4096}$, when the reduced argument is smaller than $2^{-62}$, and
-when the width exceeds $2^{-(w+5)}$ of the value. The thresholds are 1536 bits on
-Native and LLVM, 2112 on plain Wasm, 640 on Wasm-GC and 256 on JavaScript (the
-kernel is slower than the series below roughly 1500 bits on Native, 2000 on
-Wasm and 600 on Wasm-GC; on JavaScript it wins from 256).
+Set $\ell=\max(0,1-\operatorname{top}(R))$, $F=B+\ell$ and
+$R_t=\lfloor2^F|R|\rfloor/2^F$. The reduction declines if the input
+does not fit the grid exactly, $R=0$, $\ell>64$ or a bound check fails.
+Otherwise $F\le F_0$ and $|r-\operatorname{sign}(R)R_t|\le1.5\cdot2^{-F}$.
+Sine and cosine are 1-Lipschitz, so adding two units of $2^{-F}$ covers
+the error in either component. The quadrant $n\bmod4$ and the signs of
+$x$ and $R$ determine the component and sign. This identity holds for
+any integer $n$, including near a tie of the nearest quotient.
+
+**Sine and cosine by bit-burst.** `binary_trig_bounds_burst` takes $B=w+48$
+and cuts $R_t$ into dyadic chunks. The first chunk size and growth factor
+depend on the target and working precision. For a chunk $y=N/2^s<1$ with
+fewer than `split_min_terms` terms, the even and odd terms of the fixed-point
+series for $e^{iy}$ give $\cos y$ and $\sin y$. Each series alternates and
+decreases in magnitude. The term deficit is below 3 as in the `exp` stage,
+so stopping at $t_j<2^8$ gives radius $3j+t_j+3$ for each sum.
+
+*Rotation in `elementary_burst_trig.mbt`.* Each component is a ball in
+units of $2^{-F}$. For midpoints $a,b$ and radii $\alpha,\beta$ the product
+has midpoint $\lfloor ab/2^F\rfloor$ and radius
+$\lfloor(a\beta+b\alpha+\alpha\beta)/2^F\rfloor+2$. The first stage
+initialises $(C,S)$. Each subsequent stage $(c,s)$ updates the pair to
+$(Cc-Ss,Sc+Cs)$, checking that the midpoint of the difference is
+nonnegative. The last fold uses just two products for the requested
+component. After adding the two units of angle error, the kernel requires
+a positive lower bound on the magnitude and an absolute width below
+$2^{-(w+\ell+6)}$ before outward rounding. Bit-burst starts at 1536 working
+bits on Native and LLVM, 2112 on Wasm, 640 on Wasm-GC and 256 on JavaScript.
+
+*Short final rotation.* Put $U=2^F$, $y=N/U$, $m=\operatorname{bits}(N)$ and $a=F-m$. For $3a\ge F$, project both midpoints onto $[0,U]$, which contains both true components. This cannot increase either input error. For the requested midpoint $J$ and the other midpoint $K$, the Taylor approximation $J(1-y^2/2)\pm Ky$ loses at most $U(y^3/6+y^4/24)<5/24$ units. Use the plus sign for sine. Truncating $K/U$ to $m$ fractional bits and flooring the linear term costs less than two units. With $c=2m-F$, omit the quadratic term if $c\le0$ since it is below half a unit. Otherwise truncate the three normalised factors in $2^{c-1}(J/U)(N/2^m)^2$ to $c$ fractional bits and floor the product. This costs less than $3/2+1$ units. The rotation coefficients have magnitude at most one, so the sum of the input radii plus five units suffices. A negative difference falls back to the ordinary fold.
+
+*Tighter sine term count.* For $y=N/2^s$, choose $N\le A2^r$ with $A\le128$. The eighth power of $A$ fits in one word. Then $y^8\le2^{-b}$ for $b=8(s-r)-\operatorname{bits}(A^8-1)$. For $n\ge3$, put $h=2^k\le n<2h$ and $j=n-h$. Summing $\log_2(1+t)\ge t$ for $0\le t\le1$ over dyadic groups gives $\log_2(n!)>D=L(n)+(h-1-k)/2+j(j+1)/(2h)$. The inequality is strict at the factor three. When the original split count exceeds three, search from three to that count by bisection for the first $n$ with $nb+\lfloor8D\rfloor\ge8F$. Then $y^n/n!<2^{-F}$, so $\lfloor n/2\rfloor$ leaves suffice.
+
+*Reference for binary splitting.* The tests retain the complex series as
+a consistency check of the real tree. For an index $j\ge1$ the numerator
+factor is $iN$ with $i^2=-1$, $p=N^{\mathrm{leaves}}$, $q=\prod j$, and
+$t=t_L q_R 2^{s\,\mathrm{len}_R}+i^{\mathrm{leaves}_L}p_Lt_R$.
+Multiplication by a power of $i$ only permutes and negates components.
+The partial sums are exact rationals.
 
 *The binary-splitting stages by the real series of the sine.* A stage whose chunk has at least `split_min_terms` terms does not evaluate the complex series $e^{iy}$, $y = N/2^s < 1$ (a tree with two signed components and five products per node), but the real series $\sin y = y\, S(y^2)$, $S(z) = \sum_{k \ge 0} (-z)^k / (2k+1)!$, as a tree over the indices $k = 0 \ldots n'-1$ with $p(k) = -N^2$, $q(k) = 2k (2k+1)\, 2^{2s}$ ($k \ge 1$) and a signed $T$, merged exactly as the tree of $e^{y}$ (powers of $N^2$ from the power table, sign $(-1)^{\ell}$ from the parity of the left leaves, the signed merge of `split_combine_t`). The exact partial sum is $T / (Q\, 2^{q_{\mathrm{shift}}})$ and the sine is $N T / (2^{s}\, Q\, 2^{q_{\mathrm{shift}}})$, the same rational as the imaginary part of the complex tree over $2n'$ indices (the test compares the two as integers).
 
