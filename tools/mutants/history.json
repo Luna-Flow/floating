@@ -263,6 +263,12 @@
    "change": "obligation",
    "reason": "In #978 the exactness check by a separate division at scale zero gives way to a single division that continues from the prefix remainder. The prefix and full paths now both subtract the chosen shift. Subtracting two for the extra bit still halves the quotient, including for a zero remainder.",
    "original_obligation": "div_ctx of an exact quotient: a zero remainder of the division at scale 0 is the exact result, finished once with the exponent of the packed quotient (2 q); a non-zero remainder falls through to the rounded route."
+  },
+  {
+   "id": "interval-H07",
+   "change": "site",
+   "reason": "The general constructor now calls the shared ordered writer after validation. The mutation still removes the same endpoint validation before storing the pair.",
+   "original_obligation": "store_interval rejects bounds that are NaN, inverted or with the wrong infinity."
   }
  ]
 }

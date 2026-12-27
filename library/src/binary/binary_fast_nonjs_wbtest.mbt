@@ -401,6 +401,71 @@ test "binary64 quotient and root at ties, exact results and powers of two" {
 }
 
 ///|
+// oracle: A
+// source: (q-1)^2, q^2 and (q+1)^2 by hand for 4, 2^32 and 2^53. The first two belong to the bracket, the third is excluded. At a power of two the square crosses a word boundary.
+// shares: nothing
+test "checked sqrt estimate accepts only the two certified roots" {
+  for
+    (n, expected) in [
+      (8UL, 0UL),
+      (9UL, 3UL),
+      (15UL, 3UL),
+      (16UL, 4UL),
+      (24UL, 4UL),
+      (25UL, 0UL),
+    ] {
+    assert_eq(binary_checked_small_root(0UL, n, 4UL), expected)
+  }
+  assert_eq(binary_checked_small_root(0UL, 1UL, 0UL), 0UL)
+  assert_eq(binary_checked_small_root(0UL, 1UL, 1UL), 1UL)
+  assert_eq(binary_checked_small_root(1UL, 16UL, 4UL), 0UL)
+  let max_word = 0xffff_ffff_ffff_ffffUL
+  for bits in [32, 53] {
+    let q = 1UL << bits
+    let high = 1UL << (2 * bits - 64)
+    let last = high - 1UL
+    let start = max_word - (q << 1) + 2UL
+    assert_eq(binary_checked_small_root(last, start - 1UL, q), 0UL)
+    assert_eq(binary_checked_small_root(last, start, q), q - 1UL)
+    assert_eq(binary_checked_small_root(last, max_word, q), q - 1UL)
+    assert_eq(binary_checked_small_root(high, 0UL, q), q)
+    assert_eq(binary_checked_small_root(high, q << 1, q), q)
+    assert_eq(binary_checked_small_root(high, (q << 1) + 1UL, q), 0UL)
+  }
+  let large = (1UL << 53) + 1UL
+  assert_eq(binary_checked_small_root(1UL << 42, 0UL, large), 0UL)
+}
+
+///|
+// oracle: A
+// source: for r = 2^53 - 1 the midpoint squared is r*2^53 + 1/4. The 64-bit inputs r*2^53 and r*2^53 + 2^42 straddle it. Both roots lie strictly between r and 2^53. The upper neighbour carries to the next binade.
+// shares: Binary::make builds the inputs and exact representable answers. BinaryFlags::from_bits names the single expected flag.
+test "sqrt_ctx rounds a 53-bit root on each side of a carry midpoint" {
+  let r = (1UL << 53) - 1UL
+  let lower = Binary::make(BinCoeff::from_uint64(r), 0, 53)
+  let upper = Binary::make(BinCoeff::one(), 53, 53)
+  let flags = BinaryFlags::from_bits(binary_flag_inexact)
+  for mode in cc_modes {
+    let context = BinaryContext::new(precision=53, rounding=mode)
+    for tail in [0UL, 1UL] {
+      let input = Binary::make(BinCoeff::from_uint64((r << 11) + tail), 42, 64)
+      assert_true(binary_sqrt_ctx_words_ok(input, context))
+      let expected = match mode {
+        RoundTowardPositive => upper
+        RoundTowardNegative | RoundTowardZero => lower
+        RoundTiesToEven | RoundTiesToAway =>
+          if tail == 0UL {
+            lower
+          } else {
+            upper
+          }
+      }
+      assert_identical_with_flags(input.sqrt_ctx(context), (expected, flags))
+    }
+  }
+}
+
+///|
 /// The word route of `sqrt_ctx` (`binary_sqrt_ctx_words`) against the general
 /// path `binary_round_sqrt` on the same coefficient and exponent: result,
 /// representation and flags identical, in every rounding direction and in
@@ -437,7 +502,7 @@ test "sqrt_ctx on words equals the general path: edges and random, every directi
     BinaryRoundingMode::RoundTowardPositive,
     BinaryRoundingMode::RoundTowardNegative,
   ]
-  for precision in [2, 3, 5, 8, 24, 31, 32, 33, 53, 58, 59, 60, 61] {
+  for precision in [1, 2, 3, 5, 8, 24, 31, 32, 33, 52, 53, 54, 58, 59, 60, 61] {
     for mode in modes {
       for e_max in [1, 3, 20, 1000, binary_value_e_max] {
         let context = BinaryContext::new(precision~, e_max~, rounding=mode)

@@ -182,8 +182,9 @@ fn bin_window_negate(words : FixedArray[UInt64], count : Int32) -> Unit {
 /// those limbs. We read `y` in the same pass. When it reaches below the
 /// window its dropped part is non-zero (its coefficient is odd) and becomes
 /// the sticky bit; when it lies entirely below, none of its limbs is read.
-/// The window then holds the exact sum, or a truncated one with at least
-/// `p + 2` bits and the sticky bit, and `bin_finish_words` rounds it in place
+/// If the high and low words prove the normalization shift, the window
+/// starts at the last kept bit. Otherwise the window holds the exact sum
+/// or at least `p + 2` bits and a sticky bit. `bin_finish_words` rounds it in place
 /// (design page, "Finishing a wide result in place", and the note on far-apart
 /// operands). Returns `None` for an exact zero sum and outside the range of
 /// the coefficient paths; the general path then answers.
@@ -250,6 +251,102 @@ fn[R : BinaryFinishResult] binary_coeff_fast_add_signed(
 }
 
 ///|
+/// Write the rounded odd coefficient directly when the top word proves
+/// the width and the low word determines the rounding and normalization.
+/// Otherwise the ordinary window and `bin_finish_words` handle the pair.
+fn[R : BinaryFinishResult] binary_sum_normalized_window(
+  x : Coeff,
+  y : Coeff,
+  delta : Int32,
+  exponent : Int32,
+  gap : Int32,
+  shift : Int32,
+  precision : Int32,
+  negative : Bool,
+  subtract : Bool,
+  mode : BinaryRoundingMode,
+) -> R? {
+  // In units of 2^exponent the magnitude is (x << delta) +/- y.
+  guard shift > 0 &&
+    shift <= delta &&
+    delta < 64 &&
+    gap >= 2 &&
+    x.0 is Heap(xs, nx) &&
+    y.0 is Heap(ys, ny) else {
+    return None
+  }
+  // The first d bits of x lie strictly above y. A carry can move the
+  // top only across all ones, and a borrow only across 100...0.
+  let high = xs.unsafe_get(nx - 1)
+  let width = binary_fast_bits(high)
+  let d = Int32::min(width, gap)
+  let prefix = high >> (width - d)
+  let boundary = if subtract {
+    1UL << (d - 1)
+  } else {
+    0xffff_ffff_ffff_ffffUL >> (64 - d)
+  }
+  guard prefix != boundary else { return None }
+  let a = xs.unsafe_get(0) << delta
+  let b = ys.unsafe_get(0)
+  let low = if subtract { a - b } else { a + b }
+  // y is odd, so the sum is inexact and has a sticky bit iff shift > 1.
+  let increment = bin_finish_round_up(
+    mode,
+    negative,
+    ((low >> (shift - 1)) & 1UL) != 0UL,
+    shift > 1,
+    ((low >> shift) & 1UL) != 0UL,
+  )
+  // As in bin_finish_words, find the lowest kept one (zero for an
+  // increment). At that position the rounded coefficient is always odd.
+  let kept = (if increment { low.lnot() } else { low }) >> shift
+  guard kept != 0UL else { return None }
+  let position = shift + kept.reinterpret_as_int64().ctz()
+  // Let m be the weight of the low window bit in ulps. In ulps the
+  // operands are am+r and bm+v+f, with integer 0 <= r,v < m and
+  // 0 < f < 1 (x fits the precision and y is odd). For the odd rounded
+  // coefficient C and the window R = a+b or a-b-1, m(C-R) equals
+  // r+v+increment or r+(m-1-v)+increment. Both lie in [0,2m).
+  // Thus C is R or R+1 and setting the low bit gives C in either case.
+  let count = (precision + shift - position + 63) / 64
+  let words = FixedArray::make(count, 0UL)
+  let x_shift = delta - position
+  ignore(
+    bin_limbs_window_combine(
+      words,
+      count,
+      xs,
+      nx,
+      x_shift >> 6,
+      x_shift & 63,
+      ys,
+      ny,
+      -1,
+      64 - position,
+      subtract,
+      if subtract {
+        1UL
+      } else {
+        0UL
+      },
+    ),
+  )
+  words.unsafe_set(0, words.unsafe_get(0) | 1UL)
+  Some(
+    R::make(
+      finite_normalized(
+        negative,
+        bin_coeff_from_words(words, count),
+        exponent + position,
+        precision,
+      ),
+      true,
+    ),
+  )
+}
+
+///|
 /// The sum of two finite non-zero operands given by their parts.
 fn[R : BinaryFinishResult] binary_coeff_fast_add_parts(
   left_negative : Bool,
@@ -289,6 +386,22 @@ fn[R : BinaryFinishResult] binary_coeff_fast_add_parts(
   let y_negative = if left_is_x { right_negative } else { left_negative }
   let top = Int32::max(left_top, right_top)
   let y_top = Int32::min(left_top, right_top)
+  let subtract = x_negative != y_negative
+  let direct : R? = binary_sum_normalized_window(
+    x_coefficient,
+    y_coefficient,
+    x_exponent - y_exponent,
+    y_exponent,
+    top - y_top,
+    top - y_exponent - precision,
+    precision,
+    x_negative,
+    subtract,
+    mode,
+  )
+  if direct is Some(_) {
+    return direct
+  }
   let common = Int32::min(x_exponent, y_exponent)
   let lower = Int32::max(common, top - (precision + 3))
   let count = (top - lower) / 64 + 1
@@ -304,7 +417,6 @@ fn[R : BinaryFinishResult] binary_coeff_fast_add_parts(
     -((63 - y_shift) / 64)
   }
   let y_bit_shift = y_shift - 64 * y_word_shift
-  let subtract = x_negative != y_negative
   let words = FixedArray::make(count, 0UL)
   let borrow = bin_limbs_window_combine(
     words,

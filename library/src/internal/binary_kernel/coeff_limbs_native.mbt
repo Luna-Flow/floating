@@ -416,9 +416,9 @@ let bin_limbs_window_asm_min_count : Int32 = 24
 ///   1] >> (64 - bs))` (just `w[index - ws]` when `bs = 0`), a source index
 ///   outside `0 ..< len` reading as zero. `0 <= x_bit_shift, y_bit_shift <=
 ///   63`; the word shifts are within `-bin_limbs_window_max ..= bin_limbs_window_max`
-///   (2^28; the callers give magnitudes of at most 2^24: `y_word_shift` is
-///   negative when the operand is cut at the window bottom, and the callers'
-///   `x_word_shift` is not), and `count`, `x_len` and `y_len` are at most
+///   (2^28). The callers give magnitudes of at most 2^24. Either word
+///   shift may be negative when its operand extends below the window.
+///   The sizes `count`, `x_len` and `y_len` are at most
 ///   `bin_limbs_window_max` as well, so that no index sum wraps in either body.
 ///   `y_len = 0` means no second operand: it reads as zero everywhere.
 ///   Every combination of shifts is allowed; `x` and `y` may be the same

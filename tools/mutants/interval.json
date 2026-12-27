@@ -262,8 +262,8 @@
    "id": "interval-R17",
    "family": "interval: sum precision",
    "file": "library/src/interval/interval.mbt",
-   "site": "  let precision = Int32::max(a.precision_, b.precision_)\n  if a.is_empty() || b.is_empty() {\n    return empty_interval(precision)\n  }\n  store_interval(\n    extended_directed_add(",
-   "replacement": "  let precision = Int32::min(a.precision_, b.precision_)\n  if a.is_empty() || b.is_empty() {\n    return empty_interval(precision)\n  }\n  store_interval(\n    extended_directed_add(",
+   "site": "  let precision = Int32::max(a.precision_, b.precision_)\n  if a.is_empty() || b.is_empty() {\n    return empty_interval(precision)\n  }\n  store_ordered_interval(\n    extended_directed_add(",
+   "replacement": "  let precision = Int32::min(a.precision_, b.precision_)\n  if a.is_empty() || b.is_empty() {\n    return empty_interval(precision)\n  }\n  store_ordered_interval(\n    extended_directed_add(",
    "obligation": "The result precision of a binary interval operation is the larger of the operand precisions.",
    "obligation_kind": "project-defined contract",
    "expected_tests": [
@@ -2314,8 +2314,8 @@
    "id": "interval-H07",
    "family": "interval: store and relabel",
    "file": "library/src/interval/interval.mbt",
-   "site": "  validate_interval(lo, hi)\n  let precision = checked_precision(precision)\n  {\n    lo_:",
-   "replacement": "  let precision = checked_precision(precision)\n  {\n    lo_:",
+   "site": "  validate_interval(lo, hi)\n  store_ordered_interval(lo, hi, precision)",
+   "replacement": "  store_ordered_interval(lo, hi, precision)",
    "obligation": "store_interval rejects bounds that are NaN, inverted or with the wrong infinity.",
    "obligation_kind": "error reporting",
    "expected_tests": [

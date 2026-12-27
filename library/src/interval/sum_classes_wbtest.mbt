@@ -182,3 +182,98 @@ test "interval add and sub of mixed precisions use the larger precision" {
   assert_true(difference.lower_bound().identical(expected_difference))
   assert_true(difference.upper_bound().identical(expected_difference))
 }
+
+///|
+// oracle: A
+// source: Doubling 2^e_max overflows. The outward bounds are (2^p - 1) * 2^(e_max + 1 - p)
+// and +infinity. For the negative result, reflect and exchange these bounds.
+// shares: BinCoeff::parse and Binary constructors build the endpoints. Interval::exact builds
+// the operands. Binary::identical compares the stored values including precision and sign.
+test "interval sums overflow only on the outward side" {
+  for p in [512, 2048] {
+    let top = @binary.binary_value_e_max
+    let x = @binary.Binary::make(@binary.BinCoeff::one(), top, p)
+    let positive = Interval::exact(x)
+    let negative = Interval::exact(x.neg())
+    let maximum = @binary.Binary::make(
+      @binary.BinCoeff::parse("F".repeat(p / 4), radix=16).unwrap(),
+      top + 1 - p,
+      p,
+    )
+    let inf = @binary.Binary::inf(precision=p)
+    for y in [positive.add(positive), positive.sub(negative)] {
+      assert_true(y.lo_.identical(maximum))
+      assert_true(y.hi_.identical(inf))
+    }
+    for y in [negative.add(negative), negative.sub(positive)] {
+      assert_true(y.lo_.identical(inf.neg()))
+      assert_true(y.hi_.identical(maximum.neg()))
+    }
+  }
+}
+
+///|
+// oracle: E
+// source: The previous checked construction from independently directed binary endpoints.
+// Binary context arithmetic also handles infinite inputs here, so copied infinities must
+// match the context precision even when the interval operands have different precisions.
+// shares: Binary::add_ctx, Binary::sub_ctx, empty_interval and the final storage and relabelling.
+// underneath: Level A partition, direction, mixed precision and overflow tests in this file,
+// far_addend_wbtest.mbt for large exponent gaps and round_bound_audit_wbtest.mbt for labels.
+test "interval sums agree with checked construction including stored signs and precisions" {
+  let one = @binary.Binary::one(precision=512)
+  let next = one.next_up_ctx(@binary.BinaryContext::new(precision=512)).0
+  let quantum = @binary.Binary::make(
+    @binary.BinCoeff::one(),
+    @binary.binary_value_e_min - 2047,
+    2048,
+  )
+  let operands = [
+    Interval::empty(precision=@binary.binary_precision_max),
+    Interval::entire(precision=1),
+    sum_class_iv(None, Some(1)),
+    sum_class_iv(Some(-2), None),
+    Interval::exact(@binary.Binary::negative_zero(precision=3)),
+    Interval::from_int(0, precision=24),
+    Interval::from_bounds(one, next),
+    Interval::from_bounds(next.neg(), one.neg()),
+    Interval::exact(quantum),
+  ]
+  for a in operands {
+    for b in operands {
+      let precision = Int32::max(a.precision_, b.precision_)
+      let (sum, difference) = if a.is_empty() || b.is_empty() {
+        let e = Interval::empty(precision~)
+        (e, e)
+      } else {
+        let down = @binary.BinaryContext::new(
+          precision~,
+          rounding=RoundTowardNegative,
+        )
+        let up = @binary.BinaryContext::new(
+          precision~,
+          rounding=RoundTowardPositive,
+        )
+        (
+          store_interval(
+            a.lo_.add_ctx(b.lo_, down).0,
+            a.hi_.add_ctx(b.hi_, up).0,
+            precision,
+          ),
+          store_interval(
+            a.lo_.sub_ctx(b.hi_, down).0,
+            a.hi_.sub_ctx(b.lo_, up).0,
+            precision,
+          ),
+        )
+      }
+      for pair in [(a.add(b), sum), (a.sub(b), difference)] {
+        let (got, expected) = pair
+        assert_eq(got.is_empty(), expected.is_empty())
+        assert_eq(got.precision(), precision)
+        assert_true(got.lo_.identical(expected.lo_))
+        assert_true(got.hi_.identical(expected.hi_))
+      }
+    }
+  }
+}

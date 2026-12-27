@@ -1,10 +1,10 @@
 // The coefficient route of the contextual operations: `add_ctx`, `sub_ctx`,
 // `mul_ctx` and `div_ctx` of operands wider than one word, or of a context wider
-// than 62 bits, in a context of the default exponent range. It is the route the
-// plain operations take (`binary_coeff_fast_*`): the exact result, or a truncated
-// one that carries the sticky information, is rounded ONCE in place in the
-// direction of the context (`bin_finish_words`), with the precision of the
-// context as the result precision. The only flag of this route is `inexact`:
+// than 62 bits, in a context of the default exponent range. These operations
+// share the plain coefficient kernels (`binary_coeff_fast_*`). A sum can
+// write its rounded odd coefficient directly. Otherwise `bin_finish_words`
+// rounds the exact or sticky result once in the context's direction and
+// precision. The only flag of this route is `inexact`:
 // the exponents of the operands lie within `binary_fast_exponent_limit`, a
 // quarter of the exponent range, so the result can neither overflow nor underflow.
 // A zero, an infinity, a NaN, an exact zero sum and an operand outside the

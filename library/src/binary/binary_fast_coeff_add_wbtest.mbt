@@ -465,3 +465,121 @@ test "aligned add pass equals the previous path and add_ctx, 2048 bits" {
 test "aligned add pass equals the previous path and add_ctx, 8192 bits" {
   add_test_run(0xADD0004UL, 8192, 2000)
 }
+
+///|
+fn add_window_operand(c : BigInt, e : Int32, p : Int32) -> Binary {
+  Binary::make(BinCoeff::parse(c.to_string()).unwrap(), e, p)
+}
+
+///|
+// oracle: A
+// source: With H = 2^(p-1), x = 10H + 8 and y = H + 2^q - 7, the sum is
+// 11H + 2^q + 1. Subtracting H + 2^q + 7 from x gives 9H - 2^q + 1.
+// Both round down by exactly one at p bits. The kept low bit at q takes
+// a carry or borrow into the first word, or lies beyond it when q = 64.
+// shares: Core BigInt supplies the literal coefficients. BinCoeff::parse and
+// Binary::make build exact values. Binary::identical compares their representations.
+test "wide sums carry and borrow into the last bit of a word and the next" {
+  for p in [131, 512, 832, 896, 2048] {
+    let x = add_window_operand((5N << (p - 3)) + 1N, 3, p)
+    let down = BinaryContext::new(precision=p, rounding=RoundTowardNegative)
+    for q in [63, 64] {
+      let y = (1N << (p - 1)) + (1N << q)
+      let (sum, sf) = x.add_ctx(add_window_operand(y - 7N, 0, p), down)
+      let (diff, df) = x.sub_ctx(add_window_operand(y + 7N, 0, p), down)
+      let high = p - 1 - q
+      assert_true(sum.identical(add_window_operand((11N << high) + 1N, q, p)))
+      assert_true(diff.identical(add_window_operand((9N << high) - 1N, q, p)))
+      assert_true(sf.inexact() && df.inexact())
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: Core BigInt forms each exact signed sum before LegacyBigIntBinary::make
+// divides by the precision grid and compares twice the remainder to its divisor.
+// The exact normalized bit length determines inexactness independently.
+// shares: add_window_operand constructs exact inputs. legacy_shadow_assert_equal
+// reads the result sign, coefficient, exponent and precision. cc_modes lists the directions.
+// primitives: Core BigInt shifts, addition and division are independent of the
+// coefficient window. The hand-derived carry and borrow results above cover its low edge.
+test "wide sums match exact integers across normalization and rounding boundaries" {
+  for p in [129, 192, 512, 899, 2048] {
+    let high = 1N << (p - 1)
+    let x = (5N << (p - 3)) + 1N
+    let y = high + 3N
+    let (_, a) = legacy_shadow_magnitude(p, p - 6)
+    let (_, b) = legacy_shadow_magnitude(p + 1, p - 1)
+    let short = (high >> 80) + 1N
+    for
+      row in [
+        (x, x, 0, p),
+        (x, y, 1, p),
+        (x, y, 3, p + 2),
+        (x, y, 3, p - 1),
+        (x, high + 1N, 3, p),
+        (x, short, 1, p),
+        (x, short, 5, p),
+        ((a << 1) + 1N, (b << 1) + 1N, 15, p),
+        ((b << 1) + 1N, (a << 1) + 1N, 37, p + 4),
+        ((high << 1) - 1N, y, 3, p),
+        (high + 1N, y, 3, p),
+        (x, y, 63, p),
+        (x, y, 64, p),
+        (x, y, 65, p),
+      ] {
+      let (a, b, delta, target) = row
+      let left = add_window_operand(a, delta, p)
+      let right = add_window_operand(b, 0, p)
+      for subtract in [false, true] {
+        let magnitude = if subtract {
+          (a << delta) - b
+        } else {
+          (a << delta) + b
+        }
+        let inexact = !magnitude.is_zero() &&
+          magnitude.bit_length() - magnitude.ctz() > target
+        for negative in [false, true] {
+          let exact = if negative { -magnitude } else { magnitude }
+          let u = if negative { left.neg() } else { left }
+          let v = if negative { right.neg() } else { right }
+          for mode in cc_modes {
+            let expected = LegacyBigIntBinary::make(
+              exact,
+              0,
+              target,
+              mode~,
+              negative_zero=mode == RoundTowardNegative,
+            )
+            let context = BinaryContext::new(precision=target, rounding=mode)
+            let (got, flags) = if subtract {
+              u.sub_ctx(v, context)
+            } else {
+              v.add_ctx(u, context)
+            }
+            legacy_shadow_assert_equal(got, expected)
+            assert_eq(flags.inexact(), inexact)
+            assert_false(
+              flags.overflow() ||
+              flags.underflow() ||
+              flags.division_by_zero() ||
+              flags.invalid_operation() ||
+              flags.not_computed(),
+            )
+            if mode == RoundTiesToEven && target == p {
+              legacy_shadow_assert_equal(
+                if subtract {
+                  u.sub(v)
+                } else {
+                  u.add(v)
+                },
+                expected,
+              )
+            }
+          }
+        }
+      }
+    }
+  }
+}
