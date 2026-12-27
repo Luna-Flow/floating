@@ -384,7 +384,7 @@
    "expected_tests": [
     "library/src/binary/elementary_ziv_driver_wbtest.mbt"
    ],
-   "validity": "trig caller start; accepted risk of PR 903",
+   "validity": "trig caller start checked at adjacent work limits",
    "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id C01",
    "prior": "SURVIVED"
   },
@@ -414,7 +414,7 @@
    "expected_tests": [
     "library/src/binary/elementary_ziv_driver_wbtest.mbt"
    ],
-   "validity": "pi-scaled caller start; accepted risk of PR 903",
+   "validity": "pi-scaled caller start checked through a one-attempt budget",
    "source": "pilot-budget (test-normalization/pilot-budget-mutants.md), id C03",
    "prior": "SURVIVED"
   },

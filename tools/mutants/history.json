@@ -293,6 +293,18 @@
    "change": "replacement",
    "reason": "The discarded remainder now includes a whole block. Starting the above-half case at leading 6 ignores both the rest of this block and the lower limbs when the leading digit is 5.",
    "original_obligation": "a discarded part 5 followed by nonzero digits is above half, not a tie"
+  },
+  {
+   "id": "certified-C01",
+   "change": "accepted",
+   "reason": "Resolved the survivor recorded in PR 958. A 160-bit input and a 24-bit target start at 176 bits. A work limit of 175 prevents any attempt, while 176 suffices. The failure detail records both the initial precision and the zero attempt count. The driver test now kills this mutant, which remains in the registry.",
+   "original_obligation": "default first working precision is precision + 64 (callers: their own start)"
+  },
+  {
+   "id": "certified-C03",
+   "change": "accepted",
+   "reason": "Resolved the survivor recorded in PR 958. For cospi near a 128-bit rounding midpoint, a single attempt exposes the next precision of 336 bits, derived from the initial 224 bits. Starting one bit lower changes that diagnostic. The driver test now kills this mutant, which remains in the registry.",
+   "original_obligation": "default first working precision is precision + 64 (callers: their own start)"
   }
  ]
 }
