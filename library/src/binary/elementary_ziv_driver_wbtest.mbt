@@ -3,12 +3,10 @@
 // One test per class of
 // `.tmp/plan-0.12/route-review/graph/binary-ziv-budget-loops.md`.
 //
-// The `work_limit` of the trigonometric caller is pinned by the last test of
-// this file (`try_trigonometric_limited` takes the limit as a parameter, the
-// public functions pass `binary_trig_work_limit`). Not pinned by a test
-// (accepted risk, covered by the old-against-new differential run recorded in
-// the pull request): the `initial` and `range_if_never=true` arguments of the two
-// trigonometric callers and the `initial` of the pi-scaled caller.
+// `try_trigonometric_limited` exposes the work limit used by the public
+// functions. A limit below the initial precision tests both the start
+// and `range_if_never=true`. For the pi-scaled caller, a one-round budget
+// exposes the next working precision through the failure detail.
 //
 // `inexact_above=true` of the expm1 caller. Let n = e_max + 1, T = n ln 2 and
 // T' = ln(2^n + 1). The exact expm1(x) reaches 2^n exactly when x >= T', and
@@ -116,6 +114,62 @@ fn ziv_driver_hard(name : String) -> Binary {
     "log1p" => m.expm1_ctx(wide).0
     _ => m.exp2_ctx(wide).0
   }
+}
+
+///|
+// oracle: A
+// source: the work limit is 175, above 24+1+96 but below 160+16.
+// No enclosure is attempted. Raising the limit to 176 permits one.
+// The alternating sine sums through 1/11! and 1/13! bound
+// 2^24 sin(1) between 14117540.46 and 14117540.48.
+// shares: Binary::one builds the argument. Binary::from_hex reads the
+// exact expected dyadic. The failure detail exposes the unused budget.
+test "Ziv driver: the input precision sets the trigonometric start" {
+  let x = Binary::one(precision=160)
+  let ctx = BinaryContext::new(precision=24)
+  let op = BinaryTrigonometricOperation::Sin
+  guard x.try_trigonometric_limited(op, ctx, 175) is Err(error) else {
+    fail("the input precision must set the first working precision")
+  }
+  let detail = error.certification_failure_detail().unwrap()
+  assert_true(
+    detail.reason() == @def.CertificationFailureReason::RangeNotCertified,
+  )
+  assert_eq(detail.refinements(), 0)
+  assert_eq(detail.work_precision(), 176)
+  let (value, flags) = x.try_trigonometric_limited(op, ctx, 176).unwrap()
+  assert_identical(value, Binary::from_hex("0xd76aa4p-24", 24).unwrap())
+  assert_true(flags.inexact())
+}
+
+///|
+// oracle: A
+// source: k = ceil(2^188/pi), checked by bounding the Machin formula
+// with 44 and 45 alternating arctangent terms. Put x = k * 2^-252. Then
+// 2^-64 < pi*x < 2^-64 + 2^-250. Alternating cosine terms give
+// 0 < cos(pi*x) - (1-2^-129) < 2^-260. The midpoint separates
+// 1 from its 128-bit predecessor. The first working precision is
+// max(128+96, 187+32) = 224. The next one is 224+112 = 336.
+// shares: Binary::from_hex reads the exact input. The failure detail
+// records the next precision. Binary::one is the expected rounded value.
+test "Ziv driver: the target precision sets the pi-scaled start" {
+  let x = Binary::from_hex(
+    "0x517cc1b727220a94fe13abe8fa9a6ee06db14acc9e21c83p-252", 187,
+  ).unwrap()
+  let ctx = BinaryContext::new(precision=128)
+  guard x.try_cospi_ctx(ctx.with_refinement_limit(Some(1))) is Err(error) else {
+    fail("the first enclosure must straddle the midpoint")
+  }
+  let detail = error.certification_failure_detail().unwrap()
+  assert_true(
+    detail.reason() ==
+    @def.CertificationFailureReason::RefinementBudgetExhausted,
+  )
+  assert_eq(detail.refinements(), 1)
+  assert_eq(detail.work_precision(), 336)
+  let (value, flags) = x.try_cospi_ctx(ctx).unwrap()
+  assert_identical(value, Binary::one(precision=128))
+  assert_true(flags.inexact())
 }
 
 ///|
