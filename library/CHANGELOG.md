@@ -14,6 +14,7 @@ notes live in this file.
 
 **Performance**
 
+- The native binary logarithm shares a division across up to three terms in separate blocks. A correction from the low word preserves the exact integer contribution of every term.
 - For a wide square root rounded to nearest, the outermost step can certify the result from the leading words and skip the final square and remainder. Ambiguous cases keep the exact computation.
 - With 128-bit unsigned integers, the native C kernel folds the subtraction borrow into the product carry for division and square root.
 - When certifying a decimal rounding cell, `decimal_gda` computes both binary bounds for a power of ten with a single directed exponentiation on a cache miss.
