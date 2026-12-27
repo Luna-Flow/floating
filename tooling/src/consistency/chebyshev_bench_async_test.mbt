@@ -17,9 +17,8 @@ fn timing_requested() -> Bool? {
 }
 
 ///|
-/// Print the endpoints outside the timed region. The two packages can
-/// legitimately give different intervals. The timing check just confirms
-/// that each result is one of the intervals recorded before measurement.
+/// Print the endpoints before timing. Different methods may return
+/// different enclosures, so compare each result with its own reference.
 async fn[Input] measure(
   id : String,
   inputs : Array[Input],
@@ -42,16 +41,16 @@ async fn[Input] measure(
     label,
     context => context.dataset_key.scale,
     label,
-    methods.map(fn(entry) {
+    methods.mapi(fn(index, entry) {
       let (name, compute) = entry
       @runner.Implementation::stateless(name, "1", input => {
-        @model.OperationResult::completed(compute(input), ())
+        @model.OperationResult::completed((index, compute(input)), ())
       })
     }),
     input => methods.map(entry => (entry.1)(input)),
-    (expected, actual) => expected.any(bound => bound == actual),
+    (expected, actual) => expected[actual.0].identical(actual.1),
     label,
-    endpoints,
+    actual => endpoints(actual.1),
   )
   if !timed {
     ignore(spec.compile().unwrap())

@@ -4167,7 +4167,7 @@ msgstr "各候補について、当該ケースとデータセットの有効な
 #: manual/floating/api/experimental/asm_rh.md:61
 #: manual/floating/api/experimental/non_rh.md:58
 #: manual/floating/api/internal.md:540
-#: manual/floating/api/internal/binary_kernel.md:82
+#: manual/floating/api/internal/binary_kernel.md:84
 #: manual/floating/api/internal/decimal_kernel.md:91
 #: manual/floating/api/interval.md:2325
 #: manual/floating/api/interval_checked.md:532
@@ -5407,7 +5407,7 @@ msgstr "`equal` はシャード、厳格フラグ、フィルタのテキスト�
 #: manual/floating/api/decimal.md:2540
 #: manual/floating/api/decimal_gda.md:2014
 #: manual/floating/api/internal.md:542
-#: manual/floating/api/internal/binary_kernel.md:84
+#: manual/floating/api/internal/binary_kernel.md:86
 #: manual/floating/api/internal/decimal_kernel.md:93
 #: manual/floating/api/interval.md:2327
 msgid "This snapshot is the generated `pkg.generated.mbti` of the package. It is the authority when prose and interface disagree."
@@ -9917,7 +9917,7 @@ msgstr "plan-compiles テストはスキップしないでください。この�
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:76
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:70
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:88
-#: manual/floating-tools/tutorial/consistency.md:80
+#: manual/floating-tools/tutorial/consistency.md:82
 #: manual/floating-tools/tutorial/differential.md:174
 #: manual/floating-tools/tutorial/differential/harness.md:50
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:40
@@ -9969,7 +9969,7 @@ msgstr "[性能の索引](../../performance/index.md)と `performance/` のペ�
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:84
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:80
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:97
-#: manual/floating-tools/tutorial/consistency.md:86
+#: manual/floating-tools/tutorial/consistency.md:88
 #: manual/floating-tools/tutorial/differential.md:185
 #: manual/floating-tools/tutorial/differential/harness.md:59
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:45
@@ -10025,7 +10025,7 @@ msgstr "**僅差のときは、速い方ではなく安定した候補が選ば�
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:95
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:91
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:104
-#: manual/floating-tools/tutorial/consistency.md:93
+#: manual/floating-tools/tutorial/consistency.md:95
 #: manual/floating-tools/tutorial/differential.md:196
 #: manual/floating-tools/tutorial/differential/harness.md:66
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:51
@@ -11225,42 +11225,46 @@ msgid "Change `probe` to `run` for Maremark timing. The `CHEBYSHEV_BOUNDS=` line
 msgstr "`probe` を `run` に変えると、Maremark で実行時間を測定できます。`CHEBYSHEV_BOUNDS=` で始まる各行には、ケース、実装、引数またはそのビット長、16 進数で表した両端点が示されます。入力の規模と精度をそろえて `MAREMARK_JSONL=` の測定値を比較してください。64 ビットを超える入力を受け付けるのは `asm_rh` だけです。"
 
 #: manual/floating-tools/tutorial/consistency.md:53
+msgid "The timed callback returns the method index with the interval. This small cost applies to every implementation. Validation compares the endpoints and precision with a separate call to the same method on the same input. The independent certificates and endpoint tests check the mathematical bounds."
+msgstr "計測中のコールバックは区間とともにメソッドの番号を返します。この小さなコストはすべての実装にかかります。検証では同じ入力で同じメソッドを別に呼び出し、両端点と精度を照合します。数学的な上下界は独立した証明書と端点テストで確認します。"
+
+#: manual/floating-tools/tutorial/consistency.md:55
 msgid "Add a cross-package law"
 msgstr "パッケージ横断の法則を追加する"
 
-#: manual/floating-tools/tutorial/consistency.md:55
+#: manual/floating-tools/tutorial/consistency.md:57
 msgid "Write a white-box test in `core_wbtest.mbt` (arithmetic laws) or `api_audit_wbtest.mbt` (observable API behaviour). State the law against an exact oracle whenever possible:"
 msgstr "`core_wbtest.mbt`（算術の法則）または `api_audit_wbtest.mbt`（観測可能な API の振る舞い）にホワイトボックステストを書きます。可能な限り、法則は厳密なオラクルに対して記述してください。"
 
-#: manual/floating-tools/tutorial/consistency.md:72
+#: manual/floating-tools/tutorial/consistency.md:74
 msgid "Use official decTest rows as fixed witnesses when you test GDA cohort or flag rules, and quote the row id in the test name."
 msgstr "GDA のコホートやフラグの規則をテストする際は、公式の decTest の行を固定の証拠として用い、テスト名にその行 ID を記してください。"
 
-#: manual/floating-tools/tutorial/consistency.md:75
+#: manual/floating-tools/tutorial/consistency.md:77
 msgid "Decide where a test belongs"
 msgstr "テストの置き場所を決める"
 
-#: manual/floating-tools/tutorial/consistency.md:77
+#: manual/floating-tools/tutorial/consistency.md:79
 msgid "A law about one package goes into that package's own tests. A test belongs here when it needs two or more packages, or an oracle such as `semantic` exact rationals."
 msgstr "1 つのパッケージに関する法則は、そのパッケージ自身のテストに置きます。2 つ以上のパッケージが必要なテスト、または `semantic` の厳密な有理数のようなオラクルを必要とするテストはここに置きます。"
 
-#: manual/floating-tools/tutorial/consistency.md:82
+#: manual/floating-tools/tutorial/consistency.md:84
 msgid "The conformance corpora ([verification](../../conformance/index.md)) check each core against external references; this suite checks the cores against each other and against exact arithmetic."
 msgstr "適合性コーパス（[検証](../../conformance/index.md)）は各コアを外部の参照実装に対して検査します。このスイートはコア同士、およびコアと厳密演算とを照合します。"
 
-#: manual/floating-tools/tutorial/consistency.md:88
+#: manual/floating-tools/tutorial/consistency.md:90
 msgid "**Run from a workspace.** The package imports sibling Luna-Flow modules; use the repository wrapper or a workspace that resolves them."
 msgstr "**ワークスペースから実行してください。** このパッケージは兄弟関係にある Luna-Flow モジュールをインポートします。リポジトリのラッパーか、それらを解決できるワークスペースを使ってください。"
 
-#: manual/floating-tools/tutorial/consistency.md:90
+#: manual/floating-tools/tutorial/consistency.md:92
 msgid "**Keep tests deterministic.** Use fixed seeds and explicit contexts; no test may depend on timing or the target's `Double` formatting."
 msgstr "**テストは決定的に保ってください。** 固定のシードと明示的なコンテキストを使い、タイミングやターゲットの `Double` の書式に依存するテストを書いてはいけません。"
 
-#: manual/floating-tools/tutorial/consistency.md:95
+#: manual/floating-tools/tutorial/consistency.md:97
 msgid "[consistency API](../api/consistency.md) for the file layout."
 msgstr "ファイル構成については [consistency API](../api/consistency.md)。"
 
-#: manual/floating-tools/tutorial/consistency.md:96
+#: manual/floating-tools/tutorial/consistency.md:98
 msgid "[consistency design](../design/consistency.md) for what the suite proves."
 msgstr "このスイートが何を証明するかについては [consistency 設計](../design/consistency.md)。"
 
@@ -19518,64 +19522,68 @@ msgstr "係数の型"
 msgid "A non-negative integer. On Native, LLVM, Wasm and Wasm-GC it is a newtype over `CoeffRepr`; on JavaScript it is a host `bigint`. The value is persistent: no function mutates an operand."
 msgstr "非負整数です。Native、LLVM、Wasm、Wasm-GC では `CoeffRepr` 上の newtype、JavaScript ではホストの `bigint` です。値は永続的で、どの関数もオペランドを変更しません。"
 
-#: manual/floating/api/internal/binary_kernel.md:54
+#: manual/floating/api/internal/binary_kernel.md:52
+msgid "`Coeff::bit_length_within(limit)` returns the bit count when it is at most `limit`, including zero for the zero coefficient. Wider inputs return `None`. The limb implementation computes the count in 64 bits before narrowing it. JavaScript checks the shifted integer before counting hexadecimal digits."
+msgstr "`Coeff::bit_length_within(limit)` はビット長が `limit` 以下であればその長さを返します。係数がゼロなら長さもゼロです。上限を超えた場合は `None` を返します。リム実装は 64 ビットで長さを計算してから型を縮小します。JavaScript 実装はシフト後の整数を調べてから 16 進数の桁を数えます。"
+
+#: manual/floating/api/internal/binary_kernel.md:56
 msgid "The storage on the targets that are not JavaScript: `Inline64(low)` and `Inline128(high, low)` for values below $2^{64}$ and $2^{128}$, and `Heap(words, len)` for larger ones, with `len` little-endian 64-bit limbs of which the top one is nonzero. The constructors are readable because the word-sized fast paths of `binary` pattern-match on them; build values with the functions below."
 msgstr "JavaScript 以外のターゲットでの格納形式です。$2^{64}$ 未満と $2^{128}$ 未満の値には `Inline64(low)` と `Inline128(high, low)`、それより大きい値には `Heap(words, len)` を使い、`len` 個のリトルエンディアン 64 ビットリムを持ち、最上位リムは 0 ではありません。`binary` の 1 ワード用高速パスがこれらにパターンマッチするため、コンストラクタは読み取り可能です。値の構築には下の関数を使ってください。"
 
-#: manual/floating/api/internal/binary_kernel.md:61
+#: manual/floating/api/internal/binary_kernel.md:63
 #: manual/floating/api/internal/decimal_kernel.md:67
 msgid "Function families"
 msgstr "関数のグループ"
 
-#: manual/floating/api/internal/binary_kernel.md:63
+#: manual/floating/api/internal/binary_kernel.md:65
 #: manual/floating/api/internal/decimal_kernel.md:72
 msgid "Family"
 msgstr "グループ"
 
-#: manual/floating/api/internal/binary_kernel.md:63
+#: manual/floating/api/internal/binary_kernel.md:65
 #: manual/floating/api/internal/decimal_kernel.md:72
 msgid "Functions"
 msgstr "関数"
 
-#: manual/floating/api/internal/binary_kernel.md:65
+#: manual/floating/api/internal/binary_kernel.md:67
 #: manual/floating/api/internal/decimal_kernel.md:74
 msgid "build and convert"
 msgstr "構築と変換"
 
-#: manual/floating/api/internal/binary_kernel.md:66
+#: manual/floating/api/internal/binary_kernel.md:68
 #: manual/floating/api/internal/decimal_kernel.md:75
 msgid "shape"
 msgstr "形状の問い合わせ"
 
-#: manual/floating/api/internal/binary_kernel.md:67
+#: manual/floating/api/internal/binary_kernel.md:69
 msgid "compare"
 msgstr "比較"
 
-#: manual/floating/api/internal/binary_kernel.md:68
+#: manual/floating/api/internal/binary_kernel.md:70
 msgid "add, subtract, shift"
 msgstr "加算、減算、シフト"
 
-#: manual/floating/api/internal/binary_kernel.md:69
+#: manual/floating/api/internal/binary_kernel.md:71
 msgid "bit operations"
 msgstr "ビット演算"
 
-#: manual/floating/api/internal/binary_kernel.md:70
+#: manual/floating/api/internal/binary_kernel.md:72
 msgid "multiply and divide"
 msgstr "乗算と除算"
 
-#: manual/floating/api/internal/binary_kernel.md:71
+#: manual/floating/api/internal/binary_kernel.md:73
 msgid "number theory and roots"
 msgstr "整数論と根"
 
-#: manual/floating/api/internal/binary_kernel.md:72
+#: manual/floating/api/internal/binary_kernel.md:74
 msgid "limb rows (C on native, portable elsewhere)"
 msgstr "リム行（nativeではC、他のターゲットでは移植可能な実装）"
 
-#: manual/floating/api/internal/binary_kernel.md:73
+#: manual/floating/api/internal/binary_kernel.md:75
 msgid "machine words"
 msgstr "マシンワード"
 
-#: manual/floating/api/internal/binary_kernel.md:75
+#: manual/floating/api/internal/binary_kernel.md:77
 msgid "The per-target thresholds (`bin_coeff_*_min_words`, `*_words`, `*_cutoff`) are private: they live in `coeff_thresholds_<target>.mbt` and are selected by `moon.pkg`. Preconditions are checked with `abort` (a negative shift count, a radix of `to_radix_string` outside `2..=36`): they are programmer errors of the caller, never conditions of an operation. `Coeff::div_rem_checked` returns an `Err` for a zero divisor, and `Coeff::parse` for a radix outside `2..=36`."
 msgstr "ターゲット別のしきい値（`bin_coeff_*_min_words`、`*_words`、`*_cutoff`）は非公開です。`coeff_thresholds_<target>.mbt` にあり、`moon.pkg` が選びます。前提条件は `abort` で検査されます（負のシフト量、`to_radix_string` の基数が `2..=36` の範囲外）。これらは呼び出し側のプログラミング誤りであり、演算の状態ではありません。`Coeff::div_rem_checked` はゼロ除数に対して `Err` を返し、`Coeff::parse` は `2..=36` の範囲外の基数に対して同様に振る舞います。"
 
@@ -25642,6 +25650,10 @@ msgstr "`python3 tools/chebyshev_bounds_test.py` は、接線、定数、積の�
 #: manual/floating/design/experimental/asm_rh.md:83
 msgid "A `BinCoeff` fitting in `UInt64` uses the word algorithm. A coefficient wider than `@binary.binary_value_e_max + 1` bits returns `Err`. At the largest supported exponent, upward rounding can give positive infinity. The [API](../../api/experimental/asm_rh.md) guarantees enclosure. The analytic radius and the leading-bit estimates both contribute to the width."
 msgstr "`BinCoeff` が `UInt64` に収まる場合は、1 ワード用のアルゴリズムを使う。係数のビット長が `@binary.binary_value_e_max + 1` を超える場合は `Err` を返す。サポートする最大の指数では、上向きの丸めで正の無限大になることがある。[API](../../api/experimental/asm_rh.md) は区間が真の値を含むことを保証する。区間幅には、解析的に求めた半径と上位ビットによる近似の両方が影響する。"
+
+#: manual/floating/design/experimental/asm_rh.md:89
+msgid "The width check uses `Coeff::bit_length_within` before extracting the prefix. A coefficient whose bit count would wrap a 32-bit integer must still return `Err`. On JavaScript, counting the digits of a valid input reads the whole integer even though the radius uses only a prefix."
+msgstr "上位ビットを取り出す前に `Coeff::bit_length_within` でビット長を検査します。ビット長が 32 ビット整数で折り返すような係数でも `Err` を返す必要があります。JavaScript では半径の計算に上位ビットだけを使いますが、有効な入力の桁数を調べる際に整数全体を読み取ります。"
 
 #: manual/floating/design/experimental/non_rh.md:1
 msgid "experimental/non_rh design"

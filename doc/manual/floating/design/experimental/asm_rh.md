@@ -85,3 +85,5 @@ wider than `@binary.binary_value_e_max + 1` bits returns `Err`. At the
 largest supported exponent, upward rounding can give positive infinity.
 The [API](../../api/experimental/asm_rh.md) guarantees enclosure. The
 analytic radius and the leading-bit estimates both contribute to the width.
+
+The width check uses `Coeff::bit_length_within` before extracting the prefix. A coefficient whose bit count would wrap a 32-bit integer must still return `Err`. On JavaScript, counting the digits of a valid input reads the whole integer even though the radius uses only a prefix.

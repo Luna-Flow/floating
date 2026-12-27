@@ -131,6 +131,40 @@ test "wide integer bounds cover the analytic radius without excessive widening" 
 
 ///|
 // oracle: A
+// source: for this 207-bit integer, independent rational log bounds,
+// integer square root and Machin's formula give ceil(R) and floor(1.02 R)
+// for the Lee and Nosal radius. At precisions 109 through 111 the center
+// shifts by 34, 33 and 32 bits, crossing the radius scale of 33.
+// shares: the exact 208-bit center, differences and comparisons use Binary.
+test "wide radius and center meet at consecutive scales" {
+  let n = BinCoeff::parse("6" + "a".repeat(51), radix=16).unwrap()
+  let center = Binary::from_coefficient(n, precision=208)
+  let minimum = Binary::from_string(
+    "10326360032356754962378091373424771",
+    precision=208,
+  ).unwrap()
+  let maximum = Binary::from_string(
+    "10532887233003890061625653200893266",
+    precision=208,
+  ).unwrap()
+  for precision in [109, 110, 111] {
+    for
+      result in [
+        chebyshev_theta_coeff(n, precision~),
+        chebyshev_psi_coeff(n, precision~),
+      ] {
+      let bounds = result.unwrap()
+      assert_eq(bounds.precision(), precision)
+      let left = center.sub(bounds.lower_bound())
+      let right = bounds.upper_bound().sub(center)
+      assert_true(minimum <= left && left <= maximum)
+      assert_true(minimum <= right && right <= maximum)
+    }
+  }
+}
+
+///|
+// oracle: A
 // source: n = 2^4096 +/- 1. The Lee and Nosal radius is between 2^2047
 //   and 2^2070. The adjacent representable values on either side of 2^4096
 //   are therefore the two outward endpoints at one and 53 bits.

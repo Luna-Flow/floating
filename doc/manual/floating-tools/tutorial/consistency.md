@@ -50,6 +50,8 @@ give the case, implementation, argument or bit length and two hexadecimal
 endpoints. Compare the `MAREMARK_JSONL=` measurements at matching scales
 and precisions. Only `asm_rh` accepts inputs wider than 64 bits.
 
+The timed callback returns the method index with the interval. This small cost applies to every implementation. Validation compares the endpoints and precision with a separate call to the same method on the same input. The independent certificates and endpoint tests check the mathematical bounds.
+
 ### Add a cross-package law
 
 Write a white-box test in `core_wbtest.mbt` (arithmetic laws) or

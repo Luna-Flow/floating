@@ -4167,7 +4167,7 @@ msgstr "对每个候选，它取该用例和数据集的有效确认性观测，
 #: manual/floating/api/experimental/asm_rh.md:61
 #: manual/floating/api/experimental/non_rh.md:58
 #: manual/floating/api/internal.md:540
-#: manual/floating/api/internal/binary_kernel.md:82
+#: manual/floating/api/internal/binary_kernel.md:84
 #: manual/floating/api/internal/decimal_kernel.md:91
 #: manual/floating/api/interval.md:2325
 #: manual/floating/api/interval_checked.md:532
@@ -5407,7 +5407,7 @@ msgstr "`equal` 比较分片、严格标志、过滤器文本和偏差；`to_rep
 #: manual/floating/api/decimal.md:2540
 #: manual/floating/api/decimal_gda.md:2014
 #: manual/floating/api/internal.md:542
-#: manual/floating/api/internal/binary_kernel.md:84
+#: manual/floating/api/internal/binary_kernel.md:86
 #: manual/floating/api/internal/decimal_kernel.md:93
 #: manual/floating/api/interval.md:2327
 msgid "This snapshot is the generated `pkg.generated.mbti` of the package. It is the authority when prose and interface disagree."
@@ -9917,7 +9917,7 @@ msgstr "保持 plan-compiles 测试不被跳过：它会在每次常规测试运
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:76
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:70
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:88
-#: manual/floating-tools/tutorial/consistency.md:80
+#: manual/floating-tools/tutorial/consistency.md:82
 #: manual/floating-tools/tutorial/differential.md:174
 #: manual/floating-tools/tutorial/differential/harness.md:50
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:40
@@ -9969,7 +9969,7 @@ msgstr "[性能总览](../../performance/index.md)和 `performance/` 页面记�
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:84
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:80
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:97
-#: manual/floating-tools/tutorial/consistency.md:86
+#: manual/floating-tools/tutorial/consistency.md:88
 #: manual/floating-tools/tutorial/differential.md:185
 #: manual/floating-tools/tutorial/differential/harness.md:59
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:45
@@ -10025,7 +10025,7 @@ msgstr "**近似平局时选更稳定者，而不是更快者。** `tune_dataset
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:95
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:91
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:104
-#: manual/floating-tools/tutorial/consistency.md:93
+#: manual/floating-tools/tutorial/consistency.md:95
 #: manual/floating-tools/tutorial/differential.md:196
 #: manual/floating-tools/tutorial/differential/harness.md:66
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:51
@@ -11225,42 +11225,46 @@ msgid "Change `probe` to `run` for Maremark timing. The `CHEBYSHEV_BOUNDS=` line
 msgstr "将 `probe` 改为 `run` 即可用 Maremark 计时。以 `CHEBYSHEV_BOUNDS=` 开头的行列出用例、实现、参数值或位长，以及两个以十六进制表示的端点。比较 `MAREMARK_JSONL=` 行中的测量结果时，应选取规模和精度都相同的数据。只有 `asm_rh` 接受超过 64 位的输入。"
 
 #: manual/floating-tools/tutorial/consistency.md:53
+msgid "The timed callback returns the method index with the interval. This small cost applies to every implementation. Validation compares the endpoints and precision with a separate call to the same method on the same input. The independent certificates and endpoint tests check the mathematical bounds."
+msgstr "计时回调同时返回方法编号和区间。每种实现都承担这项少量开销。验证时对同一输入另行调用同一方法，对照端点和精度。独立的证书和端点测试负责检查数学界。"
+
+#: manual/floating-tools/tutorial/consistency.md:55
 msgid "Add a cross-package law"
 msgstr "添加跨包定律"
 
-#: manual/floating-tools/tutorial/consistency.md:55
+#: manual/floating-tools/tutorial/consistency.md:57
 msgid "Write a white-box test in `core_wbtest.mbt` (arithmetic laws) or `api_audit_wbtest.mbt` (observable API behaviour). State the law against an exact oracle whenever possible:"
 msgstr "在 `core_wbtest.mbt`（算术定律）或 `api_audit_wbtest.mbt`（可观察的 API 行为）中编写白盒测试。尽可能以精确预言（oracle）来表述定律："
 
-#: manual/floating-tools/tutorial/consistency.md:72
+#: manual/floating-tools/tutorial/consistency.md:74
 msgid "Use official decTest rows as fixed witnesses when you test GDA cohort or flag rules, and quote the row id in the test name."
 msgstr "测试 GDA 同值类（cohort）或标志规则时，使用官方 decTest 行作为固定的见证，并在测试名中注明该行的 id。"
 
-#: manual/floating-tools/tutorial/consistency.md:75
+#: manual/floating-tools/tutorial/consistency.md:77
 msgid "Decide where a test belongs"
 msgstr "确定测试的归属"
 
-#: manual/floating-tools/tutorial/consistency.md:77
+#: manual/floating-tools/tutorial/consistency.md:79
 msgid "A law about one package goes into that package's own tests. A test belongs here when it needs two or more packages, or an oracle such as `semantic` exact rationals."
 msgstr "只涉及单个包的定律放在该包自己的测试中。当测试需要两个或更多包，或者需要诸如 `semantic` 精确有理数这样的预言时，才应放在这里。"
 
-#: manual/floating-tools/tutorial/consistency.md:82
+#: manual/floating-tools/tutorial/consistency.md:84
 msgid "The conformance corpora ([verification](../../conformance/index.md)) check each core against external references; this suite checks the cores against each other and against exact arithmetic."
 msgstr "符合性语料（[验证](../../conformance/index.md)）将每个核心与外部参考进行比对；本套件则将各核心相互比对，并与精确算术比对。"
 
-#: manual/floating-tools/tutorial/consistency.md:88
+#: manual/floating-tools/tutorial/consistency.md:90
 msgid "**Run from a workspace.** The package imports sibling Luna-Flow modules; use the repository wrapper or a workspace that resolves them."
 msgstr "**在工作区中运行。** 该包导入了同级的 Luna-Flow 模块；请使用仓库的包装脚本，或使用能解析这些模块的工作区。"
 
-#: manual/floating-tools/tutorial/consistency.md:90
+#: manual/floating-tools/tutorial/consistency.md:92
 msgid "**Keep tests deterministic.** Use fixed seeds and explicit contexts; no test may depend on timing or the target's `Double` formatting."
 msgstr "**保持测试确定性。** 使用固定的随机种子和显式的上下文；任何测试都不得依赖计时或目标平台的 `Double` 格式化方式。"
 
-#: manual/floating-tools/tutorial/consistency.md:95
+#: manual/floating-tools/tutorial/consistency.md:97
 msgid "[consistency API](../api/consistency.md) for the file layout."
 msgstr "[consistency API](../api/consistency.md)：文件布局。"
 
-#: manual/floating-tools/tutorial/consistency.md:96
+#: manual/floating-tools/tutorial/consistency.md:98
 msgid "[consistency design](../design/consistency.md) for what the suite proves."
 msgstr "[consistency 设计](../design/consistency.md)：该套件所证明的内容。"
 
@@ -19518,64 +19522,68 @@ msgstr "系数类型"
 msgid "A non-negative integer. On Native, LLVM, Wasm and Wasm-GC it is a newtype over `CoeffRepr`; on JavaScript it is a host `bigint`. The value is persistent: no function mutates an operand."
 msgstr "非负整数。在 Native、LLVM、Wasm 和 Wasm-GC 上它是 `CoeffRepr` 之上的 newtype；在 JavaScript 上它是宿主 `bigint`。值是持久的：没有任何函数会修改操作数。"
 
-#: manual/floating/api/internal/binary_kernel.md:54
+#: manual/floating/api/internal/binary_kernel.md:52
+msgid "`Coeff::bit_length_within(limit)` returns the bit count when it is at most `limit`, including zero for the zero coefficient. Wider inputs return `None`. The limb implementation computes the count in 64 bits before narrowing it. JavaScript checks the shifted integer before counting hexadecimal digits."
+msgstr "当位数不超过 `limit` 时，`Coeff::bit_length_within(limit)` 返回位数，其中零系数的位数为零。位数超过限制时返回 `None`。字肢实现先用 64 位整数计算位数，再缩窄类型。JavaScript 实现先检查移位后的整数，再统计十六进制数字。"
+
+#: manual/floating/api/internal/binary_kernel.md:56
 msgid "The storage on the targets that are not JavaScript: `Inline64(low)` and `Inline128(high, low)` for values below $2^{64}$ and $2^{128}$, and `Heap(words, len)` for larger ones, with `len` little-endian 64-bit limbs of which the top one is nonzero. The constructors are readable because the word-sized fast paths of `binary` pattern-match on them; build values with the functions below."
 msgstr "非 JavaScript 目标上的存储：低于 $2^{64}$ 和 $2^{128}$ 的值分别用 `Inline64(low)` 和 `Inline128(high, low)`，更大的值用 `Heap(words, len)`，其中有 `len` 个小端 64 位肢，最高肢非零。构造器可读是因为 `binary` 的单字快速路径会对它们做模式匹配；构造值请使用下面的函数。"
 
-#: manual/floating/api/internal/binary_kernel.md:61
+#: manual/floating/api/internal/binary_kernel.md:63
 #: manual/floating/api/internal/decimal_kernel.md:67
 msgid "Function families"
 msgstr "函数族"
 
-#: manual/floating/api/internal/binary_kernel.md:63
+#: manual/floating/api/internal/binary_kernel.md:65
 #: manual/floating/api/internal/decimal_kernel.md:72
 msgid "Family"
 msgstr "族"
 
-#: manual/floating/api/internal/binary_kernel.md:63
+#: manual/floating/api/internal/binary_kernel.md:65
 #: manual/floating/api/internal/decimal_kernel.md:72
 msgid "Functions"
 msgstr "函数"
 
-#: manual/floating/api/internal/binary_kernel.md:65
+#: manual/floating/api/internal/binary_kernel.md:67
 #: manual/floating/api/internal/decimal_kernel.md:74
 msgid "build and convert"
 msgstr "构造与转换"
 
-#: manual/floating/api/internal/binary_kernel.md:66
+#: manual/floating/api/internal/binary_kernel.md:68
 #: manual/floating/api/internal/decimal_kernel.md:75
 msgid "shape"
 msgstr "形态查询"
 
-#: manual/floating/api/internal/binary_kernel.md:67
+#: manual/floating/api/internal/binary_kernel.md:69
 msgid "compare"
 msgstr "比较"
 
-#: manual/floating/api/internal/binary_kernel.md:68
+#: manual/floating/api/internal/binary_kernel.md:70
 msgid "add, subtract, shift"
 msgstr "加、减、移位"
 
-#: manual/floating/api/internal/binary_kernel.md:69
+#: manual/floating/api/internal/binary_kernel.md:71
 msgid "bit operations"
 msgstr "位运算"
 
-#: manual/floating/api/internal/binary_kernel.md:70
+#: manual/floating/api/internal/binary_kernel.md:72
 msgid "multiply and divide"
 msgstr "乘与除"
 
-#: manual/floating/api/internal/binary_kernel.md:71
+#: manual/floating/api/internal/binary_kernel.md:73
 msgid "number theory and roots"
 msgstr "数论与开方"
 
-#: manual/floating/api/internal/binary_kernel.md:72
+#: manual/floating/api/internal/binary_kernel.md:74
 msgid "limb rows (C on native, portable elsewhere)"
 msgstr "肢行（native 上为 C，其他目标为可移植实现）"
 
-#: manual/floating/api/internal/binary_kernel.md:73
+#: manual/floating/api/internal/binary_kernel.md:75
 msgid "machine words"
 msgstr "机器字"
 
-#: manual/floating/api/internal/binary_kernel.md:75
+#: manual/floating/api/internal/binary_kernel.md:77
 msgid "The per-target thresholds (`bin_coeff_*_min_words`, `*_words`, `*_cutoff`) are private: they live in `coeff_thresholds_<target>.mbt` and are selected by `moon.pkg`. Preconditions are checked with `abort` (a negative shift count, a radix of `to_radix_string` outside `2..=36`): they are programmer errors of the caller, never conditions of an operation. `Coeff::div_rem_checked` returns an `Err` for a zero divisor, and `Coeff::parse` for a radix outside `2..=36`."
 msgstr "分目标阈值（`bin_coeff_*_min_words`、`*_words`、`*_cutoff`）是私有的：它们位于 `coeff_thresholds_<target>.mbt`，由 `moon.pkg` 选择。前置条件用 `abort` 检查（负的移位量、`to_radix_string` 的基数超出 `2..=36`）：它们是调用者的编程错误，而不是运算的状况。`Coeff::div_rem_checked` 对零除数返回 `Err`，`Coeff::parse` 对超出 `2..=36` 的基数同样如此。"
 
@@ -25642,6 +25650,10 @@ msgstr "`python3 tools/chebyshev_bounds_test.py` 使用有理数算术检查切�
 #: manual/floating/design/experimental/asm_rh.md:83
 msgid "A `BinCoeff` fitting in `UInt64` uses the word algorithm. A coefficient wider than `@binary.binary_value_e_max + 1` bits returns `Err`. At the largest supported exponent, upward rounding can give positive infinity. The [API](../../api/experimental/asm_rh.md) guarantees enclosure. The analytic radius and the leading-bit estimates both contribute to the width."
 msgstr "若 `BinCoeff` 可用 `UInt64` 表示，则采用单字整数算法。系数位长超过 `@binary.binary_value_e_max + 1` 位时返回 `Err`。在受支持的最大指数处，向上舍入可能得到正无穷。[API](../../api/experimental/asm_rh.md) 保证返回的区间包含精确值。解析半径和基于高位的估计都会影响区间宽度。"
+
+#: manual/floating/design/experimental/asm_rh.md:89
+msgid "The width check uses `Coeff::bit_length_within` before extracting the prefix. A coefficient whose bit count would wrap a 32-bit integer must still return `Err`. On JavaScript, counting the digits of a valid input reads the whole integer even though the radius uses only a prefix."
+msgstr "在提取高位之前，先用 `Coeff::bit_length_within` 检查位数。即使系数的位数会使 32 位整数回绕，也必须返回 `Err`。在 JavaScript 上，半径计算只用到高位，但统计合法输入的位数仍需读取整个整数。"
 
 #: manual/floating/design/experimental/non_rh.md:1
 msgid "experimental/non_rh design"

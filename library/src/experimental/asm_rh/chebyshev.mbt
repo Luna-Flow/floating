@@ -113,8 +113,8 @@ fn wide_bounds(n : Coeff, p : Int32) -> Result[Interval, @def.ArithmeticError] {
   if IntervalContext::try_new(precision=p) is Err(error) {
     return Err(error)
   }
-  let bits = n.bit_length()
-  if bits < 65 || bits > @binary.binary_value_e_max + 1 {
+  guard n.bit_length_within(@binary.binary_value_e_max + 1) is Some(bits) &&
+    bits >= 65 else {
     return Err(
       @def.ArithmeticError::domain_error(
         "Chebyshev input exceeds the binary exponent range",

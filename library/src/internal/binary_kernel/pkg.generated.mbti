@@ -92,6 +92,7 @@ pub fn Coeff::add(Self, Self) -> Self
 pub fn Coeff::add_shifted_left(Self, Int32, Self) -> Self
 pub fn Coeff::bit_and(Self, Self) -> Self
 pub fn Coeff::bit_length(Self) -> Int32
+pub fn Coeff::bit_length_within(Self, Int32) -> Int32?
 pub fn Coeff::bit_or(Self, Self) -> Self
 pub fn Coeff::bit_xor(Self, Self) -> Self
 pub fn Coeff::compare(Self, Self) -> Int32
