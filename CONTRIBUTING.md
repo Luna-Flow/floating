@@ -65,6 +65,17 @@ moon test -p Luna-Flow/floating-tools/frontend/gda_expr       # one tools packag
 moon check --target native --deny-warn tooling/src/bench      # one directory
 ```
 
+The LLVM target also matches the `native` package selector. When the library
+provides separate files for these two targets, exclude `llvm` from the
+native-only selector. Check the affected packages with
+
+```bash
+moon check --target llvm --frozen --deny-warn --no-mbti library/src/binary library/src/internal/binary_kernel library/src/internal/decimal_kernel
+```
+
+This checks source selection and types. Linking an LLVM executable requires a
+toolchain with LLVM code generation enabled.
+
 `moon tree` and `moon package` act on one module: run them in the directory of
 that module (`library/` or `tooling/`; `moon -C library package --frozen` from the
 root). `-C DIR` makes a relative `--target-dir` relative to `DIR`, so pass an
