@@ -14,6 +14,7 @@ notes live in this file.
 
 **Performance**
 
+- Short binary sums and differences reuse the low word computed for rounding. When both inputs and the result have the same length of 3 to 13 words, a single loop can align, combine and normalize them, including interval endpoints.
 - Wide binary additions and subtractions can write the normalized coefficient in one pass when the leading and trailing words determine the rounding. Interval sums and differences reuse the endpoint order guaranteed by outward rounding.
 - For one-word inputs, `sqrt_ctx` can certify a short root with an integer square and round from its exact remainder. This also speeds up interval square roots.
 - Both decimal packages round compact sums in two words and short nonterminating quotients from the exact remainder. Larger sums reuse the rounding scan to set flags. Native builds replace per-limb division by powers of ten with a reciprocal multiply.
