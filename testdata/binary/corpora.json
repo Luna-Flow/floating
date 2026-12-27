@@ -19,7 +19,7 @@
     },
     "mpfr-4.2.2-sqrt": {
       "kind": "file",
-      "url": "https://gitlab.inria.fr/mpfr/mpfr/-/raw/eaa57b856d814af32f97d5e5eb129fb986235323/tests/data/sqrt",
+      "url": "https://raw.githubusercontent.com/1g4-mirror/mpfr/eaa57b856d814af32f97d5e5eb129fb986235323/tests/data/sqrt",
       "sha256": "c9baa569b7b5c91d07a528e722b92871d80deac05cb24b97359555801ab470be",
       "destination": ".tmp/binary-conformance/mpfr-4.2.2/sqrt",
       "expectedExecutableRows": 1055
