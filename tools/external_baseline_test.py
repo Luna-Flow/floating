@@ -1,5 +1,6 @@
 import json
 import random
+import subprocess
 import unittest
 from dataclasses import asdict
 from pathlib import Path
@@ -9,6 +10,127 @@ from unittest import mock
 import benchmark_host as host
 import external_baseline as eb
 import external_stats as stats
+
+
+class NativeBuildTests(unittest.TestCase):
+    # Moon 0.1.20261218 on Linux, with the output paths shortened.
+    PLAN = (
+        "/usr/bin/cc -c -O0 external.internal_test.c -o internal.o\n"
+        "/usr/bin/cc -o limbs.o '-I$MOON_HOME/include' -g -c -fwrapv -fno-strict-aliasing "
+        "'-ffp-contract=off' -Og ./library/src/internal/binary_kernel/luna_limbs.c\n"
+        "/usr/bin/cc -o external.o '-I$MOON_HOME/include' -g -c -fwrapv -fno-strict-aliasing "
+        "'-ffp-contract=off' -O2 '-DMOONBIT_ALLOCATOR=MOONBIT_ALLOCATOR_MIMALLOC' "
+        "./_build/native/release/test/Luna-Flow/floating-tools/bench/external/external.blackbox_test.c\n"
+    )
+
+    def test_ordered_flags_are_from_blackbox_and_limbs_separately(self) -> None:
+        args = eb.native_compile_args(self.PLAN)
+        common = ["/usr/bin/cc", "-I$MOON_HOME/include", "-g", "-fwrapv", "-fno-strict-aliasing", "-ffp-contract=off"]
+        self.assertEqual(args["external.blackbox_test.c"], [*common, "-O2", "-DMOONBIT_ALLOCATOR=MOONBIT_ALLOCATOR_MIMALLOC"])
+        self.assertEqual(args["luna_limbs.c"], [*common, "-Og"])
+        self.assertEqual(eb.moon_cc_flags({"compile_args": args}),
+                         "-fwrapv -fno-strict-aliasing -ffp-contract=off -O2 -DMOONBIT_ALLOCATOR=MOONBIT_ALLOCATOR_MIMALLOC")
+        stripped = eb.native_compile_args(self.PLAN.replace(" -g ", " ").replace("-Og", "-O2"))
+        for name in eb.NATIVE_SOURCES:
+            self.assertIn("-O2", stripped[name])
+            self.assertNotIn("-g", stripped[name])
+
+    def test_compiler_launchers_spaces_duplicates_and_missing_sources(self) -> None:
+        row = "ccache '/opt/my gcc' -c -O1 '-DMSG=a b' -O3 'a b/luna_limbs.c' -o 'a b/limbs.o'\n"
+        output = row + row + "clang -O2 external.blackbox_test.c -o linked\n"
+        args = eb.native_compile_args(output)
+        self.assertEqual(args["luna_limbs.c"], ["ccache", "/opt/my gcc", "-O1", "-DMSG=a b", "-O3"])
+        self.assertIsNone(args["external.blackbox_test.c"])
+        self.assertIsNone(eb.native_compile_args(row + self.PLAN)["luna_limbs.c"])
+
+    def test_inspection_skips_cleanup_and_matches_both_floating_commands(self) -> None:
+        extra = {"CC": "clang", "CODEX_MOON_TARGET_DIR": "obj dir"}
+        with mock.patch.object(eb, "moon_environment", side_effect=dict), \
+             mock.patch.object(eb.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, self.PLAN)) as run:
+            env = eb.moon_build_environment(extra)
+            build = eb.moon_native_build(env, True)
+            self.assertTrue(build["strip"])
+            self.assertEqual(build["switches"]["MOON_SEPARATE_COMPILATION"], "0")
+            self.assertNotIn("PATH", build["switches"])
+            plan = run.call_args.args[0]
+            self.assertEqual(plan[:3], ["moon", "--target-dir", "obj dir"])
+            self.assertEqual(plan[-1], "--dry-run")
+            self.assertEqual(env["MOON_SEPARATE_COMPILATION"], "0")
+            self.assertEqual(eb.moon_build_environment({"MOON_SEPARATE_COMPILATION": "1"})["MOON_SEPARATE_COMPILATION"], "1")
+            for probe in (False, True):
+                eb.run_floating(Path("inputs"), None, [], eb.PRESETS["quick"], 1, 0, extra, probe=probe, strip=True)
+                actual = run.call_args.args[0]
+                self.assertEqual(actual[:2], ["sh", "tools/run_moon_clean_exec.sh"])
+                self.assertEqual(actual[2:], plan[3:-1])
+                self.assertIn("--strip", actual)
+                current = run.call_args.kwargs["env"]
+                self.assertEqual(current["CC"], "clang")
+                self.assertEqual(current["EXTBENCH_VERSION"], eb.module_version())
+                self.assertEqual(current["EXTBENCH_MOON_FLAGS"], "moon test --release --strip --target native")
+                self.assertEqual(current["CODEX_MOON_TARGET_DIR"], "obj dir")
+            run.side_effect = subprocess.CalledProcessError(1, plan, output=self.PLAN)
+            self.assertEqual(eb.moon_cc_flags(eb.moon_native_build(env)), "unknown")
+
+    def test_strip_settings_and_diagnostic_outputs_are_isolated(self) -> None:
+        parser = eb.build_parser()
+        with TemporaryDirectory() as directory, mock.patch.object(eb, "DEFAULT_OUT", Path(directory) / "external"):
+            outputs = set()
+            for sub in ("run", "quick", "probe", "warmup"):
+                for options in ([], ["--strip"]):
+                    args = parser.parse_args([sub, "--target", "native", *options])
+                    outputs.add(eb.measurement_directory(args, sub).name)
+            self.assertEqual(len(outputs), 8)
+            self.assertTrue({"external", "external-strip"}.issubset(outputs))
+            with self.assertRaisesRegex(ValueError, "--strip"):
+                eb.command_probe(parser.parse_args(["probe", "--target", "js", "--strip", "--skip-if-missing"]))
+            for config in ("native", "wasm", "js"):
+                with self.assertRaisesRegex(ValueError, "--strip"):
+                    eb.command_run(parser.parse_args(["run", "--configuration", config, "--strip"]))
+            root = Path(directory)
+            (root / "round-0").mkdir()
+            sample = root / "round-0/floating.log"
+            sample.write_bytes(b"preserve")
+            (root / "machine.json").write_text('{"moon_native_build":{"strip":false}}', encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "--out"):
+                eb.command_run(parser.parse_args(["run", "--strip", "--out", directory]))
+            with self.assertRaisesRegex(RuntimeError, "--out"):
+                eb.measurement_directory(parser.parse_args(["quick", "--out", directory]), "quick")
+            self.assertEqual(sample.read_bytes(), b"preserve")
+
+    def test_no_inherited_probe_reference_or_version(self) -> None:
+        inherited = {"EXTBENCH_PROBE": "1", "EXTBENCH_REFERENCE": "old", "EXTBENCH_VERSION": "old",
+                     "LUNA_FLOATING_PORTABLE": "1"}
+        result = subprocess.CompletedProcess([], 0, self.PLAN)
+        with mock.patch.object(eb, "moon_environment", side_effect=inherited.copy), \
+             mock.patch.object(eb, "module_version", return_value="test-build"), \
+             mock.patch.object(eb.subprocess, "run", return_value=result) as run:
+            eb.run_floating(Path("inputs"), None, [], eb.PRESETS["quick"], 1, 0, strip=True)
+            env = run.call_args.kwargs["env"]
+            self.assertNotIn("EXTBENCH_PROBE", env)
+            self.assertNotIn("EXTBENCH_REFERENCE", env)
+            self.assertEqual(env["EXTBENCH_VERSION"], "test-build")
+            self.assertEqual(env["CODEX_MOON_TARGET_DIR"], ".tmp/build-native-strip")
+            self.assertEqual(eb.moon_native_build(env, True)["switches"]["LUNA_FLOATING_PORTABLE"], "1")
+            with self.assertRaisesRegex(ValueError, "EXTBENCH_VERSION"):
+                eb.parse_environment(["EXTBENCH_VERSION=old"])
+
+    def test_build_modes_and_old_summaries(self) -> None:
+        parser = eb.build_parser()
+        self.assertNotIn("--strip", eb.moon_command())
+        with mock.patch.object(eb, "measure_run", return_value=0) as measure, \
+             mock.patch.object(Path, "mkdir"), mock.patch.object(Path, "glob", return_value=[]):
+            eb.command_run(parser.parse_args(["run", "--strip"]))
+            self.assertEqual(measure.call_args.args[4:6], ("native-strip", "native"))
+        for sub in ("run", "quick", "probe", "warmup"):
+            with self.assertRaisesRegex(ValueError, "--strip"):
+                eb.measurement_target(parser.parse_args([sub, "--target", "js", "--strip"]))
+        mt = {"target": "native", "moon_native_cc_flags": "-O2"}
+        build = {"strip": False, "compile_args": eb.native_compile_args(self.PLAN)}
+        new = dict(mt, moon_native_build=build)
+        self.assertTrue(eb.native_build_warning(mt, new))
+        self.assertFalse(eb.native_build_warning(new, new))
+        self.assertFalse(eb.native_build_warning(new, {"target": "wasm"}))
+        self.assertTrue(eb.native_build_warning(new, dict(new, moon_native_build=dict(build, strip=True))))
 
 
 class ResumeTests(unittest.TestCase):
@@ -67,6 +189,8 @@ class ResumeTests(unittest.TestCase):
     def test_resuming_checks_the_run_before_overwriting_any_evidence(self) -> None:
         info = dict(cpu="cpu", arch="arch", os="os", kernel="os", cc="cc", moon="moon", moonc="moonc", libraries={"version": 1},
                     moon_native_cc_flags="-O2", git_revision="rev1", git_dirty=False)
+        info["moon_native_build"] = {"strip": False, "compile_args": eb.native_compile_args(NativeBuildTests.PLAN)}
+        info["moon_native_executable_sha256"] = "abc"
         oracle = b"oracle"
 
         def prepare(args, root, protocol, environment, target):
@@ -112,6 +236,16 @@ class ResumeTests(unittest.TestCase):
             ):
                 with self.subTest(option=flag):
                     reject(reason, flag, value)
+            info["moon_native_executable_sha256"] = "def"
+            reject("moon_native_executable_sha256")
+            info["moon_native_executable_sha256"] = "abc"
+            settings = info.pop("moon_native_build")
+            reject("moon_native_build")
+            info["moon_native_build"] = dict(settings, compile_args=eb.native_compile_args(NativeBuildTests.PLAN.replace("-Og", "-O2")))
+            reject("moon_native_build")
+            info["moon_native_build"] = dict(settings, switches={"LUNA_FLOATING_PORTABLE": "1"})
+            reject("moon_native_build")
+            info["moon_native_build"] = settings
             oracle = b"changed"
             reject("reference_sha256")
             oracle = b"oracle"
@@ -227,15 +361,20 @@ class MachineDescriptionTests(unittest.TestCase):
             self.assertFalse((root / "copies").exists())
 
     def test_uses_observed_arch_and_memory_for_linux_history(self) -> None:
+        build = {"strip": False, "compile_args": eb.native_compile_args(NativeBuildTests.PLAN)}
         with mock.patch.object(eb.platform, "system", return_value="Linux"), \
              mock.patch.object(eb.platform, "machine", return_value="aarch64"), \
              mock.patch.object(eb, "capture", return_value="test"), \
              mock.patch.object(eb, "moon_environment", return_value={}), \
-             mock.patch.object(eb, "moon_cc_flags", return_value=[]), \
+             mock.patch.object(eb, "moon_native_build", return_value=build) as inspect, \
              mock.patch.object(host, "physical_memory_bytes", return_value="8589934592"), \
              mock.patch.object(host, "mains_status", return_value=""), \
              mock.patch.object(host, "load_average", return_value=()):
             meta = eb.machine_description({}, "cc")
+            self.assertEqual(meta["moon_native_build"], build)
+            self.assertNotIn("moon_native_build", eb.machine_description({}, "cc", "wasm"))
+            self.assertNotIn("moon_native_cc_flags", eb.machine_description({}, "cc", "js"))
+            inspect.assert_called_once()
         self.assertEqual(meta["arch"], "aarch64")
         self.assertEqual(meta["memory_bytes"], "8589934592")
         self.assertEqual(meta["power"], [])
@@ -718,6 +857,58 @@ class PublishNameTests(unittest.TestCase):
                 eb.command_publish(argparse.Namespace(out=out, version=version))
             return sorted(path.name for path in (root / "summaries").iterdir()), page.read_text(encoding="utf-8")
 
+    def test_publish_rejects_stale_summaries_before_writing(self) -> None:
+        with TemporaryDirectory() as directory:
+            out = Path(directory)
+            args = eb.build_parser().parse_args(["publish", "--out", directory])
+            (out / "round-0").mkdir()
+            raw = out / "round-0/floating.log"
+            raw.write_bytes(b"previous")
+            meta = {"measurement_protocol": {"rounds": 1}, "moon_native_build": {"strip": False}}
+            summary = {"meta": meta, "raw_sha256": eb.raw_checksums(out)}
+            (out / "results.json").write_text(json.dumps(summary), encoding="utf-8")
+            with mock.patch.object(eb, "SUMMARY_DIR", out / "published"):
+                (out / "machine.json").write_text("{}", encoding="utf-8")
+                with self.assertRaisesRegex(RuntimeError, "machine.json changed"):
+                    eb.command_publish(args)
+                (out / "machine.json").write_text(json.dumps(meta), encoding="utf-8")
+                with self.assertRaisesRegex(RuntimeError, "incomplete raw rounds"):
+                    eb.command_publish(args)
+                raw.write_bytes(b"different")
+                with self.assertRaisesRegex(RuntimeError, "raw rounds changed"):
+                    eb.command_publish(args)
+                self.assertFalse(eb.SUMMARY_DIR.exists())
+
+    def test_replay_preserves_old_rounds_and_publish_checks_both_outputs(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "round-0").mkdir()
+            raw = root / "round-0/reference.jsonl"
+            raw.write_bytes(b"original")
+            meta = {"timestamp_utc": "2026-11-18T00:00:00Z"}
+            summary = {"meta": meta, "raw_sha256": eb.raw_checksums(root)}
+            (root / "results.json").write_text(json.dumps(summary), encoding="utf-8")
+            (root / "round-1").mkdir()
+            (root / "round-1/reference.jsonl").write_bytes(b"new round")
+            eb.check_reduced_rounds(root, meta)
+            raw.write_bytes(b"modified")
+            for command in ("run", "report"):
+                args = eb.build_parser().parse_args([command, "--out", directory] + (["--resume"] if command == "run" else []))
+                (root / "machine.json").write_text(json.dumps(meta), encoding="utf-8")
+                with self.assertRaisesRegex(RuntimeError, "raw rounds changed"):
+                    args.func(args)
+            document = {"meta": meta, "reduced_sha256": eb.reduced_checksums("samples", "tables")}
+            for name, content in (("samples.json", "samples"), ("results.md", "tables")):
+                (root / name).write_text(content, encoding="utf-8")
+            self.assertEqual(eb.publication_inputs(root, document), ("samples", "tables"))
+            for name in ("samples.json", "results.md"):
+                path = root / name
+                original = path.read_bytes()
+                path.write_bytes(b"mixed")
+                with self.assertRaisesRegex(RuntimeError, "samples or tables"):
+                    eb.publication_inputs(root, document)
+                path.write_bytes(original)
+
     def test_the_names_follow_the_explicit_version_and_the_configuration(self) -> None:
         names, _ = self.publish("0.12.0", "portable")
         self.assertEqual(names, ["samples-0.12.0-portable.json.gz", "summary-0.12.0-portable.json", "summary-portable.md"])
@@ -1171,7 +1362,10 @@ class TableTests(unittest.TestCase):
             (root / "wasm.json").write_text(json.dumps(self.new("wasm", (5.0, 10.0))), encoding="utf-8")
             arguments = ["table", str(root / "old.json"), str(root / "native.json"), str(root / "wasm.json"), "--markdown", str(root / "t.md"), "--csv", str(root / "t.csv")]
             self.assertEqual(eb.main(arguments), 0)
-            self.assertIn("Configuration `wasm`", (root / "t.md").read_text(encoding="utf-8"))
+            text = (root / "t.md").read_text(encoding="utf-8")
+            self.assertIn("Configuration `wasm`", text)
+            self.assertIn("> native: The native compile settings", text)
+            self.assertNotIn("> wasm: The native compile settings", text)
             self.assertEqual(len((root / "t.csv").read_text(encoding="utf-8").splitlines()), 9)
 
 

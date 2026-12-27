@@ -65,6 +65,10 @@ fn external_protocol_from_env() -> ExternalProtocol {
 // shares: binary_spec and decimal_spec (build the timed implementations and their validation); the library reads the
 //   operand file, the reference file is read by canonical_binary and canonical_decimal only
 async test "external baseline floating" {
+  let version = match env_text("EXTBENCH_VERSION") {
+    Some(text) if !text.is_empty() => text
+    _ => "unknown"
+  }
   let inputs_path = match env_text("EXTBENCH_INPUTS") {
     Some(path) => path
     None => abort("EXTBENCH_INPUTS is not set; run `just bench external run`")
@@ -82,7 +86,7 @@ async test "external baseline floating" {
   let seed = env_int("EXTBENCH_SEED", 20261118).to_uint64()
   let round = env_int("EXTBENCH_ROUND", 0)
   let detected = @env_detect.detect(
-    compiler_flags="moon --release",
+    compiler_flags=env_text("EXTBENCH_MOON_FLAGS").unwrap_or("unknown"),
     dtype_abi="binary+decimal_gda+interval+decimal",
     concurrency=1,
   )
@@ -117,25 +121,25 @@ async test "external baseline floating" {
     )
     let summary = match kind {
       "binary" =>
-        match binary_spec(op, size, rows, reference_rows) {
+        match binary_spec(op, size, rows, reference_rows, version~) {
           Some(spec) =>
             @benchkit.run(spec, detected.snapshot, stream, seed, protocol)
           None => abort("unknown binary operation " + op)
         }
       "decimal_gda" | "decimal_gda_decnumber" =>
-        match decimal_spec(kind, op, size, rows, reference_rows) {
+        match decimal_spec(kind, op, size, rows, reference_rows, version~) {
           Some(spec) =>
             @benchkit.run(spec, detected.snapshot, stream, seed, protocol)
           None => abort("unknown decimal operation " + op)
         }
       "interval" =>
-        match interval_spec(op, size, rows, reference_rows) {
+        match interval_spec(op, size, rows, reference_rows, version~) {
           Some(spec) =>
             @benchkit.run(spec, detected.snapshot, stream, seed, protocol)
           None => abort("unknown interval operation " + op)
         }
       "decimal" =>
-        match core_decimal_spec(op, size, rows, reference_rows) {
+        match core_decimal_spec(op, size, rows, reference_rows, version~) {
           Some(spec) =>
             @benchkit.run(spec, detected.snapshot, stream, seed, protocol)
           None => abort("unknown decimal operation " + op)

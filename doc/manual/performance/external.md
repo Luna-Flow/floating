@@ -436,6 +436,17 @@ just bench external run --configuration native
 just bench external publish
 ```
 
+The native runner records the planned compiler arguments for each of
+`external.blackbox_test.c` and `luna_limbs.c` in `machine.json`. Check both
+entries under `moon_native_build` when comparing builds. On Linux with Moon
+0.1.20261218 and GCC 13.3, `moon test --release` used `-O2` for generated C
+and `-Og` for the limb kernel. Adding `--strip` selected `-O2` for both.
+Other toolchains can choose different flags.
+
+Keep the same build mode on both sides of a version comparison. The
+[configuration guide](../floating-tools/tutorial/bench/external.md#choose-a-configuration)
+explains how to measure a stripped build separately.
+
 `run` writes the inputs, the reference results, the raw rounds, the summary and
 the samples under `.tmp/external`; `publish` copies the compact summary to
 `testdata/external_baseline/summary-VERSION-CONFIGURATION.json`, the samples

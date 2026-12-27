@@ -198,6 +198,7 @@ fn binary_spec(
   size : Int32,
   inputs : Array[InputRow],
   references : Array[InputRow],
+  version~ : String = "unknown",
 ) -> @runner.BenchSpec[
   Int32,
   BinaryCase,
@@ -234,7 +235,7 @@ fn binary_spec(
       },
       input => op + ":" + input.size.to_string() + ":" + input.count.to_string(),
       [
-        @runner.Implementation::stateless("floating", "0.11.0", input => {
+        @runner.Implementation::stateless("floating", version, input => {
           for i in 0..<input.count {
             input.out[i] = f(input.a[i], input.b[i])
           }
@@ -243,7 +244,7 @@ fn binary_spec(
         // The null of the case: the same loop through the same closure call,
         // with the library call removed. It reads `expected` instead of `a`
         // (so that its output validates) and stores an existing value.
-        @runner.Implementation::stateless("null", "0.11.0", input => {
+        @runner.Implementation::stateless("null", version, input => {
           for i in 0..<input.count {
             input.out[i] = (binary_null.val)(
               input.expected_values[i],
@@ -382,6 +383,7 @@ fn decimal_spec(
   size : Int32,
   inputs : Array[InputRow],
   references : Array[InputRow],
+  version~ : String = "unknown",
 ) -> @runner.BenchSpec[
   Int32,
   DecimalCase,
@@ -417,13 +419,13 @@ fn decimal_spec(
       },
       input => op + ":" + input.size.to_string() + ":" + input.count.to_string(),
       [
-        @runner.Implementation::stateless("floating", "0.11.0", input => {
+        @runner.Implementation::stateless("floating", version, input => {
           for i in 0..<input.count {
             input.out[i] = f(input.a[i], input.b[i], input.context)
           }
           @model.OperationResult::completed(input.out, ())
         }),
-        @runner.Implementation::stateless("null", "0.11.0", input => {
+        @runner.Implementation::stateless("null", version, input => {
           for i in 0..<input.count {
             input.out[i] = (decimal_null.val)(
               input.expected_values[i],
@@ -567,6 +569,7 @@ fn interval_spec(
   size : Int32,
   inputs : Array[InputRow],
   references : Array[InputRow],
+  version~ : String = "unknown",
 ) -> @runner.BenchSpec[
   Int32,
   IntervalCase,
@@ -598,13 +601,13 @@ fn interval_spec(
       },
       input => op + ":" + input.size.to_string() + ":" + input.count.to_string(),
       [
-        @runner.Implementation::stateless("floating", "0.11.0", input => {
+        @runner.Implementation::stateless("floating", version, input => {
           for i in 0..<input.count {
             input.out[i] = f(input.a[i], input.b[i])
           }
           @model.OperationResult::completed(input.out, ())
         }),
-        @runner.Implementation::stateless("null", "0.11.0", input => {
+        @runner.Implementation::stateless("null", version, input => {
           for i in 0..<input.count {
             input.out[i] = (interval_null.val)(
               input.expected_values[i],
@@ -754,6 +757,7 @@ fn core_decimal_spec(
   size : Int32,
   inputs : Array[InputRow],
   references : Array[InputRow],
+  version~ : String = "unknown",
 ) -> @runner.BenchSpec[
   Int32,
   CoreDecimalCase,
@@ -789,13 +793,13 @@ fn core_decimal_spec(
       },
       input => op + ":" + input.size.to_string() + ":" + input.count.to_string(),
       [
-        @runner.Implementation::stateless("floating", "0.11.0", input => {
+        @runner.Implementation::stateless("floating", version, input => {
           for i in 0..<input.count {
             input.out[i] = f(input.a[i], input.b[i], input.context)
           }
           @model.OperationResult::completed(input.out, ())
         }),
-        @runner.Implementation::stateless("null", "0.11.0", input => {
+        @runner.Implementation::stateless("null", version, input => {
           for i in 0..<input.count {
             input.out[i] = (core_decimal_null.val)(
               input.expected_values[i],
@@ -981,7 +985,8 @@ test "external input rows group by case" {
 ///|
 // oracle: A, S
 // source: A: the verdicts on the operation names are written out (add and sin are known to the binary plan, nope is
-//   not; mul is known to the decimal plan, sin is not); S: the plans only have to compile
+//   not; mul is known to the decimal plan, sin is not). Both implementations carry the supplied version.
+//   S: the plans compile
 // shares: parse_cases (reads the rows of the written operand text), binary_spec, decimal_spec and BenchSpec::compile
 //   (the code under test)
 test "external binary and decimal_gda plans compile" {
@@ -993,18 +998,34 @@ test "external binary and decimal_gda plans compile" {
     )
     .get("binary/add/8")
     .unwrap()
-  ignore(binary_spec("add", 8, binary, []).unwrap().compile().unwrap())
+  let bits = binary_spec("add", 8, binary, [], version="test-build")
+    .unwrap()
+    .compile()
+    .unwrap()
+  assert_eq(bits.case.implementations.map(item => (item.id, item.version)), [
+    ("floating", "test-build"),
+    ("null", "test-build"),
+  ])
   assert_true(binary_spec("sin", 8, binary, []) is Some(_))
   assert_true(binary_spec("nope", 8, binary, []) is None)
   let decimal = parse_cases("decimal_gda mul 4 0 1234E-3 5678E-2")
     .get("decimal_gda/mul/4")
     .unwrap()
-  ignore(
-    decimal_spec("decimal_gda", "mul", 4, decimal, [])
+  let gda = decimal_spec(
+      "decimal_gda",
+      "mul",
+      4,
+      decimal,
+      [],
+      version="test-build",
+    )
     .unwrap()
     .compile()
-    .unwrap(),
-  )
+    .unwrap()
+  assert_eq(gda.case.implementations.map(item => (item.id, item.version)), [
+    ("floating", "test-build"),
+    ("null", "test-build"),
+  ])
   assert_true(decimal_spec("decimal_gda", "sin", 4, decimal, []) is None)
 }
 
@@ -1168,7 +1189,8 @@ test "the decimal context of a row, and the two elementary cells that the packag
 ///|
 // oracle: A, S
 // source: A: the verdicts on the operation names are written out (add and sin are known to the interval plan, mul to the
-//   decimal plan, sin is not and nope is neither); S: the plans only have to compile
+//   decimal plan, sin is not and nope is neither). The version is supplied by the driver or unknown.
+//   S: the plans compile
 // shares: parse_cases (reads the rows of the written operand text), interval_spec, core_decimal_spec and
 //   BenchSpec::compile (the code under test)
 test "external interval and decimal plans compile" {
@@ -1180,13 +1202,30 @@ test "external interval and decimal plans compile" {
     )
     .get("interval/add/8")
     .unwrap()
-  ignore(interval_spec("add", 8, interval, []).unwrap().compile().unwrap())
-  assert_true(interval_spec("sin", 8, interval, []) is Some(_))
+  let ranges = interval_spec("add", 8, interval, [], version="test-build")
+    .unwrap()
+    .compile()
+    .unwrap()
+  assert_eq(ranges.case.implementations.map(item => (item.id, item.version)), [
+    ("floating", "test-build"),
+    ("null", "test-build"),
+  ])
+  let fallback = interval_spec("sin", 8, interval, []).unwrap()
+  assert_eq(fallback.case.implementations.map(item => item.version), [
+    "unknown", "unknown",
+  ])
   assert_true(interval_spec("nope", 8, interval, []) is None)
   let decimal = parse_cases("decimal mul 4 0 1234E-3 5678E-2")
     .get("decimal/mul/4")
     .unwrap()
-  ignore(core_decimal_spec("mul", 4, decimal, []).unwrap().compile().unwrap())
+  let ieee = core_decimal_spec("mul", 4, decimal, [], version="test-build")
+    .unwrap()
+    .compile()
+    .unwrap()
+  assert_eq(ieee.case.implementations.map(item => (item.id, item.version)), [
+    ("floating", "test-build"),
+    ("null", "test-build"),
+  ])
   assert_true(core_decimal_spec("sin", 4, decimal, []) is None)
 }
 
