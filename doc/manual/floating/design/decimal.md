@@ -476,14 +476,14 @@ Larger sums and schoolbook products of distinct limb arrays can be
 rounded in place. The original digit count determines tininess and the
 result exponent.
 
-Before calling the kernel, `decimal_div_plain` returns equal coefficients
-and terminating quotients with a one-limb divisor to the general route.
-For the remaining operands the scale is $k=\max(0,p+2+n_b-n_a)$, where
-$n_a,n_b$ count the coefficient digits. With $k\ge2$, $p\le18$ and both
-coefficients below $10^{18}$, the kernel divides at scale $k-2$ and
-uses the exact remainder to test for termination and to round. Otherwise
-it divides at scale $k$ and applies the `ZeroFiveUp` lemma above to
-nonterminating quotients.
+`decimal_div_plain` sends equal coefficients to the general route.
+The shared kernel checks for a terminating quotient before scaling
+when the divisor fits in one limb or both coefficients fit in a word.
+The scale is $k=\max(0,p+2+n_b-n_a)$, where $n_a,n_b$ count the
+coefficient digits. With $k\ge2$, $p\le18$ and both coefficients below
+$10^{18}$, the kernel divides at scale $k-2$ and rounds from the exact
+remainder. Otherwise it divides at scale $k$ and applies the
+`ZeroFiveUp` lemma above to nonterminating quotients.
 
 The original 34-digit probe counted 5 allocations and 1,739 instructions for `add_ctx`, 8 and 2,500 for `mul_ctx`, and 13 and 3,840 for `div_ctx`.
 The general paths took 20 and 4,427, 14 and 3,251, and 38 and 9,212 respectively. These measurements predate the product changes.

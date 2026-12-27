@@ -203,6 +203,13 @@ both return one scalar or coefficient and allocate no tuple.
 
 ### Division and the product without scratch objects
 
+For a one-limb divisor or two coefficients below $10^{18}$, the kernel
+tests for termination before scaling. Write $d=2^a5^b u$ with $u$ prime
+to 10. A right shift removes all factors of 2, then word divisions remove
+the factors of 5. The quotient terminates exactly when $u\mid n$.
+If $u=1$ this is immediate. For a long numerator and a one-limb divisor,
+a scan computes $n\bmod u$ without allocating a quotient.
+
 `dec_coeff_quotient_rounded` can omit two guard places for coefficients
 $n,d<10^{18}$ when the precision $p\le18$ and the scale includes both
 places. The integer quotient then has $p$ or $p+1$ digits, so it is below

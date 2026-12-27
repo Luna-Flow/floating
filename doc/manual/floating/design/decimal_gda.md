@@ -651,8 +651,10 @@ source: `gda_add_plain`):
   from the low half.
 - The flags are shared constants. Sharing is not observable, because `GdaFlags`
   and `DecimalFlags` are immutable records compared by value.
-- The outcome is built once. When the flags of the context already contain the
-  raised conditions, the outcome carries the input context itself.
+- `gda_complete_plain` builds the outcome once. With an empty initial
+  status, it can use the newly raised flags directly. Otherwise it takes
+  their union with the old status. Only newly raised conditions can
+  trigger traps, with `Inexact` taking priority over `Rounded`.
 
 Every other case returns `None` and takes the general route, which remains the
 definition. A test compares both routes for `add` and `subtract`
@@ -679,8 +681,9 @@ uses the exact remainder for rounding. A nonterminating quotient raises
 3. Round the result once to $p$ digits.
 4. Raise `rounded` and `inexact`.
 
-A quotient with a finite decimal expansion (the remainder test of the same
-division) is left to the general route, because its exponent follows the
+For a one-limb divisor or two word-sized coefficients, the shared kernel
+checks for termination before scaling. Otherwise the remainder decides.
+A terminating quotient follows the general route because its exponent obeys the
 [ideal exponent](#ideal-exponents) rules. The general route scales the
 dividend by $10^{p + n_b + 2}$ whatever $n_a$ is, which makes the quotient
 about twice as long as it must be. The value, the exponent and the flags of an
