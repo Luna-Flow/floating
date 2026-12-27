@@ -88,26 +88,6 @@ fn decimal_plain_adjusted_in_range(
 }
 
 ///|
-/// Whether `numerator / divisor` has a finite decimal expansion, for a divisor
-/// of one limb: with `divisor = 2^a 5^b u` and `u` prime to 10 it does iff `u`
-/// divides `numerator` (the argument of `has_finite_decimal_expansion_repr`).
-/// No allocation: `u` is found by dividing out 2 and 5 in a word, and the
-/// remainder by `u` is read limb by limb.
-fn decimal_word_divisor_terminates(
-  numerator : DecCoeff,
-  divisor : Int32,
-) -> Bool {
-  let mut part = divisor
-  while part % 2 == 0 {
-    part = part / 2
-  }
-  while part % 5 == 0 {
-    part = part / 5
-  }
-  part == 1 || dec_coeff_mod_unit(numerator, part) == 0
-}
-
-///|
 /// `lhs + rhs`, or `lhs - rhs` when `subtract_rhs`, in the plain case: the
 /// smaller adjusted exponent is not below the rounding position of the larger
 /// (no operand is absorbed) and the sum is nonzero.
@@ -229,19 +209,9 @@ fn decimal_div_plain(
   guard difference > -1000000000L && difference < 1000000000L else {
     return None
   }
-  // A quotient with a finite expansion goes to the general route, and the
-  // scaled division below would be wasted on it. The cheap classes are decided
-  // first: equal coefficients, and a divisor of one limb (at most 9 digits),
-  // where the test is a division by a word at most and, for a divisor
-  // 2^a 5^b, none at all. For a longer divisor the remainder of the scaled
-  // division decides the same, and a test of its own would cost about as much
-  // as that division.
+  // Equality needs no factorization. Both decimal packages check
+  // compact divisors in the shared quotient kernel.
   if dec_coeff_compare_repr(lhs.coefficient, rhs.coefficient) == 0 {
-    return None
-  }
-  if rhs.coefficient is Small(divisor) &&
-    divisor < 1_000_000_000UL &&
-    decimal_word_divisor_terminates(lhs.coefficient, divisor.to_int()) {
     return None
   }
   let precision = ctx.precision

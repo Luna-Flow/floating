@@ -254,6 +254,19 @@ pub fn has_finite_decimal_expansion_repr(
   if numerator.is_zero() {
     return true
   }
+  if denominator is Small(d) {
+    let part = dec_coeff_part_prime_to_ten(d)
+    if part == 1UL {
+      return true
+    }
+    if numerator is Small(n) {
+      return n % part == 0UL
+    }
+    if part < dec_coeff_wide_base {
+      return dec_coeff_mod_unit(numerator, part.to_int()) == 0
+    }
+    return dec_coeff_div_rem_repr(numerator, Small(part)).1.is_zero()
+  }
   let unit = dec_coeff_two_five_unit(denominator)
   let part = if unit == 0 {
     let (without_tens, _, _) = trim_trailing_decimal_zeros_repr(denominator, 0)
@@ -563,6 +576,18 @@ pub fn dec_coeff_exact_nth_root_repr(
 }
 
 ///|
+/// Remove the factors that can be absorbed by a decimal exponent.
+/// The divisor is nonzero.
+#inline
+fn dec_coeff_part_prime_to_ten(d : UInt64) -> UInt64 {
+  let mut part = d >> d.ctz()
+  while part % 5UL == 0UL {
+    part = part / 5UL
+  }
+  part
+}
+
+///|
 /// At precision p and shift = max(0, p + 2 + digits(d) - digits(n)),
 /// return the rounded coefficient and the original number of digits in
 /// the guarded quotient. Zero requests the exact division route.
@@ -574,11 +599,14 @@ pub fn dec_coeff_quotient_rounded(
   negative : Bool,
   mode : DecCoeffRounding,
 ) -> DecCoeffRounded {
-  if shift >= 2 &&
-    precision <= 18 &&
-    numerator is Small(n) &&
-    denominator is Small(d) {
-    return dec_coeff_quotient_words(n, shift, d, precision, negative, mode)
+  if denominator is Small(d) {
+    if (d < dec_coeff_wide_base || numerator is Small(_)) &&
+      has_finite_decimal_expansion_repr(numerator, denominator) {
+      return { magnitude: dec_coeff_zero(), digits: 1, inexact: false, }
+    }
+    if shift >= 2 && precision <= 18 && numerator is Small(n) {
+      return dec_coeff_quotient_words(n, shift, d, precision, negative, mode)
+    }
   }
   let quotient = dec_coeff_div_scaled_inexact(numerator, shift, denominator)
   let digits = quotient.digits10()
@@ -632,17 +660,6 @@ fn dec_coeff_quotient_words(
       rem = error.reinterpret_as_uint64()
     }
     places -= take
-  }
-  if rem == 0UL {
-    return { magnitude: dec_coeff_zero(), digits: 1, inexact: false, }
-  }
-  // The part prime to ten divides n exactly when it divides rem.
-  let mut part = d >> d.ctz()
-  while part % 5UL == 0UL {
-    part = part / 5UL
-  }
-  if rem % part == 0UL {
-    return { magnitude: dec_coeff_zero(), digits: 1, inexact: false, }
   }
   // A nonterminating expansion cannot tie. When a last digit 5
   // is dropped the remaining fraction puts it strictly above half.

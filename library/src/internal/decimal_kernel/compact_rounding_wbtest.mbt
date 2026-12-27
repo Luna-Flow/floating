@@ -268,10 +268,17 @@ test "rounding reads the discarded block before writing any quotient limbs" {
         let increment = r > h || (r == h && q % 2N == 1N)
         let expected = if increment { q + 1N } else { q }
         let (split, inexact) = dec_coeff_round_div_pow10(
-          src, shift, false, HalfEven,
+          src,
+          shift,
+          false,
+          HalfEven,
         )
         let (owned, lost) = dec_coeff_round_div_pow10_owned(
-          dec_coeff_copy_limbs(src), src.digits10(), shift, false, HalfEven,
+          dec_coeff_copy_limbs(src),
+          src.digits10(),
+          shift,
+          false,
+          HalfEven,
         )
         assert_eq(split.to_bigint(), expected)
         assert_eq(owned.to_bigint(), expected)
