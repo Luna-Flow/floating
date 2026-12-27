@@ -258,6 +258,40 @@ class ResultTest(unittest.TestCase):
         r = sm.parse_moon_output(output)
         self.assertEqual((r.kind, r.failed, r.failed_tests), ("fail", 1, (("binary/tanh_wbtest.mbt", "tanh saturates (#185)"),)))
 
+    def test_only_a_named_native_panic_can_explain_an_exit_status_one(self) -> None:
+        output = (
+            "interval lower bound must not exceed upper bound\nPanicError\n"
+            "    at @Luna-Flow/floating/interval.validate_interval (/x/library/src/interval/interval.mbt:114)\n"
+            "    at main (/x/library/src/interval/__generated_driver_for_whitebox_test.mbt:1002)\n"
+            "Error: failed to run test for target Native\n\nCaused by:\n"
+            "    Failed to run the test: /x/interval.whitebox_test.exe\n"
+            "    The test executable exited with exit status: 1\n    Active test at executable exit:\n"
+            '      - /x/library/src/interval/atan2_classes_wbtest.mbt:30 "atan2 edge"\n'
+        )
+
+        def verdict(text: str, status: int = 255, timeout: bool = False) -> sm.MoonResult:
+            return sm.classify_run(sm.ProcessResult(status, None, timeout, 1.0, "", text))
+
+        for text in (output, output.replace("\n", "\r\n"), output.replace("    at main", "    ...\n    at main")):
+            result = verdict(text)
+            self.assertEqual((result.kind, result.failed, result.failed_tests),
+                             ("fail", 1, (("interval/atan2_classes_wbtest.mbt", "atan2 edge"),)))
+        self.assertEqual(verdict(output, 0).kind, "inconsistent")
+        self.assertEqual(verdict(output, timeout=True).kind, "timeout")
+        self.assertEqual(verdict(output + "Total tests: 1, passed: 1, failed: 0.\n").kind, "abnormal")
+        for text in (
+            output[output.index("Error: failed"):],
+            output.replace("PanicError", "other error"),
+            output.replace("    at ", "    ... "),
+            output.replace("exit status: 1", "exit status: 127"),
+            output.replace("target Native", "target JS"),
+            output.replace('"atan2 edge"', '""'),
+            output.split("Active test")[0],
+            output + '      - /x/library/src/interval/b.mbt:42 "other"\n',
+            output + output,
+        ):
+            self.assertEqual(verdict(text).kind, "unknown", text)
+
     def test_a_selector_that_runs_nothing_on_the_baseline_is_inconclusive_not_infrastructure(self) -> None:
         passed = sm.MoonResult("pass", 1, 1, 0)
         self.assertEqual(sm.cell_status(passed, "assertion", sm.MoonResult("none")), "INCONCLUSIVE")
