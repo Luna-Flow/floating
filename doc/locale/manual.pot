@@ -32511,11 +32511,11 @@ msgid "Native comparison for 0.12.1"
 msgstr ""
 
 #: manual/performance/external.md:6
-msgid "The [release benchmarks](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1) compare the arithmetic implementation at `970b4202` with the preceding release and with `0157ae2a`. In seven alternating rounds on the same machine, the geometric mean of the new-to-old time ratios was 0.648 over 116 workloads shared with the preceding release. That release could not compute IEEE decimal `exp` or `ln` at 1,000 digits in the default context. Both now pass validation. Neither contributes to the speed comparison."
+msgid "The [release benchmarks](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1) compare the arithmetic implementation at `970b4202` with the preceding release. In seven alternating rounds on the same machine, the geometric mean of the new-to-old time ratios was 0.648 over 116 workloads shared with the preceding release. That release could not compute IEEE decimal `exp` or `ln` at 1,000 digits in the default context. Both now pass validation. Neither contributes to the speed comparison."
 msgstr ""
 
 #: manual/performance/external.md:14
-msgid "The native release builds used GCC 13.3.0 on an Ubuntu 24.04 x86-64 guest with 10 virtual CPUs and 12 GiB of memory on a Ryzen 9 9950X Windows host. Runs were pinned to guest CPU 3. The comparisons time two versions of `floating` with the same harness. The tables below retain the historical measurements on Apple M4."
+msgid "The native release builds used GCC 13.3.0 on an Ubuntu 24.04 x86-64 guest with 10 virtual CPUs and 12 GiB of memory on a Ryzen 9 9950X Windows host. Runs were pinned to guest CPU 3. The comparison times two versions of `floating` with the same harness. The tables below retain the historical measurements on Apple M4."
 msgstr ""
 
 #: manual/performance/external.md:22

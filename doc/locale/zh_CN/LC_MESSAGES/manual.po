@@ -32668,11 +32668,11 @@ msgid "Native comparison for 0.12.1"
 msgstr "0.12.1 原生性能对照"
 
 #: manual/performance/external.md:6
-msgid "The [release benchmarks](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1) compare the arithmetic implementation at `970b4202` with the preceding release and with `0157ae2a`. In seven alternating rounds on the same machine, the geometric mean of the new-to-old time ratios was 0.648 over 116 workloads shared with the preceding release. That release could not compute IEEE decimal `exp` or `ln` at 1,000 digits in the default context. Both now pass validation. Neither contributes to the speed comparison."
-msgstr "[发布基准测试](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1)分别将 `970b4202` 的算术实现与上一正式版及 `0157ae2a` 进行对比。在同一台机器上交替计时七轮后，与上一正式版共有的 116 个负载的新旧耗时比的几何平均值为 0.648。上一正式版无法在默认上下文中计算 1,000 位 IEEE 十进制 `exp` 和 `ln`。新版这两项都已通过校验，速度比较中未计入这两项。"
+msgid "The [release benchmarks](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1) compare the arithmetic implementation at `970b4202` with the preceding release. In seven alternating rounds on the same machine, the geometric mean of the new-to-old time ratios was 0.648 over 116 workloads shared with the preceding release. That release could not compute IEEE decimal `exp` or `ln` at 1,000 digits in the default context. Both now pass validation. Neither contributes to the speed comparison."
+msgstr "[发布基准测试](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1)将 `970b4202` 的算术实现与上一正式版进行对比。在同一台机器上交替计时七轮后，与上一正式版共有的 116 个负载的新旧耗时比的几何平均值为 0.648。上一正式版无法在默认上下文中计算 1,000 位 IEEE 十进制 `exp` 和 `ln`。新版这两项都已通过校验，速度比较中未计入这两项。"
 
 #: manual/performance/external.md:14
-msgid "The native release builds used GCC 13.3.0 on an Ubuntu 24.04 x86-64 guest with 10 virtual CPUs and 12 GiB of memory on a Ryzen 9 9950X Windows host. Runs were pinned to guest CPU 3. The comparisons time two versions of `floating` with the same harness. The tables below retain the historical measurements on Apple M4."
+msgid "The native release builds used GCC 13.3.0 on an Ubuntu 24.04 x86-64 guest with 10 virtual CPUs and 12 GiB of memory on a Ryzen 9 9950X Windows host. Runs were pinned to guest CPU 3. The comparison times two versions of `floating` with the same harness. The tables below retain the historical measurements on Apple M4."
 msgstr "原生发布构建使用 GCC 13.3.0。测试在配有 Ryzen 9 9950X 的 Windows 主机上运行，Ubuntu 24.04 x86-64 虚拟机分配了 10 个虚拟 CPU 和 12 GiB 内存。计时固定在虚拟机的 CPU 3 上。两个版本的 `floating` 使用相同的测试程序。下表保留了 Apple M4 上的历史测量结果。"
 
 #: manual/performance/external.md:22
