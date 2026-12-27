@@ -641,7 +641,8 @@ pub fn dec_coeff_div_scaled_inexact(
   }
   // normalize in place; the carry limb sits at index `numerator_len`
   let mut multiply_carry = 0UL
-  for index in 0..<numerator_len {
+  // The first whole limbs are zero and the initial carry is zero.
+  for index in whole..<numerator_len {
     let current = normalized_numerator.unsafe_get(index) * normalization +
       multiply_carry
     multiply_carry = current / dec_coeff_wide_base
@@ -681,7 +682,11 @@ pub fn dec_coeff_div_scaled_inexact(
       denominator,
       dec_coeff_from_unit_accumulator(remainder, remainder.length()),
     )
-  } else if unit > 1 {
+  } else if unit > 1 && shift < dec_coeff_dpun - 1 {
+    // Here unit = 2^a * 5^b with a,b < dec_coeff_dpun. At larger
+    // shifts unit divides the dividend and hence the remainder. If
+    // the coprime part also divided it, the nonzero remainder would
+    // be divisible by the entire denominator, which is impossible.
     let part = dec_coeff_div_rem_by_unit_repr(denominator, unit).0
     let remainder_units = dec_coeff_knuth_denormalize(
       normalized_numerator, denominator_len, normalization,

@@ -1666,7 +1666,10 @@ fn dec_coeff_knuth_load(
 ///|
 /// Knuth D4. Subtract the trial digit times the divisor from the low
 /// denominator_len limbs and return the amount to subtract at the top.
-/// Keep the product carry independent of the borrow on native targets.
+/// For each digit at base B divide v*q+(B-1-u) before including
+/// the prior debt c. The two low digits sum to less than 2B. One
+/// carry suffices, and the updated debt stays below B because
+/// (B-1)^2 + (B-1) + (B-1) = B^2 - 1.
 #cfg(not(any(target="js", target="wasm", target="wasm-gc")))
 #inline
 fn dec_coeff_knuth_submul(
@@ -1677,23 +1680,21 @@ fn dec_coeff_knuth_submul(
   quotient_digit : UInt64,
 ) -> UInt64 {
   let base = dec_coeff_wide_base
-  let mut carry = 0UL
-  let mut borrow = 0UL
+  let mut debt = 0UL
   for index in 0..<denominator_len {
-    let product = denominator.unsafe_get(index) * quotient_digit + carry
-    carry = product / base
-    let subtrahend = product - carry * base + borrow
     let target = shift + index
-    let value = numerator.unsafe_get(target)
-    if value < subtrahend {
-      numerator.unsafe_set(target, value + base - subtrahend)
-      borrow = 1UL
-    } else {
-      numerator.unsafe_set(target, value - subtrahend)
-      borrow = 0UL
-    }
+    let digit = numerator.unsafe_get(target)
+    // Split the complemented product before threading the previous
+    // debt through the loop. The previous debt fits in one base digit.
+    let product = denominator.unsafe_get(index) * quotient_digit +
+      (base - 1UL - digit)
+    let high = product / base
+    let low = product - high * base + debt
+    let extra = if low >= base { 1UL } else { 0UL }
+    debt = high + extra
+    numerator.unsafe_set(target, base - 1UL + extra * base - low)
   }
-  carry + borrow
+  debt
 }
 
 ///|
@@ -2092,23 +2093,21 @@ fn dec_coeff_limb_view(coeff : DecCoeff) -> Array[UInt32] {
 /// least `lhs_len + rhs_len` long).
 ///
 /// Column `c` is the sum of the products `lhs[i] * rhs[c - i]`. A product is
-/// at most `(10^9 - 1)^2 < 10^18`. The sum of a column is kept in one `UInt64`
-/// `acc` that starts at the carry of the previous column and takes up to
-/// `dec_coeff_column_fold` = 16 products, then is folded: `q = acc / 10^9`,
-/// `acc = acc - q * 10^9`, and `q` is added to `folded`, so that after a fold
-/// `acc < 10^9`. Between two folds `acc` stays below
+/// less than B^2, B = 10^9. For every complete group except the last,
+/// split its sum into q*B+r. The q terms go straight to the carry.
+/// The last reduction includes the incoming carry, the r terms and the
+/// last 1 to 16 products. The total is less than
 ///
-///   10^9 + 16 * (10^9 - 1)^2 < 1.6 * 10^19 + 10^9 < 2^64 = 1.8446... * 10^19
+///   1.08 * 10^18 + 2^26 * B + 16 * B^2 < 2^64
 ///
-/// and at the start of a column (no fold yet, `acc = carry`)
-///
-///   carry + 16 * (10^9 - 1)^2 < 2^64   as long as   carry < 2.44 * 10^18.
+/// because a column has fewer than 2^30 products and at most 2^26
+/// groups of 16. Each group separately fits in UInt64 as well.
 ///
 /// The carry out of a column is at most `floor((carry + n * (10^9 - 1)^2) /
 /// 10^9) < carry / 10^9 + n * 10^9` with `n` the number of products of the
 /// column, at most `min(lhs_len, rhs_len)`. The result array has
 /// `lhs_len + rhs_len + 1` limbs and an array has fewer than `2^31` elements,
-/// so `n < 2^30` and, inductively, `carry < 1.08 * 10^18 < 2.44 * 10^18`: the
+/// so `n < 2^30` and, inductively, `carry < 1.08 * 10^18`: the
 /// sums cannot overflow for any operand the function can receive.
 ///
 /// Used when the shorter operand has more than 18 limbs; for at most 18 limbs
@@ -2129,22 +2128,24 @@ fn dec_coeff_mul_columns(
     let mut acc = carry
     let mut folded = 0UL
     let mut index = start
+    // Fold complete groups independently. Their remainders and the tail
+    // share the final reduction, so a group never waits for the previous one.
+    while stop - index >= dec_coeff_column_fold {
+      let mut group = 0UL
+      for offset in 0..<dec_coeff_column_fold {
+        let i = index + offset
+        group += lhs.unsafe_get(i).to_uint64() *
+          rhs.unsafe_get(column - i).to_uint64()
+      }
+      let quotient = group / base
+      folded += quotient
+      acc += group - quotient * base
+      index += dec_coeff_column_fold
+    }
     while index <= stop {
-      let group_end = if stop - index >= dec_coeff_column_fold {
-        index + dec_coeff_column_fold - 1
-      } else {
-        stop
-      }
-      while index <= group_end {
-        acc += lhs.unsafe_get(index).to_uint64() *
-          rhs.unsafe_get(column - index).to_uint64()
-        index += 1
-      }
-      if index <= stop {
-        let quotient = acc / base
-        acc = acc - quotient * base
-        folded += quotient
-      }
+      acc += lhs.unsafe_get(index).to_uint64() *
+        rhs.unsafe_get(column - index).to_uint64()
+      index += 1
     }
     let quotient = acc / base
     result.unsafe_set(column, (acc - quotient * base).to_uint())
