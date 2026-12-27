@@ -536,11 +536,11 @@ msgstr "级别"
 #: manual/conformance/interval.md:20
 #: manual/index.md:70
 #: manual/index.md:79
-#: manual/index.md:89
-#: manual/index.md:95
-#: manual/index.md:106
-#: manual/index.md:116
-#: manual/index.md:130
+#: manual/index.md:94
+#: manual/index.md:101
+#: manual/index.md:112
+#: manual/index.md:122
+#: manual/index.md:136
 #: manual/numeric_semantics.md:599
 msgid "API"
 msgstr "API"
@@ -1688,7 +1688,7 @@ msgstr "`just gate decimal` 运行 native、Wasm、Wasm-GC 与 JavaScript。LLVM
 #: manual/floating-tools/design/cli/itl_expr_cli.md:59
 #: manual/floating-tools/design/cli/mpfr_expr_cli.md:53
 #: manual/floating-tools/design/cli/testfloat_expr_cli.md:55
-#: manual/floating-tools/design/consistency.md:68
+#: manual/floating-tools/design/consistency.md:69
 #: manual/floating-tools/design/differential.md:174
 #: manual/floating-tools/design/differential/harness.md:41
 #: manual/floating-tools/design/differential/interval_mpfr.md:50
@@ -1708,6 +1708,8 @@ msgstr "`just gate decimal` 运行 native、Wasm、Wasm-GC 与 JavaScript。LLVM
 #: manual/floating/design/decimal_gda.md:1200
 #: manual/floating/design/decimal_gda_checked.md:262
 #: manual/floating/design/def.md:318
+#: manual/floating/design/experimental/asm_rh.md:81
+#: manual/floating/design/experimental/non_rh.md:80
 #: manual/floating/design/internal.md:212
 #: manual/floating/design/interval.md:1266
 #: manual/floating/design/interval_checked.md:172
@@ -3933,6 +3935,8 @@ msgstr "bench API"
 #: manual/floating/api/decimal_gda.md:3
 #: manual/floating/api/decimal_gda_checked.md:3
 #: manual/floating/api/def.md:3
+#: manual/floating/api/experimental/asm_rh.md:3
+#: manual/floating/api/experimental/non_rh.md:3
 #: manual/floating/api/internal.md:3
 #: manual/floating/api/internal/binary_kernel.md:3
 #: manual/floating/api/internal/decimal_kernel.md:3
@@ -3957,7 +3961,7 @@ msgstr "`bench` 是 `floating` 共用的基准测试工具包，构建于 Marema
 #: manual/floating-tools/api/cli/itl_expr_cli.md:12
 #: manual/floating-tools/api/cli/mpfr_expr_cli.md:12
 #: manual/floating-tools/api/cli/testfloat_expr_cli.md:13
-#: manual/floating-tools/api/consistency.md:15
+#: manual/floating-tools/api/consistency.md:12
 #: manual/floating-tools/api/differential.md:19
 #: manual/floating-tools/api/differential/harness.md:15
 #: manual/floating-tools/api/differential/interval_mpfr.md:7
@@ -3977,6 +3981,8 @@ msgstr "`bench` 是 `floating` 共用的基准测试工具包，构建于 Marema
 #: manual/floating/api/decimal_gda.md:32
 #: manual/floating/api/decimal_gda_checked.md:20
 #: manual/floating/api/def.md:16
+#: manual/floating/api/experimental/asm_rh.md:9
+#: manual/floating/api/experimental/non_rh.md:9
 #: manual/floating/api/internal.md:56
 #: manual/floating/api/internal/binary_kernel.md:23
 #: manual/floating/api/internal/decimal_kernel.md:16
@@ -4158,9 +4164,10 @@ msgstr "对每个候选，它取该用例和数据集的有效确认性观测，
 #: manual/floating/api/decimal_gda.md:2012
 #: manual/floating/api/decimal_gda_checked.md:316
 #: manual/floating/api/def.md:448
-#: manual/floating/api/experimental/rh.md:29
+#: manual/floating/api/experimental/asm_rh.md:61
+#: manual/floating/api/experimental/non_rh.md:58
 #: manual/floating/api/internal.md:540
-#: manual/floating/api/internal/binary_kernel.md:82
+#: manual/floating/api/internal/binary_kernel.md:84
 #: manual/floating/api/internal/decimal_kernel.md:91
 #: manual/floating/api/interval.md:2325
 #: manual/floating/api/interval_checked.md:532
@@ -4852,39 +4859,47 @@ msgid "consistency API"
 msgstr "consistency API"
 
 #: manual/floating-tools/api/consistency.md:5
-msgid "`consistency` is a white-box test package. It exports no MoonBit items; its content is a suite of 176 deterministic tests (26 in `api_audit_wbtest.mbt`, 146 in `core_wbtest.mbt` and 4 in other files on the current branch) that check laws *across* the packages of `floating`: that the binary, decimal, GDA and interval cores, their checked wrappers and `semantic` agree with each other and with exact `BigInt` and rational oracles. This page records the package's role and its (empty) interface; the [tutorial](../tutorial/consistency.md) shows how to run and extend it and the [design page](../design/consistency.md) explains what is checked."
-msgstr "`consistency` 是一个白盒测试包。它不导出任何 MoonBit 项；其内容是一套 176 个确定性测试（在当前分支上，`api_audit_wbtest.mbt` 中有 26 个，`core_wbtest.mbt` 中有 146 个，其他文件中有 4 个），用于检查*跨越* `floating` 各包的规律：二进制、十进制、GDA 和区间核心，它们的 checked 包装以及 `semantic`，彼此之间以及与精确的 `BigInt` 和有理数预言机之间是否一致。本页记录该包的作用及其（空的）接口；[教程](../tutorial/consistency.md)介绍如何运行和扩展它，[设计页面](../design/consistency.md)解释检查了哪些内容。"
+msgid "`consistency` checks laws across the binary, decimal, GDA and interval cores, their checked wrappers and `semantic`. Its deterministic tests compare results against exact `BigInt` and rational oracles. An optional native benchmark compares the two experimental Chebyshev packages. The [tutorial](../tutorial/consistency.md) shows how to run and extend the suite. The [design](../design/consistency.md) explains the checks."
+msgstr "`consistency` 检查四个核心（二进制、十进制、GDA 和区间）、各自的 checked 封装及 `semantic` 之间的跨包规律。确定性测试将结果与 `BigInt` 和有理数算术给出的精确参考值逐一比对。还可在 native 目标上运行基准测试，比较两个实验性切比雪夫函数包。[教程](../tutorial/consistency.md)介绍如何运行和扩展测试套件，[设计](../design/consistency.md)说明各项检查的原理。"
 
-#: manual/floating-tools/api/consistency.md:17
-msgid "Nothing can be imported from `consistency`. It is a package of the tools module `Luna-Flow/floating-tools`; its `moon.pkg` imports the cores of the library for white-box tests only:"
-msgstr "无法从 `consistency` 导入任何内容。它是工具模块 `Luna-Flow/floating-tools` 的一个包；其 `moon.pkg` 仅为白盒测试导入库的各核心："
+#: manual/floating-tools/api/consistency.md:14
+msgid "The `Luna-Flow/floating-tools/consistency` package exports no items. Its `moon.pkg` uses the following imports for white-box tests."
+msgstr "`Luna-Flow/floating-tools/consistency` 包不导出任何项。其 `moon.pkg` 为白盒测试导入以下包。"
+
+#: manual/floating-tools/api/consistency.md:38
+msgid "Selected test files"
+msgstr "部分测试文件"
 
 #: manual/floating-tools/api/consistency.md:40
-msgid "Test files"
-msgstr "测试文件"
-
-#: manual/floating-tools/api/consistency.md:42
 #: manual/floating-tools/tutorial/bench/external.md:69
 msgid "File"
 msgstr "文件"
 
-#: manual/floating-tools/api/consistency.md:42
+#: manual/floating-tools/api/consistency.md:40
 #: manual/floating-tools/api/differential.md:65
 #: manual/floating-tools/tutorial/bench/external.md:69
 msgid "Content"
 msgstr "内容"
 
-#: manual/floating-tools/api/consistency.md:44
+#: manual/floating-tools/api/consistency.md:42
 msgid "audits of public behaviour that spans packages: `def` predicates, error and context types, the decimal interchange facade (bit-exact encodings, canonical predicates, sign operations), checked compare of `binary`, generic checked traits through `Luna-Flow/arithmetic`, and the `semantic` interpretation of binary, decimal and interval values"
 msgstr "对跨包公开行为的审计：`def` 谓词、错误与上下文类型、十进制交换格式门面（逐位精确的编码、规范性谓词、符号操作）、`binary` 的 checked 比较、通过 `Luna-Flow/arithmetic` 使用的泛型 checked trait，以及二进制、十进制和区间值的 `semantic` 解释"
 
-#: manual/floating-tools/api/consistency.md:45
+#: manual/floating-tools/api/consistency.md:43
 msgid "cross-package arithmetic laws: `binary` exactness on dyadics and generic trait use, `decimal` and `decimal_gda` cohort, signed-zero and NaN-payload rules (many rows taken from the official decTest suite), `interval` enclosure properties, checked-pipeline closure, and total constructors"
 msgstr "跨包的算术规律：`binary` 在二进有理数上的精确性及泛型 trait 用法、`decimal` 与 `decimal_gda` 的同值类（cohort）、有符号零及 NaN 载荷规则（许多行取自官方 decTest 套件）、`interval` 的包含性质、checked 流水线的封闭性，以及全域构造函数"
 
-#: manual/floating-tools/api/consistency.md:46
+#: manual/floating-tools/api/consistency.md:44
 msgid "helpers that build `Binary` values from `BigInt` for the tests above"
 msgstr "为上述测试从 `BigInt` 构建 `Binary` 值的辅助函数"
+
+#: manual/floating-tools/api/consistency.md:45
+msgid "endpoint checks for all 880 inputs using the two certified dyadic estimates"
+msgstr "对采用两组已认证二进有理数界的全部 880 个输入检查端点"
+
+#: manual/floating-tools/api/consistency.md:46
+msgid "optional native Maremark comparison of `non_rh` and `asm_rh` at common inputs and of two precisions for wide inputs"
+msgstr "可选的 native Maremark 基准测试，在相同输入下比较 `non_rh` 和 `asm_rh`，并对宽整数输入比较两种精度"
 
 #: manual/floating-tools/api/consistency.md:47
 msgid "`decimal` and `decimal_gda` agree on a zero `quantize` result under `clamp`"
@@ -4919,8 +4934,8 @@ msgid "the table of large-exponent rows (generated by `tools/generate_to_binary_
 msgstr "大指数行的表（由 `tools/generate_to_binary_large_rows.py` 生成）"
 
 #: manual/floating-tools/api/consistency.md:56
-msgid "All tests are white-box (`*_wbtest.mbt`) and import every core package for `wbtest` only, so the package adds nothing to any build of the library."
-msgstr "所有测试都是白盒测试（`*_wbtest.mbt`），且只在 `wbtest` 中导入各核心包，因此该包不会给库的任何构建增加内容。"
+msgid "The benchmark has separate `for \"test\"` imports. Neither group of test dependencies enters a library build."
+msgstr "基准测试通过独立的 `for \"test\"` 子句导入所需的包。构建库时无需引入这两组测试依赖。"
 
 #: manual/floating-tools/api/differential.md:1
 msgid "differential API"
@@ -5391,9 +5406,8 @@ msgstr "`equal` 比较分片、严格标志、过滤器文本和偏差；`to_rep
 #: manual/floating-tools/api/numeric_expr.md:336
 #: manual/floating/api/decimal.md:2540
 #: manual/floating/api/decimal_gda.md:2014
-#: manual/floating/api/experimental/rh.md:31
 #: manual/floating/api/internal.md:542
-#: manual/floating/api/internal/binary_kernel.md:84
+#: manual/floating/api/internal/binary_kernel.md:86
 #: manual/floating/api/internal/decimal_kernel.md:93
 #: manual/floating/api/interval.md:2327
 msgid "This snapshot is the generated `pkg.generated.mbti` of the package. It is the authority when prose and interface disagree."
@@ -6941,7 +6955,7 @@ msgstr "`environment` 在每次运行中记录目标、配置文件和数据类�
 #: manual/floating-tools/design/cli/itl_expr_cli.md:45
 #: manual/floating-tools/design/cli/mpfr_expr_cli.md:38
 #: manual/floating-tools/design/cli/testfloat_expr_cli.md:41
-#: manual/floating-tools/design/consistency.md:53
+#: manual/floating-tools/design/consistency.md:54
 #: manual/floating-tools/design/differential.md:151
 #: manual/floating-tools/design/differential/harness.md:27
 #: manual/floating-tools/design/differential/interval_mpfr.md:37
@@ -6996,7 +7010,7 @@ msgstr "**尺度不变性。** 将所有样本乘以常数 $\\lambda > 0$ 会使
 #: manual/floating-tools/design/cli/itl_expr_cli.md:53
 #: manual/floating-tools/design/cli/mpfr_expr_cli.md:46
 #: manual/floating-tools/design/cli/testfloat_expr_cli.md:48
-#: manual/floating-tools/design/consistency.md:61
+#: manual/floating-tools/design/consistency.md:62
 #: manual/floating-tools/design/differential.md:162
 #: manual/floating-tools/design/differential/harness.md:33
 #: manual/floating-tools/design/differential/interval_mpfr.md:44
@@ -7981,52 +7995,52 @@ msgid "Representation laws are checked as well: GDA results keep the right cohor
 msgstr "表示层面的定律也会被检查：GDA 结果保持正确的同值类（cohort）、带符号零和 NaN 载荷；交换格式的编码可以逐位往返。"
 
 #: manual/floating-tools/design/consistency.md:35
-msgid "White-box tests only"
-msgstr "仅白盒测试"
+msgid "Test dependencies"
+msgstr "测试依赖"
 
 #: manual/floating-tools/design/consistency.md:37
-msgid "The package has no source files besides tests, and imports the cores only `for \"wbtest\"`. It therefore never becomes part of a library build and has no API to maintain."
-msgstr "该包除测试外没有源文件，且只以 `for \"wbtest\"` 的方式导入各核心。因此它永远不会成为库构建的一部分，也没有需要维护的 API。"
+msgid "The package has no source files besides tests. White-box tests check cross-package laws. The native Chebyshev benchmark uses separate test imports for Maremark and the public operations. It reports endpoints before timing so the widths can be compared independently of elapsed time."
+msgstr "包内的源文件均用于测试。白盒测试检验跨包规律。切比雪夫函数的 native 基准测试通过独立的测试导入使用 Maremark 和公开运算接口。测试在计时前输出端点，便于单独比较区间宽度和运行时间。"
 
-#: manual/floating-tools/design/consistency.md:41
+#: manual/floating-tools/design/consistency.md:42
 msgid "Fixed witnesses from official corpora"
 msgstr "来自官方语料的固定见证"
 
-#: manual/floating-tools/design/consistency.md:43
+#: manual/floating-tools/design/consistency.md:44
 msgid "Many decimal tests use rows of the official decTest suite as named witnesses. They pin the exact cases that once disagreed between packages, in-process and without the corpus download."
 msgstr "许多十进制测试使用官方 decTest 套件中的行作为具名见证。它们固定了曾经在不同包之间出现分歧的确切用例，在进程内运行，无需下载语料。"
 
-#: manual/floating-tools/design/consistency.md:47
+#: manual/floating-tools/design/consistency.md:48
 msgid "Oracles over expectations"
 msgstr "优先使用预言而非预期值"
 
-#: manual/floating-tools/design/consistency.md:49
+#: manual/floating-tools/design/consistency.md:50
 msgid "Where possible a test computes the expected result independently (with `BigInt` or `semantic`) instead of hard-coding output strings, so a law stays meaningful when formatting changes."
 msgstr "在可能的情况下，测试会独立计算预期结果（使用 `BigInt` 或 `semantic`），而不是硬编码输出字符串，这样即使格式化方式改变，定律依然有意义。"
 
-#: manual/floating-tools/design/consistency.md:55
+#: manual/floating-tools/design/consistency.md:56
 msgid "A passing run shows that each stated law holds on its witnesses; it is finite evidence, not a proof for all inputs."
 msgstr "一次通过的运行表明每条所述定律在其见证上成立；这是有限的证据，而不是对所有输入的证明。"
 
-#: manual/floating-tools/design/consistency.md:57
-msgid "Tests are deterministic and, except `context_vectors_wbtest.mbt` (native only, because it reads `testdata/context_vectors.txt`), target-independent, so the same run on native, Wasm and JavaScript checks the same claims."
-msgstr "测试是确定性的，并且除 `context_vectors_wbtest.mbt`（仅限 native，因为它读取 `testdata/context_vectors.txt`）外与目标无关，因此在 native、Wasm 和 JavaScript 上进行的同一次运行检查的是相同的结论。"
+#: manual/floating-tools/design/consistency.md:58
+msgid "Correctness tests are deterministic. The native-only `context_vectors_wbtest.mbt` reads `testdata/context_vectors.txt`. The Chebyshev endpoint checks run on every supported target."
+msgstr "正确性测试具有确定性。`context_vectors_wbtest.mbt` 仅在 native 目标上运行，读取 `testdata/context_vectors.txt`。切比雪夫函数的端点检查在所有受支持的目标上运行。"
 
-#: manual/floating-tools/design/consistency.md:63
+#: manual/floating-tools/design/consistency.md:64
 msgid "**Putting cross-package tests into each package.** It would create test-only dependency cycles between the cores."
 msgstr "**将跨包测试放入各个包中。** 这会在核心之间产生仅用于测试的依赖环。"
 
-#: manual/floating-tools/design/consistency.md:65
+#: manual/floating-tools/design/consistency.md:66
 msgid "**Property-based random testing only.** Random inputs rarely hit cohort boundaries and ties; fixed witnesses do."
 msgstr "**仅使用基于性质的随机测试。** 随机输入很少命中同值类边界和平局情形；固定见证则可以。"
 
-#: manual/floating-tools/design/consistency.md:70
+#: manual/floating-tools/design/consistency.md:71
 msgid "No public API and no runtime code."
 msgstr "没有公共 API，也没有运行时代码。"
 
-#: manual/floating-tools/design/consistency.md:71
-msgid "No external corpora (that is the role of the conformance frontends) and no performance measurements (the `bench` packages)."
-msgstr "不使用外部语料（那是符合性前端的职责），也不做性能测量（那是 `bench` 包的职责）。"
+#: manual/floating-tools/design/consistency.md:72
+msgid "Conformance frontends own external corpora. The optional Chebyshev benchmark checks repeatability. The independent endpoint tests and rational certificates check the mathematical bounds."
+msgstr "符合性测试前端负责处理外部语料。可选的切比雪夫函数基准测试检查结果的可重复性。独立的端点测试和有理数证书用于验证数学界。"
 
 #: manual/floating-tools/design/differential.md:1
 msgid "differential design"
@@ -9650,6 +9664,8 @@ msgstr "本教程介绍如何运行 `floating` 的基准测试套件、结果存
 #: manual/floating/tutorial/decimal_gda.md:12
 #: manual/floating/tutorial/decimal_gda_checked.md:13
 #: manual/floating/tutorial/def.md:12
+#: manual/floating/tutorial/experimental/asm_rh.md:6
+#: manual/floating/tutorial/experimental/non_rh.md:7
 #: manual/floating/tutorial/internal.md:10
 #: manual/floating/tutorial/internal/binary_kernel.md:9
 #: manual/floating/tutorial/internal/decimal_kernel.md:9
@@ -9690,6 +9706,8 @@ msgstr "我想要"
 #: manual/floating/tutorial/decimal_gda.md:12
 #: manual/floating/tutorial/decimal_gda_checked.md:13
 #: manual/floating/tutorial/def.md:12
+#: manual/floating/tutorial/experimental/asm_rh.md:6
+#: manual/floating/tutorial/experimental/non_rh.md:7
 #: manual/floating/tutorial/internal.md:10
 #: manual/floating/tutorial/internal/binary_kernel.md:9
 #: manual/floating/tutorial/internal/decimal_kernel.md:9
@@ -9739,7 +9757,7 @@ msgstr "[bench 设计](../design/bench.md)"
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:15
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:15
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:17
-#: manual/floating-tools/tutorial/consistency.md:14
+#: manual/floating-tools/tutorial/consistency.md:15
 #: manual/floating-tools/tutorial/differential.md:17
 #: manual/floating-tools/tutorial/differential/harness.md:15
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:12
@@ -9759,6 +9777,8 @@ msgstr "[bench 设计](../design/bench.md)"
 #: manual/floating/tutorial/decimal_gda.md:24
 #: manual/floating/tutorial/decimal_gda_checked.md:22
 #: manual/floating/tutorial/def.md:21
+#: manual/floating/tutorial/experimental/asm_rh.md:12
+#: manual/floating/tutorial/experimental/non_rh.md:13
 #: manual/floating/tutorial/internal.md:20
 #: manual/floating/tutorial/interval.md:23
 #: manual/floating/tutorial/interval_checked.md:21
@@ -9805,7 +9825,7 @@ msgstr "含义是：对于 `binary/mul` 的数据集 2，`core/binary` 路径与
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:47
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:49
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:62
-#: manual/floating-tools/tutorial/consistency.md:27
+#: manual/floating-tools/tutorial/consistency.md:28
 #: manual/floating-tools/tutorial/differential.md:40
 #: manual/floating-tools/tutorial/differential/harness.md:34
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:22
@@ -9825,6 +9845,8 @@ msgstr "含义是：对于 `binary/mul` 的数据集 2，`core/binary` 路径与
 #: manual/floating/tutorial/decimal_gda.md:61
 #: manual/floating/tutorial/decimal_gda_checked.md:58
 #: manual/floating/tutorial/def.md:48
+#: manual/floating/tutorial/experimental/asm_rh.md:32
+#: manual/floating/tutorial/experimental/non_rh.md:31
 #: manual/floating/tutorial/internal.md:53
 #: manual/floating/tutorial/interval.md:87
 #: manual/floating/tutorial/interval_checked.md:60
@@ -9895,7 +9917,7 @@ msgstr "保持 plan-compiles 测试不被跳过：它会在每次常规测试运
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:76
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:70
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:88
-#: manual/floating-tools/tutorial/consistency.md:63
+#: manual/floating-tools/tutorial/consistency.md:82
 #: manual/floating-tools/tutorial/differential.md:174
 #: manual/floating-tools/tutorial/differential/harness.md:50
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:40
@@ -9915,6 +9937,8 @@ msgstr "保持 plan-compiles 测试不被跳过：它会在每次常规测试运
 #: manual/floating/tutorial/decimal_gda.md:281
 #: manual/floating/tutorial/decimal_gda_checked.md:176
 #: manual/floating/tutorial/def.md:163
+#: manual/floating/tutorial/experimental/asm_rh.md:48
+#: manual/floating/tutorial/experimental/non_rh.md:46
 #: manual/floating/tutorial/internal.md:165
 #: manual/floating/tutorial/interval.md:306
 #: manual/floating/tutorial/interval_checked.md:169
@@ -9945,7 +9969,7 @@ msgstr "[性能总览](../../performance/index.md)和 `performance/` 页面记�
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:84
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:80
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:97
-#: manual/floating-tools/tutorial/consistency.md:69
+#: manual/floating-tools/tutorial/consistency.md:88
 #: manual/floating-tools/tutorial/differential.md:185
 #: manual/floating-tools/tutorial/differential/harness.md:59
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:45
@@ -9965,6 +9989,8 @@ msgstr "[性能总览](../../performance/index.md)和 `performance/` 页面记�
 #: manual/floating/tutorial/decimal_gda.md:372
 #: manual/floating/tutorial/decimal_gda_checked.md:254
 #: manual/floating/tutorial/def.md:197
+#: manual/floating/tutorial/experimental/asm_rh.md:66
+#: manual/floating/tutorial/experimental/non_rh.md:62
 #: manual/floating/tutorial/internal.md:180
 #: manual/floating/tutorial/interval.md:398
 #: manual/floating/tutorial/interval_checked.md:234
@@ -9999,7 +10025,7 @@ msgstr "**近似平局时选更稳定者，而不是更快者。** `tune_dataset
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:95
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:91
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:104
-#: manual/floating-tools/tutorial/consistency.md:76
+#: manual/floating-tools/tutorial/consistency.md:95
 #: manual/floating-tools/tutorial/differential.md:196
 #: manual/floating-tools/tutorial/differential/harness.md:66
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:51
@@ -10019,6 +10045,8 @@ msgstr "**近似平局时选更稳定者，而不是更快者。** `tune_dataset
 #: manual/floating/tutorial/decimal_gda.md:409
 #: manual/floating/tutorial/decimal_gda_checked.md:268
 #: manual/floating/tutorial/def.md:215
+#: manual/floating/tutorial/experimental/asm_rh.md:72
+#: manual/floating/tutorial/experimental/non_rh.md:68
 #: manual/floating/tutorial/internal.md:194
 #: manual/floating/tutorial/interval.md:454
 #: manual/floating/tutorial/interval_checked.md:250
@@ -11149,70 +11177,94 @@ msgid "run one test"
 msgstr "运行单个测试"
 
 #: manual/floating-tools/tutorial/consistency.md:11
+msgid "compare Chebyshev bounds"
+msgstr "比较切比雪夫函数的界"
+
+#: manual/floating-tools/tutorial/consistency.md:11
+msgid "[the optional native benchmark](#compare-chebyshev-bounds)"
+msgstr "[可选的 native 基准测试](#compare-chebyshev-bounds)"
+
+#: manual/floating-tools/tutorial/consistency.md:12
 msgid "add a law that spans packages"
 msgstr "添加跨包的定律"
 
-#: manual/floating-tools/tutorial/consistency.md:11
+#: manual/floating-tools/tutorial/consistency.md:12
 msgid "[a white-box test](#add-a-cross-package-law)"
 msgstr "[白盒测试](#add-a-cross-package-law)"
 
-#: manual/floating-tools/tutorial/consistency.md:12
+#: manual/floating-tools/tutorial/consistency.md:13
 msgid "decide whether a test belongs here"
 msgstr "判断某个测试是否应放在这里"
 
-#: manual/floating-tools/tutorial/consistency.md:12
+#: manual/floating-tools/tutorial/consistency.md:13
 msgid "[the placement rule](#decide-where-a-test-belongs)"
 msgstr "[放置规则](#decide-where-a-test-belongs)"
 
-#: manual/floating-tools/tutorial/consistency.md:16
+#: manual/floating-tools/tutorial/consistency.md:17
 msgid "There is nothing to install or import: the package is part of the repository's test suite. Run it from the repository root (the wrapper keeps the build directory clean):"
 msgstr "无需安装或导入任何东西：该包是仓库测试套件的一部分。在仓库根目录下运行它（包装脚本会保持构建目录整洁）："
 
-#: manual/floating-tools/tutorial/consistency.md:24
-msgid "A passing run ends with `passed: N, failed: 0`. The suite is also part of `just pr`, which runs every native test of the module."
-msgstr "通过的运行以 `passed: N, failed: 0` 结尾。该套件也是 `just pr` 的一部分，后者会运行模块的所有 native 测试。"
+#: manual/floating-tools/tutorial/consistency.md:25
+msgid "A passing run ends with `passed: N, failed: 0`. The ordinary suite is part of `just pr`. The performance experiments require an explicit opt-in."
+msgstr "测试通过时，输出以 `passed: N, failed: 0` 结尾。`just pr` 包含常规测试套件。性能实验需显式启用。"
 
-#: manual/floating-tools/tutorial/consistency.md:29
+#: manual/floating-tools/tutorial/consistency.md:30
 msgid "Run one test"
 msgstr "运行单个测试"
 
-#: manual/floating-tools/tutorial/consistency.md:36
+#: manual/floating-tools/tutorial/consistency.md:37
+msgid "Compare Chebyshev bounds"
+msgstr "比较切比雪夫函数的界"
+
+#: manual/floating-tools/tutorial/consistency.md:39
+msgid "Run the independent certificates and print the endpoint pairs before measuring the two experimental packages."
+msgstr "在测量两个实验性包的性能之前，先运行独立的证书检查并打印成对的端点。"
+
+#: manual/floating-tools/tutorial/consistency.md:48
+msgid "Change `probe` to `run` for Maremark timing. The `CHEBYSHEV_BOUNDS=` lines give the case, implementation, argument or bit length and two hexadecimal endpoints. Compare the `MAREMARK_JSONL=` measurements at matching scales and precisions. Only `asm_rh` accepts inputs wider than 64 bits."
+msgstr "将 `probe` 改为 `run` 即可用 Maremark 计时。以 `CHEBYSHEV_BOUNDS=` 开头的行列出用例、实现、参数值或位长，以及两个以十六进制表示的端点。比较 `MAREMARK_JSONL=` 行中的测量结果时，应选取规模和精度都相同的数据。只有 `asm_rh` 接受超过 64 位的输入。"
+
+#: manual/floating-tools/tutorial/consistency.md:53
+msgid "The timed callback returns the method index with the interval. This small cost applies to every implementation. Validation compares the endpoints and precision with a separate call to the same method on the same input. The independent certificates and endpoint tests check the mathematical bounds."
+msgstr "计时回调同时返回方法编号和区间。每种实现都承担这项少量开销。验证时对同一输入另行调用同一方法，对照端点和精度。独立的证书和端点测试负责检查数学界。"
+
+#: manual/floating-tools/tutorial/consistency.md:55
 msgid "Add a cross-package law"
 msgstr "添加跨包定律"
 
-#: manual/floating-tools/tutorial/consistency.md:38
+#: manual/floating-tools/tutorial/consistency.md:57
 msgid "Write a white-box test in `core_wbtest.mbt` (arithmetic laws) or `api_audit_wbtest.mbt` (observable API behaviour). State the law against an exact oracle whenever possible:"
 msgstr "在 `core_wbtest.mbt`（算术定律）或 `api_audit_wbtest.mbt`（可观察的 API 行为）中编写白盒测试。尽可能以精确预言（oracle）来表述定律："
 
-#: manual/floating-tools/tutorial/consistency.md:55
+#: manual/floating-tools/tutorial/consistency.md:74
 msgid "Use official decTest rows as fixed witnesses when you test GDA cohort or flag rules, and quote the row id in the test name."
 msgstr "测试 GDA 同值类（cohort）或标志规则时，使用官方 decTest 行作为固定的见证，并在测试名中注明该行的 id。"
 
-#: manual/floating-tools/tutorial/consistency.md:58
+#: manual/floating-tools/tutorial/consistency.md:77
 msgid "Decide where a test belongs"
 msgstr "确定测试的归属"
 
-#: manual/floating-tools/tutorial/consistency.md:60
+#: manual/floating-tools/tutorial/consistency.md:79
 msgid "A law about one package goes into that package's own tests. A test belongs here when it needs two or more packages, or an oracle such as `semantic` exact rationals."
 msgstr "只涉及单个包的定律放在该包自己的测试中。当测试需要两个或更多包，或者需要诸如 `semantic` 精确有理数这样的预言时，才应放在这里。"
 
-#: manual/floating-tools/tutorial/consistency.md:65
+#: manual/floating-tools/tutorial/consistency.md:84
 msgid "The conformance corpora ([verification](../../conformance/index.md)) check each core against external references; this suite checks the cores against each other and against exact arithmetic."
 msgstr "符合性语料（[验证](../../conformance/index.md)）将每个核心与外部参考进行比对；本套件则将各核心相互比对，并与精确算术比对。"
 
-#: manual/floating-tools/tutorial/consistency.md:71
+#: manual/floating-tools/tutorial/consistency.md:90
 msgid "**Run from a workspace.** The package imports sibling Luna-Flow modules; use the repository wrapper or a workspace that resolves them."
 msgstr "**在工作区中运行。** 该包导入了同级的 Luna-Flow 模块；请使用仓库的包装脚本，或使用能解析这些模块的工作区。"
 
-#: manual/floating-tools/tutorial/consistency.md:73
+#: manual/floating-tools/tutorial/consistency.md:92
 msgid "**Keep tests deterministic.** Use fixed seeds and explicit contexts; no test may depend on timing or the target's `Double` formatting."
 msgstr "**保持测试确定性。** 使用固定的随机种子和显式的上下文；任何测试都不得依赖计时或目标平台的 `Double` 格式化方式。"
 
-#: manual/floating-tools/tutorial/consistency.md:78
+#: manual/floating-tools/tutorial/consistency.md:97
 msgid "[consistency API](../api/consistency.md) for the file layout."
 msgstr "[consistency API](../api/consistency.md)：文件布局。"
 
-#: manual/floating-tools/tutorial/consistency.md:79
+#: manual/floating-tools/tutorial/consistency.md:98
 msgid "[consistency design](../design/consistency.md) for what the suite proves."
 msgstr "[consistency 设计](../design/consistency.md)：该套件所证明的内容。"
 
@@ -12716,7 +12768,6 @@ msgid "[`interval` tutorial](../../floating/tutorial/interval.md) for computing 
 msgstr "如何计算你要投影的包络，见 [`interval` 教程](../../floating/tutorial/interval.md)。"
 
 #: manual/floating-tools/verification.md:1
-#: manual/floating/design/experimental/rh.md:30
 msgid "Verification"
 msgstr "验证"
 
@@ -16678,9 +16729,10 @@ msgstr "从 `exp2` 到 `atanh` 的上述七组函数的定义域与特殊值："
 #: manual/floating/api/decimal_gda.md:1189
 #: manual/floating/api/decimal_gda.md:1196
 #: manual/floating/api/decimal_gda.md:1413
-#: manual/floating/api/experimental/rh.md:9
+#: manual/floating/api/experimental/non_rh.md:26
 #: manual/floating/api/interval.md:973
 #: manual/floating/api/interval.md:2051
+#: manual/floating/design/experimental/non_rh.md:24
 #: manual/floating/design/interval.md:586
 #: manual/numeric_semantics.md:151
 msgid "Function"
@@ -19107,49 +19159,91 @@ msgstr "`BigInt` 是 `moonbitlang/core/bigint` 的任意精度整数，用于表
 msgid "These methods are the derived `Eq` instance, promoted explicitly so that `a.equal(b)` remains available; prefer `==` and `!=`."
 msgstr "这些方法是派生的 `Eq` 实例，经显式提升以使 `a.equal(b)` 仍然可用；请优先使用 `==` 和 `!=`。"
 
-#: manual/floating/api/experimental/rh.md:1
-msgid "experimental/rh API"
-msgstr "experimental/rh API"
+#: manual/floating/api/experimental/asm_rh.md:1
+msgid "experimental/asm_rh API"
+msgstr "experimental/asm_rh API"
 
-#: manual/floating/api/experimental/rh.md:3
-msgid "Scope and assumption"
-msgstr "适用范围与假设"
+#: manual/floating/api/experimental/asm_rh.md:5
+msgid "Enclose Chebyshev sums for nonnegative integer arguments. This experimental package uses the Riemann hypothesis (RH) above $10^{19}$ and the [`non_rh` bounds](non_rh.md) through $10^{19}$ inclusive."
+msgstr "为非负整数参数的切比雪夫和计算包络。输入大于 $10^{19}$ 时，本实验性包使用黎曼猜想（RH）。输入小于或等于 $10^{19}$ 时，采用 [`non_rh` 的界](non_rh.md)。"
 
-#: manual/floating/api/experimental/rh.md:5
-msgid "Import `Luna-Flow/floating/experimental/rh` as `@rh` to opt in. The API is experimental. Finite-range theorems cover every supported argument without assuming the Riemann hypothesis. The stable arithmetic packages have no dependency on this package."
-msgstr "将 `Luna-Flow/floating/experimental/rh` 导入为 `@rh` 即可启用实验接口。有限范围的定理覆盖全部受支持的输入，无需假设黎曼猜想成立。稳定的算术包不依赖本包。"
+#: manual/floating/api/experimental/asm_rh.md:11
+msgid "To migrate from `Luna-Flow/floating/experimental/rh`, choose this import for the RH estimate and replace `@rh` with `@asm_rh`. Use `binary` to construct a `BinCoeff`. The stable arithmetic packages do not import either experimental package."
+msgstr "从 `Luna-Flow/floating/experimental/rh` 迁移时，如需采用基于 RH 的估计，请按下例导入，并将 `@rh` 替换为 `@asm_rh`。用 `binary` 构造 `BinCoeff`。稳定的算术包不导入这两个实验性包中的任何一个。"
 
-#: manual/floating/api/experimental/rh.md:9
-msgid "Quantity enclosed"
-msgstr "区间包围的量"
+#: manual/floating/api/experimental/asm_rh.md:23
+#: manual/floating/api/experimental/non_rh.md:21
+msgid "`chebyshev_theta` and `chebyshev_psi`"
+msgstr "`chebyshev_theta` 和 `chebyshev_psi`"
 
-#: manual/floating/api/experimental/rh.md:9
-msgid "First integer using analytic bounds"
-msgstr "开始使用解析界的最小整数"
+#: manual/floating/api/experimental/asm_rh.md:25
+msgid "Both accept any `UInt64`. The first encloses the natural logarithm of the product of primes up to $n$. The second encloses the natural logarithm of $\\operatorname{lcm}(1,\\ldots,n)$. Both include $n$ and give the singleton zero for $n<2$. Above $10^{19}$ the two sums share one error bound around $n$. The exact sums can differ even when the intervals agree."
+msgstr "两个函数均接受任意 `UInt64` 值。前者求不超过 $n$ 的所有素数之积的自然对数包络，后者求 $\\operatorname{lcm}(1,\\ldots,n)$ 的自然对数包络。两者都包含上限 $n$，在 $n<2$ 时均返回仅含零的单点区间。输入大于 $10^{19}$ 时，两个和相对于 $n$ 的误差界相同。即使返回的区间相同，两个和的精确值也可能不同。"
 
-#: manual/floating/api/experimental/rh.md:11
-msgid "$\\theta(n)=\\sum_{p\\le n}\\log p$ over primes $p$"
-msgstr "对素数 $p$ 求和，$\\theta(n)=\\sum_{p\\le n}\\log p$"
+#: manual/floating/api/experimental/asm_rh.md:31
+msgid "`chebyshev_theta_coeff` and `chebyshev_psi_coeff`"
+msgstr "`chebyshev_theta_coeff` 和 `chebyshev_psi_coeff`"
 
-#: manual/floating/api/experimental/rh.md:12
-msgid "$\\psi(n)=\\sum_{p^k\\le n,\\ k\\ge 1}\\log p$ over prime powers"
-msgstr "对素数幂求和，$\\psi(n)=\\sum_{p^k\\le n,\\ k\\ge 1}\\log p$"
+#: manual/floating/api/experimental/asm_rh.md:33
+msgid "These functions accept an exact `@binary.BinCoeff` of at most `@binary.binary_value_e_max + 1` bits ($2^{30}$). Inputs that fit in `UInt64` give the same result as the corresponding function above."
+msgstr "两个函数接受精确的 `@binary.BinCoeff`，位长上限为 `@binary.binary_value_e_max + 1` 位（$2^{30}$ 位）。若输入可用 `UInt64` 表示，结果与上面对应的函数相同。"
 
-#: manual/floating/api/experimental/rh.md:14
-msgid "Both accept the full `UInt64` range. The logarithm is natural. For zero and one the empty sum gives the singleton zero. Below each cutoff the implementation constructs the exact integer product before enclosing its logarithm."
-msgstr "两个函数都接受 `UInt64` 的完整取值范围，均使用自然对数。输入为零或一时，空和给出只含零的区间。输入低于各自的阈值时，先求出精确的整数乘积，再求其对数的包围区间。"
-
-#: manual/floating/api/experimental/rh.md:18
+#: manual/floating/api/experimental/asm_rh.md:47
+#: manual/floating/api/experimental/non_rh.md:44
 msgid "Precision and errors"
 msgstr "精度与错误"
 
-#: manual/floating/api/experimental/rh.md:20
-msgid "The optional `precision` is the binary precision of both endpoints, 53 by default. Valid values run from 1 through `@binary.binary_precision_max`. Invalid precision or failure to certify an elementary operation returns `Err`. A successful call returns a closed `@interval.Interval` with outward-rounded endpoints. Increasing precision can reduce rounding error. The width still includes any analytic uncertainty."
-msgstr "可选的 `precision` 指定两端点的二进制精度，默认为 53，范围从 1 到 `@binary.binary_precision_max`。精度无效或无法认证初等运算时返回 `Err`。成功时返回端点向外舍入的闭区间 `@interval.Interval`。提高精度可以减小舍入误差，解析界的不确定性仍计入宽度。"
+#: manual/floating/api/experimental/asm_rh.md:49
+msgid "All four functions accept `precision` from 1 to `@binary.binary_precision_max` ($2^{28}$), defaulting to 53 bits. The lower endpoint rounds down and the upper endpoint rounds up. At the exponent limit the upper endpoint can round to positive infinity. Excess input width, invalid precision or failure to certify a small logarithm returns `Err`."
+msgstr "四个函数的 `precision` 取值范围均为 1 至 `@binary.binary_precision_max`（$2^{28}$），默认为 53 位。下端点向下舍入，上端点向上舍入。达到指数上限时，上端点可能舍入为正无穷。输入位长超限、精度无效或无法认证小整数情形下的对数结果时，函数返回 `Err`。"
 
-#: manual/floating/api/experimental/rh.md:26
-msgid "See the [example](../../tutorial/experimental/rh.md) and the [bound and its derivation](../../design/experimental/rh.md)."
-msgstr "参见[示例](../../tutorial/experimental/rh.md)和[误差界的推导](../../design/experimental/rh.md)。"
+#: manual/floating/api/experimental/asm_rh.md:56
+msgid "Increasing precision can reduce rounding error. The analytic estimate still contributes to the width. Endpoint values may change as the experiment evolves. See the [tutorial](../../tutorial/experimental/asm_rh.md) and the [error analysis](../../design/experimental/asm_rh.md)."
+msgstr "提高精度可减小舍入误差，但解析估计仍会影响区间宽度。随着实验性实现的改进，端点值可能变化。参见[教程](../../tutorial/experimental/asm_rh.md)和[误差分析](../../design/experimental/asm_rh.md)。"
+
+#: manual/floating/api/experimental/non_rh.md:1
+msgid "experimental/non_rh API"
+msgstr "experimental/non_rh API"
+
+#: manual/floating/api/experimental/non_rh.md:5
+msgid "Enclose the two Chebyshev functions for any `UInt64` using finite estimates that hold independently of the Riemann hypothesis (RH). The stable arithmetic packages have no dependency on this experimental package."
+msgstr "利用在有限范围内成立且不依赖黎曼猜想（RH）的估计，为任意 `UInt64` 输入计算两个切比雪夫函数的包络。稳定的算术包不依赖这个实验性包。"
+
+#: manual/floating/api/experimental/non_rh.md:11
+msgid "Replace `Luna-Flow/floating/experimental/rh` in `moon.pkg` with the import below and change `@rh` to `@non_rh` at call sites. The two signatures are unchanged. For wider arguments see [`asm_rh`](asm_rh.md)."
+msgstr "若原来导入的是 `Luna-Flow/floating/experimental/rh`，请按下例修改 `moon.pkg`，并将调用处的 `@rh` 改为 `@non_rh`。两个函数的签名均保持不变。对于位长更大的参数，参见 [`asm_rh`](asm_rh.md)。"
+
+#: manual/floating/api/experimental/non_rh.md:23
+msgid "Both functions enclose natural logarithms and include the upper limit $n$. For $n=0$ or $n=1$ each sum is empty and returns the singleton zero."
+msgstr "两个函数都计算自然对数的包络，且都包含上限 $n$。当 $n=0$ 或 $n=1$ 时，两个和均为空和，函数返回仅含零的单点区间。"
+
+#: manual/floating/api/experimental/non_rh.md:26
+msgid "Quantity enclosed"
+msgstr "区间包围的量"
+
+#: manual/floating/api/experimental/non_rh.md:26
+msgid "First input using an estimate"
+msgstr "开始采用估计的最小输入"
+
+#: manual/floating/api/experimental/non_rh.md:28
+msgid "$\\theta(n)=\\sum_{q\\le n}\\log q$ over primes $q$"
+msgstr "$\\theta(n)=\\sum_{q\\le n}\\log q$，其中 $q$ 遍历素数"
+
+#: manual/floating/api/experimental/non_rh.md:29
+msgid "$\\psi(n)=\\sum_{q^k\\le n,\\,k\\ge1}\\log q$ over prime powers"
+msgstr "对素数幂求和，$\\psi(n)=\\sum_{q^k\\le n,\\,k\\ge1}\\log q$"
+
+#: manual/floating/api/experimental/non_rh.md:31
+msgid "Below each cutoff the function forms an exact integer product and encloses its logarithm. The [design](../../design/experimental/non_rh.md) gives the estimates from the cutoff onward."
+msgstr "输入低于相应阈值时，函数先精确计算整数乘积，再求其对数的包络。[设计](../../design/experimental/non_rh.md)列出了从阈值开始采用的估计。"
+
+#: manual/floating/api/experimental/non_rh.md:46
+msgid "`precision` sets the binary precision of both endpoints. It defaults to 53 and ranges from 1 through `@binary.binary_precision_max` ($2^{28}$). Invalid precision or failure to certify a logarithm returns `Err`. On success the closed interval rounds its lower endpoint down and its upper endpoint up."
+msgstr "`precision` 设置两个端点的二进制精度，默认为 53 位，取值范围为 1 至 `@binary.binary_precision_max`（$2^{28}$）。精度无效或无法认证对数结果时返回 `Err`。成功时返回闭区间，下端点向下舍入，上端点向上舍入。"
+
+#: manual/floating/api/experimental/non_rh.md:52
+msgid "The dyadic bounds at 74 through 129 for $\\psi$ and 599 through 1422 for $\\theta$ need at most 17 bits. Above $10^{19}$ the integer bounds need at most 65 bits. Extra precision cannot remove the uncertainty of the bound. Callers can rely on containment even if later versions refine the endpoints. See the [tutorial](../../tutorial/experimental/non_rh.md) for a threshold test."
+msgstr "计算 $\\psi$ 时若输入为 74 至 129，或计算 $\\theta$ 时若输入为 599 至 1422，至多需要 17 位即可精确表示二进有理数界。输入大于 $10^{19}$ 时，整数界至多需要 65 位。提高精度无法消除估计本身的不确定性。即使后续版本收紧端点，调用方仍可依赖区间的包含性。[教程](../../tutorial/experimental/non_rh.md)演示了如何判断是否超过阈值。"
 
 #: manual/floating/api/internal.md:1
 msgid "internal API"
@@ -19428,64 +19522,68 @@ msgstr "系数类型"
 msgid "A non-negative integer. On Native, LLVM, Wasm and Wasm-GC it is a newtype over `CoeffRepr`; on JavaScript it is a host `bigint`. The value is persistent: no function mutates an operand."
 msgstr "非负整数。在 Native、LLVM、Wasm 和 Wasm-GC 上它是 `CoeffRepr` 之上的 newtype；在 JavaScript 上它是宿主 `bigint`。值是持久的：没有任何函数会修改操作数。"
 
-#: manual/floating/api/internal/binary_kernel.md:54
+#: manual/floating/api/internal/binary_kernel.md:52
+msgid "`Coeff::bit_length_within(limit)` returns the bit count when it is at most `limit`, including zero for the zero coefficient. Wider inputs return `None`. The limb implementation computes the count in 64 bits before narrowing it. JavaScript checks the shifted integer before counting hexadecimal digits."
+msgstr "当位数不超过 `limit` 时，`Coeff::bit_length_within(limit)` 返回位数，其中零系数的位数为零。位数超过限制时返回 `None`。字肢实现先用 64 位整数计算位数，再缩窄类型。JavaScript 实现先检查移位后的整数，再统计十六进制数字。"
+
+#: manual/floating/api/internal/binary_kernel.md:56
 msgid "The storage on the targets that are not JavaScript: `Inline64(low)` and `Inline128(high, low)` for values below $2^{64}$ and $2^{128}$, and `Heap(words, len)` for larger ones, with `len` little-endian 64-bit limbs of which the top one is nonzero. The constructors are readable because the word-sized fast paths of `binary` pattern-match on them; build values with the functions below."
 msgstr "非 JavaScript 目标上的存储：低于 $2^{64}$ 和 $2^{128}$ 的值分别用 `Inline64(low)` 和 `Inline128(high, low)`，更大的值用 `Heap(words, len)`，其中有 `len` 个小端 64 位肢，最高肢非零。构造器可读是因为 `binary` 的单字快速路径会对它们做模式匹配；构造值请使用下面的函数。"
 
-#: manual/floating/api/internal/binary_kernel.md:61
+#: manual/floating/api/internal/binary_kernel.md:63
 #: manual/floating/api/internal/decimal_kernel.md:67
 msgid "Function families"
 msgstr "函数族"
 
-#: manual/floating/api/internal/binary_kernel.md:63
+#: manual/floating/api/internal/binary_kernel.md:65
 #: manual/floating/api/internal/decimal_kernel.md:72
 msgid "Family"
 msgstr "族"
 
-#: manual/floating/api/internal/binary_kernel.md:63
+#: manual/floating/api/internal/binary_kernel.md:65
 #: manual/floating/api/internal/decimal_kernel.md:72
 msgid "Functions"
 msgstr "函数"
 
-#: manual/floating/api/internal/binary_kernel.md:65
+#: manual/floating/api/internal/binary_kernel.md:67
 #: manual/floating/api/internal/decimal_kernel.md:74
 msgid "build and convert"
 msgstr "构造与转换"
 
-#: manual/floating/api/internal/binary_kernel.md:66
+#: manual/floating/api/internal/binary_kernel.md:68
 #: manual/floating/api/internal/decimal_kernel.md:75
 msgid "shape"
 msgstr "形态查询"
 
-#: manual/floating/api/internal/binary_kernel.md:67
+#: manual/floating/api/internal/binary_kernel.md:69
 msgid "compare"
 msgstr "比较"
 
-#: manual/floating/api/internal/binary_kernel.md:68
+#: manual/floating/api/internal/binary_kernel.md:70
 msgid "add, subtract, shift"
 msgstr "加、减、移位"
 
-#: manual/floating/api/internal/binary_kernel.md:69
+#: manual/floating/api/internal/binary_kernel.md:71
 msgid "bit operations"
 msgstr "位运算"
 
-#: manual/floating/api/internal/binary_kernel.md:70
+#: manual/floating/api/internal/binary_kernel.md:72
 msgid "multiply and divide"
 msgstr "乘与除"
 
-#: manual/floating/api/internal/binary_kernel.md:71
+#: manual/floating/api/internal/binary_kernel.md:73
 msgid "number theory and roots"
 msgstr "数论与开方"
 
-#: manual/floating/api/internal/binary_kernel.md:72
+#: manual/floating/api/internal/binary_kernel.md:74
 msgid "limb rows (C on native, portable elsewhere)"
 msgstr "肢行（native 上为 C，其他目标为可移植实现）"
 
-#: manual/floating/api/internal/binary_kernel.md:73
+#: manual/floating/api/internal/binary_kernel.md:75
 msgid "machine words"
 msgstr "机器字"
 
-#: manual/floating/api/internal/binary_kernel.md:75
+#: manual/floating/api/internal/binary_kernel.md:77
 msgid "The per-target thresholds (`bin_coeff_*_min_words`, `*_words`, `*_cutoff`) are private: they live in `coeff_thresholds_<target>.mbt` and are selected by `moon.pkg`. Preconditions are checked with `abort` (a negative shift count, a radix of `to_radix_string` outside `2..=36`): they are programmer errors of the caller, never conditions of an operation. `Coeff::div_rem_checked` returns an `Err` for a zero divisor, and `Coeff::parse` for a radix outside `2..=36`."
 msgstr "分目标阈值（`bin_coeff_*_min_words`、`*_words`、`*_cutoff`）是私有的：它们位于 `coeff_thresholds_<target>.mbt`，由 `moon.pkg` 选择。前置条件用 `abort` 检查（负的移位量、`to_radix_string` 的基数超出 `2..=36`）：它们是调用者的编程错误，而不是运算的状况。`Coeff::div_rem_checked` 对零除数返回 `Err`，`Coeff::parse` 对超出 `2..=36` 的基数同样如此。"
 
@@ -25485,37 +25583,161 @@ msgstr "`Sign` 不暴露零或 NaN 的符号位。"
 msgid "The laws are documented and tested by the implementations; the trait does not enforce them for downstream implementations."
 msgstr "这些定律由各实现记录并测试；对于下游实现，trait 本身并不强制执行它们。"
 
-#: manual/floating/design/experimental/rh.md:1
-msgid "experimental/rh design"
-msgstr "experimental/rh 设计"
+#: manual/floating/design/experimental/asm_rh.md:1
+msgid "experimental/asm_rh design"
+msgstr "experimental/asm_rh 设计"
 
-#: manual/floating/design/experimental/rh.md:3
-msgid "Analytic bound"
-msgstr "解析界"
+#: manual/floating/design/experimental/asm_rh.md:3
+msgid "Mathematical basis"
+msgstr "数学依据"
 
-#: manual/floating/design/experimental/rh.md:5
-msgid "For $74\\le n<130$ (psi) and $599\\le n<1423$ (theta), use [Schoenfeld's bound](https://doi.org/10.2307/2005976) with radius $\\sqrt n\\log^2 n/(8\\pi)$. [Johnston, Proposition 3.1](https://arxiv.org/pdf/2109.02249#page=3) establishes it on these finite ranges. Above $10^{19}$ the same proposition gives multipliers $\\log n(\\log n-c)/(8\\pi)$ of $\\sqrt n$ with $c=3,2$ respectively. Since $\\log n<44.37$ and $\\pi>3.14$, use 74 for psi and 75 for theta."
-msgstr "在 $74\\le n<130$（psi）和 $599\\le n<1423$（theta）使用 [Schoenfeld 界](https://doi.org/10.2307/2005976)，半径为 $\\sqrt n\\log^2 n/(8\\pi)$。[Johnston 命题 3.1](https://arxiv.org/pdf/2109.02249#page=3) 给出了这些有限区间上的证明。超过 $10^{19}$ 时，同一命题给出 $\\sqrt n$ 的系数 $\\log n(\\log n-c)/(8\\pi)$，分别取 $c=3,2$。由 $\\log n<44.37$ 和 $\\pi>3.14$，psi 可取 74，theta 可取 75。"
+#: manual/floating/design/experimental/asm_rh.md:5
+msgid "This package takes the Riemann hypothesis (RH) as established. The [Lean FRO and Mathlib Initiative statement](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) reports verification of Levent Alpöge's Lean proof of Mathlib's `RiemannHypothesis`. The [independent checks](https://math.mit.edu/~drew/grh/) include the theorem statement, axioms and proof term. The explicit estimates below come from a separate paper. The MoonBit implementation and its rounding steps have their own tests."
+msgstr "本包以黎曼猜想（RH）已获证明为前提。[Lean FRO 与 Mathlib Initiative 的联合声明](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)确认，Levent Alpöge 对 Mathlib 中 `RiemannHypothesis` 的 Lean 证明已通过验证。[独立核验](https://math.mit.edu/~drew/grh/)涵盖定理陈述、公理和证明项。下文的显式估计出自另一篇论文。MoonBit 实现及其舍入步骤另有专门的测试。"
 
-#: manual/floating/design/experimental/rh.md:12
-msgid "Small integers"
-msgstr "较小的整数"
+#: manual/floating/design/experimental/asm_rh.md:13
+msgid "By [Lee and Nosal, Theorem 1.2](https://arxiv.org/pdf/2312.05628#page=2), RH bounds the distance from $n$ by $R(n)=\\sqrt n\\log n(\\log n-\\log\\log n)/(8\\pi)$ for $\\psi(n)$ from 101 and $\\theta(n)$ from 2657. The logarithms are natural. Through $10^{19}$ the package uses the same [finite bounds](non_rh.md) as `non_rh`. Above that threshold a common radius about $n$ encloses either sum."
+msgstr "根据 [Lee 和 Nosal 的定理 1.2](https://arxiv.org/pdf/2312.05628#page=2)，在 RH 成立的前提下，函数值与 $n$ 之差的绝对值不超过 $R(n)=\\sqrt n\\log n(\\log n-\\log\\log n)/(8\\pi)$。该界对 $\\psi(n)$ 从 101 起成立，对 $\\theta(n)$ 从 2657 起成立。这里的对数均为自然对数。输入不超过 $10^{19}$ 时，本包采用与 `non_rh` 相同的[有限范围估计](non_rh.md)。超过该阈值时，以 $n$ 为中心、采用同一半径的区间可同时包络这两个和。"
 
-#: manual/floating/design/experimental/rh.md:14
-msgid "Below the cutoff, a sieve of at most 599 entries finds the primes. For $\\theta$ each contributes one factor. For $\\psi$ the factor is its largest power at most $n$, so the product is $\\operatorname{lcm}(1,\\ldots,n)$. Exact coefficient multiplication avoids overflow. The product is enclosed before applying the monotone natural logarithm. The empty product is one."
-msgstr "低于阈值时，用最多 599 项的筛表找出素数。计算 $\\theta$ 时，每个素数只乘一次。计算 $\\psi$ 时，取各素数不超过 $n$ 的最大幂作为因子，因此乘积为 $\\operatorname{lcm}(1,\\ldots,n)$。精确的系数乘法可以避免溢出。先用区间包围乘积，再应用单调的自然对数函数。空积为一。"
+#: manual/floating/design/experimental/asm_rh.md:21
+msgid "The upper part of the word range"
+msgstr "单字整数范围的高端"
 
-#: manual/floating/design/experimental/rh.md:20
+#: manual/floating/design/experimental/asm_rh.md:23
+msgid "For $10^{19}<n<2^{64}$, $\\log n>43.7$ gives $\\log\\log n>3.77$. Thus $R(n)\\le F_{3.77}(n)$ for the concave function $F_c(x)=\\sqrt x\\log x(\\log x-c)/(8\\pi)$ in the [finite-range derivation](non_rh.md#larger-integers). Apply that tangent formula with $t=(3.85\\times10^9)^2$, $\\log t<44.143$ and $\\pi>3.141$. At $10^{19}$ and $2^{64}$ the resulting line lies below $87x/2^{33}+123200000000-1$. The comparison of affine functions extends between those points, so $r=\\lfloor87n/2^{33}\\rfloor+123200000000$ is an upper bound on $R(n)$."
+msgstr "当 $10^{19}<n<2^{64}$ 时，由 $\\log n>43.7$ 可得 $\\log\\log n>3.77$。因此有 $R(n)\\le F_{3.77}(n)$，其中凹函数 $F_c(x)=\\sqrt x\\log x(\\log x-c)/(8\\pi)$ 见[有限范围内的推导](non_rh.md#larger-integers)。在该切线公式中取 $t=(3.85\\times10^9)^2$，并利用 $\\log t<44.143$ 和 $\\pi>3.141$。所得直线在 $10^{19}$ 和 $2^{64}$ 两处均低于 $87x/2^{33}+123200000000-1$。两个仿射函数的这一大小关系在两点之间也成立，因此 $r=\\lfloor87n/2^{33}\\rfloor+123200000000$ 是 $R(n)$ 的上界。"
+
+#: manual/floating/design/experimental/asm_rh.md:33
+msgid "Use the high word of $n(87\\times2^{31})$ for the quotient. Compared with `non_rh`, the radius before endpoint rounding decreases by 6800000000 for $\\psi$ and 12000000000 for $\\theta$. At low precision both estimates can round to the same endpoints."
+msgstr "取 $n(87\\times2^{31})$ 的高位字作为商。与 `non_rh` 相比，在端点舍入之前，$\\psi$ 的半径减小了 6800000000，$\\theta$ 的半径减小了 12000000000。精度较低时，两种估计可能舍入到相同的端点。"
+
+#: manual/floating/design/experimental/asm_rh.md:38
+msgid "A radius from the leading bits"
+msgstr "用高位计算半径"
+
+#: manual/floating/design/experimental/asm_rh.md:40
+msgid "For a wider integer let $t$ be its bit length, $65\\le t\\le2^{30}$. The following bounds avoid full-width square roots and logarithms."
+msgstr "对于更宽的整数，设其位长为 $t$，其中 $65\\le t\\le2^{30}$。利用以下界，无需对整个宽整数求平方根和对数。"
+
+#: manual/floating/design/experimental/asm_rh.md:43
+msgid "Put $s=\\lfloor(t-61)/2\\rfloor$ and $P=\\lfloor n/2^{2s}\\rfloor$. The prefix $P$ has 61 or 62 bits. With $a=1+\\lfloor\\sqrt P\\rfloor$, $n/2^{2s}<P+1\\le a^2$, so $\\sqrt n<a2^s$."
+msgstr "令 $s=\\lfloor(t-61)/2\\rfloor$，$P=\\lfloor n/2^{2s}\\rfloor$。高位前缀 $P$ 有 61 位或 62 位。令 $a=1+\\lfloor\\sqrt P\\rfloor$，则 $n/2^{2s}<P+1\\le a^2$，因此 $\\sqrt n<a2^s$。"
+
+#: manual/floating/design/experimental/asm_rh.md:46
+msgid "Write $n=u2^{t-1}$ with $1\\le u<2$ and take $m=\\lfloor16u\\rfloor$ from the first five bits. The tangent at $3/2$ gives $\\log u\\le\\log(3/2)+(2/3)(u-3/2)\\le(2/3)(u-7/8)$, since $\\log(3/2)<5/12$. As $\\log 2>2/3$, we have $\\log_2 n\\le B/16$ for $B=16t+m-29$."
+msgstr "将输入写成 $n=u2^{t-1}$，其中 $1\\le u<2$，取最高五位得到 $m=\\lfloor16u\\rfloor$。利用 $3/2$ 处的切线可得 $\\log u\\le\\log(3/2)+(2/3)(u-3/2)\\le(2/3)(u-7/8)$，这里用到了 $\\log(3/2)<5/12$。由于 $\\log 2>2/3$，可得 $\\log_2 n\\le B/16$，其中 $B=16t+m-29$。"
+
+#: manual/floating/design/experimental/asm_rh.md:51
+msgid "Put $j=\\lfloor\\log_2(t-1)\\rfloor$. Since $\\log n\\ge2^j\\log 2$ and $\\log 2>2/3>2^{-5/8}$, $\\log_2(\\log n)\\ge j-10/16$. Thus $\\log_2 n-\\log_2(\\log n)\\le D/16$ for $D=B-16j+10$."
+msgstr "令 $j=\\lfloor\\log_2(t-1)\\rfloor$。由 $\\log n\\ge2^j\\log 2$ 和 $\\log 2>2/3>2^{-5/8}$ 可得 $\\log_2(\\log n)\\ge j-10/16$。因此 $\\log_2 n-\\log_2(\\log n)\\le D/16$，其中 $D=B-16j+10$。"
+
+#: manual/floating/design/experimental/asm_rh.md:56
+msgid "Set $K=82105250$. To certify $(\\log 2)^2/(8\\pi)<K/2^{32}$, bound $\\log 2=2\\operatorname{atanh}(1/3)$ from above with twelve terms and a geometric bound on the tail. Machin's identity with alternating sums gives a lower bound for $\\pi$. Combining the three inequalities gives $R(n)\\le H=aKBD\\,2^{s-40}$. The two factors of $1/16$ account for eight bits of the exponent. The product $aK$ fits in 64 bits and $aKBD$ fits in 128 bits."
+msgstr "令 $K=82105250$。为验证 $(\\log 2)^2/(8\\pi)<K/2^{32}$，取 $\\log 2=2\\operatorname{atanh}(1/3)$ 的级数展开前十二项，再用几何级数估计余项，得到上界。利用 Machin 恒等式和交错级数的部分和可得 $\\pi$ 的下界。合并上述三个不等式，得到 $R(n)\\le H=aKBD\\,2^{s-40}$。两个 $1/16$ 因子相乘使二进制指数再减八。乘积 $aK$ 可用 64 位表示，$aKBD$ 可用 128 位表示。"
+
+#: manual/floating/design/experimental/asm_rh.md:64
 msgid "Directed rounding"
 msgstr "定向舍入"
 
-#: manual/floating/design/experimental/rh.md:22
-msgid "In the remaining ranges through $10^{19}$, [Büthe, Theorem 2](https://arxiv.org/pdf/1511.02032#page=2) gives $n\\pm0.94\\sqrt n$ for psi and $[n-1.95\\sqrt n,n-0.05\\sqrt n]$ for theta. The psi estimate improves on Schoenfeld's radius from 130. Scale by $2^s$, where $s=\\max(8,p+16-\\operatorname{bitlength}(n))$. Take the integer square root of $n\\,2^{2s}$. Round the root and rational product up for a radius, down for the amount subtracted at the upper theta endpoint. Rescale the exact integer endpoints and round outward. The logarithmic formula uses interval arithmetic."
-msgstr "在其余不超过 $10^{19}$ 的范围内，[Büthe 定理 2](https://arxiv.org/pdf/1511.02032#page=2) 给出 psi 的 $n\\pm0.94\\sqrt n$ 和 theta 的 $[n-1.95\\sqrt n,n-0.05\\sqrt n]$。从 130 起 psi 半径比 Schoenfeld 的更小。用 $2^s$ 缩放，其中 $s=\\max(8,p+16-\\operatorname{bitlength}(n))$。求 $n\\,2^{2s}$ 的整数平方根。计算半径时将根及其与有理系数的乘积向上取整，计算 theta 上端点要减去的量时向下取整。将精确整数端点还原并向外舍入。对数公式使用区间算术。"
+#: manual/floating/design/experimental/asm_rh.md:66
+msgid "For endpoint precision $p$, choose $e=\\max(0,t-p-64)$ and $C=\\lfloor n/2^e\\rfloor$. If $s-40\\ge e$, take the exact integer $Q=H/2^e$. Otherwise take $Q=1+\\lfloor H/2^e\\rfloor$. The lower endpoint before rounding is $(C-Q)2^e$. The upper endpoint is $(C+Q)2^e$ when $e=0$ and $(C+Q+1)2^e$ otherwise. The extra unit covers the discarded part of $n$. Round the lower endpoint down and the upper endpoint up to $p$ bits."
+msgstr "给定端点精度 $p$，取 $e=\\max(0,t-p-64)$ 和 $C=\\lfloor n/2^e\\rfloor$。若 $s-40\\ge e$，则取精确整数 $Q=H/2^e$。否则取 $Q=1+\\lfloor H/2^e\\rfloor$。舍入前的下端点为 $(C-Q)2^e$。上端点取 $(C+Q)2^e$（当 $e=0$ 时）或 $(C+Q+1)2^e$（其余情况）。多加的一个单位覆盖了 $n$ 被舍弃的部分。最后将下端点向下舍入、上端点向上舍入至 $p$ 位。"
 
-#: manual/floating/design/experimental/rh.md:32
-msgid "Independent tests use trial division, integer least common multiples, decimal evaluation with Machin's formula for $\\pi$ and integer square roots. They cover adjacent inputs at each switch, a center above $2^{53}$ and the largest `UInt64`. They check the implementation of the bounds. The [API](../../api/experimental/rh.md) explains the scope of the guarantee."
-msgstr "独立测试用试除法、整数最小公倍数、Machin 公式的 $\\pi$ 高精度十进制计算和整数平方根。覆盖各切换点两侧、大于 $2^{53}$ 的中心和最大的 `UInt64`，检查界的实现。[API](../../api/experimental/rh.md) 说明保证的范围。"
+#: manual/floating/design/experimental/asm_rh.md:74
+msgid "`python3 tools/chebyshev_bounds_test.py` checks the tangent, constants and product sizes with rational arithmetic. To show $C>Q$, bound $H/2^{t-1}$ using $a\\le2^{31}$ and $B,D\\le16t+2$. The resulting bound is below $2^{-24}$ at $t=65,66$ and decreases every two bits because $(16t+34)^2<2(16t+2)^2$. The center retains at least 65 bits, so the two integer roundings cannot close this gap."
+msgstr "`python3 tools/chebyshev_bounds_test.py` 使用有理数算术检查切线、常数和乘积位长。为证明 $C>Q$，先求 $H/2^{t-1}$ 的上界，所用估计为 $a\\le2^{31}$ 和 $B,D\\le16t+2$。该上界小于 $2^{-24}$，在 $t=65,66$ 时可直接验证。此后位长每增加两位，上界就会减小，因为 $(16t+34)^2<2(16t+2)^2$。中心值至少保留 65 位，因此两次整数舍入不足以抵消这个差距。"
+
+#: manual/floating/design/experimental/asm_rh.md:83
+msgid "A `BinCoeff` fitting in `UInt64` uses the word algorithm. A coefficient wider than `@binary.binary_value_e_max + 1` bits returns `Err`. At the largest supported exponent, upward rounding can give positive infinity. The [API](../../api/experimental/asm_rh.md) guarantees enclosure. The analytic radius and the leading-bit estimates both contribute to the width."
+msgstr "若 `BinCoeff` 可用 `UInt64` 表示，则采用单字整数算法。系数位长超过 `@binary.binary_value_e_max + 1` 位时返回 `Err`。在受支持的最大指数处，向上舍入可能得到正无穷。[API](../../api/experimental/asm_rh.md) 保证返回的区间包含精确值。解析半径和基于高位的估计都会影响区间宽度。"
+
+#: manual/floating/design/experimental/asm_rh.md:89
+msgid "The width check uses `Coeff::bit_length_within` before extracting the prefix. A coefficient whose bit count would wrap a 32-bit integer must still return `Err`. On JavaScript, counting the digits of a valid input reads the whole integer even though the radius uses only a prefix."
+msgstr "在提取高位之前，先用 `Coeff::bit_length_within` 检查位数。即使系数的位数会使 32 位整数回绕，也必须返回 `Err`。在 JavaScript 上，半径计算只用到高位，但统计合法输入的位数仍需读取整个整数。"
+
+#: manual/floating/design/experimental/non_rh.md:1
+msgid "experimental/non_rh design"
+msgstr "experimental/non_rh 设计"
+
+#: manual/floating/design/experimental/non_rh.md:3
+msgid "Enclose the inclusive Chebyshev sums for exact `UInt64` arguments. The range determines the estimate independently of the requested precision $p$. Every estimate here holds without invoking the Riemann hypothesis. All logarithms are natural unless a base is shown."
+msgstr "以精确的 `UInt64` 值为参数，求切比雪夫和的包络。求和时包含上限。采用哪种估计由输入范围决定，与请求的精度 $p$ 无关。这里的所有估计均不依赖黎曼猜想。除非注明底数，所有对数均为自然对数。"
+
+#: manual/floating/design/experimental/non_rh.md:8
+msgid "Small integers"
+msgstr "较小的整数"
+
+#: manual/floating/design/experimental/non_rh.md:10
+msgid "Below 74 for $\\psi$ or 599 for $\\theta$, a sieve with at most 599 entries finds the primes. Each prime contributes one factor for $\\theta$ and its largest power at most $n$ for $\\psi$. The latter product equals $\\operatorname{lcm}(1,\\ldots,n)$. The empty product is one."
+msgstr "计算 $\\psi$ 时若输入小于 74，或计算 $\\theta$ 时若输入小于 599，则用最多 599 项的筛表找出素数。计算 $\\theta$ 时，每个素数只乘一次。取每个素数不超过 $n$ 的最大幂作为因子，即可得到计算 $\\psi$ 所需的乘积，该乘积等于 $\\operatorname{lcm}(1,\\ldots,n)$。空积为一。"
+
+#: manual/floating/design/experimental/non_rh.md:15
+msgid "Enclose the exact integer product at $\\max(64,\\min(2^{28},p+8))$ bits. Enclose its monotone logarithm at that precision and round outward to $p$ bits."
+msgstr "先以 $\\max(64,\\min(2^{28},p+8))$ 位精度求精确整数乘积的包络。再利用对数函数的单调性，以同一精度求其对数的包络，并向外舍入至 $p$ 位。"
+
+#: manual/floating/design/experimental/non_rh.md:19
+msgid "Two short ranges"
+msgstr "两个较短的输入范围"
+
+#: manual/floating/design/experimental/non_rh.md:21
+msgid "For the next 880 arguments, fixed dyadic bounds avoid evaluating logarithms at run time."
+msgstr "对于接下来的 880 个输入，采用固定的二进有理数界即可避免在运行时计算对数。"
+
+#: manual/floating/design/experimental/non_rh.md:24
+msgid "Inclusive range"
+msgstr "输入范围（含两端）"
+
+#: manual/floating/design/experimental/non_rh.md:24
+msgid "Lower endpoint"
+msgstr "下端点"
+
+#: manual/floating/design/experimental/non_rh.md:24
+msgid "Upper endpoint"
+msgstr "上端点"
+
+#: manual/floating/design/experimental/non_rh.md:26
+msgid "74 to 129"
+msgstr "74 至 129"
+
+#: manual/floating/design/experimental/non_rh.md:27
+msgid "599 to 1422"
+msgstr "599 至 1422"
+
+#: manual/floating/design/experimental/non_rh.md:29
+msgid "`python3 tools/chebyshev_bounds_test.py` checks every argument by enclosing the logarithm of the least common multiple. It recovers $\\theta(n)$ from $\\psi(n)$ by subtracting $\\theta(\\lfloor n^{1/k}\\rfloor)$ for each $2\\le k\\le\\lfloor\\log_2 n\\rfloor$. These terms account for every higher prime power once. Subtraction uses the opposite endpoint of each previously computed interval."
+msgstr "`python3 tools/chebyshev_bounds_test.py` 通过计算最小公倍数的对数包络来检查每个输入。为求出 $\\theta(n)$，从 $\\psi(n)$ 中逐一减去 $\\theta(\\lfloor n^{1/k}\\rfloor)$，其中 $2\\le k\\le\\lfloor\\log_2 n\\rfloor$。这样每个高次素数幂恰好计入一次。相减时，计算下界要减去先前所得区间的上端点，计算上界则减去下端点。"
+
+#: manual/floating/design/experimental/non_rh.md:36
+msgid "For an integer $2^b m$ with $1\\le m<2$, the test integrates $1/x$ on 128 equal panels for $\\log 2$ and eight for $\\log m$. Convexity gives midpoint lower sums and trapezoidal upper sums. Each term rounds outward in units of $10^{-8}$. The resulting intervals lie strictly inside the tabulated bounds."
+msgstr "对于形如 $2^b m$ 的整数，其中 $1\\le m<2$，测试对 $1/x$ 作数值积分。将积分区间等分为 128 段来计算 $\\log 2$，等分为八段来计算 $\\log m$。由凸性可知，中点求积和给出下界，梯形求积和给出上界。每一项都以 $10^{-8}$ 为单位向外舍入。所得区间均严格落在表列上下界之内。"
+
+#: manual/floating/design/experimental/non_rh.md:42
+msgid "Square roots through $10^{19}$"
+msgstr "输入不超过 $10^{19}$ 时的平方根界"
+
+#: manual/floating/design/experimental/non_rh.md:44
+msgid "From 130 for $\\psi$ and 1423 for $\\theta$ through $10^{19}$ inclusive, [Büthe, Theorem 2](https://arxiv.org/pdf/1511.02032#page=2) gives $n\\pm0.94\\sqrt n$ for $\\psi$ and $[n-1.95\\sqrt n,n-0.05\\sqrt n]$ for $\\theta$. Set $s=\\max(8,p+16-\\operatorname{bitlength}(n))$. The integer square root and remainder of $n\\,2^{2s}$ give both directed roundings of $2^s\\sqrt n$. Use ceilings for the root and rational product when computing the $\\psi$ radius or the lower $\\theta$ correction. At the upper $\\theta$ endpoint, subtracting a smaller correction gives a larger upper bound. Use floors for both operations there."
+msgstr "计算 $\\psi$ 时从 130 起，计算 $\\theta$ 时从 1423 起，两者均计算至 $10^{19}$（含）。[Büthe 的定理 2](https://arxiv.org/pdf/1511.02032#page=2) 给出两个包络，$n\\pm0.94\\sqrt n$ 用于 $\\psi$，$[n-1.95\\sqrt n,n-0.05\\sqrt n]$ 用于 $\\theta$。令 $s=\\max(8,p+16-\\operatorname{bitlength}(n))$。由 $n\\,2^{2s}$ 的整数平方根及余数可得 $2^s\\sqrt n$ 的两个定向舍入结果。计算 $\\psi$ 的半径或 $\\theta$ 下端点的修正量时，对平方根和有理数乘积均向上取整。对于 $\\theta$ 的上端点，减去较小的修正量可得较大的上界，因此两步均向下取整。"
+
+#: manual/floating/design/experimental/non_rh.md:54
+msgid "Larger integers"
+msgstr "更大的整数"
+
+#: manual/floating/design/experimental/non_rh.md:56
+msgid "[Johnston, Proposition 3.1](https://arxiv.org/pdf/2109.02249#page=3) bounds the absolute error about $x$ by $F_c(x)=\\sqrt x\\log x(\\log x-c)/(8\\pi)$ from 5000 to $2.169\\times10^{25}$. Use $c=3$ for $\\psi$ and $c=2$ for $\\theta$. The paper gives half weight to jumps at integers. Letting nonintegral $x$ decrease to $n$ gives the full sum at $n$ with a non-strict bound. Every `UInt64` lies below the upper limit."
+msgstr "[Johnston 的命题 3.1](https://arxiv.org/pdf/2109.02249#page=3) 给出了相对于 $x$ 的绝对误差上界 $F_c(x)=\\sqrt x\\log x(\\log x-c)/(8\\pi)$，适用范围从 5000 到 $2.169\\times10^{25}$。取 $c=3$ 时适用于 $\\psi$，取 $c=2$ 时适用于 $\\theta$。论文对整数处的跳跃量只计一半。让非整数 $x$ 从右侧递减趋于 $n$，即可得到 $n$ 处完整求和的非严格不等式。所有 `UInt64` 值都小于该适用范围的上限。"
+
+#: manual/floating/design/experimental/non_rh.md:64
+msgid "For $10^{19}<n<2^{64}$ use $n\\pm r$ with $r=\\lfloor87n/2^{33}\\rfloor+B$. The offset $B$ is 130000000000 for $\\psi$ and 135200000000 for $\\theta$. Compute the quotient as the upper 64 bits of $n(87\\times2^{31})$. Only $n+r$ may need 65 bits."
+msgstr "当 $10^{19}<n<2^{64}$ 时，取包络 $n\\pm r$，其中 $r=\\lfloor87n/2^{33}\\rfloor+B$。偏移量 $B$ 对 $\\psi$ 取 130000000000，对 $\\theta$ 取 135200000000。取乘积的高 64 位作为商，其中乘积为 $n(87\\times2^{31})$。只有 $n+r$ 可能需要 65 位。"
+
+#: manual/floating/design/experimental/non_rh.md:69
+msgid "The second derivative satisfies $8\\pi x^{3/2}F_c''(x)=2-\\log x(\\log x-c)/4<0$ on this interval. The tangent at $t=(4\\times10^9)^2$ therefore dominates $F_c$. For $L=\\log t$, $a=L(L-c)$ and $d=4L-2c$, the tangent is $((a+d)x+(a-d)t)/(16\\pi\\sqrt t)$. Both coefficients are positive and increase with $L$ here. The rational test uses $L<44.22$ and $\\pi>3.141$, verified by the exponential series and Machin's identity. At both $10^{19}$ and $2^{64}$ the resulting line lies below $87x/2^{33}+B-1$. Both lines are affine, so the comparison holds throughout, including the unit allowed for flooring."
+msgstr "在此区间内，二阶导数满足 $8\\pi x^{3/2}F_c''(x)=2-\\log x(\\log x-c)/4<0$。因此 $t=(4\\times10^9)^2$ 处的切线给出 $F_c$ 的上界。令 $L=\\log t$、$a=L(L-c)$、$d=4L-2c$，则切线为 $((a+d)x+(a-d)t)/(16\\pi\\sqrt t)$。在此范围内，两个系数均为正，且都随 $L$ 增大而增大。有理数测试使用 $L<44.22$ 和 $\\pi>3.141$，这两个不等式分别用指数函数级数和 Machin 恒等式验证。所得直线在 $10^{19}$ 和 $2^{64}$ 两处均低于 $87x/2^{33}+B-1$。由于两者都是仿射函数，这一大小关系在整个区间上成立，并为向下取整预留了一个单位。"
+
+#: manual/floating/design/experimental/non_rh.md:82
+msgid "Round the exact dyadic endpoints down on the left and up on the right. At fixed precision both maps preserve containment. Computing a full prime product for large inputs would require a sieve growing with $n$. The finite estimates avoid that cost but retain analytic uncertainty at every precision. For wider inputs use [`asm_rh`](asm_rh.md)."
+msgstr "当端点为精确的二进有理数时，左端点向下舍入，右端点向上舍入。在固定精度下，两种舍入映射均保持包含关系。对大输入计算完整的素数乘积，需要随 $n$ 增大而扩大的筛表。有限范围内的估计省去了这项开销，但在任何精度下都保留了解析估计的不确定性。对于更宽的输入，使用 [`asm_rh`](asm_rh.md)。"
 
 #: manual/floating/design/internal.md:1
 msgid "internal design"
@@ -28843,37 +29065,89 @@ msgstr "[`semantic` 教程](../../floating-tools/tutorial/semantic.md)：精确�
 msgid "[Numeric semantics guide](../../numeric_semantics.md) for the shared vocabulary of the repository."
 msgstr "本仓库的共享词汇见[数值语义指南](../../numeric_semantics.md)。"
 
-#: manual/floating/tutorial/experimental/rh.md:1
-msgid "experimental/rh tutorial"
-msgstr "experimental/rh 教程"
+#: manual/floating/tutorial/experimental/asm_rh.md:1
+msgid "experimental/asm_rh tutorial"
+msgstr "experimental/asm_rh 教程"
 
-#: manual/floating/tutorial/experimental/rh.md:3
-msgid "Enclose the logarithm of an LCM"
-msgstr "用区间包围最小公倍数的对数"
+#: manual/floating/tutorial/experimental/asm_rh.md:3
+msgid "Compare two bounds for the same Chebyshev sum, then enclose the sum at an integer that exceeds `UInt64`."
+msgstr "先比较同一个切比雪夫和的两种界，再对超出 `UInt64` 范围的整数求该和的包络。"
 
-#: manual/floating/tutorial/experimental/rh.md:5
-msgid "Import `Luna-Flow/floating/experimental/rh` as `@rh`. Use `chebyshev_psi` to estimate the size of a least common multiple without building that integer for large inputs. At eight the least common multiple is 840, so its natural logarithm lies strictly between six and seven. Counting each prime just once gives a product of 210 instead."
-msgstr "将 `Luna-Flow/floating/experimental/rh` 导入为 `@rh`。使用 `chebyshev_psi` 可以估计最小公倍数的大小，对于较大的输入无需构造这个整数。输入为八时，最小公倍数是 840，因此它的自然对数严格介于六和七之间。若每个素数只乘一次，乘积为 210。"
+#: manual/floating/tutorial/experimental/asm_rh.md:8
+msgid "Enclose the log of a prime product"
+msgstr "求素数乘积的对数包络"
 
-#: manual/floating/tutorial/experimental/rh.md:22
-msgid "Read the uncertainty"
-msgstr "解读不确定性"
+#: manual/floating/tutorial/experimental/asm_rh.md:9
+msgid "Enclose the log of a least common multiple"
+msgstr "求最小公倍数的对数包络"
 
-#: manual/floating/tutorial/experimental/rh.md:24
-msgid "At one million the psi enclosure has radius 940. The upper theta endpoint lies below one million. More bits refine the numerical evaluation of the endpoints, while the uncertainty from the theorem remains."
-msgstr "在一百万处，psi 的包围半径为 940，theta 的上端点小于一百万。增加位数可改善端点的计算精度，定理本身的不确定性仍然存在。"
+#: manual/floating/tutorial/experimental/asm_rh.md:10
+msgid "Use an exact `BinCoeff`"
+msgstr "使用精确的 `BinCoeff`"
 
-#: manual/floating/tutorial/experimental/rh.md:39
-msgid "Use the endpoints to answer a bound question. The midpoint alone cannot certify the value of either sum. See the [API](../../api/experimental/rh.md) for the cutoffs and the [design](../../design/experimental/rh.md) for the bounds."
-msgstr "判断界限时要使用端点。仅凭中点无法认证任一和的值。切换点见 [API](../../api/experimental/rh.md)，界的依据见[设计](../../design/experimental/rh.md)。"
+#: manual/floating/tutorial/experimental/asm_rh.md:10
+msgid "`chebyshev_theta_coeff` or `chebyshev_psi_coeff`"
+msgstr "`chebyshev_theta_coeff` 或 `chebyshev_psi_coeff`"
 
-#: manual/floating/tutorial/experimental/rh.md:43
-msgid "Check a threshold before computing the product"
-msgstr "计算乘积前先判定阈值"
+#: manual/floating/tutorial/experimental/asm_rh.md:14
+msgid "Import `Luna-Flow/floating/experimental/asm_rh` and `Luna-Flow/floating/binary`. For the comparison also import `Luna-Flow/floating/experimental/non_rh`. Both packages use the same bounds through $10^{19}$. For larger `UInt64` inputs, `asm_rh` uses the Riemann hypothesis to reduce the radius. On that range the integer endpoints fit exactly at 65 bits."
+msgstr "导入 `Luna-Flow/floating/experimental/asm_rh` 和 `Luna-Flow/floating/binary`。为了进行比较，还需导入 `Luna-Flow/floating/experimental/non_rh`。输入不超过 $10^{19}$ 时，两包采用相同的界。对于更大的 `UInt64` 输入，`asm_rh` 利用黎曼猜想缩小半径。在这一范围内，65 位精度即可精确表示整数端点。"
 
-#: manual/floating/tutorial/experimental/rh.md:45
-msgid "For $n=100000$ the analytic interval for $\\theta(n)$ lies inside $[99383,99985]$. Both endpoints lie below $100000$. The interval still straddles $99500$, so a comparison with that threshold requires a tighter enclosure. One option is to form the integer product of the primes and enclose its logarithm. Increasing only the endpoint precision leaves this question open."
-msgstr "取 $n=100000$ 时，$\\theta(n)$ 的解析区间落在 $[99383,99985]$ 内。两个端点都低于 $100000$。区间仍跨过 $99500$，判断这个阈值需要更紧的包围。可先计算素数的整数乘积，再包围其对数。只提高端点精度无法作出判断。"
+#: manual/floating/tutorial/experimental/asm_rh.md:34
+msgid "Parse $2^{64}$ as an integer coefficient. The upper and lower bounds enclose $\\theta(2^{64})$ within an interval narrower than $2^{40}$."
+msgstr "将 $2^{64}$ 解析为整数系数。上下界把 $\\theta(2^{64})$ 限定在宽度小于 $2^{40}$ 的区间内。"
+
+#: manual/floating/tutorial/experimental/asm_rh.md:50
+msgid "With a one-bit endpoint precision the adjacent values on either side of $2^{64}$ are $2^{63}$ and $2^{65}$. Higher precision distinguishes a much smaller interval around the same center."
+msgstr "当端点精度为一位时，$2^{64}$ 两侧与之相邻的可表示数分别为 $2^{63}$ 和 $2^{65}$。提高精度即可在同一中心值附近分辨出窄得多的区间。"
+
+#: manual/floating/tutorial/experimental/asm_rh.md:68
+msgid "Keep the original integer when constructing `BinCoeff`. Converting through a rounded floating-point value can change the argument. A narrower enclosure can still straddle the threshold of interest."
+msgstr "构造 `BinCoeff` 时应保留原始整数。若先转为经过舍入的浮点值，可能会改变参数的值。即使包络变窄，仍可能跨过所关心的阈值。"
+
+#: manual/floating/tutorial/experimental/asm_rh.md:74
+msgid "See the [API](../../api/experimental/asm_rh.md) for error cases and the [design](../../design/experimental/asm_rh.md) for the RH bound."
+msgstr "错误情形见 [API](../../api/experimental/asm_rh.md)，基于 RH 的界见[设计](../../design/experimental/asm_rh.md)。"
+
+#: manual/floating/tutorial/experimental/non_rh.md:1
+msgid "experimental/non_rh tutorial"
+msgstr "experimental/non_rh 教程"
+
+#: manual/floating/tutorial/experimental/non_rh.md:3
+msgid "Use the endpoints of a Chebyshev enclosure to decide whether a product or a least common multiple exceeds a threshold. Work in natural logarithms so the comparison can avoid constructing a large integer."
+msgstr "通过切比雪夫和的包络端点判断乘积或最小公倍数是否超过阈值。比较自然对数即可避免构造大整数。"
+
+#: manual/floating/tutorial/experimental/non_rh.md:9
+msgid "Count each prime once"
+msgstr "每个素数只计一次"
+
+#: manual/floating/tutorial/experimental/non_rh.md:10
+msgid "Count each power of a prime"
+msgstr "每个素数幂各计一次"
+
+#: manual/floating/tutorial/experimental/non_rh.md:11
+msgid "Supply an integer wider than 64 bits"
+msgstr "传入超过 64 位的整数"
+
+#: manual/floating/tutorial/experimental/non_rh.md:15
+msgid "Import `Luna-Flow/floating/experimental/non_rh` and `Luna-Flow/floating/binary`. At eight the primes multiply to 210 and the least common multiple is 840. Their logarithms lie on opposite sides of six."
+msgstr "导入 `Luna-Flow/floating/experimental/non_rh` 和 `Luna-Flow/floating/binary`。输入为八时，所含素数之积为 210，从一到八的最小公倍数为 840。前者的自然对数小于六，后者大于六。"
+
+#: manual/floating/tutorial/experimental/non_rh.md:33
+msgid "At one million the estimate of $\\psi$ has radius 940. Its endpoints fit exactly at 113 bits. Raising the precision further leaves the width at 1880."
+msgstr "输入为一百万时，$\\psi$ 的估计区间半径为 940。113 位精度即可精确表示两个端点。继续提高精度，区间宽度仍为 1880。"
+
+#: manual/floating/tutorial/experimental/non_rh.md:48
+msgid "The next interval proves $\\theta(100000)<100000$. It contains 99500, so a comparison with that threshold needs a tighter estimate or a direct calculation of the prime product."
+msgstr "下面的区间证明了 $\\theta(100000)<100000$。由于区间包含 99500，要判断函数值与该阈值的大小关系，就需要更紧的估计或直接计算素数乘积。"
+
+#: manual/floating/tutorial/experimental/non_rh.md:64
+msgid "A midpoint is an estimate. Compare both endpoints with the threshold and allow an undecided result. Handle `Err` if the precision comes from a user or a small logarithm fails certification."
+msgstr "中点只是估计值。应将两个端点都与阈值比较，并允许结果为“无法判定”。若精度由用户提供，或小整数情形下的对数结果未能通过认证，应处理 `Err`。"
+
+#: manual/floating/tutorial/experimental/non_rh.md:70
+msgid "See the [API](../../api/experimental/non_rh.md) for the input limits and the [design](../../design/experimental/non_rh.md) for the certificates."
+msgstr "输入限制见 [API](../../api/experimental/non_rh.md)，证书见[设计](../../design/experimental/non_rh.md)。"
 
 #: manual/floating/tutorial/internal.md:1
 msgid "internal tutorial"
@@ -29895,31 +30169,31 @@ msgstr "数值核心"
 
 #: manual/index.md:70
 #: manual/index.md:79
-#: manual/index.md:89
-#: manual/index.md:95
-#: manual/index.md:106
-#: manual/index.md:116
-#: manual/index.md:130
+#: manual/index.md:94
+#: manual/index.md:101
+#: manual/index.md:112
+#: manual/index.md:122
+#: manual/index.md:136
 msgid "Part"
 msgstr "组成部分"
 
 #: manual/index.md:70
 #: manual/index.md:79
-#: manual/index.md:89
-#: manual/index.md:95
-#: manual/index.md:106
-#: manual/index.md:116
-#: manual/index.md:130
+#: manual/index.md:94
+#: manual/index.md:101
+#: manual/index.md:112
+#: manual/index.md:122
+#: manual/index.md:136
 msgid "Tutorial"
 msgstr "教程"
 
 #: manual/index.md:70
 #: manual/index.md:79
-#: manual/index.md:89
-#: manual/index.md:95
-#: manual/index.md:106
-#: manual/index.md:116
-#: manual/index.md:130
+#: manual/index.md:94
+#: manual/index.md:101
+#: manual/index.md:112
+#: manual/index.md:122
+#: manual/index.md:136
 msgid "Design"
 msgstr "设计"
 
@@ -30091,703 +30365,723 @@ msgstr "[设计](floating/design/interval_checked.md)"
 msgid "Experimental packages"
 msgstr "实验性包"
 
-#: manual/index.md:91
-msgid "`experimental/rh` encloses Chebyshev sums using finite-range bounds"
-msgstr "`experimental/rh` 用有限范围的界包围切比雪夫和"
+#: manual/index.md:89
+msgid "The former `experimental/rh` import has been removed. For the same `UInt64` signatures and unconditional estimates, import `experimental/non_rh`. Choose `experimental/asm_rh` for bounds that use the Riemann hypothesis and for inputs wider than 64 bits. Both packages are opt-in."
+msgstr "原有的 `experimental/rh` 导入路径已移除。要沿用原有的 `UInt64` 函数签名和无条件估计，请导入 `experimental/non_rh`。如需使用基于黎曼猜想的界，或处理超过 64 位的输入，请选择 `experimental/asm_rh`。这两个包均需显式导入。"
 
-#: manual/index.md:91
-msgid "[tutorial](floating/tutorial/experimental/rh.md)"
-msgstr "[教程](floating/tutorial/experimental/rh.md)"
+#: manual/index.md:96
+msgid "`experimental/non_rh` encloses Chebyshev sums on the full `UInt64` range"
+msgstr "`experimental/non_rh` 为整个 `UInt64` 范围内的输入计算切比雪夫和的包络"
 
-#: manual/index.md:91
-msgid "[API](floating/api/experimental/rh.md)"
-msgstr "[API](floating/api/experimental/rh.md)"
+#: manual/index.md:96
+msgid "[tutorial](floating/tutorial/experimental/non_rh.md)"
+msgstr "[教程](floating/tutorial/experimental/non_rh.md)"
 
-#: manual/index.md:91
-msgid "[design](floating/design/experimental/rh.md)"
-msgstr "[设计](floating/design/experimental/rh.md)"
+#: manual/index.md:96
+msgid "[API](floating/api/experimental/non_rh.md)"
+msgstr "[API](floating/api/experimental/non_rh.md)"
 
-#: manual/index.md:93
+#: manual/index.md:96
+msgid "[design](floating/design/experimental/non_rh.md)"
+msgstr "[设计](floating/design/experimental/non_rh.md)"
+
+#: manual/index.md:97
+msgid "`experimental/asm_rh` encloses Chebyshev sums for `UInt64` and `BinCoeff` inputs"
+msgstr "`experimental/asm_rh` 为 `UInt64` 和 `BinCoeff` 输入计算切比雪夫和的包络"
+
+#: manual/index.md:97
+msgid "[tutorial](floating/tutorial/experimental/asm_rh.md)"
+msgstr "[教程](floating/tutorial/experimental/asm_rh.md)"
+
+#: manual/index.md:97
+msgid "[API](floating/api/experimental/asm_rh.md)"
+msgstr "[API](floating/api/experimental/asm_rh.md)"
+
+#: manual/index.md:97
+msgid "[design](floating/design/experimental/asm_rh.md)"
+msgstr "[设计](floating/design/experimental/asm_rh.md)"
+
+#: manual/index.md:99
 msgid "Library infrastructure"
 msgstr "库的基础设施"
 
-#: manual/index.md:97
+#: manual/index.md:103
 msgid "`internal`: big-integer, parsing, normalization and rounding helpers, dyadic enclosures"
 msgstr "`internal`：大整数、解析、规范化与舍入辅助函数，二进有理数包含区间"
 
-#: manual/index.md:97
+#: manual/index.md:103
 msgid "[tutorial](floating/tutorial/internal.md)"
 msgstr "[教程](floating/tutorial/internal.md)"
 
-#: manual/index.md:97
+#: manual/index.md:103
 msgid "[API](floating/api/internal.md)"
 msgstr "[API](floating/api/internal.md)"
 
-#: manual/index.md:97
+#: manual/index.md:103
 msgid "[design](floating/design/internal.md)"
 msgstr "[设计](floating/design/internal.md)"
 
-#: manual/index.md:98
+#: manual/index.md:104
 msgid "`internal/decimal_kernel`: exact integer arithmetic on decimal coefficients, shared by `decimal` and `decimal_gda`"
 msgstr "`internal/decimal_kernel`：十进制系数上的精确整数运算，由 `decimal` 和 `decimal_gda` 共用"
 
-#: manual/index.md:98
+#: manual/index.md:104
 msgid "[tutorial](floating/tutorial/internal/decimal_kernel.md)"
 msgstr "[教程](floating/tutorial/internal/decimal_kernel.md)"
 
-#: manual/index.md:98
+#: manual/index.md:104
 msgid "[API](floating/api/internal/decimal_kernel.md)"
 msgstr "[API](floating/api/internal/decimal_kernel.md)"
 
-#: manual/index.md:98
+#: manual/index.md:104
 msgid "[design](floating/design/internal/decimal_kernel.md)"
 msgstr "[设计](floating/design/internal/decimal_kernel.md)"
 
-#: manual/index.md:99
+#: manual/index.md:105
 msgid "`internal/binary_kernel`: exact integer arithmetic on the coefficients of `binary`"
 msgstr "`internal/binary_kernel`：`binary` 系数的精确整数算术"
 
-#: manual/index.md:99
+#: manual/index.md:105
 msgid "[tutorial](floating/tutorial/internal/binary_kernel.md)"
 msgstr "[教程](floating/tutorial/internal/binary_kernel.md)"
 
-#: manual/index.md:99
+#: manual/index.md:105
 msgid "[API](floating/api/internal/binary_kernel.md)"
 msgstr "[API](floating/api/internal/binary_kernel.md)"
 
-#: manual/index.md:99
+#: manual/index.md:105
 msgid "[design](floating/design/internal/binary_kernel.md)"
 msgstr "[设计](floating/design/internal/binary_kernel.md)"
 
-#: manual/index.md:101
+#: manual/index.md:107
 msgid "Tools module: expressions and corpus frontends"
 msgstr "工具模块：表达式与语料前端"
 
-#: manual/index.md:103
+#: manual/index.md:109
 msgid "The pages of the packages below live under [`floating-tools/`](floating-tools/index.md), which holds only the packages of the tools module; the pages of the library packages live under [`floating/`](floating/index.md)."
 msgstr "下列各包的页面位于 [`floating-tools/`](floating-tools/index.md) 下，该目录只包含工具模块的包；库各包的页面位于 [`floating/`](floating/index.md) 下。"
 
-#: manual/index.md:108
+#: manual/index.md:114
 msgid "`numeric_expr`: host-independent numeric expression syntax and evaluation"
 msgstr "`numeric_expr`：与宿主无关的数值表达式语法及求值"
 
-#: manual/index.md:108
+#: manual/index.md:114
 msgid "[tutorial](floating-tools/tutorial/numeric_expr.md)"
 msgstr "[教程](floating-tools/tutorial/numeric_expr.md)"
 
-#: manual/index.md:108
+#: manual/index.md:114
 msgid "[API](floating-tools/api/numeric_expr.md)"
 msgstr "[API](floating-tools/api/numeric_expr.md)"
 
-#: manual/index.md:108
+#: manual/index.md:114
 msgid "[design](floating-tools/design/numeric_expr.md)"
 msgstr "[设计](floating-tools/design/numeric_expr.md)"
 
-#: manual/index.md:109
+#: manual/index.md:115
 msgid "`frontend/gda_expr`: parse and execute GDA `.decTest` files"
 msgstr "`frontend/gda_expr`：解析并执行 GDA `.decTest` 文件"
 
-#: manual/index.md:109
+#: manual/index.md:115
 msgid "[tutorial](floating-tools/tutorial/frontend/gda_expr.md)"
 msgstr "[教程](floating-tools/tutorial/frontend/gda_expr.md)"
 
-#: manual/index.md:109
+#: manual/index.md:115
 msgid "[API](floating-tools/api/frontend/gda_expr.md)"
 msgstr "[API](floating-tools/api/frontend/gda_expr.md)"
 
-#: manual/index.md:109
+#: manual/index.md:115
 msgid "[design](floating-tools/design/frontend/gda_expr.md)"
 msgstr "[设计](floating-tools/design/frontend/gda_expr.md)"
 
-#: manual/index.md:110
+#: manual/index.md:116
 msgid "`frontend/itl_expr`: parse and execute ITF1788 interval test rows"
 msgstr "`frontend/itl_expr`：解析并执行 ITF1788 区间测试行"
 
-#: manual/index.md:110
+#: manual/index.md:116
 msgid "[tutorial](floating-tools/tutorial/frontend/itl_expr.md)"
 msgstr "[教程](floating-tools/tutorial/frontend/itl_expr.md)"
 
-#: manual/index.md:110
+#: manual/index.md:116
 msgid "[API](floating-tools/api/frontend/itl_expr.md)"
 msgstr "[API](floating-tools/api/frontend/itl_expr.md)"
 
-#: manual/index.md:110
+#: manual/index.md:116
 msgid "[design](floating-tools/design/frontend/itl_expr.md)"
 msgstr "[设计](floating-tools/design/frontend/itl_expr.md)"
 
-#: manual/index.md:111
+#: manual/index.md:117
 msgid "`frontend/mpfr_expr`: parse and execute pinned MPFR witnesses"
 msgstr "`frontend/mpfr_expr`：解析并执行固定版本的 MPFR 见证数据"
 
-#: manual/index.md:111
+#: manual/index.md:117
 msgid "[tutorial](floating-tools/tutorial/frontend/mpfr_expr.md)"
 msgstr "[教程](floating-tools/tutorial/frontend/mpfr_expr.md)"
 
-#: manual/index.md:111
+#: manual/index.md:117
 msgid "[API](floating-tools/api/frontend/mpfr_expr.md)"
 msgstr "[API](floating-tools/api/frontend/mpfr_expr.md)"
 
-#: manual/index.md:111
+#: manual/index.md:117
 msgid "[design](floating-tools/design/frontend/mpfr_expr.md)"
 msgstr "[设计](floating-tools/design/frontend/mpfr_expr.md)"
 
-#: manual/index.md:112
+#: manual/index.md:118
 msgid "`frontend/testfloat_expr`: parse and execute Berkeley TestFloat vectors"
 msgstr "`frontend/testfloat_expr`：解析并执行 Berkeley TestFloat 向量"
 
-#: manual/index.md:112
+#: manual/index.md:118
 msgid "[tutorial](floating-tools/tutorial/frontend/testfloat_expr.md)"
 msgstr "[教程](floating-tools/tutorial/frontend/testfloat_expr.md)"
 
-#: manual/index.md:112
+#: manual/index.md:118
 msgid "[API](floating-tools/api/frontend/testfloat_expr.md)"
 msgstr "[API](floating-tools/api/frontend/testfloat_expr.md)"
 
-#: manual/index.md:112
+#: manual/index.md:118
 msgid "[design](floating-tools/design/frontend/testfloat_expr.md)"
 msgstr "[设计](floating-tools/design/frontend/testfloat_expr.md)"
 
-#: manual/index.md:114
+#: manual/index.md:120
 msgid "Tools module: conformance command line"
 msgstr "工具模块：一致性命令行"
 
-#: manual/index.md:118
+#: manual/index.md:124
 msgid "`cli`: native dispatcher for the four conformance backends"
 msgstr "`cli`：四个符合性测试后端的原生调度器"
 
-#: manual/index.md:118
+#: manual/index.md:124
 msgid "[tutorial](floating-tools/tutorial/cli.md)"
 msgstr "[教程](floating-tools/tutorial/cli.md)"
 
-#: manual/index.md:118
+#: manual/index.md:124
 msgid "[API](floating-tools/api/cli.md)"
 msgstr "[API](floating-tools/api/cli.md)"
 
-#: manual/index.md:118
+#: manual/index.md:124
 msgid "[design](floating-tools/design/cli.md)"
 msgstr "[设计](floating-tools/design/cli.md)"
 
-#: manual/index.md:119
+#: manual/index.md:125
 msgid "`cli/dispatch`: the argument scanning and exit code of `cli`, as a library"
 msgstr "`cli/dispatch`：`cli` 的参数扫描与退出码，作为库提供"
 
-#: manual/index.md:119
+#: manual/index.md:125
 msgid "[tutorial](floating-tools/tutorial/cli/dispatch.md)"
 msgstr "[教程](floating-tools/tutorial/cli/dispatch.md)"
 
-#: manual/index.md:119
+#: manual/index.md:125
 msgid "[API](floating-tools/api/cli/dispatch.md)"
 msgstr "[API](floating-tools/api/cli/dispatch.md)"
 
-#: manual/index.md:119
+#: manual/index.md:125
 msgid "[design](floating-tools/design/cli/dispatch.md)"
 msgstr "[设计](floating-tools/design/cli/dispatch.md)"
 
-#: manual/index.md:120
+#: manual/index.md:126
 msgid "`cli/gda_expr_cli`: file and output adapter for `.decTest` runs"
 msgstr "`cli/gda_expr_cli`：`.decTest` 运行的文件与输出适配器"
 
-#: manual/index.md:120
+#: manual/index.md:126
 msgid "[tutorial](floating-tools/tutorial/cli/gda_expr_cli.md)"
 msgstr "[教程](floating-tools/tutorial/cli/gda_expr_cli.md)"
 
-#: manual/index.md:120
+#: manual/index.md:126
 msgid "[API](floating-tools/api/cli/gda_expr_cli.md)"
 msgstr "[API](floating-tools/api/cli/gda_expr_cli.md)"
 
-#: manual/index.md:120
+#: manual/index.md:126
 msgid "[design](floating-tools/design/cli/gda_expr_cli.md)"
 msgstr "[设计](floating-tools/design/cli/gda_expr_cli.md)"
 
-#: manual/index.md:121
+#: manual/index.md:127
 msgid "`cli/itl_expr_cli`: file and JSON adapter for ITF1788 runs"
 msgstr "`cli/itl_expr_cli`：ITF1788 运行的文件与 JSON 适配器"
 
-#: manual/index.md:121
+#: manual/index.md:127
 msgid "[tutorial](floating-tools/tutorial/cli/itl_expr_cli.md)"
 msgstr "[教程](floating-tools/tutorial/cli/itl_expr_cli.md)"
 
-#: manual/index.md:121
+#: manual/index.md:127
 msgid "[API](floating-tools/api/cli/itl_expr_cli.md)"
 msgstr "[API](floating-tools/api/cli/itl_expr_cli.md)"
 
-#: manual/index.md:121
+#: manual/index.md:127
 msgid "[design](floating-tools/design/cli/itl_expr_cli.md)"
 msgstr "[设计](floating-tools/design/cli/itl_expr_cli.md)"
 
-#: manual/index.md:122
+#: manual/index.md:128
 msgid "`cli/mpfr_expr_cli`: command adapter for MPFR witness runs"
 msgstr "`cli/mpfr_expr_cli`：MPFR 见证数据运行的命令适配器"
 
-#: manual/index.md:122
+#: manual/index.md:128
 msgid "[tutorial](floating-tools/tutorial/cli/mpfr_expr_cli.md)"
 msgstr "[教程](floating-tools/tutorial/cli/mpfr_expr_cli.md)"
 
-#: manual/index.md:122
+#: manual/index.md:128
 msgid "[API](floating-tools/api/cli/mpfr_expr_cli.md)"
 msgstr "[API](floating-tools/api/cli/mpfr_expr_cli.md)"
 
-#: manual/index.md:122
+#: manual/index.md:128
 msgid "[design](floating-tools/design/cli/mpfr_expr_cli.md)"
 msgstr "[设计](floating-tools/design/cli/mpfr_expr_cli.md)"
 
-#: manual/index.md:123
+#: manual/index.md:129
 msgid "`cli/testfloat_expr_cli`: command adapter for TestFloat runs"
 msgstr "`cli/testfloat_expr_cli`：TestFloat 运行的命令适配器"
 
-#: manual/index.md:123
+#: manual/index.md:129
 msgid "[tutorial](floating-tools/tutorial/cli/testfloat_expr_cli.md)"
 msgstr "[教程](floating-tools/tutorial/cli/testfloat_expr_cli.md)"
 
-#: manual/index.md:123
+#: manual/index.md:129
 msgid "[API](floating-tools/api/cli/testfloat_expr_cli.md)"
 msgstr "[API](floating-tools/api/cli/testfloat_expr_cli.md)"
 
-#: manual/index.md:123
+#: manual/index.md:129
 msgid "[design](floating-tools/design/cli/testfloat_expr_cli.md)"
 msgstr "[设计](floating-tools/design/cli/testfloat_expr_cli.md)"
 
-#: manual/index.md:124
+#: manual/index.md:130
 msgid "`differential`: seeded random differential harness against MPFR and libmpdec"
 msgstr "`differential`：针对 MPFR 和 libmpdec 的带种子随机差分运行器"
 
-#: manual/index.md:124
+#: manual/index.md:130
 msgid "[tutorial](floating-tools/tutorial/differential.md)"
 msgstr "[教程](floating-tools/tutorial/differential.md)"
 
-#: manual/index.md:124
+#: manual/index.md:130
 msgid "[API](floating-tools/api/differential.md)"
 msgstr "[API](floating-tools/api/differential.md)"
 
-#: manual/index.md:124
+#: manual/index.md:130
 msgid "[design](floating-tools/design/differential.md)"
 msgstr "[设计](floating-tools/design/differential.md)"
 
-#: manual/index.md:125
+#: manual/index.md:131
 msgid "`differential/harness`: the batches, specification and `run` of `differential`, as a library"
 msgstr "`differential/harness`：`differential` 的批、规格与 `run`，作为库提供"
 
-#: manual/index.md:125
+#: manual/index.md:131
 msgid "[tutorial](floating-tools/tutorial/differential/harness.md)"
 msgstr "[教程](floating-tools/tutorial/differential/harness.md)"
 
-#: manual/index.md:125
+#: manual/index.md:131
 msgid "[API](floating-tools/api/differential/harness.md)"
 msgstr "[API](floating-tools/api/differential/harness.md)"
 
-#: manual/index.md:125
+#: manual/index.md:131
 msgid "[design](floating-tools/design/differential/harness.md)"
 msgstr "[设计](floating-tools/design/differential/harness.md)"
 
-#: manual/index.md:126
+#: manual/index.md:132
 msgid "`differential/interval_mpfr`: the untimed differential stage of `Interval` against MPFR"
 msgstr "`differential/interval_mpfr`：`Interval` 对照 MPFR 的不计时差分阶段"
 
-#: manual/index.md:126
+#: manual/index.md:132
 msgid "[tutorial](floating-tools/tutorial/differential/interval_mpfr.md)"
 msgstr "[教程](floating-tools/tutorial/differential/interval_mpfr.md)"
 
-#: manual/index.md:126
+#: manual/index.md:132
 msgid "[API](floating-tools/api/differential/interval_mpfr.md)"
 msgstr "[API](floating-tools/api/differential/interval_mpfr.md)"
 
-#: manual/index.md:126
+#: manual/index.md:132
 msgid "[design](floating-tools/design/differential/interval_mpfr.md)"
 msgstr "[设计](floating-tools/design/differential/interval_mpfr.md)"
 
-#: manual/index.md:128
+#: manual/index.md:134
 msgid "Tools module: infrastructure and evidence"
 msgstr "工具模块：基础设施与证据"
 
-#: manual/index.md:132
+#: manual/index.md:138
 msgid "`internal/conformance`: source locations, deterministic shards, case dispositions and summaries"
 msgstr "`internal/conformance`：源位置、确定性分片、用例处置与汇总"
 
-#: manual/index.md:132
+#: manual/index.md:138
 msgid "[tutorial](floating-tools/tutorial/internal/conformance.md)"
 msgstr "[教程](floating-tools/tutorial/internal/conformance.md)"
 
-#: manual/index.md:132
+#: manual/index.md:138
 msgid "[API](floating-tools/api/internal/conformance.md)"
 msgstr "[API](floating-tools/api/internal/conformance.md)"
 
-#: manual/index.md:132
+#: manual/index.md:138
 msgid "[design](floating-tools/design/internal/conformance.md)"
 msgstr "[设计](floating-tools/design/internal/conformance.md)"
 
-#: manual/index.md:133
+#: manual/index.md:139
 msgid "`internal/runner_cli`: shared command-line options, files, diagnostics and JSON"
 msgstr "`internal/runner_cli`：共享的命令行选项、文件、诊断信息与 JSON"
 
-#: manual/index.md:133
+#: manual/index.md:139
 msgid "[tutorial](floating-tools/tutorial/internal/runner_cli.md)"
 msgstr "[教程](floating-tools/tutorial/internal/runner_cli.md)"
 
-#: manual/index.md:133
+#: manual/index.md:139
 msgid "[API](floating-tools/api/internal/runner_cli.md)"
 msgstr "[API](floating-tools/api/internal/runner_cli.md)"
 
-#: manual/index.md:133
+#: manual/index.md:139
 msgid "[design](floating-tools/design/internal/runner_cli.md)"
 msgstr "[设计](floating-tools/design/internal/runner_cli.md)"
 
-#: manual/index.md:134
+#: manual/index.md:140
 msgid "`semantic`: exact, representation-independent projection for comparisons across packages"
 msgstr "`semantic`：用于跨包比较的精确且与表示无关的投影"
 
-#: manual/index.md:134
+#: manual/index.md:140
 msgid "[tutorial](floating-tools/tutorial/semantic.md)"
 msgstr "[教程](floating-tools/tutorial/semantic.md)"
 
-#: manual/index.md:134
+#: manual/index.md:140
 msgid "[API](floating-tools/api/semantic.md)"
 msgstr "[API](floating-tools/api/semantic.md)"
 
-#: manual/index.md:134
+#: manual/index.md:140
 msgid "[design](floating-tools/design/semantic.md)"
 msgstr "[设计](floating-tools/design/semantic.md)"
 
-#: manual/index.md:135
-msgid "`consistency`: white-box cross-package laws and API audits"
-msgstr "`consistency`：白盒的跨包定律与 API 审计"
+#: manual/index.md:141
+msgid "`consistency` checks cross-package laws and compares Chebyshev bounds"
+msgstr "`consistency` 检验跨包规律并比较切比雪夫函数的界"
 
-#: manual/index.md:135
+#: manual/index.md:141
 msgid "[tutorial](floating-tools/tutorial/consistency.md)"
 msgstr "[教程](floating-tools/tutorial/consistency.md)"
 
-#: manual/index.md:135
+#: manual/index.md:141
 msgid "[API](floating-tools/api/consistency.md)"
 msgstr "[API](floating-tools/api/consistency.md)"
 
-#: manual/index.md:135
+#: manual/index.md:141
 msgid "[design](floating-tools/design/consistency.md)"
 msgstr "[设计](floating-tools/design/consistency.md)"
 
-#: manual/index.md:136
+#: manual/index.md:142
 msgid "`doc_examples`: executable documentation examples run by `just docs`"
 msgstr "`doc_examples`：由 `just docs` 运行的可执行文档示例"
 
-#: manual/index.md:136
+#: manual/index.md:142
 msgid "[tutorial](floating-tools/tutorial/doc_examples.md)"
 msgstr "[教程](floating-tools/tutorial/doc_examples.md)"
 
-#: manual/index.md:136
+#: manual/index.md:142
 msgid "[API](floating-tools/api/doc_examples.md)"
 msgstr "[API](floating-tools/api/doc_examples.md)"
 
-#: manual/index.md:136
+#: manual/index.md:142
 msgid "[design](floating-tools/design/doc_examples.md)"
 msgstr "[设计](floating-tools/design/doc_examples.md)"
 
-#: manual/index.md:137
+#: manual/index.md:143
 msgid "`bench`: shared Maremark benchmark infrastructure"
 msgstr "`bench`：共享的 Maremark 基准测试基础设施"
 
-#: manual/index.md:137
+#: manual/index.md:143
 msgid "[tutorial](floating-tools/tutorial/bench.md)"
 msgstr "[教程](floating-tools/tutorial/bench.md)"
 
-#: manual/index.md:137
+#: manual/index.md:143
 msgid "[API](floating-tools/api/bench.md)"
 msgstr "[API](floating-tools/api/bench.md)"
 
-#: manual/index.md:137
+#: manual/index.md:143
 msgid "[design](floating-tools/design/bench.md)"
 msgstr "[设计](floating-tools/design/bench.md)"
 
-#: manual/index.md:138
+#: manual/index.md:144
 msgid "`bench/binary`: binary arithmetic and elementary-function benchmarks"
 msgstr "`bench/binary`：二进制算术与初等函数基准测试"
 
-#: manual/index.md:138
+#: manual/index.md:144
 msgid "[tutorial](floating-tools/tutorial/bench/binary.md)"
 msgstr "[教程](floating-tools/tutorial/bench/binary.md)"
 
-#: manual/index.md:138
+#: manual/index.md:144
 msgid "[API](floating-tools/api/bench/binary.md)"
 msgstr "[API](floating-tools/api/bench/binary.md)"
 
-#: manual/index.md:138
+#: manual/index.md:144
 msgid "[design](floating-tools/design/bench/binary.md)"
 msgstr "[设计](floating-tools/design/bench/binary.md)"
 
-#: manual/index.md:139
+#: manual/index.md:145
 msgid "`bench/decimal`: IEEE decimal benchmarks"
 msgstr "`bench/decimal`：IEEE 十进制基准测试"
 
-#: manual/index.md:139
+#: manual/index.md:145
 msgid "[tutorial](floating-tools/tutorial/bench/decimal.md)"
 msgstr "[教程](floating-tools/tutorial/bench/decimal.md)"
 
-#: manual/index.md:139
+#: manual/index.md:145
 msgid "[API](floating-tools/api/bench/decimal.md)"
 msgstr "[API](floating-tools/api/bench/decimal.md)"
 
-#: manual/index.md:139
+#: manual/index.md:145
 msgid "[design](floating-tools/design/bench/decimal.md)"
 msgstr "[设计](floating-tools/design/bench/decimal.md)"
 
-#: manual/index.md:140
+#: manual/index.md:146
 msgid "`bench/decimal_gda`: GDA decimal benchmarks"
 msgstr "`bench/decimal_gda`：GDA 十进制基准测试"
 
-#: manual/index.md:140
+#: manual/index.md:146
 msgid "[tutorial](floating-tools/tutorial/bench/decimal_gda.md)"
 msgstr "[教程](floating-tools/tutorial/bench/decimal_gda.md)"
 
-#: manual/index.md:140
+#: manual/index.md:146
 msgid "[API](floating-tools/api/bench/decimal_gda.md)"
 msgstr "[API](floating-tools/api/bench/decimal_gda.md)"
 
-#: manual/index.md:140
+#: manual/index.md:146
 msgid "[design](floating-tools/design/bench/decimal_gda.md)"
 msgstr "[设计](floating-tools/design/bench/decimal_gda.md)"
 
-#: manual/index.md:141
+#: manual/index.md:147
 msgid "`bench/interval`: interval arithmetic benchmarks"
 msgstr "`bench/interval`：区间算术基准测试"
 
-#: manual/index.md:141
+#: manual/index.md:147
 msgid "[tutorial](floating-tools/tutorial/bench/interval.md)"
 msgstr "[教程](floating-tools/tutorial/bench/interval.md)"
 
-#: manual/index.md:141
+#: manual/index.md:147
 msgid "[API](floating-tools/api/bench/interval.md)"
 msgstr "[API](floating-tools/api/bench/interval.md)"
 
-#: manual/index.md:141
+#: manual/index.md:147
 msgid "[design](floating-tools/design/bench/interval.md)"
 msgstr "[设计](floating-tools/design/bench/interval.md)"
 
-#: manual/index.md:142
+#: manual/index.md:148
 msgid "`bench/external`: timing against MPFR and libmpdec on shared operands"
 msgstr "`bench/external`：在共用操作数上与 MPFR 和 libmpdec 比较计时"
 
-#: manual/index.md:142
+#: manual/index.md:148
 msgid "[tutorial](floating-tools/tutorial/bench/external.md)"
 msgstr "[教程](floating-tools/tutorial/bench/external.md)"
 
-#: manual/index.md:142
+#: manual/index.md:148
 msgid "[API](floating-tools/api/bench/external.md)"
 msgstr "[API](floating-tools/api/bench/external.md)"
 
-#: manual/index.md:142
+#: manual/index.md:148
 msgid "[design](floating-tools/design/bench/external.md), [performance](performance/external.md)"
 msgstr "[设计](floating-tools/design/bench/external.md), [性能](performance/external.md)"
 
-#: manual/index.md:144
+#: manual/index.md:150
 msgid "Guides"
 msgstr "指南"
 
-#: manual/index.md:146
+#: manual/index.md:152
 msgid "Guide"
 msgstr "指南"
 
-#: manual/index.md:146
+#: manual/index.md:152
 msgid "Read it for"
 msgstr "阅读目的"
 
-#: manual/index.md:148
+#: manual/index.md:154
 msgid "[Getting started](getting_started.md)"
 msgstr "[快速上手](getting_started.md)"
 
-#: manual/index.md:148
+#: manual/index.md:154
 msgid "choosing a package, installing, first values, contexts and failure models"
 msgstr "选择包、安装、初始值、上下文与失败模型"
 
-#: manual/index.md:149
+#: manual/index.md:155
 msgid "[Numeric semantics](numeric_semantics.md)"
 msgstr "[数值语义](numeric_semantics.md)"
 
-#: manual/index.md:149
+#: manual/index.md:155
 msgid "the shared vocabulary: exact value and rounded result, rounding functions, ulp and unit roundoff, flags, quantum, signed zero, NaN, enclosures"
 msgstr "共享术语：精确值与舍入结果、舍入函数、ulp 与单位舍入误差、标志、量子、带符号零、NaN、包络"
 
-#: manual/index.md:150
+#: manual/index.md:156
 msgid "[Architecture](architecture.md)"
 msgstr "[架构](architecture.md)"
 
-#: manual/index.md:150
+#: manual/index.md:156
 msgid "package layers, the numeric core pipeline, certified elementary functions, invariants"
 msgstr "包的分层、数值核心流水线、经认证的初等函数、不变量"
 
-#: manual/index.md:151
+#: manual/index.md:157
 msgid "[floating](floating/index.md)"
 msgstr "[floating](floating/index.md)"
 
-#: manual/index.md:151
+#: manual/index.md:157
 msgid "what `Luna-Flow/floating` holds and where its package pages are"
 msgstr "`Luna-Flow/floating` 包含什么，其包页面在哪里"
 
-#: manual/index.md:152
+#: manual/index.md:158
 msgid "[floating-tools](floating-tools/index.md)"
 msgstr "[floating-tools](floating-tools/index.md)"
 
-#: manual/index.md:152
+#: manual/index.md:158
 msgid "what `Luna-Flow/floating-tools` holds and where its package pages are"
 msgstr "`Luna-Flow/floating-tools` 包含什么，以及它各包的页面在哪里"
 
-#: manual/index.md:153
+#: manual/index.md:159
 msgid "[Verification](floating-tools/verification.md)"
 msgstr "[验证](floating-tools/verification.md)"
 
-#: manual/index.md:153
+#: manual/index.md:159
 msgid "the gates, CI and how to reproduce a result"
 msgstr "各个关卡、CI 以及如何复现结果"
 
-#: manual/index.md:154
+#: manual/index.md:160
 msgid "[Conformance](conformance/index.md)"
 msgstr "[符合性](conformance/index.md)"
 
-#: manual/index.md:154
+#: manual/index.md:160
 msgid "the published claims and how far they are checked, the implementation-defined choices, the known gaps and the checklist"
 msgstr "已发布的结论及其检查范围、实现自定的选择、已知缺口和清单"
 
-#: manual/index.md:155
+#: manual/index.md:161
 msgid "[Performance](performance/index.md)"
 msgstr "[性能](performance/index.md)"
 
-#: manual/index.md:155
+#: manual/index.md:161
 msgid "how the measurements are made and how far they carry"
 msgstr "测量如何进行，以及结果能推到多远"
 
-#: manual/index.md:156
+#: manual/index.md:162
 msgid "[External baseline](performance/external.md)"
 msgstr "[外部基线](performance/external.md)"
 
-#: manual/index.md:156
+#: manual/index.md:162
 msgid "`floating` timed against MPFR and libmpdec: method, machine, ratios"
 msgstr "`floating` 与 MPFR 和 libmpdec 的计时比较：方法、机器、比值"
 
-#: manual/index.md:157
+#: manual/index.md:163
 msgid "[Repository conventions](conventions.md)"
 msgstr "[仓库约定](conventions.md)"
 
-#: manual/index.md:157
+#: manual/index.md:163
 msgid "documentation rules and the review checklist"
 msgstr "文档规则与评审清单"
 
-#: manual/index.md:159
+#: manual/index.md:165
 msgid "The application surface is the numerical cores, `def` and the checked wrappers; `semantic` and `numeric_expr` are provisional integration surfaces. The other packages publish interfaces because repository tools compose them, and their design pages state narrower stability promises."
 msgstr "应用接口包括各数值核心、`def` 和 checked 包装器；`semantic` 和 `numeric_expr` 是暂定的集成接口。其他包之所以公开接口，是因为仓库工具需要组合它们，其设计页面会给出范围更窄的稳定性承诺。"
 
-#: manual/index.md:164
+#: manual/index.md:170
 msgid "Exported types"
 msgstr "导出的类型"
 
-#: manual/index.md:166
+#: manual/index.md:172
 msgid "Binary floating point (`binary`)"
 msgstr "二进制浮点（`binary`）"
 
-#: manual/index.md:168
+#: manual/index.md:174
 msgid "Values: `Binary` (signed dyadic number with a precision, signed zeros, infinities and NaNs with payloads) and its exact coefficient `BinCoeff`"
 msgstr "值：`Binary`（带精度的有符号二进有理数、有符号零、无穷以及带载荷的 NaN）及其精确系数 `BinCoeff`"
 
-#: manual/index.md:170
+#: manual/index.md:176
 msgid "Contexts and status: `BinaryContext`, `BinaryRoundingMode`, `TininessDetection`, `BinaryFlags`"
 msgstr "上下文与状态：`BinaryContext`、`BinaryRoundingMode`、`TininessDetection`、`BinaryFlags`"
 
-#: manual/index.md:172
+#: manual/index.md:178
 msgid "Interchange: `BinaryInterchange`, `BinaryInterchangeFormat` (binary16, 32, 64, 128 and wider)"
 msgstr "交换格式：`BinaryInterchange`、`BinaryInterchangeFormat`（binary16、32、64、128 及更宽的格式）"
 
-#: manual/index.md:174
+#: manual/index.md:180
 msgid "Limits: `binary_value_e_min`, `binary_value_e_max`, `binary_precision_max`"
 msgstr "限值：`binary_value_e_min`、`binary_value_e_max`、`binary_precision_max`"
 
-#: manual/index.md:177
+#: manual/index.md:183
 msgid "Decimal floating point (`decimal`, `decimal_gda`)"
 msgstr "十进制浮点（`decimal`、`decimal_gda`）"
 
-#: manual/index.md:179
+#: manual/index.md:185
 msgid "IEEE 754 decimal: `Decimal`, `DecimalContext`, `DecimalRoundingMode`, `DecimalFlags`, and the DPD/BID interchange types `DecimalInterchange`, `DecimalInterchangeFormat`, `DecimalInterchangeEncoding`"
 msgstr "IEEE 754 十进制：`Decimal`、`DecimalContext`、`DecimalRoundingMode`、`DecimalFlags`，以及 DPD/BID 交换格式类型 `DecimalInterchange`、`DecimalInterchangeFormat`、`DecimalInterchangeEncoding`"
 
-#: manual/index.md:183
+#: manual/index.md:189
 msgid "General Decimal Arithmetic: `Decimal`, `GdaContext`, `GdaRoundingMode`, `GdaFlags`, `GdaSignal`, `GdaTrapSet`, `GdaOutcome`, `GdaInterchange`, `GdaInterchangeFormat`, and one free function per GDA operation (`add`, `divide`, `quantize`, `power`, ...)"
 msgstr "General Decimal Arithmetic：`Decimal`、`GdaContext`、`GdaRoundingMode`、`GdaFlags`、`GdaSignal`、`GdaTrapSet`、`GdaOutcome`、`GdaInterchange`、`GdaInterchangeFormat`，以及每个 GDA 运算对应的一个自由函数（`add`、`divide`、`quantize`、`power`……）"
 
-#: manual/index.md:188
+#: manual/index.md:194
 msgid "Intervals (`interval`)"
 msgstr "区间（`interval`）"
 
-#: manual/index.md:190
+#: manual/index.md:196
 msgid "`Interval` (bare interval), `DecoratedInterval` with its `Decoration`, `OverlapState`"
 msgstr "`Interval`（裸区间）、带有 `Decoration` 的 `DecoratedInterval`、`OverlapState`"
 
-#: manual/index.md:192
+#: manual/index.md:198
 msgid "`IntervalContext` and `IntervalFlags` for intervals in a target format"
 msgstr "用于目标格式中区间的 `IntervalContext` 与 `IntervalFlags`"
 
-#: manual/index.md:194
+#: manual/index.md:200
 msgid "Pipelines and shared vocabulary"
 msgstr "流水线与共享词汇"
 
-#: manual/index.md:196
+#: manual/index.md:202
 msgid "Checked wrappers: `BinaryChecked`, `DecimalChecked`, `GdaDecimalChecked`, `IntervalChecked`"
 msgstr "checked 包装器：`BinaryChecked`、`DecimalChecked`、`GdaDecimalChecked`、`IntervalChecked`"
 
-#: manual/index.md:198
+#: manual/index.md:204
 msgid "`def`: `Sign`, `PartialOrder`, the `Floating` trait, `is_finite`, `is_infinite`, `is_nan`, `is_zero`, and the re-exported `RoundingMode`, `ArithmeticContext` and `ArithmeticError` of `Luna-Flow/arithmetic`"
 msgstr "`def`：`Sign`、`PartialOrder`、`Floating` trait、`is_finite`、`is_infinite`、`is_nan`、`is_zero`，以及从 `Luna-Flow/arithmetic` 重新导出的 `RoundingMode`、`ArithmeticContext` 和 `ArithmeticError`"
 
-#: manual/index.md:203
+#: manual/index.md:209
 msgid "`numeric_expr`: `Expr`, `Literal`, `Operation`, `SourceSpan`, `EvalError` and `evaluate`"
 msgstr "`numeric_expr`：`Expr`、`Literal`、`Operation`、`SourceSpan`、`EvalError` 和 `evaluate`"
 
-#: manual/index.md:206
+#: manual/index.md:212
 msgid "Where to read next"
 msgstr "接下来读什么"
 
-#: manual/index.md:208
+#: manual/index.md:214
 msgid "**New to the library.** Read [getting started](getting_started.md), then the tutorial of the package you chose, for example the [`binary` tutorial](floating/tutorial/binary.md) or the [`decimal` tutorial](floating/tutorial/decimal.md). Keep [numeric semantics](numeric_semantics.md) open for the vocabulary."
 msgstr "**初次接触本库。** 阅读[快速上手](getting_started.md)，然后阅读所选包的教程，例如 [`binary` 教程](floating/tutorial/binary.md)或 [`decimal` 教程](floating/tutorial/decimal.md)。阅读时可随时查阅[数值语义](numeric_semantics.md)中的术语。"
 
-#: manual/index.md:213
+#: manual/index.md:219
 msgid "**Using it in an application or library.** Read [numeric semantics](numeric_semantics.md) once, then work from the API pages of your packages. Before you rely on a standard behaviour, check the matching conformance page; for pipelines, read the tutorial of the checked wrapper."
 msgstr "**在应用或库中使用。** 先通读一遍[数值语义](numeric_semantics.md)，然后以所用包的 API 页面为依据进行开发。在依赖某项标准行为之前，请查看对应的符合性页面；对于流水线，请阅读相应 checked 包装器的教程。"
 
-#: manual/index.md:218
+#: manual/index.md:224
 msgid "**Contributing.** Read [architecture](architecture.md), [verification](floating-tools/verification.md) and the [repository conventions](conventions.md), then the design page of the package you change. Changes to an optimized path also need the [performance index](performance/index.md) and the package's performance page."
 msgstr "**参与贡献。** 阅读[架构](architecture.md)、[验证](floating-tools/verification.md)和[仓库约定](conventions.md)，然后阅读你要修改的包的设计页面。修改优化路径时，还需阅读[性能总览](performance/index.md)以及该包的性能页面。"
 
-#: manual/index.md:225
+#: manual/index.md:231
 msgid "Evidence snapshot"
 msgstr "证据快照"
 
-#: manual/index.md:227
+#: manual/index.md:233
 msgid "The pinned GDA `official` corpus passes **64,986/64,986 legal executable scalar rows**, and `official0` passes 16,124/16,124. The 141 `#` placeholder or non-scalar rows are diagnostic exclusions."
 msgstr "固定版本的 GDA `official` 语料通过了 **64,986/64,986 条合法的可执行标量行**，`official0` 通过了 16,124/16,124 条。其余 141 条 `#` 占位行或非标量行属于诊断性排除项。"
 
-#: manual/index.md:230
+#: manual/index.md:236
 msgid "The binary TestFloat level-1 matrix passes 254,227,872 vectors across binary16/32/64/128, including fused multiply-add, remainder, round to integral, integer conversions and the comparison predicates, plus pinned MPFR square-root and elementary-function witnesses."
 msgstr "二进制 TestFloat level-1 矩阵在 binary16/32/64/128 上通过了 254,227,872 个向量，涵盖融合乘加、余数、舍入到整数、整数转换和比较谓词，此外还通过了固定版本的 MPFR 平方根与初等函数见证数据。"
 
-#: manual/index.md:234
+#: manual/index.md:240
 msgid "The strict ITF1788 aggregate passes 6,632/6,632 selected interval cases."
 msgstr "严格的 ITF1788 汇总通过了 6,632/6,632 个选定的区间用例。"
 
-#: manual/index.md:235
+#: manual/index.md:241
 msgid "The IEEE decimal gate covers decimal32/64/128 DPD and BID encodings, flags and arithmetic on four targets."
 msgstr "IEEE 十进制检查关卡在四个目标平台上覆盖 decimal32/64/128 的 DPD 与 BID 编码、标志和算术。"
 
-#: manual/index.md:238
+#: manual/index.md:244
 msgid "These finite results do not imply support for every operation, every future corpus revision or every real input. Read the conformance page of a package before turning a result into a compatibility claim."
 msgstr "这些有限的结果并不意味着支持每一种运算、每一个未来的语料修订版或每一个实数输入。在将某项结果转化为兼容性声明之前，请先阅读该包的符合性页面。"
 
-#: manual/index.md:242
+#: manual/index.md:248
 msgid "Validation"
 msgstr "校验"
 
-#: manual/index.md:244
+#: manual/index.md:250
 msgid "Recommended checks before a release, from the repository root:"
 msgstr "发布前建议在仓库根目录下运行的检查："
 
-#: manual/index.md:254
+#: manual/index.md:260
 msgid "[Verification](floating-tools/verification.md) explains each gate and how to reproduce a published result."
 msgstr "[验证](floating-tools/verification.md)解释了每个关卡以及如何复现已发布的结果。"
 
-#: manual/index.md:257
+#: manual/index.md:263
 msgid "`pkg.generated.mbti` defines what is public, and source and tests define behaviour; if a page and the generated interface disagree, the interface wins."
 msgstr "`pkg.generated.mbti` 定义哪些内容是公开的，源码和测试定义行为；如果页面与生成的接口不一致，以接口为准。"
 
@@ -33965,6 +34259,75 @@ msgstr "现在，平方根的每个端点只需计算一次，并按指定方向
 #: manual/performance/interval.md:89
 msgid "Performance evidence is subordinate to enclosure correctness. The 0.7.1 interval gate passes 4,656/4,656 selected strict ITF1788 cases, including the integer-power regression boundary, as the [semantic gate](index.md#semantic-gate) of the chapter requires. See [Conformance](../conformance/interval.md) and [Design](../floating/design/interval.md)."
 msgstr "性能证据从属于 enclosure correctness。0.7.1 interval gate 通过 4,656/4,656 条固定的 strict ITF1788 case，其中包括 integer-power regression boundary，这是本章[语义门禁](index.md#semantic-gate)的要求。参见[一致性说明](../conformance/interval.md)和[设计](../floating/design/interval.md)。"
+
+#~ msgid "`consistency` is a white-box test package. It exports no MoonBit items; its content is a suite of 176 deterministic tests (26 in `api_audit_wbtest.mbt`, 146 in `core_wbtest.mbt` and 4 in other files on the current branch) that check laws *across* the packages of `floating`: that the binary, decimal, GDA and interval cores, their checked wrappers and `semantic` agree with each other and with exact `BigInt` and rational oracles. This page records the package's role and its (empty) interface; the [tutorial](../tutorial/consistency.md) shows how to run and extend it and the [design page](../design/consistency.md) explains what is checked."
+#~ msgstr "`consistency` 是一个白盒测试包。它不导出任何 MoonBit 项；其内容是一套 176 个确定性测试（在当前分支上，`api_audit_wbtest.mbt` 中有 26 个，`core_wbtest.mbt` 中有 146 个，其他文件中有 4 个），用于检查*跨越* `floating` 各包的规律：二进制、十进制、GDA 和区间核心，它们的 checked 包装以及 `semantic`，彼此之间以及与精确的 `BigInt` 和有理数预言机之间是否一致。本页记录该包的作用及其（空的）接口；[教程](../tutorial/consistency.md)介绍如何运行和扩展它，[设计页面](../design/consistency.md)解释检查了哪些内容。"
+
+#~ msgid "All tests are white-box (`*_wbtest.mbt`) and import every core package for `wbtest` only, so the package adds nothing to any build of the library."
+#~ msgstr "所有测试都是白盒测试（`*_wbtest.mbt`），且只在 `wbtest` 中导入各核心包，因此该包不会给库的任何构建增加内容。"
+
+#~ msgid "White-box tests only"
+#~ msgstr "仅白盒测试"
+
+#~ msgid "The package has no source files besides tests, and imports the cores only `for \"wbtest\"`. It therefore never becomes part of a library build and has no API to maintain."
+#~ msgstr "该包除测试外没有源文件，且只以 `for \"wbtest\"` 的方式导入各核心。因此它永远不会成为库构建的一部分，也没有需要维护的 API。"
+
+#~ msgid "No external corpora (that is the role of the conformance frontends) and no performance measurements (the `bench` packages)."
+#~ msgstr "不使用外部语料（那是符合性前端的职责），也不做性能测量（那是 `bench` 包的职责）。"
+
+#~ msgid "Scope and assumption"
+#~ msgstr "适用范围与假设"
+
+#~ msgid "Import `Luna-Flow/floating/experimental/rh` as `@rh` to opt in. The API is experimental. Finite-range theorems cover every supported argument without assuming the Riemann hypothesis. The stable arithmetic packages have no dependency on this package."
+#~ msgstr "将 `Luna-Flow/floating/experimental/rh` 导入为 `@rh` 即可启用实验接口。有限范围的定理覆盖全部受支持的输入，无需假设黎曼猜想成立。稳定的算术包不依赖本包。"
+
+#~ msgid "First integer using analytic bounds"
+#~ msgstr "开始使用解析界的最小整数"
+
+#~ msgid "Both accept the full `UInt64` range. The logarithm is natural. For zero and one the empty sum gives the singleton zero. Below each cutoff the implementation constructs the exact integer product before enclosing its logarithm."
+#~ msgstr "两个函数都接受 `UInt64` 的完整取值范围，均使用自然对数。输入为零或一时，空和给出只含零的区间。输入低于各自的阈值时，先求出精确的整数乘积，再求其对数的包围区间。"
+
+#~ msgid "The optional `precision` is the binary precision of both endpoints, 53 by default. Valid values run from 1 through `@binary.binary_precision_max`. Invalid precision or failure to certify an elementary operation returns `Err`. A successful call returns a closed `@interval.Interval` with outward-rounded endpoints. Increasing precision can reduce rounding error. The width still includes any analytic uncertainty."
+#~ msgstr "可选的 `precision` 指定两端点的二进制精度，默认为 53，范围从 1 到 `@binary.binary_precision_max`。精度无效或无法认证初等运算时返回 `Err`。成功时返回端点向外舍入的闭区间 `@interval.Interval`。提高精度可以减小舍入误差，解析界的不确定性仍计入宽度。"
+
+#~ msgid "See the [example](../../tutorial/experimental/rh.md) and the [bound and its derivation](../../design/experimental/rh.md)."
+#~ msgstr "参见[示例](../../tutorial/experimental/rh.md)和[误差界的推导](../../design/experimental/rh.md)。"
+
+#~ msgid "Analytic bound"
+#~ msgstr "解析界"
+
+#~ msgid "For $74\\le n<130$ (psi) and $599\\le n<1423$ (theta), use [Schoenfeld's bound](https://doi.org/10.2307/2005976) with radius $\\sqrt n\\log^2 n/(8\\pi)$. [Johnston, Proposition 3.1](https://arxiv.org/pdf/2109.02249#page=3) establishes it on these finite ranges. Above $10^{19}$ the same proposition gives multipliers $\\log n(\\log n-c)/(8\\pi)$ of $\\sqrt n$ with $c=3,2$ respectively. Since $\\log n<44.37$ and $\\pi>3.14$, use 74 for psi and 75 for theta."
+#~ msgstr "在 $74\\le n<130$（psi）和 $599\\le n<1423$（theta）使用 [Schoenfeld 界](https://doi.org/10.2307/2005976)，半径为 $\\sqrt n\\log^2 n/(8\\pi)$。[Johnston 命题 3.1](https://arxiv.org/pdf/2109.02249#page=3) 给出了这些有限区间上的证明。超过 $10^{19}$ 时，同一命题给出 $\\sqrt n$ 的系数 $\\log n(\\log n-c)/(8\\pi)$，分别取 $c=3,2$。由 $\\log n<44.37$ 和 $\\pi>3.14$，psi 可取 74，theta 可取 75。"
+
+#~ msgid "Independent tests use trial division, integer least common multiples, decimal evaluation with Machin's formula for $\\pi$ and integer square roots. They cover adjacent inputs at each switch, a center above $2^{53}$ and the largest `UInt64`. They check the implementation of the bounds. The [API](../../api/experimental/rh.md) explains the scope of the guarantee."
+#~ msgstr "独立测试用试除法、整数最小公倍数、Machin 公式的 $\\pi$ 高精度十进制计算和整数平方根。覆盖各切换点两侧、大于 $2^{53}$ 的中心和最大的 `UInt64`，检查界的实现。[API](../../api/experimental/rh.md) 说明保证的范围。"
+
+#~ msgid "Enclose the logarithm of an LCM"
+#~ msgstr "用区间包围最小公倍数的对数"
+
+#~ msgid "Import `Luna-Flow/floating/experimental/rh` as `@rh`. Use `chebyshev_psi` to estimate the size of a least common multiple without building that integer for large inputs. At eight the least common multiple is 840, so its natural logarithm lies strictly between six and seven. Counting each prime just once gives a product of 210 instead."
+#~ msgstr "将 `Luna-Flow/floating/experimental/rh` 导入为 `@rh`。使用 `chebyshev_psi` 可以估计最小公倍数的大小，对于较大的输入无需构造这个整数。输入为八时，最小公倍数是 840，因此它的自然对数严格介于六和七之间。若每个素数只乘一次，乘积为 210。"
+
+#~ msgid "Read the uncertainty"
+#~ msgstr "解读不确定性"
+
+#~ msgid "At one million the psi enclosure has radius 940. The upper theta endpoint lies below one million. More bits refine the numerical evaluation of the endpoints, while the uncertainty from the theorem remains."
+#~ msgstr "在一百万处，psi 的包围半径为 940，theta 的上端点小于一百万。增加位数可改善端点的计算精度，定理本身的不确定性仍然存在。"
+
+#~ msgid "Use the endpoints to answer a bound question. The midpoint alone cannot certify the value of either sum. See the [API](../../api/experimental/rh.md) for the cutoffs and the [design](../../design/experimental/rh.md) for the bounds."
+#~ msgstr "判断界限时要使用端点。仅凭中点无法认证任一和的值。切换点见 [API](../../api/experimental/rh.md)，界的依据见[设计](../../design/experimental/rh.md)。"
+
+#~ msgid "Check a threshold before computing the product"
+#~ msgstr "计算乘积前先判定阈值"
+
+#~ msgid "For $n=100000$ the analytic interval for $\\theta(n)$ lies inside $[99383,99985]$. Both endpoints lie below $100000$. The interval still straddles $99500$, so a comparison with that threshold requires a tighter enclosure. One option is to form the integer product of the primes and enclose its logarithm. Increasing only the endpoint precision leaves this question open."
+#~ msgstr "取 $n=100000$ 时，$\\theta(n)$ 的解析区间落在 $[99383,99985]$ 内。两个端点都低于 $100000$。区间仍跨过 $99500$，判断这个阈值需要更紧的包围。可先计算素数的整数乘积，再包围其对数。只提高端点精度无法作出判断。"
+
+#~ msgid "`experimental/rh` encloses Chebyshev sums using finite-range bounds"
+#~ msgstr "`experimental/rh` 用有限范围的界包围切比雪夫和"
+
+#~ msgid "`consistency`: white-box cross-package laws and API audits"
+#~ msgstr "`consistency`：白盒的跨包定律与 API 审计"
 
 #~ msgid "**Direct normalization.** For two heap coefficients, let $s=t-e_Y-p$ and $\\delta=e_X-e_Y$. When $1\\le s\\le\\delta<64$ and the leading exponents differ by at least two, the highest word of $X$ can prove that the leading exponent stays fixed. Inspect the prefix of that word above the leading bit of $Y$. Addition needs a bit other than one in the prefix. Subtraction needs a second set bit. Then the low word gives the rounding decision at bit $s$, since the exact magnitude in units of $2^{e_Y}$ is odd. If the lowest one of the rounded result is in that word at position $q$, start the window at $e_Y+q$. Otherwise use the general window above."
 #~ msgstr "**直接归一化。** 当两个系数都在堆上时，令 $s=t-e_Y-p$、$\\delta=e_X-e_Y$。若 $1\\le s\\le\\delta<64$，且两个最高位的指数相差至少 2，可用 $X$ 的最高字证明最高位的指数保持不变。考察该字中高于 $Y$ 最高位的前缀。加法要求其中至少有一个 0，减法要求其中至少有两个 1。以 $2^{e_Y}$ 为单位的精确结果绝对值为奇数，因此最低字足以判定在第 $s$ 位的舍入。若舍入结果的最低置位在该字的第 $q$ 位，窗口就从 $e_Y+q$ 开始。其余情况使用上文的通用窗口。"

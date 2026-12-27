@@ -32,11 +32,12 @@ signed zero and NaN payload; interchange encodings round-trip bit for bit.
 
 ## Design decisions
 
-### White-box tests only
+### Test dependencies
 
-The package has no source files besides tests, and imports the cores only
-`for "wbtest"`. It therefore never becomes part of a library build and has
-no API to maintain.
+The package has no source files besides tests. White-box tests check
+cross-package laws. The native Chebyshev benchmark uses separate test
+imports for Maremark and the public operations. It reports endpoints
+before timing so the widths can be compared independently of elapsed time.
 
 ### Fixed witnesses from official corpora
 
@@ -54,9 +55,9 @@ a law stays meaningful when formatting changes.
 
 - A passing run shows that each stated law holds on its witnesses; it is
   finite evidence, not a proof for all inputs.
-- Tests are deterministic and, except `context_vectors_wbtest.mbt` (native only,
-  because it reads `testdata/context_vectors.txt`), target-independent, so the
-  same run on native, Wasm and JavaScript checks the same claims.
+- Correctness tests are deterministic. The native-only
+  `context_vectors_wbtest.mbt` reads `testdata/context_vectors.txt`.
+  The Chebyshev endpoint checks run on every supported target.
 
 ## Alternatives rejected
 
@@ -68,5 +69,6 @@ a law stays meaningful when formatting changes.
 ## Boundaries
 
 - No public API and no runtime code.
-- No external corpora (that is the role of the conformance frontends) and no
-  performance measurements (the `bench` packages).
+- Conformance frontends own external corpora. The optional Chebyshev
+  benchmark checks repeatability. The independent endpoint tests and
+  rational certificates check the mathematical bounds.

@@ -86,9 +86,15 @@ verified, and how) and a performance page (measurements and their method).
 
 ### Experimental packages
 
+The former `experimental/rh` import has been removed. For the same `UInt64`
+signatures and unconditional estimates, import `experimental/non_rh`.
+Choose `experimental/asm_rh` for bounds that use the Riemann hypothesis
+and for inputs wider than 64 bits. Both packages are opt-in.
+
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |
-| `experimental/rh` encloses Chebyshev sums using finite-range bounds | [tutorial](floating/tutorial/experimental/rh.md) | [API](floating/api/experimental/rh.md) | [design](floating/design/experimental/rh.md) |
+| `experimental/non_rh` encloses Chebyshev sums on the full `UInt64` range | [tutorial](floating/tutorial/experimental/non_rh.md) | [API](floating/api/experimental/non_rh.md) | [design](floating/design/experimental/non_rh.md) |
+| `experimental/asm_rh` encloses Chebyshev sums for `UInt64` and `BinCoeff` inputs | [tutorial](floating/tutorial/experimental/asm_rh.md) | [API](floating/api/experimental/asm_rh.md) | [design](floating/design/experimental/asm_rh.md) |
 
 ### Library infrastructure
 
@@ -132,7 +138,7 @@ packages of the tools module; the pages of the library packages live under [`flo
 | `internal/conformance`: source locations, deterministic shards, case dispositions and summaries | [tutorial](floating-tools/tutorial/internal/conformance.md) | [API](floating-tools/api/internal/conformance.md) | [design](floating-tools/design/internal/conformance.md) |
 | `internal/runner_cli`: shared command-line options, files, diagnostics and JSON | [tutorial](floating-tools/tutorial/internal/runner_cli.md) | [API](floating-tools/api/internal/runner_cli.md) | [design](floating-tools/design/internal/runner_cli.md) |
 | `semantic`: exact, representation-independent projection for comparisons across packages | [tutorial](floating-tools/tutorial/semantic.md) | [API](floating-tools/api/semantic.md) | [design](floating-tools/design/semantic.md) |
-| `consistency`: white-box cross-package laws and API audits | [tutorial](floating-tools/tutorial/consistency.md) | [API](floating-tools/api/consistency.md) | [design](floating-tools/design/consistency.md) |
+| `consistency` checks cross-package laws and compares Chebyshev bounds | [tutorial](floating-tools/tutorial/consistency.md) | [API](floating-tools/api/consistency.md) | [design](floating-tools/design/consistency.md) |
 | `doc_examples`: executable documentation examples run by `just docs` | [tutorial](floating-tools/tutorial/doc_examples.md) | [API](floating-tools/api/doc_examples.md) | [design](floating-tools/design/doc_examples.md) |
 | `bench`: shared Maremark benchmark infrastructure | [tutorial](floating-tools/tutorial/bench.md) | [API](floating-tools/api/bench.md) | [design](floating-tools/design/bench.md) |
 | `bench/binary`: binary arithmetic and elementary-function benchmarks | [tutorial](floating-tools/tutorial/bench/binary.md) | [API](floating-tools/api/bench/binary.md) | [design](floating-tools/design/bench/binary.md) |

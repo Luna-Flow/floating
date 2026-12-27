@@ -107,6 +107,14 @@ pub extern "js" fn Coeff::bit_length(self : Coeff) -> Int32 =
   #|}
 
 ///|
+/// Return the bit length only when it lies within the inclusive limit.
+/// Check the host integer before converting it to a hexadecimal string.
+pub fn Coeff::bit_length_within(self : Coeff, limit : Int32) -> Int32? {
+  guard limit >= 0 && self.shift_right(limit).is_zero() else { return None }
+  Some(self.bit_length())
+}
+
+///|
 /// Count in the low word first. Beyond it, `value & -value` is the
 /// lowest set bit by itself. Its first hexadecimal digit is 1, 2, 4 or
 /// 8. Each remaining digit contributes four zeros. This avoids copying

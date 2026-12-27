@@ -6,9 +6,9 @@ using @interval {type Interval, type IntervalContext}
 
 ///|
 /// Experimental. Enclose the natural logarithm of the product of the primes
-/// at most `n`. The empty product has logarithm zero. Analytic bounds
-/// start at 599 and use a square root alone from 1423. The precision
-/// controls endpoint rounding. Analytic uncertainty remains.
+/// at most `n`. The empty product has logarithm zero. From 599 the
+/// enclosure uses finite bounds. Precision controls endpoint rounding
+/// and cannot remove the uncertainty of those bounds.
 /// An invalid precision or a failed elementary certification returns `Err`.
 pub fn chebyshev_theta(
   n : UInt64,
@@ -19,8 +19,8 @@ pub fn chebyshev_theta(
 
 ///|
 /// Experimental. Enclose the natural logarithm of lcm(1, ..., `n`), or zero
-/// for `n` below two. Analytic bounds start at 74 and use a square root
-/// alone from 130. Precision in bits controls endpoint rounding only.
+/// for `n` below two. From 74 the enclosure uses finite bounds.
+/// Precision in bits controls endpoint rounding only.
 /// An invalid precision or a failed elementary certification returns `Err`.
 pub fn chebyshev_psi(
   n : UInt64,
@@ -30,7 +30,7 @@ pub fn chebyshev_psi(
 }
 
 ///|
-/// Below the theorem's threshold, multiply one factor per prime. For psi
+/// Below the first cutoff, multiply one factor per prime. For psi
 /// this factor is the largest power of that prime at most n. Here n <= 598,
 /// so the sieve, the narrowing conversion and the integer loops are bounded.
 fn small_product(n : Int32, include_powers~ : Bool) -> @binary.BinCoeff {
@@ -55,8 +55,7 @@ fn small_product(n : Int32, include_powers~ : Bool) -> @binary.BinCoeff {
 }
 
 ///|
-/// Schoenfeld (1976), Theorem 10, (6.2) and (6.3). The real cutoffs
-/// are 73.2 for psi and 599 for theta. Test them on the exact integer.
+/// Select the bound on the exact integer. All four ranges are unconditional.
 fn chebyshev(
   n : UInt64,
   precision : Int32,
@@ -66,55 +65,47 @@ fn chebyshev(
     Ok(ctx) => ctx
     Err(error) => return Err(error)
   }
-  // Büthe's psi bound starts at 12. It improves on Schoenfeld's
-  // radius once log(n)^2 / (8*pi) exceeds 0.94, from 130 onward.
+  if n > 10000000000000000000UL {
+    // A tangent majorizes Johnston's radius. The high word gives
+    // floor(87*n/2^33) without overflowing. Only the sum needs 65 bits.
+    let offset = if include_powers { 130000000000UL } else { 135200000000UL }
+    let radius = n.mul_hi(87UL << 31) + offset
+    let low = Coeff::from_uint64(n - radius)
+    let high = Coeff::from_uint64(n).add(Coeff::from_uint64(radius))
+    return directed_bounds(low, high, 0, precision)
+  }
   if n >= (if include_powers { 130UL } else { 1423UL }) {
     return sqrt_enclosure(n, precision, include_powers~)
   }
-  // Keep the integer center exact. Eight guard bits also limit accumulated
-  // outward rounding, even when the requested output already has 64 bits.
+  if n >= (if include_powers { 74UL } else { 599UL }) {
+    // Endpoints in units of 1/64. The 880 cases are certified with
+    // rational bounds on the exact sums in tools/chebyshev_bounds_test.py.
+    let (low, high) = if include_powers {
+      (60UL * n - 64UL, 64UL * n + 288UL)
+    } else {
+      (61UL * n - 736UL, 64UL * (n - 20UL))
+    }
+    return directed_bounds(
+      Coeff::from_uint64(low),
+      Coeff::from_uint64(high),
+      -6,
+      precision,
+    )
+  }
   let work = Int32::max(
     64,
     Int32::min(@binary.binary_precision_max, precision + 8),
   )
-  let cutoff = if include_powers { 74UL } else { 599UL }
-  if n < cutoff {
-    let product = small_product(n.to_int(), include_powers~)
-    return Interval::from_coefficient(product, precision=work)
-      .try_ln()
-      .map(fn(bounds) { bounds.apply_ctx(ctx).0 })
-  }
-  // A 64-bit center is exact even for UInt64::MAX and a one-bit output.
-  let x = Interval::from_coefficient(
-    @binary.BinCoeff::from_uint64(n),
-    precision=work,
-  )
-  let log_x = match x.try_ln() {
-    Ok(value) => value
-    Err(error) => return Err(error)
-  }
-  let pi = match Interval::from_int(-1, precision=work).try_acos() {
-    Ok(value) => value
-    Err(error) => return Err(error)
-  }
-  let denominator = pi.mul(Interval::from_int(8, precision=work))
-  let radius = x.sqrt().mul(log_x.sqr()).div(denominator)
-  // Use the outer radius for BOTH endpoints. Subtraction rounds down and
-  // addition rounds up at the requested precision.
-  Interval::try_from_midpoint_radius(
-    x.lower_bound(),
-    radius.upper_bound(),
-    precision~,
-  )
+  let product = small_product(n.to_int(), include_powers~)
+  Interval::from_coefficient(product, precision=work)
+  .try_ln()
+  .map(fn(bounds) { bounds.apply_ctx(ctx).0 })
 }
 
 ///|
 /// Return ceil(x * a / b), with b positive.
 fn radius_ceiling(x : Coeff, a : UInt64, b : UInt64) -> Coeff {
   let product = x.mul(Coeff::from_uint64(a))
-  if b == 1UL {
-    return product
-  }
   let (q, rem) = product.div_rem_checked(Coeff::from_uint64(b)).unwrap()
   if rem.is_zero() {
     q
@@ -124,9 +115,8 @@ fn radius_ceiling(x : Coeff, a : UInt64, b : UInt64) -> Coeff {
 }
 
 ///|
-/// Büthe, Theorem 2 up to 10^19. Above it Johnston, Proposition 3.1
-/// bounds the multipliers by 74 for psi and 75 for theta throughout
-/// UInt64. See the design notes for the inequalities and references.
+/// Büthe, Theorem 2 through 10^19, with multipliers 0.94 for psi
+/// and 1.95 and 0.05 for theta. See the design notes for the proof.
 fn sqrt_enclosure(
   n : UInt64,
   p : Int32,
@@ -141,34 +131,41 @@ fn sqrt_enclosure(
     x.shift_left(2 * s),
   )
   let above = if rem.is_zero() { root } else { root.add(Coeff::one()) }
-  let finite = n <= 10000000000000000000UL
-  let radius = if !finite {
-    radius_ceiling(above, if include_powers { 74UL } else { 75UL }, 1UL)
-  } else if include_powers {
+  let radius = if include_powers {
     radius_ceiling(above, 47UL, 50UL)
   } else {
     radius_ceiling(above, 39UL, 20UL)
   }
-  // n >= 130 with coefficient <= 1.95 or n > 10^19 with coefficient
-  // <= 75. Even with two upward roundings at scale 2^-s, radius < n.
+  // n >= 130. Even with two upward roundings at scale 2^-s, radius < n.
   let low = center.sub_checked(radius).unwrap()
-  let high = if finite && !include_powers {
+  let high = if include_powers {
+    center.add(radius)
+  } else {
     // The upper theta endpoint also subtracts. Its correction needs
     // a lower bound, so use the floor of the root and of the quotient.
     let small = root.div_rem_checked(Coeff::from_uint64(20UL)).unwrap().0
     center.sub_checked(small).unwrap()
-  } else {
-    center.add(radius)
   }
+  directed_bounds(low, high, -s, p)
+}
+
+///|
+/// Round each dyadic endpoint once, in its outward direction.
+fn directed_bounds(
+  low : Coeff,
+  high : Coeff,
+  exponent : Int32,
+  p : Int32,
+) -> Result[Interval, @def.ArithmeticError] {
   let lo = @binary.Binary::make(
     @binary.BinCoeff::from_kernel(low),
-    -s,
+    exponent,
     p,
     mode=RoundTowardNegative,
   )
   let hi = @binary.Binary::make(
     @binary.BinCoeff::from_kernel(high),
-    -s,
+    exponent,
     p,
     mode=RoundTowardPositive,
   )

@@ -142,6 +142,25 @@ pub fn Coeff::bit_length(self : Coeff) -> Int32 {
 }
 
 ///|
+/// Accumulate the width before narrowing. A large heap can contain
+/// more than 2^32 bits even though its word count fits in Int32.
+fn bin_coeff_bounded_bits(len : Int32, high : UInt64, limit : Int32) -> Int32? {
+  let bits = (len.to_int64() - 1L) * 64L + bin_coeff_u64_bits(high).to_int64()
+  if bits <= limit.to_int64() {
+    Some(bits.to_int())
+  } else {
+    None
+  }
+}
+
+///|
+/// Return the bit length only when it lies within the inclusive limit.
+pub fn Coeff::bit_length_within(self : Coeff, limit : Int32) -> Int32? {
+  let len = bin_coeff_word_len(self)
+  bin_coeff_bounded_bits(len, bin_coeff_word(self, len - 1), limit)
+}
+
+///|
 pub fn Coeff::ctz(self : Coeff) -> Int32 {
   match self.0 {
     Inline64(value) =>

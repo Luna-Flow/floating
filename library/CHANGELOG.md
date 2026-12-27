@@ -6,6 +6,12 @@ notes live in this file.
 
 ## Unreleased
 
+**Experimental feature and migration**
+
+- The experimental Chebyshev API now has two imports. The old `Luna-Flow/floating/experimental/rh` import has been removed. Stable packages keep their existing public interfaces.
+- Use `Luna-Flow/floating/experimental/non_rh` for `chebyshev_theta` and `chebyshev_psi` on `UInt64` with unconditional bounds. Certified dyadic bounds cover 880 small inputs. The upper end of the range uses an integer multiply and an offset to bound the radius.
+- Use `Luna-Flow/floating/experimental/asm_rh` for the same functions and the new `chebyshev_theta_coeff` and `chebyshev_psi_coeff` entry points on `BinCoeff`. Above `10^19` the [Lee and Nosal estimate](https://arxiv.org/pdf/2312.05628#page=2) gives a common radius for both functions under RH. Wide inputs require at most 62 leading bits for the radius calculation. Increasing endpoint precision does not remove the uncertainty of the estimate.
+
 **Performance**
 
 - Wide binary additions and subtractions can write the normalized coefficient in one pass when the leading and trailing words determine the rounding. Interval sums and differences reuse the endpoint order guaranteed by outward rounding.

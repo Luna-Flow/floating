@@ -1,4 +1,23 @@
 ///|
+// oracle: A
+// source: the top bit of a nonzero L-limb value has index
+// 64*(L-1)+floor(log2(high)). Use synthetic lengths to check the
+// exponent limit, the Int32 boundary and the alias at 2^32+65 bits.
+// shares: no coefficient or limb array is allocated.
+test "bounded coefficient widths reject lengths before Int32 wraparound" {
+  let max = 1073741824
+  let full = 0xffff_ffff_ffff_ffffUL
+  assert_eq(bin_coeff_bounded_bits(16777216, full, max), Some(max))
+  assert_eq(bin_coeff_bounded_bits(16777217, 1UL, max), None)
+  assert_eq(
+    bin_coeff_bounded_bits(33554432, full >> 1, 2147483647),
+    Some(2147483647),
+  )
+  assert_eq(bin_coeff_bounded_bits(33554432, full, 2147483647), None)
+  assert_eq(bin_coeff_bounded_bits(67108866, 1UL, max), None)
+}
+
+///|
 /// The 64-bit-limb storage and its 32-bit compatibility view agree with the
 /// bits of the value, at every boundary between the inline and heap
 /// representations and with a top limb whose upper half is zero.

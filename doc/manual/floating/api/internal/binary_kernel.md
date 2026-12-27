@@ -49,6 +49,8 @@ A non-negative integer. On Native, LLVM, Wasm and Wasm-GC it is a newtype over
 `CoeffRepr`; on JavaScript it is a host `bigint`. The value is persistent: no
 function mutates an operand.
 
+`Coeff::bit_length_within(limit)` returns the bit count when it is at most `limit`, including zero for the zero coefficient. Wider inputs return `None`. The limb implementation computes the count in 64 bits before narrowing it. JavaScript checks the shifted integer before counting hexadecimal digits.
+
 ### `CoeffRepr`
 
 The storage on the targets that are not JavaScript: `Inline64(low)` and
@@ -63,7 +65,7 @@ the functions below.
 | Family | Functions |
 | --- | --- |
 | build and convert | `Coeff::zero`, `Coeff::one`, `Coeff::from_uint64`, `Coeff::from_bytes_be`, `Coeff::parse`, `bin_coeff_from_words`, `bin_coeff_inline`, `Coeff::to_uint64`, `Coeff::to_bytes_be`, `Coeff::to_radix_string`, `Coeff::to_string` |
-| shape | `Coeff::is_zero`, `Coeff::is_odd`, `Coeff::bit_length`, `Coeff::ctz`, `Coeff::test_bit`, `bin_coeff_word` |
+| shape | `Coeff::is_zero`, `Coeff::is_odd`, `Coeff::bit_length`, `Coeff::bit_length_within`, `Coeff::ctz`, `Coeff::test_bit`, `bin_coeff_word` |
 | compare | `Coeff::compare`, `Coeff::equal`, `Coeff::not_equal`, `Coeff::op_lt`, `Coeff::op_le`, `Coeff::op_gt`, `Coeff::op_ge` |
 | add, subtract, shift | `Coeff::add`, `Coeff::sub_checked`, `Coeff::shift_left`, `Coeff::shift_right`, `Coeff::shl`, `Coeff::shr`, `bin_coeff_add_normalized_odd`, `bin_coeff_sub_normalized_odd` |
 | bit operations | `Coeff::bit_and`, `Coeff::bit_or`, `Coeff::bit_xor` |
@@ -179,6 +181,7 @@ pub fn Coeff::add(Self, Self) -> Self
 pub fn Coeff::add_shifted_left(Self, Int32, Self) -> Self
 pub fn Coeff::bit_and(Self, Self) -> Self
 pub fn Coeff::bit_length(Self) -> Int32
+pub fn Coeff::bit_length_within(Self, Int32) -> Int32?
 pub fn Coeff::bit_or(Self, Self) -> Self
 pub fn Coeff::bit_xor(Self, Self) -> Self
 pub fn Coeff::compare(Self, Self) -> Int32

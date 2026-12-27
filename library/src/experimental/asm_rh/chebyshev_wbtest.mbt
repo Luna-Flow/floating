@@ -1,0 +1,209 @@
+///|
+fn check_endpoints(
+  bounds : Result[Interval, @def.ArithmeticError],
+  p : Int32,
+  lo : String,
+  hi : String,
+) -> Unit raise {
+  let enclosure = bounds.unwrap()
+  assert_eq(enclosure.precision(), p)
+  assert_eq(enclosure.lower_bound().to_hex(), lo)
+  assert_eq(enclosure.upper_bound().to_hex(), hi)
+}
+
+///|
+// oracle: A
+// source: ln(210) and ln(840) from Python Decimal at 165 and 230 digits.
+//   At 10^19 use Büthe Theorem 2, Python math.isqrt and integer quotients,
+//   rounding each endpoint outward at 53 bits.
+// shares: nothing
+test "distinct Chebyshev functions through the last finite input" {
+  check_endpoints(
+    chebyshev_theta(8UL),
+    53,
+    "0x156370281281e3p-50",
+    "0x558dc0a04a079p-48",
+  )
+  check_endpoints(
+    chebyshev_psi(8UL),
+    53,
+    "0x1aef00e7d1105fp-50",
+    "0xd778073e8883p-45",
+  )
+  let limit = BinCoeff::from_uint64(10000000000000000000UL)
+  check_endpoints(
+    chebyshev_theta_coeff(limit),
+    53,
+    "0x8ac723031a5b9p12",
+    "0x45639182403dbp13",
+  )
+  check_endpoints(
+    chebyshev_psi_coeff(limit),
+    53,
+    "0x1158e4607b1753p11",
+    "0x1158e460a762adp11",
+  )
+}
+
+///|
+// oracle: A
+// source: tools/chebyshev_bounds_test.py certifies the tangent for both
+//   functions. The endpoints come from Python integer arithmetic on
+//   n +/- (87*n // 2**33 + 123200000000), divided and rounded outward.
+// shares: nothing
+test "Lee and Nosal bounds above the cutoff and across the 65th bit" {
+  for
+    (word, p, lo, hi) in [
+      (10000000000000000001UL, 53, "0x1158e45a08b8d7p11", "0x1158e46719c129p11"),
+      (15000000000000000000UL, 53, "0x1a055688d809fp15", "0x1a055698dbad1p15"),
+      (18446743763678477381UL, 64, "0x7fffffb7d0b53c45p1", "0x1p64"),
+      (
+        18446743763678477382UL, 64, "0xffffff6fa16a788bp0", "0x8000000000000001p1",
+      ),
+      (
+        18446743763678477382UL, 65, "0xffffff6fa16a788bp0", "0x10000000000000001p0",
+      ),
+      (18446744073709551615UL, 65, "0xffffffb7d0b53p12", "0x8000002417a567ffp1"),
+      (18446744073709551615UL, 1, "0x1p63", "0x1p65"),
+    ] {
+    let n = BinCoeff::from_uint64(word)
+    check_endpoints(chebyshev_theta(word, precision=p), p, lo, hi)
+    check_endpoints(chebyshev_psi(word, precision=p), p, lo, hi)
+    check_endpoints(chebyshev_theta_coeff(n, precision=p), p, lo, hi)
+    check_endpoints(chebyshev_psi_coeff(n, precision=p), p, lo, hi)
+  }
+}
+
+///|
+// oracle: A
+// source: Python Decimal at 160 and 244 digits with Machin's formula for pi.
+//   The last two columns are ceil(R) and floor(1.02 R), where
+//   R = sqrt(n) * ln(n) * (ln(n) - ln(ln(n))) / (8*pi) from Lee and
+//   Nosal, Theorem 1.2. The 2% allowance applies to these fixtures only.
+// shares: Binary constructors, exact subtraction and comparison to read
+//   the distances to the two integer endpoints.
+test "wide integer bounds cover the analytic radius without excessive widening" {
+  for
+    (hex, minimum, maximum) in [
+      ("10000000000000000", "307553212756", "313704277010"),
+      ("1ffffffffffffffff", "449120568332", "458102979698"),
+      ("2000000000000002f", "449120568332", "458102979698"),
+      ("cafe1234567890abcdef", "110158012426461", "112361172674989"),
+      (
+        "7fffffffffffffffffffffffffffffff", "3817253390060676492734", "3893598457861890022588",
+      ),
+      (
+        "1000000000000000000000000000000ef", "5485545781853961586969", "5595256697491040818708",
+      ),
+      (
+        "100000000000000000000000000000000003", "421495499827223016696786", "429925409823767477030721",
+      ),
+      (
+        "200000000000000000000000000000000005", "604796524168649557348638", "616892454652022548495610",
+      ),
+      (
+        "400000000000000000000000000000000063", "867721708083788315217316", "885076142245464081521661",
+      ),
+      (
+        "7fffffffffffffffffffffffffffffffffffffffffffffffffff5", "47160519262091249865067211564345780",
+        "48103729647333074862368555795632695",
+      ),
+    ] {
+    let n = BinCoeff::parse(hex, radix=16).unwrap()
+    let precision = n.bit_length() + 1
+    let center = Binary::from_coefficient(n, precision~)
+    let floor = Binary::from_string(minimum, precision~).unwrap()
+    let ceiling = Binary::from_string(maximum, precision~).unwrap()
+    for
+      result in [
+        chebyshev_theta_coeff(n, precision~),
+        chebyshev_psi_coeff(n, precision~),
+      ] {
+      let bounds = result.unwrap()
+      assert_eq(bounds.precision(), precision)
+      let left = center.sub(bounds.lower_bound())
+      let right = bounds.upper_bound().sub(center)
+      assert_true(floor <= left && left <= ceiling)
+      assert_true(floor <= right && right <= ceiling)
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: for this 207-bit integer, independent rational log bounds,
+// integer square root and Machin's formula give ceil(R) and floor(1.02 R)
+// for the Lee and Nosal radius. At precisions 109 through 111 the center
+// shifts by 34, 33 and 32 bits, crossing the radius scale of 33.
+// shares: the exact 208-bit center, differences and comparisons use Binary.
+test "wide radius and center meet at consecutive scales" {
+  let n = BinCoeff::parse("6" + "a".repeat(51), radix=16).unwrap()
+  let center = Binary::from_coefficient(n, precision=208)
+  let minimum = Binary::from_string(
+    "10326360032356754962378091373424771",
+    precision=208,
+  ).unwrap()
+  let maximum = Binary::from_string(
+    "10532887233003890061625653200893266",
+    precision=208,
+  ).unwrap()
+  for precision in [109, 110, 111] {
+    for
+      result in [
+        chebyshev_theta_coeff(n, precision~),
+        chebyshev_psi_coeff(n, precision~),
+      ] {
+      let bounds = result.unwrap()
+      assert_eq(bounds.precision(), precision)
+      let left = center.sub(bounds.lower_bound())
+      let right = bounds.upper_bound().sub(center)
+      assert_true(minimum <= left && left <= maximum)
+      assert_true(minimum <= right && right <= maximum)
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: n = 2^4096 +/- 1. The Lee and Nosal radius is between 2^2047
+//   and 2^2070. The adjacent representable values on either side of 2^4096
+//   are therefore the two outward endpoints at one and 53 bits.
+// shares: BinCoeff::parse builds the two inputs.
+test "discarded center tails across a power of two" {
+  for hex in ["f".repeat(1024), "1" + "0".repeat(1023) + "1"] {
+    let n = BinCoeff::parse(hex, radix=16).unwrap()
+    check_endpoints(
+      chebyshev_theta_coeff(n, precision=1),
+      1,
+      "0x1p4095",
+      "0x1p4097",
+    )
+    check_endpoints(
+      chebyshev_psi_coeff(n),
+      53,
+      "0x1fffffffffffffp4043",
+      "0x10000000000001p4044",
+    )
+  }
+}
+
+///|
+// oracle: A
+// source: valid endpoint precisions are 1..=2^28. At 2^64 the radius
+//   is between 307553212756 and 313704277010, as above. The endpoints
+//   are therefore finite at the maximum precision.
+// shares: BinCoeff::parse builds the inputs.
+test "precision limits on every route" {
+  let n = BinCoeff::parse("10000000000000000", radix=16).unwrap()
+  for precision in [0, -1, 268435457, 2147483647] {
+    assert_true(chebyshev_theta(599UL, precision~) is Err(_))
+    assert_true(chebyshev_psi(18446744073709551615UL, precision~) is Err(_))
+    assert_true(chebyshev_theta_coeff(n, precision~) is Err(_))
+    assert_true(chebyshev_psi_coeff(n, precision~) is Err(_))
+  }
+  let precision = @binary.binary_precision_max
+  let result = chebyshev_theta_coeff(n, precision~).unwrap()
+  assert_eq(result.precision(), precision)
+  assert_true(result.lower_bound().is_finite())
+  assert_true(result.upper_bound().is_finite())
+}
