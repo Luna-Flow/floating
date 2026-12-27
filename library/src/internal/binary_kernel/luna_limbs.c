@@ -273,8 +273,19 @@ static uint64_t luna_row_submul_1_asm(uint64_t *r, const uint64_t *a, int32_t n,
   int64_t blocks = n >> 2;
   return blocks ? luna_a64_submul_blocks(r + head, a + head, blocks, b, carry) : carry;
 }
+
+/* Check the three direct entries, outside the disjoint product loops.
+ * A block reads four source words before it writes. With the destination
+ * 1..3 words ahead, a source word must instead see a write from the same
+ * block. At distance >= 4 all required writes have already completed in
+ * an earlier block or in the scalar head.
+ * Compare the original array bases for equality, then the checked offsets. */
+static inline int luna_row_needs_serial(const uint64_t *r, int32_t ro, const uint64_t *a, int32_t ao, int32_t n) {
+  return __builtin_expect(r == a, 0) && n >= 4 && ro > ao && ro - ao < 4;
+}
 #else
 /* no assembly tier here: the "asm" entry points are the C rows */
+#define luna_row_needs_serial(r, ro, a, ao, n) 0
 #define luna_row_mul_1_asm luna_row_mul_1
 #define luna_row_addmul_1_asm luna_row_addmul_1
 #define luna_row_submul_1_asm luna_row_submul_1
@@ -293,14 +304,23 @@ MOONBIT_FFI_EXPORT uint64_t luna_submul_1(uint64_t *r, int32_t ro, const uint64_
 }
 
 MOONBIT_FFI_EXPORT uint64_t luna_mul_1_asm(uint64_t *r, int32_t ro, const uint64_t *a, int32_t ao, int32_t n, uint64_t b) {
+  if (luna_row_needs_serial(r, ro, a, ao, n)) {
+    return luna_row_mul_1(r + ro, a + ao, n, b);
+  }
   return luna_row_mul_1_asm(r + ro, a + ao, n, b);
 }
 
 MOONBIT_FFI_EXPORT uint64_t luna_addmul_1_asm(uint64_t *r, int32_t ro, const uint64_t *a, int32_t ao, int32_t n, uint64_t b) {
+  if (luna_row_needs_serial(r, ro, a, ao, n)) {
+    return luna_row_addmul_1(r + ro, a + ao, n, b);
+  }
   return luna_row_addmul_1_asm(r + ro, a + ao, n, b);
 }
 
 MOONBIT_FFI_EXPORT uint64_t luna_submul_1_asm(uint64_t *r, int32_t ro, const uint64_t *a, int32_t ao, int32_t n, uint64_t b) {
+  if (luna_row_needs_serial(r, ro, a, ao, n)) {
+    return luna_row_submul_1(r + ro, a + ao, n, b);
+  }
   return luna_row_submul_1_asm(r + ro, a + ao, n, b);
 }
 
