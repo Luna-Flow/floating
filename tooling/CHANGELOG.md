@@ -9,6 +9,8 @@ module goes here (see `CONTRIBUTING.md`, "Release Checklist").
 
 ## Unreleased
 
+- The numeric expression frontend now uses `Luna-Flow/type_theory` 0.4.2. The syntax API and the dependencies of the floating-point library are unchanged.
+
 - Nightly conformance jobs cache the raw reference inputs by suite and verify each file before use. Oracle table checks reuse a working MPFR installation or a matching, verified header when available.
 
 - The MPFR random test generator draws operands in a fixed order. GCC and Clang now reproduce the same seeded inputs for fused multiply-add, powers and compound interest. The recorded fixtures and their checksums are unchanged.
