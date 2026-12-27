@@ -338,8 +338,9 @@ static inline void luna_school_with(luna_row_fn mul_row, luna_row_fn addmul_row,
 }
 
 /* Accumulate terms i+j >= drop, rebased so that the first retained
- * diagonal starts at r[0]. The caller passes a fresh zeroed window
- * of an + bn - drop limbs, with 0 <= drop < min(an, bn). */
+ * diagonal starts at r[0]. Of an - drop + bn output limbs only the
+ * first an - drop must start at zero. Each row initializes one more
+ * limb with its carry. Requires 0 <= drop < an and bn > 0. */
 static inline void luna_short_with(luna_row_fn row, uint64_t *r, const uint64_t *a, int32_t an, const uint64_t *b, int32_t bn, int32_t drop) {
   for (int32_t i = 0; i < bn; ++i) {
     int32_t ao = i < drop ? drop - i : 0;

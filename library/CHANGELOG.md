@@ -14,6 +14,7 @@ notes live in this file.
 
 **Performance**
 
+- For wide binary products, the native kernel can compute a full central product with Karatsuba and reuse its scratch space for the two remaining corners. It preserves the same rounding bound.
 - Two-word multiplication adds each cross-product carry to the corresponding high word. Wide shifts select the rounding bit and up to 128 retained bits from one window.
 - Directed interval products can return endpoint values without allocating flag tuples. Finite products reuse the endpoint order established by the sign cases and outward rounding.
 - For full-precision decimal sums and differences with an exponent gap of one to eight digits, the shared kernel can align and combine the coefficients in one pass when the leading digits certify the result width.

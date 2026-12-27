@@ -86,8 +86,19 @@ pub fn bin_words_mul_short(
     return bin_decline_words
   }
   let drop = scale / 64 - 1
-  let product = FixedArray::make(an + bn - drop, 0UL)
-  bin_limbs_short(product, a, an, b, bn, drop)
+  guard drop < an && drop < bn else { return bin_decline_words }
+  let width = an - drop + bn
+  let product = FixedArray::make(width, 0UL)
+  if width >= 4 * bin_coeff_words_karatsuba_cutoff {
+    // A caller that bypassed the operand width check might have
+    // no low part on one side. Decline before computing offsets.
+    guard an > width / 2 && bn > width - width / 2 else {
+      return bin_decline_words
+    }
+    bin_limbs_short_split(product, a, an, b, bn, drop)
+  } else {
+    bin_limbs_short(product, a, an, b, bn, drop)
+  }
   // The rows already removed 64 * drop bits. Discard one guard limb and
   // scale % 64 more bits. Because 64 * (an + bn) >= 64 * limbs + scale,
   // the array has at least limbs + 1 words, or limbs + 2 when shift != 0.
@@ -167,7 +178,72 @@ pub fn bin_coeff_mul_short(
 }
 
 ///|
-/// Accumulate the terms with i + j >= drop in a fresh zeroed array.
+/// If the retained window is wide enough for two Karatsuba levels,
+/// split its width as evenly as possible between two high parts. The low
+/// lengths then sum to drop. All high-high terms are kept and all low-low
+/// terms are discarded. The two remaining triangles use the original
+/// diagonal cutoff and can only add to this exact central product.
+///
+/// With m extended limbs, an and bn are m-2 or m-1 and the window width
+/// is m+1 to m+3. At the crossover both low parts are nonempty. The
+/// high lengths differ by at most one at every recursive split, so the
+/// product needs only the balanced scratch budget. The first level alone
+/// supplies more than the larger high length, enough for either triangle.
+fn bin_limbs_short_split(
+  r : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  an : Int32,
+  b : FixedArray[UInt64],
+  bn : Int32,
+  drop : Int32,
+) -> Unit {
+  let width = an - drop + bn
+  let ah = width / 2
+  let bh = width - ah
+  let al = an - ah
+  let bl = bn - bh
+  let work = FixedArray::make(bin_coeff_words_scratch_len(bh), 0UL)
+  bin_coeff_words_mul_scratch(r, 0, a, al, ah, b, bl, bh, work, 0)
+  // The first row reads only an-drop words. Every later row reads
+  // through the carry just written by its predecessor. A corner ends
+  // at an-drop+bl = ah, but its addition can carry through all of r.
+  work.fill(0UL, end=an - drop)
+  bin_limbs_short(work, a, an, b, bl, drop)
+  bin_coeff_words_add_into(r, 0, width, work, 0, ah)
+  work.fill(0UL, end=bn - drop)
+  bin_limbs_short(work, b, bn, a, al, drop)
+  bin_coeff_words_add_into(r, 0, width, work, 0, bh)
+}
+
+///|
+/// A row uses an - max(drop-i, 0) input words and writes its carry
+/// at an-drop+i. The row count bn may be smaller than drop.
+#inline
+fn bin_limbs_check_short(
+  r : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  an : Int32,
+  b : FixedArray[UInt64],
+  bn : Int32,
+  drop : Int32,
+) -> Unit {
+  // Both sources and the destination start at offset zero. Compare
+  // lengths by subtraction to avoid overflowing an - drop + bn.
+  guard drop >= 0 &&
+    drop < an &&
+    bn > 0 &&
+    an <= a.length() &&
+    bn <= b.length() &&
+    an - drop <= r.length() - bn &&
+    !physical_equal(r, a) &&
+    !physical_equal(r, b) else {
+    abort("binary_kernel invalid short product")
+  }
+}
+
+///|
+/// Accumulate the terms with i + j >= drop. Only the first an-drop words
+/// need to be zero on entry. Require 0 <= drop < an and bn > 0.
 /// Row i ends at an + i - drop, one word beyond the previous carry.
 fn bin_limbs_short_portable(
   r : FixedArray[UInt64],
@@ -177,6 +253,7 @@ fn bin_limbs_short_portable(
   bn : Int32,
   drop : Int32,
 ) -> Unit {
+  bin_limbs_check_short(r, a, an, b, bn, drop)
   for i in 0..<bn {
     let ao = Int32::max(0, drop - i)
     let ro = Int32::max(0, i - drop)
