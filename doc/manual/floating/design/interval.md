@@ -124,6 +124,15 @@ For sums and differences the interval package needs only the endpoint value. On 
 
 Multiplication also uses the requested direction when it returns only the endpoint value. At the larger input precision, the non-JavaScript backends use a single word per operand up to 62 bits, two words up to 128 bits and the coefficient kernel above that. If the kernel declines, contextual multiplication handles the range limits. The sign cases select the extreme products, and the other cases take the lower minimum and upper maximum. Since rounding is outward, finite results are already ordered. A nonfinite result still goes through endpoint validation.
 
+For division, `extended_division_bound` returns $+0$ for a zero numerator
+or an infinite denominator. An infinite numerator over a finite nonzero
+denominator gives a signed infinity. For finite nonzero endpoints,
+`Binary::div_endpoint` rounds the lower quotient down and the upper quotient
+up at the larger operand precision. Outward rounding preserves order,
+so two finite results can go directly to
+`store_ordered_interval`. If either result is infinite, `store_interval`
+validates both bounds.
+
 The width added by rounding is at most one unit in the last place per
 bound. For $2^{e} \le |a| < 2^{e+1}$ the $p$-bit numbers near $a$ are
 spaced $\operatorname{ulp}_p(a) = 2^{e-p+1}$ apart, so
@@ -238,6 +247,21 @@ When $0 \in \boldsymbol{y}$:
 - $\boldsymbol{x} = \{0\}$ and $\boldsymbol{y} \ne \{0\}$: every admissible
   quotient is 0.
 - An Empty operand gives Empty.
+
+The private method `Interval::contains_zero` checks that the lower bound
+is nonpositive and the upper bound is nonnegative. Both signed zeros have
+sign `Sign::Zero`. Bounds cannot be NaNs. The empty interval has lower
+bound $+\infty$, so it fails the first comparison. For a zero endpoint,
+`lower_bound` returns $-0$ and `upper_bound` returns $+0$ regardless of
+the stored sign.
+
+When the divisor interval is strictly positive, the lower and upper
+quotients use the lower and upper numerator endpoints, respectively.
+A strictly negative divisor interval reverses that order. For each selected
+finite numerator $\xi$, the derivative with respect to $\eta$ is
+$-\xi/\eta^2$. If $\xi<0$, the lower quotient uses the lower divisor
+endpoint and the upper quotient uses the upper one. If $\xi>0$, the
+choices reverse. Either divisor endpoint gives zero when $\xi=0$.
 
 ### From midpoint–radius to bounds
 
@@ -380,7 +404,7 @@ $c^*$ is the minimiser has to be written down, once per case.
 
 | Operation | Directed evaluations |
 | --- | --- |
-| interval division | 2, one directed quotient per bound |
+| interval division | at most 2, one directed quotient per bound |
 | `sqrt` | at most 2, with one square root for eligible equal or adjacent bounds |
 | product, one factor straddling zero, the other sign-definite | 2 |
 | product with an unbounded factor | 4, of which the coefficient product of a finite pair is shared by both directions |

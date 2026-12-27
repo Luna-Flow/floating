@@ -998,6 +998,23 @@ pub fn Binary::mul_endpoint(
 }
 
 ///|
+/// The quotient rounded once in the default exponent range. Preserve the
+/// contextual treatment of zero, special values and exponent limits.
+#internal(internal, "directed endpoint arithmetic for the interval package")
+pub fn Binary::div_endpoint(
+  self : Binary,
+  other : Binary,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> Binary {
+  if precision == max_precision(self, other) &&
+    binary_fast_div_endpoint(self, other, precision, mode) is Some(value) {
+    return value
+  }
+  self.div_ctx(other, BinaryContext::new(precision~, rounding=mode)).0
+}
+
+///|
 /// The finite pair of `mul_ctx`: the exact product as a `Coeff`, rounded once by
 /// `binary_round_dyadic` (the general route; the word route of
 /// `bin_finish_ctx_nonjs.mbt` takes the pairs of one-word operands first).

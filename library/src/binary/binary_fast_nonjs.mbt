@@ -54,6 +54,25 @@ fn binary_fast_mul_endpoint(
 }
 
 ///|
+/// Use the directed division kernels. The plain 53-bit division uses
+/// nearest-even hardware rounding, which cannot supply a directed bound.
+#inline
+fn binary_fast_div_endpoint(
+  left : Binary,
+  right : Binary,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> Binary? {
+  if precision <= 60 {
+    binary_word_div_with(left, right, precision, mode)
+  } else if precision <= binary_pair_precision_limit {
+    binary_pair_div_with(left, right, precision, mode)
+  } else {
+    binary_coeff_fast_div(left, right, mode~, exact_first=true)
+  }
+}
+
+///|
 /// The integer root has checked the shift and bit count before this call.
 #inline
 fn binary_rootn_shift_left(value : Coeff, shift : Int32) -> Coeff {

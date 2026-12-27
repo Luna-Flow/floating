@@ -81,3 +81,29 @@ test "IEEE 1788 overlap classification covers all sixteen states" {
   assert_true(relation_interval(3, 9).overlap(reference) == Contains)
   assert_true(relation_interval(2, 8).overlap(reference) == FinishedBy)
 }
+
+///|
+// oracle: A
+// source: At 53 bits the least positive value is t = 2^(e_min - 52).
+// The rays ending at -t and starting at t exclude zero. Both signed
+// zeros represent the same real endpoint. NaI has an empty interval part.
+// shares: Binary constructors and neg, Interval constructors and the
+// interval part of DecoratedInterval::nai build the inputs.
+test "zero membership at signed zeros and the nearest nonzero endpoints" {
+  let t = @binary.Binary::make(
+    @binary.BinCoeff::one(),
+    @binary.binary_value_e_min - 52,
+    53,
+  )
+  let inf = @binary.Binary::inf()
+  let pos = @binary.Binary::zero()
+  let neg = @binary.Binary::negative_zero()
+  assert_false(Interval::from_bounds(t, inf).contains_zero())
+  assert_false(Interval::from_bounds(inf.neg(), t.neg()).contains_zero())
+  assert_true(Interval::from_bounds(pos, t).contains_zero())
+  assert_true(Interval::from_bounds(t.neg(), neg).contains_zero())
+  assert_true(Interval::from_bounds(neg, pos).contains_zero())
+  assert_true(Interval::entire().contains_zero())
+  assert_false(Interval::empty().contains_zero())
+  assert_false(DecoratedInterval::nai().interval().contains_zero())
+}

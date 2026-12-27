@@ -337,6 +337,22 @@ $2r - D$. When $e - \tau < 0$ the shift is moved to the denominator, and a
 quotient below one unit is decided by comparing $2N$ with $D 2^{\tau - e}$
 without forming it.
 
+**Directed endpoint division.** `Binary::div_endpoint` uses the requested
+rounding direction in the default exponent range. When the target precision
+equals the larger input precision, non-JavaScript backends try the one-word
+kernel through 60 bits, the two-word kernel from 61 through 128 bits and the
+coefficient kernel above 128 bits. The method calls `div_ctx` on JavaScript,
+when the target precision differs from the larger input precision or when
+the kernel declines the operands. This covers signed zeros, infinities,
+NaNs and exponents near the range limits.
+
+The one-word kernel `binary_word_div_with` retains at least $p+2$ quotient
+bits and appends a sticky bit indicating whether the remainder is nonzero.
+`BinaryFinishResult` lets the same rounding decision supply either the
+endpoint alone or the value and flags for `div_ctx`. Even at 53 bits,
+directed division needs the remainder information because the ordinary
+hardware shortcut rounds to nearest even.
+
 **Testing for an integer quotient.** On non-JavaScript targets, the coefficient path of `div_ctx`
 can test divisibility before scaling up $N$. For a bit-length gap $63 \le k < 512$, set $m = \lfloor
 (k+8)/64 \rfloor$. The test applies when the packed division at scale zero is available and $D$ has

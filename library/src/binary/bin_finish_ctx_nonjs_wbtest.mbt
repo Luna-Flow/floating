@@ -302,3 +302,58 @@ test "one-word routes reject both operand orders and unsuitable contexts" {
     assert_true(binary_ctx_mul_words(one, two, other_ctx) is None)
   }
 }
+
+///|
+// oracle: A, S
+// source: In the binade [1/4, 1/2), the gap is 2^(-p-1). Dividing
+// 2^(p+1) by 3 leaves a nonzero remainder. The two quotient neighbors
+// are therefore the floor and its successor in these units. Check that
+// each private endpoint route accepts the inputs, and rejects special
+// values and exponents outside the fast range.
+// shares: endpoint_integer encodes exact dyadics. Binary constructors
+// and identical build and compare the operands and expected values.
+test "private endpoint division accepts all widths and declines exceptions" {
+  for p in [2, 53, 60, 61, 64, 65, 128, 129, 512] {
+    let one = Binary::one(precision=p)
+    let three = Binary::from_int(3, precision=p)
+    let n = (1N << (p + 1)) / 3N
+    let lo = endpoint_integer(n, -p - 1, p)
+    let hi = endpoint_integer(n + 1N, -p - 1, p)
+    let down = binary_fast_div_endpoint(one, three, p, RoundTowardNegative)
+    let up = binary_fast_div_endpoint(one, three, p, RoundTowardPositive)
+    assert_true(down.unwrap().identical(lo))
+    assert_true(up.unwrap().identical(hi))
+    let far = Binary::make(BinCoeff::one(), binary_fast_exponent_limit + 1, p)
+    for other in [Binary::zero(precision=p), Binary::inf(precision=p), far] {
+      assert_true(
+        binary_fast_div_endpoint(one, other, p, RoundTowardNegative) is None,
+      )
+      assert_true(
+        binary_fast_div_endpoint(other, one, p, RoundTowardPositive) is None,
+      )
+    }
+  }
+}
+
+///|
+// oracle: A, S
+// source: 3/(1/4) = 12. With p = 2 and e_max = 2, rounding down
+// overflows to 6. Only the default range can take this word route.
+// shares: endpoint_integer constructs input dyadics and expected values.
+// The flag accessors and identical check the contextual result.
+test "word quotient keeps bounded contexts on the general route" {
+  let x = endpoint_integer(3N, 0, 2)
+  let y = endpoint_integer(1N, -2, 2)
+  let bounded = BinaryContext::new(
+    precision=2,
+    e_max=2,
+    rounding=RoundTowardNegative,
+  )
+  assert_true(binary_ctx_div_words(x, y, bounded) is None)
+  let (answer, flags) = x.div_ctx(y, bounded)
+  assert_true(answer.identical(endpoint_integer(3N, 1, 2)))
+  assert_true(flags.inexact())
+  assert_true(flags.overflow())
+  let direct = x.div_endpoint(y, 2, RoundTowardNegative)
+  assert_true(direct.identical(endpoint_integer(3N, 2, 2)))
+}
