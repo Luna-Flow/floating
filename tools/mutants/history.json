@@ -239,6 +239,12 @@
    "change": "site",
    "reason": "The same lower quotient rounding takes an optional proximity hint. It still changes the ceiling of the lower quarter-turn index to a floor.",
    "original_obligation": "The lower index of the range is the ceiling of 2 lo / pi."
+  },
+  {
+   "id": "decimal_gda-B148",
+   "change": "replacement",
+   "reason": "The conversion now sets its shift from the bit lengths of the coefficient and the divisor. Reducing the new offset from 3 to 1 removes the same two guard bits as dropping the old +2. The midpoint tests still detect the loss of sticky information.",
+   "original_obligation": "to_bin_float truncates the quotient and sets its last bit when inexact (round to odd) with two spare bits below the target, so the exact value is rounded once (no double rounding)."
   }
  ]
 }

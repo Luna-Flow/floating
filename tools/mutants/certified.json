@@ -744,15 +744,16 @@
    "id": "certified-Z01",
    "family": "certified: enclosure of the argument",
    "file": "library/src/decimal_gda/certified_math.mbt",
-   "site": "  let lower = value.to_binary_raw(\n    precision~,\n    mode=@binary.BinaryRoundingMode::RoundTowardNegative,",
-   "replacement": "  let lower = value.to_binary_raw(\n    precision~,\n    mode=@binary.BinaryRoundingMode::RoundTowardZero,",
+   "site": "  let down = @binary.BinaryRoundingMode::RoundTowardNegative",
+   "replacement": "  let down = @binary.BinaryRoundingMode::RoundTowardZero",
    "obligation": "the lower end of the enclosure of the decimal argument is rounded toward negative infinity, so that the ball contains the argument",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
     "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
     "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
     "library/src/decimal_gda/elementary_gda_wbtest.mbt",
-    "library/src/decimal_gda/refinement_limit_wbtest.mbt"
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt",
+    "library/src/decimal_gda/to_binary_diff_wbtest.mbt"
    ],
    "validity": "for a negative argument RoundTowardZero rounds the lower end up, so the ball can exclude the argument; exp of a negative non-dyadic argument reveals an enclosure that no longer contains exp(x)",
    "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
@@ -761,15 +762,16 @@
    "id": "certified-Z02",
    "family": "certified: enclosure of the argument",
    "file": "library/src/decimal_gda/certified_math.mbt",
-   "site": "  let upper = value.to_binary_raw(\n    precision~,\n    mode=@binary.BinaryRoundingMode::RoundTowardPositive,",
-   "replacement": "  let upper = value.to_binary_raw(\n    precision~,\n    mode=@binary.BinaryRoundingMode::RoundTowardZero,",
+   "site": "  let up = @binary.BinaryRoundingMode::RoundTowardPositive",
+   "replacement": "  let up = @binary.BinaryRoundingMode::RoundTowardZero",
    "obligation": "the upper end of the enclosure of the decimal argument is rounded toward positive infinity, so that the ball contains the argument",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
     "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
     "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
     "library/src/decimal_gda/elementary_gda_wbtest.mbt",
-    "library/src/decimal_gda/refinement_limit_wbtest.mbt"
+    "library/src/decimal_gda/refinement_limit_wbtest.mbt",
+    "library/src/decimal_gda/to_binary_diff_wbtest.mbt"
    ],
    "validity": "for a positive non-dyadic argument RoundTowardZero rounds the upper end down, so the ball excludes the argument and the certified rounding can be of a neighbour value",
    "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
