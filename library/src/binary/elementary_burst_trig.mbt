@@ -502,6 +502,10 @@ fn binary_trig_bounds_burst(
   chunk_factor? : Int32,
   split_min_terms? : Int32,
 ) -> (Binary, Binary)? {
+  let allow_prefix = work_precision >= binary_trig_burst_min_precision &&
+    first_chunk is None &&
+    chunk_factor is None &&
+    split_min_terms is None
   let first_chunk = first_chunk.unwrap_or(
     binary_burst_first_chunk(work_precision),
   )
@@ -531,6 +535,14 @@ fn binary_trig_bounds_burst(
     chunk,
     boundary,
   ) {
+    if identity &&
+      boundary == 24 &&
+      allow_prefix &&
+      burst_trig_prefix(chunk, f, mutation) is Some(prefix) {
+      running = prefix
+      identity = false
+      return true
+    }
     // The tiny tail needs at most three terms. Keep explicit stages
     // for callers forcing a split and for the stage-bias test hook.
     if !identity &&
