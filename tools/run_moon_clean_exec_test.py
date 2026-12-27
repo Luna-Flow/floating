@@ -7,6 +7,7 @@ import os
 import stat
 import subprocess
 import tempfile
+import unittest
 from pathlib import Path
 
 
@@ -16,9 +17,31 @@ def assert_true(value: bool, message: str) -> None:
 
 
 def write_executable(path: Path, content: str) -> None:
-    path.write_text(content, encoding="utf-8")
+    path.write_text(content, encoding="utf-8", newline="\n")
     current_mode = path.stat().st_mode
     path.chmod(current_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+
+class WasmLinkTests(unittest.TestCase):
+    def test_whole_program_default_and_explicit_override(self) -> None:
+        wrapper = Path(__file__).resolve().with_name("run_moon_clean_exec.sh")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "bin").mkdir()
+            write_executable(root / "bin" / "moon", '#!/bin/sh\nprintf "%s\\n" "$MOON_SEPARATE_COMPILATION" "$@"\n')
+            env = os.environ.copy()
+            env["PATH"] = str(root / "bin") + os.pathsep + env["PATH"]
+            env.pop("CODEX_MOON_TARGET_DIR", None)
+            env.pop("MOON_SEPARATE_COMPILATION", None)
+            for cmd, target, override in (("test", "wasm", None), ("build", "all", None), ("test", "wasm", "1")):
+                with self.subTest(command=cmd, target=target, override=override):
+                    child = env if override is None else dict(env, MOON_SEPARATE_COMPILATION=override)
+                    args = [cmd, "--target", target, "--deny-warn"]
+                    out = subprocess.check_output(["sh", str(wrapper), *args], cwd=root, env=child, text=True)
+                    self.assertEqual(out.splitlines(), [override or "0", "--target-dir", "_build", *args])
+
+    def test_cleanup_and_forwarding(self) -> None:
+        self.assertEqual(main(), 0)
 
 
 def main() -> int:
@@ -46,12 +69,13 @@ set -eu
 test ! -e "_build/wasm-gc/debug/test/test.moon_db"
 test ! -e "_build/wasm-gc/debug/test/test.moon_db-shm"
 test ! -e "_build/wasm-gc/debug/test/test.moon_db-wal"
-printf '%s\\n' "$*" > "{marker}"
+printf '%s\\n' "$*" > "{marker.name}"
 """,
         )
 
         env = os.environ.copy()
-        env["PATH"] = f"{fake_bin}:{env.get('PATH', '')}"
+        env["PATH"] = str(fake_bin) + os.pathsep + env["PATH"]
+        env.pop("CODEX_MOON_TARGET_DIR", None)
         completed = subprocess.run(
             ["sh", str(wrapper), "test", "tooling/src/consistency/core_wbtest.mbt", "--no-parallelize"],
             cwd=root,
@@ -80,7 +104,7 @@ printf '%s\\n' "$*" > "{marker}"
             f"""#!/bin/sh
 set -eu
 test ! -e "custom-target/test.moon_db"
-printf '%s\\n' "$*" > "{custom_marker}"
+printf '%s\\n' "$*" > "{custom_marker.name}"
 """,
         )
         env["CODEX_MOON_TARGET_DIR"] = "custom-target"
