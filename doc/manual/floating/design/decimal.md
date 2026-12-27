@@ -468,16 +468,22 @@ rounding direction); a product and a quotient require nonzero operands. A
 quotient with a finite decimal expansion is left to the general route, because
 its exponent follows the ideal-exponent rules.
 
-The direct sum path rounds the sum in its limb array. With $p \le 18$ and both coefficients below $10^{18}$,
-the product fits in two base-$10^{18}$ words. When rounding cuts into the upper word, a nonzero lower word
-signals an inexact result and puts an apparent midpoint strictly above half in magnitude.
-For two distinct coefficients in limb arrays, the kernel can round a schoolbook product in its fresh accumulator.
-Both product paths use the original digit count to check for tininess and choose the result exponent.
+For $p\le18$ and both coefficients below $10^{18}$, a product and a
+sum with an exponent gap of at most 18 fit in two base-$10^{18}$ words.
+When the cut reaches into the upper word, a nonzero lower word makes
+an apparent midpoint strictly greater than half in magnitude.
+Larger sums and schoolbook products of distinct limb arrays can be
+rounded in place. The original digit count determines tininess and the
+result exponent.
 
-A quotient uses one division of $c_a \cdot 10^{k}$ with $k = \max(0, p + 2 + n_b - n_a)$ ($n_a$, $n_b$ are
-the coefficient digit counts). The result has at least $p + 2$ digits. Rounding with `ZeroFiveUp` and then to $p$ digits
-gives a single rounding in every direction by the `ZeroFiveUp` lemma above. The remainder detects a terminating quotient.
-For equal coefficients or a one-limb divisor the kernel checks for termination before dividing. The flag sets are shared constants because `DecimalFlags` is immutable.
+`decimal_div_plain` sends equal coefficients to the general route.
+The shared kernel checks for a terminating quotient before scaling
+when the divisor fits in one limb or both coefficients fit in a word.
+The scale is $k=\max(0,p+2+n_b-n_a)$, where $n_a,n_b$ count the
+coefficient digits. With $k\ge2$, $p\le18$ and both coefficients below
+$10^{18}$, the kernel divides at scale $k-2$ and rounds from the exact
+remainder. Otherwise it divides at scale $k$ and applies the
+`ZeroFiveUp` lemma above to nonterminating quotients.
 
 The original 34-digit probe counted 5 allocations and 1,739 instructions for `add_ctx`, 8 and 2,500 for `mul_ctx`, and 13 and 3,840 for `div_ctx`.
 The general paths took 20 and 4,427, 14 and 3,251, and 38 and 9,212 respectively. These measurements predate the product changes.

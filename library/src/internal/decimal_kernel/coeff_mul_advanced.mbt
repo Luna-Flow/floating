@@ -836,49 +836,7 @@ fn dec_coeff_round_small_product(
   let upper = middle / base
   let high = x1 * y1 + upper
   let low = first - carry * base + (middle - upper * base) * base
-  let digits = if high == 0UL {
-    dec_coeff_small_digits(low)
-  } else {
-    18 + dec_coeff_small_digits(high)
-  }
-  let drop = digits - precision
-  if drop <= 0 {
-    return { magnitude: Small(low), digits, inexact: false, }
-  }
-  // The discarded suffix ends in the low half when drop <= 18. For a
-  // longer suffix the low half only distinguishes zero and exact ties.
-  let beyond = drop > 18
-  let shift = if beyond { drop - 18 } else { drop }
-  let word = if beyond { high } else { low }
-  let divisor = dec_coeff_word_powers10[shift]
-  let quotient = word / divisor
-  let rem = word - quotient * divisor
-  let mut kept = if beyond {
-    quotient
-  } else {
-    high * dec_coeff_word_powers10[18 - shift] + quotient
-  }
-  let sticky = beyond && low != 0UL
-  let inexact = rem != 0UL || sticky
-  if inexact {
-    let half = divisor >> 1
-    let cmp = if rem < half { -1 } else if rem > half || sticky { 1 } else { 0 }
-    if dec_coeff_pow10_round_increment(
-        (kept % base).to_uint(),
-        cmp,
-        negative,
-        mode,
-      ) {
-      kept += 1UL
-    }
-  }
-  // A carry to 10^18 needs a third limb until the caller shifts it by one.
-  let magnitude : DecCoeff = if kept == dec_coeff_small_limit {
-    dec_coeff_power10_repr(18)
-  } else {
-    Small(kept)
-  }
-  { magnitude, digits, inexact, }
+  dec_coeff_round_words(high, low, precision, negative, mode)
 }
 
 ///|

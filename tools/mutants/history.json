@@ -269,6 +269,30 @@
    "change": "site",
    "reason": "The general constructor now calls the shared ordered writer after validation. The mutation still removes the same endpoint validation before storing the pair.",
    "original_obligation": "store_interval rejects bounds that are NaN, inverted or with the wrong infinity."
+  },
+  {
+   "id": "decimal-P04",
+   "change": "file",
+   "reason": "The sign of the larger addend now comes from dec_coeff_sum_negative in the shared decimal kernel. The same public add and subtract tests still check the sign.",
+   "original_obligation": "the sign of a difference of two magnitudes is the sign of the larger one"
+  },
+  {
+   "id": "decimal-P04",
+   "change": "replacement",
+   "reason": "Both the compact and limb routes compute which magnitude is larger before selecting its sign. The mutation still exchanges the two signs on a difference, including 5 - 7 and 7 - 5, at the shared selection.",
+   "original_obligation": "the sign of a difference of two magnitudes is the sign of the larger one"
+  },
+  {
+   "id": "decimal-K14",
+   "change": "replacement",
+   "reason": "The first discarded block is the remainder. Half is 5 times the next lower power of ten, so raising the threshold to six times that power still treats every leading 5 as below half.",
+   "original_obligation": "a discarded part is below half only when its leading digit is below 5"
+  },
+  {
+   "id": "decimal-K15",
+   "change": "replacement",
+   "reason": "The discarded remainder now includes a whole block. Starting the above-half case at leading 6 ignores both the rest of this block and the lower limbs when the leading digit is 5.",
+   "original_obligation": "a discarded part 5 followed by nonzero digits is above half, not a tie"
   }
  ]
 }

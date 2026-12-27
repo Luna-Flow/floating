@@ -894,18 +894,36 @@ fn trapped_signal(raised : GdaFlags, traps : GdaTrapSet) -> GdaSignal? {
 }
 
 ///|
-/// The outcome of an operation that raised the conditions `raised` (not
-/// empty, no invalid operation): the status of the new context is the union of
-/// the old status and `raised`, the first trapped condition makes it `Trapped`.
-fn[T] complete_gda_raised(
-  value : T,
+/// A plain finite result raises nothing, Rounded alone or Rounded with
+/// Inexact. Only the last two signals can trap, in the same priority order
+/// as `trapped_signal`. Existing status never triggers a trap.
+fn gda_complete_plain(
+  value : Decimal,
   context : GdaContext,
-  raised : GdaFlags,
-) -> GdaOutcome[T] {
-  let next_context = gda_context_with_flags(context, raised)
-  match trapped_signal(raised, context.traps_) {
-    Some(signal) => Trapped(signal, value, next_context, raised)
-    None => Completed(value, next_context, raised)
+  rounded : Bool,
+  inexact : Bool,
+) -> GdaOutcome[Decimal] {
+  if !rounded {
+    return gda_completed_exact(value, context)
+  }
+  let raised = if inexact {
+    gda_flags_rounded_inexact
+  } else {
+    gda_flags_rounded_only
+  }
+  // The immutable initial status needs no union. A distinct but equal
+  // empty set is also handled correctly by the general status update.
+  let next = if physical_equal(context.flags_, gda_flags_none_value) {
+    { ..context, flags_: raised, }
+  } else {
+    gda_context_with_flags(context, raised)
+  }
+  if inexact && context.traps_.inexact {
+    Trapped(Inexact, value, next, raised)
+  } else if context.traps_.rounded {
+    Trapped(Rounded, value, next, raised)
+  } else {
+    Completed(value, next, raised)
   }
 }
 

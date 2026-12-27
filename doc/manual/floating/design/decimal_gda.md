@@ -644,12 +644,17 @@ zero digits first and then rounding the rest gives the same value, exponent
 and flags as rounding once. The shortcut computes that result directly (in the
 source: `gda_add_plain`):
 
-- The sum is formed in one limb array and rounded in place by the kernel (see
-  the design of `internal/decimal_kernel`).
+- The kernel rounds the sum in its own limb array or in two decimal
+  words. The earlier `gda_fast_wide_sum` route reads up to four limbs
+  as two base-$10^{18}$ digits, combines them into a binary integer
+  using the high and low halves of one product, and propagates the carry
+  from the low half.
 - The flags are shared constants. Sharing is not observable, because `GdaFlags`
   and `DecimalFlags` are immutable records compared by value.
-- The outcome is built once. When the flags of the context already contain the
-  raised conditions, the outcome carries the input context itself.
+- `gda_complete_plain` builds the outcome once. With an empty initial
+  status, it can use the newly raised flags directly. Otherwise it takes
+  their union with the old status. Only newly raised conditions can
+  trigger traps, with `Inexact` taking priority over `Rounded`.
 
 Every other case returns `None` and takes the general route, which remains the
 definition. A test compares both routes for `add` and `subtract`
@@ -663,9 +668,11 @@ nor change exponent for the exponent range. A product is the exact product
 rounded once to $p$ digits at the exponent $q_1 + q_2$ plus the digits
 discarded.
 
-A quotient is formed in four steps. Let $a$ and $b$ be the coefficients of
-dividend and divisor, with $n_a$ and $n_b$ digits, and
-$k = \max(0, p + 2 + n_b - n_a)$ (a meaning of $k$ local to this section).
+Let $a$ and $b$ be the coefficients of dividend and divisor, with
+$n_a$ and $n_b$ digits, and let $k=\max(0,p+2+n_b-n_a)$. When $a,b<10^{18}$,
+$p\le18$ and $k\ge2$, the kernel divides $a\cdot10^{k-2}$ by $b$ and
+uses the exact remainder for rounding. A nonterminating quotient raises
+`rounded` and `inexact`. Outside these bounds the shortcut takes four steps.
 
 1. Divide $a \cdot 10^{k}$ by $b$ once. The quotient has at least $p + 2$
    digits.
@@ -674,8 +681,9 @@ $k = \max(0, p + 2 + n_b - n_a)$ (a meaning of $k$ local to this section).
 3. Round the result once to $p$ digits.
 4. Raise `rounded` and `inexact`.
 
-A quotient with a finite decimal expansion (the remainder test of the same
-division) is left to the general route, because its exponent follows the
+For a one-limb divisor or two word-sized coefficients, the shared kernel
+checks for termination before scaling. Otherwise the remainder decides.
+A terminating quotient follows the general route because its exponent obeys the
 [ideal exponent](#ideal-exponents) rules. The general route scales the
 dividend by $10^{p + n_b + 2}$ whatever $n_a$ is, which makes the quotient
 about twice as long as it must be. The value, the exponent and the flags of an

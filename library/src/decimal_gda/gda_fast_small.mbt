@@ -263,23 +263,7 @@ fn gda_fast_finish(
     result_exponent,
     precision,
   )
-  if rounded {
-    // the conditions as shared constants: the general route's `complete_gda`
-    // of `{ rounded, inexact }` computes the same flags, status and trap check
-    Some(
-      complete_gda_raised(
-        value,
-        ctx,
-        if inexact {
-          gda_flags_rounded_inexact
-        } else {
-          gda_flags_rounded_only
-        },
-      ),
-    )
-  } else {
-    Some(gda_completed_exact(value, ctx))
-  }
+  Some(gda_complete_plain(value, ctx, rounded, inexact))
 }
 
 ///|
@@ -292,11 +276,10 @@ fn gda_fast_sum(
   subset~ : Bool = false,
   min_digits~ : Int32 = 0,
 ) -> GdaOutcome[Decimal]? {
+  guard gda_fast_context_ok(ctx, 18, subset~) else { return None }
   let left = gda_fast_operand(lhs)
   let right = gda_fast_operand(rhs)
-  guard gda_fast_context_ok(ctx, 18, subset~) && left != 0UL && right != 0UL else {
-    return None
-  }
+  guard left != 0UL && right != 0UL else { return None }
   let right_negative = rhs.negative != subtract_rhs
   let left_exponent = lhs.exponent10
   let right_exponent = rhs.exponent10

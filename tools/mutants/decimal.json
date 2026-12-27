@@ -276,9 +276,9 @@
   {
    "id": "decimal-P04",
    "family": "flags and errors: sign of a sum",
-   "file": "library/src/decimal/plain_ctx.mbt",
-   "site": "  } else if signed_len < 0 {\n    high_negative\n  } else {\n    low_negative\n  }",
-   "replacement": "  } else if signed_len < 0 {\n    low_negative\n  } else {\n    high_negative\n  }",
+   "file": "library/src/internal/decimal_kernel/rounding.mbt",
+   "site": "  if high_larger {\n    high_negative\n  } else {\n    low_negative\n  }",
+   "replacement": "  if high_larger {\n    low_negative\n  } else {\n    high_negative\n  }",
    "obligation": "the sign of a difference of two magnitudes is the sign of the larger one",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
@@ -286,7 +286,7 @@
     "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt"
    ],
    "validity": "5 - 7 and 7 - 5 with different signs of the operands",
-   "source": "own (reading of decimal_add_plain), sibling of review 906 (D7) sign mutants"
+   "source": "own (reading of dec_coeff_sum_negative shared by the plain sums), sibling of review 906 (D7) sign mutants"
   },
   {
    "id": "decimal-P05",
@@ -1021,8 +1021,8 @@
    "id": "decimal-K14",
    "family": "integer kernels: round information",
    "file": "library/src/internal/decimal_kernel/rounding.mbt",
-   "site": "  let half_cmp = if round_digit < 5 {",
-   "replacement": "  let half_cmp = if round_digit <= 5 {",
+   "site": "  if remainder < half {",
+   "replacement": "  if remainder < half + half / 5 {",
    "obligation": "a discarded part is below half only when its leading digit is below 5",
    "obligation_kind": "rounding",
    "expected_tests": [
@@ -1030,14 +1030,14 @@
     "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
    ],
    "validity": "multi-limb numerators divided by a power of ten whose discarded part starts with 5",
-   "source": "own (round_info_bits of dec_coeff_round_div_pow10)"
+   "source": "own (discarded block in dec_coeff_round_info_bits of dec_coeff_round_div_pow10)"
   },
   {
    "id": "decimal-K15",
    "family": "integer kernels: round information",
    "file": "library/src/internal/decimal_kernel/rounding.mbt",
-   "site": "  } else if round_digit > 5 || lower_nonzero {",
-   "replacement": "  } else if round_digit > 5 {",
+   "site": "  } else if remainder > half || dec_coeff_lower_nonzero(src, count) {",
+   "replacement": "  } else if remainder >= half + half / 5 {",
    "obligation": "a discarded part 5 followed by nonzero digits is above half, not a tie",
    "obligation_kind": "rounding",
    "expected_tests": [
@@ -1045,7 +1045,7 @@
     "library/src/internal/decimal_kernel/coeff_kernel_wbtest.mbt"
    ],
    "validity": "multi-limb numerators with discarded part 5000...01 in half-even, half-up and half-down",
-   "source": "own (round_info_bits of dec_coeff_round_div_pow10)"
+   "source": "own (discarded block in dec_coeff_round_info_bits of dec_coeff_round_div_pow10)"
   },
   {
    "id": "decimal-K16",

@@ -33,6 +33,35 @@ fn gda_fast_wide_limbs(value : Decimal) -> Int32 {
 }
 
 ///|
+#valtype
+priv struct GdaWideWords {
+  high : UInt64
+  low : UInt64
+}
+
+///|
+/// Each half has at most two base-10^9 limbs. The entire coefficient
+/// is below 10^36, so the carry from the low word fits the upper word.
+#inline
+fn gda_fast_wide_words(coeff : DecCoeff, len : Int32) -> GdaWideWords {
+  if coeff is DecCoeff::Small(word) {
+    return { high: 0UL, low: word, }
+  }
+  let bottom = dec_coeff_limb_at(coeff, 0).to_uint64() +
+    dec_coeff_limb_at(coeff, 1).to_uint64() * 1000000000UL
+  let top = dec_coeff_limb_at(coeff, 2).to_uint64() +
+    (if len == 4 {
+      dec_coeff_limb_at(coeff, 3).to_uint64() * 1000000000UL
+    } else {
+      0UL
+    })
+  let low = top * dec_coeff_small_limit + bottom
+  let high = top.mul_hi(dec_coeff_small_limit) +
+    (if low < bottom { 1UL } else { 0UL })
+  { high, low, }
+}
+
+///|
 /// `lhs + rhs`, or `lhs - rhs` when `subtract_rhs`.
 fn gda_fast_wide_sum(
   lhs : Decimal,
@@ -42,50 +71,21 @@ fn gda_fast_wide_sum(
   subset~ : Bool = false,
   min_digits~ : Int32 = 0,
 ) -> GdaOutcome[Decimal]? {
+  guard gda_fast_context_ok(ctx, 36, subset~) else { return None }
   let left_limbs = gda_fast_wide_limbs(lhs)
   let right_limbs = gda_fast_wide_limbs(rhs)
-  guard left_limbs != 0 &&
-    right_limbs != 0 &&
-    gda_fast_context_ok(ctx, 36, subset~) else {
-    return None
-  }
+  guard left_limbs != 0 && right_limbs != 0 else { return None }
   let right_negative = rhs.negative != subtract_rhs
   let target = Int32::min(lhs.exponent10, rhs.exponent10)
   let left_shift = lhs.exponent10 - target
   let right_shift = rhs.exponent10 - target
   guard left_shift <= 19 && right_shift <= 19 else { return None }
-  // Width 1, the conversion: a coefficient of at most four limbs is below
-  // 10^36 < 2^120 (2^120 = 1.33e36), so the Horner steps `value * 10^9 + limb`
-  // from the top limb never leave 128 bits (each step is a word times 10^9 with
-  // `gda_fast_mul_high` for the carry into the high word, plus a limb).
-  let mut left_high = 0UL
-  let mut left_low = 0UL
-  let mut index = left_limbs - 1
-  while index >= 0 {
-    let carry = gda_fast_mul_high(left_low, 1000000000UL)
-    left_high = left_high * 1000000000UL + carry
-    left_low = left_low * 1000000000UL
-    let limb = dec_coeff_limb_at(lhs.coefficient, index).to_uint64()
-    left_low += limb
-    if left_low < limb {
-      left_high += 1UL
-    }
-    index -= 1
-  }
-  let mut right_high = 0UL
-  let mut right_low = 0UL
-  index = right_limbs - 1
-  while index >= 0 {
-    let carry = gda_fast_mul_high(right_low, 1000000000UL)
-    right_high = right_high * 1000000000UL + carry
-    right_low = right_low * 1000000000UL
-    let limb = dec_coeff_limb_at(rhs.coefficient, index).to_uint64()
-    right_low += limb
-    if right_low < limb {
-      right_high += 1UL
-    }
-    index -= 1
-  }
+  let left = gda_fast_wide_words(lhs.coefficient, left_limbs)
+  let right = gda_fast_wide_words(rhs.coefficient, right_limbs)
+  let mut left_high = left.high
+  let mut left_low = left.low
+  let mut right_high = right.high
+  let mut right_low = right.low
   // Width 2, the alignment: the operand with the larger exponent is multiplied
   // by 10^shift (shift at most 19, so the power is one word), and the product
   // must stay below 2^128 = 3.40e38: `gda_fast_mul_high(high, power) == 0` and
@@ -249,19 +249,5 @@ fn gda_fast_wide_finish(
   let value = finite_with_exponent_repr(
     negative, coefficient, result_exponent, precision,
   )
-  if rounded {
-    Some(
-      complete_gda_raised(
-        value,
-        ctx,
-        if inexact {
-          gda_flags_rounded_inexact
-        } else {
-          gda_flags_rounded_only
-        },
-      ),
-    )
-  } else {
-    Some(gda_completed_exact(value, ctx))
-  }
+  Some(gda_complete_plain(value, ctx, rounded, inexact))
 }

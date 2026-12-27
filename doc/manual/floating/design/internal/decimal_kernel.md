@@ -162,22 +162,16 @@ ten.
 ### Rounding a limb coefficient in one pass
 
 `dec_coeff_round_div_pow10` shifts a coefficient of $D$ digits right by $k$
-digits and rounds. Write $k = 9u + c$. The rounding digit is the digit at
-position $k - 1$ and the sticky information is whether anything below it is
-nonzero; both are read from limb $\lfloor (k-1)/9 \rfloor$ and, only while that
-limb's lower part is zero, from the limbs below it (the scan ends at the first
-nonzero limb). Limb $j$ of the quotient is then
-$\lfloor a_{u+j} / 10^{c} \rfloor + (a_{u+j+1} \bmod 10^{c})\cdot 10^{9-c}$,
-one division by $10^{c}$ per source limb, written to a new array of exactly
-$\lceil (D-k)/9 \rceil$ limbs, so that no trimming and no digit count is
-needed afterwards. The increment is applied to that array in place: it carries
-from limb 0 up to the first limb that is not $10^{9}-1$, and appends a limb only
-if every limb carried. The digit count of the result is taken from its top
-limb. The earlier version copied the coefficient, shifted the copy, trimmed it
-and counted its digits, scanned the source again for the rounding digits, and
-added the unit through a second copy, a pass and a second digit count: four
-allocations and about five passes against one allocation (plus the `Limbs`
-box) and one pass.
+digits and rounds. Write $k=9u+c$ with $0\le c<9$. If $c>0$, the remainder
+of the first division by $10^c$ gives the leading discarded block. If $c=0$,
+that block is limb $u-1$. Only a zero block or an exact half needs a scan
+of the lower limbs. The scan stops at the first nonzero limb, before any
+write. Each pair of adjacent limbs supplies a quotient limb
+$\lfloor a_{u+j}/10^c\rfloor+(a_{u+j+1}\bmod 10^c)10^{9-c}$
+when $c>0$. The highest quotient word remains only if it is nonzero.
+For $c=0$, the remaining limbs are copied directly. The result uses
+$\lceil(D-k)/9\rceil$ limbs before rounding. The increment propagates in
+place and appends a limb only if every limb carries.
 
 `dec_coeff_round_div_pow10_owned` is the same function for a caller that owns
 the limb array: the shift writes behind its own reads (limb $j$ of the result
@@ -187,17 +181,20 @@ Values of two limbs or fewer are always below $10^{18}$ and are `Small`. The
 white-box test compares both entries with the previous implementation, kept
 in the test file, bit for bit.
 
-`dec_coeff_round_accumulator` is the entry for a producer that owns a fresh
-accumulator: the aligned sum of an addition forms its limbs in an array that
-nothing else sees. The caller reads the digit count
-(`dec_coeff_accumulator_digits`) and whether the digits to discard contain a
-nonzero one (`dec_coeff_accumulator_discards_nonzero`, a read of the array
-only) and then rounds in place; each call returns one scalar or the coefficient,
-so the path allocates no tuple (a returned tuple allocates on the native
-backend on every call), and the caller builds the flags without a second pass.
-The same release removed an allocation per carrying limb from
-`dec_coeff_unit_add_sub`: the helper that split a carry into a digit and the
-next carry returned a tuple and is now two scalar expressions.
+On the native backend, a cut of $1\le c\le 8$ places uses the high
+word of a product. For $d=10^c$ and $M=\lceil 2^{64}/d\rceil$, write
+$Md=2^{64}+e$ with $0\le e<d$. Each limb $x$ satisfies
+$xe<10^9\cdot10^8<2^{64}$. The excess of $xM/2^{64}$ over $x/d$ is
+therefore less than $1/d$, the smallest distance to the next integer.
+The other backends divide the limb directly.
+
+`dec_coeff_sum_rounded` returns the sign, rounded magnitude, exact digit
+count and inexact bit together. A sum in a fresh limb array reads the
+discarded digits once and writes the rounded result into that array.
+With precision and exponent gap at most 18 and both coefficients below
+$W=10^{18}$, the aligned magnitude is at most $(W-1)(W+1)=W^2-1$.
+Two base-$W$ words therefore suffice for the sum or difference.
+`dec_coeff_round_words` rounds these words for sums and products alike.
 
 For a coefficient that the caller does not own (a product or a quotient that
 may be shared), `dec_coeff_round_pow10_coeff` is the same one-pass rounding into
@@ -205,6 +202,29 @@ a new array and `dec_coeff_discards_nonzero` reads the discarded digits only;
 both return one scalar or coefficient and allocate no tuple.
 
 ### Division and the product without scratch objects
+
+For a one-limb divisor or two coefficients below $10^{18}$, the kernel
+tests for termination before scaling. Write $d=2^a5^b u$ with $u$ prime
+to 10. A right shift removes all factors of 2, then word divisions remove
+the factors of 5. The quotient terminates exactly when $u\mid n$.
+If $u=1$ this is immediate. For a long numerator and a one-limb divisor,
+a scan computes $n\bmod u$ without allocating a quotient.
+
+`dec_coeff_quotient_rounded` can omit two guard places for coefficients
+$n,d<10^{18}$ when the precision $p\le18$ and the scale includes both
+places. The integer quotient then has $p$ or $p+1$ digits, so it is below
+$10^{19}$. A terminating quotient returns to the general route. For a
+nonterminating quotient the remainder is nonzero and a midpoint is
+impossible. If an extra digit is dropped, a final 5 is strictly above
+half. Otherwise the comparison is between twice the remainder and $d$.
+
+To append at most 9 digits, choose a scale $S\le10^9$ and shift the
+remainder $r$ and divisor $d$ right equally until the divisor fits in
+32 bits. Call the truncated values $a,b$. If any bits were removed then
+$b\ge2^{31}>S$ and $|a/b-r/d|<1/b$. Thus $t=\lfloor aS/b\rfloor$
+differs from the true quotient digit by at most one. Since
+$-d<rS-td<2d<2^{61}$, the signed low word of the difference is exact
+even when both products wrap. One correction restores $0\le r<d$.
 
 Knuth's algorithm D normalizes both operands into `FixedArray[UInt64]`
 buffers and updates the numerator in place. The quotient limbs go straight
