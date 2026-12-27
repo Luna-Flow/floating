@@ -165,6 +165,124 @@ test "wide radius and center meet at consecutive scales" {
 
 ///|
 // oracle: A
+// source: Python integers in tools/chebyshev_bounds_test.py. At n=2^138
+//   the prefix is 2^60 and the scaled numerator is even. The specified
+//   radius is 1 + floor(H), larger than ceil(H) by exactly one.
+// shares: the BinCoeff bridge and a shift construct the exact power of two.
+test "a negative radius shift retains the extra unit after exact division" {
+  let n = BinCoeff::from_kernel(Coeff::one().shift_left(138))
+  for
+    result in [
+      chebyshev_theta_coeff(n, precision=140),
+      chebyshev_psi_coeff(n, precision=140),
+    ] {
+    check_endpoints(
+      result, 140, "0x7ffffffffffffffa8f2ce9d3187ba7a36fp3", "0x800000000000000570d3162ce784585c91p3",
+    )
+  }
+}
+
+///|
+// oracle: A
+// source: Python integer certificates in tools/chebyshev_bounds_test.py.
+//   For 2^128 - 2^75 <= n < 2^128 the radius including both truncations
+//   is between 2/16 and 3/16 of a 53-bit spacing. Above 2^128 the spacing
+//   doubles. Use the outer end of each of the sixteen subintervals.
+// shares: Coeff arithmetic and the BinCoeff bridge construct the inputs.
+test "four discarded bits decide when both endpoints stay in one spacing" {
+  let power = Coeff::one().shift_left(128)
+  for tail in 0..<16 {
+    let distance = if tail < 8 { 16 - tail } else { 15 - tail }
+    let step = Coeff::from_uint64(distance.to_uint64()).shift_left(71)
+    let base = power.sub_checked(step).unwrap()
+    let n = BinCoeff::from_kernel(
+      if tail < 8 {
+        base
+      } else {
+        base.sub_checked(Coeff::one()).unwrap()
+      },
+    )
+    let lo = if tail < 3 { "0xfffffffffffffp76" } else { "0x1fffffffffffffp75" }
+    let hi = if tail > 12 { "0x10000000000001p76" } else { "0x1p128" }
+    check_endpoints(chebyshev_theta_coeff(n), 53, lo, hi)
+    check_endpoints(chebyshev_psi_coeff(n), 53, lo, hi)
+  }
+  // One more bit halves the spacing. Even a tail of 3 is now too close.
+  let n = power.sub_checked(Coeff::from_uint64(13UL).shift_left(70)).unwrap()
+  check_endpoints(
+    chebyshev_psi_coeff(BinCoeff::from_kernel(n), precision=54),
+    54,
+    "0x1fffffffffffffp75",
+    "0x1p128",
+  )
+}
+
+///|
+// oracle: A
+// source: Python integer certificates in tools/chebyshev_bounds_test.py.
+//   For t=256 just below 2^256 the magnitude lies between 2^138 and
+//   2^139. At center shifts 138 and 139 the scaled radii are 2 and 1.
+//   The two midpoint inputs at t=146 and 148 are more than twice the
+//   radius away from either outward endpoint.
+// shares: Coeff arithmetic and the BinCoeff bridge construct the inputs.
+test "scaled unit radius and the last one-word prefix" {
+  let one = Coeff::one()
+  let power = one.shift_left(256)
+  for precision in [53, 54] {
+    // Exactly one center unit above a representable value. Subtracting
+    // two units crosses it, whereas subtracting one lands on it.
+    let base = power.sub_checked(one.shift_left(256 - precision)).unwrap()
+    let n = BinCoeff::from_kernel(base.add(one.shift_left(192 - precision)))
+    check_endpoints(
+      chebyshev_theta_coeff(n, precision~),
+      precision,
+      "0x1fffffffffffffp203",
+      "0x1p256",
+    )
+  }
+  for (e, hi) in [(139, "0x10000000000001p204"), (140, "0x1p256")] {
+    let n = BinCoeff::from_kernel(power.sub_checked(one.shift_left(e)).unwrap())
+    check_endpoints(chebyshev_psi_coeff(n), 53, "0x1fffffffffffffp203", hi)
+  }
+  for
+    (bits, p, lo, hi) in [
+      (146, 60, "0xfffffffffffffffp86", "0x1p146"),
+      (148, 61, "0x1fffffffffffffffp87", "0x1p148"),
+    ] {
+    let n = one
+      .shift_left(bits)
+      .sub_checked(one.shift_left(bits - p - 1))
+      .unwrap()
+    check_endpoints(
+      chebyshev_psi_coeff(BinCoeff::from_kernel(n), precision=p),
+      p,
+      lo,
+      hi,
+    )
+  }
+}
+
+///|
+// oracle: A
+// source: for a 53-bit all-ones prefix at t=2^30 the adjacent multiples
+//   of 2^(t-53) are the largest finite value and 2^t, which overflows.
+// shares: Coeff::from_uint64 builds the two unrounded coefficients.
+test "adjacent prefix endpoints at the exponent limit" {
+  check_endpoints(
+    directed_bounds(
+      Coeff::from_uint64(0x1fffffffffffffUL),
+      Coeff::from_uint64(0x20000000000000UL),
+      1073741771,
+      53,
+    ),
+    53,
+    "0x1fffffffffffffp1073741771",
+    "inf",
+  )
+}
+
+///|
+// oracle: A
 // source: n = 2^4096 +/- 1. The Lee and Nosal radius is between 2^2047
 //   and 2^2070. The adjacent representable values on either side of 2^4096
 //   are therefore the two outward endpoints at one and 53 bits.
@@ -206,4 +324,44 @@ test "precision limits on every route" {
   assert_eq(result.precision(), precision)
   assert_true(result.lower_bound().is_finite())
   assert_true(result.upper_bound().is_finite())
+}
+
+///|
+// oracle: A
+// source: Python integer arithmetic in tools/chebyshev_bounds_test.py.
+//   At t=276 and p=61, e=w=151 and Q=1. The interval crosses 2^276,
+//   so the spacing above that power is twice the spacing below it.
+// shares: BinCoeff::parse builds the input.
+test "unit radius without a leading word at 61 bits" {
+  let n = BinCoeff::parse("f".repeat(69), radix=16).unwrap()
+  for
+    result in [
+      chebyshev_theta_coeff(n, precision=61),
+      chebyshev_psi_coeff(n, precision=61),
+    ] {
+    check_endpoints(
+      result, 61, "0x1fffffffffffffffp215", "0x1000000000000001p216",
+    )
+  }
+}
+
+///|
+// oracle: A
+// source: CPython integers for n=2^bits-1. With e=s-40, Q is the
+//   unshifted product (1+isqrt(P))*82105250*B*D. At 2^28 bits,
+//   B exceeds 2^32 but B*D fits one word. At 2^28+14 it does not.
+// shares: Coeff::to_radix_string reads the result.
+test "wide radius combines its logarithms across the one-word limit" {
+  // Only the leading word is necessary, even at the maximum precision.
+  let head = 0xffff_ffff_ffff_ffffUL
+  for
+    (bits, s, j, expected) in [
+      (268435456, 134217697, 27, "27269cd012f38b5f894ca3800000000"),
+      (268435457, 134217698, 28, "1baf0eace648c448fff117c536e1660"),
+      (268435470, 134217704, 28, "27269d12241c7a40ad3cc5800000000"),
+      (536870898, 268435418, 28, "9c9a733239ee1547bc35bd800000000"),
+    ] {
+    let radius = wide_radius(head, bits, s, j, s - 40)
+    assert_eq(radius.to_radix_string(16), expected)
+  }
 }

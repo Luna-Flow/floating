@@ -39,3 +39,35 @@ test "experimental Chebyshev endpoints match both certified progressions" {
     }
   }
 }
+
+///|
+// oracle: A
+// source: at 25 * 2^59, the nearest 25-bit rounding boundaries lie
+//   2^38 either side. The certified radii in tools/chebyshev_bounds_test.py
+//   are 269161779200 under RH, 275961779200 and 281161779200 without RH.
+//   Thus each unconditional interval reaches both adjacent rounding cells.
+// shares: Binary::with_precision and to_hex read the rounded endpoints.
+test "the RH interval certifies a common 25-bit rounding at a word input" {
+  let n = 25UL << 59
+  for
+    result in [
+      @asm_rh.chebyshev_theta(n, precision=65),
+      @asm_rh.chebyshev_psi(n, precision=65),
+    ] {
+    let bounds = result.unwrap()
+    for x in [bounds.lower_bound(), bounds.upper_bound()] {
+      assert_eq(x.with_precision(25, RoundTiesToEven).to_hex(), "0x19p59")
+    }
+  }
+  for
+    result in [
+      @non_rh.chebyshev_theta(n, precision=65),
+      @non_rh.chebyshev_psi(n, precision=65),
+    ] {
+    let bounds = result.unwrap()
+    let lo = bounds.lower_bound().with_precision(25, RoundTiesToEven)
+    let hi = bounds.upper_bound().with_precision(25, RoundTiesToEven)
+    assert_eq(lo.to_hex(), "0x18fffffp39")
+    assert_eq(hi.to_hex(), "0x1900001p39")
+  }
+}

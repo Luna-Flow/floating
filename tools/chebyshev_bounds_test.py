@@ -125,6 +125,17 @@ class ChebyshevBoundsTest(unittest.TestCase):
         self.assertGreater(100 * log_437_10, 377 * SCALE)
         self.check_tangent(3_850_000_000, Q(44143, 1000), Q(377, 100), 123_200_000_000)
 
+    def test_rh_word_rounding(self):
+        # n is exactly representable at 25 bits, inside the binade [2^63, 2^64).
+        n = 25 * 2**59
+        spacing = 2**(64 - 25)
+        self.assertEqual(n % spacing, 0)
+        part = 87 * n // 2**33
+        radii = [part + d for d in (123_200_000_000, 130_000_000_000, 135_200_000_000)]
+        self.assertEqual(radii, [269_161_779_200, 275_961_779_200, 281_161_779_200])
+        self.assertTrue(radii[0] < spacing // 2 < radii[1] < radii[2] < spacing)
+        self.assertTrue(2**63 < n - spacing < n + spacing < 2**64)
+
     def test_rh_wide_constants(self):
         # Machin's formula with alternating lower and upper sums.
         def atan_inv(x, terms):
@@ -158,6 +169,95 @@ class ChebyshevBoundsTest(unittest.TestCase):
             radius = Q(factor * k**2 * 2**((b-61)//2), 2**40)
             self.assertLess((k + 32)**2, 2 * k**2)
             self.assertLess(radius, 2**(b-1-24))
+
+    def test_rh_prefix_certificate(self):
+        # For fixed j, both B and D increase with t and m. Check the complete
+        # range 65 <= t <= 2^30 in 24 blocks. Cancel 2^(s-40) before comparing.
+        factor = 2**31 * 82_105_250
+        for j in range(6, 30):
+            first, last = 2**j + 1, 2**(j + 1)
+            self.assertGreater(16 * first + 16 - 29 - 16 * j + 10, 0)
+            b = 16 * last + 31 - 29
+            d = b - 16 * j + 10
+            self.assertLess(b * d, (16 * last)**2)
+            if last <= 2**28:
+                self.assertLess(b * d, 2**64)
+            self.assertLess(8 * factor * b * d, 5 * 2**(28 + 2*j + 40))
+        # A spacing is 2^gap. The discarded center and the integer radius
+        # together contribute at most two units of size 2^max(0, gap-64).
+        min_gap = (65 - 61) // 2 + 28 + 2*6 + 2
+        self.assertLess(Q(5, 32) + Q(2, 2**min(min_gap, 64)), Q(3, 16))
+
+    def test_rh_prefix_witnesses(self):
+        # Each fixture lies in the last p-bit spacing below 2^t. The extreme
+        # prefixes have identical floor roots and identical leading five bits.
+        for t, p in ((128, 53), (146, 60), (148, 61), (256, 53)):
+            lo, hi = 2**t - 2**(t - p), 2**t - 1
+            s = (t - 61) // 2
+            self.assertEqual(isqrt(lo >> (2*s)), isqrt(hi >> (2*s)))
+            self.assertEqual(lo >> (t - 5), 31)
+            self.assertEqual(hi >> (t - 5), 31)
+            b = 16 * t + 2
+            d = b - 16 * ((t - 1).bit_length() - 1) + 10
+            a = 1 + isqrt(hi >> (2*s))
+            h = Q(a * 82_105_250 * b * d * 2**s, 2**40)
+            error = 2 * 2**max(0, t - p - 64)
+            if t == 128:
+                self.assertTrue(2**72 + error < h < 3 * 2**71 - error)
+            elif t == 256:
+                self.assertTrue(2**138 < h < 2**139)
+            else:
+                self.assertLess(h + error, 2**(t - p - 2))
+
+    def test_rh_unit_radius_without_prefix(self):
+        # At 61 bits the four-bit test is unavailable. Derive Q from the
+        # full integer formula, then round across the change in spacing.
+        n, p = 2**276 - 1, 61
+        t = n.bit_length()
+        s, j = (t - 61) // 2, (t - 1).bit_length() - 1
+        e, w = t - p - 64, s + 28 + 2*j
+        self.assertEqual((e, w), (151, 151))
+        a = 1 + isqrt(n >> (2*s))
+        b = 16 * t + (n >> (t - 5)) - 29
+        d = b - 16 * j + 10
+        h = a * 82_105_250 * b * d * 2**(s - 40)
+        c, q = n >> e, 1 + (h >> e)
+        self.assertEqual(q, 1)
+        lo, hi = (c - q) << e, (c + q + 1) << e
+        self.assertEqual((lo, hi), (2**276 - 2**152, 2**276 + 2**151))
+        self.assertEqual((lo.bit_length() - p, hi.bit_length() - p), (215, 216))
+        self.assertEqual(lo >> 215, 0x1FFFFFFFFFFFFFFF)
+        self.assertEqual(-(-hi >> 216), 0x1000000000000001)
+
+    def test_rh_log_product_widths(self):
+        # For n=2^t-1, the top t-2s bits are all ones. Never construct n.
+        # Choose e=s-40 so Q is exactly the product before scaling.
+        for t, s, j, width, expected in (
+            (268435456, 134217697, 27, 64, "27269cd012f38b5f894ca3800000000"),
+            (268435457, 134217698, 28, 64, "1baf0eace648c448fff117c536e1660"),
+            (268435470, 134217704, 28, 65, "27269d12241c7a40ad3cc5800000000"),
+            (536870898, 268435418, 28, 66, "9c9a733239ee1547bc35bd800000000"),
+        ):
+            self.assertEqual((s, j), ((t - 61) // 2, (t - 1).bit_length() - 1))
+            p = t - (s - 40) - 64
+            self.assertTrue(1 <= p <= 2**28)
+            a = 1 + isqrt(2**(t - 2*s) - 1)
+            b = 16 * t + 2
+            d = b - 16 * j + 10
+            self.assertEqual((b * d).bit_length(), width)
+            self.assertEqual(format(a * 82_105_250 * b * d, "x"), expected)
+
+    def test_rh_exact_division(self):
+        # t=139, s=39, e=0, j=7. The top five bits encode 16.
+        n = 2**138
+        a = 1 + isqrt(n >> 78)
+        b = 16 * 139 + 16 - 29
+        d = b - 16 * 7 + 10
+        h = Q(a * 82_105_250 * b * d, 2)
+        self.assertEqual(h, 205_544_625_158_144_445_834_375)
+        q = h.numerator + 1
+        self.assertEqual(n - q, 0x7FFFFFFFFFFFFFFA8F2CE9D3187BA7A36F << 3)
+        self.assertEqual(n + q, 0x800000000000000570D3162CE784585C91 << 3)
 
 
 if __name__ == "__main__":

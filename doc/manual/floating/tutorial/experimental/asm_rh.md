@@ -47,6 +47,25 @@ test "enclose a sum beyond the word range" {
 
 ## Going further
 
+At $n=25\times2^{59}$, the nearest 25-bit rounding boundaries are
+$2^{38}=274877906944$ away. The RH radius is $269161779200$.
+The two [unconditional bounds](non_rh.md) have radii $275961779200$
+and $281161779200$. Only the RH enclosure lies entirely inside the
+rounding cell. Request exact integer endpoints first, then round both
+to the target precision.
+
+```moonbit
+///|
+test "certify one rounded value for both sums" {
+  let n = 25UL << 59
+  let bounds = @asm_rh.chebyshev_psi(n, precision=65).unwrap()
+  let lo = bounds.lower_bound().with_precision(25, RoundTiesToEven)
+  let hi = bounds.upper_bound().with_precision(25, RoundTiesToEven)
+  assert_eq(lo.to_hex(), "0x19p59")
+  assert_true(lo == hi)
+}
+```
+
 With a one-bit endpoint precision the adjacent values on either side of
 $2^{64}$ are $2^{63}$ and $2^{65}$. Higher precision distinguishes a much
 smaller interval around the same center.
