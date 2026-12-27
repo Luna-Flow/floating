@@ -136,10 +136,15 @@ fn bin_coeff_sqrt_rem_u256(value : Coeff) -> (Coeff, Coeff) {
 ///|
 pub fn bin_coeff_sqrt_rem_kernel(value : Coeff) -> (Coeff, Coeff) {
   match value.0 {
-    Inline64(value) => {
-      let (root, remainder) = bin_coeff_sqrt_rem_u64(value)
-      (Coeff::from_uint64(root), Coeff::from_uint64(remainder))
-    }
+    Inline64(value) =>
+      if bin_coeff_sqrt_words_enabled {
+        // The corrected root is at most 2^32 - 1, so its square fits.
+        let root = bin_coeff_isqrt64(value)
+        (Coeff::from_uint64(root), Coeff::from_uint64(value - root * root))
+      } else {
+        let (root, remainder) = bin_coeff_sqrt_rem_u64(value)
+        (Coeff::from_uint64(root), Coeff::from_uint64(remainder))
+      }
     Inline128(high, low) =>
       if bin_coeff_sqrt_words_enabled {
         bin_coeff_sqrt_rem_u128_words(high, low)

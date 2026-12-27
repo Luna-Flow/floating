@@ -27,10 +27,10 @@
 /// the 256-bit limit and normalisation by an even number of bits.
 /// Recursion depth is inferred from the operand sizes.
 ///
-/// Two findings of the mutations, not defects: a wrong `bin_coeff_isqrt128` makes
-/// the kernel loop without end (its settle loop has no bound), and
-/// `bin_coeff_isqrt64` is not reachable from the routes of this table (it is called
-/// only for a 128-bit value with a zero high word).
+/// The single-word rows reach `bin_coeff_isqrt64` when the word kernels
+/// are enabled and the restoring loop otherwise. A mutation of
+/// `bin_coeff_isqrt128` can cause an infinite loop because its correction
+/// loop has no iteration limit.
 
 ///|
 fn sqrt_oracle_radicand(row : Array[String]) -> Coeff raise {
