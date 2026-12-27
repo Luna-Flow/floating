@@ -377,7 +377,7 @@ $c^*$ is the minimiser has to be written down, once per case.
 | Operation | Directed evaluations |
 | --- | --- |
 | interval division | 2, one directed quotient per bound |
-| `sqrt` | 2 |
+| `sqrt` | at most 2, with one square root for eligible equal or adjacent bounds |
 | product, one factor straddling zero, the other sign-definite | 2 |
 | product with an unbounded factor | 4, of which the coefficient product of a finite pair is shared by both directions |
 | `pown`, even exponent, negative or zero-containing interval | 2 |
@@ -392,6 +392,12 @@ $c^*$ is the minimiser has to be written down, once per case.
 the corner argument above) rounded down, the upper bound one quotient rounded
 up. The square root needs $\sqrt{\underline{x}}$ rounded down and
 $\sqrt{\overline{x}}$ rounded up.
+
+**Sharing a square root.** For finite positive bounds at precision $p>60$, targets other than JavaScript can share one root. If the bounds coincide, `sqrt_ctx` rounds down once. The upper bound is the same value for an exact result and its successor for an inexact result. JavaScript and smaller precisions keep the separate directed evaluations.
+
+For adjacent normal bounds, write the lower bound as $L 2^{t-p+1}$ with $2^{p-1}\le L<2^p$. The upper bound must be $(L+1)2^{t-p+1}$, even across a power of two. The implementation checks this identity a word at a time. On the root grid of spacing $2^{\lfloor t/2\rfloor-p+1}$ the two radicands are $N=L 2^d$ and $N+2^d$, where $d=p-1+(t\bmod 2)$.
+
+One integer square root gives $N=q^2+r$ with $0\le r\le 2q$. In grid units the lower bound is $q$. Since $2^d\le 2^p\le 2q$, the test $r+2^d\le 2q+1$ selects $q+1$ as the upper bound and its failure selects $q+2$. Equality gives an exact upper square. Since $N+2^d\le 2^{2p}$, the upper bound cannot exceed $2^p$ in these units, so a carry into the next power of two is exact.
 
 **Roots at zero.** For $n < 0$, $f(t)=t^{1/n}$ decreases on each component
 of its real domain (IEEE 1788-2015, Table 10.5). The positive component
@@ -1180,6 +1186,8 @@ $\underline{x} \le \overline{x}$, $\underline{x} \ne +\infty$,
 $\overline{x} \ne -\infty$ and precision $\ge 1$. The empty flag accompanies the pair $(+\infty,-\infty)$.
 
 The general constructor `store_interval` rejects invalid endpoint pairs. For non-empty sums and differences, monotonicity gives $a_l+b_l\le a_u+b_u$ and $a_l-b_u\le a_u-b_l$. Neither pair combines opposite infinities. Directed rounding preserves order, so these two operations can call `store_ordered_interval` directly.
+
+`sqrt` can also call `store_ordered_interval` directly. After restriction to the nonnegative domain, the lower bound is finite and the square root is increasing. Outward rounding preserves the order, including an infinite upper bound.
 
 The shared writer checks the precision and keeps bounds already at that precision. It uses `Binary::with_precision` to round other lower bounds down and upper bounds up, preserving the sign of each infinity.
 

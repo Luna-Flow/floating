@@ -12,6 +12,7 @@ notes live in this file.
 - For one-word inputs, `sqrt_ctx` can certify a short root with an integer square and round from its exact remainder. This also speeds up interval square roots.
 - Both decimal packages round compact sums in two words and short nonterminating quotients from the exact remainder. Larger sums reuse the rounding scan to set flags. Native builds replace per-limb division by powers of ten with a reciprocal multiply.
 - Binary `sin` and `cos` share one integer reduction across precisions. The fixed-point series evaluates only the required component. At high precision a tighter tail bound shortens the splitting tree, and a small final rotation needs only a quadratic correction.
+- On native and WebAssembly targets, interval square roots can share a single root for equal or adjacent positive endpoints above 60 bits. Wider intervals keep the two directed evaluations.
 
 ## 0.12.1 - 2026-12-27
 
