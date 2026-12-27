@@ -1421,3 +1421,53 @@ test "scaled division distinguishes finite and repeating at the last known valua
     assert_eq(q.to_bigint(), expected)
   }
 }
+
+///|
+// oracle: A
+// source: for B = 10^9 and D = B^32 + 1, D B^n - 1 gives quotient B^n - 1
+//   and remainder B^32. In the sparse cases N = Q + B^32 Q + 1 has no carries.
+// shares: dec_coeff_from_unit_accumulator builds inputs. dec_coeff_unit_len
+//   and dec_coeff_limb_at read the results.
+test "decimal Burnikel-Ziegler quotient blocks retain gaps and the top digit" {
+  let k = 32
+  let width = 64 // D has 33 units before padding.
+  let d = Array::make(k + 1, 0U)
+  d[0] = 1U
+  d[k] = 1U
+  let divisor = dec_coeff_from_unit_accumulator(d, k + 1)
+  let start = 24 * width
+  for n in [width, 2 * width, start + 1, start + 2, start + 3] {
+    let expected = Array::make(n, 0U)
+    let digits = Array::make(n + k + 1, 0U)
+    let dense = n < start
+    if dense {
+      for i in 0..<n {
+        expected[i] = 999999999U
+        digits[i] = 999999999U
+      }
+      digits[n + k] = 1U
+    } else {
+      expected[0] = 3U
+      expected[width + 1] = 5U
+      expected[3 * width + 2] = 7U
+      expected[n - 1] = 1U
+      digits[0] = 1U
+      for i in 0..<n {
+        digits[i] += expected[i]
+        digits[i + k] += expected[i]
+      }
+    }
+    let dividend = dec_coeff_from_unit_accumulator(digits, digits.length())
+    let (q, r) = dec_coeff_div_rem_bz_try(dividend, divisor).unwrap()
+    assert_eq(dec_coeff_unit_len(q), n)
+    for i in 0..<n {
+      assert_eq(dec_coeff_limb_at(q, i), expected[i])
+    }
+    let top = if dense { k } else { 0 }
+    assert_eq(dec_coeff_unit_len(r), top + 1)
+    for i in 0..<top {
+      assert_eq(dec_coeff_limb_at(r, i), 0U)
+    }
+    assert_eq(dec_coeff_limb_at(r, top), 1U)
+  }
+}

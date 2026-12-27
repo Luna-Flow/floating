@@ -161,15 +161,17 @@ fn dec_coeff_div_2n_1n_bz(
 }
 
 ///|
-fn dec_coeff_div_rem_bz_repr(
+/// Return None on a failed bound or reconstruction check so the public
+/// wrapper can retry with Knuth and tests can check the block result itself.
+fn dec_coeff_div_rem_bz_try(
   numerator : DecCoeff,
   denominator : DecCoeff,
-) -> (DecCoeff, DecCoeff) {
+) -> (DecCoeff, DecCoeff)? {
   guard !denominator.is_zero() else {
     abort("Burnikel-Ziegler division expects denominator > 0")
   }
   if dec_coeff_compare_repr(numerator, denominator) < 0 {
-    return (dec_coeff_zero(), numerator)
+    return Some((dec_coeff_zero(), numerator))
   }
   let denominator_len = dec_coeff_unit_len(denominator)
   let mut block_len = 1
@@ -180,46 +182,65 @@ fn dec_coeff_div_rem_bz_repr(
   let normalized_denominator = dec_coeff_shift_limbs(denominator, padding)
   if dec_coeff_unit_len(normalized_denominator) != block_len ||
     dec_coeff_limb_at(normalized_denominator, block_len - 1) == 0U {
-    return dec_coeff_div_rem_knuth_repr(numerator, denominator)
+    return None
   }
   let normalized_numerator = dec_coeff_shift_limbs(numerator, padding)
   let numerator_len = dec_coeff_unit_len(normalized_numerator)
-  let block_count = (numerator_len + block_len - 1) / block_len
+  // With R = base^block_len and remainder < D, each partial dividend is
+  // below D * R. Its quotient fits one block, so later digits cannot carry
+  // into it. Size the output from the first nonzero digit, not a rounded-up
+  // dividend length. A single quotient digit needs no output array.
+  let mut offset = (numerator_len - 1) / block_len * block_len
+  let mut output : Array[UInt32]? = None
   let arena = dec_coeff_scratch_arena_new()
   let mut quotient = dec_coeff_zero()
   let mut remainder = dec_coeff_zero()
-  let mut block_index = block_count
-  while block_index > 0 {
-    block_index -= 1
-    let block = dec_coeff_slice(
-      normalized_numerator,
-      block_index * block_len,
-      block_len,
-    )
+  while true {
+    let block = dec_coeff_slice(normalized_numerator, offset, block_len)
     let combined = dec_coeff_magnitude_add_repr(
       dec_coeff_shift_limbs(remainder, block_len),
       block,
     )
     if dec_coeff_unit_len(combined) > block_len * 2 {
-      return dec_coeff_div_rem_knuth_repr(numerator, denominator)
+      return None
     }
     let (quotient_block, next_remainder) = dec_coeff_div_2n_1n_bz(
       combined, normalized_denominator, block_len, arena, 0,
     )
-    quotient = dec_coeff_magnitude_add_repr(
-      dec_coeff_shift_limbs(quotient, block_len),
-      quotient_block,
-    )
+    let len = dec_coeff_unit_len(quotient_block)
+    if len > block_len || len > numerator_len - offset {
+      return None
+    }
+    if offset > 0 && output is None && !quotient_block.is_zero() {
+      output = Some(Array::make(offset + len, 0U))
+    }
+    if output is Some(units) {
+      match quotient_block {
+        Limbs(source, _) => source.blit_to(units, dst_offset=offset)
+        Small(_) =>
+          for i in 0..<len {
+            units[offset + i] = dec_coeff_limb_at(quotient_block, i)
+          }
+      }
+    }
     remainder = next_remainder
+    if offset == 0 {
+      quotient = match output {
+        Some(units) => dec_coeff_from_unit_accumulator(units, units.length())
+        None => quotient_block
+      }
+      break
+    }
+    offset -= block_len
   }
   let (restored_remainder, discarded) = dec_coeff_div_rem_power_limbs(
     remainder, padding,
   )
   if !discarded.is_zero() {
-    return dec_coeff_div_rem_knuth_repr(numerator, denominator)
+    return None
   }
   if dec_coeff_compare_repr(restored_remainder, denominator) >= 0 {
-    return dec_coeff_div_rem_knuth_repr(numerator, denominator)
+    return None
   }
   let product = dec_coeff_multiply_repr(quotient, denominator)
   if dec_coeff_compare_repr(product, numerator) > 0 ||
@@ -228,9 +249,9 @@ fn dec_coeff_div_rem_bz_repr(
       numerator,
     ) !=
     0 {
-    return dec_coeff_div_rem_knuth_repr(numerator, denominator)
+    return None
   }
-  (quotient, restored_remainder)
+  Some((quotient, restored_remainder))
 }
 
 ///|
@@ -327,7 +348,10 @@ pub fn dec_coeff_div_rem_burnikel_ziegler(
   numerator : DecCoeff,
   denominator : DecCoeff,
 ) -> (DecCoeff, DecCoeff) {
-  dec_coeff_div_rem_bz_repr(numerator, denominator)
+  match dec_coeff_div_rem_bz_try(numerator, denominator) {
+    Some(result) => result
+    None => dec_coeff_div_rem_knuth_repr(numerator, denominator)
+  }
 }
 
 ///|

@@ -59,3 +59,53 @@ test "the padded length of Burnikel-Ziegler is j * 2^k with j <= leaf, never mor
     }
   }
 }
+
+///|
+// oracle: A
+// source: for B = 2^64 and D = B^64 + 1, D B^n - 1 gives quotient B^n - 1
+//   and remainder B^64. In the sparse cases N = Q + B^64 Q + 1 has no carries.
+// shares: bin_coeff_from_words builds inputs. bin_coeff_word_len
+//   and bin_coeff_word read the results.
+test "binary Burnikel-Ziegler quotient blocks retain gaps and the top digit" {
+  let k = 64
+  let width = 66 // D has 65 words before padding.
+  let d = FixedArray::make(k + 1, 0UL)
+  d[0] = 1UL
+  d[k] = 1UL
+  let divisor = bin_coeff_from_words(d, k + 1)
+  let start = 24 * width
+  for n in [width, 2 * width, start + 1, start + 2, start + 3] {
+    let expected = FixedArray::make(n, 0UL)
+    let digits = FixedArray::make(n + k + 1, 0UL)
+    let dense = n < start
+    if dense {
+      for i in 0..<n {
+        expected[i] = 0xffff_ffff_ffff_ffffUL
+        digits[i] = 0xffff_ffff_ffff_ffffUL
+      }
+      digits[n + k] = 1UL
+    } else {
+      expected[0] = 3UL
+      expected[width + 1] = 5UL
+      expected[3 * width + 2] = 7UL
+      expected[n - 1] = 1UL
+      digits[0] = 1UL
+      for i in 0..<n {
+        digits[i] += expected[i]
+        digits[i + k] += expected[i]
+      }
+    }
+    let dividend = bin_coeff_from_words(digits, digits.length())
+    let (q, r) = bin_coeff_div_rem_burnikel_ziegler(dividend, divisor)
+    assert_eq(bin_coeff_word_len(q), n)
+    for i in 0..<n {
+      assert_eq(bin_coeff_word(q, i), expected[i])
+    }
+    let top = if dense { k } else { 0 }
+    assert_eq(bin_coeff_word_len(r), top + 1)
+    for i in 0..<top {
+      assert_eq(bin_coeff_word(r, i), 0UL)
+    }
+    assert_eq(bin_coeff_word(r, top), 1UL)
+  }
+}
