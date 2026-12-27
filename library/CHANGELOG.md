@@ -15,6 +15,10 @@ notes live in this file.
 - On native and WebAssembly targets, interval square roots can share a single root for equal or adjacent positive endpoints above 60 bits. Wider intervals keep the two directed evaluations.
 - Binary and decimal Burnikel–Ziegler division now writes quotient blocks directly into one output buffer. Assembly takes linear time in the number of quotient words, even for a long quotient with large gaps.
 
+**Build**
+
+- Fixed duplicate kernel and threshold definitions when checking the library with `--target llvm`.
+
 ## 0.12.1 - 2026-12-27
 
 ### Highlights

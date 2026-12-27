@@ -16,7 +16,7 @@ options(
   targets: {
     "elementary_thresholds_js.mbt": [ "js" ],
     "elementary_thresholds_llvm.mbt": [ "llvm" ],
-    "elementary_thresholds_native.mbt": [ "native" ],
+    "elementary_thresholds_native.mbt": [ "and", "native", [ "not", "llvm" ] ],
     "elementary_thresholds_wasm.mbt": [ "wasm" ],
     "elementary_thresholds_wasm_gc.mbt": [ "wasm-gc" ],
     "binary_fast_js.mbt": [ "js" ],
