@@ -175,11 +175,17 @@ fn binary_exp_table_get(
 /// `E <= 2^f exp(r) < E + 10` for `E = floor(Acc_0 / N!)`.
 fn binary_exp_taylor_fixed(a : Coeff, f : Int32, k : Int32) -> (Coeff, Coeff) {
   let plan = rect_plan(rect_factorial_terms(k, f), f)
+  let low = binary_exp_taylor_low(a, f, plan)
+  (low, low.add(Coeff::from_uint64(10UL)))
+}
+
+///|
+/// The general form, also used for all plans on JS.
+fn binary_exp_taylor_coeff(a : Coeff, f : Int32, plan : RectPlan) -> Coeff {
   let table = rect_inverse_factorials(plan.terms)
   let powers = rect_powers(a, f, plan.block)
   let acc = rect_sum(table.coefficients, powers, plan, f)
-  let low = acc.div_rem_checked(table.factorial).unwrap().0
-  (low, low.add(Coeff::from_uint64(10UL)))
+  acc.div_rem_checked(table.factorial).unwrap().0
 }
 
 ///|

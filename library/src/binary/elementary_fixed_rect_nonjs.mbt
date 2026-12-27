@@ -94,3 +94,65 @@ fn rect_sum(
   }
   bin_coeff_from_words(acc, Int32::max(acc_length, 1))
 }
+
+///|
+/// The same balanced powers, Horner floors and final quotient as
+/// `binary_exp_taylor_coeff`. When N! fits one word, generate N! / i! in
+/// descending index order and add each row directly into the accumulator.
+/// Write F = 2^f and r = a / F. Since p_j <= F r^j, at every block
+/// Acc_beta <= F N! sum_i r^i / (beta m + i)! < 2 F N! < F 2^64.
+/// This bounds every partial sum too, as every term is nonnegative.
+fn binary_exp_taylor_low(a : Coeff, f : Int32, plan : RectPlan) -> Coeff {
+  guard plan.terms <= 20 && f > 0 && f % 64 == 0 && a.bit_length() <= f - 4 else {
+    return binary_exp_taylor_coeff(a, f, plan)
+  }
+  let m = plan.block
+  let w = f / 64
+  // Store p_1 through p_m, each strictly below F. The product writes
+  // 2w words for a power, 2w + 1 for Horner. Drop the low w in both.
+  let powers = FixedArray::make(m * w, 0UL)
+  let scratch = FixedArray::make(2 * w + 1, 0UL)
+  let acc = FixedArray::make(w + 1, 0UL)
+  for i in 0..<w {
+    powers.unsafe_set(i, bin_coeff_word(a, i))
+  }
+  for j in 2..<=m {
+    let u = ((j + 1) / 2 - 1) * w
+    let v = (j / 2 - 1) * w
+    bin_limbs_product(scratch, 0, powers, u, w, powers, v, w)
+    FixedArray::unsafe_blit(powers, (j - 1) * w, scratch, w, w)
+  }
+  let mut c = 1UL
+  for beta = plan.blocks - 1; beta >= 0; beta = beta - 1 {
+    if beta < plan.blocks - 1 {
+      bin_limbs_product(scratch, 0, powers, (m - 1) * w, w, acc, 0, w + 1)
+      FixedArray::unsafe_blit(acc, 0, scratch, w, w + 1)
+    }
+    let base = beta * m
+    for j = m - 1; j > 0; j = j - 1 {
+      c = c * (base + j + 1).to_uint64()
+      let carry = @binary_kernel.bin_limbs_addmul_1(
+        acc,
+        0,
+        powers,
+        (j - 1) * w,
+        w,
+        c,
+      )
+      acc.unsafe_set(w, acc.unsafe_get(w) + carry)
+    }
+    // p_0 = F, so its row contributes only to the high word.
+    c = c * (base + 1).to_uint64()
+    acc.unsafe_set(w, acc.unsafe_get(w) + c)
+  }
+  // c = N!. For 13 <= N <= 20, 13!/2 divides c and the other factor
+  // is at most 2 * 14 * ... * 20 = 781401600. Both fit in 32 bits.
+  // floor(floor(x / d) / e) = floor(x / (d e)) for positive integers.
+  if c > 0xffff_ffffUL {
+    let d = 3113510400UL
+    ignore(bin_coeff_words_div_small(acc, acc, w + 1, d))
+    c = c / d
+  }
+  ignore(bin_coeff_words_div_small(acc, acc, w + 1, c))
+  bin_coeff_from_words(acc, w + 1)
+}

@@ -1701,7 +1701,7 @@ msgstr "`just gate decimal` は native、Wasm、Wasm-GC、JavaScript で実行�
 #: manual/floating-tools/design/internal/runner_cli.md:84
 #: manual/floating-tools/design/numeric_expr.md:194
 #: manual/floating-tools/design/semantic.md:229
-#: manual/floating/design/binary.md:2355
+#: manual/floating/design/binary.md:2357
 #: manual/floating/design/binary_checked.md:333
 #: manual/floating/design/decimal.md:1521
 #: manual/floating/design/decimal_checked.md:297
@@ -6968,7 +6968,7 @@ msgstr "`environment` は各実行についてターゲット、プロファイ�
 #: manual/floating-tools/design/internal/runner_cli.md:61
 #: manual/floating-tools/design/numeric_expr.md:129
 #: manual/floating-tools/design/semantic.md:196
-#: manual/floating/design/binary.md:2282
+#: manual/floating/design/binary.md:2284
 #: manual/floating/design/binary_checked.md:201
 #: manual/floating/design/decimal.md:1453
 #: manual/floating/design/decimal_checked.md:207
@@ -7023,7 +7023,7 @@ msgstr "**スケール不変性。** すべてのサンプルに定数 $\\lambda
 #: manual/floating-tools/design/internal/runner_cli.md:75
 #: manual/floating-tools/design/numeric_expr.md:179
 #: manual/floating-tools/design/semantic.md:216
-#: manual/floating/design/binary.md:2330
+#: manual/floating/design/binary.md:2332
 #: manual/floating/design/binary_checked.md:320
 #: manual/floating/design/decimal.md:1500
 #: manual/floating/design/decimal_checked.md:285
@@ -21287,8 +21287,8 @@ msgid "RZ"
 msgstr "RZ"
 
 #: manual/floating/design/binary.md:259
-#: manual/floating/design/binary.md:2176
 #: manual/floating/design/binary.md:2178
+#: manual/floating/design/binary.md:2180
 #: manual/floating/design/decimal.md:199
 msgid "never"
 msgstr "しない"
@@ -22248,367 +22248,371 @@ msgid "all three parts exact multiples of $2^{-F}$, so $e^{R_t} = T_1[j_1]\\, T_
 msgstr "3 つの部分はいずれも $2^{-F}$ の整数倍なので、$e^{R_t} = T_1[j_1]\\, T_2[j_2]\\, e^{r}$ であり、$T_1[j] = e^{j/2^{k_1}}$（$j \\le \\lfloor 2^{k_1} \\ln 2 \\rfloor$）、$T_2[j] = e^{j/2^{K}}$（$j < 2^{k_2}$）である。"
 
 #: manual/floating/design/binary.md:1691
+msgid "*Short Taylor series.* Outside JavaScript, for $N\\le20$ and a reduction scale $F$ divisible by 64, the coefficients $N!/i!$ fit in a single word. A descending pass produces them in reverse order. Each term adds a multiple of one stored power to the accumulator. The constant term in each block touches only the high word. Because $0\\le r<1/16$, each partial sum $S$ satisfies $S\\le 2^F N!e^r<2^{F+64}$. The balanced powers and Horner steps keep the original floors. For $N\\le12$ one division by $N!$ finishes the calculation. Otherwise divide first by $13!/2$ and then by $2N!/13!$. Both factors are below $2^{32}$ and $\\lfloor\\lfloor x/a\\rfloor/b\\rfloor=\\lfloor x/(ab)\\rfloor$ for positive integers $a,b$."
+msgstr "*短いテイラー級数。* JavaScript 以外では $N\\le20$ かつ縮約の尺度 $F$ が 64 の倍数なら、各係数 $N!/i!$ は 1 ワードに収まる。降順に係数を生成し、保存したべきの定数倍を直接加算する。各ブロックの定数項は最上位ワードだけに加える。$0\\le r<1/16$ なので、すべての部分和 $S$ は $S\\le 2^F N!e^r<2^{F+64}$ を満たす。平衡分割によるべきの計算と Horner の各段階では従来の切り捨てを保つ。$N\\le12$ の場合、最後に $N!$ で一度だけ割る。それ以外では $13!/2$ で割ってから $2N!/13!$ で割る。両因子は $2^{32}$ 未満であり、正整数 $a,b$ に対して $\\lfloor\\lfloor x/a\\rfloor/b\\rfloor=\\lfloor x/(ab)\\rfloor$ が成り立つ。"
+
+#: manual/floating/design/binary.md:1693
 msgid "*Tables.* Built lazily, one set per value of $F$ (at most 24 sets are kept), each entry an integer enclosure $L \\le 2^{F} e^{j/2^k} \\le H$ taken from the certified kernels already in the library (`binary_exp_bounds_untabled`, the bit-burst or series path, at $F + 8$ bits). This gives $L = \\lfloor 2^F \\cdot \\mathrm{low} \\rfloor$ and $H = \\lfloor 2^F \\cdot \\mathrm{high} \\rfloor + 1$. A test checks every entry of two table sets against directed MPFR results at $F + 256$ bits."
 msgstr "*表。* 遅延構築で、$F$ の値ごとに 1 組（最大 24 組を保持）。各エントリは整数の包含 $L \\le 2^{F} e^{j/2^k} \\le H$ で、ライブラリに既にある認証済みカーネル（`binary_exp_bounds_untabled`、すなわち bit-burst または級数の経路、精度 $F + 8$ ビット）から取る。このとき $L = \\lfloor 2^F \\cdot \\mathrm{low} \\rfloor$、$H = \\lfloor 2^F \\cdot \\mathrm{high} \\rfloor + 1$ となる。テストでは 2 組の表の全項目を MPFR が $F + 256$ ビットで両方向に丸めた値と照合する。"
 
-#: manual/floating/design/binary.md:1699
+#: manual/floating/design/binary.md:1701
 msgid "*Taylor series of $r$.* Write $r = a / 2^F$, $0 \\le a < 2^{F-K}$ (so $r < 2^{-K}$, $K \\ge 11$ in the shapes above). The number of terms $N$ is the least with $K N + \\sum_{i \\le N} (\\operatorname{bits}(i) - 1) \\ge F + 1$; as $N! \\ge 2^{\\sum (\\operatorname{bits}(i)-1)}$ and the ratio of consecutive terms is below $1/2$, the tail satisfies $\\sum_{i \\ge N} r^i/i! \\le 2 r^N/N! \\le 2^{-F}$: at most one unit. The sum is evaluated by the rectangular (Paterson–Stockmeyer) splitting of toolkit piece 5, with $N$ rounded up to $N' = b m$, the integer coefficients $C_i = N'!/i!$ (computed once per $N'$) and one final division, $E = \\lfloor \\mathrm{Acc}_0 / N'! \\rfloor$; the powers $p_j$ and the recurrence for $\\mathrm{Acc}_\\beta$ are those defined there, with $e_j := 2^F r^j - p_j < 2$ (so $e_0 = e_1 = 0$)."
 msgstr "*$r$ のテイラー級数。* $r = a / 2^F$、$0 \\le a < 2^{F-K}$ とする（よって $r < 2^{-K}$ で、上の形状では $K \\ge 11$）。項数 $N$ は $K N + \\sum_{i \\le N} (\\operatorname{bits}(i) - 1) \\ge F + 1$ を満たす最小の値とする。$N! \\ge 2^{\\sum (\\operatorname{bits}(i)-1)}$ であり隣り合う項の比が $1/2$ 未満なので、尾部は $\\sum_{i \\ge N} r^i/i! \\le 2 r^N/N! \\le 2^{-F}$ を満たす。高々 1 単位である。和はツールキットの部品 5 の矩形（Paterson–Stockmeyer）分割で求める。$N$ を $N' = b m$ に切り上げ、整数係数 $C_i = N'!/i!$（$N'$ ごとに一度だけ計算する）を使い、最後に除算 $E = \\lfloor \\mathrm{Acc}_0 / N'! \\rfloor$ を一回行う。冪 $p_j$ と $\\mathrm{Acc}_\\beta$ の漸化式はそこで定義したもので、$e_j := 2^F r^j - p_j < 2$（よって $e_0 = e_1 = 0$）である。"
 
-#: manual/floating/design/binary.md:1711
+#: manual/floating/design/binary.md:1713
 msgid "*Error of the series.* The exact counterpart is $\\mathrm{Acc}^*_0 = N'!\\, 2^F \\sum_{i<N'} r^i/i!$, and every computed quantity is a lower bound of its exact counterpart. Let $\\varepsilon_\\beta = \\mathrm{Acc}^*_\\beta - \\mathrm{Acc}_\\beta$ in units of $N'!$. The deficit of $P_\\beta$ is $\\sum_{j\\ge 2} C_{\\beta m+j} e_j / N'! < 2 \\sum_{j \\ge 2} 1/(\\beta m + j)! \\le 2(e - 2) < 1.44$ ($e_0 = e_1 = 0$). In the Horner step the error of $p_m$ contributes $e_m \\mathrm{Acc}^*_{\\beta+1} / (2^F N'!) < 2 e^{r} < 3.4$ (because $\\mathrm{Acc}^*_{\\beta+1} \\le N'!\\, 2^F e^{r}$), the propagated error $p_m \\varepsilon_{\\beta+1} / 2^F < \\varepsilon_{\\beta+1}/16$, and the floor less than one unit. So $\\varepsilon_\\beta < 1.44 + 3.4 + 1 + \\varepsilon_{\\beta+1}/16$, whence $\\varepsilon < 6.2 \\cdot 16/15 < 7$ for every block. The final floor loses less than one more unit, and the tail at most one:"
 msgstr "*級数の誤差。* 厳密な対応物は $\\mathrm{Acc}^*_0 = N'!\\, 2^F \\sum_{i<N'} r^i/i!$ で、計算される量はすべてその厳密な対応物の下界である。$\\varepsilon_\\beta = \\mathrm{Acc}^*_\\beta - \\mathrm{Acc}_\\beta$ を $N'!$ を単位として表す。$P_\\beta$ の不足は $\\sum_{j\\ge 2} C_{\\beta m+j} e_j / N'! < 2 \\sum_{j \\ge 2} 1/(\\beta m + j)! \\le 2(e - 2) < 1.44$（$e_0 = e_1 = 0$）。Horner の段では $p_m$ の誤差が $e_m \\mathrm{Acc}^*_{\\beta+1} / (2^F N'!) < 2 e^{r} < 3.4$（$\\mathrm{Acc}^*_{\\beta+1} \\le N'!\\, 2^F e^{r}$ より）、伝播する誤差が $p_m \\varepsilon_{\\beta+1} / 2^F < \\varepsilon_{\\beta+1}/16$、さらに 1 単位未満の切り捨てを加える。よって $\\varepsilon_\\beta < 1.44 + 3.4 + 1 + \\varepsilon_{\\beta+1}/16$、したがってすべてのブロックで $\\varepsilon < 6.2 \\cdot 16/15 < 7$。最後の切り捨てはさらに 1 単位未満を失い、残りは高々 1 単位である："
 
-#: manual/floating/design/binary.md:1728
+#: manual/floating/design/binary.md:1730
 msgid "*Assembly.* In units of $2^{-F}$ the lower bound is $\\lfloor \\lfloor L_1 L_2 / 2^F \\rfloor E / 2^F \\rfloor - 3$ and the upper bound is $\\lfloor (\\lfloor H_1 H_2 / 2^F \\rfloor + 1) (E + 10) / 2^F \\rfloor + 1 + 6$. All factors are positive, so the products preserve containment. The reduction and width checks are shared with bit-burst, including the limit $q<2^{29}$ before the sign adjustment. If a check fails, the caller tries the other kernels."
 msgstr "*組み立て。* $2^{-F}$ を単位とすると下端は $\\lfloor \\lfloor L_1 L_2 / 2^F \\rfloor E / 2^F \\rfloor - 3$、上端は $\\lfloor (\\lfloor H_1 H_2 / 2^F \\rfloor + 1) (E + 10) / 2^F \\rfloor + 1 + 6$ となる。因子はすべて正なので、積は包含関係を保つ。還元と幅の検査は bit-burst と共通で、符号を調整する前の制限 $q<2^{29}$ も含む。検査に失敗すると呼び出し側は他のカーネルを試す。"
 
-#: manual/floating/design/binary.md:1737
+#: manual/floating/design/binary.md:1739
 msgid "*Why results are bit-identical.* The kernel only supplies an enclosure of $e^x$ to the Ziv loop of `exp_ctx` and of the functions built on it (`exp2`, `exp10`, `expm1`, `pow`, `compound`, `powr`, the hyperbolic functions, the decimal elementary functions). Correct rounding is unique, so any valid enclosure gives the same value and flags. A different enclosure can only change how many precision steps the loop takes. The proof obligation is therefore exactly the validity of the enclosure, which the analysis above establishes and the white-box tests check against directed MPFR results at $w + 256$ bits."
 msgstr "*結果がビット単位で同一である理由。* カーネルが `exp_ctx` とそれを土台とする関数（`exp2`、`exp10`、`expm1`、`pow`、`compound`、`powr`、双曲線関数、十進の初等関数）の Ziv ループに与えるのは $e^x$ の包含だけである。正しい丸めは一意なので、有効な包含であれば同じ値とフラグを与える。別の包含はループの精度段数を変えうるだけである。したがって証明すべきことはちょうど包含の有効性であり、上の解析がそれを確立し、ホワイトボックステストがMPFR が $w + 256$ ビットで両方向に丸めた値と照らして確かめる。"
 
-#: manual/floating/design/binary.md:1746
+#: manual/floating/design/binary.md:1748
 msgid "*Evidence.* `elementary_table_exp_wbtest.mbt` checks containment of the MPFR pair at $w+256$ for accepted inputs among 256 signed cases at working precisions 53 to 1000. Other cases cover table nodes and their neighbors, changes of table shape, multiples of $\\ln 2$ up to $n=10^6$ and declined inputs. The Taylor stage is checked on extreme and random remainders for $F$ from 80 to 2100, including its width bound of 10 units."
 msgstr "*根拠。* `elementary_table_exp_wbtest.mbt` は作業精度 53 から 1000 ビットの正負 256 ケースのうち、受け入れた入力について $w+256$ ビットでの MPFR の両端点を含むことを確かめる。ほかに表の節点とその近傍、表の形状の切り替え、$n=10^6$ までの $\\ln 2$ の倍数、受け付けない入力も調べる。テイラー段については $F$ が 80 から 2100 の範囲で極端な余りとランダムな余りを用い、幅の上限 10 単位も確認する。"
 
-#: manual/floating/design/binary.md:1753
+#: manual/floating/design/binary.md:1755
 msgid "*Measured (release, this machine, kernel only, $x \\approx 0.7$).* Native: 53 bits 7 µs against 10 µs for the series; 100 bits 2.5 against 5.6; 300 bits 4.9 against 12.6 (bit-burst 24); 1000 bits 20 against 42 (burst 69); 2000 bits 94 against 111 (burst 143); 3000 bits 245 against 208. The crossovers (table kernel first up to 1792 bits on Native and LLVM, 2048 on Wasm, 1536 on Wasm-GC, 3072 on JavaScript) are per-target constants beside the bit-burst threshold. Above them the bit-burst kernel (from its own threshold) and the series are unchanged. The cost of the table kernel is dominated by a few dozen `Coeff` operations of 100 to 250 ns each at these sizes, and by the size of the integer coefficients $N'!/i!$ above 2000 bits, which is why it loses there."
 msgstr "*測定（release、この機械、カーネルのみ、$x \\approx 0.7$）。* Native：53 ビットで 7 µs（級数は 10 µs）；100 ビットで 2.5 対 5.6；300 ビットで 4.9 対 12.6（bit-burst 24）；1000 ビットで 20 対 42（burst 69）；2000 ビットで 94 対 111（burst 143）；3000 ビットで 245 対 208。交差点（表カーネルを優先するのは Native と LLVM で 1792 ビット、Wasm で 2048、Wasm-GC で 1536、JavaScript で 3072 まで）は bit-burst のしきい値の隣に置いたターゲットごとの定数である。それを超えると bit-burst カーネル（その自身のしきい値から）と級数は変わらない。表カーネルのコストは、この規模で 1 回 100 から 250 ns の `Coeff` 演算が数十回あることと、2000 ビット以上での整数係数 $N'!/i!$ の大きさが支配的で、そこで遅くなる理由でもある。"
 
-#: manual/floating/design/binary.md:1765
+#: manual/floating/design/binary.md:1767
 msgid "**`ln`, by verified Newton step.** Write $v = m\\, 2^{k}$ with $m \\in [2^{-1/2}, 2^{1/2})$, so $\\ln v = k \\ln 2 + \\ln m$. Take any dyadic $y_0$ with about $w/2 + 16$ bits (from the same function at half the precision, recursively, down to the existing series). Correctness does not depend on how good $y_0$ is, only the speed does. Let $[E_\\ell, E_u]$ be the enclosure of $e^{y_0}$ from the kernel above and $q_\\ell = m / E_u$, $q_u = m / E_\\ell$ (directed divisions). Since $\\ln$ is monotone, $\\ln m = y_0 + \\ln(m / e^{y_0}) \\in y_0 + [\\ln q_\\ell, \\ln q_u]$, and for $|u| \\le 1/2$ one has $u - u^2 \\le \\ln(1 + u) \\le u$, so"
 msgstr "**`ln`：検証付きニュートン法の 1 ステップ。** $v = m\\, 2^{k}$（$m \\in [2^{-1/2}, 2^{1/2})$）と書くと $\\ln v = k \\ln 2 + \\ln m$。約 $w/2 + 16$ ビットの二進有理数 $y_0$ を任意に取る（半分の精度での同じ関数から、再帰的に、既存の級数に至るまで）。正しさは $y_0$ がどれほど良いかには依存せず、速度だけが依存する。$[E_\\ell, E_u]$ を上記カーネルによる $e^{y_0}$ の包絡とし、$q_\\ell = m / E_u$、$q_u = m / E_\\ell$（方向付き除算）とする。$\\ln$ は単調なので $\\ln m = y_0 + \\ln(m / e^{y_0}) \\in y_0 + [\\ln q_\\ell, \\ln q_u]$、また $|u| \\le 1/2$ では $u - u^2 \\le \\ln(1 + u) \\le u$ が成り立つから、"
 
-#: manual/floating/design/binary.md:1779
+#: manual/floating/design/binary.md:1781
 msgid "whenever $|q_\\ell - 1|, |q_u - 1| \\le 1/2$ (checked at run time, else `None`). If $|\\ln m - y_0| \\le 2^{-(w/2+8)}$ the quadratic term is below $2^{-(w+14)}$ and the width is that of $E$. Adding $k \\ln 2$ uses the exact integer product of $k$ with the dyadic bounds of $\\ln 2$. For $|m - 1| < 2^{-16}$ the existing artanh series has $O(w/16)$ terms and stays in use. The cost is that of one `exp` at $w$ plus the recursive call at about $w/2$ (about $1.5$ times one `exp` in total) plus two divisions. Projection at 8192 bits: 3 to 6 ms, against 164 ms today (41 ms projected for the fixed-point branch)."
 msgstr "$|q_\\ell - 1|, |q_u - 1| \\le 1/2$ である限り（実行時に検査し、そうでなければ `None`）。$|\\ln m - y_0| \\le 2^{-(w/2+8)}$ なら 2 次の項は $2^{-(w+14)}$ 未満で、幅は $E$ の幅になる。$k \\ln 2$ の加算には、$k$ と $\\ln 2$ の二進有理数の界との厳密な整数積を使う。$|m - 1| < 2^{-16}$ では既存の artanh 級数は $O(w/16)$ 項で、そのまま使う。コストは $w$ での `exp` 1 回と、約 $w/2$ での再帰呼び出し（合計で `exp` の約 $1.5$ 倍）に 2 回の除算を加えたものである。8192 ビットでの予測：3 から 6 ms。現状は 164 ms（固定小数点ブランチの予測は 41 ms）。"
 
-#: manual/floating/design/binary.md:1789
+#: manual/floating/design/binary.md:1791
 msgid "*Implementation of the `ln` step (`elementary_burst_ln.mbt`).* `binary_ln_unit_burst_bounds` encloses $\\ln v$ for $1 + 2^{-16} < v \\le 2$ (the unit enclosure that `binary_ln_bounds` adds $k \\ln 2$ to). With $\\mathrm{inner} = w + \\max(0, 2 - \\operatorname{top}(v - 1))$ bits, so that an argument near 1 keeps $w$ significant bits of the result, $y_0$ is the lower end of the enclosure of $\\ln v'$ at $\\mathrm{inner}/2 + 16$ bits, where $v'$ is $v$ rounded to that many bits (the same function one level down, so the recursion ends in the series below the threshold); $[E_\\ell, E_u]$ is the `exp` kernel at $\\mathrm{inner} + 8$ bits; the two divisions and the final operations use $\\mathrm{inner} + 24$ bits with directed rounding, and the result is rounded outward to $w$ bits. It declines (and the series runs) for $v \\le 1 + 2^{-16}$ or $v > 2$, when $|q - 1| > 1/2$, and when the width of the result exceeds 8 units of $2^{-\\mathrm{inner}}$. The thresholds, kept with the other coefficient-kernel thresholds, are 1152 bits on Native and LLVM, 1280 on plain Wasm and on JavaScript and 576 on Wasm-GC (the kernel is slower than the fixed-point series below roughly 1000 bits on Native, 500 on Wasm-GC and 1200 on Wasm and JavaScript)."
 msgstr "*`ln` のステップの実装（`elementary_burst_ln.mbt`）。* `binary_ln_unit_burst_bounds` は $1 + 2^{-16} < v \\le 2$ に対する $\\ln v$ の包絡を与える（`binary_ln_bounds` が $k \\ln 2$ を加える単位包絡）。$\\mathrm{inner} = w + \\max(0, 2 - \\operatorname{top}(v - 1))$ ビットを使い、1 に近い引数でも結果が $w$ ビットの有効桁を保つようにする。$y_0$ は $\\ln v'$ の包絡の $\\mathrm{inner}/2 + 16$ ビットでの下端で、$v'$ は $v$ をそのビット数に丸めたものである（同じ関数を 1 段下で呼ぶので、再帰はしきい値未満では級数で終わる）。$[E_\\ell, E_u]$ は $\\mathrm{inner} + 8$ ビットでの `exp` カーネルで、2 回の除算と最後の演算は $\\mathrm{inner} + 24$ ビットで方向付き丸めを使い、結果は $w$ ビットへ外向きに丸める。$v \\le 1 + 2^{-16}$ または $v > 2$ のとき、$|q - 1| > 1/2$ のとき、および結果の幅が $2^{-\\mathrm{inner}}$ の 8 単位を超えるときは辞退する（級数が動く）。しきい値は他の係数カーネルのしきい値と一緒に置かれ、Native と LLVM は 1152 ビット、通常の Wasm と JavaScript は 1280 ビット、Wasm-GC は 576 ビットである（カーネルが固定小数点級数より遅いのは Native で約 1000 ビット未満、Wasm-GC で約 500 ビット未満、Wasm と JavaScript で約 1200 ビット未満）。"
 
-#: manual/floating/design/binary.md:1807
+#: manual/floating/design/binary.md:1809
 msgid "*Evidence for the `ln` step.* White-box tests (`elementary_burst_ln_wbtest.mbt`): for every argument of a corpus of 158 values in $(1, 2]$ (random, near 1 down to $2^{-100}$, near 2, 3/2, 5/4) that the kernel accepts, the enclosure at $w$ contains the series enclosure at $w + 256$; it is no wider than the series enclosure at $w$; `ln_ctx` returns the same value and flags as the Ziv loop on the series alone in four rounding directions; and the kernel declines out of range. Two deliberately wrong variants are caught: a bias of 8 units in the lower bound, and a poor start value (about $w/8$ bits) with the quadratic term dropped. A poor start value with the quadratic term kept only widens the enclosure and the test checks that it is still valid. One obligation is not reached by the tests: dropping the quadratic term with the real start value is not detected, because $u^2 \\approx 2^{-(w+26)}$ is below the width of the `exp` enclosure; its justification is the paper argument ($u - u^2 \\le \\ln(1+u)$ for $u \\ge -1/2$), not the tests. MPFR 4.2.2 comparison: 13,200 rows (precisions 256 to 4096, four rounding directions, arguments with binary exponents from $-1000$ to $10^5$, near 1 and near powers of two; the threshold was set to 256 for this run so that every row used the kernel) all match, and the output is byte-identical on Native, Wasm, Wasm-GC and JavaScript."
 msgstr "*`ln` のステップの根拠。* ホワイトボックステスト（`elementary_burst_ln_wbtest.mbt`）：$(1, 2]$ の 158 個の値のコーパス（ランダム、1 に近い値で $2^{-100}$ まで、2 に近い値、3/2、5/4）のうちカーネルが受け入れるすべての引数で、$w$ での包含区間は $w + 256$ での級数の包含区間を含む。$w$ での級数の包含区間より広くない。`ln_ctx` は 4 つの丸め方向で、級数だけで回した Ziv ループと同じ値とフラグを返す。範囲外ではカーネルは辞退する。故意に誤らせた 2 つの変種が検出される：下端に 8 単位のずれ、および開始値が悪く（約 $w/8$ ビット）二次の項を落としたもの。開始値が悪くても二次の項を残せば包含区間が広がるだけで、テストはそれでも有効であることを確かめる。テストが届かない義務が 1 つある：本物の開始値で二次の項を落としても検出されない。$u^2 \\approx 2^{-(w+26)}$ が `exp` の包含区間の幅より小さいからで、その根拠は紙の上の議論（$u \\ge -1/2$ に対する $u - u^2 \\le \\ln(1+u)$）であってテストではない。MPFR 4.2.2 との比較：13,200 行（精度 256 から 4096、4 つの丸め方向、二進指数が $-1000$ から $10^5$ の引数、1 の近くと 2 のべきの近く。この実行ではすべての行がカーネルを使うようにしきい値を 256 にした）がすべて一致し、出力は Native、Wasm、Wasm-GC、JavaScript でバイト単位で同一だった。"
 
-#: manual/floating/design/binary.md:1827
+#: manual/floating/design/binary.md:1829
 msgid "*Measured for the `ln` step (native, release, this machine, on the 64-bit limbs, the Karatsuba and the division of #324, #326 and #328).* Kernel only, $w = p + 64$ bits, $v$ random in $[1, 2)$, against the fixed-point series of #319 (the machine was loaded, the ratios are the figure): 23.0 ms to 2.24 ms at 8256 bits (10.3 times), 3.27 ms to 0.75 ms at 4160 (4.4), 581 to 309 µs at 2112 (1.9), equal at 1024; slower below about 1000 bits (0.5 to 0.8 times at 384 to 768). End to end, `just bench external quick --ops ln` paired and alternating with `origin/main`, four rounds on a loaded machine (load average about 10), the floating time per call: 8192 bits 27.0, 25.6, 25.6 and 28.0 ms against 2.43, 2.40, 2.57 and 2.44 ms (paired ratios 11.1, 10.7, 10.0 and 11.5), 2048 bits 695, 565, 639 and 856 µs against 300, 295, 378 and 365 µs (2.3, 1.9, 1.7 and 2.35), 512 and 53 bits unchanged (0.98 to 1.07 at 53 bits, 0.99 to 1.36 at 512 bits, where the code path is the old one and the machine was noisy). The raw ratio to the stored MPFR medians (floating time of the day over the stored MPFR median) of the 8192-bit call goes from 221 to 243 to 21 to 22, and of the 2048-bit call from 37 to 57 to 20 to 25. MPFR re-measured on the machine at that time reads 1.9 to 2.0 times slower than the stored run at 8192 bits and 1.65 times at 2048 bits (the load), so the drift-corrected ratios are about 10.7 to 11.4 at 8192 bits and about 12 to 15 at 2048 bits; an earlier run on a quiet machine gave 11.5 to 13.6 at 8192 bits (on the previous division kernel)."
 msgstr "*`ln` のステップの測定（ネイティブ、release、この機械、#324、#326、#328 の 64 ビットリム、Karatsuba、除算の上）。* カーネルのみ、$w = p + 64$ ビット、$v$ は $[1, 2)$ でランダム、#319 の固定小数点級数との比較（機械の負荷が高かったので比を見ること）：8256 ビットで 23.0 ms から 2.24 ms（10.3 倍）、4160 ビットで 3.27 ms から 0.75 ms（4.4 倍）、2112 ビットで 581 から 309 µs（1.9 倍）、1024 ビットでは同等。約 1000 ビット未満では遅い（384 から 768 ビットで 0.5 から 0.8 倍）。エンドツーエンドでは、`just bench external quick --ops ln` を `origin/main` と対にして交互に実行し、負荷の高い機械で 4 ラウンド（負荷平均は約 10）、呼び出しあたりの floating の時間は、8192 ビットで 27.0、25.6、25.6、28.0 ms に対して 2.43、2.40、2.57、2.44 ms（対の比 11.1、10.7、10.0、11.5）、2048 ビットで 695、565、639、856 µs に対して 300、295、378、365 µs（2.3、1.9、1.7、2.35）、512 と 53 ビットは変わらない（53 ビットで 0.98 から 1.07、512 ビットで 0.99 から 1.36。旧経路を通り、機械の雑音が大きかった）。保存された MPFR の中央値に対する生の比（その日の floating の時間を保存された MPFR の中央値で割ったもの）は、8192 ビット呼び出しで 221 から 243 だったものが 21 から 22、2048 ビット呼び出しで 37 から 57 だったものが 20 から 25 になる。その時点でその機械で測り直した MPFR は保存された実行より 8192 ビットで 1.9 から 2.0 倍、2048 ビットで 1.65 倍遅く（負荷のため）、ドリフト補正後の比は 8192 ビットで約 10.7 から 11.4、2048 ビットで約 12 から 15 である。静かな機械での以前の実行（以前の除算カーネル）は 8192 ビットで 11.5 から 13.6 だった。"
 
-#: manual/floating/design/binary.md:1848
+#: manual/floating/design/binary.md:1850
 msgid "**`ln`, by three-stage reduction and rectangular splitting.** On the C native backend, `binary_ln_unit_table_bounds` handles an outermost call with working precision $192\\le w\\le8290$ when the normalized input $1+2^{-9}\\le v<2$ is exact at $w$ bits. The ordinary scalar call starts at $w=p+64$, so the first attempt is eligible for $128\\le p\\le8226$. Refinements recheck the working precision. Nested calls, other targets and declined enclosures retain the existing paths. A narrow interval may first evaluate its lower endpoint at $p+16$ bits. This gives $w=p+80$, so the first trial is eligible for $112\\le p\\le8210$, including $p=8192$."
 msgstr "**`ln` の三段階の表と矩形分割による計算。** C native バックエンドでは、正規化した入力 $1+2^{-9}\\le v<2$ を $w$ ビットで正確に表せるとき、作業精度 $192\\le w\\le8290$ の最外側の呼び出しを `binary_ln_unit_table_bounds` で処理する。通常のスカラー呼び出しは $w=p+64$ から始めるため、初回の対象は $128\\le p\\le8226$ となる。精度を上げるたびに作業精度を再確認する。入れ子の呼び出し、他のターゲット、このカーネルが包含区間を返さない場合には従来の経路を使う。幅の狭い区間では、まず下端を $p+16$ ビットで評価することがある。この場合は $w=p+80$ となり、初回の対象は $p=8192$ を含む $112\\le p\\le8210$ となる。"
 
-#: manual/floating/design/binary.md:1850
+#: manual/floating/design/binary.md:1852
 msgid "Set $a=\\lfloor8v\\rfloor$, $b=\\lfloor2^9v/a\\rfloor$, $c=\\lfloor2^{18}v/(ab)\\rfloor$ and $d=abc/2^{18}$. Then $8\\le a<16$, $64\\le b<72$, $512\\le c<520$ and $d\\le v<d(1+1/c)$. Thus $z=(v-d)/(v+d)<2^{-10}$ and $\\ln v=\\ln(a/8)+\\ln(b/64)+\\ln(c/512)+2\\operatorname{atanh}z$. Both integers in the ratio for $z$ are formed exactly after scaling by a common power of two."
 msgstr "$a=\\lfloor8v\\rfloor$、$b=\\lfloor2^9v/a\\rfloor$、$c=\\lfloor2^{18}v/(ab)\\rfloor$、$d=abc/2^{18}$ とおくと、$8\\le a<16$、$64\\le b<72$、$512\\le c<520$、$d\\le v<d(1+1/c)$ が成り立つ。したがって $z=(v-d)/(v+d)<2^{-10}$ であり、$\\ln v=\\ln(a/8)+\\ln(b/64)+\\ln(c/512)+2\\operatorname{atanh}z$ となる。分子と分母に同じ 2 のべき乗を掛け、$z$ を表す二つの整数を正確に求める。"
 
-#: manual/floating/design/binary.md:1852
+#: manual/floating/design/binary.md:1854
 msgid "For $x=1+j/2^s$, $s\\in\\{3,6,9\\}$ and $1\\le j\\le7$, `tools/generate_ln_words.py` certifies $\\lfloor2^{8320}\\ln x\\rfloor$ using integers. Put $t=j/(2^{s+1}+j)<1/3$ and evaluate $2\\operatorname{atanh}t$ with $8384$ fractional bits. Before doubling, floor the first term. Multiply the previous term by $t^2(2n-1)/(2n+1)<1/9$ and round down at every step. Each term loses less than two units. At the first computed term below 64, the exact tail starting there is below $66/(1-1/9)<75$ units. For $n$ retained terms with integer sum $T$, both $2T$ and $2T+4n+150$ must give the same integer after shifting right by 64 bits."
 msgstr "$x=1+j/2^s$、$s\\in\\{3,6,9\\}$、$1\\le j\\le7$ に対し、`tools/generate_ln_words.py` は整数演算で $\\lfloor2^{8320}\\ln x\\rfloor$ を保証する。$t=j/(2^{s+1}+j)<1/3$ とおき、小数部 $8384$ ビットで $2\\operatorname{atanh}t$ を計算する。2 倍する前の初項を切り捨て、以後は前の項に $t^2(2n-1)/(2n+1)<1/9$ を掛けるたびに切り捨てる。各項の不足は 2 単位未満である。計算値が初めて 64 を下回る項以降の真の和は $66/(1-1/9)<75$ 単位となる。残した $n$ 項の整数和を $T$ とすると、$2T$ と $2T+4n+150$ をそれぞれ 64 ビット右にシフトした結果が一致することを確認する。"
 
-#: manual/floating/design/binary.md:1854
+#: manual/floating/design/binary.md:1856
 msgid "One static array holds 21 nonzero rows of 130 words each, or 21,840 bytes of data. For $F=64\\lceil(w+30)/64\\rceil\\le8320$, the most significant $F/64$ words of each row give $\\lfloor2^F\\ln x\\rfloor$ exactly. The three selected rows add without overflow because $\\ln d<1$. No runtime generation or mutable cache is needed. Other backends compile only an inline function returning `None`."
 msgstr "一つの静的配列にゼロ以外の 21 項を各 130 語で格納し、データは計 21,840 バイトとなる。$F=64\\lceil(w+30)/64\\rceil\\le8320$ とすると、各項の上位 $F/64$ 語が $\\lfloor2^F\\ln x\\rfloor$ を正確に与える。$\\ln d<1$ なので選んだ 3 項の和はオーバーフローしない。実行時の表の生成も可変キャッシュも不要となる。他のバックエンドでは `None` を返すインライン関数だけをコンパイルする。"
 
-#: manual/floating/design/binary.md:1856
+#: manual/floating/design/binary.md:1858
 msgid "For $Z=\\lfloor2^Fz\\rfloor>0$, put $k=F-\\operatorname{bits}(Z)$. Since $z<2^{-k}$, the tail after $N=\\lceil F/(2k)\\rceil$ terms of $\\operatorname{atanh}z$ is below $2^{-F}$. For blocks of $m$ terms, block $\\beta$ uses $F-64\\beta\\lfloor2km/64\\rfloor$ fractional bits. Its weight $z^{2m\\beta}$ ensures that one local unit contributes at most one final unit. The number of full-width products is at most $m+\\lceil N/m\\rceil-1$, in addition to the initial square."
 msgstr "$Z=\\lfloor2^Fz\\rfloor>0$ のとき $k=F-\\operatorname{bits}(Z)$ とおく。$z<2^{-k}$ なので、$\\operatorname{atanh}z$ の最初の $N=\\lceil F/(2k)\\rceil$ 項を取った後の剰余は $2^{-F}$ 未満である。各ブロックを $m$ 項とし、ブロック $\\beta$ の小数部を $F-64\\beta\\lfloor2km/64\\rfloor$ ビットとする。重みが $z^{2m\\beta}$ なので、局所的な 1 単位が最終結果に与える影響は 1 単位以下となる。最初の二乗を除く全幅乗算の回数は最大 $m+\\lceil N/m\\rceil-1$ 回である。"
 
-#: manual/floating/design/binary.md:1858
+#: manual/floating/design/binary.md:1860
 msgid "For a product divided by $B^h$ with $B=2^{64}$, each omitted limb pair $i+j\\le h-3$ contributes less than $1/B$. At most $256^2$ such pairs and a final floor cost less than two units. The odd powers and the block multiplier each lose less than three units. Each block therefore loses less than $4m$ units in its terms and at most four more in the Horner step. This gives an error bound of $(4m+4)\\lceil N/m\\rceil+1$ units for $\\operatorname{atanh}z$, including the tail. Double the bound and add three for the table floors. For $Z=0$ a total of seven units suffices."
 msgstr "$B=2^{64}$ とする。積を $B^h$ で割るとき、省略する各リム対 $i+j\\le h-3$ の寄与は $1/B$ 未満である。このような対は最大 $256^2$ 個なので、最後の切り捨てを含めた損失は 2 単位未満となる。各奇数べきとブロックの乗数の過小評価はそれぞれ 3 単位未満である。各ブロックの項全体での損失は $4m$ 単位未満で、ホーナー法のステップでさらに最大 4 単位を失う。したがって、剰余を含む $\\operatorname{atanh}z$ の誤差上限は $(4m+4)\\lceil N/m\\rceil+1$ 単位である。これを 2 倍し、表項の切り捨てに対して 3 単位を加える。$Z=0$ の場合は合計 7 単位で足りる。"
 
-#: manual/floating/design/binary.md:1860
+#: manual/floating/design/binary.md:1862
 msgid "**`ln`, by the arithmetic-geometric mean.** The following thresholds apply when the three-stage reduction above does not return an enclosure. For the outermost `ln` call (never for the constants, which the mean needs) and for $1 + 2^{-16} < v \\le 2$ the enclosure of $\\ln v$ is built from $\\ln s = \\pi / (2\\, \\mathrm{AG}(1, 4/s))$ up to a model term, with $s = v\\, 2^{m}$, $m = \\lceil p/2 \\rceil + 2$ (so $s > 2^{p/2 + 2}$ and $4/s^2 < 2^{-(p+2)}$), $\\ln v = \\ln s - m \\ln 2$.[^brent-agm] Every step below has a stated bound; none uses MPFR's constants."
 msgstr "**`ln`：算術幾何平均による方法。** 上の三段階の引数縮小で包囲が得られない場合に、以下のしきい値を適用します。 最外側の `ln` 呼び出し（定数の計算には使わない。平均が定数を必要とするため）で $1 + 2^{-16} < v \\le 2$ のとき、$\\ln v$ の包囲は $\\ln s = \\pi / (2\\, \\mathrm{AG}(1, 4/s))$ とモデル項から作る。$s = v\\, 2^{m}$、$m = \\lceil p/2 \\rceil + 2$（したがって $s > 2^{p/2 + 2}$、$4/s^2 < 2^{-(p+2)}$）、$\\ln v = \\ln s - m \\ln 2$。[^brent-agm]以下の各ステップには明示した上界があり、MPFR の定数は使わない。"
 
-#: manual/floating/design/binary.md:1862
+#: manual/floating/design/binary.md:1864
 msgid "*The argument.* $x = 4/s = (4/v)\\, 2^{-m}$: one division rounded to nearest at $p$ bits, relative error at most $2^{-p}$, then an exact shift. $\\mathrm{AG}$ is increasing in each argument and homogeneous of degree one (both maps $(a, b) \\mapsto ((a+b)/2, \\sqrt{ab})$ are), so for $\\theta \\ge 0$: $\\mathrm{AG}(1, x) \\le \\mathrm{AG}(1, x(1+\\theta)) \\le \\mathrm{AG}(1+\\theta, x(1+\\theta)) = (1+\\theta)\\, \\mathrm{AG}(1, x)$, and symmetrically for $\\theta < 0$: the relative error of $x$ moves $\\mathrm{AG}$ by at most as much."
 msgstr "*引数。* $x = 4/s = (4/v)\\, 2^{-m}$：$p$ ビットで最近接に丸めた除算が 1 回、相対誤差は高々 $2^{-p}$、続いて厳密なシフト。$\\mathrm{AG}$ は各引数について単調増加で、1 次同次である（写像 $(a, b) \\mapsto ((a+b)/2, \\sqrt{ab})$ がどちらも持つ性質）。そのため $\\theta \\ge 0$ では $\\mathrm{AG}(1, x) \\le \\mathrm{AG}(1, x(1+\\theta)) \\le \\mathrm{AG}(1+\\theta, x(1+\\theta)) = (1+\\theta)\\, \\mathrm{AG}(1, x)$、$\\theta < 0$ でも対称に成り立ち、$x$ の相対誤差が $\\mathrm{AG}$ を動かす量はそれ以下である。"
 
-#: manual/floating/design/binary.md:1863
+#: manual/floating/design/binary.md:1865
 msgid "*The iteration.* $u' = \\sqrt{u v}$, $v' = (u+v)/2$ from $(x, 1)$, every product, square root and sum rounded to nearest at $p$ bits (relative error $\\delta = 2^{-p}$ each). The halving of the sum is exact and is made by changing the exponent of the already normalized coefficient, and the root is the correctly rounded one, taken from the limb-array kernel of the public square root (the context form gives the same value and costs 39 percent more at 2140 bits); neither changes a value, so the induction below is that of the plain iteration. With the exact sequence $(U_k, V_k)$ and $u_k = U_k (1 + a_k)$, $v_k = V_k (1 + b_k)$, $|a_k|, |b_k| \\le \\varepsilon_k$: the product has $(1+a)(1+b)(1+\\eta_1)$, the root halves the exponent of that factor and adds one rounding, the sum is bounded by $(1 + \\varepsilon)(1 + \\eta_3)$ and halving is exact, so $\\varepsilon_{k+1} \\le \\varepsilon_k + 2\\delta + O(\\delta\\, \\varepsilon_k)$, and $\\varepsilon_n \\le (3 n + 4)\\delta$ for $n < 64$ (MPFR's analysis of the same iteration, with the Higham calculus, gives $3n/2$; ours is looser by 2)."
 msgstr "*反復。* $(x, 1)$ から $u' = \\sqrt{u v}$、$v' = (u+v)/2$ とし、積、平方根、和をすべて $p$ ビットで最近接に丸める（それぞれ相対誤差 $\\delta = 2^{-p}$）。和の半分にする操作は厳密で、すでに正規化された係数の指数を変えるだけで行い、平方根は正しく丸められたもので、公開の平方根のリム配列カーネルから取る（コンテキスト形式は同じ値を与えるが 2140 ビットで 39 パーセント遅い）。どちらも値を変えないので、下の帰納法は素朴な反復のものである。厳密な列を $(U_k, V_k)$、$u_k = U_k (1 + a_k)$、$v_k = V_k (1 + b_k)$、$|a_k|, |b_k| \\le \\varepsilon_k$ とすると、積は $(1+a)(1+b)(1+\\eta_1)$ を持ち、平方根はその因子の指数を半分にして丸めを 1 回加え、和は $(1 + \\varepsilon)(1 + \\eta_3)$ で抑えられ、半分にする操作は厳密なので、$\\varepsilon_{k+1} \\le \\varepsilon_k + 2\\delta + O(\\delta\\, \\varepsilon_k)$、$n < 64$ で $\\varepsilon_n \\le (3 n + 4)\\delta$ となる（MPFR は同じ反復を Higham の計算法で解析して $3n/2$ を得ており、ここでの上界は 2 倍ゆるい）。"
 
-#: manual/floating/design/binary.md:1864
+#: manual/floating/design/binary.md:1866
 msgid "*Stopping.* After each iteration stop when $|u - v| < 2^{\\operatorname{top}(v) - p + 3} \\le 16\\,\\delta v$ (tested on exponents; when the exponents of $u$ and $v$ differ by 2 or more the two differ by more than half of the larger, which is not below $16\\,\\delta v$, so the difference is formed only when they differ by at most 1). A tolerance of one unit would never stop: two nearest-rounded means can stay one unit apart. $\\mathrm{AG}(U_n, V_n)$ lies between $U_n$ and $V_n$, which differ by at most $16\\,\\delta v + 2 \\varepsilon_n v (1 + \\varepsilon_n)$, so $|\\mathrm{AG}(1, 4/s) - v_n| \\le e\\, v_n$ with $e = (9 n + 30)\\delta$ (the $+1$ from step 1 included). The code forms $v_n (1 \\pm e)$ with directed products."
 msgstr "*停止。* 各反復の後、$|u - v| < 2^{\\operatorname{top}(v) - p + 3} \\le 16\\,\\delta v$ になったら止める（指数で判定する。$u$ と $v$ の指数が 2 以上違うとき、両者の差は大きい方の半分より大きく、それは $16\\,\\delta v$ 未満ではないので、差を作るのは指数の差が高々 1 のときだけである）。許容を 1 単位にすると決して止まらない。最近接に丸めた二つの平均が 1 単位離れたままになりうるからである。$\\mathrm{AG}(U_n, V_n)$ は $U_n$ と $V_n$ の間にあり、両者の差は高々 $16\\,\\delta v + 2 \\varepsilon_n v (1 + \\varepsilon_n)$ なので、$|\\mathrm{AG}(1, 4/s) - v_n| \\le e\\, v_n$、$e = (9 n + 30)\\delta$（ステップ 1 の $+1$ を含む）。コードは方向付きの積で $v_n (1 \\pm e)$ を作る。"
 
-#: manual/floating/design/binary.md:1865
+#: manual/floating/design/binary.md:1867
 msgid "*The model term.* With $F = \\pi / (2\\, \\mathrm{AG}(1, 4/s))$ the lower bound uses $\\ln s \\ge F (1 - 4/s^2)$ and the upper bound $\\ln s \\le F$. Both follow from two equations of the NIST Digital Library of Mathematical Functions, for $0 < k < 1$ and $k' = \\sqrt{1 - k^2}$: DLMF 19.8.5, $K(k) = \\pi / (2\\, \\mathrm{AG}(1, k'))$, and DLMF 19.9.2, $1 + k'^2/8 < K(k) / \\ln(4/k') < 1 + k'^2/4$. Put $k' = 4/s$ with $s > 4$ (so $0 < k' < 1$ and $\\ln(4/k') = \\ln s$): $F = K(k)$ by 19.8.5 and 19.9.2 reads $(1 + 2/s^2) \\ln s < F < (1 + 4/s^2) \\ln s$. Hence $\\ln s < F$, and $\\ln s > F / (1 + 4/s^2) > F (1 - 4/s^2)$ since $1/(1 + x) > 1 - x$ for $x > 0$. The same inequality gives the lower bound $F - \\ln s > 2 \\ln s / s^2$ as a by-product. The range is $s > 4$, and the kernel's $s > 2^{p/2 + 2}$ with $p \\ge 64$ satisfies it. Numerically (exact decimal arithmetic, $s = 2^k$, $k = 1 \\ldots 40$) the ratio $(F - \\ln s) / (4 \\ln s / s^2)$ is between 0.532 and 0.964, inside the interval $(0.5, 1)$ that 19.9.2 predicts (the values for $k = 1, 2$, that is $s \\le 4$, are also inside, though DLMF does not cover them). The code subtracts $F\\, 2^{-(p-2)}$, sixteen times the term $4/s^2 < 2^{-(p+2)}$ that the lemma needs, and the error margin $e F$ of step 3 is more than a hundred times that term: the factor is slack, not a need, and is kept as it is."
 msgstr "*モデル項。* $F = \\pi / (2\\, \\mathrm{AG}(1, 4/s))$ として、下端には $\\ln s \\ge F (1 - 4/s^2)$、上端には $\\ln s \\le F$ を使う。どちらも NIST 数学関数ディジタルライブラリ（DLMF）の二つの等式から出る。$0 < k < 1$、$k' = \\sqrt{1 - k^2}$ として、DLMF 19.8.5 は $K(k) = \\pi / (2\\, \\mathrm{AG}(1, k'))$、DLMF 19.9.2 は $1 + k'^2/8 < K(k) / \\ln(4/k') < 1 + k'^2/4$ である。$k' = 4/s$、$s > 4$ とおく（すると $0 < k' < 1$、$\\ln(4/k') = \\ln s$）。19.8.5 から $F = K(k)$ で、19.9.2 は $(1 + 2/s^2) \\ln s < F < (1 + 4/s^2) \\ln s$ となる。したがって $\\ln s < F$ であり、$x > 0$ では $1/(1 + x) > 1 - x$ なので $\\ln s > F / (1 + 4/s^2) > F (1 - 4/s^2)$ である。同じ不等式から下界 $F - \\ln s > 2 \\ln s / s^2$ も副産物として得られる。範囲は $s > 4$ で、カーネルの $s > 2^{p/2 + 2}$（$p \\ge 64$）はこれを満たす。数値では（厳密な十進演算、$s = 2^k$、$k = 1 \\ldots 40$）比 $(F - \\ln s) / (4 \\ln s / s^2)$ は 0.532 から 0.964 の間にあり、19.9.2 が予告する区間 $(0.5, 1)$ の内側にある（$k = 1, 2$、つまり $s \\le 4$ の値も内側だが、DLMF はそこを扱っていない）。コードは $F\\, 2^{-(p-2)}$ を引く。これは補題が必要とする項 $4/s^2 < 2^{-(p+2)}$ の 16 倍であり、ステップ 3 の誤差の余裕 $e F$ はその項の 100 倍以上ある。この係数は必要ではなく余裕であり、そのまま残す。"
 
-#: manual/floating/design/binary.md:1866
+#: manual/floating/design/binary.md:1868
 msgid "*The constants and the result.* $\\pi_l \\le \\pi \\le \\pi_u$ at $p + 8$ bits and $\\ln 2$ at $p + 16$ bits (the cached enclosures), $F_l = \\pi_l / (2 v_n (1 + e))$ and $F_u = \\pi_u / (2 v_n (1 - e))$ by directed divisions, $m \\ln 2$ by directed products with the integer $m < 2^{\\lceil \\log_2 p \\rceil}$, and the subtraction directed. Cancellation: $F$ and $m \\ln 2$ are about $0.35 p$ and the result about $2^{\\mathrm{lead}}$ with $\\mathrm{lead} \\ge -16$, so about $\\log_2(0.35 p) + 16 \\le 28$ bits are lost; they are paid once in the working precision $p = w + (2 - \\mathrm{lead}) + \\operatorname{bits}(w) + 16$ (no restart, as MPFR does). The width of the result is at most $2^{-(w + 3)}$ by this choice and is checked (as in the Newton step): a wider result returns `None` and the Newton step or the series runs."
 msgstr "*定数と結果。* $\\pi_l \\le \\pi \\le \\pi_u$ は $p + 8$ ビット、$\\ln 2$ は $p + 16$ ビット（キャッシュした包囲）、$F_l = \\pi_l / (2 v_n (1 + e))$ と $F_u = \\pi_u / (2 v_n (1 - e))$ は方向付きの除算、$m \\ln 2$ は整数 $m < 2^{\\lceil \\log_2 p \\rceil}$ との方向付きの積、減算も方向付きにする。桁落ち：$F$ と $m \\ln 2$ は約 $0.35 p$、結果は約 $2^{\\mathrm{lead}}$（$\\mathrm{lead} \\ge -16$）なので、約 $\\log_2(0.35 p) + 16 \\le 28$ ビットが失われる。これは作業精度 $p = w + (2 - \\mathrm{lead}) + \\operatorname{bits}(w) + 16$ で一度だけ払う（MPFR のようにやり直さない）。この選び方で結果の幅は高々 $2^{-(w + 3)}$ になり、ニュートンステップと同様に検査される。幅が大きければ `None` を返し、ニュートンステップか級数が走る。"
 
-#: manual/floating/design/binary.md:1868
+#: manual/floating/design/binary.md:1870
 msgid "*Cost.* $n$ iterations of one product, one square root and one sum: $n = 18$ at 2112 bits and 22 at 8256 bits (exact decimal AGM of $(1, 4/2^{p/2+1})$, 14 at 512), about $2 \\log_2 p - 4$. Per call: $n$ products, $n$ square roots, 3 divisions (one for $4/v$, two for $F$), about 5 products by short numbers, the two cached constants. In multiplication units ($M$ of the same side, the 0.11.0 baseline) this is about 66 at 2048 bits and 61 at 8192 against 178 and 133 for the Newton step and 65 and 55 for MPFR: the count equals MPFR's, so the ratio to MPFR stays at the ratio of the product and square-root kernels (about 4)."
 msgstr "*コスト。* $n$ 回の反復で、各回に積 1 回、平方根 1 回、和 1 回：2112 ビットで $n = 18$、8256 ビットで $n = 22$（$(1, 4/2^{p/2+1})$ の厳密な十進 AGM。512 ビットでは 14）、およそ $2 \\log_2 p - 4$。1 回の呼び出しあたり：積 $n$ 回、平方根 $n$ 回、除算 3 回（$4/v$ に 1 回、$F$ に 2 回）、短い数との積が約 5 回、キャッシュした定数 2 つ。乗算単位（同じ側の $M$、0.11.0 のベースライン）では 2048 ビットで約 66、8192 ビットで約 61 で、ニュートンステップは 178 と 133、MPFR は 65 と 55 である。回数は MPFR と同じなので、MPFR との比は積と平方根のカーネルの比（約 4）のままである。"
 
-#: manual/floating/design/binary.md:1870
+#: manual/floating/design/binary.md:1872
 msgid "*Choice of path.* The mean costs the same for every argument in $(1 + 2^{-16}, 2]$, the series of an argument $1 + d$ with $|d| \\approx 2^{-k}$ needs about $p/(2k)$ terms: they meet at $k \\approx 16$ at 2048 bits, which is the existing bound `binary_ln_burst_near_one_bits`, so the argument ranges of the Newton step and of the mean are the same, and below $1 + 2^{-16}$ the series remains. The threshold `binary_ln_agm_min_precision` (native: 1152 working bits, per target; it was 640 before the series ran on limb arrays, which made the series cost 0.27 to 0.39 of its former cost at 117 to 576 working bits) is chosen from the instruction counts below and from a re-measurement on both limb-row tiers (the series below 768 working bits, the Newton step from 768 to 1151, the mean from 1152; `binary_ln_entry_min_precision` is 768); the other targets are not measured and keep the kernel off (the constant is $2^{30}$ there), so their results are unchanged. The Newton step stays for working precisions below the threshold and as the fallback of the width check. The mean is returned at the working precision and a `Binary` holds at most `binary_precision_max` (268,435,456) bits, so above that working precision the route declines at once (before any computation) and the Newton step or the series decides, as for any other declined route; the result is a certified enclosure of the same value, only slow."
 msgstr "*経路の選択。* 平均のコストは $(1 + 2^{-16}, 2]$ のどの引数でも同じで、引数 $1 + d$、$|d| \\approx 2^{-k}$ の級数は約 $p/(2k)$ 項が必要である。両者は 2048 ビットで $k \\approx 16$ で一致し、これは既存の境界 `binary_ln_burst_near_one_bits` である。したがってニュートンステップと平均の引数の範囲は同じで、$1 + 2^{-16}$ より下では級数が残る。しきい値 `binary_ln_agm_min_precision`（native：作業精度 1152 ビット、ターゲットごと。級数が肢配列で動くようになる前は 640 で、それにより級数の費用は作業精度 117 から 576 ビットで以前の 0.27 から 0.39 になった）は下の命令数から選び、二つの肢の行の階層で測り直した（作業精度 768 未満は級数、768 から 1151 はニュートン段、1152 から平均。`binary_ln_entry_min_precision` は 768）。ほかのターゲットは測定しておらず、カーネルを無効にしてある（そこでは定数が $2^{30}$）ので結果は変わらない。しきい値より低い作業精度と、幅の検査が失敗したときには、ニュートンステップを使う。平均は作業精度で返され、`Binary` は高々 `binary_precision_max`（268,435,456）ビットしか保持しないため、作業精度がそれを超えるとこの経路は計算の前に直ちに辞退し、ニュートン法またはべき級数が決める。他の辞退された経路と同じで、結果は同じ値の認証された包含であり、遅いだけである。"
 
-#: manual/floating/design/binary.md:1872
+#: manual/floating/design/binary.md:1874
 msgid "*Result* (native, instructions retired per call, Newton step before and mean after):"
 msgstr "*結果*（native、1 回の呼び出しあたりの退役命令数。ニュートンステップが前、平均が後）："
 
-#: manual/floating/design/binary.md:1874
+#: manual/floating/design/binary.md:1876
 msgid "`ln` precision (bits)"
 msgstr "`ln` の精度（ビット）"
 
-#: manual/floating/design/binary.md:1874
+#: manual/floating/design/binary.md:1876
 msgid "Newton step"
 msgstr "ニュートンステップ"
 
-#: manual/floating/design/binary.md:1874
+#: manual/floating/design/binary.md:1876
 msgid "mean"
 msgstr "平均"
 
-#: manual/floating/design/binary.md:1874
+#: manual/floating/design/binary.md:1876
 msgid "ratio"
 msgstr "比"
 
-#: manual/floating/design/binary.md:1883
+#: manual/floating/design/binary.md:1885
 msgid "The enclosure is verified by the same tests as the Newton step (containment of the exact result shown by the series at 256 bits more, no wider than the Newton enclosure, declined outside its range, mutated kernels caught). The results of `ln`, `log2`, `log10` and the inverse hyperbolic functions are correctly rounded from either enclosure, so they do not depend on which one ran."
 msgstr "この包含区間はニュートンステップと同じテストで検証する（256 ビット多い級数が示す厳密な結果を含むこと、ニュートンの包含区間より広くないこと、範囲外を断ること、変異させたカーネルを検出すること）。`ln`、`log2`、`log10` と逆双曲線関数の結果はどちらの包含区間からも正しく丸められるので、どちらが動いたかには依存しない。"
 
-#: manual/floating/design/binary.md:1885
+#: manual/floating/design/binary.md:1887
 msgid "**Integer reduction for sine and cosine.** For $k=1+\\operatorname{top}(x)$ in $[-64,4096]$, `fixed_trig_reduce` uses a base scale $B$, $F_0=B+64$ and $G=F_0+\\max(1,k)+2$. It takes the cached bounds on $\\pi$ at $G+3$ bits rounded up to a multiple of 64 and floors both bounds on $\\pi/2$ to the grid of $2^{-G}$. It checks that the grid points are equal or adjacent. The lower point $H$ therefore satisfies $0\\le\\pi/2-H<2^{1-G}$. One Euclidean division on this grid gives the nearest integer $n$ to $|x|/H$ and the exact remainder $R=|x|-nH$ with $|R|\\le H/2$. Since $H>1$ and $|x|<2^k$, $n\\le 2^{\\max(1,k)}$. For this same integer $n$ the true residual $r=|x|-n\\pi/2$ satisfies $|r-R|\\le n\\,2^{1-G}\\le 2^{-F_0-1}$."
 msgstr "**正弦と余弦の整数による引数還元。** $k=1+\\operatorname{top}(x)$ が $[-64,4096]$ にある場合、`fixed_trig_reduce` は基本スケール $B$ を使い、$F_0=B+64$、$G=F_0+\\max(1,k)+2$ と置く。$G+3$ ビットを 64 の倍数に切り上げた精度でキャッシュから $\\pi$ の上下界を取得し、$\\pi/2$ の両端を $2^{-G}$ 刻みの格子に切り下げる。両格子点が一致するか隣り合うことを確認するので、低い方の格子点 $H$ は $0\\le\\pi/2-H<2^{1-G}$ を満たす。この格子上でユークリッド除法を一度行うと、$|x|/H$ に最も近い整数 $n$ と正確な残差 $R=|x|-nH$ が得られ、$|R|\\le H/2$ となる。$H>1$ と $|x|<2^k$ から $n\\le 2^{\\max(1,k)}$ が従う。同じ整数 $n$ に対して真の残差 $r=|x|-n\\pi/2$ は $|r-R|\\le n\\,2^{1-G}\\le 2^{-F_0-1}$ を満たす。"
 
-#: manual/floating/design/binary.md:1896
+#: manual/floating/design/binary.md:1898
 msgid "Set $\\ell=\\max(0,1-\\operatorname{top}(R))$, $F=B+\\ell$ and $R_t=\\lfloor2^F|R|\\rfloor/2^F$. The reduction declines if the input does not fit the grid exactly, $R=0$, $\\ell>64$ or a bound check fails. Otherwise $F\\le F_0$ and $|r-\\operatorname{sign}(R)R_t|\\le1.5\\cdot2^{-F}$. Sine and cosine are 1-Lipschitz, so adding two units of $2^{-F}$ covers the error in either component. The quadrant $n\\bmod4$ and the signs of $x$ and $R$ determine the component and sign. This identity holds for any integer $n$, including near a tie of the nearest quotient."
 msgstr "$\\ell=\\max(0,1-\\operatorname{top}(R))$、$F=B+\\ell$、$R_t=\\lfloor2^F|R|\\rfloor/2^F$ と置く。入力を格子上で正確に表せない場合、$R=0$、$\\ell>64$ の場合、または境界の検査に失敗した場合は、この還元を使わない。それ以外では $F\\le F_0$ かつ $|r-\\operatorname{sign}(R)R_t|\\le1.5\\cdot2^{-F}$ となる。正弦と余弦はいずれも 1-Lipschitz なので、$2^{-F}$ を単位として 2 単位を加えればどちらの成分の誤差も覆える。象限 $n\\bmod4$ および $x$ と $R$ の符号で成分と符号が決まる。この恒等式は任意の整数 $n$ で成り立ち、商が二つの整数の中点に近い場合にも使える。"
 
-#: manual/floating/design/binary.md:1905
+#: manual/floating/design/binary.md:1907
 msgid "**Sine and cosine by bit-burst.** `binary_trig_bounds_burst` takes $B=w+48$ and cuts $R_t$ into dyadic chunks. The first chunk size and growth factor depend on the target and working precision. For a chunk $y=N/2^s<1$ with fewer than `split_min_terms` terms, the even and odd terms of the fixed-point series for $e^{iy}$ give $\\cos y$ and $\\sin y$. Each series alternates and decreases in magnitude. The term deficit is below 3 as in the `exp` stage, so stopping at $t_j<2^8$ gives radius $3j+t_j+3$ for each sum."
 msgstr "**bit-burst による正弦と余弦。** `binary_trig_bounds_burst` は $B=w+48$ と置き、$R_t$ を二進有理数のチャンクに分ける。最初のチャンクの大きさと増加率はターゲットと作業精度で決まる。チャンク $y=N/2^s<1$ の項数が `split_min_terms` 未満の場合は、$e^{iy}$ の固定小数点級数の偶数項と奇数項からそれぞれ $\\cos y$ と $\\sin y$ を得る。両級数は交代し、項の絶対値が減少する。`exp` の段階と同様に各項の不足分は 3 未満なので、$t_j<2^8$ で停止すると各和の半径は $3j+t_j+3$ となる。"
 
-#: manual/floating/design/binary.md:1913
+#: manual/floating/design/binary.md:1915
 msgid "*Rotation in `elementary_burst_trig.mbt`.* Each component is a ball in units of $2^{-F}$. For midpoints $a,b$ and radii $\\alpha,\\beta$ the product has midpoint $\\lfloor ab/2^F\\rfloor$ and radius $\\lfloor(a\\beta+b\\alpha+\\alpha\\beta)/2^F\\rfloor+2$. The first stage initialises $(C,S)$. Each subsequent stage $(c,s)$ updates the pair to $(Cc-Ss,Sc+Cs)$, checking that the midpoint of the difference is nonnegative. The last fold uses just two products for the requested component. After adding the two units of angle error, the kernel requires a positive lower bound on the magnitude and an absolute width below $2^{-(w+\\ell+6)}$ before outward rounding. Bit-burst starts at 1536 working bits on Native and LLVM, 2112 on Wasm, 640 on Wasm-GC and 256 on JavaScript."
 msgstr "*`elementary_burst_trig.mbt` での回転。* 各成分を $2^{-F}$ 単位の球で表す。中心が $a,b$、半径が $\\alpha,\\beta$ の二つの球の積は、中心が $\\lfloor ab/2^F\\rfloor$、半径が $\\lfloor(a\\beta+b\\alpha+\\alpha\\beta)/2^F\\rfloor+2$ となる。最初の段階で $(C,S)$ を初期化する。続く各段階 $(c,s)$ で組を $(Cc-Ss,Sc+Cs)$ に更新し、差の中心が非負であることを確認する。最後の合成は必要な成分だけを二つの積から求める。角度誤差の 2 単位を加えた後、外向きに丸める前に、絶対値の下界が正で、絶対幅が $2^{-(w+\\ell+6)}$ 未満であることを確認する。bit-burst を使い始める作業精度は Native と LLVM では 1536 ビット、Wasm では 2112 ビット、Wasm-GC では 640 ビット、JavaScript では 256 ビットである。"
 
-#: manual/floating/design/binary.md:1925
+#: manual/floating/design/binary.md:1927
 msgid "*First rotation on native C.* For the default 24-bit first chunk $N/2^{24}$ with $0<N<2^{24}$, the native C backend can replace the first series by at most four table lookups and three rotations. This requires $w\\ge1536$ and $1584\\le F\\le2240$, including the extra bits for cancellation. Other scales, explicit schedules and mutation tests keep the ordinary stage. A failed rotation also falls back to that stage."
 msgstr "*ネイティブ C の最初の回転。* 既定の先頭 24 ビットのチャンク $N/2^{24}$ が $0<N<2^{24}$ を満たすとき、ネイティブ C バックエンドは最初の級数評価を最大 4 回の表引きと 3 回の回転に置き換えられる。条件は $w\\ge1536$ かつ $1584\\le F\\le2240$ で、桁落ちに備えた追加ビットも含む。他の精度、明示的な分割設定、変異テストには通常の段階を使う。回転に失敗した場合も通常の段階に戻る。"
 
-#: manual/floating/design/binary.md:1927
+#: manual/floating/design/binary.md:1929
 msgid "Set $P_0=0$ and $P_i=\\lfloor N\\cdot64^i/2^{24}+1/2\\rfloor$ for $1\\le i\\le4$. With $d_i=P_i-64P_{i-1}$ we have $\\sum_i d_i/64^i=N/2^{24}$. The first digit is in $[0,64]$. Later digits satisfy $|d_i|<65/2$ by the two rounding errors, hence $|d_i|\\le32$. For a negative digit, swap the sine and cosine before and after the usual rotation by $|d_i|/64^i$. Swapping conjugates a rotation to its inverse and preserves the error radii. Every partial angle $P_i/64^i$ lies in $[0,1]$."
 msgstr "$P_0=0$ とし、$1\\le i\\le4$ に対し $P_i=\\lfloor N\\cdot64^i/2^{24}+1/2\\rfloor$ とする。$d_i=P_i-64P_{i-1}$ とおくと $\\sum_i d_i/64^i=N/2^{24}$ となる。先頭の桁は $[0,64]$ に入る。残りの桁は隣り合う 2 回の丸め誤差から $|d_i|<65/2$、従って $|d_i|\\le32$ を満たす。桁が負なら、$|d_i|/64^i$ だけ通常の回転を施す前後で正弦と余弦を入れ替える。これにより回転は逆回転となり、誤差半径は保たれる。各段階の角度 $P_i/64^i$ は $[0,1]$ に入る。"
 
-#: manual/floating/design/binary.md:1929
+#: manual/floating/design/binary.md:1931
 msgid "The 160 nonzero magnitudes across the four positions use 89,600 bytes of table data. `tools/generate_trig_words.py` brackets each sine and cosine by consecutive rational Taylor sums until both give the same floor at 2240 bits. Keeping the leading $F$ bits therefore gives the exact floor at that scale. Each component starts with radius one. If the previous radius is at most $r$, the product bound above gives at most $r+3$ per product and $2r+6$ after a rotation. Three rotations give at most 50 units. The final width and sign checks still apply."
 msgstr "4 桁の位置ごとに必要な正の値は合計 160 個で、表のデータ量は 89,600 バイトとなる。`tools/generate_trig_words.py` は各正弦と余弦を連続する 2 つのテイラー部分和で有理数として挟み、2240 ビットの尺度で両端の切り捨て値が一致するまで続ける。上位 $F$ ビットを残せば、その尺度での厳密な切り捨て値が得られる。各成分の初期半径は 1 である。直前の半径が $r$ 以下なら、上記の積の評価から各積の半径は $r+3$ 以下、回転後は $2r+6$ 以下となる。3 回の回転後でも最大 50 単位に収まる。最後の幅と符号の検査は引き続き行う。"
 
-#: manual/floating/design/binary.md:1931
+#: manual/floating/design/binary.md:1933
 msgid "*Short final rotation.* Put $U=2^F$, $y=N/U$, $m=\\operatorname{bits}(N)$ and $a=F-m$. For $3a\\ge F$, project both midpoints onto $[0,U]$, which contains both true components. This cannot increase either input error. For the requested midpoint $J$ and the other midpoint $K$, the Taylor approximation $J(1-y^2/2)\\pm Ky$ loses at most $U(y^3/6+y^4/24)<5/24$ units. Use the plus sign for sine. Truncating $K/U$ to $m$ fractional bits and flooring the linear term costs less than two units. With $c=2m-F$, omit the quadratic term if $c\\le0$ since it is below half a unit. Otherwise truncate the three normalised factors in $2^{c-1}(J/U)(N/2^m)^2$ to $c$ fractional bits and floor the product. This costs less than $3/2+1$ units. The rotation coefficients have magnitude at most one, so the sum of the input radii plus five units suffices. A negative difference falls back to the ordinary fold."
 msgstr "*最後の回転の簡略化。* $U=2^F$、$y=N/U$、$m=\\operatorname{bits}(N)$、$a=F-m$ と置く。$3a\\ge F$ のとき、両方の中心を $[0,U]$ に射影する。両成分の真値を含む区間への射影なので、どちらの入力誤差も増えない。求める成分の中心を $J$、もう一方の中心を $K$ とすると、テイラー近似 $J(1-y^2/2)\\pm Ky$ の誤差は最大で $U(y^3/6+y^4/24)<5/24$ 単位となる。正弦には正符号を使う。$K/U$ を小数部 $m$ ビットで切り捨て、一次項の積を切り下げたときの誤差は 2 単位未満である。$c=2m-F$ と置く。$c\\le0$ なら二次項は半単位未満なので省略する。それ以外では $2^{c-1}(J/U)(N/2^m)^2$ の三つの正規化因子を小数部 $c$ ビットで切り捨てて積を切り下げる。誤差は $3/2+1$ 単位未満となる。回転係数の絶対値は 1 以下なので、二つの入力半径の和に 5 単位を加えれば十分である。差が負なら通常の合成に戻る。"
 
-#: manual/floating/design/binary.md:1933
+#: manual/floating/design/binary.md:1935
 msgid "*Tighter sine term count.* For $y=N/2^s$, choose $N\\le A2^r$ with $A\\le128$. The eighth power of $A$ fits in one word. Then $y^8\\le2^{-b}$ for $b=8(s-r)-\\operatorname{bits}(A^8-1)$. For $n\\ge3$, put $h=2^k\\le n<2h$ and $j=n-h$. Summing $\\log_2(1+t)\\ge t$ for $0\\le t\\le1$ over dyadic groups gives $\\log_2(n!)>D=L(n)+(h-1-k)/2+j(j+1)/(2h)$. The inequality is strict at the factor three. When the original split count exceeds three, search from three to that count by bisection for the first $n$ with $nb+\\lfloor8D\\rfloor\\ge8F$. Then $y^n/n!<2^{-F}$, so $\\lfloor n/2\\rfloor$ leaves suffice."
 msgstr "*正弦級数の項数の上界の改善。* $y=N/2^s$ に対して $N\\le A2^r$ かつ $A\\le128$ を満たす上界を選ぶ。$A$ の 8 乗は 1 ワードに収まる。すると $b=8(s-r)-\\operatorname{bits}(A^8-1)$ と置けば $y^8\\le2^{-b}$ となる。$n\\ge3$ に対して $h=2^k\\le n<2h$、$j=n-h$ と置く。2 のべき乗で区切った各群で $0\\le t\\le1$ に対する $\\log_2(1+t)\\ge t$ を足し合わせると $\\log_2(n!)>D=L(n)+(h-1-k)/2+j(j+1)/(2h)$ を得る。因子 3 で不等号は厳密になる。もとの二分分割の項数が 3 を超える場合は、3 からその項数までを二分探索し、$nb+\\lfloor8D\\rfloor\\ge8F$ を満たす最小の $n$ を求める。このとき $y^n/n!<2^{-F}$ なので、葉は $\\lfloor n/2\\rfloor$ 個で足りる。"
 
-#: manual/floating/design/binary.md:1935
+#: manual/floating/design/binary.md:1937
 msgid "*Reference for binary splitting.* The tests retain the complex series as a consistency check of the real tree. For an index $j\\ge1$ the numerator factor is $iN$ with $i^2=-1$, $p=N^{\\mathrm{leaves}}$, $q=\\prod j$, and $t=t_L q_R 2^{s\\,\\mathrm{len}_R}+i^{\\mathrm{leaves}_L}p_Lt_R$. Multiplication by a power of $i$ only permutes and negates components. The partial sums are exact rationals."
 msgstr "*二分分割の照合用実装。* テストでは実数の木との整合性を調べるために複素級数を残している。添字 $j\\ge1$ で分子の因子は $iN$ となり、$i^2=-1$、$p=N^{\\mathrm{leaves}}$、$q=\\prod j$、$t=t_L q_R 2^{s\\,\\mathrm{len}_R}+i^{\\mathrm{leaves}_L}p_Lt_R$ が成り立つ。$i$ のべき乗を掛ける操作は成分の交換と符号反転だけで済む。部分和は正確な有理数である。"
 
-#: manual/floating/design/binary.md:1942
+#: manual/floating/design/binary.md:1944
 msgid "*The binary-splitting stages by the real series of the sine.* A stage whose chunk has at least `split_min_terms` terms does not evaluate the complex series $e^{iy}$, $y = N/2^s < 1$ (a tree with two signed components and five products per node), but the real series $\\sin y = y\\, S(y^2)$, $S(z) = \\sum_{k \\ge 0} (-z)^k / (2k+1)!$, as a tree over the indices $k = 0 \\ldots n'-1$ with $p(k) = -N^2$, $q(k) = 2k (2k+1)\\, 2^{2s}$ ($k \\ge 1$) and a signed $T$, merged exactly as the tree of $e^{y}$ (powers of $N^2$ from the power table, sign $(-1)^{\\ell}$ from the parity of the left leaves, the signed merge of `split_combine_t`). The exact partial sum is $T / (Q\\, 2^{q_{\\mathrm{shift}}})$ and the sine is $N T / (2^{s}\\, Q\\, 2^{q_{\\mathrm{shift}}})$, the same rational as the imaginary part of the complex tree over $2n'$ indices (the test compares the two as integers)."
 msgstr "*正弦の実級数による二分割段。* チャンクの項数が `split_min_terms` 以上の段は、複素級数 $e^{iy}$（$y = N/2^s < 1$。符号付きの成分を二つ持ち、1 ノードあたり積 5 回の木）ではなく、実級数 $\\sin y = y\\, S(y^2)$、$S(z) = \\sum_{k \\ge 0} (-z)^k / (2k+1)!$ を、添字 $k = 0 \\ldots n'-1$ の木として計算する。$p(k) = -N^2$、$q(k) = 2k (2k+1)\\, 2^{2s}$（$k \\ge 1$）、$T$ は符号付きで、併合は $e^{y}$ の木とまったく同じである（$N^2$ のべき乗はべき乗表から、符号 $(-1)^{\\ell}$ は左の葉の数の偶奇から、`split_combine_t` の符号付き併合）。厳密な部分和は $T / (Q\\, 2^{q_{\\mathrm{shift}}})$、正弦は $N T / (2^{s}\\, Q\\, 2^{q_{\\mathrm{shift}}})$ で、$2n'$ 個の添字にわたる複素木の虚部と同じ有理数である（テストは両者を整数として比べる）。"
 
-#: manual/floating/design/binary.md:1944
+#: manual/floating/design/binary.md:1946
 msgid "*Term count.* Let $n$ be the term count of the exponential series from the integer bound of the `exp` stage: $2^F N^n < n!\\, 2^{sn}$, which follows from $F + m n \\le L(n) + s n$ with $m = \\operatorname{bits}(N)$ and $L(n) = \\sum_{i \\le n} (\\operatorname{bits}(i) - 1) \\le \\log_2 n!$. The bound holds for every larger count: going from $n$ to $n+1$ the left side grows by $m \\le s$ (since $N < 2^s$ gives $m \\le s$) and the right side by $\\operatorname{bits}(n+1) - 1 + s \\ge s$, so $F + m(n+1) \\le L(n+1) + s(n+1)$. The first omitted term of the sine series has the exponent $2n' + 1$, and with $n' = \\lfloor n/2 \\rfloor$ this is at least $n$, so that term is $y^{2n'+1} / (2n'+1)! < 2^{-F}$, below one unit. The series alternates and its terms decrease ($y^2 < 1$, the ratio of consecutive terms is $y^2 / ((2k+2)(2k+3)) < 1$), so the whole tail is below one unit in size; the floor of the quotient loses less than one unit; the ball $[q - 1, q + 3]$ (midpoint $q + 1$, radius 2, as for the complex stage) contains $\\sin y$."
 msgstr "*項数。* $n$ を `exp` 段の整数の上界から得る指数級数の項数とする：$2^F N^n < n!\\, 2^{sn}$。これは $F + m n \\le L(n) + s n$ から出る（$m = \\operatorname{bits}(N)$、$L(n) = \\sum_{i \\le n} (\\operatorname{bits}(i) - 1) \\le \\log_2 n!$）。この上界はより大きい項数でも成り立つ。$n$ から $n+1$ になるとき左辺は $m \\le s$ だけ増え（$N < 2^s$ から $m \\le s$）、右辺は $\\operatorname{bits}(n+1) - 1 + s \\ge s$ だけ増えるので、$F + m(n+1) \\le L(n+1) + s(n+1)$ である。正弦級数で最初に省かれる項の指数は $2n' + 1$ で、$n' = \\lfloor n/2 \\rfloor$ ならこれは $n$ 以上なので、その項 $y^{2n'+1} / (2n'+1)! < 2^{-F}$ は 1 単位未満である。級数は交代的で項は減少する（$y^2 < 1$、隣り合う項の比 $y^2 / ((2k+2)(2k+3)) < 1$）ので、尾部全体の大きさは 1 単位未満、商の切り捨てによる損失も 1 単位未満で、球 $[q - 1, q + 3]$（中点 $q + 1$、半径 2、複素段と同じ）が $\\sin y$ を含む。"
 
-#: manual/floating/design/binary.md:1946
+#: manual/floating/design/binary.md:1948
 msgid "*The cosine of the stage.* Each chunk satisfies $0 < y \\le \\pi/4$, so $\\cos y = +\\sqrt{1 - \\sin^2 y}$. In units of $2^{-F}$, write $U = 2^F$ and clamp the sine ball $[L,H]$ to $[0,U]$. Since $c(s) = \\sqrt{U^2-s^2}$ decreases on this interval, the cosine bounds are $\\lfloor c(H)\\rfloor$ and $\\lfloor c(L)\\rfloor+1$. When $L=0$, use $U$ as the upper bound. The first integer square root gives $U^2-H^2=q^2+r$ with $0\\le r<2q+1$. For $L>0$, add $(H-L)(H+L)$ to $r$ to obtain $q^2+r=U^2-L^2$. While $r\\ge 2q+1$, decrease $r$ by $2q+1$ and increment $q$. This preserves the equality and keeps $r$ nonnegative. As soon as $r<2q+1$, $q=\\lfloor c(L)\\rfloor$. If eight increments do not suffice, compute that integer square root directly. Both paths give the same bounds. The midpoint is the floor of their mean and the radius is the upper bound minus the midpoint."
 msgstr "*段の余弦。* 各チャンクは $0 < y \\le \\pi/4$ を満たすので、$\\cos y = +\\sqrt{1 - \\sin^2 y}$ である。$2^{-F}$ を単位とし、$U = 2^F$ とおいて、正弦の球 $[L,H]$ を $[0,U]$ に切り詰める。この区間で $c(s) = \\sqrt{U^2-s^2}$ は単調減少するため、余弦の下界は $\\lfloor c(H)\\rfloor$、上界は $\\lfloor c(L)\\rfloor+1$ となる。ただし $L=0$ のときは上界を $U$ とする。最初の整数平方根の計算で $U^2-H^2=q^2+r$ かつ $0\\le r<2q+1$ を得る。$L>0$ のとき、$(H-L)(H+L)$ を $r$ に加えると $q^2+r=U^2-L^2$ が成り立つ。$r\\ge 2q+1$ である間は $r$ から $2q+1$ を引き、次に $q$ を一つ増やす。この操作で等式は保たれ、$r$ は非負のままである。$r<2q+1$ になれば $q=\\lfloor c(L)\\rfloor$ である。八回増やしても停止条件を満たさなければ、その整数平方根を直接求める。どちらの方法でも得られる上下界は同じである。中点は両端の平均を切り捨てた値であり、半径は上界から中点を引いた値である。"
 
-#: manual/floating/design/binary.md:1948
+#: manual/floating/design/binary.md:1950
 msgid "*Evidence for the real stage.* The two trees are compared as integers (the real sine tree against the imaginary part of the complex tree, 390 combinations of numerator size, shift and term count), the stage balls against the balls of the complex stage kept in the test file as the reference (they intersect, and the sine radius is the same), the kernel against the series enclosure at working precision +256 bits by the existing burst tests, and the rounding rules by a deterministic test of the cosine ball: for a given $s$ the ends are the floor of the root and the floor plus one (so a cosine strictly between them is enclosed only with the plus one), for $s = 0$ the end is $2^F$; the mutations \"ends swapped\" and \"plus one omitted\" change the ends. Instructions per call of `sin` and `cos` at 2048, 4096 and 8192 bits: 0.68 to 0.83 of before on three arguments per size."
 msgstr "*実数段の根拠。* 二つの木は整数として比較する（実正弦木と複素木の虚部。係数の大きさ、シフト、項数の 390 通りの組）。段の球は、テストファイルに参照として残した複素段の球と比べ（交わり、正弦の半径は同じ）、カーネルは作業精度を 256 ビット上げた級数の包囲と既存の burst テストで比べ、丸めの規則は余弦の球の決定的なテストで確かめる。与えられた $s$ について両端は根の切り捨てとその 1 つ上で（その間に厳密に入る余弦は「+1」があって初めて含まれる）、$s = 0$ では端が $2^F$ である。「両端の入れ替え」と「+1 の省略」という変異は端を変える。2048、4096、8192 ビットでの `sin` と `cos` の 1 回あたりの命令数：各サイズ 3 つの引数で、以前の 0.68 から 0.83。"
 
-#: manual/floating/design/binary.md:1950
+#: manual/floating/design/binary.md:1952
 msgid "*Evidence for the `sin` and `cos` step.* White-box tests (`elementary_burst_trig_wbtest.mbt`): for every argument the kernel accepts in a corpus of 354 values (60 to 2000 bits, $|x|$ from $2^{-60}$ to $2^{100}$, both signs, and the neighbourhood of nine multiples of $\\pi/2$ for four precisions) and for both functions, the enclosure at $w$ contains the series enclosure at a precision 256 bits higher (and high enough for the series to certify the quadrant); it is no wider than the series enclosure; `sin_ctx` and `cos_ctx` return the value and flags of the series enclosure rounded at twice the precision, in four rounding directions; and the kernel declines out of its range. Three deliberately wrong variants are caught: a bias of $2^{64}$ units in every stage, 40 terms fewer in the binary-splitting stages, and $\\pi$ taken with 200 bits fewer for an argument near $2^{40}$. A bias below about $2^{40}$ units is absorbed by the 48 guard bits and the final rounding, so the tests cannot see it; likewise the radius of the fixed-point stages and the 2 units of the angle error are dominated by worst-case terms elsewhere, so removing them leaves an enclosure that still contains the value: their justification is the paper argument above, not the tests. MPFR 4.2.2 comparison: 23,424 rows for each of `sin` and `cos` (precisions 256 to 4096, four rounding directions, arguments from $2^{-60}$ to $2^{1000}$, and neighbours of multiples of $\\pi/2$; the thresholds were set to 256 for this run so that every row used the kernel) all match, and the output is byte-identical on Native, Wasm, Wasm-GC and JavaScript."
 msgstr "*`sin` と `cos` のステップの根拠。* ホワイトボックステスト（`elementary_burst_trig_wbtest.mbt`）：354 個の値のコーパス（60 から 2000 ビット、$|x|$ は $2^{-60}$ から $2^{100}$、両方の符号、4 つの精度での $\\pi/2$ の 9 つの倍数の近傍）のうちカーネルが受け入れるすべての引数と両方の関数について、$w$ での包絡は 256 ビット高い精度での級数の包絡（かつ級数が象限を認証できるだけの精度）を含む。級数の包絡より広くない。`sin_ctx` と `cos_ctx` は、2 倍の精度で丸めた級数の包絡の値とフラグを 4 つの丸め方向で返す。範囲外ではカーネルは辞退する。故意に誤らせた 3 つの変種が包含テストで検出される：すべての段で $2^{64}$ 単位のずれ、二進分割の段で 40 項少ない、$2^{40}$ 付近の引数に対して $\\pi$ を 200 ビット少なく取る。約 $2^{40}$ 単位より小さいずれは 48 ビットの保護ビットと最後の丸めに吸収されるので、テストでは見えない。同様に、固定小数点の段の半径と角度誤差の 2 単位は、他の場所のはるかに大きい最悪ケースの項に隠れてしまうので、それらを取り除いても包絡は値を含んだままである。その根拠は上の紙の上の議論であり、テストではない。MPFR 4.2.2 との比較：`sin` と `cos` のそれぞれ 23,424 行（精度 256 から 4096、4 つの丸め方向、引数は $2^{-60}$ から $2^{1000}$ と $\\pi/2$ の倍数の近傍。この実行ではすべての行がカーネルを使うようにしきい値を 256 にした）がすべて一致し、出力は Native、Wasm、Wasm-GC、JavaScript でバイト単位で同一だった。"
 
-#: manual/floating/design/binary.md:1972
+#: manual/floating/design/binary.md:1974
 msgid "*Measured for the `sin` and `cos` step (native, release, this machine, with the Karatsuba limbs and the division of #326 and #328).* Kernel only, $w = p + 40$ bits, $x \\approx 0.7$ for the sine and $x \\approx 16$ to $32$ for the cosine, against the reduction and fixed-point series of #321: sine 8.37 ms to 1.39 ms at 8256 bits, 1.58 ms to 0.57 ms at 4160, 338 to 239 µs at 2112, equal at 1536; cosine 5.31 ms to 1.20 ms at 8256, 1.01 ms to 0.47 ms at 4160; slower below about 1500 bits (0.5 to 0.9 times at 256 to 1280). End to end, `just bench external quick --ops sin` paired and alternating with `origin/main`, four rounds on a quiet machine, floating time per call: 8192 bits 6.92, 6.66, 6.73 and 6.66 ms against 1.47, 1.32, 1.29 and 1.38 ms (paired ratios 4.7, 5.1, 5.2 and 4.8), 2048 bits 282, 288, 276 and 268 µs against 203, 195, 183 and 204 µs (1.4, 1.5, 1.5 and 1.3), and 512 and 53 bits unchanged (0.89 to 1.12, the old code path). The raw ratio to the stored MPFR medians (floating time of the day over the stored MPFR median) of the 8192-bit call goes from 34 to 35 to 6.5 to 7.4, and of the 2048-bit call from 19 to 20 to 13 to 14; the machine reads about 1.45 times slower than the stored run (MPFR re-measured on it), so the drift-corrected ratios are about 4.5 to 5.1 at 8192 bits and about 9 to 10 at 2048 bits."
 msgstr "*`sin` と `cos` のステップの測定（ネイティブ、release、この機械、#326 と #328 の Karatsuba リムと除算の上）。* カーネルのみ、$w = p + 40$ ビット、正弦は $x \\approx 0.7$、余弦は $x \\approx 16$ から $32$、#321 の縮約と固定小数点級数との比較：正弦は 8256 ビットで 8.37 ms から 1.39 ms、4160 ビットで 1.58 ms から 0.57 ms、2112 ビットで 338 から 239 µs、1536 ビットでは同等。余弦は 8256 ビットで 5.31 ms から 1.20 ms、4160 ビットで 1.01 ms から 0.47 ms。約 1500 ビット未満では遅い（256 から 1280 ビットで 0.5 から 0.9 倍）。エンドツーエンドでは、`just bench external quick --ops sin` を `origin/main` と対にして交互に実行し、静かな機械で 4 ラウンド、呼び出しあたりの floating の時間は、8192 ビットで 6.92、6.66、6.73、6.66 ms に対して 1.47、1.32、1.29、1.38 ms（対の比 4.7、5.1、5.2、4.8）、2048 ビットで 282、288、276、268 µs に対して 203、195、183、204 µs（1.4、1.5、1.5、1.3）、512 と 53 ビットは変わらない（0.89 から 1.12。旧経路を通る）。保存された MPFR の中央値に対する生の比（その日の floating の時間を保存された MPFR の中央値で割ったもの）は、8192 ビット呼び出しで 34 から 35 だったものが 6.5 から 7.4、2048 ビット呼び出しで 19 から 20 だったものが 13 から 14 になる。この機械は保存された実行より約 1.45 倍遅く読める（その機械で MPFR を測り直した）ので、ドリフト補正後の比は 8192 ビットで約 4.5 から 5.1、2048 ビットで約 9 から 10 である。"
 
-#: manual/floating/design/binary.md:1991
+#: manual/floating/design/binary.md:1993
 msgid "**Constants by binary splitting.** `pi`, `ln 2` and `ln 10` are computed once per working precision and cached, but a first call pays the cold cost above. Binary splitting gives $O(M(w) \\log^2 w)$ with rigorous bounds:"
 msgstr "**二進分割による定数。** `pi`、`ln 2`、`ln 10` は作業精度ごとに 1 回計算されてキャッシュされるが、最初の呼び出しは上記のコールドコストを払う。二進分割は厳密な界とともに $O(M(w) \\log^2 w)$ を与える："
 
-#: manual/floating/design/binary.md:2002
+#: manual/floating/design/binary.md:2004
 msgid "where $(P, Q, T)$ come from the Chudnovsky series (alternating, about 46 bits per term) and $\\operatorname{artanh}(1/k) = \\sum_j 1/((2j+1)k^{2j+1})$."
 msgstr "ここで $(P, Q, T)$ は Chudnovsky 級数（交代、1 項あたり約 46 ビット）から得られ、$\\operatorname{artanh}(1/k) = \\sum_j 1/((2j+1)k^{2j+1})$。"
 
-#: manual/floating/design/binary.md:2005
+#: manual/floating/design/binary.md:2007
 msgid "*Implementation (`elementary_constants_split.mbt`).* The state of a series on an index range is $(p, q, t)$ with $p = \\prod p(k)$, $q = \\prod q(k)$ and $t = q \\cdot (\\text{partial sum})$, combined as $t = q_R t_L + p_L t_R$; the `artanh` series has $p(j) = 2j - 1$ and $q(j) = (2j + 1) k^2$, which telescope to $1/((2j+1) k^{2j})$, and the Chudnovsky series has $p(k) = (6k-5)(2k-1)(6k-1)$, $q(k) = k^3\\, 640320^3 / 24$ and the leaf $t = \\pm p(k)(A + Bk)$. Only the Chudnovsky $t$ is signed, so a sign-and-magnitude wrapper over the unsigned `Coeff` suffices and the code is the same on every target. The partial sum $t/q$ is exact; the only roundings are the final directed divisions and $\\sqrt{10005}$ (directed `sqrt_ctx`), done at $w + 16$ bits, and the result is rounded outward to $w$ bits."
 msgstr "*実装（`elementary_constants_split.mbt`）。* 添字区間上の級数の状態は $(p, q, t)$ で、$p = \\prod p(k)$、$q = \\prod q(k)$、$t = q \\cdot (\\text{partial sum})$ であり、$t = q_R t_L + p_L t_R$ のように結合される。`artanh` 級数は $p(j) = 2j - 1$ と $q(j) = (2j + 1) k^2$ を持ち、これらは約分されて $1/((2j+1) k^{2j})$ になる。Chudnovsky 級数は $p(k) = (6k-5)(2k-1)(6k-1)$、$q(k) = k^3\\, 640320^3 / 24$、葉は $t = \\pm p(k)(A + Bk)$ である。符号付きなのは Chudnovsky の $t$ だけなので、符号なしの `Coeff` の上に符号と絶対値のラッパーを置けば足り、コードはすべてのターゲットで同じである。部分和 $t/q$ は正確で、丸めは最後の方向付き除算と $\\sqrt{10005}$（方向付き `sqrt_ctx`）だけであり、$w + 16$ ビットで行い、結果は $w$ ビットへ外向きに丸める。"
 
-#: manual/floating/design/binary.md:2018
+#: manual/floating/design/binary.md:2020
 msgid "*Tail bounds.* For $\\operatorname{artanh}(1/k)$ with $K = k^2$ take $N$ terms with $K^N \\ge 2^{F+9}$, $F = w + 16$ (using $\\lfloor \\log_2 K \\rfloor$): the first omitted term is at most $2^{-(F+9)}$ and the omitted terms are positive and shrink by at least $1/K \\le 1/4$, so they sum to less than $2^{-(F+8)}$, which is added to the upper end. For Chudnovsky the ratio of the factorial parts of consecutive terms is $8(6k+1)(6k+3)(6k+5)/(k+1)^3 \\le 1728$, the linear factor grows by at most 41.11 from $k = 0$ to $1$ and by less than 2 after that, and $640320^3 > 2^{57.8}$, so the ratios are below $2^{-41.7}$ and then $2^{-46.1}$, the terms decrease in size, alternate in sign, and the first is below $2^{24}$. The omitted sum from index $N$ is therefore at most the size of term $N$, below $2^{-17 - 46(N-1)}$, which is at most $2^{-(F+4)}$ for $N = \\lfloor F/46 \\rfloor + 3$. Then $S \\in [(t - e)/q, (t + e)/q]$ for the integer $e = \\lfloor q / 2^{F+4} \\rfloor + 1$, and $\\pi$ is enclosed by dividing $426880 \\sqrt{10005}\\, q$ by $t \\pm e$ with directed rounding. The identities were checked numerically to 60 digits."
 msgstr "*尾部の界。* $\\operatorname{artanh}(1/k)$（$K = k^2$）について $K^N \\ge 2^{F+9}$ となる $N$ 項を取る。$F = w + 16$（$\\lfloor \\log_2 K \\rfloor$ を使用）：最初に省かれる項は高々 $2^{-(F+9)}$ で、省かれる項は正で少なくとも $1/K \\le 1/4$ ずつ縮むので、その和は $2^{-(F+8)}$ 未満であり、これを上端に加える。Chudnovsky では、連続する項の階乗部分の比は $8(6k+1)(6k+3)(6k+5)/(k+1)^3 \\le 1728$、線形因子は $k = 0$ から $1$ で高々 41.11 倍、その後は 2 倍未満しか増えず、$640320^3 > 2^{57.8}$ なので、比は $2^{-41.7}$ 未満、その後 $2^{-46.1}$ 未満となり、項の大きさは減少し符号は交代し、最初の項は $2^{24}$ 未満である。したがって添字 $N$ 以降の省かれた和は高々第 $N$ 項の大きさで、$2^{-17 - 46(N-1)}$ 未満であり、$N = \\lfloor F/46 \\rfloor + 3$ のとき高々 $2^{-(F+4)}$ である。すると整数 $e = \\lfloor q / 2^{F+4} \\rfloor + 1$ に対して $S \\in [(t - e)/q, (t + e)/q]$ であり、$\\pi$ は $426880 \\sqrt{10005}\\, q$ を $t \\pm e$ で方向付き丸めで割って囲まれる。これらの恒等式は数値的に 60 桁まで確認した。"
 
-#: manual/floating/design/binary.md:2035
+#: manual/floating/design/binary.md:2037
 msgid "*Evidence.* Tests (`elementary_constants_split_wbtest.mbt`): the new enclosure at $w$ contains the old series enclosure at $w + 256$ (an independent computation) for $w$ from 64 to 1024; it is no wider than the old enclosure at $w$ up to 2048; enclosures at $w$ and $w + 300$ nest up to 20000 bits; and removing terms (a test hook) makes the containment test fail, so the tail count is checked and not just assumed. A one-off comparison against MPFR 4.2.2 (`mpfr_const_pi`, `mpfr_const_log2`, `mpfr_log(10)` at $2w + 64$ bits) at 64, 100, 257, 1000, 4096, 8192, 30000 and 100000 bits found every enclosure containing the MPFR value, one to two units of the last place wide. All `binary` tests pass on native, wasm, wasm-gc and js, `just pr` passes, and 30000 (native) and 10000 (each of wasm, wasm-gc, js) random `elem` cases agree with MPFR."
 msgstr "*根拠。* テスト（`elementary_constants_split_wbtest.mbt`）：$w$ が 64 から 1024 のとき、$w$ での新しい包絡は $w + 256$ での旧級数の包絡（独立な計算）を含む。$w$ での旧包絡より広くない（2048 まで）。$w$ と $w + 300$ での包絡は 20000 ビットまで入れ子になる。また項を削る（テスト用フック）と包含テストが失敗するので、尾部の項数は仮定ではなく検査されている。MPFR 4.2.2（`mpfr_const_pi`、`mpfr_const_log2`、`mpfr_log(10)`、$2w + 64$ ビット）との一回限りの比較を 64、100、257、1000、4096、8192、30000、100000 ビットで行い、すべての包絡が MPFR の値を含み、幅は最終桁の 1 から 2 単位だった。`binary` のテストはすべて native、wasm、wasm-gc、js で通り、`just pr` も通り、ランダムな `elem` ケース 30000 件（native）と 10000 件（wasm、wasm-gc、js それぞれ）が MPFR と一致した。"
 
-#: manual/floating/design/binary.md:2048
+#: manual/floating/design/binary.md:2050
 msgid "*Measured (native, release, cold enclosure at $w = p + 64$, this machine).* `pi` 449 ms to 0.67 ms at $p = 8192$, 14 ms to 71 µs at 2048, 0.93 ms to 15 µs at 512; `ln 2` 178 ms to 1.33 ms, 5.6 ms to 156 µs, 0.36 ms to 32 µs; `ln 10` (with `ln 2` cached) 89 ms to 0.99 ms, 2.8 ms to 114 µs, 0.18 ms to 26 µs. At $p = 64$ the splitting is already 3 to 19 times faster, on wasm-gc and js as well (js at 8192 bits: `pi` 0.63 ms, `ln 2` 0.67 ms), so the threshold `binary_constants_split_min_precision` is 64 on every target. Warm (cached) calls are unchanged. A first `sin` or `ln` at 8192 bits used to pay the series cost on top of the warm time (about 450 ms for `pi`, about 180 ms for `ln 2`); now a cold call costs at most about 7 ms more than a warm one (`sin` 53.4 ms cold against 53.6 ms warm, `ln` 101.9 ms against 94.3 ms at 8192 bits)."
 msgstr "*測定（ネイティブ、release、$w = p + 64$ でのコールドな包絡、この機械）。* `pi` は $p = 8192$ で 449 ms から 0.67 ms、2048 ビットで 14 ms から 71 µs、512 ビットで 0.93 ms から 15 µs。`ln 2` は 178 ms から 1.33 ms、5.6 ms から 156 µs、0.36 ms から 32 µs。`ln 10`（`ln 2` はキャッシュ済み）は 89 ms から 0.99 ms、2.8 ms から 114 µs、0.18 ms から 26 µs。$p = 64$ では二進分割がすでに 3 から 19 倍速く、wasm-gc と js でも同様である（js の 8192 ビット：`pi` 0.63 ms、`ln 2` 0.67 ms）ので、しきい値 `binary_constants_split_min_precision` はすべてのターゲットで 64 である。ウォーム（キャッシュ済み）の呼び出しは変わらない。8192 ビットでの最初の `sin` または `ln` は、ウォームの時間に加えて級数のコストを払っていた（`pi` で約 450 ms、`ln 2` で約 180 ms）。現在はコールドな呼び出しでもウォームより高々約 7 ms 多いだけである（8192 ビットで `sin` はコールド 53.4 ms 対ウォーム 53.6 ms、`ln` は 101.9 ms 対 94.3 ms）。"
 
-#: manual/floating/design/binary.md:2061
+#: manual/floating/design/binary.md:2063
 msgid "The cache itself is unchanged. The design asks for requests for `ln 2` at a canonical precision (the next multiple of 64 above $F + \\operatorname{bits}(n) + 2$) so that `exp`, `ln` and the trigonometric reduction share entries instead of evicting each other; that belongs to the `exp` kernel, which is the first caller with such an irregular precision, and is not part of the constants step."
 msgstr "キャッシュ自体は変わらない。設計では、`ln 2` を規準精度（$F + \\operatorname{bits}(n) + 2$ より大きい次の 64 の倍数）で要求し、`exp`、`ln` と三角関数の縮約が互いを追い出さずにエントリを共有できるようにする。これは、そのような不規則な精度を使う最初の呼び出し側である `exp` カーネルに属し、定数の段階には含まれない。"
 
-#: manual/floating/design/binary.md:2068
+#: manual/floating/design/binary.md:2070
 msgid "**Working-precision schedule and the Ziv loop.** The attempt precisions $w_0 = p + 64$, $w_{i+1} = w_i + \\max(32, \\lfloor w_i/2 \\rfloor)$ and the budget of 12 attempts are unchanged. Each attempt picks the old or the new kernel by comparing $w$ with a per-target constant and, for `ln` and the sine, by the argument (the near-1 and tiny-argument cases above); a kernel that returns `None` or an enclosure wider than the old series' falls through to the old kernel at the same $w$. So an attempt never certifies less than before, and the exact cases, the tiny-argument measures, the inner-bound rounding and the flag argument of the loop are untouched. The result of a call is the correctly rounded value whenever either path certifies, hence identical to the current result; they can differ only in which inputs exhaust the budget, which the corpus comparison below counts. The faster attempts make a longer budget affordable, which is the point of [#15](https://github.com/Luna-Flow/floating/issues/15): the limit is a policy of the loop and does not interact with the kernels."
 msgstr "**作業精度のスケジュールと Ziv ループ。** 試行の精度 $w_0 = p + 64$、$w_{i+1} = w_i + \\max(32, \\lfloor w_i/2 \\rfloor)$ と 12 回の試行という制限は変わらない。各試行は $w$ をターゲットごとの定数と比較して旧カーネルか新カーネルかを選び、`ln` と正弦では引数（上記の 1 に近い場合と極小引数の場合）によっても選ぶ。カーネルが `None` を返すか、旧級数より広い包含区間を返した場合は、同じ $w$ で旧カーネルに戻る。したがって試行が以前より認証できなくなることはなく、厳密な場合、極小引数の処理、内側の端の丸め、ループのフラグの議論は変更されない。どちらの経路が認証しても呼び出しの結果は正しく丸められた値であり、したがって現在の結果と同一である。違いが出るのはどの入力が制限を使い果たすかだけで、後述のコーパス比較がそれを数える。試行が速くなれば長い制限も負担できるようになり、これが [#15](https://github.com/Luna-Flow/floating/issues/15) の要点である：この上限はループの方針であり、カーネルとは相互作用しない。"
 
-#: manual/floating/design/binary.md:2084
+#: manual/floating/design/binary.md:2086
 msgid "**Allocation and targets.** `Coeff` values are immutable, so each term of a fixed-point stage allocates four arrays of up to $w/32$ limbs (product, shift, quotient, sum); on native these are included in the measured unit costs above (shift 0.2 µs, one-limb division 1.5 µs, addition 0.3 µs at 8192 bits). The `ln` series loop already runs on limb arrays on the non-JavaScript targets (see \"The `ln` series loop on limb arrays\"). A fused in-place multiply-shift-divide loop on a mutable limb array for the other stages, which still allocate per term, would remove most of that for the non-JavaScript targets, and is a later optimization behind the same function, not part of the design. On JavaScript `Coeff` is a `bigint`: products, shifts and divisions are the engine's, with a larger constant per operation and an asymptotically faster product, so the stage boundaries and every threshold are measured separately on native, LLVM, Wasm, Wasm-GC and JavaScript and kept next to the coefficient-kernel thresholds. The source of the kernels is shared; only the constants differ."
 msgstr "**メモリ確保とターゲット。** `Coeff` の値は不変なので、固定小数点の段の各項は最大 $w/32$ リムの配列を 4 つ（積、シフト、商、和）確保する。ネイティブではこれらは上記の測定した単位コストに含まれている（8192 ビットでシフト 0.2 µs、1 リム除算 1.5 µs、加算 0.3 µs）。`ln` の級数ループは JavaScript 以外のターゲットではすでにリム配列上で動いている（「肢配列による `ln` の級数ループ」を参照）。項ごとに確保したままの他の段については、可変リム配列上の融合した in-place の乗算-シフト-除算ループがあれば、JavaScript 以外のターゲットでこの大部分を除けるが、それは同じ関数の背後での後の最適化であり、設計の一部ではない。JavaScript では `Coeff` は `bigint` で、積、シフト、除算は処理系のものであり、演算ごとの定数は大きいが積は漸近的に速いので、段の境界とすべてのしきい値は、ネイティブ、LLVM、Wasm、Wasm-GC、JavaScript で別々に測定し、係数カーネルのしきい値の隣に置く。カーネルのソースは共通で、定数だけが異なる。"
 
-#: manual/floating/design/binary.md:2100
+#: manual/floating/design/binary.md:2102
 msgid "**Evidence the new path must produce.** Each kernel carries its own invariant tests: containment of the enclosure of the old path at $w + 256$ bits in the new enclosure at $w$ (an independent computation), the width bound, and boundary cases (arguments at chunk boundaries, $R$ near $0$ and $1$, the corrections of $n$, huge $|n|$, tiny and near-1 arguments). The end-to-end check compares every result bit for bit with the old path and with MPFR on a seeded random corpus plus the existing boundary corpus on all four targets, and a deliberately biased kernel (one unit too narrow) must make the tests fail."
 msgstr "**新しい経路が示すべき根拠。** 各カーネルは独自の不変条件テストを持つ：$w + 256$ ビットでの旧経路の包絡が $w$ での新しい包絡に含まれること（独立な計算）、幅の界、境界の場合（塊の境界にある引数、$R$ が $0$ と $1$ に近い場合、$n$ の修正、大きな $|n|$、極小および 1 に近い引数）。エンドツーエンドの検査は、種付きのランダムなコーパスと既存の境界コーパスで、4 つのターゲットすべてにおいてすべての結果を旧経路および MPFR とビット単位で比較し、故意に狭くしたカーネル（1 単位狭い）ではテストが失敗しなければならない。"
 
-#: manual/floating/design/binary.md:2109
+#: manual/floating/design/binary.md:2111
 msgid "**Limits of the speed-up.** The model reaches algorithmic parity with MPFR (`exp` at 8192 bits is about 65 to 100 products in MPFR and, projected, about 50 to 80 here), so the remaining gap is the product kernel: 43 µs against 3.2 µs at 8192 bits, a factor 13 (4 µs against 0.31 µs, a factor 12, at 2048 bits). Ratios to MPFR at 8192 bits in the same run (MPFR: `exp` 326 µs, `ln` 177 µs, `sin` 291 µs): today 55, 930 and 220; projected from this design about 6 to 11 for `exp`, 17 to 34 for `ln` and 14 to 21 for `sin`. A ratio below 10 at 8192 bits is therefore within reach for `exp` only if the product kernel also improves."
 msgstr "**高速化の限界。** このモデルはアルゴリズムとしては MPFR と同等に達する（8192 ビットの `exp` は MPFR で約 65 から 100 回の積、予測ではこちらで約 50 から 80 回）ので、残る差は積カーネルである：8192 ビットで 43 µs 対 3.2 µs の 13 倍（2048 ビットでは 4 µs 対 0.31 µs の 12 倍）。同じ実行での 8192 ビットの MPFR との比（MPFR：`exp` 326 µs、`ln` 177 µs、`sin` 291 µs）：現状は 55、930、220。この設計からの予測では、`exp` は約 6 から 11、`ln` は 17 から 34、`sin` は 14 から 21 である。したがって 8192 ビットで比が 10 を下回ることは、積カーネルも改善された場合にのみ `exp` で手が届く。"
 
-#: manual/floating/design/binary.md:2119
+#: manual/floating/design/binary.md:2121
 msgid "**Measured result.** On main `8badc55` (all four kernels merged), Apple M4, native, release, load average 1.3 to 3, three runs of `just bench external quick --ops exp ln sin --binary-precisions 2048 8192` agreeing within 1 to 10 %, and a second check on `952600f` within 3 %: floating time over the stored MPFR median is 6.0 to 6.6 (`exp`), 12.5 (`ln`) and 12.2 (`sin`) at 2048 bits, and 3.2 (`exp`), 10.6 (`ln`) and 5.8 (`sin`) at 8192 bits. The MPFR time measured on the same machine at the same moment was within 6 % of the stored one, so raw and drift-corrected ratios differ by at most 6 %. Three cells are below 10 times MPFR (`exp` at 2048 and 8192 bits, `sin` at 8192 bits); `ln` at 2048 and 8192 bits and `sin` at 2048 bits are above it. This is one machine and the native target only: the Wasm, Wasm-GC and JavaScript targets were not compared with MPFR. The projections above are superseded by these numbers; the remaining gap is the multiplication and division kernel and allocation, not the algorithm."
 msgstr "**実測結果。** main `8badc55`（4 つのカーネルがすべてマージ済み）で、Apple M4、native、release、ロードアベレージ 1.3〜3、`just bench external quick --ops exp ln sin --binary-precisions 2048 8192` を 3 回実行して互いに 1〜10 % 以内、さらに `952600f` で再確認して 3 % 以内でした。floating の時間を保存済みの MPFR 中央値で割った値は、2048 ビットで 6.0〜6.6（`exp`）、12.5（`ln`）、12.2（`sin`）、8192 ビットで 3.2（`exp`）、10.6（`ln`）、5.8（`sin`）です。同じ機器で同時刻に測った MPFR の時間は保存値の 6 % 以内だったので、生の比とドリフト補正後の比の差は最大 6 % です。MPFR の 10 倍未満のセルは 3 つ（`exp` の 2048 ビットと 8192 ビット、`sin` の 8192 ビット）で、`ln` の 2048 ビットと 8192 ビット、および `sin` の 2048 ビットは 10 倍を超えています。これは 1 台の機器、native ターゲットのみの結果で、Wasm、Wasm-GC、JavaScript ターゲットは MPFR と比較していません。上の予測はこれらの数値に置き換わります。残る差は乗算・除算カーネルとメモリ確保にあり、アルゴリズムにはありません。"
 
-#: manual/floating/design/binary.md:2133
+#: manual/floating/design/binary.md:2135
 msgid "**Evidence checked and still to confirm.** The references were checked against the sources on 2026-11-19. Brent, *J. ACM* 23(2), 1976, 242-251, exists as cited, but it contains the AGM and ascending Landen transformation methods with cost $O(M(n)\\log n)$ (the logarithm by Landen transformations of incomplete elliptic integrals); it contains neither bit-burst nor theta functions, nor the nome, and it credits the $O(M(n)\\log^2 n)$ bound to Brent, \"The complexity of multiple-precision arithmetic\" (Proc. Seminar on Complexity of Computational Problem Solving, 1975, pp. 126-165), which was not read. So the footnote below supports the AGM logarithm only, and the bit-burst attribution is to be replaced by that 1975 paper (not yet read). The formula with the theta functions, $\\ln(1/q) = \\pi / \\mathrm{AGM}(\\theta_2^2(q), \\theta_3^2(q))$, is attributed to Sasaki and Kanada, *J. Inf. Process.* 5(4), 1982, 247-250, on the authority of later notes by Brent (secondary sources); its normalization of the nome (Brent's notes use $q^4$ and point out a typo in the $q$ form of the Borwein book) and its truncation bound have not been checked against the original, which the owner will obtain. Nothing in the design or in the code depends on the theta-function formula; the `ln` enclosure by the AGM depends on the model bound $F (1 - 4/s^2) \\le \\ln s \\le F$ only (see \"`ln`, by the arithmetic-geometric mean\" above), which follows from DLMF 19.8.5 and 19.9.2. The 1-ulp and 2-ulp widths quoted above come from the MPFR comparison, which is secondary evidence for the enclosures; the proof is the integer-bound argument in this section."
 msgstr "**確認済みの根拠と、なお確認が必要な根拠。** 参照文献は 2026-11-19 に原典と照合しました。Brent, *J. ACM* 23(2), 1976, 242-251 は引用どおり存在しますが、そこにあるのは AGM と ascending Landen 変換による方法（コストは $O(M(n)\\log n)$、対数は不完全楕円積分の Landen 変換による）で、bit-burst も theta 関数も nome も含まれておらず、$O(M(n)\\log^2 n)$ の上界は Brent の “The complexity of multiple-precision arithmetic”（Proc. Seminar on Complexity of Computational Problem Solving, 1975, pp. 126-165、未読）によるものとされています。したがって下の脚注が支えるのは AGM による対数だけで、bit-burst の出典はその 1975 年の論文（未読）に差し替えるべきです。theta 関数を使う式 $\\ln(1/q) = \\pi / \\mathrm{AGM}(\\theta_2^2(q), \\theta_3^2(q))$ は Sasaki と Kanada, *J. Inf. Process.* 5(4), 1982, 247-250 に帰され、その根拠は Brent の後年のノート（二次的な資料）です。nome の正規化（Brent のノートは $q^4$ を使い、Borwein の本の $q$ 形式に誤りがあると指摘している）と打ち切り上界は原典と照合しておらず、所有者が原典を入手します。設計にもコードにも theta 関数の式への依存はありません。AGM による `ln` の包囲が依存するのはモデルの上下界 $F (1 - 4/s^2) \\le \\ln s \\le F$ だけで（上の「`ln`：算術幾何平均による方法」を参照）、これは DLMF 19.8.5 と 19.9.2 から導かれます。上で引いた 1 ulp と 2 ulp の幅は MPFR との比較から得たもので、包囲に対しては二次的な根拠です。証明は本節の整数上界の議論です。"
 
-#: manual/floating/design/binary.md:2155
+#: manual/floating/design/binary.md:2157
 msgid "R. P. Brent, \"Fast multiple-precision evaluation of elementary functions\", *J. ACM* 23(2), 1976 (bit-burst and the AGM logarithm; citation to be confirmed against the paper). The truncation bound of the AGM kernel is taken from DLMF 19.8.5 and 19.9.2 (see \"`ln`, by the arithmetic-geometric mean\"), not from this paper. MPFR's `log.c` documents the same algorithm and is secondary evidence only."
 msgstr "R. P. Brent, “Fast multiple-precision evaluation of elementary functions”, *J. ACM* 23(2), 1976（bit-burst と AGM 対数。引用は論文と照合して確認する）。AGM カーネルの打ち切りの界は、この論文ではなく DLMF 19.8.5 と 19.9.2 から取る（「`ln`：算術幾何平均による方法」を参照）。MPFR の `log.c` は同じアルゴリズムを記述しており、二次的な証拠にすぎない。"
 
-#: manual/floating/design/binary.md:2162
+#: manual/floating/design/binary.md:2164
 msgid "The coefficient kernel"
 msgstr "係数カーネル"
 
-#: manual/floating/design/binary.md:2164
+#: manual/floating/design/binary.md:2166
 msgid "**Problem.** Precision costs integer multiplication and division of $p$-bit numbers, and $p$ ranges from 1 to $2^{28}$."
 msgstr "**問題。** 精度のコストは $p$ ビットの数の整数乗算と整数除算であり、$p$ は 1 から $2^{28}$ までの範囲をとります。"
 
-#: manual/floating/design/binary.md:2167
+#: manual/floating/design/binary.md:2169
 msgid "**Choice.** The kernel is the internal package [`internal/binary_kernel`](internal/binary_kernel.md); `BinCoeff` is a newtype over its `Coeff`. `Coeff` stores up to 128 bits inline and larger values as little-endian 64-bit limbs (a host `bigint` on JavaScript), and dispatches on the operand length $n$ in 64-bit limbs. Every threshold below is in 64-bit limbs:"
 msgstr "**選択。** カーネルは内部パッケージ [`internal/binary_kernel`](internal/binary_kernel.md) で、`BinCoeff` はその `Coeff` 上の newtype です。`Coeff` は 128 ビットまでをインラインで、それより大きい値をリトルエンディアン 64 ビットリム（JavaScript ではホストの `bigint`）として格納し、オペランド長 $n$（64 ビットリム単位）で振り分けます。以下のしきい値はすべて 64 ビットリム単位です。"
 
-#: manual/floating/design/binary.md:2172
+#: manual/floating/design/binary.md:2174
 msgid "Product or square"
 msgstr "積または二乗"
 
-#: manual/floating/design/binary.md:2172
+#: manual/floating/design/binary.md:2174
 msgid "Native, LLVM"
 msgstr "Native、LLVM"
 
-#: manual/floating/design/binary.md:2172
+#: manual/floating/design/binary.md:2174
 msgid "Wasm, Wasm-GC"
 msgstr "Wasm、Wasm-GC"
 
-#: manual/floating/design/binary.md:2174
+#: manual/floating/design/binary.md:2176
 msgid "schoolbook product below"
 msgstr "素朴な積、未満"
 
-#: manual/floating/design/binary.md:2175
+#: manual/floating/design/binary.md:2177
 msgid "Karatsuba product from"
 msgstr "Karatsuba 積、以上"
 
-#: manual/floating/design/binary.md:2176
+#: manual/floating/design/binary.md:2178
 msgid "Karatsuba product on 32-bit limbs from"
 msgstr "32 ビット limb 上の Karatsuba 積、以上"
 
-#: manual/floating/design/binary.md:2177
+#: manual/floating/design/binary.md:2179
 msgid "Karatsuba square from"
 msgstr "Karatsuba 二乗、以上"
 
-#: manual/floating/design/binary.md:2177
+#: manual/floating/design/binary.md:2179
 #: manual/floating/design/decimal_gda.md:1139
 msgid "off"
 msgstr "無効"
 
-#: manual/floating/design/binary.md:2178
+#: manual/floating/design/binary.md:2180
 msgid "square on 32-bit limbs from"
 msgstr "32 ビット limb 上の二乗、以上"
 
-#: manual/floating/design/binary.md:2179
+#: manual/floating/design/binary.md:2181
 msgid "Toom-3 product from (balanced, where the NTT does not fit)"
 msgstr "Toom-3 積、以上（均衡した場合、NTT が収まらないとき）"
 
-#: manual/floating/design/binary.md:2180
+#: manual/floating/design/binary.md:2182
 msgid "two-prime NTT product from"
 msgstr "2 素数 NTT 積、以上"
 
-#: manual/floating/design/binary.md:2181
+#: manual/floating/design/binary.md:2183
 msgid "NTT square from"
 msgstr "NTT 2 乗（以上）"
 
-#: manual/floating/design/binary.md:2183
+#: manual/floating/design/binary.md:2185
 msgid "The Native, LLVM column lists the values of the portable loops, which LLVM uses (unmeasured there). Native with the C rows has the Karatsuba square from 64 limbs, and with the assembly rows (arm64 Apple, where they are the default) the schoolbook product below and the Karatsuba product from 48 limbs and the Karatsuba square from 96. A product with $m > 2n$ limbs is cut inside the Karatsuba into $n$-limb blocks; a short operand against a long one beyond the NTT cutoff uses the NTT overlap-add. Squaring is a word-range Karatsuba square (three half-size squares $a_0^2$, $a_1^2$ and $(a_0 - a_1)^2$ instead of three products) on Native and LLVM, and the NTT square above its cutoff; Wasm keeps the 32-bit-limb route from 80 limbs, where a 64-bit product costs four `i64.mul`."
 msgstr "「Native、LLVM」の列は可搬ループの値で、LLVM はそれを使います（そこでは未測定です）。Native で C の行を使う場合は Karatsuba 二乗が 64 limb から、アセンブリの行（arm64 Apple で、そこでは既定）を使う場合は、素朴な積が 48 limb 未満、Karatsuba の積が 48 limb から、Karatsuba 二乗が 96 limb からです。$m > 2n$ limb の積は Karatsuba の内部で $n$ limb のブロックに切られ、NTT のカットオフを超える場合、短いオペランドと長いオペランドには NTT の重ね加算を使います。二乗は Native と LLVM ではワード範囲の Karatsuba 二乗（3 つの積の代わりに 3 つの半サイズの二乗 $a_0^2$、$a_1^2$、$(a_0 - a_1)^2$）で、そのカットオフを超えると NTT 二乗です。Wasm では 64 ビットの積が `i64.mul` 4 回になるため、80 limb から 32 ビット limb の経路を保ちます。"
 
-#: manual/floating/design/binary.md:2195
+#: manual/floating/design/binary.md:2197
 msgid "Operands with at least 4 limbs of which at most one eighth are nonzero use a sparse product of the nonzero limbs. For a divisor $0 < d < 2^{32}$ and a multiword dividend, Native and LLVM compute $m = \\lfloor (2^{64}-1)/d \\rfloor$ once. Two high products with $m$ estimate each quotient limb to within one unit from below. One comparison of the residual with $d$ decides the correction. Wasm and Wasm-GC divide each limb in two halves. Larger divisors use Knuth's algorithm D and then Burnikel–Ziegler recursion at a target-specific cutoff. GCD switches from the binary (Stein) algorithm to Lehmer batches above two limbs. The benchmark suite measures the thresholds for each target."
 msgstr "少なくとも 4 肢があり、非ゼロの肢が全体の八分の一以下のオペランドには、非ゼロの肢だけを掛ける疎な乗算を使います。除数が $0 < d < 2^{32}$ を満たし、被除数が複数の肢を持つとき、ネイティブと LLVM では $m = \\lfloor (2^{64}-1)/d \\rfloor$ を一度だけ計算します。商の各肢について、$m$ との積の上位半分を二度求めると、推定値は正しい値と等しいか一つ小さくなります。残差と $d$ を一度比較すれば補正の要否が分かります。Wasm と Wasm-GC は各肢を二つに分けてそれぞれ除算します。より大きい除数には Knuth のアルゴリズム D を使い、ターゲットごとのしきい値に達すると Burnikel–Ziegler 再帰に切り替えます。最大公約数は二つの肢を超えるとバイナリ（Stein）法から Lehmer の一括処理に切り替えます。ベンチマークスイートでターゲットごとのしきい値を測定します。"
 
-#: manual/floating/design/binary.md:2205
+#: manual/floating/design/binary.md:2207
 msgid "Burnikel–Ziegler division reads blocks of $w$ words from the high end. Let $D$ be the normalized divisor and $R=2^{64w}$. For a remainder $0\\le r<D$ and the next block $0\\le x<R$, the partial dividend satisfies $rR+x<DR$. Each quotient digit therefore fits in its own block. The first nonzero digit of length $\\ell$ at word offset $i$ fixes the result length at $i+\\ell$. A single digit returns directly. Writing a quotient of $s$ words costs $O(s)$ in addition to the recursive divisions."
 msgstr "Burnikel–Ziegler 除算では上位から $w$ 語ずつブロックを読み取る。正規化した除数を $D$ とし、$R=2^{64w}$ と置く。余りが $0\\le r<D$ で次のブロックが $0\\le x<R$ なら、部分被除数は $rR+x<DR$ を満たす。したがって商の各桁はそれぞれのブロックに収まる。最初の非零桁の長さが $\\ell$ 語で、語オフセット $i$ にあれば、商の長さはちょうど $i+\\ell$ 語となる。商が一桁ならそのまま返す。再帰的な除算に加え、$s$ 語の商の書き込みに $O(s)$ の計算量がかかる。"
 
-#: manual/floating/design/binary.md:2213
+#: manual/floating/design/binary.md:2215
 msgid "A Lehmer round is valid only when its single-word digits come from the same bit window of both operands: digits taken from each operand's own top limb have unrelated scales, and the cofactors they produce subtract only a small multiple of the smaller operand per round. Each round therefore keeps $a \\ge b$, runs Euclid on the leading 63 bits of $a$ and the bits of $b$ in the same window, and takes one division step $a \\bmod b$ instead when $b$ has no bits in that window (then $a / b \\ge 2^{62}$) or when the cofactor matrix would make an operand negative or shrink neither. Every matrix applied has determinant $\\pm 1$, so the gcd is unchanged, and a long $a$ is reduced modulo a short $b$ in one step however different their lengths are; below eight limbs of $b$ the loop finishes with plain Euclid."
 msgstr "Lehmer のラウンドが有効なのは、その 1 ワードの桁が両方のオペランドの同じビット窓から取られる場合だけです。各オペランド自身の最上位リムから取った桁は互いに無関係なスケールを持ち、それらから得られる余因子は 1 ラウンドあたり小さい方のオペランドの小さな倍数しか引けません。そのため各ラウンドは $a \\ge b$ を保ち、$a$ の上位 63 ビットと同じ窓にある $b$ のビットに対して Euclid の互除法を実行します。$b$ がその窓にビットを持たない場合（このとき $a / b \\ge 2^{62}$）や、余因子行列がいずれかのオペランドを負にするか、どちらも縮めない場合は、代わりに除算 $a \\bmod b$ を 1 ステップ行います。適用される行列の行列式はすべて $\\pm 1$ なので gcd は変わらず、長い $a$ は、長さがどれほど違っても短い $b$ を法として 1 ステップで縮約されます。$b$ が 8 リム未満になると、ループは通常の Euclid の互除法で終わります。"
 
-#: manual/floating/design/binary.md:2225
+#: manual/floating/design/binary.md:2227
 msgid "**Why exactness is preserved.** Schoolbook, Karatsuba and Toom-3 evaluate integer polynomial identities, for example"
 msgstr "**厳密性が保たれる理由。** 筆算法、Karatsuba、Toom-3 は整数の多項式恒等式を評価します。たとえば"
 
-#: manual/floating/design/binary.md:2232
+#: manual/floating/design/binary.md:2234
 msgid "and Toom-3 (evaluation at $0, 1, -1, 2, \\infty$) interpolates with exact divisions by 2 and 3 of signed intermediates known to be multiples, so they are exact integer computations. The NTT is the only modular step. It splits each operand into 16-bit digits, so each coefficient of the digit convolution is at most"
 msgstr "そして Toom-3（$0, 1, -1, 2, \\infty$ での評価）は、倍数であることがわかっている符号付き中間値を 2 と 3 で厳密に割って補間するので、これらは厳密な整数計算です。剰余演算を行うステップは NTT だけです。NTT は各オペランドを 16 ビットの桁に分割するので、桁の畳み込みの各係数は高々"
 
-#: manual/floating/design/binary.md:2241
+#: manual/floating/design/binary.md:2243
 msgid "for transform lengths up to $2^{23}$. It computes the convolution modulo the primes $p_1 = 998244353 = 119 \\cdot 2^{23} + 1$ and $p_2 = 754974721 = 45 \\cdot 2^{24} + 1$, both of which have $2^{23}$-th roots of unity, and recombines by the Chinese remainder theorem, which is unique in $[0, p_1 p_2)$ with $p_1 p_2 \\approx 2^{59.4} > 2^{55}$. So the recombined coefficients are the exact integers. The length check precedes every transform; a longer product uses overlapping blocks of admissible length or falls back to Toom-3. Division paths return $(q, r)$ with $n = qd + r$ and $0 \\le r < d$ by construction; the Newton path corrects its approximate quotient with the remainder and aborts if more than two corrections would be needed, which would indicate a bug rather than a numerical event. Because all paths compute the same integers, the choice of algorithm cannot change any rounded result, flag or encoding."
 msgstr "です（変換長が $2^{23}$ までの場合）。NTT は素数 $p_1 = 998244353 = 119 \\cdot 2^{23} + 1$ と $p_2 = 754974721 = 45 \\cdot 2^{24} + 1$ を法として畳み込みを計算します。どちらも $2^{23}$ 乗根の 1 を持ちます。そして中国剰余定理によって再結合しますが、これは $p_1 p_2 \\approx 2^{59.4} > 2^{55}$ なので $[0, p_1 p_2)$ において一意です。したがって再結合された係数は厳密な整数です。長さの検査はすべての変換に先立って行われ、より長い積は許容される長さの重なり合うブロックを用いるか、Toom-3 にフォールバックします。除算の経路は、構成上 $n = qd + r$ かつ $0 \\le r < d$ を満たす $(q, r)$ を返します。Newton の経路は近似的な商を剰余で補正し、2 回を超える補正が必要になる場合は中断します。そのような事態は数値的な現象ではなくバグを示すものだからです。すべての経路が同じ整数を計算するので、アルゴリズムの選択によって丸められた結果、フラグ、エンコーディングが変わることはありません。"
 
-#: manual/floating/design/binary.md:2255
+#: manual/floating/design/binary.md:2257
 msgid "Ordering NaN in `compare`"
 msgstr "`compare` における NaN の順序付け"
 
-#: manual/floating/design/binary.md:2257
+#: manual/floating/design/binary.md:2259
 msgid "**Problem.** MoonBit's `Compare` trait asks for a three-way comparison that sorting and ordered maps can rely on. IEEE comparison is a partial order: NaN is unordered with everything, itself included."
 msgstr "**問題。** MoonBit の `Compare` トレイトは、ソートや順序付きマップが依拠できる 3 通りの比較を要求します。IEEE の比較は半順序であり、NaN は自分自身を含むあらゆるものと順序付けられません。"
 
-#: manual/floating/design/binary.md:2261
+#: manual/floating/design/binary.md:2263
 msgid "**Options.** (1) Abort on NaN; every sort of data that might contain a NaN then becomes a crash. (2) Use IEEE `totalOrder`, which is total but distinguishes $-0 < +0$ and puts negative NaNs below $-\\infty$, so `compare` would disagree with numerical equality on zeros. (3) Keep the numerical order on numbers and put all NaNs in one class above it."
 msgstr "**選択肢。** (1) NaN で中断する。この場合、NaN を含みうるデータのソートはすべてクラッシュになります。(2) IEEE の `totalOrder` を用いる。これは全順序ですが $-0 < +0$ を区別し、負の NaN を $-\\infty$ より下に置くので、`compare` がゼロについて数値的な等価性と食い違ってしまいます。(3) 数については数値的な順序を保ち、すべての NaN をその上の 1 つのクラスに置く。"
 
-#: manual/floating/design/binary.md:2268
+#: manual/floating/design/binary.md:2270
 msgid "**Choice.** Option (3). Define the key $\\kappa(x) = (0, x)$ for a number and $\\kappa(\\mathrm{NaN}) = (1, 0)$, ordered lexicographically; `compare(x, y)` is the comparison of $\\kappa(x)$ and $\\kappa(y)$, with $-0$ and $+0$ mapped to the same number. A comparison of keys in a totally ordered set is reflexive, transitive and total, so `compare` is a total preorder; it is not antisymmetric ($-0$ and $+0$, or two NaNs with different payloads, compare equal but are different values), which `Compare` does not require. The cost is that `nan > 1` is true under `<`, so code that needs IEEE semantics must use `compare_checked` (error on NaN), `compare_quiet` / `compare_signaling` (four-valued, with flags) or `total_order`. `==` is `Eq`, which is `compare(x, y) == 0`, so it ignores the sign of a zero, the precision and the payload of a NaN; the structural equality, the only one that is a congruence for every method (precision and payload included), is `identical`."
 msgstr "**選択。** 選択肢 (3) です。数に対してキー $\\kappa(x) = (0, x)$、$\\kappa(\\mathrm{NaN}) = (1, 0)$ を定義し、辞書式に順序付けます。`compare(x, y)` は $\\kappa(x)$ と $\\kappa(y)$ の比較であり、$-0$ と $+0$ は同じ数に対応付けられます。全順序集合におけるキーの比較は反射的、推移的、全域的なので、`compare` は全前順序です。反対称ではありません（$-0$ と $+0$、あるいはペイロードの異なる 2 つの NaN は等しいと比較されますが、異なる値です）が、`Compare` はそれを要求しません。代償として `<` のもとで `nan > 1` が真になるので、IEEE の意味論を必要とするコードは `compare_checked`（NaN でエラー）、`compare_quiet` / `compare_signaling`（4 値、フラグ付き）、または `total_order` を使わなければなりません。`==` は `Eq` で、これは `compare(x, y) == 0` なので、零の符号、精度、NaN のペイロードを区別しません。（精度とペイロードを含め）すべてのメソッドについて合同関係となる唯一の等価性は、構造的な等価性 `identical` です。"
 
-#: manual/floating/design/binary.md:2284
+#: manual/floating/design/binary.md:2286
 msgid "**Canonical form.** Every finite value produced by the API has $c$ odd or $c = 0, e = 0$, and $\\operatorname{bits}(c) \\le$ its precision; stored exponents never saturate (a saturated exponent is classified as overflow or underflow first)."
 msgstr "**正準形。** API が生成するすべての有限値は、$c$ が奇数または $c = 0, e = 0$ であり、$\\operatorname{bits}(c) \\le$ その精度を満たします。保存される指数が飽和することはありません（飽和する指数は、先にオーバーフローまたはアンダーフローとして分類されます）。"
 
-#: manual/floating/design/binary.md:2288
+#: manual/floating/design/binary.md:2290
 msgid "**Correct rounding.** For every arithmetic operation, conversion and elementary function and every context, the returned finite value equals $\\circ(r)$ for the exact real result $r$, with the range rules above. By (R1), $\\circ(r) = r$ and no flag is raised whenever $r \\in F$; `apply_ctx` is idempotent."
 msgstr "**正しい丸め。** すべての算術演算、変換、初等関数、すべてのコンテキストについて、返される有限値は、上記の範囲規則のもとで厳密な実数の結果 $r$ に対する $\\circ(r)$ に等しくなります。(R1) により、$r \\in F$ のときは常に $\\circ(r) = r$ であり、フラグは発生しません。`apply_ctx` は冪等です。"
 
-#: manual/floating/design/binary.md:2293
+#: manual/floating/design/binary.md:2295
 msgid ""
 "**Flags.** `inexact` iff $\\circ(r) \\n"
 "e r$; `overflow` implies `inexact`; `underflow` iff tiny (per the context rule) and inexact; `division_by_zero` only for an exact infinite result of finite operands; `invalid_operation` iff a quiet NaN was produced from non-NaN operands or a signaling NaN was consumed. Exceptions to the last rule: `min_num` and `max_num` return a value and no flags; $\\operatorname{pow}(x, \\pm 0)$, $\\operatorname{pown}(x, 0)$ and $\\operatorname{pow}(1, y)$ return $1$ for a quiet NaN operand without the flag (a signaling NaN operand raises it). `combine` is associative, commutative and idempotent."
@@ -22616,83 +22620,83 @@ msgstr ""
 "**フラグ。** `inexact` は $\\circ(r) \\n"
 "e r$ のときに限り立ちます。`overflow` は `inexact` を含意します。`underflow` は（コンテキストの規則で）極小かつ不正確のときに限り立ちます。`division_by_zero` は有限のオペランドから厳密な無限大の結果が得られた場合にのみ立ちます。`invalid_operation` は、NaN でないオペランドから quiet NaN が生成されたか、signaling NaN が消費されたときに限り立ちます。最後の規則の例外として、`min_num` と `max_num` は値を返し、フラグは返しません。$\\operatorname{pow}(x, \\pm 0)$、$\\operatorname{pown}(x, 0)$、$\\operatorname{pow}(1, y)$ は、quiet NaN のオペランドに対してフラグを立てずに $1$ を返します（signaling NaN のオペランドはフラグを立てます）。`combine` は結合的、可換、冪等です。"
 
-#: manual/floating/design/binary.md:2303
+#: manual/floating/design/binary.md:2305
 msgid "**Error model.** Consequently, in the normal range, $|\\circ(r) - r| \\le u|r|$ for nearest and $< 2u|r|$ for directed rounding, with the absolute term $\\eta/2$ (respectively $\\eta$) below $2^{e_{\\min}}$, and subnormal sums and differences are exact."
 msgstr "**誤差モデル。** したがって正規化範囲では、最近接丸めで $|\\circ(r) - r| \\le u|r|$、方向付き丸めで $< 2u|r|$ が成り立ち、$2^{e_{\\min}}$ 未満では絶対誤差項 $\\eta/2$（方向付き丸めでは $\\eta$）となり、非正規化数の和と差は厳密です。"
 
-#: manual/floating/design/binary.md:2307
+#: manual/floating/design/binary.md:2309
 msgid "**Monotonicity.** Each operation is monotone in each argument where the real function is, because it is $\\circ \\circ f$ with $\\circ$ monotone; in particular RD and RU results bracket the exact result, which `interval` and the directed square roots of `sqrt_ctx` rely on."
 msgstr "**単調性。** 実関数がある引数について単調であれば、対応する演算もその引数について単調です。演算は $\\circ \\circ f$ で、$\\circ$ が単調だからです。特に RD と RU の結果は厳密な結果を挟み、`interval` と `sqrt_ctx` の方向付き平方根はこれに依存しています。"
 
-#: manual/floating/design/binary.md:2311
+#: manual/floating/design/binary.md:2313
 msgid "**Exactness theorems.** `remainder`, `scaleb` in the normal range, `copy_sign`, `neg`, `abs`, `logb` and decoding are exact; the integral roundings never need a second rounding; `fma(a, b, -RN(ab))` is exact without underflow."
 msgstr "**厳密性の定理。** `remainder`、正規化範囲での `scaleb`、`copy_sign`、`neg`、`abs`、`logb`、デコードは厳密です。整数への丸めは 2 回目の丸めを必要としません。`fma(a, b, -RN(ab))` はアンダーフローがなければ厳密です。"
 
-#: manual/floating/design/binary.md:2315
+#: manual/floating/design/binary.md:2317
 msgid "**Complexity.** Addition is linear in the operand length (and independent of the exponent gap, by the far-operand rule); multiplication follows the kernel table, $O(n^2)$ to $O(n \\log n)$; division and square root cost a constant number of multiplications of the same size at large $n$; `remainder` costs $O(\\log(q_x - q_y))$ modular multiplications; an elementary function evaluates its series at the working precision $w$, and because $w$ grows geometrically the total cost of all attempts is within a constant factor of the last one."
 msgstr "**計算量。** 加算はオペランドの長さに対して線形です（大きく離れたオペランドの規則により、指数の差には依存しません）。乗算はカーネルの表に従い、$O(n^2)$ から $O(n \\log n)$ です。除算と平方根は、$n$ が大きいとき同じサイズの乗算の定数回分のコストです。`remainder` は $O(\\log(q_x - q_y))$ 回の剰余乗算のコストです。初等関数は作業精度 $w$ で級数を評価し、$w$ は幾何級数的に増加するので、すべての試行の総コストは最後の試行の定数倍以内に収まります。"
 
-#: manual/floating/design/binary.md:2324
+#: manual/floating/design/binary.md:2326
 msgid "The longer proofs (the far-operand addition rule, `nextUp`, the remainder reduction, the Ziv acceptance test and the NTT bound) are collected in the attachment."
 msgstr "より長い証明（大きく離れたオペランドの加算規則、`nextUp`、剰余の還元、Ziv の受理判定、NTT の上界）は添付資料にまとめてあります。"
 
-#: manual/floating/design/binary.md:2328
+#: manual/floating/design/binary.md:2330
 msgid "[Rounding and exactness proofs for the binary package](../../../attachments/design_binary_rounding_proofs.typ)"
 msgstr "[binary の丸めと厳密性の証明](../../../attachments/design_binary_rounding_proofs.typ)"
 
-#: manual/floating/design/binary.md:2332
+#: manual/floating/design/binary.md:2334
 msgid "**Host `Double` for anything but `from_double`.** Routing binary16, binary32 or binary128 through `Double` double-rounds, loses signaling NaNs on some targets and cannot represent binary128 at all. Interchange encoding is done on `BinCoeff` bit patterns instead."
 msgstr "**`from_double` 以外でのホストの `Double` の使用。** binary16、binary32、binary128 を `Double` 経由で扱うと二重丸めが起き、一部のターゲットでは signaling NaN が失われ、binary128 はまったく表現できません。代わりに交換形式のエンコーディングは `BinCoeff` のビットパターン上で行います。"
 
-#: manual/floating/design/binary.md:2336
+#: manual/floating/design/binary.md:2338
 msgid "**A fixed number of guard bits.** Three guard bits suffice for addition of two $p$-bit operands, but not for division, square root, conversions from decimal or operands wider than the context. Deciding from exact integer data (round, sticky, remainder sign, midpoint comparison) works for all of them with one finalizer."
 msgstr "**固定数のガードビット。** 2 つの $p$ ビットのオペランドの加算には 3 つのガードビットで十分ですが、除算、平方根、10 進からの変換、コンテキストより広いオペランドには不十分です。厳密な整数データ（ラウンドビット、スティッキービット、剰余の符号、中点との比較）から判定する方法なら、1 つの最終処理関数でそのすべてに対応できます。"
 
-#: manual/floating/design/binary.md:2341
+#: manual/floating/design/binary.md:2343
 msgid "**Rounding to $p$ bits, then to the subnormal grid.** This double rounding produces wrong subnormal results; the finalizer shifts once to the coarser of the two positions."
 msgstr "**$p$ ビットに丸めてから非正規化数の格子に丸めること。** この二重丸めは誤った非正規化数の結果を生みます。最終処理関数は、2 つの位置のうち粗い方へ一度だけシフトします。"
 
-#: manual/floating/design/binary.md:2344
+#: manual/floating/design/binary.md:2346
 msgid "**Ziv with an estimated error bound.** It requires a separate error analysis for every function and every reduction, and a mistake in it silently returns a wrong last bit. Outward-rounded enclosures make the bound a computed quantity, at the cost of evaluating every operation twice."
 msgstr "**見積もった誤差限界による Ziv。** 関数ごと、還元ごとに個別の誤差解析が必要になり、その誤りは黙って誤った最終ビットを返すことにつながります。外向きに丸めた包含区間を用いれば、すべての演算を 2 回評価するコストと引き換えに、限界は計算される量になります。"
 
-#: manual/floating/design/binary.md:2348
+#: manual/floating/design/binary.md:2350
 msgid "**Global flags and rounding state.** IEEE 754 describes flags as sticky global state. A returned `BinaryFlags` value composes with pure code, concurrent code and the `Result` style of `@lf_arith`, and `combine` recovers the sticky behaviour where wanted."
 msgstr "**大域的なフラグと丸め状態。** IEEE 754 はフラグをスティッキーな大域状態として記述しています。返される `BinaryFlags` の値は、純粋なコード、並行コード、`@lf_arith` の `Result` スタイルと組み合わせられ、必要な場合は `combine` によってスティッキーな振る舞いを再現できます。"
 
-#: manual/floating/design/binary.md:2352
+#: manual/floating/design/binary.md:2354
 msgid "**`compare` aborting on NaN, or `compare` as `totalOrder`.** See [Ordering NaN in `compare`](#ordering-nan-in-compare)."
 msgstr "**NaN で中断する `compare`、あるいは `totalOrder` としての `compare`。** [`compare` における NaN の順序付け](#ordering-nan-in-compare)を参照してください。"
 
-#: manual/floating/design/binary.md:2357
+#: manual/floating/design/binary.md:2359
 msgid "`binary` deliberately does not:"
 msgstr "`binary` は意図的に以下を行いません。"
 
-#: manual/floating/design/binary.md:2359
+#: manual/floating/design/binary.md:2361
 msgid "provide interval or ball arithmetic: enclosures are internal to the certification loops; `interval` builds inf-sup interval arithmetic (a lower bound and an upper bound) on top of `Binary`;"
 msgstr "区間演算やボール演算を提供すること。包含区間は認証ループの内部でのみ用いられます。`interval` は `Binary` の上にinf-sup の区間演算（下端と上端）を構築しています。"
 
-#: manual/floating/design/binary.md:2362
+#: manual/floating/design/binary.md:2364
 msgid "implement IEEE 754 alternate exception handling (traps, substitution) or sticky global flags: flags are returned values;"
 msgstr "IEEE 754 の代替例外処理（トラップ、置換）やスティッキーな大域フラグを実装すること。フラグは返り値です。"
 
-#: manual/floating/design/binary.md:2364
+#: manual/floating/design/binary.md:2366
 msgid "implement decimal floating-point (`decimal`, `decimal_gda`) or the non-binary IEEE operations on them;"
 msgstr "10 進浮動小数点（`decimal`、`decimal_gda`）や、それに対する 2 進以外の IEEE 演算を実装すること。"
 
-#: manual/floating/design/binary.md:2366
+#: manual/floating/design/binary.md:2368
 msgid "promise any NaN payload for a newly generated NaN (it uses payload 0), or propagate payloads of more than one input;"
 msgstr "新たに生成された NaN に特定のペイロードを約束すること（ペイロード 0 を用います）、あるいは複数の入力のペイロードを伝播すること。"
 
-#: manual/floating/design/binary.md:2368
+#: manual/floating/design/binary.md:2370
 msgid "guarantee completion of an elementary function within any time for every input: certification has a budget, and an exhausted budget is reported, not hidden;"
 msgstr "すべての入力について、初等関数が一定時間内に完了することを保証すること。認証には予算があり、予算が尽きた場合は隠されずに報告されます。"
 
-#: manual/floating/design/binary.md:2371
+#: manual/floating/design/binary.md:2373
 msgid "expose limb layout, thresholds or transform parameters: they may change without notice as long as every result, flag and encoding stays the same;"
 msgstr "リムの配置、しきい値、変換のパラメータを公開すること。すべての結果、フラグ、エンコーディングが変わらない限り、これらは予告なく変更される可能性があります。"
 
-#: manual/floating/design/binary.md:2373
+#: manual/floating/design/binary.md:2375
 msgid "claim conformance beyond the finite corpus recorded in [conformance](../../conformance/binary.md)."
 msgstr "[適合性](../../conformance/binary.md)に記録された有限のコーパスを超える適合性を主張すること。"
 

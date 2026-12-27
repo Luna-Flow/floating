@@ -1688,6 +1688,8 @@ all three parts exact multiples of $2^{-F}$, so $e^{R_t} = T_1[j_1]\, T_2[j_2]\,
 e^{r}$ with $T_1[j] = e^{j/2^{k_1}}$ ($j \le \lfloor 2^{k_1} \ln 2 \rfloor$) and
 $T_2[j] = e^{j/2^{K}}$ ($j < 2^{k_2}$).
 
+*Short Taylor series.* Outside JavaScript, for $N\le20$ and a reduction scale $F$ divisible by 64, the coefficients $N!/i!$ fit in a single word. A descending pass produces them in reverse order. Each term adds a multiple of one stored power to the accumulator. The constant term in each block touches only the high word. Because $0\le r<1/16$, each partial sum $S$ satisfies $S\le 2^F N!e^r<2^{F+64}$. The balanced powers and Horner steps keep the original floors. For $N\le12$ one division by $N!$ finishes the calculation. Otherwise divide first by $13!/2$ and then by $2N!/13!$. Both factors are below $2^{32}$ and $\lfloor\lfloor x/a\rfloor/b\rfloor=\lfloor x/(ab)\rfloor$ for positive integers $a,b$.
+
 *Tables.* Built lazily, one set per value of $F$ (at most 24 sets are kept),
 each entry an integer enclosure $L \le 2^{F} e^{j/2^k} \le H$ taken from the
 certified kernels already in the library (`binary_exp_bounds_untabled`, the

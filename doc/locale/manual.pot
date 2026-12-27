@@ -1701,7 +1701,7 @@ msgstr ""
 #: manual/floating-tools/design/internal/runner_cli.md:84
 #: manual/floating-tools/design/numeric_expr.md:194
 #: manual/floating-tools/design/semantic.md:229
-#: manual/floating/design/binary.md:2355
+#: manual/floating/design/binary.md:2357
 #: manual/floating/design/binary_checked.md:333
 #: manual/floating/design/decimal.md:1521
 #: manual/floating/design/decimal_checked.md:297
@@ -6962,7 +6962,7 @@ msgstr ""
 #: manual/floating-tools/design/internal/runner_cli.md:61
 #: manual/floating-tools/design/numeric_expr.md:129
 #: manual/floating-tools/design/semantic.md:196
-#: manual/floating/design/binary.md:2282
+#: manual/floating/design/binary.md:2284
 #: manual/floating/design/binary_checked.md:201
 #: manual/floating/design/decimal.md:1453
 #: manual/floating/design/decimal_checked.md:207
@@ -7017,7 +7017,7 @@ msgstr ""
 #: manual/floating-tools/design/internal/runner_cli.md:75
 #: manual/floating-tools/design/numeric_expr.md:179
 #: manual/floating-tools/design/semantic.md:216
-#: manual/floating/design/binary.md:2330
+#: manual/floating/design/binary.md:2332
 #: manual/floating/design/binary_checked.md:320
 #: manual/floating/design/decimal.md:1500
 #: manual/floating/design/decimal_checked.md:285
@@ -21228,8 +21228,8 @@ msgid "RZ"
 msgstr ""
 
 #: manual/floating/design/binary.md:259
-#: manual/floating/design/binary.md:2176
 #: manual/floating/design/binary.md:2178
+#: manual/floating/design/binary.md:2180
 #: manual/floating/design/decimal.md:199
 msgid "never"
 msgstr ""
@@ -22162,449 +22162,453 @@ msgid "all three parts exact multiples of $2^{-F}$, so $e^{R_t} = T_1[j_1]\\, T_
 msgstr ""
 
 #: manual/floating/design/binary.md:1691
+msgid "*Short Taylor series.* Outside JavaScript, for $N\\le20$ and a reduction scale $F$ divisible by 64, the coefficients $N!/i!$ fit in a single word. A descending pass produces them in reverse order. Each term adds a multiple of one stored power to the accumulator. The constant term in each block touches only the high word. Because $0\\le r<1/16$, each partial sum $S$ satisfies $S\\le 2^F N!e^r<2^{F+64}$. The balanced powers and Horner steps keep the original floors. For $N\\le12$ one division by $N!$ finishes the calculation. Otherwise divide first by $13!/2$ and then by $2N!/13!$. Both factors are below $2^{32}$ and $\\lfloor\\lfloor x/a\\rfloor/b\\rfloor=\\lfloor x/(ab)\\rfloor$ for positive integers $a,b$."
+msgstr ""
+
+#: manual/floating/design/binary.md:1693
 msgid "*Tables.* Built lazily, one set per value of $F$ (at most 24 sets are kept), each entry an integer enclosure $L \\le 2^{F} e^{j/2^k} \\le H$ taken from the certified kernels already in the library (`binary_exp_bounds_untabled`, the bit-burst or series path, at $F + 8$ bits). This gives $L = \\lfloor 2^F \\cdot \\mathrm{low} \\rfloor$ and $H = \\lfloor 2^F \\cdot \\mathrm{high} \\rfloor + 1$. A test checks every entry of two table sets against directed MPFR results at $F + 256$ bits."
 msgstr ""
 
-#: manual/floating/design/binary.md:1699
+#: manual/floating/design/binary.md:1701
 msgid "*Taylor series of $r$.* Write $r = a / 2^F$, $0 \\le a < 2^{F-K}$ (so $r < 2^{-K}$, $K \\ge 11$ in the shapes above). The number of terms $N$ is the least with $K N + \\sum_{i \\le N} (\\operatorname{bits}(i) - 1) \\ge F + 1$; as $N! \\ge 2^{\\sum (\\operatorname{bits}(i)-1)}$ and the ratio of consecutive terms is below $1/2$, the tail satisfies $\\sum_{i \\ge N} r^i/i! \\le 2 r^N/N! \\le 2^{-F}$: at most one unit. The sum is evaluated by the rectangular (Paterson–Stockmeyer) splitting of toolkit piece 5, with $N$ rounded up to $N' = b m$, the integer coefficients $C_i = N'!/i!$ (computed once per $N'$) and one final division, $E = \\lfloor \\mathrm{Acc}_0 / N'! \\rfloor$; the powers $p_j$ and the recurrence for $\\mathrm{Acc}_\\beta$ are those defined there, with $e_j := 2^F r^j - p_j < 2$ (so $e_0 = e_1 = 0$)."
 msgstr ""
 
-#: manual/floating/design/binary.md:1711
+#: manual/floating/design/binary.md:1713
 msgid "*Error of the series.* The exact counterpart is $\\mathrm{Acc}^*_0 = N'!\\, 2^F \\sum_{i<N'} r^i/i!$, and every computed quantity is a lower bound of its exact counterpart. Let $\\varepsilon_\\beta = \\mathrm{Acc}^*_\\beta - \\mathrm{Acc}_\\beta$ in units of $N'!$. The deficit of $P_\\beta$ is $\\sum_{j\\ge 2} C_{\\beta m+j} e_j / N'! < 2 \\sum_{j \\ge 2} 1/(\\beta m + j)! \\le 2(e - 2) < 1.44$ ($e_0 = e_1 = 0$). In the Horner step the error of $p_m$ contributes $e_m \\mathrm{Acc}^*_{\\beta+1} / (2^F N'!) < 2 e^{r} < 3.4$ (because $\\mathrm{Acc}^*_{\\beta+1} \\le N'!\\, 2^F e^{r}$), the propagated error $p_m \\varepsilon_{\\beta+1} / 2^F < \\varepsilon_{\\beta+1}/16$, and the floor less than one unit. So $\\varepsilon_\\beta < 1.44 + 3.4 + 1 + \\varepsilon_{\\beta+1}/16$, whence $\\varepsilon < 6.2 \\cdot 16/15 < 7$ for every block. The final floor loses less than one more unit, and the tail at most one:"
 msgstr ""
 
-#: manual/floating/design/binary.md:1728
+#: manual/floating/design/binary.md:1730
 msgid "*Assembly.* In units of $2^{-F}$ the lower bound is $\\lfloor \\lfloor L_1 L_2 / 2^F \\rfloor E / 2^F \\rfloor - 3$ and the upper bound is $\\lfloor (\\lfloor H_1 H_2 / 2^F \\rfloor + 1) (E + 10) / 2^F \\rfloor + 1 + 6$. All factors are positive, so the products preserve containment. The reduction and width checks are shared with bit-burst, including the limit $q<2^{29}$ before the sign adjustment. If a check fails, the caller tries the other kernels."
 msgstr ""
 
-#: manual/floating/design/binary.md:1737
+#: manual/floating/design/binary.md:1739
 msgid "*Why results are bit-identical.* The kernel only supplies an enclosure of $e^x$ to the Ziv loop of `exp_ctx` and of the functions built on it (`exp2`, `exp10`, `expm1`, `pow`, `compound`, `powr`, the hyperbolic functions, the decimal elementary functions). Correct rounding is unique, so any valid enclosure gives the same value and flags. A different enclosure can only change how many precision steps the loop takes. The proof obligation is therefore exactly the validity of the enclosure, which the analysis above establishes and the white-box tests check against directed MPFR results at $w + 256$ bits."
 msgstr ""
 
-#: manual/floating/design/binary.md:1746
+#: manual/floating/design/binary.md:1748
 msgid "*Evidence.* `elementary_table_exp_wbtest.mbt` checks containment of the MPFR pair at $w+256$ for accepted inputs among 256 signed cases at working precisions 53 to 1000. Other cases cover table nodes and their neighbors, changes of table shape, multiples of $\\ln 2$ up to $n=10^6$ and declined inputs. The Taylor stage is checked on extreme and random remainders for $F$ from 80 to 2100, including its width bound of 10 units."
 msgstr ""
 
-#: manual/floating/design/binary.md:1753
+#: manual/floating/design/binary.md:1755
 msgid "*Measured (release, this machine, kernel only, $x \\approx 0.7$).* Native: 53 bits 7 µs against 10 µs for the series; 100 bits 2.5 against 5.6; 300 bits 4.9 against 12.6 (bit-burst 24); 1000 bits 20 against 42 (burst 69); 2000 bits 94 against 111 (burst 143); 3000 bits 245 against 208. The crossovers (table kernel first up to 1792 bits on Native and LLVM, 2048 on Wasm, 1536 on Wasm-GC, 3072 on JavaScript) are per-target constants beside the bit-burst threshold. Above them the bit-burst kernel (from its own threshold) and the series are unchanged. The cost of the table kernel is dominated by a few dozen `Coeff` operations of 100 to 250 ns each at these sizes, and by the size of the integer coefficients $N'!/i!$ above 2000 bits, which is why it loses there."
 msgstr ""
 
-#: manual/floating/design/binary.md:1765
+#: manual/floating/design/binary.md:1767
 msgid "**`ln`, by verified Newton step.** Write $v = m\\, 2^{k}$ with $m \\in [2^{-1/2}, 2^{1/2})$, so $\\ln v = k \\ln 2 + \\ln m$. Take any dyadic $y_0$ with about $w/2 + 16$ bits (from the same function at half the precision, recursively, down to the existing series). Correctness does not depend on how good $y_0$ is, only the speed does. Let $[E_\\ell, E_u]$ be the enclosure of $e^{y_0}$ from the kernel above and $q_\\ell = m / E_u$, $q_u = m / E_\\ell$ (directed divisions). Since $\\ln$ is monotone, $\\ln m = y_0 + \\ln(m / e^{y_0}) \\in y_0 + [\\ln q_\\ell, \\ln q_u]$, and for $|u| \\le 1/2$ one has $u - u^2 \\le \\ln(1 + u) \\le u$, so"
 msgstr ""
 
-#: manual/floating/design/binary.md:1779
+#: manual/floating/design/binary.md:1781
 msgid "whenever $|q_\\ell - 1|, |q_u - 1| \\le 1/2$ (checked at run time, else `None`). If $|\\ln m - y_0| \\le 2^{-(w/2+8)}$ the quadratic term is below $2^{-(w+14)}$ and the width is that of $E$. Adding $k \\ln 2$ uses the exact integer product of $k$ with the dyadic bounds of $\\ln 2$. For $|m - 1| < 2^{-16}$ the existing artanh series has $O(w/16)$ terms and stays in use. The cost is that of one `exp` at $w$ plus the recursive call at about $w/2$ (about $1.5$ times one `exp` in total) plus two divisions. Projection at 8192 bits: 3 to 6 ms, against 164 ms today (41 ms projected for the fixed-point branch)."
 msgstr ""
 
-#: manual/floating/design/binary.md:1789
+#: manual/floating/design/binary.md:1791
 msgid "*Implementation of the `ln` step (`elementary_burst_ln.mbt`).* `binary_ln_unit_burst_bounds` encloses $\\ln v$ for $1 + 2^{-16} < v \\le 2$ (the unit enclosure that `binary_ln_bounds` adds $k \\ln 2$ to). With $\\mathrm{inner} = w + \\max(0, 2 - \\operatorname{top}(v - 1))$ bits, so that an argument near 1 keeps $w$ significant bits of the result, $y_0$ is the lower end of the enclosure of $\\ln v'$ at $\\mathrm{inner}/2 + 16$ bits, where $v'$ is $v$ rounded to that many bits (the same function one level down, so the recursion ends in the series below the threshold); $[E_\\ell, E_u]$ is the `exp` kernel at $\\mathrm{inner} + 8$ bits; the two divisions and the final operations use $\\mathrm{inner} + 24$ bits with directed rounding, and the result is rounded outward to $w$ bits. It declines (and the series runs) for $v \\le 1 + 2^{-16}$ or $v > 2$, when $|q - 1| > 1/2$, and when the width of the result exceeds 8 units of $2^{-\\mathrm{inner}}$. The thresholds, kept with the other coefficient-kernel thresholds, are 1152 bits on Native and LLVM, 1280 on plain Wasm and on JavaScript and 576 on Wasm-GC (the kernel is slower than the fixed-point series below roughly 1000 bits on Native, 500 on Wasm-GC and 1200 on Wasm and JavaScript)."
 msgstr ""
 
-#: manual/floating/design/binary.md:1807
+#: manual/floating/design/binary.md:1809
 msgid "*Evidence for the `ln` step.* White-box tests (`elementary_burst_ln_wbtest.mbt`): for every argument of a corpus of 158 values in $(1, 2]$ (random, near 1 down to $2^{-100}$, near 2, 3/2, 5/4) that the kernel accepts, the enclosure at $w$ contains the series enclosure at $w + 256$; it is no wider than the series enclosure at $w$; `ln_ctx` returns the same value and flags as the Ziv loop on the series alone in four rounding directions; and the kernel declines out of range. Two deliberately wrong variants are caught: a bias of 8 units in the lower bound, and a poor start value (about $w/8$ bits) with the quadratic term dropped. A poor start value with the quadratic term kept only widens the enclosure and the test checks that it is still valid. One obligation is not reached by the tests: dropping the quadratic term with the real start value is not detected, because $u^2 \\approx 2^{-(w+26)}$ is below the width of the `exp` enclosure; its justification is the paper argument ($u - u^2 \\le \\ln(1+u)$ for $u \\ge -1/2$), not the tests. MPFR 4.2.2 comparison: 13,200 rows (precisions 256 to 4096, four rounding directions, arguments with binary exponents from $-1000$ to $10^5$, near 1 and near powers of two; the threshold was set to 256 for this run so that every row used the kernel) all match, and the output is byte-identical on Native, Wasm, Wasm-GC and JavaScript."
 msgstr ""
 
-#: manual/floating/design/binary.md:1827
+#: manual/floating/design/binary.md:1829
 msgid "*Measured for the `ln` step (native, release, this machine, on the 64-bit limbs, the Karatsuba and the division of #324, #326 and #328).* Kernel only, $w = p + 64$ bits, $v$ random in $[1, 2)$, against the fixed-point series of #319 (the machine was loaded, the ratios are the figure): 23.0 ms to 2.24 ms at 8256 bits (10.3 times), 3.27 ms to 0.75 ms at 4160 (4.4), 581 to 309 µs at 2112 (1.9), equal at 1024; slower below about 1000 bits (0.5 to 0.8 times at 384 to 768). End to end, `just bench external quick --ops ln` paired and alternating with `origin/main`, four rounds on a loaded machine (load average about 10), the floating time per call: 8192 bits 27.0, 25.6, 25.6 and 28.0 ms against 2.43, 2.40, 2.57 and 2.44 ms (paired ratios 11.1, 10.7, 10.0 and 11.5), 2048 bits 695, 565, 639 and 856 µs against 300, 295, 378 and 365 µs (2.3, 1.9, 1.7 and 2.35), 512 and 53 bits unchanged (0.98 to 1.07 at 53 bits, 0.99 to 1.36 at 512 bits, where the code path is the old one and the machine was noisy). The raw ratio to the stored MPFR medians (floating time of the day over the stored MPFR median) of the 8192-bit call goes from 221 to 243 to 21 to 22, and of the 2048-bit call from 37 to 57 to 20 to 25. MPFR re-measured on the machine at that time reads 1.9 to 2.0 times slower than the stored run at 8192 bits and 1.65 times at 2048 bits (the load), so the drift-corrected ratios are about 10.7 to 11.4 at 8192 bits and about 12 to 15 at 2048 bits; an earlier run on a quiet machine gave 11.5 to 13.6 at 8192 bits (on the previous division kernel)."
 msgstr ""
 
-#: manual/floating/design/binary.md:1848
+#: manual/floating/design/binary.md:1850
 msgid "**`ln`, by three-stage reduction and rectangular splitting.** On the C native backend, `binary_ln_unit_table_bounds` handles an outermost call with working precision $192\\le w\\le8290$ when the normalized input $1+2^{-9}\\le v<2$ is exact at $w$ bits. The ordinary scalar call starts at $w=p+64$, so the first attempt is eligible for $128\\le p\\le8226$. Refinements recheck the working precision. Nested calls, other targets and declined enclosures retain the existing paths. A narrow interval may first evaluate its lower endpoint at $p+16$ bits. This gives $w=p+80$, so the first trial is eligible for $112\\le p\\le8210$, including $p=8192$."
 msgstr ""
 
-#: manual/floating/design/binary.md:1850
+#: manual/floating/design/binary.md:1852
 msgid "Set $a=\\lfloor8v\\rfloor$, $b=\\lfloor2^9v/a\\rfloor$, $c=\\lfloor2^{18}v/(ab)\\rfloor$ and $d=abc/2^{18}$. Then $8\\le a<16$, $64\\le b<72$, $512\\le c<520$ and $d\\le v<d(1+1/c)$. Thus $z=(v-d)/(v+d)<2^{-10}$ and $\\ln v=\\ln(a/8)+\\ln(b/64)+\\ln(c/512)+2\\operatorname{atanh}z$. Both integers in the ratio for $z$ are formed exactly after scaling by a common power of two."
 msgstr ""
 
-#: manual/floating/design/binary.md:1852
+#: manual/floating/design/binary.md:1854
 msgid "For $x=1+j/2^s$, $s\\in\\{3,6,9\\}$ and $1\\le j\\le7$, `tools/generate_ln_words.py` certifies $\\lfloor2^{8320}\\ln x\\rfloor$ using integers. Put $t=j/(2^{s+1}+j)<1/3$ and evaluate $2\\operatorname{atanh}t$ with $8384$ fractional bits. Before doubling, floor the first term. Multiply the previous term by $t^2(2n-1)/(2n+1)<1/9$ and round down at every step. Each term loses less than two units. At the first computed term below 64, the exact tail starting there is below $66/(1-1/9)<75$ units. For $n$ retained terms with integer sum $T$, both $2T$ and $2T+4n+150$ must give the same integer after shifting right by 64 bits."
 msgstr ""
 
-#: manual/floating/design/binary.md:1854
+#: manual/floating/design/binary.md:1856
 msgid "One static array holds 21 nonzero rows of 130 words each, or 21,840 bytes of data. For $F=64\\lceil(w+30)/64\\rceil\\le8320$, the most significant $F/64$ words of each row give $\\lfloor2^F\\ln x\\rfloor$ exactly. The three selected rows add without overflow because $\\ln d<1$. No runtime generation or mutable cache is needed. Other backends compile only an inline function returning `None`."
 msgstr ""
 
-#: manual/floating/design/binary.md:1856
+#: manual/floating/design/binary.md:1858
 msgid "For $Z=\\lfloor2^Fz\\rfloor>0$, put $k=F-\\operatorname{bits}(Z)$. Since $z<2^{-k}$, the tail after $N=\\lceil F/(2k)\\rceil$ terms of $\\operatorname{atanh}z$ is below $2^{-F}$. For blocks of $m$ terms, block $\\beta$ uses $F-64\\beta\\lfloor2km/64\\rfloor$ fractional bits. Its weight $z^{2m\\beta}$ ensures that one local unit contributes at most one final unit. The number of full-width products is at most $m+\\lceil N/m\\rceil-1$, in addition to the initial square."
 msgstr ""
 
-#: manual/floating/design/binary.md:1858
+#: manual/floating/design/binary.md:1860
 msgid "For a product divided by $B^h$ with $B=2^{64}$, each omitted limb pair $i+j\\le h-3$ contributes less than $1/B$. At most $256^2$ such pairs and a final floor cost less than two units. The odd powers and the block multiplier each lose less than three units. Each block therefore loses less than $4m$ units in its terms and at most four more in the Horner step. This gives an error bound of $(4m+4)\\lceil N/m\\rceil+1$ units for $\\operatorname{atanh}z$, including the tail. Double the bound and add three for the table floors. For $Z=0$ a total of seven units suffices."
 msgstr ""
 
-#: manual/floating/design/binary.md:1860
+#: manual/floating/design/binary.md:1862
 msgid "**`ln`, by the arithmetic-geometric mean.** The following thresholds apply when the three-stage reduction above does not return an enclosure. For the outermost `ln` call (never for the constants, which the mean needs) and for $1 + 2^{-16} < v \\le 2$ the enclosure of $\\ln v$ is built from $\\ln s = \\pi / (2\\, \\mathrm{AG}(1, 4/s))$ up to a model term, with $s = v\\, 2^{m}$, $m = \\lceil p/2 \\rceil + 2$ (so $s > 2^{p/2 + 2}$ and $4/s^2 < 2^{-(p+2)}$), $\\ln v = \\ln s - m \\ln 2$.[^brent-agm] Every step below has a stated bound; none uses MPFR's constants."
 msgstr ""
 
-#: manual/floating/design/binary.md:1862
+#: manual/floating/design/binary.md:1864
 msgid "*The argument.* $x = 4/s = (4/v)\\, 2^{-m}$: one division rounded to nearest at $p$ bits, relative error at most $2^{-p}$, then an exact shift. $\\mathrm{AG}$ is increasing in each argument and homogeneous of degree one (both maps $(a, b) \\mapsto ((a+b)/2, \\sqrt{ab})$ are), so for $\\theta \\ge 0$: $\\mathrm{AG}(1, x) \\le \\mathrm{AG}(1, x(1+\\theta)) \\le \\mathrm{AG}(1+\\theta, x(1+\\theta)) = (1+\\theta)\\, \\mathrm{AG}(1, x)$, and symmetrically for $\\theta < 0$: the relative error of $x$ moves $\\mathrm{AG}$ by at most as much."
 msgstr ""
 
-#: manual/floating/design/binary.md:1863
+#: manual/floating/design/binary.md:1865
 msgid "*The iteration.* $u' = \\sqrt{u v}$, $v' = (u+v)/2$ from $(x, 1)$, every product, square root and sum rounded to nearest at $p$ bits (relative error $\\delta = 2^{-p}$ each). The halving of the sum is exact and is made by changing the exponent of the already normalized coefficient, and the root is the correctly rounded one, taken from the limb-array kernel of the public square root (the context form gives the same value and costs 39 percent more at 2140 bits); neither changes a value, so the induction below is that of the plain iteration. With the exact sequence $(U_k, V_k)$ and $u_k = U_k (1 + a_k)$, $v_k = V_k (1 + b_k)$, $|a_k|, |b_k| \\le \\varepsilon_k$: the product has $(1+a)(1+b)(1+\\eta_1)$, the root halves the exponent of that factor and adds one rounding, the sum is bounded by $(1 + \\varepsilon)(1 + \\eta_3)$ and halving is exact, so $\\varepsilon_{k+1} \\le \\varepsilon_k + 2\\delta + O(\\delta\\, \\varepsilon_k)$, and $\\varepsilon_n \\le (3 n + 4)\\delta$ for $n < 64$ (MPFR's analysis of the same iteration, with the Higham calculus, gives $3n/2$; ours is looser by 2)."
 msgstr ""
 
-#: manual/floating/design/binary.md:1864
+#: manual/floating/design/binary.md:1866
 msgid "*Stopping.* After each iteration stop when $|u - v| < 2^{\\operatorname{top}(v) - p + 3} \\le 16\\,\\delta v$ (tested on exponents; when the exponents of $u$ and $v$ differ by 2 or more the two differ by more than half of the larger, which is not below $16\\,\\delta v$, so the difference is formed only when they differ by at most 1). A tolerance of one unit would never stop: two nearest-rounded means can stay one unit apart. $\\mathrm{AG}(U_n, V_n)$ lies between $U_n$ and $V_n$, which differ by at most $16\\,\\delta v + 2 \\varepsilon_n v (1 + \\varepsilon_n)$, so $|\\mathrm{AG}(1, 4/s) - v_n| \\le e\\, v_n$ with $e = (9 n + 30)\\delta$ (the $+1$ from step 1 included). The code forms $v_n (1 \\pm e)$ with directed products."
 msgstr ""
 
-#: manual/floating/design/binary.md:1865
+#: manual/floating/design/binary.md:1867
 msgid "*The model term.* With $F = \\pi / (2\\, \\mathrm{AG}(1, 4/s))$ the lower bound uses $\\ln s \\ge F (1 - 4/s^2)$ and the upper bound $\\ln s \\le F$. Both follow from two equations of the NIST Digital Library of Mathematical Functions, for $0 < k < 1$ and $k' = \\sqrt{1 - k^2}$: DLMF 19.8.5, $K(k) = \\pi / (2\\, \\mathrm{AG}(1, k'))$, and DLMF 19.9.2, $1 + k'^2/8 < K(k) / \\ln(4/k') < 1 + k'^2/4$. Put $k' = 4/s$ with $s > 4$ (so $0 < k' < 1$ and $\\ln(4/k') = \\ln s$): $F = K(k)$ by 19.8.5 and 19.9.2 reads $(1 + 2/s^2) \\ln s < F < (1 + 4/s^2) \\ln s$. Hence $\\ln s < F$, and $\\ln s > F / (1 + 4/s^2) > F (1 - 4/s^2)$ since $1/(1 + x) > 1 - x$ for $x > 0$. The same inequality gives the lower bound $F - \\ln s > 2 \\ln s / s^2$ as a by-product. The range is $s > 4$, and the kernel's $s > 2^{p/2 + 2}$ with $p \\ge 64$ satisfies it. Numerically (exact decimal arithmetic, $s = 2^k$, $k = 1 \\ldots 40$) the ratio $(F - \\ln s) / (4 \\ln s / s^2)$ is between 0.532 and 0.964, inside the interval $(0.5, 1)$ that 19.9.2 predicts (the values for $k = 1, 2$, that is $s \\le 4$, are also inside, though DLMF does not cover them). The code subtracts $F\\, 2^{-(p-2)}$, sixteen times the term $4/s^2 < 2^{-(p+2)}$ that the lemma needs, and the error margin $e F$ of step 3 is more than a hundred times that term: the factor is slack, not a need, and is kept as it is."
 msgstr ""
 
-#: manual/floating/design/binary.md:1866
+#: manual/floating/design/binary.md:1868
 msgid "*The constants and the result.* $\\pi_l \\le \\pi \\le \\pi_u$ at $p + 8$ bits and $\\ln 2$ at $p + 16$ bits (the cached enclosures), $F_l = \\pi_l / (2 v_n (1 + e))$ and $F_u = \\pi_u / (2 v_n (1 - e))$ by directed divisions, $m \\ln 2$ by directed products with the integer $m < 2^{\\lceil \\log_2 p \\rceil}$, and the subtraction directed. Cancellation: $F$ and $m \\ln 2$ are about $0.35 p$ and the result about $2^{\\mathrm{lead}}$ with $\\mathrm{lead} \\ge -16$, so about $\\log_2(0.35 p) + 16 \\le 28$ bits are lost; they are paid once in the working precision $p = w + (2 - \\mathrm{lead}) + \\operatorname{bits}(w) + 16$ (no restart, as MPFR does). The width of the result is at most $2^{-(w + 3)}$ by this choice and is checked (as in the Newton step): a wider result returns `None` and the Newton step or the series runs."
 msgstr ""
 
-#: manual/floating/design/binary.md:1868
+#: manual/floating/design/binary.md:1870
 msgid "*Cost.* $n$ iterations of one product, one square root and one sum: $n = 18$ at 2112 bits and 22 at 8256 bits (exact decimal AGM of $(1, 4/2^{p/2+1})$, 14 at 512), about $2 \\log_2 p - 4$. Per call: $n$ products, $n$ square roots, 3 divisions (one for $4/v$, two for $F$), about 5 products by short numbers, the two cached constants. In multiplication units ($M$ of the same side, the 0.11.0 baseline) this is about 66 at 2048 bits and 61 at 8192 against 178 and 133 for the Newton step and 65 and 55 for MPFR: the count equals MPFR's, so the ratio to MPFR stays at the ratio of the product and square-root kernels (about 4)."
 msgstr ""
 
-#: manual/floating/design/binary.md:1870
+#: manual/floating/design/binary.md:1872
 msgid "*Choice of path.* The mean costs the same for every argument in $(1 + 2^{-16}, 2]$, the series of an argument $1 + d$ with $|d| \\approx 2^{-k}$ needs about $p/(2k)$ terms: they meet at $k \\approx 16$ at 2048 bits, which is the existing bound `binary_ln_burst_near_one_bits`, so the argument ranges of the Newton step and of the mean are the same, and below $1 + 2^{-16}$ the series remains. The threshold `binary_ln_agm_min_precision` (native: 1152 working bits, per target; it was 640 before the series ran on limb arrays, which made the series cost 0.27 to 0.39 of its former cost at 117 to 576 working bits) is chosen from the instruction counts below and from a re-measurement on both limb-row tiers (the series below 768 working bits, the Newton step from 768 to 1151, the mean from 1152; `binary_ln_entry_min_precision` is 768); the other targets are not measured and keep the kernel off (the constant is $2^{30}$ there), so their results are unchanged. The Newton step stays for working precisions below the threshold and as the fallback of the width check. The mean is returned at the working precision and a `Binary` holds at most `binary_precision_max` (268,435,456) bits, so above that working precision the route declines at once (before any computation) and the Newton step or the series decides, as for any other declined route; the result is a certified enclosure of the same value, only slow."
 msgstr ""
 
-#: manual/floating/design/binary.md:1872
+#: manual/floating/design/binary.md:1874
 msgid "*Result* (native, instructions retired per call, Newton step before and mean after):"
 msgstr ""
 
-#: manual/floating/design/binary.md:1874
+#: manual/floating/design/binary.md:1876
 msgid "`ln` precision (bits)"
 msgstr ""
 
-#: manual/floating/design/binary.md:1874
+#: manual/floating/design/binary.md:1876
 msgid "Newton step"
 msgstr ""
 
-#: manual/floating/design/binary.md:1874
+#: manual/floating/design/binary.md:1876
 msgid "mean"
 msgstr ""
 
-#: manual/floating/design/binary.md:1874
+#: manual/floating/design/binary.md:1876
 msgid "ratio"
 msgstr ""
 
-#: manual/floating/design/binary.md:1883
+#: manual/floating/design/binary.md:1885
 msgid "The enclosure is verified by the same tests as the Newton step (containment of the exact result shown by the series at 256 bits more, no wider than the Newton enclosure, declined outside its range, mutated kernels caught). The results of `ln`, `log2`, `log10` and the inverse hyperbolic functions are correctly rounded from either enclosure, so they do not depend on which one ran."
 msgstr ""
 
-#: manual/floating/design/binary.md:1885
+#: manual/floating/design/binary.md:1887
 msgid "**Integer reduction for sine and cosine.** For $k=1+\\operatorname{top}(x)$ in $[-64,4096]$, `fixed_trig_reduce` uses a base scale $B$, $F_0=B+64$ and $G=F_0+\\max(1,k)+2$. It takes the cached bounds on $\\pi$ at $G+3$ bits rounded up to a multiple of 64 and floors both bounds on $\\pi/2$ to the grid of $2^{-G}$. It checks that the grid points are equal or adjacent. The lower point $H$ therefore satisfies $0\\le\\pi/2-H<2^{1-G}$. One Euclidean division on this grid gives the nearest integer $n$ to $|x|/H$ and the exact remainder $R=|x|-nH$ with $|R|\\le H/2$. Since $H>1$ and $|x|<2^k$, $n\\le 2^{\\max(1,k)}$. For this same integer $n$ the true residual $r=|x|-n\\pi/2$ satisfies $|r-R|\\le n\\,2^{1-G}\\le 2^{-F_0-1}$."
 msgstr ""
 
-#: manual/floating/design/binary.md:1896
+#: manual/floating/design/binary.md:1898
 msgid "Set $\\ell=\\max(0,1-\\operatorname{top}(R))$, $F=B+\\ell$ and $R_t=\\lfloor2^F|R|\\rfloor/2^F$. The reduction declines if the input does not fit the grid exactly, $R=0$, $\\ell>64$ or a bound check fails. Otherwise $F\\le F_0$ and $|r-\\operatorname{sign}(R)R_t|\\le1.5\\cdot2^{-F}$. Sine and cosine are 1-Lipschitz, so adding two units of $2^{-F}$ covers the error in either component. The quadrant $n\\bmod4$ and the signs of $x$ and $R$ determine the component and sign. This identity holds for any integer $n$, including near a tie of the nearest quotient."
 msgstr ""
 
-#: manual/floating/design/binary.md:1905
+#: manual/floating/design/binary.md:1907
 msgid "**Sine and cosine by bit-burst.** `binary_trig_bounds_burst` takes $B=w+48$ and cuts $R_t$ into dyadic chunks. The first chunk size and growth factor depend on the target and working precision. For a chunk $y=N/2^s<1$ with fewer than `split_min_terms` terms, the even and odd terms of the fixed-point series for $e^{iy}$ give $\\cos y$ and $\\sin y$. Each series alternates and decreases in magnitude. The term deficit is below 3 as in the `exp` stage, so stopping at $t_j<2^8$ gives radius $3j+t_j+3$ for each sum."
 msgstr ""
 
-#: manual/floating/design/binary.md:1913
+#: manual/floating/design/binary.md:1915
 msgid "*Rotation in `elementary_burst_trig.mbt`.* Each component is a ball in units of $2^{-F}$. For midpoints $a,b$ and radii $\\alpha,\\beta$ the product has midpoint $\\lfloor ab/2^F\\rfloor$ and radius $\\lfloor(a\\beta+b\\alpha+\\alpha\\beta)/2^F\\rfloor+2$. The first stage initialises $(C,S)$. Each subsequent stage $(c,s)$ updates the pair to $(Cc-Ss,Sc+Cs)$, checking that the midpoint of the difference is nonnegative. The last fold uses just two products for the requested component. After adding the two units of angle error, the kernel requires a positive lower bound on the magnitude and an absolute width below $2^{-(w+\\ell+6)}$ before outward rounding. Bit-burst starts at 1536 working bits on Native and LLVM, 2112 on Wasm, 640 on Wasm-GC and 256 on JavaScript."
 msgstr ""
 
-#: manual/floating/design/binary.md:1925
+#: manual/floating/design/binary.md:1927
 msgid "*First rotation on native C.* For the default 24-bit first chunk $N/2^{24}$ with $0<N<2^{24}$, the native C backend can replace the first series by at most four table lookups and three rotations. This requires $w\\ge1536$ and $1584\\le F\\le2240$, including the extra bits for cancellation. Other scales, explicit schedules and mutation tests keep the ordinary stage. A failed rotation also falls back to that stage."
 msgstr ""
 
-#: manual/floating/design/binary.md:1927
+#: manual/floating/design/binary.md:1929
 msgid "Set $P_0=0$ and $P_i=\\lfloor N\\cdot64^i/2^{24}+1/2\\rfloor$ for $1\\le i\\le4$. With $d_i=P_i-64P_{i-1}$ we have $\\sum_i d_i/64^i=N/2^{24}$. The first digit is in $[0,64]$. Later digits satisfy $|d_i|<65/2$ by the two rounding errors, hence $|d_i|\\le32$. For a negative digit, swap the sine and cosine before and after the usual rotation by $|d_i|/64^i$. Swapping conjugates a rotation to its inverse and preserves the error radii. Every partial angle $P_i/64^i$ lies in $[0,1]$."
 msgstr ""
 
-#: manual/floating/design/binary.md:1929
+#: manual/floating/design/binary.md:1931
 msgid "The 160 nonzero magnitudes across the four positions use 89,600 bytes of table data. `tools/generate_trig_words.py` brackets each sine and cosine by consecutive rational Taylor sums until both give the same floor at 2240 bits. Keeping the leading $F$ bits therefore gives the exact floor at that scale. Each component starts with radius one. If the previous radius is at most $r$, the product bound above gives at most $r+3$ per product and $2r+6$ after a rotation. Three rotations give at most 50 units. The final width and sign checks still apply."
 msgstr ""
 
-#: manual/floating/design/binary.md:1931
+#: manual/floating/design/binary.md:1933
 msgid "*Short final rotation.* Put $U=2^F$, $y=N/U$, $m=\\operatorname{bits}(N)$ and $a=F-m$. For $3a\\ge F$, project both midpoints onto $[0,U]$, which contains both true components. This cannot increase either input error. For the requested midpoint $J$ and the other midpoint $K$, the Taylor approximation $J(1-y^2/2)\\pm Ky$ loses at most $U(y^3/6+y^4/24)<5/24$ units. Use the plus sign for sine. Truncating $K/U$ to $m$ fractional bits and flooring the linear term costs less than two units. With $c=2m-F$, omit the quadratic term if $c\\le0$ since it is below half a unit. Otherwise truncate the three normalised factors in $2^{c-1}(J/U)(N/2^m)^2$ to $c$ fractional bits and floor the product. This costs less than $3/2+1$ units. The rotation coefficients have magnitude at most one, so the sum of the input radii plus five units suffices. A negative difference falls back to the ordinary fold."
 msgstr ""
 
-#: manual/floating/design/binary.md:1933
+#: manual/floating/design/binary.md:1935
 msgid "*Tighter sine term count.* For $y=N/2^s$, choose $N\\le A2^r$ with $A\\le128$. The eighth power of $A$ fits in one word. Then $y^8\\le2^{-b}$ for $b=8(s-r)-\\operatorname{bits}(A^8-1)$. For $n\\ge3$, put $h=2^k\\le n<2h$ and $j=n-h$. Summing $\\log_2(1+t)\\ge t$ for $0\\le t\\le1$ over dyadic groups gives $\\log_2(n!)>D=L(n)+(h-1-k)/2+j(j+1)/(2h)$. The inequality is strict at the factor three. When the original split count exceeds three, search from three to that count by bisection for the first $n$ with $nb+\\lfloor8D\\rfloor\\ge8F$. Then $y^n/n!<2^{-F}$, so $\\lfloor n/2\\rfloor$ leaves suffice."
 msgstr ""
 
-#: manual/floating/design/binary.md:1935
+#: manual/floating/design/binary.md:1937
 msgid "*Reference for binary splitting.* The tests retain the complex series as a consistency check of the real tree. For an index $j\\ge1$ the numerator factor is $iN$ with $i^2=-1$, $p=N^{\\mathrm{leaves}}$, $q=\\prod j$, and $t=t_L q_R 2^{s\\,\\mathrm{len}_R}+i^{\\mathrm{leaves}_L}p_Lt_R$. Multiplication by a power of $i$ only permutes and negates components. The partial sums are exact rationals."
 msgstr ""
 
-#: manual/floating/design/binary.md:1942
+#: manual/floating/design/binary.md:1944
 msgid "*The binary-splitting stages by the real series of the sine.* A stage whose chunk has at least `split_min_terms` terms does not evaluate the complex series $e^{iy}$, $y = N/2^s < 1$ (a tree with two signed components and five products per node), but the real series $\\sin y = y\\, S(y^2)$, $S(z) = \\sum_{k \\ge 0} (-z)^k / (2k+1)!$, as a tree over the indices $k = 0 \\ldots n'-1$ with $p(k) = -N^2$, $q(k) = 2k (2k+1)\\, 2^{2s}$ ($k \\ge 1$) and a signed $T$, merged exactly as the tree of $e^{y}$ (powers of $N^2$ from the power table, sign $(-1)^{\\ell}$ from the parity of the left leaves, the signed merge of `split_combine_t`). The exact partial sum is $T / (Q\\, 2^{q_{\\mathrm{shift}}})$ and the sine is $N T / (2^{s}\\, Q\\, 2^{q_{\\mathrm{shift}}})$, the same rational as the imaginary part of the complex tree over $2n'$ indices (the test compares the two as integers)."
 msgstr ""
 
-#: manual/floating/design/binary.md:1944
+#: manual/floating/design/binary.md:1946
 msgid "*Term count.* Let $n$ be the term count of the exponential series from the integer bound of the `exp` stage: $2^F N^n < n!\\, 2^{sn}$, which follows from $F + m n \\le L(n) + s n$ with $m = \\operatorname{bits}(N)$ and $L(n) = \\sum_{i \\le n} (\\operatorname{bits}(i) - 1) \\le \\log_2 n!$. The bound holds for every larger count: going from $n$ to $n+1$ the left side grows by $m \\le s$ (since $N < 2^s$ gives $m \\le s$) and the right side by $\\operatorname{bits}(n+1) - 1 + s \\ge s$, so $F + m(n+1) \\le L(n+1) + s(n+1)$. The first omitted term of the sine series has the exponent $2n' + 1$, and with $n' = \\lfloor n/2 \\rfloor$ this is at least $n$, so that term is $y^{2n'+1} / (2n'+1)! < 2^{-F}$, below one unit. The series alternates and its terms decrease ($y^2 < 1$, the ratio of consecutive terms is $y^2 / ((2k+2)(2k+3)) < 1$), so the whole tail is below one unit in size; the floor of the quotient loses less than one unit; the ball $[q - 1, q + 3]$ (midpoint $q + 1$, radius 2, as for the complex stage) contains $\\sin y$."
 msgstr ""
 
-#: manual/floating/design/binary.md:1946
+#: manual/floating/design/binary.md:1948
 msgid "*The cosine of the stage.* Each chunk satisfies $0 < y \\le \\pi/4$, so $\\cos y = +\\sqrt{1 - \\sin^2 y}$. In units of $2^{-F}$, write $U = 2^F$ and clamp the sine ball $[L,H]$ to $[0,U]$. Since $c(s) = \\sqrt{U^2-s^2}$ decreases on this interval, the cosine bounds are $\\lfloor c(H)\\rfloor$ and $\\lfloor c(L)\\rfloor+1$. When $L=0$, use $U$ as the upper bound. The first integer square root gives $U^2-H^2=q^2+r$ with $0\\le r<2q+1$. For $L>0$, add $(H-L)(H+L)$ to $r$ to obtain $q^2+r=U^2-L^2$. While $r\\ge 2q+1$, decrease $r$ by $2q+1$ and increment $q$. This preserves the equality and keeps $r$ nonnegative. As soon as $r<2q+1$, $q=\\lfloor c(L)\\rfloor$. If eight increments do not suffice, compute that integer square root directly. Both paths give the same bounds. The midpoint is the floor of their mean and the radius is the upper bound minus the midpoint."
 msgstr ""
 
-#: manual/floating/design/binary.md:1948
+#: manual/floating/design/binary.md:1950
 msgid "*Evidence for the real stage.* The two trees are compared as integers (the real sine tree against the imaginary part of the complex tree, 390 combinations of numerator size, shift and term count), the stage balls against the balls of the complex stage kept in the test file as the reference (they intersect, and the sine radius is the same), the kernel against the series enclosure at working precision +256 bits by the existing burst tests, and the rounding rules by a deterministic test of the cosine ball: for a given $s$ the ends are the floor of the root and the floor plus one (so a cosine strictly between them is enclosed only with the plus one), for $s = 0$ the end is $2^F$; the mutations \"ends swapped\" and \"plus one omitted\" change the ends. Instructions per call of `sin` and `cos` at 2048, 4096 and 8192 bits: 0.68 to 0.83 of before on three arguments per size."
 msgstr ""
 
-#: manual/floating/design/binary.md:1950
+#: manual/floating/design/binary.md:1952
 msgid "*Evidence for the `sin` and `cos` step.* White-box tests (`elementary_burst_trig_wbtest.mbt`): for every argument the kernel accepts in a corpus of 354 values (60 to 2000 bits, $|x|$ from $2^{-60}$ to $2^{100}$, both signs, and the neighbourhood of nine multiples of $\\pi/2$ for four precisions) and for both functions, the enclosure at $w$ contains the series enclosure at a precision 256 bits higher (and high enough for the series to certify the quadrant); it is no wider than the series enclosure; `sin_ctx` and `cos_ctx` return the value and flags of the series enclosure rounded at twice the precision, in four rounding directions; and the kernel declines out of its range. Three deliberately wrong variants are caught: a bias of $2^{64}$ units in every stage, 40 terms fewer in the binary-splitting stages, and $\\pi$ taken with 200 bits fewer for an argument near $2^{40}$. A bias below about $2^{40}$ units is absorbed by the 48 guard bits and the final rounding, so the tests cannot see it; likewise the radius of the fixed-point stages and the 2 units of the angle error are dominated by worst-case terms elsewhere, so removing them leaves an enclosure that still contains the value: their justification is the paper argument above, not the tests. MPFR 4.2.2 comparison: 23,424 rows for each of `sin` and `cos` (precisions 256 to 4096, four rounding directions, arguments from $2^{-60}$ to $2^{1000}$, and neighbours of multiples of $\\pi/2$; the thresholds were set to 256 for this run so that every row used the kernel) all match, and the output is byte-identical on Native, Wasm, Wasm-GC and JavaScript."
 msgstr ""
 
-#: manual/floating/design/binary.md:1972
+#: manual/floating/design/binary.md:1974
 msgid "*Measured for the `sin` and `cos` step (native, release, this machine, with the Karatsuba limbs and the division of #326 and #328).* Kernel only, $w = p + 40$ bits, $x \\approx 0.7$ for the sine and $x \\approx 16$ to $32$ for the cosine, against the reduction and fixed-point series of #321: sine 8.37 ms to 1.39 ms at 8256 bits, 1.58 ms to 0.57 ms at 4160, 338 to 239 µs at 2112, equal at 1536; cosine 5.31 ms to 1.20 ms at 8256, 1.01 ms to 0.47 ms at 4160; slower below about 1500 bits (0.5 to 0.9 times at 256 to 1280). End to end, `just bench external quick --ops sin` paired and alternating with `origin/main`, four rounds on a quiet machine, floating time per call: 8192 bits 6.92, 6.66, 6.73 and 6.66 ms against 1.47, 1.32, 1.29 and 1.38 ms (paired ratios 4.7, 5.1, 5.2 and 4.8), 2048 bits 282, 288, 276 and 268 µs against 203, 195, 183 and 204 µs (1.4, 1.5, 1.5 and 1.3), and 512 and 53 bits unchanged (0.89 to 1.12, the old code path). The raw ratio to the stored MPFR medians (floating time of the day over the stored MPFR median) of the 8192-bit call goes from 34 to 35 to 6.5 to 7.4, and of the 2048-bit call from 19 to 20 to 13 to 14; the machine reads about 1.45 times slower than the stored run (MPFR re-measured on it), so the drift-corrected ratios are about 4.5 to 5.1 at 8192 bits and about 9 to 10 at 2048 bits."
 msgstr ""
 
-#: manual/floating/design/binary.md:1991
+#: manual/floating/design/binary.md:1993
 msgid "**Constants by binary splitting.** `pi`, `ln 2` and `ln 10` are computed once per working precision and cached, but a first call pays the cold cost above. Binary splitting gives $O(M(w) \\log^2 w)$ with rigorous bounds:"
 msgstr ""
 
-#: manual/floating/design/binary.md:2002
+#: manual/floating/design/binary.md:2004
 msgid "where $(P, Q, T)$ come from the Chudnovsky series (alternating, about 46 bits per term) and $\\operatorname{artanh}(1/k) = \\sum_j 1/((2j+1)k^{2j+1})$."
 msgstr ""
 
-#: manual/floating/design/binary.md:2005
+#: manual/floating/design/binary.md:2007
 msgid "*Implementation (`elementary_constants_split.mbt`).* The state of a series on an index range is $(p, q, t)$ with $p = \\prod p(k)$, $q = \\prod q(k)$ and $t = q \\cdot (\\text{partial sum})$, combined as $t = q_R t_L + p_L t_R$; the `artanh` series has $p(j) = 2j - 1$ and $q(j) = (2j + 1) k^2$, which telescope to $1/((2j+1) k^{2j})$, and the Chudnovsky series has $p(k) = (6k-5)(2k-1)(6k-1)$, $q(k) = k^3\\, 640320^3 / 24$ and the leaf $t = \\pm p(k)(A + Bk)$. Only the Chudnovsky $t$ is signed, so a sign-and-magnitude wrapper over the unsigned `Coeff` suffices and the code is the same on every target. The partial sum $t/q$ is exact; the only roundings are the final directed divisions and $\\sqrt{10005}$ (directed `sqrt_ctx`), done at $w + 16$ bits, and the result is rounded outward to $w$ bits."
 msgstr ""
 
-#: manual/floating/design/binary.md:2018
+#: manual/floating/design/binary.md:2020
 msgid "*Tail bounds.* For $\\operatorname{artanh}(1/k)$ with $K = k^2$ take $N$ terms with $K^N \\ge 2^{F+9}$, $F = w + 16$ (using $\\lfloor \\log_2 K \\rfloor$): the first omitted term is at most $2^{-(F+9)}$ and the omitted terms are positive and shrink by at least $1/K \\le 1/4$, so they sum to less than $2^{-(F+8)}$, which is added to the upper end. For Chudnovsky the ratio of the factorial parts of consecutive terms is $8(6k+1)(6k+3)(6k+5)/(k+1)^3 \\le 1728$, the linear factor grows by at most 41.11 from $k = 0$ to $1$ and by less than 2 after that, and $640320^3 > 2^{57.8}$, so the ratios are below $2^{-41.7}$ and then $2^{-46.1}$, the terms decrease in size, alternate in sign, and the first is below $2^{24}$. The omitted sum from index $N$ is therefore at most the size of term $N$, below $2^{-17 - 46(N-1)}$, which is at most $2^{-(F+4)}$ for $N = \\lfloor F/46 \\rfloor + 3$. Then $S \\in [(t - e)/q, (t + e)/q]$ for the integer $e = \\lfloor q / 2^{F+4} \\rfloor + 1$, and $\\pi$ is enclosed by dividing $426880 \\sqrt{10005}\\, q$ by $t \\pm e$ with directed rounding. The identities were checked numerically to 60 digits."
 msgstr ""
 
-#: manual/floating/design/binary.md:2035
+#: manual/floating/design/binary.md:2037
 msgid "*Evidence.* Tests (`elementary_constants_split_wbtest.mbt`): the new enclosure at $w$ contains the old series enclosure at $w + 256$ (an independent computation) for $w$ from 64 to 1024; it is no wider than the old enclosure at $w$ up to 2048; enclosures at $w$ and $w + 300$ nest up to 20000 bits; and removing terms (a test hook) makes the containment test fail, so the tail count is checked and not just assumed. A one-off comparison against MPFR 4.2.2 (`mpfr_const_pi`, `mpfr_const_log2`, `mpfr_log(10)` at $2w + 64$ bits) at 64, 100, 257, 1000, 4096, 8192, 30000 and 100000 bits found every enclosure containing the MPFR value, one to two units of the last place wide. All `binary` tests pass on native, wasm, wasm-gc and js, `just pr` passes, and 30000 (native) and 10000 (each of wasm, wasm-gc, js) random `elem` cases agree with MPFR."
 msgstr ""
 
-#: manual/floating/design/binary.md:2048
+#: manual/floating/design/binary.md:2050
 msgid "*Measured (native, release, cold enclosure at $w = p + 64$, this machine).* `pi` 449 ms to 0.67 ms at $p = 8192$, 14 ms to 71 µs at 2048, 0.93 ms to 15 µs at 512; `ln 2` 178 ms to 1.33 ms, 5.6 ms to 156 µs, 0.36 ms to 32 µs; `ln 10` (with `ln 2` cached) 89 ms to 0.99 ms, 2.8 ms to 114 µs, 0.18 ms to 26 µs. At $p = 64$ the splitting is already 3 to 19 times faster, on wasm-gc and js as well (js at 8192 bits: `pi` 0.63 ms, `ln 2` 0.67 ms), so the threshold `binary_constants_split_min_precision` is 64 on every target. Warm (cached) calls are unchanged. A first `sin` or `ln` at 8192 bits used to pay the series cost on top of the warm time (about 450 ms for `pi`, about 180 ms for `ln 2`); now a cold call costs at most about 7 ms more than a warm one (`sin` 53.4 ms cold against 53.6 ms warm, `ln` 101.9 ms against 94.3 ms at 8192 bits)."
 msgstr ""
 
-#: manual/floating/design/binary.md:2061
+#: manual/floating/design/binary.md:2063
 msgid "The cache itself is unchanged. The design asks for requests for `ln 2` at a canonical precision (the next multiple of 64 above $F + \\operatorname{bits}(n) + 2$) so that `exp`, `ln` and the trigonometric reduction share entries instead of evicting each other; that belongs to the `exp` kernel, which is the first caller with such an irregular precision, and is not part of the constants step."
 msgstr ""
 
-#: manual/floating/design/binary.md:2068
+#: manual/floating/design/binary.md:2070
 msgid "**Working-precision schedule and the Ziv loop.** The attempt precisions $w_0 = p + 64$, $w_{i+1} = w_i + \\max(32, \\lfloor w_i/2 \\rfloor)$ and the budget of 12 attempts are unchanged. Each attempt picks the old or the new kernel by comparing $w$ with a per-target constant and, for `ln` and the sine, by the argument (the near-1 and tiny-argument cases above); a kernel that returns `None` or an enclosure wider than the old series' falls through to the old kernel at the same $w$. So an attempt never certifies less than before, and the exact cases, the tiny-argument measures, the inner-bound rounding and the flag argument of the loop are untouched. The result of a call is the correctly rounded value whenever either path certifies, hence identical to the current result; they can differ only in which inputs exhaust the budget, which the corpus comparison below counts. The faster attempts make a longer budget affordable, which is the point of [#15](https://github.com/Luna-Flow/floating/issues/15): the limit is a policy of the loop and does not interact with the kernels."
 msgstr ""
 
-#: manual/floating/design/binary.md:2084
+#: manual/floating/design/binary.md:2086
 msgid "**Allocation and targets.** `Coeff` values are immutable, so each term of a fixed-point stage allocates four arrays of up to $w/32$ limbs (product, shift, quotient, sum); on native these are included in the measured unit costs above (shift 0.2 µs, one-limb division 1.5 µs, addition 0.3 µs at 8192 bits). The `ln` series loop already runs on limb arrays on the non-JavaScript targets (see \"The `ln` series loop on limb arrays\"). A fused in-place multiply-shift-divide loop on a mutable limb array for the other stages, which still allocate per term, would remove most of that for the non-JavaScript targets, and is a later optimization behind the same function, not part of the design. On JavaScript `Coeff` is a `bigint`: products, shifts and divisions are the engine's, with a larger constant per operation and an asymptotically faster product, so the stage boundaries and every threshold are measured separately on native, LLVM, Wasm, Wasm-GC and JavaScript and kept next to the coefficient-kernel thresholds. The source of the kernels is shared; only the constants differ."
 msgstr ""
 
-#: manual/floating/design/binary.md:2100
+#: manual/floating/design/binary.md:2102
 msgid "**Evidence the new path must produce.** Each kernel carries its own invariant tests: containment of the enclosure of the old path at $w + 256$ bits in the new enclosure at $w$ (an independent computation), the width bound, and boundary cases (arguments at chunk boundaries, $R$ near $0$ and $1$, the corrections of $n$, huge $|n|$, tiny and near-1 arguments). The end-to-end check compares every result bit for bit with the old path and with MPFR on a seeded random corpus plus the existing boundary corpus on all four targets, and a deliberately biased kernel (one unit too narrow) must make the tests fail."
 msgstr ""
 
-#: manual/floating/design/binary.md:2109
+#: manual/floating/design/binary.md:2111
 msgid "**Limits of the speed-up.** The model reaches algorithmic parity with MPFR (`exp` at 8192 bits is about 65 to 100 products in MPFR and, projected, about 50 to 80 here), so the remaining gap is the product kernel: 43 µs against 3.2 µs at 8192 bits, a factor 13 (4 µs against 0.31 µs, a factor 12, at 2048 bits). Ratios to MPFR at 8192 bits in the same run (MPFR: `exp` 326 µs, `ln` 177 µs, `sin` 291 µs): today 55, 930 and 220; projected from this design about 6 to 11 for `exp`, 17 to 34 for `ln` and 14 to 21 for `sin`. A ratio below 10 at 8192 bits is therefore within reach for `exp` only if the product kernel also improves."
 msgstr ""
 
-#: manual/floating/design/binary.md:2119
+#: manual/floating/design/binary.md:2121
 msgid "**Measured result.** On main `8badc55` (all four kernels merged), Apple M4, native, release, load average 1.3 to 3, three runs of `just bench external quick --ops exp ln sin --binary-precisions 2048 8192` agreeing within 1 to 10 %, and a second check on `952600f` within 3 %: floating time over the stored MPFR median is 6.0 to 6.6 (`exp`), 12.5 (`ln`) and 12.2 (`sin`) at 2048 bits, and 3.2 (`exp`), 10.6 (`ln`) and 5.8 (`sin`) at 8192 bits. The MPFR time measured on the same machine at the same moment was within 6 % of the stored one, so raw and drift-corrected ratios differ by at most 6 %. Three cells are below 10 times MPFR (`exp` at 2048 and 8192 bits, `sin` at 8192 bits); `ln` at 2048 and 8192 bits and `sin` at 2048 bits are above it. This is one machine and the native target only: the Wasm, Wasm-GC and JavaScript targets were not compared with MPFR. The projections above are superseded by these numbers; the remaining gap is the multiplication and division kernel and allocation, not the algorithm."
 msgstr ""
 
-#: manual/floating/design/binary.md:2133
+#: manual/floating/design/binary.md:2135
 msgid "**Evidence checked and still to confirm.** The references were checked against the sources on 2026-11-19. Brent, *J. ACM* 23(2), 1976, 242-251, exists as cited, but it contains the AGM and ascending Landen transformation methods with cost $O(M(n)\\log n)$ (the logarithm by Landen transformations of incomplete elliptic integrals); it contains neither bit-burst nor theta functions, nor the nome, and it credits the $O(M(n)\\log^2 n)$ bound to Brent, \"The complexity of multiple-precision arithmetic\" (Proc. Seminar on Complexity of Computational Problem Solving, 1975, pp. 126-165), which was not read. So the footnote below supports the AGM logarithm only, and the bit-burst attribution is to be replaced by that 1975 paper (not yet read). The formula with the theta functions, $\\ln(1/q) = \\pi / \\mathrm{AGM}(\\theta_2^2(q), \\theta_3^2(q))$, is attributed to Sasaki and Kanada, *J. Inf. Process.* 5(4), 1982, 247-250, on the authority of later notes by Brent (secondary sources); its normalization of the nome (Brent's notes use $q^4$ and point out a typo in the $q$ form of the Borwein book) and its truncation bound have not been checked against the original, which the owner will obtain. Nothing in the design or in the code depends on the theta-function formula; the `ln` enclosure by the AGM depends on the model bound $F (1 - 4/s^2) \\le \\ln s \\le F$ only (see \"`ln`, by the arithmetic-geometric mean\" above), which follows from DLMF 19.8.5 and 19.9.2. The 1-ulp and 2-ulp widths quoted above come from the MPFR comparison, which is secondary evidence for the enclosures; the proof is the integer-bound argument in this section."
 msgstr ""
 
-#: manual/floating/design/binary.md:2155
+#: manual/floating/design/binary.md:2157
 msgid "R. P. Brent, \"Fast multiple-precision evaluation of elementary functions\", *J. ACM* 23(2), 1976 (bit-burst and the AGM logarithm; citation to be confirmed against the paper). The truncation bound of the AGM kernel is taken from DLMF 19.8.5 and 19.9.2 (see \"`ln`, by the arithmetic-geometric mean\"), not from this paper. MPFR's `log.c` documents the same algorithm and is secondary evidence only."
 msgstr ""
 
-#: manual/floating/design/binary.md:2162
+#: manual/floating/design/binary.md:2164
 msgid "The coefficient kernel"
 msgstr ""
 
-#: manual/floating/design/binary.md:2164
+#: manual/floating/design/binary.md:2166
 msgid "**Problem.** Precision costs integer multiplication and division of $p$-bit numbers, and $p$ ranges from 1 to $2^{28}$."
 msgstr ""
 
-#: manual/floating/design/binary.md:2167
+#: manual/floating/design/binary.md:2169
 msgid "**Choice.** The kernel is the internal package [`internal/binary_kernel`](internal/binary_kernel.md); `BinCoeff` is a newtype over its `Coeff`. `Coeff` stores up to 128 bits inline and larger values as little-endian 64-bit limbs (a host `bigint` on JavaScript), and dispatches on the operand length $n$ in 64-bit limbs. Every threshold below is in 64-bit limbs:"
 msgstr ""
 
-#: manual/floating/design/binary.md:2172
+#: manual/floating/design/binary.md:2174
 msgid "Product or square"
 msgstr ""
 
-#: manual/floating/design/binary.md:2172
+#: manual/floating/design/binary.md:2174
 msgid "Native, LLVM"
 msgstr ""
 
-#: manual/floating/design/binary.md:2172
+#: manual/floating/design/binary.md:2174
 msgid "Wasm, Wasm-GC"
 msgstr ""
 
-#: manual/floating/design/binary.md:2174
+#: manual/floating/design/binary.md:2176
 msgid "schoolbook product below"
 msgstr ""
 
-#: manual/floating/design/binary.md:2175
+#: manual/floating/design/binary.md:2177
 msgid "Karatsuba product from"
 msgstr ""
 
-#: manual/floating/design/binary.md:2176
+#: manual/floating/design/binary.md:2178
 msgid "Karatsuba product on 32-bit limbs from"
 msgstr ""
 
-#: manual/floating/design/binary.md:2177
+#: manual/floating/design/binary.md:2179
 msgid "Karatsuba square from"
 msgstr ""
 
-#: manual/floating/design/binary.md:2177
+#: manual/floating/design/binary.md:2179
 #: manual/floating/design/decimal_gda.md:1139
 msgid "off"
 msgstr ""
 
-#: manual/floating/design/binary.md:2178
+#: manual/floating/design/binary.md:2180
 msgid "square on 32-bit limbs from"
 msgstr ""
 
-#: manual/floating/design/binary.md:2179
+#: manual/floating/design/binary.md:2181
 msgid "Toom-3 product from (balanced, where the NTT does not fit)"
 msgstr ""
 
-#: manual/floating/design/binary.md:2180
+#: manual/floating/design/binary.md:2182
 msgid "two-prime NTT product from"
 msgstr ""
 
-#: manual/floating/design/binary.md:2181
+#: manual/floating/design/binary.md:2183
 msgid "NTT square from"
 msgstr ""
 
-#: manual/floating/design/binary.md:2183
+#: manual/floating/design/binary.md:2185
 msgid "The Native, LLVM column lists the values of the portable loops, which LLVM uses (unmeasured there). Native with the C rows has the Karatsuba square from 64 limbs, and with the assembly rows (arm64 Apple, where they are the default) the schoolbook product below and the Karatsuba product from 48 limbs and the Karatsuba square from 96. A product with $m > 2n$ limbs is cut inside the Karatsuba into $n$-limb blocks; a short operand against a long one beyond the NTT cutoff uses the NTT overlap-add. Squaring is a word-range Karatsuba square (three half-size squares $a_0^2$, $a_1^2$ and $(a_0 - a_1)^2$ instead of three products) on Native and LLVM, and the NTT square above its cutoff; Wasm keeps the 32-bit-limb route from 80 limbs, where a 64-bit product costs four `i64.mul`."
 msgstr ""
 
-#: manual/floating/design/binary.md:2195
+#: manual/floating/design/binary.md:2197
 msgid "Operands with at least 4 limbs of which at most one eighth are nonzero use a sparse product of the nonzero limbs. For a divisor $0 < d < 2^{32}$ and a multiword dividend, Native and LLVM compute $m = \\lfloor (2^{64}-1)/d \\rfloor$ once. Two high products with $m$ estimate each quotient limb to within one unit from below. One comparison of the residual with $d$ decides the correction. Wasm and Wasm-GC divide each limb in two halves. Larger divisors use Knuth's algorithm D and then Burnikel–Ziegler recursion at a target-specific cutoff. GCD switches from the binary (Stein) algorithm to Lehmer batches above two limbs. The benchmark suite measures the thresholds for each target."
 msgstr ""
 
-#: manual/floating/design/binary.md:2205
+#: manual/floating/design/binary.md:2207
 msgid "Burnikel–Ziegler division reads blocks of $w$ words from the high end. Let $D$ be the normalized divisor and $R=2^{64w}$. For a remainder $0\\le r<D$ and the next block $0\\le x<R$, the partial dividend satisfies $rR+x<DR$. Each quotient digit therefore fits in its own block. The first nonzero digit of length $\\ell$ at word offset $i$ fixes the result length at $i+\\ell$. A single digit returns directly. Writing a quotient of $s$ words costs $O(s)$ in addition to the recursive divisions."
 msgstr ""
 
-#: manual/floating/design/binary.md:2213
+#: manual/floating/design/binary.md:2215
 msgid "A Lehmer round is valid only when its single-word digits come from the same bit window of both operands: digits taken from each operand's own top limb have unrelated scales, and the cofactors they produce subtract only a small multiple of the smaller operand per round. Each round therefore keeps $a \\ge b$, runs Euclid on the leading 63 bits of $a$ and the bits of $b$ in the same window, and takes one division step $a \\bmod b$ instead when $b$ has no bits in that window (then $a / b \\ge 2^{62}$) or when the cofactor matrix would make an operand negative or shrink neither. Every matrix applied has determinant $\\pm 1$, so the gcd is unchanged, and a long $a$ is reduced modulo a short $b$ in one step however different their lengths are; below eight limbs of $b$ the loop finishes with plain Euclid."
 msgstr ""
 
-#: manual/floating/design/binary.md:2225
+#: manual/floating/design/binary.md:2227
 msgid "**Why exactness is preserved.** Schoolbook, Karatsuba and Toom-3 evaluate integer polynomial identities, for example"
 msgstr ""
 
-#: manual/floating/design/binary.md:2232
+#: manual/floating/design/binary.md:2234
 msgid "and Toom-3 (evaluation at $0, 1, -1, 2, \\infty$) interpolates with exact divisions by 2 and 3 of signed intermediates known to be multiples, so they are exact integer computations. The NTT is the only modular step. It splits each operand into 16-bit digits, so each coefficient of the digit convolution is at most"
 msgstr ""
 
-#: manual/floating/design/binary.md:2241
+#: manual/floating/design/binary.md:2243
 msgid "for transform lengths up to $2^{23}$. It computes the convolution modulo the primes $p_1 = 998244353 = 119 \\cdot 2^{23} + 1$ and $p_2 = 754974721 = 45 \\cdot 2^{24} + 1$, both of which have $2^{23}$-th roots of unity, and recombines by the Chinese remainder theorem, which is unique in $[0, p_1 p_2)$ with $p_1 p_2 \\approx 2^{59.4} > 2^{55}$. So the recombined coefficients are the exact integers. The length check precedes every transform; a longer product uses overlapping blocks of admissible length or falls back to Toom-3. Division paths return $(q, r)$ with $n = qd + r$ and $0 \\le r < d$ by construction; the Newton path corrects its approximate quotient with the remainder and aborts if more than two corrections would be needed, which would indicate a bug rather than a numerical event. Because all paths compute the same integers, the choice of algorithm cannot change any rounded result, flag or encoding."
 msgstr ""
 
-#: manual/floating/design/binary.md:2255
+#: manual/floating/design/binary.md:2257
 msgid "Ordering NaN in `compare`"
 msgstr ""
 
-#: manual/floating/design/binary.md:2257
+#: manual/floating/design/binary.md:2259
 msgid "**Problem.** MoonBit's `Compare` trait asks for a three-way comparison that sorting and ordered maps can rely on. IEEE comparison is a partial order: NaN is unordered with everything, itself included."
 msgstr ""
 
-#: manual/floating/design/binary.md:2261
+#: manual/floating/design/binary.md:2263
 msgid "**Options.** (1) Abort on NaN; every sort of data that might contain a NaN then becomes a crash. (2) Use IEEE `totalOrder`, which is total but distinguishes $-0 < +0$ and puts negative NaNs below $-\\infty$, so `compare` would disagree with numerical equality on zeros. (3) Keep the numerical order on numbers and put all NaNs in one class above it."
 msgstr ""
 
-#: manual/floating/design/binary.md:2268
+#: manual/floating/design/binary.md:2270
 msgid "**Choice.** Option (3). Define the key $\\kappa(x) = (0, x)$ for a number and $\\kappa(\\mathrm{NaN}) = (1, 0)$, ordered lexicographically; `compare(x, y)` is the comparison of $\\kappa(x)$ and $\\kappa(y)$, with $-0$ and $+0$ mapped to the same number. A comparison of keys in a totally ordered set is reflexive, transitive and total, so `compare` is a total preorder; it is not antisymmetric ($-0$ and $+0$, or two NaNs with different payloads, compare equal but are different values), which `Compare` does not require. The cost is that `nan > 1` is true under `<`, so code that needs IEEE semantics must use `compare_checked` (error on NaN), `compare_quiet` / `compare_signaling` (four-valued, with flags) or `total_order`. `==` is `Eq`, which is `compare(x, y) == 0`, so it ignores the sign of a zero, the precision and the payload of a NaN; the structural equality, the only one that is a congruence for every method (precision and payload included), is `identical`."
 msgstr ""
 
-#: manual/floating/design/binary.md:2284
+#: manual/floating/design/binary.md:2286
 msgid "**Canonical form.** Every finite value produced by the API has $c$ odd or $c = 0, e = 0$, and $\\operatorname{bits}(c) \\le$ its precision; stored exponents never saturate (a saturated exponent is classified as overflow or underflow first)."
 msgstr ""
 
-#: manual/floating/design/binary.md:2288
+#: manual/floating/design/binary.md:2290
 msgid "**Correct rounding.** For every arithmetic operation, conversion and elementary function and every context, the returned finite value equals $\\circ(r)$ for the exact real result $r$, with the range rules above. By (R1), $\\circ(r) = r$ and no flag is raised whenever $r \\in F$; `apply_ctx` is idempotent."
 msgstr ""
 
-#: manual/floating/design/binary.md:2293
+#: manual/floating/design/binary.md:2295
 msgid ""
 "**Flags.** `inexact` iff $\\circ(r) \\n"
 "e r$; `overflow` implies `inexact`; `underflow` iff tiny (per the context rule) and inexact; `division_by_zero` only for an exact infinite result of finite operands; `invalid_operation` iff a quiet NaN was produced from non-NaN operands or a signaling NaN was consumed. Exceptions to the last rule: `min_num` and `max_num` return a value and no flags; $\\operatorname{pow}(x, \\pm 0)$, $\\operatorname{pown}(x, 0)$ and $\\operatorname{pow}(1, y)$ return $1$ for a quiet NaN operand without the flag (a signaling NaN operand raises it). `combine` is associative, commutative and idempotent."
 msgstr ""
 
-#: manual/floating/design/binary.md:2303
+#: manual/floating/design/binary.md:2305
 msgid "**Error model.** Consequently, in the normal range, $|\\circ(r) - r| \\le u|r|$ for nearest and $< 2u|r|$ for directed rounding, with the absolute term $\\eta/2$ (respectively $\\eta$) below $2^{e_{\\min}}$, and subnormal sums and differences are exact."
 msgstr ""
 
-#: manual/floating/design/binary.md:2307
+#: manual/floating/design/binary.md:2309
 msgid "**Monotonicity.** Each operation is monotone in each argument where the real function is, because it is $\\circ \\circ f$ with $\\circ$ monotone; in particular RD and RU results bracket the exact result, which `interval` and the directed square roots of `sqrt_ctx` rely on."
 msgstr ""
 
-#: manual/floating/design/binary.md:2311
+#: manual/floating/design/binary.md:2313
 msgid "**Exactness theorems.** `remainder`, `scaleb` in the normal range, `copy_sign`, `neg`, `abs`, `logb` and decoding are exact; the integral roundings never need a second rounding; `fma(a, b, -RN(ab))` is exact without underflow."
 msgstr ""
 
-#: manual/floating/design/binary.md:2315
+#: manual/floating/design/binary.md:2317
 msgid "**Complexity.** Addition is linear in the operand length (and independent of the exponent gap, by the far-operand rule); multiplication follows the kernel table, $O(n^2)$ to $O(n \\log n)$; division and square root cost a constant number of multiplications of the same size at large $n$; `remainder` costs $O(\\log(q_x - q_y))$ modular multiplications; an elementary function evaluates its series at the working precision $w$, and because $w$ grows geometrically the total cost of all attempts is within a constant factor of the last one."
 msgstr ""
 
-#: manual/floating/design/binary.md:2324
+#: manual/floating/design/binary.md:2326
 msgid "The longer proofs (the far-operand addition rule, `nextUp`, the remainder reduction, the Ziv acceptance test and the NTT bound) are collected in the attachment."
 msgstr ""
 
-#: manual/floating/design/binary.md:2328
+#: manual/floating/design/binary.md:2330
 msgid "[Rounding and exactness proofs for the binary package](../../../attachments/design_binary_rounding_proofs.typ)"
 msgstr ""
 
-#: manual/floating/design/binary.md:2332
+#: manual/floating/design/binary.md:2334
 msgid "**Host `Double` for anything but `from_double`.** Routing binary16, binary32 or binary128 through `Double` double-rounds, loses signaling NaNs on some targets and cannot represent binary128 at all. Interchange encoding is done on `BinCoeff` bit patterns instead."
 msgstr ""
 
-#: manual/floating/design/binary.md:2336
+#: manual/floating/design/binary.md:2338
 msgid "**A fixed number of guard bits.** Three guard bits suffice for addition of two $p$-bit operands, but not for division, square root, conversions from decimal or operands wider than the context. Deciding from exact integer data (round, sticky, remainder sign, midpoint comparison) works for all of them with one finalizer."
 msgstr ""
 
-#: manual/floating/design/binary.md:2341
+#: manual/floating/design/binary.md:2343
 msgid "**Rounding to $p$ bits, then to the subnormal grid.** This double rounding produces wrong subnormal results; the finalizer shifts once to the coarser of the two positions."
 msgstr ""
 
-#: manual/floating/design/binary.md:2344
+#: manual/floating/design/binary.md:2346
 msgid "**Ziv with an estimated error bound.** It requires a separate error analysis for every function and every reduction, and a mistake in it silently returns a wrong last bit. Outward-rounded enclosures make the bound a computed quantity, at the cost of evaluating every operation twice."
 msgstr ""
 
-#: manual/floating/design/binary.md:2348
+#: manual/floating/design/binary.md:2350
 msgid "**Global flags and rounding state.** IEEE 754 describes flags as sticky global state. A returned `BinaryFlags` value composes with pure code, concurrent code and the `Result` style of `@lf_arith`, and `combine` recovers the sticky behaviour where wanted."
 msgstr ""
 
-#: manual/floating/design/binary.md:2352
+#: manual/floating/design/binary.md:2354
 msgid "**`compare` aborting on NaN, or `compare` as `totalOrder`.** See [Ordering NaN in `compare`](#ordering-nan-in-compare)."
 msgstr ""
 
-#: manual/floating/design/binary.md:2357
+#: manual/floating/design/binary.md:2359
 msgid "`binary` deliberately does not:"
 msgstr ""
 
-#: manual/floating/design/binary.md:2359
+#: manual/floating/design/binary.md:2361
 msgid "provide interval or ball arithmetic: enclosures are internal to the certification loops; `interval` builds inf-sup interval arithmetic (a lower bound and an upper bound) on top of `Binary`;"
 msgstr ""
 
-#: manual/floating/design/binary.md:2362
+#: manual/floating/design/binary.md:2364
 msgid "implement IEEE 754 alternate exception handling (traps, substitution) or sticky global flags: flags are returned values;"
 msgstr ""
 
-#: manual/floating/design/binary.md:2364
+#: manual/floating/design/binary.md:2366
 msgid "implement decimal floating-point (`decimal`, `decimal_gda`) or the non-binary IEEE operations on them;"
 msgstr ""
 
-#: manual/floating/design/binary.md:2366
+#: manual/floating/design/binary.md:2368
 msgid "promise any NaN payload for a newly generated NaN (it uses payload 0), or propagate payloads of more than one input;"
 msgstr ""
 
-#: manual/floating/design/binary.md:2368
+#: manual/floating/design/binary.md:2370
 msgid "guarantee completion of an elementary function within any time for every input: certification has a budget, and an exhausted budget is reported, not hidden;"
 msgstr ""
 
-#: manual/floating/design/binary.md:2371
+#: manual/floating/design/binary.md:2373
 msgid "expose limb layout, thresholds or transform parameters: they may change without notice as long as every result, flag and encoding stays the same;"
 msgstr ""
 
-#: manual/floating/design/binary.md:2373
+#: manual/floating/design/binary.md:2375
 msgid "claim conformance beyond the finite corpus recorded in [conformance](../../conformance/binary.md)."
 msgstr ""
 
