@@ -385,14 +385,9 @@ fn binary_pair_add_signed(
   left : Binary,
   right : Binary,
   flip : Bool,
+  precision~ : Int32,
 ) -> Binary? {
-  binary_pair_add_signed_with(
-    left,
-    right,
-    flip,
-    Int32::max(left.precision_(), right.precision_()),
-    RoundTiesToEven,
-  )
+  binary_pair_add_signed_with(left, right, flip, precision, RoundTiesToEven)
 }
 
 ///|

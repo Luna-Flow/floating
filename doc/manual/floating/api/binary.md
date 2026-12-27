@@ -968,6 +968,14 @@ infinity with `division_by_zero`. An exact zero sum of operands with opposite
 signs is $+0$, except $-0$ under `RoundTowardNegative`; $(-0) + (-0) = -0$
 (IEEE 754-2019 clause 6.3).
 
+### `Binary::add_endpoint` (internal bridge)
+
+The interval package uses this `#internal` method to obtain the value of `add_ctx` or `sub_ctx` in the default exponent range. The generated interface lists the method. It carries no compatibility guarantee. Applications should use `add_ctx` or `sub_ctx` to select a context and inspect the flags.
+
+```mbti
+pub fn Binary::add_endpoint(Self, Self, Int32, BinaryRoundingMode, subtract~ : Bool) -> Self
+```
+
 ### `Binary::sqrt_ctx`
 
 Square root under a context.
@@ -2796,6 +2804,7 @@ pub fn Binary::acospi_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::add(Self, Self) -> Self
 pub fn Binary::add_contextual(Self, Self, @arithmetic.ArithmeticContext) -> Result[@arithmetic.ArithmeticOutcome[Self], @arithmetic.ArithmeticError]
 pub fn Binary::add_ctx(Self, Self, BinaryContext) -> (Self, BinaryFlags)
+pub fn Binary::add_endpoint(Self, Self, Int32, BinaryRoundingMode, subtract~ : Bool) -> Self
 pub fn Binary::apply_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::asin(Self) -> Self
 pub fn Binary::asin_ctx(Self, BinaryContext) -> (Self, BinaryFlags)

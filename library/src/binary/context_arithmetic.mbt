@@ -956,6 +956,30 @@ pub fn Binary::sub_ctx(
 }
 
 ///|
+/// Round a sum or difference once in the default exponent range.
+/// The interval package consumes the value only. The contextual route
+/// supplies the usual sign for an exact zero and handles special values.
+#internal(internal, "directed endpoint arithmetic for the interval package")
+pub fn Binary::add_endpoint(
+  self : Binary,
+  other : Binary,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+  subtract~ : Bool,
+) -> Binary {
+  if precision == max_precision(self, other) &&
+    binary_fast_endpoint(self, other, subtract, precision, mode) is Some(value) {
+    return value
+  }
+  let context = BinaryContext::new(precision~, rounding=mode)
+  if subtract {
+    self.sub_ctx(other, context).0
+  } else {
+    self.add_ctx(other, context).0
+  }
+}
+
+///|
 /// The finite pair of `mul_ctx`: the exact product as a `Coeff`, rounded once by
 /// `binary_round_dyadic` (the general route; the word route of
 /// `bin_finish_ctx_nonjs.mbt` takes the pairs of one-word operands first).

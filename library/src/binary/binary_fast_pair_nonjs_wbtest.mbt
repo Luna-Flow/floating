@@ -2,7 +2,12 @@
 /// The addition without the sign flip of the subtraction (the production name
 /// carries the flag).
 fn binary_pair_add(left : Binary, right : Binary) -> Binary? {
-  binary_pair_add_signed(left, right, false)
+  binary_pair_add_signed(
+    left,
+    right,
+    false,
+    precision=max_precision(left, right),
+  )
 }
 
 ///|

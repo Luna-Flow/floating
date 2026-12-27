@@ -120,6 +120,8 @@ $\operatorname{RD}_p(L)$ and $\operatorname{RU}_p(U)$. Property (iii) means
 it does not matter whether candidates are rounded before or after taking the
 minimum; the code rounds the extremal candidate once (`directed_add`, `directed_sub` and `directed_mul`).
 
+For sums and differences the interval package needs only the endpoint value. On non-JavaScript targets, when the target precision is the larger input precision, both coefficients fit. Up to 128 bits the two-word kernel attempts the operation. At higher precision the coefficient kernel does so. Both use the requested rounding direction and can return the value without a pair of value and flags. If the kernel declines, for example on exact cancellation, the contextual operation supplies the result and the sign of zero.
+
 The width added by rounding is at most one unit in the last place per
 bound. For $2^{e} \le |a| < 2^{e+1}$ the $p$-bit numbers near $a$ are
 spaced $\operatorname{ulp}_p(a) = 2^{e-p+1}$ apart, so

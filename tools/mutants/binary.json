@@ -1455,9 +1455,9 @@
   {
    "id": "binary-P15",
    "family": "exponent and precision: result precision of the plain operators",
-   "file": "library/src/binary/binary_fast_pair_nonjs.mbt",
-   "site": "    flip,\n    Int32::max(left.precision_(), right.precision_()),",
-   "replacement": "    flip,\n    left.precision_(),",
+   "file": "library/src/binary/binary.mbt",
+   "site": "binary_pair_add_signed(a, b, flip, precision~)",
+   "replacement": "binary_pair_add_signed(a, b, flip, precision=a.precision_())",
    "obligation": "The plain operators round at the larger of the two operand precisions and label the result with it.",
    "obligation_kind": "project-defined contract",
    "expected_tests": [
