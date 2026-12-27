@@ -9,6 +9,8 @@ module goes here (see `CONTRIBUTING.md`, "Release Checklist").
 
 ## Unreleased
 
+- Nightly conformance jobs cache the raw reference inputs by suite and verify each file before use. Oracle table checks reuse a working MPFR installation or a matching, verified header when available.
+
 - The MPFR random test generator draws operands in a fixed order. GCC and Clang now reproduce the same seeded inputs for fused multiply-add, powers and compound interest. The recorded fixtures and their checksums are unchanged.
 
 ## 0.12.1 - 2026-12-27
