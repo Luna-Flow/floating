@@ -98,15 +98,9 @@ pub fn bin_coeff_from_words(
 
 ///|
 /// High 64 bits of the 128-bit product of two words.
+#inline
 fn bin_coeff_mul_high(left : UInt64, right : UInt64) -> UInt64 {
-  let left_low = left & bin_coeff_limb_mask
-  let left_high = left >> 32
-  let right_low = right & bin_coeff_limb_mask
-  let right_high = right >> 32
-  let cross = left_high * right_low + ((left_low * right_low) >> 32)
-  left_high * right_high +
-  (cross >> 32) +
-  ((left_low * right_high + (cross & bin_coeff_limb_mask)) >> 32)
+  left.mul_hi(right)
 }
 
 ///|
@@ -470,19 +464,9 @@ pub fn Coeff::sub_checked(self : Coeff, other : Coeff) -> Result[Coeff, String] 
 }
 
 ///|
+#inline
 fn bin_coeff_mul_u64_words(left : UInt64, right : UInt64) -> (UInt64, UInt64) {
-  let left_low = left & bin_coeff_limb_mask
-  let left_high = left >> 32
-  let right_low = right & bin_coeff_limb_mask
-  let right_high = right >> 32
-  let first = left_low * right_low
-  let low_word = first & bin_coeff_limb_mask
-  let mut middle = left_high * right_low + (first >> 32)
-  let high_carry = middle >> 32
-  middle = left_low * right_high + (middle & bin_coeff_limb_mask)
-  let high = left_high * right_high + high_carry + (middle >> 32)
-  let low = (middle << 32) | low_word
-  (high, low)
+  (left.mul_hi(right), left * right)
 }
 
 ///|
@@ -563,19 +547,12 @@ fn bin_coeff_mul_schoolbook(left : Coeff, right : Coeff) -> Coeff {
     _ =>
       for left_index in 0..<left_len {
         let left_word = bin_coeff_word(left, left_index)
-        let left_low = left_word & bin_coeff_limb_mask
-        let left_high = left_word >> 32
         let mut carry = 0UL
         for right_index in 0..<right_len {
           let index = left_index + right_index
           let right_word = bin_coeff_word(right, right_index)
           let low = left_word * right_word
-          let right_low = right_word & bin_coeff_limb_mask
-          let right_high = right_word >> 32
-          let cross = left_high * right_low + ((left_low * right_low) >> 32)
-          let product_high = left_high * right_high +
-            (cross >> 32) +
-            ((left_low * right_high + (cross & bin_coeff_limb_mask)) >> 32)
+          let product_high = left_word.mul_hi(right_word)
           let partial = low + carry
           let carry_one = if partial < low { 1UL } else { 0UL }
           let total = partial + words.unsafe_get(index)

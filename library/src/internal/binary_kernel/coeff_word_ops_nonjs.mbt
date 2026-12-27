@@ -27,15 +27,9 @@ pub fn binary_fast_shl_low(value : UInt64, shift : Int32) -> UInt64 {
 
 ///|
 /// High word of the 128-bit product of two words.
+#inline
 pub fn binary_fast_mul_high(left : UInt64, right : UInt64) -> UInt64 {
-  let left_low = left & bin_coeff_limb_mask
-  let left_high = left >> 32
-  let right_low = right & bin_coeff_limb_mask
-  let right_high = right >> 32
-  let cross = left_high * right_low + ((left_low * right_low) >> 32)
-  left_high * right_high +
-  (cross >> 32) +
-  ((left_low * right_high + (cross & bin_coeff_limb_mask)) >> 32)
+  left.mul_hi(right)
 }
 
 ///|
