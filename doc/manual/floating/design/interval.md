@@ -1181,10 +1181,10 @@ $\overline{x} \ne -\infty$ and precision $\ge 1$; every construction path
 ends in `store_interval`, which checks this and aborts otherwise. Empty is a
 flag with bounds $(+\infty, -\infty)$.
 
-After validating a nonempty pair, `store_interval` keeps bounds already
-at the target precision. It converts the others with `Binary::with_precision`,
-rounding the lower bound down and the upper bound up. Each infinite
-bound keeps its sign.
+After validating a nonempty pair, `store_interval` keeps bounds already at the target precision. It converts the others
+with `Binary::with_precision`, rounding the lower bound down and the upper bound up. Each infinite bound keeps its sign.
+
+The native backend stores an `Interval` as a value containing both endpoint references, the precision and the empty flag. Copying this value shares the immutable endpoints. The construction checks and the rules for equality and identity are unchanged.
 
 ### Inclusion
 

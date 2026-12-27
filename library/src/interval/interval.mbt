@@ -14,6 +14,7 @@
 /// The sign of a stored zero is unspecified: the accessors decide.
 /// `store_interval` and `empty_interval` are the only writers of the fields.
 #derive(Debug)
+#valtype
 struct Interval {
   lo_ : @binary.Binary
   hi_ : @binary.Binary

@@ -184,3 +184,33 @@ test "refinement limit: None stays bounded by the work cap" {
     content="false",
   )
 }
+
+///|
+// oracle: A
+// source: IEEE 754-2019 4.3. At precision 3, 1 + 1/8 is halfway between
+//   1 and 5/4. Rounding upward gives 5/4, rounding downward gives 1,
+//   and both are inexact. The refinement limits are the written inputs.
+// shares: BinaryContext::new, with_refinement_limit and Binary::from_hex
+//   construct the cases. The array, closure and option carry the contexts.
+test "stored contexts keep their own rounding direction and refinement limit" {
+  let down = BinaryContext::new(precision=3, rounding=RoundTowardNegative).with_refinement_limit(
+    None,
+  )
+  let up = BinaryContext::new(precision=3, rounding=RoundTowardPositive).with_refinement_limit(
+    Some(7),
+  )
+  let contexts = [Some(down), Some(up)]
+  let get = i => contexts[i].unwrap()
+  let saved = get(0)
+  contexts[0] = None
+  assert_true(saved == down && saved != get(1))
+  assert_true(saved.refinement_limit() is None)
+  assert_true(get(1).refinement_limit() == Some(7))
+  let one = Binary::from_int(1, precision=3)
+  let eighth = Binary::from_hex("0x1p-3", 3).unwrap()
+  let (lo, low_flags) = one.add_ctx(eighth, saved)
+  let (hi, high_flags) = one.add_ctx(eighth, get(1))
+  assert_true(lo.identical(one))
+  assert_true(hi.identical(Binary::from_hex("0x5p-2", 3).unwrap()))
+  assert_true(low_flags.inexact() && high_flags.inexact())
+}

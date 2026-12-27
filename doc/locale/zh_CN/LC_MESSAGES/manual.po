@@ -21067,6 +21067,10 @@ msgstr "`BinaryContext` 恰好就是这个三元组，再加上舍入方向和�
 msgid "the smallest positive subnormal. A context given by its precision alone has $e_{\\max}$ `binary_value_e_max` $= 2^{30}-1$ and $e_{\\min} = 1 - e_{\\max}$ `binary_value_e_min` $= 2 - 2^{30}$, the implementation range of stored values, which is large enough that every exponent arithmetic step fits a 64-bit intermediate and every stored exponent an `Int`; `binary_precision_max` $= 2^{28}$ keeps $e_{\\min} - p + 1$ in range too."
 msgstr "即最小的正次正规数。仅由精度给定的上下文，其 $e_{\\max}$ 为 `binary_value_e_max` $= 2^{30}-1$，$e_{\\min} = 1 - e_{\\max}$ 为 `binary_value_e_min` $= 2 - 2^{30}$，即存储值的实现范围，该范围足够大，使每一步指数运算都能放入 64 位中间量，每个存储的指数都能放入 `Int`；`binary_precision_max` $= 2^{28}$ 也使 $e_{\\min} - p + 1$ 保持在范围内。"
 
+#: manual/floating/design/binary.md:135
+msgid "The native backend passes the immutable `BinaryContext` by value. A directed interval operation can construct a context for each endpoint without allocating a separate context object. The rounding direction, exponent limits, tininess rule and refinement limit still belong to each call."
+msgstr "原生后端按值传递不可变的 `BinaryContext`。区间运算为各端点指定舍入方向时，无须为上下文单独分配对象。每次调用仍使用各自的舍入方向、指数范围、微小性判定规则和细化次数上限。"
+
 #: manual/floating/design/binary.md:137
 #: manual/numeric_semantics.md:122
 msgid "Rounding functions"
@@ -27001,6 +27005,10 @@ msgstr ""
 #: manual/floating/design/interval.md:1184
 msgid "After validating a nonempty pair, `store_interval` keeps bounds already at the target precision. It converts the others with `Binary::with_precision`, rounding the lower bound down and the upper bound up. Each infinite bound keeps its sign."
 msgstr "`store_interval` 验证非空区间的端点对后，保留已具备目标精度的端点，用 `Binary::with_precision` 转换其余端点，下端点向下舍入，上端点向上舍入。无穷端点保留原有符号。"
+
+#: manual/floating/design/interval.md:1187
+msgid "The native backend stores an `Interval` as a value containing both endpoint references, the precision and the empty flag. Copying this value shares the immutable endpoints. The construction checks and the rules for equality and identity are unchanged."
+msgstr "原生后端按值存储 `Interval`，其中包含两个端点的引用、精度和空集标志。复制区间值时共享不可变的端点。构造时的检查、相等性和同一性规则保持不变。"
 
 #: manual/floating/design/interval.md:1189
 msgid "Inclusion"

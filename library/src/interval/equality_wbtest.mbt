@@ -64,3 +64,41 @@ test "from_int and from_coefficient default to 53 bits" {
   assert_true(Interval::from_int(1 << 30, precision=53).is_singleton())
   assert_eq(Interval::from_int(5, precision=16).precision(), 16)
 }
+
+///|
+// oracle: A
+// source: IEEE 1788-2015 Table 10.3. The intervals are the same set
+//   at two precisions. Both endpoints fit exactly and doubling adds
+//   one to each exponent. The odd coefficients use three limbs.
+// shares: Binary::from_hex builds the written bounds. Interval::from_bounds
+//   constructs the inputs. Empty replaces the array element after copying.
+test "a saved interval keeps both wide endpoints when its array slot changes" {
+  let make = fn(p) {
+    Interval::from_bounds(
+      @binary.Binary::from_hex("-0x100000000000000000000000000000001p0", p).unwrap(),
+      @binary.Binary::from_hex("0x100000000000000000000000000000003p0", p).unwrap(),
+      precision=p,
+    )
+  }
+  let rows = [Some(make(129)), Some(make(512))]
+  let read = i => rows[i].unwrap()
+  let saved = read(1)
+  rows[1] = Some(Interval::empty(precision=512))
+  assert_true(saved == read(0) && !saved.identical(read(0)))
+  assert_true(read(1).is_empty())
+  let sum = saved.add(saved)
+  assert_true(
+    sum
+    .lower_bound()
+    .identical(
+      @binary.Binary::from_hex("-0x100000000000000000000000000000001p1", 512).unwrap(),
+    ),
+  )
+  assert_true(
+    sum
+    .upper_bound()
+    .identical(
+      @binary.Binary::from_hex("0x100000000000000000000000000000003p1", 512).unwrap(),
+    ),
+  )
+}

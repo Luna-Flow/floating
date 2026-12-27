@@ -127,12 +127,12 @@ $$
 \eta = 2^{e_{\min} - p + 1},
 $$
 
-the smallest positive subnormal. A context given by its precision
-alone has $e_{\max}$ `binary_value_e_max` $= 2^{30}-1$ and
-$e_{\min} = 1 - e_{\max}$ `binary_value_e_min` $= 2 - 2^{30}$, the implementation
-range of stored values, which is large enough that every exponent arithmetic
-step fits a 64-bit intermediate and every stored exponent an `Int`; `binary_precision_max` $= 2^{28}$ keeps $e_{\min} - p + 1$ in range
-too.
+the smallest positive subnormal. A context given by its precision alone has $e_{\max}$ `binary_value_e_max`
+$= 2^{30}-1$ and $e_{\min} = 1 - e_{\max}$ `binary_value_e_min` $= 2 - 2^{30}$, the implementation range of
+stored values, which is large enough that every exponent arithmetic step fits a 64-bit intermediate and
+every stored exponent an `Int`; `binary_precision_max` $= 2^{28}$ keeps $e_{\min} - p + 1$ in range too.
+
+The native backend passes the immutable `BinaryContext` by value. A directed interval operation can construct a context for each endpoint without allocating a separate context object. The rounding direction, exponent limits, tininess rule and refinement limit still belong to each call.
 
 ### Rounding functions
 
