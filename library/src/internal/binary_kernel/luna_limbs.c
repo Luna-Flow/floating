@@ -404,8 +404,10 @@ MOONBIT_FFI_EXPORT void luna_sqr_school_asm(uint64_t *r, int32_t ro, const uint6
  * and `y` are only read. Index arithmetic is in 64 bits (the MoonBit wrapper bounds the word
  * shifts and the lengths, see `bin_limbs_window_max`, so that the portable body's 32-bit index
  * arithmetic cannot wrap either). */
-#if defined(__clang__) && defined(__has_builtin)
-#if __has_builtin(__builtin_addcll)
+#if defined(__has_builtin) && !defined(__TINYC__)
+#if defined(__x86_64__) && __has_builtin(__builtin_ia32_addcarryx_u64)
+#define LUNA_HAVE_ADC64 1
+#elif defined(__clang__) && __has_builtin(__builtin_addcll)
 #define LUNA_HAVE_ADDCLL 1
 #endif
 #endif
@@ -425,6 +427,18 @@ LUNA_FORCE_INLINE uint64_t luna_add3(uint64_t a, uint64_t b, uint64_t *carry) {
 #endif
 }
 
+/* In a four-word block the incoming carry is one bit. Keep the
+ * intrinsic's destination type even when uint64_t is unsigned long. */
+LUNA_FORCE_INLINE uint64_t luna_row_adc(uint64_t a, uint64_t b, uint64_t *carry) {
+#if defined(LUNA_HAVE_ADC64)
+  unsigned long long sum;
+  *carry = __builtin_ia32_addcarryx_u64((unsigned char)*carry, a, b, &sum);
+  return sum;
+#else
+  return luna_add3(a, b, carry);
+#endif
+}
+
 static inline uint64_t luna_win_word(const uint64_t *w, int64_t len, int64_t ws, int bs, int64_t index) {
   int64_t source = index - ws;
   uint64_t low = (source >= 0 && source < len) ? w[source] : 0;
@@ -437,6 +451,25 @@ static inline uint64_t luna_win_word(const uint64_t *w, int64_t len, int64_t ws,
 
 /* the limb of a window from the current and the previous source limb */
 #define LUNA_SH(cur, prev, sh, bs, up) ((sh) ? (((cur) << (bs)) | ((prev) >> (up))) : (cur))
+
+#if defined(__x86_64__) && defined(__SSE2__) && (defined(__GNUC__) || defined(__clang__)) && !defined(__TINYC__)
+#define LUNA_PAIR_SHIFT 1
+typedef uint64_t luna_u64x2 __attribute__((vector_size(16)));
+
+/* The interior has two consecutive limbs at p and, for a shifted
+ * operand, a predecessor. memcpy permits 8-byte aligned sources. */
+LUNA_FORCE_INLINE luna_u64x2 luna_win_pair(const uint64_t *p, int shifted, int bs, uint64_t mask) {
+  luna_u64x2 cur;
+  __builtin_memcpy(&cur, p, sizeof cur);
+  if (shifted) {
+    luna_u64x2 prev;
+    __builtin_memcpy(&prev, p - 1, sizeof prev);
+    cur = (cur << bs) | (prev >> (64 - bs));
+  }
+  luna_u64x2 flip = {mask, mask};
+  return cur ^ flip;
+}
+#endif
 
 /* The interior of the pass, limbs `low .. high` where every source limb of both operands exists
  * (no bounds test), four limbs per iteration with one carry chain through the four sums (with
@@ -451,6 +484,21 @@ LUNA_FORCE_INLINE void luna_win_interior(uint64_t *words, int64_t low, int64_t h
   uint64_t yp = (use_y && ysh) ? y[low - yws - 1] : 0;
   int64_t i = low;
   for (; i + 4 <= high; i += 4) {
+#if defined(LUNA_PAIR_SHIFT)
+    const uint64_t *px = x + (i - xws);
+    luna_u64x2 xa = luna_win_pair(px, xsh, xbs, 0);
+    luna_u64x2 xb = luna_win_pair(px + 2, xsh, xbs, 0);
+    uint64_t a0 = xa[0], a1 = xa[1], a2 = xb[0], a3 = xb[1];
+    xp = px[3];
+    uint64_t b0 = mask, b1 = mask, b2 = mask, b3 = mask;
+    if (use_y) {
+      const uint64_t *py = y + (i - yws);
+      luna_u64x2 ya = luna_win_pair(py, ysh, ybs, mask);
+      luna_u64x2 yb = luna_win_pair(py + 2, ysh, ybs, mask);
+      b0 = ya[0]; b1 = ya[1]; b2 = yb[0]; b3 = yb[1];
+      yp = py[3];
+    }
+#else
     uint64_t x0 = x[i - xws], x1 = x[i - xws + 1], x2 = x[i - xws + 2], x3 = x[i - xws + 3];
     uint64_t a0 = LUNA_SH(x0, xp, xsh, xbs, xup), a1 = LUNA_SH(x1, x0, xsh, xbs, xup);
     uint64_t a2 = LUNA_SH(x2, x1, xsh, xbs, xup), a3 = LUNA_SH(x3, x2, xsh, xbs, xup);
@@ -464,19 +512,11 @@ LUNA_FORCE_INLINE void luna_win_interior(uint64_t *words, int64_t low, int64_t h
       b3 = LUNA_SH(y3, y2, ysh, ybs, yup) ^ mask;
       yp = y3;
     }
-#if defined(LUNA_HAVE_ADDCLL)
-    unsigned long long c0, c1, c2, c3;
-    words[i] = (uint64_t)__builtin_addcll(a0, b0, carry, &c0);
-    words[i + 1] = (uint64_t)__builtin_addcll(a1, b1, c0, &c1);
-    words[i + 2] = (uint64_t)__builtin_addcll(a2, b2, c1, &c2);
-    words[i + 3] = (uint64_t)__builtin_addcll(a3, b3, c2, &c3);
-    carry = c3;
-#else
-    words[i] = luna_add3(a0, b0, &carry);
-    words[i + 1] = luna_add3(a1, b1, &carry);
-    words[i + 2] = luna_add3(a2, b2, &carry);
-    words[i + 3] = luna_add3(a3, b3, &carry);
 #endif
+    words[i] = luna_row_adc(a0, b0, &carry);
+    words[i + 1] = luna_row_adc(a1, b1, &carry);
+    words[i + 2] = luna_row_adc(a2, b2, &carry);
+    words[i + 3] = luna_row_adc(a3, b3, &carry);
   }
   for (; i < high; i++) {
     uint64_t xc = x[i - xws];
@@ -598,6 +638,10 @@ LUNA_FORCE_INLINE uint64_t luna_window_combine_impl(int use_asm, uint64_t *words
   }
   if (low > count) low = count;
   if (low < 0) low = 0;
+#if defined(LUNA_HAVE_ADC64)
+  /* The scalar edge also reduces a wider incoming carry to one bit. */
+  if (low == 0 && carry > 1 && count > 0) low = 1;
+#endif
   if (high > count) high = count;
   if (high < low) high = low;
   for (int64_t i = 0; i < low; i++) {

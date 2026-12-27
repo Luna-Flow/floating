@@ -251,6 +251,37 @@ fn[R : BinaryFinishResult] binary_coeff_fast_add_signed(
 }
 
 ///|
+/// The first prefix alone does not determine the width. Truncate both
+/// operands on one grid, using at most 63 bits from each highest limb.
+/// The actual high part is high or high - 1, depending on the incoming
+/// carry or borrow, so a power of two is the only ambiguous case.
+#inline(never)
+fn binary_sum_refined_bits(
+  high_x : UInt64,
+  width_x : Int32,
+  ys : FixedArray[UInt64],
+  ny : Int32,
+  top : Int32,
+  gap : Int32,
+  subtract : Bool,
+) -> Int32 {
+  let width_y = top - gap - 64 * (ny - 1)
+  let width = Int32::min(63, Int32::min(width_x, width_y + gap))
+  let u = high_x >> (width_x - width)
+  let v = if gap < width {
+    ys.unsafe_get(ny - 1) >> (width_y + gap - width)
+  } else {
+    0UL
+  }
+  let high = if subtract { u - v } else { u + v + 1UL }
+  if (high & (high - 1UL)) == 0UL {
+    0
+  } else {
+    top + binary_fast_bits(high) - width
+  }
+}
+
+///|
 /// Write the rounded odd coefficient directly when the top word proves
 /// the width and the low word determines the rounding and normalization.
 /// Otherwise the ordinary window and `bin_finish_words` handle the pair.
@@ -267,8 +298,7 @@ fn[R : BinaryFinishResult] binary_sum_normalized_window(
   mode : BinaryRoundingMode,
 ) -> R? {
   // In units of 2^exponent the magnitude is (x << delta) +/- y.
-  guard shift > 0 &&
-    shift <= delta &&
+  guard delta >= 0 &&
     delta < 64 &&
     gap >= 2 &&
     x.0 is Heap(xs, nx) &&
@@ -286,30 +316,39 @@ fn[R : BinaryFinishResult] binary_sum_normalized_window(
   } else {
     0xffff_ffff_ffff_ffffUL >> (64 - d)
   }
-  guard prefix != boundary else { return None }
+  let top = precision + shift
+  let bits = if prefix == boundary {
+    let refined = binary_sum_refined_bits(
+      high, width, ys, ny, top, gap, subtract,
+    )
+    guard refined != 0 else { return None }
+    refined
+  } else {
+    top
+  }
+  let discard = Int32::max(0, bits - precision)
+  guard discard < 64 else { return None }
   let a = xs.unsafe_get(0) << delta
   let b = ys.unsafe_get(0)
   let low = if subtract { a - b } else { a + b }
-  // y is odd, so the sum is inexact and has a sticky bit iff shift > 1.
+  let mask = (1UL << discard) - 1UL
+  let lost = low & mask
   let increment = bin_finish_round_up(
     mode,
     negative,
-    ((low >> (shift - 1)) & 1UL) != 0UL,
-    shift > 1,
-    ((low >> shift) & 1UL) != 0UL,
+    lost > mask >> 1,
+    (lost & (mask >> 1)) != 0UL,
+    ((low >> discard) & 1UL) != 0UL,
   )
-  // As in bin_finish_words, find the lowest kept one (zero for an
-  // increment). At that position the rounded coefficient is always odd.
-  let kept = (if increment { low.lnot() } else { low }) >> shift
+  // An increment carries to the first zero. Otherwise keep the first
+  // one. In both cases the lowest output bit is one.
+  let kept = (if increment { low.lnot() } else { low }) >> discard
   guard kept != 0UL else { return None }
-  let position = shift + kept.reinterpret_as_int64().ctz()
-  // Let m be the weight of the low window bit in ulps. In ulps the
-  // operands are am+r and bm+v+f, with integer 0 <= r,v < m and
-  // 0 < f < 1 (x fits the precision and y is odd). For the odd rounded
-  // coefficient C and the window R = a+b or a-b-1, m(C-R) equals
-  // r+v+increment or r+(m-1-v)+increment. Both lie in [0,2m).
-  // Thus C is R or R+1 and setting the low bit gives C in either case.
-  let count = (precision + shift - position + 63) / 64
+  let position = discard + kept.reinterpret_as_int64().ctz()
+  // At any bit the sum or difference is the xor of its two input
+  // bits and the incoming carry or borrow. Recover that bit from low.
+  let carry = ((a ^ b ^ low) >> position) & 1UL
+  let count = (bits - position + 63) / 64
   let words = FixedArray::make(count, 0UL)
   let x_shift = delta - position
   ignore(
@@ -322,14 +361,10 @@ fn[R : BinaryFinishResult] binary_sum_normalized_window(
       x_shift & 63,
       ys,
       ny,
-      -1,
-      64 - position,
+      -position >> 6,
+      -position & 63,
       subtract,
-      if subtract {
-        1UL
-      } else {
-        0UL
-      },
+      carry,
     ),
   )
   words.unsafe_set(0, words.unsafe_get(0) | 1UL)
@@ -341,7 +376,7 @@ fn[R : BinaryFinishResult] binary_sum_normalized_window(
         exponent + position,
         precision,
       ),
-      true,
+      lost != 0UL,
     ),
   )
 }

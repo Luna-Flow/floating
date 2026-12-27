@@ -583,3 +583,81 @@ test "wide sums match exact integers across normalization and rounding boundarie
     }
   }
 }
+
+///|
+// oracle: A
+// source: With h = 2^(p-1), the first two exact magnitudes are 9h+33
+//   and 3h-3. Their p-bit spacings are 8 and 2. At 8h-1 and 8h+1 the
+//   spacings are 4 and 8. The final two sums are exact, one odd and
+//   one divisible by eight. The two directed bounds differ exactly
+//   when one or more bits are discarded.
+// shares: Core BigInt builds the coefficients. add_window_operand makes
+//   the exact inputs and bounds. Binary::identical checks their forms.
+test "wide sums resolve a leading carry or borrow and preserve exact low bits" {
+  for p in [192, 257, 512, 2048, 8192] {
+    let h = 1N << (p - 1)
+    let quarter = h >> 2
+    let down = BinaryContext::new(precision=p, rounding=RoundTowardNegative)
+    let up = BinaryContext::new(precision=p, rounding=RoundTowardPositive)
+    for
+      row in [
+        (2N * h - 1N, 2, h + 37N, false, 9N * h + 32N, 9N * h + 40N),
+        (h + 1N, 2, h + 7N, true, 3N * h - 4N, 3N * h - 2N),
+        (7N * quarter - 1N, 2, h + 3N, false, 8N * h - 4N, 8N * h),
+        (7N * quarter - 1N, 2, h + 5N, false, 8N * h, 8N * h + 8N),
+        (
+          quarter + 1N,
+          2,
+          quarter + 3N,
+          false,
+          h + quarter + 7N,
+          h + quarter + 7N,
+        ),
+        (h + 5N, 0, quarter + 3N, false, h + quarter + 8N, h + quarter + 8N),
+      ] {
+      let x = add_window_operand(row.0, row.1, p)
+      let y = add_window_operand(row.2, 0, p)
+      let (lo, lf) = if row.3 { x.sub_ctx(y, down) } else { x.add_ctx(y, down) }
+      let (hi, hf) = if row.3 { x.sub_ctx(y, up) } else { x.add_ctx(y, up) }
+      assert_true(lo.identical(add_window_operand(row.4, 0, p)))
+      assert_true(hi.identical(add_window_operand(row.5, 0, p)))
+      assert_eq(lf.inexact(), row.4 != row.5)
+      assert_eq(hf.inexact(), row.4 != row.5)
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: In units of 2^-191 the sum is 19*2^188 - 2^64 + 2,
+//   so a top carry costs no precision. The negative difference has
+//   magnitude 27*2^188 + 5. At 192 bits it lies halfway between
+//   the endings 4 and 6, with the even grid index at 4.
+// shares: add_window_operand builds the exact dyadics from BigInt
+//   literals and Binary::identical compares their representations.
+test "wide sums distinguish a lost zero from a negative midpoint" {
+  let a = add_window_operand((1N << 192) - (1N << 64) + 1N, -191, 229)
+  let b = add_window_operand((3N << 188) + 1N, -191, 264)
+  let (sum, sf) = a.add_ctx(b, BinaryContext::new(precision=192))
+  let exact = add_window_operand((19N << 187) - (1N << 63) + 1N, -190, 192)
+  assert_true(sum.identical(exact))
+  assert_true(sf.equal(BinaryFlags::new()))
+  let x = add_window_operand((12N << 188) + 1N, -190, 245).neg()
+  let y = add_window_operand((3N << 188) + 3N, -191, 241)
+  for mode in cc_modes {
+    let ctx = BinaryContext::new(precision=192, rounding=mode)
+    let (diff, df) = x.sub_ctx(y, ctx)
+    let magnitude = match mode {
+      RoundTiesToAway | RoundTowardNegative =>
+        add_window_operand((27N << 187) + 3N, -190, 192)
+      _ => add_window_operand((27N << 186) + 1N, -189, 192)
+    }
+    assert_true(diff.identical(magnitude.neg()))
+    assert_true(df.inexact())
+  }
+  let (wide, wf) = x.sub_ctx(y, BinaryContext::new(precision=276))
+  assert_true(
+    wide.identical(add_window_operand((27N << 188) + 5N, -191, 276).neg()),
+  )
+  assert_true(wf.equal(BinaryFlags::new()))
+}
