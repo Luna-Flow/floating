@@ -1,5 +1,6 @@
 import contextlib
 import io
+import os
 import re
 import signal
 import unittest
@@ -312,6 +313,35 @@ class IeeeDecimalCorpusTests(unittest.TestCase):
         qualified = run_ieee_decimal.qualify_public_names(run_ieee_decimal.render_moon_fixture_test())
         code = run_ieee_decimal.MOON_STRING_LITERAL.sub('""', qualified)
         self.assertEqual(re.findall(r"(?<!@decimal\.)\bDecimal(?:Context|Flags|RoundingMode|InterchangeFormat|InterchangeEncoding)?\b", code), [])
+
+    def test_wasm_linker_default_is_local_to_the_test_process(self) -> None:
+        key = "MOON_SEPARATE_COMPILATION"
+        result = subprocess.CompletedProcess(["moon"], 0, stdout="Total tests: 1, passed: 1, failed: 0.", stderr="")
+        with patch.dict(os.environ, {"SENTINEL": "preserved"}), patch.object(
+            run_ieee_decimal.subprocess, "run", return_value=result
+        ) as run:
+            os.environ.pop(key, None)
+            for target in ("wasm", "wasm-gc", "native", "js"):
+                with self.subTest(target=target):
+                    run_ieee_decimal._test_package(Path("work"), "gen/src", target)
+                    child = run.call_args.kwargs["env"]
+                    self.assertEqual(child.get(key), "0" if target == "wasm" else None)
+                    self.assertEqual(child["SENTINEL"], "preserved")
+                    self.assertNotIn(key, os.environ)
+            for override, expected in (("", "0"), ("1", "1")):
+                os.environ[key] = override
+                run_ieee_decimal._test_package(Path("work"), "library/src/decimal", "wasm")
+                self.assertEqual(run.call_args.kwargs["env"][key], expected)
+                self.assertEqual(os.environ[key], override)
+
+    def test_fixture_link_failure_reports_the_cause(self) -> None:
+        result = subprocess.CompletedProcess(["moon"], 1, stdout="", stderr="Error: failed to link\n" + "a" * 2000)
+        errors = io.StringIO()
+        with patch.object(run_ieee_decimal.subprocess, "run", return_value=result), contextlib.redirect_stderr(errors):
+            counts = run_ieee_decimal._test_package(Path("work"), "library/src/decimal", "wasm")
+        self.assertEqual(counts["failedCases"], 1)
+        self.assertIn("Error: failed to link", errors.getvalue())
+        self.assertNotIn("a" * 301, errors.getvalue())
 
     def test_full_run_keeps_whole_package_on_every_target(self) -> None:
         calls: list[list[str]] = []
