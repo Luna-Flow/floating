@@ -14,11 +14,12 @@ enclosures are explicit values in every API rather than hidden global state.
 ## Install
 
 ```bash
-moon add Luna-Flow/floating@0.12.0
+moon add Luna-Flow/floating@0.12.1
 ```
 
-The module needs the MoonBit toolchain with `moonc` 0.10.20 or later (verified with `moon 0.1.20261104` and `moonc v0.10.20`; older 0.10 compilers ignore `#derive`). Import
-only the packages you use in your `moon.pkg`:
+Use the current stable MoonBit toolchain. The release checks use
+`moon 0.1.20261218` and `moonc 1.0.0-rc3`. Import only the packages you
+use in your `moon.pkg`.
 
 ```moonbit nocheck
 import {

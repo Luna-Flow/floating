@@ -8,9 +8,14 @@ arithmetic for MoonBit, with explicit numeric semantics. This repository is a
 `moon.work` workspace of two modules, the manual that covers both, the pinned
 conformance corpora and the scripts of the gates.
 
+[Version 0.12.1](./library/CHANGELOG.md) focuses on faster high-precision
+arithmetic and fixes to rounding, status flags and interval bounds.
+Use `moon add Luna-Flow/floating@0.12.1` for the library or
+`moon add Luna-Flow/floating-tools@0.12.1` for the developer tools.
+
 | Directory | What it holds |
 | --- | --- |
-| [`library/`](./library/README.md) | the published module `Luna-Flow/floating` (`moon add Luna-Flow/floating`): the numeric packages, its README, LICENSE and CHANGELOG |
+| [`library/`](./library/README.md) | the published module `Luna-Flow/floating`: the numeric packages, its README, LICENSE and CHANGELOG |
 | [`tooling/`](./tooling/moon.mod) | the module `Luna-Flow/floating-tools`, versioned with the library: benchmarks, command-line programs, the differential harness, corpus frontends and the documentation examples |
 | [`doc/manual`](./doc/manual/index.md) | one manual for both modules (English source; Chinese and Japanese catalogs in `doc/locale`), also published at <https://lunaflow.cn/en/floating/> |
 | [`testdata/`](./testdata/) | pinned corpora and expected values, documented per directory |

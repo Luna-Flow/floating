@@ -27,7 +27,7 @@ lists every method.
 Add `floating` to your module:
 
 ```bash
-moon add Luna-Flow/floating@0.12.0
+moon add Luna-Flow/floating@0.12.1
 ```
 
 and import both packages in your `moon.pkg`:
