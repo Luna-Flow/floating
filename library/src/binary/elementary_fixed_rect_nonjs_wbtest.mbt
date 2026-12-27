@@ -193,3 +193,94 @@ test "fixed_limbs_add carries across limbs and stops at the capacity" {
     }
   }
 }
+
+///|
+/// Reference in core BigInt. Form i! in ascending order, divide N! by
+/// each i!, and collect whole blocks before evaluating the nested floors.
+fn exp_rect_big(a : BigInt, f : Int32, plan : RectPlan) -> BigInt {
+  let m = plan.block
+  let unit = 1N << f
+  let powers = [unit, a]
+  for j in 2..<=m {
+    powers.push(powers[(j + 1) / 2] * powers[j / 2] / unit)
+  }
+  let mut factorial = 1N
+  for i in 1..<=plan.terms {
+    factorial = factorial * BigInt::from_int(i)
+  }
+  let blocks = Array::make(plan.blocks, 0N)
+  let mut denominator = 1N
+  for i in 0..<plan.terms {
+    let term = factorial / denominator * powers[i % m]
+    blocks[i / m] = blocks[i / m] + term
+    denominator = denominator * BigInt::from_int(i + 1)
+  }
+  let mut sum = 0N
+  for i = plan.blocks - 1; i >= 0; i = i - 1 {
+    sum = blocks[i] + powers[m] * sum / unit
+  }
+  sum / factorial
+}
+
+///|
+// oracle: A
+// source: exp_rect_big on core BigInt, using forward factorials, independent
+// integer division for every coefficient, the stated balanced power floors
+// and one final division. Include 12!/13! and 20!/21!, zero powers, odd
+// and even blocks, a single block and a single column, and unaligned f.
+// shares: RectPlan is input data. sites_coeff and series_big use
+// bin_coeff_from_words, bin_coeff_word and Coeff::bit_length for conversion only.
+test "exp Taylor low matches independent integer floors at word boundaries" {
+  for
+    (f, m, blocks) in [
+      (64, 1, 1),
+      (128, 3, 3),
+      (191, 3, 4),
+      (192, 3, 4),
+      (192, 1, 13),
+      (256, 4, 4),
+      (256, 5, 4),
+      (320, 20, 1),
+      (320, 3, 7),
+    ] {
+    let plan : RectPlan = { terms: m * blocks, block: m, blocks, }
+    for
+      a in [
+        0N,
+        1N,
+        (1N << (f / 2)) - 1N,
+        (1N << (f - 14)) - 1N,
+        (1N << f) / 53N,
+        (1N << (f - 4)) - 1N,
+      ] {
+      let got = binary_exp_taylor_low(sites_coeff(a), f, plan)
+      if series_big(got) != exp_rect_big(a, f, plan) {
+        fail("exp Taylor floor f=\{f} m=\{m} blocks=\{blocks} a=\{a}")
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: for a = 0 or 1, p_2 and all later balanced powers vanish,
+// so the exact scaled polynomial is 2^f + a at the three table widths.
+// At a = 2^(f-14) - 1 use the direct core BigInt reference with the
+// required term counts 9, 12 and 16. The enclosure adds 10 units.
+// shares: sites_coeff and series_big use bin_coeff_from_words, bin_coeff_word
+// and Coeff::bit_length for conversion only.
+test "exp Taylor table widths preserve both integer endpoints" {
+  for (f, m, blocks) in [(128, 3, 3), (192, 3, 4), (256, 4, 4)] {
+    let plan : RectPlan = { terms: m * blocks, block: m, blocks, }
+    for a in [0N, 1N, (1N << (f - 14)) - 1N] {
+      let expected = if a < 2N {
+        (1N << f) + a
+      } else {
+        exp_rect_big(a, f, plan)
+      }
+      let (low, high) = binary_exp_taylor_fixed(sites_coeff(a), f, 14)
+      assert_true(series_big(low) == expected)
+      assert_true(series_big(high) == expected + 10N)
+    }
+  }
+}

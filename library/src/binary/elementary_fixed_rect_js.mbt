@@ -35,3 +35,9 @@ fn rect_sum(
   }
   acc
 }
+
+///|
+#inline
+fn binary_exp_taylor_low(a : Coeff, f : Int32, plan : RectPlan) -> Coeff {
+  binary_exp_taylor_coeff(a, f, plan)
+}
