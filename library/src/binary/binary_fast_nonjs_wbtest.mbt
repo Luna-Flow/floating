@@ -574,3 +574,35 @@ test "sqrt_ctx on words equals the general path: edges and random, every directi
     }
   }
 }
+
+///|
+// oracle: A
+// source: At four bits 21 and 27 tie to 20 and 28. Products 35, 49 and 63 round to 36, 48 and 64. For k = 2^51, (2k+1)(3k±1) leaves k±1 modulo 2k. The conjugate products are 2^64−1 and 2^122−1. Squaring 2^32+1 gives 2^64+2^33+1. The last square is 2^124−2^63+1 and drops 62 bits.
+// shares: bin_repr_word stores the given exact odd coefficients. fast_test_same compares the complete result including its precision and sign.
+test "one-word products straddle guard, carry and word boundaries" {
+  let k = 1UL << 51
+  let m = 1UL << 32
+  let n = 1UL << 61
+  for
+    (x, px, y, p, q, e) in [
+      (3UL, 2, 5UL, 4, 15UL, 0),
+      (3UL, 2, 7UL, 4, 5UL, 2),
+      (3UL, 2, 9UL, 4, 7UL, 2),
+      (5UL, 3, 7UL, 4, 9UL, 2),
+      (7UL, 3, 7UL, 4, 3UL, 4),
+      (7UL, 3, 9UL, 4, 1UL, 6),
+      (m - 1UL, 32, m + 1UL, 33, 1UL, 64),
+      (m + 1UL, 33, m + 1UL, 33, (m >> 1) + 1UL, 33),
+      ((k << 1) + 1UL, 53, 3UL * k - 1UL, 53, 3UL, 103),
+      ((k << 1) + 1UL, 53, 3UL * k + 1UL, 53, 3UL * k + 3UL, 52),
+      (n - 1UL, 61, n + 1UL, 62, 1UL, 122),
+      ((n << 1) - 1UL, 62, (n << 1) - 1UL, 62, n - 1UL, 63),
+    ] {
+    let left = bin_repr_word(true, x, -31, px)
+    let right = bin_repr_word(false, y, 13, p)
+    let expected = bin_repr_word(true, q, e - 18, p)
+    assert_true(fast_test_same(binary_fast_mul(left, right).unwrap(), expected))
+    assert_true(fast_test_same(right.mul(left), expected))
+    assert_true(fast_test_same(left.mul(right.neg()), expected.neg()))
+  }
+}

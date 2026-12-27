@@ -15,6 +15,7 @@ notes live in this file.
 - On native and WebAssembly targets, interval square roots can share a single root for equal or adjacent positive endpoints above 60 bits. Wider intervals keep the two directed evaluations.
 - Binary and decimal Burnikel–Ziegler division now writes quotient blocks directly into one output buffer. Assembly takes linear time in the number of quotient words, even for a long quotient with large gaps.
 - On the native C backend, binary logarithms now reduce the argument with three small tables of certified constants and evaluate the shorter series in blocks. This also speeds up logarithms of narrow intervals.
+- Binary multiplication, division and square root use the compiler's high product operation. For plain products up to 62 bits of precision, the low bit of the odd product often settles rounding without scanning the discarded bits.
 
 **Build**
 

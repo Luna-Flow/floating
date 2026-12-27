@@ -79,6 +79,32 @@ test "high word of a word product on twelve literal pairs" {
 }
 
 ///|
+// oracle: A
+// source: With B = 2^64 and h = 2^32, the products are B-1, (B-2)B+1, B^2/4-1, (h/2+1)B+B/2-1 and hB+(B-2h-2). Each row gives the high limb first.
+// shares: only UInt64 addition and subtraction on constants. No arithmetic from the kernel.
+test "word products return high then low across unsigned carry boundaries" {
+  let hi = 0x8000_0000_0000_0000UL
+  let max = 0xffff_ffff_ffff_ffffUL
+  let h = 0x1_0000_0000UL
+  let rows = [
+    (h - 1UL, h + 1UL, 0UL, max),
+    (max, max, max - 1UL, 1UL),
+    (hi + 1UL, hi - 1UL, 0x3fff_ffff_ffff_ffffUL, max),
+    (hi + h - 1UL, h + 1UL, 0x8000_0001UL, hi - 1UL),
+    (max - 1UL, h + 1UL, h, 0xffff_fffd_ffff_fffeUL),
+  ]
+  for (a, b, high, low) in rows {
+    for (x, y) in [(a, b), (b, a)] {
+      let (upper, lower) = bin_coeff_mul_u64_words(x, y)
+      assert_eq(upper, high)
+      assert_eq(lower, low)
+      assert_eq(bin_coeff_mul_high(x, y), high)
+      assert_eq(binary_fast_mul_high(x, y), high)
+    }
+  }
+}
+
+///|
 fn bin_coeff_basecase_value(limbs : Int32, pattern : Int32) -> BigInt {
   let words = bin_coeff_basecase_words(limbs + 11)
   let mut value = 0N

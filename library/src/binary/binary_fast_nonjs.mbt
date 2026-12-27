@@ -176,27 +176,54 @@ fn binary_fast_round_some(
 
 ///|
 fn binary_fast_mul(left : Binary, right : Binary) -> Binary? {
-  let precision = Int32::max(left.precision_(), right.precision_())
-  guard precision <= 62 else { return None }
-  guard binary_fast_is_word(left) && binary_fast_is_word(right) else {
+  guard left.0
+    is Fin64(negative=ln, word=left_word, exponent2=left_exponent, precision=lp) &&
+    right.0
+    is Fin64(
+      negative=rn,
+      word=right_word,
+      exponent2=right_exponent,
+      precision=rp,
+    ) &&
+    left_word != 0UL &&
+    right_word != 0UL else {
     return None
   }
-  let left_word = binary_fast_word_of(left)
-  let right_word = binary_fast_word_of(right)
-  let left_exponent = left.exponent2_()
-  let right_exponent = right.exponent2_()
+  let precision = Int32::max(lp, rp)
+  guard precision <= 62 else { return None }
   guard left_exponent <= binary_fast_exponent_limit &&
     left_exponent >= -binary_fast_exponent_limit &&
     right_exponent <= binary_fast_exponent_limit &&
     right_exponent >= -binary_fast_exponent_limit else {
     return None
   }
+  let negative = ln != rn
+  let exponent = left_exponent + right_exponent
+  let high = binary_fast_mul_high(left_word, right_word)
+  let low = left_word * right_word
+  let width = if high != 0UL {
+    64 + binary_fast_bits(high)
+  } else {
+    binary_fast_bits(low)
+  }
+  let shift = width - precision
+  // In plain multiplication both inputs fit the result precision p.
+  // Thus width <= 2p and shift <= p <= 62, including a product carry.
+  guard shift >= 2 else {
+    return Some(binary_fast_round(negative, high, low, exponent, precision))
+  }
+  // Both nonzero coefficients are odd. Dropping at least two bits leaves
+  // a nonzero bit below the guard, so the guard alone decides rounding.
+  // The retained bits plus the guard occupy at most 63 bits.
+  let index = shift - 1
+  let guarded = (low >> index) | (high << (64 - index))
+  let rounded = (guarded + 1UL) >> 1
+  let zeros = rounded.reinterpret_as_int64().ctz()
   Some(
-    binary_fast_round(
-      left.negative() != right.negative(),
-      binary_fast_mul_high(left_word, right_word),
-      left_word * right_word,
-      left_exponent + right_exponent,
+    bin_repr_word(
+      negative,
+      rounded >> zeros,
+      exponent + shift + zeros,
       precision,
     ),
   )
