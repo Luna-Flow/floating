@@ -432,25 +432,23 @@ fn binary_ln_unit_bounds(
   work_precision : Int32,
   entry~ : Bool = false,
 ) -> (Binary, Binary)? {
-  // The step of the outermost call may start lower than the nested ones: one
-  // step on the table kernel beats the series from `binary_ln_entry_min_precision`
-  // on, but a second step below it costs more than the series it replaces.
+  if entry && binary_ln_unit_table_bounds(value, work_precision) is Some(bounds) {
+    return Some(bounds)
+  }
+  if entry &&
+    work_precision >= binary_ln_agm_min_precision &&
+    binary_ln_unit_agm_bounds(value, work_precision) is Some(bounds) {
+    return Some(bounds)
+  }
+  // One Newton step can beat the series before a nested step pays off.
   let threshold = if entry {
     binary_ln_entry_min_precision
   } else {
     binary_ln_burst_min_precision
   }
-  if entry && work_precision >= binary_ln_agm_min_precision {
-    match binary_ln_unit_agm_bounds(value, work_precision) {
-      Some(bounds) => return Some(bounds)
-      None => ()
-    }
-  }
-  if work_precision >= threshold {
-    match binary_ln_unit_burst_bounds(value, work_precision) {
-      Some(bounds) => return Some(bounds)
-      None => ()
-    }
+  if work_precision >= threshold &&
+    binary_ln_unit_burst_bounds(value, work_precision) is Some(bounds) {
+    return Some(bounds)
   }
   binary_ln_unit_bounds_series(value, work_precision)
 }
