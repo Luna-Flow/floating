@@ -9,6 +9,11 @@ module goes here (see `CONTRIBUTING.md`, "Release Checklist").
 
 ## Unreleased
 
+**Dependencies**
+
+- The tools use `moonbitlang/x` 0.5.10 and `moonbitlang/async` 0.22.11. The library's dependencies are unchanged.
+- The conformance CLI and differential harness use `moonbitlang/core/env` to exit. Invalid arguments still return status 2 and an oracle mismatch returns status 1.
+
 **Fixed**
 
 - The native gate, the manual example checker and the mutation runner validate both Moon test summary formats. Explicitly skipped tests are excluded from executed counts. Missing, inconsistent and all-skipped reports cannot establish a pass. A later passing summary cannot hide an earlier failure.

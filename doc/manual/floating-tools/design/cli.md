@@ -22,7 +22,7 @@ arguments and the files it reads (see
 Parsing and execution of corpora live in pure `frontend/*` packages; argument
 handling, file access and output live in `cli/*_expr_cli` runners, each a
 library with `run(arguments) -> Int32`; the process boundary (`@env.args()`,
-`@sys.exit`) lives only in `cli`, and the argument scanning that picks the
+`@env.exit`) lives only in `cli`, and the argument scanning that picks the
 runner lives in the library [`cli/dispatch`](cli/dispatch.md), so that it has
 tests and the main package holds no test inputs. Because runners are libraries, their usage
 paths are unit-testable without spawning processes, and the frontends stay
@@ -70,7 +70,7 @@ still exits with `2`. Runner options are documented on their pages instead.
 ## Boundaries
 
 - Native target only (file access through `moonbitlang/x/fs`, exit through
-  `moonbitlang/x/sys`).
+  `moonbitlang/core/env`).
 - No corpus download, planning, parallelism or aggregation: those are in
   `tools/conformance.py` and the `tools/run_*_interpreter.py` scripts.
 - No public MoonBit API.
