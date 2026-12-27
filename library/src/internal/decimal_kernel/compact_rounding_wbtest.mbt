@@ -88,6 +88,137 @@ test "signed aligned words keep the carry, borrow, ties and exact width" {
 }
 
 ///|
+fn aligned_sum_power10(digits : Int32) -> BigInt {
+  let mut power = 1N
+  for _ in 0..<digits {
+    power = power * 10N
+  }
+  power
+}
+
+///|
+/// Form the exact signed integer at the lower exponent before any
+/// rounding. Neither the leading-word guard nor the carry loop is shared.
+fn check_aligned_sum(
+  high : BigInt,
+  low : BigInt,
+  padding : Int32,
+  precision : Int32,
+) -> Unit raise {
+  let h = dec_coeff_from_bigint_repr(high)
+  let l = dec_coeff_from_bigint_repr(low)
+  let aligned = high * aligned_sum_power10(padding)
+  let modes : Array[DecCoeffRounding] = [
+    HalfEven,
+    HalfUp,
+    HalfDown,
+    Down,
+    Ceiling,
+    Floor,
+    Up,
+    ZeroFiveUp,
+  ]
+  for subtract in [false, true] {
+    let signed = if subtract { aligned - low } else { aligned + low }
+    let exact = if signed < 0N { -signed } else { signed }
+    let digits = exact.to_string().length()
+    let divisor = aligned_sum_power10(Int32::max(0, digits - precision))
+    let q = exact / divisor
+    let r = exact % divisor
+    let twice = 2N * r
+    for hneg in [false, true] {
+      let lneg = hneg != subtract
+      let negative = hneg != (signed < 0N)
+      for mode in modes {
+        let up = match mode {
+          HalfEven => twice > divisor || (twice == divisor && q % 2N == 1N)
+          HalfUp => twice >= divisor
+          HalfDown => twice > divisor
+          Down => false
+          Ceiling => !negative
+          Floor => negative
+          Up => true
+          ZeroFiveUp => q % 5N == 0N
+        }
+        let expected = if r != 0N && up { q + 1N } else { q }
+        let a = dec_coeff_sum_rounded(
+          h, hneg, l, lneg, padding, precision, mode,
+        )
+        let b = dec_coeff_sum_rounded(
+          l,
+          lneg,
+          h,
+          hneg,
+          -padding,
+          precision,
+          mode,
+        )
+        for result in [a, b] {
+          assert_eq(result.magnitude.to_bigint(), expected)
+          assert_eq(result.magnitude.digits10(), expected.to_string().length())
+          assert_eq(result.digits, digits)
+          assert_eq(result.inexact, r != 0N)
+          if exact != 0N {
+            assert_eq(result.negative, negative)
+          }
+        }
+      }
+    }
+  }
+  assert_eq(h.to_bigint(), high)
+  assert_eq(l.to_bigint(), low)
+}
+
+///|
+// oracle: B
+// source: Signed integer alignment and exact quotient and remainder.
+// Vary all partial-word shifts, both midpoint parities, the discarded
+// digits around half, long carry and borrow chains and retained 0 or 5.
+// shares: dec_coeff_from_bigint_repr and to_bigint convert operands and
+// results. The independent calculation in check_aligned_sum uses no
+// coefficient operation for an expected value.
+// primitives: core BigInt arithmetic and decimal rendering.
+test "short decimal alignment preserves signs, ties and exact width" {
+  let unit = aligned_sum_power10(33)
+  for d in 1..<9 {
+    let f = aligned_sum_power10(d)
+    let half = f / 2N
+    for tail in [0N, 1N, half - 1N, half, half + 1N, f - 1N] {
+      let low = 9N * unit + tail
+      check_aligned_sum(6N * unit, low, d, 34)
+      check_aligned_sum(6N * unit - 1N, low, d, 34)
+      check_aligned_sum(6N * unit + 5N, low, d, 34)
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: Compare exact BigInt alignment on both sides of the compact
+// and limb boundaries, on a full-word shift and on leading digits that
+// grow, cancel to one, or carry through a full coefficient on rounding.
+// shares: dec_coeff_from_bigint_repr and to_bigint for conversion only.
+// primitives: core BigInt arithmetic and decimal rendering.
+test "decimal alignment handles cancellation and changes of width" {
+  for p in [18, 19, 27, 28, 34, 36, 37, 100, 117, 118, 1000] {
+    let unit = aligned_sum_power10(p - 1)
+    let max = 10N * unit - 1N
+    check_aligned_sum(6N * unit, max, 1, p)
+    check_aligned_sum(6N * unit - 1N, max, 8, p)
+    check_aligned_sum(unit, max, 1, p)
+    check_aligned_sum(max, max, 1, p)
+    check_aligned_sum(9N * unit, max, 1, p)
+  }
+  let unit = aligned_sum_power10(33)
+  check_aligned_sum(unit, unit, 0, 34)
+  check_aligned_sum(unit, 3N * unit, 0, 34)
+  check_aligned_sum(6N * unit, 3N * unit + 1N, 9, 34)
+  check_aligned_sum(6N * unit, unit - 1N, 2, 34)
+  check_aligned_sum(unit - 1N, 6N * unit, 2, 34)
+  check_aligned_sum(6N * unit, 99N * unit + 1N, 1, 34)
+}
+
+///|
 // oracle: A
 // source: each row is n * 10^16 = q * d + r with 0 < r < d.
 // The nearest integer to n*10^16/d, or to n*10^15/d for a 17-digit

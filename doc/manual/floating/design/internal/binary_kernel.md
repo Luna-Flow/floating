@@ -56,6 +56,10 @@ for bit; a differential test per primitive (`coeff_limbs_native_wbtest.mbt`)
 compares the two on lengths 1 to 200, edge limbs, carries through every position
 and the aliasing the callers use.
 
+For a subtraction row in C with `unsigned __int128`, let $B=2^{64}$, $P=ab+c$ and $r$ be the current destination limb. The accumulator $T=P+(B-1-r)$ fits in two words because $T\le(B-1)^2+2(B-1)=B^2-1$. Complementing the low word gives $(r-P)\bmod B$. The high word equals $\lceil(P-r)/B\rceil$, including the outgoing borrow.
+
+**Overlapping rows on Apple arm64.** The scalar loop operates from low to high. The assembly loop reads four source words before writing a block of four results. If the destination in the same array starts one, two or three words after the source, a later input can depend on an earlier result in that block. In this case the row uses the scalar loop. With a displacement of four words or more, the needed writes have already completed in the scalar prefix or an earlier block. The schoolbook product, square and short product require separate output storage and bypass this check.
+
 - The C file uses `unsigned __int128` where the compiler defines
   `__SIZEOF_INT128__` (gcc, clang) and four 32-bit products elsewhere. The
   intrinsics of MSVC (`_umul128`, `__umulh`) are not used: they have not been

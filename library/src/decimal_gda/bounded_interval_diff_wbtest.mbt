@@ -225,3 +225,103 @@ test "binary coefficient at the word, four-limb and long-route boundaries" {
     }
   }
 }
+
+///|
+/// Exact floor and ceiling on the p-bit grid, before any normalization.
+/// For e < 0, 10^(-e) is not a power of two, hence the negative top.
+fn check_power10_cell(precision : Int32, e : Int32) -> Unit raise {
+  let magnitude = if e < 0 { -e } else { e }
+  let power = BigInt::from_int(10).pow(BigInt::from_int(magnitude))
+  let (numerator, denominator, top) = if e < 0 {
+    (1N, power, -power.bit_length())
+  } else {
+    (power, 1N, power.bit_length() - 1)
+  }
+  let quantum = top - precision + 1
+  let n = numerator << Int32::max(0, -quantum)
+  let d = denominator << Int32::max(0, quantum)
+  let floor = n / d
+  let ceil = (n + d - 1N) / d
+  let (lo, hi) = decimal_power10_bounds(precision, e)
+  // Reuse the same key in the negative direction. Multiplication by the
+  // unit coefficient is exact and the two endpoints exchange roles.
+  let negative = finite_with_exponent_repr(true, dec_coeff_from_int(1), e, 1)
+  let (neg_lo, neg_hi) = decimal_bounded_binary_interval(negative, precision).unwrap()
+  for
+    (value, units) in [
+      (lo, floor),
+      (hi, ceil),
+      (neg_lo, -ceil),
+      (neg_hi, -floor),
+    ] {
+    assert_true(value.is_finite())
+    assert_eq(value.precision(), precision)
+    let (coefficient, exponent) = interval_signed(value)
+    if interval_compare(coefficient, exponent, 0, units, quantum, 0) != 0 {
+      fail("wrong power bound p=\{precision} e=\{e} units=\{units}")
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: core BigInt quotient and ceiling of 10^e at its exact binary
+// quantum. At 9 bits 10^-146 rounds up across a binade. The odd coefficient
+// of 10^4 needs 10 bits. Interleave precisions and revisit a key after
+// eviction, checking each result independently in both directions.
+// shares: interval_signed reads the Binary fields. finite_with_exponent_repr
+// and dec_coeff_from_int construct the negative input.
+// primitives: Binary accessors and BinCoeff::to_bytes_be for output,
+// core BigInt arithmetic for the expected values and interval_compare.
+test "directed decimal power bounds are tight on fresh and reused keys" {
+  for precision in [9, 10, 64, 104, 129] {
+    for e in [0, 1, 4, 27, 28, 48, -1, -18, -146, -683, 683, 0] {
+      check_power10_cell(precision, e)
+    }
+  }
+  check_power10_cell(9, -146)
+  check_power10_cell(10, -146)
+  check_power10_cell(9, -146)
+  check_power10_cell(1600, 683)
+}
+
+///|
+// oracle: A
+// source: 10 > 2^3 puts these positive powers above the largest finite
+// value or below the least positive subnormal. The endpoints by definition
+// are (2^p - 1) * 2^(emax-p+1) and +inf, or +0 and 2^(emin-p+1).
+// shares: the public binary range constants, interval_signed and accessors
+// for reading the endpoints.
+test "directed decimal powers at both Int32 limits use the grid endpoints" {
+  for p in [9, 64, 104, 129] {
+    let (largest, inf) = decimal_power10_bounds(p, 2147483647)
+    assert_true(largest.is_finite())
+    assert_true(inf.is_infinite() && !inf.is_sign_minus())
+    let (max_coeff, max_e) = interval_signed(largest)
+    assert_true(max_coeff == (1N << p) - 1N)
+    assert_eq(max_e, @binary.binary_value_e_max - p + 1)
+    let (zero, least) = decimal_power10_bounds(p, -2147483647 - 1)
+    assert_true(zero.is_zero() && !zero.is_sign_minus())
+    assert_true(least.is_finite())
+    let (min_coeff, min_e) = interval_signed(least)
+    assert_true(min_coeff == 1N)
+    assert_eq(min_e, @binary.binary_value_e_min - p + 1)
+  }
+}
+
+///|
+// oracle: A
+// source: the CPython decimal row for 2^-1073741822 in
+// binary/decimal_format_range_issue677_wbtest.mbt gives
+// 9.5 < 2^emin * 10^323228497 < 9.6. With U = 2^(emin - 8),
+// 26 < 256 / 9.6 < 10^-323228497 / U < 256 / 9.5 < 27.
+// shares: interval_signed reads the odd coefficient and binary exponent.
+test "directed decimal power bounds between two positive subnormals" {
+  let (lo, hi) = decimal_power10_bounds(9, -323228497)
+  assert_true(lo.is_finite() && hi.is_finite())
+  let (lc, le) = interval_signed(lo)
+  let (hc, he) = interval_signed(hi)
+  // 26 U = 13 * 2^(emin - 7), 27 U = 27 * 2^(emin - 8).
+  assert_true(lc == 13N && le == -1073741829)
+  assert_true(hc == 27N && he == -1073741830)
+}

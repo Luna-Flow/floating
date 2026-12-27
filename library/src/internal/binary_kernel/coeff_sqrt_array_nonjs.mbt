@@ -43,12 +43,56 @@ fn bin_coeff_sqrt_store_words(
 }
 
 ///|
+/// Try rounding the uncapped estimate s = s' X + q in place. For
+/// D = N - s² = u X + a0 - q² the nearest root is s-1 if D <= -s,
+/// s+1 if D > s and s otherwise. Neither half-integer can square
+/// to an integer. The estimate is at most one above floor(sqrt(N)).
+///
+/// Write R = 2^(64 high_half), T = 2^30 and scale by T/(R X).
+/// The scaled s and u X + a0 have floors root_top and partial_top.
+/// The latter uses u = 2r + low_bit, where dividend now holds r.
+/// If R = X and v = floor(q T/X), the scaled q² lies in
+/// [v²/T, (v+1)²/T), hence within [square, square+3). For R > X
+/// it is below T/2^64. All prefix products fit in 60 bits.
+fn bin_coeff_sqrt_try_nearest(
+  root : FixedArray[UInt64],
+  dividend : FixedArray[UInt64],
+  block : Int32,
+) -> Bool {
+  let high_half = root.length() - block
+  let root_top = (root[root.length() - 1] >> 34).reinterpret_as_int64()
+  let partial_top = (dividend[high_half - 1] >> 33).reinterpret_as_int64()
+  let square = if high_half == block {
+    let v = (root[block - 1] >> 34).reinterpret_as_int64()
+    (v * v) >> 30
+  } else {
+    0L
+  }
+  // Strict bounds for the scaled D. Leave ambiguity and carries
+  // across a word boundary to the exact square and remainder.
+  let low = partial_top - square - 3L
+  let high = partial_top - square + 1L
+  if low >= root_top + 1L && root[0] != 0xFFFF_FFFF_FFFF_FFFFUL {
+    root[0] = root[0] + 1UL
+    return true
+  }
+  if high <= -root_top - 1L && root[0] != 0UL {
+    root[0] = root[0] - 1UL
+    return true
+  }
+  low >= -root_top && high <= root_top
+}
+
+///|
 /// Root (`n / 2` limbs) and remainder (`n / 2 + 1` limbs) of the normalised
 /// `n` limbs `source[start ..< start + n]`, `n` even.
+/// Only the outermost caller may request `nearest_only`. An empty
+/// remainder then signals a rounded root, never an exact remainder.
 fn bin_coeff_sqrt_words_recursive(
   source : FixedArray[UInt64],
   start : Int32,
   n : Int32,
+  nearest_only~ : Bool = false,
 ) -> (FixedArray[UInt64], FixedArray[UInt64]) {
   let half = n / 2
   if n <= 4 {
@@ -121,6 +165,11 @@ fn bin_coeff_sqrt_words_recursive(
   }
   for index in 0..<high_half {
     root.unsafe_set(block + index, high_root.unsafe_get(index))
+  }
+  if nearest_only &&
+    !capped &&
+    bin_coeff_sqrt_try_nearest(root, dividend, block) {
+    return (root, bin_coeff_sqrt_empty_scratch)
   }
   // partial = u * X + a0 with u = 2 r + low_bit (plus 2 s' when capped)
   let partial_len = half + 1
@@ -332,7 +381,31 @@ pub fn bin_words_sqrt_scaled_rounded(
   scale : Int32,
   precision : Int32,
 ) -> FixedArray[UInt64] {
-  let (root, remainder) = bin_coeff_sqrt_rem_scaled(value, scale)
+  // A full-word root of exactly the requested precision needs no
+  // normalising shift. No caller needs the remainder in this case.
+  let bits = value.bit_length() + scale
+  let (root, remainder) = if bits > 256 &&
+    precision == bits - bits / 2 &&
+    precision % 64 == 0 &&
+    !value.is_zero() {
+    let limbs = precision / 32
+    let source = bin_coeff_words_shifted(value, scale, limbs)
+    let (words, rest) = bin_coeff_sqrt_words_recursive(
+      source,
+      0,
+      limbs,
+      nearest_only=true,
+    )
+    if rest.length() == 0 {
+      return words
+    }
+    (
+      bin_coeff_from_words(words, words.length()),
+      bin_coeff_from_words(rest, rest.length()),
+    )
+  } else {
+    bin_coeff_sqrt_rem_scaled(value, scale)
+  }
   let above_half = remainder.compare(root) > 0
   if root.bit_length() == precision {
     return bin_coeff_owned_words(

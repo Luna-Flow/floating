@@ -18,15 +18,14 @@
 /// `bin_coeff_sqrt_rem_words_recursive` (`coeff_sqrt_nonjs.mbt:137`); the sizes are
 /// the bit lengths of the radicand, one either side of each limit and of
 /// `64 n` for the limb counts `n` of the recursion levels (4, 6, 8, 12, ... 1,024).
-/// The recursion halves down to 4 limbs (`n <= 4`,
-/// `coeff_sqrt_array_nonjs.mbt:48`), so a radicand of `64 n` bits reaches
-/// about `log2 (n / 4)` levels; the rows with `scaled` and `rounded` use
-/// `bin_coeff_sqrt_rem_scaled` and `bin_coeff_sqrt_scaled_rounded` with a
-/// shift (0, 1, 2, 63, 64, 65, 130, 257 bits), so that the shifted radicand
-/// crosses the 256-bit limit from below and the odd shifts exercise the
-/// normalisation by an even number of bits. The recursion has no counter: that a
-/// row reaches a given level is read from the sizes, not checked at run time;
-/// the mutations of the pull request show which defects the rows catch.
+/// The recursion stops at four limbs or fewer. A radicand of `64 n`
+/// bits reaches about `log2 (n / 4)` levels. The scaled rows check
+/// `bin_coeff_sqrt_rem_scaled`. The rounded rows check both the
+/// coefficient and the fresh array against the same CPython digest,
+/// including full-word roots eligible for the nearest-only shortcut.
+/// Shifts of 0, 1, 2, 63, 64, 65, 130 and 257 bits exercise crossing
+/// the 256-bit limit and normalisation by an even number of bits.
+/// Recursion depth is inferred from the operand sizes.
 ///
 /// Two findings of the mutations, not defects: a wrong `bin_coeff_isqrt128` makes
 /// the kernel loop without end (its settle loop has no bound), and
@@ -74,11 +73,17 @@ fn sqrt_oracle_run(row : Array[String]) -> Unit raise {
       let (root, remainder) = bin_coeff_sqrt_rem_scaled(radicand, scale)
       div_oracle_pair_digest(root, remainder)
     }
-    _ =>
+    _ => {
+      let words = bin_words_sqrt_scaled_rounded(radicand, scale, precision)
+      let packed = bin_coeff_from_words(words, words.length())
+      if regression_mix(0xcbf29ce484222325UL, packed) != expected {
+        fail("\{name}: the rounded root array differs from CPython")
+      }
       regression_mix(
         0xcbf29ce484222325UL,
         bin_coeff_sqrt_scaled_rounded(radicand, scale, precision),
       )
+    }
   }
   if actual != expected {
     fail("\{name}: the square root differs from CPython (route \{route})")

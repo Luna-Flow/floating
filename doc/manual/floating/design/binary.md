@@ -282,6 +282,10 @@ the rounded value.
 
 Let $s=\operatorname{bits}(P)-p$. If $s\ge2$, then $s\le p$ and the low bit of $P$ lies below the guard bit. Since $P$ is odd, the discarded part cannot equal half an ulp. Keep $g=\lfloor P/2^{s-1}\rfloor$, including the guard bit. The rounded magnitude is $\lfloor(g+1)/2\rfloor$ and $g+1\le2^{p+1}\le2^{63}$. The ordinary rounding routine handles $s\le1$, including ties. Context multiplication keeps its own precision and rounding rules.
 
+**Rounding a four-word intermediate.** When shifting right by at least 64 bits, locate the word that contains the rounding bit. That word and the next two cover the rounding bit and up to 128 retained bits. If the rounding bit is at the top of its word, the next two words are already aligned. Otherwise one shift joins each adjacent pair. Lower bits still determine the sticky bit when a rounding decision or the inexact flag needs it.
+
+For a two-word product let $B=2^{64}$. A single word product is at most $(B-1)^2$, so its high word is at most $B-2$. Adding the carry from the low word of each cross product to its own high word cannot overflow. The two adjusted high words are then added with their carry into the highest word.
+
 ### Finishing a wide result in place
 
 **Problem.** The plain `add`, `mul`, `div` and `sqrt` of operands wider than one word end in a rounding to nearest even. Done on the whole coefficient, it copied the kept bits into a new array, incremented it, and shifted it a second time to strip the trailing zero bits: three passes over the result and an array of the same size each time.
@@ -375,6 +379,10 @@ $(p+1)$-bit midpoint.[^muller-sqrt] The equality branch is still kept,
 because an operand with more bits than the context precision can make
 $\sqrt{X}$ an exact midpoint (for example $\sqrt{9/4} = 3/2$ rounded to one
 bit).
+
+**Wide roots rounded to nearest.** On non-JavaScript targets, `Binary::sqrt` can use a shortcut when the scaled radicand $N$ is an integer and its floor root has exactly $p$ bits, with $p\ge192$ and $64\mid p$. Let $H$ be the high root and $X$ the radix of the low block. For an uncapped quotient $0\le q<X$ from the outermost division, set $S=HX+q$. The estimate equals the floor root or exceeds it by one. With $D=N-S^2$, comparison with the squared midpoints gives $S-1$ for $D\le -S$, $S+1$ for $D>S$, and $S$ otherwise.
+
+The division already gives $U=N-S^2+q^2$. Let $R$ be the radix of the high block and $T=2^{30}$. The leading words determine $\lfloor ST/(RX)\rfloor$ and $\lfloor UT/(RX)\rfloor$. Write $U=(2r+b)X+a_0$, where $r$ is the remainder after halving the dividend, $b$ the discarded bit and $a_0$ the low block of $N$. Since $M=R/T$ is even, $2r\bmod M\le M-2$ and $b+a_0/X<2$, so $\lfloor UT/(RX)\rfloor=\lfloor 2r/M\rfloor$. For $R=X$, set $v=\lfloor qT/X\rfloor$ and $a=\lfloor v^2/T\rfloor$. Then $a\le q^2T/(RX)<a+3$. For $R>X$, the scaled square is below $2^{-34}$ and we take $a=0$. If these bounds decide the comparison, the low word can often be adjusted directly. Uncertain comparisons, a capped quotient, or a carry or borrow into another word require the full square and remainder.
 
 **One-word inputs.** On non-JavaScript targets, `sqrt_ctx` can round a positive normal result directly for $p\le60$. Scale the radicand to an integer $N$ of at least $2p-1$ bits, keeping the residual exponent even. For a truncated binary64 estimate $1\le q\le2^{53}$, compute $D=N-(q-1)^2$. If $0\le D<4q$, the integer root is $q-1$ for $D<2q-1$ and $q$ otherwise. Outside this bracket use a Newton step and exact square comparisons, falling back to the general path if necessary.
 
@@ -1688,6 +1696,8 @@ all three parts exact multiples of $2^{-F}$, so $e^{R_t} = T_1[j_1]\, T_2[j_2]\,
 e^{r}$ with $T_1[j] = e^{j/2^{k_1}}$ ($j \le \lfloor 2^{k_1} \ln 2 \rfloor$) and
 $T_2[j] = e^{j/2^{K}}$ ($j < 2^{k_2}$).
 
+*Short Taylor series.* Outside JavaScript, for $N\le20$ and a reduction scale $F$ divisible by 64, the coefficients $N!/i!$ fit in a single word. A descending pass produces them in reverse order. Each term adds a multiple of one stored power to the accumulator. The constant term in each block touches only the high word. Because $0\le r<1/16$, each partial sum $S$ satisfies $S\le 2^F N!e^r<2^{F+64}$. The balanced powers and Horner steps keep the original floors. For $N\le12$ one division by $N!$ finishes the calculation. Otherwise divide first by $13!/2$ and then by $2N!/13!$. Both factors are below $2^{32}$ and $\lfloor\lfloor x/a\rfloor/b\rfloor=\lfloor x/(ab)\rfloor$ for positive integers $a,b$.
+
 *Tables.* Built lazily, one set per value of $F$ (at most 24 sets are kept),
 each entry an integer enclosure $L \le 2^{F} e^{j/2^k} \le H$ taken from the
 certified kernels already in the library (`binary_exp_bounds_untabled`, the
@@ -1854,6 +1864,8 @@ For $x=1+j/2^s$, $s\in\{3,6,9\}$ and $1\le j\le7$, `tools/generate_ln_words.py` 
 One static array holds 21 nonzero rows of 130 words each, or 21,840 bytes of data. For $F=64\lceil(w+30)/64\rceil\le8320$, the most significant $F/64$ words of each row give $\lfloor2^F\ln x\rfloor$ exactly. The three selected rows add without overflow because $\ln d<1$. No runtime generation or mutable cache is needed. Other backends compile only an inline function returning `None`.
 
 For $Z=\lfloor2^Fz\rfloor>0$, put $k=F-\operatorname{bits}(Z)$. Since $z<2^{-k}$, the tail after $N=\lceil F/(2k)\rceil$ terms of $\operatorname{atanh}z$ is below $2^{-F}$. For blocks of $m$ terms, block $\beta$ uses $F-64\beta\lfloor2km/64\rfloor$ fractional bits. Its weight $z^{2m\beta}$ ensures that one local unit contributes at most one final unit. The number of full-width products is at most $m+\lceil N/m\rceil-1$, in addition to the initial square.
+
+With at least 24 words and three blocks, up to three adjacent blocks share one long division for the same power. Since $N\le416$, the product $D$ of their odd denominators is at most $831^3<2^{30}$. For the power $P$ at the first scale, let $X=\lfloor P/B^t\rfloor$ at a later scale, with $B=2^{64}$. Dropping $t$ words of $\lfloor P/D\rfloor$ gives $q=\lfloor X/D\rfloor$. As $0\le X-qD<D<B$, the low word alone gives the remainder $R=X-qD$. For each denominator $d$ the exact contribution is $\lfloor X/d\rfloor=q(D/d)+\lfloor R/d\rfloor$. The block sums and their error bounds are unchanged.
 
 For a product divided by $B^h$ with $B=2^{64}$, each omitted limb pair $i+j\le h-3$ contributes less than $1/B$. At most $256^2$ such pairs and a final floor cost less than two units. The odd powers and the block multiplier each lose less than three units. Each block therefore loses less than $4m$ units in its terms and at most four more in the Horner step. This gives an error bound of $(4m+4)\lceil N/m\rceil+1$ units for $\operatorname{atanh}z$, including the tail. Double the bound and add three for the table floors. For $Z=0$ a total of seven units suffices.
 

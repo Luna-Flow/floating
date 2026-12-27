@@ -109,7 +109,11 @@ fn bin_limbs_check_outside(
 /// `r_new + carry 2^(64 n) = T` for the first two and
 /// `r_new = T + carry 2^(64 n)` for submul_1 (the carry limb and the borrow
 /// folded together, as `bin_limbs_submul_1_portable` documents), and the limbs
-/// outside the row do not change. `a` may be `r` itself (same range or not).
+/// outside the row do not change. For forward overlap by d > 0,
+/// each source limb is either untouched or last written d steps before
+/// it is read. Thus the consumed source is the final source slice. The
+/// equation determines the output uniquely: modulo B^n, B = 2^64,
+/// the coefficient of r_new is 1 +/- b B^d, which is odd.
 fn bin_limbs_check_row(
   entry : Int32,
   kind : Int32,
@@ -123,14 +127,19 @@ fn bin_limbs_check_row(
   let before = bin_limbs_copy(r)
   let a_before = bin_limbs_copy(a)
   let modulus = BigInt::from_int(1) << (64 * n)
-  let product = bin_limbs_big(a_before, ao, n) * BigInt::from_uint64(b)
+  let carry = bin_limbs_call_row(entry, kind, r, ro, a, ao, n, b)
+  let source = if ro > ao && ro - ao < n && physical_equal(r, a) {
+    a
+  } else {
+    a_before
+  }
+  let product = bin_limbs_big(source, ao, n) * BigInt::from_uint64(b)
   let old_row = bin_limbs_big(before, ro, n)
   let total = match kind {
     0 => product
     1 => old_row + product
     _ => old_row - product
   }
-  let carry = bin_limbs_call_row(entry, kind, r, ro, a, ao, n, b)
   let new_row = bin_limbs_big(r, ro, n)
   let carry_part = BigInt::from_uint64(carry) * modulus
   if kind == 2 {
@@ -355,6 +364,59 @@ test "rows with the maximum carry at every position" {
 // primitives: bin_limbs_big (level A in "bin_limbs_big reads the limbs least significant first")
 test "rows with r and a the same range of one array" {
   bin_limbs_rows_aliased(0)
+}
+
+///|
+// oracle: A
+// source: with a one-word forward displacement and multiplier one, each
+// output becomes the next input. Starting with 1, the outputs repeat 1,
+// add the next original word to the previous output, or subtract the
+// previous output from the next original word. All carries are zero.
+// shares: bin_limbs_call_row dispatches the operation under test.
+test "four-word rows see earlier writes to the same array" {
+  for entry in 0..<3 {
+    for
+      (kind, want) in [
+        (0, [1UL, 1UL, 1UL, 1UL, 1UL]),
+        (1, [1UL, 3UL, 6UL, 10UL, 15UL]),
+        (2, [1UL, 1UL, 2UL, 2UL, 3UL]),
+      ] {
+      let words : FixedArray[UInt64] = [1UL, 2UL, 3UL, 4UL, 5UL]
+      let carry = bin_limbs_call_row(entry, kind, words, 1, words, 0, 4, 1UL)
+      assert_eq(carry, 0UL)
+      for i in 0..<words.length() {
+        assert_eq(words[i], want[i])
+      }
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: the core BigInt row equation in bin_limbs_check_row. A forward
+// overlap reads exactly the final source slice. The equation has a unique
+// solution for the output and carry. Cover every scalar head, up to three
+// assembly blocks, both directions and writes spanning block boundaries.
+// shares: bin_limbs_pattern and bin_limbs_copy build inputs. The check reads
+// limb arrays through bin_limbs_big and uses physical_equal for identity.
+// primitives: bin_limbs_big has a level A positional test. Integer arithmetic
+// is from core BigInt and the four-limb examples above are literal oracles.
+test "shifted rows preserve sequential results, carries and outside limbs" {
+  for n in 0..<=15 {
+    let base = bin_limbs_pattern(n + 7, 101UL + n.to_uint64())
+    for delta in -5..<=5 {
+      let ro = 1 + Int32::max(0, delta)
+      let ao = 1 + Int32::max(0, -delta)
+      for entry in 0..<3 {
+        for kind in 0..<3 {
+          for b in [3UL, 0xffff_ffff_ffff_ffffUL] {
+            let words = bin_limbs_copy(base)
+            bin_limbs_check_row(entry, kind, words, ro, words, ao, n, b)
+          }
+        }
+      }
+    }
+  }
 }
 
 ///|
@@ -704,6 +766,38 @@ test "window rows preserve a full initial addend before the carry chain" {
     assert_eq(out[0], 256UL)
     for i in 1..<8 {
       assert_eq(out[i], 0UL)
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: B = 2^64. Subtracting (B - 1)^2 from zero returns low word
+// B - 1 and carry B - 1. Adding that carry to the next product gives
+// B^2 - B, so the second low word is zero with carry B - 1. The
+// remaining subtractions are (B - 2) - (B - 1), 1 - 1 and (B - 1) - 0.
+// shares: bin_limbs_call_row selects the C, assembly and dispatch entries.
+test "submul propagates a full carry through zero, borrow and cancellation" {
+  let m = 0xFFFF_FFFF_FFFF_FFFFUL
+  let input : FixedArray[UInt64] = [m, m, 0UL, 0UL, 0UL]
+  let start : FixedArray[UInt64] = [7UL, 0UL, 0UL, m - 1UL, 1UL, m, 9UL]
+  let result : FixedArray[UInt64] = [m, 0UL, m, 0UL, m]
+  let carries : FixedArray[UInt64] = [0UL, m, m, 1UL, 0UL, 0UL]
+  for entry in [0, 1, 2] {
+    for n in 0..<=5 {
+      let row = start.copy()
+      let carry = bin_limbs_call_row(entry, 2, row, 1, input, 0, n, m)
+      assert_eq(carry, carries[n])
+      for i in 0..<row.length() {
+        assert_eq(
+          row[i],
+          if i > 0 && i <= n {
+            result[i - 1]
+          } else {
+            start[i]
+          },
+        )
+      }
     }
   }
 }

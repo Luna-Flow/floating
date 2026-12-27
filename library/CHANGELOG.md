@@ -14,6 +14,14 @@ notes live in this file.
 
 **Performance**
 
+- Two-word multiplication adds each cross-product carry to the corresponding high word. Wide shifts select the rounding bit and up to 128 retained bits from one window.
+- Directed interval products can return endpoint values without allocating flag tuples. Finite products reuse the endpoint order established by the sign cases and outward rounding.
+- For full-precision decimal sums and differences with an exponent gap of one to eight digits, the shared kernel can align and combine the coefficients in one pass when the leading digits certify the result width.
+- The native binary logarithm shares a division across up to three terms in separate blocks. A correction from the low word preserves the exact integer contribution of every term.
+- For a wide square root rounded to nearest, the outermost step can certify the result from the leading words and skip the final square and remainder. Ambiguous cases keep the exact computation.
+- With 128-bit unsigned integers, the native C kernel folds the subtraction borrow into the product carry for division and square root.
+- When certifying a decimal rounding cell, `decimal_gda` computes both binary bounds for a power of ten with a single directed exponentiation on a cache miss.
+- For short binary exponential series, the non-JavaScript backends accumulate one-word coefficients directly and reuse three fixed arrays for the entire evaluation.
 - Short binary sums and differences reuse the low word computed for rounding. When both inputs and the result have the same length of 3 to 13 words, a single loop can align, combine and normalize them, including interval endpoints.
 - Wide binary additions and subtractions can write the normalized coefficient in one pass when the leading and trailing words determine the rounding. Interval sums and differences reuse the endpoint order guaranteed by outward rounding.
 - For one-word inputs, `sqrt_ctx` can certify a short root with an integer square and round from its exact remainder. This also speeds up interval square roots.
@@ -30,6 +38,7 @@ notes live in this file.
 
 **Correctness**
 
+- On Apple arm64 the internal multiply, add-multiply and subtract-multiply rows now read earlier writes when the destination starts one to three words after the source in the same array.
 - The internal binary window kernel now preserves a whole initial addend on Apple arm64. All backends that implement the kernel handle two simultaneous carries or borrows. Public floating-point operations already pass a single bit.
 
 **Documentation and tests**

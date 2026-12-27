@@ -154,7 +154,9 @@ test "ln table integer residual bounds before rounding" {
   for f in [256, 1472, 1536, 8320] {
     // Near the upper reduction limit, an exact whole-word scale step
     // (k = 32), and a nonzero residual whose square rounds down to zero.
-    for (a, s) in [(4095, 21), (1, 31), (3, f / 2 + 1)] {
+    // At f = 1536 the last two inputs have k = 191 and 192. They need
+    // five and four terms, hence three blocks and two blocks respectively.
+    for (a, s) in [(4095, 21), (1, 31), (3, f / 2 + 1), (1, 190), (1, 191)] {
       let numerator = BigInt::from_int(a)
       let z = (numerator << f) / ((one << (s + 1)) + numerator)
       let (sum, err) = binary_ln_table_sum(sites_coeff(z), f).unwrap()
@@ -200,5 +202,117 @@ test "ln table final precision and fallback enclose a nonzero residual" {
     assert_true(
       series_big(high.coefficient_()) << (bits + high.exponent2()) >= hi,
     )
+  }
+}
+
+///|
+// oracle: A
+// source: B=2^64, X=B+3, D=15, d=3. The low quotient word is
+// (B-1)/15. The remainder (3-(B-1)) mod B is 4 and contributes 1.
+// Adding (B-1)/3 makes both low words all ones before this correction.
+// shares: FixedArray literals hold the input and the observed limbs.
+test "ln quotient remainder wraps before a carry crosses two words" {
+  let sum : FixedArray[UInt64] = [
+    0xaaaa_aaaa_aaaa_aaaaUL, 0xffff_ffff_ffff_ffffUL, 0UL,
+  ]
+  let q : FixedArray[UInt64] = [9UL, 7UL, 0x1111_1111_1111_1111UL, 0UL, 0UL]
+  binary_ln_table_add_quotient(sum, q, 2, 3UL, 3UL, 5UL)
+  assert_eq(sum[0], 0UL)
+  assert_eq(sum[1], 0UL)
+  assert_eq(sum[2], 1UL)
+}
+
+///|
+// oracle: B
+// source: For P=2^(64*length-12)-1, independently shift and divide
+// each term as a BigInt. Compare every live block before Horner, including
+// zero step, one- and two-term tails and the largest denominator 831.
+// shares: series_big_of_words reconstructs the result by positional weights.
+// primitives: Core BigInt shifts and integer division do not call the limb
+// kernels. The literal carry example above checks the low-word correction.
+test "ln grouped block contributions equal separate integer floors" {
+  let mask = 0xffff_ffff_ffff_ffffUL
+  for
+    (limbs, length, terms, m, step, j) in [
+      (4, 3, 1, 1, 0, 0),
+      (8, 8, 5, 1, 0, 0),
+      // The next group starts at beta = 3. Lengths 6, 8 and 10 leave
+      // exactly zero, one and two steps there, with terms still available.
+      (11, 6, 6, 1, 2, 0),
+      (11, 7, 6, 1, 2, 0),
+      (11, 8, 6, 1, 2, 0),
+      (11, 10, 6, 1, 2, 0),
+      (24, 21, 13, 3, 2, 2),
+      (24, 24, 25, 5, 2, 0),
+      (130, 124, 379, 19, 6, 17),
+      // At N = 416, m = 19 puts 831 alone in block 21 for j = 16.
+      // Synthetic widths 16 and 20 put it second and third respectively.
+      (130, 130, 416, 16, 5, 15),
+      (130, 130, 416, 20, 6, 15),
+      (130, 130, 416, 19, 5, 16),
+      (130, 128, 416, 19, 5, 18),
+    ] {
+    let power = FixedArray::make(limbs, mask)
+    power[length - 1] = mask >> 12
+    let quotient = FixedArray::make(limbs, mask)
+    let blocks = (terms + m - 1) / m
+    let sums : Array[FixedArray[UInt64]] = Array::makei(blocks, fn(beta) {
+      let width = limbs - beta * step
+      let sum = FixedArray::make(width, mask)
+      sum[width - 1] = 0UL
+      sum
+    })
+    binary_ln_table_groups(sums, power, length, quotient, terms, m, step, j)
+    let p = (1N << (64 * length - 12)) - 1N
+    for beta in 0..<blocks {
+      let drop = beta * step
+      let prior = (1N << (64 * (limbs - drop - 1))) - 1N
+      let n = beta * m + j
+      let term = if n < terms {
+        (p >> (64 * drop)) / BigInt::from_int(2 * n + 1)
+      } else {
+        0N
+      }
+      assert_true(series_big_of_words(sums[beta]) == prior + term)
+    }
+    for i in 0..<limbs {
+      assert_eq(power[i], if i == length - 1 { mask >> 12 } else { mask })
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: With m = 20 and j = 15 the last group has divisors 751, 791,
+//   831. Let X be the highest surviving slice of P. The three expected
+//   terms are the individual floors of X shifted by 12, 6 and 0 words.
+//   In the last term X can have zero group quotient, a quotient ending
+//   in two all-one words or an exact division with zero low words.
+// shares: series_big_of_words reconstructs the accumulated limbs.
+// primitives: core BigInt shifts, remainder and division are independent
+//   of the quotient and multiply-add kernels.
+test "ln last triple recovers the correction at the largest odd divisor" {
+  let d = 751N * 791N * 831N
+  let base = 1N << 64
+  for q in [0N, (1N << 128) - 1N] {
+    // 830 and 831 straddle the first correction. D - 1 gives the
+    // largest correction. D advances the quotient and leaves no remainder.
+    for tail in [830N, 831N, d - 1N, d] {
+      let x = q * d + tail
+      let length = if q == 0N { 121 } else { 123 }
+      let power = FixedArray::make(130, 0UL)
+      for i in 120..<length {
+        power[i] = ((x >> (64 * (i - 120))) % base).to_uint64()
+      }
+      let quotient = FixedArray::make(130, 0xffff_ffff_ffff_ffffUL)
+      let sums : Array[FixedArray[UInt64]] = Array::makei(21, fn(beta) {
+        FixedArray::make(130 - 6 * beta, 0UL)
+      })
+      binary_ln_table_groups(sums, power, length, quotient, 416, 20, 6, 15)
+      for (beta, bits, odd) in [(18, 768, 751), (19, 384, 791), (20, 0, 831)] {
+        let expected = (x << bits) / BigInt::from_int(odd)
+        assert_true(series_big_of_words(sums[beta]) == expected)
+      }
+    }
   }
 }

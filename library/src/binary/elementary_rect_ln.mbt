@@ -48,6 +48,114 @@ fn binary_ln_table_product(
 }
 
 ///|
+/// Add floor(X/d) using a quotient by D = d * factor. After skipping
+/// offset words of the group quotient, q = floor(X/D). The remainder
+/// X - q*D lies in [0,D), so one wrapping subtraction recovers it
+/// exactly. The whole sum fits its block since atanh(z) < 1.
+fn binary_ln_table_add_quotient(
+  sum : FixedArray[UInt64],
+  quotient : FixedArray[UInt64],
+  offset : Int32,
+  low : UInt64,
+  d : UInt64,
+  factor : UInt64,
+) -> Unit {
+  let r = low - quotient.unsafe_get(offset) * (d * factor)
+  ignore(
+    @binary_kernel.bin_limbs_addmul_1(
+      sum,
+      0,
+      quotient,
+      offset,
+      sum.length(),
+      factor,
+    ),
+  )
+  let mut carry = r / d
+  let mut i = 0
+  while carry != 0UL {
+    let old = sum[i]
+    let next = old + carry
+    sum[i] = next
+    carry = if next < old { 1UL } else { 0UL }
+    i += 1
+  }
+}
+
+///|
+/// One power P contributes to several blocks at different word scales.
+/// Share a division across up to three blocks with divisors spaced by 2m.
+/// N <= 416, so D <= 831^3 < 2^30. Missing factors are one.
+/// Shifting floor(P / D) by t words gives floor((P >> (64t)) / D).
+#inline(never)
+fn binary_ln_table_groups(
+  sums : Array[FixedArray[UInt64]],
+  power : FixedArray[UInt64],
+  length : Int32,
+  quotient : FixedArray[UInt64],
+  terms : Int32,
+  m : Int32,
+  step : Int32,
+  j : Int32,
+) -> Unit {
+  let mut beta = 0
+  while beta < sums.length() {
+    let n = beta * m + j
+    let drop = beta * step
+    let len = length - drop
+    if n >= terms || len <= 0 {
+      break
+    }
+    let second = n + m < terms && step < len
+    let third = n + 2 * m < terms && 2 * step < len
+    let a = (2 * n + 1).to_uint64()
+    let b = if second { (2 * (n + m) + 1).to_uint64() } else { 1UL }
+    let c = if third { (2 * (n + 2 * m) + 1).to_uint64() } else { 1UL }
+    let divisor = a * b * c
+    if drop == 0 {
+      ignore(bin_coeff_words_div_small(power, quotient, len, divisor))
+    } else {
+      FixedArray::unsafe_blit(quotient, 0, power, drop, len)
+      ignore(bin_coeff_words_div_small(quotient, quotient, len, divisor))
+    }
+    // Zero-extend to the full destination width so that the native
+    // multiply-add propagates carries through all previously summed words.
+    for i in len..<sums[beta].length() {
+      quotient.unsafe_set(i, 0UL)
+    }
+    binary_ln_table_add_quotient(
+      sums[beta],
+      quotient,
+      0,
+      power.unsafe_get(drop),
+      a,
+      b * c,
+    )
+    if second {
+      binary_ln_table_add_quotient(
+        sums[beta + 1],
+        quotient,
+        step,
+        power.unsafe_get(drop + step),
+        b,
+        a * c,
+      )
+    }
+    if third {
+      binary_ln_table_add_quotient(
+        sums[beta + 2],
+        quotient,
+        2 * step,
+        power.unsafe_get(drop + 2 * step),
+        c,
+        a * b,
+      )
+    }
+    beta += 3
+  }
+}
+
+///|
 /// For z < 2^-k with Z = floor(2^f z), take N = ceil(f/(2k))
 /// terms of atanh z. The remaining tail is at most
 /// z^(2N+1)/(1-z^2) < 2^-f. Use m terms in each block.
@@ -93,29 +201,34 @@ fn binary_ln_table_sum(z : Coeff, f : Int32) -> (Coeff, Int32)? {
     FixedArray::make(limbs - beta * step, 0UL)
   })
   let quotient = FixedArray::make(limbs, 0UL)
+  let grouped = limbs >= 24 && plan.blocks >= 3
   for j in 0..<m {
-    for beta in 0..<plan.blocks {
-      let n = beta * m + j
-      let drop = beta * step
-      let len = length - drop
-      if n >= terms || len <= 0 {
-        break
-      }
-      if n == 0 {
-        fixed_limbs_add(sums[beta], power, length, limbs)
-      } else {
-        for i in 0..<len {
-          quotient.unsafe_set(i, power.unsafe_get(i + drop))
+    if grouped {
+      binary_ln_table_groups(sums, power, length, quotient, terms, m, step, j)
+    } else {
+      for beta in 0..<plan.blocks {
+        let n = beta * m + j
+        let drop = beta * step
+        let len = length - drop
+        if n >= terms || len <= 0 {
+          break
         }
-        ignore(
-          bin_coeff_words_div_small(
-            quotient,
-            quotient,
-            len,
-            (2 * n + 1).to_uint64(),
-          ),
-        )
-        fixed_limbs_add(sums[beta], quotient, len, limbs - drop)
+        if n == 0 {
+          fixed_limbs_add(sums[beta], power, length, limbs)
+        } else {
+          for i in 0..<len {
+            quotient.unsafe_set(i, power.unsafe_get(i + drop))
+          }
+          ignore(
+            bin_coeff_words_div_small(
+              quotient,
+              quotient,
+              len,
+              (2 * n + 1).to_uint64(),
+            ),
+          )
+          fixed_limbs_add(sums[beta], quotient, len, limbs - drop)
+        }
       }
     }
     if j + 1 < m {

@@ -476,6 +476,10 @@ Larger sums and schoolbook products of distinct limb arrays can be
 rounded in place. The original digit count determines tininess and the
 result exponent.
 
+For $p>18$, let both coefficients have $p$ digits and let the exponent gap be $1\le d\le8$. At the higher exponent the magnitude is $H\pm L/f$, with $f=10^d$. Write $L=Qf+r$, $0\le r<f$. For addition the retained integer is $H+Q$ and the discarded part is $r/f$. For subtraction with $r>0$ they are $H-Q-1$ and $(f-r)/f$. With $r=0$ the difference is exact. The kernel combines adjacent limbs of $L$ with each limb of $H$ in one pass. It reports the original $p+d$ digits so GDA can distinguish a discarded zero from a nonzero tail.
+
+The leading limb decides whether this alignment is safe. For $n$ limbs in base $10^9$ let $U=10^{9(n-1)}$, $w=p-9(n-1)$, $h=\lfloor H/U\rfloor$ and $z=\lfloor L/(fU)\rfloor$. Use the shorter path for addition only if $h+z+1<10^w$, or for subtraction only if $h-z>10^{w-1}$. Then the result has $p$ digits before and after rounding. In particular, $H\le(h+1)U-1$ and $L/f<(z+1)U$ imply $H+L/f<10^p-1$ in the accepted addition case. Any uncertainty leaves the calculation at the lower exponent.
+
 `decimal_div_plain` sends equal coefficients to the general route.
 The shared kernel checks for a terminating quotient before scaling
 when the divisor fits in one limb or both coefficients fit in a word.

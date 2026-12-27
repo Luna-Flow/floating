@@ -466,6 +466,40 @@ test "sqrt_ctx rounds a 53-bit root on each side of a carry midpoint" {
 }
 
 ///|
+// oracle: A
+// source: An integer under the root cannot equal (k+1/2)^2, but a
+// wider input can. Test both tie parities and the exact neighbours
+// one quarter away, then require all five rounding modes and flags.
+// shares: endpoint_integer builds exact dyadics, and the flag and
+// representation checks are those of the other contextual tests.
+test "wide root midpoint ties and directed neighbours keep their flags" {
+  let flags = BinaryFlags::from_bits(binary_flag_inexact)
+  for p in [192, 256, 512] {
+    for offset in [1N, 2N] {
+      let k = (1N << (p - 1)) + offset
+      let odd = 2N * k + 1N
+      let middle = odd * odd
+      let lower = endpoint_integer(k, 0, p)
+      let upper = endpoint_integer(k + 1N, 0, p)
+      for n in [middle - 1N, middle, middle + 1N] {
+        let x = endpoint_integer(n, -2, 2 * p + 2)
+        for mode in cc_modes {
+          let up = match mode {
+            RoundTowardPositive => true
+            RoundTowardNegative | RoundTowardZero => false
+            RoundTiesToAway => n >= middle
+            RoundTiesToEven => n > middle || (n == middle && offset == 1N)
+          }
+          let expected = if up { upper } else { lower }
+          let context = BinaryContext::new(precision=p, rounding=mode)
+          assert_identical_with_flags(x.sqrt_ctx(context), (expected, flags))
+        }
+      }
+    }
+  }
+}
+
+///|
 /// The word route of `sqrt_ctx` (`binary_sqrt_ctx_words`) against the general
 /// path `binary_round_sqrt` on the same coefficient and exponent: result,
 /// representation and flags identical, in every rounding direction and in

@@ -1041,6 +1041,8 @@ $\lfloor c2^s/5^k\rfloor$ has at least $w+3$ bits. A nonzero remainder
 sets its low bit. Each bound then rounds this same coefficient with
 binary exponent $-s-k$ in its own direction.
 
+In step 4, the two binary bounds for a power of ten use the same precision and exponent range. On a cache miss, round the positive power down once to obtain $l$. If the result is exact, both bounds equal $l$. Otherwise the power lies strictly between $l$ and its successor, so the upper bound is `nextUp` of $l$. This also covers zero, subnormals and the largest finite value. The cache stores only the two values. The flags used for this decision stay local to the enclosure.
+
 The starting precision is $w_{\mathrm{bits},0} = \max(128, 4D + 64)$ bits, where
 $D = \max(d(c), p)$, $d(c)$ is the number of digits of the coefficient $c$ of
 $x$ and $p$ is the precision of the context. Four bits per decimal digit exceed
