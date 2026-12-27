@@ -21067,6 +21067,10 @@ msgstr "`BinaryContext` は、まさにこの三つ組に丸め方向と極小�
 msgid "the smallest positive subnormal. A context given by its precision alone has $e_{\\max}$ `binary_value_e_max` $= 2^{30}-1$ and $e_{\\min} = 1 - e_{\\max}$ `binary_value_e_min` $= 2 - 2^{30}$, the implementation range of stored values, which is large enough that every exponent arithmetic step fits a 64-bit intermediate and every stored exponent an `Int`; `binary_precision_max` $= 2^{28}$ keeps $e_{\\min} - p + 1$ in range too."
 msgstr "これは最小の正の非正規化数です。精度だけで指定したコンテキストでは、$e_{\\max}$ は `binary_value_e_max` $= 2^{30}-1$、$e_{\\min} = 1 - e_{\\max}$ は `binary_value_e_min` $= 2 - 2^{30}$ で、これが保存される値の実装の範囲です。この範囲は、指数の算術のすべてのステップが 64 ビットの中間値に収まり、保存されるすべての指数が `Int` に収まるのに十分な大きさです。`binary_precision_max` $= 2^{28}$ によって $e_{\\min} - p + 1$ も範囲内に保たれます。"
 
+#: manual/floating/design/binary.md:135
+msgid "The native backend passes the immutable `BinaryContext` by value. A directed interval operation can construct a context for each endpoint without allocating a separate context object. The rounding direction, exponent limits, tininess rule and refinement limit still belong to each call."
+msgstr "ネイティブバックエンドは不変の `BinaryContext` を値渡しする。区間演算で各端点の丸め方向を指定するとき、コンテキスト用に別のオブジェクトを確保せずに済む。丸め方向、指数範囲、微小性の判定規則、精度を上げる回数の上限は引き続き呼び出しごとに決まる。"
+
 #: manual/floating/design/binary.md:137
 #: manual/numeric_semantics.md:122
 msgid "Rounding functions"
@@ -27001,6 +27005,10 @@ msgstr ""
 #: manual/floating/design/interval.md:1184
 msgid "After validating a nonempty pair, `store_interval` keeps bounds already at the target precision. It converts the others with `Binary::with_precision`, rounding the lower bound down and the upper bound up. Each infinite bound keeps its sign."
 msgstr "`store_interval` は空でない区間の端点対を検証し、すでに目標精度の端点をそのまま保持する。それ以外の端点は `Binary::with_precision` で変換し、下端は下向き、上端は上向きに丸める。無限大の端点は符号を保つ。"
+
+#: manual/floating/design/interval.md:1187
+msgid "The native backend stores an `Interval` as a value containing both endpoint references, the precision and the empty flag. Copying this value shares the immutable endpoints. The construction checks and the rules for equality and identity are unchanged."
+msgstr "ネイティブバックエンドは `Interval` を両端点への参照、精度、空集合フラグを含む値として格納する。値をコピーしても不変の端点は共有される。構築時の検査と等価性および同一性の規則は変わらない。"
 
 #: manual/floating/design/interval.md:1189
 msgid "Inclusion"

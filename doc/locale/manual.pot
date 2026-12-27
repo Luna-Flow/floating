@@ -21008,6 +21008,10 @@ msgstr ""
 msgid "the smallest positive subnormal. A context given by its precision alone has $e_{\\max}$ `binary_value_e_max` $= 2^{30}-1$ and $e_{\\min} = 1 - e_{\\max}$ `binary_value_e_min` $= 2 - 2^{30}$, the implementation range of stored values, which is large enough that every exponent arithmetic step fits a 64-bit intermediate and every stored exponent an `Int`; `binary_precision_max` $= 2^{28}$ keeps $e_{\\min} - p + 1$ in range too."
 msgstr ""
 
+#: manual/floating/design/binary.md:135
+msgid "The native backend passes the immutable `BinaryContext` by value. A directed interval operation can construct a context for each endpoint without allocating a separate context object. The rounding direction, exponent limits, tininess rule and refinement limit still belong to each call."
+msgstr ""
+
 #: manual/floating/design/binary.md:137
 #: manual/numeric_semantics.md:122
 msgid "Rounding functions"
@@ -26843,6 +26847,10 @@ msgstr ""
 
 #: manual/floating/design/interval.md:1184
 msgid "After validating a nonempty pair, `store_interval` keeps bounds already at the target precision. It converts the others with `Binary::with_precision`, rounding the lower bound down and the upper bound up. Each infinite bound keeps its sign."
+msgstr ""
+
+#: manual/floating/design/interval.md:1187
+msgid "The native backend stores an `Interval` as a value containing both endpoint references, the precision and the empty flag. Copying this value shares the immutable endpoints. The construction checks and the rules for equality and identity are unchanged."
 msgstr ""
 
 #: manual/floating/design/interval.md:1189
