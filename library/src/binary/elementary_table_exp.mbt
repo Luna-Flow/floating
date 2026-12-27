@@ -48,8 +48,8 @@ fn binary_exp_bounds_untabled(
 
 ///|
 /// The fixed-point precision `F` the kernel works at for a working precision:
-/// `w + g` rounded up to a multiple of 64 (128 at least), so that few table
-/// sets exist and every table entry is already in units of `2^-F`.
+/// Round `w + 16` up to a multiple of 64 through 1024 bits, or a multiple
+/// of 256 above that. The smallest table precision is 128 bits.
 fn binary_exp_table_fixed_precision(work_precision : Int32) -> Int32 {
   let f = work_precision + binary_exp_table_guard_bits
   if f <= 128 {

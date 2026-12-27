@@ -1491,30 +1491,52 @@ the kernels before the extraction.
    kernels.
 
 The fixed trigonometric series uses 20 guard bits, the fixed and table
-exponential kernels use 16, and bit-burst uses 48. The shared sine and
-cosine reduction reserves up to 64 additional bits for cancellation near
-multiples of $\pi/2$. The mutation hooks (`BurstMutation`, `BurstLnMutation`,
-`BurstTrigMutation`) exercise each kernel's proof obligations.
+exponential kernels reserve at least 16, and bit-burst uses 48. The shared
+sine and cosine reduction reserves up to 64 additional bits for cancellation
+near multiples of $\pi/2$. The mutation hooks (`BurstMutation`,
+`BurstLnMutation`, `BurstTrigMutation`) exercise selected parts of these
+bounds.
 
-**`exp`, by ln 2 reduction and bit-burst.** For finite $x \neq 0$ with
-$|x| < 2^{30}$ (larger magnitudes are decided before the loop or fall back),
-let $n = \lfloor x / \ln 2 \rfloor$, found from the cached enclosure of
-$\ln 2$ at $G = F + \operatorname{bits}(n) + 2$ bits. Let $L = \lfloor 2^{G}
-\ln 2 \rfloor / 2^{G}$ (a dyadic lower bound with $0 \le \ln 2 - L \le
-2^{1-G}$) and $R = x - nL$, computed exactly. If $R < 0$ or $R \ge 1$ the
-integer $n$ is corrected by one and $R$ recomputed. Put $R_t = \lfloor 2^{F} R
-\rfloor / 2^{F}$ and $\delta = (x - n \ln 2) - R_t$. Then
-$-|n|\,2^{1-G} \le \delta \le 2^{-F}$ for $n \ge 0$ (mirrored for $n < 0$), so
-$|\delta| \le 2^{-F}$ by the choice of $G$, and since $0 \le R_t < 1$
+**`exp`, by ln 2 reduction and bit-burst.** For finite nonzero $x$, let $t$ be
+`binary_top_bound(x)`, so $2^{t-1}\le |x|<2^t$. The table and bit-burst
+kernels require $-64\le t\le30$, or $2^{-65}\le |x|<2^{30}$. Put
+$b=\max(1,t+2)$, $G=F+b+2$ and $P=64\lceil(G+2)/64\rceil$. Let $\ell$ be the
+lower endpoint from `binary_ln2_bounds(P)`. The scaled divisor is
+$D=\lfloor 2^G\ell\rfloor$ and $L=D/2^G$.
+
+Since $P\ge64$, `binary_ln2_split_bounds` computes
+$18\operatorname{artanh}(1/26)-2\operatorname{artanh}(1/4801)+8\operatorname{artanh}(1/8749)$
+at $P+16$ bits. Put $v=2^{-(P+16)}$. Each series for
+$k\operatorname{artanh}(1/k)$ lies in $[1,676/675]$. Its tail is below $v/256$
+and rounding the quotient and then adding the upper tail bound each cost less
+than $2v$, so each endpoint errs by less than $5v$. Multiplication by at most
+18 rounds by less than $32v$ and division by $k\ge26$ by less than $v$. Each
+scaled term thus errs by less than $((18\cdot5+32)/26+1)v<6v$. Both partial
+combinations have magnitude below one, so their roundings cost less than $2v$
+in total. After rounding down to $P$ bits,
+$0\le\ln 2-\ell<20v+2^{-P}<2^{1-P}$. Flooring at $G$ adds less than $2^{-G}$.
+Hence $0\le\ln 2-L<2^{1-G}$.
+
+Require $A=2^G|x|$ to be integral. Divide $A=qD+r$ with $0\le r<D$ and require
+$q<2^{29}$. For positive $x$ take $n=q$. For negative $x$ take $n=-q$ if
+$r=0$, otherwise $n=-q-1$ with scaled remainder $D-r$. Thus
+$n=\lfloor x/L\rfloor$ can equal $-2^{29}$ and $R=x-nL$ lies in $[0,L)$. The
+final check is $|n|<2^b$.
+
+Put $u=2^{-F}$ and $R_t=u\lfloor R/u\rfloor$. The error
+$\delta=x-n\ln 2-R_t=(R-R_t)-n(\ln 2-L)$ has $0\le R-R_t<u$ and
+$|n|(\ln 2-L)<u/2$. The errors add for $n<0$, giving $-u/2<\delta<3u/2$ over
+both signs. For $F\ge3$, as in both kernels, $e^\delta\ge1+\delta>1-u$ and
+$e^\delta\le(1-3u/2)^{-1}\le1+2u$. Thus
 
 $$
 e^{x} = 2^{n}\, e^{R_t}\, e^{\delta}, \qquad
 1 - 2^{-F} \le e^{\delta} \le 1 + 2 \cdot 2^{-F}.
 $$
 
-The factor $e^\delta$ costs at most $2 \cdot 3 = 6$ units at the end
-(because $e^{R_t} < 3$), and no sign handling or reciprocal is needed because
-$R_t \ge 0$.
+Since $e^{R_t}<3$, `fixed_exp_finish` subtracts 3 units of $u$ from the lower
+endpoint and adds 6 to the upper. It requires the resulting integer width to
+be below $2^{F-w-6}$ before scaling by $2^n$ and rounding outward to $w$ bits.
 
 Write $R_t = \sum_j y_j$ with $y_j = N_j / 2^{b_{j+1}}$ the bits of $R_t$ at
 positions $(b_j, b_{j+1}]$ after the binary point, $0 = b_0 < b_1 < \dots$,
@@ -1573,50 +1595,49 @@ products independent of $N$, a fixed-point stage with $n$ terms costs $n$ unbala
 *Short cross terms.* To compute $\lfloor(Ar+Bs+t)/2^F\rfloor$, use the product remainder for $t$ in an exponential fold and $t=rs$ in a trigonometric ball product. Outside JavaScript, for $F\ge88$, $A,B<2^{F+2}$ and $r,s<2^{28}$, put $K=2^{F-32}$ and $H=\lfloor A/K\rfloor r+\lfloor B/K\rfloor s+\lfloor t/K\rfloor$. The scaled sum lies in $[H,H+r+s+1)$. If $H$ and $H+r+s$ have the same quotient on division by $2^{32}$, that quotient is exact. Otherwise use full products. This keeps both endpoints and radii unchanged.
 
 *Implementation (`elementary_burst_exp.mbt`).* The kernel
-`binary_exp_bounds_burst` follows the construction above with these choices:
-$g = 48$ guard bits; chunk boundaries at $16, 64, 256, \dots$ (first chunk 16
-bits, factor 4); a chunk is evaluated by binary splitting when its term count
-(from the integer bound on $2^F N^n < n!\, 2^{sn}$, using
-$\log_2 n! \ge \sum_{i \le n} (\operatorname{bits}(i) - 1)$) is at least 40, and
-by the fixed-point series otherwise; `ln 2` is requested at the next multiple
-of 64 above $G + 2$. The reduced argument comes from one Euclidean division of
-$x 2^G$ by $\lfloor 2^G \ln 2 \rfloor$, so $0 \le R < \ln 2$ with no
-correction loop. The kernel declines (`None`, and the series runs) for
-$|x| < 2^{-65}$ or $|x| \ge 2^{30}$, when $|n| \ge 2^{29}$ (the result
-exponent would approach the limit of the exponent range), when $x$ has bits
-below $2^{-G}$, and when the computed width exceeds $2^{-(w+6)}$ of the value.
-(Below the table kernel's ceiling, next section, the table kernel is tried first.) It is used from a per-target working precision, kept with the coefficient
-thresholds: 1024 bits on Native and LLVM, 1088 on Wasm, 640 on Wasm-GC, 256 on
-JavaScript (the kernel is slower than the series below roughly 1000 bits on
-Native, 600 on Wasm-GC; on JavaScript it wins already at 256). The three
-chunk constants were swept on Native; in a repeat on a quiet machine the chosen
+`binary_exp_bounds_burst` uses $F=w+48$. With the original chunk boundaries at
+$16, 64, 256, \dots$ (first chunk 16 bits, factor 4), a chunk is evaluated by
+binary splitting when its term count (from the integer bound on
+$2^F N^n < n!\, 2^{sn}$, using
+$\log_2 n! \ge \sum_{i \le n} (\operatorname{bits}(i) - 1)$) is at least 40,
+and by the fixed-point series otherwise. A failed reduction or width check
+returns `None` and the caller falls back to the series. (Below the table
+kernel's ceiling, next section, the table kernel is tried first.) It is used
+from a per-target working precision, kept with the coefficient thresholds
+(1024 bits on Native and LLVM, 1088 on Wasm, 640 on Wasm-GC, 256 on
+JavaScript). The kernel is slower than the series below roughly 1000 bits on
+Native, 600 on Wasm-GC. On JavaScript it wins already at 256. The three chunk
+constants were swept on Native. In a repeat on a quiet machine the chosen
 point (16, factor 4, split at 40 terms) was the fastest at 8256 bits (1.5 ms
-against 1.6 to 2.3 ms for the other tried settings) and within about 15 % of the
-fastest at 2112 bits.
+against 1.6 to 2.3 ms for the other tried settings) and within about 15 % of
+the fastest at 2112 bits.
 
 The sweep was repeated after the binary-splitting trees and the fold became cheaper (36 settings, 1024 to 8192 bits of precision, `exp` and `sin`, three arguments per size, instructions by the two-count method). The constants (16, 4, 40) stay the best at 8192 bits, but below that a larger first chunk and fewer splitting stages win, and the spread between arguments at one setting is 25 to 30 percent, so a setting is judged by its ratio to the old one on the same argument. On Native the constants are therefore functions of the working precision `w`: for `w <= 3000` the first chunk is 24 bits, the factor 8 and the splitting starts at 80 terms; for `3000 < w <= 6000` the same with factor 4; above 6000 the constants above. Against (16, 4, 40) the instructions per call are 0.69 to 0.99 for `sin` and 0.81 to 0.98 for `exp` at working precisions up to 4160, and the two settings are the same code above 6000. The other targets keep (16, 4, 40) at every precision (not measured). A different chunking gives a different but valid enclosure, so the digest rows of the kernels pin the old constants explicitly and new rows pin the kernels with the constants of the working precision.
 
 The sweep for `exp` alone was repeated after the assembly limb rows became the Native default, in both native states (the default rows and `LUNA_FLOATING_LIMBS=c`), on five arguments per size (three random values in [1, 2), one near $2^{-9}$, one at 0.69) and by the same executable with explicit settings, so that the comparison is not across builds (two builds of identical code differ by up to 3.5 percent in instruction counts). The setting (24, 8, 80) loses 6 to 15 percent on random arguments from 2300 bits of precision on, although it gains up to 2048 bits, and (24, 4, 80) loses 4 to 8 percent up to 2300 bits; so `exp` has its own constants on Native: for `w <= 2200` (24, 8, 80), for `2200 < w <= 2700` (24, 8, 120), for `2700 < w <= 6000` (24, 4, 80), above 6000 (16, 4, 40). Against (16, 4, 40), no argument at any measured size (1024, 1536, 2048, 2304, 2560, 2816, 3072, 3584, 4096, 5120, 6144 bits) is above 1.00 in the default state or above 1.01 in the C state. `sin` and `cos` keep the constants above.
 
-*Evidence for the `exp` kernel.* White-box tests
-(`elementary_burst_exp_wbtest.mbt`): the enclosure at $w$ contains the series
-enclosure at $w + 256$ for every argument the kernel accepts in a corpus of
-224 values of 60 to 2000 bits with $|x|$ from $2^{-60}$ to $2^{30}$, and for
-arguments next to multiples of $\ln 2$, to
-$2^{29} - 1$ and to $1 - 2^{-k}$; it is no wider than the series enclosure at
-$w$; and `exp_ctx` returns the same value and flags as the Ziv loop run on the
-series alone, in four rounding directions. Three deliberately wrong variants
-are caught by the containment test: a bias of 64 units in every stage, 40 terms
-fewer in the binary-splitting stages, and `ln 2` taken with 128 bits fewer for
-an argument near $2^{27}$. Two obligations are not exercised by such tests: the
-slack of the fixed-point stages and the units for $\delta$ are dominated by
-the much larger worst-case terms of the other stages, so an enclosure without
-them still contains the value; their justification is the paper argument
-above, not the tests. MPFR 4.2.2 comparison: 35,040 rows (precisions 256 to
-4096, four rounding directions, arguments from $2^{-60}$ to $2^{28}$ and next
-to multiples of $\ln 2$) all match; the output is byte-identical on Native,
-Wasm, Wasm-GC and JavaScript; the random differential run (`elem`) agrees on
-100,000 cases on Native and 20,000 on each other target.
+*Evidence for the `exp` kernel.* In `elementary_burst_exp_wbtest.mbt` the
+enclosure at $w$ must contain both directed MPFR results at $w+256$ for every
+accepted input in a corpus of 224 signed values of 60 to 2000 bits and in
+separate boundary cases. The corpus also checks that the enclosure is no wider
+than the series enclosure at $w$. A separate test compares the value and flags
+of `try_exp_ctx` in four rounding modes when both it and the MPFR reference
+give a result.
+
+Three mutations count as detected if the kernel declines or misses a reference
+endpoint. They add 64 units to stage lower bounds, remove 40 terms from
+splitting stages or take 128 fewer bits of $\ln 2$. A fourth test uses
+$x=\pm L$ at $w=64$, with $F=112$ and $G=116$. The remainder is zero, so no
+chunk adds width. Omitting the closing units returns singletons at $2$ and
+$1/2$, yet $e^L<2$ and $e^{-L}>1/2$. This test requires both mutated calls to
+return and miss a directed endpoint. The exact allowances and the fixed-point
+stage slack still rely on the bounds above.
+
+In the MPFR 4.2.2 comparison, 35,040 rows (precisions 256 to 4096, four
+rounding directions, arguments from $2^{-60}$ to $2^{28}$ and next to
+multiples of $\ln 2$) all match. The output is byte-identical on Native, Wasm,
+Wasm-GC and JavaScript. The random differential run (`elem`) agrees on 100,000
+cases on Native and 20,000 on each other target.
 
 *Measured (native, release, this machine).* Kernel only, $w = p + 64$ bits,
 $x \approx 0.7$: 20 ms to 1.97 ms at 8256 bits, 3.3 ms to 0.67 ms at 4160, 594
@@ -1670,10 +1691,10 @@ $T_2[j] = e^{j/2^{K}}$ ($j < 2^{k_2}$).
 *Tables.* Built lazily, one set per value of $F$ (at most 24 sets are kept),
 each entry an integer enclosure $L \le 2^{F} e^{j/2^k} \le H$ taken from the
 certified kernels already in the library (`binary_exp_bounds_untabled`, the
-bit-burst or series path, at $F + 8$ bits): $L = \lfloor 2^F \cdot \mathrm{low}
-\rfloor$, $H = \lfloor 2^F \cdot \mathrm{high} \rfloor + 1$. A table is therefore
-as certified as the kernels it comes from, and a test recomputes every entry of
-two table sets from the series at $F + 256$ bits. The tables are not hard-coded.
+bit-burst or series path, at $F + 8$ bits). This gives
+$L = \lfloor 2^F \cdot \mathrm{low} \rfloor$ and
+$H = \lfloor 2^F \cdot \mathrm{high} \rfloor + 1$. A test checks every entry
+of two table sets against directed MPFR results at $F + 256$ bits.
 
 *Taylor series of $r$.* Write $r = a / 2^F$, $0 \le a < 2^{F-K}$ (so
 $r < 2^{-K}$, $K \ge 11$ in the shapes above). The number of terms $N$ is the
@@ -1704,35 +1725,30 @@ $$
 E \;\le\; 2^F e^{r} \;<\; E + 10 .
 $$
 
-*Assembly.* With the table entries (already in units of $2^{-F}$),
-$\mathrm{low} = \lfloor \lfloor L_1 L_2 / 2^F \rfloor E / 2^F \rfloor - 3$ and
-$\mathrm{high} = \lfloor \lfloor H_1 H_2 / 2^F \rfloor + 1) (E + 10) / 2^F
-\rfloor + 1 + 6$. All factors are positive, so the floor-and-add-one products
-are monotone enclosures; the final enclosure is then rounded outward to $w$
-bits. The kernel declines (the older paths run) in the same cases as the
-bit-burst kernel ($|x| < 2^{-65}$, $|x| \ge 2^{30}$, $|n| \ge 2^{29}$, $x$ with
-bits below $2^{-G}$) and when the width exceeds $2^{-(w+6)}$ of the value. The
-width of the enclosure is a few dozen units of $2^{-F}$ (the series 10, the
-tables 2 each, the reduction 9, the products another factor up to 2), far
-below the $2^{F-w-6}$ units the check allows.
+*Assembly.* In units of $2^{-F}$ the lower bound is
+$\lfloor \lfloor L_1 L_2 / 2^F \rfloor E / 2^F \rfloor - 3$ and the upper
+bound is
+$\lfloor (\lfloor H_1 H_2 / 2^F \rfloor + 1) (E + 10) / 2^F \rfloor + 1 + 6$.
+All factors are positive, so the products preserve containment. The reduction
+and width checks are shared with bit-burst, including the limit $q<2^{29}$
+before the sign adjustment. If a check fails, the caller tries the other
+kernels.
 
 *Why results are bit-identical.* The kernel only supplies an enclosure of $e^x$
 to the Ziv loop of `exp_ctx` and of the functions built on it (`exp2`, `exp10`,
 `expm1`, `pow`, `compound`, `powr`, the hyperbolic functions, the decimal
 elementary functions). Correct rounding is unique, so any valid enclosure gives
-the same value and flags; a different enclosure can only change how many
+the same value and flags. A different enclosure can only change how many
 precision steps the loop takes. The proof obligation is therefore exactly the
 validity of the enclosure, which the analysis above establishes and the
-white-box tests check against the series at $w + 256$ bits.
+white-box tests check against directed MPFR results at $w + 256$ bits.
 
-*Evidence.* `elementary_table_exp_wbtest.mbt`: containment of the series
-enclosure at $w + 256$ for up to 256 arguments of $2^{-60}$ to $2^{30}$ at working
-precisions 53 to 1000, positive and negative; arguments equal to table nodes
-$j/2^{k_1}$, $j/2^K$ and one unit below and above them (remainder at or
-just off a table boundary); multiples of $\ln 2$ up to $n = 10^6$;
-the Taylor stage on $a \in \{0, 1, 2, 2^{F-K} - 1, 2^{F-K-1}, \text{random}\}$ at
-$F$ from 80 to 2100 with its width at most 10 units; every entry of two table
-sets; declined arguments. 
+*Evidence.* `elementary_table_exp_wbtest.mbt` checks containment of the MPFR
+pair at $w+256$ for accepted inputs among 256 signed cases at working
+precisions 53 to 1000. Other cases cover table nodes and their neighbors,
+changes of table shape, multiples of $\ln 2$ up to $n=10^6$ and declined
+inputs. The Taylor stage is checked on extreme and random remainders for $F$
+from 80 to 2100, including its width bound of 10 units.
 
 *Measured (release, this machine, kernel only, $x \approx 0.7$).* Native:
 53 bits 7 µs against 10 µs for the series; 100 bits 2.5 against 5.6; 300 bits
