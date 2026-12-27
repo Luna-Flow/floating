@@ -243,6 +243,16 @@ product and applying any add-back, the final remainder is still scaled
 by the normalization factor. Removing it is exact. A check for zero can
 read the buffer directly without constructing a remainder.
 
+Burnikel–Ziegler division pads the divisor to $w$ limbs. Write $D$ for
+the padded divisor and $R=B^w$ for the block radix. If the remainder is
+$0\le r<D$ and the next block is $0\le x<R$, then $rR+x<DR$.
+Each quotient digit fits in $w$ limbs. The first nonzero digit determines
+the size of the output array, and a single digit needs no separate array.
+This makes quotient assembly linear in the output length. The kernel
+still removes the padding exactly and checks $n=qd+r$ with $0\le r<d$
+on the original operands. If a bound or check fails, it retries with
+Knuth's algorithm.
+
 ### The schoolbook product and square in column order
 
 Column $c$ sums $a_i b_{c-i}$ in base $B=10^9$. If the shorter operand
