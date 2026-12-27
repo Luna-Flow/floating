@@ -28,6 +28,10 @@ notes live in this file.
 - Decimal division can scale and normalize the numerator in one pass. The Knuth path rounds nonterminating quotients in the same buffer for both `decimal` and `decimal_gda`.
 - Interval addition and subtraction now use the directed binary kernels without constructing flag tuples for eligible endpoints. The new `Binary::add_endpoint` method is internal to the module.
 
+**Correctness**
+
+- The internal binary window kernel now preserves a whole initial addend on Apple arm64. All backends that implement the kernel handle two simultaneous carries or borrows. Public floating-point operations already pass a single bit.
+
 **Documentation and tests**
 
 - The binary `exp` design now accounts for both sources of reduction error on negative inputs. New tests cover a zero residual and the last accepted unsigned quotient. The existing outward rounding bounds still apply.

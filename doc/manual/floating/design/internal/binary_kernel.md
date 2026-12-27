@@ -85,6 +85,7 @@ and the aliasing the callers use.
   multiply-accumulate with carry, so the two chains cannot be interleaved.
   Anywhere else the assembly entry points are the C rows.
 - On x86-64 with SSE2, the C window row can shift two adjacent limbs together using compiler vector operations. Each pair is copied from the source with `__builtin_memcpy`, so the source need only be aligned for a limb. A shifted pair also reads the preceding limb, which exists throughout the interior. Where the compiler provides the carry intrinsic, four additions share a carry chain without requiring ADX. Subtraction uses the complemented second operand and the same chain. The two sources may coincide. The destination must be disjoint from both.
+- The hardware carry chains accept one bit. The binary operations always supply a bit. For a larger initial addend or borrow the window kernel uses scalar arithmetic throughout the row. Each limb adds the two overflow bits because both additions can overflow. For subtraction it complements the first operand and the result, so the same sum of overflow bits gives the outgoing borrow, which can be two.
 - Window row in assembly: the interior of the window pass of the wide sum
   (`bin_limbs_window_combine`) has an assembly body on Apple arm64: four limbs
   per iteration, one carry chain through the four sums (`adcs`, or `sbcs` for a

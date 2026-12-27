@@ -837,6 +837,21 @@ def window_rows() -> list[tuple]:
             shape_y = shapes[rng.next() % len(shapes)]
             rows.append((f"window-{count}-{variant:02d}", count, x_len, x_ws, x_bs, y_len, y_ws, y_bs, subtract, carry_in, shape_x, shape_y))
             index += 1
+    # A whole initial word can propagate two carries or borrows through
+    # every limb. Include short rows, block edges and the assembly threshold.
+    for count in (1, 4, 5, 8, 9, 24, 25):
+        for sub in (0, 1):
+            name = f"window-wide-{count}-{sub}"
+            # All ones plus all ones, or zero minus all ones.
+            rows.append((name + "-two", count, count + 1, count if sub else -1, 0,
+                         count + 1, -1, 0, sub, 2, 1, 1))
+            rows.append((name + "-shift", count, count + 1, -1, 1, count + 1,
+                         -1, 63, sub, 256, 0, 0))
+            rows.append((name + "-tail", count, count, -1, 0, 0, 0, 0, sub, MASK64, 1, 0))
+    # Once the low all-ones limb is exhausted, carry two drops to zero
+    # and borrow two drops to one.
+    rows.append(("window-wide-carry-tail", 3, 1, 0, 0, 1, 0, 0, 0, 2, 1, 1))
+    rows.append(("window-wide-borrow-tail", 3, 1, 3, 0, 1, 0, 0, 1, 2, 1, 1))
     return rows
 
 

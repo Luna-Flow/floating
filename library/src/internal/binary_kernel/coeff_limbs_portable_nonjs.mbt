@@ -192,7 +192,8 @@ fn bin_limbs_window_word(
 /// register), and an operand without a bit shift is read directly instead of
 /// through the two shifts (the operand that starts at the window bottom has
 /// none, so one of the two usually has none: four loops by which operand is
-/// shifted, plus the case without a second operand). The carry is written as
+/// shifted, plus the case without a second operand). For a one-bit input
+/// the carry is written as
 /// the comparison idiom `sum = a + b + carry; carry = (partial < a) | (sum <
 /// partial)`, which the compiler turns into an add-with-carry chain when the
 /// loop body is as small as in the unshifted loop (a bit expression of the
@@ -213,6 +214,24 @@ fn bin_limbs_window_combine_portable(
   carry_in : UInt64,
 ) -> UInt64 {
   let mask = if subtract { 0xFFFFFFFFFFFFFFFFUL } else { 0UL }
+  // The binary callers pass a bit. For a whole initial word, both
+  // additions may overflow. Complementing x and the result gives
+  // x - y - borrow with the same two overflow tests.
+  if carry_in > 1UL {
+    let mut wide = carry_in
+    for index in 0..<count {
+      let a = bin_limbs_window_word(x, x_len, x_word_shift, x_bit_shift, index) ^
+        mask
+      let b = bin_limbs_window_word(y, y_len, y_word_shift, y_bit_shift, index)
+      let partial = a + b
+      let sum = partial + wide
+      let first = if partial < a { 1UL } else { 0UL }
+      let second = if sum < partial { 1UL } else { 0UL }
+      wide = first + second
+      words.unsafe_set(index, sum ^ mask)
+    }
+    return wide
+  }
   let mut carry = if subtract { 1UL - carry_in } else { carry_in }
   let use_y = y_len > 0
   let mut low = x_word_shift + 1
