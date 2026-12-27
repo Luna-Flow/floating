@@ -78,6 +78,33 @@ bound is below $2^{-24}$ at $t=65,66$ and decreases every two bits
 because $(16t+34)^2<2(16t+2)^2$. The center retains at least 65 bits,
 so the two integer roundings cannot close this gap.
 
+## Skipping the radius calculation
+
+The RH bound can certify both rounded endpoints before taking a square
+root. Put $w=s+28+2j$. Since $j\ge6$, the positive factors satisfy
+$B\le16t+2$ and $D\le16t-84$. Hence $BD<(16t)^2\le2^{10+2j}$.
+Together with $aK<5\times2^{55}$ this gives $H<(5/8)2^w$.
+For $t\le2^{28}$, $BD<(16t)^2\le2^{64}$, so the product fits in
+one word. Larger inputs use coefficient multiplication.
+
+Write $g=t-p$. At $g\ge w+2$, the spacing $U=2^g$ satisfies
+$H<5U/32$. The original integer construction has
+$0\le n-C2^e<2^e$ and $Q2^e\le H+2^e$. Thus the lower endpoint is at
+least $n-H-2^{e+1}$ and the upper endpoint, including its extra unit,
+is at most $n+H+2^{e+1}$. Because $g\ge44$ and $e=\max(0,g-64)$,
+we have $H+2^{e+1}<3U/16$.
+
+When $g\ge w+2$ and $p\le60$, inspect the four bits after the first
+$p$ bits in the leading 64-bit word. If they encode 3 through 12, both
+endpoints lie strictly between the same adjacent multiples of $U$.
+Return those two multiples directly.
+
+Otherwise, if $e\ge w$, then $H<2^e$ gives $Q=1$. For $p>60$ this
+also skips extracting the leading word. A full radius calculation
+reuses that word if the prefix test ran, taking only the first 61 bits
+for odd $t$ or 62 for even $t$. Both shortcuts
+preserve the directed endpoints, including overflow at the exponent limit.
+
 ## Boundaries
 
 A `BinCoeff` fitting in `UInt64` uses the word algorithm. A coefficient

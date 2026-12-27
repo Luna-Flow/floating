@@ -1708,7 +1708,7 @@ msgstr "`just gate decimal` 运行 native、Wasm、Wasm-GC 与 JavaScript。LLVM
 #: manual/floating/design/decimal_gda.md:1202
 #: manual/floating/design/decimal_gda_checked.md:262
 #: manual/floating/design/def.md:318
-#: manual/floating/design/experimental/asm_rh.md:81
+#: manual/floating/design/experimental/asm_rh.md:108
 #: manual/floating/design/experimental/non_rh.md:80
 #: manual/floating/design/internal.md:212
 #: manual/floating/design/interval.md:1268
@@ -9997,7 +9997,7 @@ msgstr "[性能总览](../../performance/index.md)和 `performance/` 页面记�
 #: manual/floating/tutorial/decimal_gda.md:372
 #: manual/floating/tutorial/decimal_gda_checked.md:254
 #: manual/floating/tutorial/def.md:197
-#: manual/floating/tutorial/experimental/asm_rh.md:66
+#: manual/floating/tutorial/experimental/asm_rh.md:85
 #: manual/floating/tutorial/experimental/non_rh.md:62
 #: manual/floating/tutorial/internal.md:180
 #: manual/floating/tutorial/interval.md:398
@@ -10053,7 +10053,7 @@ msgstr "**近似平局时选更稳定者，而不是更快者。** `tune_dataset
 #: manual/floating/tutorial/decimal_gda.md:409
 #: manual/floating/tutorial/decimal_gda_checked.md:268
 #: manual/floating/tutorial/def.md:215
-#: manual/floating/tutorial/experimental/asm_rh.md:72
+#: manual/floating/tutorial/experimental/asm_rh.md:91
 #: manual/floating/tutorial/experimental/non_rh.md:68
 #: manual/floating/tutorial/internal.md:194
 #: manual/floating/tutorial/interval.md:454
@@ -25747,11 +25747,31 @@ msgstr "给定端点精度 $p$，取 $e=\\max(0,t-p-64)$ 和 $C=\\lfloor n/2^e\\
 msgid "`python3 tools/chebyshev_bounds_test.py` checks the tangent, constants and product sizes with rational arithmetic. To show $C>Q$, bound $H/2^{t-1}$ using $a\\le2^{31}$ and $B,D\\le16t+2$. The resulting bound is below $2^{-24}$ at $t=65,66$ and decreases every two bits because $(16t+34)^2<2(16t+2)^2$. The center retains at least 65 bits, so the two integer roundings cannot close this gap."
 msgstr "`python3 tools/chebyshev_bounds_test.py` 使用有理数算术检查切线、常数和乘积位长。为证明 $C>Q$，先求 $H/2^{t-1}$ 的上界，所用估计为 $a\\le2^{31}$ 和 $B,D\\le16t+2$。该上界小于 $2^{-24}$，在 $t=65,66$ 时可直接验证。此后位长每增加两位，上界就会减小，因为 $(16t+34)^2<2(16t+2)^2$。中心值至少保留 65 位，因此两次整数舍入不足以抵消这个差距。"
 
+#: manual/floating/design/experimental/asm_rh.md:81
+msgid "Skipping the radius calculation"
+msgstr "跳过半径计算"
+
 #: manual/floating/design/experimental/asm_rh.md:83
+msgid "The RH bound can certify both rounded endpoints before taking a square root. Put $w=s+28+2j$. Since $j\\ge6$, the positive factors satisfy $B\\le16t+2$ and $D\\le16t-84$. Hence $BD<(16t)^2\\le2^{10+2j}$. Together with $aK<5\\times2^{55}$ this gives $H<(5/8)2^w$. For $t\\le2^{28}$, $BD<(16t)^2\\le2^{64}$, so the product fits in one word. Larger inputs use coefficient multiplication."
+msgstr "利用 RH 给出的界，可以在开平方之前确定两个舍入后的端点。令 $w=s+28+2j$。由于 $j\\ge6$，两个正因子满足 $B\\le16t+2$ 和 $D\\le16t-84$，因此 $BD<(16t)^2\\le2^{10+2j}$。结合 $aK<5\\times2^{55}$，得到 $H<(5/8)2^w$。当 $t\\le2^{28}$ 时，$BD<(16t)^2\\le2^{64}$，乘积可用一个字表示。更宽的输入使用多精度系数乘法。"
+
+#: manual/floating/design/experimental/asm_rh.md:90
+msgid "Write $g=t-p$. At $g\\ge w+2$, the spacing $U=2^g$ satisfies $H<5U/32$. The original integer construction has $0\\le n-C2^e<2^e$ and $Q2^e\\le H+2^e$. Thus the lower endpoint is at least $n-H-2^{e+1}$ and the upper endpoint, including its extra unit, is at most $n+H+2^{e+1}$. Because $g\\ge44$ and $e=\\max(0,g-64)$, we have $H+2^{e+1}<3U/16$."
+msgstr "令 $g=t-p$。当 $g\\ge w+2$ 时，相邻数间距 $U=2^g$ 满足 $H<5U/32$。原有的整数构造满足 $0\\le n-C2^e<2^e$ 和 $Q2^e\\le H+2^e$。因此下端点至少为 $n-H-2^{e+1}$，上端点计入额外一个单位后至多为 $n+H+2^{e+1}$。由 $g\\ge44$ 和 $e=\\max(0,g-64)$ 可得 $H+2^{e+1}<3U/16$。"
+
+#: manual/floating/design/experimental/asm_rh.md:97
+msgid "When $g\\ge w+2$ and $p\\le60$, inspect the four bits after the first $p$ bits in the leading 64-bit word. If they encode 3 through 12, both endpoints lie strictly between the same adjacent multiples of $U$. Return those two multiples directly."
+msgstr "当 $g\\ge w+2$ 且 $p\\le60$ 时，取最高 64 位，检查其中紧接前 $p$ 位的四位。若这四位表示的整数在 3 到 12 之间，则两个端点都严格位于同一对相邻的 $U$ 的整数倍之间，直接返回这两个整数倍。"
+
+#: manual/floating/design/experimental/asm_rh.md:102
+msgid "Otherwise, if $e\\ge w$, then $H<2^e$ gives $Q=1$. For $p>60$ this also skips extracting the leading word. A full radius calculation reuses that word if the prefix test ran, taking only the first 61 bits for odd $t$ or 62 for even $t$. Both shortcuts preserve the directed endpoints, including overflow at the exponent limit."
+msgstr "若未直接返回且 $e\\ge w$，则由 $H<2^e$ 得 $Q=1$。此时若 $p>60$，还可省去提取最高 64 位的操作。若需完整计算半径，且已检查过前缀，则复用取出的字。计算半径时，$t$ 为奇数只用最高 61 位，$t$ 为偶数只用最高 62 位。两条捷径都保持原有的定向舍入端点，包括在指数上限处发生溢出的结果。"
+
+#: manual/floating/design/experimental/asm_rh.md:110
 msgid "A `BinCoeff` fitting in `UInt64` uses the word algorithm. A coefficient wider than `@binary.binary_value_e_max + 1` bits returns `Err`. At the largest supported exponent, upward rounding can give positive infinity. The [API](../../api/experimental/asm_rh.md) guarantees enclosure. The analytic radius and the leading-bit estimates both contribute to the width."
 msgstr "若 `BinCoeff` 可用 `UInt64` 表示，则采用单字整数算法。系数位长超过 `@binary.binary_value_e_max + 1` 位时返回 `Err`。在受支持的最大指数处，向上舍入可能得到正无穷。[API](../../api/experimental/asm_rh.md) 保证返回的区间包含精确值。解析半径和基于高位的估计都会影响区间宽度。"
 
-#: manual/floating/design/experimental/asm_rh.md:89
+#: manual/floating/design/experimental/asm_rh.md:116
 msgid "The width check uses `Coeff::bit_length_within` before extracting the prefix. A coefficient whose bit count would wrap a 32-bit integer must still return `Err`. On JavaScript, counting the digits of a valid input reads the whole integer even though the radius uses only a prefix."
 msgstr "在提取高位之前，先用 `Coeff::bit_length_within` 检查位数。即使系数的位数会使 32 位整数回绕，也必须返回 `Err`。在 JavaScript 上，半径计算只用到高位，但统计合法输入的位数仍需读取整个整数。"
 
@@ -29218,14 +29238,18 @@ msgid "Parse $2^{64}$ as an integer coefficient. The upper and lower bounds encl
 msgstr "将 $2^{64}$ 解析为整数系数。上下界把 $\\theta(2^{64})$ 限定在宽度小于 $2^{40}$ 的区间内。"
 
 #: manual/floating/tutorial/experimental/asm_rh.md:50
+msgid "At $n=25\\times2^{59}$, the nearest 25-bit rounding boundaries are $2^{38}=274877906944$ away. The RH radius is $269161779200$. The two [unconditional bounds](non_rh.md) have radii $275961779200$ and $281161779200$. Only the RH enclosure lies entirely inside the rounding cell. Request exact integer endpoints first, then round both to the target precision."
+msgstr "在 $n=25\\times2^{59}$ 处，最近的 25 位舍入分界点距 $n$ 为 $2^{38}=274877906944$。RH 界的半径为 $269161779200$，两个[无条件界](non_rh.md)的半径分别为 $275961779200$ 和 $281161779200$。只有 RH 给出的区间完全落在同一个舍入区间内。先获取精确的整数端点，再将两个端点舍入到目标精度。"
+
+#: manual/floating/tutorial/experimental/asm_rh.md:69
 msgid "With a one-bit endpoint precision the adjacent values on either side of $2^{64}$ are $2^{63}$ and $2^{65}$. Higher precision distinguishes a much smaller interval around the same center."
 msgstr "当端点精度为一位时，$2^{64}$ 两侧与之相邻的可表示数分别为 $2^{63}$ 和 $2^{65}$。提高精度即可在同一中心值附近分辨出窄得多的区间。"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:68
+#: manual/floating/tutorial/experimental/asm_rh.md:87
 msgid "Keep the original integer when constructing `BinCoeff`. Converting through a rounded floating-point value can change the argument. A narrower enclosure can still straddle the threshold of interest."
 msgstr "构造 `BinCoeff` 时应保留原始整数。若先转为经过舍入的浮点值，可能会改变参数的值。即使包络变窄，仍可能跨过所关心的阈值。"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:74
+#: manual/floating/tutorial/experimental/asm_rh.md:93
 msgid "See the [API](../../api/experimental/asm_rh.md) for error cases and the [design](../../design/experimental/asm_rh.md) for the RH bound."
 msgstr "错误情形见 [API](../../api/experimental/asm_rh.md)，基于 RH 的界见[设计](../../design/experimental/asm_rh.md)。"
 

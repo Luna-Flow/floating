@@ -1708,7 +1708,7 @@ msgstr "`just gate decimal` は native、Wasm、Wasm-GC、JavaScript で実行�
 #: manual/floating/design/decimal_gda.md:1202
 #: manual/floating/design/decimal_gda_checked.md:262
 #: manual/floating/design/def.md:318
-#: manual/floating/design/experimental/asm_rh.md:81
+#: manual/floating/design/experimental/asm_rh.md:108
 #: manual/floating/design/experimental/non_rh.md:80
 #: manual/floating/design/internal.md:212
 #: manual/floating/design/interval.md:1268
@@ -9997,7 +9997,7 @@ msgstr "[性能の索引](../../performance/index.md)と `performance/` のペ�
 #: manual/floating/tutorial/decimal_gda.md:372
 #: manual/floating/tutorial/decimal_gda_checked.md:254
 #: manual/floating/tutorial/def.md:197
-#: manual/floating/tutorial/experimental/asm_rh.md:66
+#: manual/floating/tutorial/experimental/asm_rh.md:85
 #: manual/floating/tutorial/experimental/non_rh.md:62
 #: manual/floating/tutorial/internal.md:180
 #: manual/floating/tutorial/interval.md:398
@@ -10053,7 +10053,7 @@ msgstr "**僅差のときは、速い方ではなく安定した候補が選ば�
 #: manual/floating/tutorial/decimal_gda.md:409
 #: manual/floating/tutorial/decimal_gda_checked.md:268
 #: manual/floating/tutorial/def.md:215
-#: manual/floating/tutorial/experimental/asm_rh.md:72
+#: manual/floating/tutorial/experimental/asm_rh.md:91
 #: manual/floating/tutorial/experimental/non_rh.md:68
 #: manual/floating/tutorial/internal.md:194
 #: manual/floating/tutorial/interval.md:454
@@ -25747,11 +25747,31 @@ msgstr "端点の精度を $p$ ビットとし、$e=\\max(0,t-p-64)$、$C=\\lflo
 msgid "`python3 tools/chebyshev_bounds_test.py` checks the tangent, constants and product sizes with rational arithmetic. To show $C>Q$, bound $H/2^{t-1}$ using $a\\le2^{31}$ and $B,D\\le16t+2$. The resulting bound is below $2^{-24}$ at $t=65,66$ and decreases every two bits because $(16t+34)^2<2(16t+2)^2$. The center retains at least 65 bits, so the two integer roundings cannot close this gap."
 msgstr "`python3 tools/chebyshev_bounds_test.py` は、接線、定数、積のビット長を有理数演算で検証する。$C>Q$ を示すには、$H/2^{t-1}$ の上界を $a\\le2^{31}$ と $B,D\\le16t+2$ を使って求める。この上界は $2^{-24}$ を下回る。実際、$t=65,66$ でこの不等式が成り立ち、$(16t+34)^2<2(16t+2)^2$ によりビット長が 2 増すごとに上界は小さくなる。中心値は少なくとも 65 ビットを保持しているため、2 回の整数丸めでこの差が埋まることはない。"
 
+#: manual/floating/design/experimental/asm_rh.md:81
+msgid "Skipping the radius calculation"
+msgstr "半径の計算を省く条件"
+
 #: manual/floating/design/experimental/asm_rh.md:83
+msgid "The RH bound can certify both rounded endpoints before taking a square root. Put $w=s+28+2j$. Since $j\\ge6$, the positive factors satisfy $B\\le16t+2$ and $D\\le16t-84$. Hence $BD<(16t)^2\\le2^{10+2j}$. Together with $aK<5\\times2^{55}$ this gives $H<(5/8)2^w$. For $t\\le2^{28}$, $BD<(16t)^2\\le2^{64}$, so the product fits in one word. Larger inputs use coefficient multiplication."
+msgstr "RH による評価を使うと、平方根を求める前に丸め後の両端点を確定できる。$w=s+28+2j$ とおく。$j\\ge6$ なので、正の因子は $B\\le16t+2$ と $D\\le16t-84$ を満たす。したがって $BD<(16t)^2\\le2^{10+2j}$ となり、$aK<5\\times2^{55}$ と合わせると $H<(5/8)2^w$ が得られる。$t\\le2^{28}$ なら $BD<(16t)^2\\le2^{64}$ なので、積は 1 ワードに収まる。これより長い入力では多倍長の係数乗算を使う。"
+
+#: manual/floating/design/experimental/asm_rh.md:90
+msgid "Write $g=t-p$. At $g\\ge w+2$, the spacing $U=2^g$ satisfies $H<5U/32$. The original integer construction has $0\\le n-C2^e<2^e$ and $Q2^e\\le H+2^e$. Thus the lower endpoint is at least $n-H-2^{e+1}$ and the upper endpoint, including its extra unit, is at most $n+H+2^{e+1}$. Because $g\\ge44$ and $e=\\max(0,g-64)$, we have $H+2^{e+1}<3U/16$."
+msgstr "$g=t-p$ とおく。$g\\ge w+2$ では、隣接する値の間隔 $U=2^g$ に対して $H<5U/32$ が成り立つ。元の整数による構成では $0\\le n-C2^e<2^e$ および $Q2^e\\le H+2^e$ である。このため下端点は $n-H-2^{e+1}$ 以上で、上端点は余分な 1 単位を含めても $n+H+2^{e+1}$ 以下になる。$g\\ge44$ と $e=\\max(0,g-64)$ から $H+2^{e+1}<3U/16$ が従う。"
+
+#: manual/floating/design/experimental/asm_rh.md:97
+msgid "When $g\\ge w+2$ and $p\\le60$, inspect the four bits after the first $p$ bits in the leading 64-bit word. If they encode 3 through 12, both endpoints lie strictly between the same adjacent multiples of $U$. Return those two multiples directly."
+msgstr "$g\\ge w+2$ かつ $p\\le60$ のとき、先頭の 64 ビットのうち上位 $p$ ビットに続く 4 ビットを調べる。これらが 3 以上 12 以下の整数を表すとき、両端点は隣り合う同じ 2 つの $U$ の整数倍の間にあり、そのどちらにも一致しない。この 2 つの整数倍を直接返す。"
+
+#: manual/floating/design/experimental/asm_rh.md:102
+msgid "Otherwise, if $e\\ge w$, then $H<2^e$ gives $Q=1$. For $p>60$ this also skips extracting the leading word. A full radius calculation reuses that word if the prefix test ran, taking only the first 61 bits for odd $t$ or 62 for even $t$. Both shortcuts preserve the directed endpoints, including overflow at the exponent limit."
+msgstr "直接返さなかった場合、$e\\ge w$ なら $H<2^e$ から $Q=1$ となる。このとき $p>60$ なら先頭のワードを取り出す処理も省ける。半径をすべて計算する場合、上位ビットの判定で取り出したワードがあれば再利用する。半径には $t$ が奇数なら上位 61 ビット、$t$ が偶数なら上位 62 ビットだけを使う。どちらの方法でも、指数の上限でオーバーフローする場合を含め、方向指定丸め後の端点は変わらない。"
+
+#: manual/floating/design/experimental/asm_rh.md:110
 msgid "A `BinCoeff` fitting in `UInt64` uses the word algorithm. A coefficient wider than `@binary.binary_value_e_max + 1` bits returns `Err`. At the largest supported exponent, upward rounding can give positive infinity. The [API](../../api/experimental/asm_rh.md) guarantees enclosure. The analytic radius and the leading-bit estimates both contribute to the width."
 msgstr "`BinCoeff` が `UInt64` に収まる場合は、1 ワード用のアルゴリズムを使う。係数のビット長が `@binary.binary_value_e_max + 1` を超える場合は `Err` を返す。サポートする最大の指数では、上向きの丸めで正の無限大になることがある。[API](../../api/experimental/asm_rh.md) は区間が真の値を含むことを保証する。区間幅には、解析的に求めた半径と上位ビットによる近似の両方が影響する。"
 
-#: manual/floating/design/experimental/asm_rh.md:89
+#: manual/floating/design/experimental/asm_rh.md:116
 msgid "The width check uses `Coeff::bit_length_within` before extracting the prefix. A coefficient whose bit count would wrap a 32-bit integer must still return `Err`. On JavaScript, counting the digits of a valid input reads the whole integer even though the radius uses only a prefix."
 msgstr "上位ビットを取り出す前に `Coeff::bit_length_within` でビット長を検査します。ビット長が 32 ビット整数で折り返すような係数でも `Err` を返す必要があります。JavaScript では半径の計算に上位ビットだけを使いますが、有効な入力の桁数を調べる際に整数全体を読み取ります。"
 
@@ -29218,14 +29238,18 @@ msgid "Parse $2^{64}$ as an integer coefficient. The upper and lower bounds encl
 msgstr "$2^{64}$ を整数係数としてパースします。得られた上下界は、$\\theta(2^{64})$ を幅が $2^{40}$ 未満の区間で囲みます。"
 
 #: manual/floating/tutorial/experimental/asm_rh.md:50
+msgid "At $n=25\\times2^{59}$, the nearest 25-bit rounding boundaries are $2^{38}=274877906944$ away. The RH radius is $269161779200$. The two [unconditional bounds](non_rh.md) have radii $275961779200$ and $281161779200$. Only the RH enclosure lies entirely inside the rounding cell. Request exact integer endpoints first, then round both to the target precision."
+msgstr "$n=25\\times2^{59}$ では、25 ビットの最近接丸めの境界までの距離が $2^{38}=274877906944$ です。RH による半径は $269161779200$ で、2 つの[無条件の評価](non_rh.md)の半径は $275961779200$ と $281161779200$ です。全体が同じ値に丸められるのは RH による区間だけです。まず厳密な整数の両端点を求め、それぞれを目標の精度に丸めます。"
+
+#: manual/floating/tutorial/experimental/asm_rh.md:69
 msgid "With a one-bit endpoint precision the adjacent values on either side of $2^{64}$ are $2^{63}$ and $2^{65}$. Higher precision distinguishes a much smaller interval around the same center."
 msgstr "端点の精度が 1 ビットの場合、$2^{64}$ のすぐ下とすぐ上にある表現可能な値は、それぞれ $2^{63}$ と $2^{65}$ です。精度を上げると、同じ中心の周りでずっと狭い区間を表せます。"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:68
+#: manual/floating/tutorial/experimental/asm_rh.md:87
 msgid "Keep the original integer when constructing `BinCoeff`. Converting through a rounded floating-point value can change the argument. A narrower enclosure can still straddle the threshold of interest."
 msgstr "`BinCoeff` を構築するときは、元の整数をそのまま使ってください。丸めた浮動小数点数を経由して変換すると、引数の値が変わることがあります。また、区間が狭くなっても、判定したいしきい値をまたぐ場合があります。"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:74
+#: manual/floating/tutorial/experimental/asm_rh.md:93
 msgid "See the [API](../../api/experimental/asm_rh.md) for error cases and the [design](../../design/experimental/asm_rh.md) for the RH bound."
 msgstr "エラーが生じる条件は [API](../../api/experimental/asm_rh.md) を、RH に基づく評価は[設計](../../design/experimental/asm_rh.md)を参照してください。"
 
