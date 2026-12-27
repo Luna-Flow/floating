@@ -17,6 +17,24 @@
 let binary_fast_exponent_limit : Int32 = 268435456
 
 ///|
+/// Both inputs fit the endpoint precision. Use the value-only finisher
+/// with the requested direction, retaining the usual exponent guards.
+#inline
+fn binary_fast_endpoint(
+  left : Binary,
+  right : Binary,
+  flip : Bool,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> Binary? {
+  if precision <= binary_pair_precision_limit {
+    binary_pair_add_signed_with(left, right, flip, precision, mode)
+  } else {
+    binary_coeff_fast_add_signed(left, right, flip, mode~)
+  }
+}
+
+///|
 /// The integer root has checked the shift and bit count before this call.
 #inline
 fn binary_rootn_shift_left(value : Coeff, shift : Int32) -> Coeff {

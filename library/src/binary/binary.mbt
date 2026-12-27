@@ -338,7 +338,7 @@ fn add_signed_impl(a : Binary, b : Binary, flip : Bool) -> Binary {
     }
   }
   if precision <= binary_pair_precision_limit {
-    match binary_pair_add_signed(a, b, flip) {
+    match binary_pair_add_signed(a, b, flip, precision~) {
       Some(result) => return result
       None => ()
     }

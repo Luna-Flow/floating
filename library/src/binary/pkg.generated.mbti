@@ -59,6 +59,7 @@ pub fn Binary::acospi_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::add(Self, Self) -> Self
 pub fn Binary::add_contextual(Self, Self, @arithmetic.ArithmeticContext) -> Result[@arithmetic.ArithmeticOutcome[Self], @arithmetic.ArithmeticError]
 pub fn Binary::add_ctx(Self, Self, BinaryContext) -> (Self, BinaryFlags)
+pub fn Binary::add_endpoint(Self, Self, Int32, BinaryRoundingMode, subtract~ : Bool) -> Self
 pub fn Binary::apply_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::asin(Self) -> Self
 pub fn Binary::asin_ctx(Self, BinaryContext) -> (Self, BinaryFlags)

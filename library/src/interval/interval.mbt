@@ -189,7 +189,7 @@ fn directed_add(
   precision : Int32,
   mode : BinaryRoundingMode,
 ) -> @binary.Binary {
-  a.add_ctx(b, @binary.BinaryContext::new(precision~, rounding=mode)).0
+  a.add_endpoint(b, precision, mode, subtract=false)
 }
 
 ///|
@@ -200,7 +200,7 @@ fn directed_sub(
   precision : Int32,
   mode : BinaryRoundingMode,
 ) -> @binary.Binary {
-  a.sub_ctx(b, @binary.BinaryContext::new(precision~, rounding=mode)).0
+  a.add_endpoint(b, precision, mode, subtract=true)
 }
 
 ///|
@@ -2025,16 +2025,8 @@ pub fn Interval::cancel_plus(self : Interval, other : Interval) -> Interval {
     !other.is_common_interval() {
     return whole_real(precision)
   }
-  let down = @binary.BinaryContext::new(
-    precision~,
-    rounding=BinaryRoundingMode::RoundTowardNegative,
-  )
-  let up = @binary.BinaryContext::new(
-    precision~,
-    rounding=BinaryRoundingMode::RoundTowardPositive,
-  )
-  let lo = self.lo_.add_ctx(other.hi_, down).0
-  let hi = self.hi_.add_ctx(other.lo_, up).0
+  let lo = directed_add(self.lo_, other.hi_, precision, RoundTowardNegative)
+  let hi = directed_add(self.hi_, other.lo_, precision, RoundTowardPositive)
   cancel_result(self, other, lo, hi, precision)
 }
 
@@ -2053,16 +2045,8 @@ pub fn Interval::cancel_minus(self : Interval, other : Interval) -> Interval {
     !other.is_common_interval() {
     return whole_real(precision)
   }
-  let down = @binary.BinaryContext::new(
-    precision~,
-    rounding=BinaryRoundingMode::RoundTowardNegative,
-  )
-  let up = @binary.BinaryContext::new(
-    precision~,
-    rounding=BinaryRoundingMode::RoundTowardPositive,
-  )
-  let lo = self.lo_.sub_ctx(other.lo_, down).0
-  let hi = self.hi_.sub_ctx(other.hi_, up).0
+  let lo = directed_sub(self.lo_, other.lo_, precision, RoundTowardNegative)
+  let hi = directed_sub(self.hi_, other.hi_, precision, RoundTowardPositive)
   cancel_result(self, other, lo, hi, precision)
 }
 

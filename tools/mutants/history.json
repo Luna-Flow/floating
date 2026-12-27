@@ -305,6 +305,18 @@
    "change": "accepted",
    "reason": "Resolved the survivor recorded in PR 958. For cospi near a 128-bit rounding midpoint, a single attempt exposes the next precision of 336 bits, derived from the initial 224 bits. Starting one bit lower changes that diagnostic. The driver test now kills this mutant, which remains in the registry.",
    "original_obligation": "default first working precision is precision + 64 (callers: their own start)"
+  },
+  {
+   "id": "binary-P15",
+   "change": "file",
+   "reason": "The two-word add and subtract kernels now receive their result precision from add_signed_impl in binary.mbt. Inject the wrong operand precision at that call so the mutant still affects only the plain two-word path.",
+   "original_obligation": "The plain operators round at the larger of the two operand precisions and label the result with it."
+  },
+  {
+   "id": "binary-P15",
+   "change": "replacement",
+   "reason": "The caller already computed the maximum input precision. Replace its forwarded precision argument with the precision of the left operand. The mixed-precision test still has to detect the lost right-hand bits and the wrong result label.",
+   "original_obligation": "The plain operators round at the larger of the two operand precisions and label the result with it."
   }
  ]
 }

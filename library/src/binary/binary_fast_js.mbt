@@ -18,6 +18,17 @@ extern "js" fn binary_rootn_shift_left(value : Coeff, shift : Int32) -> Coeff =
   #|}
 
 ///|
+fn binary_fast_endpoint(
+  _left : Binary,
+  _right : Binary,
+  _flip : Bool,
+  _precision : Int32,
+  _mode : BinaryRoundingMode,
+) -> Binary? {
+  None
+}
+
+///|
 fn binary_fast_add_signed(
   _left : Binary,
   _right : Binary,
@@ -91,7 +102,9 @@ fn binary_pair_add_signed(
   _left : Binary,
   _right : Binary,
   _flip : Bool,
+  precision~ : Int32,
 ) -> Binary? {
+  ignore(precision)
   None
 }
 
