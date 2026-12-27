@@ -146,82 +146,17 @@ fn decimal_add_plain(
     return None
   }
   guard !exact_aligned_gap_too_large(lhs, rhs) else { return None }
-  let rhs_negative = rhs.negative != subtract_rhs
-  // the operand with the smaller exponent is `low`
-  let lhs_is_low = lhs.exponent10 <= rhs.exponent10
-  let low_coefficient = if lhs_is_low {
-    lhs_coefficient
-  } else {
-    rhs_coefficient
-  }
-  let high_coefficient = if lhs_is_low {
-    rhs_coefficient
-  } else {
-    lhs_coefficient
-  }
-  let low_negative = if lhs_is_low { lhs.negative } else { rhs_negative }
-  let high_negative = if lhs_is_low { rhs_negative } else { lhs.negative }
-  let target = if lhs_is_low { lhs.exponent10 } else { rhs.exponent10 }
-  let padding = if lhs_is_low {
-    rhs.exponent10 - lhs.exponent10
-  } else {
-    lhs.exponent10 - rhs.exponent10
-  }
-  let low_units = match low_coefficient {
-    DecCoeff::Small(_) => dec_coeff_copy_limbs(low_coefficient)
-    DecCoeff::Limbs(units, _) => units
-  }
-  let high_units = match high_coefficient {
-    DecCoeff::Small(_) => dec_coeff_copy_limbs(high_coefficient)
-    DecCoeff::Limbs(units, _) => units
-  }
-  let low_unit_len = dec_coeff_unit_len(low_coefficient)
-  let high_unit_len = dec_coeff_unit_len(high_coefficient)
-  // decAddOp: whole-unit shift and a power-of-ten multiplier of the addend
-  let bshift = (padding + dec_coeff_dpun) / dec_coeff_dpun - 1
-  let mult = decimal_small_pow10(padding - bshift * dec_coeff_dpun)
-  let acc = Array::make(
-    Int32::max(low_unit_len, high_unit_len + bshift) + 2,
-    0U,
-  )
-  let same_sign = low_negative == high_negative
-  let signed_len = dec_coeff_unit_add_sub(
-    low_units,
-    low_unit_len,
-    high_units,
-    high_unit_len,
-    bshift,
-    acc,
-    if same_sign {
-      mult
-    } else {
-      -mult
-    },
-  )
-  let negative = if same_sign {
-    low_negative
-  } else if signed_len < 0 {
-    high_negative
-  } else {
-    low_negative
-  }
-  let sum_len = if signed_len < 0 { -signed_len } else { signed_len }
-  let exact_digits = dec_coeff_accumulator_digits(acc, sum_len)
-  let discard = if exact_digits > precision {
-    exact_digits - precision
-  } else {
-    0
-  }
-  // read before the rounding overwrites the array
-  let inexact = discard > 0 &&
-    dec_coeff_accumulator_discards_nonzero(acc, discard)
-  let magnitude = dec_coeff_round_accumulator(
-    acc,
-    sum_len,
-    discard,
-    negative,
+  let target = Int32::min(lhs.exponent10, rhs.exponent10)
+  let { magnitude, negative, digits: exact_digits, inexact, } = dec_coeff_sum_rounded(
+    lhs_coefficient,
+    lhs.negative,
+    rhs_coefficient,
+    rhs.negative != subtract_rhs,
+    lhs.exponent10 - rhs.exponent10,
+    precision,
     ctx.decimal_rounding.kernel(),
   )
+  let discard = Int32::max(0, exact_digits - precision)
   if magnitude.is_zero() {
     return None
   }
@@ -271,12 +206,13 @@ fn decimal_mul_plain(
 }
 
 ///|
-/// The quotient is formed to at least `p + 2` digits by one division of
-/// `a * 10^k`, `k = max(0, p + 2 + digits(b) - digits(a))`, rounded with
-/// `ZeroFiveUp` (a nonzero remainder leaves the last digit off 0 and 5, so the
-/// final rounding sees the right side of every midpoint), and rounded once to
-/// `p` digits. A quotient with a finite decimal expansion returns `None`: its
-/// exponent and flags follow the ideal-exponent rules of the general route.
+/// Let `k = max(0, p + 2 + digits(b) - digits(a))`. For compact
+/// coefficients and `p <= 18`, if `k >= 2` the kernel divides
+/// `a * 10^(k - 2)` by `b` and rounds from the exact remainder.
+/// Otherwise it divides `a * 10^k` by `b`, uses `ZeroFiveUp` to
+/// preserve the side of every midpoint, then rounds to `p` digits.
+/// A terminating quotient returns `None` so that the general route
+/// can apply the ideal-exponent rules.
 fn decimal_div_plain(
   lhs : Decimal,
   rhs : Decimal,
@@ -329,27 +265,21 @@ fn decimal_div_plain(
   let extra = Int32::max(0, precision + 2 + rhs_digits - lhs_digits)
   let negative = lhs.negative != rhs.negative
   // zero stands for a quotient with a finite decimal expansion
-  let quotient = dec_coeff_div_scaled_inexact(
+  let { magnitude, digits, .. } = dec_coeff_quotient_rounded(
     lhs.coefficient,
     extra,
     rhs.coefficient,
+    precision,
+    negative,
+    ctx.decimal_rounding.kernel(),
   )
-  if quotient.is_zero() {
+  if magnitude.is_zero() {
     return None
   }
-  // The quotient has at least `precision + 2` digits: `extra` makes the
-  // scaled dividend at least `precision + 2 + digits(divisor)` digits long.
-  let digits = quotient.digits10()
   let exponent64 = difference - extra.to_int64()
   let adjusted = exponent64 + digits.to_int64() - 1L
   guard decimal_plain_adjusted_in_range(adjusted, ctx) else { return None }
   let discard = digits - precision
-  let magnitude = dec_coeff_round_pow10_coeff(
-    quotient,
-    discard,
-    negative,
-    ctx.decimal_rounding.kernel(),
-  )
   decimal_plain_finish(
     negative,
     magnitude,

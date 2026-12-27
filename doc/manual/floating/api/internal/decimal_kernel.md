@@ -109,10 +109,6 @@ pub fn coefficient_shift_digits_repr(DecCoeff, Int32, Int32) -> DecCoeff
 
 pub fn compare_finite_magnitude_repr(DecCoeff, Int32, DecCoeff, Int32) -> Int32
 
-pub fn dec_coeff_accumulator_digits(Array[UInt32], Int32) -> Int32
-
-pub fn dec_coeff_accumulator_discards_nonzero(Array[UInt32], Int32) -> Bool
-
 pub fn dec_coeff_addend_rounding_step(Bool, Bool, Bool, Bool, Int32, DecCoeffRounding) -> Int32
 
 pub let dec_coeff_base : Int32
@@ -249,7 +245,7 @@ pub fn dec_coeff_power10_repr(Int32) -> DecCoeff
 
 pub fn dec_coeff_product_rounded(DecCoeff, DecCoeff, Int32, Bool, DecCoeffRounding) -> DecCoeffRounded
 
-pub fn dec_coeff_round_accumulator(Array[UInt32], Int32, Int32, Bool, DecCoeffRounding) -> DecCoeff
+pub fn dec_coeff_quotient_rounded(DecCoeff, Int32, DecCoeff, Int32, Bool, DecCoeffRounding) -> DecCoeffRounded
 
 pub fn dec_coeff_round_div(DecCoeff, DecCoeff, Bool, DecCoeffRounding) -> DecCoeff
 
@@ -294,6 +290,8 @@ pub fn dec_coeff_sqrt_rounding(DecCoeff) -> (DecCoeff, DecSqrtRemainder)
 pub fn dec_coeff_sqrt_should_increment(DecCoeff, Int32, Bool, DecCoeffRounding) -> Bool
 
 pub fn dec_coeff_square_repr(DecCoeff) -> DecCoeff
+
+pub fn dec_coeff_sum_rounded(DecCoeff, Bool, DecCoeff, Bool, Int32, Int32, DecCoeffRounding) -> DecCoeffSum
 
 pub fn dec_coeff_to_bigint_repr(DecCoeff) -> @bigint.BigInt
 
@@ -364,6 +362,13 @@ pub(all) enum DecCoeffRounding {
   Floor
   Up
   ZeroFiveUp
+}
+
+pub struct DecCoeffSum {
+  magnitude : DecCoeff
+  negative : Bool
+  digits : Int32
+  inexact : Bool
 }
 
 #derive(Eq, @debug.Debug)

@@ -11,18 +11,17 @@
 // `e1 + e2` (plus the digits discarded); `rounded` when digits were discarded,
 // `inexact` when a nonzero one was.
 //
-// divide: the quotient is formed to at least `p + 2` digits by one division of
-// `a * 10^k`, `k = max(0, p + 2 + digits(b) - digits(a))`, rounded with
-// `ZeroFiveUp` (a nonzero remainder leaves the last digit off 0 and 5, so the
-// final rounding sees the right side of every midpoint, as in the general
-// route), and rounded once to `p` digits. A quotient whose decimal expansion is
-// finite (the remainder test of `dec_coeff_round_div_expansion`) returns `None`:
-// its exponent and flags follow the ideal-exponent rules of the general route.
-// For an inexact quotient the result has exactly `p` digits at the exponent
-// `e1 - e2 - k` plus the digits discarded, `rounded` and `inexact` are raised.
-// The general route divides by `10^(p + digits(b) + 2)` independent of
-// `digits(a)`, which doubles the quotient; the value, the exponent and the
-// flags do not depend on the number of guard digits beyond `p + 2`.
+// Let `k = max(0, p + 2 + digits(b) - digits(a))`. For compact
+// coefficients and `p <= 18`, if `k >= 2` the kernel divides
+// `a * 10^(k - 2)` by `b` and rounds from the exact remainder.
+// Otherwise it divides `a * 10^k` by `b`, uses `ZeroFiveUp` to
+// preserve the side of every midpoint, then rounds to `p` digits.
+// A terminating quotient returns `None` so that the general route
+// can apply the ideal-exponent rules.
+// Both forms report the digit count at scale `k`. An inexact
+// quotient raises `rounded` and `inexact`. Its exponent starts
+// at `e1 - e2 - k` and increases by the number of digits discarded
+// and by one more when rounding carries into a new digit.
 
 ///|
 fn gda_plain_context_ok(ctx : GdaContext, subset~ : Bool = false) -> Bool {
@@ -52,18 +51,7 @@ fn gda_plain_finish(
   let value = finite_with_exponent_repr(
     negative, magnitude, exponent, precision,
   )
-  if !discarded {
-    return Completed(value, ctx, GdaFlags::new())
-  }
-  complete_gda_raised(
-    value,
-    ctx,
-    if inexact {
-      gda_flags_rounded_inexact
-    } else {
-      gda_flags_rounded_only
-    },
-  )
+  gda_complete_plain(value, ctx, discarded, inexact)
 }
 
 ///|
@@ -188,28 +176,23 @@ fn gda_div_plain(
   let extra = Int32::max(0, precision + 2 + rhs_digits - lhs_digits)
   let negative = lhs.negative != rhs.negative
   // zero stands for a quotient with a finite decimal expansion
-  let quotient = dec_coeff_div_scaled_inexact(
+  let { magnitude, digits, .. } = dec_coeff_quotient_rounded(
     lhs.coefficient,
     extra,
     rhs.coefficient,
+    precision,
+    negative,
+    ctx.decimal_.decimal_rounding.kernel(),
   )
-  if quotient.is_zero() {
+  if magnitude.is_zero() {
     return None
   }
-  let digits = quotient.digits10()
-  guard digits > precision else { return None }
   let exponent64 = difference - extra.to_int64()
   let adjusted = exponent64 + digits.to_int64() - 1L
   guard adjusted >= ctx.e_min_.to_int64() && adjusted < ctx.e_max_.to_int64() else {
     return None
   }
   let discard = digits - precision
-  let magnitude = dec_coeff_round_pow10_coeff(
-    quotient,
-    discard,
-    negative,
-    ctx.decimal_.decimal_rounding.kernel(),
-  )
   Some(
     gda_plain_finish(
       negative,

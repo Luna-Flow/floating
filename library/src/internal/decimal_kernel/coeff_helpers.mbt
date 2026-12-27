@@ -563,6 +563,114 @@ pub fn dec_coeff_exact_nth_root_repr(
 }
 
 ///|
+/// At precision p and shift = max(0, p + 2 + digits(d) - digits(n)),
+/// return the rounded coefficient and the original number of digits in
+/// the guarded quotient. Zero requests the exact division route.
+pub fn dec_coeff_quotient_rounded(
+  numerator : DecCoeff,
+  shift : Int32,
+  denominator : DecCoeff,
+  precision : Int32,
+  negative : Bool,
+  mode : DecCoeffRounding,
+) -> DecCoeffRounded {
+  if shift >= 2 &&
+    precision <= 18 &&
+    numerator is Small(n) &&
+    denominator is Small(d) {
+    return dec_coeff_quotient_words(n, shift, d, precision, negative, mode)
+  }
+  let quotient = dec_coeff_div_scaled_inexact(numerator, shift, denominator)
+  let digits = quotient.digits10()
+  if digits <= precision {
+    return { magnitude: dec_coeff_zero(), digits, inexact: false, }
+  }
+  let magnitude = dec_coeff_round_pow10_coeff(
+    quotient,
+    digits - precision,
+    negative,
+    mode,
+  )
+  { magnitude, digits, inexact: true, }
+}
+
+///|
+/// For compact nonzero n,d remove the two guard places. The quotient
+/// now has p or p + 1 digits, strictly below 10^19. Its remainder
+/// contains all the rounding information needed from the omitted places.
+fn dec_coeff_quotient_words(
+  n : UInt64,
+  shift : Int32,
+  d : UInt64,
+  precision : Int32,
+  negative : Bool,
+  mode : DecCoeffRounding,
+) -> DecCoeffRounded {
+  let mut quotient = n / d
+  let mut rem = n - quotient * d
+  let skip = Int32::max(0, 32 - d.clz())
+  let top = d >> skip
+  let mut places = shift - 2
+  while places > 0 {
+    let take = Int32::min(places, dec_coeff_dpun)
+    let scale = dec_coeff_word_powers10[take]
+    // Truncating both words to the high 32 bits changes rem / d
+    // by less than 1 / top. For skip > 0, top >= 2^31 > scale.
+    // The trial digit therefore needs at most one correction.
+    let trial = (rem >> skip) * scale / top
+    let error = (rem * scale - trial * d).reinterpret_as_int64()
+    // The unsigned products above can wrap. Their mathematical
+    // difference lies in (-d, 2d), so the signed low word is exact.
+    quotient = quotient * scale + trial
+    if error < 0L {
+      quotient -= 1UL
+      rem = (error + d.reinterpret_as_int64()).reinterpret_as_uint64()
+    } else if error >= d.reinterpret_as_int64() {
+      quotient += 1UL
+      rem = error.reinterpret_as_uint64() - d
+    } else {
+      rem = error.reinterpret_as_uint64()
+    }
+    places -= take
+  }
+  if rem == 0UL {
+    return { magnitude: dec_coeff_zero(), digits: 1, inexact: false, }
+  }
+  // The part prime to ten divides n exactly when it divides rem.
+  let mut part = d >> d.ctz()
+  while part % 5UL == 0UL {
+    part = part / 5UL
+  }
+  if rem % part == 0UL {
+    return { magnitude: dec_coeff_zero(), digits: 1, inexact: false, }
+  }
+  // A nonterminating expansion cannot tie. When a last digit 5
+  // is dropped the remaining fraction puts it strictly above half.
+  let drop = quotient >= dec_coeff_word_powers10[precision]
+  let mut kept = if drop { quotient / 10UL } else { quotient }
+  let above = if drop { quotient % 10UL >= 5UL } else { rem * 2UL > d }
+  if dec_coeff_pow10_round_increment(
+      (kept % dec_coeff_wide_base).to_uint(),
+      if above {
+        1
+      } else {
+        -1
+      },
+      negative,
+      mode,
+    ) {
+    kept += 1UL
+  }
+  let magnitude : DecCoeff = if kept == dec_coeff_small_limit {
+    dec_coeff_power10_repr(18)
+  } else {
+    Small(kept)
+  }
+  let digits = precision + (if drop { 3 } else { 2 })
+  { magnitude, digits, inexact: true, }
+}
+
+///|
 /// The quotient of `coefficient * 10^shift` by `denominator`, for a caller
 /// that rounds it once more (`ZeroFiveUp` as the general division of the
 /// decimal packages does): the integer quotient, incremented by one when a

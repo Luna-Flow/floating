@@ -89,84 +89,19 @@ fn gda_add_plain(
     return None
   }
   guard !exact_aligned_gap_too_large(lhs, rhs) else { return None }
-  let rhs_negative = rhs.negative != subtract_rhs
-  // the operand with the smaller exponent is `low`
-  let lhs_is_low = lhs.exponent10 <= rhs.exponent10
-  let low_coefficient = if lhs_is_low {
-    lhs_coefficient
-  } else {
-    rhs_coefficient
-  }
-  let high_coefficient = if lhs_is_low {
-    rhs_coefficient
-  } else {
-    lhs_coefficient
-  }
-  let low_negative = if lhs_is_low { lhs.negative } else { rhs_negative }
-  let high_negative = if lhs_is_low { rhs_negative } else { lhs.negative }
-  let target = if lhs_is_low { lhs.exponent10 } else { rhs.exponent10 }
-  let padding = if lhs_is_low {
-    rhs.exponent10 - lhs.exponent10
-  } else {
-    lhs.exponent10 - rhs.exponent10
-  }
-  let low_units = match low_coefficient {
-    DecCoeff::Small(_) => dec_coeff_copy_limbs(low_coefficient)
-    DecCoeff::Limbs(units, _) => units
-  }
-  let high_units = match high_coefficient {
-    DecCoeff::Small(_) => dec_coeff_copy_limbs(high_coefficient)
-    DecCoeff::Limbs(units, _) => units
-  }
-  let low_unit_len = dec_coeff_unit_len(low_coefficient)
-  let high_unit_len = dec_coeff_unit_len(high_coefficient)
-  // decAddOp: whole-unit shift and a power-of-ten multiplier of the addend
-  let bshift = (padding + dec_coeff_dpun) / dec_coeff_dpun - 1
-  let mult = decimal_small_pow10(padding - bshift * dec_coeff_dpun)
-  let acc = Array::make(
-    Int32::max(low_unit_len, high_unit_len + bshift) + 2,
-    0U,
-  )
-  let same_sign = low_negative == high_negative
-  let signed_len = dec_coeff_unit_add_sub(
-    low_units,
-    low_unit_len,
-    high_units,
-    high_unit_len,
-    bshift,
-    acc,
-    if same_sign {
-      mult
-    } else {
-      -mult
-    },
-  )
-  let negative = if same_sign {
-    low_negative
-  } else if signed_len < 0 {
-    high_negative
-  } else {
-    low_negative
-  }
-  let sum_len = if signed_len < 0 { -signed_len } else { signed_len }
-  let exact_digits = dec_coeff_accumulator_digits(acc, sum_len)
-  // a subset sum that lost leading digits is rounded from the virtual digit
-  guard exact_digits >= min_digits else { return None }
-  let discard = if exact_digits > precision {
-    exact_digits - precision
-  } else {
-    0
-  }
-  // read before the rounding overwrites the array
-  let inexact = discard > 0 &&
-    dec_coeff_accumulator_discards_nonzero(acc, discard)
-  let magnitude = dec_coeff_round_accumulator(
-    acc,
-    sum_len,
-    discard,
-    negative,
+  let target = Int32::min(lhs.exponent10, rhs.exponent10)
+  let { magnitude, negative, digits: exact_digits, inexact, } = dec_coeff_sum_rounded(
+    lhs_coefficient,
+    lhs.negative,
+    rhs_coefficient,
+    rhs.negative != subtract_rhs,
+    lhs.exponent10 - rhs.exponent10,
+    precision,
     ctx.decimal_.decimal_rounding.kernel(),
   )
+  // A subset sum that lost leading digits is rounded from the virtual digit.
+  guard exact_digits >= min_digits else { return None }
+  let discard = Int32::max(0, exact_digits - precision)
   if magnitude.is_zero() {
     return None
   }
@@ -175,31 +110,14 @@ fn gda_add_plain(
     exact_adjusted < ctx.e_max_.to_int64() else {
     return None
   }
-  let mut exponent = target + discard
-  let mut magnitude = magnitude
-  if magnitude.digits10() > precision {
-    // the rounding carried into 10^precision
-    exponent += 1
-    magnitude = match exact_divide_by_power_of_ten_repr(magnitude, 1) {
-      Some(value) => value
-      None => abort("gda_add_plain expected an exact divide by 10")
-    }
-  }
-  let value = finite_with_exponent_repr(
-    negative, magnitude, exponent, precision,
-  )
-  if discard == 0 {
-    return Some(Completed(value, ctx, GdaFlags::new()))
-  }
   Some(
-    complete_gda_raised(
-      value,
+    gda_plain_finish(
+      negative,
+      magnitude,
+      target + discard,
+      discard > 0,
+      inexact,
       ctx,
-      if inexact {
-        gda_flags_rounded_inexact
-      } else {
-        gda_flags_rounded_only
-      },
     ),
   )
 }

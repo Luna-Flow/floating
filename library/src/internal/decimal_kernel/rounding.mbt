@@ -173,78 +173,127 @@ fn dec_coeff_pow10_round_increment(
 }
 
 ///|
-/// Shifts the limbs `src[0..src_len)` of a value of `digits` digits right by
-/// `shift` digits (`0 < shift < digits`) into `dst` and returns what the
-/// rounding needs, packed as `has_remainder + 2 * (half_cmp + 1)`: the digit
-/// at position `shift - 1` and the digits below it are read before anything is
-/// written, then one pass writes the `ceil((digits - shift) / 9)` limbs of the
-/// quotient with one division by `10^(shift mod 9)` per source limb. `dst` may
-/// be `src` itself: limb `k` of the result is written after limb `k + 1` of the
-/// source was read and the write index never passes the read index.
-fn dec_coeff_round_info_bits(src : Array[UInt32], shift : Int32) -> Int32 {
-  let position = shift - 1
-  let round_limb = position / dec_coeff_dpun
-  let round_offset = position - round_limb * dec_coeff_dpun
-  let limb = src[round_limb].reinterpret_as_int()
-  let scale = dec_coeff_powers[round_offset]
-  let round_digit = limb / scale % 10
-  let mut lower_nonzero = limb % scale != 0
-  if !lower_nonzero {
-    for index in 0..<round_limb {
-      if src[index] != 0U {
-        lower_nonzero = true
-        break
-      }
+/// Whether any of the first count little-endian limbs is nonzero.
+#inline
+fn dec_coeff_lower_nonzero(src : Array[UInt32], count : Int32) -> Bool {
+  for index in 0..<count {
+    if src[index] != 0U {
+      return true
     }
   }
-  let has_remainder = round_digit != 0 || lower_nonzero
-  let half_cmp = if round_digit < 5 {
-    -1
-  } else if round_digit > 5 || lower_nonzero {
-    1
-  } else {
-    0
-  }
-  (if has_remainder { 1 } else { 0 }) + 2 * (half_cmp + 1)
+  false
 }
 
 ///|
+/// Classify the discarded suffix before overwriting the input. The first
+/// discarded block is a remainder in [0, 2 * half). Lower limbs affect
+/// only an exact zero or a tie. The return value packs the inexact bit
+/// and the comparison with half as has_remainder + 2 * (half_cmp + 1).
+#inline
+fn dec_coeff_round_info_bits(
+  src : Array[UInt32],
+  count : Int32,
+  remainder : Int32,
+  half : Int32,
+) -> Int32 {
+  if remainder == 0 {
+    return if dec_coeff_lower_nonzero(src, count) { 1 } else { 0 }
+  }
+  if remainder < half {
+    1
+  } else if remainder > half || dec_coeff_lower_nonzero(src, count) {
+    5
+  } else {
+    3
+  }
+}
+
+///|
+/// On native targets mul_hi computes a word quotient without an
+/// integer divide. For 0 <= x < 10^9 and d = 10^cut, 1 <= cut <= 8,
+/// the error in x * ceil(2^64/d) / 2^64 is below x/2^64 < 1/d.
+/// Its integer part is therefore exactly floor(x/d).
+#cfg(target="native")
+let dec_coeff_inverse_power : FixedArray[UInt64] = FixedArray::makei(
+  dec_coeff_dpun,
+  cut => {
+    if cut == 0 {
+      0UL
+    } else {
+      0xffff_ffff_ffff_ffffUL / dec_coeff_word_powers10[cut] + 1UL
+    }
+  },
+)
+
+///|
+#cfg(target="native")
+#inline
+fn dec_coeff_limb_div_pow10(limb : UInt32, cut : Int32) -> Int32 {
+  limb.to_uint64().mul_hi(dec_coeff_inverse_power[cut]).to_int()
+}
+
+///|
+#cfg(not(target="native"))
+#inline
+fn dec_coeff_limb_div_pow10(limb : UInt32, cut : Int32) -> Int32 {
+  limb.reinterpret_as_int() / dec_coeff_powers[cut]
+}
+
+///|
+/// Shift a trimmed coefficient right by 0 < shift < digits decimal
+/// places. The first quotient word also gives the discarded remainder.
+/// The destination can be the source because each limb is read before
+/// the loop can reach it as a destination.
 fn dec_coeff_shift_right_info(
   src : Array[UInt32],
   src_len : Int32,
-  digits : Int32,
   shift : Int32,
   dst : Array[UInt32],
 ) -> Int32 {
-  let info = dec_coeff_round_info_bits(src, shift)
   let whole = shift / dec_coeff_dpun
   let cut = shift - whole * dec_coeff_dpun
-  let out_len = (digits - shift + dec_coeff_dpun - 1) / dec_coeff_dpun
   if cut == 0 {
-    for index in 0..<out_len {
-      dst[index] = src[whole + index]
+    let index = whole - 1
+    let info = dec_coeff_round_info_bits(
+      src,
+      index,
+      src[index].reinterpret_as_int(),
+      dec_coeff_base / 2,
+    )
+    for i in 0..<(src_len - whole) {
+      dst[i] = src[whole + i]
     }
-  } else {
-    let divisor = dec_coeff_powers[cut]
-    let multiplier = dec_coeff_powers[dec_coeff_dpun - cut]
-    let mut current = src[whole].reinterpret_as_int() / divisor
-    for index in 0..<out_len {
-      let next = whole + index + 1
-      if next < src_len {
-        let value = src[next].reinterpret_as_int()
-        let quotient = value / divisor
-        dst[index] = (current + (value - quotient * divisor) * multiplier).reinterpret_as_uint()
-        current = quotient
-      } else {
-        dst[index] = current.reinterpret_as_uint()
-      }
-    }
+    return info
+  }
+  let divisor = dec_coeff_powers[cut]
+  let multiplier = dec_coeff_powers[dec_coeff_dpun - cut]
+  let first = src[whole]
+  let mut current = dec_coeff_limb_div_pow10(first, cut)
+  let info = dec_coeff_round_info_bits(
+    src,
+    whole,
+    first.reinterpret_as_int() - current * divisor,
+    divisor / 2,
+  )
+  // A partial-limb shift removes either zero or one more limb.
+  // Each pair of adjacent source limbs supplies one complete limb.
+  let pairs = src_len - whole - 1
+  for index in 0..<pairs {
+    let limb = src[whole + index + 1]
+    let quotient = dec_coeff_limb_div_pow10(limb, cut)
+    let rest = limb.reinterpret_as_int() - quotient * divisor
+    dst[index] = (current + rest * multiplier).reinterpret_as_uint()
+    current = quotient
+  }
+  // Only a nonzero quotient of the top limb contributes another limb.
+  if current != 0 {
+    dst[pairs] = current.reinterpret_as_uint()
   }
   info
 }
 
 ///|
-/// Finishes a rounded quotient held in `units[0..len)` (limbs below the base,
+/// Finishes a `digits`-digit quotient in `units[0..len)` (limbs below the base,
 /// no leading zero limb): adds the rounding unit in place when `increment`,
 /// carrying through the limbs and appending one limb only when every limb
 /// carried, and builds the coefficient (two limbs or fewer are always below
@@ -252,9 +301,11 @@ fn dec_coeff_shift_right_info(
 fn dec_coeff_finish_owned_units(
   units : Array[UInt32],
   len : Int32,
+  digits : Int32,
   increment : Bool,
 ) -> DecCoeff {
   let mut len = len
+  let mut digits = digits
   if units.length() > len {
     units.truncate(len)
   }
@@ -270,9 +321,14 @@ fn dec_coeff_finish_owned_units(
         break
       }
     }
+    // The known width changes only if a carry reaches the top limb.
     if index == len {
       units.push(1U)
       len += 1
+      digits += 1
+    } else if index == len - 1 {
+      digits = index * dec_coeff_dpun +
+        dec_coeff_small_digits(units[index].to_uint64())
     }
   }
   if len <= 2 {
@@ -283,8 +339,6 @@ fn dec_coeff_finish_owned_units(
     }
     return Small(units[0].to_uint64() + high)
   }
-  let digits = (len - 1) * dec_coeff_dpun +
-    dec_coeff_small_digits(units[len - 1].to_uint64())
   Limbs(units, digits)
 }
 
@@ -305,15 +359,10 @@ pub fn dec_coeff_round_div_pow10(
     abort("dec_coeff_round_div_pow10 expects non-negative shift")
   }
   if numerator is Limbs(units, digits) && shift > 0 && shift < digits {
-    let out_len = (digits - shift + dec_coeff_dpun - 1) / dec_coeff_dpun
+    let kept = digits - shift
+    let out_len = dec_coeff_d2u(kept)
     let result = Array::make(out_len, 0U)
-    let info = dec_coeff_shift_right_info(
-      units,
-      units.length(),
-      digits,
-      shift,
-      result,
-    )
+    let info = dec_coeff_shift_right_info(units, units.length(), shift, result)
     let has_remainder = (info & 1) == 1
     let increment = has_remainder &&
       dec_coeff_pow10_round_increment(
@@ -323,7 +372,7 @@ pub fn dec_coeff_round_div_pow10(
         mode,
       )
     return (
-      dec_coeff_finish_owned_units(result, out_len, increment),
+      dec_coeff_finish_owned_units(result, out_len, kept, increment),
       has_remainder,
     )
   }
@@ -396,18 +445,13 @@ fn dec_coeff_round_nontrivial_owned(
   negative : Bool,
   mode : DecCoeffRounding,
 ) -> DecCoeffRounded {
-  let out_len = (digits - shift + dec_coeff_dpun - 1) / dec_coeff_dpun
-  let info = dec_coeff_shift_right_info(
-    units,
-    units.length(),
-    digits,
-    shift,
-    units,
-  )
+  let kept = digits - shift
+  let out_len = dec_coeff_d2u(kept)
+  let info = dec_coeff_shift_right_info(units, units.length(), shift, units)
   let has_remainder = (info & 1) == 1
   let increment = has_remainder &&
     dec_coeff_pow10_round_increment(units[0], (info >> 1) - 1, negative, mode)
-  let magnitude = dec_coeff_finish_owned_units(units, out_len, increment)
+  let magnitude = dec_coeff_finish_owned_units(units, out_len, kept, increment)
   { magnitude, digits, inexact: has_remainder, }
 }
 
@@ -540,66 +584,222 @@ pub fn dec_coeff_addend_rounding_step(
 }
 
 ///|
-/// Digit count of a limb accumulator (`units[0..unit_len)`, limbs below the
-/// base, leading zero limbs allowed; an all-zero accumulator has one digit).
-pub fn dec_coeff_accumulator_digits(
-  units : Array[UInt32],
-  unit_len : Int32,
-) -> Int32 {
-  guard unit_len >= 1 else {
-    abort("dec_coeff_accumulator_digits expects unit_len >= 1")
-  }
-  dec_coeff_get_digits(units, dec_coeff_trim_units(units, unit_len))
-}
-
-///|
-/// Whether discarding the lowest `discard` digits (`0 < discard < digits`) of a
-/// limb accumulator drops a nonzero digit. Reads the accumulator only.
-pub fn dec_coeff_accumulator_discards_nonzero(
-  units : Array[UInt32],
-  discard : Int32,
-) -> Bool {
-  guard discard >= 1 else {
-    abort("dec_coeff_accumulator_discards_nonzero expects discard >= 1")
-  }
-  (dec_coeff_round_info_bits(units, discard) & 1) == 1
-}
-
-///|
-/// Rounds a freshly produced limb accumulator (`units[0..unit_len)`, leading
-/// zero limbs allowed) after discarding its lowest `discard` digits, in place
-/// and without a copy: the array becomes the limbs of the result. `discard` is
-/// below the digit count of the accumulator (`dec_coeff_accumulator_digits`),
-/// or 0 for no rounding. The caller must not use `units` afterwards. This is
-/// the entry for a producer that owns its array (the aligned sum of an
-/// addition); it returns a coefficient only, so it allocates no tuple, and the
-/// inexact flag is `dec_coeff_accumulator_discards_nonzero`, read first.
-pub fn dec_coeff_round_accumulator(
-  units : Array[UInt32],
-  unit_len : Int32,
-  discard : Int32,
+/// Round high * 10^18 + low at a precision of 1 through 18 digits.
+/// Each word is less than 10^18.
+#inline
+fn dec_coeff_round_words(
+  high : UInt64,
+  low : UInt64,
+  precision : Int32,
   negative : Bool,
   mode : DecCoeffRounding,
-) -> DecCoeff {
-  guard unit_len >= 1 && discard >= 0 else {
-    abort("dec_coeff_round_accumulator expects unit_len >= 1 and discard >= 0")
+) -> DecCoeffRounded {
+  let base = dec_coeff_wide_base
+  let digits = if high == 0UL {
+    dec_coeff_small_digits(low)
+  } else {
+    18 + dec_coeff_small_digits(high)
   }
-  let trimmed = dec_coeff_trim_units(units, unit_len)
-  if discard == 0 {
-    return dec_coeff_from_unit_accumulator(units, trimmed)
+  let drop = digits - precision
+  if drop <= 0 {
+    return { magnitude: Small(low), digits, inexact: false, }
   }
-  let digits = dec_coeff_get_digits(units, trimmed)
-  guard discard < digits else {
-    abort("dec_coeff_round_accumulator expects discard below the digit count")
+  // The discarded suffix ends in the low half when drop <= 18. For a
+  // longer suffix the low half only distinguishes zero and exact ties.
+  let beyond = drop > 18
+  let shift = if beyond { drop - 18 } else { drop }
+  let word = if beyond { high } else { low }
+  let divisor = dec_coeff_word_powers10[shift]
+  let quotient = word / divisor
+  let rem = word - quotient * divisor
+  let mut kept = if beyond {
+    quotient
+  } else {
+    high * dec_coeff_word_powers10[18 - shift] + quotient
   }
-  if units.length() > trimmed {
-    units.truncate(trimmed)
+  let sticky = beyond && low != 0UL
+  let inexact = rem != 0UL || sticky
+  if inexact {
+    let half = divisor >> 1
+    let cmp = if rem < half { -1 } else if rem > half || sticky { 1 } else { 0 }
+    if dec_coeff_pow10_round_increment(
+        (kept % base).to_uint(),
+        cmp,
+        negative,
+        mode,
+      ) {
+      kept += 1UL
+    }
   }
-  let out_len = (digits - discard + dec_coeff_dpun - 1) / dec_coeff_dpun
-  let info = dec_coeff_shift_right_info(units, trimmed, digits, discard, units)
-  let increment = (info & 1) == 1 &&
+  // A carry to 10^18 needs a third limb until the caller shifts it by one.
+  let magnitude : DecCoeff = if kept == dec_coeff_small_limit {
+    dec_coeff_power10_repr(18)
+  } else {
+    Small(kept)
+  }
+  { magnitude, digits, inexact, }
+}
+
+///|
+/// The sign and rounded magnitude of a sum. The digit count is taken
+/// before rounding so both contexts can check the adjusted exponent.
+#valtype
+pub struct DecCoeffSum {
+  magnitude : DecCoeff
+  negative : Bool
+  digits : Int32
+  inexact : Bool
+}
+
+///|
+#inline
+fn DecCoeffRounded::as_sum(
+  self : DecCoeffRounded,
+  negative : Bool,
+) -> DecCoeffSum {
+  {
+    magnitude: self.magnitude,
+    negative,
+    digits: self.digits,
+    inexact: self.inexact,
+  }
+}
+
+///|
+/// `gap` is the first exponent minus the second. The caller supplies a
+/// positive precision and bounds |gap| before requesting exact alignment.
+#inline
+pub fn dec_coeff_sum_rounded(
+  x : DecCoeff,
+  x_negative : Bool,
+  y : DecCoeff,
+  y_negative : Bool,
+  gap : Int32,
+  precision : Int32,
+  mode : DecCoeffRounding,
+) -> DecCoeffSum {
+  if gap > 0 {
+    dec_coeff_aligned_sum(y, y_negative, x, x_negative, gap, precision, mode)
+  } else {
+    dec_coeff_aligned_sum(x, x_negative, y, y_negative, -gap, precision, mode)
+  }
+}
+
+///|
+#inline
+fn dec_coeff_sum_negative(
+  low_negative : Bool,
+  high_negative : Bool,
+  high_larger : Bool,
+) -> Bool {
+  if high_larger {
+    high_negative
+  } else {
+    low_negative
+  }
+}
+
+///|
+/// Add the two signed magnitudes at the lower exponent. The signs
+/// select addition or subtraction. A zero result goes back to the
+/// context to decide the sign of an exact cancellation.
+fn dec_coeff_aligned_sum(
+  low : DecCoeff,
+  low_negative : Bool,
+  high : DecCoeff,
+  high_negative : Bool,
+  padding : Int32,
+  precision : Int32,
+  mode : DecCoeffRounding,
+) -> DecCoeffSum {
+  if precision <= 18 && padding <= 18 && low is Small(x) && high is Small(y) {
+    return dec_coeff_sum_words(
+      x, low_negative, y, high_negative, padding, precision, mode,
+    )
+  }
+  let a = dec_coeff_limb_view(low)
+  let b = dec_coeff_limb_view(high)
+  let shift = padding / dec_coeff_dpun
+  let scale = dec_coeff_powers[padding - shift * dec_coeff_dpun]
+  let units = Array::make(Int32::max(a.length(), b.length() + shift) + 1, 0U)
+  let signed_len = dec_coeff_unit_add_sub(
+    a,
+    a.length(),
+    b,
+    b.length(),
+    shift,
+    units,
+    if low_negative == high_negative {
+      scale
+    } else {
+      -scale
+    },
+  )
+  let negative = dec_coeff_sum_negative(
+    low_negative,
+    high_negative,
+    signed_len < 0,
+  )
+  let len = dec_coeff_trim_units(
+    units,
+    if signed_len < 0 {
+      -signed_len
+    } else {
+      signed_len
+    },
+  )
+  let digits = (len - 1) * dec_coeff_dpun +
+    dec_coeff_small_digits(units[len - 1].to_uint64())
+  if digits <= precision {
+    let magnitude = dec_coeff_finish_owned_units(units, len, digits, false)
+    return { magnitude, negative, digits, inexact: false, }
+  }
+  let info = dec_coeff_shift_right_info(units, len, digits - precision, units)
+  let inexact = (info & 1) == 1
+  let increment = inexact &&
     dec_coeff_pow10_round_increment(units[0], (info >> 1) - 1, negative, mode)
-  dec_coeff_finish_owned_units(units, out_len, increment)
+  let magnitude = dec_coeff_finish_owned_units(
+    units,
+    dec_coeff_d2u(precision),
+    precision,
+    increment,
+  )
+  { magnitude, negative, digits, inexact, }
+}
+
+///|
+/// Write y * 10^padding in base B = 10^18 without forming that product.
+/// Since x,y < B and 10^padding <= B, even their sum is at most
+/// (B - 1)(B + 1) = B^2 - 1. One carry or borrow suffices.
+fn dec_coeff_sum_words(
+  x : UInt64,
+  x_negative : Bool,
+  y : UInt64,
+  y_negative : Bool,
+  padding : Int32,
+  precision : Int32,
+  mode : DecCoeffRounding,
+) -> DecCoeffSum {
+  let split = dec_coeff_word_powers10[18 - padding]
+  let mut high = y / split
+  let mut low = (y - high * split) * dec_coeff_word_powers10[padding]
+  let high_larger = high != 0UL || low > x
+  let negative = dec_coeff_sum_negative(x_negative, y_negative, high_larger)
+  if x_negative == y_negative {
+    low += x
+    if low >= dec_coeff_small_limit {
+      low -= dec_coeff_small_limit
+      high += 1UL
+    }
+  } else if !high_larger {
+    low = x - low
+  } else if low >= x {
+    low -= x
+  } else {
+    low += dec_coeff_small_limit - x
+    high -= 1UL
+  }
+  dec_coeff_round_words(high, low, precision, negative, mode).as_sum(negative)
 }
 
 ///|
@@ -612,7 +812,12 @@ pub fn dec_coeff_discards_nonzero(coeff : DecCoeff, shift : Int32) -> Bool {
   }
   match coeff {
     Small(value) => value % dec_coeff_small_powers10[shift] != 0UL
-    Limbs(units, _) => (dec_coeff_round_info_bits(units, shift) & 1) == 1
+    Limbs(units, _) => {
+      let whole = shift / dec_coeff_dpun
+      let cut = shift - whole * dec_coeff_dpun
+      units[whole].reinterpret_as_int() % dec_coeff_powers[cut] != 0 ||
+      dec_coeff_lower_nonzero(units, whole)
+    }
   }
 }
 
@@ -632,12 +837,12 @@ pub fn dec_coeff_round_pow10_coeff(
   }
   match numerator {
     Limbs(units, digits) => {
-      let out_len = (digits - shift + dec_coeff_dpun - 1) / dec_coeff_dpun
+      let kept = digits - shift
+      let out_len = dec_coeff_d2u(kept)
       let result = Array::make(out_len, 0U)
       let info = dec_coeff_shift_right_info(
         units,
         units.length(),
-        digits,
         shift,
         result,
       )
@@ -648,7 +853,7 @@ pub fn dec_coeff_round_pow10_coeff(
           negative,
           mode,
         )
-      dec_coeff_finish_owned_units(result, out_len, increment)
+      dec_coeff_finish_owned_units(result, out_len, kept, increment)
     }
     Small(value) => {
       let divisor = dec_coeff_small_powers10[shift]
