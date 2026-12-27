@@ -1,0 +1,87 @@
+# experimental/asm_rh design
+
+## Mathematical basis
+
+This package takes the Riemann hypothesis (RH) as established. The
+[Lean FRO and Mathlib Initiative statement](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)
+reports verification of Levent Alpöge's Lean proof of Mathlib's
+`RiemannHypothesis`. The [independent checks](https://math.mit.edu/~drew/grh/)
+include the theorem statement, axioms and proof term. The explicit
+estimates below come from a separate paper. The MoonBit implementation
+and its rounding steps have their own tests.
+
+By [Lee and Nosal, Theorem 1.2](https://arxiv.org/pdf/2312.05628#page=2),
+RH bounds the distance from $n$ by
+$R(n)=\sqrt n\log n(\log n-\log\log n)/(8\pi)$
+for $\psi(n)$ from 101 and $\theta(n)$ from 2657. The logarithms are
+natural. Through $10^{19}$ the package uses the same
+[finite bounds](non_rh.md) as `non_rh`. Above that threshold a common
+radius about $n$ encloses either sum.
+
+## The upper part of the word range
+
+For $10^{19}<n<2^{64}$, $\log n>43.7$ gives $\log\log n>3.77$.
+Thus $R(n)\le F_{3.77}(n)$ for the concave function
+$F_c(x)=\sqrt x\log x(\log x-c)/(8\pi)$ in the
+[finite-range derivation](non_rh.md#larger-integers).
+Apply that tangent formula with $t=(3.85\times10^9)^2$,
+$\log t<44.143$ and $\pi>3.141$. At $10^{19}$ and $2^{64}$ the
+resulting line lies below $87x/2^{33}+123200000000-1$.
+The comparison of affine functions extends between those points, so
+$r=\lfloor87n/2^{33}\rfloor+123200000000$ is an upper bound on $R(n)$.
+
+Use the high word of $n(87\times2^{31})$ for the quotient. Compared
+with `non_rh`, the radius before endpoint rounding decreases by
+6800000000 for $\psi$ and 12000000000 for $\theta$. At low precision
+both estimates can round to the same endpoints.
+
+## A radius from the leading bits
+
+For a wider integer let $t$ be its bit length, $65\le t\le2^{30}$.
+The following bounds avoid full-width square roots and logarithms.
+
+1. Put $s=\lfloor(t-61)/2\rfloor$ and $P=\lfloor n/2^{2s}\rfloor$.
+   The prefix $P$ has 61 or 62 bits. With $a=1+\lfloor\sqrt P\rfloor$,
+   $n/2^{2s}<P+1\le a^2$, so $\sqrt n<a2^s$.
+2. Write $n=u2^{t-1}$ with $1\le u<2$ and take $m=\lfloor16u\rfloor$
+   from the first five bits. The tangent at $3/2$ gives
+   $\log u\le\log(3/2)+(2/3)(u-3/2)\le(2/3)(u-7/8)$,
+   since $\log(3/2)<5/12$. As $\log 2>2/3$, we have
+   $\log_2 n\le B/16$ for $B=16t+m-29$.
+3. Put $j=\lfloor\log_2(t-1)\rfloor$. Since
+   $\log n\ge2^j\log 2$ and $\log 2>2/3>2^{-5/8}$,
+   $\log_2(\log n)\ge j-10/16$. Thus
+   $\log_2 n-\log_2(\log n)\le D/16$ for $D=B-16j+10$.
+
+Set $K=82105250$. To certify $(\log 2)^2/(8\pi)<K/2^{32}$, bound
+$\log 2=2\operatorname{atanh}(1/3)$ from above with twelve terms and
+a geometric bound on the tail. Machin's identity with alternating sums
+gives a lower bound for $\pi$. Combining the three inequalities gives
+$R(n)\le H=aKBD\,2^{s-40}$. The two factors of $1/16$ account for
+eight bits of the exponent. The product $aK$ fits in 64 bits and
+$aKBD$ fits in 128 bits.
+
+## Directed rounding
+
+For endpoint precision $p$, choose $e=\max(0,t-p-64)$ and
+$C=\lfloor n/2^e\rfloor$. If $s-40\ge e$, take the exact integer
+$Q=H/2^e$. Otherwise take $Q=1+\lfloor H/2^e\rfloor$.
+The lower endpoint before rounding is $(C-Q)2^e$. The upper endpoint
+is $(C+Q)2^e$ when $e=0$ and $(C+Q+1)2^e$ otherwise. The extra unit
+covers the discarded part of $n$. Round the lower endpoint down and
+the upper endpoint up to $p$ bits.
+
+`python3 tools/chebyshev_bounds_test.py` checks the tangent, constants
+and product sizes with rational arithmetic. To show $C>Q$, bound
+$H/2^{t-1}$ using $a\le2^{31}$ and $B,D\le16t+2$. The resulting
+bound is below $2^{-24}$ at $t=65,66$ and decreases every two bits
+because $(16t+34)^2<2(16t+2)^2$. The center retains at least 65 bits,
+so the two integer roundings cannot close this gap.
+
+## Boundaries
+
+A `BinCoeff` fitting in `UInt64` uses the word algorithm. A coefficient
+wider than `@binary.binary_value_e_max + 1` bits returns `Err`. At the
+largest supported exponent, upward rounding can give positive infinity.
+The [API](../../api/experimental/asm_rh.md) guarantees enclosure. The
+analytic radius and the leading-bit estimates both contribute to the width.

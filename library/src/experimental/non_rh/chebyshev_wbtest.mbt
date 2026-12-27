@@ -44,50 +44,51 @@ test "empty products and prime powers below the analytic cutoffs" {
 
 ///|
 // oracle: A
-// source: Schoenfeld (1976), Theorem 10 (6.2) and (6.3), evaluated with
-//   Python Decimal at 165 and 230 digits. Compute pi by Machin's formula
-//   and round n minus/plus the radius down/up in binary at the given precision.
+// source: the dyadic endpoints certified in tools/chebyshev_bounds_test.py.
+//   Convert the exact rational endpoints to binary, rounding outward at p bits.
 // shares: nothing
-test "first valid integer for each bound, guard bits and exact UInt64 center" {
-  check_endpoints(
-    chebyshev_psi(74UL),
-    "0x10ea32d1a4a361p-46",
-    "0x1415cd2e5b5c9fp-46",
-  )
-  check_endpoints(
-    chebyshev_theta(599UL),
-    "0x8bcaff85ae29fp-42",
-    "0x9fb5007a51d61p-42",
-  )
+test "finite dyadic bounds at both ends and at low and high precision" {
+  check_endpoints(chebyshev_psi(74UL), "0x223p-3", "0x9dp-1")
+  check_endpoints(chebyshev_psi(129UL), "0x77fp-4", "0x10bp-1")
+  check_endpoints(chebyshev_theta(599UL), "0x8bdbp-6", "0x243p0")
+  check_endpoints(chebyshev_theta(1422UL), "0xa7fbp-5", "0x2bdp1")
   check_endpoints(
     chebyshev_psi(81UL, precision=64),
-    "0x942b5cbac7ac5007p-57",
-    "0xafd4a3453853aff9p-57",
+    "0x4afp-4",
+    "0xabp-1",
     precision=64,
+  )
+  check_endpoints(
+    chebyshev_psi(129UL, precision=1),
+    "0x1p6",
+    "0x1p8",
+    precision=1,
+  )
+  check_endpoints(
+    chebyshev_theta(599UL, precision=9),
+    "0x117p1",
+    "0x91p2",
+    precision=9,
+  )
+  let precision = @binary.binary_precision_max
+  check_endpoints(
+    chebyshev_theta(1422UL, precision~),
+    "0xa7fbp-5",
+    "0x2bdp1",
+    precision~,
   )
 }
 
 ///|
 // oracle: A
-// source: Büthe (arXiv:1511.02032), Theorem 2, and Johnston (arXiv:2109.02249), Proposition 3.1.
-//   Use Python math.isqrt(n << (2*s)), integer quotients and directed rounding.
-//   At 129 and 1422 use Schoenfeld with the same oracle as the test above.
+// source: Büthe (arXiv:1511.02032), Theorem 2. Use Python math.isqrt(n << (2*s)),
+//   integer quotients and directed rounding.
 // shares: nothing
 test "directed square root bounds at switches and exact UInt64 centers" {
-  check_endpoints(
-    chebyshev_psi(129UL),
-    "0x1d94ea8cb08c0fp-46",
-    "0x11758ab9a7b9f9p-45",
-  )
   check_endpoints(
     chebyshev_psi(130UL),
     "0xee90904f90ee3p-45",
     "0x1196f6fb06f11dp-45",
-  )
-  check_endpoints(
-    chebyshev_theta(1422UL),
-    "0x14fbaf06259e57p-42",
-    "0x177450f9da61a9p-42",
   )
   check_endpoints(
     chebyshev_theta(1423UL),
@@ -106,24 +107,51 @@ test "directed square root bounds at switches and exact UInt64 centers" {
     "0x45639182403dbp13",
   )
   check_endpoints(
-    chebyshev_theta(10000000000000000001UL),
-    "0x1158e459aa2d8dp11",
-    "0x1158e467784c73p11",
-  )
-  check_endpoints(
     chebyshev_psi(10000000000000000000UL),
     "0x1158e4607b1753p11",
     "0x1158e460a762adp11",
   )
+}
+
+///|
+// oracle: A
+// source: tools/chebyshev_bounds_test.py certifies the affine majorants of
+//   Johnston (arXiv:2109.02249), Proposition 3.1. Use Python integers for
+//   n +/- (87*n // 2**33 + offset) and round outward at the chosen precision.
+// shares: nothing
+test "integer bounds above ten to the nineteenth and across the 65th bit" {
+  check_endpoints(
+    chebyshev_theta(10000000000000000001UL),
+    "0x22b1c8b35ea15p14",
+    "0x22b1c8cee652bp14",
+  )
   check_endpoints(
     chebyshev_psi(10000000000000000001UL),
-    "0x8ac722ce0de8fp12",
-    "0x8ac7233b05e71p12",
+    "0x1158e459d60edfp11",
+    "0x1158e4674c6b21p11",
   )
   check_endpoints(
     chebyshev_psi(18446744073709551615UL),
-    "0x1ffffff6bfffffp11",
-    "0x80000025p33",
+    "0x1ffffff6c76cadp11",
+    "0x80000024e24d5p13",
+  )
+  check_endpoints(
+    chebyshev_psi(18446743756878477449UL, precision=64),
+    "0x7fffffb63b657889p1",
+    "0x1p64",
+    precision=64,
+  )
+  check_endpoints(
+    chebyshev_psi(18446743756878477450UL, precision=64),
+    "0xffffff6c76caf113p0",
+    "0x8000000000000001p1",
+    precision=64,
+  )
+  check_endpoints(
+    chebyshev_psi(18446743756878477450UL, precision=65),
+    "0xffffff6c76caf113p0",
+    "0x10000000000000001p0",
+    precision=65,
   )
   check_endpoints(
     chebyshev_theta(18446744073709551615UL, precision=1),
@@ -135,13 +163,14 @@ test "directed square root bounds at switches and exact UInt64 centers" {
 
 ///|
 // oracle: A
-// source: the documented binary precision range 1 through 2^28, on both paths.
+// source: the documented binary precision range 1 through 2^28, on all paths.
 // shares: nothing
-test "precision is validated before either computation" {
+test "precision is validated before selecting a bound" {
   assert_true(chebyshev_theta(0UL, precision=0) is Err(_))
   assert_true(chebyshev_psi(73UL, precision=-1) is Err(_))
   assert_true(chebyshev_theta(599UL, precision=268435457) is Err(_))
   assert_true(chebyshev_psi(74UL, precision=0) is Err(_))
   assert_true(chebyshev_psi(130UL, precision=2147483647) is Err(_))
   assert_true(chebyshev_theta(1423UL, precision=0) is Err(_))
+  assert_true(chebyshev_psi(18446744073709551615UL, precision=0) is Err(_))
 }

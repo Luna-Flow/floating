@@ -8,6 +8,7 @@ numeric package.
 | --- | --- |
 | run the whole suite | [the quick start command](#quick-start) |
 | run one test | [`--filter`](#run-one-test) |
+| compare Chebyshev bounds | [the optional native benchmark](#compare-chebyshev-bounds) |
 | add a law that spans packages | [a white-box test](#add-a-cross-package-law) |
 | decide whether a test belongs here | [the placement rule](#decide-where-a-test-belongs) |
 
@@ -21,8 +22,8 @@ the build directory clean):
 sh tools/run_moon_clean_exec.sh test -p Luna-Flow/floating-tools/consistency --target native
 ```
 
-A passing run ends with `passed: N, failed: 0`. The suite is also part of
-`just pr`, which runs every native test of the module.
+A passing run ends with `passed: N, failed: 0`. The ordinary suite is
+part of `just pr`. The performance experiments require an explicit opt-in.
 
 ## Everyday tasks
 
@@ -32,6 +33,22 @@ A passing run ends with `passed: N, failed: 0`. The suite is also part of
 sh tools/run_moon_clean_exec.sh test -p Luna-Flow/floating-tools/consistency \
   --filter "decimal quantize*"
 ```
+
+### Compare Chebyshev bounds
+
+Run the independent certificates and print the endpoint pairs before
+measuring the two experimental packages.
+
+```bash
+python3 tools/chebyshev_bounds_test.py
+CHEBYSHEV_BENCH=probe moon test --release --target native --frozen \
+  --include-skipped --no-parallelize tooling/src/consistency/chebyshev_bench_async_test.mbt
+```
+
+Change `probe` to `run` for Maremark timing. The `CHEBYSHEV_BOUNDS=` lines
+give the case, implementation, argument or bit length and two hexadecimal
+endpoints. Compare the `MAREMARK_JSONL=` measurements at matching scales
+and precisions. Only `asm_rh` accepts inputs wider than 64 bits.
 
 ### Add a cross-package law
 
