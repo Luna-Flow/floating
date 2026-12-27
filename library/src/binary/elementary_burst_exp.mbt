@@ -131,7 +131,7 @@ fn burst_exp_fold(
 }
 
 ///|
-/// Enclosure of `exp(value)` for finite `value` with `2^-64 <= |value| < 2^30`
+/// Enclosure of `exp(value)` for finite `value` with `2^-65 <= |value| < 2^30`
 /// by argument reduction with `ln 2` and bit-burst, `None` when a
 /// precondition fails (the caller then runs the series).
 ///
@@ -195,7 +195,7 @@ fn binary_exp_bounds_burst(
     true
   })
   guard chunks_ok else { return None }
-  // exp(delta) with |delta| <= 1.5 * 2^-F and exp(R_t) < 3.
+  // The reduction gives 1-u <= exp(delta) <= 1+2u for u = 2^-F.
   fixed_exp_finish(
     lower,
     upper,

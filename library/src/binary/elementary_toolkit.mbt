@@ -516,16 +516,17 @@ fn rect_inverse_factorials(terms : Int32) -> RectFactorialCoefficients {
 /// Piece 6: argument reduction of `exp` by `ln 2` on integers, shared by the
 /// bit-burst and the table kernels.
 ///
-/// For finite `value = x` with `2^-64 <= |x| < 2^30` and the fixed-point
-/// precision `F`, with `G = F + bits(n) + 2` and
-/// `n_bits = max(1, top(x) + 2)`: `n = floor(|x| / ln 2)` (rounded up for a
-/// negative `x` that is not an exact multiple), `R = |x| - n L` with
-/// `L = floor(2^G ln 2) / 2^G` (so `0 <= ln 2 - L < 2^(1-G)`), `0 <= R < L` by
-/// Euclidean division (`R` becomes `L - R` when `n` was rounded up) and
-/// `R_t = floor(2^F R) / 2^F`; `delta = x - n ln 2 - R_t` satisfies
-/// `|delta| <= 1.5 * 2^-F`, so `exp(x) = 2^n exp(R_t) exp(delta)` with
-/// `1 - 2^-F <= exp(delta) <= 1 + 2^(1-F)`, which costs at most 3 units below
-/// and 6 above because `exp(R_t) < 3` (`fixed_exp_finish`).
+/// For finite nonzero `x`, `t = binary_top_bound(x)` means
+/// `2^(t-1) <= |x| < 2^t`. Require `-64 <= t <= 30`. With `b = max(1, t+2)`,
+/// `G = F+b+2` and `P = 64 ceil((G+2)/64)`, take the lower endpoint `ell`
+/// from `binary_ln2_bounds(P)`. Then `L = floor(2^G ell) / 2^G` satisfies
+/// `0 <= ln 2 - L < 2^(1-G)` (see the binary design notes).
+/// Divide the exact `2^G |x|` by `2^G L`. Check `q < 2^29` before applying
+/// the sign, so `n = floor(x/L)` may be `-2^29`. Check `|n| < 2^b`.
+/// For `R = x - n L` in `[0,L)`, `u = 2^-F` and `R_t = u floor(R/u)`,
+/// `delta = (R - R_t) - n (ln 2 - L)` lies in `(-u/2, 3u/2)`. The two
+/// errors add for negative `n`. For `F >= 3`, `1-u <= exp(delta) <= 1+2u`.
+/// As `exp(R_t) < 3`, `fixed_exp_finish` allows 3 units below and 6 above.
 /// `ln2_drop_bits` is a test hook that takes `ln 2` with fewer bits than the
 /// reduction needs. `None` when a precondition fails.
 priv struct FixedExpReduction {
@@ -583,9 +584,8 @@ fn fixed_exp_reduce(
 ///|
 /// Closes the `exp` kernels: with `exp(R_t)` enclosed by `[lower, upper]` (in
 /// units of `2^-F`), `exp(x)` lies in `2^n [lower - 3, upper + 6]` units
-/// (`fixed_exp_reduce`). A result wider than `2^-(w + 6)` of the value, the
-/// width of the series enclosure, is declined (`None`: the caller then runs the
-/// series).
+/// (`fixed_exp_reduce`). The integer width must be below `2^(F-w-6)`
+/// before scaling and rounding outward to `w` bits.
 fn fixed_exp_finish(
   lower : Coeff,
   upper : Coeff,
