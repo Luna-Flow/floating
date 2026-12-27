@@ -77,6 +77,16 @@ The three `LICENSE` files (root, `library/`, `tooling/`) are byte-identical, whi
 `library/` are absolute URLs: the package page of the registry cannot follow
 relative links out of the package.
 
+### Wasm linking
+
+With `moonc 1.0.0-rc3+59b6157b9`, separate linking of `luna-generic` can
+trigger a compiler assertion during `moon test --target wasm` or
+`moon build --target all`. The repository wrapper selects
+[whole-program linking](https://github.com/moonbitlang/moon/pull/2781)
+by default. For a direct invocation, set `MOON_SEPARATE_COMPILATION=0`.
+To test a newer compiler's separate linker, set the variable to `1`.
+This switch leaves Wasm-GC unchanged.
+
 ## 2. Naming Conventions
 
 ### 2.1 Bindings
