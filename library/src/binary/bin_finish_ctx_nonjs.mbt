@@ -103,7 +103,7 @@ fn binary_value_from_decision(
 }
 
 ///|
-/// Bit 9 records whether the product or sum dropped a nonzero bit.
+/// Bit 9 records whether rounding dropped a nonzero bit.
 fn binary_decision_inexact(decision : UInt64) -> Bool {
   (decision & 512UL) != 0UL
 }
@@ -274,17 +274,27 @@ fn[R : BinaryFinishResult] binary_word_mul_with(
 /// most 60 bits (the quotient of `dividend * 2^k / divisor` has at least
 /// `precision + 2` bits, and one more low bit stands for "the remainder is not
 /// zero"), or `None`.
+#inline
 fn binary_ctx_div_words(
   left : Binary,
   right : Binary,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags)? {
-  let precision = context.precision
-  guard precision <= 60 &&
-    context.range_e_max() == binary_value_e_max &&
-    context.range_e_min() == binary_value_e_min else {
+  guard context.precision <= 60 && binary_ctx_range_default(context) else {
     return None
   }
+  binary_word_div_with(left, right, context.precision, context.rounding)
+}
+
+///|
+/// The caller checks precision <= 60 and the default exponent range.
+/// The low sticky bit records the remainder for both result types.
+fn[R : BinaryFinishResult] binary_word_div_with(
+  left : Binary,
+  right : Binary,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> R? {
   guard binary_fast_is_word(left) && binary_fast_is_word(right) else {
     return None
   }
@@ -312,14 +322,10 @@ fn binary_ctx_div_words(
   let quotient_high = quotient >> 63
   let quotient_low = (quotient << 1) | sticky
   let decision = binary_round_decision_words(
-    negative,
-    quotient_high,
-    quotient_low,
-    precision,
-    context.rounding,
+    negative, quotient_high, quotient_low, precision, mode,
   )
   Some(
-    (
+    R::make(
       binary_value_from_decision(
         negative,
         quotient_high,
@@ -328,7 +334,7 @@ fn binary_ctx_div_words(
         precision,
         decision,
       ),
-      binary_flags_from_decision(decision),
+      binary_decision_inexact(decision),
     ),
   )
 }

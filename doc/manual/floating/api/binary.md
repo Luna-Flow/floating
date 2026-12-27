@@ -984,6 +984,14 @@ The interval package uses this `#internal` method to obtain the value of `mul_ct
 pub fn Binary::mul_endpoint(Self, Self, Int32, BinaryRoundingMode) -> Self
 ```
 
+### `Binary::div_endpoint` (internal bridge)
+
+The interval package uses this `#internal` method to obtain the value of `div_ctx` in the default exponent range. The generated interface lists the method. It carries no compatibility guarantee. Applications should use `div_ctx` to select a context and inspect the flags.
+
+```mbti
+pub fn Binary::div_endpoint(Self, Self, Int32, BinaryRoundingMode) -> Self
+```
+
 ### `Binary::sqrt_ctx`
 
 Square root under a context.
@@ -2875,6 +2883,7 @@ pub fn Binary::cospi_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::div(Self, Self) -> Self
 pub fn Binary::div_contextual(Self, Self, @arithmetic.ArithmeticContext) -> Result[@arithmetic.ArithmeticOutcome[Self], @arithmetic.ArithmeticError]
 pub fn Binary::div_ctx(Self, Self, BinaryContext) -> (Self, BinaryFlags)
+pub fn Binary::div_endpoint(Self, Self, Int32, BinaryRoundingMode) -> Self
 pub fn Binary::equal(Self, Self) -> Bool
 pub fn Binary::exp(Self) -> Self
 pub fn Binary::exp10(Self) -> Self

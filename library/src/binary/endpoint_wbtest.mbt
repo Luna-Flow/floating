@@ -212,6 +212,7 @@ fn endpoint_check(x : Binary, y : Binary, p : Int32) -> Unit raise {
   for mode in modes {
     let ctx = BinaryContext::new(precision=p, rounding=mode)
     assert_true(x.mul_endpoint(y, p, mode).identical(x.mul_ctx(y, ctx).0))
+    assert_true(x.div_endpoint(y, p, mode).identical(x.div_ctx(y, ctx).0))
     for subtract in [false, true] {
       let want = if subtract {
         x.sub_ctx(y, ctx).0
@@ -229,7 +230,7 @@ fn endpoint_check(x : Binary, y : Binary, p : Int32) -> Unit raise {
 
 ///|
 // oracle: S
-// source: add_ctx, sub_ctx and mul_ctx in the default range specify the
+// source: add_ctx, sub_ctx, mul_ctx and div_ctx in the default range specify the
 // endpoint value. Exercise ties, carry into a new binade, cancellation,
 // unequal precisions, far gaps, signed zeros, range limits and NaNs.
 // shares: the pair and coefficient kernels, context fallback and Binary
@@ -248,8 +249,44 @@ test "endpoint values match contextual results including signed zeros" {
   let tiny = Binary::make(BinCoeff::one(), binary_value_e_min - 52, 53)
   let huge = Binary::make(BinCoeff::one(), binary_value_e_max, 53)
   endpoint_check(tiny, tiny.neg(), 53)
+  endpoint_check(tiny, huge, 53)
+  endpoint_check(huge, tiny, 53)
   endpoint_check(huge, huge, 53)
   endpoint_check(Binary::negative_zero(), Binary::zero(), 53)
+  endpoint_check(Binary::one(), Binary::negative_zero(), 53)
+  endpoint_check(Binary::negative_zero(), Binary::one(), 53)
+  endpoint_check(Binary::one(), Binary::inf(negative=true), 53)
   endpoint_check(Binary::inf(), Binary::inf(negative=true), 53)
   endpoint_check(Binary::one(), Binary::signaling_nan(negative=true), 53)
+}
+
+///|
+// oracle: A
+// source: B = 2^p. For p >= 3, (B - 1)/(B - 3) = 1 + 2/(B - 3)
+// lies strictly between 1 + 2/B and 1 + 4/B, adjacent p-bit values.
+// A negative quotient exchanges the two directed choices. Dividing a
+// shared operand by itself must give one without changing earlier results.
+// shares: endpoint_integer constructs exact values and identical checks
+// their full representations. Negation supplies the signed operands.
+test "directed quotients bracket dense ratios without mutating the operands" {
+  for p in [3, 53, 60, 61, 64, 65, 127, 128, 129, 512, 2048] {
+    let b = 1N << p
+    let x = endpoint_integer(b - 1N, 0, p)
+    let y = endpoint_integer(b - 3N, 0, p)
+    let lo = endpoint_integer((b >> 1) + 1N, 1 - p, p)
+    let hi = endpoint_integer((b >> 1) + 2N, 1 - p, p)
+    let down = x.div_endpoint(y, p, RoundTowardNegative)
+    let up = x.div_endpoint(y, p, RoundTowardPositive)
+    let neg = y.neg()
+    let neg_down = x.div_endpoint(neg, p, RoundTowardNegative)
+    let neg_up = x.div_endpoint(neg, p, RoundTowardPositive)
+    let same = x.div_endpoint(x, p, RoundTowardPositive)
+    assert_true(x.identical(endpoint_integer(b - 1N, 0, p)))
+    assert_true(y.identical(endpoint_integer(b - 3N, 0, p)))
+    assert_true(down.identical(lo))
+    assert_true(up.identical(hi))
+    assert_true(neg_down.identical(hi.neg()))
+    assert_true(neg_up.identical(lo.neg()))
+    assert_true(same.identical(Binary::one(precision=p)))
+  }
 }

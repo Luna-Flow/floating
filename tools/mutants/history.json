@@ -317,6 +317,90 @@
    "change": "replacement",
    "reason": "The caller already computed the maximum input precision. Replace its forwarded precision argument with the precision of the left operand. The mixed-precision test still has to detect the lost right-hand bits and the wrong result label.",
    "original_obligation": "The plain operators round at the larger of the two operand precisions and label the result with it."
+  },
+  {
+   "id": "interval-V20",
+   "change": "replacement",
+   "reason": "The shared corner selection now covers every sign case. Restrict the lower bound edit to a positive divisor and a nonnegative numerator. Switch only the divisor from its high to its low end.",
+   "original_obligation": "b > 0, a >= 0: the lower bound is a.lo / b.hi."
+  },
+  {
+   "id": "interval-V21",
+   "change": "replacement",
+   "reason": "The shared corner selection now covers every sign case. Restrict the lower bound edit to a positive divisor and a numerator strictly straddling zero. Use the high divisor end for the negative lower numerator.",
+   "original_obligation": "b > 0, a straddling: the lower bound is a.lo / b.lo."
+  },
+  {
+   "id": "interval-V22",
+   "change": "replacement",
+   "reason": "The shared corner selection now covers every sign case. Restrict the lower bound edit to a negative divisor and a nonnegative numerator. Use the low numerator end and keep the divisor high.",
+   "original_obligation": "b < 0, a >= 0: the lower bound is a.hi / b.hi."
+  },
+  {
+   "id": "interval-V23",
+   "change": "replacement",
+   "reason": "The shared corner selection now covers every sign case. Restrict the lower bound edit to a negative divisor and a nonpositive numerator with a negative low end. Use the high divisor end for the nonpositive upper numerator.",
+   "original_obligation": "b < 0, a <= 0: the lower bound is a.hi / b.lo."
+  },
+  {
+   "id": "interval-V24",
+   "change": "replacement",
+   "reason": "The shared corner selection now covers every sign case. Restrict the lower bound edit to a negative divisor and a numerator strictly straddling zero. Use the low numerator end but keep the original high divisor end even though the sign changes.",
+   "original_obligation": "b < 0, a straddling: the lower bound is a.hi / b.hi."
+  },
+  {
+   "id": "interval-V25",
+   "change": "replacement",
+   "reason": "The shared corner selection now covers every sign case. Restrict the upper bound edit to a positive divisor and a nonnegative numerator. Use the high divisor end for the nonnegative upper numerator.",
+   "original_obligation": "b > 0, a >= 0: the upper bound is a.hi / b.lo."
+  },
+  {
+   "id": "interval-V26",
+   "change": "replacement",
+   "reason": "The shared corner selection now covers every sign case. Restrict the upper bound edit to a positive divisor and a nonpositive numerator with a negative low end. Use the low numerator end and keep the divisor high, including when the original upper numerator is zero.",
+   "original_obligation": "b > 0, a <= 0: the upper bound is a.hi / b.hi."
+  },
+  {
+   "id": "interval-V27",
+   "change": "replacement",
+   "reason": "The shared corner selection now covers every sign case. Restrict the upper bound edit to a positive divisor and a numerator strictly straddling zero. Use the high divisor end for the positive upper numerator.",
+   "original_obligation": "b > 0, a straddling: the upper bound is a.hi / b.lo."
+  },
+  {
+   "id": "interval-V28",
+   "change": "replacement",
+   "reason": "The shared corner selection now covers every sign case. Restrict the upper bound edit to a negative divisor and a nonnegative numerator. Use the high divisor end for the nonnegative lower numerator.",
+   "original_obligation": "b < 0, a >= 0: the upper bound is a.lo / b.lo."
+  },
+  {
+   "id": "interval-V29",
+   "change": "replacement",
+   "reason": "The shared corner selection now covers every sign case. Restrict the upper bound edit to a negative divisor and a nonpositive numerator with a negative low end. Use the high numerator end and keep the high divisor end.",
+   "original_obligation": "b < 0, a <= 0: the upper bound is a.lo / b.hi."
+  },
+  {
+   "id": "interval-V30",
+   "change": "replacement",
+   "reason": "The shared corner selection now covers every sign case. Restrict the upper bound edit to a negative divisor and a numerator strictly straddling zero. Use the high numerator end but keep the original high divisor end even though the sign changes.",
+   "original_obligation": "b < 0, a straddling: the upper bound is a.lo / b.hi."
+  },
+  {
+   "id": "interval-V31",
+   "change": "replacement",
+   "reason": "The shared corner selection now covers every sign case. Restrict the lower bound edit to a positive divisor and a numerator strictly straddling zero. Round the same negative lower corner toward positive infinity.",
+   "original_obligation": "b > 0, a straddling: the lower bound is rounded down."
+  },
+  {
+   "id": "interval-V32",
+   "change": "replacement",
+   "reason": "The shared corner selection now covers every sign case. Restrict the upper bound edit to a negative divisor and a numerator strictly straddling zero. Round the same positive upper corner toward negative infinity.",
+   "original_obligation": "b < 0, a straddling: the upper bound is rounded up."
+  },
+  {
+   "id": "interval-V33",
+   "change": "obligation",
+   "reason": "The division direction is now chosen inside extended_division_bound before calling div_endpoint. The mutation still reverses the direction of both bounds on every inexact finite quotient. The change in the obligation names its new owner.",
+   "original_obligation": "directed_division rounds toward positive for an upper bound and toward negative for a lower bound."
   }
  ]
 }

@@ -12,7 +12,8 @@
 /// `Interval` compares the bounds by value and `identical` compares the bounds by value
 /// and the precision of the interval.
 /// The sign of a stored zero is unspecified: the accessors decide.
-/// `store_ordered_interval` and `empty_interval` are the only writers of the fields.
+/// New bounds are stored by `store_ordered_interval` or `empty_interval`. A zero
+/// endpoint may also be copied with the sign required by an elementary function.
 #derive(Debug)
 #valtype
 struct Interval {
@@ -411,28 +412,8 @@ fn whole_real(precision : Int32) -> Interval {
 }
 
 ///|
-/// One directed quotient: `upper` selects round-toward-positive, otherwise
-/// round-toward-negative. An interval division needs exactly one directed
-/// quotient per bound, so this performs one `div_ctx` instead of the two
-/// (down and up) of which half used to be discarded.
-fn directed_division(
-  numerator : @binary.Binary,
-  denominator : @binary.Binary,
-  precision : Int32,
-  upper : Bool,
-) -> @binary.Binary {
-  let rounding = if upper {
-    @binary.BinaryRoundingMode::RoundTowardPositive
-  } else {
-    @binary.BinaryRoundingMode::RoundTowardNegative
-  }
-  numerator.div_ctx(
-    denominator,
-    @binary.BinaryContext::new(precision~, rounding~),
-  ).0
-}
-
-///|
+/// The caller has selected a nonzero denominator. Resolve extended
+/// endpoints before rounding the finite quotient in the requested direction.
 fn extended_division_bound(
   numerator : @binary.Binary,
   denominator : @binary.Binary,
@@ -446,58 +427,45 @@ fn extended_division_bound(
     let negative = numerator.signum() != denominator.signum()
     return @binary.Binary::inf(negative~, precision~)
   }
-  directed_division(numerator, denominator, precision, upper)
+  let rounding = if upper {
+    @binary.BinaryRoundingMode::RoundTowardPositive
+  } else {
+    @binary.BinaryRoundingMode::RoundTowardNegative
+  }
+  numerator.div_endpoint(denominator, precision, rounding)
 }
 
 ///|
+/// For a denominator of constant sign, x/y is increasing in x when y
+/// is positive and decreasing otherwise. For each selected x the sign
+/// of -x/y^2 determines which end of the denominator gives the bound.
 fn quotient_interval_nonzero_denominator(
   numerator : Interval,
   denominator : Interval,
   precision : Int32,
 ) -> Interval {
-  let numerator_nonnegative = numerator.lo_.is_zero() ||
-    numerator.lo_.signum() == Sign::Positive
-  let numerator_nonpositive = numerator.hi_.is_zero() ||
-    numerator.hi_.signum() == Sign::Negative
-  let denominator_positive = denominator.lo_.signum() == Sign::Positive
-  let lower = if denominator_positive {
-    if numerator_nonnegative || numerator_nonpositive {
-      extended_division_bound(
-        numerator.lo_,
-        if numerator_nonnegative {
-          denominator.hi_
-        } else {
-          denominator.lo_
-        },
-        precision,
-        false,
-      )
-    } else {
-      extended_division_bound(numerator.lo_, denominator.lo_, precision, false)
-    }
-  } else if numerator_nonnegative {
-    extended_division_bound(numerator.hi_, denominator.hi_, precision, false)
-  } else if numerator_nonpositive {
-    extended_division_bound(numerator.hi_, denominator.lo_, precision, false)
+  let positive = denominator.lo_.signum() == Sign::Positive
+  let lower_x = if positive { numerator.lo_ } else { numerator.hi_ }
+  let upper_x = if positive { numerator.hi_ } else { numerator.lo_ }
+  let lower_y = if lower_x.signum() == Sign::Negative {
+    denominator.lo_
   } else {
-    extended_division_bound(numerator.hi_, denominator.hi_, precision, false)
+    denominator.hi_
   }
-  let upper = if denominator_positive {
-    if numerator_nonnegative {
-      extended_division_bound(numerator.hi_, denominator.lo_, precision, true)
-    } else if numerator_nonpositive {
-      extended_division_bound(numerator.hi_, denominator.hi_, precision, true)
-    } else {
-      extended_division_bound(numerator.hi_, denominator.lo_, precision, true)
-    }
-  } else if numerator_nonnegative {
-    extended_division_bound(numerator.lo_, denominator.lo_, precision, true)
-  } else if numerator_nonpositive {
-    extended_division_bound(numerator.lo_, denominator.hi_, precision, true)
+  let upper_y = if upper_x.signum() == Sign::Negative {
+    denominator.hi_
   } else {
-    extended_division_bound(numerator.lo_, denominator.hi_, precision, true)
+    denominator.lo_
   }
-  store_interval(lower, upper, precision)
+  let lower = extended_division_bound(lower_x, lower_y, precision, false)
+  let upper = extended_division_bound(upper_x, upper_y, precision, true)
+  // Outward rounding preserves the order of the exact extrema, including
+  // the zero limit at an infinite denominator. Validate infinite results.
+  if lower.is_finite() && upper.is_finite() {
+    store_ordered_interval(lower, upper, precision)
+  } else {
+    store_interval(lower, upper, precision)
+  }
 }
 
 ///|
@@ -1243,10 +1211,9 @@ pub fn Interval::is_empty(self : Interval) -> Bool {
 
 ///|
 fn Interval::contains_zero(self : Interval) -> Bool {
-  if self.is_empty() {
-    return false
-  }
-  self.is_member(@binary.Binary::zero(precision=self.precision_))
+  // Bounds never contain NaNs. Both signed zeros have sign Zero, and
+  // the empty interval's +inf lower bound fails the first test.
+  self.lo_.signum() != Sign::Positive && self.hi_.signum() != Sign::Negative
 }
 
 ///|
