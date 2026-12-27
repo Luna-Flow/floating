@@ -59,6 +59,12 @@ The runner measures an incomplete side again. It rejects conflicting
 observations before overwriting evidence. Use `report` to recompute a
 complete older run whose metadata is insufficient for resumption.
 
+A native run records the test executable's SHA-256 digest, the planned
+compiler arguments for the generated test and the limb kernel, and the
+active kernel switches. Resuming requires a matching executable and build
+settings. Existing summaries without these details still support analysis.
+The runner warns when it cannot verify that two native plans agree.
+
 On Linux the runner uses `ldd` to locate shared libraries of the reference
 harness and records their SHA-256 hashes in `machine.json` before and after
 timing. A change between available readings prevents reduction or resumption
@@ -153,6 +159,11 @@ configuration in the [performance page](../../../performance/external.md);
 the raw JSONL stays out of the repository. The summaries of earlier releases
 (schema v1) keep their names.
 
+Before publication, the runner checks the raw rounds, samples and tables
+against the digests saved during reduction. It uses the measured library
+version by default. For older data without a recorded version, supply
+`--version` if the current manifest has changed.
+
 ### Choose a configuration
 
 ```bash
@@ -170,6 +181,18 @@ recorded in the summary and in the names of the published files. `--moon-env` pa
 variable to the `moon` process that builds and runs the floating side and can be
 repeated; how a configuration is selected, for example how the portable path is
 forced, is defined by the kernel work, not by the benchmark.
+
+For native targets, `run`, `probe`, `quick` and `warmup` accept `--strip`.
+`run --strip` defaults to the `native-strip` configuration and writes to
+`.tmp/external-strip`. Pass `--out .tmp/external-strip` to `report` or
+`publish` to select that run. Moon uses `.tmp/build-native-strip` for the
+stripped build unless you set `CODEX_MOON_TARGET_DIR`. Keep separate build
+and output directories for each mode.
+
+The default directories for `probe`, `quick` and `warmup` are
+`.tmp/external-probe`, `.tmp/external-quick` and `.tmp/external-warmup`.
+Each gains the suffix `-strip` in stripped mode. A native `quick` run saves
+its build plan in `quick-native-build.json`.
 
 ### Calibrate the warm-up of a runtime
 

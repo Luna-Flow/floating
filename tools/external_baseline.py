@@ -22,6 +22,7 @@ import os
 import platform
 import random
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -1029,6 +1030,25 @@ def valid_target(name: str) -> str:
     return name
 
 
+def measurement_target(args: argparse.Namespace) -> str:
+    target = valid_target(getattr(args, "target", "native"))
+    if getattr(args, "strip", False) and target != "native":
+        raise ValueError("--strip requires a native release test")
+    return target
+
+
+def measurement_directory(args: argparse.Namespace, command: str) -> Path:
+    # Probe, quick and calibration generate their own operands. Never replace
+    # the inputs of an interrupted run or reuse its directory for another mode.
+    suffix = "" if command == "run" else "-" + command
+    if getattr(args, "strip", False):
+        suffix += "-strip"
+    out = args.out or DEFAULT_OUT.with_name(DEFAULT_OUT.name + suffix)
+    if command != "run" and ((out / "machine.json").exists() or any(out.glob("round-*"))):
+        raise RuntimeError(f"{out} contains a benchmark run. Use a separate --out for {command}.")
+    return out
+
+
 def criterion_for(configuration: str, target: str) -> Criterion:
     """The criterion of a configuration: its row of `CRITERIA`, else the row of its target (a custom name measured on `wasm` is judged like `wasm`)."""
     if configuration in CRITERIA:
@@ -1745,20 +1765,90 @@ def moon_environment() -> dict[str, str]:
     return env
 
 
-def moon_cc_flags() -> str:
-    """The C compiler flags moon uses for the native release build of the floating side."""
-    text = capture(
-        ["moon", "test", "tooling/src/bench/external", "--release", "--include-skipped", "--target", "native", "--dry-run"],
-        env=moon_environment(), cwd=REPO_ROOT,
-    )  # fmt: skip
+NATIVE_SOURCES = ("external.blackbox_test.c", "luna_limbs.c")
+NATIVE_SWITCHES = ("LUNA_FLOATING_PORTABLE", "LUNA_FLOATING_LIMBS", "MOON_SEPARATE_COMPILATION", "MOONBIT_NEW_NATIVE")
+
+
+def moon_build_environment(extra: dict[str, str] | None = None, strip: bool = False) -> dict[str, str]:
+    env = moon_environment()
+    env.update(extra or {})
+    if strip and not env.get("CODEX_MOON_TARGET_DIR"):
+        env["CODEX_MOON_TARGET_DIR"] = ".tmp/build-native-strip"
+    # Match run_moon_clean_exec.sh without running its cleanup during inspection.
+    env["MOON_SEPARATE_COMPILATION"] = env.get("MOON_SEPARATE_COMPILATION") or "0"
+    return env
+
+
+def native_compile_args(text: str) -> dict[str, list[str] | None]:
+    """Driver and ordered flags for each object. Missing or conflicting plans stay unknown."""
+    found: dict[str, set[tuple[str, ...]]] = {name: set() for name in NATIVE_SOURCES}
     for line in text.splitlines():
-        if line.startswith("/usr/bin/cc") and " -c " in line and "external.internal_test.c" in line:
-            flags = [t.strip("'") for t in line.split() if t.strip("'").startswith(("-O", "-f", "-W", "-D"))]
-            return " ".join(flags)
-    return "unknown"
+        if not any(name in line for name in NATIVE_SOURCES):
+            continue
+        try:
+            args = shlex.split(line)
+        except ValueError:
+            continue
+        if "-o" in args:
+            i = args.index("-o")
+            del args[i : i + 2]
+        if "-c" not in args:
+            continue
+        sources = [a for a in args if not a.startswith("-") and Path(a).name in found]
+        if len(sources) == 1:
+            args.remove(sources[0])
+            args.remove("-c")
+            found[Path(sources[0]).name].add(tuple(args))
+    return {name: list(next(iter(rows))) if len(rows) == 1 else None for name, rows in found.items()}
 
 
-def machine_description(c_info: dict[str, object], cc: str) -> dict[str, object]:
+def moon_native_build(env: dict[str, str], strip: bool = False) -> dict[str, Any]:
+    """Ask Moon for the plan of the timed black-box test, without clearing locks or databases."""
+    directory = env.get("CODEX_MOON_TARGET_DIR") or "_build"
+    command = moon_command(strip=strip, dry_run_dir=directory)
+    try:
+        plan = subprocess.run(command, cwd=REPO_ROOT, env=env, text=True, check=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout
+    except (OSError, subprocess.CalledProcessError):
+        plan = ""
+    return {
+        "source": "moon test --dry-run",
+        "strip": strip,
+        "compile_args": native_compile_args(plan),
+        "switches": {name: env.get(name) for name in NATIVE_SWITCHES},
+    }
+
+
+def native_executable_hash(env: dict[str, str]) -> str | None:
+    """Identify the test program separately from the plan. An unknown layout is not resumable."""
+    root = REPO_ROOT / (env.get("CODEX_MOON_TARGET_DIR") or "_build")
+    binary = root / "native/release/test/Luna-Flow/floating-tools/bench/external/external.blackbox_test.exe"
+    return sha256_file(binary) if binary.is_file() else None
+
+
+def moon_cc_flags(build: dict[str, Any] | None = None) -> str:
+    """Legacy scalar for the generated object only. Use moon_native_build for comparisons."""
+    if build is None:
+        build = moon_native_build(moon_build_environment())
+    args = build["compile_args"][NATIVE_SOURCES[0]] or []
+    return " ".join(t for t in args if t.startswith(("-O", "-f", "-W", "-D"))) or "unknown"
+
+
+def native_build_warning(*records: dict[str, Any]) -> str:
+    """Accept historical summaries for reporting without inferring their missing flags."""
+    if any(meta.get("target", "native") != "native" for meta in records):
+        return ""
+    builds = [meta.get("moon_native_build") or {} for meta in records]
+    for build in builds:
+        if not isinstance(build.get("strip"), bool) or not all(build.get("compile_args", {}).get(name) for name in NATIVE_SOURCES):
+            return "The native compile settings for both C objects could not be verified."
+    if any(build != builds[0] for build in builds[1:]):
+        return "Native build or kernel settings differ. Timing changes can include compiler effects."
+    return ""
+
+
+def machine_description(c_info: dict[str, object], cc: str, target: str = "native",
+                        environment: dict[str, str] | None = None, strip: bool = False) -> dict[str, object]:
     system = platform.system()
     if system == "Darwin":
         cpu = capture(["sysctl", "-n", "machdep.cpu.brand_string"])
@@ -1776,9 +1866,10 @@ def machine_description(c_info: dict[str, object], cc: str) -> dict[str, object]
         mains = host.mains_status()
         power = [mains] if mains else []
         perf = []
-    env = moon_environment()
+    env = moon_build_environment(environment, strip)
     moon = capture(["moon", "version"], env=env)
     moonc = capture(["moonc", "-v"], env=env)
+    native = moon_native_build(env, strip) if target == "native" else None
     return {
         "cpu": cpu,
         "arch": platform.machine(),
@@ -1794,7 +1885,11 @@ def machine_description(c_info: dict[str, object], cc: str) -> dict[str, object]
         "moon": moon.splitlines()[0] if moon else "unknown",
         "moonc": moonc.splitlines()[0] if moonc else "unknown",
         "libraries": c_info,
-        "moon_native_cc_flags": moon_cc_flags(),
+        **({
+            "moon_native_cc_flags": moon_cc_flags(native),
+            "moon_native_build": native,
+            "moon_native_executable_sha256": native_executable_hash(env),
+        } if native else {}),
         "git_revision": capture(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT),
         "git_dirty": bool(capture(["git", "status", "--porcelain", "--untracked-files=no"], cwd=REPO_ROOT)),
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -1843,28 +1938,36 @@ def build_harness(out_dir: Path, prefix: Path, cc: str, cflags: str, decnumber_s
     return binary
 
 
-def moon_command(release: bool = True, target: str = "native") -> list[str]:
+def moon_command(release: bool = True, target: str = "native", *, strip: bool = False,
+                 dry_run_dir: str | None = None) -> list[str]:
+    if strip and (not release or target != "native"):
+        raise ValueError("--strip requires a native release test")
     command = [
-        "sh", "tools/run_moon_clean_exec.sh", "test", "tooling/src/bench/external",
+        "test", "tooling/src/bench/external",
         "--include-skipped", "--no-parallelize", "--target", valid_target(target),
         "--filter", "external baseline floating",
     ]  # fmt: skip
     if release:
-        command.insert(4, "--release")
-    return command
+        command.insert(2, "--release")
+    if strip:
+        command.insert(3, "--strip")
+    if dry_run_dir is not None:
+        return ["moon", "--target-dir", dry_run_dir, *command, "--dry-run"]
+    return ["sh", "tools/run_moon_clean_exec.sh", *command]
 
 
-def runtime_versions(target: str) -> dict[str, str]:
+def runtime_versions(target: str, environment: dict[str, str] | None = None) -> dict[str, str]:
     """Versions of the runtime that runs the floating side, for `meta`: `moonrun` for wasm, node and V8 for js, nothing for native."""
-    if valid_target(target) == "wasm":
-        moonrun = shutil.which("moonrun") or str(Path.home() / ".moon" / "bin" / "moonrun")
-        return {"moonrun": capture([moonrun, "--version"])}
-    if target == "js":
-        return {
-            "node": capture(["node", "--version"]),
-            "v8": capture(["node", "-p", "process.versions.v8"]),
-        }
-    return {}
+    if valid_target(target) == "native":
+        return {}
+    env = moon_build_environment(environment)
+    if target == "wasm":
+        moonrun = shutil.which("moonrun", path=env.get("PATH")) or str(Path.home() / ".moon" / "bin" / "moonrun")
+        return {"moonrun": capture([moonrun, "--version"], env=env)}
+    return {
+        "node": capture(["node", "--version"], env=env),
+        "v8": capture(["node", "-p", "process.versions.v8"], env=env),
+    }
 
 
 def parse_environment(items: Sequence[str]) -> dict[str, str]:
@@ -1874,6 +1977,8 @@ def parse_environment(items: Sequence[str]) -> dict[str, str]:
         key, separator, value = item.partition("=")
         if not separator or not key or key in environment:
             raise ValueError(f"--moon-env wants KEY=VALUE, each key once: {item!r}")
+        if key in ("EXTBENCH_VERSION", "EXTBENCH_MOON_FLAGS", "EXTBENCH_PROBE", "EXTBENCH_REFERENCE"):
+            raise ValueError(f"{key} is set by the benchmark driver")
         environment[key] = value
     return environment
 
@@ -1901,10 +2006,15 @@ def parse_probe(log: str) -> dict[str, tuple[str, str]]:
 
 
 def run_floating(inputs: Path, reference: Path | None, cases: Sequence[str], protocol: Protocol, seed: int, round_index: int,
-                 extra_environment: dict[str, str] | None = None, target: str = "native", probe: bool = False) -> str:  # fmt: skip
-    env = moon_environment()
-    env.update(extra_environment or {})
+                 extra_environment: dict[str, str] | None = None, target: str = "native", probe: bool = False,
+                 *, strip: bool = False) -> str:  # fmt: skip
+    env = moon_build_environment(extra_environment, strip)
     env.update(moon_protocol_env(protocol))
+    # These describe this invocation, never the parent process or a previous run.
+    env["EXTBENCH_VERSION"] = module_version()
+    env["EXTBENCH_MOON_FLAGS"] = f"moon test --release{' --strip' if strip else ''} --target {target}"
+    env.pop("EXTBENCH_PROBE", None)
+    env.pop("EXTBENCH_REFERENCE", None)
     if probe:
         env["EXTBENCH_PROBE"] = "1"
     # `moon test` runs the benchmark from the package directory: the files are given by absolute path.
@@ -1915,7 +2025,7 @@ def run_floating(inputs: Path, reference: Path | None, cases: Sequence[str], pro
     if reference is not None:
         env["EXTBENCH_REFERENCE"] = str(reference.resolve())
     completed = subprocess.run(
-        moon_command(target=target), cwd=REPO_ROOT, env=env, text=True,
+        moon_command(target=target, strip=strip), cwd=REPO_ROOT, env=env, text=True,
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
     )  # fmt: skip
     if completed.returncode != 0:
@@ -1953,7 +2063,7 @@ def prepare_inputs(args: argparse.Namespace, out_dir: Path) -> tuple[Path, list[
 
 
 def command_gen(args: argparse.Namespace) -> int:
-    out_dir = args.out
+    out_dir = measurement_directory(args, "gen")
     out_dir.mkdir(parents=True, exist_ok=True)
     inputs, cases = prepare_inputs(args, out_dir)
     print(f"{len(cases)} cases, {OPERANDS_PER_CASE} operand sets each: {inputs} sha256={sha256_file(inputs)[:16]}")
@@ -2005,7 +2115,8 @@ def prepare_run(args: argparse.Namespace, out_dir: Path, protocol: Protocol, env
     )  # fmt: skip
     if completed.returncode != 0:
         raise RuntimeError(f"reference run failed:\n{completed.stdout}")
-    probe_log = run_floating(inputs, reference, [*case_ids, *checks], protocol, args.seed, 0, environment, target, probe=True)
+    probe_log = run_floating(inputs, reference, [*case_ids, *checks], protocol, args.seed, 0, environment,
+                             target, probe=True, strip=getattr(args, "strip", False))
     (out_dir / "probe.log").write_text(probe_log, encoding="utf-8")
     probed = parse_probe(probe_log)
     missing = [case for case in [*case_ids, *checks] if case not in probed]
@@ -2038,12 +2149,12 @@ def command_probe(args: argparse.Namespace) -> int:
     With `--skip-if-missing` a machine without the C libraries (GMP, MPFR, MPFI, libmpdec under `--prefix`) skips
     the probe and exits 0, as the gate does.
     """
+    target = measurement_target(args)
     missing = missing_headers(args.prefix)
     if args.skip_if_missing and missing:
         print(f"skipped: no {', '.join(missing)} under {args.prefix / 'include'}")
         return 0
-    target = valid_target(args.target)
-    out_dir: Path = args.out
+    out_dir = measurement_directory(args, "probe")
     out_dir.mkdir(parents=True, exist_ok=True)
     prepared = prepare_run(args, out_dir, PRESETS["quick"], parse_environment(args.moon_env), target)
     cases = {case: verdict for case, verdict in prepared.probed.items() if case not in prepared.check_failures and not case.split("/")[0].endswith(CHECK_SUFFIX)}
@@ -2082,6 +2193,8 @@ def run_meta(
         "c_flags": args.cflags,
         "floating_configuration": configuration,
         "floating_environment": environment,
+        "floating_version": module_version(),
+        "timed_cases": prepared.case_ids,
         "target": target,
         "runtime": runtime,
     }
@@ -2094,9 +2207,17 @@ def check_resume(out_dir: Path, previous: dict[str, Any], current: dict[str, Any
         "inputs_sha256", "reference_sha256", "input_seed", "order_seed", "operands_per_case",
         "preset", "target", "floating_configuration", "floating_environment", "runtime",
         "kinds", "unsupported_cases", "mismatched_cases", "libraries", "cc", "c_flags",
-        "moon", "moonc", "moon_native_cc_flags", "git_revision", "git_dirty", "cpu", "kernel", "arch", "os",
+        "moon", "moonc", "git_revision", "git_dirty", "cpu", "kernel", "arch", "os",
     )
     changed = [key for key in fields if key not in previous or previous[key] != current[key]]
+    if native_build_warning(previous, current):
+        changed.append("moon_native_build")
+    if current["target"] == "native":
+        if previous.get("moon_native_cc_flags") != current["moon_native_cc_flags"]:
+            changed.append("moon_native_cc_flags")
+        executable = current.get("moon_native_executable_sha256")
+        if not executable or previous.get("moon_native_executable_sha256") != executable:
+            changed.append("moon_native_executable_sha256")
     for key in ("tracked_diff_sha256", "reference_shared_libraries"):
         if previous.get(key) != current.get(key):
             changed.append(key)
@@ -2196,16 +2317,29 @@ def reusable_sides(out_dir: Path, plans: Sequence[RoundPlan], protocol: Protocol
 
 def command_run(args: argparse.Namespace) -> int:
     protocol = PRESETS[args.preset]
-    target = valid_target(args.target)
-    configuration = valid_configuration(args.configuration or default_configuration(target))
+    target = measurement_target(args)
+    strip = getattr(args, "strip", False)
+    default = "native-strip" if strip else default_configuration(target)
+    configuration = valid_configuration(args.configuration or default)
+    if strip and configuration in CRITERIA:
+        raise ValueError("--strip needs its own configuration name, such as native-strip")
+    if not strip and configuration == "native-strip":
+        raise ValueError("the native-strip configuration requires --strip")
     environment = parse_environment(args.moon_env)
     if args.rounds is not None:
         protocol = Protocol(**{**asdict(protocol), "rounds": args.rounds})
     if args.warmup_us is not None:
         protocol = Protocol(**{**asdict(protocol), "warmup_time_us": args.warmup_us})
-    out_dir: Path = args.out
+    args.out = out_dir = measurement_directory(args, "run")
     out_dir.mkdir(parents=True, exist_ok=True)
     if not args.resume:
+        machine = out_dir / "machine.json"
+        if machine.exists():
+            prior = json.loads(machine.read_text(encoding="utf-8"))
+            if bool((prior.get("moon_native_build") or {}).get("strip")) != strip:
+                raise RuntimeError("different strip setting in existing run. Use a separate --out.")
+        elif strip and any(out_dir.glob("round-*")):
+            raise RuntimeError("cannot verify existing rounds. Use a separate --out.")
         for stale in out_dir.glob("round-*"):
             shutil.rmtree(stale)
     elif any(out_dir.glob("round-*")):
@@ -2213,6 +2347,7 @@ def command_run(args: argparse.Namespace) -> int:
         if not machine_path.is_file():
             raise RuntimeError("cannot resume: existing rounds have no machine.json. Run again in a fresh output directory.")
         previous = json.loads(machine_path.read_text(encoding="utf-8"))
+        check_reduced_rounds(out_dir, previous)
         # The harness, operands, reference and probe are all regenerated by
         # prepare_run. Stage them separately until their identity is checked.
         with TemporaryDirectory(dir=out_dir) as stage:
@@ -2229,9 +2364,14 @@ def measure_run(
     if prepared.check_failures:
         raise RuntimeError("not timing: the check cases differ from the reference, so a context is not the floating side's: " + ", ".join(sorted(prepared.check_failures)))
     binary, info, inputs, reference = prepared.binary, prepared.info, prepared.inputs, prepared.reference
-    meta = machine_description(info, args.cc)
+    strip = getattr(args, "strip", False)
+    meta = machine_description(info, args.cc, target, environment, strip)
     meta["measurement_protocol"] = asdict(protocol)
-    meta.update(run_meta(prepared, args, configuration, environment, target, sha256_file(inputs), sha256_file(reference), runtime_versions(target)))
+    meta.update(run_meta(prepared, args, configuration, environment, target, sha256_file(inputs), sha256_file(reference), runtime_versions(target, environment)))
+    if warning := native_build_warning(meta):
+        print(f"WARNING: {warning} This run cannot be resumed.")
+    elif target == "native" and not meta.get("moon_native_executable_sha256"):
+        print("WARNING: Could not identify the native test program. This run cannot be resumed.")
     machine_path = out_dir / "machine.json"
     if prepared.shared_libraries:
         meta["reference_shared_libraries"] = prepared.shared_libraries
@@ -2279,7 +2419,11 @@ def measure_run(
                 add_reference_events(collected, plan.index, parse_jsonl(path.read_text(encoding="utf-8")))
             else:
                 if not reuse:
-                    output = run_floating(inputs, reference, list(plan.case_order), protocol, args.seed, plan.index, environment, target)
+                    output = run_floating(inputs, reference, list(plan.case_order), protocol, args.seed, plan.index,
+                                          environment, target, strip=strip)
+                    executable = meta.get("moon_native_executable_sha256")
+                    if executable and native_executable_hash(moon_build_environment(environment, strip)) != executable:
+                        raise RuntimeError("native test program changed since the probe")
                     check_timed_log(output, plan)
                     events = parse_jsonl(output, EVENT_MARKER)
                     if not complete_side(events, plan, side, protocol):
@@ -2369,17 +2513,23 @@ def command_quick(args: argparse.Namespace) -> int:
     paired comparisons of two builds, not for publishing: the machine state of
     the stored run differs from today's.
     """
+    target = measurement_target(args)
+    environment = parse_environment(args.moon_env)
+    strip = getattr(args, "strip", False)
     protocol = PRESETS["quick"]
     protocol = Protocol(**{**asdict(protocol), "rounds": args.rounds})
     args.kinds = args.kinds or list(BASE_KINDS)  # the stored summary has the reference medians of these kinds only
     stored = stored_medians(json.loads(args.stored.read_text(encoding="utf-8")))
-    out_dir: Path = args.out
+    out_dir = measurement_directory(args, "quick")
     out_dir.mkdir(parents=True, exist_ok=True)
     inputs, cases = prepare_inputs(args, out_dir)
     case_ids = [c.id for c in cases]
     collected = Collected()
+    if target == "native":
+        build = moon_native_build(moon_build_environment(environment, strip), strip)
+        (out_dir / "quick-native-build.json").write_text(json.dumps(build, indent=2) + "\n", encoding="utf-8")
     for round_index in range(protocol.rounds):
-        output = run_floating(inputs, None, case_ids, protocol, args.seed, round_index, parse_environment(args.moon_env), valid_target(args.target))
+        output = run_floating(inputs, None, case_ids, protocol, args.seed, round_index, environment, target, strip=strip)
         (out_dir / f"quick-round-{round_index}.log").write_text(output, encoding="utf-8")
         state, detail = floating_validation_status(output)
         if state != NOT_VALIDATED:
@@ -2430,10 +2580,13 @@ def finish(collected: Collected, protocol: Protocol, seed: int, meta: dict[str, 
     document["mismatched_cases"] = dict(sorted(mismatched.items()))
     if invalid:
         print("WARNING: floating differs from the MPFR/libmpdec reference in: " + ", ".join(sorted(invalid)))
-    (out_dir / "results.json").write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    (out_dir / "samples.json").write_text(json.dumps(samples_document(collected), sort_keys=True) + "\n", encoding="utf-8")
+    samples = json.dumps(samples_document(collected), sort_keys=True) + "\n"
+    (out_dir / "samples.json").write_text(samples, encoding="utf-8")
     markdown = render_markdown(results, document["protocol"], validation, unsupported, mismatched)  # type: ignore[arg-type]
     (out_dir / "results.md").write_text(markdown, encoding="utf-8")
+    document["raw_sha256"] = raw_checksums(out_dir)
+    document["reduced_sha256"] = reduced_checksums(samples, markdown)
+    (out_dir / "results.json").write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(markdown)
     print(f"summary: {out_dir / 'results.json'}")
     return 0
@@ -2443,11 +2596,16 @@ def command_report(args: argparse.Namespace) -> int:
     """Re-reduce the raw rounds of an earlier run without measuring again."""
     out_dir: Path = args.out
     meta = json.loads((out_dir / "machine.json").read_text(encoding="utf-8"))
+    check_reduced_rounds(out_dir, meta)
     rounds = sorted(out_dir.glob("round-*"), key=lambda p: int(p.name.split("-")[1]))
     settings = meta.get("measurement_protocol") or asdict(PRESETS[meta["preset"]])
     protocol = Protocol(**{**settings, "rounds": len(rounds)})
     collected = Collected()
     collected.distinct_operands = recorded_operand_counts(out_dir / "inputs.txt", meta.get("inputs_sha256"))
+    if "timed_cases" in meta:
+        plans = plan_rounds(meta["order_seed"], settings["rounds"], meta["timed_cases"])
+        if len(rounds) != len(plans) or len(reusable_sides(out_dir, plans, protocol)) != len(plans) * len(TOOLS):
+            raise RuntimeError("incomplete raw rounds")
     for round_dir in rounds:
         index = int(round_dir.name.split("-")[1])
         add_reference_events(collected, index, parse_jsonl((round_dir / "reference.jsonl").read_text(encoding="utf-8")))
@@ -2471,6 +2629,64 @@ def write_gzip(path: Path, text: str) -> None:
             archive.write(text.encode("utf-8"))
 
 
+def raw_checksums(out: Path) -> dict[str, str]:
+    files = [*out.glob("round-*/*.jsonl"), *out.glob("round-*/*.log")]
+    return {path.relative_to(out).as_posix(): sha256_file(path) for path in sorted(files)}
+
+
+def check_reduced_rounds(out: Path, meta: dict[str, Any]) -> None:
+    """A resumed run can append rounds, but it cannot relabel previously reduced samples."""
+    path = out / "results.json"
+    if not path.is_file():
+        return
+    old = json.loads(path.read_text(encoding="utf-8"))
+    if old.get("meta", {}).get("timestamp_utc") != meta.get("timestamp_utc"):
+        return  # a different run reused the working directory
+    current = raw_checksums(out)
+    if any(current.get(name) != digest for name, digest in old.get("raw_sha256", {}).items()):
+        raise RuntimeError("raw rounds changed since reduction")
+
+
+def reduced_checksums(samples: str, markdown: str) -> dict[str, str]:
+    return {
+        "samples.json": hashlib.sha256(samples.encode("utf-8")).hexdigest(),
+        "results.md": hashlib.sha256(markdown.encode("utf-8")).hexdigest(),
+    }
+
+
+def publication_inputs(out: Path, document: dict[str, Any]) -> tuple[str, str]:
+    """Read and verify the reduced files before touching any published copy."""
+    meta = document.get("meta", {})
+    check_shared_libraries(meta)
+    machine_path = out / "machine.json"
+    checksums = raw_checksums(out)
+    if machine_path.is_file():
+        machine = json.loads(machine_path.read_text(encoding="utf-8"))
+        check_shared_libraries(machine, meta.get("reference_shared_libraries"))
+        if machine != meta:
+            raise RuntimeError("machine.json changed since reduction")
+    elif meta.get("moon_native_build"):
+        raise RuntimeError("missing machine.json for the native run")
+    if document.get("raw_sha256", checksums) != checksums:
+        raise RuntimeError("raw rounds changed since reduction")
+    settings = meta.get("measurement_protocol")
+    if settings:
+        expected = {f"round-{i}/{name}" for i in range(settings["rounds"])
+                    for name in ("reference.jsonl", "floating.jsonl", "floating.log")}
+        if set(checksums) != expected or settings["rounds"] != document["protocol"]["rounds"]:
+            raise RuntimeError("incomplete raw rounds")
+        for name in ("inputs", "reference"):
+            if sha256_file(out / f"{name}.txt") != meta[f"{name}_sha256"]:
+                raise RuntimeError(f"{name}.txt changed since measurement")
+    samples = (out / "samples.json").read_text(encoding="utf-8")
+    markdown = (out / "results.md").read_text(encoding="utf-8")
+    if "reduced_sha256" in document and document["reduced_sha256"] != reduced_checksums(samples, markdown):
+        raise RuntimeError("samples or tables changed since reduction")
+    document["raw_sha256"] = checksums
+    document["raw_bytes"] = sum((out / name).stat().st_size for name in checksums)
+    return samples, markdown
+
+
 def command_publish(args: argparse.Namespace) -> int:
     """Copy the summary and the samples of a run into testdata/ (raw JSONL stays in .tmp).
 
@@ -2480,28 +2696,23 @@ def command_publish(args: argparse.Namespace) -> int:
     be tracked from release to release with `compare`, and every number of a
     summary recomputed from its samples (`recompute`); `summary-<configuration>.md`
     is the latest tables of that configuration, and the generated tables of the
-    manual page for it are replaced (`page`). The name follows `--version`, or
-    the version of `library/moon.mod`: name the measured release explicitly when
-    the manifest already carries the next one. The summaries of earlier
+    manual page for it are replaced (`page`). The name follows `--version`, the
+    measured version, or the current `library/moon.mod` for older summaries.
+    The summaries of earlier
     releases (`summary-0.10.2.json`, `summary-0.11.0.json`, schema v1) keep their
     names and content.
     """
     document = json.loads((args.out / "results.json").read_text(encoding="utf-8"))
-    meta = document.get("meta", {})
-    check_shared_libraries(meta)
-    machine_path = args.out / "machine.json"
-    if machine_path.is_file():
-        check_shared_libraries(json.loads(machine_path.read_text(encoding="utf-8")), meta.get("reference_shared_libraries"))
-    SUMMARY_DIR.mkdir(parents=True, exist_ok=True)
+    samples, markdown = publication_inputs(args.out, document)
     configuration = summary_configuration(document)
-    version = args.version or module_version()
-    raw = sorted(args.out.glob("round-*/*.jsonl")) + sorted(args.out.glob("round-*/*.log"))
-    document["raw_sha256"] = {str(path.relative_to(args.out)): sha256_file(path) for path in raw}
-    document["raw_bytes"] = sum(path.stat().st_size for path in raw)
+    version = args.version or document.get("meta", {}).get("floating_version") or module_version()
+    if not re.fullmatch(r"[A-Za-z0-9.+-]+", version):
+        raise ValueError("invalid version in benchmark name")
+    SUMMARY_DIR.mkdir(parents=True, exist_ok=True)
     target = SUMMARY_DIR / summary_name(version, configuration)
     target.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    write_gzip(SUMMARY_DIR / samples_name(version, configuration), (args.out / "samples.json").read_text(encoding="utf-8"))
-    (SUMMARY_DIR / tables_name(configuration)).write_text((args.out / "results.md").read_text(encoding="utf-8"), encoding="utf-8")
+    write_gzip(SUMMARY_DIR / samples_name(version, configuration), samples)
+    (SUMMARY_DIR / tables_name(configuration)).write_text(markdown, encoding="utf-8")
     print(f"published {target}")
     return update_page(configuration)
 
@@ -2600,21 +2811,22 @@ def command_warmup(args: argparse.Namespace) -> int:
     within `--limit` percent. Run it once per runtime, in the bench window,
     before any cell is measured.
     """
-    target = valid_target(args.target)
-    out_dir: Path = args.out
+    target = measurement_target(args)
+    out_dir = measurement_directory(args, "warmup")
     out_dir.mkdir(parents=True, exist_ok=True)
     cases = [Case.parse(text) for text in args.cases]
     inputs = out_dir / "inputs.txt"
     inputs.write_text(format_inputs(generate_rows(args.input_seed, OPERANDS_PER_CASE, cases), args.input_seed, OPERANDS_PER_CASE), encoding="utf-8")
     case_ids = [c.id for c in cases]
     environment = parse_environment(args.moon_env)
+    strip = getattr(args, "strip", False)
     base = PRESETS["standard"]
     drift: dict[int, list[float]] = {}
     table: list[dict[str, object]] = []
     for warmup_us in args.warmups_us:
         protocol = Protocol(**{**asdict(base), "warmup_time_us": float(warmup_us), "exploratory": 0, "confirmatory": args.blocks, "rounds": 1})
         for repeat in range(args.repeats):
-            output = run_floating(inputs, None, case_ids, protocol, args.seed, repeat, environment, target)
+            output = run_floating(inputs, None, case_ids, protocol, args.seed, repeat, environment, target, strip=strip)
             collected = Collected()
             add_floating_events(collected, repeat, parse_jsonl(output, EVENT_MARKER))
             for case_id in case_ids:
@@ -2624,9 +2836,19 @@ def command_warmup(args: argparse.Namespace) -> int:
                 print(f"warm-up {warmup_us:>9.0f} us  repeat {repeat}  {case_id:<22} warm {value:6.2f}%", flush=True)
     chosen = choose_warmup(drift, args.limit)
     print(f"smallest warm-up within {args.limit:g}%: {chosen if chosen is not None else 'none'} us")
-    document = {"target": target, "runtime": runtime_versions(target), "limit_pct": args.limit, "chosen_us": chosen, "rows": table}
+    document = {"target": target, "runtime": runtime_versions(target, environment), "limit_pct": args.limit, "chosen_us": chosen, "rows": table}
+    if target == "native":
+        document["moon_native_build"] = moon_native_build(moon_build_environment(environment, strip), strip)
     (out_dir / f"warmup-{target}.json").write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return 0
+
+
+def native_summary_warning(old: dict[str, Any], new: dict[str, Any]) -> str:
+    for summary in (old, new):
+        protocol = summary.get("protocol", {})
+        if protocol.get("target", protocol.get("floating_configuration")) in ("wasm", "js"):
+            return ""
+    return native_build_warning(old.get("meta", {}), new.get("meta", {}))
 
 
 def command_compare(args: argparse.Namespace) -> int:
@@ -2635,6 +2857,8 @@ def command_compare(args: argparse.Namespace) -> int:
     new = json.loads(args.new.read_text(encoding="utf-8"))
     if summary_configuration(old) != summary_configuration(new):
         print(f"configurations differ: {summary_configuration(old)} (old) against {summary_configuration(new)} (new)")
+    if warning := native_summary_warning(old, new):
+        print(f"WARNING: {warning}")
     old_libraries = old.get("meta", {}).get("reference_shared_libraries")
     new_libraries = new.get("meta", {}).get("reference_shared_libraries")
     if old_libraries and new_libraries and old_libraries != new_libraries:
@@ -2650,8 +2874,13 @@ def command_compare(args: argparse.Namespace) -> int:
 def command_table(args: argparse.Namespace) -> int:
     """One table per new summary beside an old summary, as Markdown (stdout or `--markdown`) and CSV (`--csv`)."""
     old = json.loads(args.old.read_text(encoding="utf-8"))
-    sections = [table_section(old, json.loads(path.read_text(encoding="utf-8"))) for path in args.new]
-    markdown = render_table_markdown(sections, args.old.name)
+    documents = [json.loads(path.read_text(encoding="utf-8")) for path in args.new]
+    sections = [table_section(old, doc) for doc in documents]
+    notes = []
+    for section, doc in zip(sections, documents):
+        if warning := native_summary_warning(old, doc):
+            notes.append(f"> {section.configuration}: {warning}\n\n")
+    markdown = "".join(notes) + render_table_markdown(sections, args.old.name)
     if args.markdown:
         args.markdown.write_text(markdown, encoding="utf-8")
     else:
@@ -2754,6 +2983,11 @@ def build_parser() -> argparse.ArgumentParser:
     warmup.add_argument("--seed", type=int, default=INPUT_SEED)
     warmup.add_argument("--moon-env", action="append", default=[], metavar="KEY=VALUE")
     warmup.set_defaults(func=command_warmup)
+
+    for measurement in (run, probe, quick, warmup):
+        measurement.set_defaults(out=None)
+        measurement.add_argument("--strip", action="store_true",
+                                 help="pass --strip to Moon native release tests (run configuration defaults to native-strip)")
 
     compare = sub.add_parser("compare", help="compare the ratios of two published summaries")
     compare.add_argument("old", type=Path)

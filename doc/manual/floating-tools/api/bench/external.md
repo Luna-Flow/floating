@@ -66,6 +66,8 @@ The inputs of the test are environment variables set by the runner:
 
 | Variable | Meaning |
 | --- | --- |
+| `EXTBENCH_VERSION` | Library version from `library/moon.mod` for both the floating and null implementations |
+| `EXTBENCH_MOON_FLAGS` | Moon test mode and target recorded in the benchmark events |
 | `EXTBENCH_INPUTS` | operand file (required) |
 | `EXTBENCH_REFERENCE` | Reference results for each selected grid |
 | `EXTBENCH_CASES` | comma-separated `kind/op/size`, in measurement order |

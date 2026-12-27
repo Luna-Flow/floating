@@ -4136,7 +4136,7 @@ msgstr ""
 #: manual/floating-tools/api/bench/binary.md:44
 #: manual/floating-tools/api/bench/decimal.md:43
 #: manual/floating-tools/api/bench/decimal_gda.md:42
-#: manual/floating-tools/api/bench/external.md:89
+#: manual/floating-tools/api/bench/external.md:91
 #: manual/floating-tools/api/bench/interval.md:43
 #: manual/floating-tools/api/cli.md:79
 #: manual/floating-tools/api/cli/dispatch.md:38
@@ -4284,7 +4284,7 @@ msgstr ""
 #: manual/floating-tools/api/bench/binary.md:46
 #: manual/floating-tools/api/bench/decimal.md:45
 #: manual/floating-tools/api/bench/decimal_gda.md:44
-#: manual/floating-tools/api/bench/external.md:91
+#: manual/floating-tools/api/bench/external.md:93
 #: manual/floating-tools/api/bench/interval.md:45
 #: manual/floating-tools/api/cli.md:81
 #: manual/floating-tools/api/consistency.md:61
@@ -4447,30 +4447,38 @@ msgid "Variable"
 msgstr ""
 
 #: manual/floating-tools/api/bench/external.md:69
-msgid "operand file (required)"
+msgid "Library version from `library/moon.mod` for both the floating and null implementations"
 msgstr ""
 
 #: manual/floating-tools/api/bench/external.md:70
-msgid "Reference results for each selected grid"
+msgid "Moon test mode and target recorded in the benchmark events"
 msgstr ""
 
 #: manual/floating-tools/api/bench/external.md:71
-msgid "comma-separated `kind/op/size`, in measurement order"
+msgid "operand file (required)"
 msgstr ""
 
 #: manual/floating-tools/api/bench/external.md:72
-msgid "Maremark seed and the round number copied to the log"
+msgid "Reference results for each selected grid"
 msgstr ""
 
 #: manual/floating-tools/api/bench/external.md:73
-msgid "the measurement protocol, the same numbers the C harness receives"
+msgid "comma-separated `kind/op/size`, in measurement order"
+msgstr ""
+
+#: manual/floating-tools/api/bench/external.md:74
+msgid "Maremark seed and the round number copied to the log"
 msgstr ""
 
 #: manual/floating-tools/api/bench/external.md:75
+msgid "the measurement protocol, the same numbers the C harness receives"
+msgstr ""
+
+#: manual/floating-tools/api/bench/external.md:77
 msgid "The performance test is built for native, wasm (run by `moonrun`) and js (run by node), which is how the runner measures the floating side on those runtimes (`--target`). It is not built for wasm-gc: the module initialiser of the `moonbitlang/async` dependency (a cast between two struct types) is rejected by the runtime at validation there. The environment variables and the files are read the same way on the three targets."
 msgstr ""
 
-#: manual/floating-tools/api/bench/external.md:82
+#: manual/floating-tools/api/bench/external.md:84
 msgid "Ordinary tests cover the plans, exact parsing, interval endpoints, canonical text, context checks and the probe's mismatch count. The performance test `external baseline floating` is marked `#skip(\"performance benchmark\")` and builds on native, wasm and js; the runner prints a `MAREMARK_JSONL=` line for every event, `EXTBENCH_CASE=kind/op/size round=R passed=P failed=F` for every case, and `EXTBENCH_FAILED=N` at the end."
 msgstr ""
 
@@ -4871,13 +4879,13 @@ msgid "Selected test files"
 msgstr ""
 
 #: manual/floating-tools/api/consistency.md:40
-#: manual/floating-tools/tutorial/bench/external.md:69
+#: manual/floating-tools/tutorial/bench/external.md:75
 msgid "File"
 msgstr ""
 
 #: manual/floating-tools/api/consistency.md:40
 #: manual/floating-tools/api/differential.md:65
-#: manual/floating-tools/tutorial/bench/external.md:69
+#: manual/floating-tools/tutorial/bench/external.md:75
 msgid "Content"
 msgstr ""
 
@@ -9790,7 +9798,7 @@ msgstr ""
 #: manual/floating-tools/tutorial/bench/binary.md:33
 #: manual/floating-tools/tutorial/bench/decimal.md:31
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:31
-#: manual/floating-tools/tutorial/bench/external.md:78
+#: manual/floating-tools/tutorial/bench/external.md:84
 #: manual/floating-tools/tutorial/bench/interval.md:31
 #: manual/floating-tools/tutorial/cli.md:38
 #: manual/floating-tools/tutorial/cli/dispatch.md:36
@@ -9882,7 +9890,7 @@ msgstr ""
 #: manual/floating-tools/tutorial/bench/binary.md:50
 #: manual/floating-tools/tutorial/bench/decimal.md:48
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:50
-#: manual/floating-tools/tutorial/bench/external.md:273
+#: manual/floating-tools/tutorial/bench/external.md:296
 #: manual/floating-tools/tutorial/bench/interval.md:48
 #: manual/floating-tools/tutorial/cli.md:73
 #: manual/floating-tools/tutorial/cli/dispatch.md:60
@@ -9934,7 +9942,7 @@ msgstr ""
 #: manual/floating-tools/tutorial/bench/binary.md:58
 #: manual/floating-tools/tutorial/bench/decimal.md:56
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:58
-#: manual/floating-tools/tutorial/bench/external.md:286
+#: manual/floating-tools/tutorial/bench/external.md:309
 #: manual/floating-tools/tutorial/bench/interval.md:56
 #: manual/floating-tools/tutorial/cli.md:82
 #: manual/floating-tools/tutorial/cli/dispatch.md:66
@@ -9990,7 +9998,7 @@ msgstr ""
 #: manual/floating-tools/tutorial/bench/binary.md:64
 #: manual/floating-tools/tutorial/bench/decimal.md:62
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:64
-#: manual/floating-tools/tutorial/bench/external.md:295
+#: manual/floating-tools/tutorial/bench/external.md:318
 #: manual/floating-tools/tutorial/bench/interval.md:62
 #: manual/floating-tools/tutorial/cli.md:95
 #: manual/floating-tools/tutorial/cli/dispatch.md:74
@@ -10317,170 +10325,186 @@ msgid "To continue an interrupted run, pass `--resume` with the same output dire
 msgstr ""
 
 #: manual/floating-tools/tutorial/bench/external.md:62
+msgid "A native run records the test executable's SHA-256 digest, the planned compiler arguments for the generated test and the limb kernel, and the active kernel switches. Resuming requires a matching executable and build settings. Existing summaries without these details still support analysis. The runner warns when it cannot verify that two native plans agree."
+msgstr ""
+
+#: manual/floating-tools/tutorial/bench/external.md:68
 msgid "On Linux the runner uses `ldd` to locate shared libraries of the reference harness and records their SHA-256 hashes in `machine.json` before and after timing. A change between available readings prevents reduction or resumption of mixed samples. Keep the raw rounds for diagnosis and repeat the run in a fresh directory. This check cannot identify changes to static libraries or to libraries used only by the floating side."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:71
+#: manual/floating-tools/tutorial/bench/external.md:77
 msgid "the operands both sides read"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:72
+#: manual/floating-tools/tutorial/bench/external.md:78
 msgid "Results from the selected reference libraries"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:73
+#: manual/floating-tools/tutorial/bench/external.md:79
 msgid "CPU, OS, compiler, library, `moon` and `moonc` versions, revision, checksums of the two files above"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:74
+#: manual/floating-tools/tutorial/bench/external.md:80
 msgid "raw observations of each round"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:75
+#: manual/floating-tools/tutorial/bench/external.md:81
 msgid "raw and net times, null times, intervals, ratios, verdicts (schema `external-baseline-v2`)"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:76
+#: manual/floating-tools/tutorial/bench/external.md:82
 msgid "the pairs of case and null blocks of every case, per side and round: everything `results.json` is computed from"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:80
+#: manual/floating-tools/tutorial/bench/external.md:86
 msgid "Draw the performance heatmaps"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:82
+#: manual/floating-tools/tutorial/bench/external.md:88
 msgid "Keep each measurement in a separate directory. After two standard runs with the same inputs and toolchain, record both summaries and pass the printed run IDs as `BASE_ID` and `HEAD_ID`. Matplotlib is needed only for the heatmaps."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:95
+#: manual/floating-tools/tutorial/bench/external.md:101
 msgid "Each PNG has a matching CSV. A value below one means the numerator is faster. The history image divides the new time by the old time. The two reference images divide `floating` time by reference time. The external set uses decNumber for GDA. The internal set uses libmpdec and outlines cells whose upper confidence bound exceeds 3. A question mark identifies an unresolved case. The CSV preserves the recorded verdict. The history uses the first measured GDA time once per operation and precision, while each reference image uses the ratio measured against its own library."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:104
+#: manual/floating-tools/tutorial/bench/external.md:110
 msgid "Restrict the matrix"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:110
+#: manual/floating-tools/tutorial/bench/external.md:116
 msgid "A restricted run writes its own directory, so it never mixes with a full run."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:112
+#: manual/floating-tools/tutorial/bench/external.md:118
 msgid "Try a run quickly"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:118
+#: manual/floating-tools/tutorial/bench/external.md:124
 msgid "The `quick` preset uses short batches and two rounds, and is far noisier than the `standard` one. It exercises every path but is not a measurement to publish."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:121
+#: manual/floating-tools/tutorial/bench/external.md:127
 msgid "Check the gaps quickly"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:127
+#: manual/floating-tools/tutorial/bench/external.md:133
 msgid "`quick` times only `floating`, in two rounds with short batches, and divides by the MPFR and libmpdec medians stored in `testdata/external_baseline/summary-0.11.0.json` (`--stored` names another summary). Those reference timings do not change, so the C side is not built or run, and the runner does not wait for a quiet machine. The table shows the time of `floating`, the stored reference time, the ratio, the ratio of the stored run and a flag for ratios above `--flag-above` (10 by default). The machine state of the stored run differs from today's, so read a single absolute ratio as a guide and decide a change by timing the old and the new build alternately on the same machine. The floating results are checked against an untimed pass of the same function, not against the C library; only `run` validates against MPFR and libmpdec."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:139
+#: manual/floating-tools/tutorial/bench/external.md:145
 msgid "Re-reduce and publish"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:146
+#: manual/floating-tools/tutorial/bench/external.md:152
 msgid "`report` reduces the raw rounds in `.tmp/external` again, for example after a change of the statistics, without measuring (the rounds must come from a harness that writes null blocks). `publish` copies the compact summary into `testdata/external_baseline` as `summary-VERSION-CONFIGURATION.json`, one file per release and configuration, the samples as `samples-VERSION-CONFIGURATION.json.gz`, the tables as `summary-CONFIGURATION.md`, and regenerates the tables of that configuration in the [performance page](../../../performance/external.md); the raw JSONL stays out of the repository. The summaries of earlier releases (schema v1) keep their names."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:156
+#: manual/floating-tools/tutorial/bench/external.md:162
+msgid "Before publication, the runner checks the raw rounds, samples and tables against the digests saved during reduction. It uses the measured library version by default. For older data without a recorded version, supply `--version` if the current manifest has changed."
+msgstr ""
+
+#: manual/floating-tools/tutorial/bench/external.md:167
 msgid "Choose a configuration"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:164
+#: manual/floating-tools/tutorial/bench/external.md:175
 msgid "`--target` chooses the `moon` target the floating side is built and run for (`native`, `wasm` under `moonrun`, `js` under node; the reference side stays the native C process), `--warmup-us` overrides the warm-up time, and `--configuration` names the build configuration of the floating side (lower-case letters, digits and hyphens; `native` for the native target and the target's name otherwise) and is recorded in the summary and in the names of the published files. `--moon-env` passes an environment variable to the `moon` process that builds and runs the floating side and can be repeated; how a configuration is selected, for example how the portable path is forced, is defined by the kernel work, not by the benchmark."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:174
-msgid "Calibrate the warm-up of a runtime"
-msgstr ""
-
-#: manual/floating-tools/tutorial/bench/external.md:180
-msgid "runs the calibration experiment of the [design page](../../design/bench/external.md#the-calibration-experiment-of-the-warm-up) on the floating side only (nothing is published): the warm-up drift of every case, warm-up time and repeat, and the smallest warm-up within the limit. It writes `warmup-<target>.json` under `--out`. It is run once per runtime, before any cell is measured, in the same bench window as the measurement."
-msgstr ""
-
-#: manual/floating-tools/tutorial/bench/external.md:186
-msgid "Recompute a summary"
+#: manual/floating-tools/tutorial/bench/external.md:185
+msgid "For native targets, `run`, `probe`, `quick` and `warmup` accept `--strip`. `run --strip` defaults to the `native-strip` configuration and writes to `.tmp/external-strip`. Pass `--out .tmp/external-strip` to `report` or `publish` to select that run. Moon uses `.tmp/build-native-strip` for the stripped build unless you set `CODEX_MOON_TARGET_DIR`. Keep separate build and output directories for each mode."
 msgstr ""
 
 #: manual/floating-tools/tutorial/bench/external.md:192
+msgid "The default directories for `probe`, `quick` and `warmup` are `.tmp/external-probe`, `.tmp/external-quick` and `.tmp/external-warmup`. Each gains the suffix `-strip` in stripped mode. A native `quick` run saves its build plan in `quick-native-build.json`."
+msgstr ""
+
+#: manual/floating-tools/tutorial/bench/external.md:197
+msgid "Calibrate the warm-up of a runtime"
+msgstr ""
+
+#: manual/floating-tools/tutorial/bench/external.md:203
+msgid "runs the calibration experiment of the [design page](../../design/bench/external.md#the-calibration-experiment-of-the-warm-up) on the floating side only (nothing is published): the warm-up drift of every case, warm-up time and repeat, and the smallest warm-up within the limit. It writes `warmup-<target>.json` under `--out`. It is run once per runtime, before any cell is measured, in the same bench window as the measurement."
+msgstr ""
+
+#: manual/floating-tools/tutorial/bench/external.md:209
+msgid "Recompute a summary"
+msgstr ""
+
+#: manual/floating-tools/tutorial/bench/external.md:215
 msgid "recomputes every case from the samples and the protocol of the summary and says how many cases agree with the stored numbers (the exit status is 1 when one differs)."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:196
+#: manual/floating-tools/tutorial/bench/external.md:219
 msgid "Compare two releases"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:202
+#: manual/floating-tools/tutorial/bench/external.md:225
 msgid "prints the ratio of every case in both files, the change in percent, a verdict: `slower` when the interval of the new ratio lies entirely above the old one, `faster` when it lies entirely below, `same` otherwise, and which ratio was compared: the net ratios when both summaries are resolved v2 results of the case, the raw ratios otherwise (a v1 summary has only raw ratios). A line says when the two summaries are of different configurations. Ratios, not absolute times, are compared, so a faster machine does not hide a regression; the two runs should still come from the same machine class."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:211
+#: manual/floating-tools/tutorial/bench/external.md:234
 msgid "Table of a run beside a release"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:219
+#: manual/floating-tools/tutorial/bench/external.md:242
 msgid "writes one table per new summary, that is per configuration, with a heading that names the bounds of the criterion and a line of counts (met, tolerated, not met, unresolved). A row has the case, the time of the reference and of `floating` (the net times of the new summary), the ratio of the old summary, the net ratio of the new one with its 95% interval, the verdict against the bounds recorded in the new summary, the quotient new over old (below 1 is faster) and the quotient of the raw ratios, new raw over old raw. The rows are sorted by package (`binary`, then `decimal_gda`), precision and operation. Without `--markdown` the Markdown goes to standard output; the CSV has the same rows for all configurations in one file, with a `configuration` column and plain numbers (nanoseconds and ratios), meant for a chart."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:231
+#: manual/floating-tools/tutorial/bench/external.md:254
 msgid "The old summary may be of schema v1 (the 0.11.0 baseline) or v2. A v1 ratio is a ratio of medians (marked `(raw)`): the loop floor of the timing harness is in both of its times. The new net ratio has the floor subtracted on both sides, so the two are not the same quantity and the quotient new over old is indicative, above all for the small cases whose time is mostly floor. The column `raw new / old` divides the raw ratio of the new summary (every v2 case has one) by the raw ratio of the old one: the same quantity on both sides, medians with the floor in both times, so it is the like-for-like change since the old release; it is empty when either raw ratio is missing. The verdict is made on the net ratio, not on this quotient. An unresolved case shows its raw ratio, marked `(raw)`, and the verdict `unresolved (raw met)` or the like. The same old summary is used for every configuration; the heading of each section names the configuration of the new summary."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:244
+#: manual/floating-tools/tutorial/bench/external.md:267
 msgid "The three states of the native limb primitives are three runs with their own output directory, each with an explicit configuration name and environment, so that their summaries sit side by side in one table (a name outside the table of criteria is judged like its target, here `native`, bound 3):"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:257
+#: manual/floating-tools/tutorial/bench/external.md:280
 msgid "The configuration name is recorded in the summary and is the heading of its section; `native-c` is a name of this example, any lower-case name with letters, digits and hyphens is accepted. Use the same `--seed` and preset for all of them."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:261
+#: manual/floating-tools/tutorial/bench/external.md:284
 msgid "Read a ratio"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:263
+#: manual/floating-tools/tutorial/bench/external.md:286
 msgid "A cell of the net table such as `2.80 [2.71, 2.93] met` is the net time of `floating` divided by the net time of the reference library, with a 95% bootstrap interval; above 1 means `floating` is slower. `met` says the upper end is at most 3. `unresolved, raw 3.77 not met` says the net ratio could not be resolved (the reason is listed under the tables) and the raw ratio, shown in its own table, decides. `d` and `o` after a cell flag a drift of the null time between rounds and an order effect; an asterisk after a net ratio says the interval contains the target, after a raw ratio that the cell spread more than the dispersion thresholds on the performance page."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:275
+#: manual/floating-tools/tutorial/bench/external.md:298
 msgid "Add a case: extend the matrix constants of `tools/external_baseline.py` (for example `BINARY_PRECISIONS`) and the matching benchmark of `tooling/src/bench/external`; the operand file is read by both sides, so the new case is measured on the same inputs."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:279
+#: manual/floating-tools/tutorial/bench/external.md:302
 msgid "Understand the protocol: [bench/external design](../../design/bench/external.md) states why the sides alternate and defines the net ratio, the null and the rules of the verdict."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:282
+#: manual/floating-tools/tutorial/bench/external.md:305
 msgid "Read the numbers: [external baseline](../../../performance/external.md) records the machine, the method and the ratios of the latest published release."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:288
+#: manual/floating-tools/tutorial/bench/external.md:311
 msgid "Compare runs only when `machine.json` agrees on CPU, compilers and library versions."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:290
+#: manual/floating-tools/tutorial/bench/external.md:313
 msgid "A validation failure is reported but does not stop the timing: look for `WARNING` lines and `validation_failed_cases` in `results.json`."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:292
+#: manual/floating-tools/tutorial/bench/external.md:315
 msgid "Do not run other heavy work during a measurement; the load average is recorded at the start and at the end only."
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:297
+#: manual/floating-tools/tutorial/bench/external.md:320
 msgid "[bench/external API](../../api/bench/external.md)"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:298
+#: manual/floating-tools/tutorial/bench/external.md:321
 msgid "[bench/external design](../../design/bench/external.md)"
 msgstr ""
 
-#: manual/floating-tools/tutorial/bench/external.md:299
+#: manual/floating-tools/tutorial/bench/external.md:322
 msgid "[External baseline results](../../../performance/external.md)"
 msgstr ""
 
@@ -34040,6 +34064,14 @@ msgid "Reproduce"
 msgstr ""
 
 #: manual/performance/external.md:439
+msgid "The native runner records the planned compiler arguments for each of `external.blackbox_test.c` and `luna_limbs.c` in `machine.json`. Check both entries under `moon_native_build` when comparing builds. On Linux with Moon 0.1.20261218 and GCC 13.3, `moon test --release` used `-O2` for generated C and `-Og` for the limb kernel. Adding `--strip` selected `-O2` for both. Other toolchains can choose different flags."
+msgstr ""
+
+#: manual/performance/external.md:446
+msgid "Keep the same build mode on both sides of a version comparison. The [configuration guide](../floating-tools/tutorial/bench/external.md#choose-a-configuration) explains how to measure a stripped build separately."
+msgstr ""
+
+#: manual/performance/external.md:450
 msgid "`run` writes the inputs, the reference results, the raw rounds, the summary and the samples under `.tmp/external`; `publish` copies the compact summary to `testdata/external_baseline/summary-VERSION-CONFIGURATION.json`, the samples (the pairs of every case) to `samples-VERSION-CONFIGURATION.json.gz`, the tables to `summary-CONFIGURATION.md`, and regenerates the tables of that configuration on this page. The raw JSONL (about 12 MB) is not committed; its checksums and the checksums of the operand and reference files are in the published summary. `just bench external recompute SUMMARY SAMPLES` recomputes a summary from its samples; `just bench external compare OLD NEW` compares two summaries (net ratios when both are resolved, raw ratios otherwise) and `just bench external table OLD NEW...` writes the table of a run beside a release, as Markdown and CSV, one section per configuration; see the [tutorial](../floating-tools/tutorial/bench/external.md) for the commands and the [API page](../floating-tools/api/bench/external.md) for the benchmark cases."
 msgstr ""
 
