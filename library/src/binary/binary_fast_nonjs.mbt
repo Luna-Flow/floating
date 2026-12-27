@@ -243,14 +243,41 @@ fn binary_fast_div_words(left : Binary, right : Binary) -> Binary? {
 }
 
 ///|
-/// `floor(sqrt(high * 2^64 + low))` of a nonzero 126-bit value, with `exact`
-/// telling whether the value is a perfect square: a double-precision estimate
-/// refined by one Newton step on 128-bit arithmetic and settled by exact
-/// comparisons with the squares around it. `None` if the estimate is off
-/// by more than the comparisons expect (never for the supported range).
+/// Certify either `q - 1` or `q` as the integer root of a positive `high:low`
+/// using one wide square. Return zero if neither is certified. For a
+/// truncated binary64 estimate up to 2^53 both candidates fit exactly.
+/// Correctness depends only on the integer bounds, even if the estimate
+/// was rounded in an unexpected direction.
+#inline
+fn binary_checked_small_root(high : UInt64, low : UInt64, q : UInt64) -> UInt64 {
+  guard q > 0UL && q <= 1UL << 53 else { return 0UL }
+  let previous = q - 1UL
+  let square_low = previous * previous
+  let borrow = if low < square_low { 1UL } else { 0UL }
+  let delta_high = high - binary_fast_mul_high(previous, previous) - borrow
+  let delta_low = low - square_low
+  // (q + 1)^2 - (q - 1)^2 = 4q fits one word. A nonzero high
+  // word also rejects a negative difference after unsigned subtraction.
+  guard delta_high == 0UL && delta_low < q << 2 else { return 0UL }
+  // q^2 - (q - 1)^2 = 2q - 1.
+  if delta_low < (q << 1) - 1UL {
+    previous
+  } else {
+    q
+  }
+}
+
+///|
+/// `floor(sqrt(high * 2^64 + low))` of a positive value of at most 126 bits.
+/// If the estimate misses the checked bracket, refine it with a wide
+/// Newton step and exact square comparisons. Zero asks for the general path.
 fn binary_fast_isqrt(high : UInt64, low : UInt64) -> UInt64 {
   let estimate = (high.to_double() * 18446744073709551616.0 + low.to_double()).sqrt()
   let mut root = estimate.to_uint64()
+  let checked = binary_checked_small_root(high, low, root)
+  if checked != 0UL {
+    return checked
+  }
   if root == 0UL {
     root = 1UL
   }
@@ -315,34 +342,11 @@ fn binary_fast_sqrt_words(value : Binary) -> Binary? {
 }
 
 ///|
-/// The scale of the radicand `word * 2^scale` of the word route of
-/// `sqrt_ctx`: an even exponent `exponent - scale` and at least
-/// `2 * (precision + 2)` bits, so that the root has at least `precision + 2`
-/// bits (the round bit and one more under the kept ones, the remainder gives
-/// the sticky bit). `-1` when the radicand does not fit 126 bits.
-fn binary_sqrt_ctx_words_scale(
-  bits : Int32,
-  exponent : Int32,
-  precision : Int32,
-) -> Int32 {
-  let mut scale = Int32::max(0, 2 * (precision + 2) - bits)
-  if (exponent - scale) % 2 != 0 {
-    scale += 1
-  }
-  if bits + scale <= 126 {
-    scale
-  } else {
-    -1
-  }
-}
-
-///|
 /// Whether `sqrt_ctx` of the finite positive `value` of one word can be done on
-/// words by `binary_sqrt_ctx_words`: a precision of at most 60 bits, a radicand
-/// that fits 126 bits, and a result in the normal range of the context (the
-/// leading bit of the root at `top` with `e_min <= top < e_max`, so that no
-/// overflow, underflow or subnormal rounding can occur, including the carry of
-/// a rounding up).
+/// words by `binary_sqrt_ctx_words`: a precision of at most 60 bits and a
+/// result in the normal range of the context. Its leading bit at `top` has
+/// `e_min <= top < e_max`, so rounding cannot overflow or underflow, even
+/// when rounding up carries into the next binade.
 fn binary_sqrt_ctx_words_ok(value : Binary, context : BinaryContext) -> Bool {
   let precision = context.precision
   if precision > 60 || !binary_fast_is_word(value) {
@@ -354,19 +358,14 @@ fn binary_sqrt_ctx_words_ok(value : Binary, context : BinaryContext) -> Bool {
     return false
   }
   let bits = binary_fast_bits(binary_fast_word_of(value))
-  if binary_sqrt_ctx_words_scale(bits, exponent, precision) < 0 {
-    return false
-  }
   let top = binary_floor_div2(exponent + bits - 1)
   top >= context.range_e_min() && top < context.range_e_max()
 }
 
 ///|
 /// `sqrt_ctx` of a value for which `binary_sqrt_ctx_words_ok` holds: the root
-/// of `word * 2^scale` with its remainder, rounded to `precision` bits in the
-/// direction of the context from the bits under the kept ones (the root has at
-/// least `precision + 2` bits; the sticky bit is the rest of the root or a
-/// nonzero remainder), at the exponent of the general path.
+/// of `word * 2^scale` with its exact remainder, rounded once in the
+/// direction of the context.
 fn binary_sqrt_ctx_words(
   value : Binary,
   context : BinaryContext,
@@ -375,24 +374,44 @@ fn binary_sqrt_ctx_words(
   let word = binary_fast_word_of(value)
   let exponent = value.exponent2_()
   let bits = binary_fast_bits(word)
-  let scale = binary_sqrt_ctx_words_scale(bits, exponent, precision)
+  // Use the smallest nonnegative shift giving an even residual exponent
+  // and at least 2p - 1 bits. The radicand has at most max(65, 2p) bits,
+  // so the root has between p and max(33, p) <= 60 bits.
+  let minimum = Int32::max(0, 2 * precision - 1 - bits)
+  let scale = minimum + ((exponent - minimum) & 1)
   let high = binary_fast_shl_high(word, scale)
   let low = binary_fast_shl_low(word, scale)
   let root = binary_fast_isqrt(high, low)
-  let exact = binary_fast_mul_high(root, root) == high && root * root == low
-  let shift = binary_fast_bits(root) - precision
+  guard root != 0UL else {
+    return binary_round_sqrt(Coeff::from_uint64(word), exponent, context)
+  }
+  // 0 <= N - root^2 <= 2*root, so the low word alone is exact.
+  let remainder = low - root * root
+  let shift = (bits + scale + 1) / 2 - precision
   let retained = root >> shift
   let below = root & ((1UL << shift) - 1UL)
-  let half = 1UL << (shift - 1)
-  let round_bit = (below & half) != 0UL
-  let sticky = (below & (half - 1UL)) != 0UL || !exact
-  let inexact = round_bit || sticky
+  let inexact = (below | remainder) != 0UL
   let increment = match context.rounding {
-    RoundTiesToEven => round_bit && (sticky || (retained & 1UL) == 1UL)
-    RoundTiesToAway => round_bit
-    RoundTowardZero => false
+    RoundTiesToEven | RoundTiesToAway =>
+      if shift == 0 {
+        // (root + 1/2)^2 = root^2 + root + 1/4. An integer cannot tie.
+        remainder > root
+      } else {
+        // The input was already wider than needed. Its extra root bits
+        // determine the midpoint and a positive remainder breaks a tie.
+        let half = 1UL << (shift - 1)
+        below > half ||
+        (
+          below == half &&
+          (
+            remainder != 0UL ||
+            context.rounding == RoundTiesToAway ||
+            (retained & 1UL) == 1UL
+          )
+        )
+      }
     RoundTowardPositive => inexact
-    RoundTowardNegative => false
+    RoundTowardNegative | RoundTowardZero => false
   }
   let coefficient = if increment { retained + 1UL } else { retained }
   let zeros = coefficient.reinterpret_as_int64().ctz()
