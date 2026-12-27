@@ -1705,7 +1705,7 @@ msgstr "`just gate decimal` 运行 native、Wasm、Wasm-GC 与 JavaScript。LLVM
 #: manual/floating/design/binary_checked.md:333
 #: manual/floating/design/decimal.md:1521
 #: manual/floating/design/decimal_checked.md:297
-#: manual/floating/design/decimal_gda.md:1200
+#: manual/floating/design/decimal_gda.md:1202
 #: manual/floating/design/decimal_gda_checked.md:262
 #: manual/floating/design/def.md:318
 #: manual/floating/design/experimental/asm_rh.md:81
@@ -6972,7 +6972,7 @@ msgstr "`environment` 在每次运行中记录目标、配置文件和数据类�
 #: manual/floating/design/binary_checked.md:201
 #: manual/floating/design/decimal.md:1453
 #: manual/floating/design/decimal_checked.md:207
-#: manual/floating/design/decimal_gda.md:1147
+#: manual/floating/design/decimal_gda.md:1149
 #: manual/floating/design/decimal_gda_checked.md:205
 #: manual/floating/design/def.md:182
 #: manual/floating/design/internal.md:139
@@ -7027,7 +7027,7 @@ msgstr "**尺度不变性。** 将所有样本乘以常数 $\\lambda > 0$ 会使
 #: manual/floating/design/binary_checked.md:320
 #: manual/floating/design/decimal.md:1500
 #: manual/floating/design/decimal_checked.md:285
-#: manual/floating/design/decimal_gda.md:1183
+#: manual/floating/design/decimal_gda.md:1185
 #: manual/floating/design/decimal_gda_checked.md:253
 #: manual/floating/design/def.md:306
 #: manual/floating/design/internal.md:200
@@ -12994,7 +12994,7 @@ msgstr "**MPFR（二进制）**"
 #: manual/floating-tools/verification.md:204
 #: manual/floating-tools/verification.md:247
 #: manual/floating/design/decimal.md:1441
-#: manual/floating/design/decimal_gda.md:1139
+#: manual/floating/design/decimal_gda.md:1141
 msgid "native"
 msgstr "native"
 
@@ -22540,7 +22540,7 @@ msgid "Karatsuba square from"
 msgstr "Karatsuba 平方，从"
 
 #: manual/floating/design/binary.md:2179
-#: manual/floating/design/decimal_gda.md:1139
+#: manual/floating/design/decimal_gda.md:1141
 msgid "off"
 msgstr "关闭"
 
@@ -23781,7 +23781,7 @@ msgstr "达到 Toom-3 阈值起"
 
 #: manual/floating/design/decimal.md:1346
 #: manual/floating/design/decimal.md:1439
-#: manual/floating/design/decimal_gda.md:1137
+#: manual/floating/design/decimal_gda.md:1139
 msgid "Toom-3"
 msgstr "Toom-3"
 
@@ -23834,7 +23834,7 @@ msgid "The crossovers are measured per target and stored in target-specific file
 msgstr "各交叉点按目标平台测量，并存放在目标平台专属的文件中："
 
 #: manual/floating/design/decimal.md:1439
-#: manual/floating/design/decimal_gda.md:1137
+#: manual/floating/design/decimal_gda.md:1139
 #: manual/performance/binary.md:31
 #: manual/performance/binary.md:177
 #: manual/performance/binary.md:226
@@ -23852,17 +23852,17 @@ msgid "Target"
 msgstr "目标平台"
 
 #: manual/floating/design/decimal.md:1439
-#: manual/floating/design/decimal_gda.md:1137
+#: manual/floating/design/decimal_gda.md:1139
 msgid "Karatsuba mul / square"
 msgstr "Karatsuba mul/square"
 
 #: manual/floating/design/decimal.md:1439
-#: manual/floating/design/decimal_gda.md:1137
+#: manual/floating/design/decimal_gda.md:1139
 msgid "first NTT mul / square"
 msgstr "首个 NTT mul/square"
 
 #: manual/floating/design/decimal.md:1439
-#: manual/floating/design/decimal_gda.md:1137
+#: manual/floating/design/decimal_gda.md:1139
 #: manual/performance/binary.md:263
 msgid "Burnikel–Ziegler"
 msgstr "Burnikel–Ziegler"
@@ -23872,7 +23872,7 @@ msgid "Newton"
 msgstr "Newton"
 
 #: manual/floating/design/decimal.md:1441
-#: manual/floating/design/decimal_gda.md:1139
+#: manual/floating/design/decimal_gda.md:1141
 msgid "from 2,816"
 msgstr "从 2,816 起"
 
@@ -23881,7 +23881,7 @@ msgid "disabled"
 msgstr "已禁用"
 
 #: manual/floating/design/decimal.md:1442
-#: manual/floating/design/decimal_gda.md:1140
+#: manual/floating/design/decimal_gda.md:1142
 msgid "LLVM"
 msgstr "LLVM"
 
@@ -25036,150 +25036,154 @@ msgid "In step 2, both bounds share one conversion for finite nonzero inputs in 
 msgstr "在第 2 步中，若有限非零输入在范围内且十进制指数的绝对值小于 4096，则两个边界共用一次转换。对于绝对值为 $c\\cdot10^{-k}$ 且 $k>0$ 的输入，令 $a$ 和 $b$ 分别为 $c$ 和 $5^k$ 的二进制位数。在工作精度为 $w$ 位时，取 $s=\\max(0,w+3+b-a)$。由于 $c/5^k>2^{a-b-1}$，整数商 $\\lfloor c2^s/5^k\\rfloor$ 至少有 $w+3$ 位。若余数非零，则将商的最低位置位。然后两个边界分别按各自的方向对同一系数和二进制指数 $-s-k$ 表示的值舍入。"
 
 #: manual/floating/design/decimal_gda.md:1044
+msgid "In step 4, the two binary bounds for a power of ten use the same precision and exponent range. On a cache miss, round the positive power down once to obtain $l$. If the result is exact, both bounds equal $l$. Otherwise the power lies strictly between $l$ and its successor, so the upper bound is `nextUp` of $l$. This also covers zero, subnormals and the largest finite value. The cache stores only the two values. The flags used for this decision stay local to the enclosure."
+msgstr "在第 4 步，十的幂的两个二进制界使用相同的精度和指数范围。缓存未命中时，只对这个正数向下舍入一次，得到 $l$。若结果精确，两界均为 $l$。否则该幂严格介于 $l$ 及其后继之间，因此上界为 $l$ 的 `nextUp`。下界为零、次正规数或最大有限值时也适用。缓存只保存两个界值，判定用的标志仅用于构造包络。"
+
+#: manual/floating/design/decimal_gda.md:1046
 msgid "The starting precision is $w_{\\mathrm{bits},0} = \\max(128, 4D + 64)$ bits, where $D = \\max(d(c), p)$, $d(c)$ is the number of digits of the coefficient $c$ of $x$ and $p$ is the precision of the context. Four bits per decimal digit exceed $\\log_2 10 \\approx 3.32$, so the input is carried without loss of decimal information and 64 guard bits remain. For arguments with $\\hat q = 0$ in a wide, unclamped context with $p \\le 64$, a cheaper first attempt uses about $\\frac{10}{3} D + 12$ bits and falls back to $w_{\\mathrm{bits},0}$ if it cannot certify."
 msgstr "起始精度为 $w_{\\mathrm{bits},0} = \\max(128, 4D + 64)$ 位，其中 $D = \\max(d(c), p)$，$d(c)$ 是 $x$ 的系数 $c$ 的位数，$p$ 是上下文的精度。每位十进制数字四个比特超过了 $\\log_2 10 \\approx 3.32$，因此输入的十进制信息不会丢失，并且还剩 64 个保护位。对于宽且未钳制、满足 $p \\le 64$ 的上下文中 $\\hat q = 0$ 的参数，会先用约 $\\frac{10}{3} D + 12$ 位作一次更廉价的尝试，若无法认证则回退到 $w_{\\mathrm{bits},0}$。"
 
-#: manual/floating/design/decimal_gda.md:1053
+#: manual/floating/design/decimal_gda.md:1055
 msgid "The loop always stops, after at most $L$ evaluations (twelve by default). With `with_refinement_limit(None)` the count is unbounded, but the loop still stops when the working precision passes $\\max(8\\,000\\,000,\\ 256\\,w_{\\mathrm{bits},0})$ bits (at most $10^9$), with the same certification failure, so the work and the memory stay bounded."
 msgstr "该循环总会停止，至多经过 $L$ 次求值（默认十二次）。使用 `with_refinement_limit(None)` 时次数不受限制，但当工作精度超过 $\\max(8\\,000\\,000,\\ 256\\,w_{\\mathrm{bits},0})$ 位（至多 $10^9$）时循环仍会停止，并给出同样的认证失败，因此工作量和内存都保持有界。"
 
-#: manual/floating/design/decimal_gda.md:1059
+#: manual/floating/design/decimal_gda.md:1061
 msgid "The loop certifies a result whenever $f(x)$ is neither a representable number nor, for the half-way algorithms, a midpoint, and the refinement limit and the resource bound are large enough. The reason is that the enclosure shrinks to a point while $f(x)$ stays at a positive distance from every rounding boundary. For `exp`, `ln` and `log10` the condition on $f(x)$ holds for every operand that step 1 leaves. Representable numbers and midpoints are rational, so it is enough that $f(x)$ is irrational:"
 msgstr "只要 $f(x)$ 既不是可表示的数，对于中点型舍入算法也不是中点，并且细化限制和资源上限足够大，循环就会认证出结果。原因是包含收缩为一个点，而 $f(x)$ 与每个舍入边界始终保持正的距离。对于 `exp`、`ln` 和 `log10`，第 1 步之后留下的每个操作数都满足关于 $f(x)$ 的这一条件。可表示的数和中点都是有理数，所以只需 $f(x)$ 是无理数："
 
-#: manual/floating/design/decimal_gda.md:1067
+#: manual/floating/design/decimal_gda.md:1069
 msgid "For `exp`, $x$ is rational and not 0. By the Lindemann–Weierstrass theorem $\\mathrm{e}^x$ is transcendental, hence irrational."
 msgstr "对 `exp`，$x$ 是有理数且不为 0。由 Lindemann–Weierstrass 定理，$\\mathrm{e}^x$ 是超越数，因此是无理数。"
 
-#: manual/floating/design/decimal_gda.md:1069
+#: manual/floating/design/decimal_gda.md:1071
 msgid "For `ln`, $x$ is rational and not 1. If $\\ln x$ were rational, it would be nonzero, and $x = \\mathrm{e}^{\\ln x}$ would be transcendental by the same theorem, which a rational $x$ is not. So $\\ln x$ is irrational."
 msgstr "对 `ln`，$x$ 是有理数且不为 1。若 $\\ln x$ 是有理数，它就非零，于是由同一定理，$x = \\mathrm{e}^{\\ln x}$ 将是超越数，而有理数 $x$ 不是。所以 $\\ln x$ 是无理数。"
 
-#: manual/floating/design/decimal_gda.md:1072
+#: manual/floating/design/decimal_gda.md:1074
 msgid "For `log10`, $\\log_{10} x = \\ln x / \\ln 10$ is rational only for integral powers of ten, which step 1 decides."
 msgstr "对 `log10`，$\\log_{10} x = \\ln x / \\ln 10$ 仅对十的整数次幂是有理数，这一情形由第 1 步判定。"
 
-#: manual/floating/design/decimal_gda.md:1075
+#: manual/floating/design/decimal_gda.md:1077
 msgid "If the refinement limit or the resource bound is exhausted, for example for a `power` whose exact result is a midpoint and is not caught in step 1, the `try_exp`, `try_ln`, `try_log10` and `try_power` functions return a certification failure and the GDA functions return NaN with `InvalidOperation`. An unproven result is never returned."
 msgstr "若细化限制或资源上限耗尽（例如 `power` 的精确结果是中点而第 1 步没有捕获它），`try_exp`、`try_ln`、`try_log10` 和 `try_power` 函数返回认证失败，GDA 函数返回 NaN 并带有 `InvalidOperation`。绝不会返回未经证明的结果。"
 
-#: manual/floating/design/decimal_gda.md:1081
+#: manual/floating/design/decimal_gda.md:1083
 msgid "The GDA functions `exp`, `ln`, `log10` and `sqrt` pass a copy of the context with `HalfEven` rounding, because the specification defines these functions as correctly rounded with round-half-even regardless of the rounding of the context (GDA 1.70, page 30 (exp); page 31 (ln and log10); page 39 (square-root)). `power` uses the rounding of the context, as the specification and its test vectors require."
 msgstr "GDA 函数 `exp`、`ln`、`log10` 和 `sqrt` 传入的是舍入为 `HalfEven` 的上下文副本，因为规范把这些函数定义为不论上下文的舍入如何，都按半值取偶正确舍入（GDA 1.70，第 30 页（exp）；第 31 页（ln and log10）；第 39 页（square-root））。`power` 使用上下文的舍入，规范及其测试向量如此要求。"
 
-#: manual/floating/design/decimal_gda.md:1088
+#: manual/floating/design/decimal_gda.md:1090
 msgid "`power` reports a non-integer power as `Inexact` with $p$ digits even when the power happens to be exact (in the source: `decimal_power_noninteger_gda_result`; GDA 1.70, page 35 (power), calls every such result inexact). It never reports `Clamped` unless the result rounds to zero. The padded form of a nonzero result has an exponent of at most $E_{\\max} - p + 1$, so no fold-down is left to report, whatever route computed it (a square root for the exponent $0.5$, an exact rational power, a power of ten, the certified loop). The exact result is the correctly rounded one under every rounding algorithm, so a directed algorithm never adds a unit in the last place: `power(1E-5, 1.2)` is `1E-6` padded to $p$ digits with `Inexact` and `Rounded` in every rounding algorithm, as `power.decTest` rows powx2039 and powx2040 show for $1^y$ in `ceiling`."
 msgstr "`power` 把非整数次幂报告为带 $p$ 位数字的 `Inexact`，即使该幂恰好是精确的（源码中：`decimal_power_noninteger_gda_result`；GDA 1.70，第 35 页（power），把每个这样的结果都称为不精确）。除非结果舍入为零，否则它从不报告 `Clamped`。非零结果的补齐形式的指数至多为 $E_{\\max} - p + 1$，因此无论由哪条途径算出（指数为 $0.5$ 时的平方根、精确的有理数次幂、十的幂、认证循环），都没有需要报告的折叠。精确结果在每种舍入算法下都是正确舍入的结果，所以定向舍入算法从不加上一个末位单位：`power(1E-5, 1.2)` 是补齐到 $p$ 位的 `1E-6`，在每种舍入算法下都带有 `Inexact` 和 `Rounded`，`power.decTest` 的 powx2039 和 powx2040 行对 `ceiling` 下的 $1^y$ 就是这样显示的。"
 
-#: manual/floating/design/decimal_gda.md:1100
+#: manual/floating/design/decimal_gda.md:1102
 msgid "`exp`, `ln`, `log10`, `power` with a non-integer exponent other than 0.5 and `power` with an integer exponent above 999,999,999 or below $-1\\,999\\,999\\,997$ accept only contexts with $p$, $E_{\\max}$ and $-E_{\\min}$ at most 999,999 (`math_context_is_restricted`) and raise `InvalidContext` otherwise. This is an implementation limit, decNumber's `DEC_MAX_MATH`, and not a rule of the GDA operation text. The official decTest suite requires it (`power.decTest` powx4001 to powx4005 and the matching rows of `exp.decTest`, `ln.decTest` and `log10.decTest`), and GDA 1.70 permits it through the Invalid context condition, which covers a precision that exceeds the capability of the implementation (GDA 1.70, page 52 (Exceptional conditions)). The [API page](../api/decimal_gda.md#implementation-limit-of-exp-ln-log10-and-power) states the limit and the operands it applies to."
 msgstr "`exp`、`ln`、`log10`、指数为 0.5 以外的非整数的 `power` 以及指数为大于 999,999,999 或小于 $-1\\,999\\,999\\,997$ 的整数的 `power` 只接受 $p$、$E_{\\max}$ 和 $-E_{\\min}$ 至多为 999,999 的上下文（`math_context_is_restricted`），否则引发 `InvalidContext`。这是一项实现限制，即 decNumber 的 `DEC_MAX_MATH`，而不是 GDA 运算正文的规则。官方 decTest 套件要求它（`power.decTest` 的 powx4001 至 powx4005 行，以及 `exp.decTest`、`ln.decTest` 和 `log10.decTest` 中对应的行），GDA 1.70 通过 Invalid context 条件允许它，该条件涵盖超出实现能力的精度（GDA 1.70，第 52 页（Exceptional conditions））。[API 页面](../api/decimal_gda.md#implementation-limit-of-exp-ln-log10-and-power)说明了该限制及其适用的操作数。"
 
-#: manual/floating/design/decimal_gda.md:1114
+#: manual/floating/design/decimal_gda.md:1116
 msgid "In subset arithmetic `ln` returns the correctly rounded result, as in the extended arithmetic. The legacy subset test row `ln116` encodes a result one unit in the last place larger in magnitude and is a recorded deviation of the corpus (see [conformance](../../conformance/decimal_gda.md))."
 msgstr "在子集算术中，`ln` 返回正确舍入的结果，与扩展算术相同。旧的子集测试行 `ln116` 编码的结果比它在量值上大一个末位单位，是语料库中已记录的偏差（见[一致性](../../conformance/decimal_gda.md)）。"
 
-#: manual/floating/design/decimal_gda.md:1119
+#: manual/floating/design/decimal_gda.md:1121
 msgid "A. Ziv, \"Fast evaluation of elementary mathematical functions with correctly rounded last bit\", *ACM TOMS* 17(3), 1991. On ball arithmetic see J. van der Hoeven, \"Ball arithmetic\", 2009, and F. Johansson, \"Arb: efficient arbitrary-precision midpoint-radius interval arithmetic\", *IEEE Trans. Computers* 66(8), 2017."
 msgstr "A. Ziv, \"Fast evaluation of elementary mathematical functions with correctly rounded last bit\", *ACM TOMS* 17(3), 1991。关于球算术，参见 J. van der Hoeven, \"Ball arithmetic\", 2009，以及 F. Johansson, \"Arb: efficient arbitrary-precision midpoint-radius interval arithmetic\", *IEEE Trans. Computers* 66(8), 2017。"
 
-#: manual/floating/design/decimal_gda.md:1125
+#: manual/floating/design/decimal_gda.md:1127
 msgid "Coefficient representation and kernels"
 msgstr "系数表示与内核"
 
-#: manual/floating/design/decimal_gda.md:1127
+#: manual/floating/design/decimal_gda.md:1129
 msgid "The kernel lives in `internal/decimal_kernel` and is shared with `decimal` ([why](#a-gda-package-independent-of-decimal)). A coefficient is either `Small(UInt64)` for values below $10^{18}$ or an array of base-$10^9$ limbs with a cached digit count. Both are persistent: operations never mutate operand limbs. Decimal limbs make digit counts, trailing-zero removal, the half-unit comparison and the `ZeroFiveUp` last-digit test constant-time or linear, without a binary-to-decimal conversion. Multiplication and division choose among schoolbook, Karatsuba, Toom-3, a dual-modulus NTT, Knuth's algorithm D, Burnikel–Ziegler and Newton reciprocal division by limb count, with thresholds per target:"
 msgstr "内核位于 `internal/decimal_kernel`，与 `decimal` 共用（[原因](#a-gda-package-independent-of-decimal)）。系数要么是用于小于 $10^{18}$ 的值的 `Small(UInt64)`，要么是以 $10^9$ 为基数、缓存了位数的 limb 数组。两者都是持久的：运算从不修改操作数的 limb。十进制 limb 使位数计数、去除尾随零、半单位比较以及 `ZeroFiveUp` 的末位测试都成为常数时间或线性时间，无需二进制到十进制的转换。乘法和除法按 limb 数在教科书算法、Karatsuba、Toom-3、双模数 NTT、Knuth 的 algorithm D、Burnikel–Ziegler 和 Newton 倒数除法之间选择，阈值按目标平台设定："
 
-#: manual/floating/design/decimal_gda.md:1137
+#: manual/floating/design/decimal_gda.md:1139
 msgid "Newton division"
 msgstr "Newton"
 
-#: manual/floating/design/decimal_gda.md:1141
+#: manual/floating/design/decimal_gda.md:1143
 msgid "Wasm, Wasm-GC, JS"
 msgstr "Wasm, Wasm-GC, JS"
 
-#: manual/floating/design/decimal_gda.md:1143
+#: manual/floating/design/decimal_gda.md:1145
 msgid "The thresholds are measured performance policy, not semantics: every kernel returns the exact product or quotient, so the choice cannot change a result or a flag. See [performance](../../performance/decimal_gda.md) for the measurements."
 msgstr "阈值是经测量的性能策略，而非语义：每个内核都返回精确的积或商，因此这种选择不可能改变结果或标志。测量数据参见[性能](../../performance/decimal_gda.md)。"
 
-#: manual/floating/design/decimal_gda.md:1149
+#: manual/floating/design/decimal_gda.md:1151
 msgid "**Correct rounding.** Every finite result other than integer `power`, the [division case](#division) and the to-integral operations on integers longer than $p$ digits is correctly rounded: it is the exact result $x$ rounded once, to the returned result $\\hat x$. Let $u$ be the unit in the last place of $\\hat x$. Then $|\\hat x - x| \\le \\frac12 u$ in the half-way algorithms and $< u$ in the directed algorithms and `ZeroFiveUp`, and $|\\hat x - x|/|x| \\le \\frac12 10^{1-p}$ outside the subnormal range."
 msgstr "**正确舍入。** 除整数 `power`、[除法情形](#division)以及对长于 $p$ 位的整数进行的取整运算外，每个有限结果都是正确舍入的：它是精确结果 $x$ 只舍入一次得到的返回结果 $\\hat x$。设 $u$ 为 $\\hat x$ 的末位单位。则在中点型舍入算法下 $|\\hat x - x| \\le \\frac12 u$，在定向舍入算法和 `ZeroFiveUp` 下 $< u$，并且在次正规范围之外 $|\\hat x - x|/|x| \\le \\frac12 10^{1-p}$。"
 
-#: manual/floating/design/decimal_gda.md:1156
+#: manual/floating/design/decimal_gda.md:1158
 msgid "**Ideal cohort.** An exact result is returned at the representable exponent nearest to its ideal exponent, so operations on exact data keep their exponent (`2.50 × 3 = 7.50`)."
 msgstr "**理想同值类成员。** 精确结果以最接近其理想指数的可表示指数返回，因此对精确数据的运算会保持其指数（`2.50 × 3 = 7.50`）。"
 
-#: manual/floating/design/decimal_gda.md:1159
+#: manual/floating/design/decimal_gda.md:1161
 msgid "**Independence of the flags.** The result $F(\\vec x, C)$ of an operation on $\\vec x$ in the context $C$ depends on $C$ only through its policy $\\pi(C)$ (see [Conditions, signals and traps](#conditions-signals-and-traps)): results never depend on the flags of the context or on the traps."
 msgstr "**标志的独立性。** 在上下文 $C$ 中对 $\\vec x$ 进行运算的结果 $F(\\vec x, C)$ 只通过其策略 $\\pi(C)$ 依赖于 $C$（参见[条件、信号与陷阱](#conditions-signals-and-traps)）：结果从不依赖于上下文的标志或陷阱。"
 
-#: manual/floating/design/decimal_gda.md:1163
+#: manual/floating/design/decimal_gda.md:1165
 msgid "**Flags algebra.** The flags of a context only grow, and after a threaded sequence of operations they are the union of the sets of conditions the operations raise."
 msgstr "**标志代数。** 上下文的标志只会增长，在串联执行一系列运算之后，它们是这些运算所引发条件的集合之并。"
 
-#: manual/floating/design/decimal_gda.md:1166
+#: manual/floating/design/decimal_gda.md:1168
 msgid "**Trap determinism.** At most one trap fires per operation, selected by a fixed total order; `Trapped` carries the same value as `Completed` would."
 msgstr "**陷阱确定性。** 每个运算至多触发一个陷阱，按固定的全序选出；`Trapped` 携带的值与 `Completed` 所给出的相同。"
 
-#: manual/floating/design/decimal_gda.md:1168
+#: manual/floating/design/decimal_gda.md:1170
 msgid "**Proof before return.** A finite inexact result of `exp`, `ln`, `log10` or non-integer `power` is returned only together with a proof (Lemma 3 or 4 of the [rounding proofs](../../../attachments/design_decimal_gda_rounding.typ)) that it is the correctly rounded result; a failure to prove it yields NaN and `InvalidOperation`."
 msgstr "**先证明后返回。** `exp`、`ln`、`log10` 或非整数 `power` 的有限不精确结果，只会连同其为正确舍入结果的证明（[舍入证明](../../../attachments/design_decimal_gda_rounding.typ)中的引理 3 或 4）一起返回；若无法证明，则得到 NaN 和 `InvalidOperation`。"
 
-#: manual/floating/design/decimal_gda.md:1173
+#: manual/floating/design/decimal_gda.md:1175
 msgid "**Total order.** `compare_total` is a total order on triples (sign, then class, then value, then exponent, then payload), and `Decimal::compare` is a total preorder in which NaNs form one class above all other values."
 msgstr "**全序。** `compare_total` 是三元组（依次比较符号、类别、值、指数、载荷）上的全序，`Decimal::compare` 是全预序，其中所有 NaN 构成一个高于所有其他值的类。"
 
-#: manual/floating/design/decimal_gda.md:1176
+#: manual/floating/design/decimal_gda.md:1178
 msgid "**Checked results.** The pinned `official` test suite and the legacy `official0` suite pass all their legal executable rows ([conformance](../../conformance/decimal_gda.md)). These are finite sets of rows: no pinned row covers the tie in division in the half-way algorithms ([Division](#division)) or a to-integral operand longer than the precision."
 msgstr "**检验结果。** 固定版本的 `official` 测试套件和旧的 `official0` 套件通过其全部合法的可执行行（[符合性](../../conformance/decimal_gda.md)）。这些只是有限的行集：没有任何固定的行覆盖中点型舍入算法下除法中的平局（[除法](#division)），也没有行覆盖长于精度的取整操作数。"
 
-#: manual/floating/design/decimal_gda.md:1185
+#: manual/floating/design/decimal_gda.md:1187
 msgid "**A mutable or global current context.** Rejected because it makes results and flags depend on evaluation order and hidden state (see [the first design decision](#thread-status-through-gdaoutcome-not-global-state))."
 msgstr "**可变或全局的当前上下文。** 被否决，因为它使结果和标志依赖于求值顺序和隐藏状态（参见[第一条设计决策](#thread-status-through-gdaoutcome-not-global-state)）。"
 
-#: manual/floating/design/decimal_gda.md:1188
+#: manual/floating/design/decimal_gda.md:1190
 msgid "**Traps as errors.** Rejected because the GDA-defined result would be lost."
 msgstr "**把陷阱作为错误。** 被否决，因为 GDA 定义的结果会丢失。"
 
-#: manual/floating/design/decimal_gda.md:1189
+#: manual/floating/design/decimal_gda.md:1191
 msgid "**Sharing the engine with `decimal`.** Rejected because one standard's change could alter the other's results. A measured duplication is cheaper than an accidental semantic coupling."
 msgstr "**与 `decimal` 共享引擎。** 被否决，因为一个标准的改动可能改变另一个标准的结果。经测量的重复比意外的语义耦合更划算。"
 
-#: manual/floating/design/decimal_gda.md:1192
+#: manual/floating/design/decimal_gda.md:1194
 msgid "**Binary floating point for elementary functions with a fixed number of guard digits.** Rejected because no fixed number of guard digits guarantees correct rounding (the table-maker's dilemma); a proof with refinement does, and fails visibly when it cannot be completed."
 msgstr "**用固定数量保护位的二进制浮点计算初等函数。** 被否决，因为没有任何固定数量的保护位能保证正确舍入（制表者困境）；带细化的证明则能保证，并在无法完成证明时显式失败。"
 
-#: manual/floating/design/decimal_gda.md:1196
+#: manual/floating/design/decimal_gda.md:1198
 msgid "**Reducing every result.** Rejected because the exponent, and with it the quantum $10^q$, is part of a finite number in GDA. `reduce` removes the trailing zeros when the caller asks for it."
 msgstr "**对每个结果都去掉尾随零。** 被否决，因为在 GDA 中，指数以及由它决定的量子 $10^q$ 是有限数的一部分。`reduce` 在调用者要求时去掉尾随零。"
 
-#: manual/floating/design/decimal_gda.md:1202
+#: manual/floating/design/decimal_gda.md:1204
 msgid "The package implements the GDA operations and nothing else: no trigonometric, hyperbolic or other functions outside the specification, and no IEEE 754 operations."
 msgstr "本包只实现 GDA 运算：没有三角函数、双曲函数或规范以外的其他函数，也没有 IEEE 754 运算。"
 
-#: manual/floating/design/decimal_gda.md:1205
+#: manual/floating/design/decimal_gda.md:1207
 msgid "It does not parse `.decTest` files, run test suites or read files; that is [`frontend/gda_expr`](../../floating-tools/api/frontend/gda_expr.md) and the repository tools."
 msgstr "它不解析 `.decTest` 文件、不运行测试套件，也不读取文件；这些由 [`frontend/gda_expr`](../../floating-tools/api/frontend/gda_expr.md) 和仓库工具负责。"
 
-#: manual/floating/design/decimal_gda.md:1207
+#: manual/floating/design/decimal_gda.md:1209
 msgid "It provides DPD interchange and no BID interchange."
 msgstr "它提供 DPD 交换，不提供 BID 交换。"
 
-#: manual/floating/design/decimal_gda.md:1208
+#: manual/floating/design/decimal_gda.md:1210
 msgid "It gives no correct rounding for integer powers beyond the GDA requirement."
 msgstr "对整数次幂，它不提供超出 GDA 要求的正确舍入。"
 
-#: manual/floating/design/decimal_gda.md:1210
+#: manual/floating/design/decimal_gda.md:1212
 msgid "It provides no mutable or global context, and contexts carry no identity: two contexts with the same fields are interchangeable."
 msgstr "它不提供可变或全局的上下文，上下文也没有身份：字段相同的两个上下文可以互换。"
 
-#: manual/floating/design/decimal_gda.md:1212
+#: manual/floating/design/decimal_gda.md:1214
 msgid "`ParseChecked` is a value-only adapter over the GDA to-number conversion. It maps `ArithmeticContext` to the engine context, so the precision, the rounding, the exponent limits and the clamp apply. The returned `Result` cannot carry the flags or traps of GDA; a caller that needs them uses [`to_number`](../api/decimal_gda.md#to_number) with a `GdaContext`."
 msgstr "`ParseChecked` 是 GDA to-number 转换之上仅传递值的适配器。它把 `ArithmeticContext` 映射到引擎上下文，因此精度、舍入、指数限制和钳制都会生效。返回的 `Result` 不能携带 GDA 的标志或陷阱；需要它们的调用者应使用带 `GdaContext` 的 [`to_number`](../api/decimal_gda.md#to_number)。"
 
-#: manual/floating/design/decimal_gda.md:1217
+#: manual/floating/design/decimal_gda.md:1219
 msgid "It stores no exponent beyond the [implementation limit on the exponents of a stored value](../api/decimal_gda.md#gda_value_e_max-gda_value_e_tiny): a finite number needs an exponent of at least $-2^{31}+3$ and an adjusted exponent of at most $2^{31}-2$, the range of the working context of the plain operators. The constructors reject a value outside it (they never replace it silently), context operations overflow or underflow against the context range, decided from the exact exponent, and the operations without a context overflow or underflow at the implementation limit."
 msgstr "它不存储超出[所存储值的指数的实现限制](../api/decimal_gda.md#gda_value_e_max-gda_value_e_tiny)的指数：有限数的指数至少为 $-2^{31}+3$，调整后指数至多为 $2^{31}-2$，这就是普通运算符工作上下文的范围。构造函数拒绝范围之外的值（绝不悄悄替换），带上下文的运算依据精确指数对照上下文范围判定上溢或下溢，不带上下文的运算在该实现限制处上溢或下溢。"
 

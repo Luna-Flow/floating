@@ -14,6 +14,7 @@ notes live in this file.
 
 **Performance**
 
+- When certifying a decimal rounding cell, `decimal_gda` computes both binary bounds for a power of ten with a single directed exponentiation on a cache miss.
 - For short binary exponential series, the non-JavaScript backends accumulate one-word coefficients directly and reuse three fixed arrays for the entire evaluation.
 - Short binary sums and differences reuse the low word computed for rounding. When both inputs and the result have the same length of 3 to 13 words, a single loop can align, combine and normalize them, including interval endpoints.
 - Wide binary additions and subtractions can write the normalized coefficient in one pass when the leading and trailing words determine the rounding. Interval sums and differences reuse the endpoint order guaranteed by outward rounding.

@@ -1705,7 +1705,7 @@ msgstr ""
 #: manual/floating/design/binary_checked.md:333
 #: manual/floating/design/decimal.md:1521
 #: manual/floating/design/decimal_checked.md:297
-#: manual/floating/design/decimal_gda.md:1200
+#: manual/floating/design/decimal_gda.md:1202
 #: manual/floating/design/decimal_gda_checked.md:262
 #: manual/floating/design/def.md:318
 #: manual/floating/design/experimental/asm_rh.md:81
@@ -6966,7 +6966,7 @@ msgstr ""
 #: manual/floating/design/binary_checked.md:201
 #: manual/floating/design/decimal.md:1453
 #: manual/floating/design/decimal_checked.md:207
-#: manual/floating/design/decimal_gda.md:1147
+#: manual/floating/design/decimal_gda.md:1149
 #: manual/floating/design/decimal_gda_checked.md:205
 #: manual/floating/design/def.md:182
 #: manual/floating/design/internal.md:139
@@ -7021,7 +7021,7 @@ msgstr ""
 #: manual/floating/design/binary_checked.md:320
 #: manual/floating/design/decimal.md:1500
 #: manual/floating/design/decimal_checked.md:285
-#: manual/floating/design/decimal_gda.md:1183
+#: manual/floating/design/decimal_gda.md:1185
 #: manual/floating/design/decimal_gda_checked.md:253
 #: manual/floating/design/def.md:306
 #: manual/floating/design/internal.md:200
@@ -12967,7 +12967,7 @@ msgstr ""
 #: manual/floating-tools/verification.md:204
 #: manual/floating-tools/verification.md:247
 #: manual/floating/design/decimal.md:1441
-#: manual/floating/design/decimal_gda.md:1139
+#: manual/floating/design/decimal_gda.md:1141
 msgid "native"
 msgstr ""
 
@@ -22454,7 +22454,7 @@ msgid "Karatsuba square from"
 msgstr ""
 
 #: manual/floating/design/binary.md:2179
-#: manual/floating/design/decimal_gda.md:1139
+#: manual/floating/design/decimal_gda.md:1141
 msgid "off"
 msgstr ""
 
@@ -23677,7 +23677,7 @@ msgstr ""
 
 #: manual/floating/design/decimal.md:1346
 #: manual/floating/design/decimal.md:1439
-#: manual/floating/design/decimal_gda.md:1137
+#: manual/floating/design/decimal_gda.md:1139
 msgid "Toom-3"
 msgstr ""
 
@@ -23730,7 +23730,7 @@ msgid "The crossovers are measured per target and stored in target-specific file
 msgstr ""
 
 #: manual/floating/design/decimal.md:1439
-#: manual/floating/design/decimal_gda.md:1137
+#: manual/floating/design/decimal_gda.md:1139
 #: manual/performance/binary.md:31
 #: manual/performance/binary.md:177
 #: manual/performance/binary.md:226
@@ -23748,17 +23748,17 @@ msgid "Target"
 msgstr ""
 
 #: manual/floating/design/decimal.md:1439
-#: manual/floating/design/decimal_gda.md:1137
+#: manual/floating/design/decimal_gda.md:1139
 msgid "Karatsuba mul / square"
 msgstr ""
 
 #: manual/floating/design/decimal.md:1439
-#: manual/floating/design/decimal_gda.md:1137
+#: manual/floating/design/decimal_gda.md:1139
 msgid "first NTT mul / square"
 msgstr ""
 
 #: manual/floating/design/decimal.md:1439
-#: manual/floating/design/decimal_gda.md:1137
+#: manual/floating/design/decimal_gda.md:1139
 #: manual/performance/binary.md:263
 msgid "Burnikel–Ziegler"
 msgstr ""
@@ -23768,7 +23768,7 @@ msgid "Newton"
 msgstr ""
 
 #: manual/floating/design/decimal.md:1441
-#: manual/floating/design/decimal_gda.md:1139
+#: manual/floating/design/decimal_gda.md:1141
 msgid "from 2,816"
 msgstr ""
 
@@ -23777,7 +23777,7 @@ msgid "disabled"
 msgstr ""
 
 #: manual/floating/design/decimal.md:1442
-#: manual/floating/design/decimal_gda.md:1140
+#: manual/floating/design/decimal_gda.md:1142
 msgid "LLVM"
 msgstr ""
 
@@ -24927,150 +24927,154 @@ msgid "In step 2, both bounds share one conversion for finite nonzero inputs in 
 msgstr ""
 
 #: manual/floating/design/decimal_gda.md:1044
+msgid "In step 4, the two binary bounds for a power of ten use the same precision and exponent range. On a cache miss, round the positive power down once to obtain $l$. If the result is exact, both bounds equal $l$. Otherwise the power lies strictly between $l$ and its successor, so the upper bound is `nextUp` of $l$. This also covers zero, subnormals and the largest finite value. The cache stores only the two values. The flags used for this decision stay local to the enclosure."
+msgstr ""
+
+#: manual/floating/design/decimal_gda.md:1046
 msgid "The starting precision is $w_{\\mathrm{bits},0} = \\max(128, 4D + 64)$ bits, where $D = \\max(d(c), p)$, $d(c)$ is the number of digits of the coefficient $c$ of $x$ and $p$ is the precision of the context. Four bits per decimal digit exceed $\\log_2 10 \\approx 3.32$, so the input is carried without loss of decimal information and 64 guard bits remain. For arguments with $\\hat q = 0$ in a wide, unclamped context with $p \\le 64$, a cheaper first attempt uses about $\\frac{10}{3} D + 12$ bits and falls back to $w_{\\mathrm{bits},0}$ if it cannot certify."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1053
+#: manual/floating/design/decimal_gda.md:1055
 msgid "The loop always stops, after at most $L$ evaluations (twelve by default). With `with_refinement_limit(None)` the count is unbounded, but the loop still stops when the working precision passes $\\max(8\\,000\\,000,\\ 256\\,w_{\\mathrm{bits},0})$ bits (at most $10^9$), with the same certification failure, so the work and the memory stay bounded."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1059
+#: manual/floating/design/decimal_gda.md:1061
 msgid "The loop certifies a result whenever $f(x)$ is neither a representable number nor, for the half-way algorithms, a midpoint, and the refinement limit and the resource bound are large enough. The reason is that the enclosure shrinks to a point while $f(x)$ stays at a positive distance from every rounding boundary. For `exp`, `ln` and `log10` the condition on $f(x)$ holds for every operand that step 1 leaves. Representable numbers and midpoints are rational, so it is enough that $f(x)$ is irrational:"
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1067
+#: manual/floating/design/decimal_gda.md:1069
 msgid "For `exp`, $x$ is rational and not 0. By the Lindemann–Weierstrass theorem $\\mathrm{e}^x$ is transcendental, hence irrational."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1069
+#: manual/floating/design/decimal_gda.md:1071
 msgid "For `ln`, $x$ is rational and not 1. If $\\ln x$ were rational, it would be nonzero, and $x = \\mathrm{e}^{\\ln x}$ would be transcendental by the same theorem, which a rational $x$ is not. So $\\ln x$ is irrational."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1072
+#: manual/floating/design/decimal_gda.md:1074
 msgid "For `log10`, $\\log_{10} x = \\ln x / \\ln 10$ is rational only for integral powers of ten, which step 1 decides."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1075
+#: manual/floating/design/decimal_gda.md:1077
 msgid "If the refinement limit or the resource bound is exhausted, for example for a `power` whose exact result is a midpoint and is not caught in step 1, the `try_exp`, `try_ln`, `try_log10` and `try_power` functions return a certification failure and the GDA functions return NaN with `InvalidOperation`. An unproven result is never returned."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1081
+#: manual/floating/design/decimal_gda.md:1083
 msgid "The GDA functions `exp`, `ln`, `log10` and `sqrt` pass a copy of the context with `HalfEven` rounding, because the specification defines these functions as correctly rounded with round-half-even regardless of the rounding of the context (GDA 1.70, page 30 (exp); page 31 (ln and log10); page 39 (square-root)). `power` uses the rounding of the context, as the specification and its test vectors require."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1088
+#: manual/floating/design/decimal_gda.md:1090
 msgid "`power` reports a non-integer power as `Inexact` with $p$ digits even when the power happens to be exact (in the source: `decimal_power_noninteger_gda_result`; GDA 1.70, page 35 (power), calls every such result inexact). It never reports `Clamped` unless the result rounds to zero. The padded form of a nonzero result has an exponent of at most $E_{\\max} - p + 1$, so no fold-down is left to report, whatever route computed it (a square root for the exponent $0.5$, an exact rational power, a power of ten, the certified loop). The exact result is the correctly rounded one under every rounding algorithm, so a directed algorithm never adds a unit in the last place: `power(1E-5, 1.2)` is `1E-6` padded to $p$ digits with `Inexact` and `Rounded` in every rounding algorithm, as `power.decTest` rows powx2039 and powx2040 show for $1^y$ in `ceiling`."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1100
+#: manual/floating/design/decimal_gda.md:1102
 msgid "`exp`, `ln`, `log10`, `power` with a non-integer exponent other than 0.5 and `power` with an integer exponent above 999,999,999 or below $-1\\,999\\,999\\,997$ accept only contexts with $p$, $E_{\\max}$ and $-E_{\\min}$ at most 999,999 (`math_context_is_restricted`) and raise `InvalidContext` otherwise. This is an implementation limit, decNumber's `DEC_MAX_MATH`, and not a rule of the GDA operation text. The official decTest suite requires it (`power.decTest` powx4001 to powx4005 and the matching rows of `exp.decTest`, `ln.decTest` and `log10.decTest`), and GDA 1.70 permits it through the Invalid context condition, which covers a precision that exceeds the capability of the implementation (GDA 1.70, page 52 (Exceptional conditions)). The [API page](../api/decimal_gda.md#implementation-limit-of-exp-ln-log10-and-power) states the limit and the operands it applies to."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1114
+#: manual/floating/design/decimal_gda.md:1116
 msgid "In subset arithmetic `ln` returns the correctly rounded result, as in the extended arithmetic. The legacy subset test row `ln116` encodes a result one unit in the last place larger in magnitude and is a recorded deviation of the corpus (see [conformance](../../conformance/decimal_gda.md))."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1119
+#: manual/floating/design/decimal_gda.md:1121
 msgid "A. Ziv, \"Fast evaluation of elementary mathematical functions with correctly rounded last bit\", *ACM TOMS* 17(3), 1991. On ball arithmetic see J. van der Hoeven, \"Ball arithmetic\", 2009, and F. Johansson, \"Arb: efficient arbitrary-precision midpoint-radius interval arithmetic\", *IEEE Trans. Computers* 66(8), 2017."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1125
+#: manual/floating/design/decimal_gda.md:1127
 msgid "Coefficient representation and kernels"
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1127
+#: manual/floating/design/decimal_gda.md:1129
 msgid "The kernel lives in `internal/decimal_kernel` and is shared with `decimal` ([why](#a-gda-package-independent-of-decimal)). A coefficient is either `Small(UInt64)` for values below $10^{18}$ or an array of base-$10^9$ limbs with a cached digit count. Both are persistent: operations never mutate operand limbs. Decimal limbs make digit counts, trailing-zero removal, the half-unit comparison and the `ZeroFiveUp` last-digit test constant-time or linear, without a binary-to-decimal conversion. Multiplication and division choose among schoolbook, Karatsuba, Toom-3, a dual-modulus NTT, Knuth's algorithm D, Burnikel–Ziegler and Newton reciprocal division by limb count, with thresholds per target:"
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1137
+#: manual/floating/design/decimal_gda.md:1139
 msgid "Newton division"
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1141
+#: manual/floating/design/decimal_gda.md:1143
 msgid "Wasm, Wasm-GC, JS"
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1143
+#: manual/floating/design/decimal_gda.md:1145
 msgid "The thresholds are measured performance policy, not semantics: every kernel returns the exact product or quotient, so the choice cannot change a result or a flag. See [performance](../../performance/decimal_gda.md) for the measurements."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1149
+#: manual/floating/design/decimal_gda.md:1151
 msgid "**Correct rounding.** Every finite result other than integer `power`, the [division case](#division) and the to-integral operations on integers longer than $p$ digits is correctly rounded: it is the exact result $x$ rounded once, to the returned result $\\hat x$. Let $u$ be the unit in the last place of $\\hat x$. Then $|\\hat x - x| \\le \\frac12 u$ in the half-way algorithms and $< u$ in the directed algorithms and `ZeroFiveUp`, and $|\\hat x - x|/|x| \\le \\frac12 10^{1-p}$ outside the subnormal range."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1156
+#: manual/floating/design/decimal_gda.md:1158
 msgid "**Ideal cohort.** An exact result is returned at the representable exponent nearest to its ideal exponent, so operations on exact data keep their exponent (`2.50 × 3 = 7.50`)."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1159
+#: manual/floating/design/decimal_gda.md:1161
 msgid "**Independence of the flags.** The result $F(\\vec x, C)$ of an operation on $\\vec x$ in the context $C$ depends on $C$ only through its policy $\\pi(C)$ (see [Conditions, signals and traps](#conditions-signals-and-traps)): results never depend on the flags of the context or on the traps."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1163
+#: manual/floating/design/decimal_gda.md:1165
 msgid "**Flags algebra.** The flags of a context only grow, and after a threaded sequence of operations they are the union of the sets of conditions the operations raise."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1166
+#: manual/floating/design/decimal_gda.md:1168
 msgid "**Trap determinism.** At most one trap fires per operation, selected by a fixed total order; `Trapped` carries the same value as `Completed` would."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1168
+#: manual/floating/design/decimal_gda.md:1170
 msgid "**Proof before return.** A finite inexact result of `exp`, `ln`, `log10` or non-integer `power` is returned only together with a proof (Lemma 3 or 4 of the [rounding proofs](../../../attachments/design_decimal_gda_rounding.typ)) that it is the correctly rounded result; a failure to prove it yields NaN and `InvalidOperation`."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1173
+#: manual/floating/design/decimal_gda.md:1175
 msgid "**Total order.** `compare_total` is a total order on triples (sign, then class, then value, then exponent, then payload), and `Decimal::compare` is a total preorder in which NaNs form one class above all other values."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1176
+#: manual/floating/design/decimal_gda.md:1178
 msgid "**Checked results.** The pinned `official` test suite and the legacy `official0` suite pass all their legal executable rows ([conformance](../../conformance/decimal_gda.md)). These are finite sets of rows: no pinned row covers the tie in division in the half-way algorithms ([Division](#division)) or a to-integral operand longer than the precision."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1185
+#: manual/floating/design/decimal_gda.md:1187
 msgid "**A mutable or global current context.** Rejected because it makes results and flags depend on evaluation order and hidden state (see [the first design decision](#thread-status-through-gdaoutcome-not-global-state))."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1188
+#: manual/floating/design/decimal_gda.md:1190
 msgid "**Traps as errors.** Rejected because the GDA-defined result would be lost."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1189
+#: manual/floating/design/decimal_gda.md:1191
 msgid "**Sharing the engine with `decimal`.** Rejected because one standard's change could alter the other's results. A measured duplication is cheaper than an accidental semantic coupling."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1192
+#: manual/floating/design/decimal_gda.md:1194
 msgid "**Binary floating point for elementary functions with a fixed number of guard digits.** Rejected because no fixed number of guard digits guarantees correct rounding (the table-maker's dilemma); a proof with refinement does, and fails visibly when it cannot be completed."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1196
+#: manual/floating/design/decimal_gda.md:1198
 msgid "**Reducing every result.** Rejected because the exponent, and with it the quantum $10^q$, is part of a finite number in GDA. `reduce` removes the trailing zeros when the caller asks for it."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1202
+#: manual/floating/design/decimal_gda.md:1204
 msgid "The package implements the GDA operations and nothing else: no trigonometric, hyperbolic or other functions outside the specification, and no IEEE 754 operations."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1205
+#: manual/floating/design/decimal_gda.md:1207
 msgid "It does not parse `.decTest` files, run test suites or read files; that is [`frontend/gda_expr`](../../floating-tools/api/frontend/gda_expr.md) and the repository tools."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1207
+#: manual/floating/design/decimal_gda.md:1209
 msgid "It provides DPD interchange and no BID interchange."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1208
+#: manual/floating/design/decimal_gda.md:1210
 msgid "It gives no correct rounding for integer powers beyond the GDA requirement."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1210
+#: manual/floating/design/decimal_gda.md:1212
 msgid "It provides no mutable or global context, and contexts carry no identity: two contexts with the same fields are interchangeable."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1212
+#: manual/floating/design/decimal_gda.md:1214
 msgid "`ParseChecked` is a value-only adapter over the GDA to-number conversion. It maps `ArithmeticContext` to the engine context, so the precision, the rounding, the exponent limits and the clamp apply. The returned `Result` cannot carry the flags or traps of GDA; a caller that needs them uses [`to_number`](../api/decimal_gda.md#to_number) with a `GdaContext`."
 msgstr ""
 
-#: manual/floating/design/decimal_gda.md:1217
+#: manual/floating/design/decimal_gda.md:1219
 msgid "It stores no exponent beyond the [implementation limit on the exponents of a stored value](../api/decimal_gda.md#gda_value_e_max-gda_value_e_tiny): a finite number needs an exponent of at least $-2^{31}+3$ and an adjusted exponent of at most $2^{31}-2$, the range of the working context of the plain operators. The constructors reject a value outside it (they never replace it silently), context operations overflow or underflow against the context range, decided from the exact exponent, and the operations without a context overflow or underflow at the implementation limit."
 msgstr ""
 
