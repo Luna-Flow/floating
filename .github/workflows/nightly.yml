@@ -242,8 +242,11 @@ jobs:
       - name: install just
         uses: extractions/setup-just@v4
 
-      - name: install the C compiler and MPFR
+      # Try the installed toolchain or a verified header matching the system
+      # runtime before refreshing the package lists and installing system-wide.
+      - name: prepare the C compiler and MPFR
         run: |
+          if bash tools/ci_mpfr.sh; then exit 0; fi
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential libmpfr-dev libgmp-dev
 
