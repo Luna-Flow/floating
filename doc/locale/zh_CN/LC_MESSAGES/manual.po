@@ -7565,8 +7565,8 @@ msgid "Three layers"
 msgstr "三层结构"
 
 #: manual/floating-tools/design/cli.md:22
-msgid "Parsing and execution of corpora live in pure `frontend/*` packages; argument handling, file access and output live in `cli/*_expr_cli` runners, each a library with `run(arguments) -> Int32`; the process boundary (`@env.args()`, `@sys.exit`) lives only in `cli`, and the argument scanning that picks the runner lives in the library [`cli/dispatch`](cli/dispatch.md), so that it has tests and the main package holds no test inputs. Because runners are libraries, their usage paths are unit-testable without spawning processes, and the frontends stay usable on every target."
-msgstr "语料的解析与执行位于纯 `frontend/*` 包中；参数处理、文件访问和输出位于 `cli/*_expr_cli` 运行器中，每个运行器是带有 `run(arguments) -> Int32` 的库；进程边界（`@env.args()`、`@sys.exit`）只在 `cli` 中，而选择运行器的参数扫描位于库 [`cli/dispatch`](cli/dispatch.md) 中，因此它有测试，主包也不含测试输入。由于运行器是库，它们的用法路径无需启动进程即可单元测试，前端也能在所有目标上使用。"
+msgid "Parsing and execution of corpora live in pure `frontend/*` packages; argument handling, file access and output live in `cli/*_expr_cli` runners, each a library with `run(arguments) -> Int32`; the process boundary (`@env.args()`, `@env.exit`) lives only in `cli`, and the argument scanning that picks the runner lives in the library [`cli/dispatch`](cli/dispatch.md), so that it has tests and the main package holds no test inputs. Because runners are libraries, their usage paths are unit-testable without spawning processes, and the frontends stay usable on every target."
+msgstr "语料的解析与执行位于纯 `frontend/*` 包中；参数处理、文件访问和输出位于 `cli/*_expr_cli` 运行器中，每个运行器是带有 `run(arguments) -> Int32` 的库；进程边界（`@env.args()`、`@env.exit`）只在 `cli` 中，而选择运行器的参数扫描位于库 [`cli/dispatch`](cli/dispatch.md) 中，因此它有测试，主包也不含测试输入。由于运行器是库，它们的用法路径无需启动进程即可单元测试，前端也能在所有目标上使用。"
 
 #: manual/floating-tools/design/cli.md:31
 msgid "Forward the program name"
@@ -7621,8 +7621,8 @@ msgid "**Exit codes from runners.** Calling `exit` inside a runner would make it
 msgstr "**由运行器给出退出码。** 在运行器内部调用 `exit` 会使其无法作为库进行测试。"
 
 #: manual/floating-tools/design/cli.md:72
-msgid "Native target only (file access through `moonbitlang/x/fs`, exit through `moonbitlang/x/sys`)."
-msgstr "仅限 native 目标（通过 `moonbitlang/x/fs` 访问文件，通过 `moonbitlang/x/sys` 退出）。"
+msgid "Native target only (file access through `moonbitlang/x/fs`, exit through `moonbitlang/core/env`)."
+msgstr "仅限 native 目标（通过 `moonbitlang/x/fs` 访问文件，通过 `moonbitlang/core/env` 退出）。"
 
 #: manual/floating-tools/design/cli.md:74
 msgid "No corpus download, planning, parallelism or aggregation: those are in `tools/conformance.py` and the `tools/run_*_interpreter.py` scripts."
@@ -7637,8 +7637,8 @@ msgid "cli/dispatch design"
 msgstr "cli/dispatch 设计"
 
 #: manual/floating-tools/design/cli/dispatch.md:5
-msgid "The dispatcher has behaviour worth testing (argument scanning, the at-most-once rule, the empty value, `--help`), so it lives in a library package. The main package `cli` keeps only the process boundary: it reads `@env.args()` and calls `@sys.exit` with the returned code. A main package that holds test inputs (`.mbt.md` files) is deprecated by the toolchain: main packages will stop generating blackbox tests."
-msgstr "调度器的行为值得测试（参数扫描、至多一次规则、空值、`--help`），所以它放在库包中。主包 `cli` 只保留进程边界：读取 `@env.args()`，并以返回的代码调用 `@sys.exit`。工具链已弃用在主包中放置测试输入（`.mbt.md` 文件）：主包将不再生成黑盒测试。"
+msgid "The dispatcher has behaviour worth testing (argument scanning, the at-most-once rule, the empty value, `--help`), so it lives in a library package. The main package `cli` keeps only the process boundary: it reads `@env.args()` and calls `@env.exit` with the returned code. A main package that holds test inputs (`.mbt.md` files) is deprecated by the toolchain: main packages will stop generating blackbox tests."
+msgstr "调度器的行为值得测试（参数扫描、至多一次规则、空值、`--help`），所以它放在库包中。主包 `cli` 只保留进程边界：读取 `@env.args()`，并以返回的代码调用 `@env.exit`。工具链已弃用在主包中放置测试输入（`.mbt.md` 文件）：主包将不再生成黑盒测试。"
 
 #: manual/floating-tools/design/cli/dispatch.md:14
 msgid "None. The dispatcher is a pure function of the argument vector: its result and its output depend on nothing else, and the runners it calls are libraries whose results depend only on their arguments and the files they read."
@@ -7649,8 +7649,8 @@ msgid "Return the exit code"
 msgstr "返回退出码"
 
 #: manual/floating-tools/design/cli/dispatch.md:22
-msgid "`dispatch` returns an `Int32` and never calls `@sys.exit`, so a white-box test checks an invocation without spawning a process. The semantics of the options are those of the `cli` page and are unchanged by the split."
-msgstr "`dispatch` 返回 `Int32` 且从不调用 `@sys.exit`，因此白盒测试无需启动进程即可检查一次调用。选项的语义与 `cli` 页面相同，拆分不改变它们。"
+msgid "`dispatch` returns an `Int32` and never calls `@env.exit`, so a white-box test checks an invocation without spawning a process. The semantics of the options are those of the `cli` page and are unchanged by the split."
+msgstr "`dispatch` 返回 `Int32` 且从不调用 `@env.exit`，因此白盒测试无需启动进程即可检查一次调用。选项的语义与 `cli` 页面相同，拆分不改变它们。"
 
 #: manual/floating-tools/design/cli/dispatch.md:26
 msgid "Runners stay libraries"

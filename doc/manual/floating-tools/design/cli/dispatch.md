@@ -5,7 +5,7 @@
 The dispatcher has behaviour worth testing (argument scanning, the at-most-once
 rule, the empty value, `--help`), so it lives in a library package. The main
 package `cli` keeps only the process boundary: it reads `@env.args()` and calls
-`@sys.exit` with the returned code. A main package that holds test inputs
+`@env.exit` with the returned code. A main package that holds test inputs
 (`.mbt.md` files) is deprecated by the toolchain: main packages will stop
 generating blackbox tests.
 
@@ -19,7 +19,7 @@ results depend only on their arguments and the files they read.
 
 ### Return the exit code
 
-`dispatch` returns an `Int32` and never calls `@sys.exit`, so a white-box test
+`dispatch` returns an `Int32` and never calls `@env.exit`, so a white-box test
 checks an invocation without spawning a process. The semantics of the options
 are those of the `cli` page and are unchanged by the split.
 

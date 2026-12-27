@@ -292,30 +292,26 @@ pub async fn run(args : Array[String]) -> Unit {
     Ok(value) => value
     Err(message) => {
       println(message)
-      @sys.exit(2)
-      return
+      @env.exit(2)
     }
   }
   let text = match @runner_cli.read_source(options.rows) {
     Ok(value) => value
     Err(message) => {
       println(message)
-      @sys.exit(2)
-      return
+      @env.exit(2)
     }
   }
   let batches = match split_corpus(text, options.batch) {
     Ok(value) => value
     Err(message) => {
       println(message)
-      @sys.exit(2)
-      return
+      @env.exit(2)
     }
   }
   if batches.length() == 0 {
     println("corpus has no cases")
-    @sys.exit(2)
-    return
+    @env.exit(2)
   }
   let label = batches[0].label
   let spec = make_spec(batches, label, options)
@@ -332,6 +328,6 @@ pub async fn run(args : Array[String]) -> Unit {
     protocol_for(batches.length(), options.seed),
   )
   if summary.failed_count > 0 || summary.unsupported_count > 0 {
-    @sys.exit(1)
+    @env.exit(1)
   }
 }

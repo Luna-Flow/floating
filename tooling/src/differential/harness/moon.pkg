@@ -9,7 +9,7 @@ import {
   "Luna-Flow/mare_mark/generator",
   "Luna-Flow/mare_mark/model",
   "Luna-Flow/mare_mark/runner",
-  "moonbitlang/x/sys",
+  "moonbitlang/core/env",
 }
 
 // `moonbitlang/async` has no wasm-gc runtime (moonbitlang/core#4584), so the

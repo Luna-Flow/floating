@@ -12,6 +12,7 @@ module goes here (see `CONTRIBUTING.md`, "Release Checklist").
 **Dependencies**
 
 - The tools use `moonbitlang/x` 0.5.10 and `moonbitlang/async` 0.22.11. The library's dependencies are unchanged.
+- The conformance CLI and differential harness use `moonbitlang/core/env` to exit. Invalid arguments still return status 2 and an oracle mismatch returns status 1.
 
 **Fixed**
 
