@@ -1407,11 +1407,15 @@ class ValidationTests(unittest.TestCase):
         ok = " ".join(eb.validation_paragraph({"status": eb.VALIDATED, "distinct_operands_per_case": {"a/b/1": 8, "a/c/2": 5}}))
         self.assertIn("canonical text", ok)
         self.assertIn("5 to 8 distinct operand sets", ok)
-        self.assertIn("repeats of one check", ok)
+        self.assertIn("separate probe", ok)
+        self.assertIn("null loop", ok)
+        self.assertNotIn("every result", ok)
         no = " ".join(eb.validation_paragraph({"status": eb.NOT_VALIDATED, "detail": "binary/add/53"}))
         self.assertIn("NOT VALIDATED", no)
         self.assertNotIn("canonical text", no)
-        self.assertIn("VALIDATION FAILED", " ".join(eb.validation_paragraph({"status": eb.VALIDATION_FAILED, "detail": "4"})))
+        failed = " ".join(eb.validation_paragraph({"status": eb.VALIDATION_FAILED, "detail": "4"}))
+        self.assertIn("VALIDATION FAILED", failed)
+        self.assertIn("One round reported 4", failed)
 
 
 class KindTests(unittest.TestCase):

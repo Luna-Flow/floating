@@ -6,6 +6,8 @@ import {
   "Luna-Flow/floating/interval" @ivl,
   "Luna-Flow/mare_mark/env_detect",
   "Luna-Flow/mare_mark/event",
+  "Luna-Flow/mare_mark/experiment",
+  "Luna-Flow/mare_mark/fixture",
   "Luna-Flow/mare_mark/model",
   "Luna-Flow/mare_mark/runner",
   "moonbitlang/async",

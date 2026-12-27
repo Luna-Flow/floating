@@ -114,8 +114,19 @@ selected, decNumber. The two GDA grids use the same operands. The interval
 grid starts at each binary operand and ends at its successor. An untimed
 probe compares each result with the corresponding reference. A failed
 context check stops the run. The runner lists unsupported and mismatched
-cases separately and excludes both from timing. Maremark validates the
-remaining cases again in every round.
+cases separately and excludes both from timing.
+
+Before timing each remaining dataset in a round, Maremark collects the
+outputs of `floating` and `null` and then checks both against the reference.
+The fixture gives `floating` a private output array for this step so that
+`null` cannot overwrite its result. Warm-up, calibration and measured
+blocks reuse the original array. Validation covers the dataset once per
+round, outside the timed blocks.
+
+In earlier runs where both implementations shared the validation array,
+a passing Maremark tally could reflect only the values written by `null`.
+Use the separate probe for the same build and operands to assess those
+runs. Reducing the raw samples again cannot recover the overwritten values.
 
 ### Same protocol on both sides
 
@@ -157,8 +168,8 @@ the net time is what the library call costs.
   next to the operation (the blocks of the implementations are interleaved, each
   implementation has its own calibration). Its closure has the shape of the
   operation closures, an indirect call with the same arguments returning its
-  first one, and it loads from `expected` instead of the operands so that its
-  output validates against the reference. It keeps the closure call, the array
+  first one. It loads the result from `expected_values` and the comparator
+  checks its canonical text against `expected`. It keeps the closure call, the array
   loads, the reference-counted store of a result and Maremark's per-pass work. It
   removes the library call and the allocation, construction and release of a
   result. The operation of a case is a closure chosen at run time by the
@@ -234,10 +245,10 @@ is filed).
 
 **The criterion of a configuration** is one row of a table in the tool
 (`CRITERIA` in `tools/external_baseline.py`): which ratio is judged and two bounds,
-the target and the limit. Every configuration is judged on the net ratio to the
-native reference process (MPFR, libmpdec); for `wasm` and `js` that is the ratio of
-this library on the runtime to the native reference. The upper bound of the 95%
-interval decides:
+the target and the limit. Each configuration uses the net ratio to the native
+reference process for the selected grid (MPFR, MPFI, libmpdec or decNumber).
+For `wasm` and `js`, this compares the library running on that runtime with
+the native reference. The upper bound of the 95% interval decides the verdict.
 
 | configuration | target | limit | met | tolerated | not met |
 | --- | ---: | ---: | --- | --- | --- |
@@ -296,8 +307,8 @@ bench window of the measurement, with `just bench external warmup --target T`:
 ## Correctness and invariants
 
 - The operand file and the reference file are checksummed in `machine.json`.
-- A `floating` result that differs from the reference is counted in the
-  Maremark validation tally and listed in `results.json`.
+- The runner records probe mismatches in `mismatched_cases` in `results.json`.
+  It rejects a timed round with missing or failed dataset validation.
 - A summary is a function of its samples file (the pairs of every case, per side and round) and of its protocol block; `just bench external recompute` recomputes it and says whether every stored number agrees.
 - A pair is used only when both of its blocks were measured; exploratory pairs are never used.
 - Seeds are recorded, so the round order and the bootstrap are reproducible

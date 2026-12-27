@@ -599,9 +599,7 @@ def floating_validation_status(log: str) -> tuple[str, str]:
 
 
 def distinct_operand_counts(rows: Iterable[Row]) -> dict[str, int]:
-    """Distinct operand sets per case id. The operand set of a case is the same in
-    every round and every block, so the number of checks a case makes is this
-    number, not the number of rounds or blocks."""
+    """Count distinct operand sets in each case, independent of the number of timing rounds or blocks."""
     seen: dict[str, set[tuple[str, str | None]]] = {}
     for row in rows:
         seen.setdefault(f"{row.kind}/{row.op}/{row.size}", set()).add((row.a, row.b))
@@ -647,15 +645,15 @@ def validation_paragraph(validation: dict[str, object]) -> list[str]:
     out: list[str] = []
     if status == VALIDATED:
         out.append(
-            "Validation: every result of the floating side was compared, as canonical text (sign, "
-            "significand and exponent; for decimal the coefficient with its trailing zeros), with the MPFR or "
-            "libmpdec result for the same operands; the sign of zero, the decimal cohort, infinities and NaN are "
-            "compared, and no reader of the library stands between the reference and the comparison."
+            "The logs report successful dataset validation against canonical text from the selected "
+            "reference libraries. Each case uses MPFR, MPFI, libmpdec or decNumber. "
+            "Older runs could share an output array during validation, allowing the null loop to overwrite "
+            "the computed result. For those runs, check the separate probe for the same build and operands."
         )
     elif status == NOT_VALIDATED:
         out.append("**NOT VALIDATED: no reference result was given for some cases (" + str(validation.get("detail", "")) + "); the results are the library compared with itself.**")
     elif status == VALIDATION_FAILED:
-        out.append(f"**VALIDATION FAILED: {validation.get('detail', '?')} results differ from the reference.**")
+        out.append(f"**VALIDATION FAILED. One round reported {validation.get('detail', '?')} failed dataset checks.**")
     else:
         out.append(f"**Validation unknown: {validation.get('detail', 'the output carries no verdict')}.**")
     distinct = validation.get("distinct_operands_per_case")
@@ -663,8 +661,7 @@ def validation_paragraph(validation: dict[str, object]) -> list[str]:
         low, high = min(distinct.values()), max(distinct.values())
         span = f"{low}" if low == high else f"{low} to {high}"
         out.append(
-            f"Each case checks {span} distinct operand sets. The same operands are timed in every round and block, "
-            "so the rounds are repeats of one check, not further checks."
+            f"Each case uses {span} distinct operand sets. Every round and block reuses those operands."
         )
     return out
 

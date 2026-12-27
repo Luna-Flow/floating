@@ -193,6 +193,75 @@ fn binary_text(values : Array[@binary.Binary]) -> String {
 }
 
 ///|
+// Maremark 0.4.2 collects the dataset results before comparing any of
+// them. The null loop writes the reference values to the same slots.
+// Give floating its own slots only for preflight (sample -1). Calibration,
+// warmup and timed batches keep the same workspace and overwrite order.
+fn[Input, Item] external_bench(
+  id : String,
+  operation : String,
+  size : Int32,
+  unit : String,
+  materialize : (@model.GenerationContext[Int32]) -> Input,
+  fingerprint : (Input) -> String,
+  implementations : Array[@runner.Implementation[Input, Array[Item], Unit]],
+  expected : (Input) -> Array[String],
+  matches : (Array[String], Array[Item]) -> Bool,
+  output_text : (Array[Item]) -> String,
+  with_private_output : (Input) -> Input,
+) -> @runner.BenchSpec[
+  Int32,
+  Input,
+  Input,
+  Array[String],
+  Array[Item],
+  Unit,
+  Array[Item]?,
+  Array[Item]?,
+] {
+  let fixture = @fixture.Fixture::new(
+    id + "-fixture",
+    "1",
+    materialize,
+    fingerprint,
+    input => input,
+    (input, name, sample) => {
+      if sample.sample_id == -1 && name == "floating" {
+        with_private_output(input)
+      } else {
+        input
+      }
+    },
+    (_, _) => (),
+    @model.SetupPolicy::new(
+      PerDataset,
+      ExcludedFromMeasurement,
+      DatasetWorkspace,
+    ),
+  )
+  let input_text = operation + ":" + size.to_string()
+  @runner.BenchSpec::advanced(
+    id,
+    fixture,
+    implementations,
+    @runner.OutputSink::keep_last(),
+    @experiment.OracleSpec::Reference(
+      @experiment.ReferenceOracle::equal(id + "-reference", expected, matches),
+    ),
+    [size],
+    n => n.to_string() + unit,
+    1,
+    (_, _) => {
+      @model.CaseDescriptor::new(operation, [input_text], "stateless", "exact")
+    },
+    _ => input_text,
+    output_text,
+    _ => "unit",
+    (_, name) => @model.ReplaySpec::new("", [id, name]),
+  )
+}
+
+///|
 fn binary_spec(
   op : String,
   size : Int32,
@@ -212,16 +281,16 @@ fn binary_spec(
   let function = binary_function(op)
   guard function is Some(f) else { return None }
   Some(
-    @benchkit.immutable_bench(
+    external_bench(
       "external/binary/" + op,
       op,
-      [size],
-      bits => bits.to_string() + "bit",
+      size,
+      "bit",
       _ => {
         let prepared = binary_case(size, inputs, references)
         if references.is_empty() {
-          // No reference file (the quick check): the validation compares the
-          // timed pass with this untimed pass of the same function.
+          // No reference file (the quick check): the preflight compares two
+          // untimed evaluations of the same function.
           for i in 0..<prepared.count {
             let value = f(prepared.a[i], prepared.b[i])
             prepared.expected_values[i] = value
@@ -242,8 +311,8 @@ fn binary_spec(
           @model.OperationResult::completed(input.out, ())
         }),
         // The null of the case: the same loop through the same closure call,
-        // with the library call removed. It reads `expected` instead of `a`
-        // (so that its output validates) and stores an existing value.
+        // with the library call removed. It reads `expected_values` and
+        // stores an existing value so that its output validates.
         @runner.Implementation::stateless("null", version, input => {
           for i in 0..<input.count {
             input.out[i] = (binary_null.val)(
@@ -256,8 +325,8 @@ fn binary_spec(
       ],
       input => input.expected,
       binary_matches,
-      input => op + ":" + input.size.to_string(),
       binary_text,
+      (input : BinaryCase) => { ..input, out: input.out.copy(), },
     ),
   )
 }
@@ -397,11 +466,11 @@ fn decimal_spec(
   let function = decimal_function(op)
   guard function is Some(f) else { return None }
   Some(
-    @benchkit.immutable_bench(
+    external_bench(
       "external/" + kind + "/" + op,
       op,
-      [size],
-      digits => digits.to_string() + "digit",
+      size,
+      "digit",
       _ => {
         let prepared = decimal_case(size, inputs, references)
         if references.is_empty() {
@@ -438,8 +507,8 @@ fn decimal_spec(
       ],
       input => input.expected,
       decimal_matches,
-      input => op + ":" + input.size.to_string(),
       decimal_text,
+      (input : DecimalCase) => { ..input, out: input.out.copy(), },
     ),
   )
 }
@@ -583,11 +652,11 @@ fn interval_spec(
   let function = interval_function(op)
   guard function is Some(f) else { return None }
   Some(
-    @benchkit.immutable_bench(
+    external_bench(
       "external/interval/" + op,
       op,
-      [size],
-      bits => bits.to_string() + "bit",
+      size,
+      "bit",
       _ => {
         let prepared = interval_case(size, inputs, references)
         if references.is_empty() {
@@ -619,8 +688,8 @@ fn interval_spec(
       ],
       input => input.expected,
       interval_matches,
-      input => op + ":" + input.size.to_string(),
       interval_text,
+      (input : IntervalCase) => { ..input, out: input.out.copy(), },
     ),
   )
 }
@@ -771,11 +840,11 @@ fn core_decimal_spec(
   let function = core_decimal_function(op)
   guard function is Some(f) else { return None }
   Some(
-    @benchkit.immutable_bench(
+    external_bench(
       "external/decimal/" + op,
       op,
-      [size],
-      digits => digits.to_string() + "digit",
+      size,
+      "digit",
       _ => {
         let prepared = core_decimal_case(size, inputs, references)
         if references.is_empty() {
@@ -812,8 +881,8 @@ fn core_decimal_spec(
       ],
       input => input.expected,
       core_decimal_matches,
-      input => op + ":" + input.size.to_string(),
       core_decimal_text,
+      (input : CoreDecimalCase) => { ..input, out: input.out.copy(), },
     ),
   )
 }

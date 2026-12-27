@@ -919,7 +919,7 @@ msgstr "8 代替の例外処理"
 #: manual/conformance/interval.md:23
 #: manual/conformance/interval.md:32
 #: manual/conformance/interval.md:130
-#: manual/floating-tools/design/bench/external.md:244
+#: manual/floating-tools/design/bench/external.md:255
 #: manual/floating-tools/design/frontend/mpfr_expr.md:51
 #: manual/floating/api/decimal.md:2094
 #: manual/floating/api/decimal.md:2095
@@ -1680,7 +1680,7 @@ msgstr "`just gate decimal` は native、Wasm、Wasm-GC、JavaScript で実行�
 #: manual/floating-tools/design/bench/binary.md:68
 #: manual/floating-tools/design/bench/decimal.md:67
 #: manual/floating-tools/design/bench/decimal_gda.md:64
-#: manual/floating-tools/design/bench/external.md:316
+#: manual/floating-tools/design/bench/external.md:327
 #: manual/floating-tools/design/bench/interval.md:67
 #: manual/floating-tools/design/cli.md:70
 #: manual/floating-tools/design/cli/dispatch.md:48
@@ -2060,7 +2060,7 @@ msgid "Library"
 msgstr "ライブラリ"
 
 #: manual/conformance/decimal_gda.md:151
-#: manual/floating-tools/api/bench/external.md:47
+#: manual/floating-tools/api/bench/external.md:49
 msgid "decNumber 3.68"
 msgstr "decNumber 3.68"
 
@@ -4016,7 +4016,7 @@ msgid "Argument"
 msgstr "引数"
 
 #: manual/floating-tools/api/bench.md:52
-#: manual/floating-tools/api/bench/external.md:67
+#: manual/floating-tools/api/bench/external.md:70
 #: manual/floating-tools/api/cli.md:37
 #: manual/floating-tools/api/cli.md:57
 #: manual/floating-tools/api/cli/gda_expr_cli.md:39
@@ -4136,7 +4136,7 @@ msgstr "各候補について、当該ケースとデータセットの有効な
 #: manual/floating-tools/api/bench/binary.md:44
 #: manual/floating-tools/api/bench/decimal.md:43
 #: manual/floating-tools/api/bench/decimal_gda.md:42
-#: manual/floating-tools/api/bench/external.md:91
+#: manual/floating-tools/api/bench/external.md:101
 #: manual/floating-tools/api/bench/interval.md:43
 #: manual/floating-tools/api/cli.md:79
 #: manual/floating-tools/api/cli/dispatch.md:38
@@ -4192,7 +4192,7 @@ msgstr "このパッケージはテスト専用で、項目を何もエクスポ
 #: manual/floating-tools/api/bench/binary.md:30
 #: manual/floating-tools/api/bench/decimal.md:30
 #: manual/floating-tools/api/bench/decimal_gda.md:29
-#: manual/floating-tools/api/bench/external.md:39
+#: manual/floating-tools/api/bench/external.md:41
 #: manual/floating-tools/api/bench/interval.md:30
 msgid "Benchmark cases"
 msgstr "ベンチマークケース"
@@ -4200,7 +4200,7 @@ msgstr "ベンチマークケース"
 #: manual/floating-tools/api/bench/binary.md:32
 #: manual/floating-tools/api/bench/decimal.md:32
 #: manual/floating-tools/api/bench/decimal_gda.md:31
-#: manual/floating-tools/api/bench/external.md:41
+#: manual/floating-tools/api/bench/external.md:43
 #: manual/floating-tools/api/bench/interval.md:32
 #: manual/floating-tools/api/frontend/itl_expr.md:117
 #: manual/floating-tools/design/bench/binary.md:33
@@ -4284,7 +4284,7 @@ msgstr "各仕様には、通常のテスト実行で走ってコンパイルで
 #: manual/floating-tools/api/bench/binary.md:46
 #: manual/floating-tools/api/bench/decimal.md:45
 #: manual/floating-tools/api/bench/decimal_gda.md:44
-#: manual/floating-tools/api/bench/external.md:93
+#: manual/floating-tools/api/bench/external.md:103
 #: manual/floating-tools/api/bench/interval.md:45
 #: manual/floating-tools/api/cli.md:81
 #: manual/floating-tools/api/consistency.md:61
@@ -4345,142 +4345,150 @@ msgstr "`bench/external` は MPFR、MPFI、libmpdec、decNumber の C 測定プ�
 msgid "The package is test-only and exports no items, so there is nothing to import from it. Its tests import the toolkit as `@benchkit`, the packages under test, Maremark, the file and environment access of the runner, and the async runtime:"
 msgstr "このパッケージはテスト専用で、項目を何もエクスポートしないため、インポートするものはありません。そのテストは、ツールキットを `@benchkit` として、テスト対象のパッケージ、Maremark、ランナーが使うファイルと環境変数へのアクセス、および非同期ランタイムをインポートします。"
 
-#: manual/floating-tools/api/bench/external.md:41
+#: manual/floating-tools/api/bench/external.md:43
 msgid "Scale"
 msgstr "スケール"
 
-#: manual/floating-tools/api/bench/external.md:41
+#: manual/floating-tools/api/bench/external.md:43
 #: manual/floating/api/def.md:199
 #: manual/performance/decimal.md:21
 msgid "Implementation"
 msgstr "実装"
 
-#: manual/floating-tools/api/bench/external.md:41
+#: manual/floating-tools/api/bench/external.md:43
 msgid "Oracle"
 msgstr "オラクル"
 
-#: manual/floating-tools/api/bench/external.md:43
+#: manual/floating-tools/api/bench/external.md:45
 msgid "`external/binary/OP` for `add`, `mul`, `div`, `sqrt`, `exp`, `ln`, `sin`"
 msgstr "`add`、`mul`、`div`、`sqrt`、`exp`、`ln`、`sin` に対する `external/binary/OP`"
 
-#: manual/floating-tools/api/bench/external.md:43
 #: manual/floating-tools/api/bench/external.md:45
+#: manual/floating-tools/api/bench/external.md:47
 msgid "53, 128, 512, 2048, 8192 bits"
 msgstr "53、128、512、2048、8192 ビット"
 
-#: manual/floating-tools/api/bench/external.md:43
+#: manual/floating-tools/api/bench/external.md:45
 msgid "`floating` (`Binary` methods at the scale as precision, round to nearest even)"
 msgstr "`floating`（スケールを精度とする `Binary` のメソッド、最近接偶数丸め）"
 
-#: manual/floating-tools/api/bench/external.md:43
+#: manual/floating-tools/api/bench/external.md:45
 msgid "the MPFR result for each operand, bit for bit"
 msgstr "各オペランドの MPFR の結果とビット単位で一致"
 
-#: manual/floating-tools/api/bench/external.md:44
+#: manual/floating-tools/api/bench/external.md:46
 msgid "`external/decimal_gda/OP` for `add`, `mul`, `div`, `sqrt`, `exp`, `ln`"
 msgstr "`add`、`mul`、`div`、`sqrt`、`exp`、`ln` に対する `external/decimal_gda/OP`"
 
-#: manual/floating-tools/api/bench/external.md:44
 #: manual/floating-tools/api/bench/external.md:46
-#: manual/floating-tools/api/bench/external.md:47
+#: manual/floating-tools/api/bench/external.md:48
+#: manual/floating-tools/api/bench/external.md:49
 msgid "16, 34, 100, 1000 digits"
 msgstr "16、34、100、1000 桁"
 
-#: manual/floating-tools/api/bench/external.md:44
+#: manual/floating-tools/api/bench/external.md:46
 msgid "`floating` (`decimal_gda` functions in a context of the scale as precision, `HalfEven`, exponent range ±999999)"
 msgstr "`floating`（スケールを精度とするコンテキストでの `decimal_gda` の関数、`HalfEven`、指数範囲 ±999999）"
 
-#: manual/floating-tools/api/bench/external.md:44
+#: manual/floating-tools/api/bench/external.md:46
 msgid "the libmpdec result for each operand, as text (sign, coefficient, exponent: the cohort included)"
 msgstr "各オペランドに対する libmpdec の結果。テキストとして比較します（符号、係数、指数：コホートも含む）"
 
-#: manual/floating-tools/api/bench/external.md:45
+#: manual/floating-tools/api/bench/external.md:47
 msgid "`external/interval/OP` with the binary operations"
 msgstr "`external/interval/OP`、二進の組と同じ演算"
 
-#: manual/floating-tools/api/bench/external.md:45
+#: manual/floating-tools/api/bench/external.md:47
 msgid "`interval` on a value and its successor as the two endpoints"
 msgstr "値とその次の値を両端点とする `interval`"
 
-#: manual/floating-tools/api/bench/external.md:45
+#: manual/floating-tools/api/bench/external.md:47
 msgid "MPFI enclosure"
 msgstr "MPFI の包囲区間"
 
-#: manual/floating-tools/api/bench/external.md:46
+#: manual/floating-tools/api/bench/external.md:48
 msgid "`external/decimal/OP` with the decimal operations"
 msgstr "`external/decimal/OP`、十進の組と同じ演算"
 
-#: manual/floating-tools/api/bench/external.md:46
+#: manual/floating-tools/api/bench/external.md:48
 msgid "`decimal` in the IEEE context of the row"
 msgstr "各行の IEEE コンテキストでの `decimal`"
 
-#: manual/floating-tools/api/bench/external.md:46
+#: manual/floating-tools/api/bench/external.md:48
 msgid "libmpdec with `allcr=1`"
 msgstr "`allcr=1` を設定した libmpdec"
 
-#: manual/floating-tools/api/bench/external.md:47
+#: manual/floating-tools/api/bench/external.md:49
 msgid "`external/decimal_gda_decnumber/OP` with the decimal operations"
 msgstr "`external/decimal_gda_decnumber/OP`、十進の組と同じ演算"
 
-#: manual/floating-tools/api/bench/external.md:47
+#: manual/floating-tools/api/bench/external.md:49
 msgid "`decimal_gda` on the same inputs as the libmpdec comparison"
 msgstr "libmpdec との比較と同じ入力での `decimal_gda`"
 
-#: manual/floating-tools/api/bench/external.md:49
+#: manual/floating-tools/api/bench/external.md:51
 msgid "The first four grids contain 118 distinct package, operation and precision combinations. The optional decNumber grid adds 24 comparisons. The separate `_check` cases test the reference contexts before timing."
 msgstr "最初の 4 組でパッケージ、演算、精度の組み合わせは 118 通りです。任意の decNumber の組を加えると比較が 24 件増えます。独立した `_check` ケースで計測前に参照ライブラリのコンテキストを確認します。"
 
-#: manual/floating-tools/api/bench/external.md:53
-msgid "Every case has a second implementation, `null`, next to `floating`: the same closure call and result store with the library call removed. Maremark runs the blocks of the two implementations interleaved (each with its own calibration), and the runner pairs them by block number. The null reads `expected` instead of the operands so that its output validates against the reference."
-msgstr "各ケースには `floating` と並んで第 2 の実装 `null` があります。同じクロージャ呼び出しと結果の格納を行い、ライブラリ呼び出しだけを除いたものです。Maremark は 2 つの実装のブロックを交互に実行し（それぞれ個別に校正）、ランナーがブロック番号で対にします。`null` はオペランドの代わりに `expected` を読み、出力が参照結果に対する検証を通るようにしています。"
+#: manual/floating-tools/api/bench/external.md:55
+msgid "Each case pairs `floating` with `null`, which reads from `expected_values` and stores the result without calling the library. The comparator checks both outputs against the canonical text in `expected`. Each implementation has its own output array during dataset validation. The timed blocks reuse a shared array. Maremark calibrates the two implementations separately and interleaves their blocks, paired by block number."
+msgstr "各ケースで `floating` と `null` を対にします。後者はライブラリを呼び出さずに `expected_values` から結果を読み出して格納します。比較器は両方の出力を `expected` にある正規化したテキストと照合します。データセットの検証時には実装ごとに専用の出力配列を使い、計測ブロックでは共通の配列を再利用します。Maremark は 2 つの実装を個別に校正し、それぞれのブロックを交互に実行してブロック番号で対にします。"
 
-#: manual/floating-tools/api/bench/external.md:59
+#: manual/floating-tools/api/bench/external.md:62
 msgid "One iteration of the timed function is one pass over the eight operand sets of the case, so a reported time per operation is the observation divided by eight. The scales and the operation list come from the operand file: the test runs the cases named by `EXTBENCH_CASES`, in that order, or every case of the file."
 msgstr "計時される関数の 1 回の反復は、そのケースの 8 組のオペランドに対する 1 パスです。したがって、報告される 1 演算あたりの時間は観測値を 8 で割ったものです。スケールと演算の一覧はオペランドファイルから得られます。テストは `EXTBENCH_CASES` で指定されたケースをその順序で、未設定ならファイルのすべてのケースを実行します。"
 
-#: manual/floating-tools/api/bench/external.md:65
+#: manual/floating-tools/api/bench/external.md:68
 msgid "The inputs of the test are environment variables set by the runner:"
 msgstr "テストの入力は、ランナーが設定する環境変数です。"
 
-#: manual/floating-tools/api/bench/external.md:67
+#: manual/floating-tools/api/bench/external.md:70
 msgid "Variable"
 msgstr "変数"
 
-#: manual/floating-tools/api/bench/external.md:69
+#: manual/floating-tools/api/bench/external.md:72
 msgid "Library version from `library/moon.mod` for both the floating and null implementations"
 msgstr "浮動小数点実装と空の実装の両方に使う `library/moon.mod` のライブラリバージョン"
 
-#: manual/floating-tools/api/bench/external.md:70
+#: manual/floating-tools/api/bench/external.md:73
 msgid "Moon test mode and target recorded in the benchmark events"
 msgstr "ベンチマークイベントに記録する Moon のテストモードとターゲット"
 
-#: manual/floating-tools/api/bench/external.md:71
+#: manual/floating-tools/api/bench/external.md:74
 msgid "operand file (required)"
 msgstr "オペランドファイル（必須）"
 
-#: manual/floating-tools/api/bench/external.md:72
-msgid "Reference results for each selected grid"
-msgstr "選択した各組の参照結果"
+#: manual/floating-tools/api/bench/external.md:75
+msgid "Reference file for the selected grids, omitted by the standalone `quick` command"
+msgstr "選択した各組の参照ファイル。単独の `quick` コマンドでは省略します"
 
-#: manual/floating-tools/api/bench/external.md:73
+#: manual/floating-tools/api/bench/external.md:76
+msgid "Set to `1` to check results without timing and print one `EXTBENCH_PROBE=` line per case"
+msgstr "`1` に設定すると計測せずに結果を検査し、ケースごとに `EXTBENCH_PROBE=` の行を 1 行出力します"
+
+#: manual/floating-tools/api/bench/external.md:77
 msgid "comma-separated `kind/op/size`, in measurement order"
 msgstr "カンマ区切りの `kind/op/size`、測定順"
 
-#: manual/floating-tools/api/bench/external.md:74
+#: manual/floating-tools/api/bench/external.md:78
 msgid "Maremark seed and the round number copied to the log"
 msgstr "Maremark のシードと、ログにコピーされるラウンド番号"
 
-#: manual/floating-tools/api/bench/external.md:75
+#: manual/floating-tools/api/bench/external.md:79
 msgid "the measurement protocol, the same numbers the C harness receives"
 msgstr "測定プロトコル。C ハーネスが受け取るのと同じ数値"
 
-#: manual/floating-tools/api/bench/external.md:77
+#: manual/floating-tools/api/bench/external.md:81
 msgid "The performance test is built for native, wasm (run by `moonrun`) and js (run by node), which is how the runner measures the floating side on those runtimes (`--target`). It is not built for wasm-gc: the module initialiser of the `moonbitlang/async` dependency (a cast between two struct types) is rejected by the runtime at validation there. The environment variables and the files are read the same way on the three targets."
 msgstr "性能テストは native、wasm（`moonrun` が実行）、js（node が実行）向けにビルドされ、ランナーはこれによってそれらのランタイムで `floating` 側を測定します（`--target`）。wasm-gc 向けにはビルドされません。そこでは `moonbitlang/async` 依存のモジュール初期化関数（2 つの構造体型の間のキャスト）がランタイムに検証時に拒否されるためです。環境変数とファイルは 3 つのターゲットで同じように読み込まれます。"
 
-#: manual/floating-tools/api/bench/external.md:84
-msgid "Ordinary tests cover the plans, exact parsing, interval endpoints, canonical text, context checks and the probe's mismatch count. The performance test `external baseline floating` is marked `#skip(\"performance benchmark\")` and builds on native, wasm and js; the runner prints a `MAREMARK_JSONL=` line for every event, `EXTBENCH_CASE=kind/op/size round=R passed=P failed=F` for every case, and `EXTBENCH_FAILED=N` at the end."
-msgstr "通常のテストでは計画、厳密な解析、区間の端点、正規化したテキスト、コンテキストの確認、事前検査での不一致件数を調べます。性能テスト `external baseline floating` には `#skip(\"performance benchmark\")` が付き、native、wasm、js でビルドできます。ランナーはイベントごとに `MAREMARK_JSONL=` の行を、ケースごとに `EXTBENCH_CASE=kind/op/size round=R passed=P failed=F` を、最後に `EXTBENCH_FAILED=N` を出力します。"
+#: manual/floating-tools/api/bench/external.md:88
+msgid "Ordinary tests cover the plans, exact parsing, interval endpoints, canonical text, context checks and the probe's mismatch count. They also check that the two validation outputs stay distinct on all five grids. On native, wasm and js a runner test supplies a wrong binary reference and checks that only `null` passes."
+msgstr "通常のテストでは計画、厳密な解析、区間の端点、正規化したテキスト、コンテキストの確認、事前検査での不一致件数を調べます。さらに全 5 組で、検証時に 2 つの実装の出力が別々に保持されることを確認します。native、wasm、js ではランナーのテストに誤った二進演算の参照値を与え、`null` だけが検証に通ることを確認します。"
+
+#: manual/floating-tools/api/bench/external.md:94
+msgid "The timing test `external baseline floating` has `#skip(\"performance benchmark\")`. It prints a `MAREMARK_JSONL=` line per event and a line beginning with `EXTBENCH_CASE=kind/op/size round=R passed=P failed=F` per case. The final line gives `EXTBENCH_FAILED=N` when all cases have reference data. Otherwise `EXTBENCH_NOT_VALIDATED=` lists the cases without a reference."
+msgstr "計測テスト `external baseline floating` には `#skip(\"performance benchmark\")` が付いています。イベントごとに `MAREMARK_JSONL=` の行を、ケースごとに `EXTBENCH_CASE=kind/op/size round=R passed=P failed=F` で始まる行を出力します。全ケースに参照データがあるときは最終行に `EXTBENCH_FAILED=N` を出力します。それ以外の場合は、参照データのないケースを `EXTBENCH_NOT_VALIDATED=` の後に列挙します。"
 
 #: manual/floating-tools/api/bench/interval.md:1
 msgid "bench/interval API"
@@ -6955,7 +6963,7 @@ msgstr "`environment` は各実行についてターゲット、プロファイ�
 #: manual/floating-tools/design/bench/binary.md:52
 #: manual/floating-tools/design/bench/decimal.md:51
 #: manual/floating-tools/design/bench/decimal_gda.md:48
-#: manual/floating-tools/design/bench/external.md:296
+#: manual/floating-tools/design/bench/external.md:307
 #: manual/floating-tools/design/bench/interval.md:51
 #: manual/floating-tools/design/cli.md:51
 #: manual/floating-tools/design/cli/dispatch.md:31
@@ -7010,7 +7018,7 @@ msgstr "**スケール不変性。** すべてのサンプルに定数 $\\lambda
 #: manual/floating-tools/design/bench/binary.md:61
 #: manual/floating-tools/design/bench/decimal.md:60
 #: manual/floating-tools/design/bench/decimal_gda.md:57
-#: manual/floating-tools/design/bench/external.md:306
+#: manual/floating-tools/design/bench/external.md:317
 #: manual/floating-tools/design/bench/interval.md:60
 #: manual/floating-tools/design/cli.md:61
 #: manual/floating-tools/design/cli/dispatch.md:38
@@ -7319,238 +7327,246 @@ msgid "Oracle: the reference result of the same operands"
 msgstr "オラクル：同じオペランドの参照結果"
 
 #: manual/floating-tools/design/bench/external.md:112
-msgid "The C harness writes a reference file using MPFR, MPFI, libmpdec and, when selected, decNumber. The two GDA grids use the same operands. The interval grid starts at each binary operand and ends at its successor. An untimed probe compares each result with the corresponding reference. A failed context check stops the run. The runner lists unsupported and mismatched cases separately and excludes both from timing. Maremark validates the remaining cases again in every round."
-msgstr "C 測定プログラムは MPFR、MPFI、libmpdec と、選択された場合は decNumber を使って参照ファイルを書き出します。GDA の 2 組は同じオペランドを使います。区間の組は各二進オペランドを下端、その次の値を上端とします。計測前に各結果を参照値と比較します。コンテキスト検査が失敗すると実行は停止します。未対応のケースと結果が一致しないケースは別々に記録し、いずれも計測から除外します。残りのケースは各ラウンドで Maremark が再検証します。"
+msgid "The C harness writes a reference file using MPFR, MPFI, libmpdec and, when selected, decNumber. The two GDA grids use the same operands. The interval grid starts at each binary operand and ends at its successor. An untimed probe compares each result with the corresponding reference. A failed context check stops the run. The runner lists unsupported and mismatched cases separately and excludes both from timing."
+msgstr "C 測定プログラムは MPFR、MPFI、libmpdec と、選択された場合は decNumber を使って参照ファイルを書き出します。GDA の 2 組は同じオペランドを使います。区間の組は各二進オペランドを下端、その次の値を上端とします。事前検査では計測せずに各結果を対応する参照値と比較します。コンテキスト検査に失敗すると実行は停止します。ランナーは未対応のケースと結果が一致しないケースを別々に記録し、いずれも計測から除外します。"
 
-#: manual/floating-tools/design/bench/external.md:120
+#: manual/floating-tools/design/bench/external.md:119
+msgid "Before timing each remaining dataset in a round, Maremark collects the outputs of `floating` and `null` and then checks both against the reference. The fixture gives `floating` a private output array for this step so that `null` cannot overwrite its result. Warm-up, calibration and measured blocks reuse the original array. Validation covers the dataset once per round, outside the timed blocks."
+msgstr "各ラウンドで残りのデータセットを計測する前に、Maremark は `floating` と `null` の出力を集めてから、両方を参照値と照合します。このときフィクスチャは `floating` に専用の出力配列を割り当て、`null` がその結果を上書きするのを防ぎます。ウォームアップ、校正、計測ブロックでは元の配列を再利用します。各データセットの検証は計測ブロックの外でラウンドごとに 1 回行います。"
+
+#: manual/floating-tools/design/bench/external.md:126
+msgid "In earlier runs where both implementations shared the validation array, a passing Maremark tally could reflect only the values written by `null`. Use the separate probe for the same build and operands to assess those runs. Reducing the raw samples again cannot recover the overwritten values."
+msgstr "以前の実行で 2 つの実装が検証用の配列を共有していた場合、Maremark の集計で検証に合格していても、`null` が書き込んだ値しか反映していない可能性があります。そうした実行を評価するには、同じビルドとオペランドで別途行った事前検査の結果を使ってください。生のサンプルを再集計しても、上書きされた値は復元できません。"
+
+#: manual/floating-tools/design/bench/external.md:131
 msgid "Same protocol on both sides"
 msgstr "両側で同じプロトコル"
 
-#: manual/floating-tools/design/bench/external.md:122
+#: manual/floating-tools/design/bench/external.md:133
 msgid "The C harness implements the Maremark protocol literally: warm-up passes until both a count and a time are reached, the calibration rule that grows the batch towards a target batch time, then exploratory and confirmatory blocks of a fixed number of passes. The numbers (warm-up, batch target, block counts) are passed to both sides from one place. Only confirmatory blocks enter the statistics."
 msgstr "C ハーネスは Maremark のプロトコルを文字どおり実装しています。回数と時間の両方に達するまでのウォームアップのパス、バッチを目標バッチ時間へ向けて増やすキャリブレーション規則、そして一定のパス数の探索ブロックと確認ブロックです。数値（ウォームアップ、バッチの目標、ブロック数）は 1 か所から両側に渡されます。統計に入るのは確認ブロックだけです。"
 
-#: manual/floating-tools/design/bench/external.md:129
+#: manual/floating-tools/design/bench/external.md:140
 msgid "Alternating sides, shuffled cases"
 msgstr "側を交互に、ケースをシャッフル"
 
-#: manual/floating-tools/design/bench/external.md:131
+#: manual/floating-tools/design/bench/external.md:142
 msgid "Each round runs the C harness and the `floating` test as two processes, the first side alternating from round to round (seeded AB/BA), with one shuffled case order per round shared by both sides, so a case occupies different times of the run in different rounds. Seven rounds give each case seven process-level measurements per side to bootstrap over; between-process variation (core placement, allocator layout, other load) is larger than the variation between blocks of one process, and the two-level bootstrap accounts for it. Before each side starts the runner waits until other processes use under 150% CPU and records the load it saw."
 msgstr "各ラウンドは、C ハーネスと `floating` のテストを 2 つのプロセスとして実行します。先に走る側はラウンドごとに交互になり（シード付きの AB/BA）、ラウンドごとに 1 つのシャッフルされたケース順を両側で共有するため、同じケースは異なるラウンドで実行中の異なる時点に現れます。7 ラウンドにより、各ケースの各側についてブートストラップ対象の 7 つのプロセスレベルの測定が得られます。プロセス間の変動（コアの配置、アロケータのレイアウト、他の負荷）は 1 つのプロセス内のブロック間の変動より大きく、2 段階のブートストラップはそれを考慮します。各側の開始前に、ランナーは他のプロセスの CPU 使用率が 150% 未満になるまで待ち、見た負荷を記録します。"
 
-#: manual/floating-tools/design/bench/external.md:141
+#: manual/floating-tools/design/bench/external.md:152
 msgid "What is not in the timed region"
 msgstr "計時区間に含まれないもの"
 
-#: manual/floating-tools/design/bench/external.md:143
+#: manual/floating-tools/design/bench/external.md:154
 msgid "Operand parsing, context and `mpfr_t` / `mpd_t` initialisation, result buffers (MPFR and libmpdec write into preallocated results; `floating` writes into a preallocated array of results), and printing are outside. What stays inside is the cost of the library's own API: for MPFR and libmpdec the call and any internal temporaries, for `floating` the construction of an immutable result value, which is how the library is used. That difference is inherent in the two designs and is part of what the ratio reports."
 msgstr "オペランドの構文解析、コンテキストと `mpfr_t` / `mpd_t` の初期化、結果バッファ（MPFR と libmpdec は事前に確保された結果に書き込み、`floating` は事前に確保された結果の配列に書き込む）、および出力は計時の外にあります。内側に残るのは、ライブラリ自身の API のコストです。MPFR と libmpdec では呼び出しとその内部の一時領域、`floating` では不変の結果値の構築であり、それがこのライブラリの使い方です。この違いは 2 つの設計に固有のもので、比が報告する内容の一部です。"
 
-#: manual/floating-tools/design/bench/external.md:151
+#: manual/floating-tools/design/bench/external.md:162
 msgid "The null of a case: the same loop without the library call"
 msgstr "ケースの null：ライブラリ呼び出しを除いた同じループ"
 
-#: manual/floating-tools/design/bench/external.md:153
+#: manual/floating-tools/design/bench/external.md:164
 msgid "The null removes everything the library needs to do and nothing else, so that the net time is what the library call costs."
 msgstr "null はライブラリが行う必要のあることをすべて取り除き、それ以外は何も取り除かないので、ネット時間はライブラリ呼び出しのコストになります。"
 
-#: manual/floating-tools/design/bench/external.md:156
-msgid "**`floating`.** A second implementation of the same case, run by Maremark next to the operation (the blocks of the implementations are interleaved, each implementation has its own calibration). Its closure has the shape of the operation closures, an indirect call with the same arguments returning its first one, and it loads from `expected` instead of the operands so that its output validates against the reference. It keeps the closure call, the array loads, the reference-counted store of a result and Maremark's per-pass work. It removes the library call and the allocation, construction and release of a result. The operation of a case is a closure chosen at run time by the operation name, and the generated C calls it through the closure object (`f->code(f, a, b)`, checked on the release build). A top-level function with a known body would be called directly and could be inlined, which would make the null cheaper than the harness part of the case and the net larger, so the null closure is held in a `Ref` and is called through the closure object the same way (checked in the generated C as well)."
-msgstr "**`floating`。** 同じケースの第 2 の実装で、Maremark が演算と並べて実行します（実装のブロックは交互に並び、各実装が個別の校正を持ちます）。そのクロージャは演算のクロージャと同じ形で、同じ引数を取る間接呼び出しが最初の引数を返し、出力が参照結果に対する検証を通るよう、オペランドの代わりに `expected` から読み込みます。クロージャ呼び出し、配列の読み込み、結果の参照カウント付き格納、Maremark の 1 パスごとの処理は残し、ライブラリ呼び出しと結果の確保・構築・解放を取り除きます。ケースの演算は、演算名で実行時に選ばれるクロージャで、生成された C はクロージャオブジェクトを通して呼び出します（`f->code(f, a, b)`、リリースビルドで確認）。本体が既知のトップレベル関数は直接呼び出され、インライン化され得るため、null がケースのハーネス部分より安くなり、ネット値が大きくなってしまいます。そこで null のクロージャは `Ref` に入れ、同じようにクロージャオブジェクトを通して呼び出します（これも生成された C で確認）。"
+#: manual/floating-tools/design/bench/external.md:167
+msgid "**`floating`.** A second implementation of the same case, run by Maremark next to the operation (the blocks of the implementations are interleaved, each implementation has its own calibration). Its closure has the shape of the operation closures, an indirect call with the same arguments returning its first one. It loads the result from `expected_values` and the comparator checks its canonical text against `expected`. It keeps the closure call, the array loads, the reference-counted store of a result and Maremark's per-pass work. It removes the library call and the allocation, construction and release of a result. The operation of a case is a closure chosen at run time by the operation name, and the generated C calls it through the closure object (`f->code(f, a, b)`, checked on the release build). A top-level function with a known body would be called directly and could be inlined, which would make the null cheaper than the harness part of the case and the net larger, so the null closure is held in a `Ref` and is called through the closure object the same way (checked in the generated C as well)."
+msgstr "**`floating`。** Maremark は同じケースで演算と第 2 の実装である null を実行します。各実装を個別に校正し、ブロックを交互に実行します。null のクロージャは演算のクロージャと同じ形で、同じ引数で間接的に呼び出され、最初の引数を返します。結果を `expected_values` から読み出し、比較器がその正規化したテキストを `expected` と照合します。クロージャ呼び出し、配列の読み込み、結果を格納するときの参照カウント処理、Maremark の 1 パスごとの処理は残し、ライブラリ呼び出しと結果のメモリ確保・構築・解放を省きます。ケースの演算は、演算名に基づいて実行時に選ばれるクロージャです。生成された C コードはクロージャオブジェクトを介してこれを呼び出します（`f->code(f, a, b)`、リリースビルドで確認済み）。本体が既知のトップレベル関数は直接呼び出され、インライン化されることもあります。すると null の実行時間がケースの測定プログラム自体にかかる時間を下回り、正味時間が過大になります。そこで null のクロージャを `Ref` に格納し、同様にクロージャオブジェクトを介して呼び出します。この点も生成された C コードで確認済みです。"
 
-#: manual/floating-tools/design/bench/external.md:171
+#: manual/floating-tools/design/bench/external.md:182
 msgid "**MPFR and libmpdec.** `pass_null` runs the loop of the case with the same operand and result accesses (the three operand pointers of every row, and the context and the status of the decimal calls) handed to an empty `asm` statement, so the compiler can neither drop the accesses nor fuse the loop. For binary the null computes the three row addresses (`a[i]`, `b[i]` and `r[i]` are addresses into arrays of `mpfr_t`); for decimal it loads three pointers from the pointer arrays, and takes the address of the context and of the status. That is exactly what `pass` does before the call."
 msgstr "**MPFR と libmpdec。** `pass_null` は、ケースのループを同じオペランドと結果へのアクセス（各行の 3 つのオペランドポインタ、および 10 進呼び出しのコンテキストとステータス）で実行し、それらを空の `asm` 文に渡すので、コンパイラはアクセスを捨てることも、ループを融合することもできません。2 進では、null は 3 つの行アドレスを計算します（`a[i]`、`b[i]`、`r[i]` は `mpfr_t` の配列内のアドレスです）。10 進では、ポインタの配列から 3 つのポインタを読み込み、コンテキストとステータスのアドレスを取ります。これは `pass` が呼び出しの前に行うことと全く同じです。"
 
-#: manual/floating-tools/design/bench/external.md:180
+#: manual/floating-tools/design/bench/external.md:191
 msgid "What the null cannot remove, and what the net therefore still contains:"
 msgstr "null が取り除けないもの、したがってネット値にまだ含まれるもの："
 
-#: manual/floating-tools/design/bench/external.md:182
+#: manual/floating-tools/design/bench/external.md:193
 msgid "The call itself: argument set-up and return of `mpfr_add` are in the net of the reference; the direct call into the library is in the net of `floating`, while the closure that reaches it is in the null. The closure belongs to the harness, the library call to the library."
 msgstr "呼び出しそのもの：`mpfr_add` の引数の準備と戻りは参照側のネット値に含まれます。ライブラリへの直接呼び出しは `floating` のネット値に含まれ、そこに至るクロージャは null に含まれます。クロージャはハーネスに、ライブラリ呼び出しはライブラリに属します。"
 
-#: manual/floating-tools/design/bench/external.md:186
+#: manual/floating-tools/design/bench/external.md:197
 msgid "Cache, branch-predictor and allocator state differ between a loop with and a loop without the call, so the net is an approximation of \"the operation alone\", not an identity. Its error is of the order of the variation of the null and is the same for every build of the library, so comparisons between builds are not affected."
 msgstr "キャッシュ、分岐予測器、アロケータの状態は、呼び出しのあるループとないループで異なるので、ネット値は「演算そのもの」の近似であり、恒等ではありません。その誤差は null のばらつきと同程度で、ライブラリのどのビルドでも同じなので、ビルド間の比較には影響しません。"
 
-#: manual/floating-tools/design/bench/external.md:191
+#: manual/floating-tools/design/bench/external.md:202
 msgid "Per-pass and per-block costs (the pair of clock reads, `Bench::keep`) are in both blocks and cancel in the difference; they are not removed from the individual times."
 msgstr "1 パスごと、1 ブロックごとのコスト（クロック読み取りの対、`Bench::keep`）は両方のブロックに含まれ、差の中で打ち消されます。個々の時間からは取り除かれません。"
 
-#: manual/floating-tools/design/bench/external.md:194
+#: manual/floating-tools/design/bench/external.md:205
 msgid "The release of the previous result happens in the next call: in the null `out[i]` holds a shared value, in the case it frees an allocation. That cost is caused by the operation and stays in the net."
 msgstr "前の結果の解放は次の呼び出しで起こります。null では `out[i]` は共有された値を保持し、ケースでは確保した領域を解放します。このコストは演算が引き起こすものなので、ネット値に残ります。"
 
-#: manual/floating-tools/design/bench/external.md:198
+#: manual/floating-tools/design/bench/external.md:209
 msgid "A regression of the time on the number of operations per block was considered and not adopted: it removes per-pass costs but not the per-operation cost of the harness (the closure call, the array traffic, the reference loop), which is the largest part of the floor, so a null would still be needed."
 msgstr "時間を 1 ブロックあたりの演算回数に回帰する方法も検討しましたが、採用しませんでした。1 パスごとのコストは取り除けますが、ハーネスの 1 演算ごとのコスト（クロージャ呼び出し、配列アクセス、参照側のループ）は取り除けず、これがフロアの最大の部分なので、null が結局必要になります。"
 
-#: manual/floating-tools/design/bench/external.md:203
+#: manual/floating-tools/design/bench/external.md:214
 msgid "Configurations of the floating side"
 msgstr "`floating` 側の構成"
 
-#: manual/floating-tools/design/bench/external.md:205
+#: manual/floating-tools/design/bench/external.md:216
 msgid "The floating side is built and published in named configurations, recorded as `floating_configuration` in the protocol block of the summary and in the names of the published files: `native` (the native limb primitives where the build has them), `native-portable` (the portable path forced), and the runtimes `wasm` and `js`. The target of the baseline has to be reached by the portable path as well. The runner passes the name and the environment variables that select a configuration (`--configuration`, `--moon-env KEY=VALUE`); how the portable path is selected is defined by the kernel work, not by the benchmark. One summary, one samples file and one section of the manual page exist per configuration."
 msgstr "`floating` 側は名前付きの構成でビルドされ、公開されます。構成は要約の `protocol` ブロックに `floating_configuration` として、また公開ファイルの名前に記録されます。`native`（ビルドに備わっている場合はネイティブの limb プリミティブを使う）、`native-portable`（移植可能な経路を強制する）、およびランタイムの `wasm` と `js` です。ベースラインの目標は移植可能な経路でも達成する必要があります。ランナーは名前と、構成を選ぶ環境変数を渡します（`--configuration`、`--moon-env KEY=VALUE`）。移植可能な経路の選び方はカーネル作業が定めるもので、ベンチマークが定めるものではありません。構成ごとに、要約 1 つ、サンプルファイル 1 つ、マニュアルページの 1 節があります。"
 
-#: manual/floating-tools/design/bench/external.md:215
+#: manual/floating-tools/design/bench/external.md:226
 msgid "Runtimes other than native"
 msgstr "native 以外のランタイム"
 
-#: manual/floating-tools/design/bench/external.md:217
+#: manual/floating-tools/design/bench/external.md:228
 msgid "`--target native|wasm|js` chooses the `moon` target the floating side is built and run for (`wasm` runs under `moonrun`, `js` under node; the versions are recorded in `meta.runtime`). The reference side is always the native C process of MPFR and libmpdec, run in every round of the same run, so the number of a cell on another runtime is the library on that runtime against the native reference. That mixes two differences, the library and the runtime. The second ratio separates them: the net time of `floating` on the runtime over the net time of the same case in `native-portable`, which runs the same code path. It is computed at publishing time from the two samples files of the same release (they must have read the same operand file and used the same protocol; each has its own configuration in the seed of every draw, so the two resamplings are independent) and has an interval and no verdict: it is a diagnostic of the cost of the runtime. `wasm-gc` is not a target: the benchmark driver uses `moonbitlang/async`, which has no wasm-gc runtime (the module initialiser of that package casts between two struct types of the runtime's scheduler and the runtime rejects the module at validation; a reduced reproduction with that package alone shows it, and nothing is filed)."
 msgstr "`--target native|wasm|js` は、`floating` 側をビルドして実行する `moon` のターゲットを選びます（`wasm` は `moonrun` の下、`js` は node の下で実行され、そのバージョンは `meta.runtime` に記録されます）。参照側は常に MPFR と libmpdec のネイティブ C プロセスで、同じ実行のすべてのラウンドで実行されるので、別のランタイムでのセルの数は「そのランタイム上のこのライブラリ対ネイティブの参照」です。これはライブラリとランタイムという 2 つの違いを混ぜています。2 つ目の比がそれを分けます。そのランタイム上の `floating` のネット時間を、同じケースの `native-portable` でのネット時間で割ったもので、両者は同じコード経路を実行します。これは公開時に、同じリリースの 2 つのサンプルファイルから計算されます（同じオペランドファイルを読み、同じプロトコルを使っている必要があります。各抽出のシードにはそれぞれの構成が入るので、2 つの再標本化は独立です）。区間はありますが判定はなく、ランタイムのコストの診断です。`wasm-gc` はターゲットではありません。ベンチマークドライバーは `moonbitlang/async` を使いますが、これには wasm-gc ランタイムがありません（そのパッケージのモジュール初期化関数はランタイムのスケジューラの 2 つの構造体型の間でキャストを行い、ランタイムは検証時にそのモジュールを拒否します。そのパッケージだけの縮小した再現で確認でき、何も報告していません）。"
 
-#: manual/floating-tools/design/bench/external.md:235
-msgid "**The criterion of a configuration** is one row of a table in the tool (`CRITERIA` in `tools/external_baseline.py`): which ratio is judged and two bounds, the target and the limit. Every configuration is judged on the net ratio to the native reference process (MPFR, libmpdec); for `wasm` and `js` that is the ratio of this library on the runtime to the native reference. The upper bound of the 95% interval decides:"
-msgstr "**構成の基準**は、ツールの表の 1 行です（`tools/external_baseline.py` の `CRITERIA`）。どの比を判定するかと、目標と限界という 2 つの境界を持ちます。すべての構成は、ネイティブの参照プロセス（MPFR、libmpdec）に対するネット比で判定されます。`wasm` と `js` では、これはそのランタイム上のこのライブラリのネイティブ参照に対する比です。95% 区間の上端で決まります。"
+#: manual/floating-tools/design/bench/external.md:246
+msgid "**The criterion of a configuration** is one row of a table in the tool (`CRITERIA` in `tools/external_baseline.py`): which ratio is judged and two bounds, the target and the limit. Each configuration uses the net ratio to the native reference process for the selected grid (MPFR, MPFI, libmpdec or decNumber). For `wasm` and `js`, this compares the library running on that runtime with the native reference. The upper bound of the 95% interval decides the verdict."
+msgstr "**構成の判定基準**はツールの表の 1 行で定めます（`tools/external_baseline.py` の `CRITERIA`）。各行は判定する比と、目標値および上限値を指定します。各構成で、選択した組のネイティブ参照プロセス（MPFR、MPFI、libmpdec または decNumber）に対するネット比を使います。`wasm` と `js` では、そのランタイム上で動作する本ライブラリとネイティブの参照プロセスを比較します。判定には 95% 区間の上限を使います。"
 
-#: manual/floating-tools/design/bench/external.md:242
+#: manual/floating-tools/design/bench/external.md:253
 msgid "configuration"
 msgstr "構成"
 
-#: manual/floating-tools/design/bench/external.md:242
+#: manual/floating-tools/design/bench/external.md:253
 msgid "target"
 msgstr "目標"
 
-#: manual/floating-tools/design/bench/external.md:242
+#: manual/floating-tools/design/bench/external.md:253
 msgid "limit"
 msgstr "上限"
 
-#: manual/floating-tools/design/bench/external.md:242
+#: manual/floating-tools/design/bench/external.md:253
 msgid "met"
 msgstr "達成"
 
-#: manual/floating-tools/design/bench/external.md:242
+#: manual/floating-tools/design/bench/external.md:253
 msgid "tolerated"
 msgstr "許容"
 
-#: manual/floating-tools/design/bench/external.md:242
+#: manual/floating-tools/design/bench/external.md:253
 msgid "not met"
 msgstr "未達成"
 
-#: manual/floating-tools/design/bench/external.md:244
+#: manual/floating-tools/design/bench/external.md:255
 msgid "at most 3"
 msgstr "3 以下"
 
-#: manual/floating-tools/design/bench/external.md:244
+#: manual/floating-tools/design/bench/external.md:255
 msgid "above 3"
 msgstr "3 超"
 
-#: manual/floating-tools/design/bench/external.md:245
+#: manual/floating-tools/design/bench/external.md:256
 msgid "at most 5"
 msgstr "5 以下"
 
-#: manual/floating-tools/design/bench/external.md:245
+#: manual/floating-tools/design/bench/external.md:256
 msgid "above 5, at most 10"
 msgstr "5 超 10 以下"
 
-#: manual/floating-tools/design/bench/external.md:245
+#: manual/floating-tools/design/bench/external.md:256
 msgid "above 10"
 msgstr "10 超"
 
-#: manual/floating-tools/design/bench/external.md:247
+#: manual/floating-tools/design/bench/external.md:258
 msgid "A runtime that compiles while it runs is expected to stay within 5 times the native reference and may not exceed 10 times; where the limit equals the target there is no tolerated band. The unresolved and borderline rules above apply to both bounds: a case whose interval contains the target or the limit is marked borderline, and an unresolved case shows its raw ratio as `met`, `tolerated` or `not met`. The summary records the row (`criterion_judged`, `target_ratio`, `limit_ratio`, `criterion_applies`); a summary without `limit_ratio` is read with the limit equal to the target. A row that judges nothing makes the status of every case `not_applicable` and the page prints no verdict for it; no configuration has such a row today. The ratio to `native-portable` is never judged."
 msgstr "実行しながらコンパイルするランタイムは、ネイティブ参照の 5 倍以内に収まることが期待され、10 倍を超えてはなりません。上限が目標と等しい場合、許容帯はありません。未解決と境界の規則（上記）は両方の境界に適用されます。区間が目標または上限を含むケースは境界として印を付け、未解決のケースは生の比を `met`、`tolerated`、`not met` として示します。要約はその行（`criterion_judged`、`target_ratio`、`limit_ratio`、`criterion_applies`）を記録し、`limit_ratio` のない要約は上限を目標と等しいものとして読みます。何も判定しない行は、すべてのケースの状態を `not_applicable` にし、ページはその判定を出力しません。現在そのような行を持つ構成はありません。`native-portable` との比は判定されません。"
 
-#: manual/floating-tools/design/bench/external.md:258
+#: manual/floating-tools/design/bench/external.md:269
 msgid "What the method does differently on a runtime that compiles while it runs:"
 msgstr "実行しながらコンパイルするランタイムでは、この方法は次の点が異なります。"
 
-#: manual/floating-tools/design/bench/external.md:260
+#: manual/floating-tools/design/bench/external.md:271
 msgid "**Warm-up.** The code of a case may still be compiled during the first blocks. The warm-up time is a number of the method, fixed per runtime before any cell is measured, from the calibration experiment below. A flag `w` is reported when the median net of the first third of the pairs of every round differs from that of the last third by more than 5% of the net; it removes no data."
 msgstr "**ウォームアップ。** ケースのコードは、最初のいくつかのブロックの間はまだコンパイルされているかもしれません。ウォームアップ時間は方法の中の 1 つの数で、どのセルを測定するよりも前にランタイムごとに固定され、下の校正実験から得られます。各ラウンドの最初の 3 分の 1 のペアのネット中央値が最後の 3 分の 1 の中央値とネットの 5% を超えて異なるとき、フラグ `w` が報告されます。データは取り除きません。"
 
-#: manual/floating-tools/design/bench/external.md:266
+#: manual/floating-tools/design/bench/external.md:277
 msgid "**The floor differs per runtime** and is measured in every pair, so the net handles it. A call site of the null's closure can be inlined where that of the case cannot, which makes the null cheaper than the harness part of the case and the net slightly larger; it errs against the library, and nothing corrects it."
 msgstr "**フロアはランタイムごとに異なり**、すべてのペアで測定されるので、ネット値がそれを処理します。null のクロージャの呼び出し箇所はインライン化され得る一方で、ケースの呼び出し箇所はされ得ないため、null がケースのハーネス部分より安くなり、ネット値がわずかに大きくなります。これはライブラリにとって不利な向きで、何も補正しません。"
 
-#: manual/floating-tools/design/bench/external.md:270
+#: manual/floating-tools/design/bench/external.md:281
 msgid "**Calibration** of the batch size follows the warm-up, so it is done on warm code."
 msgstr "バッチサイズの**校正**はウォームアップの後に行うので、ウォームアップ済みのコードで行われます。"
 
-#: manual/floating-tools/design/bench/external.md:272
+#: manual/floating-tools/design/bench/external.md:283
 msgid "The calibration experiment of the warm-up"
 msgstr "ウォームアップの校正実験"
 
-#: manual/floating-tools/design/bench/external.md:274
+#: manual/floating-tools/design/bench/external.md:285
 msgid "Fixed here before it is run. One experiment per runtime (`wasm`, `js`), in the bench window of the measurement, with `just bench external warmup --target T`:"
 msgstr "実行する前にここで固定します。ランタイム（`wasm`、`js`）ごとに 1 回、測定のベンチマークウィンドウの中で、`just bench external warmup --target T` で実験します。"
 
-#: manual/floating-tools/design/bench/external.md:277
+#: manual/floating-tools/design/bench/external.md:288
 msgid "Cases: `binary/add/53`, `binary/mul/512`, `binary/ln/2048` and `decimal_gda/add/34` (a fast case, a mid-size case, an elementary function and a decimal case; the same operand file as the measurement)."
 msgstr "ケース：`binary/add/53`、`binary/mul/512`、`binary/ln/2048`、`decimal_gda/add/34`（速いケース、中程度の大きさのケース、初等関数、10 進のケース。オペランドファイルは測定と同じです）。"
 
-#: manual/floating-tools/design/bench/external.md:280
+#: manual/floating-tools/design/bench/external.md:291
 msgid "Warm-up times: 5, 50, 200, 1000 and 3000 ms. Each (warm-up, case) is run three times, each in its own process, with no exploratory blocks and 60 confirmatory pairs, the standard calibration target of 20 ms per block."
 msgstr "ウォームアップ時間：5、50、200、1000、3000 ms。各（ウォームアップ、ケース）を 3 回、それぞれ別のプロセスで実行し、探索用ブロックはなく、確認用ペアは 60、校正の目標は標準の 1 ブロック 20 ms です。"
 
-#: manual/floating-tools/design/bench/external.md:283
+#: manual/floating-tools/design/bench/external.md:294
 msgid "Statistic of a run: the warm-up drift `w` of the design above, the difference of the median net of the first and of the last third of the 60 pairs, in percent of the net."
 msgstr "1 回の実行の統計量：上の設計のウォームアップのドリフト `w`、つまり 60 ペアの最初の 3 分の 1 と最後の 3 分の 1 のネット中央値の差を、ネットに対するパーセントで表したもの。"
 
-#: manual/floating-tools/design/bench/external.md:286
+#: manual/floating-tools/design/bench/external.md:297
 msgid "Rule: the smallest warm-up for which every run (every case and every repeat) has a drift of at most 2%; the warm-up of the runtime is twice that value, rounded up to a whole 100 ms. If no warm-up reaches 2%, the experiment is reported and the runtime is measured only with the `w` flag on and the longest warm-up, with the result stated as not resolved by the method."
 msgstr "規則：すべての実行（すべてのケースとすべての繰り返し）のドリフトが 2% 以下になる最小のウォームアップを選びます。そのランタイムのウォームアップはその値の 2 倍で、100 ms の整数に切り上げます。どのウォームアップも 2% に届かない場合は、実験を報告し、`w` フラグを有効にして最長のウォームアップでだけそのランタイムを測定し、結果は方法で判定できなかったものとして述べます。"
 
-#: manual/floating-tools/design/bench/external.md:291
+#: manual/floating-tools/design/bench/external.md:302
 msgid "The value, the table of drifts and the versions of the runtime are published with the first summary of the runtime and written into the `protocol` block of every later one. The native value is the preset's 5 ms and is not part of the experiment."
 msgstr "その値、ドリフトの表、ランタイムのバージョンは、そのランタイムの最初の要約と一緒に公開され、以後のすべての要約の `protocol` ブロックに書かれます。native の値はプリセットの 5 ms で、この実験の対象ではありません。"
 
-#: manual/floating-tools/design/bench/external.md:298
+#: manual/floating-tools/design/bench/external.md:309
 msgid "The operand file and the reference file are checksummed in `machine.json`."
 msgstr "オペランドファイルと参照ファイルのチェックサムは `machine.json` に記録されます。"
 
-#: manual/floating-tools/design/bench/external.md:299
-msgid "A `floating` result that differs from the reference is counted in the Maremark validation tally and listed in `results.json`."
-msgstr "参照と異なる `floating` の結果は、Maremark の検証集計に数えられ、`results.json` に列挙されます。"
+#: manual/floating-tools/design/bench/external.md:310
+msgid "The runner records probe mismatches in `mismatched_cases` in `results.json`. It rejects a timed round with missing or failed dataset validation."
+msgstr "ランナーは事前検査で結果が一致しなかったケースを `results.json` の `mismatched_cases` に記録します。データセットの検証結果がない場合や検証に失敗した場合、そのラウンドの計測結果を受け付けません。"
 
-#: manual/floating-tools/design/bench/external.md:301
+#: manual/floating-tools/design/bench/external.md:312
 msgid "A summary is a function of its samples file (the pairs of every case, per side and round) and of its protocol block; `just bench external recompute` recomputes it and says whether every stored number agrees."
 msgstr "要約は、そのサンプルファイル（各ケースの、側とラウンドごとのペア）と `protocol` ブロックの関数です。`just bench external recompute` がそれを再計算し、保存された数がすべて一致するかを示します。"
 
-#: manual/floating-tools/design/bench/external.md:302
+#: manual/floating-tools/design/bench/external.md:313
 msgid "A pair is used only when both of its blocks were measured; exploratory pairs are never used."
 msgstr "ペアは、その 2 つのブロックがどちらも測定されたときにだけ使われます。探索用のペアは使われません。"
 
-#: manual/floating-tools/design/bench/external.md:303
+#: manual/floating-tools/design/bench/external.md:314
 msgid "Seeds are recorded, so the round order and the bootstrap are reproducible from the samples; the timings themselves are not."
 msgstr "シードは記録されるので、ラウンドの順序とブートストラップはサンプルから再現できます。計時そのものは再現できません。"
 
-#: manual/floating-tools/design/bench/external.md:308
+#: manual/floating-tools/design/bench/external.md:319
 msgid "**A binding from MoonBit to MPFR.** It would put FFI marshalling inside the timed region of one side only."
 msgstr "**MoonBit から MPFR へのバインディング。** FFI のマーシャリングを片側だけの計時区間に入れてしまいます。"
 
-#: manual/floating-tools/design/bench/external.md:310
+#: manual/floating-tools/design/bench/external.md:321
 msgid "**Comparing against mpmath or gmpy2.** Their overhead is the Python interpreter, not the library."
 msgstr "**mpmath や gmpy2 との比較。** それらのオーバーヘッドは Python インタプリタであり、ライブラリではありません。"
 
-#: manual/floating-tools/design/bench/external.md:312
+#: manual/floating-tools/design/bench/external.md:323
 msgid "**Timing one operand repeatedly.** A single fixed operand lets branch predictors and caches memorise the data path; eight different operands per pass avoid it at a cost of eight times the batch duration."
 msgstr "**1 つのオペランドを繰り返し計時する。** 固定された 1 つのオペランドでは、分岐予測器やキャッシュがデータ経路を記憶してしまいます。1 パスあたり 8 個の異なるオペランドを使えばこれを避けられますが、バッチの所要時間は 8 倍になります。"
 
-#: manual/floating-tools/design/bench/external.md:318
+#: manual/floating-tools/design/bench/external.md:329
 msgid "The floating side runs on `native`, `wasm` and `js` (see \"Runtimes other than native\"); `wasm-gc` is not a target."
 msgstr "浮動小数点側は `native`、`wasm`、`js` で実行されます（「Runtimes other than native」を参照）。`wasm-gc` は対象外です。"
 
-#: manual/floating-tools/design/bench/external.md:319
+#: manual/floating-tools/design/bench/external.md:330
 msgid "One machine, one operating system, one compiler per run; see the performance page for the machine."
 msgstr "実行ごとに 1 台のマシン、1 つの OS、1 つのコンパイラ。マシンについては性能ページを参照してください。"
 
-#: manual/floating-tools/design/bench/external.md:321
+#: manual/floating-tools/design/bench/external.md:332
 msgid "Elementary functions are measured on a few well-conditioned argument ranges; huge arguments and arguments near singularities are not measured."
 msgstr "初等関数は、条件の良いいくつかの引数範囲で測定されます。巨大な引数や特異点付近の引数は測定されません。"
 
-#: manual/floating-tools/design/bench/external.md:323
+#: manual/floating-tools/design/bench/external.md:334
 msgid "The library caches of MPFR (for $\\pi$ and $\\log 2$) and the corresponding caches of `floating` are warm during timing; cold-start cost is not measured."
 msgstr "MPFR のキャッシュ（$\\pi$ と $\\log 2$ 用）と、`floating` の対応するキャッシュは、計時中にウォームな状態です。コールドスタートのコストは測定されません。"
 
-#: manual/floating-tools/design/bench/external.md:325
+#: manual/floating-tools/design/bench/external.md:336
 msgid "Only a single thread is used; memory use is not measured."
 msgstr "使うスレッドは 1 つだけです。メモリ使用量は測定されません。"
 
-#: manual/floating-tools/design/bench/external.md:326
+#: manual/floating-tools/design/bench/external.md:337
 msgid "The correction for the loop floor moves few verdicts. Computed from the 0.11.0 medians with the floating floor then measured (9.21 ns) and a reference floor between 0.4 and 1.1 ns, 43 of 59 cases are above 3 on the raw ratio and 42 on the net ratio: only `decimal_gda` multiplication at 100 digits (3.03) changes side. The method makes the number honest; it does not move the target."
 msgstr "ループのフロアの補正が変える判定はわずかです。0.11.0 の中央値から、そのとき測定した `floating` のフロア（9.21 ns）と 0.4 から 1.1 ns の間の参照側フロアで計算すると、59 ケースのうち、生の比で 43 ケース、ネット比で 42 ケースが 3 を超えます。側が変わるのは 100 桁の `decimal_gda` の乗算（3.03）だけです。この方法は数を正直にしますが、目標を動かしはしません。"
 
@@ -9917,7 +9933,7 @@ msgstr "plan-compiles テストはスキップしないでください。この�
 #: manual/floating-tools/tutorial/bench/binary.md:50
 #: manual/floating-tools/tutorial/bench/decimal.md:48
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:50
-#: manual/floating-tools/tutorial/bench/external.md:296
+#: manual/floating-tools/tutorial/bench/external.md:298
 #: manual/floating-tools/tutorial/bench/interval.md:48
 #: manual/floating-tools/tutorial/cli.md:73
 #: manual/floating-tools/tutorial/cli/dispatch.md:60
@@ -9969,7 +9985,7 @@ msgstr "[性能の索引](../../performance/index.md)と `performance/` のペ�
 #: manual/floating-tools/tutorial/bench/binary.md:58
 #: manual/floating-tools/tutorial/bench/decimal.md:56
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:58
-#: manual/floating-tools/tutorial/bench/external.md:309
+#: manual/floating-tools/tutorial/bench/external.md:311
 #: manual/floating-tools/tutorial/bench/interval.md:56
 #: manual/floating-tools/tutorial/cli.md:82
 #: manual/floating-tools/tutorial/cli/dispatch.md:66
@@ -10025,7 +10041,7 @@ msgstr "**僅差のときは、速い方ではなく安定した候補が選ば�
 #: manual/floating-tools/tutorial/bench/binary.md:64
 #: manual/floating-tools/tutorial/bench/decimal.md:62
 #: manual/floating-tools/tutorial/bench/decimal_gda.md:64
-#: manual/floating-tools/tutorial/bench/external.md:318
+#: manual/floating-tools/tutorial/bench/external.md:325
 #: manual/floating-tools/tutorial/bench/interval.md:62
 #: manual/floating-tools/tutorial/cli.md:95
 #: manual/floating-tools/tutorial/cli/dispatch.md:74
@@ -10340,8 +10356,8 @@ msgid "Install a C compiler and the headers and libraries of MPFR, MPFI, GMP and
 msgstr "C コンパイラと MPFR、MPFI、GMP、mpdecimal のヘッダーおよびライブラリをインストールします。`/opt/homebrew` 以外にある場合は `--prefix` または `EXTBENCH_PREFIX` で指定します。リポジトリのルートから次のコマンドを実行します。"
 
 #: manual/floating-tools/tutorial/bench/external.md:35
-msgid "The default grid has 118 cases. For the full 142 comparisons, point `--decnumber-src` at the directory containing `decNumber.c` from the pinned 3.68 distribution. The runner verifies the source and header hashes. Use `probe` to check the results without timing. The standard run repeats this check automatically."
-msgstr "既定では 118 ケースです。全 142 件を比較するには、指定の 3.68 配布版で `decNumber.c` があるディレクトリを `--decnumber-src` で指定します。ランナーはソースとヘッダーのハッシュを照合します。`probe` で計測をせずに結果を検査できます。標準実行時にも同じ検査が自動で行われます。"
+msgid "The default grid has 118 cases. For the full 142 comparisons, point `--decnumber-src` at the directory containing `decNumber.c` from the pinned 3.68 distribution. The runner verifies the source and header hashes. Use `probe` to compare results with the reference libraries without timing. Every `run`, including `run --preset quick`, starts with this check."
+msgstr "既定では 118 ケースです。全 142 件を比較するには、指定の 3.68 配布版で `decNumber.c` があるディレクトリを `--decnumber-src` で指定します。ランナーはソースとヘッダーのハッシュを照合します。`probe` を使うと計測せずに参照ライブラリと結果を比較できます。`run` は毎回この検査から始まります。`run --preset quick` も同様です。"
 
 #: manual/floating-tools/tutorial/bench/external.md:46
 msgid "The runner builds `tools/external_baseline.c`, writes the operands and reference results, and times both sides over seven rounds. It waits for other processes to use less than 150% CPU before each side. Use AC power and keep other heavy jobs out of the measurement window. The default output directory is `.tmp/external`."
@@ -10408,130 +10424,134 @@ msgid "Try a run quickly"
 msgstr "素早く試す"
 
 #: manual/floating-tools/tutorial/bench/external.md:124
-msgid "The `quick` preset uses short batches and two rounds, and is far noisier than the `standard` one. It exercises every path but is not a measurement to publish."
-msgstr "`quick` プリセットは短いバッチと 2 ラウンドを使い、`standard` よりはるかにノイズが多くなります。すべての経路を通りますが、公開できる測定ではありません。"
+msgid "The `quick` preset uses short batches and two rounds. It checks results against the selected reference libraries. Use it to try the full procedure before measuring with the less noisy `standard` preset."
+msgstr "`quick` プリセットでは短いバッチで 2 ラウンド実行し、選択した参照ライブラリと結果を照合します。これで一連の手順を試してから、ノイズの少ない `standard` プリセットで計測してください。"
 
-#: manual/floating-tools/tutorial/bench/external.md:127
+#: manual/floating-tools/tutorial/bench/external.md:128
 msgid "Check the gaps quickly"
 msgstr "差を手早く確認する"
 
-#: manual/floating-tools/tutorial/bench/external.md:133
-msgid "`quick` times only `floating`, in two rounds with short batches, and divides by the MPFR and libmpdec medians stored in `testdata/external_baseline/summary-0.11.0.json` (`--stored` names another summary). Those reference timings do not change, so the C side is not built or run, and the runner does not wait for a quiet machine. The table shows the time of `floating`, the stored reference time, the ratio, the ratio of the stored run and a flag for ratios above `--flag-above` (10 by default). The machine state of the stored run differs from today's, so read a single absolute ratio as a guide and decide a change by timing the old and the new build alternately on the same machine. The floating results are checked against an untimed pass of the same function, not against the C library; only `run` validates against MPFR and libmpdec."
-msgstr "`quick` は `floating` だけを、短いバッチで 2 ラウンド計時し、`testdata/external_baseline/summary-0.11.0.json` に保存された MPFR と libmpdec の中央値で割ります（`--stored` で別の要約を指定できます）。これらの参照の計時は変わらないので、C 側はビルドも実行もされず、ランナーはマシンが静かになるのを待ちません。表には `floating` の時間、保存された参照の時間、比、保存された実行の比、`--flag-above`（既定は 10）を超える比へのフラグが示されます。保存された実行のマシンの状態は今日のものと異なるので、単独の絶対的な比は目安として読み、変更の判断は、同じマシンで古いビルドと新しいビルドを交互に計時して行ってください。`floating` の結果は、C ライブラリではなく、同じ関数の計時しない 1 パスと照合されます。MPFR と libmpdec に対して検証するのは `run` だけです。"
+#: manual/floating-tools/tutorial/bench/external.md:134
+msgid "`quick` times only `floating`, in two rounds with short batches, and divides by the MPFR and libmpdec medians stored in `testdata/external_baseline/summary-0.11.0.json` (`--stored` names another summary). Those reference timings do not change, so the C side is not built or run, and the runner does not wait for a quiet machine. The table shows the time of `floating`, the stored reference time, the ratio, the ratio of the stored run and a flag for ratios above `--flag-above` (10 by default). The machine state of the stored run differs from today's, so read a single absolute ratio as a guide and decide a change by timing the old and the new build alternately on the same machine. The standalone `quick` command compares two untimed evaluations of the same function. Each round log records `EXTBENCH_NOT_VALIDATED=` and the command prints `NOT VALIDATED` because the stored medians provide no reference values for these operands. Use `probe` or `run` for an independent check."
+msgstr "`quick` は `floating` だけを短いバッチで 2 ラウンド計測し、測定時間を `testdata/external_baseline/summary-0.11.0.json` に保存された MPFR と libmpdec の測定時間の中央値で割ります（`--stored` で別の集計ファイルを指定できます）。参照時間は固定なので C 側のビルドや実行は行わず、ランナーはマシンの負荷が下がるのを待ちません。表には `floating` の時間、保存された参照時間、両者の比、保存された実行時の比を表示し、`--flag-above`（既定値は 10）を超える比には印を付けます。保存時と現在ではマシンの状態が異なるので、個々の比の絶対値は目安とし、変更の効果は同じマシンで新旧のビルドを交互に計測して判断してください。単独の `quick` コマンドは、計測せずに同じ関数を 2 回評価し、その結果を比較します。保存された中央値からはこれらのオペランドに対する参照値が得られないので、各ラウンドのログに `EXTBENCH_NOT_VALIDATED=` が記録され、コマンドは `NOT VALIDATED` と表示します。独立した検査には `probe` または `run` を使ってください。"
 
-#: manual/floating-tools/tutorial/bench/external.md:145
+#: manual/floating-tools/tutorial/bench/external.md:147
 msgid "Re-reduce and publish"
 msgstr "再集計と公開"
 
-#: manual/floating-tools/tutorial/bench/external.md:152
+#: manual/floating-tools/tutorial/bench/external.md:154
 msgid "`report` reduces the raw rounds in `.tmp/external` again, for example after a change of the statistics, without measuring (the rounds must come from a harness that writes null blocks). `publish` copies the compact summary into `testdata/external_baseline` as `summary-VERSION-CONFIGURATION.json`, one file per release and configuration, the samples as `samples-VERSION-CONFIGURATION.json.gz`, the tables as `summary-CONFIGURATION.md`, and regenerates the tables of that configuration in the [performance page](../../../performance/external.md); the raw JSONL stays out of the repository. The summaries of earlier releases (schema v1) keep their names."
 msgstr "`report` は、統計の変更後などに、測定せずに `.tmp/external` の生のラウンドをもう一度集約します（ラウンドは null ブロックを書き出すハーネスのものでなければなりません）。`publish` はコンパクトな要約を `testdata/external_baseline` に `summary-VERSION-CONFIGURATION.json` として、リリースと構成ごとに 1 ファイルでコピーし、サンプルを `samples-VERSION-CONFIGURATION.json.gz` として、表を `summary-CONFIGURATION.md` としてコピーし、[性能ページ](../../../performance/external.md)のその構成の表を再生成します。生の JSONL はリポジトリに入れません。以前のリリースの要約（スキーマ v1）は名前をそのまま保ちます。"
 
-#: manual/floating-tools/tutorial/bench/external.md:162
+#: manual/floating-tools/tutorial/bench/external.md:164
 msgid "Before publication, the runner checks the raw rounds, samples and tables against the digests saved during reduction. It uses the measured library version by default. For older data without a recorded version, supply `--version` if the current manifest has changed."
 msgstr "公開前に、実行ツールは各ラウンドの生データ、標本、結果表を集計時に保存したダイジェストと照合します。既定では計測したライブラリのバージョンを使用します。バージョン情報を含まない古いデータで現在のマニフェストが更新されている場合は、`--version` を指定してください。"
 
-#: manual/floating-tools/tutorial/bench/external.md:167
+#: manual/floating-tools/tutorial/bench/external.md:169
 msgid "Choose a configuration"
 msgstr "構成を選ぶ"
 
-#: manual/floating-tools/tutorial/bench/external.md:175
+#: manual/floating-tools/tutorial/bench/external.md:177
 msgid "`--target` chooses the `moon` target the floating side is built and run for (`native`, `wasm` under `moonrun`, `js` under node; the reference side stays the native C process), `--warmup-us` overrides the warm-up time, and `--configuration` names the build configuration of the floating side (lower-case letters, digits and hyphens; `native` for the native target and the target's name otherwise) and is recorded in the summary and in the names of the published files. `--moon-env` passes an environment variable to the `moon` process that builds and runs the floating side and can be repeated; how a configuration is selected, for example how the portable path is forced, is defined by the kernel work, not by the benchmark."
 msgstr "`--target` は `floating` 側をビルドして実行する `moon` のターゲットを選びます（`native`、`moonrun` の下の `wasm`、node の下の `js`。参照側はネイティブの C プロセスのままです）。`--warmup-us` はウォームアップ時間を上書きし、`--configuration` は `floating` 側のビルド構成に名前を付けます（小文字、数字、ハイフン。ネイティブのターゲットでは `native`、それ以外ではターゲット名）。要約と公開ファイルの名前に記録されます。`--moon-env` は `floating` 側をビルドして実行する `moon` プロセスに環境変数を渡し、繰り返し指定できます。構成の選び方、たとえば移植可能な経路をどう強制するかは、カーネル作業が定めるもので、ベンチマークが定めるものではありません。"
 
-#: manual/floating-tools/tutorial/bench/external.md:185
+#: manual/floating-tools/tutorial/bench/external.md:187
 msgid "For native targets, `run`, `probe`, `quick` and `warmup` accept `--strip`. `run --strip` defaults to the `native-strip` configuration and writes to `.tmp/external-strip`. Pass `--out .tmp/external-strip` to `report` or `publish` to select that run. Moon uses `.tmp/build-native-strip` for the stripped build unless you set `CODEX_MOON_TARGET_DIR`. Keep separate build and output directories for each mode."
 msgstr "ネイティブターゲットでは `run`、`probe`、`quick`、`warmup` に `--strip` を指定できます。`run --strip` の既定の構成は `native-strip` で、出力先は `.tmp/external-strip` です。この計測を使うには `report` または `publish` に `--out .tmp/external-strip` を渡します。`CODEX_MOON_TARGET_DIR` を設定しない限り、Moon は `.tmp/build-native-strip` にデバッグ情報を除いたプログラムをビルドします。モードごとにビルド先と出力先を分けてください。"
 
-#: manual/floating-tools/tutorial/bench/external.md:192
+#: manual/floating-tools/tutorial/bench/external.md:194
 msgid "The default directories for `probe`, `quick` and `warmup` are `.tmp/external-probe`, `.tmp/external-quick` and `.tmp/external-warmup`. Each gains the suffix `-strip` in stripped mode. A native `quick` run saves its build plan in `quick-native-build.json`."
 msgstr "`probe`、`quick`、`warmup` の既定のディレクトリはそれぞれ `.tmp/external-probe`、`.tmp/external-quick`、`.tmp/external-warmup` です。`--strip` の指定時には各ディレクトリ名の末尾に `-strip` が付きます。ネイティブの `quick` はビルド計画を `quick-native-build.json` に保存します。"
 
-#: manual/floating-tools/tutorial/bench/external.md:197
+#: manual/floating-tools/tutorial/bench/external.md:199
 msgid "Calibrate the warm-up of a runtime"
 msgstr "ランタイムのウォームアップを校正する"
 
-#: manual/floating-tools/tutorial/bench/external.md:203
+#: manual/floating-tools/tutorial/bench/external.md:205
 msgid "runs the calibration experiment of the [design page](../../design/bench/external.md#the-calibration-experiment-of-the-warm-up) on the floating side only (nothing is published): the warm-up drift of every case, warm-up time and repeat, and the smallest warm-up within the limit. It writes `warmup-<target>.json` under `--out`. It is run once per runtime, before any cell is measured, in the same bench window as the measurement."
 msgstr "[設計ページ](../../design/bench/external.md#the-calibration-experiment-of-the-warm-up)のウォームアップの校正実験を、`floating` 側だけで実行します（何も公開しません）。ケース、ウォームアップ時間、繰り返しごとのウォームアップのドリフトと、限度内に収まる最小のウォームアップが出力されます。`--out` の下に `warmup-<target>.json` を書き出します。ランタイムごとに、どのセルを測定するよりも前に、測定と同じベンチマークウィンドウの中で 1 回実行します。"
 
-#: manual/floating-tools/tutorial/bench/external.md:209
+#: manual/floating-tools/tutorial/bench/external.md:211
 msgid "Recompute a summary"
 msgstr "要約を再計算する"
 
-#: manual/floating-tools/tutorial/bench/external.md:215
+#: manual/floating-tools/tutorial/bench/external.md:217
 msgid "recomputes every case from the samples and the protocol of the summary and says how many cases agree with the stored numbers (the exit status is 1 when one differs)."
 msgstr "サンプルと要約の `protocol` から各ケースを再計算し、保存された数と一致したケースの数を示します（1 つでも異なれば終了ステータスは 1 です）。"
 
-#: manual/floating-tools/tutorial/bench/external.md:219
+#: manual/floating-tools/tutorial/bench/external.md:221
 msgid "Compare two releases"
 msgstr "2 つのリリースを比較する"
 
-#: manual/floating-tools/tutorial/bench/external.md:225
+#: manual/floating-tools/tutorial/bench/external.md:227
 msgid "prints the ratio of every case in both files, the change in percent, a verdict: `slower` when the interval of the new ratio lies entirely above the old one, `faster` when it lies entirely below, `same` otherwise, and which ratio was compared: the net ratios when both summaries are resolved v2 results of the case, the raw ratios otherwise (a v1 summary has only raw ratios). A line says when the two summaries are of different configurations. Ratios, not absolute times, are compared, so a faster machine does not hide a regression; the two runs should still come from the same machine class."
 msgstr "両方のファイルの各ケースの比、変化のパーセント、判定を表示します。判定は、新しい比の区間が古い区間より完全に上にあれば `slower`、完全に下にあれば `faster`、そうでなければ `same` です。さらに、どちらの比を比較したかも表示します。両方の要約でそのケースが判定済みの v2 の結果であればネット比、そうでなければ生の比です（v1 の要約には生の比しかありません）。2 つの要約が別の構成のものであれば、その旨の 1 行が出ます。絶対時間ではなく比を比較するので、速いマシンが退行を隠すことはありません。それでも 2 回の実行は同じ種類のマシンのものであるべきです。"
 
-#: manual/floating-tools/tutorial/bench/external.md:234
+#: manual/floating-tools/tutorial/bench/external.md:236
 msgid "Table of a run beside a release"
 msgstr "実行結果とリリースを並べた表"
 
-#: manual/floating-tools/tutorial/bench/external.md:242
+#: manual/floating-tools/tutorial/bench/external.md:244
 msgid "writes one table per new summary, that is per configuration, with a heading that names the bounds of the criterion and a line of counts (met, tolerated, not met, unresolved). A row has the case, the time of the reference and of `floating` (the net times of the new summary), the ratio of the old summary, the net ratio of the new one with its 95% interval, the verdict against the bounds recorded in the new summary, the quotient new over old (below 1 is faster) and the quotient of the raw ratios, new raw over old raw. The rows are sorted by package (`binary`, then `decimal_gda`), precision and operation. Without `--markdown` the Markdown goes to standard output; the CSV has the same rows for all configurations in one file, with a `configuration` column and plain numbers (nanoseconds and ratios), meant for a chart."
 msgstr "新しい要約ごと、つまり構成ごとに 1 つの表を書き出します。見出しには基準の境界が示され、件数（達成、許容、未達成、未解決）の行が付きます。各行には、ケース、参照と `floating` の時間（新しい要約のネット時間）、古い要約の比、新しい要約のネット比とその 95% 区間、新しい要約に記録された境界に対する判定、新を旧で割った商（1 未満は速くなったことを示します）、および生の比の商（新しい生の比を古い生の比で割ったもの）が入ります。行はパッケージ（`binary`、次に `decimal_gda`）、精度、演算の順に並びます。`--markdown` がなければ Markdown は標準出力に出ます。CSV はすべての構成の行を 1 つのファイルにまとめ、`configuration` 列と純粋な数値（ナノ秒と比）を持ち、グラフ用です。"
 
-#: manual/floating-tools/tutorial/bench/external.md:254
+#: manual/floating-tools/tutorial/bench/external.md:256
 msgid "The old summary may be of schema v1 (the 0.11.0 baseline) or v2. A v1 ratio is a ratio of medians (marked `(raw)`): the loop floor of the timing harness is in both of its times. The new net ratio has the floor subtracted on both sides, so the two are not the same quantity and the quotient new over old is indicative, above all for the small cases whose time is mostly floor. The column `raw new / old` divides the raw ratio of the new summary (every v2 case has one) by the raw ratio of the old one: the same quantity on both sides, medians with the floor in both times, so it is the like-for-like change since the old release; it is empty when either raw ratio is missing. The verdict is made on the net ratio, not on this quotient. An unresolved case shows its raw ratio, marked `(raw)`, and the verdict `unresolved (raw met)` or the like. The same old summary is used for every configuration; the heading of each section names the configuration of the new summary."
 msgstr "古い要約はスキーマ v1（0.11.0 の基準）でも v2 でも構いません。v1 の比は中央値の比（`(raw)` と表示）で、計測ハーネスのループの下限が両方の時間に含まれています。新しいネット比は両側から下限を引いているので、両者は同じ量ではなく、新を旧で割った商は目安にすぎません。時間の大半が下限である小さなケースでは特にそうです。`raw new / old` 列は、新しい要約の生の比（v2 のすべてのケースにあります）を古い要約の生の比で割ったもので、両側で同じ量（中央値の比、下限は両方の時間に含まれる）なので、古いリリース以降の同条件の変化です。どちらかの生の比がなければ空です。判定はこの商ではなくネット比で行います。未解決のケースは生の比を `(raw)` 付きで示し、判定は `unresolved (raw met)` などになります。すべての構成で同じ古い要約を使い、各節の見出しに新しい要約の構成が示されます。"
 
-#: manual/floating-tools/tutorial/bench/external.md:267
+#: manual/floating-tools/tutorial/bench/external.md:269
 msgid "The three states of the native limb primitives are three runs with their own output directory, each with an explicit configuration name and environment, so that their summaries sit side by side in one table (a name outside the table of criteria is judged like its target, here `native`, bound 3):"
 msgstr "ネイティブ limb プリミティブの 3 つの状態は、それぞれ独自の出力ディレクトリを持つ 3 回の実行で、構成名と環境変数を明示することで、それらの要約を 1 つの表に並べられます（判定基準の表にない名前は、そのターゲット、ここでは `native` と同じ境界 3 で判定されます）。"
 
-#: manual/floating-tools/tutorial/bench/external.md:280
+#: manual/floating-tools/tutorial/bench/external.md:282
 msgid "The configuration name is recorded in the summary and is the heading of its section; `native-c` is a name of this example, any lower-case name with letters, digits and hyphens is accepted. Use the same `--seed` and preset for all of them."
 msgstr "構成名は要約に記録され、その節の見出しになります。`native-c` はこの例の名前で、小文字、数字、ハイフンからなる名前なら何でも使えます。すべての実行で同じ `--seed` とプリセットを使ってください。"
 
-#: manual/floating-tools/tutorial/bench/external.md:284
+#: manual/floating-tools/tutorial/bench/external.md:286
 msgid "Read a ratio"
 msgstr "比を読む"
 
-#: manual/floating-tools/tutorial/bench/external.md:286
+#: manual/floating-tools/tutorial/bench/external.md:288
 msgid "A cell of the net table such as `2.80 [2.71, 2.93] met` is the net time of `floating` divided by the net time of the reference library, with a 95% bootstrap interval; above 1 means `floating` is slower. `met` says the upper end is at most 3. `unresolved, raw 3.77 not met` says the net ratio could not be resolved (the reason is listed under the tables) and the raw ratio, shown in its own table, decides. `d` and `o` after a cell flag a drift of the null time between rounds and an order effect; an asterisk after a net ratio says the interval contains the target, after a raw ratio that the cell spread more than the dispersion thresholds on the performance page."
 msgstr "ネット比の表の `2.80 [2.71, 2.93] met` のようなセルは、`floating` のネット時間を参照ライブラリのネット時間で割ったもので、95% ブートストラップ区間が付きます。1 より大きいと `floating` の方が遅いことを意味します。`met` は上端が 3 以下であることを示します。`unresolved, raw 3.77 not met` は、ネット比を判定できず（理由は表の下に並びます）、別の表にある生の比で判断することを意味します。セルの後の `d` と `o` は、null 時間のラウンド間のドリフトと、順序の影響を示します。ネット比の後のアスタリスクは区間が目標を含むこと、生の比の後のアスタリスクは、セルのばらつきが性能ページのばらつきのしきい値を超えたことを示します。"
 
-#: manual/floating-tools/tutorial/bench/external.md:298
+#: manual/floating-tools/tutorial/bench/external.md:300
 msgid "Add a case: extend the matrix constants of `tools/external_baseline.py` (for example `BINARY_PRECISIONS`) and the matching benchmark of `tooling/src/bench/external`; the operand file is read by both sides, so the new case is measured on the same inputs."
 msgstr "ケースを追加するには、`tools/external_baseline.py` のマトリクス定数（たとえば `BINARY_PRECISIONS`）と `tooling/src/bench/external` の対応するベンチマークを拡張します。両側が同じオペランドファイルを読むので、新しいケースも同じ入力で測定されます。"
 
-#: manual/floating-tools/tutorial/bench/external.md:302
+#: manual/floating-tools/tutorial/bench/external.md:304
 msgid "Understand the protocol: [bench/external design](../../design/bench/external.md) states why the sides alternate and defines the net ratio, the null and the rules of the verdict."
 msgstr "プロトコルを理解する：[bench/external 設計](../../design/bench/external.md)は、2 つの側が交互に走る理由を説明し、ネット比、null、判定の規則を定義しています。"
 
-#: manual/floating-tools/tutorial/bench/external.md:305
+#: manual/floating-tools/tutorial/bench/external.md:307
 msgid "Read the numbers: [external baseline](../../../performance/external.md) records the machine, the method and the ratios of the latest published release."
 msgstr "数値を読む: [外部ベースライン](../../../performance/external.md)に、マシン、方法、最新の公開リリースの比率が記録されています。"
 
-#: manual/floating-tools/tutorial/bench/external.md:311
+#: manual/floating-tools/tutorial/bench/external.md:313
 msgid "Compare runs only when `machine.json` agrees on CPU, compilers and library versions."
 msgstr "実行同士は、`machine.json` が CPU、コンパイラ、ライブラリのバージョンで一致しているときにだけ比較してください。"
 
-#: manual/floating-tools/tutorial/bench/external.md:313
-msgid "A validation failure is reported but does not stop the timing: look for `WARNING` lines and `validation_failed_cases` in `results.json`."
-msgstr "検証の失敗は報告されますが、計時は止まりません。`WARNING` の行と、`results.json` の `validation_failed_cases` を確認してください。"
-
 #: manual/floating-tools/tutorial/bench/external.md:315
+msgid "A failed reference context check stops `run`. The probe excludes unsupported and mismatched cases from timing. Look for `unsupported_cases` and `mismatched_cases` in `results.json`."
+msgstr "参照側のコンテキスト検査に失敗すると `run` は停止します。事前検査では、未対応のケースと結果が一致しないケースを計測対象から除外します。`results.json` の `unsupported_cases` と `mismatched_cases` を確認してください。"
+
+#: manual/floating-tools/tutorial/bench/external.md:318
+msgid "Each timed round also checks both implementations outside the measured blocks. Missing or failed dataset validation stops `run`. For earlier runs with shared validation arrays, see the [oracle section of the design page](../../design/bench/external.md)."
+msgstr "各計測ラウンドでは計測ブロックの外で両方の実装を検査します。データセットの検証結果がない場合や検証に失敗した場合、`run` は停止します。検証用配列を共有していた以前の実行については、[設計ページの参照結果の節](../../design/bench/external.md)を参照してください。"
+
+#: manual/floating-tools/tutorial/bench/external.md:322
 msgid "Do not run other heavy work during a measurement; the load average is recorded at the start and at the end only."
 msgstr "測定中は他の重い作業を実行しないでください。平均負荷は開始時と終了時にのみ記録されます。"
 
-#: manual/floating-tools/tutorial/bench/external.md:320
+#: manual/floating-tools/tutorial/bench/external.md:327
 msgid "[bench/external API](../../api/bench/external.md)"
 msgstr "[bench/external API](../../api/bench/external.md)"
 
-#: manual/floating-tools/tutorial/bench/external.md:321
+#: manual/floating-tools/tutorial/bench/external.md:328
 msgid "[bench/external design](../../design/bench/external.md)"
 msgstr "[bench/external 設計](../../design/bench/external.md)"
 
-#: manual/floating-tools/tutorial/bench/external.md:322
+#: manual/floating-tools/tutorial/bench/external.md:329
 msgid "[External baseline results](../../../performance/external.md)"
 msgstr "[外部ベースラインの結果](../../../performance/external.md)"
 
@@ -34439,6 +34459,24 @@ msgstr "平方根の各端は、方向付き丸めで一度ずつ評価するだ
 #: manual/performance/interval.md:89
 msgid "Performance evidence is subordinate to enclosure correctness. The 0.7.1 interval gate passes 4,656/4,656 selected strict ITF1788 cases, including the integer-power regression boundary, as the [semantic gate](index.md#semantic-gate) of the chapter requires. See [Conformance](../conformance/interval.md) and [Design](../floating/design/interval.md)."
 msgstr "performance evidence は enclosure correctness に従属します。0.7.1 interval gate は pinned strict ITF1788 case 4,656/4,656 を通過し、integer-power regression boundary も含みます。これはこの章の[意味論ゲート](index.md#semantic-gate)の要件です。[Conformance](../conformance/interval.md)と[Design](../floating/design/interval.md)を参照してください。"
+
+#~ msgid "Every case has a second implementation, `null`, next to `floating`: the same closure call and result store with the library call removed. Maremark runs the blocks of the two implementations interleaved (each with its own calibration), and the runner pairs them by block number. The null reads `expected` instead of the operands so that its output validates against the reference."
+#~ msgstr "各ケースには `floating` と並んで第 2 の実装 `null` があります。同じクロージャ呼び出しと結果の格納を行い、ライブラリ呼び出しだけを除いたものです。Maremark は 2 つの実装のブロックを交互に実行し（それぞれ個別に校正）、ランナーがブロック番号で対にします。`null` はオペランドの代わりに `expected` を読み、出力が参照結果に対する検証を通るようにしています。"
+
+#~ msgid "Reference results for each selected grid"
+#~ msgstr "選択した各組の参照結果"
+
+#~ msgid "Ordinary tests cover the plans, exact parsing, interval endpoints, canonical text, context checks and the probe's mismatch count. The performance test `external baseline floating` is marked `#skip(\"performance benchmark\")` and builds on native, wasm and js; the runner prints a `MAREMARK_JSONL=` line for every event, `EXTBENCH_CASE=kind/op/size round=R passed=P failed=F` for every case, and `EXTBENCH_FAILED=N` at the end."
+#~ msgstr "通常のテストでは計画、厳密な解析、区間の端点、正規化したテキスト、コンテキストの確認、事前検査での不一致件数を調べます。性能テスト `external baseline floating` には `#skip(\"performance benchmark\")` が付き、native、wasm、js でビルドできます。ランナーはイベントごとに `MAREMARK_JSONL=` の行を、ケースごとに `EXTBENCH_CASE=kind/op/size round=R passed=P failed=F` を、最後に `EXTBENCH_FAILED=N` を出力します。"
+
+#~ msgid "A `floating` result that differs from the reference is counted in the Maremark validation tally and listed in `results.json`."
+#~ msgstr "参照と異なる `floating` の結果は、Maremark の検証集計に数えられ、`results.json` に列挙されます。"
+
+#~ msgid "The `quick` preset uses short batches and two rounds, and is far noisier than the `standard` one. It exercises every path but is not a measurement to publish."
+#~ msgstr "`quick` プリセットは短いバッチと 2 ラウンドを使い、`standard` よりはるかにノイズが多くなります。すべての経路を通りますが、公開できる測定ではありません。"
+
+#~ msgid "A validation failure is reported but does not stop the timing: look for `WARNING` lines and `validation_failed_cases` in `results.json`."
+#~ msgstr "検証の失敗は報告されますが、計時は止まりません。`WARNING` の行と、`results.json` の `validation_failed_cases` を確認してください。"
 
 #~ msgid "The integer square root of a value of up to 256 bits (a 128-bit root, the base case of the divide-and-conquer root and the whole root at precisions up to 128 bits) no longer runs a bit-by-bit loop on Native, LLVM and Wasm-GC: up to 128 bits it is a double-precision estimate refined by one Newton step on 128-bit arithmetic and settled by exact comparisons, and up to 256 bits Zimmermann's word-level Karatsuba square root (the root of the upper two words, one 128 by 64 bit division for the low half, an exact settle on the 256-bit square) on a value normalized by an even shift. Linear Wasm keeps the loops (its 64-bit multiplication makes the word kernels no faster there). LLVM takes the Native settings, unmeasured because the toolchain used does not provide that backend. White-box tests compare the word kernels with the loops and with a BigInt oracle at every width from 1 to 256 bits (random, all ones, single bits, runs, the neighbours of exact squares near the extreme roots of each width). On Wasm (not on Wasm-GC) these roots still run the restoring loops: the word kernels are not enabled there and were not measured on that target."
 #~ msgstr "256 ビットまでの値の整数平方根（128 ビットの根、分割統治平方根の基底ケース、精度 128 ビットまでの平方根全体）は、Native、LLVM、Wasm-GC ではビットごとのループを実行しなくなりました。128 ビットまでは倍精度の推定に 128 ビット演算で 1 回のニュートン反復を加え、厳密な比較で確定します。256 ビットまでは Zimmermann のワード単位の Karatsuba 平方根（上位 2 ワードの平方根、下位半分のための 128 を 64 ビットで割る除算 1 回、256 ビットの平方に対する厳密な確定）を、偶数シフトで正規化した値に対して使います。線形 Wasm はループを残します（64 ビット乗算のため、そこではワード単位のカーネルが速くならないため）。LLVM は Native の設定を使い、使用中のツールチェーンがそのバックエンドを提供しないため未測定です。ホワイトボックステストは、1 から 256 ビットのすべての幅で、ワード単位のカーネルをループおよび BigInt の基準と比較します（ランダム、全ビット 1、単一ビット、連続ビット列、各幅の極端な根に近い完全平方数の近傍）。Wasm（Wasm-GC ではなく）では、これらの平方根は依然として復元ループで計算されます。語単位のカーネルはそこでは有効にされておらず、そのターゲットでは測定されていません。"

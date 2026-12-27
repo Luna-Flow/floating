@@ -50,20 +50,18 @@ fn external_protocol_from_env() -> ExternalProtocol {
 }
 
 ///|
-/// Reads the operand file and the MPFR/libmpdec reference file named by
-/// `EXTBENCH_INPUTS` and `EXTBENCH_REFERENCE`, then times floating on every
-/// case of `EXTBENCH_CASES` (comma separated `kind/op/size`, in that order;
-/// all cases of the file when unset). Every implementation is validated
-/// against the reference results before it is timed.
+/// Reads `EXTBENCH_INPUTS` and the optional `EXTBENCH_REFERENCE`.
+/// `EXTBENCH_CASES` selects the cases in order (comma-separated kind/op/size).
+/// Without it, the test runs every case in the input file.
 #skip("performance benchmark")
 // oracle: A, S
-// source: the reference file named by EXTBENCH_REFERENCE, written by tools/external_baseline.py with the C harness
-//   tools/external_baseline.c (MPFR for binary, libmpdec for decimal_gda); every implementation is validated
-//   against its canonical text, read by the parser of canonical.mbt and not by the library. Without a reference
-//   file nothing is validated: the block says so (EXTBENCH_NOT_VALIDATED) and the verdict is level S. The block
-//   is #skip (performance benchmark) and needs the environment variables
-// shares: binary_spec and decimal_spec (build the timed implementations and their validation); the library reads the
-//   operand file, the reference file is read by canonical_binary and canonical_decimal only
+// source: tools/external_baseline.c uses MPFR, MPFI, libmpdec and decNumber
+//   to generate reference results. The comparator reads their canonical
+//   text. Without a reference, two evaluations of the same function are
+//   compared (level S) and the runner reports EXTBENCH_NOT_VALIDATED.
+// shares: the probe and the timed plans share the case builders. The library
+//   parses operands and supplies values for null from the reference file.
+//   The comparator reads the original text directly.
 async test "external baseline floating" {
   let version = match env_text("EXTBENCH_VERSION") {
     Some(text) if !text.is_empty() => text
@@ -227,5 +225,56 @@ fn ExternalProtocol::run_protocol(
   match @runner.validate_protocol(protocol) {
     Ok(validated) => validated
     Err(errors) => abort("invalid protocol: " + errors.length().to_string())
+  }
+}
+
+///|
+// oracle: A
+// source: 1 + 1 is exactly 2 at 8 bits. The deliberately wrong reference
+//   is 3. Only null should return 3 and pass. A shared output array would
+//   let null overwrite 2 before the runner checks floating.
+// shares: the actual external spec, runner, comparator and event sink.
+//   The test uses no fixture hooks, sample ids or timing thresholds.
+async test "external runner rejects a wrong reference for floating alone" {
+  let one : InputRow = {
+    kind: "binary",
+    op: "add",
+    size: 8,
+    index: 0,
+    a: "0x1p0",
+    b: "0x1p0",
+  }
+  let bad = { ..one, a: "0x3p0", b: "", }
+  let protocol : ExternalProtocol = {
+    ..ExternalProtocol::default(),
+    warmup_iterations: 0,
+    warmup_time_us: 0.0,
+    max_batch_iterations: 1,
+    exploratory: 0,
+    confirmatory: 1,
+  }
+  let memory = @event.InMemorySink::new()
+  let summary = @benchkit.run(
+    binary_spec("add", 8, [one], [bad]).unwrap(),
+    @benchkit.environment(Custom("test"), "binary", "bad-reference"),
+    memory.as_sink(),
+    1UL,
+    protocol.run_protocol(),
+  )
+  assert_eq((summary.passed_count, summary.failed_count), (1, 1))
+  assert_eq(memory.validations.length(), 2)
+  for v in memory.validations {
+    let actual = canonical_binary(v.evidence.unwrap().actual)
+    match v.implementation_id {
+      "floating" => {
+        assert_true(v.status is Invalid(_))
+        assert_eq(actual, Some("0b1p1"))
+      }
+      "null" => {
+        assert_true(v.status is Valid)
+        assert_eq(actual, Some("0b11p0"))
+      }
+      _ => abort("unexpected external implementation")
+    }
   }
 }
