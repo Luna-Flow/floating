@@ -700,9 +700,84 @@ fn dec_coeff_sum_negative(
 }
 
 ///|
-/// Add the two signed magnitudes at the lower exponent. The signs
-/// select addition or subtraction. A zero result goes back to the
-/// context to decide the sign of an exact cancellation.
+/// Both coefficients have p digits and 0 < d < 9. In units of
+/// U = B^(n-1), B = 10^9, the high operand H is in [h,h+1) and
+/// the aligned low operand L/10^d in [z,z+1). Only use the short
+/// alignment when the sum or difference is certain to retain p digits.
+#inline
+fn dec_coeff_alignment_keeps_width(
+  low : Array[UInt32],
+  high : Array[UInt32],
+  padding : Int32,
+  precision : Int32,
+  subtract : Bool,
+) -> Bool {
+  let last = high.length() - 1
+  let width = precision - last * dec_coeff_dpun
+  let h = high[last].reinterpret_as_int()
+  let z = dec_coeff_limb_div_pow10(low[last], padding)
+  if subtract {
+    h - z > dec_coeff_powers[width - 1]
+  } else {
+    h + z + 1 < dec_coeff_powers[width]
+  }
+}
+
+///|
+/// Divide the lower-exponent magnitude by f = 10^padding while
+/// accumulating the signed result at the higher exponent. If L = Q f + r,
+/// subtraction with r > 0 keeps H - Q - 1 and discards f - r.
+/// In base B, complementing Q gives B^n - 1 - Q. Add the initial
+/// unit only for exact subtraction, and ignore the final carry.
+fn dec_coeff_sum_at_high_exponent(
+  low : Array[UInt32],
+  high : Array[UInt32],
+  padding : Int32,
+  precision : Int32,
+  subtract : Bool,
+  negative : Bool,
+  mode : DecCoeffRounding,
+) -> DecCoeffSum {
+  let n = high.length()
+  let divisor = dec_coeff_powers[padding]
+  let multiplier = dec_coeff_powers[dec_coeff_dpun - padding]
+  let mut current = dec_coeff_limb_div_pow10(low[0], padding)
+  let tail = low[0].reinterpret_as_int() - current * divisor
+  let inexact = tail != 0
+  let remainder = if subtract && inexact { divisor - tail } else { tail }
+  let mut carry = if subtract && !inexact { 1 } else { 0 }
+  let units = Array::make(n, 0U)
+  let last = n - 1
+  for i in 0..<last {
+    let limb = low[i + 1]
+    let next = dec_coeff_limb_div_pow10(limb, padding)
+    let rest = limb.reinterpret_as_int() - next * divisor
+    let shifted = current + rest * multiplier
+    current = next
+    let term = if subtract { dec_coeff_base - 1 - shifted } else { shifted }
+    // Both addends are below B, so even 2B - 1 fits in Int32.
+    let total = high[i].reinterpret_as_int() + term + carry
+    carry = if total >= dec_coeff_base { 1 } else { 0 }
+    units[i] = (total - carry * dec_coeff_base).reinterpret_as_uint()
+  }
+  // The leading-word bounds keep the result at exactly this width.
+  let top = high[last].reinterpret_as_int() + carry
+  units[last] = (if subtract { top - current - 1 } else { top + current }).reinterpret_as_uint()
+  let increment = inexact &&
+    dec_coeff_pow10_round_increment(
+      units[0],
+      2 * remainder - divisor,
+      negative,
+      mode,
+    )
+  let magnitude = dec_coeff_finish_owned_units(units, n, precision, increment)
+  { magnitude, negative, digits: precision + padding, inexact, }
+}
+
+///|
+/// Return the rounded magnitude and the exact digit count at the lower
+/// exponent. A proven width lets us combine the limbs at the higher
+/// exponent. The context decides the sign of an exact cancellation.
 fn dec_coeff_aligned_sum(
   low : DecCoeff,
   low_negative : Bool,
@@ -715,6 +790,21 @@ fn dec_coeff_aligned_sum(
   if precision <= 18 && padding <= 18 && low is Small(x) && high is Small(y) {
     return dec_coeff_sum_words(
       x, low_negative, y, high_negative, padding, precision, mode,
+    )
+  }
+  let subtract = low_negative != high_negative
+  if padding > 0 &&
+    padding < dec_coeff_dpun &&
+    precision > 18 &&
+    low is Limbs(low_units, low_digits) &&
+    high is Limbs(high_units, high_digits) &&
+    low_digits == precision &&
+    high_digits == precision &&
+    dec_coeff_alignment_keeps_width(
+      low_units, high_units, padding, precision, subtract,
+    ) {
+    return dec_coeff_sum_at_high_exponent(
+      low_units, high_units, padding, precision, subtract, high_negative, mode,
     )
   }
   let a = dec_coeff_limb_view(low)
