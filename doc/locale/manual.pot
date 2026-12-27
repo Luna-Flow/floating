@@ -22162,7 +22162,7 @@ msgid "all three parts exact multiples of $2^{-F}$, so $e^{R_t} = T_1[j_1]\\, T_
 msgstr ""
 
 #: manual/floating/design/binary.md:1691
-msgid "*Short Taylor series.* Outside JavaScript, for $N\\le20$ and a reduction scale $F$ divisible by 64, the coefficients $N!/i!$ fit in a single word. A descending pass produces them in reverse order. Each term adds a multiple of one stored power to the accumulator. The constant term in each block touches only the high word. Because $0\\le r<1/16$, every partial sum is below $2^F N!e^r<2^{F+64}$. The balanced powers and Horner steps keep the original floors. For $N\\le12$ one division by $N!$ finishes the calculation. Otherwise divide first by $13!/2$ and then by $2N!/13!$. Both factors are below $2^{32}$ and $\\lfloor\\lfloor x/a\\rfloor/b\\rfloor=\\lfloor x/(ab)\\rfloor$ for positive integers $a,b$."
+msgid "*Short Taylor series.* Outside JavaScript, for $N\\le20$ and a reduction scale $F$ divisible by 64, the coefficients $N!/i!$ fit in a single word. A descending pass produces them in reverse order. Each term adds a multiple of one stored power to the accumulator. The constant term in each block touches only the high word. Because $0\\le r<1/16$, each partial sum $S$ satisfies $S\\le 2^F N!e^r<2^{F+64}$. The balanced powers and Horner steps keep the original floors. For $N\\le12$ one division by $N!$ finishes the calculation. Otherwise divide first by $13!/2$ and then by $2N!/13!$. Both factors are below $2^{32}$ and $\\lfloor\\lfloor x/a\\rfloor/b\\rfloor=\\lfloor x/(ab)\\rfloor$ for positive integers $a,b$."
 msgstr ""
 
 #: manual/floating/design/binary.md:1693
