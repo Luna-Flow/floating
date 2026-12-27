@@ -1,8 +1,9 @@
 # floating
 
-This manual documents the `main` branch of `Luna-Flow/floating`, which builds
-on the latest published stable release, `0.12.0`; the changes since that release are listed in the
-changelog.
+This manual covers `Luna-Flow/floating` and `Luna-Flow/floating-tools` 0.12.1.
+This patch speeds up high-precision arithmetic and fixes rounding, status
+flags and interval bounds. The [release notes](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1)
+include benchmark comparisons.
 
 ## Overview
 
@@ -27,7 +28,7 @@ The library is built around three contracts:
 ## Install
 
 ```bash
-moon add Luna-Flow/floating@0.12.0
+moon add Luna-Flow/floating@0.12.1
 ```
 
 Then import the packages you need in your `moon.pkg`:
@@ -38,10 +39,10 @@ import {
 }
 ```
 
-The module needs the MoonBit toolchain 0.10.20 or later (`moonc` ≥ 0.10.20). It
-depends on `Luna-Flow/arithmetic` (rounding modes, contexts, checked and
-contextual traits) and `Luna-Flow/luna-generic` (algebraic traits); add
-`Luna-Flow/arithmetic` yourself when you name its types.
+Use the current stable MoonBit toolchain. The library depends on
+`Luna-Flow/arithmetic` (rounding modes, contexts, checked and contextual traits)
+and `Luna-Flow/luna-generic` (algebraic traits). Add `Luna-Flow/arithmetic`
+yourself when you name its types.
 [Getting started](getting_started.md) walks through the first program.
 
 ## Modules

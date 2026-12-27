@@ -113,7 +113,7 @@ msgstr "共享辅助函数、汇总、分片、文件、JSON 与文本输出、�
 #: manual/conformance/interval.md:150
 #: manual/floating/design/interval.md:1225
 #: manual/floating/index.md:9
-#: manual/index.md:69
+#: manual/index.md:70
 msgid "Evidence"
 msgstr "证据"
 
@@ -434,8 +434,8 @@ msgid "binary conformance"
 msgstr "binary 符合性"
 
 #: manual/conformance/binary.md:3
-msgid "This page records the binary floating-point semantic and test boundary of the current source (the `Unreleased` section of the changelog). It records finite results for named corpora, inputs, and contexts, together with the cases they do not cover."
-msgstr "本页记录当前源码的二进制浮点语义与测试边界（变更日志中的 `Unreleased` 部分）。它记录针对指名语料、输入和上下文的有限结果，以及这些结果未覆盖的情形。"
+msgid "This page describes binary floating-point semantics in 0.12.1. The results apply to the named corpora, inputs and contexts. Each section states what the tests cover and what remains untested."
+msgstr "本页说明 0.12.1 的二进制浮点语义。测试结果适用于列出的语料、输入和上下文。各节分别说明了测试覆盖的范围和尚未验证的部分。"
 
 #: manual/conformance/binary.md:7
 msgid "Normative and research sources"
@@ -534,13 +534,13 @@ msgstr "级别"
 #: manual/conformance/decimal.md:68
 #: manual/conformance/decimal_gda.md:29
 #: manual/conformance/interval.md:20
-#: manual/index.md:69
-#: manual/index.md:78
-#: manual/index.md:88
-#: manual/index.md:94
-#: manual/index.md:105
-#: manual/index.md:115
-#: manual/index.md:129
+#: manual/index.md:70
+#: manual/index.md:79
+#: manual/index.md:89
+#: manual/index.md:95
+#: manual/index.md:106
+#: manual/index.md:116
+#: manual/index.md:130
 #: manual/numeric_semantics.md:599
 msgid "API"
 msgstr "API"
@@ -3627,8 +3627,8 @@ msgid "Repository conventions"
 msgstr "仓库约定"
 
 #: manual/conventions.md:3
-msgid "These rules add to the Luna-Flow documentation standard for `floating`; they never relax it. The manual describes the implementation on the current branch. The current version is **`0.12.0`**, the version in `library/moon.mod` and `tooling/moon.mod` (the latest stable release of this repository; the registry lists it once it is published)."
-msgstr "这些规则是 `floating` 在 Luna-Flow 文档标准之上的补充，绝不会放宽该标准。本手册描述当前分支上的实现。当前版本为 **`0.12.0`**，即 `library/moon.mod` 和 `tooling/moon.mod` 中的版本（本仓库的最新稳定版本；发布到注册表后即可在注册表中查到）。"
+msgid "These rules supplement the Luna-Flow documentation standard for `floating`. The manual covers **`0.12.1`**, the version shared by `library/moon.mod` and `tooling/moon.mod`."
+msgstr "这些规则是对 Luna-Flow 文档标准中有关 `floating` 的要求的补充。本手册适用于 **`0.12.1`**，即 `library/moon.mod` 和 `tooling/moon.mod` 共同声明的版本。"
 
 #: manual/conventions.md:7
 msgid "Chapters and guides"
@@ -4002,7 +4002,7 @@ msgid "`immutable_bench(id, operation, scales, scale_text, generate, fingerprint
 msgstr "`immutable_bench(id, operation, scales, scale_text, generate, fingerprint, implementations, reference, comparator, input_text, output_text)` 构建一个基准测试，其输入在每个规模下只生成一次，且从不被修改。"
 
 #: manual/floating-tools/api/bench.md:52
-#: manual/floating-tools/api/cli.md:38
+#: manual/floating-tools/api/cli.md:37
 #: manual/floating/api/decimal_gda.md:197
 #: manual/floating/api/decimal_gda.md:211
 #: manual/floating/api/interval.md:1449
@@ -4011,8 +4011,8 @@ msgstr "参数"
 
 #: manual/floating-tools/api/bench.md:52
 #: manual/floating-tools/api/bench/external.md:67
-#: manual/floating-tools/api/cli.md:38
-#: manual/floating-tools/api/cli.md:58
+#: manual/floating-tools/api/cli.md:37
+#: manual/floating-tools/api/cli.md:57
 #: manual/floating-tools/api/cli/gda_expr_cli.md:39
 #: manual/floating-tools/api/cli/itl_expr_cli.md:37
 #: manual/floating-tools/api/cli/testfloat_expr_cli.md:38
@@ -4132,7 +4132,7 @@ msgstr "对每个候选，它取该用例和数据集的有效确认性观测，
 #: manual/floating-tools/api/bench/decimal_gda.md:42
 #: manual/floating-tools/api/bench/external.md:89
 #: manual/floating-tools/api/bench/interval.md:43
-#: manual/floating-tools/api/cli.md:80
+#: manual/floating-tools/api/cli.md:79
 #: manual/floating-tools/api/cli/dispatch.md:38
 #: manual/floating-tools/api/cli/gda_expr_cli.md:86
 #: manual/floating-tools/api/cli/itl_expr_cli.md:73
@@ -4239,7 +4239,7 @@ msgstr "实现"
 #: manual/floating-tools/design/bench/decimal.md:33
 #: manual/floating-tools/design/bench/decimal_gda.md:30
 #: manual/floating-tools/design/bench/interval.md:33
-#: manual/performance/external.md:117
+#: manual/performance/external.md:133
 msgid "Protocol"
 msgstr "协议"
 
@@ -4279,7 +4279,7 @@ msgstr "每个规格都有一个在常规测试运行中执行的计划测试，
 #: manual/floating-tools/api/bench/decimal_gda.md:44
 #: manual/floating-tools/api/bench/external.md:91
 #: manual/floating-tools/api/bench/interval.md:45
-#: manual/floating-tools/api/cli.md:82
+#: manual/floating-tools/api/cli.md:81
 #: manual/floating-tools/api/consistency.md:61
 #: manual/floating-tools/api/differential.md:98
 #: manual/floating-tools/api/differential/interval_mpfr.md:33
@@ -4491,73 +4491,73 @@ msgstr "`cli` 是原生可执行文件 `floating-conformance`。它将参数分�
 msgid "`cli` is an executable package (`pkgtype(kind: \"executable\")`) and cannot be imported. It is only the entry point: its `moon.pkg` imports the dispatcher [`cli/dispatch`](cli/dispatch.md), which holds the behaviour described below, and the process helpers:"
 msgstr "`cli` 是可执行包（`pkgtype(kind: \"executable\")`），不能被导入。它只是入口：其 `moon.pkg` 导入调度器 [`cli/dispatch`](cli/dispatch.md)（下文描述的行为都在其中）和进程辅助包："
 
-#: manual/floating-tools/api/cli.md:27
+#: manual/floating-tools/api/cli.md:26
 msgid "To run a corpus from your own MoonBit code, import a runner such as [`cli/gda_expr_cli`](cli/gda_expr_cli.md) and call its `run`, or call a frontend directly."
 msgstr "要从你自己的 MoonBit 代码运行语料，请导入一个运行器（例如 [`cli/gda_expr_cli`](cli/gda_expr_cli.md)）并调用其 `run`，或者直接调用某个前端。"
 
-#: manual/floating-tools/api/cli.md:31
+#: manual/floating-tools/api/cli.md:30
 #: manual/floating-tools/api/differential.md:35
 msgid "Command line"
 msgstr "命令行"
 
-#: manual/floating-tools/api/cli.md:40
+#: manual/floating-tools/api/cli.md:39
 msgid "selects the runner; required, non-empty, at most once (an empty `--backend=` is an error)"
 msgstr "选择运行器；必需，非空，至多出现一次（空的 `--backend=` 是错误）"
 
-#: manual/floating-tools/api/cli.md:41
+#: manual/floating-tools/api/cli.md:40
 msgid "prints the usage line and exits with 0 when reached, even after `--backend` (the runners' own `--help` is therefore not reachable through the dispatcher)"
 msgstr "一旦遇到即打印用法行并以 0 退出，即使出现在 `--backend` 之后也是如此（因此无法通过分派器使用运行器自身的 `--help`）"
 
-#: manual/floating-tools/api/cli.md:42
+#: manual/floating-tools/api/cli.md:41
 msgid "anything else"
 msgstr "其他任何参数"
 
-#: manual/floating-tools/api/cli.md:42
+#: manual/floating-tools/api/cli.md:41
 msgid "forwarded, in order, to the runner"
 msgstr "按顺序转发给运行器"
 
-#: manual/floating-tools/api/cli.md:44
+#: manual/floating-tools/api/cli.md:43
 msgid "Arguments are scanned from left to right and the first error ends the scan: `--backend` without a value, or a second `--backend`, exits with 2 before a later `--help` is seen. The value after `--backend` is taken as is, so `--backend --help` asks for a backend named `--help` (exit 2). An empty `--backend=` is the error `--backend requires a value` (exit 2), or the at-most-once error when a backend was already given."
 msgstr "参数从左到右扫描，遇到第一个错误即结束扫描：没有值的 `--backend` 或第二个 `--backend` 会在看到后面的 `--help` 之前以 2 退出。`--backend` 之后的值按原样采用，因此 `--backend --help` 请求一个名为 `--help` 的后端（退出码 2）。空的 `--backend=` 是错误 `--backend requires a value`（退出码 2）；若此前已给出后端，则是至多一次的错误。"
 
-#: manual/floating-tools/api/cli.md:51
+#: manual/floating-tools/api/cli.md:50
 msgid "The runner receives the program name followed by the forwarded arguments and interprets them as documented in [gda_expr_cli](cli/gda_expr_cli.md), [testfloat_expr_cli](cli/testfloat_expr_cli.md), [mpfr_expr_cli](cli/mpfr_expr_cli.md) and [itl_expr_cli](cli/itl_expr_cli.md)."
 msgstr "运行器接收程序名及其后转发的参数，并按 [gda_expr_cli](cli/gda_expr_cli.md)、[testfloat_expr_cli](cli/testfloat_expr_cli.md)、[mpfr_expr_cli](cli/mpfr_expr_cli.md) 和 [itl_expr_cli](cli/itl_expr_cli.md) 中的说明解释它们。"
 
-#: manual/floating-tools/api/cli.md:56
+#: manual/floating-tools/api/cli.md:55
 msgid "Exit status"
 msgstr "退出状态"
 
-#: manual/floating-tools/api/cli.md:58
+#: manual/floating-tools/api/cli.md:57
 #: manual/floating-tools/tutorial/internal/runner_cli.md:117
 msgid "Code"
 msgstr "代码"
 
-#: manual/floating-tools/api/cli.md:60
+#: manual/floating-tools/api/cli.md:59
 msgid "`--help`, or the runner reported success"
 msgstr "`--help`，或运行器报告成功"
 
-#: manual/floating-tools/api/cli.md:61
+#: manual/floating-tools/api/cli.md:60
 msgid "the runner found failing cases; for `itl` also diagnostic cases; with `--strict-supported` (`gda`, `itl`) also unsupported cases, and for `gda` legacy ones"
 msgstr "运行器发现了失败的用例；对 `itl` 还包括诊断用例；指定 `--strict-supported`（`gda`、`itl`）时还包括不支持的用例，对 `gda` 还包括遗留用例"
 
-#: manual/floating-tools/api/cli.md:62
+#: manual/floating-tools/api/cli.md:61
 msgid "a missing, repeated or unknown `--backend`, or a runner usage, file or parse error"
 msgstr "缺少、重复或未知的 `--backend`，或者运行器的用法、文件或解析错误"
 
-#: manual/floating-tools/api/cli.md:64
+#: manual/floating-tools/api/cli.md:63
 msgid "Messages go to standard output."
 msgstr "消息输出到标准输出。"
 
-#: manual/floating-tools/api/cli.md:66
+#: manual/floating-tools/api/cli.md:65
 msgid "Build"
 msgstr "构建"
 
-#: manual/floating-tools/api/cli.md:68
+#: manual/floating-tools/api/cli.md:67
 msgid "The executable is built by the conformance tooling:"
 msgstr "该可执行文件由符合性工具链构建："
 
-#: manual/floating-tools/api/cli.md:75
+#: manual/floating-tools/api/cli.md:74
 msgid "`tools/conformance_cli.py` builds `tooling/src/cli` into one shared target directory, `_build/conformance/cli/`, and copies the executable to `_build/conformance/<backend>/native/release/build/<backend>-conformance.exe` for each backend."
 msgstr "`tools/conformance_cli.py` 将 `tooling/src/cli` 构建到一个共享的目标目录 `_build/conformance/cli/` 中，并为每个后端将可执行文件复制到 `_build/conformance/<backend>/native/release/build/<backend>-conformance.exe`。"
 
@@ -9593,7 +9593,7 @@ msgstr "`Luna-Flow/floating-tools`（目录 `tooling/`，与库同版本）包�
 
 #: manual/floating-tools/index.md:5
 #: manual/floating/index.md:5
-#: manual/index.md:60
+#: manual/index.md:61
 #: manual/performance/index.md:9
 msgid "Pages"
 msgstr "页面"
@@ -9766,8 +9766,8 @@ msgid "Quick start"
 msgstr "快速入门"
 
 #: manual/floating-tools/tutorial/bench.md:19
-msgid "To use the reduction functions in your own module, import the package in `moon.pkg`. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`."
-msgstr "要在你自己的模块中使用这些归约函数，请在 `moon.pkg` 中导入该包。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.0`。"
+msgid "To use the reduction functions in your own module, import the package in `moon.pkg`. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.1`."
+msgstr "要在你自己的模块中使用这些归约函数，请在 `moon.pkg` 中导入该包。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.1`。"
 
 #: manual/floating-tools/tutorial/bench.md:28
 msgid "The smallest useful program compares two paired sample arrays, for example per-call times measured before and after a change in the same ten blocks:"
@@ -10773,8 +10773,8 @@ msgid "From MoonBit code"
 msgstr "从 MoonBit 代码调用"
 
 #: manual/floating-tools/tutorial/cli/gda_expr_cli.md:47
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`. Import it and pass the argument vector, program name first:"
-msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.0`。 导入它并传入参数向量，程序名在最前："
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.1`. Import it and pass the argument vector, program name first:"
+msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.1`。 导入它并传入参数向量，程序名在最前："
 
 #: manual/floating-tools/tutorial/cli/gda_expr_cli.md:67
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:45
@@ -10891,8 +10891,8 @@ msgid "With no path the runner executes `testdata/interval/smoke.itl` and prints
 msgstr "不给路径时，运行器执行 `testdata/interval/smoke.itl` 并打印一个 JSON 对象，例如"
 
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:33
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`. Import `\"Luna-Flow/floating-tools/cli/itl_expr_cli\"` in `moon.pkg` and call `run` with the argument vector, program name first:"
-msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.0`。 在 `moon.pkg` 中导入 `\"Luna-Flow/floating-tools/cli/itl_expr_cli\"`，并以参数向量调用 `run`，程序名在最前："
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.1`. Import `\"Luna-Flow/floating-tools/cli/itl_expr_cli\"` in `moon.pkg` and call `run` with the argument vector, program name first:"
+msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.1`。 在 `moon.pkg` 中导入 `\"Luna-Flow/floating-tools/cli/itl_expr_cli\"`，并以参数向量调用 `run`，程序名在最前："
 
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:49
 msgid "Run files"
@@ -10984,8 +10984,8 @@ msgid "run all binary corpora"
 msgstr "运行所有二进制语料"
 
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:34
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`. Import `\"Luna-Flow/floating-tools/cli/mpfr_expr_cli\"` in `moon.pkg` and call `run`:"
-msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.0`。 在 `moon.pkg` 中导入 `\"Luna-Flow/floating-tools/cli/mpfr_expr_cli\"` 并调用 `run`："
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.1`. Import `\"Luna-Flow/floating-tools/cli/mpfr_expr_cli\"` in `moon.pkg` and call `run`:"
+msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.1`。 在 `moon.pkg` 中导入 `\"Luna-Flow/floating-tools/cli/mpfr_expr_cli\"` 并调用 `run`："
 
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:51
 msgid "Run each format"
@@ -11073,8 +11073,8 @@ msgid "Generate vectors with TestFloat's `testfloat_gen` and run them. `just con
 msgstr "用 TestFloat 的 `testfloat_gen` 生成向量并运行它们。`just conformance fetch binary` 下载固定版本的 SoftFloat 和 TestFloat 源码；`just conformance run binary` 用这些源码在已获取的 TestFloat 源码的 vendor 目录中构建 `testfloat_gen`。"
 
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:45
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`. Import `\"Luna-Flow/floating-tools/cli/testfloat_expr_cli\"` in `moon.pkg` and call `run` with the same arguments:"
-msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.0`。 在 `moon.pkg` 中导入 `\"Luna-Flow/floating-tools/cli/testfloat_expr_cli\"`，并用相同的参数调用 `run`："
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.1`. Import `\"Luna-Flow/floating-tools/cli/testfloat_expr_cli\"` in `moon.pkg` and call `run` with the same arguments:"
+msgstr "运行器同时也是一个库。该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.1`。 在 `moon.pkg` 中导入 `\"Luna-Flow/floating-tools/cli/testfloat_expr_cli\"`，并用相同的参数调用 `run`："
 
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:64
 msgid "Match the generator options"
@@ -11664,8 +11664,8 @@ msgstr "用自己的库对行求值"
 #: manual/floating-tools/tutorial/frontend/testfloat_expr.md:23
 #: manual/floating-tools/tutorial/numeric_expr.md:21
 #: manual/floating-tools/tutorial/semantic.md:24
-msgid "The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.0`."
-msgstr "该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.0`。"
+msgid "The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.1`."
+msgstr "该包属于工具模块 `Luna-Flow/floating-tools`（仓库中的 `tooling/` 目录，与库同版本），而不属于已发布的库。请把你的代码写成本工作区中的一个包，或运行 `moon add Luna-Flow/floating-tools@0.12.1`。"
 
 #: manual/floating-tools/tutorial/frontend/gda_expr.md:24
 #: manual/floating-tools/tutorial/frontend/itl_expr.md:21
@@ -15720,7 +15720,7 @@ msgstr "常量"
 #: manual/floating/api/decimal_gda.md:284
 #: manual/floating/api/decimal_gda.md:324
 #: manual/floating/api/decimal_gda.md:1596
-#: manual/performance/external.md:46
+#: manual/performance/external.md:62
 msgid "Value"
 msgstr "值"
 
@@ -29430,8 +29430,8 @@ msgid "Getting started"
 msgstr "快速上手"
 
 #: manual/getting_started.md:3
-msgid "This guide takes you from an empty MoonBit project to correct first results with `Luna-Flow/floating`: choosing a package, installing it, building values, choosing how precision and failures are reported, and reading the results. Every example compiles against the current branch."
-msgstr "本指南带你从一个空的 MoonBit 项目开始，用 `Luna-Flow/floating` 得到正确的初步结果：选择包、安装、构造值、选择精度与失败的报告方式，以及解读结果。每个示例都能在当前分支上编译。"
+msgid "This guide takes you from an empty MoonBit project to correct first results with `Luna-Flow/floating`: choosing a package, installing it, building values, choosing how precision and failures are reported, and reading the results. The examples use version 0.12.1."
+msgstr "本指南从空白 MoonBit 项目开始，带你使用 `Luna-Flow/floating` 得到正确的计算结果。你将学习选择和安装包、构造数值、指定精度和错误报告方式，以及解读结果。示例使用 0.12.1 版。"
 
 #: manual/getting_started.md:8
 msgid "Choose a numeric domain"
@@ -29530,1100 +29530,1096 @@ msgid "Install and import"
 msgstr "安装与导入"
 
 #: manual/getting_started.md:35
-msgid "You need the MoonBit toolchain 0.10.20 or later (`moonc` ≥ 0.10.20). Add the module, and `Luna-Flow/arithmetic` if you name its rounding modes or contexts yourself:"
-msgstr "你需要 MoonBit 工具链 0.10.20 或更高版本（`moonc` ≥ 0.10.20）。添加本模块；如果你要直接使用 `Luna-Flow/arithmetic` 的舍入模式或上下文，也一并添加它："
+msgid "Use the current stable MoonBit toolchain. The release checks use `moon 0.1.20261218` and `moonc 1.0.0-rc3`. Add the library and, if you name its rounding modes or contexts directly, `Luna-Flow/arithmetic`."
+msgstr "请使用当前稳定版 MoonBit 工具链。本次发布使用 `moon 0.1.20261218` 和 `moonc 1.0.0-rc3` 进行检查。安装数值库。如果在代码中直接引用舍入模式或上下文，还需要添加 `Luna-Flow/arithmetic`。"
 
 #: manual/getting_started.md:44
-msgid "[!NOTE] The manual describes the current branch. Operations listed under \"Unreleased\" in the changelog (for example decimal string formatting) are not in a published release yet."
-msgstr "[!NOTE] 本手册描述的是当前分支。变更日志中列在“Unreleased”下的运算（例如十进制字符串格式化）尚未包含在已发布的版本中。"
-
-#: manual/getting_started.md:49
 msgid "Import only the packages you use in your `moon.pkg`:"
 msgstr "在 `moon.pkg` 中只导入你用到的包："
 
-#: manual/getting_started.md:60
+#: manual/getting_started.md:55
 msgid "Imports name packages, not files: each directory with a `moon.pkg` is one package, and its files share one namespace. By convention the manual imports `Luna-Flow/arithmetic` as `@lf_arith` and `Luna-Flow/luna-generic` as `@lf_alg`."
 msgstr "导入的是包而不是文件：每个含有 `moon.pkg` 的目录就是一个包，其中的文件共享同一个命名空间。按照惯例，本手册将 `Luna-Flow/arithmetic` 导入为 `@lf_arith`，将 `Luna-Flow/luna-generic` 导入为 `@lf_alg`。"
 
-#: manual/getting_started.md:65
+#: manual/getting_started.md:60
 msgid "Build values"
 msgstr "构造值"
 
-#: manual/getting_started.md:67
+#: manual/getting_started.md:62
 msgid "A `Binary` is an exact dyadic number $c \\cdot 2^e$ with a precision; a `Decimal` is $c \\cdot 10^q$ and remembers the exponent $q$ of its literal; an `Interval` is an interval with binary endpoints."
 msgstr "`Binary` 是带精度的精确二进数 $c \\cdot 2^e$；`Decimal` 是 $c \\cdot 10^q$，并记住其字面量的指数 $q$；`Interval` 是端点为二进制值的区间。"
 
-#: manual/getting_started.md:95
+#: manual/getting_started.md:90
 msgid "`Binary` prints in the exact form `<coefficient>p<exponent>`; use `to_shortest_string` or `to_decimal_string_ctx` for decimal text. Call `normalized()` on a decimal only when you want to drop its cohort."
 msgstr "`Binary` 以精确形式 `<coefficient>p<exponent>` 打印；如需十进制文本，请使用 `to_shortest_string` 或 `to_decimal_string_ctx`。仅当你想丢弃十进制数的同值类（cohort）时，才对其调用 `normalized()`。"
 
-#: manual/getting_started.md:99
+#: manual/getting_started.md:94
 msgid "Other constructors: `Binary::from_int`, `from_double`, `from_string` and `from_string_ctx` (correctly rounded decimal parsing), `from_hex`; `Decimal::from_int`, `from_string` and `from_string_ctx`; `Interval::from_int`, `from_double`, `exact` and `from_bounds`. Constructors take an optional `precision`; `Interval::from_int` requires it."
 msgstr "其他构造函数：`Binary::from_int`、`from_double`、`from_string` 和 `from_string_ctx`（正确舍入的十进制解析）、`from_hex`；`Decimal::from_int`、`from_string` 和 `from_string_ctx`；`Interval::from_int`、`from_double`、`exact` 和 `from_bounds`。构造函数接受可选的 `precision` 参数；`Interval::from_int` 要求提供该参数。"
 
-#: manual/getting_started.md:105
+#: manual/getting_started.md:100
 msgid "Choose a context"
 msgstr "选择上下文"
 
-#: manual/getting_started.md:107
+#: manual/getting_started.md:102
 msgid "The plain operators (`+`, `-`, `*`, `/` and `add`, `mul`, …) work at the operands' precision with round-to-nearest-even and an effectively unbounded exponent range, and they discard status. When precision, exponent range, rounding direction, tininess or the status flags are part of your result, use the `*_ctx` form with an explicit context:"
 msgstr "普通运算符（`+`、`-`、`*`、`/` 以及 `add`、`mul`、…）以操作数的精度、就近舍入（偶数优先）和实际上无界的指数范围进行计算，并丢弃状态。当精度、指数范围、舍入方向、微小性（tininess）或状态标志是结果的一部分时，请使用带显式上下文的 `*_ctx` 形式："
 
-#: manual/getting_started.md:140
+#: manual/getting_started.md:135
 msgid "Contexts are immutable values; nothing in the library reads a global rounding mode. IEEE contexts return the flags of one operation, which you `combine` yourself. A GDA context instead travels with the result: every `GdaOutcome` returns the next context, whose flags accumulate."
 msgstr "上下文是不可变的值；库中没有任何地方读取全局舍入模式。IEEE 上下文返回单次运算的标志，由你自行 `combine`。GDA 上下文则随结果一起传递：每个 `GdaOutcome` 都返回下一个上下文，其标志会累积。"
 
-#: manual/getting_started.md:145
+#: manual/getting_started.md:140
 msgid "Choose a failure model"
 msgstr "选择失败模型"
 
-#: manual/getting_started.md:147
+#: manual/getting_started.md:142
 msgid "The library exposes several failure channels on purpose. Pick the one that matches what your caller must observe:"
 msgstr "本库有意提供多种失败通道。请选择与调用者必须观察到的内容相匹配的那一种："
 
-#: manual/getting_started.md:150
+#: manual/getting_started.md:145
 msgid "`Option` from simple constructors such as `BinaryInterchange::from_hex`, when bad input needs no diagnostic."
 msgstr "来自 `BinaryInterchange::from_hex` 等简单构造函数的 `Option`，适用于错误输入不需要诊断信息的情形。"
 
-#: manual/getting_started.md:152
+#: manual/getting_started.md:147
 msgid "`Result[T, ArithmeticError]` from checked operations (`div_checked`, `sqrt_checked`, `compare_checked`, `from_string`, the `try_*_ctx` elementary functions)."
 msgstr "来自 checked 运算（`div_checked`、`sqrt_checked`、`compare_checked`、`from_string`、`try_*_ctx` 初等函数）的 `Result[T, ArithmeticError]`。"
 
-#: manual/getting_started.md:155
+#: manual/getting_started.md:150
 msgid "`BinaryFlags`, `DecimalFlags` and `IntervalFlags` beside a defined result."
 msgstr "与有定义的结果一同返回的 `BinaryFlags`、`DecimalFlags` 和 `IntervalFlags`。"
 
-#: manual/getting_started.md:156
+#: manual/getting_started.md:151
 msgid "`GdaOutcome[T]`, which keeps the GDA-defined result even when a trap fires."
 msgstr "`GdaOutcome[T]`，即使触发陷阱也保留 GDA 定义的结果。"
 
-#: manual/getting_started.md:157
+#: manual/getting_started.md:152
 msgid "The pipeline wrappers: `BinaryChecked` and `IntervalChecked` stop at the first error; `DecimalChecked` keeps defined NaN and infinity results and accumulates flags; `GdaDecimalChecked` stops at a trap and keeps its outcome."
 msgstr "流水线包装器：`BinaryChecked` 和 `IntervalChecked` 在首个错误处停止；`DecimalChecked` 保留有定义的 NaN 与无穷大结果并累积标志；`GdaDecimalChecked` 在陷阱处停止并保留其结果。"
 
-#: manual/getting_started.md:161
+#: manual/getting_started.md:156
 msgid "Empty, Entire and NaI, which are interval values, not errors."
 msgstr "Empty、Entire 和 NaI，它们是区间值，而不是错误。"
 
-#: manual/getting_started.md:180
+#: manual/getting_started.md:175
 msgid "Do not fold these channels into one exception type or one `Result`: that erases semantics the standards make observable."
 msgstr "不要把这些通道合并成一种异常类型或一个 `Result`：那样会抹去标准规定为可观察的语义。"
 
-#: manual/getting_started.md:183
+#: manual/getting_started.md:178
 msgid "Read results correctly"
 msgstr "正确解读结果"
 
-#: manual/getting_started.md:185
+#: manual/getting_started.md:180
 msgid "Signed zero, infinities, quiet and signaling NaN, and NaN payloads are observable on scalars."
 msgstr "在标量上，带符号零、无穷大、静默 NaN 与信号 NaN 以及 NaN 的 payload 都是可观察的。"
 
-#: manual/getting_started.md:187
+#: manual/getting_started.md:182
 msgid "`compare`, `<` and sorting use a total preorder in which every NaN is equal to every other NaN and above every number, and $-0 = +0$. For IEEE semantics use `compare_checked`, the quiet and signaling predicates of `binary`, or the `total_order*` functions."
 msgstr "`compare`、`<` 和排序使用一个全预序：其中所有 NaN 彼此相等且排在所有数之上，并且 $-0 = +0$。如需 IEEE 语义，请使用 `compare_checked`、`binary` 的静默与信号谓词，或 `total_order*` 系列函数。"
 
-#: manual/getting_started.md:191
+#: manual/getting_started.md:186
 msgid "`==` agrees with `compare` in the number types: on `Binary` it ignores the sign of a zero and the precision (`-0 == +0`) and treats two NaNs as equal, on `Decimal` it compares values, and on `Interval` it compares the bounds by value (two empty intervals are equal). `a.identical(b)` compares every field of a `Binary`. See [numeric semantics](./numeric_semantics.md)."
 msgstr "`==` 在各数值类型上与 `compare` 一致：`Binary` 的 == 忽略零的符号和精度（`-0 == +0`），并把两个 NaN 视为相等；`Decimal` 的 == 比较数值；`Interval` 的 == 按值比较端点（两个空区间相等）。`a.identical(b)` 比较 `Binary` 的每个字段。参见[数值语义](./numeric_semantics.md)。"
 
-#: manual/getting_started.md:196
+#: manual/getting_started.md:191
 msgid "An `Interval` has containment and set relations (`contains`, `subset`, `strict_less`, …), not a scalar order. A result is correct when it encloses the exact result; tightness is a separate quality."
 msgstr "`Interval` 具有包含关系与集合关系（`contains`、`subset`、`strict_less`、…），而没有标量序。只要结果包含了精确结果，它就是正确的；紧致程度是另一项独立的质量指标。"
 
-#: manual/getting_started.md:199
+#: manual/getting_started.md:194
 msgid "`SemanticScalar` compares mathematical values across packages and drops precision, exponent, signed zero, payloads, decorations and flags."
 msgstr "`SemanticScalar` 跨包比较数学值，并丢弃精度、指数、带符号零、payload、装饰和标志。"
 
-#: manual/getting_started.md:202
+#: manual/getting_started.md:197
 msgid "Native builds and debugging"
 msgstr "原生构建与调试"
 
-#: manual/getting_started.md:204
+#: manual/getting_started.md:199
 msgid "For `--target native --release` builds that generate C, we recommend GCC where supported, especially on Linux x86-64. On Windows, install C++ tools and the Windows SDK and use `cl.exe` or `clang-cl.exe`. MoonBit does not support MinGW for this target."
 msgstr "使用 `--target native --release` 构建并生成 C 代码时，我们建议在支持 GCC 的平台上使用 GCC，尤其是 Linux x86-64。在 Windows 上，请安装 C++ 工具和 Windows SDK，并使用 `cl.exe` 或 `clang-cl.exe`。MoonBit 的这个目标不支持 MinGW。"
 
-#: manual/getting_started.md:209
+#: manual/getting_started.md:204
 msgid "To select GCC explicitly in a Linux application, use the [native link options](https://docs.moonbitlang.com/en/latest/toolchain/moon/package.html#native-backend-link-options) in its `moon.pkg`. Keep the compiler for generated C (`cc`) and C stubs (`stub-cc`) consistent."
 msgstr "要在 Linux 应用中明确指定 GCC，请在应用的 `moon.pkg` 中设置[原生链接选项](https://docs.moonbitlang.com/en/latest/toolchain/moon/package.html#native-backend-link-options)。请为生成的 C 代码（`cc`）和 C 桩代码（`stub-cc`）指定相同的编译器。"
 
-#: manual/getting_started.md:218
+#: manual/getting_started.md:213
 msgid "On x86-64 Linux (GNU) and Windows (MSVC), recent MoonBit toolchains can [emit object files directly](https://www.moonbitlang.com/updates/2026/07/13/moonbit-0-10-4-release) in debug builds. In a fresh shell, run `export MOONBIT_NEW_NATIVE=1` in Bash or `$env:MOONBIT_NEW_NATIVE = '1'` in PowerShell. From the repository root with dependencies installed, compare the two build plans."
 msgstr "在 x86-64 Linux（GNU）和 Windows（MSVC）上，较新的 MoonBit 工具链可以在调试构建中[直接生成目标文件](https://www.moonbitlang.com/updates/2026/07/13/moonbit-0-10-4-release)。打开新的终端，在 Bash 中执行 `export MOONBIT_NEW_NATIVE=1`，或在 PowerShell 中执行 `$env:MOONBIT_NEW_NATIVE = '1'`。安装依赖后，在仓库根目录下比较两种构建计划。"
 
-#: manual/getting_started.md:229
+#: manual/getting_started.md:224
 msgid "Inspect the output of `moonc link-core`. In debug mode, a platform target and `cli.o` or `cli.obj` indicate direct object generation. Release mode still uses `-target native` and emits `cli.c`. Check which compiler compiles that file. If the command uses `/usr/bin/cc`, run `/usr/bin/cc --version` to identify it. Both builds compile `luna_limbs.c` and link an executable. Omit `--dry-run` to build it."
 msgstr "查看 `moonc link-core` 的输出。调试构建中，若目标为具体平台，输出为 `cli.o` 或 `cli.obj`，则表示直接生成了目标文件。发布构建仍使用 `-target native` 并生成 `cli.c`。查看编译该文件的命令，若使用 `/usr/bin/cc`，可运行 `/usr/bin/cc --version` 确认编译器。两种构建都会编译 `luna_limbs.c` 并链接成可执行文件。去掉 `--dry-run` 即可实际构建。"
 
-#: manual/getting_started.md:236
+#: manual/getting_started.md:231
 msgid "Continue reading"
 msgstr "继续阅读"
 
-#: manual/getting_started.md:238
+#: manual/getting_started.md:233
 msgid "[Numeric semantics](./numeric_semantics.md) defines rounding, ulp, flags, exponent, signed zero, NaN and enclosures with their derivations."
 msgstr "[数值语义](./numeric_semantics.md)定义了舍入、ulp、标志、指数、带符号零、NaN 和包络，并给出其推导。"
 
-#: manual/getting_started.md:240
+#: manual/getting_started.md:235
 msgid "[Architecture](./architecture.md) explains the package layers and the certified elementary functions."
 msgstr "[架构](./architecture.md)解释了包的分层以及经认证的初等函数。"
 
-#: manual/getting_started.md:242
+#: manual/getting_started.md:237
 msgid "[Verification](./floating-tools/verification.md) lists the gates and [Conformance](./conformance/index.md) states the exact scope of each claim."
 msgstr "[验证](./floating-tools/verification.md)列出各个关卡，[符合性](./conformance/index.md)说明每项结论的确切范围。"
 
-#: manual/getting_started.md:244
+#: manual/getting_started.md:239
 msgid "Each package has a tutorial, an API reference and a design page; start with the [`binary` tutorial](./floating/tutorial/binary.md), the [`decimal` tutorial](./floating/tutorial/decimal.md) or the [`interval` tutorial](./floating/tutorial/interval.md)."
 msgstr "每个包都有教程、API 参考和设计页面；可以从 [`binary` 教程](./floating/tutorial/binary.md)、[`decimal` 教程](./floating/tutorial/decimal.md)或 [`interval` 教程](./floating/tutorial/interval.md)开始。"
 
 #: manual/index.md:3
-msgid "This manual documents the `main` branch of `Luna-Flow/floating`, which builds on the latest published stable release, `0.12.0`; the changes since that release are listed in the changelog."
-msgstr "本手册记录 `Luna-Flow/floating` 的 `main` 分支，它基于最新已发布的稳定版本 `0.12.0`；自该版本以来的变更列于变更日志中。"
+msgid "This manual covers `Luna-Flow/floating` and `Luna-Flow/floating-tools` 0.12.1. This patch speeds up high-precision arithmetic and fixes rounding, status flags and interval bounds. The [release notes](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1) include benchmark comparisons."
+msgstr "本手册介绍 `Luna-Flow/floating` 和 `Luna-Flow/floating-tools` 0.12.1。本次补丁加快了高精度运算，修复了舍入、状态标志和区间边界方面的问题。[发行说明](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1)提供了基准测试对比。"
 
-#: manual/index.md:7
+#: manual/index.md:8
 msgid "Overview"
 msgstr "概述"
 
-#: manual/index.md:9
+#: manual/index.md:10
 msgid "`floating` is arbitrary-precision floating-point arithmetic for MoonBit: binary values with IEEE 754 semantics at any precision, IEEE 754 and General Decimal Arithmetic decimals, and certified interval arithmetic following IEEE 1788. Precision, rounding, exponent range, special values, status flags, traps and enclosures are explicit values in every API rather than hidden global state."
 msgstr "`floating` 是面向 MoonBit 的任意精度浮点算术库：提供任意精度下具有 IEEE 754 语义的二进制值、IEEE 754 与 General Decimal Arithmetic 十进制数，以及遵循 IEEE 1788 的经认证区间算术。精度、舍入、指数范围、特殊值、状态标志、陷阱和包络在每个 API 中都是显式的值，而不是隐藏的全局状态。"
 
-#: manual/index.md:16
+#: manual/index.md:17
 msgid "The library is built around three contracts:"
 msgstr "本库围绕三项契约构建："
 
-#: manual/index.md:18
+#: manual/index.md:19
 msgid "A rounded operation computes the exact real result and rounds it once, so the error of one step is at most one unit in the last place, and at most half of one under round-to-nearest."
 msgstr "舍入运算先计算精确的实数结果，再只舍入一次，因此单步误差至多为最后一位的一个单位（ulp），在就近舍入下至多为半个单位。"
 
-#: manual/index.md:21
+#: manual/index.md:22
 msgid "A decimal keeps its quantum: `1.20` and `1.2` are equal numbers with different exponents, and every operation states which exponent it prefers."
 msgstr "十进制数保留其量子：`1.20` 与 `1.2` 是数值相等但指数不同的数，每个运算都会说明它倾向于哪个指数。"
 
-#: manual/index.md:23
+#: manual/index.md:24
 msgid "An interval operation returns a set that contains every exact result of its operands, so a chain of interval operations encloses the exact value of the whole expression."
 msgstr "区间运算返回的集合包含其操作数的所有精确结果，因此一连串区间运算能够包络整个表达式的精确值。"
 
-#: manual/index.md:27
+#: manual/index.md:28
 msgid "Install"
 msgstr "安装"
 
-#: manual/index.md:33
+#: manual/index.md:34
 msgid "Then import the packages you need in your `moon.pkg`:"
 msgstr "然后在 `moon.pkg` 中导入所需的包："
 
-#: manual/index.md:41
-msgid "The module needs the MoonBit toolchain 0.10.20 or later (`moonc` ≥ 0.10.20). It depends on `Luna-Flow/arithmetic` (rounding modes, contexts, checked and contextual traits) and `Luna-Flow/luna-generic` (algebraic traits); add `Luna-Flow/arithmetic` yourself when you name its types. [Getting started](getting_started.md) walks through the first program."
-msgstr "本模块需要 MoonBit 工具链 0.10.20 或更高版本（`moonc` ≥ 0.10.20）。它依赖 `Luna-Flow/arithmetic`（舍入模式、上下文、checked 与 contextual trait）和 `Luna-Flow/luna-generic`（代数 trait）；当你直接使用 `Luna-Flow/arithmetic` 的类型时，需要自行添加它。[快速上手](getting_started.md)将带你完成第一个程序。"
+#: manual/index.md:42
+msgid "Use the current stable MoonBit toolchain. The library depends on `Luna-Flow/arithmetic` (rounding modes, contexts, checked and contextual traits) and `Luna-Flow/luna-generic` (algebraic traits). Add `Luna-Flow/arithmetic` yourself when you name its types. [Getting started](getting_started.md) walks through the first program."
+msgstr "请使用当前稳定版 MoonBit 工具链。数值库依赖 `Luna-Flow/arithmetic`（舍入模式、上下文、检查和上下文相关的特征）和 `Luna-Flow/luna-generic`（代数特征）。如果直接引用 `Luna-Flow/arithmetic` 中的类型，请显式添加该依赖。"
 
-#: manual/index.md:47
+#: manual/index.md:48
 msgid "Modules"
 msgstr "模块"
 
-#: manual/index.md:49
+#: manual/index.md:50
 msgid "The repository is a workspace of two modules. `Luna-Flow/floating` (directory `library/`) is the library: the numerical cores, the checked wrappers, `def`, and the `internal` helpers. `Luna-Flow/floating-tools` (directory `tooling/`, versioned with the library) holds the developer tools: expressions and corpus frontends, the conformance command line, the differential harness, the benchmarks and the documentation examples. The sections below say which module a package belongs to; their package names are import paths below the module name, so `binary` is `Luna-Flow/floating/binary` and `frontend/gda_expr` is `Luna-Flow/floating-tools/frontend/gda_expr`."
 msgstr "本仓库是由两个模块组成的工作区。`Luna-Flow/floating`（目录 `library/`）是库：数值核心、checked 封装、`def` 以及 `internal` 辅助包。`Luna-Flow/floating-tools`（目录 `tooling/`，与库同版本）包含开发者工具：表达式与语料前端、一致性命令行、差分测试工具、基准测试、跨包一致性测试和文档示例。下文各节说明每个包属于哪个模块；包名是模块名之下的导入路径，因此 `binary` 是 `Luna-Flow/floating/binary`，`frontend/gda_expr` 是 `Luna-Flow/floating-tools/frontend/gda_expr`。"
 
-#: manual/index.md:62
+#: manual/index.md:63
 msgid "Each documented package has a tutorial (how to use it), an API reference (what you can call) and a design page (why it works this way). The four numerical cores also have a conformance page (which standard behaviour is verified, and how) and a performance page (measurements and their method)."
 msgstr "每个有文档的包都有教程（如何使用）、API 参考（可以调用什么）和设计页面（为何如此设计）。四个数值核心还有符合性页面（验证了哪些标准行为以及如何验证）和性能页面（测量结果及其方法）。"
 
-#: manual/index.md:67
+#: manual/index.md:68
 msgid "Numerical cores"
 msgstr "数值核心"
 
-#: manual/index.md:69
-#: manual/index.md:78
-#: manual/index.md:88
-#: manual/index.md:94
-#: manual/index.md:105
-#: manual/index.md:115
-#: manual/index.md:129
+#: manual/index.md:70
+#: manual/index.md:79
+#: manual/index.md:89
+#: manual/index.md:95
+#: manual/index.md:106
+#: manual/index.md:116
+#: manual/index.md:130
 msgid "Part"
 msgstr "组成部分"
 
-#: manual/index.md:69
-#: manual/index.md:78
-#: manual/index.md:88
-#: manual/index.md:94
-#: manual/index.md:105
-#: manual/index.md:115
-#: manual/index.md:129
+#: manual/index.md:70
+#: manual/index.md:79
+#: manual/index.md:89
+#: manual/index.md:95
+#: manual/index.md:106
+#: manual/index.md:116
+#: manual/index.md:130
 msgid "Tutorial"
 msgstr "教程"
 
-#: manual/index.md:69
-#: manual/index.md:78
-#: manual/index.md:88
-#: manual/index.md:94
-#: manual/index.md:105
-#: manual/index.md:115
-#: manual/index.md:129
+#: manual/index.md:70
+#: manual/index.md:79
+#: manual/index.md:89
+#: manual/index.md:95
+#: manual/index.md:106
+#: manual/index.md:116
+#: manual/index.md:130
 msgid "Design"
 msgstr "设计"
 
-#: manual/index.md:71
+#: manual/index.md:72
 msgid "`binary`: binary floating point, IEEE 754 binary operations, binary16/32/64/128 interchange"
 msgstr "`binary`：二进制浮点、IEEE 754 二进制运算、binary16/32/64/128 交换格式"
 
-#: manual/index.md:71
+#: manual/index.md:72
 msgid "[tutorial](floating/tutorial/binary.md)"
 msgstr "[教程](floating/tutorial/binary.md)"
 
-#: manual/index.md:71
+#: manual/index.md:72
 msgid "[API](floating/api/binary.md)"
 msgstr "[API](floating/api/binary.md)"
 
-#: manual/index.md:71
+#: manual/index.md:72
 msgid "[design](floating/design/binary.md)"
 msgstr "[设计](floating/design/binary.md)"
 
-#: manual/index.md:71
+#: manual/index.md:72
 msgid "[conformance](conformance/binary.md), [performance](performance/binary.md)"
 msgstr "[符合性](conformance/binary.md), [性能](performance/binary.md)"
 
-#: manual/index.md:72
+#: manual/index.md:73
 msgid "`decimal`: IEEE 754 decimal with per-operation flags and DPD/BID interchange"
 msgstr "`decimal`：IEEE 754 十进制，提供逐运算的标志以及 DPD/BID 交换格式"
 
-#: manual/index.md:72
+#: manual/index.md:73
 msgid "[tutorial](floating/tutorial/decimal.md)"
 msgstr "[教程](floating/tutorial/decimal.md)"
 
-#: manual/index.md:72
+#: manual/index.md:73
 msgid "[API](floating/api/decimal.md)"
 msgstr "[API](floating/api/decimal.md)"
 
-#: manual/index.md:72
+#: manual/index.md:73
 msgid "[design](floating/design/decimal.md)"
 msgstr "[设计](floating/design/decimal.md)"
 
-#: manual/index.md:72
+#: manual/index.md:73
 msgid "[conformance](conformance/decimal.md), [performance](performance/decimal.md)"
 msgstr "[符合性](conformance/decimal.md), [性能](performance/decimal.md)"
 
-#: manual/index.md:73
+#: manual/index.md:74
 msgid "`decimal_gda`: General Decimal Arithmetic with sticky status and traps"
 msgstr "`decimal_gda`：带粘滞状态与陷阱的 General Decimal Arithmetic"
 
-#: manual/index.md:73
+#: manual/index.md:74
 msgid "[tutorial](floating/tutorial/decimal_gda.md)"
 msgstr "[教程](floating/tutorial/decimal_gda.md)"
 
-#: manual/index.md:73
+#: manual/index.md:74
 msgid "[API](floating/api/decimal_gda.md)"
 msgstr "[API](floating/api/decimal_gda.md)"
 
-#: manual/index.md:73
+#: manual/index.md:74
 msgid "[design](floating/design/decimal_gda.md)"
 msgstr "[设计](floating/design/decimal_gda.md)"
 
-#: manual/index.md:73
+#: manual/index.md:74
 msgid "[conformance](conformance/decimal_gda.md), [performance](performance/decimal_gda.md)"
 msgstr "[符合性](conformance/decimal_gda.md), [性能](performance/decimal_gda.md)"
 
-#: manual/index.md:74
+#: manual/index.md:75
 msgid "`interval`: outward-rounded bare and decorated intervals (IEEE 1788)"
 msgstr "`interval`：外向舍入的裸区间与带装饰区间（IEEE 1788）"
 
-#: manual/index.md:74
+#: manual/index.md:75
 msgid "[tutorial](floating/tutorial/interval.md)"
 msgstr "[教程](floating/tutorial/interval.md)"
 
-#: manual/index.md:74
+#: manual/index.md:75
 msgid "[API](floating/api/interval.md)"
 msgstr "[API](floating/api/interval.md)"
 
-#: manual/index.md:74
+#: manual/index.md:75
 msgid "[design](floating/design/interval.md)"
 msgstr "[设计](floating/design/interval.md)"
 
-#: manual/index.md:74
+#: manual/index.md:75
 msgid "[conformance](conformance/interval.md), [performance](performance/interval.md)"
 msgstr "[符合性](conformance/interval.md), [性能](performance/interval.md)"
 
-#: manual/index.md:76
+#: manual/index.md:77
 msgid "Composition and shared vocabulary"
 msgstr "组合与共享词汇"
 
-#: manual/index.md:80
+#: manual/index.md:81
 msgid "`def`: `Sign`, `PartialOrder`, the `Floating` trait, re-exported `arithmetic` types"
 msgstr "`def`：`Sign`、`PartialOrder`、`Floating` trait 以及重新导出的 `arithmetic` 类型"
 
-#: manual/index.md:80
+#: manual/index.md:81
 msgid "[tutorial](floating/tutorial/def.md)"
 msgstr "[教程](floating/tutorial/def.md)"
 
-#: manual/index.md:80
+#: manual/index.md:81
 msgid "[API](floating/api/def.md)"
 msgstr "[API](floating/api/def.md)"
 
-#: manual/index.md:80
+#: manual/index.md:81
 msgid "[design](floating/design/def.md)"
 msgstr "[设计](floating/design/def.md)"
 
-#: manual/index.md:81
+#: manual/index.md:82
 msgid "`binary_checked`: binary pipelines that stop at the first error"
 msgstr "`binary_checked`：在首个错误处停止的二进制流水线"
 
-#: manual/index.md:81
+#: manual/index.md:82
 msgid "[tutorial](floating/tutorial/binary_checked.md)"
 msgstr "[教程](floating/tutorial/binary_checked.md)"
 
-#: manual/index.md:81
+#: manual/index.md:82
 msgid "[API](floating/api/binary_checked.md)"
 msgstr "[API](floating/api/binary_checked.md)"
 
-#: manual/index.md:81
+#: manual/index.md:82
 msgid "[design](floating/design/binary_checked.md)"
 msgstr "[设计](floating/design/binary_checked.md)"
 
-#: manual/index.md:82
+#: manual/index.md:83
 msgid "`decimal_checked`: IEEE decimal pipelines that accumulate flags"
 msgstr "`decimal_checked`：累积标志的 IEEE 十进制流水线"
 
-#: manual/index.md:82
+#: manual/index.md:83
 msgid "[tutorial](floating/tutorial/decimal_checked.md)"
 msgstr "[教程](floating/tutorial/decimal_checked.md)"
 
-#: manual/index.md:82
+#: manual/index.md:83
 msgid "[API](floating/api/decimal_checked.md)"
 msgstr "[API](floating/api/decimal_checked.md)"
 
-#: manual/index.md:82
+#: manual/index.md:83
 msgid "[design](floating/design/decimal_checked.md)"
 msgstr "[设计](floating/design/decimal_checked.md)"
 
-#: manual/index.md:83
+#: manual/index.md:84
 msgid "`decimal_gda_checked`: GDA pipelines that thread status and stop at traps"
 msgstr "`decimal_gda_checked`：串联传递状态并在陷阱处停止的 GDA 流水线"
 
-#: manual/index.md:83
+#: manual/index.md:84
 msgid "[tutorial](floating/tutorial/decimal_gda_checked.md)"
 msgstr "[教程](floating/tutorial/decimal_gda_checked.md)"
 
-#: manual/index.md:83
+#: manual/index.md:84
 msgid "[API](floating/api/decimal_gda_checked.md)"
 msgstr "[API](floating/api/decimal_gda_checked.md)"
 
-#: manual/index.md:83
+#: manual/index.md:84
 msgid "[design](floating/design/decimal_gda_checked.md)"
 msgstr "[设计](floating/design/decimal_gda_checked.md)"
 
-#: manual/index.md:84
+#: manual/index.md:85
 msgid "`interval_checked`: interval pipelines that stop at the first error"
 msgstr "`interval_checked`：在首个错误处停止的区间流水线"
 
-#: manual/index.md:84
+#: manual/index.md:85
 msgid "[tutorial](floating/tutorial/interval_checked.md)"
 msgstr "[教程](floating/tutorial/interval_checked.md)"
 
-#: manual/index.md:84
+#: manual/index.md:85
 msgid "[API](floating/api/interval_checked.md)"
 msgstr "[API](floating/api/interval_checked.md)"
 
-#: manual/index.md:84
+#: manual/index.md:85
 msgid "[design](floating/design/interval_checked.md)"
 msgstr "[设计](floating/design/interval_checked.md)"
 
-#: manual/index.md:86
+#: manual/index.md:87
 msgid "Experimental packages"
 msgstr "实验性包"
 
-#: manual/index.md:90
+#: manual/index.md:91
 msgid "`experimental/rh` encloses Chebyshev sums using finite-range bounds"
 msgstr "`experimental/rh` 用有限范围的界包围切比雪夫和"
 
-#: manual/index.md:90
+#: manual/index.md:91
 msgid "[tutorial](floating/tutorial/experimental/rh.md)"
 msgstr "[教程](floating/tutorial/experimental/rh.md)"
 
-#: manual/index.md:90
+#: manual/index.md:91
 msgid "[API](floating/api/experimental/rh.md)"
 msgstr "[API](floating/api/experimental/rh.md)"
 
-#: manual/index.md:90
+#: manual/index.md:91
 msgid "[design](floating/design/experimental/rh.md)"
 msgstr "[设计](floating/design/experimental/rh.md)"
 
-#: manual/index.md:92
+#: manual/index.md:93
 msgid "Library infrastructure"
 msgstr "库的基础设施"
 
-#: manual/index.md:96
+#: manual/index.md:97
 msgid "`internal`: big-integer, parsing, normalization and rounding helpers, dyadic enclosures"
 msgstr "`internal`：大整数、解析、规范化与舍入辅助函数，二进有理数包含区间"
 
-#: manual/index.md:96
+#: manual/index.md:97
 msgid "[tutorial](floating/tutorial/internal.md)"
 msgstr "[教程](floating/tutorial/internal.md)"
 
-#: manual/index.md:96
+#: manual/index.md:97
 msgid "[API](floating/api/internal.md)"
 msgstr "[API](floating/api/internal.md)"
 
-#: manual/index.md:96
+#: manual/index.md:97
 msgid "[design](floating/design/internal.md)"
 msgstr "[设计](floating/design/internal.md)"
 
-#: manual/index.md:97
+#: manual/index.md:98
 msgid "`internal/decimal_kernel`: exact integer arithmetic on decimal coefficients, shared by `decimal` and `decimal_gda`"
 msgstr "`internal/decimal_kernel`：十进制系数上的精确整数运算，由 `decimal` 和 `decimal_gda` 共用"
 
-#: manual/index.md:97
+#: manual/index.md:98
 msgid "[tutorial](floating/tutorial/internal/decimal_kernel.md)"
 msgstr "[教程](floating/tutorial/internal/decimal_kernel.md)"
 
-#: manual/index.md:97
+#: manual/index.md:98
 msgid "[API](floating/api/internal/decimal_kernel.md)"
 msgstr "[API](floating/api/internal/decimal_kernel.md)"
 
-#: manual/index.md:97
+#: manual/index.md:98
 msgid "[design](floating/design/internal/decimal_kernel.md)"
 msgstr "[设计](floating/design/internal/decimal_kernel.md)"
 
-#: manual/index.md:98
+#: manual/index.md:99
 msgid "`internal/binary_kernel`: exact integer arithmetic on the coefficients of `binary`"
 msgstr "`internal/binary_kernel`：`binary` 系数的精确整数算术"
 
-#: manual/index.md:98
+#: manual/index.md:99
 msgid "[tutorial](floating/tutorial/internal/binary_kernel.md)"
 msgstr "[教程](floating/tutorial/internal/binary_kernel.md)"
 
-#: manual/index.md:98
+#: manual/index.md:99
 msgid "[API](floating/api/internal/binary_kernel.md)"
 msgstr "[API](floating/api/internal/binary_kernel.md)"
 
-#: manual/index.md:98
+#: manual/index.md:99
 msgid "[design](floating/design/internal/binary_kernel.md)"
 msgstr "[设计](floating/design/internal/binary_kernel.md)"
 
-#: manual/index.md:100
+#: manual/index.md:101
 msgid "Tools module: expressions and corpus frontends"
 msgstr "工具模块：表达式与语料前端"
 
-#: manual/index.md:102
+#: manual/index.md:103
 msgid "The pages of the packages below live under [`floating-tools/`](floating-tools/index.md), which holds only the packages of the tools module; the pages of the library packages live under [`floating/`](floating/index.md)."
 msgstr "下列各包的页面位于 [`floating-tools/`](floating-tools/index.md) 下，该目录只包含工具模块的包；库各包的页面位于 [`floating/`](floating/index.md) 下。"
 
-#: manual/index.md:107
+#: manual/index.md:108
 msgid "`numeric_expr`: host-independent numeric expression syntax and evaluation"
 msgstr "`numeric_expr`：与宿主无关的数值表达式语法及求值"
 
-#: manual/index.md:107
+#: manual/index.md:108
 msgid "[tutorial](floating-tools/tutorial/numeric_expr.md)"
 msgstr "[教程](floating-tools/tutorial/numeric_expr.md)"
 
-#: manual/index.md:107
+#: manual/index.md:108
 msgid "[API](floating-tools/api/numeric_expr.md)"
 msgstr "[API](floating-tools/api/numeric_expr.md)"
 
-#: manual/index.md:107
+#: manual/index.md:108
 msgid "[design](floating-tools/design/numeric_expr.md)"
 msgstr "[设计](floating-tools/design/numeric_expr.md)"
 
-#: manual/index.md:108
+#: manual/index.md:109
 msgid "`frontend/gda_expr`: parse and execute GDA `.decTest` files"
 msgstr "`frontend/gda_expr`：解析并执行 GDA `.decTest` 文件"
 
-#: manual/index.md:108
+#: manual/index.md:109
 msgid "[tutorial](floating-tools/tutorial/frontend/gda_expr.md)"
 msgstr "[教程](floating-tools/tutorial/frontend/gda_expr.md)"
 
-#: manual/index.md:108
+#: manual/index.md:109
 msgid "[API](floating-tools/api/frontend/gda_expr.md)"
 msgstr "[API](floating-tools/api/frontend/gda_expr.md)"
 
-#: manual/index.md:108
+#: manual/index.md:109
 msgid "[design](floating-tools/design/frontend/gda_expr.md)"
 msgstr "[设计](floating-tools/design/frontend/gda_expr.md)"
 
-#: manual/index.md:109
+#: manual/index.md:110
 msgid "`frontend/itl_expr`: parse and execute ITF1788 interval test rows"
 msgstr "`frontend/itl_expr`：解析并执行 ITF1788 区间测试行"
 
-#: manual/index.md:109
+#: manual/index.md:110
 msgid "[tutorial](floating-tools/tutorial/frontend/itl_expr.md)"
 msgstr "[教程](floating-tools/tutorial/frontend/itl_expr.md)"
 
-#: manual/index.md:109
+#: manual/index.md:110
 msgid "[API](floating-tools/api/frontend/itl_expr.md)"
 msgstr "[API](floating-tools/api/frontend/itl_expr.md)"
 
-#: manual/index.md:109
+#: manual/index.md:110
 msgid "[design](floating-tools/design/frontend/itl_expr.md)"
 msgstr "[设计](floating-tools/design/frontend/itl_expr.md)"
 
-#: manual/index.md:110
+#: manual/index.md:111
 msgid "`frontend/mpfr_expr`: parse and execute pinned MPFR witnesses"
 msgstr "`frontend/mpfr_expr`：解析并执行固定版本的 MPFR 见证数据"
 
-#: manual/index.md:110
+#: manual/index.md:111
 msgid "[tutorial](floating-tools/tutorial/frontend/mpfr_expr.md)"
 msgstr "[教程](floating-tools/tutorial/frontend/mpfr_expr.md)"
 
-#: manual/index.md:110
+#: manual/index.md:111
 msgid "[API](floating-tools/api/frontend/mpfr_expr.md)"
 msgstr "[API](floating-tools/api/frontend/mpfr_expr.md)"
 
-#: manual/index.md:110
+#: manual/index.md:111
 msgid "[design](floating-tools/design/frontend/mpfr_expr.md)"
 msgstr "[设计](floating-tools/design/frontend/mpfr_expr.md)"
 
-#: manual/index.md:111
+#: manual/index.md:112
 msgid "`frontend/testfloat_expr`: parse and execute Berkeley TestFloat vectors"
 msgstr "`frontend/testfloat_expr`：解析并执行 Berkeley TestFloat 向量"
 
-#: manual/index.md:111
+#: manual/index.md:112
 msgid "[tutorial](floating-tools/tutorial/frontend/testfloat_expr.md)"
 msgstr "[教程](floating-tools/tutorial/frontend/testfloat_expr.md)"
 
-#: manual/index.md:111
+#: manual/index.md:112
 msgid "[API](floating-tools/api/frontend/testfloat_expr.md)"
 msgstr "[API](floating-tools/api/frontend/testfloat_expr.md)"
 
-#: manual/index.md:111
+#: manual/index.md:112
 msgid "[design](floating-tools/design/frontend/testfloat_expr.md)"
 msgstr "[设计](floating-tools/design/frontend/testfloat_expr.md)"
 
-#: manual/index.md:113
+#: manual/index.md:114
 msgid "Tools module: conformance command line"
 msgstr "工具模块：一致性命令行"
 
-#: manual/index.md:117
+#: manual/index.md:118
 msgid "`cli`: native dispatcher for the four conformance backends"
 msgstr "`cli`：四个符合性测试后端的原生调度器"
 
-#: manual/index.md:117
+#: manual/index.md:118
 msgid "[tutorial](floating-tools/tutorial/cli.md)"
 msgstr "[教程](floating-tools/tutorial/cli.md)"
 
-#: manual/index.md:117
+#: manual/index.md:118
 msgid "[API](floating-tools/api/cli.md)"
 msgstr "[API](floating-tools/api/cli.md)"
 
-#: manual/index.md:117
+#: manual/index.md:118
 msgid "[design](floating-tools/design/cli.md)"
 msgstr "[设计](floating-tools/design/cli.md)"
 
-#: manual/index.md:118
+#: manual/index.md:119
 msgid "`cli/dispatch`: the argument scanning and exit code of `cli`, as a library"
 msgstr "`cli/dispatch`：`cli` 的参数扫描与退出码，作为库提供"
 
-#: manual/index.md:118
+#: manual/index.md:119
 msgid "[tutorial](floating-tools/tutorial/cli/dispatch.md)"
 msgstr "[教程](floating-tools/tutorial/cli/dispatch.md)"
 
-#: manual/index.md:118
+#: manual/index.md:119
 msgid "[API](floating-tools/api/cli/dispatch.md)"
 msgstr "[API](floating-tools/api/cli/dispatch.md)"
 
-#: manual/index.md:118
+#: manual/index.md:119
 msgid "[design](floating-tools/design/cli/dispatch.md)"
 msgstr "[设计](floating-tools/design/cli/dispatch.md)"
 
-#: manual/index.md:119
+#: manual/index.md:120
 msgid "`cli/gda_expr_cli`: file and output adapter for `.decTest` runs"
 msgstr "`cli/gda_expr_cli`：`.decTest` 运行的文件与输出适配器"
 
-#: manual/index.md:119
+#: manual/index.md:120
 msgid "[tutorial](floating-tools/tutorial/cli/gda_expr_cli.md)"
 msgstr "[教程](floating-tools/tutorial/cli/gda_expr_cli.md)"
 
-#: manual/index.md:119
+#: manual/index.md:120
 msgid "[API](floating-tools/api/cli/gda_expr_cli.md)"
 msgstr "[API](floating-tools/api/cli/gda_expr_cli.md)"
 
-#: manual/index.md:119
+#: manual/index.md:120
 msgid "[design](floating-tools/design/cli/gda_expr_cli.md)"
 msgstr "[设计](floating-tools/design/cli/gda_expr_cli.md)"
 
-#: manual/index.md:120
+#: manual/index.md:121
 msgid "`cli/itl_expr_cli`: file and JSON adapter for ITF1788 runs"
 msgstr "`cli/itl_expr_cli`：ITF1788 运行的文件与 JSON 适配器"
 
-#: manual/index.md:120
+#: manual/index.md:121
 msgid "[tutorial](floating-tools/tutorial/cli/itl_expr_cli.md)"
 msgstr "[教程](floating-tools/tutorial/cli/itl_expr_cli.md)"
 
-#: manual/index.md:120
+#: manual/index.md:121
 msgid "[API](floating-tools/api/cli/itl_expr_cli.md)"
 msgstr "[API](floating-tools/api/cli/itl_expr_cli.md)"
 
-#: manual/index.md:120
+#: manual/index.md:121
 msgid "[design](floating-tools/design/cli/itl_expr_cli.md)"
 msgstr "[设计](floating-tools/design/cli/itl_expr_cli.md)"
 
-#: manual/index.md:121
+#: manual/index.md:122
 msgid "`cli/mpfr_expr_cli`: command adapter for MPFR witness runs"
 msgstr "`cli/mpfr_expr_cli`：MPFR 见证数据运行的命令适配器"
 
-#: manual/index.md:121
+#: manual/index.md:122
 msgid "[tutorial](floating-tools/tutorial/cli/mpfr_expr_cli.md)"
 msgstr "[教程](floating-tools/tutorial/cli/mpfr_expr_cli.md)"
 
-#: manual/index.md:121
+#: manual/index.md:122
 msgid "[API](floating-tools/api/cli/mpfr_expr_cli.md)"
 msgstr "[API](floating-tools/api/cli/mpfr_expr_cli.md)"
 
-#: manual/index.md:121
+#: manual/index.md:122
 msgid "[design](floating-tools/design/cli/mpfr_expr_cli.md)"
 msgstr "[设计](floating-tools/design/cli/mpfr_expr_cli.md)"
 
-#: manual/index.md:122
+#: manual/index.md:123
 msgid "`cli/testfloat_expr_cli`: command adapter for TestFloat runs"
 msgstr "`cli/testfloat_expr_cli`：TestFloat 运行的命令适配器"
 
-#: manual/index.md:122
+#: manual/index.md:123
 msgid "[tutorial](floating-tools/tutorial/cli/testfloat_expr_cli.md)"
 msgstr "[教程](floating-tools/tutorial/cli/testfloat_expr_cli.md)"
 
-#: manual/index.md:122
+#: manual/index.md:123
 msgid "[API](floating-tools/api/cli/testfloat_expr_cli.md)"
 msgstr "[API](floating-tools/api/cli/testfloat_expr_cli.md)"
 
-#: manual/index.md:122
+#: manual/index.md:123
 msgid "[design](floating-tools/design/cli/testfloat_expr_cli.md)"
 msgstr "[设计](floating-tools/design/cli/testfloat_expr_cli.md)"
 
-#: manual/index.md:123
+#: manual/index.md:124
 msgid "`differential`: seeded random differential harness against MPFR and libmpdec"
 msgstr "`differential`：针对 MPFR 和 libmpdec 的带种子随机差分运行器"
 
-#: manual/index.md:123
+#: manual/index.md:124
 msgid "[tutorial](floating-tools/tutorial/differential.md)"
 msgstr "[教程](floating-tools/tutorial/differential.md)"
 
-#: manual/index.md:123
+#: manual/index.md:124
 msgid "[API](floating-tools/api/differential.md)"
 msgstr "[API](floating-tools/api/differential.md)"
 
-#: manual/index.md:123
+#: manual/index.md:124
 msgid "[design](floating-tools/design/differential.md)"
 msgstr "[设计](floating-tools/design/differential.md)"
 
-#: manual/index.md:124
+#: manual/index.md:125
 msgid "`differential/harness`: the batches, specification and `run` of `differential`, as a library"
 msgstr "`differential/harness`：`differential` 的批、规格与 `run`，作为库提供"
 
-#: manual/index.md:124
+#: manual/index.md:125
 msgid "[tutorial](floating-tools/tutorial/differential/harness.md)"
 msgstr "[教程](floating-tools/tutorial/differential/harness.md)"
 
-#: manual/index.md:124
+#: manual/index.md:125
 msgid "[API](floating-tools/api/differential/harness.md)"
 msgstr "[API](floating-tools/api/differential/harness.md)"
 
-#: manual/index.md:124
+#: manual/index.md:125
 msgid "[design](floating-tools/design/differential/harness.md)"
 msgstr "[设计](floating-tools/design/differential/harness.md)"
 
-#: manual/index.md:125
+#: manual/index.md:126
 msgid "`differential/interval_mpfr`: the untimed differential stage of `Interval` against MPFR"
 msgstr "`differential/interval_mpfr`：`Interval` 对照 MPFR 的不计时差分阶段"
 
-#: manual/index.md:125
+#: manual/index.md:126
 msgid "[tutorial](floating-tools/tutorial/differential/interval_mpfr.md)"
 msgstr "[教程](floating-tools/tutorial/differential/interval_mpfr.md)"
 
-#: manual/index.md:125
+#: manual/index.md:126
 msgid "[API](floating-tools/api/differential/interval_mpfr.md)"
 msgstr "[API](floating-tools/api/differential/interval_mpfr.md)"
 
-#: manual/index.md:125
+#: manual/index.md:126
 msgid "[design](floating-tools/design/differential/interval_mpfr.md)"
 msgstr "[设计](floating-tools/design/differential/interval_mpfr.md)"
 
-#: manual/index.md:127
+#: manual/index.md:128
 msgid "Tools module: infrastructure and evidence"
 msgstr "工具模块：基础设施与证据"
 
-#: manual/index.md:131
+#: manual/index.md:132
 msgid "`internal/conformance`: source locations, deterministic shards, case dispositions and summaries"
 msgstr "`internal/conformance`：源位置、确定性分片、用例处置与汇总"
 
-#: manual/index.md:131
+#: manual/index.md:132
 msgid "[tutorial](floating-tools/tutorial/internal/conformance.md)"
 msgstr "[教程](floating-tools/tutorial/internal/conformance.md)"
 
-#: manual/index.md:131
+#: manual/index.md:132
 msgid "[API](floating-tools/api/internal/conformance.md)"
 msgstr "[API](floating-tools/api/internal/conformance.md)"
 
-#: manual/index.md:131
+#: manual/index.md:132
 msgid "[design](floating-tools/design/internal/conformance.md)"
 msgstr "[设计](floating-tools/design/internal/conformance.md)"
 
-#: manual/index.md:132
+#: manual/index.md:133
 msgid "`internal/runner_cli`: shared command-line options, files, diagnostics and JSON"
 msgstr "`internal/runner_cli`：共享的命令行选项、文件、诊断信息与 JSON"
 
-#: manual/index.md:132
+#: manual/index.md:133
 msgid "[tutorial](floating-tools/tutorial/internal/runner_cli.md)"
 msgstr "[教程](floating-tools/tutorial/internal/runner_cli.md)"
 
-#: manual/index.md:132
+#: manual/index.md:133
 msgid "[API](floating-tools/api/internal/runner_cli.md)"
 msgstr "[API](floating-tools/api/internal/runner_cli.md)"
 
-#: manual/index.md:132
+#: manual/index.md:133
 msgid "[design](floating-tools/design/internal/runner_cli.md)"
 msgstr "[设计](floating-tools/design/internal/runner_cli.md)"
 
-#: manual/index.md:133
+#: manual/index.md:134
 msgid "`semantic`: exact, representation-independent projection for comparisons across packages"
 msgstr "`semantic`：用于跨包比较的精确且与表示无关的投影"
 
-#: manual/index.md:133
+#: manual/index.md:134
 msgid "[tutorial](floating-tools/tutorial/semantic.md)"
 msgstr "[教程](floating-tools/tutorial/semantic.md)"
 
-#: manual/index.md:133
+#: manual/index.md:134
 msgid "[API](floating-tools/api/semantic.md)"
 msgstr "[API](floating-tools/api/semantic.md)"
 
-#: manual/index.md:133
+#: manual/index.md:134
 msgid "[design](floating-tools/design/semantic.md)"
 msgstr "[设计](floating-tools/design/semantic.md)"
 
-#: manual/index.md:134
+#: manual/index.md:135
 msgid "`consistency`: white-box cross-package laws and API audits"
 msgstr "`consistency`：白盒的跨包定律与 API 审计"
 
-#: manual/index.md:134
+#: manual/index.md:135
 msgid "[tutorial](floating-tools/tutorial/consistency.md)"
 msgstr "[教程](floating-tools/tutorial/consistency.md)"
 
-#: manual/index.md:134
+#: manual/index.md:135
 msgid "[API](floating-tools/api/consistency.md)"
 msgstr "[API](floating-tools/api/consistency.md)"
 
-#: manual/index.md:134
+#: manual/index.md:135
 msgid "[design](floating-tools/design/consistency.md)"
 msgstr "[设计](floating-tools/design/consistency.md)"
 
-#: manual/index.md:135
+#: manual/index.md:136
 msgid "`doc_examples`: executable documentation examples run by `just docs`"
 msgstr "`doc_examples`：由 `just docs` 运行的可执行文档示例"
 
-#: manual/index.md:135
+#: manual/index.md:136
 msgid "[tutorial](floating-tools/tutorial/doc_examples.md)"
 msgstr "[教程](floating-tools/tutorial/doc_examples.md)"
 
-#: manual/index.md:135
+#: manual/index.md:136
 msgid "[API](floating-tools/api/doc_examples.md)"
 msgstr "[API](floating-tools/api/doc_examples.md)"
 
-#: manual/index.md:135
+#: manual/index.md:136
 msgid "[design](floating-tools/design/doc_examples.md)"
 msgstr "[设计](floating-tools/design/doc_examples.md)"
 
-#: manual/index.md:136
+#: manual/index.md:137
 msgid "`bench`: shared Maremark benchmark infrastructure"
 msgstr "`bench`：共享的 Maremark 基准测试基础设施"
 
-#: manual/index.md:136
+#: manual/index.md:137
 msgid "[tutorial](floating-tools/tutorial/bench.md)"
 msgstr "[教程](floating-tools/tutorial/bench.md)"
 
-#: manual/index.md:136
+#: manual/index.md:137
 msgid "[API](floating-tools/api/bench.md)"
 msgstr "[API](floating-tools/api/bench.md)"
 
-#: manual/index.md:136
+#: manual/index.md:137
 msgid "[design](floating-tools/design/bench.md)"
 msgstr "[设计](floating-tools/design/bench.md)"
 
-#: manual/index.md:137
+#: manual/index.md:138
 msgid "`bench/binary`: binary arithmetic and elementary-function benchmarks"
 msgstr "`bench/binary`：二进制算术与初等函数基准测试"
 
-#: manual/index.md:137
+#: manual/index.md:138
 msgid "[tutorial](floating-tools/tutorial/bench/binary.md)"
 msgstr "[教程](floating-tools/tutorial/bench/binary.md)"
 
-#: manual/index.md:137
+#: manual/index.md:138
 msgid "[API](floating-tools/api/bench/binary.md)"
 msgstr "[API](floating-tools/api/bench/binary.md)"
 
-#: manual/index.md:137
+#: manual/index.md:138
 msgid "[design](floating-tools/design/bench/binary.md)"
 msgstr "[设计](floating-tools/design/bench/binary.md)"
 
-#: manual/index.md:138
+#: manual/index.md:139
 msgid "`bench/decimal`: IEEE decimal benchmarks"
 msgstr "`bench/decimal`：IEEE 十进制基准测试"
 
-#: manual/index.md:138
+#: manual/index.md:139
 msgid "[tutorial](floating-tools/tutorial/bench/decimal.md)"
 msgstr "[教程](floating-tools/tutorial/bench/decimal.md)"
 
-#: manual/index.md:138
+#: manual/index.md:139
 msgid "[API](floating-tools/api/bench/decimal.md)"
 msgstr "[API](floating-tools/api/bench/decimal.md)"
 
-#: manual/index.md:138
+#: manual/index.md:139
 msgid "[design](floating-tools/design/bench/decimal.md)"
 msgstr "[设计](floating-tools/design/bench/decimal.md)"
 
-#: manual/index.md:139
+#: manual/index.md:140
 msgid "`bench/decimal_gda`: GDA decimal benchmarks"
 msgstr "`bench/decimal_gda`：GDA 十进制基准测试"
 
-#: manual/index.md:139
+#: manual/index.md:140
 msgid "[tutorial](floating-tools/tutorial/bench/decimal_gda.md)"
 msgstr "[教程](floating-tools/tutorial/bench/decimal_gda.md)"
 
-#: manual/index.md:139
+#: manual/index.md:140
 msgid "[API](floating-tools/api/bench/decimal_gda.md)"
 msgstr "[API](floating-tools/api/bench/decimal_gda.md)"
 
-#: manual/index.md:139
+#: manual/index.md:140
 msgid "[design](floating-tools/design/bench/decimal_gda.md)"
 msgstr "[设计](floating-tools/design/bench/decimal_gda.md)"
 
-#: manual/index.md:140
+#: manual/index.md:141
 msgid "`bench/interval`: interval arithmetic benchmarks"
 msgstr "`bench/interval`：区间算术基准测试"
 
-#: manual/index.md:140
+#: manual/index.md:141
 msgid "[tutorial](floating-tools/tutorial/bench/interval.md)"
 msgstr "[教程](floating-tools/tutorial/bench/interval.md)"
 
-#: manual/index.md:140
+#: manual/index.md:141
 msgid "[API](floating-tools/api/bench/interval.md)"
 msgstr "[API](floating-tools/api/bench/interval.md)"
 
-#: manual/index.md:140
+#: manual/index.md:141
 msgid "[design](floating-tools/design/bench/interval.md)"
 msgstr "[设计](floating-tools/design/bench/interval.md)"
 
-#: manual/index.md:141
+#: manual/index.md:142
 msgid "`bench/external`: timing against MPFR and libmpdec on shared operands"
 msgstr "`bench/external`：在共用操作数上与 MPFR 和 libmpdec 比较计时"
 
-#: manual/index.md:141
+#: manual/index.md:142
 msgid "[tutorial](floating-tools/tutorial/bench/external.md)"
 msgstr "[教程](floating-tools/tutorial/bench/external.md)"
 
-#: manual/index.md:141
+#: manual/index.md:142
 msgid "[API](floating-tools/api/bench/external.md)"
 msgstr "[API](floating-tools/api/bench/external.md)"
 
-#: manual/index.md:141
+#: manual/index.md:142
 msgid "[design](floating-tools/design/bench/external.md), [performance](performance/external.md)"
 msgstr "[设计](floating-tools/design/bench/external.md), [性能](performance/external.md)"
 
-#: manual/index.md:143
+#: manual/index.md:144
 msgid "Guides"
 msgstr "指南"
 
-#: manual/index.md:145
+#: manual/index.md:146
 msgid "Guide"
 msgstr "指南"
 
-#: manual/index.md:145
+#: manual/index.md:146
 msgid "Read it for"
 msgstr "阅读目的"
 
-#: manual/index.md:147
+#: manual/index.md:148
 msgid "[Getting started](getting_started.md)"
 msgstr "[快速上手](getting_started.md)"
 
-#: manual/index.md:147
+#: manual/index.md:148
 msgid "choosing a package, installing, first values, contexts and failure models"
 msgstr "选择包、安装、初始值、上下文与失败模型"
 
-#: manual/index.md:148
+#: manual/index.md:149
 msgid "[Numeric semantics](numeric_semantics.md)"
 msgstr "[数值语义](numeric_semantics.md)"
 
-#: manual/index.md:148
+#: manual/index.md:149
 msgid "the shared vocabulary: exact value and rounded result, rounding functions, ulp and unit roundoff, flags, quantum, signed zero, NaN, enclosures"
 msgstr "共享术语：精确值与舍入结果、舍入函数、ulp 与单位舍入误差、标志、量子、带符号零、NaN、包络"
 
-#: manual/index.md:149
+#: manual/index.md:150
 msgid "[Architecture](architecture.md)"
 msgstr "[架构](architecture.md)"
 
-#: manual/index.md:149
+#: manual/index.md:150
 msgid "package layers, the numeric core pipeline, certified elementary functions, invariants"
 msgstr "包的分层、数值核心流水线、经认证的初等函数、不变量"
 
-#: manual/index.md:150
+#: manual/index.md:151
 msgid "[floating](floating/index.md)"
 msgstr "[floating](floating/index.md)"
 
-#: manual/index.md:150
+#: manual/index.md:151
 msgid "what `Luna-Flow/floating` holds and where its package pages are"
 msgstr "`Luna-Flow/floating` 包含什么，其包页面在哪里"
 
-#: manual/index.md:151
+#: manual/index.md:152
 msgid "[floating-tools](floating-tools/index.md)"
 msgstr "[floating-tools](floating-tools/index.md)"
 
-#: manual/index.md:151
+#: manual/index.md:152
 msgid "what `Luna-Flow/floating-tools` holds and where its package pages are"
 msgstr "`Luna-Flow/floating-tools` 包含什么，以及它各包的页面在哪里"
 
-#: manual/index.md:152
+#: manual/index.md:153
 msgid "[Verification](floating-tools/verification.md)"
 msgstr "[验证](floating-tools/verification.md)"
 
-#: manual/index.md:152
+#: manual/index.md:153
 msgid "the gates, CI and how to reproduce a result"
 msgstr "各个关卡、CI 以及如何复现结果"
 
-#: manual/index.md:153
+#: manual/index.md:154
 msgid "[Conformance](conformance/index.md)"
 msgstr "[符合性](conformance/index.md)"
 
-#: manual/index.md:153
+#: manual/index.md:154
 msgid "the published claims and how far they are checked, the implementation-defined choices, the known gaps and the checklist"
 msgstr "已发布的结论及其检查范围、实现自定的选择、已知缺口和清单"
 
-#: manual/index.md:154
+#: manual/index.md:155
 msgid "[Performance](performance/index.md)"
 msgstr "[性能](performance/index.md)"
 
-#: manual/index.md:154
+#: manual/index.md:155
 msgid "how the measurements are made and how far they carry"
 msgstr "测量如何进行，以及结果能推到多远"
 
-#: manual/index.md:155
+#: manual/index.md:156
 msgid "[External baseline](performance/external.md)"
 msgstr "[外部基线](performance/external.md)"
 
-#: manual/index.md:155
+#: manual/index.md:156
 msgid "`floating` timed against MPFR and libmpdec: method, machine, ratios"
 msgstr "`floating` 与 MPFR 和 libmpdec 的计时比较：方法、机器、比值"
 
-#: manual/index.md:156
+#: manual/index.md:157
 msgid "[Repository conventions](conventions.md)"
 msgstr "[仓库约定](conventions.md)"
 
-#: manual/index.md:156
+#: manual/index.md:157
 msgid "documentation rules and the review checklist"
 msgstr "文档规则与评审清单"
 
-#: manual/index.md:158
+#: manual/index.md:159
 msgid "The application surface is the numerical cores, `def` and the checked wrappers; `semantic` and `numeric_expr` are provisional integration surfaces. The other packages publish interfaces because repository tools compose them, and their design pages state narrower stability promises."
 msgstr "应用接口包括各数值核心、`def` 和 checked 包装器；`semantic` 和 `numeric_expr` 是暂定的集成接口。其他包之所以公开接口，是因为仓库工具需要组合它们，其设计页面会给出范围更窄的稳定性承诺。"
 
-#: manual/index.md:163
+#: manual/index.md:164
 msgid "Exported types"
 msgstr "导出的类型"
 
-#: manual/index.md:165
+#: manual/index.md:166
 msgid "Binary floating point (`binary`)"
 msgstr "二进制浮点（`binary`）"
 
-#: manual/index.md:167
+#: manual/index.md:168
 msgid "Values: `Binary` (signed dyadic number with a precision, signed zeros, infinities and NaNs with payloads) and its exact coefficient `BinCoeff`"
 msgstr "值：`Binary`（带精度的有符号二进有理数、有符号零、无穷以及带载荷的 NaN）及其精确系数 `BinCoeff`"
 
-#: manual/index.md:169
+#: manual/index.md:170
 msgid "Contexts and status: `BinaryContext`, `BinaryRoundingMode`, `TininessDetection`, `BinaryFlags`"
 msgstr "上下文与状态：`BinaryContext`、`BinaryRoundingMode`、`TininessDetection`、`BinaryFlags`"
 
-#: manual/index.md:171
+#: manual/index.md:172
 msgid "Interchange: `BinaryInterchange`, `BinaryInterchangeFormat` (binary16, 32, 64, 128 and wider)"
 msgstr "交换格式：`BinaryInterchange`、`BinaryInterchangeFormat`（binary16、32、64、128 及更宽的格式）"
 
-#: manual/index.md:173
+#: manual/index.md:174
 msgid "Limits: `binary_value_e_min`, `binary_value_e_max`, `binary_precision_max`"
 msgstr "限值：`binary_value_e_min`、`binary_value_e_max`、`binary_precision_max`"
 
-#: manual/index.md:176
+#: manual/index.md:177
 msgid "Decimal floating point (`decimal`, `decimal_gda`)"
 msgstr "十进制浮点（`decimal`、`decimal_gda`）"
 
-#: manual/index.md:178
+#: manual/index.md:179
 msgid "IEEE 754 decimal: `Decimal`, `DecimalContext`, `DecimalRoundingMode`, `DecimalFlags`, and the DPD/BID interchange types `DecimalInterchange`, `DecimalInterchangeFormat`, `DecimalInterchangeEncoding`"
 msgstr "IEEE 754 十进制：`Decimal`、`DecimalContext`、`DecimalRoundingMode`、`DecimalFlags`，以及 DPD/BID 交换格式类型 `DecimalInterchange`、`DecimalInterchangeFormat`、`DecimalInterchangeEncoding`"
 
-#: manual/index.md:182
+#: manual/index.md:183
 msgid "General Decimal Arithmetic: `Decimal`, `GdaContext`, `GdaRoundingMode`, `GdaFlags`, `GdaSignal`, `GdaTrapSet`, `GdaOutcome`, `GdaInterchange`, `GdaInterchangeFormat`, and one free function per GDA operation (`add`, `divide`, `quantize`, `power`, ...)"
 msgstr "General Decimal Arithmetic：`Decimal`、`GdaContext`、`GdaRoundingMode`、`GdaFlags`、`GdaSignal`、`GdaTrapSet`、`GdaOutcome`、`GdaInterchange`、`GdaInterchangeFormat`，以及每个 GDA 运算对应的一个自由函数（`add`、`divide`、`quantize`、`power`……）"
 
-#: manual/index.md:187
+#: manual/index.md:188
 msgid "Intervals (`interval`)"
 msgstr "区间（`interval`）"
 
-#: manual/index.md:189
+#: manual/index.md:190
 msgid "`Interval` (bare interval), `DecoratedInterval` with its `Decoration`, `OverlapState`"
 msgstr "`Interval`（裸区间）、带有 `Decoration` 的 `DecoratedInterval`、`OverlapState`"
 
-#: manual/index.md:191
+#: manual/index.md:192
 msgid "`IntervalContext` and `IntervalFlags` for intervals in a target format"
 msgstr "用于目标格式中区间的 `IntervalContext` 与 `IntervalFlags`"
 
-#: manual/index.md:193
+#: manual/index.md:194
 msgid "Pipelines and shared vocabulary"
 msgstr "流水线与共享词汇"
 
-#: manual/index.md:195
+#: manual/index.md:196
 msgid "Checked wrappers: `BinaryChecked`, `DecimalChecked`, `GdaDecimalChecked`, `IntervalChecked`"
 msgstr "checked 包装器：`BinaryChecked`、`DecimalChecked`、`GdaDecimalChecked`、`IntervalChecked`"
 
-#: manual/index.md:197
+#: manual/index.md:198
 msgid "`def`: `Sign`, `PartialOrder`, the `Floating` trait, `is_finite`, `is_infinite`, `is_nan`, `is_zero`, and the re-exported `RoundingMode`, `ArithmeticContext` and `ArithmeticError` of `Luna-Flow/arithmetic`"
 msgstr "`def`：`Sign`、`PartialOrder`、`Floating` trait、`is_finite`、`is_infinite`、`is_nan`、`is_zero`，以及从 `Luna-Flow/arithmetic` 重新导出的 `RoundingMode`、`ArithmeticContext` 和 `ArithmeticError`"
 
-#: manual/index.md:202
+#: manual/index.md:203
 msgid "`numeric_expr`: `Expr`, `Literal`, `Operation`, `SourceSpan`, `EvalError` and `evaluate`"
 msgstr "`numeric_expr`：`Expr`、`Literal`、`Operation`、`SourceSpan`、`EvalError` 和 `evaluate`"
 
-#: manual/index.md:205
+#: manual/index.md:206
 msgid "Where to read next"
 msgstr "接下来读什么"
 
-#: manual/index.md:207
+#: manual/index.md:208
 msgid "**New to the library.** Read [getting started](getting_started.md), then the tutorial of the package you chose, for example the [`binary` tutorial](floating/tutorial/binary.md) or the [`decimal` tutorial](floating/tutorial/decimal.md). Keep [numeric semantics](numeric_semantics.md) open for the vocabulary."
 msgstr "**初次接触本库。** 阅读[快速上手](getting_started.md)，然后阅读所选包的教程，例如 [`binary` 教程](floating/tutorial/binary.md)或 [`decimal` 教程](floating/tutorial/decimal.md)。阅读时可随时查阅[数值语义](numeric_semantics.md)中的术语。"
 
-#: manual/index.md:212
+#: manual/index.md:213
 msgid "**Using it in an application or library.** Read [numeric semantics](numeric_semantics.md) once, then work from the API pages of your packages. Before you rely on a standard behaviour, check the matching conformance page; for pipelines, read the tutorial of the checked wrapper."
 msgstr "**在应用或库中使用。** 先通读一遍[数值语义](numeric_semantics.md)，然后以所用包的 API 页面为依据进行开发。在依赖某项标准行为之前，请查看对应的符合性页面；对于流水线，请阅读相应 checked 包装器的教程。"
 
-#: manual/index.md:217
+#: manual/index.md:218
 msgid "**Contributing.** Read [architecture](architecture.md), [verification](floating-tools/verification.md) and the [repository conventions](conventions.md), then the design page of the package you change. Changes to an optimized path also need the [performance index](performance/index.md) and the package's performance page."
 msgstr "**参与贡献。** 阅读[架构](architecture.md)、[验证](floating-tools/verification.md)和[仓库约定](conventions.md)，然后阅读你要修改的包的设计页面。修改优化路径时，还需阅读[性能总览](performance/index.md)以及该包的性能页面。"
 
-#: manual/index.md:224
+#: manual/index.md:225
 msgid "Evidence snapshot"
 msgstr "证据快照"
 
-#: manual/index.md:226
+#: manual/index.md:227
 msgid "The pinned GDA `official` corpus passes **64,986/64,986 legal executable scalar rows**, and `official0` passes 16,124/16,124. The 141 `#` placeholder or non-scalar rows are diagnostic exclusions."
 msgstr "固定版本的 GDA `official` 语料通过了 **64,986/64,986 条合法的可执行标量行**，`official0` 通过了 16,124/16,124 条。其余 141 条 `#` 占位行或非标量行属于诊断性排除项。"
 
-#: manual/index.md:229
+#: manual/index.md:230
 msgid "The binary TestFloat level-1 matrix passes 254,227,872 vectors across binary16/32/64/128, including fused multiply-add, remainder, round to integral, integer conversions and the comparison predicates, plus pinned MPFR square-root and elementary-function witnesses."
 msgstr "二进制 TestFloat level-1 矩阵在 binary16/32/64/128 上通过了 254,227,872 个向量，涵盖融合乘加、余数、舍入到整数、整数转换和比较谓词，此外还通过了固定版本的 MPFR 平方根与初等函数见证数据。"
 
-#: manual/index.md:233
+#: manual/index.md:234
 msgid "The strict ITF1788 aggregate passes 6,632/6,632 selected interval cases."
 msgstr "严格的 ITF1788 汇总通过了 6,632/6,632 个选定的区间用例。"
 
-#: manual/index.md:234
+#: manual/index.md:235
 msgid "The IEEE decimal gate covers decimal32/64/128 DPD and BID encodings, flags and arithmetic on four targets."
 msgstr "IEEE 十进制检查关卡在四个目标平台上覆盖 decimal32/64/128 的 DPD 与 BID 编码、标志和算术。"
 
-#: manual/index.md:237
+#: manual/index.md:238
 msgid "These finite results do not imply support for every operation, every future corpus revision or every real input. Read the conformance page of a package before turning a result into a compatibility claim."
 msgstr "这些有限的结果并不意味着支持每一种运算、每一个未来的语料修订版或每一个实数输入。在将某项结果转化为兼容性声明之前，请先阅读该包的符合性页面。"
 
-#: manual/index.md:241
+#: manual/index.md:242
 msgid "Validation"
 msgstr "校验"
 
-#: manual/index.md:243
+#: manual/index.md:244
 msgid "Recommended checks before a release, from the repository root:"
 msgstr "发布前建议在仓库根目录下运行的检查："
 
-#: manual/index.md:253
+#: manual/index.md:254
 msgid "[Verification](floating-tools/verification.md) explains each gate and how to reproduce a published result."
 msgstr "[验证](floating-tools/verification.md)解释了每个关卡以及如何复现已发布的结果。"
 
-#: manual/index.md:256
+#: manual/index.md:257
 msgid "`pkg.generated.mbti` defines what is public, and source and tests define behaviour; if a page and the generated interface disagree, the interface wins."
 msgstr "`pkg.generated.mbti` 定义哪些内容是公开的，源码和测试定义行为；如果页面与生成的接口不一致，以接口为准。"
 
@@ -31088,7 +31084,7 @@ msgid "binary performance"
 msgstr "binary 性能"
 
 #: manual/performance/binary.md:6
-#: manual/performance/external.md:4
+#: manual/performance/external.md:20
 msgid "Contract"
 msgstr "合同"
 
@@ -31694,9 +31690,9 @@ msgstr "字范围 Karatsuba 乘法每个乘积只用一个 scratch 数组，取�
 #: manual/performance/binary.md:319
 #: manual/performance/binary.md:375
 #: manual/performance/binary.md:379
-#: manual/performance/external.md:218
-#: manual/performance/external.md:230
-#: manual/performance/external.md:242
+#: manual/performance/external.md:234
+#: manual/performance/external.md:246
+#: manual/performance/external.md:258
 msgid "512 bits"
 msgstr "512 bits"
 
@@ -31761,9 +31757,9 @@ msgstr "成对运行；Native 各行为 53 位。基线未记录。"
 #: manual/performance/binary.md:229
 #: manual/performance/binary.md:230
 #: manual/performance/binary.md:231
-#: manual/performance/external.md:218
-#: manual/performance/external.md:230
-#: manual/performance/external.md:242
+#: manual/performance/external.md:234
+#: manual/performance/external.md:246
+#: manual/performance/external.md:258
 msgid "53 bits"
 msgstr "53 bits"
 
@@ -31810,9 +31806,9 @@ msgstr "与此前构建的成对运行对比。部分行未说明目标。对于
 #: manual/performance/binary.md:252
 #: manual/performance/binary.md:253
 #: manual/performance/binary.md:290
-#: manual/performance/external.md:218
-#: manual/performance/external.md:230
-#: manual/performance/external.md:242
+#: manual/performance/external.md:234
+#: manual/performance/external.md:246
+#: manual/performance/external.md:258
 msgid "128 bits"
 msgstr "128 bits"
 
@@ -32667,972 +32663,984 @@ msgstr "计时路径只有与独立的 GDA 状态模型和固定合法标量语�
 msgid "External reference benchmarks"
 msgstr "外部参考库基准测试"
 
+#: manual/performance/external.md:4
+msgid "Native comparison for 0.12.1"
+msgstr "0.12.1 原生性能对照"
+
 #: manual/performance/external.md:6
+msgid "The [release benchmarks](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1) compare the arithmetic implementation at `970b4202` with the preceding release. In seven alternating rounds on the same machine, the geometric mean of the new-to-old time ratios was 0.648 over 116 workloads shared with the preceding release. That release could not compute IEEE decimal `exp` or `ln` at 1,000 digits in the default context. Both now pass validation. Neither contributes to the speed comparison."
+msgstr "[发布基准测试](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1)将 `970b4202` 的算术实现与上一正式版进行对比。在同一台机器上交替计时七轮后，与上一正式版共有的 116 个负载的新旧耗时比的几何平均值为 0.648。上一正式版无法在默认上下文中计算 1,000 位 IEEE 十进制 `exp` 和 `ln`。新版这两项都已通过校验，速度比较中未计入这两项。"
+
+#: manual/performance/external.md:14
+msgid "The native release builds used GCC 13.3.0 on an Ubuntu 24.04 x86-64 guest with 10 virtual CPUs and 12 GiB of memory on a Ryzen 9 9950X Windows host. Runs were pinned to guest CPU 3. The comparison times two versions of `floating` with the same harness. The tables below retain the historical measurements on Apple M4."
+msgstr "原生发布构建使用 GCC 13.3.0。测试在配有 Ryzen 9 9950X 的 Windows 主机上运行，Ubuntu 24.04 x86-64 虚拟机分配了 10 个虚拟 CPU 和 12 GiB 内存。计时固定在虚拟机的 CPU 3 上。两个版本的 `floating` 使用相同的测试程序。下表保留了 Apple M4 上的历史测量结果。"
+
+#: manual/performance/external.md:22
 msgid "The current native benchmark compares `binary` with MPFR, `interval` with MPFI, `decimal` with libmpdec in its IEEE context, and `decimal_gda` with libmpdec and optionally decNumber. All five grids use the same protocol. The [case table](../floating-tools/api/bench/external.md#benchmark-cases) lists the operations, precisions and reference contexts. The historical two-grid results below cover only `binary` and `decimal_gda`. Each measurement applies to its machine, toolchain and input distribution."
 msgstr "当前原生基准测试用 MPFR 对照 `binary`，用 MPFI 对照 `interval`，用 IEEE 上下文中的 libmpdec 对照 `decimal`，用 libmpdec 和可选的 decNumber 对照 `decimal_gda`。五组测试采用同一协议。[用例表](../floating-tools/api/bench/external.md#benchmark-cases) 列出了运算、精度和参考上下文。下文的历史两组结果仅覆盖 `binary` 和 `decimal_gda`。每项测量都只适用于对应的机器、工具链和输入分布。"
 
-#: manual/performance/external.md:14
+#: manual/performance/external.md:30
 msgid "The ratio of a cell is the *net* time of `floating` divided by the net time of the reference library; above 1 means `floating` is slower. A net time is the time of the operation without the loop around it: every block of a case is paired with a block of its null (the same loop without the library call), and the net time is the median of the differences of the pairs. The bracketed interval is a 95% bootstrap interval over rounds and pairs, and the interval of the ratio resamples the two sides independently; the method, with its formulas and its fixed rules, is on the [design page](../floating-tools/design/bench/external.md). A case meets the target of the baseline, a ratio of at most 3, when the upper end of that interval is at most 3. A case whose reference net time cannot be told from zero, whose floating net time is not above zero, or whose interval is wider than a stated bound is reported as unresolved, is never counted as met, and is judged on the raw ratio (the median of the case blocks over the median of the case blocks, the number of 0.11.0), which is printed beside the net ratio. The measurements are native, release builds only."
 msgstr "单元格的比值是 `floating` 的*净*时间除以参考库的净时间；大于 1 表示 `floating` 更慢。净时间是去掉外围循环之后的运算时间：用例的每个块都与其 null（去掉库调用的同一个循环）的一个块配对，净时间是各配对之差的中位数。方括号中的区间是对轮次和配对做的 95% 自助区间，比值的区间对两侧独立重抽样；方法及其公式和固定规则见[设计页面](../floating-tools/design/bench/external.md)。当该区间的上端不大于 3 时，用例达到基线的目标，即比值不超过 3。参考侧净时间与零无法区分、floating 净时间不大于零、或区间宽于规定上限的用例，被报告为未判定，绝不计为达标，并按原始比值（用例块的中位数除以用例块的中位数，即 0.11.0 的那个数）来评判，原始比值印在净比值旁边。测量只针对原生、发布构建。"
 
-#: manual/performance/external.md:30
+#: manual/performance/external.md:46
 msgid "With all references enabled the five grids give 142 comparisons and 118 distinct workloads. The 24 GDA workloads have both a libmpdec and a decNumber reference. The internal reference set uses libmpdec for GDA and the external set uses decNumber. Each heatmap therefore contains 118 cells. A question mark preserves an unresolved result even when its point estimate looks favorable. The history comparison uses the time of `floating` itself and takes the GDA time from the libmpdec grid."
 msgstr "启用全部参考库后，五张对照表共有 142 项比较，涉及 118 个不同的工作负载。其中 24 个 GDA 工作负载分别对照 libmpdec 和 decNumber。内部参考集为 GDA 选用 libmpdec，外部参考集则选用 decNumber，因此每张热力图有 118 个单元格。即使点估计有利，统计上未决的结果仍显示问号。历史版本比较使用 `floating` 自身的耗时，GDA 的耗时取自 libmpdec 对照表。"
 
-#: manual/performance/external.md:32
+#: manual/performance/external.md:48
 msgid "When comparing revisions, keep the operands, compiler, reference builds and machine settings fixed. Retain the raw samples and machine records. A change in the reference time also changes the ratio to the reference. Report the time of `floating` on both revisions separately so this effect is visible. In a virtual machine, identify the host and the guest CPU settings and record how the host power state was observed."
 msgstr "比较版本时，请固定操作数、编译器、参考库的构建版本和机器设置，并保留原始样本和机器记录。参考库的耗时变化也会改变相对比值。分别报告两个版本的 `floating` 耗时，便于辨别这种影响。在虚拟机内运行时，请注明宿主机和虚拟机的 CPU 设置，并记录宿主机电源状态的观测方式。"
 
-#: manual/performance/external.md:34
+#: manual/performance/external.md:50
 msgid "The method makes the number honest; it does not move the target. Computed from the 0.11.0 medians, with the floating floor then measured (9.21 ns per operation) and any reference floor between 0.4 and 1.1 ns, 43 of the 59 cases are above 3 on the raw ratio and 42 on the net ratio; only `decimal_gda` multiplication at 100 digits (3.03) changes side."
 msgstr "该方法让数字变得诚实；它并不移动目标。依据 0.11.0 的中位数，取当时测得的 `floating` 底噪（每次运算 9.21 ns）和 0.4 到 1.1 ns 之间的任一参考侧底噪来计算，59 个用例中按原始比值有 43 个高于 3，按净比值有 42 个；只有 100 位的 `decimal_gda` 乘法（3.03）换了边。"
 
-#: manual/performance/external.md:40
+#: manual/performance/external.md:56
 msgid "Machine and toolchain"
 msgstr "机器与工具链"
 
-#: manual/performance/external.md:42
+#: manual/performance/external.md:58
 msgid "The table describes the run of 0.11.0. Each summary records its own machine and toolchain in `meta`. The operand and validation details in the next section describe that historical two-grid run."
 msgstr "表中为 0.11.0 版的运行环境。每份摘要都在 `meta` 中记录其机器和工具链。下一节的操作数和验证细节也针对这次历史上的两组测量。"
 
-#: manual/performance/external.md:46
+#: manual/performance/external.md:62
 msgid "Item"
 msgstr "项目"
 
-#: manual/performance/external.md:48
+#: manual/performance/external.md:64
 msgid "CPU"
 msgstr "CPU"
 
-#: manual/performance/external.md:48
+#: manual/performance/external.md:64
 msgid "Apple M4, 10 logical cores (4 performance, 6 efficiency), 16 GiB"
 msgstr "Apple M4，10 个逻辑核心（4 个性能核心，6 个能效核心），16 GiB"
 
-#: manual/performance/external.md:49
+#: manual/performance/external.md:65
 msgid "OS"
 msgstr "OS"
 
-#: manual/performance/external.md:49
+#: manual/performance/external.md:65
 msgid "Darwin 27.2.1 (Darwin kernel 27.2.0)"
 msgstr "Darwin 27.2.1（Darwin 内核 27.2.0）"
 
-#: manual/performance/external.md:50
+#: manual/performance/external.md:66
 msgid "Power"
 msgstr "电源"
 
-#: manual/performance/external.md:50
+#: manual/performance/external.md:66
 msgid "AC power at start and end of the run; no frequency pinning, no core pinning"
 msgstr "运行开始和结束时均为交流电；未固定频率，未绑定核心"
 
-#: manual/performance/external.md:51
+#: manual/performance/external.md:67
 msgid "Other load"
 msgstr "其他负载"
 
-#: manual/performance/external.md:51
+#: manual/performance/external.md:67
 msgid "the runner waits for the other processes to use under 150% CPU (1.5 cores) before each timed side; at the start of each side they used 8% to 34% (122% once, before the floating side of one round)"
 msgstr "运行器在每个计时侧开始前等待其他进程的 CPU 使用率低于 150%（1.5 个核心）；每一侧开始时它们的使用率为 8% 到 34%（有一次为 122%，出现在某一轮 floating 一侧开始前）"
 
-#: manual/performance/external.md:52
+#: manual/performance/external.md:68
 msgid "MoonBit"
 msgstr "MoonBit"
 
-#: manual/performance/external.md:52
+#: manual/performance/external.md:68
 msgid "moon 0.1.20261119 (738607b 2026-11-19), v0.10.22+124d61d05 (2026-11-19)"
 msgstr "moon 0.1.20261119 (738607b 2026-11-19), v0.10.22+124d61d05 (2026-11-19)"
 
-#: manual/performance/external.md:53
+#: manual/performance/external.md:69
 msgid "`floating` build"
 msgstr "`floating` 构建"
 
-#: manual/performance/external.md:53
+#: manual/performance/external.md:69
 msgid "`moon test --release --target native`; moon compiles the generated C with `/usr/bin/cc -fwrapv -fno-strict-aliasing -ffp-contract=off -Wno-unused-value -O2 -DMOONBIT_ALLOCATOR=MOONBIT_ALLOCATOR_MIMALLOC` (reference-counted memory management, mimalloc allocator)"
 msgstr "`moon test --release --target native`；moon 用 `/usr/bin/cc -fwrapv -fno-strict-aliasing -ffp-contract=off -Wno-unused-value -O2 -DMOONBIT_ALLOCATOR=MOONBIT_ALLOCATOR_MIMALLOC` 编译生成的 C 代码（引用计数内存管理，mimalloc 分配器）"
 
-#: manual/performance/external.md:54
+#: manual/performance/external.md:70
 msgid "C compiler of the harness"
 msgstr "测试程序使用的 C 编译器"
 
-#: manual/performance/external.md:54
+#: manual/performance/external.md:70
 msgid "Apple clang 21.0.0 (Xcode command line tools), flags `-O2`"
 msgstr "Apple clang 21.0.0（Xcode 命令行工具），选项 `-O2`"
 
-#: manual/performance/external.md:55
+#: manual/performance/external.md:71
 msgid "MPFR"
 msgstr "MPFR"
 
-#: manual/performance/external.md:55
+#: manual/performance/external.md:71
 msgid "4.2.2 (Homebrew bottle, thread-local storage on, no shared cache)"
 msgstr "4.2.2（Homebrew 预编译包，启用线程局部存储，无共享缓存）"
 
-#: manual/performance/external.md:56
+#: manual/performance/external.md:72
 msgid "GMP"
 msgstr "GMP"
 
-#: manual/performance/external.md:56
+#: manual/performance/external.md:72
 msgid "6.3.0 (Homebrew bottle, built with `clang -O2 -pedantic -march=armv8-a`)"
 msgstr "6.3.0（Homebrew 预编译包，使用 `clang -O2 -pedantic -march=armv8-a` 构建）"
 
-#: manual/performance/external.md:57
+#: manual/performance/external.md:73
 msgid "mpdecimal"
 msgstr "mpdecimal"
 
-#: manual/performance/external.md:57
+#: manual/performance/external.md:73
 msgid "4.0.1 (Homebrew bottle)"
 msgstr "4.0.1（Homebrew 预编译包）"
 
-#: manual/performance/external.md:58
+#: manual/performance/external.md:74
 msgid "Library revision"
 msgstr "库版本"
 
-#: manual/performance/external.md:58
+#: manual/performance/external.md:74
 msgid "`4a052ed42f18`, clean working tree"
 msgstr "`4a052ed42f18`，工作区干净"
 
-#: manual/performance/external.md:59
+#: manual/performance/external.md:75
 msgid "Run"
 msgstr "运行"
 
-#: manual/performance/external.md:59
+#: manual/performance/external.md:75
 msgid "2026-11-20T07:43:31Z, `just bench external run` with the `standard` preset"
 msgstr "2026-11-20T07:43:31Z，使用 `standard` 预设的 `just bench external run`"
 
-#: manual/performance/external.md:60
+#: manual/performance/external.md:76
 msgid "Operand and reference files"
 msgstr "操作数文件和参考文件"
 
-#: manual/performance/external.md:60
+#: manual/performance/external.md:76
 msgid "SHA-256 `e05e3284482dab5f` and `7ee258b310849477` (seed 20261118)"
 msgstr "SHA-256 `e05e3284482dab5f` 与 `7ee258b310849477`（种子 20261118）"
 
-#: manual/performance/external.md:62
+#: manual/performance/external.md:78
 msgid "What is timed"
 msgstr "计时的内容"
 
-#: manual/performance/external.md:64
+#: manual/performance/external.md:80
 msgid "Each case is one operation at one precision with eight different operand sets read from the same file by both sides (`inputs.txt`, written by one seeded generator; checksums are in `machine.json`). One timed iteration is one pass over the eight sets, so a time per operation is the batch time divided by the iterations and by eight."
 msgstr "每个用例是在一种精度下的一种操作，有八组不同的操作数，两侧从同一个文件中读取（`inputs.txt`，由一个带种子的生成器写入；校验和在 `machine.json` 中）。一次被计时的迭代是对这八组的一遍处理，因此每次操作的时间是批次时间除以迭代次数再除以八。"
 
-#: manual/performance/external.md:70
+#: manual/performance/external.md:86
 msgid "**Binary.** Operands and results have the case precision in bits. MPFR: `mpfr_add`, `mpfr_mul`, `mpfr_div`, `mpfr_sqrt`, `mpfr_exp`, `mpfr_log`, `mpfr_sin` with `MPFR_RNDN`. `floating`: the `Binary` methods `add`, `mul`, `div`, `sqrt`, `exp`, `ln`, `sin` on operands of that precision (round to nearest even, unbounded exponent range)."
 msgstr "**二进制。** 操作数和结果的精度为该用例的位数。MPFR：`mpfr_add`、`mpfr_mul`、`mpfr_div`、`mpfr_sqrt`、`mpfr_exp`、`mpfr_log`、`mpfr_sin`，使用 `MPFR_RNDN`。`floating`：在该精度的操作数上调用 `Binary` 方法 `add`、`mul`、`div`、`sqrt`、`exp`、`ln`、`sin`（舍入到最近偶数，指数范围无界）。"
 
-#: manual/performance/external.md:75
+#: manual/performance/external.md:91
 msgid "**`decimal_gda`.** Operands and results have the case digit count, rounding half even, exponent range ±999999. libmpdec: `mpd_qadd`, `mpd_qmul`, `mpd_qdiv`, `mpd_qsqrt`, `mpd_qexp`, `mpd_qln` with `allcr = 1`. `floating`: `decimal_gda` `add`, `multiply`, `divide`, `sqrt`, `exp`, `ln` in a context of that precision. libmpdec has no `sin`, so `decimal_gda` has six operations."
 msgstr "**`decimal_gda`。** 操作数和结果的数字位数为该用例的位数，舍入为 half even，指数范围 ±999999。libmpdec：`mpd_qadd`、`mpd_qmul`、`mpd_qdiv`、`mpd_qsqrt`、`mpd_qexp`、`mpd_qln`，`allcr = 1`。`floating`：在该精度的上下文中调用 `decimal_gda` 的 `add`、`multiply`、`divide`、`sqrt`、`exp`、`ln`。libmpdec 没有 `sin`，因此 `decimal_gda` 有六种操作。"
 
-#: manual/performance/external.md:80
+#: manual/performance/external.md:96
 msgid "**Included in the time.** The library call itself, with whatever temporary storage it allocates internally. For `floating` this includes constructing the immutable result value. The loop around the call, and for `floating` Maremark's per-iteration bookkeeping, are in the raw time and are removed in the net time by the null of the case (see the [design page](../floating-tools/design/bench/external.md#the-null-of-a-case-the-same-loop-without-the-library-call) for what the null contains and what it cannot remove)."
 msgstr "**计入时间的部分。** 库调用本身，包括它在内部分配的任何临时存储。对 `floating` 来说，这包括构造不可变的结果值。调用外围的循环，以及对 `floating` 而言 Maremark 的逐次迭代记账，计入原始时间，并在净时间中由用例的 null 去掉（null 包含什么、不能去掉什么，见[设计页面](../floating-tools/design/bench/external.md#the-null-of-a-case-the-same-loop-without-the-library-call)）。"
 
-#: manual/performance/external.md:87
+#: manual/performance/external.md:103
 msgid "**Excluded.** Parsing operands, creating contexts, `mpfr_t` and `mpd_t` initialisation and result buffers (MPFR and libmpdec write into results allocated before timing), reading files, and printing. Process start-up and the first warm-up passes are outside the measured blocks."
 msgstr "**不计入的部分。** 解析操作数、创建上下文、`mpfr_t` 和 `mpd_t` 的初始化以及结果缓冲区（MPFR 和 libmpdec 写入计时前已分配的结果）、读取文件以及打印。进程启动和最初的预热遍数在被测量的块之外。"
 
-#: manual/performance/external.md:91
+#: manual/performance/external.md:107
 msgid "**Correctness.** Before it is timed, every `floating` output is compared with the MPFR or libmpdec result for the same operand, as canonical text: the reference text (`%Ra` of MPFR, `mpd_to_sci` of libmpdec) and the text the library prints are each reduced by one small parser of the benchmark package (binary: sign, odd integer significand and exponent, or `0`, `-0`, `inf`, `nan`; decimal: sign, coefficient with its trailing zeros, exponent), so the sign of zero, the decimal cohort, infinities and NaN are compared and no reader of the library stands between the reference and the verdict. A case checks its 8 distinct operand sets; the rounds and blocks repeat the same check, so the published run (59 cases, 7 rounds) makes 8 checks per case, not one per round (an earlier version of this page counted 427 comparisons that way). A run without a reference file (`quick`) is not validated and says so (`EXTBENCH_NOT_VALIDATED`, never `EXTBENCH_FAILED=0`). Both libraries round every result correctly (MPFR always; libmpdec with `allcr = 1`; `floating` by certified refinement), so at equal precision the results are identical and the ratio compares equal work. The reference side is another implementation (level A); the benchmark specs of the other `bench` packages compare the library with itself or with its own sibling and are timing harness checks, not validation."
 msgstr "**正确性。** 计时之前，每个 `floating` 输出都与同一操作数的 MPFR 或 libmpdec 结果按规范化文本比较：参考文本（MPFR 的 `%Ra`，libmpdec 的 `mpd_to_sci`）和库打印的文本，都由基准包里一个小型解析器各自化简（二进制：符号、奇整数有效数和指数，或 `0`、`-0`、`inf`、`nan`；十进制：符号、保留末尾零的系数、指数），因此零的符号、十进制同类（cohort）、无穷和 NaN 都被比较，库自己的读取函数不在参考结果与判定之间。一个用例检查它的 8 组不同操作数；各轮和各块重复的是同一次检查，所以已发布的运行（59 个用例、7 轮）每个用例做 8 次检查，而不是每轮一次（本页早先的版本这样数出过 427 次比较）。没有参考文件的运行（`quick`）不算验证，并且会明说（`EXTBENCH_NOT_VALIDATED`，绝不输出 `EXTBENCH_FAILED=0`）。两个库都对每个结果正确舍入（MPFR 始终如此；libmpdec 在 `allcr = 1` 下；`floating` 靠带证明的细化），所以在同等精度下结果相同，比值比较的是相同的工作量。参考一侧是另一个实现（A 级）；其他 `bench` 包的基准规格是把库与它自己或它的同族实现相比，属于计时工具的自检，不算验证。"
 
-#: manual/performance/external.md:110
+#: manual/performance/external.md:126
 msgid "**Not trivially cached.** The operands are 8 distinct random sets per case, every result is overwritten on the next pass, and neither library keeps a result cache. Both keep internal caches of constants such as $\\pi$ and $\\ln 2$ per precision; these are warm during timing on both sides (the warm-up passes fill them), so the numbers are steady-state rates, not cold-start costs."
 msgstr "**不是平凡的缓存命中。** 每个用例有 8 组不同的随机操作数，每个结果在下一遍都会被覆盖，两个库都不保留结果缓存。两者都按精度保留 $\\pi$ 和 $\\ln 2$ 等常数的内部缓存；这些缓存在计时期间两侧都是热的（预热遍数会填充它们），所以这些数字是稳态速率，而不是冷启动成本。"
 
-#: manual/performance/external.md:119
+#: manual/performance/external.md:135
 msgid "Both sides run the Maremark protocol with the same numbers: 3 warm-up passes and at least 5 ms of warm-up, batches calibrated to about 20 ms (at least one pass of eight operations), 3 exploratory pairs that are discarded and 12 confirmatory pairs. A pair is a block of the case and a block of its null, each with its own calibrated batch, back to back, the order alternating. The two sides alternate over 7 rounds in seeded AB/BA order, each round with its own shuffled case order, so every cell has 84 confirmatory pairs per side from 7 separate processes. The rules of the verdict (84 pairs, the width bound of 1.25 on the ratio interval, the 5% drift and order thresholds, the target of 3) are fixed in the method and written into the `protocol` block of every summary. Before each side starts, the runner waits until other processes use under 150% CPU. The slowest cells (elementary functions at 8192 bits and 1000 digits) take seconds per pass, so their batch is a single pass."
 msgstr "两侧使用相同的数字运行 Maremark 协议：3 遍预热和至少 5 ms 的预热，批校准到约 20 ms（至少一遍八次运算），3 个被丢弃的探索性配对和 12 个确认性配对。一个配对是用例的一个块与其 null 的一个块，各自使用校准过的批，紧挨着运行，顺序交替。两侧以带种子的 AB/BA 顺序在 7 轮中交替，每轮有自己打乱的用例顺序，因此每个单元格每侧有来自 7 个独立进程的 84 个确认性配对。判定规则（84 个配对、比值区间的宽度上限 1.25、5% 的漂移与顺序阈值、目标 3）在方法中固定，并写入每份汇总的 `protocol` 块。每一侧开始之前，运行器会等待其他进程使用的 CPU 低于 150%。最慢的单元格（8192 位和 1000 位的初等函数）每遍要数秒，因此它们的批只有一遍。"
 
-#: manual/performance/external.md:133
+#: manual/performance/external.md:149
 msgid "Configurations and results"
 msgstr "配置与结果"
 
-#: manual/performance/external.md:135
+#: manual/performance/external.md:151
 msgid "The floating side is measured in two configurations of the native build, each published as its own summary and shown in its own section: `native`, with the native limb primitives where the build has them, and `native-portable`, with the portable path forced. The target has to be reached by the portable path too. It is also measured on two other runtimes, `wasm` and `js`, which are judged on the same net ratio to the native reference with two bounds: a case meets the target when the upper end of the interval is at most 5, is tolerated up to 10 and is not met above 10 (the native configurations have the one bound 3). The ratio of a runtime to `native-portable` is a diagnostic and has no verdict. Each runtime section counts its cases met, tolerated and not met. The configuration is chosen when the run starts (`--target`, `--configuration NAME`, `--moon-env KEY=VALUE`) and recorded in the summary. The tables of a configuration are generated by `just bench external publish` between the marker comments below and copied without editing."
 msgstr "`floating` 一侧在原生构建的两种配置中测量，各自发布为自己的汇总，并在各自的一节中展示：`native`，构建具备时使用原生 limb 原语；`native-portable`，强制使用可移植路径。目标也必须由可移植路径达到。它还在另外两种运行时 `wasm` 和 `js` 上测量，按同一个对原生参考的净比值判定，但有两个界限：区间上端不超过 5 时用例达标，不超过 10 时为容许，高于 10 为未达标（原生配置只有一个界限 3）。运行时与 `native-portable` 的比值是诊断，没有判定。每个运行时的一节分别统计达标、容许和未达标的用例数。配置在运行开始时选定（`--target`、`--configuration NAME`、`--moon-env KEY=VALUE`），并记录在汇总中。一种配置的表由 `just bench external publish` 生成在下面的标记注释之间，原样复制。"
 
-#: manual/performance/external.md:150
+#: manual/performance/external.md:166
 msgid "Configuration `native`"
 msgstr "配置 `native`"
 
-#: manual/performance/external.md:154
+#: manual/performance/external.md:170
 msgid "Not measured yet with the net-ratio method. The first measurement with it is published with the next release; until then the results below are those of 0.11.0, measured with the raw method."
 msgstr "尚未用净比值方法测量。用它做的第一次测量将随下一个版本发布；在此之前，下面的结果是 0.11.0 用原始方法测得的结果。"
 
-#: manual/performance/external.md:160
+#: manual/performance/external.md:176
 msgid "Configuration `native-portable`"
 msgstr "配置 `native-portable`"
 
-#: manual/performance/external.md:164
+#: manual/performance/external.md:180
 msgid "Not measured yet with the net-ratio method."
 msgstr "尚未用净比值方法测量。"
 
-#: manual/performance/external.md:168
+#: manual/performance/external.md:184
 msgid "Runtime `wasm`"
 msgstr "运行时 `wasm`"
 
-#: manual/performance/external.md:170
+#: manual/performance/external.md:186
 msgid "`wasm` is expected within 5 times the native reference and may not exceed 10 times: a case meets the target when the upper end of the 95% interval of the net ratio of this library on `wasm` (under `moonrun`) to the native MPFR and libmpdec of the same run is at most 5, is tolerated when it is above 5 and at most 10, and is not met above 10, with the unresolved and borderline rules of the native sections applied to both bounds. That ratio mixes the library and the runtime, so the section also shows the ratio to the same case in `native-portable`, a diagnostic of the cost of the runtime with its interval and no verdict."
 msgstr "`wasm` 预期在原生参考的 5 倍以内，且不得超过 10 倍：当本库在 `wasm`（`moonrun` 下）上对同一次运行的原生 MPFR 和 libmpdec 的净比值的 95% 区间上端不超过 5 时，用例达标；高于 5 且不超过 10 时为容许；高于 10 为未达标；未决和临界规则与原生各节相同，并对两个界限都适用。该比值混合了库和运行时，所以该节还给出与 `native-portable` 中同一用例的比值，它是运行时开销的诊断，带区间而没有判定。"
 
-#: manual/performance/external.md:181
-#: manual/performance/external.md:192
+#: manual/performance/external.md:197
+#: manual/performance/external.md:208
 msgid "Not measured yet."
 msgstr "尚未测量。"
 
-#: manual/performance/external.md:185
+#: manual/performance/external.md:201
 msgid "Runtime `js`"
 msgstr "运行时 `js`"
 
-#: manual/performance/external.md:187
+#: manual/performance/external.md:203
 msgid "As for `wasm`: the same two bounds (5 and 10), and the ratio to `native-portable` as a diagnostic. The runtime is node; its versions are in the summary."
 msgstr "与 `wasm` 相同：两个界限相同（5 和 10），与 `native-portable` 的比值作为诊断。运行时是 node；其版本在汇总中。"
 
-#: manual/performance/external.md:198
+#: manual/performance/external.md:214
 msgid "Not measured, and not measurable at present: the benchmark driver uses `moonbitlang/async`, which has no wasm-gc runtime (its module initialiser casts between two struct types and the runtime rejects the module at validation; a reduced reproduction with that package alone shows it, and nothing is filed). See the [design page](../floating-tools/design/bench/external.md#runtimes-other-than-native)."
 msgstr "未测量，目前也无法测量：基准测试驱动程序使用 `moonbitlang/async`，该包没有 wasm-gc 运行时（其模块初始化函数在两个结构体类型之间做转换，运行时在验证时拒绝该模块；仅用该包的缩小复现可以证明这一点，也没有提交任何报告）。见[设计页面](../floating-tools/design/bench/external.md#runtimes-other-than-native)。"
 
-#: manual/performance/external.md:204
+#: manual/performance/external.md:220
 msgid "Results of 0.11.0 (raw method)"
 msgstr "0.11.0 的结果（原始方法）"
 
-#: manual/performance/external.md:206
+#: manual/performance/external.md:222
 msgid "These are the tables of the release 0.11.0, measured before the net-ratio method existed: the ratio is the median of the case blocks of `floating` over that of the reference, without a null, and the single floor known then was the 9.21 ns of the floating loop. They are kept as the record of that release (`testdata/external_baseline/summary-0.11.0.json`, schema v1) and are replaced by the sections above as the new measurements are published. The tables are the output of `just bench external publish` for that run, copied without editing."
 msgstr "这些是 0.11.0 版本的表，测量于净比值方法出现之前：比值是 `floating` 的用例块的中位数除以参考侧的用例块的中位数，没有 null，当时已知的唯一底噪是 `floating` 循环的 9.21 ns。它们作为该版本的记录保留（`testdata/external_baseline/summary-0.11.0.json`，schema v1），随着新测量的发布而被上面各节取代。这些表是该次运行的 `just bench external publish` 的输出，原样复制。"
 
-#: manual/performance/external.md:214
+#: manual/performance/external.md:230
 msgid "Binary: floating `binary` against MPFR"
 msgstr "二进制：floating `binary` 对比 MPFR"
 
-#: manual/performance/external.md:216
+#: manual/performance/external.md:232
 msgid "Ratio floating / MPFR (median time, 95% bootstrap interval; above 1 means floating is slower)"
 msgstr "比值 floating / MPFR（中位数时间，95% 自助法区间；大于 1 表示 floating 更慢）"
 
-#: manual/performance/external.md:218
-#: manual/performance/external.md:230
-#: manual/performance/external.md:242
-#: manual/performance/external.md:256
-#: manual/performance/external.md:267
-#: manual/performance/external.md:278
+#: manual/performance/external.md:234
+#: manual/performance/external.md:246
+#: manual/performance/external.md:258
+#: manual/performance/external.md:272
+#: manual/performance/external.md:283
+#: manual/performance/external.md:294
 msgid "op"
 msgstr "op"
 
-#: manual/performance/external.md:218
-#: manual/performance/external.md:230
-#: manual/performance/external.md:242
+#: manual/performance/external.md:234
+#: manual/performance/external.md:246
+#: manual/performance/external.md:258
 msgid "2048 bits"
 msgstr "2048 bits"
 
-#: manual/performance/external.md:218
-#: manual/performance/external.md:230
-#: manual/performance/external.md:242
+#: manual/performance/external.md:234
+#: manual/performance/external.md:246
+#: manual/performance/external.md:258
 msgid "8192 bits"
 msgstr "8192 bits"
 
-#: manual/performance/external.md:220
-#: manual/performance/external.md:232
-#: manual/performance/external.md:244
-#: manual/performance/external.md:258
-#: manual/performance/external.md:269
-#: manual/performance/external.md:280
+#: manual/performance/external.md:236
+#: manual/performance/external.md:248
+#: manual/performance/external.md:260
+#: manual/performance/external.md:274
+#: manual/performance/external.md:285
+#: manual/performance/external.md:296
 msgid "add"
 msgstr "add"
 
-#: manual/performance/external.md:221
-#: manual/performance/external.md:233
-#: manual/performance/external.md:245
-#: manual/performance/external.md:259
-#: manual/performance/external.md:270
-#: manual/performance/external.md:281
+#: manual/performance/external.md:237
+#: manual/performance/external.md:249
+#: manual/performance/external.md:261
+#: manual/performance/external.md:275
+#: manual/performance/external.md:286
+#: manual/performance/external.md:297
 msgid "mul"
 msgstr "mul"
 
-#: manual/performance/external.md:222
-#: manual/performance/external.md:234
-#: manual/performance/external.md:246
-#: manual/performance/external.md:260
-#: manual/performance/external.md:271
-#: manual/performance/external.md:282
+#: manual/performance/external.md:238
+#: manual/performance/external.md:250
+#: manual/performance/external.md:262
+#: manual/performance/external.md:276
+#: manual/performance/external.md:287
+#: manual/performance/external.md:298
 msgid "div"
 msgstr "div"
 
-#: manual/performance/external.md:223
-#: manual/performance/external.md:235
-#: manual/performance/external.md:247
-#: manual/performance/external.md:261
-#: manual/performance/external.md:272
-#: manual/performance/external.md:283
+#: manual/performance/external.md:239
+#: manual/performance/external.md:251
+#: manual/performance/external.md:263
+#: manual/performance/external.md:277
+#: manual/performance/external.md:288
+#: manual/performance/external.md:299
 msgid "sqrt"
 msgstr "sqrt"
 
-#: manual/performance/external.md:224
-#: manual/performance/external.md:236
-#: manual/performance/external.md:248
-#: manual/performance/external.md:262
-#: manual/performance/external.md:273
-#: manual/performance/external.md:284
+#: manual/performance/external.md:240
+#: manual/performance/external.md:252
+#: manual/performance/external.md:264
+#: manual/performance/external.md:278
+#: manual/performance/external.md:289
+#: manual/performance/external.md:300
 msgid "exp"
 msgstr "exp"
 
-#: manual/performance/external.md:225
-#: manual/performance/external.md:237
-#: manual/performance/external.md:249
-#: manual/performance/external.md:263
-#: manual/performance/external.md:274
-#: manual/performance/external.md:285
+#: manual/performance/external.md:241
+#: manual/performance/external.md:253
+#: manual/performance/external.md:265
+#: manual/performance/external.md:279
+#: manual/performance/external.md:290
+#: manual/performance/external.md:301
 msgid "ln"
 msgstr "ln"
 
-#: manual/performance/external.md:226
-#: manual/performance/external.md:238
-#: manual/performance/external.md:250
+#: manual/performance/external.md:242
+#: manual/performance/external.md:254
+#: manual/performance/external.md:266
 msgid "sin"
 msgstr "sin"
 
-#: manual/performance/external.md:228
+#: manual/performance/external.md:244
 msgid "Median ns per operation, MPFR"
 msgstr "每次操作的中位数 ns，MPFR"
 
-#: manual/performance/external.md:232
+#: manual/performance/external.md:248
 msgid "4.59 ns"
 msgstr "4.59 ns"
 
-#: manual/performance/external.md:232
+#: manual/performance/external.md:248
 msgid "6 ns"
 msgstr "6 ns"
 
-#: manual/performance/external.md:232
+#: manual/performance/external.md:248
 msgid "12.4 ns"
 msgstr "12.4 ns"
 
-#: manual/performance/external.md:232
+#: manual/performance/external.md:248
 msgid "21.7 ns"
 msgstr "21.7 ns"
 
-#: manual/performance/external.md:232
+#: manual/performance/external.md:248
 msgid "85.6 ns"
 msgstr "85.6 ns"
 
-#: manual/performance/external.md:233
+#: manual/performance/external.md:249
 msgid "5 ns"
 msgstr "5 ns"
 
-#: manual/performance/external.md:233
+#: manual/performance/external.md:249
 msgid "10.1 ns"
 msgstr "10.1 ns"
 
-#: manual/performance/external.md:233
+#: manual/performance/external.md:249
 msgid "32 ns"
 msgstr "32 ns"
 
-#: manual/performance/external.md:233
+#: manual/performance/external.md:249
 msgid "231 ns"
 msgstr "231 ns"
 
-#: manual/performance/external.md:233
-#: manual/performance/external.md:248
+#: manual/performance/external.md:249
+#: manual/performance/external.md:264
 msgid "2.13 us"
 msgstr "2.13 us"
 
-#: manual/performance/external.md:234
+#: manual/performance/external.md:250
 msgid "5.38 ns"
 msgstr "5.38 ns"
 
-#: manual/performance/external.md:234
+#: manual/performance/external.md:250
 msgid "26.3 ns"
 msgstr "26.3 ns"
 
-#: manual/performance/external.md:234
+#: manual/performance/external.md:250
 msgid "106 ns"
 msgstr "106 ns"
 
-#: manual/performance/external.md:234
+#: manual/performance/external.md:250
 msgid "498 ns"
 msgstr "498 ns"
 
-#: manual/performance/external.md:234
+#: manual/performance/external.md:250
 msgid "4 us"
 msgstr "4 us"
 
-#: manual/performance/external.md:235
+#: manual/performance/external.md:251
 msgid "5.64 ns"
 msgstr "5.64 ns"
 
-#: manual/performance/external.md:235
+#: manual/performance/external.md:251
 msgid "62.3 ns"
 msgstr "62.3 ns"
 
-#: manual/performance/external.md:235
+#: manual/performance/external.md:251
 msgid "162 ns"
 msgstr "162 ns"
 
-#: manual/performance/external.md:235
+#: manual/performance/external.md:251
 msgid "509 ns"
 msgstr "509 ns"
 
-#: manual/performance/external.md:235
+#: manual/performance/external.md:251
 msgid "2.83 us"
 msgstr "2.83 us"
 
-#: manual/performance/external.md:236
+#: manual/performance/external.md:252
 msgid "557 ns"
 msgstr "557 ns"
 
-#: manual/performance/external.md:236
+#: manual/performance/external.md:252
 msgid "846 ns"
 msgstr "846 ns"
 
-#: manual/performance/external.md:236
+#: manual/performance/external.md:252
 msgid "2.35 us"
 msgstr "2.35 us"
 
-#: manual/performance/external.md:236
+#: manual/performance/external.md:252
 msgid "16.8 us"
 msgstr "16.8 us"
 
-#: manual/performance/external.md:236
+#: manual/performance/external.md:252
 msgid "208 us"
 msgstr "208 us"
 
-#: manual/performance/external.md:237
+#: manual/performance/external.md:253
 msgid "388 ns"
 msgstr "388 ns"
 
-#: manual/performance/external.md:237
+#: manual/performance/external.md:253
 msgid "1.09 us"
 msgstr "1.09 us"
 
-#: manual/performance/external.md:237
+#: manual/performance/external.md:253
 msgid "3.41 us"
 msgstr "3.41 us"
 
-#: manual/performance/external.md:237
+#: manual/performance/external.md:253
 msgid "14.9 us"
 msgstr "14.9 us"
 
-#: manual/performance/external.md:237
+#: manual/performance/external.md:253
 msgid "116 us"
 msgstr "116 us"
 
-#: manual/performance/external.md:238
+#: manual/performance/external.md:254
 msgid "496 ns"
 msgstr "496 ns"
 
-#: manual/performance/external.md:238
+#: manual/performance/external.md:254
 msgid "792 ns"
 msgstr "792 ns"
 
-#: manual/performance/external.md:238
+#: manual/performance/external.md:254
 msgid "2.22 us"
 msgstr "2.22 us"
 
-#: manual/performance/external.md:238
+#: manual/performance/external.md:254
 msgid "14.1 us"
 msgstr "14.1 us"
 
-#: manual/performance/external.md:238
+#: manual/performance/external.md:254
 msgid "197 us"
 msgstr "197 us"
 
-#: manual/performance/external.md:240
-#: manual/performance/external.md:276
+#: manual/performance/external.md:256
+#: manual/performance/external.md:292
 msgid "Median ns per operation, floating"
 msgstr "每次操作的中位数 ns，floating"
 
-#: manual/performance/external.md:244
+#: manual/performance/external.md:260
 msgid "40.1 ns"
 msgstr "40.1 ns"
 
-#: manual/performance/external.md:244
+#: manual/performance/external.md:260
 msgid "38.5 ns"
 msgstr "38.5 ns"
 
-#: manual/performance/external.md:244
+#: manual/performance/external.md:260
 msgid "86.2 ns"
 msgstr "86.2 ns"
 
-#: manual/performance/external.md:244
+#: manual/performance/external.md:260
 msgid "138 ns"
 msgstr "138 ns"
 
-#: manual/performance/external.md:244
+#: manual/performance/external.md:260
 msgid "441 ns"
 msgstr "441 ns"
 
-#: manual/performance/external.md:245
+#: manual/performance/external.md:261
 msgid "37.9 ns"
 msgstr "37.9 ns"
 
-#: manual/performance/external.md:245
+#: manual/performance/external.md:261
 msgid "40 ns"
 msgstr "40 ns"
 
-#: manual/performance/external.md:245
+#: manual/performance/external.md:261
 msgid "121 ns"
 msgstr "121 ns"
 
-#: manual/performance/external.md:245
+#: manual/performance/external.md:261
 msgid "910 ns"
 msgstr "910 ns"
 
-#: manual/performance/external.md:245
+#: manual/performance/external.md:261
 msgid "8.34 us"
 msgstr "8.34 us"
 
-#: manual/performance/external.md:246
+#: manual/performance/external.md:262
 msgid "42.8 ns"
 msgstr "42.8 ns"
 
-#: manual/performance/external.md:246
+#: manual/performance/external.md:262
 msgid "154 ns"
 msgstr "154 ns"
 
-#: manual/performance/external.md:246
+#: manual/performance/external.md:262
 msgid "340 ns"
 msgstr "340 ns"
 
-#: manual/performance/external.md:246
+#: manual/performance/external.md:262
 msgid "1.84 us"
 msgstr "1.84 us"
 
-#: manual/performance/external.md:246
+#: manual/performance/external.md:262
 msgid "19 us"
 msgstr "19 us"
 
-#: manual/performance/external.md:247
+#: manual/performance/external.md:263
 msgid "57.1 ns"
 msgstr "57.1 ns"
 
-#: manual/performance/external.md:247
+#: manual/performance/external.md:263
 msgid "119 ns"
 msgstr "119 ns"
 
-#: manual/performance/external.md:247
+#: manual/performance/external.md:263
 msgid "745 ns"
 msgstr "745 ns"
 
-#: manual/performance/external.md:247
+#: manual/performance/external.md:263
 msgid "2.1 us"
 msgstr "2.1 us"
 
-#: manual/performance/external.md:247
+#: manual/performance/external.md:263
 msgid "12.1 us"
 msgstr "12.1 us"
 
-#: manual/performance/external.md:248
+#: manual/performance/external.md:264
 msgid "1.72 us"
 msgstr "1.72 us"
 
-#: manual/performance/external.md:248
+#: manual/performance/external.md:264
 msgid "5.89 us"
 msgstr "5.89 us"
 
-#: manual/performance/external.md:248
+#: manual/performance/external.md:264
 msgid "87.7 us"
 msgstr "87.7 us"
 
-#: manual/performance/external.md:248
+#: manual/performance/external.md:264
 msgid "619 us"
 msgstr "619 us"
 
-#: manual/performance/external.md:249
+#: manual/performance/external.md:265
 msgid "2.69 us"
 msgstr "2.69 us"
 
-#: manual/performance/external.md:249
+#: manual/performance/external.md:265
 msgid "4.99 us"
 msgstr "4.99 us"
 
-#: manual/performance/external.md:249
+#: manual/performance/external.md:265
 msgid "21.2 us"
 msgstr "21.2 us"
 
-#: manual/performance/external.md:249
+#: manual/performance/external.md:265
 msgid "162 us"
 msgstr "162 us"
 
-#: manual/performance/external.md:249
+#: manual/performance/external.md:265
 msgid "1.11 ms"
 msgstr "1.11 ms"
 
-#: manual/performance/external.md:250
+#: manual/performance/external.md:266
 msgid "4.38 us"
 msgstr "4.38 us"
 
-#: manual/performance/external.md:250
+#: manual/performance/external.md:266
 msgid "6.1 us"
 msgstr "6.1 us"
 
-#: manual/performance/external.md:250
+#: manual/performance/external.md:266
 msgid "16.1 us"
 msgstr "16.1 us"
 
-#: manual/performance/external.md:250
+#: manual/performance/external.md:266
 msgid "143 us"
 msgstr "143 us"
 
-#: manual/performance/external.md:250
+#: manual/performance/external.md:266
 msgid "1.03 ms"
 msgstr "1.03 ms"
 
-#: manual/performance/external.md:252
+#: manual/performance/external.md:268
 msgid "Decimal GDA: floating `decimal_gda` against libmpdec"
 msgstr "十进制 GDA：floating `decimal_gda` 对比 libmpdec"
 
-#: manual/performance/external.md:254
+#: manual/performance/external.md:270
 msgid "Ratio floating / libmpdec (median time, 95% bootstrap interval; above 1 means floating is slower)"
 msgstr "比值 floating / libmpdec（中位数时间，95% 自助法区间；大于 1 表示 floating 更慢）"
 
-#: manual/performance/external.md:256
-#: manual/performance/external.md:267
-#: manual/performance/external.md:278
+#: manual/performance/external.md:272
+#: manual/performance/external.md:283
+#: manual/performance/external.md:294
 msgid "16 digits"
 msgstr "16 digits"
 
-#: manual/performance/external.md:256
-#: manual/performance/external.md:267
-#: manual/performance/external.md:278
+#: manual/performance/external.md:272
+#: manual/performance/external.md:283
+#: manual/performance/external.md:294
 msgid "34 digits"
 msgstr "34 digits"
 
-#: manual/performance/external.md:256
-#: manual/performance/external.md:267
-#: manual/performance/external.md:278
+#: manual/performance/external.md:272
+#: manual/performance/external.md:283
+#: manual/performance/external.md:294
 msgid "100 digits"
 msgstr "100 digits"
 
-#: manual/performance/external.md:256
-#: manual/performance/external.md:267
-#: manual/performance/external.md:278
+#: manual/performance/external.md:272
+#: manual/performance/external.md:283
+#: manual/performance/external.md:294
 msgid "1000 digits"
 msgstr "1000 digits"
 
-#: manual/performance/external.md:265
+#: manual/performance/external.md:281
 msgid "Median ns per operation, libmpdec"
 msgstr "每次操作的中位数 ns，libmpdec"
 
-#: manual/performance/external.md:269
+#: manual/performance/external.md:285
 msgid "20 ns"
 msgstr "20 ns"
 
-#: manual/performance/external.md:269
+#: manual/performance/external.md:285
 msgid "21.9 ns"
 msgstr "21.9 ns"
 
-#: manual/performance/external.md:269
+#: manual/performance/external.md:285
 msgid "35.1 ns"
 msgstr "35.1 ns"
 
-#: manual/performance/external.md:269
+#: manual/performance/external.md:285
 msgid "171 ns"
 msgstr "171 ns"
 
-#: manual/performance/external.md:270
+#: manual/performance/external.md:286
 msgid "19.4 ns"
 msgstr "19.4 ns"
 
-#: manual/performance/external.md:270
+#: manual/performance/external.md:286
 msgid "48.7 ns"
 msgstr "48.7 ns"
 
-#: manual/performance/external.md:270
+#: manual/performance/external.md:286
 msgid "136 ns"
 msgstr "136 ns"
 
-#: manual/performance/external.md:270
+#: manual/performance/external.md:286
 msgid "9.05 us"
 msgstr "9.05 us"
 
-#: manual/performance/external.md:271
+#: manual/performance/external.md:287
 msgid "31.6 ns"
 msgstr "31.6 ns"
 
-#: manual/performance/external.md:271
+#: manual/performance/external.md:287
 msgid "122 ns"
 msgstr "122 ns"
 
-#: manual/performance/external.md:271
+#: manual/performance/external.md:287
 msgid "328 ns"
 msgstr "328 ns"
 
-#: manual/performance/external.md:271
+#: manual/performance/external.md:287
 msgid "14.5 us"
 msgstr "14.5 us"
 
-#: manual/performance/external.md:272
+#: manual/performance/external.md:288
 msgid "307 ns"
 msgstr "307 ns"
 
-#: manual/performance/external.md:272
+#: manual/performance/external.md:288
 msgid "1.07 us"
 msgstr "1.07 us"
 
-#: manual/performance/external.md:272
+#: manual/performance/external.md:288
 msgid "4.03 us"
 msgstr "4.03 us"
 
-#: manual/performance/external.md:272
+#: manual/performance/external.md:288
 msgid "213 us"
 msgstr "213 us"
 
-#: manual/performance/external.md:273
+#: manual/performance/external.md:289
 msgid "2.97 us"
 msgstr "2.97 us"
 
-#: manual/performance/external.md:273
+#: manual/performance/external.md:289
 msgid "7.97 us"
 msgstr "7.97 us"
 
-#: manual/performance/external.md:273
+#: manual/performance/external.md:289
 msgid "17.5 us"
 msgstr "17.5 us"
 
-#: manual/performance/external.md:273
+#: manual/performance/external.md:289
 msgid "4.69 ms"
 msgstr "4.69 ms"
 
-#: manual/performance/external.md:274
+#: manual/performance/external.md:290
 msgid "9.94 us"
 msgstr "9.94 us"
 
-#: manual/performance/external.md:274
+#: manual/performance/external.md:290
 msgid "18 us"
 msgstr "18 us"
 
-#: manual/performance/external.md:274
+#: manual/performance/external.md:290
 msgid "43.2 us"
 msgstr "43.2 us"
 
-#: manual/performance/external.md:274
+#: manual/performance/external.md:290
 msgid "5.24 ms"
 msgstr "5.24 ms"
 
-#: manual/performance/external.md:280
+#: manual/performance/external.md:296
 msgid "72.5 ns"
 msgstr "72.5 ns"
 
-#: manual/performance/external.md:280
+#: manual/performance/external.md:296
 msgid "249 ns"
 msgstr "249 ns"
 
-#: manual/performance/external.md:280
+#: manual/performance/external.md:296
 msgid "306 ns"
 msgstr "306 ns"
 
-#: manual/performance/external.md:280
+#: manual/performance/external.md:296
 msgid "1.03 us"
 msgstr "1.03 us"
 
-#: manual/performance/external.md:281
+#: manual/performance/external.md:297
 msgid "82.6 ns"
 msgstr "82.6 ns"
 
-#: manual/performance/external.md:281
+#: manual/performance/external.md:297
 msgid "264 ns"
 msgstr "264 ns"
 
-#: manual/performance/external.md:281
+#: manual/performance/external.md:297
 msgid "413 ns"
 msgstr "413 ns"
 
-#: manual/performance/external.md:281
+#: manual/performance/external.md:297
 msgid "15.7 us"
 msgstr "15.7 us"
 
-#: manual/performance/external.md:282
+#: manual/performance/external.md:298
 msgid "93.3 ns"
 msgstr "93.3 ns"
 
-#: manual/performance/external.md:282
+#: manual/performance/external.md:298
 msgid "750 ns"
 msgstr "750 ns"
 
-#: manual/performance/external.md:282
+#: manual/performance/external.md:298
 msgid "1.42 us"
 msgstr "1.42 us"
 
-#: manual/performance/external.md:282
+#: manual/performance/external.md:298
 msgid "44.8 us"
 msgstr "44.8 us"
 
-#: manual/performance/external.md:283
+#: manual/performance/external.md:299
 msgid "1.63 us"
 msgstr "1.63 us"
 
-#: manual/performance/external.md:283
+#: manual/performance/external.md:299
 msgid "4.55 us"
 msgstr "4.55 us"
 
-#: manual/performance/external.md:283
+#: manual/performance/external.md:299
 msgid "11.2 us"
 msgstr "11.2 us"
 
-#: manual/performance/external.md:283
+#: manual/performance/external.md:299
 msgid "451 us"
 msgstr "451 us"
 
-#: manual/performance/external.md:284
+#: manual/performance/external.md:300
 msgid "8.67 us"
 msgstr "8.67 us"
 
-#: manual/performance/external.md:284
+#: manual/performance/external.md:300
 msgid "12.2 us"
 msgstr "12.2 us"
 
-#: manual/performance/external.md:284
+#: manual/performance/external.md:300
 msgid "24.3 us"
 msgstr "24.3 us"
 
-#: manual/performance/external.md:284
+#: manual/performance/external.md:300
 msgid "523 us"
 msgstr "523 us"
 
-#: manual/performance/external.md:285
+#: manual/performance/external.md:301
 msgid "12.7 us"
 msgstr "12.7 us"
 
-#: manual/performance/external.md:285
+#: manual/performance/external.md:301
 msgid "17.4 us"
 msgstr "17.4 us"
 
-#: manual/performance/external.md:285
+#: manual/performance/external.md:301
 msgid "50.4 us"
 msgstr "50.4 us"
 
-#: manual/performance/external.md:285
+#: manual/performance/external.md:301
 msgid "1.45 ms"
 msgstr "1.45 ms"
 
-#: manual/performance/external.md:287
+#: manual/performance/external.md:303
 msgid "Harness overhead of the floating side"
 msgstr "floating 一侧的测量框架开销"
 
-#: manual/performance/external.md:289
+#: manual/performance/external.md:305
 msgid "case"
 msgstr "用例"
 
-#: manual/performance/external.md:289
+#: manual/performance/external.md:305
 msgid "ns per operation (loop and result store only)"
 msgstr "每次操作的 ns（仅循环和结果存储）"
 
-#: manual/performance/external.md:291
+#: manual/performance/external.md:307
 msgid "9.21 ns [9.15 ns, 9.26 ns]"
 msgstr "9.21 ns [9.15 ns, 9.26 ns]"
 
-#: manual/performance/external.md:292
+#: manual/performance/external.md:308
 msgid "9.21 ns [9.14 ns, 9.32 ns]"
 msgstr "9.21 ns [9.14 ns, 9.32 ns]"
 
-#: manual/performance/external.md:294
+#: manual/performance/external.md:310
 msgid "Cells marked with an asterisk exceeded a dispersion threshold (CI half-width over 5% of the median, or round medians spread by over 10%): `binary/mul/512`."
 msgstr "带星号的单元格超过了离散度阈值（置信区间半宽超过中位数的 5%，或各轮中位数的离散超过 10%）：`binary/mul/512`。"
 
-#: manual/performance/external.md:296
+#: manual/performance/external.md:312
 msgid "What the numbers say"
 msgstr "数字说明了什么"
 
-#: manual/performance/external.md:298
+#: manual/performance/external.md:314
 msgid "Everything below is read from the tables above; ratios are rounded and the intervals are in the tables."
 msgstr "以下内容均读自上面的表格；比值已经过四舍五入，区间见表格。"
 
-#: manual/performance/external.md:301
+#: manual/performance/external.md:317
 msgid "**`floating` is slower than the reference in 56 of the 59 cells and faster in three, all `decimal_gda`.** Excluding those, the smallest ratio is 1.28 (`decimal_gda` `ln` at 16 digits) and the largest 11.4 (`decimal_gda` addition at 34 digits). Four cells are above 10: binary `sqrt` at 53 bits (10.1), binary `ln` and `sin` at 2048 bits (10.9 and 10.1), and `decimal_gda` addition at 34 digits (11.4). Where `floating` is faster, it is `exp` at 1000 digits (0.11, that is 9 times faster: 523 us against 4.69 ms), `ln` at 1000 digits (0.28, 3.6 times faster: 1.45 ms against 5.24 ms) and `ln` at 34 digits (0.96, a difference of 4%, with the interval [0.96, 0.98] below 1)."
 msgstr "**在 59 个单元格中，`floating` 有 56 个比参考库慢，3 个更快，且都是 `decimal_gda`。** 除去这三个，最小比值是 1.28（16 位 `decimal_gda` 的 `ln`），最大是 11.4（34 位 `decimal_gda` 的加法）。有四个单元格超过 10：53 位二进制 `sqrt`（10.1）、2048 位二进制 `ln` 与 `sin`（10.9 与 10.1）、34 位 `decimal_gda` 加法（11.4）。`floating` 更快的是 1000 位的 `exp`（0.11，即快 9 倍：523 us 对 4.69 ms）、1000 位的 `ln`（0.28，快 3.6 倍：1.45 ms 对 5.24 ms）以及 34 位的 `ln`（0.96，相差 4%，区间 [0.96, 0.98] 在 1 以下）。"
 
-#: manual/performance/external.md:311
+#: manual/performance/external.md:327
 msgid "**Basic binary arithmetic: roughly 3 to 9 times slower.** Addition costs 5.2 to 8.7 times MPFR's time at every precision, multiplication 3.8 to 7.6, division 3.2 to 7.9. The gap is widest at 53 bits, where MPFR needs 4.6 ns for an addition and `floating` 40.1 ns; about 9.2 ns of that is the harness (see the `null` row), the rest is allocation and normalisation of an immutable result. At 128 bits and above multiplication stays at 3.8 to 4.0 times (8192 bits: 8.34 us against 2.13 us)."
 msgstr "**二进制基本运算：大约慢 3 到 9 倍。** 加法在各个精度下是 MPFR 耗时的 5.2 到 8.7 倍，乘法 3.8 到 7.6 倍，除法 3.2 到 7.9 倍。差距在 53 位最大：MPFR 做一次加法需要 4.6 ns，`floating` 需要 40.1 ns；其中约 9.2 ns 是测试程序本身（见 `null` 行），其余是不可变结果的分配和规格化。从 128 位起乘法保持在 3.8 到 4.0 倍（8192 位：8.34 us 对 2.13 us）。"
 
-#: manual/performance/external.md:319
+#: manual/performance/external.md:335
 msgid "**Square root is not smooth in precision.** The ratio is 10.1 at 53 bits, 1.9 at 128 bits, 4.6 at 512 bits and 4.1 to 4.3 at 2048 and 8192 bits. From 128 to 512 bits, 4 times the width, the time of `floating` grows from 119 ns to 745 ns (6.3 times) and MPFR's from 62.3 ns to 162 ns (2.6 times)."
 msgstr "**平方根的耗时随精度并不平滑。** 比值在 53 位是 10.1，128 位是 1.9，512 位是 4.6，2048 位和 8192 位是 4.1 到 4.3。从 128 位到 512 位，位宽变为 4 倍，`floating` 的耗时从 119 ns 增长到 745 ns（6.3 倍），MPFR 则从 62.3 ns 增长到 162 ns（2.6 倍）。"
 
-#: manual/performance/external.md:324
+#: manual/performance/external.md:340
 msgid "**Elementary functions: 2.5 to 11 times slower than MPFR in binary.** `exp` is 2.5 to 5.2 times slower at every precision (3.1 at 53 bits, 5.2 at 2048 bits, 3.0 at 8192 bits), `ln` 4.6 to 10.9 times and `sin` 5.2 to 10.1 times. These three have their largest ratios at 2048 bits (5.2, 10.9, 10.1), not at 8192 bits (3.0, 9.5, 5.2); the cost is not a smooth function of the precision. Both libraries are correctly rounded, so the work is equal in specification but not in method. The slowest binary operations measured are `ln` and `sin` at 8192 bits (1.11 ms and 1.03 ms against 116 us and 197 us in MPFR)."
 msgstr "**初等函数：二进制下比 MPFR 慢 2.5 到 11 倍。** `exp` 在各个精度下慢 2.5 到 5.2 倍（53 位 3.1，2048 位 5.2，8192 位 3.0），`ln` 慢 4.6 到 10.9 倍，`sin` 慢 5.2 到 10.1 倍。这三个函数的最大比值出现在 2048 位（5.2、10.9、10.1），而不是 8192 位（3.0、9.5、5.2）；成本不是精度的平滑函数。两个库都是正确舍入，所以按规格说工作量相同，但方法不同。测得最慢的二进制运算是 8192 位的 `ln` 与 `sin`（1.11 ms 与 1.03 ms，MPFR 为 116 us 与 197 us）。"
 
-#: manual/performance/external.md:333
+#: manual/performance/external.md:349
 msgid "**`decimal_gda`: slower for the four basic operations, at par or faster for `exp` and `ln` from about 34 digits.** Against libmpdec, addition is 3.6 to 11.4 times slower, multiplication 1.7 to 5.4, division 3.0 to 6.2 and square root 2.1 to 5.3. Multiplication, division and square root narrow towards the large size: at 1000 digits they are 1.7, 3.1 and 2.1 times libmpdec. `exp` is 2.9, 1.5 and 1.4 times slower at 16, 34 and 100 digits and 0.11 at 1000 digits; `ln` is 1.28, 0.96, 1.17 and 0.28. This comes from libmpdec's side: from 100 to 1000 digits its `exp` time grows 268 times (17.5 us to 4.69 ms) and its `ln` time 121 times (43.2 us to 5.24 ms), against 21.5 times (24.3 us to 523 us) and 29 times (50.4 us to 1.45 ms) for `floating`. These are the measured times; the cause in libmpdec was not investigated here. For scale, against MPFR at binary sizes near 1000 decimal digits (2048 and 8192 bits), the binary `floating` `exp` is 5.2 and 3.0 times slower and `ln` 10.9 and 9.5 times slower, so the `floating` advantage over libmpdec at 1000 digits is not an advantage over a binary library of the same size class."
 msgstr "**`decimal_gda`：四种基本运算较慢，`exp` 与 `ln` 从约 34 位起与 libmpdec 相当或更快。** 对比 libmpdec，加法慢 3.6 到 11.4 倍，乘法 1.7 到 5.4 倍，除法 3.0 到 6.2 倍，平方根 2.1 到 5.3 倍。乘法、除法和平方根随位数增大而缩小差距：在 1000 位时分别是 libmpdec 的 1.7、3.1 和 2.1 倍。`exp` 在 16、34、100 位分别慢 2.9、1.5、1.4 倍，在 1000 位是 0.11；`ln` 依次是 1.28、0.96、1.17 和 0.28。原因出在 libmpdec 一侧：从 100 位到 1000 位，它的 `exp` 耗时增长 268 倍（17.5 us 到 4.69 ms），`ln` 耗时增长 121 倍（43.2 us 到 5.24 ms），而 `floating` 分别只增长 21.5 倍（24.3 us 到 523 us）和 29 倍（50.4 us 到 1.45 ms）。这些是测得的耗时；libmpdec 中的原因这里没有调查。作为参照，对比 MPFR 在接近 1000 位十进制的二进制规模（2048 位和 8192 位）下，二进制 `floating` 的 `exp` 慢 5.2 和 3.0 倍，`ln` 慢 10.9 和 9.5 倍，所以 `floating` 在 1000 位上相对 libmpdec 的优势，并不是相对同一量级二进制库的优势。"
 
-#: manual/performance/external.md:349
+#: manual/performance/external.md:365
 msgid "**Harness overhead.** The `null` rows show that the timed loop of the `floating` side costs 9.2 ns per operation with the arithmetic removed. That is 23% of the 40.1 ns of a 53-bit addition and 16% of the 57.1 ns of a 53-bit square root, about 1% of 1 us and less above it; it is not subtracted in these tables. The loop of the C side was not measured in that run."
 msgstr "**测试程序开销。** `null` 行表明，去掉运算之后，`floating` 一侧的计时循环每次运算花费 9.2 ns。这相当于 53 位加法 40.1 ns 的 23%、53 位平方根 57.1 ns 的 16%，约占 1 us 的 1%，更大时更少；在这些表中没有扣除它。那次运行中没有测量 C 一侧的循环。"
 
-#: manual/performance/external.md:355
+#: manual/performance/external.md:371
 msgid "**Dispersion.** Within a process the 20 ms batches vary by under 3.1% (largest median absolute deviation 1.5% for `floating` and 3.1% for the references). Between the seven rounds the medians of one cell spread by at most 6.0% for `floating` and 25.3% for the references (the reference side of `binary/mul/512`, the one cell marked in the table); the bootstrap intervals therefore cover whole-process variation, and the half-widths of the medians are at most 1.7% for `floating` and 3.1% for the references, and at most 3.3% for a ratio."
 msgstr "**离散度。** 在单个进程内，20 ms 的批次变化小于 3.1%（中位数绝对偏差最大值：`floating` 为 1.5%，参考库为 3.1%）。七轮之间，同一单元格的中位数散布最多为：`floating` 6.0%，参考库 25.3%（`binary/mul/512` 的参考库一侧，也是表中唯一带标记的单元格）；因此自助法区间涵盖了整个进程之间的变化，中位数的半宽最多为：`floating` 1.7%，参考库 3.1%，比值的半宽最多为 3.3%。"
 
-#: manual/performance/external.md:363
+#: manual/performance/external.md:379
 msgid "**Repeatability.** The run was repeated once on the same commit `4a052ed` with a different round-order seed. The run published here is the first one, with the quieter machine: the other processes used 8% to 34% of the CPU before the timed sides (once 122%), against 26% to 110% in the second run. Over the 59 cases the medians of `floating` moved by 0.43% in the median and 2.1% at most, and the ratios by 0.72% in the median. Two ratios moved by more than 3%: `binary/mul/8192` (3.92 to 3.41, entirely on the MPFR side, which was 15% slower in the second run) and `decimal_gda/mul/34` (5.41 to 5.59). Neither run had a validation failure. The second run is not published."
 msgstr "**可重复性。** 在同一提交 `4a052ed` 上，用不同的轮次顺序种子又运行了一次。这里发布的是第一次运行，机器更安静：计时侧开始前其他进程占用 8% 到 34% 的 CPU（有一次 122%），第二次运行则是 26% 到 110%。在 59 个用例上，`floating` 的中位数变化的中位数为 0.43%，最大 2.1%，比值变化的中位数为 0.72%。有两个比值变化超过 3%：`binary/mul/8192`（3.92 变为 3.41，完全来自 MPFR 一侧，它在第二次运行中慢了 15%）和 `decimal_gda/mul/34`（5.41 变为 5.59）。两次运行都没有验证失败。第二次运行未发布。"
 
-#: manual/performance/external.md:373
+#: manual/performance/external.md:389
 msgid "Follow-ups (not fixed here)"
 msgstr "后续事项（此处未修复）"
 
-#: manual/performance/external.md:375
+#: manual/performance/external.md:391
 msgid "No profile was taken for this run, so the list is read from the ratios only and names where the largest gaps are, not their cause."
 msgstr "本次运行没有做性能剖析，所以下面的列表只是从比值读出的，指出差距最大的地方，而不是原因。"
 
-#: manual/performance/external.md:378
+#: manual/performance/external.md:394
 msgid "**Small binary cases.** At 53 bits `floating` takes 38 to 57 ns for add, mul, div and `sqrt`, 7.6 to 10.1 times MPFR, with 9.2 ns of the harness included; `sqrt` at 53 bits (10.1) stands out against 1.9 at 128 bits."
 msgstr "**小规模二进制用例。** 在 53 位，`floating` 做加、乘、除和 `sqrt` 需要 38 到 57 ns，是 MPFR 的 7.6 到 10.1 倍，其中含 9.2 ns 的测试程序开销；53 位的 `sqrt`（10.1）与 128 位的 1.9 形成鲜明对比。"
 
-#: manual/performance/external.md:381
+#: manual/performance/external.md:397
 msgid "**`ln` and `sin` at 2048 bits and 8192 bits.** Ratios of 10.9 and 10.1 at 2048 bits and 9.5 at 8192 bits for `ln`, the largest elementary ratios; `exp` is at 2.5 to 5.2 at all sizes."
 msgstr "**2048 位与 8192 位的 `ln` 和 `sin`。** `ln` 在 2048 位的比值是 10.9，8192 位是 9.5，`sin` 在 2048 位是 10.1，是初等函数中最大的比值；`exp` 在各个规模下都在 2.5 到 5.2 之间。"
 
-#: manual/performance/external.md:384
+#: manual/performance/external.md:400
 msgid "**`sqrt` at 512 bits.** 4.6 times MPFR against 1.9 at 128 bits."
 msgstr "**512 位的 `sqrt`。** 是 MPFR 的 4.6 倍，而 128 位是 1.9 倍。"
 
-#: manual/performance/external.md:385
+#: manual/performance/external.md:401
 msgid "**`decimal_gda` addition at 34 and 100 digits.** 11.4 and 8.7 times, against 3.6 at 16 digits; the largest basic-operation ratios of the decimal side."
 msgstr "**34 位与 100 位的 `decimal_gda` 加法。** 分别是 11.4 倍和 8.7 倍，16 位是 3.6 倍；这是十进制一侧基本运算中最大的比值。"
 
-#: manual/performance/external.md:388
+#: manual/performance/external.md:404
 msgid "What is not measured"
 msgstr "未测量的内容"
 
-#: manual/performance/external.md:390
+#: manual/performance/external.md:406
 msgid "These exclusions apply to the historical 0.11.0 run. The current native benchmark also measures interval arithmetic against MPFI."
 msgstr "以下未测项目针对历史版本 0.11.0。当前原生基准还对照 MPFI 测量区间运算。"
 
-#: manual/performance/external.md:393
+#: manual/performance/external.md:409
 msgid "**Other targets.** JavaScript, WebAssembly and LLVM builds are not measured; the C libraries have no counterpart there."
 msgstr "**其他目标。** 未测量 JavaScript、WebAssembly 和 LLVM 构建；C 库在那里没有对应物。"
 
-#: manual/performance/external.md:395
+#: manual/performance/external.md:411
 msgid "**Other machines and compilers.** One Apple M4 laptop on AC power, with no frequency or core pinning and some background desktop load; absolute times will differ on other hardware, and ratios shift with the memory system and the CPU's multiplier and SIMD units."
 msgstr "**其他机器和编译器。** 一台使用交流电的 Apple M4 笔记本，未固定频率或核心，有一些桌面后台负载；在其他硬件上绝对时间会不同，比值会随内存系统以及 CPU 的乘法器和 SIMD 单元而变化。"
 
-#: manual/performance/external.md:399
+#: manual/performance/external.md:415
 msgid "**Tuned library builds.** The MPFR and GMP in use are Homebrew bottles built with `-O2 -march=armv8-a`; a GMP configured for the exact CPU, or a libmpdec with other build options, can be faster."
 msgstr "**调优过的库构建。** 所用的 MPFR 和 GMP 是用 `-O2 -march=armv8-a` 构建的 Homebrew 预编译包；针对具体 CPU 配置的 GMP，或使用其他构建选项的 libmpdec，可能更快。"
 
-#: manual/performance/external.md:402
+#: manual/performance/external.md:418
 msgid "**Large and special arguments.** Elementary functions are timed on well-conditioned arguments of modest magnitude; argument reduction of huge arguments, arguments near zeros and singularities, subnormal results, overflow, and exceptional values are not timed."
 msgstr "**大自变量和特殊自变量。** 初等函数只在量级适中、条件良好的自变量上计时；巨大自变量的自变量规约、接近零点和奇点的自变量、次正规结果、溢出以及异常值都没有计时。"
 
-#: manual/performance/external.md:406
+#: manual/performance/external.md:422
 msgid "**Cold start.** Warm caches only; the cost of the first call at a precision is excluded."
 msgstr "**冷启动。** 只有热缓存；在某个精度上首次调用的成本不计入。"
 
-#: manual/performance/external.md:408
+#: manual/performance/external.md:424
 msgid "**Other operations.** `fma`, `pow`, `hypot`, `cos`, `tan`, the hyperbolic and inverse functions, remainders, conversions, and parsing and printing are not compared. Interval (`interval`) arithmetic has no counterpart in MPFR and is not compared (MPFI is not part of this baseline)."
 msgstr "**其他操作。** `fma`、`pow`、`hypot`、`cos`、`tan`、双曲函数和反函数、余数、转换以及解析与打印都没有比较。区间（`interval`）算术在 MPFR 中没有对应物，因此未作比较（MPFI 不属于本基线）。"
 
-#: manual/performance/external.md:412
+#: manual/performance/external.md:428
 msgid "**Memory and threads.** Peak memory and multi-threaded behaviour are not measured."
 msgstr "**内存和线程。** 不测量内存峰值和多线程行为。"
 
-#: manual/performance/external.md:414
+#: manual/performance/external.md:430
 msgid "**Other rounding modes.** Only round to nearest even."
 msgstr "**其他舍入模式。** 只测舍入到最近偶数。"
 
-#: manual/performance/external.md:416
+#: manual/performance/external.md:432
 #: manual/performance/index.md:68
 msgid "Reproduce"
 msgstr "复现"
 
-#: manual/performance/external.md:423
+#: manual/performance/external.md:439
 msgid "`run` writes the inputs, the reference results, the raw rounds, the summary and the samples under `.tmp/external`; `publish` copies the compact summary to `testdata/external_baseline/summary-VERSION-CONFIGURATION.json`, the samples (the pairs of every case) to `samples-VERSION-CONFIGURATION.json.gz`, the tables to `summary-CONFIGURATION.md`, and regenerates the tables of that configuration on this page. The raw JSONL (about 12 MB) is not committed; its checksums and the checksums of the operand and reference files are in the published summary. `just bench external recompute SUMMARY SAMPLES` recomputes a summary from its samples; `just bench external compare OLD NEW` compares two summaries (net ratios when both are resolved, raw ratios otherwise) and `just bench external table OLD NEW...` writes the table of a run beside a release, as Markdown and CSV, one section per configuration; see the [tutorial](../floating-tools/tutorial/bench/external.md) for the commands and the [API page](../floating-tools/api/bench/external.md) for the benchmark cases."
 msgstr "`run` 在 `.tmp/external` 下写出输入、参考结果、原始各轮、汇总和样本；`publish` 把紧凑的汇总复制到 `testdata/external_baseline/summary-VERSION-CONFIGURATION.json`，把样本（每个用例的配对）复制到 `samples-VERSION-CONFIGURATION.json.gz`，把表复制到 `summary-CONFIGURATION.md`，并重新生成本页中该配置的表。原始 JSONL（约 12 MB）不提交；其校验和以及操作数文件和参考文件的校验和都在已发布的汇总中。`just bench external recompute SUMMARY SAMPLES` 由样本重新计算一份汇总；`just bench external compare OLD NEW` 比较两份汇总（两者都已判定时比较净比值，否则比较原始比值），`just bench external table OLD NEW...` 写出一次运行与某个发布并列的表（Markdown 和 CSV，每种配置一节）；命令见[教程](../floating-tools/tutorial/bench/external.md)，基准测试用例见 [API 页面](../floating-tools/api/bench/external.md)。"
 

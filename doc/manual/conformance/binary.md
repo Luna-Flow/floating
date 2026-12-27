@@ -1,8 +1,8 @@
 # binary conformance
 
-This page records the binary floating-point semantic and test boundary of the current source
-(the `Unreleased` section of the changelog). It records finite results for named corpora,
-inputs, and contexts, together with the cases they do not cover.
+This page describes binary floating-point semantics in 0.12.1. The results
+apply to the named corpora, inputs and contexts. Each section states what
+the tests cover and what remains untested.
 
 ## Normative and research sources
 

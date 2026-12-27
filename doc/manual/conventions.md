@@ -1,8 +1,8 @@
 # Repository conventions
 
-These rules add to the Luna-Flow documentation standard for `floating`; they
-never relax it. The manual describes the implementation on the current branch.
-The current version is **`0.12.0`**, the version in `library/moon.mod` and `tooling/moon.mod` (the latest stable release of this repository; the registry lists it once it is published).
+These rules supplement the Luna-Flow documentation standard for `floating`.
+The manual covers **`0.12.1`**, the version shared by `library/moon.mod` and
+`tooling/moon.mod`.
 
 ## Chapters and guides
 

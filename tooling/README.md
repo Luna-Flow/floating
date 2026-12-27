@@ -24,10 +24,12 @@ cd floating
 just pr 8
 ```
 
-It is versioned with the library (`0.12.0` imports `Luna-Flow/floating@0.12.0`);
-once it is published to the registry, `moon add Luna-Flow/floating-tools@0.12.0`
-adds it to a module. It needs the MoonBit toolchain with `moonc` 0.10.22 or later (the `differential` executable uses `async fn main` without importing `moonbitlang/async`),
-and the dependencies `Luna-Flow/arithmetic`, `Luna-Flow/luna-generic`, `Luna-Flow/mare_mark`,
+To use the tools outside the workspace, run
+`moon add Luna-Flow/floating-tools@0.12.1`. This version imports
+`Luna-Flow/floating@0.12.1`. Use the current stable MoonBit toolchain.
+The release checks use `moon 0.1.20261218` and `moonc 1.0.0-rc3`.
+The CLI and differential harness use `exit` from `moonbitlang/core/env`.
+The other dependencies are `Luna-Flow/arithmetic`, `Luna-Flow/luna-generic`, `Luna-Flow/mare_mark`,
 `Luna-Flow/type_theory`, `moonbitlang/async` and `moonbitlang/x`.
 
 ## Quick start
