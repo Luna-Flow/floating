@@ -1715,6 +1715,9 @@ pub fn Interval::sqrt(self : Interval) -> Interval {
   let lower = if self.lo_.signum() == Sign::Negative || self.lo_.is_zero() {
     @binary.Binary::zero(precision=self.precision_)
   } else {
+    if self.try_narrow_sqrt() is Some(result) {
+      return result
+    }
     directed_sqrt(self.lo_, self.precision_, false)
   }
   let upper = if is_pos_inf(self.hi_) {
@@ -1722,7 +1725,9 @@ pub fn Interval::sqrt(self : Interval) -> Interval {
   } else {
     directed_sqrt(self.hi_, self.precision_, true)
   }
-  store_interval(lower, upper, self.precision_)
+  // On the nonnegative part, sqrt is increasing. The lower bound is
+  // finite, and rounding outwards preserves the endpoint order.
+  store_ordered_interval(lower, upper, self.precision_)
 }
 
 ///|

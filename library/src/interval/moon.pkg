@@ -5,3 +5,7 @@ import {
   "Luna-Flow/floating/binary",
   "Luna-Flow/floating/internal/binary_kernel",
 }
+
+options(
+  targets: { "narrow_js.mbt": [ "js" ], "narrow_nonjs.mbt": [ "not", "js" ] },
+)
