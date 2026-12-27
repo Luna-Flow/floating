@@ -178,6 +178,14 @@ static uint64_t luna_row_addmul_1(uint64_t *r, const uint64_t *a, int32_t n, uin
 static uint64_t luna_row_submul_1(uint64_t *r, const uint64_t *a, int32_t n, uint64_t b) {
   uint64_t carry = 0;
   for (int32_t i = 0; i < n; i++) {
+#if defined(__SIZEOF_INT128__)
+    /* For P = a[i]*b + carry, t = P + (B-1-r[i]) fits in two words.
+     * Complementing its low word gives r[i]-P modulo B. Its high word
+     * is ceil((P-r[i])/B), the carry including the outgoing borrow. */
+    luna_u128 t = (luna_u128)a[i] * b + (uint64_t)~r[i] + carry;
+    r[i] = ~(uint64_t)t;
+    carry = (uint64_t)(t >> 64);
+#else
     uint64_t hi, lo;
     luna_mul64(a[i], b, &hi, &lo);
     lo += carry;
@@ -187,6 +195,7 @@ static uint64_t luna_row_submul_1(uint64_t *r, const uint64_t *a, int32_t n, uin
     hi += current < lo;
     r[i] = difference;
     carry = hi;
+#endif
   }
   return carry;
 }

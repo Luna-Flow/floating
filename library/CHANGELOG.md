@@ -14,6 +14,7 @@ notes live in this file.
 
 **Performance**
 
+- With 128-bit unsigned integers, the native C kernel folds the subtraction borrow into the product carry for division and square root.
 - When certifying a decimal rounding cell, `decimal_gda` computes both binary bounds for a power of ten with a single directed exponentiation on a cache miss.
 - For short binary exponential series, the non-JavaScript backends accumulate one-word coefficients directly and reuse three fixed arrays for the entire evaluation.
 - Short binary sums and differences reuse the low word computed for rounding. When both inputs and the result have the same length of 3 to 13 words, a single loop can align, combine and normalize them, including interval endpoints.

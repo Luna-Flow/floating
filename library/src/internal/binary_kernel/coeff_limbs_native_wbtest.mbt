@@ -707,3 +707,35 @@ test "window rows preserve a full initial addend before the carry chain" {
     }
   }
 }
+
+///|
+// oracle: A
+// source: B = 2^64. Subtracting (B - 1)^2 from zero returns low word
+// B - 1 and carry B - 1. Adding that carry to the next product gives
+// B^2 - B, so the second low word is zero with carry B - 1. The
+// remaining subtractions are (B - 2) - (B - 1), 1 - 1 and (B - 1) - 0.
+// shares: bin_limbs_call_row selects the C, assembly and dispatch entries.
+test "submul propagates a full carry through zero, borrow and cancellation" {
+  let m = 0xFFFF_FFFF_FFFF_FFFFUL
+  let input : FixedArray[UInt64] = [m, m, 0UL, 0UL, 0UL]
+  let start : FixedArray[UInt64] = [7UL, 0UL, 0UL, m - 1UL, 1UL, m, 9UL]
+  let result : FixedArray[UInt64] = [m, 0UL, m, 0UL, m]
+  let carries : FixedArray[UInt64] = [0UL, m, m, 1UL, 0UL, 0UL]
+  for entry in [0, 1, 2] {
+    for n in 0..<=5 {
+      let row = start.copy()
+      let carry = bin_limbs_call_row(entry, 2, row, 1, input, 0, n, m)
+      assert_eq(carry, carries[n])
+      for i in 0..<row.length() {
+        assert_eq(
+          row[i],
+          if i > 0 && i <= n {
+            result[i - 1]
+          } else {
+            start[i]
+          },
+        )
+      }
+    }
+  }
+}

@@ -373,7 +373,7 @@ msgid "`internal` and `internal/*`, `cli` and `cli/*`, `bench` and `bench/*`, `c
 msgstr "`internal` と `internal/*`、`cli` と `cli/*`、`bench` と `bench/*`、`consistency`、`doc_examples` は実装および検証のための基盤です。シンボルが `pkg.generated.mbti` に現れていても、長期的なアプリケーション契約になるとは限りません。依存する前にそのパッケージの設計ページを読んでください。"
 
 #: manual/architecture.md:276
-#: manual/floating/design/internal/binary_kernel.md:125
+#: manual/floating/design/internal/binary_kernel.md:127
 msgid "Invariants"
 msgstr "Invariant"
 
@@ -26064,74 +26064,78 @@ msgid "The inner loops of the schoolbook product and square are row primitives o
 msgstr "教科書的な乗算と二乗の内側ループは、64ビットリム上の行プリミティブです。`mul_1`、`addmul_1`、`submul_1`（配列とリム単位のオフセットを受け取り、キャリーのリムを返す）と、呼び出し全体を行う `school` と `sqr_school` です。それぞれに移植可能なMoonBit関数（`coeff_limbs_portable_nonjs.mbt`、`coeff_words_nonjs.mbt`）があり、これが基準実装です。`luna_limbs.c` には同名のC関数があります。nativeターゲットでは `coeff_limbs_native.mbt` のラッパーが呼び出しごとに範囲を一度検査してからC関数を呼び、wasm、wasm-gc、llvm では `coeff_limbs_other_nonjs.mbt` のラッパーが移植可能版を呼びます。JavaScriptにはリムのループがありません。結果はビット単位で一致します。プリミティブごとの差分テスト（`coeff_limbs_native_wbtest.mbt`）が、長さ1から200、境界のリム、すべての位置のキャリー、呼び出し側が使うエイリアスで両者を比較します。"
 
 #: manual/floating/design/internal/binary_kernel.md:59
+msgid "For a subtraction row in C with `unsigned __int128`, let $B=2^{64}$, $P=ab+c$ and $r$ be the current destination limb. The accumulator $T=P+(B-1-r)$ fits in two words because $T\\le(B-1)^2+2(B-1)=B^2-1$. Complementing the low word gives $(r-P)\\bmod B$. The high word equals $\\lceil(P-r)/B\\rceil$, including the outgoing borrow."
+msgstr "`unsigned __int128` が使える C の積和差の行では、$B=2^{64}$、$P=ab+c$ とし、現在の出力ワードを $r$ とする。$T\\le(B-1)^2+2(B-1)=B^2-1$ なので、累積値 $T=P+(B-1-r)$ は 2 ワードに収まる。下位ワードを反転すると $(r-P)\\bmod B$ が得られる。上位ワードは $\\lceil(P-r)/B\\rceil$ に等しく、次のワードへの借りを含む。"
+
+#: manual/floating/design/internal/binary_kernel.md:61
 msgid "The C file uses `unsigned __int128` where the compiler defines `__SIZEOF_INT128__` (gcc, clang) and four 32-bit products elsewhere. The intrinsics of MSVC (`_umul128`, `__umulh`) are not used: they have not been compiled and run, so `cl` takes the 32-bit branch (known follow-up)."
 msgstr "Cファイルは、コンパイラが `__SIZEOF_INT128__` を定義している場合（gcc、clang）は `unsigned __int128` を使い、それ以外では32ビット積4つを使います。MSVCの組み込み関数（`_umul128`、`__umulh`）は、コンパイルも実行もされていないため使いません。したがって `cl` は32ビットの分岐を使います（既知のフォローアップ）。"
 
-#: manual/floating/design/internal/binary_kernel.md:63
+#: manual/floating/design/internal/binary_kernel.md:65
 msgid "Test and benchmark knob: the environment variable `LUNA_FLOATING_PORTABLE`, read once at start, set to anything but empty or `0`, makes the native build run the portable loops. It changes speed only. `getenv` may warn on MSVC; that platform is untested."
 msgstr "テストとベンチマーク用のスイッチ：環境変数 `LUNA_FLOATING_PORTABLE` は起動時に一度だけ読まれ、空でも `0` でもない値に設定するとnativeビルドは移植可能なループを実行します。変わるのは速度だけです。MSVCでは `getenv` が警告を出すことがあります。このプラットフォームは未テストです。"
 
-#: manual/floating/design/internal/binary_kernel.md:67
+#: manual/floating/design/internal/binary_kernel.md:69
 msgid "Measured on arm64 (Apple clang, release): about 21 to 23 instructions per limb pair in the portable loop, 11 to 12 in C. x86-64: the stub compiles and its tests run in CI, no instruction table (not measured)."
 msgstr "arm64（Apple clang、release）での測定：移植可能なループはリム対あたり約21〜23命令、Cは11〜12命令です。x86-64：スタブはCIでコンパイルされテストも実行されますが、命令数の表はありません（未測定）。"
 
-#: manual/floating/design/internal/binary_kernel.md:70
+#: manual/floating/design/internal/binary_kernel.md:72
 msgid "Rows are not worth a C version for add, subtract and shifts: the portable loop is as short."
 msgstr "加算、減算、シフトにはC版の価値がありません。移植可能なループがすでに同じ短さです。"
 
-#: manual/floating/design/internal/binary_kernel.md:72
+#: manual/floating/design/internal/binary_kernel.md:74
 msgid "Assembly tier: on Apple arm64 (clang or gcc) the three rows, and through them `school` and `sqr_school`, have a third implementation in inline assembly in `luna_limbs.c`, written from the AArch64 instruction definitions. Four limbs per iteration, two carry chains in sequence: chain A adds the low words of the products and the high words of the previous limbs (`adds`, `adcs`, `adc`), chain B adds or subtracts the destination limbs, and the carry of chain B enters the next block as the initial flag (`cmp x, #1`). The lengths below a multiple of four are done first by the C row. Measured instructions per limb (arm64, row of 128 limbs): `mul_1` 4.9, `addmul_1` 6.9, `submul_1` 7.0 in assembly, 9.2, 12.1 and 13.1 in C. The floor of the loop: each limb needs a `mul`, a `umulh`, two carry additions and about 1.5 memory operations, 5.5 for `addmul_1`; the block adds 1.25 (finishing the chain A carry, the flag rebuild, the chain B carry, the loop). AArch64 has one carry flag and no multiply-accumulate with carry, so the two chains cannot be interleaved. Anywhere else the assembly entry points are the C rows."
 msgstr "アセンブリ層：Apple arm64（clang または gcc）では、3つの行プリミティブと、それらの上に構築された `school` と `sqr_school` に、`luna_limbs.c` のインラインアセンブリによる第3の実装があります。AArch64の命令定義に基づいて書かれています。1回の反復で4リムを処理し、2本のキャリーチェーンを順に実行します。チェーンAは積の下位ワードと前のリムの上位ワードを加算し（`adds`、`adcs`、`adc`）、チェーンBは出力先のリムを加算または減算し、チェーンBのキャリーは次のブロックの初期フラグになります（`cmp x, #1`）。4の倍数に満たない長さは先にC行が処理します。測定した1リムあたりの命令数（arm64、128リムの行）：アセンブリでは `mul_1` が4.9、`addmul_1` が6.9、`submul_1` が7.0、Cではそれぞれ9.2、12.1、13.1です。ループの下限：1リムごとに `mul`、`umulh`、2回のキャリー加算、約1.5回のメモリ操作が必要で、`addmul_1` では5.5です。ブロックごとにさらに1.25が加わります（チェーンAのキャリーの確定、フラグの再構築、チェーンBのキャリー、ループ）。AArch64にはキャリーフラグが1つしかなく、キャリー付きの積和命令もないため、2本のチェーンは交互に実行できません。他のプラットフォームでは、アセンブリのエントリポイントはC行です。"
 
-#: manual/floating/design/internal/binary_kernel.md:87
+#: manual/floating/design/internal/binary_kernel.md:89
 msgid "On x86-64 with SSE2, the C window row can shift two adjacent limbs together using compiler vector operations. Each pair is copied from the source with `__builtin_memcpy`, so the source need only be aligned for a limb. A shifted pair also reads the preceding limb, which exists throughout the interior. Where the compiler provides the carry intrinsic, four additions share a carry chain without requiring ADX. Subtraction uses the complemented second operand and the same chain. The two sources may coincide. The destination must be disjoint from both."
 msgstr "SSE2 を備えた x86-64 では、C のウィンドウ処理でコンパイラのベクトル演算を使い、隣接する 2 ワードを同時にシフトできます。各組は `__builtin_memcpy` で読み込むため、読み出し元は 1 ワード分のアラインメントで十分です。シフト時には直前のワードも読みますが、内部ループでは必ず存在します。コンパイラが桁上がり用の組み込み関数を提供していれば、ADX を必要とせずに 4 回の加算で桁上がりを連続して伝播できます。減算では第 2 オペランドの各ビットを反転し、同じ処理を使います。2 つの入力配列は同一でも構いません。出力配列はどちらの入力配列とも重なってはいけません。"
 
-#: manual/floating/design/internal/binary_kernel.md:88
+#: manual/floating/design/internal/binary_kernel.md:90
 msgid "The hardware carry chains accept one bit. The binary operations always supply a bit. For a larger initial addend or borrow the window kernel uses scalar arithmetic throughout the row. Each limb adds the two overflow bits because both additions can overflow. For subtraction it complements the first operand and the result, so the same sum of overflow bits gives the outgoing borrow, which can be two."
 msgstr "ハードウェアのキャリー連鎖が受け取れるのは 1 ビットです。二進浮動小数点演算は常に 1 ビットを渡します。初期加数または借りがそれより大きい場合、ウィンドウカーネルは行全体をスカラー演算で処理します。各ワードで 2 回の加算が両方ともオーバーフローし得るため、二つのオーバーフロービットを加算します。減算では第 1 オペランドと結果のビットを反転すると、この和が次に渡す借りになり、値が 2 になることもあります。"
 
-#: manual/floating/design/internal/binary_kernel.md:89
+#: manual/floating/design/internal/binary_kernel.md:91
 msgid "Window row in assembly: the interior of the window pass of the wide sum (`bin_limbs_window_combine`) has an assembly body on Apple arm64: four limbs per iteration, one carry chain through the four sums (`adcs`, or `sbcs` for a subtraction) with a loop counter that does not touch the flags, so the chain runs through every block boundary. There are twelve out-of-line loops, by add or subtract and by which operands are shifted (a shifted limb costs `lsr`, `lsl`, `orr`). Per limb: 3.0 with no operand shifted, 6.0 with one, 9.0 with both (12, 24 and 36 instructions per block in the disassembly), and 2.5 and 5.5 without a second operand (10 and 22 per block). The carry enters a loop as the C flag (`cmp x, #1`) and leaves it as `adc x, xzr, xzr`. The head, the tail and the remainder of up to three limbs stay the C code. A call costs about 55 instructions more than the C body and the interior saves 2.8 per limb at 16,384 bits, so the break-even is near 20 limbs; the assembly interior is used from 24 limbs (`bin_limbs_window_asm_min_count`) and the C body from 14. `add` and `sub` take 0.98 to 0.99 of the C tier's instructions at 2,048 bits, 0.93 at 4,096 and 0.80 at 16,384; below 1,792 bits the difference is within the spread of the runs."
 msgstr "ウィンドウ行のアセンブリ実装：幅広加算のウィンドウ走査の内部部分（`bin_limbs_window_combine`）は、Apple arm64 ではアセンブリ本体を持ちます。1 回の反復で 4 リムを処理し、4 つの和を通して桁上げ連鎖は 1 本だけです（加算は `adcs`、減算は `sbcs`）。ループカウンタはフラグに触れないため、連鎖はすべてのブロック境界を貫きます。ループは加算か減算か、どのオペランドをシフトするかで分けた 12 個の関数で、インライン展開されません（リムのシフトには `lsr`、`lsl`、`orr` が必要です）。1 リムあたりの命令数は、シフトなしで 3.0、片方で 6.0、両方で 9.0 です（逆アセンブルでブロックあたり 12、24、36 命令）、第二オペランドがない場合は 2.5 と 5.5（ブロックあたり 10 と 22 命令）。桁上げは C フラグとしてループに入り（`cmp x, #1`）、`adc x, xzr, xzr` で読み戻されます。先頭、末尾、および最大 3 リムの余りは C コードのままです。呼び出しは C 本体より約 55 命令多くかかり、アセンブリ部分は 16,384 ビットで 1 リムあたり 2.8 命令少ないため、損益分岐は 20 リム付近です。アセンブリ部分は 24 リムから（`bin_limbs_window_asm_min_count`）、C 本体は 14 リムから使います。`add` と `sub` の命令数は、2,048 ビットで C 層の 0.98 から 0.99、4,096 ビットで 0.93、16,384 ビットで 0.80 です。1,792 ビット以下では差は実行間のばらつきの範囲内です。"
 
-#: manual/floating/design/internal/binary_kernel.md:106
+#: manual/floating/design/internal/binary_kernel.md:108
 msgid "`bin_limbs_product` (public, for the limb-array loops of `binary`): `r[ro ..< ro + an + bn] = a * b` in one call, rows over the limbs of `a` (pass the shorter operand or the multiplier as `a`), both lengths at least 1, `r` not overlapping the operands, every result limb written. On the native tiers with the C or assembly rows it is the schoolbook entry behind one set of range checks; on the portable tier and the other targets it is the loop of portable `mul_1` and `addmul_1` rows, so no target pays more. At 10 by 9 limbs it costs 868 instructions on the assembly tier and 1,145 on the C tier against 1,028 and 1,292 for `mul_1` and eight `addmul_1` through their wrappers (the wrappers and their checks are 134 of the C figure)."
 msgstr "`bin_limbs_product`（公開、`binary` のリム配列ループ用）：1回の呼び出しで `r[ro ..< ro + an + bn] = a * b` を計算します。行は `a` のリムにわたり（短い方のオペランドか乗数を `a` に渡す）、両方の長さは1以上、`r` はオペランドと重ならず、すべての結果リムが書き込まれます。Cまたはアセンブリの行をもつnativeティアでは範囲検査を1組通すだけの教科書的乗算エントリであり、移植可能ティアとその他のターゲットでは移植可能な `mul_1` と `addmul_1` の行のループなので、どのターゲットも遅くなりません。10×9リムではアセンブリティアで868命令、Cティアで1,145命令であり、ラッパー経由の `mul_1` と8回の `addmul_1` では1,028と1,292命令です（ラッパーと検査はCの数値のうち134命令）。"
 
-#: manual/floating/design/internal/binary_kernel.md:107
+#: manual/floating/design/internal/binary_kernel.md:109
 msgid "Selection: `LUNA_FLOATING_PORTABLE` (portable loops) and `LUNA_FLOATING_LIMBS=c` (C rows) are read once at start; the default is assembly where the tier exists, else C. The differential test compares all three on the same arrays and logs the tier that ran. Linux arm64 has not been run; the tier is enabled for Apple arm64 only."
 msgstr "選択方法：`LUNA_FLOATING_PORTABLE`（移植可能なループ）と `LUNA_FLOATING_LIMBS=c`（C行）は起動時に一度だけ読まれます。アセンブリ層がある場合の既定はアセンブリ、なければCです。差分テストは同じ配列で3つを比較し、実行された層を記録します。Linux arm64は未実行で、この層はApple arm64でのみ有効です。"
 
-#: manual/floating/design/internal/binary_kernel.md:113
+#: manual/floating/design/internal/binary_kernel.md:115
 msgid "The short product `bin_words_mul_short` reads the original coefficient limbs directly. It keeps the high diagonals in one fresh array and aligns the result once. With `B = 2^64`, `m = ceil(p / 64) + 1` and operand bit lengths `L` and `R`, the result scale is `E = L + R - 64m`. Terms on diagonals below `d = floor(E / 64) - 1` sum to less than `(d + 1) B^(d + 1)`. After scaling and truncation, the error is below `d + 2` units, within the existing bound of `m + 1`. If that bound leaves rounding uncertain, multiplication computes the exact product."
 msgstr "短積を求める `bin_words_mul_short` は元の係数のリムを直接読み取ります。上位の対角線上の項を新しい配列に蓄積し、最後に一度だけ桁をそろえます。`B = 2^64`、`m = ceil(p / 64) + 1` とし、オペランドのビット長を `L` と `R` とすると、結果のスケール指数は `E = L + R - 64m` です。番号が `d = floor(E / 64) - 1` より小さい対角線上の項の総和は `(d + 1) B^(d + 1)` 未満です。スケーリングと切り捨て後の誤差は `d + 2` 単位未満で、従来の上限 `m + 1` 単位に収まります。この上限から丸め結果を確定できなければ、正確な積を計算します。"
 
-#: manual/floating/design/internal/binary_kernel.md:115
+#: manual/floating/design/internal/binary_kernel.md:117
 msgid "On native targets, one call to `luna_short` processes all retained rows using the selected C or assembly implementation of `addmul_1`. With `unsigned __int128`, the product, carry and destination limb fit in a single accumulator because `(B - 1)^2 + 2(B - 1) = B^2 - 1`. The portable implementation uses the same diagonals."
 msgstr "ネイティブターゲットでは `luna_short` を一度呼び出し、選択した `addmul_1` の C 実装またはアセンブリ実装で、残した行をすべて処理します。`unsigned __int128` を使う場合、`(B - 1)^2 + 2(B - 1) = B^2 - 1` が成り立つため、積と繰り上がりと書き込み先のリムの和は一つの累算器に収まります。移植可能な実装も同じ対角線を残します。"
 
-#: manual/floating/design/internal/binary_kernel.md:117
+#: manual/floating/design/internal/binary_kernel.md:119
 msgid "Thresholds"
 msgstr "しきい値"
 
-#: manual/floating/design/internal/binary_kernel.md:119
+#: manual/floating/design/internal/binary_kernel.md:121
 msgid "The cutoffs are named `*_min_words` or `*_words` (64-bit limbs) and chosen per target in `coeff_thresholds_<target>.mbt`. They are policy, not semantics: the dispatch tests cross every one of them and compare with the schoolbook result. The cutoffs of the elementary functions are not kernel policy and stay in `binary`."
 msgstr "切り替え点は `*_min_words` または `*_words`（64 ビットリム）と名付けられ、ターゲットごとに `coeff_thresholds_<target>.mbt` で選ばれます。これらは意味論ではなく方針です。振り分けテストはすべての切り替え点をちょうど跨ぎ、教科書的乗算の結果と比較します。初等関数の切り替え点はカーネルの方針ではなく、`binary` に残ります。"
 
-#: manual/floating/design/internal/binary_kernel.md:127
+#: manual/floating/design/internal/binary_kernel.md:129
 msgid "A `Heap` coefficient has `len >= 3` limbs, the top limb is nonzero, and no function mutates the array of an operand."
 msgstr "`Heap` の係数は `len >= 3` 個のリムを持ち、最上位リムは 0 ではなく、どの関数もオペランドの配列を変更しません。"
 
-#: manual/floating/design/internal/binary_kernel.md:129
+#: manual/floating/design/internal/binary_kernel.md:131
 msgid "The producers of fresh values (`Coeff::mul` for nonzero operands, `bin_coeff_div_scaled_quotient`, `bin_coeff_div_short_quotient`, `bin_coeff_mul_short`, `bin_coeff_sqrt_scaled_rounded`) return a `Heap` coefficient whose array no operand and no other value refers to; inline results and the shared `Coeff::zero()` carry no array, and a shift by zero returns its receiver. A caller may keep or modify such an array."
 msgstr "新しい値を作る関数（非零のオペランドに対する `Coeff::mul`、`bin_coeff_div_scaled_quotient`、`bin_coeff_div_short_quotient`、`bin_coeff_mul_short`、`bin_coeff_sqrt_scaled_rounded`）は、どのオペランドも他の値も参照しない配列を持つ `Heap` 係数を返す。インライン結果と共有の `Coeff::zero()` は配列を持たず、シフト量が 0 のときはレシーバ自身を返す。呼び出し側はそのような配列を保持または変更してよい。"
 
-#: manual/floating/design/internal/binary_kernel.md:130
+#: manual/floating/design/internal/binary_kernel.md:132
 msgid "`Inline64` and `Inline128` are the only representations of values below $2^{128}$; `bin_coeff_from_words` normalizes."
 msgstr "`Inline64` と `Inline128` は $2^{128}$ 未満の値の唯一の表現であり、`bin_coeff_from_words` が正規化します。"
 
-#: manual/floating/design/internal/binary_kernel.md:132
+#: manual/floating/design/internal/binary_kernel.md:134
 msgid "No function aborts except on a violated precondition (a negative shift, a radix of `to_radix_string` outside `2..=36`)."
 msgstr "前提条件の違反（負のシフト、`to_radix_string` の基数が `2..=36` の範囲外）を除き、abort する関数はありません。"
 
