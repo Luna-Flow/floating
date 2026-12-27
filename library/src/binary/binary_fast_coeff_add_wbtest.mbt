@@ -505,7 +505,7 @@ test "wide sums carry and borrow into the last bit of a word and the next" {
 // primitives: Core BigInt shifts, addition and division are independent of the
 // coefficient window. The hand-derived carry and borrow results above cover its low edge.
 test "wide sums match exact integers across normalization and rounding boundaries" {
-  for p in [129, 192, 512, 899, 2048] {
+  for p in [129, 192, 512, 832, 833, 899, 2048] {
     let high = 1N << (p - 1)
     let x = (5N << (p - 3)) + 1N
     let y = high + 3N

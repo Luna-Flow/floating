@@ -282,6 +282,58 @@ fn binary_sum_refined_bits(
 }
 
 ///|
+/// Larger rows keep the existing native or portable dispatch. At the
+/// current crossover, the C row starts at 14 limbs.
+let binary_sum_short_max_limbs : Int32 = 13
+
+///|
+/// Write the low count words of ((X << delta) +/- Y) >> position.
+/// Both sources have count words, the destination is fresh, both shifts
+/// are in 1..=63 and low is word zero of the unshifted result. Combine
+/// one pair per step and splice the new sum word into the previous one.
+fn binary_sum_short_words(
+  words : FixedArray[UInt64],
+  xs : FixedArray[UInt64],
+  ys : FixedArray[UInt64],
+  delta : Int32,
+  position : Int32,
+  subtract : Bool,
+  low : UInt64,
+) -> Unit {
+  let count = words.length()
+  let down = 64 - delta
+  let up = 64 - position
+  let mask = if subtract { 0xffff_ffff_ffff_ffffUL } else { 0UL }
+  let mut previous_x = xs.unsafe_get(0)
+  let first = previous_x << delta
+  // Addition carries iff low < first. Subtraction uses X + ~Y + 1,
+  // whose carry is one iff there was no borrow, i.e. low <= first.
+  let mut carry = if low < first || (subtract && low == first) {
+    1UL
+  } else {
+    0UL
+  }
+  let mut previous = low
+  for i in 1..<count {
+    let current_x = xs.unsafe_get(i)
+    let a = (current_x << delta) | (previous_x >> down)
+    let b = ys.unsafe_get(i) ^ mask
+    let partial = a + b
+    let sum = partial + carry
+    let c1 = if partial < a { 1UL } else { 0UL }
+    let c2 = if sum < partial { 1UL } else { 0UL }
+    carry = c1 | c2
+    words.unsafe_set(i - 1, (previous >> position) | (sum << up))
+    previous_x = current_x
+    previous = sum
+  }
+  // At word count, X contributes its spill and Y contributes zero.
+  // For subtraction mask + carry is minus the incoming borrow.
+  let spill = (previous_x >> down) + mask + carry
+  words.unsafe_set(count - 1, (previous >> position) | (spill << up))
+}
+
+///|
 /// Write the rounded odd coefficient directly when the top word proves
 /// the width and the low word determines the rounding and normalization.
 /// Otherwise the ordinary window and `bin_finish_words` handle the pair.
@@ -345,28 +397,36 @@ fn[R : BinaryFinishResult] binary_sum_normalized_window(
   let kept = (if increment { low.lnot() } else { low }) >> discard
   guard kept != 0UL else { return None }
   let position = discard + kept.reinterpret_as_int64().ctz()
-  // At any bit the sum or difference is the xor of its two input
-  // bits and the incoming carry or borrow. Recover that bit from low.
-  let carry = ((a ^ b ^ low) >> position) & 1UL
   let count = (bits - position + 63) / 64
   let words = FixedArray::make(count, 0UL)
-  let x_shift = delta - position
-  ignore(
-    bin_limbs_window_combine(
-      words,
-      count,
-      xs,
-      nx,
-      x_shift >> 6,
-      x_shift & 63,
-      ys,
-      ny,
-      -position >> 6,
-      -position & 63,
-      subtract,
-      carry,
-    ),
-  )
+  if count <= binary_sum_short_max_limbs &&
+    nx == count &&
+    ny == count &&
+    delta > 0 &&
+    position > 0 {
+    binary_sum_short_words(words, xs, ys, delta, position, subtract, low)
+  } else {
+    // At any bit the sum or difference is the xor of its two input
+    // bits and the incoming carry or borrow. Recover that bit from low.
+    let carry = ((a ^ b ^ low) >> position) & 1UL
+    let x_shift = delta - position
+    ignore(
+      bin_limbs_window_combine(
+        words,
+        count,
+        xs,
+        nx,
+        x_shift >> 6,
+        x_shift & 63,
+        ys,
+        ny,
+        -position >> 6,
+        -position & 63,
+        subtract,
+        carry,
+      ),
+    )
+  }
   words.unsafe_set(0, words.unsafe_get(0) | 1UL)
   Some(
     R::make(

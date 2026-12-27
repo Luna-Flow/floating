@@ -719,6 +719,8 @@ In units of $2^{e_Y}$ let the exact magnitude have $b$ bits. Rounding discards $
 
 At position $q$, the exclusive OR of the two aligned input bits and the exact result bit gives the incoming carry or borrow. The window therefore begins with the exact truncated sum or difference. Its lowest bit is already one when rounding leaves the retained part unchanged, and zero when the increment reaches it. Setting that bit gives the rounded odd coefficient in one pass.
 
+When both inputs and the output occupy the same 3 to 13 words and $0<\delta,q<64$, the loop reuses the low word already computed for rounding. Let $a$ be the low word of $X\cdot 2^\delta$ and $s$ the low word of the result. Addition carries exactly when $s<a$. Subtraction borrows exactly when $s>a$. Each following step reads one new word from each input, propagates the carry or borrow and joins two adjacent result words across the shift by $q$. The last word includes the spill from shifting $X$. Larger or unequal lengths and zero shifts use the general loop.
+
 
 **Boundary.** The operands must satisfy the same range test as the other coefficient paths; a far operand costs only the sticky flag. The tests keep the earlier word loops as a test-only copy and compare bit for bit with it and with `add_ctx` and `sub_ctx`, in the sizes, gaps, cancellations and ties of those tests.
 

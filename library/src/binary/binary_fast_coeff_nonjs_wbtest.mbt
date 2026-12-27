@@ -597,3 +597,53 @@ test "the coefficient route rounds a signed power-of-two divisor only once" {
     }
   }
 }
+
+///|
+// oracle: B
+// source: Core BigInt aligns X and Y and computes the exact sum or
+// difference before extracting each word of its right shift. Compare
+// the raw row, before the finisher forces the low bit to one.
+// shares: nothing
+// primitives: core BigInt shifts, addition, subtraction, remainder and
+// UInt64 conversion are independent of the binary coefficient kernel.
+test "short sum rows retain the top spill and carry through both shifts" {
+  let one = BigInt::from_int(1)
+  let base = one << 64
+  for count in [3, 8, 13] {
+    let width = 64 * count
+    for (delta, position) in [(1, 1), (1, 63), (31, 17), (63, 1), (63, 63)] {
+      // Centre X << delta on 2^(width + min(delta, position) - 1).
+      // Subtracting Y stays positive. Both results fit after the shift.
+      let top_x = one << (width - 1 - Int32::max(delta - position, 0))
+      let top_y = one << (width - 3)
+      // Long chains of ones, a sparse pair and a synthetic zero low
+      // word of Y (low equals the first word of X << delta).
+      for
+        (x, y) in [
+          (top_x - one, top_y - one),
+          (top_x + one, top_y + one),
+          (top_x + one, top_y),
+        ] {
+        let xs = FixedArray::makei(count, i => {
+          ((x >> (64 * i)) % base).to_uint64()
+        })
+        let ys = FixedArray::makei(count, i => {
+          ((y >> (64 * i)) % base).to_uint64()
+        })
+        for subtract in [false, true] {
+          let exact = if subtract { (x << delta) - y } else { (x << delta) + y }
+          let expected = exact >> position
+          let low = (exact % base).to_uint64()
+          let words = FixedArray::make(count, 0x5555_5555_5555_5555UL)
+          binary_sum_short_words(words, xs, ys, delta, position, subtract, low)
+          for i in 0..<count {
+            let offset = 64 * i
+            assert_eq(words[i], ((expected >> offset) % base).to_uint64())
+            assert_eq(xs[i], ((x >> offset) % base).to_uint64())
+            assert_eq(ys[i], ((y >> offset) % base).to_uint64())
+          }
+        }
+      }
+    }
+  }
+}
