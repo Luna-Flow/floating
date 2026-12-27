@@ -203,3 +203,42 @@ test "short quotient on exact quotients and their neighbours" {
   assert_true(neighbours_returned > 0)
   assert_true(neighbours_total > 1000)
 }
+
+///|
+// oracle: A
+// source: N/D at the requested scale equals q+1/2, or that value plus/minus less than 1/2. The original quotient is q and the sticky bit is always set.
+// shares: conversions from core BigInt.
+test "a half remainder becomes an odd doubled quotient with zero remainder" {
+  let b = (1N << 64) + 1N
+  for scale in [0, 1, 62, 63, 64, 65, 127] {
+    let d = bin_coeff_test_from_bigint(b << (scale + 1))
+    for w in [62, 63, 64, 65, 126, 127, 128, 192, 504, 512] {
+      let q = (1N << w) - 1N
+      for delta in [0N, 1N, 2N] {
+        let n = bin_coeff_test_from_bigint((2N * q + 1N) * b + delta - 1N)
+        let out = bin_words_div_scaled_quotient(n, scale, d)
+        assert_true(
+          bin_coeff_from_words(out, out.length()) ==
+          bin_coeff_test_from_bigint(2N * q + 1N),
+        )
+      }
+    }
+  }
+}
+
+///|
+// oracle: A, S
+// source: (D * Q)/D is exactly Q, so the packed coefficient is 2Q. The allocation size must be independent of the count of deferred words.
+// shares: core BigInt constructs the operands, bin_coeff_test_from_bigint converts them.
+test "an exact quotient needs no deferred words" {
+  let d = (1N << 511) + 1N
+  let q = (1N << 512) + 1N
+  let n = bin_coeff_test_from_bigint(d * q)
+  let divisor = bin_coeff_test_from_bigint(d)
+  let packed = bin_words_div_scaled_quotient(n, 0, divisor, deferred=16384)
+  assert_true(packed.length() <= 10)
+  assert_true(
+    bin_coeff_from_words(packed, packed.length()) ==
+    bin_coeff_test_from_bigint(q << 1),
+  )
+}

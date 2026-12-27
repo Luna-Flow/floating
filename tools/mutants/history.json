@@ -245,6 +245,24 @@
    "change": "replacement",
    "reason": "The conversion now sets its shift from the bit lengths of the coefficient and the divisor. Reducing the new offset from 3 to 1 removes the same two guard bits as dropping the old +2. The midpoint tests still detect the loss of sticky information.",
    "original_obligation": "to_bin_float truncates the quotient and sets its last bit when inexact (round to odd) with two spare bits below the target, so the exact value is rounded once (no double rounding)."
+  },
+  {
+   "id": "binary-D964a",
+   "change": "obligation",
+   "reason": "In #978 the exactness check by a separate division at scale zero gives way to a single division that continues from the prefix remainder. Inverting the same test of the packed low bit now swaps the prefix and full scales. The tests require both an exact quotient and its inexact neighbor at a nonzero number of deferred words.",
+   "original_obligation": "div_ctx of an exact quotient: a zero remainder of the division at scale 0 is the exact result, finished once with the exponent of the packed quotient (2 q); a non-zero remainder falls through to the rounded route."
+  },
+  {
+   "id": "binary-D964b",
+   "change": "obligation",
+   "reason": "In #978 the exactness check by a separate division at scale zero gives way to a single division that continues from the prefix remainder. The prefix and full paths now both subtract the chosen shift. Removing the one-bit adjustment still doubles the quotient, including for a zero remainder.",
+   "original_obligation": "div_ctx of an exact quotient: a zero remainder of the division at scale 0 is the exact result, finished once with the exponent of the packed quotient (2 q); a non-zero remainder falls through to the rounded route."
+  },
+  {
+   "id": "binary-D964c",
+   "change": "obligation",
+   "reason": "In #978 the exactness check by a separate division at scale zero gives way to a single division that continues from the prefix remainder. The prefix and full paths now both subtract the chosen shift. Subtracting two for the extra bit still halves the quotient, including for a zero remainder.",
+   "original_obligation": "div_ctx of an exact quotient: a zero remainder of the division at scale 0 is the exact result, finished once with the exponent of the packed quotient (2 q); a non-zero remainder falls through to the rounded route."
   }
  ]
 }

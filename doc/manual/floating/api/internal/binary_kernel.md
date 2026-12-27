@@ -141,7 +141,7 @@ pub fn bin_limbs_submul_1(FixedArray[UInt64], Int32, FixedArray[UInt64], Int32, 
 
 pub fn bin_limbs_window_combine(FixedArray[UInt64], Int32, FixedArray[UInt64], Int32, Int32, Int32, FixedArray[UInt64], Int32, Int32, Int32, Bool, UInt64) -> UInt64
 
-pub fn bin_words_div_scaled_quotient(Coeff, Int32, Coeff) -> FixedArray[UInt64]
+pub fn bin_words_div_scaled_quotient(Coeff, Int32, Coeff, deferred? : Int32) -> FixedArray[UInt64]
 
 pub fn bin_words_div_short_quotient(Coeff, Int32, Coeff, Int32) -> FixedArray[UInt64]
 

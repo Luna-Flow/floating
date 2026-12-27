@@ -21254,12 +21254,16 @@ msgid "No approximation of $N/D$ is involved; the rounding is decided by the sig
 msgstr "$N/D$ の近似は一切関与せず、丸めは $2r - D$ の符号によって決まります。$e - \\tau < 0$ のときはシフトを分母に移し、1 単位未満の商は $D 2^{\\tau - e}$ を作ることなく $2N$ と比較して判定します。"
 
 #: manual/floating/design/binary.md:332
-msgid "**Testing for an integer quotient.** On non-JavaScript targets, the coefficient path of `div_ctx` can test divisibility before scaling up $N$. For a bit-length gap $63 \\le k < 512$, set $m = \\lfloor (k+8)/64 \\rfloor$. The test applies when the packed division at scale zero is available and $D$ has at least three words and more than $m$ words. For a 512-bit divisor the largest eligible gap is 503. A gap of 504 would require nine divisor words, so the path uses division at scale zero instead."
-msgstr "**商が整数かどうかの判定。** JavaScript 以外のターゲットでは、`div_ctx` の係数演算経路で $N$ を拡大する前に割り切れるかどうかを判定できる。ビット長の差が $63 \\le k < 512$ のとき、$m = \\lfloor (k+8)/64 \\rfloor$ とする。この判定はスケールがゼロのときにパック形式の除算が使え、かつ $D$ のワード数が三つ以上で $m$ を超える場合に適用する。512 ビットの除数でこの判定を使えるビット長の差は最大 503 である。差が 504 になると除数に九つのワードが必要になるため、スケールがゼロの除算を使う。"
+msgid "**Testing for an integer quotient.** On non-JavaScript targets, the coefficient path of `div_ctx` can test divisibility before scaling up $N$. For a bit-length gap $63 \\le k < 512$, set $m = \\lfloor (k+8)/64 \\rfloor$. The test applies when the packed division at scale zero is available and $D$ has at least three words and more than $m$ words. For a 512-bit divisor the largest eligible gap is 503. A gap of 504 would require nine divisor words, so the path uses long division in two stages."
+msgstr "**商が整数かどうかの判定。** JavaScript 以外のターゲットでは、`div_ctx` の係数演算経路で $N$ を拡大する前に割り切れるかどうかを判定できる。ビット長の差が $63 \\le k < 512$ のとき、$m = \\lfloor (k+8)/64 \\rfloor$ とする。この判定はスケールがゼロのときにパック形式の除算が使え、かつ $D$ のワード数が三つ以上で $m$ を超える場合に適用する。512 ビットの除数でこの判定を使えるビット長の差は最大 503 である。差が 504 になると除数に九つのワードが必要になるため、二段階の筆算による除算を使う。"
 
-#: manual/floating/design/binary.md:340
+#: manual/floating/design/binary.md:338
 msgid "Since $D$ is odd, the low $m+1$ words of $N$ and $D$ determine a unique candidate $Q$ modulo $2^{64(m+1)}$ with $D Q$ congruent to $N$. An integer quotient has at most $k+1$ bits, so the word above its low $m$ words must fit in $h = \\max(0,k+1-64m)$ bits. The choice of $m$ leaves at least eight bits to check even near a word boundary. When $h=0$ the whole extra word must vanish. For $m=1$ two scalar words suffice. Every candidate that passes still needs the full product check $D Q = N$, since a change to $N$ above the inspected words leaves the candidate unchanged."
 msgstr "$D$ は奇数なので、$N$ と $D$ のそれぞれ下位 $m+1$ ワードから、$2^{64(m+1)}$ を法として $D Q$ が $N$ と合同になる候補 $Q$ が一意に定まる。割り切れる場合の商は高々 $k+1$ ビットなので、下位 $m$ ワードのすぐ上のワードは $h = \\max(0,k+1-64m)$ ビットに収まる必要がある。このように $m$ を選ぶと、ワード境界付近でも検査するビットを少なくとも八つ確保できる。$h=0$ なら追加のワード全体がゼロでなければならない。$m=1$ なら二つのスカラーワードで足りる。検査したワードより上の $N$ のビットを変えても候補は変わらないため、検査を通った候補はすべて積を全幅で計算し、$D Q = N$ を確かめる。"
+
+#: manual/floating/design/binary.md:345
+msgid "Outside that window, first divide with up to 63 shift bits and one extra bit. Since the divisor is odd, a zero remainder proves exactness at every larger scale. Otherwise continue from the remainder for the remaining whole words. The quotient's low bit and the final remainder together record inexactness."
+msgstr "この範囲外では、まずシフト量のうち最大 63 ビット分を処理し、商をさらに 1 ビット求める。除数が奇数なので、余りがゼロならさらにシフトしても割り切れる。余りがゼロでなければ、その余りを使って残りのワードを求める。商の最下位ビットと最後の余りを合わせて、結果が正確かどうかを判定する。"
 
 #: manual/floating/design/binary.md:350
 msgid "Square root from an integer root and a midpoint test"

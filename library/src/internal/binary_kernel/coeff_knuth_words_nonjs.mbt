@@ -240,7 +240,7 @@ fn bin_knuth_row(
 /// `denominator_len >= 2` limbs with the top bit set; `dividend` has
 /// `quotient_len + denominator_len` limbs (normalised by the same shift, the top
 /// limb holding the bits shifted out). The quotient limbs go to `quotient`
-/// (`quotient_len` limbs, zero on entry); the remainder is left in
+/// (first `quotient_len` limbs, zero on entry). The remainder is left in
 /// `dividend[0 ..< denominator_len]`.
 fn bin_coeff_knuth_words_core(
   dividend : FixedArray[UInt64],
@@ -249,13 +249,44 @@ fn bin_coeff_knuth_words_core(
   quotient : FixedArray[UInt64],
   quotient_len : Int32,
 ) -> Unit {
+  let reciprocal = bin_knuth_divisor_reciprocal(divisor, denominator_len)
+  bin_knuth_with_reciprocal(
+    dividend, divisor, denominator_len, quotient, quotient_len, reciprocal,
+  )
+}
+
+///|
+fn bin_knuth_divisor_reciprocal(
+  divisor : FixedArray[UInt64],
+  n : Int32,
+) -> UInt64 {
+  bin_knuth_reciprocal_3by2(
+    divisor.unsafe_get(n - 1),
+    divisor.unsafe_get(n - 2),
+  )
+}
+
+///|
+fn bin_knuth_with_reciprocal(
+  dividend : FixedArray[UInt64],
+  divisor : FixedArray[UInt64],
+  denominator_len : Int32,
+  quotient : FixedArray[UInt64],
+  quotient_len : Int32,
+  reciprocal : UInt64,
+) -> Unit {
   let divisor_top = divisor.unsafe_get(denominator_len - 1)
   let divisor_next = divisor.unsafe_get(denominator_len - 2)
-  let reciprocal = bin_knuth_reciprocal_3by2(divisor_top, divisor_next)
   let mut offset = quotient_len - 1
   while offset >= 0 {
     let high = dividend.unsafe_get(offset + denominator_len)
     let next = dividend.unsafe_get(offset + denominator_len - 1)
+    // The top divisor limb alone exceeds the window. The digit is
+    // already zero in the fresh quotient, including in a truncated row.
+    if high == 0UL && next < divisor_top {
+      offset -= 1
+      continue
+    }
     let after = dividend.unsafe_get(offset + denominator_len - 2)
     let mut trial = 0UL
     if high < divisor_top {
@@ -319,66 +350,69 @@ pub fn bin_coeff_div_scaled_ok(
 }
 
 ///|
-/// Array form: the packed `2 * q + s` as a fresh array of `quotient_len + 1`
-/// limbs (its top limbs may be zero).
+/// Return 2q + s in a fresh array. For N = dividend * 2^scale and
+/// D = divisor, q = floor(N/D) and s records a nonzero remainder.
+/// Requires `bin_coeff_div_scaled_ok`. The top limbs may be zero.
 ///
-/// `2 * q + s` for the quotient `q` of `dividend * 2^scale` by `divisor` and
-/// `s = 1` when the division leaves a remainder, else `s = 0`: the inexact flag
-/// travels as the lowest bit of the result, so that no option or tuple is
-/// returned (each would be a heap object). Requires
-/// `bin_coeff_div_scaled_ok`. The shift by `scale` and the normalising shift
-/// are one pass into the array that the quotient loop works on, and no
-/// remainder value is built: the remainder is zero exactly when the low limbs
-/// of the working array are.
+/// Divide 2N directly. Its quotient is 2q plus a bit that is set when
+/// the original remainder is at least D/2. OR that bit with the new
+/// remainder flag to get s, even when the original remainder was D/2.
 ///
-/// If the result is `Heap(words, len)`, `words` is an array
-/// that no operand and no other value refers to (its length may exceed `len`),
-/// which the caller may keep, hand on or modify. Results of up to 128 bits are
-/// `Inline64` or `Inline128` and carry no array; `Coeff::zero()` is a shared
-/// constant, recognised by `is_zero()`.
+/// With `deferred` additional whole words of scaling, D must be odd.
+/// An exact result stays at the initial scale. Otherwise continue from
+/// the remainder at scale + 64 * deferred. Powers of two cannot cancel
+/// a nonzero remainder modulo odd D, so the low bit identifies the scale.
 pub fn bin_words_div_scaled_quotient(
   dividend : Coeff,
   scale : Int32,
   divisor : Coeff,
+  deferred~ : Int32 = 0,
 ) -> FixedArray[UInt64] {
   let denominator_len = bin_coeff_word_len(divisor)
   let numerator_bits = dividend.bit_length() + scale
-  let numerator_len = (numerator_bits + 63) / 64
+  // One extra numerator bit can use the spare top quotient limb.
+  let numerator_len = numerator_bits / 64 + 1
   let normalization_shift = 64 -
     bin_coeff_u64_bits(bin_coeff_word(divisor, denominator_len - 1))
   let work = bin_coeff_words_shifted(
     dividend,
-    scale + normalization_shift,
+    scale + 1 + normalization_shift,
     numerator_len + 1,
   )
-  let normalized = bin_coeff_words_shifted(
+  let normalized = bin_knuth_normalized_divisor(
     divisor, normalization_shift, denominator_len,
   )
   let quotient_len = numerator_len - denominator_len + 1
-  let quotient = FixedArray::make(quotient_len + 1, 0UL)
-  bin_coeff_knuth_words_core(
-    work, normalized, denominator_len, quotient, quotient_len,
+  let capacity = (numerator_bits + 63) / 64 - denominator_len + 2
+  let quotient = FixedArray::make(capacity, 0UL)
+  // Both passes need the same leading limbs and reciprocal.
+  let reciprocal = bin_knuth_divisor_reciprocal(normalized, denominator_len)
+  bin_knuth_with_reciprocal(
+    work, normalized, denominator_len, quotient, quotient_len, reciprocal,
   )
   let mut index = 0
   while index < denominator_len && work.unsafe_get(index) == 0UL {
     index += 1
   }
-  // (q << 1) | s, in place from the top limb
-  let mut position = quotient_len
-  while position > 0 {
-    quotient.unsafe_set(
-      position,
-      (quotient.unsafe_get(position) << 1) |
-      (quotient.unsafe_get(position - 1) >> 63),
-    )
-    position -= 1
+  if index == denominator_len {
+    return quotient
   }
-  quotient.unsafe_set(
-    0,
-    (quotient.unsafe_get(0) << 1) |
-    (if index < denominator_len { 1UL } else { 0UL }),
+  if deferred == 0 {
+    quotient.unsafe_set(0, quotient.unsafe_get(0) | 1UL)
+    return quotient
+  }
+  // Write B = 2^64. The normalized remainder R is below the normalized
+  // divisor, so floor(R * B^deferred / D) fits the low deferred words.
+  // The prefix above them is final and is never divided a second time.
+  let remainder = FixedArray::make(deferred + denominator_len, 0UL)
+  FixedArray::unsafe_blit(remainder, deferred, work, 0, denominator_len)
+  let extended = FixedArray::make(deferred + capacity, 0UL)
+  FixedArray::unsafe_blit(extended, deferred, quotient, 0, capacity)
+  bin_knuth_with_reciprocal(
+    remainder, normalized, denominator_len, extended, deferred, reciprocal,
   )
-  quotient
+  extended.unsafe_set(0, extended.unsafe_get(0) | 1UL)
+  extended
 }
 
 ///|
@@ -448,6 +482,12 @@ fn bin_coeff_knuth_short_core(
   while offset >= 0 {
     let high = dividend.unsafe_get(offset + denominator_len)
     let next = dividend.unsafe_get(offset + denominator_len - 1)
+    // The top divisor limb alone exceeds the window. The digit is
+    // already zero in the fresh quotient, including in a truncated row.
+    if high == 0UL && next < divisor_top {
+      offset -= 1
+      continue
+    }
     let after = dividend.unsafe_get(offset + denominator_len - 2)
     let mut trial = 0UL
     if high < divisor_top {
@@ -533,7 +573,7 @@ pub fn bin_words_div_short_quotient(
     scale + normalization_shift,
     numerator_len + 1,
   )
-  let normalized = bin_coeff_words_shifted(
+  let normalized = bin_knuth_normalized_divisor(
     divisor, normalization_shift, denominator_len,
   )
   let quotient_len = numerator_len - denominator_len + 1
@@ -624,5 +664,20 @@ pub fn bin_coeff_div_short_quotient(
     Coeff::zero()
   } else {
     bin_coeff_from_words(words, words.length())
+  }
+}
+
+///|
+/// The divisor is only read. When it already has its top bit set,
+/// borrow its array. The digit loops read only the first count words.
+fn bin_knuth_normalized_divisor(
+  divisor : Coeff,
+  shift : Int32,
+  count : Int32,
+) -> FixedArray[UInt64] {
+  if shift == 0 && divisor.0 is Heap(words, _) {
+    words
+  } else {
+    bin_coeff_words_shifted(divisor, shift, count)
   }
 }

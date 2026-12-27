@@ -719,3 +719,45 @@ test "wide sums reserve the carry and retain directed rounding at the window edg
     }
   }
 }
+
+///|
+// oracle: B
+// source: with d=2^511+1 and q=2^512+1, (d*q+2)/d lies strictly between q and q+1. In this binade the step at p bits is 2^(513-p). Core BigInt division on this grid gives the lower neighbor, with a nonzero remainder because d is odd.
+// shares: BinCoeff::parse and Binary::make convert exact integers, Binary::identical compares the result.
+// primitives: core BigInt multiplication, shifts and Euclidean division are independent of the coefficient kernel.
+test "wide directed division retains a short exact result and continues on the remainder" {
+  let d = (1N << 511) + 1N
+  let q = (1N << 512) + 1N
+  let n = d * q
+  let make = fn(x : BigInt, e : Int32, p : Int32) {
+    Binary::make(BinCoeff::parse(x.to_string()).unwrap(), e, p)
+  }
+  let divisor = make(d, 0, 512)
+  let exact = make(n, 0, 1024)
+  let neighbor = make(n + 2N, 0, 1024)
+  // The prefix scale p + 2 - 512 modulo 64 crosses a limb boundary.
+  for p in [1533, 1534, 1535, 3072] {
+    let shift = p - 513
+    let floor = ((n + 2N) << shift) / d
+    for up in [false, true] {
+      let context = BinaryContext::new(
+        precision=p,
+        rounding=if up { RoundTowardPositive } else { RoundTowardNegative },
+      )
+      let (value, flags) = exact.div_ctx(divisor, context)
+      assert_true(value.identical(make(q, 0, p)))
+      assert_eq(flags, BinaryFlags::new())
+      let (rounded, status) = neighbor.div_ctx(divisor, context)
+      let expected = if up { floor + 1N } else { floor }
+      assert_true(rounded.identical(make(expected, -shift, p)))
+      assert_true(status.inexact())
+      assert_false(
+        status.overflow() ||
+        status.underflow() ||
+        status.not_computed() ||
+        status.invalid_operation() ||
+        status.division_by_zero(),
+      )
+    }
+  }
+}
