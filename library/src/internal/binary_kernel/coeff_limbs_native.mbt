@@ -424,24 +424,21 @@ let bin_limbs_window_asm_min_count : Int32 = 24
 ///   Every combination of shifts is allowed; `x` and `y` may be the same
 ///   array.
 /// - Result: `words[0 ..< count]` (`count >= 1`, `words` at least that long)
-///   receives `x_window + (y_window ^ mask) + carry` limb by limb, where
-///   `mask` is zero for an addition and all ones for a subtraction, and the
-///   carry in is `carry_in` for an addition and `1 - carry_in` for a
-///   subtraction (so that `x - y - carry_in`, `carry_in` a borrow, is
-///   `x + !y + (1 - carry_in)`). `words` must not be `x` or `y`.
-/// - Return: the carry out of the top limb for an addition, and `1 - carry
-///   out` (the borrow out) for a subtraction.
-/// - Past the shorter operand: limbs beyond an operand read as zero (for a
-///   subtraction a missing `y` reads as all ones after the mask), so the pass
-///   always runs over all `count` limbs.
-/// - It computes exactly the previous loop of `binary_coeff_fast_add_parts`
+///   receives the low `count` limbs of `x_window + y_window + carry_in` or
+///   `x_window - y_window - carry_in`. `words` must not be `x` or `y`.
+/// - Return: the carry out for addition or borrow out for subtraction. A
+///   full-word initial addend or borrow can produce a carry or borrow of
+///   two. The binary operations supply a single bit and receive a single bit.
+/// - Past the shorter operand: limbs beyond an operand read as zero. The
+///   pass always runs over all `count` limbs.
+/// - With a one-bit input it computes the previous loop of `binary_coeff_fast_add_parts`
 ///   (`bin_window_combine`), which is the reference of the tests.
 ///
-/// Tiers: native with the C rows calls the C body for windows of at least
-/// `bin_limbs_window_c_min_count` limbs; the assembly tier calls the C body from
-/// there up to `bin_limbs_window_asm_min_count` limbs and the assembly interior
-/// (`luna_window_combine_asm`, four limbs per iteration, one carry chain) from
-/// there; shorter windows, the portable configuration and the other targets run
+/// For a one-bit input, native rows use the C body from
+/// `bin_limbs_window_c_min_count` limbs. The assembly tier switches to
+/// `luna_window_combine_asm` from `bin_limbs_window_asm_min_count` limbs,
+/// processing four limbs per iteration in a single carry chain. Shorter
+/// windows, the portable configuration and other targets use
 /// `bin_limbs_window_combine_portable`.
 pub fn bin_limbs_window_combine(
   words : FixedArray[UInt64],

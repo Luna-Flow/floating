@@ -626,6 +626,21 @@ static void luna_win_interior_asm(uint64_t *words, int64_t low, int64_t high, co
 LUNA_FORCE_INLINE uint64_t luna_window_combine_impl(int use_asm, uint64_t *words, int32_t count, const uint64_t *x, int32_t x_len, int32_t x_ws, int32_t x_bs, const uint64_t *y, int32_t y_len, int32_t y_ws, int32_t y_bs, int32_t subtract, uint64_t carry_in) {
   (void)use_asm;
   uint64_t mask = subtract ? ~(uint64_t)0 : 0;
+  /* The hardware carry chains take one bit. A full initial addend can
+   * overflow twice, even on successive limbs. For subtraction complement
+   * x and the result: ~(~x + y + borrow) = x - y - borrow modulo 2^64.
+   * The high part of that sum is exactly the outgoing borrow. */
+  if (carry_in > 1) {
+    for (int64_t i = 0; i < count; i++) {
+      uint64_t a = luna_win_word(x, x_len, x_ws, x_bs, i) ^ mask;
+      uint64_t b = luna_win_word(y, y_len, y_ws, y_bs, i);
+      uint64_t partial = a + b;
+      uint64_t sum = partial + carry_in;
+      carry_in = (uint64_t)(partial < a) + (uint64_t)(sum < partial);
+      words[i] = sum ^ mask;
+    }
+    return carry_in;
+  }
   uint64_t carry = subtract ? 1 - carry_in : carry_in;
   int use_y = y_len > 0;
   int64_t low = (int64_t)x_ws + 1;
@@ -638,10 +653,6 @@ LUNA_FORCE_INLINE uint64_t luna_window_combine_impl(int use_asm, uint64_t *words
   }
   if (low > count) low = count;
   if (low < 0) low = 0;
-#if defined(LUNA_HAVE_ADC64)
-  /* The scalar edge also reduces a wider incoming carry to one bit. */
-  if (low == 0 && carry > 1 && count > 0) low = 1;
-#endif
   if (high > count) high = count;
   if (high < low) high = low;
   for (int64_t i = 0; i < low; i++) {
