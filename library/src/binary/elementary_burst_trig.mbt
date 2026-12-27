@@ -97,6 +97,7 @@ fn burst_trig_bias(mutation : BurstTrigMutation) -> Coeff {
 /// and Q_i = (2 i)(2 i + 1) * 2^(2 s) for i > 0. At the root
 /// this gives S(y^2) = sum_{k < n} (-y^2)^k / (2k+1)!.
 /// The sign of the right block changes for an odd left length.
+#valtype
 priv struct SplitSinState {
   q : Coeff
   q_shift : Int32
@@ -237,6 +238,52 @@ fn burst_cos_from_sine_bounds(
 }
 
 ///|
+/// Tighten the certified term limit only for chunks that need a split.
+/// Round N up to A * 2^r with A <= 128, so A^8 fits in a word. Then
+/// `(N / 2^s)^8 <= 2^-step` for `step = 8(s-r) - bits(A^8 - 1)`.
+///
+/// For `i = 2^k (1+t)` in a dyadic group, `log2 i >= k+t` by concavity.
+/// Summing the t's over full groups below h = 2^k and over h through
+/// n = h+j adds `(h-1-k)/2 + j(j+1)/(2h)` to the lower bound on log2(n!)
+/// of `fixed_split_terms`. For n >= 3 the bound is strict at i = 3.
+/// The sum is monotone, so binary search up to the original certified
+/// count. With n <= 1,000,000 all products below fit in Int64.
+fn burst_sin_split_terms(
+  numerator : Coeff,
+  s : Int32,
+  f : Int32,
+  upper : Int32,
+) -> Int32 {
+  let m = numerator.bit_length()
+  if upper <= 3 || m == 0 || m > s {
+    return upper
+  }
+  let r = Int32::max(0, m - 7)
+  let leading = numerator.shift_right(r).to_uint64().unwrap()
+  let a = if r == 0 { leading } else { leading + 1UL }
+  let a2 = a * a
+  let a4 = a2 * a2
+  let bits = 64 - (a4 * a4 - 1UL).clz()
+  let step = 8L * (s - r).to_int64() - bits.to_int64()
+  for low = 3, high = upper {
+    if low == high {
+      break low
+    }
+    let mid = (low + high) / 2
+    let k = 31 - mid.clz()
+    let n = mid.to_int64()
+    let h = 1L << k
+    let j = n - h
+    let whole = k.to_int64() * (n + 1L) - 2L * h + 2L
+    let part = 4L * (h - 1L - k.to_int64()) + ((4L * j * (j + 1L)) >> k)
+    if n * step + 8L * whole + part >= 8L * f.to_int64() {
+      continue low, mid
+    }
+    continue mid + 1, high
+  }
+}
+
+///|
 /// Choose the fixed-point series below the split threshold. Otherwise
 /// use the certified term count for the following binary-splitting stage.
 ///
@@ -244,7 +291,8 @@ fn burst_cos_from_sine_bounds(
 /// `sin y` for `y = N / 2^s < 1` and `y <= pi / 2`. `sin y = y S(y^2)`, the
 /// partial sum over `n'` terms is the exact rational `T / (Q 2^q_shift)`,
 /// `n' = floor(n / 2)` with `n` the term count of the exponential series
-/// (`fixed_split_terms`), so that the first omitted term of the sine series,
+/// (`fixed_split_terms`, tightened by `burst_sin_split_terms`), so that
+/// the first omitted term of the sine series,
 /// of exponent `2 n' + 1 >= n`, is below one unit (the bound of `n` holds for
 /// every larger count because `bits(N) <= s`); the series alternates and its
 /// terms decrease, so the tail is below 1 unit, the floor loses less than 1,
@@ -263,7 +311,8 @@ fn burst_trig_split_stage_real(
   if required < split_min_terms {
     return burst_trig_fixed_stage(numerator, s, f, mutation)
   }
-  let terms = Int32::max(2, required - mutation.split_reduce_terms)
+  let count = burst_sin_split_terms(numerator, s, f, required)
+  let terms = Int32::max(2, count - mutation.split_reduce_terms)
   let leaves = Int32::max(1, terms / 2)
   let powers = SplitPowers::new(numerator.square(), leaves)
   let state = split_sin_state(0, leaves, powers, s)
@@ -380,22 +429,70 @@ fn burst_trig_fold_one(
 }
 
 ///|
-/// Enclosure of `sin(value)` (`cosine = false`) or `cos(value)` for a finite
-/// nonzero `value` with `2^-64 <= |value| < 2^4096` by reduction with `pi / 2`
-/// and bit-burst, `None` when a precondition fails (the caller then runs the
-/// reduction and the series).
+/// Only the requested component of the last rotation is read. Put
+/// `U = 2^f`, `y = N/U`, `m = bits(N)` and `a = f-m`. For `3a >= f`,
+/// `U(y^3/6 + y^4/24) < 1/6 + 1/24`. Thus the Taylor approximation
+/// `J(1-y^2/2) +/- K y` costs at most this many units for `0 <= J,K <= U`.
+/// Clamp the two midpoints to this range first. Their true components
+/// also lie there, so projection cannot increase either input error.
+/// The exact rotation propagates at most the sum of the input radii.
 ///
-/// With `x = |value|`, `G = F0 + max(1, top) + 2` and `F0 = w + 112`: `n` is the
-/// nearest integer to `x / H`, `H = floor(2^G pi/2) / 2^G`
-/// (`0 <= pi/2 - H < 2^(1-G)`), and `R = x - n H`, `|R| <= H / 2`, are computed
-/// exactly in integers (one Euclidean division), so the true reduced argument
-/// `r = x - n pi/2` satisfies `|r - R| <= n 2^(1-G) <= 2^(-F0-1)`. With
-/// `F = w + 48 + lz` (`2^-lz <= |R|`) and `R_t = floor(2^F |R|) / 2^F`, we get
-/// `|r - sign(R) R_t| <= 1.5 * 2^-F`, and sine and cosine are 1-Lipschitz, so the
-/// sine and cosine of `r` are within 2 units of those of `sign(R) R_t`. The
-/// quadrant `n mod 4` and the signs of `x` and `R` map them to the result.
-/// `R_t` is cut into chunks, each enclosed by a stage as balls, and the balls are
-/// folded by rotation.
+/// Keeping m fractional bits of K/U before multiplying by N loses less
+/// than one unit. Flooring the result loses less than one more.
+/// For `c = 2m-f > 0` the quadratic term is
+/// `2^(c-1) (J/U) (N/2^m)^2`. Truncating each of the three factors in
+/// [0,1] to c fractional bits loses less than `3/2` units in total, and
+/// flooring loses less than one. For `c <= 0` the term is below half a
+/// unit. Hence five units cover both products and the Taylor tail.
+fn burst_trig_fold_tail(
+  running : BurstRotation,
+  numerator : Coeff,
+  f : Int32,
+  sine : Bool,
+) -> BurstRotation? {
+  let m = numerator.bit_length()
+  let a = f - m
+  guard m > 0 && a >= (f + 2) / 3 else { return None }
+  let main = if sine { running.sin } else { running.cos }
+  let other = if sine { running.cos } else { running.sin }
+  let j = if main.mid.bit_length() > f {
+    Coeff::one().shift_left(f)
+  } else {
+    main.mid
+  }
+  let k = if other.mid.bit_length() > f {
+    Coeff::one().shift_left(f)
+  } else {
+    other.mid
+  }
+  let linear = k.shift_right(a).mul(numerator).shift_right(m)
+  let c = m - a
+  let base = if c <= 0 {
+    j
+  } else {
+    let square = numerator.shift_right(a).square()
+    let correction = j.shift_right(2 * a).mul(square).shift_right(2 * c + 1)
+    guard j.sub_checked(correction) is Ok(value) else { return None }
+    value
+  }
+  let mid = if sine {
+    base.add(linear)
+  } else {
+    guard base.sub_checked(linear) is Ok(value) else { return None }
+    value
+  }
+  let rad = main.rad.add(other.rad).add(Coeff::from_uint64(5UL))
+  let result : BurstBall = { mid, rad, }
+  if sine {
+    Some({ ..running, sin: result, })
+  } else {
+    Some({ ..running, cos: result, })
+  }
+}
+
+///|
+/// Enclosure of `sin(value)` or `cos(value)` by bit-burst. The reduced
+/// fraction is cut into chunks and their enclosures are folded by rotation.
 fn binary_trig_bounds_burst(
   value : Binary,
   cosine : Bool,
@@ -414,57 +511,14 @@ fn binary_trig_bounds_burst(
   let split_min_terms = split_min_terms.unwrap_or(
     binary_burst_split_min_terms(work_precision),
   )
-  guard value.classify() == FpClass::Finite && !value.is_zero() else {
-    return None
-  }
-  let top = binary_top_bound(value)
-  guard top <= 4096L && top >= -64L else { return None }
-  let top_bits = top.to_int()
-  let f_max = work_precision + binary_exp_burst_guard_bits + 64
-  let n_bits = Int32::max(1, top_bits)
-  let g = f_max + n_bits + 2
-  guard binary_pi_bounds(
-      Int32::max(64, (g + 3 + 63) / 64 * 64 - mutation.pi_drop_bits),
+  guard fixed_trig_reduce(
+      value,
+      cosine,
+      work_precision + binary_exp_burst_guard_bits,
+      pi_drop_bits=mutation.pi_drop_bits,
     )
-    is Some((pi_low, _)) else {
+    is Some({ fraction, f, lz, uses_sine, negative, }) else {
     return None
-  }
-  let half_pi = fixed_scaled_floor(pi_low, g - 1)
-  guard fixed_scaled_exact(value.abs(), g) is Some(magnitude) else {
-    return None
-  }
-  let (quotient, remainder) = magnitude.div_rem_checked(half_pi).unwrap()
-  // Nearest integer: the remainder above half of H rounds up.
-  let round_up = remainder.shift_left(1).compare(half_pi) > 0
-  let (n, reduced, reduced_negative) = if round_up {
-    (quotient.add(Coeff::one()), half_pi.sub_checked(remainder).unwrap(), true)
-  } else {
-    (quotient, remainder, false)
-  }
-  guard reduced.bit_length() >= 1 else { return None }
-  let reduced_top = reduced.bit_length() - g
-  let lz = Int32::max(0, 2 - reduced_top)
-  guard lz <= 64 else { return None }
-  let f = work_precision + binary_exp_burst_guard_bits + lz
-  let fraction = reduced.shift_right(g - f)
-  guard !fraction.is_zero() else { return None }
-  // Map the sine and cosine of the reduced argument to the result.
-  let quarter = (if n.test_bit(0) { 1 } else { 0 }) +
-    (if n.test_bit(1) { 2 } else { 0 })
-  let (uses_sine, negative_quadrant) = if !cosine {
-    match quarter {
-      0 => (true, false)
-      1 => (false, false)
-      2 => (true, true)
-      _ => (false, true)
-    }
-  } else {
-    match quarter {
-      0 => (false, false)
-      1 => (true, true)
-      2 => (false, true)
-      _ => (true, false)
-    }
   }
   // Chunks of R_t.
   let mut running : BurstRotation = {
@@ -477,6 +531,16 @@ fn binary_trig_bounds_burst(
     chunk,
     boundary,
   ) {
+    // The tiny tail needs at most three terms. Keep explicit stages
+    // for callers forcing a split and for the stage-bias test hook.
+    if !identity &&
+      boundary == f &&
+      split_min_terms > 3 &&
+      mutation.mid_bias_bits == 0 &&
+      burst_trig_fold_tail(running, chunk, f, uses_sine) is Some(last) {
+      running = last
+      return true
+    }
     guard burst_trig_split_stage_real(
         chunk,
         boundary,
@@ -505,13 +569,6 @@ fn binary_trig_bounds_burst(
     true
   })
   guard chunks_ok else { return None }
-  let mut negative = negative_quadrant
-  if !cosine && value.is_sign_minus() {
-    negative = !negative
-  }
-  if uses_sine && reduced_negative {
-    negative = !negative
-  }
   let ball = if uses_sine { running.sin } else { running.cos }
   // The angle error adds 2 units.
   let radius = ball.rad.add(Coeff::from_uint64(2UL))

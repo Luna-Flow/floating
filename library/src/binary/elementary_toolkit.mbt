@@ -210,6 +210,7 @@ fn fixed_split_terms(numerator : Coeff, s : Int32, f : Int32) -> Int32? {
 ///|
 /// Piece 4: binary splitting. A signed integer as sign and magnitude, which is
 /// all the splitting recurrences need: `Coeff` is unsigned.
+#valtype
 priv struct SplitInt {
   negative : Bool
   magnitude : Coeff
@@ -229,8 +230,7 @@ fn SplitInt::make(negative : Bool, magnitude : Coeff) -> SplitInt {
 /// `exp(i N / 2^s)` use `q_shift = s` per index from 1. Everything is exact
 /// integer arithmetic, so the partial sum is the exact rational
 /// `t / (q 2^q_shift)` and a caller derives its error bound from the number of
-/// terms alone. `t` is stored as sign and magnitude in flat fields (not as a
-/// `SplitInt`) because one allocation fewer per tree node is measurable.
+/// terms alone. Each node stores the sign and magnitude of `t` directly.
 priv struct SplitState {
   p : Coeff
   q : Coeff
@@ -242,9 +242,8 @@ priv struct SplitState {
 ///|
 /// The merge step of the `t` component of two adjacent ranges,
 /// `t = t_left q_right 2^(q_shift_right) + p_left t_right`, on sign and
-/// magnitude. It builds no intermediate `SplitInt`: it runs at every node of the
-/// splitting tree, mostly on small operands, where an allocation per node is
-/// measurable.
+/// magnitude. The arguments and result use the value type `SplitInt` so
+/// the sign travels with the coefficient without a separate heap object.
 fn split_combine_t(
   left_t : SplitInt,
   left_p : Coeff,
