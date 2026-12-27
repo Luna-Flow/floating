@@ -361,3 +361,41 @@ test "shared empty flag sets are never written" {
   assert_true(gda_flags_are_clear(GdaFlags::new()))
   assert_true(decimal_flags_are_clear(DecimalFlags::new()))
 }
+
+///|
+// oracle: A
+// source: At precision 38, 6*10^37 - (9*10^37 + t)/10 rounds
+// to 51*10^36 for t = 0 and t = 1. Both discard one place. Only
+// t = 1 discards a nonzero digit. Rounding the floor in that case
+// carries past four full base-10^9 limbs.
+// shares: Input conversion and coefficient export only. The expected
+// integer, exponent and status follow from the decimal identity above.
+test "decimal sum alignment distinguishes a discarded zero from an inexact tail" {
+  let ctx = GdaContext::new(precision=38, rounding=HalfEven)
+  let large = add_plain_operand(
+    "60000000000000000000000000000000000000", 0, false,
+  )
+  for
+    (digits, inexact) in [
+      ("90000000000000000000000000000000000000", false),
+      ("90000000000000000000000000000000000001", true),
+    ] {
+    let small = add_plain_operand(digits, -1, false)
+    let negative = add_plain_operand(digits, -1, true)
+    let flags = { ..GdaFlags::new(), rounded: true, inexact, }
+    for result in [subtract(large, small, ctx), add(negative, large, ctx)] {
+      guard result is Completed(value, next, raised) else {
+        fail("unexpected decimal trap")
+      }
+      assert_true(value.class == FpClass::Finite && !value.negative)
+      assert_eq(value.exponent10, 0)
+      assert_eq(value.precision_, 38)
+      assert_eq(
+        value.coefficient.to_bigint(),
+        51000000000000000000000000000000000000N,
+      )
+      assert_true(raised == flags)
+      assert_true(next.flags_ == flags)
+    }
+  }
+}
