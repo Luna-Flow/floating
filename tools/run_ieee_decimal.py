@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import decimal
 import json
+import os
 import re
 import signal as signal_module
 import subprocess
@@ -949,6 +950,28 @@ def remove_generated_files(directory: Path) -> list[Path]:
     return removed
 
 
+def _test_package(workspace: Path, package: str, target: str) -> dict[str, Any]:
+    # Keep each workspace's own build directory and locks. These direct
+    # invocations need the same Wasm linker default as run_moon_clean_exec.sh.
+    env = os.environ.copy()
+    if target == "wasm" and not env.get("MOON_SEPARATE_COMPILATION"):
+        env["MOON_SEPARATE_COMPILATION"] = "0"
+    result = subprocess.run(
+        ["moon", "test", package, "--target", target, "--no-parallelize"],
+        cwd=workspace,
+        env=env,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode:
+        # Keep a linker error visible even if Moon produced no test counts.
+        print(f"moon test {package} ({target}) exited with {result.returncode}", file=sys.stderr)
+        for line in (result.stderr or result.stdout).splitlines()[:20]:
+            print(line[:300], file=sys.stderr)
+    return _target_result(target, result)
+
+
 def run_targets(
     targets: list[str],
     fixture: str = "",
@@ -993,14 +1016,7 @@ def run_targets(
             path.write_text(chunk, encoding="utf-8")
             generated_paths.append(path)
         for target in requested:
-            result = subprocess.run(
-                ["moon", "test", "library/src/decimal", "--target", target, "--no-parallelize"],
-                cwd=root,
-                check=False,
-                capture_output=True,
-                text=True,
-            )
-            results.append(_target_result(target, result))
+            results.append(_test_package(root, "library/src/decimal", target))
     finally:
         for path in generated_paths:
             path.unlink(missing_ok=True)
@@ -1071,17 +1087,10 @@ def run_scratch_smoke(requested: list[str], root: Path) -> list[dict[str, Any]]:
     chunks = split_fixture_test(qualify_public_names(render_moon_fixture_test()))
     expected = count_generated_tests(chunks)
     scratch = write_scratch_workspace(root, chunks)
-    results: list[dict[str, Any]] = []
-    for target in requested:
-        result = subprocess.run(
-            ["moon", "test", SCRATCH_PACKAGE, "--target", target, "--no-parallelize"],
-            cwd=scratch,
-            check=False,
-            capture_output=True,
-            text=True,
-        )
-        results.append(check_executed_count(_target_result(target, result), expected))
-    return results
+    return [
+        check_executed_count(_test_package(scratch, SCRATCH_PACKAGE, target), expected)
+        for target in requested
+    ]
 
 
 def run_row_tables(targets: list[str]) -> list[dict[str, Any]]:
