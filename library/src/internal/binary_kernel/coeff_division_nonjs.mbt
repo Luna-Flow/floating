@@ -125,26 +125,51 @@ fn bin_coeff_div_rem_burnikel_ziegler(
   let normalized_numerator = numerator.shift_left(normalization_shift)
   let block_bits = normalized_words * 64
   let numerator_len = bin_coeff_word_len(normalized_numerator)
-  let block_count = (numerator_len + normalized_words - 1) / normalized_words
+  // In radix R = 2^block_bits, remainder < D implies remainder * R + block
+  // < D * R. Each quotient digit therefore owns a disjoint block. Allocate
+  // on the first nonzero digit above offset zero, leaving a single digit
+  // untouched. Neither the top offset nor the allocation rounds the length up.
+  let mut offset = (numerator_len - 1) / normalized_words * normalized_words
+  let mut output : FixedArray[UInt64]? = None
   let mut quotient = Coeff::zero()
   let mut remainder = Coeff::zero()
-  let mut block_index = block_count - 1
   while true {
     let block = bin_coeff_word_slice(
-      normalized_numerator,
-      block_index * normalized_words,
-      normalized_words,
+      normalized_numerator, offset, normalized_words,
     )
-    let combined = remainder.shift_left(block_bits).add(block)
+    let combined = if remainder.is_zero() {
+      block
+    } else {
+      remainder.shift_left(block_bits).add(block)
+    }
     let (quotient_digit, next_remainder) = bin_coeff_bz_div_2n_1n(
       combined, normalized_denominator, normalized_words,
     )
-    quotient = quotient.shift_left(block_bits).add(quotient_digit)
+    let len = bin_coeff_word_len(quotient_digit)
+    if len > normalized_words || len > numerator_len - offset {
+      return bin_coeff_div_rem_knuth(numerator, denominator)
+    }
+    if offset > 0 && output is None && !quotient_digit.is_zero() {
+      output = Some(FixedArray::make(offset + len, 0UL))
+    }
+    if output is Some(words) {
+      match quotient_digit.0 {
+        Heap(source, _) => source.blit_to(words, len~, dst_offset=offset)
+        _ =>
+          for i in 0..<len {
+            words[offset + i] = bin_coeff_word(quotient_digit, i)
+          }
+      }
+    }
     remainder = next_remainder
-    if block_index == 0 {
+    if offset == 0 {
+      quotient = match output {
+        Some(words) => bin_coeff_from_words(words, words.length())
+        None => quotient_digit
+      }
       break
     }
-    block_index -= 1
+    offset -= normalized_words
   }
   (quotient, remainder.shift_right(normalization_shift))
 }

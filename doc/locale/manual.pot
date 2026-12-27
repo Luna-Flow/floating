@@ -1701,7 +1701,7 @@ msgstr ""
 #: manual/floating-tools/design/internal/runner_cli.md:84
 #: manual/floating-tools/design/numeric_expr.md:194
 #: manual/floating-tools/design/semantic.md:229
-#: manual/floating/design/binary.md:2303
+#: manual/floating/design/binary.md:2311
 #: manual/floating/design/binary_checked.md:333
 #: manual/floating/design/decimal.md:1517
 #: manual/floating/design/decimal_checked.md:297
@@ -6948,7 +6948,7 @@ msgstr ""
 #: manual/floating-tools/design/internal/runner_cli.md:61
 #: manual/floating-tools/design/numeric_expr.md:129
 #: manual/floating-tools/design/semantic.md:196
-#: manual/floating/design/binary.md:2230
+#: manual/floating/design/binary.md:2238
 #: manual/floating/design/binary_checked.md:201
 #: manual/floating/design/decimal.md:1449
 #: manual/floating/design/decimal_checked.md:207
@@ -6956,7 +6956,7 @@ msgstr ""
 #: manual/floating/design/decimal_gda_checked.md:205
 #: manual/floating/design/def.md:182
 #: manual/floating/design/internal.md:139
-#: manual/floating/design/internal/decimal_kernel.md:326
+#: manual/floating/design/internal/decimal_kernel.md:336
 #: manual/floating/design/interval.md:1180
 #: manual/floating/design/interval_checked.md:144
 msgid "Correctness and invariants"
@@ -7003,7 +7003,7 @@ msgstr ""
 #: manual/floating-tools/design/internal/runner_cli.md:75
 #: manual/floating-tools/design/numeric_expr.md:179
 #: manual/floating-tools/design/semantic.md:216
-#: manual/floating/design/binary.md:2278
+#: manual/floating/design/binary.md:2286
 #: manual/floating/design/binary_checked.md:320
 #: manual/floating/design/decimal.md:1496
 #: manual/floating/design/decimal_checked.md:285
@@ -22299,128 +22299,132 @@ msgid "Operands with at least 4 limbs of which at most one eighth are nonzero us
 msgstr ""
 
 #: manual/floating/design/binary.md:2161
+msgid "Burnikel–Ziegler division reads blocks of $w$ words from the high end. Let $D$ be the normalized divisor and $R=2^{64w}$. For a remainder $0\\le r<D$ and the next block $0\\le x<R$, the partial dividend satisfies $rR+x<DR$. Each quotient digit therefore fits in its own block. The first nonzero digit of length $\\ell$ at word offset $i$ fixes the result length at $i+\\ell$. A single digit returns directly. Writing a quotient of $s$ words costs $O(s)$ in addition to the recursive divisions."
+msgstr ""
+
+#: manual/floating/design/binary.md:2169
 msgid "A Lehmer round is valid only when its single-word digits come from the same bit window of both operands: digits taken from each operand's own top limb have unrelated scales, and the cofactors they produce subtract only a small multiple of the smaller operand per round. Each round therefore keeps $a \\ge b$, runs Euclid on the leading 63 bits of $a$ and the bits of $b$ in the same window, and takes one division step $a \\bmod b$ instead when $b$ has no bits in that window (then $a / b \\ge 2^{62}$) or when the cofactor matrix would make an operand negative or shrink neither. Every matrix applied has determinant $\\pm 1$, so the gcd is unchanged, and a long $a$ is reduced modulo a short $b$ in one step however different their lengths are; below eight limbs of $b$ the loop finishes with plain Euclid."
 msgstr ""
 
-#: manual/floating/design/binary.md:2173
+#: manual/floating/design/binary.md:2181
 msgid "**Why exactness is preserved.** Schoolbook, Karatsuba and Toom-3 evaluate integer polynomial identities, for example"
 msgstr ""
 
-#: manual/floating/design/binary.md:2180
+#: manual/floating/design/binary.md:2188
 msgid "and Toom-3 (evaluation at $0, 1, -1, 2, \\infty$) interpolates with exact divisions by 2 and 3 of signed intermediates known to be multiples, so they are exact integer computations. The NTT is the only modular step. It splits each operand into 16-bit digits, so each coefficient of the digit convolution is at most"
 msgstr ""
 
-#: manual/floating/design/binary.md:2189
+#: manual/floating/design/binary.md:2197
 msgid "for transform lengths up to $2^{23}$. It computes the convolution modulo the primes $p_1 = 998244353 = 119 \\cdot 2^{23} + 1$ and $p_2 = 754974721 = 45 \\cdot 2^{24} + 1$, both of which have $2^{23}$-th roots of unity, and recombines by the Chinese remainder theorem, which is unique in $[0, p_1 p_2)$ with $p_1 p_2 \\approx 2^{59.4} > 2^{55}$. So the recombined coefficients are the exact integers. The length check precedes every transform; a longer product uses overlapping blocks of admissible length or falls back to Toom-3. Division paths return $(q, r)$ with $n = qd + r$ and $0 \\le r < d$ by construction; the Newton path corrects its approximate quotient with the remainder and aborts if more than two corrections would be needed, which would indicate a bug rather than a numerical event. Because all paths compute the same integers, the choice of algorithm cannot change any rounded result, flag or encoding."
 msgstr ""
 
-#: manual/floating/design/binary.md:2203
+#: manual/floating/design/binary.md:2211
 msgid "Ordering NaN in `compare`"
 msgstr ""
 
-#: manual/floating/design/binary.md:2205
+#: manual/floating/design/binary.md:2213
 msgid "**Problem.** MoonBit's `Compare` trait asks for a three-way comparison that sorting and ordered maps can rely on. IEEE comparison is a partial order: NaN is unordered with everything, itself included."
 msgstr ""
 
-#: manual/floating/design/binary.md:2209
+#: manual/floating/design/binary.md:2217
 msgid "**Options.** (1) Abort on NaN; every sort of data that might contain a NaN then becomes a crash. (2) Use IEEE `totalOrder`, which is total but distinguishes $-0 < +0$ and puts negative NaNs below $-\\infty$, so `compare` would disagree with numerical equality on zeros. (3) Keep the numerical order on numbers and put all NaNs in one class above it."
 msgstr ""
 
-#: manual/floating/design/binary.md:2216
+#: manual/floating/design/binary.md:2224
 msgid "**Choice.** Option (3). Define the key $\\kappa(x) = (0, x)$ for a number and $\\kappa(\\mathrm{NaN}) = (1, 0)$, ordered lexicographically; `compare(x, y)` is the comparison of $\\kappa(x)$ and $\\kappa(y)$, with $-0$ and $+0$ mapped to the same number. A comparison of keys in a totally ordered set is reflexive, transitive and total, so `compare` is a total preorder; it is not antisymmetric ($-0$ and $+0$, or two NaNs with different payloads, compare equal but are different values), which `Compare` does not require. The cost is that `nan > 1` is true under `<`, so code that needs IEEE semantics must use `compare_checked` (error on NaN), `compare_quiet` / `compare_signaling` (four-valued, with flags) or `total_order`. `==` is `Eq`, which is `compare(x, y) == 0`, so it ignores the sign of a zero, the precision and the payload of a NaN; the structural equality, the only one that is a congruence for every method (precision and payload included), is `identical`."
 msgstr ""
 
-#: manual/floating/design/binary.md:2232
+#: manual/floating/design/binary.md:2240
 msgid "**Canonical form.** Every finite value produced by the API has $c$ odd or $c = 0, e = 0$, and $\\operatorname{bits}(c) \\le$ its precision; stored exponents never saturate (a saturated exponent is classified as overflow or underflow first)."
 msgstr ""
 
-#: manual/floating/design/binary.md:2236
+#: manual/floating/design/binary.md:2244
 msgid "**Correct rounding.** For every arithmetic operation, conversion and elementary function and every context, the returned finite value equals $\\circ(r)$ for the exact real result $r$, with the range rules above. By (R1), $\\circ(r) = r$ and no flag is raised whenever $r \\in F$; `apply_ctx` is idempotent."
 msgstr ""
 
-#: manual/floating/design/binary.md:2241
+#: manual/floating/design/binary.md:2249
 msgid ""
 "**Flags.** `inexact` iff $\\circ(r) \\n"
 "e r$; `overflow` implies `inexact`; `underflow` iff tiny (per the context rule) and inexact; `division_by_zero` only for an exact infinite result of finite operands; `invalid_operation` iff a quiet NaN was produced from non-NaN operands or a signaling NaN was consumed. Exceptions to the last rule: `min_num` and `max_num` return a value and no flags; $\\operatorname{pow}(x, \\pm 0)$, $\\operatorname{pown}(x, 0)$ and $\\operatorname{pow}(1, y)$ return $1$ for a quiet NaN operand without the flag (a signaling NaN operand raises it). `combine` is associative, commutative and idempotent."
 msgstr ""
 
-#: manual/floating/design/binary.md:2251
+#: manual/floating/design/binary.md:2259
 msgid "**Error model.** Consequently, in the normal range, $|\\circ(r) - r| \\le u|r|$ for nearest and $< 2u|r|$ for directed rounding, with the absolute term $\\eta/2$ (respectively $\\eta$) below $2^{e_{\\min}}$, and subnormal sums and differences are exact."
 msgstr ""
 
-#: manual/floating/design/binary.md:2255
+#: manual/floating/design/binary.md:2263
 msgid "**Monotonicity.** Each operation is monotone in each argument where the real function is, because it is $\\circ \\circ f$ with $\\circ$ monotone; in particular RD and RU results bracket the exact result, which `interval` and the directed square roots of `sqrt_ctx` rely on."
 msgstr ""
 
-#: manual/floating/design/binary.md:2259
+#: manual/floating/design/binary.md:2267
 msgid "**Exactness theorems.** `remainder`, `scaleb` in the normal range, `copy_sign`, `neg`, `abs`, `logb` and decoding are exact; the integral roundings never need a second rounding; `fma(a, b, -RN(ab))` is exact without underflow."
 msgstr ""
 
-#: manual/floating/design/binary.md:2263
+#: manual/floating/design/binary.md:2271
 msgid "**Complexity.** Addition is linear in the operand length (and independent of the exponent gap, by the far-operand rule); multiplication follows the kernel table, $O(n^2)$ to $O(n \\log n)$; division and square root cost a constant number of multiplications of the same size at large $n$; `remainder` costs $O(\\log(q_x - q_y))$ modular multiplications; an elementary function evaluates its series at the working precision $w$, and because $w$ grows geometrically the total cost of all attempts is within a constant factor of the last one."
 msgstr ""
 
-#: manual/floating/design/binary.md:2272
+#: manual/floating/design/binary.md:2280
 msgid "The longer proofs (the far-operand addition rule, `nextUp`, the remainder reduction, the Ziv acceptance test and the NTT bound) are collected in the attachment."
 msgstr ""
 
-#: manual/floating/design/binary.md:2276
+#: manual/floating/design/binary.md:2284
 msgid "[Rounding and exactness proofs for the binary package](../../../attachments/design_binary_rounding_proofs.typ)"
 msgstr ""
 
-#: manual/floating/design/binary.md:2280
+#: manual/floating/design/binary.md:2288
 msgid "**Host `Double` for anything but `from_double`.** Routing binary16, binary32 or binary128 through `Double` double-rounds, loses signaling NaNs on some targets and cannot represent binary128 at all. Interchange encoding is done on `BinCoeff` bit patterns instead."
 msgstr ""
 
-#: manual/floating/design/binary.md:2284
+#: manual/floating/design/binary.md:2292
 msgid "**A fixed number of guard bits.** Three guard bits suffice for addition of two $p$-bit operands, but not for division, square root, conversions from decimal or operands wider than the context. Deciding from exact integer data (round, sticky, remainder sign, midpoint comparison) works for all of them with one finalizer."
 msgstr ""
 
-#: manual/floating/design/binary.md:2289
+#: manual/floating/design/binary.md:2297
 msgid "**Rounding to $p$ bits, then to the subnormal grid.** This double rounding produces wrong subnormal results; the finalizer shifts once to the coarser of the two positions."
 msgstr ""
 
-#: manual/floating/design/binary.md:2292
+#: manual/floating/design/binary.md:2300
 msgid "**Ziv with an estimated error bound.** It requires a separate error analysis for every function and every reduction, and a mistake in it silently returns a wrong last bit. Outward-rounded enclosures make the bound a computed quantity, at the cost of evaluating every operation twice."
 msgstr ""
 
-#: manual/floating/design/binary.md:2296
+#: manual/floating/design/binary.md:2304
 msgid "**Global flags and rounding state.** IEEE 754 describes flags as sticky global state. A returned `BinaryFlags` value composes with pure code, concurrent code and the `Result` style of `@lf_arith`, and `combine` recovers the sticky behaviour where wanted."
 msgstr ""
 
-#: manual/floating/design/binary.md:2300
+#: manual/floating/design/binary.md:2308
 msgid "**`compare` aborting on NaN, or `compare` as `totalOrder`.** See [Ordering NaN in `compare`](#ordering-nan-in-compare)."
 msgstr ""
 
-#: manual/floating/design/binary.md:2305
+#: manual/floating/design/binary.md:2313
 msgid "`binary` deliberately does not:"
 msgstr ""
 
-#: manual/floating/design/binary.md:2307
+#: manual/floating/design/binary.md:2315
 msgid "provide interval or ball arithmetic: enclosures are internal to the certification loops; `interval` builds inf-sup interval arithmetic (a lower bound and an upper bound) on top of `Binary`;"
 msgstr ""
 
-#: manual/floating/design/binary.md:2310
+#: manual/floating/design/binary.md:2318
 msgid "implement IEEE 754 alternate exception handling (traps, substitution) or sticky global flags: flags are returned values;"
 msgstr ""
 
-#: manual/floating/design/binary.md:2312
+#: manual/floating/design/binary.md:2320
 msgid "implement decimal floating-point (`decimal`, `decimal_gda`) or the non-binary IEEE operations on them;"
 msgstr ""
 
-#: manual/floating/design/binary.md:2314
+#: manual/floating/design/binary.md:2322
 msgid "promise any NaN payload for a newly generated NaN (it uses payload 0), or propagate payloads of more than one input;"
 msgstr ""
 
-#: manual/floating/design/binary.md:2316
+#: manual/floating/design/binary.md:2324
 msgid "guarantee completion of an elementary function within any time for every input: certification has a budget, and an exhausted budget is reported, not hidden;"
 msgstr ""
 
-#: manual/floating/design/binary.md:2319
+#: manual/floating/design/binary.md:2327
 msgid "expose limb layout, thresholds or transform parameters: they may change without notice as long as every result, flag and encoding stays the same;"
 msgstr ""
 
-#: manual/floating/design/binary.md:2321
+#: manual/floating/design/binary.md:2329
 msgid "claim conformance beyond the finite corpus recorded in [conformance](../../conformance/binary.md)."
 msgstr ""
 
@@ -25831,70 +25835,74 @@ msgid "Normalization multiplies the operands by $\\lfloor B/(v_{n-1}+1)\\rfloor$
 msgstr ""
 
 #: manual/floating/design/internal/decimal_kernel.md:246
+msgid "Burnikel–Ziegler division pads the divisor to $w$ limbs. Write $D$ for the padded divisor and $R=B^w$ for the block radix. If the remainder is $0\\le r<D$ and the next block is $0\\le x<R$, then $rR+x<DR$. Each quotient digit fits in $w$ limbs. The first nonzero digit determines the size of the output array, and a single digit needs no separate array. This makes quotient assembly linear in the output length. The kernel still removes the padding exactly and checks $n=qd+r$ with $0\\le r<d$ on the original operands. If a bound or check fails, it retries with Knuth's algorithm."
+msgstr ""
+
+#: manual/floating/design/internal/decimal_kernel.md:256
 msgid "The schoolbook product and square in column order"
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:248
+#: manual/floating/design/internal/decimal_kernel.md:258
 msgid "Column $c$ sums $a_i b_{c-i}$ in base $B=10^9$. If the shorter operand has at most 18 limbs, each sum fits with the incoming carry in one `UInt64`. For longer operands, reserve the last 1 to 16 terms and split each preceding group of 16 independently as $qB+r$. The quotients go to the outgoing carry. The final reduction combines the remainders, incoming carry and reserved terms. A column has $n<2^{30}$ terms because the result array has fewer than $2^{31}$ limbs. The outgoing carry is below $\\mathrm{carry}/B+nB$, hence below $1.08\\cdot10^{18}$ by induction. Even with $2^{26}$ remainders, the final sum stays below $1.08\\cdot10^{18}+2^{26}B+16B^2<2^{64}$."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:259
+#: manual/floating/design/internal/decimal_kernel.md:269
 msgid "For up to 18 limbs in the shorter operand, `dec_coeff_mul_columns_short` uses a scalar counting loop. In earlier measurements on 4, 12, 16, 17 and 18 limbs, setting up a vectorized loop added 4 to 11 percent on columns of 16 to 18 terms. Both loops read the operands in place. Copying them to `FixedArray` gave no speedup in those measurements."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:265
+#: manual/floating/design/internal/decimal_kernel.md:275
 msgid "The square sums the cross terms $a_i a_{c-i}$, $i < c - i$, once, in the same groups (starting at 0, so sixteen of them are below $1.6\\cdot 10^{19}$), folds, and doubles the two parts afterwards: the column value is $\\text{carry} + a_{c/2}^2 + 2s$ (below $\\text{carry} + 10^{18} + 2\\cdot 10^{9}$) and the carry out is $\\lfloor \\text{value}/B \\rfloor + 2q_{\\text{total}}$. A doubled term would be below $2\\cdot 10^{18}$ and only 9 of them would fit a word; doubling after the sum keeps 16 per fold. With at most $\\ell/2 < 2^{29}$ cross terms per column $2q_{\\text{total}} < 2^{30} B$ and the carry stays below $1.08\\cdot 10^{18}$ as for the product."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:274
+#: manual/floating/design/internal/decimal_kernel.md:284
 msgid "The following native instruction counts predate independent reduction of product groups. They explain the existing Karatsuba thresholds. This change does not retune them."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:278
+#: manual/floating/design/internal/decimal_kernel.md:288
 msgid "With the faster loops the Karatsuba thresholds of the native build were measured again (instructions per call, one level against the schoolbook product at the same size, repetition counts large enough that two runs agree to 0.2 percent): the product costs 232,302 (schoolbook) against 241,489 at 160 limbs, 332,354 against 326,978 at 192 and 450,385 against 425,681 at 224, so it crosses near 180 limbs; the square costs 458,323 against 470,582 at 320 limbs, 552,045 against 551,981 at 352 and 654,450 against 639,024 at 384, so it crosses at 352. The thresholds are now 192 and 352 (they were 96 and 48). The other targets keep theirs, which were measured against the former loops and are stale; each of their threshold files says so and they are not measured again here. The repetition counts matter: an instruction count per call is the difference of two counts divided by the difference, and a difference of only 15 million instructions (about 100 calls of a 128-limb product) varied by 18 percent between two runs from the one-time costs of the allocator (page faults counted as instructions); with a difference of at least 800 million two runs agree to 0.2 percent."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:295
+#: manual/floating/design/internal/decimal_kernel.md:305
 msgid "`has_finite_decimal_expansion_repr(numerator, denominator)` answers whether $N/D$ has a finite decimal expansion without a gcd. Let $D = 2^{a}5^{b}u$ with $u$ prime to 10. In lowest terms the quotient has the denominator $D/\\gcd(N, D)$, and that has no prime other than 2 and 5 exactly when the gcd takes every prime of $u$ out, i.e. when $u \\mid N$ ($u$ is coprime to the factors 2 and 5 of $D$). So the quotient is finite iff $u \\mid N$. The valuations of 2 and 5 are those of the lowest limb when both are below 9 ($10^{9}$ is divisible by $2^{9}$ and $5^{9}$); then $u = D/2^{a}5^{b}$ is one division by a unit, and for $D$ prime to 10 the test is $D \\mid N$. Otherwise the factors are removed by division. `dec_coeff_div_scaled_inexact` uses the same unit for the remainder of its division. The white-box test compares the decision with the previous implementation and with the decision of the gcd route on divisors with factors 2 and 5 of valuation up to 37 and 25 (the lowest limb zero), multiples and non-multiples of $u$, and 1 to 120 limbs."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:310
+#: manual/floating/design/internal/decimal_kernel.md:320
 msgid "Conversion between `BigInt` and units"
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:312
+#: manual/floating/design/internal/decimal_kernel.md:322
 msgid "`dec_coeff_from_bigint_repr` and `dec_coeff_to_bigint_repr` run on a quotient tree over the powers $P_k = 10^{9\\cdot 2^k}$ (formed by squaring, only as far as the operand needs). A value $x < P_{k+1}$ is split as $x = q\\,P_k + r$ with $q, r < P_k$, and the two halves recurse on blocks of $2^k$ units; the opposite direction joins two blocks of $2^k$ units as $\\mathrm{high}\\,P_k + \\mathrm{low}$. The cost is $O(M(n)\\log n)$ in the cost $M$ of the core `BigInt` product and division; dividing by $10^9$ once per unit (and multiplying by $10^9$ once per unit in the other direction) would be $O(n^2)$. A block of 64 units or fewer is converted by the `BigInt` decimal text; the leaf size is within 0.3 % of the cheapest of 16, 32, 64 and 128 units on 100 to $10^5$ digits (table in the pull request that introduced the tree). The white-box test keeps the quadratic version as the reference and compares both directions on every digit count up to 400, at the block boundaries and at 20,000 digits."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:328
+#: manual/floating/design/internal/decimal_kernel.md:338
 msgid "**Canonical form.** A `Limbs` value has no leading zero limb and is at least $10^{18}$; a smaller value is `Small`. Equal integers therefore have equal representations, and `DecCoeff::to_string` is the plain decimal string."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:331
+#: manual/floating/design/internal/decimal_kernel.md:341
 msgid "**Persistence.** No operation mutates the limbs of an operand."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:332
+#: manual/floating/design/internal/decimal_kernel.md:342
 msgid "**Totality inside the contract.** A violated precondition aborts; it is never mapped to a value."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:334
+#: manual/floating/design/internal/decimal_kernel.md:344
 msgid "**Exactness.** All results equal the `BigInt` result. The white-box tests compare with `BigInt` at limb boundaries, at the threshold of every target and for forced algorithms on nines, powers of ten and sparse operands."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:338
+#: manual/floating/design/internal/decimal_kernel.md:348
 msgid "Trade-offs and limitations"
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:340
+#: manual/floating/design/internal/decimal_kernel.md:350
 msgid "Sharing means a performance change hits both standards; every change is measured on both. The kernel is not a general bignum: it has no negative numbers except `SignedDecCoeff` for intermediate values, and no radix other than $10^{9}$."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:345
+#: manual/floating/design/internal/decimal_kernel.md:355
 msgid "References"
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:347
+#: manual/floating/design/internal/decimal_kernel.md:357
 msgid "D. E. Knuth, *The Art of Computer Programming*, vol. 2, 3rd ed., §4.3.1; C. Burnikel and J. Ziegler, \"Fast recursive division\", MPI-I-98-1-022, 1998; R. Brent and P. Zimmermann, *Modern Computer Arithmetic*, Cambridge 2010, §1.3–1.4 and §2.4."
 msgstr ""
 

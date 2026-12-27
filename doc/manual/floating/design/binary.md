@@ -2158,6 +2158,14 @@ algorithm D and then Burnikel–Ziegler recursion at a target-specific cutoff.
 GCD switches from the binary (Stein) algorithm to Lehmer batches above two
 limbs. The benchmark suite measures the thresholds for each target.
 
+Burnikel–Ziegler division reads blocks of $w$ words from the high end.
+Let $D$ be the normalized divisor and $R=2^{64w}$. For a remainder
+$0\le r<D$ and the next block $0\le x<R$, the partial dividend satisfies
+$rR+x<DR$. Each quotient digit therefore fits in its own block. The first
+nonzero digit of length $\ell$ at word offset $i$ fixes the result length
+at $i+\ell$. A single digit returns directly. Writing a quotient of $s$
+words costs $O(s)$ in addition to the recursive divisions.
+
 A Lehmer round is valid only when its single-word digits come from the same
 bit window of both operands: digits taken from each operand's own top limb
 have unrelated scales, and the cofactors they produce subtract only a small
