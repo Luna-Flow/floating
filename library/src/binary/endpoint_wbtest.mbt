@@ -26,6 +26,181 @@ test "endpoint sums and differences bracket exact integers" {
 }
 
 ///|
+// oracle: A
+// source: B = 2^p. The product (B - 1)(B - 3) = B(B - 4) + 3
+// lies strictly between adjacent p-bit multiples of B for p >= 3.
+// Negating the product exchanges its lower and upper neighbors.
+// shares: endpoint_integer constructs exact inputs and expected bounds.
+// Binary::identical compares representations, and neg changes the sign.
+test "directed endpoint products bracket dense integer products" {
+  for p in [3, 53, 62, 63, 64, 127, 128, 129, 512, 2048] {
+    let b = 1N << p
+    let x = endpoint_integer(b - 1N, 0, p)
+    let y = endpoint_integer(b - 3N, 0, p)
+    let lo = endpoint_integer(b - 4N, p, p)
+    let hi = endpoint_integer(b - 3N, p, p)
+    assert_true(x.mul_endpoint(y, p, RoundTowardNegative).identical(lo))
+    assert_true(x.mul_endpoint(y, p, RoundTowardPositive).identical(hi))
+    let negative = x.neg()
+    let down = negative.mul_endpoint(y, p, RoundTowardNegative)
+    let up = negative.mul_endpoint(y, p, RoundTowardPositive)
+    assert_true(down.identical(hi.neg()))
+    assert_true(up.identical(lo.neg()))
+  }
+}
+
+///|
+// oracle: A
+// source: With B=2^128, (B-1)*3 = 3B-3 is halfway between 3B-4 and
+// 3B-2 at precision 129. The lower choice has an even retained bit.
+// Reversing the sign reverses only the two directed choices. Include
+// the exact product of two one-word inputs at the same wide precision.
+// shares: endpoint_integer builds exact integers and identical checks
+// the full value representation.
+test "wide endpoints round a one-word by two-word product halfway case" {
+  let p = 129
+  let x = endpoint_integer((1N << 128) - 1N, 0, p)
+  let three = endpoint_integer(3N, 0, p)
+  let five = endpoint_integer(5N, 0, p)
+  let lo = endpoint_integer((3N << 126) - 1N, 2, p)
+  let hi = endpoint_integer((3N << 127) - 1N, 1, p)
+  let exact = endpoint_integer(15N, 0, p)
+  let modes : Array[BinaryRoundingMode] = [
+    RoundTowardNegative,
+    RoundTowardPositive,
+    RoundTowardZero,
+    RoundTiesToEven,
+    RoundTiesToAway,
+  ]
+  for mode in modes {
+    let pos = if mode == RoundTowardPositive || mode == RoundTiesToAway {
+      hi
+    } else {
+      lo
+    }
+    let neg = if mode == RoundTowardNegative || mode == RoundTiesToAway {
+      hi.neg()
+    } else {
+      lo.neg()
+    }
+    assert_true(x.mul_endpoint(three, p, mode).identical(pos))
+    assert_true(three.mul_endpoint(x.neg(), p, mode).identical(neg))
+    assert_true(three.mul_endpoint(five, p, mode).identical(exact))
+  }
+}
+
+///|
+// oracle: A
+// source: (2^128 - 1)(2^64 - 1) = (2^129 - 2^65 - 2) * 2^63 + 1.
+// Only bit zero of the discarded 63 bits is set. It must still move
+// the upper endpoint to the next multiple of 2^63.
+// shares: endpoint_integer constructs exact operands and bounds.
+// Binary::identical checks the full value representation.
+test "wide endpoint products retain a single discarded low bit" {
+  let p = 129
+  let x = endpoint_integer((1N << 128) - 1N, 0, p)
+  let y = endpoint_integer((1N << 64) - 1N, 0, 64)
+  let q = (1N << 129) - (1N << 65) - 2N
+  let lo = endpoint_integer(q, 63, p)
+  let hi = endpoint_integer(q + 1N, 63, p)
+  assert_true(x.mul_endpoint(y, p, RoundTowardNegative).identical(lo))
+  assert_true(y.mul_endpoint(x, p, RoundTowardPositive).identical(hi))
+  let down = x.neg().mul_endpoint(y, p, RoundTowardNegative)
+  let up = y.mul_endpoint(x.neg(), p, RoundTowardPositive)
+  assert_true(down.identical(hi.neg()))
+  assert_true(up.identical(lo.neg()))
+}
+
+///|
+// oracle: A
+// source: For B = 2^p and x = 13B/16 + 1, x^2 is
+// (169B/256 + 1)B + 5B/8 + 1. Its p-bit neighbors are consecutive
+// multiples of B. The discarded fraction is strictly above one half.
+// shares: endpoint_integer builds fresh exact values. Binary::identical
+// checks the stored sign, coefficient, exponent and precision.
+test "directed squares leave the shared input and the first result intact" {
+  for p in [53, 62, 63, 128, 129, 512, 2048] {
+    let c = (13N << (p - 4)) + 1N
+    let q = (169N << (p - 8)) + 1N
+    let x = endpoint_integer(c, 0, p)
+    let down = x.mul_endpoint(x, p, RoundTowardNegative)
+    let up = x.mul_endpoint(x, p, RoundTowardPositive)
+    assert_true(x.identical(endpoint_integer(c, 0, p)))
+    assert_true(down.identical(endpoint_integer(q, p, p)))
+    assert_true(up.identical(endpoint_integer(q + 1N, p, p)))
+  }
+}
+
+///|
+// oracle: A
+// source: IEEE 754-2019 7.2 defines zero times infinity as invalid,
+// with a quiet NaN result. For a finite multiplier, section 6.3 gives
+// the product sign by exclusive or, including a signed zero product.
+// shares: Binary constructors, is_quiet_nan, precision, neg and
+// identical. The value and context interfaces are both under test.
+test "endpoint multiplication distinguishes negative zero from infinity" {
+  let z = Binary::negative_zero(precision=1)
+  for p in [1, 62, 63, 128, 129, 512] {
+    let inf = Binary::inf(precision=p)
+    let one = Binary::one(precision=p)
+    let neg = Binary::negative_zero(precision=p)
+    let pos = Binary::zero(precision=p)
+    let modes : Array[BinaryRoundingMode] = [
+      RoundTowardNegative,
+      RoundTowardPositive,
+    ]
+    for mode in modes {
+      let ctx = BinaryContext::new(precision=p, rounding=mode)
+      let (invalid, flags) = z.mul_ctx(inf, ctx)
+      assert_true(flags.invalid_operation())
+      for
+        got in [
+          invalid,
+          z.mul_endpoint(inf, p, mode),
+          inf.mul_endpoint(z, p, mode),
+        ] {
+        assert_true(got.is_quiet_nan())
+        assert_eq(got.precision(), p)
+      }
+      assert_true(z.mul_endpoint(one, p, mode).identical(neg))
+      assert_true(one.neg().mul_endpoint(z, p, mode).identical(pos))
+      assert_true(inf.mul_endpoint(one.neg(), p, mode).identical(inf.neg()))
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: The two-bit lower neighbor of 3 * 3 = 9 is 8. With e_max = 2
+// even 8 overflows and downward rounding gives the largest finite 6.
+// Both products are inexact. Multiplication by one is exact.
+// shares: endpoint_integer constructs exact inputs and answers.
+// Binary::identical and BinaryFlags accessors check the two interfaces.
+test "word products retain context flags and bounded overflow" {
+  let x = endpoint_integer(3N, 0, 2)
+  let eight = endpoint_integer(1N, 3, 2)
+  let six = endpoint_integer(3N, 1, 2)
+  let ordinary = BinaryContext::new(precision=2, rounding=RoundTowardNegative)
+  let narrow = BinaryContext::new(
+    precision=2,
+    e_max=2,
+    rounding=RoundTowardNegative,
+  )
+  let (lo, lost) = x.mul_ctx(x, ordinary)
+  assert_true(lo.identical(eight))
+  assert_true(lost.inexact())
+  assert_false(lost.overflow())
+  let (edge, flags) = x.mul_ctx(x, narrow)
+  assert_true(edge.identical(six))
+  assert_true(flags.overflow())
+  assert_true(flags.inexact())
+  let (same, exact) = x.mul_ctx(Binary::one(precision=2), ordinary)
+  assert_true(same.identical(x))
+  assert_false(exact.inexact())
+  assert_true(x.mul_endpoint(x, 2, RoundTowardNegative).identical(eight))
+}
+
+///|
 fn endpoint_check(x : Binary, y : Binary, p : Int32) -> Unit raise {
   let modes : Array[BinaryRoundingMode] = [
     RoundTowardNegative,
@@ -36,6 +211,7 @@ fn endpoint_check(x : Binary, y : Binary, p : Int32) -> Unit raise {
   ]
   for mode in modes {
     let ctx = BinaryContext::new(precision=p, rounding=mode)
+    assert_true(x.mul_endpoint(y, p, mode).identical(x.mul_ctx(y, ctx).0))
     for subtract in [false, true] {
       let want = if subtract {
         x.sub_ctx(y, ctx).0
@@ -53,7 +229,7 @@ fn endpoint_check(x : Binary, y : Binary, p : Int32) -> Unit raise {
 
 ///|
 // oracle: S
-// source: add_ctx and sub_ctx in the default exponent range specify the
+// source: add_ctx, sub_ctx and mul_ctx in the default range specify the
 // endpoint value. Exercise ties, carry into a new binade, cancellation,
 // unequal precisions, far gaps, signed zeros, range limits and NaNs.
 // shares: the pair and coefficient kernels, context fallback and Binary

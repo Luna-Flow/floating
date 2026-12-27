@@ -14,6 +14,8 @@ notes live in this file.
 
 **Performance**
 
+- Two-word multiplication adds each cross-product carry to the corresponding high word. Wide shifts select the rounding bit and up to 128 retained bits from one window.
+- Directed interval products can return endpoint values without allocating flag tuples. Finite products reuse the endpoint order established by the sign cases and outward rounding.
 - For full-precision decimal sums and differences with an exponent gap of one to eight digits, the shared kernel can align and combine the coefficients in one pass when the leading digits certify the result width.
 - The native binary logarithm shares a division across up to three terms in separate blocks. A correction from the low word preserves the exact integer contribution of every term.
 - For a wide square root rounded to nearest, the outermost step can certify the result from the leading words and skip the final square and remainder. Ambiguous cases keep the exact computation.

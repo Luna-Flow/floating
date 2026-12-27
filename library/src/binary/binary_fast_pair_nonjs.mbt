@@ -78,39 +78,6 @@ fn binary_pair_shl_word(
 }
 
 ///|
-/// Word `index` (0 to 3) of `word3:word2:word1:word0 >> shift`,
-/// `0 <= shift < 256`.
-fn binary_pair_shr_word(
-  word3 : UInt64,
-  word2 : UInt64,
-  word1 : UInt64,
-  word0 : UInt64,
-  shift : Int32,
-  index : Int32,
-) -> UInt64 {
-  let word_shift = shift / 64
-  let bit_shift = shift % 64
-  let source = index + word_shift
-  let part = match source {
-    0 => word0
-    1 => word1
-    2 => word2
-    3 => word3
-    _ => 0UL
-  }
-  if bit_shift == 0 {
-    return part
-  }
-  let upper = match source + 1 {
-    1 => word1
-    2 => word2
-    3 => word3
-    _ => 0UL
-  }
-  (part >> bit_shift) | (upper << (64 - bit_shift))
-}
-
-///|
 /// Whether any of the lowest `count` bits (`0 <= count < 256`) of
 /// `word3:word2:word1:word0` is set.
 fn binary_pair_low_nonzero(
@@ -176,14 +143,39 @@ fn[R : BinaryFinishResult] binary_pair_round_with(
       round_bit = ((word0 >> (shift - 1)) & 1UL) == 1UL
       below = shift > 1 && (word0 & ((1UL << (shift - 1)) - 1UL)) != 0UL
     } else {
-      low = binary_pair_shr_word(word3, word2, word1, word0, shift, 0)
-      high = binary_pair_shr_word(word3, word2, word1, word0, shift, 1)
-      // the bit below the kept ones and the sticky bits under it
+      // The word holding the round bit and its two successors cover
+      // that bit and up to 128 kept bits. Select the window only once.
       let round_index = shift - 1
-      round_bit = (
-          binary_pair_shr_word(word3, word2, word1, word0, round_index, 0) & 1UL
-        ) ==
-        1UL
+      let mut head = word0
+      match round_index / 64 {
+        0 => {
+          low = word1
+          high = word2
+        }
+        1 => {
+          head = word1
+          low = word2
+          high = word3
+        }
+        2 => {
+          head = word2
+          low = word3
+          high = 0UL
+        }
+        _ => {
+          head = word3
+          low = 0UL
+          high = 0UL
+        }
+      }
+      let bit = round_index % 64
+      round_bit = ((head >> bit) & 1UL) != 0UL
+      if bit != 63 {
+        let take = bit + 1
+        let back = 64 - take
+        high = (high << back) | (low >> take)
+        low = (low << back) | (head >> take)
+      }
       let needed = if R::track() {
         true
       } else {
@@ -417,44 +409,30 @@ fn[R : BinaryFinishResult] binary_pair_mul_with(
   }
   // the 256-bit product from the four word products
   let word0 = left_low * right_low
-  let high00 = binary_fast_mul_high(left_low, right_low)
-  let mut word1 = high00
+  let mut word1 = binary_fast_mul_high(left_low, right_low)
   let mut word2 = 0UL
   let mut word3 = 0UL
+  // The high word of a word product is at most 2^64 - 2. Add each
+  // cross product's low carry to its own high word before combining
+  // the two. Neither sum can overflow.
   if right_high != 0UL {
     let low01 = left_low * right_high
     let high01 = binary_fast_mul_high(left_low, right_high)
     word1 += low01
-    if word1 < low01 {
-      word2 += 1UL
-    }
-    word2 += high01
-    if word2 < high01 {
-      word3 += 1UL
-    }
+    word2 = high01 + (if word1 < low01 { 1UL } else { 0UL })
   }
   if left_high != 0UL {
     let low10 = left_high * right_low
     let high10 = binary_fast_mul_high(left_high, right_low)
     word1 += low10
-    if word1 < low10 {
-      word2 += 1UL
-      if word2 == 0UL {
-        word3 += 1UL
-      }
-    }
-    word2 += high10
-    if word2 < high10 {
-      word3 += 1UL
-    }
+    let upper = high10 + (if word1 < low10 { 1UL } else { 0UL })
+    word2 += upper
+    word3 = if word2 < upper { 1UL } else { 0UL }
     if right_high != 0UL {
       let low11 = left_high * right_high
       let high11 = binary_fast_mul_high(left_high, right_high)
       word2 += low11
-      if word2 < low11 {
-        word3 += 1UL
-      }
-      word3 += high11
+      word3 += high11 + (if word2 < low11 { 1UL } else { 0UL })
     }
   }
   Some(

@@ -205,14 +205,14 @@ fn directed_sub(
 
 ///|
 /// `a * b` of two finite non-zero values rounded once to `precision` bits in the direction
-/// `mode` (`mul_ctx`; a product rounded to zero keeps its sign).
+/// `mode`. A product rounded to zero keeps its sign.
 fn directed_mul(
   a : @binary.Binary,
   b : @binary.Binary,
   precision : Int32,
   mode : BinaryRoundingMode,
 ) -> @binary.Binary {
-  a.mul_ctx(b, @binary.BinaryContext::new(precision~, rounding=mode)).0
+  a.mul_endpoint(b, precision, mode)
 }
 
 ///|
@@ -919,7 +919,14 @@ fn mul_interval_impl(a : Interval, b : Interval) -> Interval {
     return empty_interval(precision)
   }
   let (lo, hi) = multiplication_bounds(a, b, precision)
-  store_interval(lo, hi, precision)
+  // The sign cases select the extreme products. The other cases take
+  // the minimum below and maximum above, including zero times infinity
+  // as zero. Outward rounding cannot reverse that order.
+  if lo.classify() == FpClass::Finite && hi.classify() == FpClass::Finite {
+    store_ordered_interval(lo, hi, precision)
+  } else {
+    store_interval(lo, hi, precision)
+  }
 }
 
 ///|

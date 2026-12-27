@@ -539,3 +539,133 @@ test "sub without a negated operand equals add of the negation and the general p
     assert_true(fast_test_same(left.add(right.neg()), expected))
   }
 }
+
+///|
+/// Read a positive integer magnitude at exponent zero. Divide by one
+/// output ulp and decide from the remainder, independently of bit windows.
+fn pair_check_integer_rounding(
+  n : BigInt,
+  p : Int32,
+  negative : Bool,
+  mode : BinaryRoundingMode,
+  direct : Binary,
+  tracked : (Binary, BinaryFlags),
+) -> Unit raise {
+  let unit = 1N << Int32::max(0, n.bit_length() - p)
+  let q = n / unit
+  let r = n % unit
+  let up = match mode {
+    RoundTiesToEven => 2N * r > unit || (2N * r == unit && q % 2N == 1N)
+    RoundTiesToAway => 2N * r >= unit
+    RoundTowardZero => false
+    RoundTowardPositive => !negative && r != 0N
+    RoundTowardNegative => negative && r != 0N
+  }
+  let expected = (if up { q + 1N } else { q }) * unit
+  let (value, flags) = tracked
+  assert_true(direct.identical(value))
+  assert_true(value.classify() == FpClass::Finite)
+  assert_eq(value.precision(), p)
+  assert_eq(value.is_sign_minus(), negative)
+  assert_true(value.exponent2() >= 0 && value.exponent2() <= 256)
+  let coefficient = series_big(value.coefficient_())
+  assert_true(coefficient % 2N == 1N)
+  assert_true(coefficient << value.exponent2() == expected)
+  assert_eq(flags.inexact(), r != 0N)
+  assert_false(flags.overflow() || flags.underflow() || flags.not_computed())
+  assert_false(flags.division_by_zero() || flags.invalid_operation())
+}
+
+///|
+// oracle: B
+// source: core BigInt product and integer divmod rounding. With B=2^64,
+//   squaring 2B-1 carries twice out of word 1. Squaring B^2-2B-1
+//   carries twice out of word 2. Both carries must reach the next word.
+// shares: sites_coeff builds exact inputs. series_big reads the coefficient.
+// primitives: core BigInt multiply, division and remainder are independent
+//   of the pair kernel. finish_test_modes enumerates the five directions.
+test "pair products propagate both carries of the middle columns" {
+  let b = 1N << 64
+  let factors = [
+    1N,
+    b - 1N,
+    b + 1N,
+    2N * b - 1N,
+    b * b - 2N * b - 1N,
+    b * b - 1N,
+  ]
+  for x in factors {
+    for y in factors {
+      let right = Binary::make_coeff(sites_coeff(y), 0, 128)
+      for negative in [false, true] {
+        let left = Binary::make_coeff(sites_coeff(x), 0, 128, negative~)
+        for p in [1, 53, 64, 65, 113, 127, 128] {
+          for mode in finish_test_modes {
+            let direct : Binary? = binary_pair_mul_with(left, right, p, mode)
+            let ctx = BinaryContext::new(precision=p, rounding=mode)
+            let tracked = left.mul_ctx(right, ctx)
+            pair_check_integer_rounding(
+              x * y,
+              p,
+              negative,
+              mode,
+              direct.unwrap(),
+              tracked,
+            )
+            if p == 128 && mode == RoundTiesToEven {
+              assert_true(left.mul(right).identical(tracked.0))
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: construct a retained integer and an exact, below-half,
+//   halfway or above-half tail. Core BigInt division recovers the
+//   neighbours even at the last bit of a word or the 256-bit limit.
+// shares: series_big reads the coefficient. finish_test_modes lists modes.
+// primitives: core BigInt multiplication, division and remainder.
+test "pair rounding on both sides of every whole-word shift" {
+  for shift in [63, 64, 65, 127, 128, 129, 191, 192, 193, 254, 255] {
+    let p = Int32::min(128, 256 - shift)
+    let half = 1N << (shift - 1)
+    let ones = (1N << p) - 1N
+    for kept in [ones, 1N << (p - 1)] {
+      for tail in [0N, half - 1N, half, half + 1N] {
+        let n = (kept << shift) + tail
+        let w = FixedArray::makei(4, i => {
+          ((n >> (64 * i)) % (1N << 64)).to_uint64()
+        })
+        for negative in [false, true] {
+          for mode in finish_test_modes {
+            let plain : Binary = binary_pair_round_with(
+              negative,
+              w[3],
+              w[2],
+              w[1],
+              w[0],
+              0,
+              p,
+              mode,
+            )
+            let tracked : (Binary, BinaryFlags) = binary_pair_round_with(
+              negative,
+              w[3],
+              w[2],
+              w[1],
+              w[0],
+              0,
+              p,
+              mode,
+            )
+            pair_check_integer_rounding(n, p, negative, mode, plain, tracked)
+          }
+        }
+      }
+    }
+  }
+}

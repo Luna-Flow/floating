@@ -35,6 +35,25 @@ fn binary_fast_endpoint(
 }
 
 ///|
+/// As in `binary_fast_endpoint`, the caller has checked the result
+/// precision. Use the value-only instance of the product kernels.
+#inline
+fn binary_fast_mul_endpoint(
+  left : Binary,
+  right : Binary,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> Binary? {
+  if precision <= 62 {
+    binary_word_mul_with(left, right, precision, mode)
+  } else if precision <= binary_pair_precision_limit {
+    binary_pair_mul_with(left, right, precision, mode)
+  } else {
+    binary_coeff_fast_mul(left, right, mode~)
+  }
+}
+
+///|
 /// The integer root has checked the shift and bit count before this call.
 #inline
 fn binary_rootn_shift_left(value : Coeff, shift : Int32) -> Coeff {

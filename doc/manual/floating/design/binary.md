@@ -282,6 +282,10 @@ the rounded value.
 
 Let $s=\operatorname{bits}(P)-p$. If $s\ge2$, then $s\le p$ and the low bit of $P$ lies below the guard bit. Since $P$ is odd, the discarded part cannot equal half an ulp. Keep $g=\lfloor P/2^{s-1}\rfloor$, including the guard bit. The rounded magnitude is $\lfloor(g+1)/2\rfloor$ and $g+1\le2^{p+1}\le2^{63}$. The ordinary rounding routine handles $s\le1$, including ties. Context multiplication keeps its own precision and rounding rules.
 
+**Rounding a four-word intermediate.** When shifting right by at least 64 bits, locate the word that contains the rounding bit. That word and the next two cover the rounding bit and up to 128 retained bits. If the rounding bit is at the top of its word, the next two words are already aligned. Otherwise one shift joins each adjacent pair. Lower bits still determine the sticky bit when a rounding decision or the inexact flag needs it.
+
+For a two-word product let $B=2^{64}$. A single word product is at most $(B-1)^2$, so its high word is at most $B-2$. Adding the carry from the low word of each cross product to its own high word cannot overflow. The two adjusted high words are then added with their carry into the highest word.
+
 ### Finishing a wide result in place
 
 **Problem.** The plain `add`, `mul`, `div` and `sqrt` of operands wider than one word end in a rounding to nearest even. Done on the whole coefficient, it copied the kept bits into a new array, incremented it, and shifted it a second time to strip the trailing zero bits: three passes over the result and an array of the same size each time.

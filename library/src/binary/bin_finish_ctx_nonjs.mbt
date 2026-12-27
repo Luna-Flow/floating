@@ -103,10 +103,16 @@ fn binary_value_from_decision(
 }
 
 ///|
+/// Bit 9 records whether the product or sum dropped a nonzero bit.
+fn binary_decision_inexact(decision : UInt64) -> Bool {
+  (decision & 512UL) != 0UL
+}
+
+///|
 /// The flag consumer of the decision (this route has no overflow and no
 /// underflow): `inexact` only.
 fn binary_flags_from_decision(decision : UInt64) -> BinaryFlags {
-  if (decision & 512UL) != 0UL {
+  if binary_decision_inexact(decision) {
     binary_inexact_flags(false)
   } else {
     BinaryFlags::new()
@@ -206,11 +212,27 @@ fn binary_ctx_add_words(
 /// `left * right` of two finite one-word operands in `context`, or `None` when
 /// the word route does not apply (see `binary_ctx_add_words`; a zero or wide
 /// operand).
+#inline
 fn binary_ctx_mul_words(
   left : Binary,
   right : Binary,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags)? {
+  guard context.precision <= 62 && binary_ctx_range_default(context) else {
+    return None
+  }
+  binary_word_mul_with(left, right, context.precision, context.rounding)
+}
+
+///|
+/// Default exponent range and at most 62 bits, checked by both callers.
+/// The directed endpoint uses only the value of the same rounding decision.
+fn[R : BinaryFinishResult] binary_word_mul_with(
+  left : Binary,
+  right : Binary,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> R? {
   // mul_ctx tries this before classifying the operands. The fallback handles
   // signed zeros, infinities and NaNs, including invalid zero times infinity.
   guard left.0
@@ -218,12 +240,6 @@ fn binary_ctx_mul_words(
     right.0 is Fin64(negative=rn, word=right_word, exponent2=right_exponent, ..) &&
     left_word != 0UL &&
     right_word != 0UL else {
-    return None
-  }
-  let precision = context.precision
-  guard precision <= 62 &&
-    context.range_e_max() == binary_value_e_max &&
-    context.range_e_min() == binary_value_e_min else {
     return None
   }
   guard left_exponent <= binary_fast_exponent_limit &&
@@ -236,14 +252,10 @@ fn binary_ctx_mul_words(
   let high = binary_fast_mul_high(left_word, right_word)
   let low = left_word * right_word
   let decision = binary_round_decision_words(
-    negative,
-    high,
-    low,
-    precision,
-    context.rounding,
+    negative, high, low, precision, mode,
   )
   Some(
-    (
+    R::make(
       binary_value_from_decision(
         negative,
         high,
@@ -252,7 +264,7 @@ fn binary_ctx_mul_words(
         precision,
         decision,
       ),
-      binary_flags_from_decision(decision),
+      binary_decision_inexact(decision),
     ),
   )
 }

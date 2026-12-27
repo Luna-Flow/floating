@@ -980,6 +980,24 @@ pub fn Binary::add_endpoint(
 }
 
 ///|
+/// The default-range product rounded once to the requested endpoint.
+/// The interval package only needs the value. Preserve the contextual
+/// handling of zero, special values and products near the range limits.
+#internal(internal, "directed endpoint arithmetic for the interval package")
+pub fn Binary::mul_endpoint(
+  self : Binary,
+  other : Binary,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> Binary {
+  if precision == max_precision(self, other) &&
+    binary_fast_mul_endpoint(self, other, precision, mode) is Some(value) {
+    return value
+  }
+  self.mul_ctx(other, BinaryContext::new(precision~, rounding=mode)).0
+}
+
+///|
 /// The finite pair of `mul_ctx`: the exact product as a `Coeff`, rounded once by
 /// `binary_round_dyadic` (the general route; the word route of
 /// `bin_finish_ctx_nonjs.mbt` takes the pairs of one-word operands first).

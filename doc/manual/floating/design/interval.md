@@ -122,6 +122,8 @@ minimum; the code rounds the extremal candidate once (`directed_add`, `directed_
 
 For sums and differences the interval package needs only the endpoint value. On non-JavaScript targets, when the target precision is the larger input precision, both coefficients fit. Up to 128 bits the two-word kernel attempts the operation. At higher precision the coefficient kernel does so. Both use the requested rounding direction and can return the value without a pair of value and flags. If the kernel declines, for example on exact cancellation, the contextual operation supplies the result and the sign of zero.
 
+Multiplication also uses the requested direction when it returns only the endpoint value. At the larger input precision, the non-JavaScript backends use a single word per operand up to 62 bits, two words up to 128 bits and the coefficient kernel above that. If the kernel declines, contextual multiplication handles the range limits. The sign cases select the extreme products, and the other cases take the lower minimum and upper maximum. Since rounding is outward, finite results are already ordered. A nonfinite result still goes through endpoint validation.
+
 The width added by rounding is at most one unit in the last place per
 bound. For $2^{e} \le |a| < 2^{e+1}$ the $p$-bit numbers near $a$ are
 spaced $\operatorname{ulp}_p(a) = 2^{e-p+1}$ apart, so
