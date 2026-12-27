@@ -1177,12 +1177,11 @@ format must be imposed.
 
 A non-empty `Interval` has non-NaN bounds,
 $\underline{x} \le \overline{x}$, $\underline{x} \ne +\infty$,
-$\overline{x} \ne -\infty$ and precision $\ge 1$; every construction path
-ends in `store_interval`, which checks this and aborts otherwise. Empty is a
-flag with bounds $(+\infty, -\infty)$.
+$\overline{x} \ne -\infty$ and precision $\ge 1$. The empty flag accompanies the pair $(+\infty,-\infty)$.
 
-After validating a nonempty pair, `store_interval` keeps bounds already at the target precision. It converts the others
-with `Binary::with_precision`, rounding the lower bound down and the upper bound up. Each infinite bound keeps its sign.
+The general constructor `store_interval` rejects invalid endpoint pairs. For non-empty sums and differences, monotonicity gives $a_l+b_l\le a_u+b_u$ and $a_l-b_u\le a_u-b_l$. Neither pair combines opposite infinities. Directed rounding preserves order, so these two operations can call `store_ordered_interval` directly.
+
+The shared writer checks the precision and keeps bounds already at that precision. It uses `Binary::with_precision` to round other lower bounds down and upper bounds up, preserving the sign of each infinity.
 
 The native backend stores an `Interval` as a value containing both endpoint references, the precision and the empty flag. Copying this value shares the immutable endpoints. The construction checks and the rules for equality and identity are unchanged.
 

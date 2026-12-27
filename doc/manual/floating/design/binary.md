@@ -372,6 +372,10 @@ because an operand with more bits than the context precision can make
 $\sqrt{X}$ an exact midpoint (for example $\sqrt{9/4} = 3/2$ rounded to one
 bit).
 
+**One-word inputs.** On non-JavaScript targets, `sqrt_ctx` can round a positive normal result directly for $p\le60$. Scale the radicand to an integer $N$ of at least $2p-1$ bits, keeping the residual exponent even. For a truncated binary64 estimate $1\le q\le2^{53}$, compute $D=N-(q-1)^2$. If $0\le D<4q$, the integer root is $q-1$ for $D<2q-1$ and $q$ otherwise. Outside this bracket use a Newton step and exact square comparisons, falling back to the general path if necessary.
+
+The certified integer root $r$ has at most 60 bits, so $0\le N-r^2\le2r$ fits in one word. If $r$ has exactly $p$ bits, rounding to nearest increments it precisely when $N-r^2>r$. When $r$ has extra bits, the discarded bits and the remainder distinguish a tie from a value just above it. Directed rounding uses the same exactness test.
+
 [^muller-sqrt]: Muller et al., *Handbook of Floating-Point Arithmetic*,
     §5.3 and §7.6.
 
@@ -691,7 +695,7 @@ On non-JS targets, two heap coefficients can be compared without a temporary arr
 
 **Problem.** The plain `add` of two coefficients wider than one word aligned each operand with a shift into a new array, added or compared and subtracted into a third, and then rounded: about ten passes over arrays of the size of the sum and six allocations, although the result needs $p$ bits.
 
-**Choice.** Let $X$ have the larger leading exponent, $t = \operatorname{top}(X) + 1$, and let $Y$ be the other operand. Write $e_X, e_Y$ for the exponents of their lowest bits. Set $K = p + 3$ and $E = \min(e_X,e_Y)$. Size the window using the lower bound $B$ and reserve one bit for a carry.
+**General window.** Let $X$ have the larger leading exponent, $t = \operatorname{top}(X) + 1$, and let $Y$ be the other operand. Write $e_X, e_Y$ for the exponents of their lowest bits. Set $K = p + 3$ and $E = \min(e_X,e_Y)$. Size the window using the lower bound $B$ and reserve one bit for a carry.
 
 $$
 B = \max(E,t-K), \qquad n = \lfloor (t - B) / 64 \rfloor + 1.
@@ -702,6 +706,11 @@ Bit zero of the window has weight $2^L$. When $t-E < 64n$, choose $L=E$. Both op
 So $n \le \lfloor (p + 3) / 64 \rfloor + 1$, whatever the exponent gap. One loop over the limbs reads both operands through their shifts (the word and bit shift are computed once) and writes $X \pm Y$ once. $X$ is never cut ($e_X \ge t - p > t - K$). When $Y$ reaches below the window, its dropped part is non-zero, because stored coefficients are odd (bit 0 of $Y$ is dropped), and that is the sticky flag; when $Y$ lies entirely below, none of its limbs is read. For a subtraction with a cut operand the loop starts with a borrow of one: $|X| - |Y| = (X - Y_t - 1) + (1 - f)$ with $Y_t$ the integer part and $0 < f < 1$, as in the previous section. The window then holds the exact result, or a truncated one with the sticky flag, which the finisher of the previous section rounds in place.
 
 **Why the window is enough.** If $Y$ is cut, then $e_Y < t - K$, so its top is below $t - K + p = t - 3$ and the gap between the tops is at least $4$. Then for an addition $W \ge 2^{K-1}$ has at least $p + 3$ bits, and for a subtraction $|X| - |Y| > 2^{t-1} - 2^{t-4} \ge 2^{t-2}$, so $W = X - Y_t - 1$ has at least $K - 1 = p + 2$ bits. By the argument of the finisher (the discarded part is $d + \varepsilon$ with integer $d$ and $0 < \varepsilon < 1$), $p + 1$ bits and the sticky flag decide every rounding direction. If $Y$ is not cut the result is exact. When the tops differ by at most one, the exact difference fits the window ($\min(e_X, e_Y) \ge t - 1 - p$), and any number of leading limbs may cancel: the finisher scans down to the top limb. For equal tops the difference is formed as $\text{left} - \text{right}$ and negated in place when the final borrow is set, so no comparison pass is needed; an all-zero window is the exact zero, which the general path signs.
+
+**Direct normalization.** For two heap coefficients, let $s=t-e_Y-p$ and $\delta=e_X-e_Y$. When $1\le s\le\delta<64$ and the leading exponents differ by at least two, the highest word of $X$ can prove that the leading exponent stays fixed. Inspect the prefix of that word above the leading bit of $Y$. Addition needs a bit other than one in the prefix. Subtraction needs a second set bit. Then the low word gives the rounding decision at bit $s$, since the exact magnitude in units of $2^{e_Y}$ is odd. If the lowest one of the rounded result is in that word at position $q$, start the window at $e_Y+q$. Otherwise use the general window above.
+
+Both operands may now extend below the window. Let $m=2^{q-s}$ and write their magnitudes in ulps as $am+r$ and $bm+v+f$, with integers $0\le r,v<m$ and $0<f<1$. The window gives $R=a+b$ for addition and $R=a-b-1$ for subtraction. For the rounded odd coefficient $C$ and the rounding increment $i\in\{0,1\}$, $m(C-R)$ equals $r+v+i$ or $r+(m-1-v)+i$, respectively. Both are in $[0,2m)$. Thus $C$ is either $R$ or $R+1$. Setting the low bit of $R$ gives $C$ directly.
+
 
 **Boundary.** The operands must satisfy the same range test as the other coefficient paths; a far operand costs only the sticky flag. The tests keep the earlier word loops as a test-only copy and compare bit for bit with it and with `add_ctx` and `sub_ctx`, in the sizes, gaps, cancellations and ties of those tests.
 
