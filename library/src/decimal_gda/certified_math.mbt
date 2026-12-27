@@ -397,20 +397,15 @@ fn decimal_power10_bounds(
     }
   }
   let ten = @binary.Binary::from_int(10, precision~)
-  let lower = ten.pown_ctx(
-      exponent10,
-      @binary.BinaryContext::new(
-        precision~,
-        rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
-      ),
-    ).0
-  let upper = ten.pown_ctx(
-      exponent10,
-      @binary.BinaryContext::new(
-        precision~,
-        rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
-      ),
-    ).0
+  let down = @binary.BinaryContext::new(
+    precision~,
+    rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
+  )
+  let (lower, flags) = ten.pown_ctx(exponent10, down)
+  // Both directions use the same grid. For a positive, inexact power
+  // the upward result is the successor of the downward result, including
+  // nextUp(+0) and nextUp(maxFinite). Only the values are cached.
+  let upper = if flags.inexact() { lower.next_up_ctx(down).0 } else { lower }
   if entries.length() >= 4 {
     entries.remove(0) |> ignore
   }
