@@ -248,13 +248,12 @@ fn bin_limbs_window_combine_portable(
           words.unsafe_set(index, sum)
         }
       } else if x_bit_shift == 0 {
-        let y_down = 63 - y_bit_shift
+        let y_down = 64 - y_bit_shift
         let mut y_previous = y.unsafe_get(low - y_word_shift - 1)
         for index in low..<high {
           let y_current = y.unsafe_get(index - y_word_shift)
           let a = x.unsafe_get(index - x_word_shift)
-          let b = ((y_current << y_bit_shift) | (y_previous >> 1 >> y_down)) ^
-            mask
+          let b = ((y_current << y_bit_shift) | (y_previous >> y_down)) ^ mask
           y_previous = y_current
           let partial = a + b
           let sum = partial + carry
@@ -264,11 +263,11 @@ fn bin_limbs_window_combine_portable(
           words.unsafe_set(index, sum)
         }
       } else if y_bit_shift == 0 {
-        let x_down = 63 - x_bit_shift
+        let x_down = 64 - x_bit_shift
         let mut x_previous = x.unsafe_get(low - x_word_shift - 1)
         for index in low..<high {
           let x_current = x.unsafe_get(index - x_word_shift)
-          let a = (x_current << x_bit_shift) | (x_previous >> 1 >> x_down)
+          let a = (x_current << x_bit_shift) | (x_previous >> x_down)
           let b = y.unsafe_get(index - y_word_shift) ^ mask
           x_previous = x_current
           let partial = a + b
@@ -279,16 +278,15 @@ fn bin_limbs_window_combine_portable(
           words.unsafe_set(index, sum)
         }
       } else {
-        let x_down = 63 - x_bit_shift
-        let y_down = 63 - y_bit_shift
+        let x_down = 64 - x_bit_shift
+        let y_down = 64 - y_bit_shift
         let mut x_previous = x.unsafe_get(low - x_word_shift - 1)
         let mut y_previous = y.unsafe_get(low - y_word_shift - 1)
         for index in low..<high {
           let x_current = x.unsafe_get(index - x_word_shift)
           let y_current = y.unsafe_get(index - y_word_shift)
-          let a = (x_current << x_bit_shift) | (x_previous >> 1 >> x_down)
-          let b = ((y_current << y_bit_shift) | (y_previous >> 1 >> y_down)) ^
-            mask
+          let a = (x_current << x_bit_shift) | (x_previous >> x_down)
+          let b = ((y_current << y_bit_shift) | (y_previous >> y_down)) ^ mask
           x_previous = x_current
           y_previous = y_current
           let partial = a + b
@@ -300,6 +298,8 @@ fn bin_limbs_window_combine_portable(
         }
       }
     } else {
+      // With no second operand, x_bit_shift may still be zero.
+      // Split the down shift so neither count can reach 64.
       let x_down = 63 - x_bit_shift
       let mut x_previous = x.unsafe_get(low - x_word_shift - 1)
       for index in low..<high {

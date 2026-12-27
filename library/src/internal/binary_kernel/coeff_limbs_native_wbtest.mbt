@@ -648,3 +648,62 @@ test "oracle: window rows, C body and assembly body called directly, equal x + (
   }
   assert_true(rows.length() > 500)
 }
+
+///|
+// oracle: A
+// source: Each source limb is one. With a predecessor present, shifting
+//   by 63 gives 2^63 and shifting by one gives 2. The incoming carry or
+//   borrow changes only the first word. The two inputs share one array.
+// shares: The entry wrappers check the array bounds. The expected words
+//   are literal integer sums and differences.
+test "window rows read one array through different shifts at both edges" {
+  for run in [window_run_c, window_run_asm] {
+    for count in [4, 5, 16, 17, 32, 33] {
+      let x = FixedArray::make(count + 1, 1UL)
+      let out = FixedArray::make(count, 0UL)
+      for subtract in [false, true] {
+        let carry = run(
+          out,
+          count,
+          x,
+          count + 1,
+          -1,
+          63,
+          x,
+          count + 1,
+          -1,
+          1,
+          subtract,
+          1UL,
+        )
+        assert_eq(carry, 0UL)
+        for i in 0..<count {
+          let delta = if i == 0 { 3UL } else { 2UL }
+          let half = 1UL << 63
+          assert_eq(out[i], if subtract { half - delta } else { half + delta })
+        }
+      }
+      for value in x {
+        assert_eq(value, 1UL)
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: With both inputs zero, a whole-word initial addend is the
+//   first word. All following carries and the final carry are zero.
+// shares: The two wrappers check the disjoint destination.
+test "window rows preserve a full initial addend before the carry chain" {
+  for run in [window_run_c, window_run_asm] {
+    let x = FixedArray::make(9, 0UL)
+    let out = FixedArray::make(8, 1UL)
+    let carry = run(out, 8, x, 9, -1, 1, x, 9, -1, 63, false, 256UL)
+    assert_eq(carry, 0UL)
+    assert_eq(out[0], 256UL)
+    for i in 1..<8 {
+      assert_eq(out[i], 0UL)
+    }
+  }
+}
