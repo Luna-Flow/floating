@@ -485,6 +485,10 @@ $10^{18}$, the kernel divides at scale $k-2$ and rounds from the exact
 remainder. Otherwise it divides at scale $k$ and applies the
 `ZeroFiveUp` lemma above to nonterminating quotients.
 
+In Knuth division, let $B=10^9$, $s=10^{k\bmod 9}$ and $m$ be the normalization factor. Since $s$ divides $B$ and the incoming carry is smaller than $s$, the top limb alone determines whether scaling adds a limb. If $sm\le B$, loading each limb with multiplier $sm$ also normalizes it. The product plus carry is at most $B^2-1$. Larger multipliers require two passes.
+
+For a nonterminating quotient, `ZeroFiveUp` leaves a nonzero last digit. The kernel records the digit count before rounding, then rounds in the fresh quotient array. Both input coefficients remain unchanged.
+
 The original 34-digit probe counted 5 allocations and 1,739 instructions for `add_ctx`, 8 and 2,500 for `mul_ctx`, and 13 and 3,840 for `div_ctx`.
 The general paths took 20 and 4,427, 14 and 3,251, and 38 and 9,212 respectively. These measurements predate the product changes.
 
