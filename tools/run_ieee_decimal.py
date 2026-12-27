@@ -27,6 +27,7 @@ import generate_decimal_elementary_oracle
 import generate_decimal_total_order
 import generate_ieee_decimal_vectors
 from conformance_ui import SummaryRow, print_summary
+from moon_test_summary import summaries
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE_ROOT = ROOT / "testdata/decimal/ieee"
@@ -38,9 +39,6 @@ ELEMENTARY_INTERVAL_PATH = FIXTURE_ROOT / "mpfr-4.2.2-elementary-interval.txt"
 TOTAL_ORDER_PATH = FIXTURE_ROOT / "total_order.json"
 SUPPORTED_TARGETS = ("native", "wasm", "wasm-gc", "js")
 DEFAULT_OUTPUT = ROOT / ".tmp/decimal-ieee-conformance"
-MOON_TEST_SUMMARY = re.compile(
-    r"Total tests:\s*(?P<total>\d+),\s*passed:\s*(?P<passed>\d+),\s*failed:\s*(?P<failed>\d+)\."
-)
 FORMAT_BITS = {"decimal32": 32, "decimal64": 64, "decimal128": 128}
 FORMAT_PRECISION = {"decimal32": 7, "decimal64": 16, "decimal128": 34}
 FORMAT_EXPONENT = {"decimal32": 6, "decimal64": 8, "decimal128": 12}
@@ -869,23 +867,25 @@ def check_corpus() -> tuple[int, int, int]:
 
 
 def _target_result(target: str, result: subprocess.CompletedProcess[str]) -> dict[str, Any]:
-    output = f"{result.stdout}\n{result.stderr}"
-    match = list(MOON_TEST_SUMMARY.finditer(output))[-1:]
-    if match:
-        summary = match[0].groupdict()
-        total = int(summary["total"])
-        passed = int(summary["passed"])
-        failed = int(summary["failed"])
-    elif result.returncode == 0:
-        raise CorpusError(f"MoonBit test output had no summary for target {target}")
-    else:
-        total, passed, failed = 1, 0, 1
+    """Count only executed tests and keep a process failure even without a test failure."""
+    try:
+        rows = summaries(f"{result.stdout}\n{result.stderr}")
+    except ValueError as error:
+        if result.returncode == 0:
+            raise CorpusError(f"Invalid MoonBit test summary for target {target}: {error}") from error
+        rows = []
+    if result.returncode == 0:
+        if not rows:
+            raise CorpusError(f"MoonBit test output had no summary for target {target}")
+        if any(row.executed == 0 for row in rows):
+            raise CorpusError(f"MoonBit test summary had no executed tests for target {target}")
+    passed = sum(row.passed for row in rows)
+    failed = sum(row.failed for row in rows)
     if result.returncode != 0 and failed == 0:
-        total += 1
         failed = 1
     return {
         "target": target,
-        "totalCases": total,
+        "totalCases": passed + failed,
         "passedCases": passed,
         "failedCases": failed,
         "exitCode": result.returncode,

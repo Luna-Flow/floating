@@ -134,6 +134,47 @@ class IeeeDecimalCorpusTests(unittest.TestCase):
         with self.assertRaises(run_ieee_decimal.CorpusError):
             run_ieee_decimal.run_targets(["llvm"])
 
+    def test_target_sums_executed_cases_across_both_summary_formats_and_streams(self) -> None:
+        process = subprocess.CompletedProcess(
+            ["moon", "test"],
+            0,
+            stdout="Total tests: 5, passed: 2, failed: 1, skipped: 2.",
+            stderr="Total tests: 4, passed: 4, failed: 0.\r\n",
+        )
+        self.assertEqual(
+            run_ieee_decimal._target_result("native", process),
+            {"target": "native", "totalCases": 7, "passedCases": 6, "failedCases": 1, "exitCode": 0},
+        )
+
+    def test_target_requires_a_summary(self) -> None:
+        process = subprocess.CompletedProcess(["moon", "test"], 0, stdout="Finished.", stderr="")
+        with self.assertRaisesRegex(run_ieee_decimal.CorpusError, "no summary for target native"):
+            run_ieee_decimal._target_result("native", process)
+
+    def test_a_pass_cannot_mask_an_empty_or_invalid_summary(self) -> None:
+        good = "Total tests: 2, passed: 2, failed: 0."
+        for bad in (
+            "Total tests: 0, passed: 0, failed: 0.",
+            "Total tests: 3, passed: 0, failed: 0, skipped: 3.",
+            "Total tests: 3, passed: 2, failed: 0.",
+            "Total tests: 2, passed: 2, failed: 0, skipped: 1.",
+            "Total tests: 2, passed: 2, failed: 0, skipped: ?.",
+            "Total tests: 2, passed: 2, failed: 0. trailing text",
+        ):
+            for output in (bad, bad + "\n" + good, good + "\n" + bad):
+                with self.subTest(output=output), self.assertRaisesRegex(run_ieee_decimal.CorpusError, "native"):
+                    process = subprocess.CompletedProcess(["moon", "test"], 0, stdout=output, stderr="")
+                    run_ieee_decimal._target_result("native", process)
+
+    def test_target_preserves_a_nonzero_exit_with_or_without_a_usable_summary(self) -> None:
+        for output in ("", "Total tests: invalid", "Total tests: 1, passed: 0, failed: 1."):
+            with self.subTest(output=output):
+                process = subprocess.CompletedProcess(["moon", "test"], 3, stdout=output, stderr="backend failure")
+                self.assertEqual(
+                    run_ieee_decimal._target_result("wasm", process),
+                    {"target": "wasm", "totalCases": 1, "passedCases": 0, "failedCases": 1, "exitCode": 3},
+                )
+
     def test_target_process_failure_cannot_report_as_pass(self) -> None:
         process = subprocess.CompletedProcess(
             ["moon", "test"],
@@ -163,6 +204,15 @@ class IeeeDecimalCorpusTests(unittest.TestCase):
             checked = run_ieee_decimal.check_executed_count(short, 288)
             self.assertEqual(checked["failedCases"], 1)
             self.assertNotEqual(checked["exitCode"], 0)
+
+    def test_skipped_cases_cannot_satisfy_the_generated_count(self) -> None:
+        process = subprocess.CompletedProcess(
+            ["moon", "test"], 0, stdout="Total tests: 5, passed: 4, failed: 0, skipped: 1.\n", stderr=""
+        )
+        checked = run_ieee_decimal.check_executed_count(run_ieee_decimal._target_result("js", process), 5)
+        self.assertEqual(checked["countMismatch"], {"expected": 5, "executed": 4})
+        self.assertEqual(checked["failedCases"], 1)
+        self.assertNotEqual(checked["exitCode"], 0)
 
     def temporary_root(self) -> tuple[tempfile.TemporaryDirectory[str], Path]:
         directory = tempfile.TemporaryDirectory()
@@ -269,9 +319,10 @@ class IeeeDecimalCorpusTests(unittest.TestCase):
         def fake_run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
             calls.append(command)
             self.assertEqual(kwargs.get("cwd"), root)  # moon scans the temporary root, not the real tree
-            return subprocess.CompletedProcess(
-                command, 0, stdout="Total tests: 518, passed: 518, failed: 0.\n", stderr=""
-            )
+            summary = "Total tests: 518, passed: 518, failed: 0."
+            if "native" in command:
+                summary = "Total tests: 519, passed: 518, failed: 0, skipped: 1."
+            return subprocess.CompletedProcess(command, 0, stdout=summary, stderr="")
 
         directory, root = self.temporary_root()
         with directory, patch.object(run_ieee_decimal.subprocess, "run", fake_run), self.no_write_to_the_real_tree():
