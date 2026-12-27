@@ -12,7 +12,7 @@
 /// `Interval` compares the bounds by value and `identical` compares the bounds by value
 /// and the precision of the interval.
 /// The sign of a stored zero is unspecified: the accessors decide.
-/// `store_interval` and `empty_interval` are the only writers of the fields.
+/// `store_ordered_interval` and `empty_interval` are the only writers of the fields.
 #derive(Debug)
 #valtype
 struct Interval {
@@ -310,7 +310,7 @@ fn midpoint_radius_interval(
 }
 
 ///|
-/// store_interval has checked the pair and the requested precision. The
+/// The caller has established a valid pair and checked the precision. The
 /// zero-product corner of fma uses an existing addend bound and the largest
 /// operand precision. Binary::with_precision preserves signed infinities.
 fn lower_round_bound(x : @binary.Binary, precision : Int32) -> @binary.Binary {
@@ -340,6 +340,18 @@ fn store_interval(
   precision : Int32,
 ) -> Interval {
   validate_interval(lo, hi)
+  store_ordered_interval(lo, hi, precision)
+}
+
+///|
+/// The caller must establish that the bounds are ordered, free of NaNs
+/// and infinite only on the permitted sides. Outward rounding preserves
+/// this order even when the endpoint precisions differ.
+fn store_ordered_interval(
+  lo : @binary.Binary,
+  hi : @binary.Binary,
+  precision : Int32,
+) -> Interval {
   let precision = checked_precision(precision)
   {
     lo_: lower_round_bound(lo, precision),
@@ -523,12 +535,14 @@ fn pow_nat(base : Interval, exponent : UInt32, precision : Int32) -> Interval {
 /// One route for every non-empty pair: an infinite end is the result of its sum, any other
 /// pair of ends is one directed `add_ctx` (`extended_directed_add`). A lower end is finite or
 /// `-inf` and an upper end finite or `+inf`, so no sum meets opposite infinities.
+/// The exact ends satisfy `a.lo + b.lo <= a.hi + b.hi`. Rounding outward
+/// preserves the inequality and allows only -inf below and +inf above.
 fn add_interval_impl(a : Interval, b : Interval) -> Interval {
   let precision = Int32::max(a.precision_, b.precision_)
   if a.is_empty() || b.is_empty() {
     return empty_interval(precision)
   }
-  store_interval(
+  store_ordered_interval(
     extended_directed_add(
       a.lo_,
       b.lo_,
@@ -547,12 +561,14 @@ fn add_interval_impl(a : Interval, b : Interval) -> Interval {
 
 ///|
 /// `a - b` by the rule of `add_interval_impl` (`extended_directed_sub`).
+/// Negating the second operand exchanges its ends and infinity signs,
+/// giving the same ordering guarantee for `a.lo - b.hi <= a.hi - b.lo`.
 fn sub_interval_impl(a : Interval, b : Interval) -> Interval {
   let precision = Int32::max(a.precision_, b.precision_)
   if a.is_empty() || b.is_empty() {
     return empty_interval(precision)
   }
-  store_interval(
+  store_ordered_interval(
     extended_directed_sub(
       a.lo_,
       b.hi_,
