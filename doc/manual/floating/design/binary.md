@@ -329,23 +329,23 @@ $2r - D$. When $e - \tau < 0$ the shift is moved to the denominator, and a
 quotient below one unit is decided by comparing $2N$ with $D 2^{\tau - e}$
 without forming it.
 
-**Testing for an integer quotient.** On non-JavaScript targets, the
-coefficient path of `div_ctx` can test divisibility before scaling up $N$.
-For a bit-length gap $63 \le k < 512$, set $m = \lfloor (k+8)/64 \rfloor$.
-The test applies when the packed division at scale zero is available and
-$D$ has at least three words and more than $m$ words. For a 512-bit
-divisor the largest eligible gap is 503. A gap of 504 would require
-nine divisor words, so the path uses division at scale zero instead.
+**Testing for an integer quotient.** On non-JavaScript targets, the coefficient path of `div_ctx`
+can test divisibility before scaling up $N$. For a bit-length gap $63 \le k < 512$, set $m = \lfloor
+(k+8)/64 \rfloor$. The test applies when the packed division at scale zero is available and $D$ has
+at least three words and more than $m$ words. For a 512-bit divisor the largest eligible gap is 503.
+A gap of 504 would require nine divisor words, so the path uses long division in two stages.
 
-Since $D$ is odd, the low $m+1$ words of $N$ and $D$ determine a unique
-candidate $Q$ modulo $2^{64(m+1)}$ with $D Q$ congruent to $N$.
-An integer quotient has at most $k+1$ bits, so the word above its low
-$m$ words must fit in $h = \max(0,k+1-64m)$ bits. The choice of $m$
-leaves at least eight bits to check even near a word boundary. When
-$h=0$ the whole extra word must vanish. For $m=1$ two scalar words
-suffice. Every candidate that passes still needs the full product
-check $D Q = N$, since a change to $N$ above the inspected words
-leaves the candidate unchanged.
+Since $D$ is odd, the low $m+1$ words of $N$ and $D$ determine a unique candidate $Q$ modulo
+$2^{64(m+1)}$ with $D Q$ congruent to $N$. An integer quotient has at most $k+1$ bits, so the word
+above its low $m$ words must fit in $h = \max(0,k+1-64m)$ bits. The choice of $m$ leaves at least
+eight bits to check even near a word boundary. When $h=0$ the whole extra word must vanish. For
+$m=1$ two scalar words suffice. Every candidate that passes still needs the full product check $D Q
+= N$, since a change to $N$ above the inspected words leaves the candidate unchanged.
+
+Outside that window, first divide with up to 63 shift bits and one extra bit.
+Since the divisor is odd, a zero remainder proves exactness at every larger scale.
+Otherwise continue from the remainder for the remaining whole words.
+The quotient's low bit and the final remainder together record inexactness.
 
 ### Square root from an integer root and a midpoint test
 

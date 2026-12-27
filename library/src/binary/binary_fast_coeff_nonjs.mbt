@@ -533,7 +533,7 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div(
 ///|
 /// The way a quotient is first tried for exactness: 0 not at all (the plain
 /// operations, zero scale or a dividend narrower than the divisor), 1 the
-/// multiword test or the scale-zero division, 2 the single-word test.
+/// multiword test or a division in two stages, 2 the single-word test.
 fn binary_div_exact_first_route(
   exact_first : Bool,
   scale : Int32,
@@ -700,21 +700,28 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div_parts(
       )
     }
   } else if wide {
-    // the packed `2 * q + s`: the remainder is zero exactly when `s` is 0
-    let packed = bin_words_div_scaled_quotient(dividend, 0, divisor)
-    if (packed.unsafe_get(0) & 1UL) == 0UL {
-      return Some(
-        binary_coeff_fast_finish_array(
-          negative,
-          packed,
-          packed.length(),
-          exponent - 1,
-          precision,
-          false,
-          mode~,
-        ),
-      )
-    }
+    let deferred = scale / 64
+    let prefix = scale - 64 * deferred
+    let packed = bin_words_div_scaled_quotient(
+      dividend,
+      prefix,
+      divisor,
+      deferred~,
+    )
+    // An odd divisor divides the full scaled numerator exactly iff it
+    // already divides the prefix. Its low bit tells which scale to use.
+    let shift = if (packed.unsafe_get(0) & 1UL) == 0UL { prefix } else { scale }
+    return Some(
+      binary_coeff_fast_finish_array(
+        negative,
+        packed,
+        packed.length(),
+        exponent - shift - 1,
+        precision,
+        false,
+        mode~,
+      ),
+    )
   }
   // a quotient of fewer than 64 bits (the gap is below the constant): decided
   // by the low word, without an allocation unless it is exact

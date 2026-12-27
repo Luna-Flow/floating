@@ -27,7 +27,7 @@ let binary_ctx_coeff_route_enabled : Ref[Bool] = Ref(true)
 
 ///|
 /// Below this gap one low word can reject an exact quotient by width.
-/// Wider quotients use a bounded low-word test or a scale-zero division
+/// Wider quotients use a bounded low-word test or a division in two stages
 /// (binary_coeff_fast_div_parts, #964 and #978).
 let binary_ctx_div_exact_first_bits : Int32 = 63
 

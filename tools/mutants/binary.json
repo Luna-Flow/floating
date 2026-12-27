@@ -1070,40 +1070,40 @@
    "file": "library/src/binary/binary_fast_coeff_nonjs.mbt",
    "site": "if (packed.unsafe_get(0) & 1UL) == 0UL {",
    "replacement": "if (packed.unsafe_get(0) & 1UL) != 0UL {",
-   "obligation": "div_ctx of an exact quotient: a zero remainder of the division at scale 0 is the exact result, finished once with the exponent of the packed quotient (2 q); a non-zero remainder falls through to the rounded route.",
+   "obligation": "Wide div_ctx defers complete words of scaling for large destinations. Finish a zero remainder at the prefix scale and a nonzero remainder at the full scale. The packed quotient carries one extra bit.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
     "library/src/binary/bin_finish_ctx_coeff_nonjs_wbtest.mbt"
    ],
-   "validity": "An inexact quotient would be returned as exact, and an exact one rounded again.",
+   "validity": "A deferred quotient would use the wrong exponent, shifting the answer by whole words.",
    "source": "fix-964 (#964), PR 971"
   },
   {
    "id": "binary-D964b",
    "family": "rounding",
    "file": "library/src/binary/binary_fast_coeff_nonjs.mbt",
-   "site": "          exponent - 1,",
-   "replacement": "          exponent,",
-   "obligation": "div_ctx of an exact quotient: a zero remainder of the division at scale 0 is the exact result, finished once with the exponent of the packed quotient (2 q); a non-zero remainder falls through to the rounded route.",
+   "site": "        exponent - shift - 1,",
+   "replacement": "        exponent - shift,",
+   "obligation": "Wide div_ctx defers complete words of scaling for large destinations. Finish a zero remainder at the prefix scale and a nonzero remainder at the full scale. The packed quotient carries one extra bit.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
     "library/src/binary/bin_finish_ctx_coeff_nonjs_wbtest.mbt"
    ],
-   "validity": "The packed value is 2 q + s with s the remainder flag: the finished value is q * 2^(exponent - 1).",
+   "validity": "Changing the exponent adjustment of the packed quotient by one doubles or halves the result.",
    "source": "fix-964 (#964), PR 971"
   },
   {
    "id": "binary-D964c",
    "family": "rounding",
    "file": "library/src/binary/binary_fast_coeff_nonjs.mbt",
-   "site": "          exponent - 1,",
-   "replacement": "          exponent - 2,",
-   "obligation": "div_ctx of an exact quotient: a zero remainder of the division at scale 0 is the exact result, finished once with the exponent of the packed quotient (2 q); a non-zero remainder falls through to the rounded route.",
+   "site": "        exponent - shift - 1,",
+   "replacement": "        exponent - shift - 2,",
+   "obligation": "Wide div_ctx defers complete words of scaling for large destinations. Finish a zero remainder at the prefix scale and a nonzero remainder at the full scale. The packed quotient carries one extra bit.",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
     "library/src/binary/bin_finish_ctx_coeff_nonjs_wbtest.mbt"
    ],
-   "validity": "The packed value is 2 q + s with s the remainder flag: the finished value is q * 2^(exponent - 1).",
+   "validity": "Changing the exponent adjustment of the packed quotient by one doubles or halves the result.",
    "source": "fix-964 (#964), PR 971"
   },
   {
