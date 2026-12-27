@@ -111,7 +111,7 @@ msgstr ""
 #: manual/conformance/decimal_gda.md:29
 #: manual/conformance/interval.md:20
 #: manual/conformance/interval.md:150
-#: manual/floating/design/interval.md:1234
+#: manual/floating/design/interval.md:1236
 #: manual/floating/index.md:9
 #: manual/index.md:70
 msgid "Evidence"
@@ -146,7 +146,7 @@ msgid "There is no universal \"floating value\". Each standard keeps its own obs
 msgstr ""
 
 #: manual/architecture.md:52
-#: manual/floating/design/interval.md:337
+#: manual/floating/design/interval.md:339
 msgid "Domain"
 msgstr ""
 
@@ -1711,7 +1711,7 @@ msgstr ""
 #: manual/floating/design/experimental/asm_rh.md:81
 #: manual/floating/design/experimental/non_rh.md:80
 #: manual/floating/design/internal.md:212
-#: manual/floating/design/interval.md:1266
+#: manual/floating/design/interval.md:1268
 #: manual/floating/design/interval_checked.md:172
 msgid "Boundaries"
 msgstr ""
@@ -1794,8 +1794,8 @@ msgstr ""
 #: manual/floating/api/interval.md:1912
 #: manual/floating/design/binary_checked.md:122
 #: manual/floating/design/decimal_gda.md:129
-#: manual/floating/design/interval.md:379
-#: manual/floating/design/interval.md:876
+#: manual/floating/design/interval.md:381
+#: manual/floating/design/interval.md:878
 #: manual/performance/binary.md:157
 #: manual/performance/binary.md:208
 #: manual/performance/binary.md:226
@@ -3420,7 +3420,7 @@ msgid "Operations"
 msgstr ""
 
 #: manual/conformance/interval.md:150
-#: manual/floating/design/interval.md:1207
+#: manual/floating/design/interval.md:1209
 msgid "Tightness"
 msgstr ""
 
@@ -4157,7 +4157,7 @@ msgstr ""
 #: manual/floating-tools/api/internal/runner_cli.md:207
 #: manual/floating-tools/api/numeric_expr.md:334
 #: manual/floating-tools/api/semantic.md:380
-#: manual/floating/api/binary.md:2742
+#: manual/floating/api/binary.md:2750
 #: manual/floating/api/binary_checked.md:842
 #: manual/floating/api/decimal.md:2538
 #: manual/floating/api/decimal_checked.md:415
@@ -4212,7 +4212,7 @@ msgstr ""
 #: manual/floating/api/decimal_gda.md:1306
 #: manual/floating/api/decimal_gda.md:1943
 #: manual/floating/design/binary_checked.md:178
-#: manual/floating/design/interval.md:822
+#: manual/floating/design/interval.md:824
 msgid "Case"
 msgstr ""
 
@@ -4737,7 +4737,7 @@ msgstr ""
 
 #: manual/floating-tools/api/cli/mpfr_expr_cli.md:47
 #: manual/floating-tools/design/frontend/mpfr_expr.md:49
-#: manual/floating/api/binary.md:1567
+#: manual/floating/api/binary.md:1575
 #: manual/floating/api/decimal.md:469
 #: manual/floating/design/binary.md:108
 #: manual/floating/design/decimal.md:88
@@ -4994,7 +4994,7 @@ msgid "The harness writes mare_mark JSONL (`mmka_1`) to standard output, one eve
 msgstr ""
 
 #: manual/floating-tools/api/differential.md:65
-#: manual/floating/design/interval.md:763
+#: manual/floating/design/interval.md:765
 msgid "When"
 msgstr ""
 
@@ -5364,7 +5364,7 @@ msgstr ""
 #: manual/floating-tools/api/internal/conformance.md:293
 #: manual/floating-tools/api/numeric_expr.md:293
 #: manual/floating-tools/api/semantic.md:343
-#: manual/floating/api/binary.md:2530
+#: manual/floating/api/binary.md:2538
 #: manual/floating/api/binary_checked.md:822
 #: manual/floating/api/decimal.md:2341
 #: manual/floating/api/decimal_gda.md:1797
@@ -5738,7 +5738,7 @@ msgid "These methods return the name given to the parser and the number of rows.
 msgstr ""
 
 #: manual/floating-tools/api/frontend/mpfr_expr.md:150
-#: manual/floating/api/binary.md:1702
+#: manual/floating/api/binary.md:1710
 #: manual/floating/api/binary_checked.md:492
 #: manual/floating/api/decimal.md:1606
 #: manual/floating/api/interval.md:1290
@@ -6886,7 +6886,7 @@ msgstr ""
 #: manual/floating/design/def.md:62
 #: manual/floating/design/internal.md:55
 #: manual/floating/design/internal/decimal_kernel.md:51
-#: manual/floating/design/interval.md:1018
+#: manual/floating/design/interval.md:1020
 #: manual/floating/design/interval_checked.md:60
 msgid "Design decisions"
 msgstr ""
@@ -6971,7 +6971,7 @@ msgstr ""
 #: manual/floating/design/def.md:182
 #: manual/floating/design/internal.md:139
 #: manual/floating/design/internal/decimal_kernel.md:336
-#: manual/floating/design/interval.md:1182
+#: manual/floating/design/interval.md:1184
 #: manual/floating/design/interval_checked.md:144
 msgid "Correctness and invariants"
 msgstr ""
@@ -7025,7 +7025,7 @@ msgstr ""
 #: manual/floating/design/decimal_gda_checked.md:253
 #: manual/floating/design/def.md:306
 #: manual/floating/design/internal.md:200
-#: manual/floating/design/interval.md:1247
+#: manual/floating/design/interval.md:1249
 #: manual/floating/design/interval_checked.md:159
 msgid "Alternatives rejected"
 msgstr ""
@@ -8402,7 +8402,7 @@ msgid "actual $v$"
 msgstr ""
 
 #: manual/floating-tools/design/frontend/gda_expr.md:92
-#: manual/floating/design/interval.md:612
+#: manual/floating/design/interval.md:614
 msgid "any"
 msgstr ""
 
@@ -8587,7 +8587,7 @@ msgid "ITF1788 cases list this tightest interval as the expected value for the o
 msgstr ""
 
 #: manual/floating-tools/design/frontend/itl_expr.md:40
-#: manual/floating/design/interval.md:1221
+#: manual/floating/design/interval.md:1223
 #: manual/floating/tutorial/interval.md:308
 msgid "Decorations"
 msgstr ""
@@ -13700,7 +13700,7 @@ msgid "Input"
 msgstr ""
 
 #: manual/floating/api/binary.md:429
-#: manual/floating/design/interval.md:763
+#: manual/floating/design/interval.md:765
 msgid "Class"
 msgstr ""
 
@@ -13709,7 +13709,7 @@ msgid "signaling NaN"
 msgstr ""
 
 #: manual/floating/api/binary.md:432
-#: manual/floating/api/binary.md:2082
+#: manual/floating/api/binary.md:2090
 msgid "quiet NaN"
 msgstr ""
 
@@ -14000,156 +14000,164 @@ msgstr ""
 msgid "The interval package uses this `#internal` method to obtain the value of `add_ctx` or `sub_ctx` in the default exponent range. The generated interface lists the method. It carries no compatibility guarantee. Applications should use `add_ctx` or `sub_ctx` to select a context and inspect the flags."
 msgstr ""
 
+#: manual/floating/api/binary.md:979
+msgid "`Binary::mul_endpoint` (internal bridge)"
+msgstr ""
+
 #: manual/floating/api/binary.md:981
+msgid "The interval package uses this `#internal` method to obtain the value of `mul_ctx` in the default exponent range. The generated interface lists the method. It carries no compatibility guarantee. Applications should use `mul_ctx` to select a context and inspect the flags."
+msgstr ""
+
+#: manual/floating/api/binary.md:989
 msgid "Square root under a context."
 msgstr ""
 
-#: manual/floating/api/binary.md:987
+#: manual/floating/api/binary.md:995
 msgid "$\\sqrt{\\pm 0} = \\pm 0$, $\\sqrt{+\\infty} = +\\infty$, and a negative nonzero argument gives a quiet NaN with `invalid_operation`."
 msgstr ""
 
-#: manual/floating/api/binary.md:992
+#: manual/floating/api/binary.md:1000
 msgid "Fused multiply-add $\\circ(x \\cdot y + z)$ under a context."
 msgstr ""
 
-#: manual/floating/api/binary.md:998
+#: manual/floating/api/binary.md:1006
 msgid "The product is formed exactly and the sum is correctly rounded (IEEE 754-2019 clause 5.4.1). A NaN operand propagates the first NaN of `self`, multiplier, addend. `invalid_operation` is raised for a signaling NaN, for $\\infty \\cdot 0$ (also when the addend is a quiet NaN, as SoftFloat does), and for $\\pm\\infty \\cdot y + (\\mp\\infty)$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1006
+#: manual/floating/api/binary.md:1014
 msgid "IEEE 754 remainder under a context."
 msgstr ""
 
-#: manual/floating/api/binary.md:1012
+#: manual/floating/api/binary.md:1020
 msgid "The result is $r = x - n y$ with $n = \\operatorname{round\\_ties\\_even}(x/y)$, so $|r| \\le |y|/2$. A zero result has the sign of $x$. $x = \\pm\\infty$ or $y = 0$ gives a quiet NaN with `invalid_operation`; $y = \\pm\\infty$ or $x = 0$ returns $x$ rounded into the context. The exact $r$ is then rounded; for operands representable in the context this rounding is exact and no flag is raised. The quotient is never formed: the operands are reduced modulo $2y$, so huge exponent gaps cost $O(\\log)$ multiplications."
 msgstr ""
 
-#: manual/floating/api/binary.md:1022
+#: manual/floating/api/binary.md:1030
 msgid "Integer power $\\circ(x^n)$ under a context."
 msgstr ""
 
-#: manual/floating/api/binary.md:1028
+#: manual/floating/api/binary.md:1036
 msgid "This is IEEE 754 `pown`. $x^0 = 1$ without a flag for every $x$ except a signaling NaN (a quiet NaN included); a signaling NaN base gives a quiet NaN with its payload and `invalid_operation` for every exponent, zero included (9.2.1, 7.2 a); $(\\pm 0)^{n<0} = \\pm\\infty$ (sign for odd $n$) with `division_by_zero`; $(\\pm\\infty)^n$ is an infinity or zero with the sign of an odd power. Small powers are computed exactly; otherwise a Ziv loop rounds an enclosure, with an exact fallback, so the result is always correctly rounded."
 msgstr ""
 
-#: manual/floating/api/binary.md:1049
+#: manual/floating/api/binary.md:1057
 msgid "IEEE 754 operations"
 msgstr ""
 
-#: manual/floating/api/binary.md:1053
+#: manual/floating/api/binary.md:1061
 msgid "Round to an integral value in the context's rounding direction."
 msgstr ""
 
-#: manual/floating/api/binary.md:1060
+#: manual/floating/api/binary.md:1068
 msgid "These are IEEE `roundToIntegral` (in the context's direction) and `roundToIntegralExact`. Only the rounding direction of the context is used; the result keeps the operand's precision and the sign of a zero result. `to_integral_exact_ctx` raises `inexact` when the value changed; `to_integral_value_ctx` never raises it. Infinities are returned unchanged and a signaling NaN is quieted with `invalid_operation`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1069
+#: manual/floating/api/binary.md:1077
 msgid "Round to an integral value in a fixed direction."
 msgstr ""
 
-#: manual/floating/api/binary.md:1079
+#: manual/floating/api/binary.md:1087
 msgid "They are `roundToIntegralTowardNegative`, `…TowardPositive`, `…TowardZero`, `…TiesToAway` and `…TiesToEven`. `round` rounds halfway cases away from zero: `round(-2.5) = -3`, while `round_ties_to_even(-2.5) = -2`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1085
+#: manual/floating/api/binary.md:1093
 msgid "IEEE `convertToInteger` to a machine integer, rounding in the context's direction."
 msgstr ""
 
-#: manual/floating/api/binary.md:1095
+#: manual/floating/api/binary.md:1103
 msgid "The value is first rounded to an integer. If that integer fits the target type the result is `Some`; with `exact=true` (`convertToIntegerExact`) `inexact` is raised when rounding changed the value. A NaN, an infinity or an integer outside the target range gives `None` with `invalid_operation`, where a C implementation would return an unspecified sentinel. A negative value that rounds to zero converts to `0` for the unsigned targets."
 msgstr ""
 
-#: manual/floating/api/binary.md:1104
+#: manual/floating/api/binary.md:1112
 msgid "IEEE `nextUp` and `nextDown` in the context's format."
 msgstr ""
 
-#: manual/floating/api/binary.md:1111
+#: manual/floating/api/binary.md:1119
 msgid "`next_up_ctx(x)` is the least value of the context's format (precision and exponent range, subnormals included) that is greater than $x$; `next_down_ctx` is $-\\texttt{next\\_up}(-x)$. The context's rounding direction is ignored. The operations are quiet: $\\operatorname{nextUp}(\\pm 0)$ is the smallest positive subnormal, $\\operatorname{nextUp}(-\\infty)$ is the most negative finite value, $\\operatorname{nextUp}(\\Omega) = +\\infty$ with no overflow flag, and only a signaling NaN raises `invalid_operation`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1119
+#: manual/floating/api/binary.md:1127
 msgid "IEEE 754-2019 5.3.1 specifies neighbors in the source format. These methods also accept an operand from a different format. They compare its exact value with the points of the context's format and give the result the context precision, including when the result is infinite."
 msgstr ""
 
-#: manual/floating/api/binary.md:1139
+#: manual/floating/api/binary.md:1147
 msgid "IEEE `scaleB` and `logB`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1147
+#: manual/floating/api/binary.md:1155
 msgid "`x.scaleb_ctx(n, ctx)` is $\\circ(x \\cdot 2^n)$ with the usual overflow and underflow handling; it is exact unless the operand has more bits than the context precision or the result leaves the normal range. The count `n` is a `Binary`, the kind `logb_ctx` returns, as in `Decimal::scaleb_ctx` and `decimal_gda`: it must be an integer value. A NaN count propagates (invalid for a signaling NaN); an infinite or non-integer count is a NaN with `invalid_operation`, for a receiver that is not a NaN (a NaN receiver propagates like a NaN count; an infinite receiver with a finite count is returned as it is). Counts beyond `Int32` can give exact finite results. At 53 bits in the default range, $2^{-1073741874} \\cdot 2^{2^{31}} = 2^{1073741774}$. IEEE 754-2019 5.3.3 defines scaleB for integral counts only and leaves a non-integral second operand (an infinity is not integral) to the language: the NaN with `invalid_operation` is this library's choice, as in `decimal`. `x.logb_ctx(ctx)` is $\\lfloor \\log_2 |x| \\rfloor$ as an exact integral value (also for subnormal $x$): $\\operatorname{logB}(0) = -\\infty$ with `division_by_zero`, $\\operatorname{logB}(\\pm\\infty) = +\\infty$, and a NaN propagates."
 msgstr ""
 
-#: manual/floating/api/binary.md:1163
+#: manual/floating/api/binary.md:1171
 msgid "`x.ilogb()` is the same exponent as an integer: the $e$ with $2^e \\le |x| < 2^{e+1}$, that is $\\texttt{exponent2()} + \\texttt{coefficient().bit\\_length()} - 1$, read from the value without building its coefficient. It is `logB` of IEEE 754-2019 5.3.3 with an integral `logBFormat`: the standard defines $\\operatorname{logB}(x)$ as the exponent $x$ would have if the format put no limit on the exponent at either end, so a subnormal $x$ gives the exponent of its leading bit. For $\\operatorname{logB}(0)$, $\\operatorname{logB}(\\pm\\infty)$ and $\\operatorname{logB}(\\text{NaN})$ with an integer `logBFormat` the standard returns language-defined values outside $\\pm 2 (e_{\\max} + p - 1)$ and signals the invalid operation exception (5.3.3 and 7.2); `ilogb` renders those three cases as `None` and raises no flag. `logb_ctx` is the operation with a floating-point `logBFormat` ($-\\infty$ with `division_by_zero`, $+\\infty$, NaN)."
 msgstr ""
 
-#: manual/floating/api/binary.md:1203
+#: manual/floating/api/binary.md:1211
 #: manual/floating/api/decimal.md:1370
 msgid "Comparison and ordering"
 msgstr ""
 
-#: manual/floating/api/binary.md:1207
+#: manual/floating/api/binary.md:1215
 msgid "Numerical three-way comparison that is total on every value."
 msgstr ""
 
-#: manual/floating/api/binary.md:1214
+#: manual/floating/api/binary.md:1222
 msgid "`compare` returns $-1$, $0$ or $1$ by numerical value, with $-0 = +0$ and precision ignored. NaN has no numerical order, so `compare` places every NaN equal to every other NaN and above every non-NaN value; it never aborts. The result is a total preorder, which is what `Compare` (and sorting) needs, but it is not the IEEE comparison: under it `nan > 1` holds. The operators `<`, `<=`, `>`, `>=` and the promoted `op_*` methods use `compare`. For IEEE semantics use `compare_checked`, the quiet and signaling predicates below, or `total_order`. The [design page](../design/binary.md#ordering-nan-in-compare) explains the choice."
 msgstr ""
 
-#: manual/floating/api/binary.md:1226
+#: manual/floating/api/binary.md:1234
 msgid "Numerical comparison that rejects NaN."
 msgstr ""
 
-#: manual/floating/api/binary.md:1233
+#: manual/floating/api/binary.md:1241
 msgid "Returns the same value as `compare` when neither operand is a NaN, and an `unordered_comparison` error otherwise."
 msgstr ""
 
-#: manual/floating/api/binary.md:1238
+#: manual/floating/api/binary.md:1246
 msgid "IEEE comparison as a four-valued relation with flags."
 msgstr ""
 
-#: manual/floating/api/binary.md:1245
+#: manual/floating/api/binary.md:1253
 msgid "The relation is `Less`, `Equal`, `Greater` or `Unordered` (some operand is a NaN), with $-0 = +0$. The quiet form raises `invalid_operation` only for a signaling NaN; the signaling form raises it for every unordered comparison (IEEE 754-2019 clause 5.11)."
 msgstr ""
 
-#: manual/floating/api/binary.md:1252
+#: manual/floating/api/binary.md:1260
 msgid "The IEEE comparison predicates."
 msgstr ""
 
-#: manual/floating/api/binary.md:1264
+#: manual/floating/api/binary.md:1272
 msgid "`compareQuietEqual`, `compareQuietLess`, `compareQuietLessEqual`, `compareQuietUnordered` and the signaling `Equal`, `Less`, `LessEqual`. Each is derived from `compare_quiet` or `compare_signaling` and returns its flags; every predicate except `compare_quiet_unordered` is false on an unordered pair."
 msgstr ""
 
-#: manual/floating/api/binary.md:1269
+#: manual/floating/api/binary.md:1277
 msgid "`Binary::compare_quiet_not_equal` and the other comparison predicates of Tables 5.1 and 5.2"
 msgstr ""
 
-#: manual/floating/api/binary.md:1271
+#: manual/floating/api/binary.md:1279
 msgid "The fifteen predicates of IEEE 754-2019 5.11 not listed above."
 msgstr ""
 
-#: manual/floating/api/binary.md:1291
+#: manual/floating/api/binary.md:1299
 msgid "Clause 5.11 lists 22 predicates, 10 in Table 5.1 (with the common mathematical symbols) and 12 in Table 5.2; with the seven above every one of them has a function. Each is defined from `compare_quiet` or `compare_signaling` through the relations that make it true, which is how the tables define it, and returns the flags of that comparison: a quiet predicate raises `invalid_operation` for a signaling NaN only, a signaling predicate for every NaN operand. The doc comment of each names its row. Name spelling follows the seven above: `compare_`, `quiet` or `signaling`, then the predicate name of the table in snake case. The pairs the standard states as negations of one another (the two predicates of one line of a table) return opposite values and the same flags."
 msgstr ""
 
-#: manual/floating/api/binary.md:1302
+#: manual/floating/api/binary.md:1310
 #: manual/floating/api/decimal.md:1482
 msgid "Table"
 msgstr ""
 
-#: manual/floating/api/binary.md:1302
+#: manual/floating/api/binary.md:1310
 #: manual/floating/api/decimal.md:1482
 msgid "predicate"
 msgstr ""
 
-#: manual/floating/api/binary.md:1302
+#: manual/floating/api/binary.md:1310
 #: manual/floating/api/decimal.md:1482
 msgid "true relations"
 msgstr ""
 
-#: manual/floating/api/binary.md:1304
-#: manual/floating/api/binary.md:1314
+#: manual/floating/api/binary.md:1312
+#: manual/floating/api/binary.md:1322
 #: manual/floating/api/decimal.md:1484
 #: manual/floating/api/decimal.md:1494
 #: manual/numeric_semantics.md:601
@@ -14160,822 +14168,822 @@ msgstr ""
 msgid "equal"
 msgstr ""
 
-#: manual/floating/api/binary.md:1305
-#: manual/floating/api/binary.md:1315
+#: manual/floating/api/binary.md:1313
+#: manual/floating/api/binary.md:1323
 #: manual/floating/api/decimal.md:1485
 #: manual/floating/api/decimal.md:1495
 msgid "less, greater, unordered"
 msgstr ""
 
-#: manual/floating/api/binary.md:1306
-#: manual/floating/api/binary.md:1316
+#: manual/floating/api/binary.md:1314
+#: manual/floating/api/binary.md:1324
 #: manual/floating/api/decimal.md:1486
 #: manual/floating/api/decimal.md:1496
 msgid "greater"
 msgstr ""
 
-#: manual/floating/api/binary.md:1307
-#: manual/floating/api/binary.md:1317
+#: manual/floating/api/binary.md:1315
+#: manual/floating/api/binary.md:1325
 #: manual/floating/api/decimal.md:1487
 #: manual/floating/api/decimal.md:1497
 msgid "less, equal, unordered"
 msgstr ""
 
-#: manual/floating/api/binary.md:1308
-#: manual/floating/api/binary.md:1318
+#: manual/floating/api/binary.md:1316
+#: manual/floating/api/binary.md:1326
 #: manual/floating/api/decimal.md:1488
 #: manual/floating/api/decimal.md:1498
 msgid "equal, greater"
 msgstr ""
 
-#: manual/floating/api/binary.md:1309
-#: manual/floating/api/binary.md:1319
+#: manual/floating/api/binary.md:1317
+#: manual/floating/api/binary.md:1327
 #: manual/floating/api/decimal.md:1489
 #: manual/floating/api/decimal.md:1499
 msgid "less, unordered"
 msgstr ""
 
-#: manual/floating/api/binary.md:1310
-#: manual/floating/api/binary.md:1320
+#: manual/floating/api/binary.md:1318
+#: manual/floating/api/binary.md:1328
 #: manual/floating/api/decimal.md:1490
 #: manual/floating/api/decimal.md:1500
 msgid "less"
 msgstr ""
 
-#: manual/floating/api/binary.md:1311
-#: manual/floating/api/binary.md:1321
+#: manual/floating/api/binary.md:1319
+#: manual/floating/api/binary.md:1329
 #: manual/floating/api/decimal.md:1491
 #: manual/floating/api/decimal.md:1501
 msgid "equal, greater, unordered"
 msgstr ""
 
-#: manual/floating/api/binary.md:1312
-#: manual/floating/api/binary.md:1322
+#: manual/floating/api/binary.md:1320
+#: manual/floating/api/binary.md:1330
 #: manual/floating/api/decimal.md:1492
 #: manual/floating/api/decimal.md:1502
 msgid "less, equal"
 msgstr ""
 
-#: manual/floating/api/binary.md:1313
-#: manual/floating/api/binary.md:1323
+#: manual/floating/api/binary.md:1321
+#: manual/floating/api/binary.md:1331
 #: manual/floating/api/decimal.md:1493
 #: manual/floating/api/decimal.md:1503
 msgid "greater, unordered"
 msgstr ""
 
-#: manual/floating/api/binary.md:1324
+#: manual/floating/api/binary.md:1332
 #: manual/floating/api/decimal.md:1504
 msgid "unordered"
 msgstr ""
 
-#: manual/floating/api/binary.md:1325
+#: manual/floating/api/binary.md:1333
 #: manual/floating/api/decimal.md:1505
 msgid "less, equal, greater"
 msgstr ""
 
-#: manual/floating/api/binary.md:1330
+#: manual/floating/api/binary.md:1338
 msgid "The IEEE 754 `totalOrder` relation."
 msgstr ""
 
-#: manual/floating/api/binary.md:1338
+#: manual/floating/api/binary.md:1346
 msgid "`total_order_compare` orders all values as"
 msgstr ""
 
-#: manual/floating/api/binary.md:1344
+#: manual/floating/api/binary.md:1352
 msgid "with NaNs of one sign and kind ordered by payload (reversed for the negative side). `x.total_order(y)` is `total_order_compare(x, y) <= 0` and `total_order_mag` compares absolute values. Values that are numerically equal but differ in precision compare equal. The operations are quiet."
 msgstr ""
 
-#: manual/floating/api/binary.md:1351
+#: manual/floating/api/binary.md:1359
 msgid "The smaller or larger of two values, ignoring a NaN operand."
 msgstr ""
 
-#: manual/floating/api/binary.md:1358
+#: manual/floating/api/binary.md:1366
 msgid "When exactly one operand is a NaN the other is returned (the IEEE 754-2008 `minNum`/`maxNum` convention for quiet NaNs); a signaling NaN is ignored in the same way, without quieting or a flag, and two NaNs give the argument. When the operands compare equal under `compare` (for example $-0$ and $+0$) the receiver is returned. No flags are produced."
 msgstr ""
 
-#: manual/floating/api/binary.md:1366
+#: manual/floating/api/binary.md:1374
 msgid "Restrict a value to `[min, max]`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1373
+#: manual/floating/api/binary.md:1381
 msgid "A NaN receiver is returned unchanged. `clamp` aborts when a bound is a NaN or `min > max`; `clamp_checked` returns a `domain_error` in those cases."
 msgstr ""
 
-#: manual/floating/api/binary.md:1397
+#: manual/floating/api/binary.md:1405
 msgid "Text and hexadecimal conversion"
 msgstr ""
 
-#: manual/floating/api/binary.md:1401
+#: manual/floating/api/binary.md:1409
 msgid "Prints the exact stored value as `coefficient p exponent`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1408
+#: manual/floating/api/binary.md:1416
 msgid "A finite nonzero value prints as `[-]<c>p<e>` with $c$ in decimal, meaning $c \\cdot 2^e$ (for example `3p-1` is $1.5$). Zeros print as `0` and `-0`, infinities as `inf` and `-inf`, and every NaN as `nan`. The form is exact and unambiguous but not a decimal rendering; use `to_shortest_string` for that."
 msgstr ""
 
-#: manual/floating/api/binary.md:1415
+#: manual/floating/api/binary.md:1423
 msgid "Parse a decimal literal with correct rounding (IEEE `convertFromDecimalCharacter`)."
 msgstr ""
 
-#: manual/floating/api/binary.md:1423
+#: manual/floating/api/binary.md:1431
 msgid "The accepted syntax is `[+-]digits[.digits][e[+-]digits]` (a leading or trailing point is allowed, the exponent marker is `e` or `E`), and the case-insensitive words `inf`, `infinity`, `nan`, `qnan` and `snan`, with surrounding whitespace ignored. Anything else is a `parse_error`. The exact decimal value $D \\cdot 10^k$ is correctly rounded under the context, for any number of digits and any exponent; overflow, underflow and inexact are reported as for arithmetic. `from_string(s, precision=p)` uses `BinaryContext::new(precision=p)` (default 53) and drops the flags."
 msgstr ""
 
-#: manual/floating/api/binary.md:1434
+#: manual/floating/api/binary.md:1442
 msgid "Formats a value with a fixed number of significant decimal digits (IEEE `convertToDecimalCharacter`)."
 msgstr ""
 
-#: manual/floating/api/binary.md:1441
+#: manual/floating/api/binary.md:1449
 msgid "The output is `[-]d.ddd…e±x` with exactly `digits` significant digits (at least 1), correctly rounded in the context's rounding direction; `inexact` is raised when nonzero digits were dropped. Only the rounding direction of the context is used. Zero prints as `0.00…e+0` with its sign, infinities as `inf`/`-inf`, NaNs as `nan`/`snan` with their sign. The text parses back with `from_string_ctx`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1448
+#: manual/floating/api/binary.md:1456
 msgid "Every finite value has a terminating decimal expansion. When it has at most `digits` digits the result is those digits followed by zeros up to `digits`: the zeros are written directly, so the time is that of the expansion and the padding costs only its length. `digits` has no limit; the text of `digits` characters and the working numbers are allocated by the caller's request, and a request that does not fit in memory fails as an allocation failure does. The work precision and the power of ten of the rounding step are computed in `Int64` and stop at 2,147,483,647 where `Int32` cannot hold them."
 msgstr ""
 
-#: manual/floating/api/binary.md:1459
+#: manual/floating/api/binary.md:1467
 msgid "Formats the shortest decimal that reads back as the same value."
 msgstr ""
 
-#: manual/floating/api/binary.md:1466
+#: manual/floating/api/binary.md:1474
 msgid "`to_shortest_string_ctx(x, ctx)` returns the decimal with the fewest significant digits that `from_string_ctx(_, ctx)` maps back to $x$ under round-to-nearest-even (the context's own rounding direction is ignored). When two candidates of that length read back, the nearer one is chosen, then the one with an even last digit. The layout follows ECMAScript `Number#toString`: positional notation for decimal exponents in $[-6, 21)$, otherwise `d.ddde±x`; unlike ECMAScript, $-0$ prints as `-0`. For binary64 values in `BinaryContext::binary64()` the result equals the host `Double` formatter. `to_shortest_string()` uses `BinaryContext::new(precision=precision())`, so it is the shortest string that `from_string(text, precision=x.precision())` maps back to `x`. An operand that is not representable in the context is first rounded into it (`apply_ctx`, in the rounding direction of the context, with the overflow and underflow of the context), and the result is the shortest string of that rounded value: `inf` or `-inf` on overflow, `0` or `-0` when the value rounds to zero (the smallest subnormal for a direction that rounds away from zero), and the largest finite value on overflow for a direction that rounds toward zero. A value of the format prints as itself. The second component is the flags of that rounding (`inexact`, `overflow`, `underflow`); it is empty for a value of the format, a quiet NaN or an infinity; a signaling NaN is quieted with `invalid_operation`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1487
+#: manual/floating/api/binary.md:1495
 msgid "Read and write the exact value with a hexadecimal coefficient."
 msgstr ""
 
-#: manual/floating/api/binary.md:1495
+#: manual/floating/api/binary.md:1503
 msgid "The syntax is the IEEE 754-2019 5.12.3 hexSequence: an optional sign, `0x` or `0X`, hexadecimal digits with at most one point (`1.8`, `.8` or `1.`), and a required `p` or `P` exponent with an optional sign and decimal digits. The value is the hexadecimal significand times $2^{\\text{exponent}}$, so `0x3p-1` and `0x1.8p0` are both $1.5$. `from_hex(s, p)` rounds once to precision `p` with nearest-even and reports no flags; a `p` outside `1..=binary_precision_max` is an `Err`. `from_hex_ctx(s, context)` is the 5.12.3 conversion: it rounds the exact result once under the rounding direction, precision, exponent range and tininess rule of `context` and returns the `inexact`, `underflow` and `overflow` flags, like `from_string_ctx`. An exponent field of any length is a valid text: it is read with saturation at $2^{60}$, as the decimal reader does, so an exponent outside the 32-bit range overflows or underflows there (the result of the context with its flags, in every rounding direction) instead of being a parse error, and a zero significand is the zero of the sign for any exponent. `from_hex`, which stores the exact value, reports an exponent outside the 32-bit range as a parse error (a zero significand is still a zero). Both accept `inf`, `infinity`, `nan` and `snan` in any case with an optional sign (5.12.1); `snan` gives a signaling NaN. Surrounding whitespace is trimmed; any other text is a `parse_error`. `to_hex` prints the stored coefficient in lower case, `0x0p0` or `-0x0p0` for a zero, and `nan`/`inf` with a sign."
 msgstr ""
 
-#: manual/floating/api/binary.md:1537
+#: manual/floating/api/binary.md:1545
 #: manual/floating/api/decimal_gda.md:1679
 #: manual/floating/design/decimal.md:782
 #: manual/floating/tutorial/decimal_gda.md:356
 msgid "Interchange encodings"
 msgstr ""
 
-#: manual/floating/api/binary.md:1541
+#: manual/floating/api/binary.md:1549
 msgid "The four IEEE 754 binary interchange formats."
 msgstr ""
 
-#: manual/floating/api/binary.md:1555
+#: manual/floating/api/binary.md:1563
 msgid "The parameters of a format."
 msgstr ""
 
-#: manual/floating/api/binary.md:1576
+#: manual/floating/api/binary.md:1584
 msgid "Returns the `BinaryContext` of the format."
 msgstr ""
 
-#: manual/floating/api/binary.md:1584
+#: manual/floating/api/binary.md:1592
 msgid "An encoded value: a format and its bit pattern."
 msgstr ""
 
-#: manual/floating/api/binary.md:1591
+#: manual/floating/api/binary.md:1599
 msgid "Equality compares the format and the bits, so two encodings of NaN with different payloads differ and $\\pm 0$ differ."
 msgstr ""
 
-#: manual/floating/api/binary.md:1596
+#: manual/floating/api/binary.md:1604
 msgid "Return the format and the bit pattern of an encoding."
 msgstr ""
 
-#: manual/floating/api/binary.md:1603
+#: manual/floating/api/binary.md:1611
 msgid "`bits()` is the encoding as a natural number below $2^k$, $k$ = `storage_width`: the sign bit is bit $k-1$, the biased exponent field the next $w$ bits and the trailing significand field the low $p-1$ bits."
 msgstr ""
 
-#: manual/floating/api/binary.md:1609
+#: manual/floating/api/binary.md:1617
 msgid "Build or print an encoding."
 msgstr ""
 
-#: manual/floating/api/binary.md:1617
+#: manual/floating/api/binary.md:1625
 msgid "`from_bits` keeps the low `storage_width` bits. `from_hex` needs exactly `storage_width / 4` hexadecimal digits, optionally prefixed with `0x` or `#`, and returns `None` otherwise. `to_hex` prints upper-case digits padded to the full width."
 msgstr ""
 
-#: manual/floating/api/binary.md:1624
+#: manual/floating/api/binary.md:1632
 msgid "Decodes an encoding exactly."
 msgstr ""
 
-#: manual/floating/api/binary.md:1630
+#: manual/floating/api/binary.md:1638
 msgid "The result has the format precision. Normal and subnormal numbers, signed zeros and infinities decode exactly; a NaN keeps its sign and payload (the fraction without the quiet bit), and a signaling NaN stays signaling. No host `Float` or `Double` is involved."
 msgstr ""
 
-#: manual/floating/api/binary.md:1637
+#: manual/floating/api/binary.md:1645
 msgid "Convert a value to a binary interchange format and return it as a `Binary`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1643
+#: manual/floating/api/binary.md:1651
 msgid "The IEEE 754-2019 5.4.2 formatOf-convertFormat operation, with the parameters of `to_interchange` and the value instead of the encoding. A conversion to a wider precision and range is exact and raises nothing; to a narrower one the value is rounded under `rounding` and `tininess` with `inexact`, `underflow` and `overflow`. A signaling NaN gives a quiet NaN and `invalid_operation`, also when the source already has the destination's precision (the canonicalizing conversion). A NaN payload is kept when the destination holds it and truncated to its low bits otherwise (6.2.3), so the result is exactly what decoding `to_interchange` returns. `apply_ctx` and `to_interchange` stay."
 msgstr ""
 
-#: manual/floating/api/binary.md:1671
+#: manual/floating/api/binary.md:1679
 msgid "Round a value into a format and encode it."
 msgstr ""
 
-#: manual/floating/api/binary.md:1678
+#: manual/floating/api/binary.md:1686
 msgid "The two are the same operation: `apply_ctx` with the format's context, then encoding. A signaling NaN is encoded as a quiet NaN with `invalid_operation`, and a payload is truncated to the payload field."
 msgstr ""
 
-#: manual/floating/api/binary.md:1704
+#: manual/floating/api/binary.md:1712
 msgid "Each elementary function has three forms:"
 msgstr ""
 
-#: manual/floating/api/binary.md:1706
+#: manual/floating/api/binary.md:1714
 msgid "`f(x)` rounds to nearest-even at the precision of `x` (the larger precision for two operands) with the implementation exponent range;"
 msgstr ""
 
-#: manual/floating/api/binary.md:1708
+#: manual/floating/api/binary.md:1716
 msgid "`f_ctx(x, ctx)` rounds under `ctx` and returns `(value, flags)`;"
 msgstr ""
 
-#: manual/floating/api/binary.md:1709
+#: manual/floating/api/binary.md:1717
 msgid "`try_f_ctx(x, ctx)` returns the same pair in `Ok`, or an `@lf_arith.ArithmeticError`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1712
+#: manual/floating/api/binary.md:1720
 msgid ""
 "Except `hypot`, `compound`, and `rsqrt` and `rootn` of a small degree ($|n| \\le 12$ at every precision, up to 32 at precisions up to 1,024 bits), which have their own algorithms (see their sections), all three forms run the same certified algorithm. It computes an enclosure $[L, U] \\n"
 "i f(x)$ whose every internal operation is rounded downward for $L$ and upward for $U$, at a working precision $w$ that starts at $p + 64$ bits (or at the operand precision plus 16 when that is larger, for `rootn`, `pow`, the inverse trigonometric and the hyperbolic functions; for `sin`, `cos` and `tan` at the larger of $p + \\max(0, e) + 96$, with $e$ the adjusted exponent of the argument, and the operand precision plus 16; for `sinpi`, `cospi` and `tanpi` at $\\max(p + 96, q + 32)$ for the operand precision $q$). If $L$ and $U$ round to the same value with the same flags, that value is returned; otherwise $w$ grows by $\\max(32, \\lfloor w/2 \\rfloor)$, for at most as many attempts as the refinement limit of the context allows (default 12, `None` for no limit). Because rounding is monotone, a returned value is the correctly rounded result $\\circ(f(x))$, never an uncertified approximation; the [design page](../design/binary.md#certified-elementary-functions) gives the argument for the value and the flags."
 msgstr ""
 
-#: manual/floating/api/binary.md:1725
+#: manual/floating/api/binary.md:1733
 msgid "When the attempts run out, `try_f_ctx` returns a `certification_failure` error whose `CertificationFailureDetail` names the operation, the stage (`RangeReduction` or `TargetRounding`), the reason and the last working precision. An argument outside the real domain of `ln`, `log2`, `log10`, `log1p`, `log2p1`, `log10p1`, `asin`, `acos`, `acosh`, `atanh`, `asinpi` and `acospi`, and an infinite argument of the trigonometric functions (`sin`, `cos`, `tan`, `sinpi`, `cospi`, `tanpi`), is a value of `try_f_ctx`, a NaN with `invalid_operation`, as it is for the plain form, and so is a domain case of `rootn`, `pow`, `powr`, `rsqrt` and `compound`: `try_f_ctx` returns `Err` only for a result that could not be computed. The non-`try` forms turn that `Err` into a quiet NaN with `not_computed`. NaN operands propagate quietly (a signaling NaN raises `invalid_operation`), and poles return a signed infinity with `division_by_zero` (for example $\\ln 0 = -\\infty$, $\\operatorname{atanh}(1) = +\\infty$). Exactly representable results that an enclosure cannot isolate are detected before the loop, for example $\\log_2 2^k = k$, $2^n$ for integral $n$, $10^n$ for integral $n \\ge 0$, dyadic powers such as $16^{3/4} = 8$, exact roots such as $\\operatorname{rootn}(8, -3) = 1/2$, $\\sin(\\pm 0) = \\pm 0$ and $\\operatorname{sinpi}(1/2) = 1$; each function lists its own cases below. They are correctly rounded from their exact result, so their flags are right in every rounding direction."
 msgstr ""
 
-#: manual/floating/api/binary.md:1745
+#: manual/floating/api/binary.md:1753
 msgid "Every result that reaches the loop is not a rounding breakpoint, so an enclosure end that is itself representable (such as $1$ for $e^x$ or $x$ for $\\sin x$ at a tiny $x$) cannot be the result. The functions other than `rootn` and `rsqrt` move such an end just inside the enclosure before rounding it; `pow` does so once its exactness test has excluded a breakpoint. In addition, `sin`, `tan`, `asin`, `sinh`, `tanh`, `asinh` and `atanh` decide an argument with $|x|^3$ below the target spacing at $x$ directly from $|f(x) - x| \\le |x|^3$, and `cos`, `cosh`, `expm1` and `log1p` do the same with $x^2$ (around $1$ for `cos` and `cosh`, around $x$ for the others), before the loop. Tiny arguments are therefore certified in every rounding direction: `sin` of $2^{-6000}$ at 53 bits is $2^{-6000}$ with `inexact`, and $e^{2^{-20000}}$ rounded toward zero is $1$ with `inexact`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1760
+#: manual/floating/api/binary.md:1768
 msgid "The exponential $e^x$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1768
+#: manual/floating/api/binary.md:1776
 msgid "Defined on all of $\\mathbb{R}$: $e^{\\pm 0} = 1$ exactly, $e^{-\\infty} = +0$ and $e^{+\\infty} = +\\infty$. Results certainly beyond the exponent range are decided from certified bounds on $\\log_2 e$ before the main loop, so huge arguments overflow or underflow with the correct flags instead of failing."
 msgstr ""
 
-#: manual/floating/api/binary.md:1775
+#: manual/floating/api/binary.md:1783
 msgid "$e^x - 1$ without the cancellation of `exp(x) - 1` near zero."
 msgstr ""
 
-#: manual/floating/api/binary.md:1783
+#: manual/floating/api/binary.md:1791
 msgid "$\\operatorname{expm1}(\\pm 0) = \\pm 0$, $\\operatorname{expm1}(-\\infty) = -1$ and $\\operatorname{expm1}(+\\infty) = +\\infty$. For $x \\le -(p+3)\\ln 2$ the value lies within $2^{-(p+3)}$ above $-1$, and the result is decided from the rounding direction alone: $-1$, or $-(1 - 2^{-p})$ when rounding toward zero or $+\\infty$, always inexact."
 msgstr ""
 
-#: manual/floating/api/binary.md:1791
+#: manual/floating/api/binary.md:1799
 msgid "$2^x - 1$ without the cancellation of `exp2(x) - 1` near zero."
 msgstr ""
 
-#: manual/floating/api/binary.md:1799
+#: manual/floating/api/binary.md:1807
 msgid "IEEE 754-2019 9.2: $\\operatorname{exp2m1}(\\pm 0) = \\pm 0$, $\\operatorname{exp2m1}(-\\infty) = -1$ and $\\operatorname{exp2m1}(+\\infty) = +\\infty$, with no exception. An integral $x$ gives the exact integer $2^x - 1$ (or $-(1 - 2^{x})$ for $x < 0$), rounded as a dyadic: exact or a rounding tie while it has at most $p + 1$ bits, and otherwise the neighbour of $2^x$ chosen by the rounding direction without forming $2^x - 1$. For $x \\le -(p + 3)$ the value lies within $2^{-(p+3)}$ above $-1$ and the rounding direction alone decides (as for `expm1`). A result certainly beyond the exponent range is decided before the main loop, so $x$ near $e_{\\max} + 1$ overflows with the correct flags."
 msgstr ""
 
-#: manual/floating/api/binary.md:1811
+#: manual/floating/api/binary.md:1819
 msgid "$10^x - 1$ without the cancellation of `exp10(x) - 1` near zero."
 msgstr ""
 
-#: manual/floating/api/binary.md:1819
+#: manual/floating/api/binary.md:1827
 msgid "IEEE 754-2019 9.2: the special values of `exp2m1`. A positive integer $x \\le \\max(4096, p)$ gives the exact integer $10^x - 1$, rounded as a dyadic. Saturation towards $-1$ starts at $x \\le -\\lceil (p + 3)/3 \\rceil$ (since $10^{-1/3} < 1/2$), and the overflow decision follows `exp2m1`, with $\\log_2 10$ in place of 1."
 msgstr ""
 
-#: manual/floating/api/binary.md:1827
+#: manual/floating/api/binary.md:1835
 msgid "The power of two $2^x$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1835
+#: manual/floating/api/binary.md:1843
 msgid "An integral $x$ with $|x| < 2^{31}$ gives the exact $2^x$, rounded into the context only when it leaves the exponent range. The other special values are those of `exp`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1841
+#: manual/floating/api/binary.md:1849
 msgid "The power of ten $10^x$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1849
+#: manual/floating/api/binary.md:1857
 msgid "An integral $x$ in $[0, \\max(4096, p)]$ gives the exact $10^x = 5^x 2^x$, correctly rounded. For a larger integral $x$ the odd part $5^x$ has more than $p + 1$ bits, so the result is neither representable nor a midpoint, and a negative integral $x$ gives a value that is never dyadic; both are always inexact. The other special values are those of `exp`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1857
+#: manual/floating/api/binary.md:1865
 msgid "The natural logarithm $\\ln x$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1865
+#: manual/floating/api/binary.md:1873
 msgid "The domain is $x > 0$. $\\ln 1 = +0$ exactly; $\\ln(\\pm 0) = -\\infty$ with `division_by_zero`; $\\ln(+\\infty) = +\\infty$. A negative argument, finite or $-\\infty$, is a domain case: a quiet NaN with `invalid_operation`, also from `try_ln_ctx`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1872
+#: manual/floating/api/binary.md:1880
 msgid "The two directed roundings of $e^x$ or $\\ln x$ in one call, for the interval types."
 msgstr ""
 
-#: manual/floating/api/binary.md:1879
+#: manual/floating/api/binary.md:1887
 msgid ""
 "`x.try_exp_directed_pair(p)` returns the values of `x.try_exp_ctx` at precision $p$ under `RoundTowardNegative` and under `RoundTowardPositive`, as `(low, high)`, and the error of the first of the two calls that fails; `try_ln_directed_pair` is the same for `try_ln_ctx`. For every operand the result is exactly what the two calls give. Where one certified enclosure can decide both roundings (a finite $x \\n"
 "e 0$ with an in-range result for `exp`, a finite positive $x \\n"
 "e 1$ for `ln`) it costs one evaluation instead of two; every other operand is answered by the two calls themselves. A precision $p$ below 1 is an invalid argument and returns a domain error, as `BinaryContext::try_new` does; a precision above `binary_precision_max` (268,435,456) returns the certification failure with the reason `RefinementBudgetExhausted` and the stage `EnclosurePropagation`; neither aborts."
 msgstr ""
 
-#: manual/floating/api/binary.md:1883
+#: manual/floating/api/binary.md:1891
 msgid "$\\ln(1 + x)$ without the rounding of `1 + x`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1891
+#: manual/floating/api/binary.md:1899
 msgid "The domain is $x > -1$. $\\operatorname{log1p}(\\pm 0) = \\pm 0$, $\\operatorname{log1p}(-1) = -\\infty$ with `division_by_zero`, a finite $x < -1$ and $-\\infty$ are a domain case, a quiet NaN with `invalid_operation`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1898
+#: manual/floating/api/binary.md:1906
 msgid "$\\log_2(1 + x)$ without the rounding of `1 + x`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1906
+#: manual/floating/api/binary.md:1914
 msgid "The domain is $x \\ge -1$ (Table 9.1). $\\operatorname{log2p1}(\\pm 0) = \\pm 0$, $\\operatorname{log2p1}(+\\infty) = +\\infty$, $\\operatorname{log2p1}(-1) = -\\infty$ with `division_by_zero`, a finite $x < -1$ and $-\\infty$ are a domain case, a quiet NaN with `invalid_operation`. $x = 2^k - 1$ (and $x = -(1 - 2^{-k})$) gives the exact integer $k$ (and $-k$)."
 msgstr ""
 
-#: manual/floating/api/binary.md:1914
+#: manual/floating/api/binary.md:1922
 msgid "$\\log_{10}(1 + x)$ without the rounding of `1 + x`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1922
+#: manual/floating/api/binary.md:1930
 msgid "The special values of `log2p1`. $x = 10^k - 1$ for an integer $k \\ge 1$ gives the exact integer $k$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1927
+#: manual/floating/api/binary.md:1935
 msgid "The binary logarithm $\\log_2 x$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1935
+#: manual/floating/api/binary.md:1943
 msgid "Special values and domain as for `ln`. A power of two $2^k$ gives the exact integer $k$, rounded into the context."
 msgstr ""
 
-#: manual/floating/api/binary.md:1940
+#: manual/floating/api/binary.md:1948
 msgid "The decimal logarithm $\\log_{10} x$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1948
+#: manual/floating/api/binary.md:1956
 msgid "Special values and domain as for `ln`. $x = 10^k$ with $k \\ge 1$ (stored as the coefficient $5^k$ and exponent $k$) gives the exact integer $k$, rounded into the context, at any precision that holds $10^k$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1954
+#: manual/floating/api/binary.md:1962
 msgid "The real power $x^y$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1962
+#: manual/floating/api/binary.md:1970
 msgid "The cases are tried in this order, as in IEEE 754-2019 9.2.1:"
 msgstr ""
 
-#: manual/floating/api/binary.md:1964
+#: manual/floating/api/binary.md:1972
 msgid "$x^{\\pm 0} = 1$ for every $x$, and $1^y = 1$ for every $y$, a quiet NaN included (a signaling NaN operand is decided before this step: a quiet NaN with `invalid_operation`)."
 msgstr ""
 
-#: manual/floating/api/binary.md:1966
+#: manual/floating/api/binary.md:1974
 msgid "An integral $y$ with $|y| < 2^{31}$ is `pown_ctx(x, y)`."
 msgstr ""
 
-#: manual/floating/api/binary.md:1967
+#: manual/floating/api/binary.md:1975
 msgid "A NaN operand propagates."
 msgstr ""
 
-#: manual/floating/api/binary.md:1968
+#: manual/floating/api/binary.md:1976
 msgid "An infinite $y$: $(\\pm 1)^{\\pm\\infty} = 1$; otherwise the result is $+\\infty$ when $|x| > 1$ and $y = +\\infty$ or $|x| < 1$ and $y = -\\infty$, and $+0$ in the other two cases, $x = \\pm 0$ included ($(\\pm 0)^{-\\infty} = +\\infty$). No flag is raised."
 msgstr ""
 
-#: manual/floating/api/binary.md:1972
+#: manual/floating/api/binary.md:1980
 msgid "An infinite $x$: $(\\pm\\infty)^{y < 0}$ is a zero and $(\\pm\\infty)^{y > 0}$ an infinity, negative only for $x = -\\infty$ and an odd integral $y$. No flag is raised."
 msgstr ""
 
-#: manual/floating/api/binary.md:1975
+#: manual/floating/api/binary.md:1983
 msgid "A zero $x$: $(\\pm 0)^{y < 0}$ is an infinity with `division_by_zero` and $(\\pm 0)^{y > 0}$ a zero, negative only for $x = -0$ and an odd integral $y$; so $(-0)^{3/4} = +0$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1978
+#: manual/floating/api/binary.md:1986
 msgid "A negative finite $x$ with a non-integral $y$ is a domain case, a quiet NaN with `invalid_operation`. With an integral $y$ (here $|y| \\ge 2^{31}$) the result is $|x|^y$ for an even $y$ and $-|x|^y$ for an odd one, computed for an odd $y$ with the directed rounding directions swapped."
 msgstr ""
 
-#: manual/floating/api/binary.md:1983
+#: manual/floating/api/binary.md:1991
 msgid "$y = \\pm 2^{-k}$ with $1 \\le k \\le 29$ is `try_rootn_ctx(x, n)` with $n = \\pm 2^k$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1984
+#: manual/floating/api/binary.md:1992
 msgid "A result certainly outside the exponent range is decided from certified bounds on $\\log_2 x$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1986
+#: manual/floating/api/binary.md:1994
 msgid "An exactly dyadic result is computed and correctly rounded. For $x = c \\cdot 2^e$ and $y = m / 2^k$ ($c$, $m$ odd, $1 \\le k \\le 30$) it exists exactly when $2^k$ divides $e$ and $c$ is a perfect $2^k$-th power $r$ (tested as for `rootn`, for coefficients of any size); then $x^y = r^m \\cdot 2^{me/2^k}$, which is dyadic for $m < 0$ only when $r = 1$. So $16^{3/4} = 8$ without `inexact`. A dyadic result whose odd part would need more than $2p + 64$ bits is not a rounding breakpoint and is left to the next step."
 msgstr ""
 
-#: manual/floating/api/binary.md:1994
+#: manual/floating/api/binary.md:2002
 msgid "Otherwise the value is certified from enclosures of $e^{y \\ln x}$."
 msgstr ""
 
-#: manual/floating/api/binary.md:1996
+#: manual/floating/api/binary.md:2004
 msgid "Integrality and parity of $y$ are read from its odd coefficient: a finite nonzero $y$ is integral when `exponent2()` $\\ge 0$ and odd when it is $0$. When step 10 has shown that the result is not a rounding breakpoint, step 11 moves a representable enclosure end just inside before rounding, so an exponent so small that $x^y$ lies closer to $1$ than the target spacing is still certified: $2^{2^{-16000}}$ in `binary128()` is $1$ with `inexact`. A few results with a power-of-two base that step 10 cannot classify (an exponent of magnitude at least $2^{31}$, or a scale outside the 32-bit range) keep the plain test."
 msgstr ""
 
-#: manual/floating/api/binary.md:2008
+#: manual/floating/api/binary.md:2016
 msgid "The real $n$-th root $x^{1/n}$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2016
+#: manual/floating/api/binary.md:2024
 msgid "$n = 0$ is a domain case, an invalid operation, for every $x$, a quiet NaN and $\\pm 0$ included (IEEE 754-2019 Table 9.1, \"n = 0: invalid operation\"); it is not `division_by_zero`, which IEEE 754-2019 7.3 keeps for an exact infinite result on finite operands, here $\\operatorname{rootn}(\\pm 0, n)$ with $n < 0$. `rootn_ctx` then returns a quiet NaN with `invalid_operation`. Every other `Int` degree is supported, including `Int.min`; a NaN propagates. A negative $n$ gives $x^{-1/|n|}$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2019
+#: manual/floating/api/binary.md:2027
 msgid "odd $n > 0$"
 msgstr ""
 
-#: manual/floating/api/binary.md:2019
+#: manual/floating/api/binary.md:2027
 msgid "even $n > 0$"
 msgstr ""
 
-#: manual/floating/api/binary.md:2019
+#: manual/floating/api/binary.md:2027
 msgid "odd $n < 0$"
 msgstr ""
 
-#: manual/floating/api/binary.md:2019
+#: manual/floating/api/binary.md:2027
 msgid "even $n < 0$"
 msgstr ""
 
-#: manual/floating/api/binary.md:2022
-#: manual/floating/api/binary.md:2025
-#: manual/floating/api/binary.md:2083
+#: manual/floating/api/binary.md:2030
+#: manual/floating/api/binary.md:2033
+#: manual/floating/api/binary.md:2091
 msgid "domain case"
 msgstr ""
 
-#: manual/floating/api/binary.md:2025
+#: manual/floating/api/binary.md:2033
 msgid "finite $x < 0$"
 msgstr ""
 
-#: manual/floating/api/binary.md:2027
+#: manual/floating/api/binary.md:2035
 msgid "So $\\operatorname{rootn}(-8, 3) = -2$. $n = 1$ rounds $x$ into the context and $n = -1$ is the correctly rounded $1/x$. For any other degree an exact root is detected when $|n|$ divides the exponent of $x = c \\cdot 2^e$ and the odd coefficient $c$ (of any size) is a perfect $|n|$-th power $r$; the result is then $\\pm r \\cdot 2^{e/|n|}$ correctly rounded, or for $n < 0$ the correctly rounded reciprocal of it. So $\\operatorname{rootn}(8, -3) = 1/2$ without `inexact` in every rounding direction, and an exact square root of a 6001-bit coefficient is found as well."
 msgstr ""
 
-#: manual/floating/api/binary.md:2036
+#: manual/floating/api/binary.md:2044
 msgid "For some degrees, rounding a nonexact root requires a scaled integer whose bit count grows with both the degree and the precision. If its width or the size calculation for the integer root exceeds the signed 32-bit limit, `try_rootn_ctx` reports `ResourceLimit` at `RangeReduction` before allocating that integer. For example, this happens for $x = 2$, $n = -9$ and $p = 2^{28}$. On JS, a host BigInt size limit can also cause the scaling shift to report the same failure. The total method `rootn_ctx` returns a quiet NaN with `not_computed`. At the same precision, $x = 8$ and $n = -3$ give the exact result $1/2$ directly."
 msgstr ""
 
-#: manual/floating/api/binary.md:2048
+#: manual/floating/api/binary.md:2056
 msgid "The reciprocal square root $1/\\sqrt{x}$ (`rSqrt` of IEEE 754-2019 9.2)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2056
+#: manual/floating/api/binary.md:2064
 msgid "9.2.1: $\\operatorname{rSqrt}(+\\infty) = +0$ with no exception and $\\operatorname{rSqrt}(\\pm 0) = \\pm\\infty$ with `division_by_zero`, so $\\operatorname{rSqrt}(-0) = -\\infty$ (MPFR's `mpfr_rec_sqrt` returns $+\\infty$ there by its own convention, and the oracle rows follow the standard). A negative finite $x$ and $-\\infty$ are a domain case (Table 9.1, \"$x < 0$: invalid operation\"); a signaling NaN is invalid and a quiet NaN propagates. A positive finite $x$ is `rootn_ctx(x, -2)`: a power of four $4^k$ gives the exact $2^{-k}$ without `inexact`, and an exponent far outside the range is decided without forming the root."
 msgstr ""
 
-#: manual/floating/api/binary.md:2068
+#: manual/floating/api/binary.md:2076
 msgid "The compound factor $(1 + x)^n$ for an integer $n$, with the exact sum $1 + x$ (interest and growth rates, without the rounding of `1 + x`)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2077
+#: manual/floating/api/binary.md:2085
 msgid "The special values of 9.2.1 are decided first, a signaling NaN before any of them:"
 msgstr ""
 
-#: manual/floating/api/binary.md:2083
+#: manual/floating/api/binary.md:2091
 msgid "$-\\infty$, finite $x < -1$"
 msgstr ""
 
-#: manual/floating/api/binary.md:2088
+#: manual/floating/api/binary.md:2096
 msgid "Otherwise $1 + x$ is formed exactly (for any operand up to $2^{26}$ bits) and the result is `pown_ctx(1 + x, n)`, so the exact cases, the range decision and the rounding are those of `pown`. When $|n x|$ is below $2^{-(p + 9)}$ the result is the neighbour of $1$ (or $1$) that the rounding direction chooses, always inexact and never an underflow. A wider operand (beyond $2^{26}$ bits) is not representable in the context and is certified from $n \\cdot \\operatorname{log1p}(x)$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2098
+#: manual/floating/api/binary.md:2106
 msgid "The real power $x^y$ defined as $\\exp(y \\ln x)$, so that the domain excludes a negative $x$ (`powr` of IEEE 754-2019 9.2)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2107
+#: manual/floating/api/binary.md:2115
 msgid "The cases are tried in this order, as in IEEE 754-2019 9.2.1; every domain case below is a quiet NaN with `invalid_operation`, from `powr_ctx` and `try_powr_ctx` alike:"
 msgstr ""
 
-#: manual/floating/api/binary.md:2110
+#: manual/floating/api/binary.md:2118
 msgid "A signaling NaN operand is invalid; a quiet NaN base gives a quiet NaN."
 msgstr ""
 
-#: manual/floating/api/binary.md:2111
+#: manual/floating/api/binary.md:2119
 msgid "A negative $x$ ($-\\infty$ included, a quiet NaN exponent too) is invalid: $\\operatorname{powr}(x, y)$ for $x < 0$ is never a real number."
 msgstr ""
 
-#: manual/floating/api/binary.md:2113
+#: manual/floating/api/binary.md:2121
 msgid "A quiet NaN $y$ gives a quiet NaN."
 msgstr ""
 
-#: manual/floating/api/binary.md:2114
+#: manual/floating/api/binary.md:2122
 msgid "$x = \\pm 0$: $y = \\pm 0$ is invalid; $y = -\\infty$ gives $+\\infty$ with no exception; a finite $y < 0$ gives $+\\infty$ with `division_by_zero`; $y > 0$ gives $+0$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2117
+#: manual/floating/api/binary.md:2125
 msgid "$x = +\\infty$: $y = \\pm 0$ is invalid; $y < 0$ gives $+0$; $y > 0$ gives $+\\infty$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2119
+#: manual/floating/api/binary.md:2127
 msgid "$x = +1$: $\\pm\\infty$ is invalid, any other $y$ gives $1$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2120
+#: manual/floating/api/binary.md:2128
 msgid "$y = \\pm 0$ gives $1$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2121
+#: manual/floating/api/binary.md:2129
 msgid ""
 "Otherwise $x > 0$ and $y \\n"
 "e 0$ (an infinite $y$ only with $x \\n"
 "e 1$): `try_pow_ctx(x, y)`, which owns the exact dyadic cases, the range decision and the rounding."
 msgstr ""
 
-#: manual/floating/api/binary.md:2124
+#: manual/floating/api/binary.md:2132
 msgid "So $\\operatorname{powr}(\\pm 0, \\pm 0)$, $\\operatorname{powr}(+\\infty, \\pm 0)$ and $\\operatorname{powr}(1, \\pm\\infty)$ are invalid operations, where `pow` gives $1$ for the first two and for $1^{\\pm\\infty}$ (9.2.1)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2130
+#: manual/floating/api/binary.md:2138
 msgid "$\\sqrt{x^2 + y^2}$ without intermediate overflow or underflow."
 msgstr ""
 
-#: manual/floating/api/binary.md:2138
+#: manual/floating/api/binary.md:2146
 msgid "The squares are formed exactly and one correctly rounded square root is taken, so the result is $\\circ(\\sqrt{x^2+y^2})$ and exact when the root is. $\\operatorname{hypot}(\\pm\\infty, y) = +\\infty$ even when $y$ is a NaN (`invalid_operation` is raised only for a signaling NaN). When the smaller operand $b$ is too small to move $\\sqrt{a^2 + b^2}$ past the next rounding breakpoint above $|a|$, it is replaced by a power of two that rounds the same way: for $|a| = c \\cdot 2^e$ with leading bit $2^t$ and $g = \\min(e, t - p - 1)$, every $|b| < 2^{g - 3}$ becomes $2^{g - 3}$. The exact sum stays small however far apart the exponents are: $\\operatorname{hypot}(1, 2^{-600000})$ is $1$ with `inexact`. The exact sum is refused with a `certification_failure` only when its two squares would still be shifted against each other by more than $10^6$ bits, which needs an operand or target precision near $500\\,000$ bits."
 msgstr ""
 
-#: manual/floating/api/binary.md:2154
+#: manual/floating/api/binary.md:2162
 msgid "The sine of an argument in radians."
 msgstr ""
 
-#: manual/floating/api/binary.md:2162
+#: manual/floating/api/binary.md:2170
 msgid "$\\sin(\\pm 0) = \\pm 0$ exactly; an infinite argument is a domain case. The argument is reduced by an enclosure of $\\pi/2$ computed at a working precision of at least $p + \\max(0, \\lfloor\\log_2|x|\\rfloor + 1) + 96$ bits, so the quadrant is certain for every finite input. When that starting precision exceeds 8,000,000 bits, that is for $|x| \\ge 2^{8{,}000{,}000 - p - 96}$, the result is a `certification_failure` with stage `RangeReduction` and reason `ResourceLimit`, returned at once; no attempt goes beyond 8,000,000 bits."
 msgstr ""
 
-#: manual/floating/api/binary.md:2172
+#: manual/floating/api/binary.md:2180
 msgid "The cosine of an argument in radians."
 msgstr ""
 
-#: manual/floating/api/binary.md:2180
+#: manual/floating/api/binary.md:2188
 msgid "$\\cos(\\pm 0) = 1$ exactly. Reduction, domain and limits as for `sin`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2184
+#: manual/floating/api/binary.md:2192
 msgid "The tangent of an argument in radians."
 msgstr ""
 
-#: manual/floating/api/binary.md:2192
+#: manual/floating/api/binary.md:2200
 msgid "$\\tan(\\pm 0) = \\pm 0$ exactly. Reduction, domain and limits as for `sin`. No binary argument is an odd multiple of $\\pi/2$, so there is no pole; an enclosure of the cosine that contains zero is refined like any other."
 msgstr ""
 
-#: manual/floating/api/binary.md:2206
+#: manual/floating/api/binary.md:2214
 msgid "The period is reduced exactly on the binary representation, so huge arguments cost nothing extra. For integral $n$, $\\operatorname{sinpi}(n)$ is $\\pm 0$ with the sign of $n$; at $n + \\frac12$ it is $\\pm 1$. An infinite argument is a domain case. By Niven's theorem these are the only dyadic arguments with a dyadic result."
 msgstr ""
 
-#: manual/floating/api/binary.md:2222
+#: manual/floating/api/binary.md:2230
 msgid "$\\operatorname{cospi}(n) = (-1)^n$ for integral $n$ and $\\operatorname{cospi}(n + \\frac12) = +0$. Reduction and domain as for `sinpi`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2236
+#: manual/floating/api/binary.md:2244
 msgid "For integral $n$, $\\operatorname{tanpi}(n)$ is a zero with the sign of $\\operatorname{sinpi}(n) / \\operatorname{cospi}(n)$: $-0$ for positive odd and negative even $n$ (including $-0$), $+0$ otherwise, so `tanpi(1)` is $-0$ and `tanpi(-1)` is $+0$. $\\operatorname{tanpi}(n + \\frac12)$ is $+\\infty$ for even $n$ and $-\\infty$ for odd $n$, with `division_by_zero`; $\\operatorname{tanpi}(n \\pm \\frac14) = \\pm 1$ exactly. Reduction and domain as for `sinpi`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2246
+#: manual/floating/api/binary.md:2254
 msgid "The arcsine, with values in $[-\\pi/2, \\pi/2]$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2254
+#: manual/floating/api/binary.md:2262
 msgid "The domain is $[-1, 1]$; a finite argument outside it and both infinities are a domain case. $\\operatorname{asin}(\\pm 0) = \\pm 0$ and $\\operatorname{asin}(\\pm 1) = \\pm\\pi/2$ correctly rounded."
 msgstr ""
 
-#: manual/floating/api/binary.md:2260
+#: manual/floating/api/binary.md:2268
 msgid "The arccosine, with values in $[0, \\pi]$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2268
+#: manual/floating/api/binary.md:2276
 msgid "The domain is $[-1, 1]$; a finite argument outside it and both infinities are a domain case, and a NaN propagates as for `asin`. On $[-1, 1]$ the result is $\\pi/2 - \\operatorname{asin}(x)$ evaluated as one enclosure; $\\operatorname{acos}(1) = +0$ exactly and $\\operatorname{acos}(-1) = \\pi$ correctly rounded."
 msgstr ""
 
-#: manual/floating/api/binary.md:2276
+#: manual/floating/api/binary.md:2284
 msgid "The arctangent, with values in $[-\\pi/2, \\pi/2]$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2284
+#: manual/floating/api/binary.md:2292
 msgid "Defined on all of $\\mathbb{R}$: $\\operatorname{atan}(\\pm 0) = \\pm 0$ and $\\operatorname{atan}(\\pm\\infty) = \\pm\\pi/2$ correctly rounded."
 msgstr ""
 
-#: manual/floating/api/binary.md:2289
+#: manual/floating/api/binary.md:2297
 msgid "The angle of the point $(x, y)$ for `y.atan2(x)`, in $[-\\pi, \\pi]$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2297
+#: manual/floating/api/binary.md:2305
 msgid "The receiver is the ordinate $y$. The special cases follow IEEE 754-2019 9.2.1; $x \\ge +0$ below means $+0$ or a positive $x$, $x \\le -0$ means $-0$ or a negative $x$, infinities included:"
 msgstr ""
 
-#: manual/floating/api/binary.md:2301
-#: manual/floating/api/binary.md:2385
+#: manual/floating/api/binary.md:2309
+#: manual/floating/api/binary.md:2393
 msgid "result"
 msgstr ""
 
-#: manual/floating/api/binary.md:2303
+#: manual/floating/api/binary.md:2311
 msgid "$\\pm 0$ (exact)"
 msgstr ""
 
-#: manual/floating/api/binary.md:2307
-#: manual/floating/api/binary.md:2391
+#: manual/floating/api/binary.md:2315
+#: manual/floating/api/binary.md:2399
 msgid "finite"
 msgstr ""
 
-#: manual/floating/api/binary.md:2308
-#: manual/floating/api/binary.md:2309
-#: manual/floating/api/binary.md:2310
-#: manual/floating/api/binary.md:2392
-#: manual/floating/api/binary.md:2393
-#: manual/floating/api/binary.md:2394
+#: manual/floating/api/binary.md:2316
+#: manual/floating/api/binary.md:2317
+#: manual/floating/api/binary.md:2318
+#: manual/floating/api/binary.md:2400
+#: manual/floating/api/binary.md:2401
+#: manual/floating/api/binary.md:2402
 msgid ""
 "finite $y \\n"
 "e 0$"
 msgstr ""
 
-#: manual/floating/api/binary.md:2308
+#: manual/floating/api/binary.md:2316
 msgid "$\\pm\\pi/2$ (sign of $y$)"
 msgstr ""
 
-#: manual/floating/api/binary.md:2309
+#: manual/floating/api/binary.md:2317
 msgid "$\\pm 0$ (sign of $y$, exact)"
 msgstr ""
 
-#: manual/floating/api/binary.md:2310
+#: manual/floating/api/binary.md:2318
 msgid "$\\pm\\pi$ (sign of $y$)"
 msgstr ""
 
-#: manual/floating/api/binary.md:2312
+#: manual/floating/api/binary.md:2320
 msgid "A NaN operand propagates. Multiples of $\\pi$ are correctly rounded and `inexact`. So $\\operatorname{atan2}(-0, -0) = -\\pi$ and $\\operatorname{atan2}(-0, +0) = -0$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2318
+#: manual/floating/api/binary.md:2326
 msgid "$\\operatorname{asin}(x)/\\pi$, the angle in half-revolutions (`asinPi` of IEEE 754-2019 9.2)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2326
+#: manual/floating/api/binary.md:2334
 msgid "The domain is $[-1, 1]$ (Table 9.1): $|x| > 1$ and $\\pm\\infty$ are a domain case, a quiet NaN with `invalid_operation`. $\\operatorname{asinPi}(\\pm 0) = \\pm 0$ with no exception, and $\\operatorname{asinPi}(\\pm 1) = \\pm 1/2$ exactly. $\\operatorname{asinPi}(\\pm 1/2) = \\pm 1/6$ is rational but not dyadic, so it is rounded and `inexact` like every other argument (by Niven's theorem these are the only rational values). For a tiny $x$ the result is $x/\\pi$ up to a relative error of order $x^2$ and is rounded from a certified enclosure whatever the exponent range, down to the implementation subnormal limit."
 msgstr ""
 
-#: manual/floating/api/binary.md:2346
+#: manual/floating/api/binary.md:2354
 msgid "The domain is $[-1, 1]$ as for `asinpi`. $\\operatorname{acosPi}(1) = +0$, $\\operatorname{acosPi}(-1) = 1$ and $\\operatorname{acosPi}(\\pm 0) = 1/2$, exact and without exception (9.2.1). For a tiny $|x|$ the result is $1/2 \\mp \\delta$ with $0 < \\delta < |x|/2$, so it clusters at the representable $1/2$: when $|x| < 2^{-(p + 4)}$ the rounding direction alone decides between $1/2$ and its neighbour on that side (below for $x > 0$, above for $x < 0$), before the main loop, and the result is always `inexact`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2364
+#: manual/floating/api/binary.md:2372
 msgid "Defined on all of $\\mathbb{R}$. $\\operatorname{atanPi}(\\pm 0) = \\pm 0$ with no exception, $\\operatorname{atanPi}(\\pm\\infty) = \\pm 1/2$ with no exception (9.2.1) and $\\operatorname{atanPi}(\\pm 1) = \\pm 1/4$ exactly. For $|x| \\ge 2^{p + 8}$ the result is $\\pm(1/2 - \\delta)$ with $0 < \\delta < 2^{-t}$ for $2^t \\le |x|$, so the rounding direction alone decides between $\\pm 1/2$ and its neighbour inside, without forming a value that close to $1/2$. A tiny $x$ gives $x/\\pi$ rounded from a certified enclosure (underflow with the flags of 7.5 and 7.6)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2374
+#: manual/floating/api/binary.md:2382
 msgid "$\\operatorname{atan2}(y, x)/\\pi$ for `y.atan2pi(x)`, in $[-1, 1]$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2382
+#: manual/floating/api/binary.md:2390
 msgid "The receiver is the ordinate $y$. Every special case of 9.2.1 is an exact constant that signals no exception:"
 msgstr ""
 
-#: manual/floating/api/binary.md:2392
+#: manual/floating/api/binary.md:2400
 msgid "$\\pm 1/2$ (sign of $y$)"
 msgstr ""
 
-#: manual/floating/api/binary.md:2393
+#: manual/floating/api/binary.md:2401
 msgid "$\\pm 0$ (sign of $y$)"
 msgstr ""
 
-#: manual/floating/api/binary.md:2394
+#: manual/floating/api/binary.md:2402
 msgid "$\\pm 1$ (sign of $y$)"
 msgstr ""
 
-#: manual/floating/api/binary.md:2396
+#: manual/floating/api/binary.md:2404
 msgid "For finite nonzero operands $\\operatorname{atan2Pi}(y, x)$ is $\\operatorname{atan}(|y/x|)/\\pi$ for $x > 0$ and $1 - \\operatorname{atan}(|y/x|)/\\pi$ for $x < 0$, with the sign of $y$. $|y| = |x|$ gives the exact $\\pm 1/4$ or $\\pm 3/4$. With $D$ the difference of the exponents $e$ of $y$ and $x$ (so $2^{D-1} < |y/x| < 2^{D+1}$), an extreme ratio is decided from the anchors before the main loop, from $|D| \\ge p + 8$: $D \\ge p + 8$ gives $1/2 - \\delta$ ($1/2 + \\delta$ for $x < 0$) with $0 < \\delta < 2^{-D}$, and $D \\le -(p + 8)$ with $x < 0$ gives $1 - \\delta$ with $0 < \\delta < 2^{D}$, each rounded by direction alone. With $x > 0$ and a tiny ratio the result is $\\approx t/\\pi$; when $D$ is below a quarter of the smallest subnormal ($D \\le e_{\\min} - p - 1$) it is the tiny nonzero result of the direction with `underflow` and `inexact`. The ratio $y/x$ itself is never formed outside the range where it is representable, so operands at the two ends of the exponent range are handled."
 msgstr ""
 
-#: manual/floating/api/binary.md:2412
+#: manual/floating/api/binary.md:2420
 msgid "The hyperbolic sine."
 msgstr ""
 
-#: manual/floating/api/binary.md:2420
+#: manual/floating/api/binary.md:2428
 msgid "$\\sinh(\\pm 0) = \\pm 0$ and $\\sinh(\\pm\\infty) = \\pm\\infty$. Certain overflow is decided before the loop from $|\\sinh x| \\ge e^{|x|}/4$, which holds for $|x| \\ge (\\ln 2)/2$ (and overflow needs $|x|$ far above that)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2426
+#: manual/floating/api/binary.md:2434
 msgid "The hyperbolic cosine."
 msgstr ""
 
-#: manual/floating/api/binary.md:2434
+#: manual/floating/api/binary.md:2442
 msgid "$\\cosh(\\pm 0) = 1$ and $\\cosh(\\pm\\infty) = +\\infty$; certain overflow is decided as for `sinh`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2439
+#: manual/floating/api/binary.md:2447
 msgid "The hyperbolic tangent."
 msgstr ""
 
-#: manual/floating/api/binary.md:2447
+#: manual/floating/api/binary.md:2455
 msgid "$\\tanh(\\pm 0) = \\pm 0$ and $\\tanh(\\pm\\infty) = \\pm 1$ exactly."
 msgstr ""
 
-#: manual/floating/api/binary.md:2451
+#: manual/floating/api/binary.md:2459
 msgid "The inverse hyperbolic sine."
 msgstr ""
 
-#: manual/floating/api/binary.md:2459
+#: manual/floating/api/binary.md:2467
 msgid "Defined on all of $\\mathbb{R}$; $\\operatorname{asinh}(\\pm 0) = \\pm 0$ and $\\operatorname{asinh}(\\pm\\infty) = \\pm\\infty$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2464
+#: manual/floating/api/binary.md:2472
 msgid "The inverse hyperbolic cosine."
 msgstr ""
 
-#: manual/floating/api/binary.md:2472
+#: manual/floating/api/binary.md:2480
 msgid "The domain is $x \\ge 1$; any smaller argument, $-\\infty$ included, is a domain case. $\\operatorname{acosh}(1) = +0$ and $\\operatorname{acosh}(+\\infty) = +\\infty$."
 msgstr ""
 
-#: manual/floating/api/binary.md:2478
+#: manual/floating/api/binary.md:2486
 msgid "The inverse hyperbolic tangent."
 msgstr ""
 
-#: manual/floating/api/binary.md:2486
+#: manual/floating/api/binary.md:2494
 msgid "The domain is $|x| \\le 1$; outside it, infinities included, the result is a domain case. $\\operatorname{atanh}(\\pm 0) = \\pm 0$ and $\\operatorname{atanh}(\\pm 1) = \\pm\\infty$ with `division_by_zero`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2534
+#: manual/floating/api/binary.md:2542
 msgid "The numerical equality of `compare`, the hand-written `Eq`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2541
+#: manual/floating/api/binary.md:2549
 msgid "See [`Binary`](#binary): `==` and `!=` compare numbers, so `-0 == +0`, precisions are ignored and every NaN equals every NaN; `identical` is the structural question."
 msgstr ""
 
-#: manual/floating/api/binary.md:2547
+#: manual/floating/api/binary.md:2555
 msgid "These methods provide dot syntax for `<`, `<=`, `>` and `>=`. They use the same `Compare` ordering as the operators, including for NaNs."
 msgstr ""
 
-#: manual/floating/api/binary.md:2557
+#: manual/floating/api/binary.md:2565
 msgid "They use [`compare`](#binarycompare), so NaN is greater than every number: `nan > x` is `true`. Use the [IEEE predicates](#binarycompare_quiet_equal-binarycompare_quiet_less-binarycompare_quiet_less_equal-binarycompare_quiet_unordered-binarycompare_signaling_equal-binarycompare_signaling_less-binarycompare_signaling_less_equal) when NaN must be unordered."
 msgstr ""
 
-#: manual/floating/api/binary.md:2563
+#: manual/floating/api/binary.md:2571
 msgid "The `Show` and `Debug` methods."
 msgstr ""
 
-#: manual/floating/api/binary.md:2570
+#: manual/floating/api/binary.md:2578
 msgid "`output` writes the exact `c p e` form of [`to_string`](#binaryto_string). `to_repr` (used by `debug_inspect`) shows every private field."
 msgstr ""
 
-#: manual/floating/api/binary.md:2575
+#: manual/floating/api/binary.md:2583
 msgid "The shared floating-point vocabulary of `floating`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2581
+#: manual/floating/api/binary.md:2589
 msgid "`classify`, `signum`, `precision` and `normalized` are the inherent methods above; `with_precision` is the inherent method with `RoundTiesToEven`. Generic code uses `@def.is_finite`, `@def.is_nan`, `@def.is_infinite` and `@def.is_zero`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2587
+#: manual/floating/api/binary.md:2595
 msgid "`@lf_arith` traits whose methods return `Result`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2600
+#: manual/floating/api/binary.md:2608
 msgid "Each converts the `ArithmeticContext` with `BinaryContext::from_arithmetic_context` (an `Err` for `AwayFromZero`, a range that is not of the IEEE 754-2019 3.3 shape or a precision above `binary_precision_max`) and runs the contextual operation. The invalid flag becomes a `domain_error` and the division-by-zero flag a `division_by_zero` error; the other flags are dropped, so a NaN, an infinity, an overflow or an underflow is the IEEE 754-2019 default result in `Ok`, as for the `Double` instances of Luna-Flow/arithmetic. `sqrt_checked` is a `domain_error` for a negative nonzero argument (including $-\\infty$) and a signaling NaN; a quiet NaN of either sign is `Ok`. `DivChecked::div_checked` is a `domain_error` for $0/0$, $\\infty/\\infty$ and a signaling NaN operand, and a `division_by_zero` error for a finite non-zero dividend over a signed zero; NaN$/0$ and $\\infty/0$ are `Ok`. `pow_int_checked` is a `division_by_zero` error for a zero base with a negative exponent, and both powers are a `domain_error` for a signaling NaN base, zero exponent included. There is no inherent `div_checked`: the trait form takes the context, and `BinaryChecked::div` is the chained form at the larger precision of the operands. `CompareChecked::compare_checked` is the inherent [`compare_checked`](#binarycompare_checked)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2622
+#: manual/floating/api/binary.md:2630
 msgid "`@lf_arith` traits that return an `ArithmeticOutcome` with diagnostics."
 msgstr ""
 
-#: manual/floating/api/binary.md:2641
+#: manual/floating/api/binary.md:2649
 msgid "Each runs the matching `*_ctx` method (for `abs`, `abs` followed by `apply_ctx`; for `exp`, `try_exp_ctx`) under the converted context. A result with `division_by_zero` becomes a `division_by_zero` error and one with `invalid_operation` a `domain_error`, one with `not_computed` a `certification_failure`; a certification failure of `exp` is returned as is. Otherwise the value is returned with `ArithmeticDiagnostics` whose `inexact` and `rounded` are the inexact flag and whose `overflow` and `underflow` are the matching flags."
 msgstr ""
 
-#: manual/floating/api/binary.md:2651
+#: manual/floating/api/binary.md:2659
 msgid "These methods provide dot syntax for the `BinCoeff` comparisons `<`, `<=`, `>`, `>=` and `!=`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2666
+#: manual/floating/api/binary.md:2674
 msgid "They agree with [`BinCoeff::compare`](#bincoeffcompare-bincoeffequal)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2670
+#: manual/floating/api/binary.md:2678
 msgid "The `Show` and `Debug` methods of `BinCoeff`; `to_repr` is the integer value."
 msgstr ""
 
-#: manual/floating/api/binary.md:2677
+#: manual/floating/api/binary.md:2685
 msgid "`output` writes the decimal digits of [`to_string`](#bincoeffparse-bincoeffto_string-bincoeffto_radix_string)."
 msgstr ""
 
-#: manual/floating/api/binary.md:2681
+#: manual/floating/api/binary.md:2689
 msgid "The derived `Eq` and `Debug` methods of `BinaryRoundingMode`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2691
+#: manual/floating/api/binary.md:2699
 msgid "The derived `Eq` and `Debug` methods of `TininessDetection`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2701
+#: manual/floating/api/binary.md:2709
 msgid "The derived `Eq` and `Debug` methods of `BinaryContext`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2709
+#: manual/floating/api/binary.md:2717
 msgid "Equality compares the fields, so `BinaryContext::new(precision=53)` equals `BinaryContext::new(precision=53, e_max=binary_value_e_max)`: there is one representation of every context."
 msgstr ""
 
-#: manual/floating/api/binary.md:2715
+#: manual/floating/api/binary.md:2723
 msgid "The derived `Eq` and the hand-written `Debug` methods of `BinaryFlags`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2725
+#: manual/floating/api/binary.md:2733
 msgid "The derived `Eq` and `Debug` methods of `BinaryInterchangeFormat`."
 msgstr ""
 
-#: manual/floating/api/binary.md:2735
+#: manual/floating/api/binary.md:2743
 msgid "The derived `Eq` of `BinaryInterchange`: format and bits must agree."
 msgstr ""
 
@@ -16692,7 +16700,7 @@ msgstr ""
 #: manual/floating/api/interval.md:973
 #: manual/floating/api/interval.md:2051
 #: manual/floating/design/experimental/non_rh.md:24
-#: manual/floating/design/interval.md:586
+#: manual/floating/design/interval.md:588
 #: manual/numeric_semantics.md:151
 msgid "Function"
 msgstr ""
@@ -17689,9 +17697,9 @@ msgstr ""
 
 #: manual/floating/api/decimal_gda.md:596
 #: manual/floating/design/decimal_gda.md:508
-#: manual/floating/design/interval.md:612
-#: manual/floating/design/interval.md:613
 #: manual/floating/design/interval.md:614
+#: manual/floating/design/interval.md:615
+#: manual/floating/design/interval.md:616
 #: manual/numeric_semantics.md:321
 msgid "no"
 msgstr ""
@@ -17704,7 +17712,7 @@ msgstr ""
 #: manual/floating/api/decimal_gda.md:598
 #: manual/floating/api/decimal_gda.md:599
 #: manual/floating/design/decimal_gda.md:508
-#: manual/floating/design/interval.md:611
+#: manual/floating/design/interval.md:613
 msgid "yes"
 msgstr ""
 
@@ -17791,7 +17799,7 @@ msgstr ""
 #: manual/floating/api/decimal_gda.md:726
 #: manual/floating/design/decimal_gda.md:337
 #: manual/floating/design/decimal_gda.md:506
-#: manual/floating/design/interval.md:763
+#: manual/floating/design/interval.md:765
 msgid "Rounding"
 msgstr ""
 
@@ -26357,1047 +26365,1051 @@ msgid "For sums and differences the interval package needs only the endpoint val
 msgstr ""
 
 #: manual/floating/design/interval.md:125
+msgid "Multiplication also uses the requested direction when it returns only the endpoint value. At the larger input precision, the non-JavaScript backends use a single word per operand up to 62 bits, two words up to 128 bits and the coefficient kernel above that. If the kernel declines, contextual multiplication handles the range limits. The sign cases select the extreme products, and the other cases take the lower minimum and upper maximum. Since rounding is outward, finite results are already ordered. A nonfinite result still goes through endpoint validation."
+msgstr ""
+
+#: manual/floating/design/interval.md:127
 msgid "The width added by rounding is at most one unit in the last place per bound. For $2^{e} \\le |a| < 2^{e+1}$ the $p$-bit numbers near $a$ are spaced $\\operatorname{ulp}_p(a) = 2^{e-p+1}$ apart, so $\\operatorname{RU}_p(a) - a < \\operatorname{ulp}_p(a) \\le 2^{1-p}|a|$, and likewise for $\\operatorname{RD}_p$. For a sum with exact range $[S_\\ell, S_u]$:"
 msgstr ""
 
-#: manual/floating/design/interval.md:140
+#: manual/floating/design/interval.md:142
 msgid "using $S_u - S_\\ell = w(\\boldsymbol{x}) + w(\\boldsymbol{y})$. Widths therefore grow additively through a computation, plus a relative $2^{1-p}$ per rounding. The relative bound needs $a$ inside the normal range of `Binary`, $2^{e_{\\min}} \\le |a| < 2^{e_{\\max}+1}$ with $e_{\\min} = 1 - e_{\\max} = -(2^{30} - 2)$ and $e_{\\max} = 2^{30} - 1$. Below $2^{e_{\\min}}$ the directed kernels round on a subnormal grid, and the error is only bounded absolutely, by $2^{e_{\\min} - p + 1}$; above the range an upper bound becomes $+\\infty$. Both happen only for magnitudes near $2^{\\pm 2^{30}}$."
 msgstr ""
 
-#: manual/floating/design/interval.md:149
+#: manual/floating/design/interval.md:151
 msgid "Bound formulas"
 msgstr ""
 
-#: manual/floating/design/interval.md:151
+#: manual/floating/design/interval.md:153
 msgid "`Interval` stores the two bounds (see [Bounds, not midpoint and radius](#bounds-not-midpoint-and-radius)), so each operation is a formula in the bounds."
 msgstr ""
 
-#: manual/floating/design/interval.md:155
+#: manual/floating/design/interval.md:157
 msgid "**Sum and difference.** $\\xi + \\eta$ is increasing in both arguments and $\\xi - \\eta$ is increasing in $\\xi$ and decreasing in $\\eta$, so the extremes over the box are at the corners that make each argument extreme in the right direction:"
 msgstr ""
 
-#: manual/floating/design/interval.md:167
+#: manual/floating/design/interval.md:169
 msgid "**Product.** For fixed $\\eta$, $\\xi \\mapsto \\xi\\eta$ is affine, so its extrema over $\\boldsymbol{x}$ lie at $\\underline{x}$ or $\\overline{x}$; applying the same argument to $\\eta$ gives"
 msgstr ""
 
-#: manual/floating/design/interval.md:176
+#: manual/floating/design/interval.md:178
 msgid "The sign pattern decides which elements of $S$ can be extremal. If $\\underline{x}, \\underline{y} \\ge 0$ the product is increasing in both arguments, so the range is $[\\underline{x}\\,\\underline{y}, \\overline{x}\\,\\overline{y}]$; the other single-sign cases follow from $\\xi\\eta = (-\\xi)(-\\eta) = -((-\\xi)\\eta)$, which gives the table used by `multiplication_bounds`:"
 msgstr ""
 
-#: manual/floating/design/interval.md:183
+#: manual/floating/design/interval.md:185
 msgid "lower"
 msgstr ""
 
-#: manual/floating/design/interval.md:183
+#: manual/floating/design/interval.md:185
 msgid "upper"
 msgstr ""
 
-#: manual/floating/design/interval.md:189
+#: manual/floating/design/interval.md:191
 msgid "other (one of them has $0$ in its interior)"
 msgstr ""
 
-#: manual/floating/design/interval.md:191
+#: manual/floating/design/interval.md:193
 msgid "The first four rows cover the cases where both operands have constant sign (an operand with a zero bound, such as $[0, 2]$, has constant sign; when two rows apply they give the same products). The last row covers the five remaining cases, in which at least one operand straddles 0. Say $\\underline{x} < 0 < \\overline{x}$. The minimum of $S$ is $\\le 0$, because $\\underline{x}\\,\\eta$ and $\\overline{x}\\,\\eta$ have opposite signs for any $\\eta$. If it were attained at $\\underline{x}\\,\\underline{y} < 0$, then $\\underline{y} > 0$, hence $\\overline{y} \\ge \\underline{y}$ gives $\\underline{x}\\,\\overline{y} \\le \\underline{x}\\,\\underline{y}$; if at $\\overline{x}\\,\\overline{y} < 0$, then $\\overline{y} < 0$ and $\\overline{x}\\,\\underline{y} \\le \\overline{x}\\,\\overline{y}$. Either way the minimum is also attained at $\\underline{x}\\,\\overline{y}$ or $\\overline{x}\\,\\underline{y}$ (and a minimum of 0 at $\\underline{x}\\,\\underline{y}$ means $\\underline{y} = 0$, so $\\underline{x}\\,\\overline{y} \\le 0$ as well). The maximum and the case where $\\boldsymbol{y}$ straddles 0 are symmetric. So two products suffice for every row except the one where both intervals straddle 0, which needs four."
 msgstr ""
 
-#: manual/floating/design/interval.md:208
+#: manual/floating/design/interval.md:210
 msgid ""
 "For unbounded intervals all four products are formed with $0 \\cdot \\infty := 0$. This is the right limit for the set-based model: if $\\underline{x} = 0$ and $\\overline{y} = +\\infty$, the products $\\xi\\eta$ with $\\xi \\downarrow 0$ and $\\eta$ fixed tend to 0, while the unbounded growth is already represented by the other corners ($\\overline{x}\\,\\overline{y} = \\pm\\infty$ when $\\overline{x} \\n"
 "e 0$)."
 msgstr ""
 
-#: manual/floating/design/interval.md:215
+#: manual/floating/design/interval.md:217
 msgid ""
 "**Division.** IEEE 1788 defines $\\boldsymbol{x}/\\boldsymbol{y} = \\operatorname{hull}\\{\\xi/\\eta : \\xi \\in \\boldsymbol{x}, \\eta \\in \\boldsymbol{y}, \\eta \\n"
 "e 0\\}$. When $0 \\n"
 "otin \\boldsymbol{y}$, $1/\\eta$ is continuous and decreasing on $\\boldsymbol{y}$, so $1/\\boldsymbol{y} = [1/\\overline{y}, 1/\\underline{y}]$ and $\\boldsymbol{x}/\\boldsymbol{y} = \\boldsymbol{x} \\cdot (1/\\boldsymbol{y})$; the code evaluates the selected bound quotients directly with directed division instead of rounding twice. When $0 \\in \\boldsymbol{y}$:"
 msgstr ""
 
-#: manual/floating/design/interval.md:224
+#: manual/floating/design/interval.md:226
 msgid "$\\boldsymbol{y} = \\{0\\}$: no admissible $\\eta$, the result is $\\emptyset$."
 msgstr ""
 
-#: manual/floating/design/interval.md:225
+#: manual/floating/design/interval.md:227
 msgid ""
 "$\\underline{y} < 0 < \\overline{y}$, $\\boldsymbol{x} \\n"
 "e \\{0\\}$: $\\eta$ approaches 0 from both sides, so $\\xi/\\eta$ is unbounded in both directions: Entire."
 msgstr ""
 
-#: manual/floating/design/interval.md:228
+#: manual/floating/design/interval.md:230
 msgid ""
 "$\\boldsymbol{y} = [0, \\overline{y}]$ with $\\overline{y} > 0$ and $\\underline{x} \\ge 0$, $\\boldsymbol{x} \\n"
 "e \\{0\\}$: as $\\eta \\downarrow 0$ with $\\xi = \\overline{x} > 0$, $\\xi/\\eta \\to +\\infty$, and the smallest quotient is $\\underline{x}/\\overline{y}$ (0 when $\\overline{y} = +\\infty$), so the result is $[\\underline{x}/\\overline{y}, +\\infty)$. The cases $\\overline{x} \\le 0$ and $\\boldsymbol{y} = [\\underline{y}, 0]$ are mirror images, obtained from $\\xi/\\eta = (-\\xi)/(-\\eta) = -((-\\xi)/\\eta)$. If $\\boldsymbol{x}$ straddles 0, both signs are unbounded: Entire."
 msgstr ""
 
-#: manual/floating/design/interval.md:236
+#: manual/floating/design/interval.md:238
 msgid ""
 "$\\boldsymbol{x} = \\{0\\}$ and $\\boldsymbol{y} \\n"
 "e \\{0\\}$: every admissible quotient is 0."
 msgstr ""
 
-#: manual/floating/design/interval.md:238
+#: manual/floating/design/interval.md:240
 msgid "An Empty operand gives Empty."
 msgstr ""
 
-#: manual/floating/design/interval.md:240
+#: manual/floating/design/interval.md:242
 msgid "From midpoint–radius to bounds"
 msgstr ""
 
-#: manual/floating/design/interval.md:242
+#: manual/floating/design/interval.md:244
 msgid "Users often know a value as $c \\pm r$. `Interval::from_midpoint_radius(c, r, precision=p)` is the hull in the format of $p$ bits of the interval $[c - r, c + r]$ (IEEE 1788-2015 12.12.7, `midRadToInterval`): it stores"
 msgstr ""
 
-#: manual/floating/design/interval.md:250
+#: manual/floating/design/interval.md:252
 msgid "each bound the exact sum correctly rounded in its direction (`sub_ctx` toward negative and `add_ctx` toward positive of `binary`, whose operands are exact whatever their precision). The interval contains $[c - r, c + r]$ because a directed rounding never crosses the value, and it is the tightest interval of the format that does. When $c - r$ and $c + r$ are numbers of the format nothing is rounded. `with_precision` rounds the bounds outward directly, which encloses the input at every precision and is the tightest representable enclosure, so it has no rounding-direction argument. The midpoint-radius view of the interval is the pair that IEEE 1788-2015 12.12.8 defines: `to_midpoint_radius_string` prints `midpoint()` and `radius()`, numbers of the format of $p$ bits. `mid` is the exact center $(\\underline{x} + \\overline{x})/2$ rounded to nearest (ties to even), and `rad` is the smallest number of the format with the interval inside $[m - r, m + r]$ for that rounded $m$: `radius` measures from `midpoint`, it is the larger of $m - \\underline{x}$ and $\\overline{x} - m$, rounded up, so the printed pair encloses the interval (`Interval::radius`). The half-width around the exact center would be too small when the center is not representable; and the exact center of bounds that are billions of places apart is a number of billions of bits, which a text view cannot print: a stand-in beyond a gap of 65,536 places is not the center."
 msgstr ""
 
-#: manual/floating/design/interval.md:258
+#: manual/floating/design/interval.md:260
 msgid "The dependency problem"
 msgstr ""
 
-#: manual/floating/design/interval.md:260
+#: manual/floating/design/interval.md:262
 msgid "The fundamental theorem treats every occurrence of a variable as an independent point. For $\\boldsymbol{x} = [1, 2]$,"
 msgstr ""
 
-#: manual/floating/design/interval.md:267
+#: manual/floating/design/interval.md:269
 msgid ""
 "The result is correct (it contains 0) but not tight: interval subtraction is the extension of $(\\xi, \\eta) \\mapsto \\xi - \\eta$, and the box $\\boldsymbol{x} \\times \\boldsymbol{x}$ contains $(1, 2)$ and $(2, 1)$. In general only $f(\\boldsymbol{x}) \\subseteq F(\\boldsymbol{x})$ holds. A second theorem of Moore's gives equality, in exact arithmetic and for continuous operations, when each variable occurs at most once in the expression; the condition is sufficient, not necessary ($\\boldsymbol{x} \\cdot \\boldsymbol{x}$ is exact for $\\boldsymbol{x} = [1, 2]$). The same effect explains $\\boldsymbol{x}\\boldsymbol{x} \\supsetneq \\boldsymbol{x}^2$ for $0 \\in \\operatorname{int}\\boldsymbol{x}$ ($[-1, 2]\\cdot[-1, 2] = [-2, 4]$ but $[-1, 2]^2 = [0, 4]$) and *subdistributivity*, $\\boldsymbol{x}(\\boldsymbol{y} + \\boldsymbol{z}) \\subseteq \\boldsymbol{x}\\boldsymbol{y} + \\boldsymbol{x}\\boldsymbol{z}$. For this reason the package provides single-occurrence operations — `sqr`, `pown`, `fma`, `hypot`, `cancel_minus` and the elementary functions — whose results are hulls of the true range (up to rounding) rather than products of independent factors. Interval values also do not form a group under addition: `cancel_minus` is the operation that undoes an addition, since $(\\boldsymbol{x} + \\boldsymbol{y}) - \\boldsymbol{y} \\n"
 "e \\boldsymbol{x}$ in general."
 msgstr ""
 
-#: manual/floating/design/interval.md:287
+#: manual/floating/design/interval.md:289
 msgid "Elementary functions: monotonicity, critical points and poles"
 msgstr ""
 
-#: manual/floating/design/interval.md:289
+#: manual/floating/design/interval.md:291
 msgid "For a continuous function the range over an interval is an interval, and its bounds are attained at the bounds of $\\boldsymbol{x}$ or at critical points inside it. The package uses three patterns."
 msgstr ""
 
-#: manual/floating/design/interval.md:293
+#: manual/floating/design/interval.md:295
 msgid "**Monotone functions** (`exp`, `exp2`, `exp10`, `expm1`, `ln`, `log2`, `log10`, `log1p`, `sqrt`, `sinh`, `tanh`, `asinh`, `acosh`, `atanh`, `asin`, `atan`, and the decreasing `acos`): the range over $\\boldsymbol{x} \\cap D_f$ is $[f(\\underline{x}), f(\\overline{x})]$ (swapped for decreasing $f$), so only the bounds are evaluated, the lower one rounded down and the upper one rounded up. A domain boundary inside the interval is replaced by the limit there ($\\ln \\xi \\to -\\infty$ as $\\xi \\downarrow 0$)."
 msgstr ""
 
-#: manual/floating/design/interval.md:301
+#: manual/floating/design/interval.md:303
 msgid "**Functions with known extrema.** `cosh` has its minimum 1 at 0. `pown` with even exponent has minimum 0 at 0. `sin` attains $+1$ at $\\xi = k\\pi/2$ with $k \\equiv 1 \\pmod 4$ and $-1$ at $k \\equiv 3$; `cos` attains $+1$ at $k \\equiv 0$ and $-1$ at $k \\equiv 2$. Between two consecutive critical points both functions are monotone, so with $K = \\{k \\in \\mathbb{Z} : k\\pi/2 \\in \\boldsymbol{x}\\}$"
 msgstr ""
 
-#: manual/floating/design/interval.md:315
+#: manual/floating/design/interval.md:317
 msgid "The code encloses $K$ by $[\\lceil q^-(\\underline{x}) \\rceil, \\lfloor q^+(\\overline{x}) \\rfloor]$, where $q^- \\le 2\\xi/\\pi \\le q^+$ are computed from a certified enclosure $[\\pi^-, \\pi^+]$ of $\\pi$. This set can only be too large: a spurious critical point widens the result to $\\pm 1$, a missed one would break inclusion. When it has four or more elements every residue occurs. `sinpi`, `cospi` and `tanpi` use the exact critical points $k/2$, computed from the dyadic bounds without any approximation of $\\pi$."
 msgstr ""
 
-#: manual/floating/design/interval.md:323
+#: manual/floating/design/interval.md:325
 msgid "**Poles.** $\\tan$ is continuous and increasing between consecutive poles $(2k+1)\\pi/2$. If $K$ contains an odd index the interval may contain a pole and the result is Entire; otherwise it is $[\\tan\\underline{x}, \\tan\\overline{x}]$. For `tanpi`, where the pole positions are exact, a pole at a bound gives a half-unbounded result instead. Negative powers and division handle the pole at 0 by the rules of the previous sections."
 msgstr ""
 
-#: manual/floating/design/interval.md:330
+#: manual/floating/design/interval.md:332
 msgid "An interval operation must keep the inclusion invariant $f(X) \\subseteq [\\underline{y}, \\overline{y}]$ and the storage invariant $\\underline{y} \\le \\overline{y}$. For an exact endpoint candidate $y$, $\\operatorname{RD}(y)$ is a valid lower certificate and $\\operatorname{RU}(y)$ a valid upper certificate. The `pown` branches use this monotonicity table for $x \\mapsto x^{n}$:"
 msgstr ""
 
-#: manual/floating/design/interval.md:337
+#: manual/floating/design/interval.md:339
 msgid "$n > 0$ odd"
 msgstr ""
 
-#: manual/floating/design/interval.md:337
+#: manual/floating/design/interval.md:339
 msgid "$n > 0$ even"
 msgstr ""
 
-#: manual/floating/design/interval.md:337
+#: manual/floating/design/interval.md:339
 msgid "$n < 0$ odd"
 msgstr ""
 
-#: manual/floating/design/interval.md:337
+#: manual/floating/design/interval.md:339
 msgid "$n < 0$ even"
 msgstr ""
 
-#: manual/floating/design/interval.md:339
+#: manual/floating/design/interval.md:341
 msgid "negative half-axis"
 msgstr ""
 
-#: manual/floating/design/interval.md:339
-#: manual/floating/design/interval.md:340
+#: manual/floating/design/interval.md:341
+#: manual/floating/design/interval.md:342
 msgid "increasing"
 msgstr ""
 
-#: manual/floating/design/interval.md:339
-#: manual/floating/design/interval.md:340
+#: manual/floating/design/interval.md:341
+#: manual/floating/design/interval.md:342
 msgid "decreasing"
 msgstr ""
 
-#: manual/floating/design/interval.md:340
+#: manual/floating/design/interval.md:342
 msgid "positive half-axis"
 msgstr ""
 
-#: manual/floating/design/interval.md:341
+#: manual/floating/design/interval.md:343
 msgid "interval containing zero"
 msgstr ""
 
-#: manual/floating/design/interval.md:341
+#: manual/floating/design/interval.md:343
 msgid "endpoint order"
 msgstr ""
 
-#: manual/floating/design/interval.md:341
+#: manual/floating/design/interval.md:343
 msgid "$0$ up to the outward-rounded maximum"
 msgstr ""
 
-#: manual/floating/design/interval.md:341
+#: manual/floating/design/interval.md:343
 msgid "pole: Entire if $0$ is interior, a half-line if $0$ is an endpoint"
 msgstr ""
 
-#: manual/floating/design/interval.md:341
+#: manual/floating/design/interval.md:343
 msgid "pole: $[\\min(\\underline{x}^{n}, \\overline{x}^{n}), +\\infty)$ with $0^{n} = +\\infty$, lower bound rounded down"
 msgstr ""
 
-#: manual/floating/design/interval.md:343
+#: manual/floating/design/interval.md:345
 msgid "For $n < 0$ the last row assumes at least one nonzero input. The singleton $[0,0]$ gives Empty. If zero is interior and $n < -4096$, `pown` returns Entire even for an even exponent. This shortcut can widen the enclosure."
 msgstr ""
 
-#: manual/floating/design/interval.md:347
+#: manual/floating/design/interval.md:349
 msgid "For the other cases, the implementation selects the mathematical endpoint first and then applies the direction its role requires. For an interval across zero with even $n > 0$, both finite extremum candidates are rounded upward for the upper bound. Storage rounds each bound once more outwards."
 msgstr ""
 
-#: manual/floating/design/interval.md:352
+#: manual/floating/design/interval.md:354
 msgid "`pow(x, y)` on the domain $\\xi > 0$ (and $\\xi = 0$, $\\eta > 0$) writes $\\xi^\\eta = \\exp(\\eta u)$ with $u = \\ln \\xi$. The map $(u, \\eta) \\mapsto \\eta u$ is bilinear, so by the corner argument used for products its extrema over the box $[\\ln \\underline{x}, \\ln \\overline{x}] \\times \\boldsymbol{y}$ are at the corners, and $\\exp$ is increasing: the extrema of $\\xi^\\eta$ are among the four corner values. When $\\underline{x} = 0$, $u \\to -\\infty$ and the corner values become the limits $0$ (for $\\eta > 0$) and $+\\infty$ (for $\\eta < 0$). The code also adds the value 1 when the box crosses $\\xi = 1$ or $\\eta = 0$; such a box contains a point where $\\eta u = 0$, so $e^0 = 1$ already lies between the extreme corner values and the extra candidate is redundant but harmless."
 msgstr ""
 
-#: manual/floating/design/interval.md:363
+#: manual/floating/design/interval.md:365
 msgid "`atan2` is handled the same way: the result is $[-\\pi, \\pi]$ when the box crosses the branch cut on the negative $\\xi$ axis, and otherwise the extrema over the box are at corners, as the next section shows."
 msgstr ""
 
-#: manual/floating/design/interval.md:367
+#: manual/floating/design/interval.md:369
 msgid "One evaluation per bound"
 msgstr ""
 
-#: manual/floating/design/interval.md:369
+#: manual/floating/design/interval.md:371
 msgid "A bound of an interval result needs one directed evaluation, not the two (down and up), and often not even a second bound. Directed rounding is monotone: if $a \\ge b$ then $\\mathrm{RD}(a) \\ge \\mathrm{RD}(b)$ and $\\mathrm{RU}(a) \\ge \\mathrm{RU}(b)$. So the lower bound $\\min_i \\mathrm{RD}(f(c_i))$ over candidate points $c_i$ equals $\\mathrm{RD}(f(c^*))$ where $c^*$ minimises $f$ itself, and likewise for the upper bound. The results are therefore bit-identical to the evaluation of every candidate in both directions; only the argument that $c^*$ is the minimiser has to be written down, once per case."
 msgstr ""
 
-#: manual/floating/design/interval.md:379
+#: manual/floating/design/interval.md:381
 msgid "Directed evaluations"
 msgstr ""
 
-#: manual/floating/design/interval.md:381
+#: manual/floating/design/interval.md:383
 msgid "interval division"
 msgstr ""
 
-#: manual/floating/design/interval.md:381
+#: manual/floating/design/interval.md:383
 msgid "2, one directed quotient per bound"
 msgstr ""
 
-#: manual/floating/design/interval.md:382
+#: manual/floating/design/interval.md:384
 msgid "at most 2, with one square root for eligible equal or adjacent bounds"
 msgstr ""
 
-#: manual/floating/design/interval.md:383
+#: manual/floating/design/interval.md:385
 msgid "product, one factor straddling zero, the other sign-definite"
 msgstr ""
 
-#: manual/floating/design/interval.md:384
+#: manual/floating/design/interval.md:386
 msgid "product with an unbounded factor"
 msgstr ""
 
-#: manual/floating/design/interval.md:384
+#: manual/floating/design/interval.md:386
 msgid "4, of which the coefficient product of a finite pair is shared by both directions"
 msgstr ""
 
-#: manual/floating/design/interval.md:385
+#: manual/floating/design/interval.md:387
 msgid "`pown`, even exponent, negative or zero-containing interval"
 msgstr ""
 
-#: manual/floating/design/interval.md:387
+#: manual/floating/design/interval.md:389
 msgid "2, also with one extremum inside, or 0 when the interval contains an extremum of each kind"
 msgstr ""
 
-#: manual/floating/design/interval.md:388
+#: manual/floating/design/interval.md:390
 msgid "`try_rootn`, negative degree with a zero in the argument"
 msgstr ""
 
-#: manual/floating/design/interval.md:388
+#: manual/floating/design/interval.md:390
 msgid "1 if exactly one side has defined points, otherwise 0"
 msgstr ""
 
-#: manual/floating/design/interval.md:389
+#: manual/floating/design/interval.md:391
 msgid "at most 2 correctly rounded binary evaluations and at most one $\\pi$ enclosure"
 msgstr ""
 
-#: manual/floating/design/interval.md:390
+#: manual/floating/design/interval.md:392
 msgid "at most 2 evaluations and at most one $\\pi$ enclosure"
 msgstr ""
 
-#: manual/floating/design/interval.md:392
+#: manual/floating/design/interval.md:394
 msgid "**Division and square root.** The lower bound of $\\boldsymbol{x} / \\boldsymbol{y}$ is one quotient of two bounds (chosen by the signs, see the corner argument above) rounded down, the upper bound one quotient rounded up. The square root needs $\\sqrt{\\underline{x}}$ rounded down and $\\sqrt{\\overline{x}}$ rounded up."
 msgstr ""
 
-#: manual/floating/design/interval.md:398
+#: manual/floating/design/interval.md:400
 msgid "**Sharing a square root.** For finite positive bounds at precision $p>60$, targets other than JavaScript can share one root. If the bounds coincide, `sqrt_ctx` rounds down once. The upper bound is the same value for an exact result and its successor for an inexact result. JavaScript and smaller precisions keep the separate directed evaluations."
 msgstr ""
 
-#: manual/floating/design/interval.md:400
+#: manual/floating/design/interval.md:402
 msgid "For adjacent normal bounds, write the lower bound as $L 2^{t-p+1}$ with $2^{p-1}\\le L<2^p$. The upper bound must be $(L+1)2^{t-p+1}$, even across a power of two. The implementation checks this identity a word at a time. On the root grid of spacing $2^{\\lfloor t/2\\rfloor-p+1}$ the two radicands are $N=L 2^d$ and $N+2^d$, where $d=p-1+(t\\bmod 2)$."
 msgstr ""
 
-#: manual/floating/design/interval.md:402
+#: manual/floating/design/interval.md:404
 msgid "One integer square root gives $N=q^2+r$ with $0\\le r\\le 2q$. In grid units the lower bound is $q$. Since $2^d\\le 2^p\\le 2q$, the test $r+2^d\\le 2q+1$ selects $q+1$ as the upper bound and its failure selects $q+2$. Equality gives an exact upper square. Since $N+2^d\\le 2^{2p}$, the upper bound cannot exceed $2^p$ in these units, so a carry into the next power of two is exact."
 msgstr ""
 
-#: manual/floating/design/interval.md:404
+#: manual/floating/design/interval.md:406
 msgid "**Roots at zero.** For $n < 0$, $f(t)=t^{1/n}$ decreases on each component of its real domain (IEEE 1788-2015, Table 10.5). The positive component contributes $[f(b),+\\infty)$ on $(0,b]$. For odd $n$ the negative component also contributes $(-\\infty,f(a)]$ on $[a,0)$. Their hull is Entire when both contribute and Empty when neither does. With only one component, the finite bound comes from one directed evaluation of `Binary::try_rootn_ctx`. The sign of the infinite limit follows from the side of approach, regardless of the stored zero sign. This gives a tighter enclosure than returning Entire for every zero-containing argument of negative odd degree. The [API table](../api/interval.md#intervalrootn-and-intervaltry_rootn) lists the cases."
 msgstr ""
 
-#: manual/floating/design/interval.md:416
+#: manual/floating/design/interval.md:418
 msgid ""
 "**Products.** If $\\boldsymbol{a}$ straddles zero and $\\boldsymbol{b} \\ge 0$ ($\\boldsymbol{b} \\n"
 "e [0, 0]$), then $a \\mapsto ab$ is nondecreasing for each $b \\ge 0$ and $b \\mapsto ab$ is nondecreasing for $a \\ge 0$ and nonincreasing for $a \\le 0$, so the minimum is $\\underline{a}\\,\\overline{b}$ and the maximum $\\overline{a}\\,\\overline{b}$ (the other three sign cases are mirror images). Two factors that both straddle zero keep the four products."
 msgstr ""
 
-#: manual/floating/design/interval.md:423
+#: manual/floating/design/interval.md:425
 msgid "**`atan2`.** Away from the origin and the branch cut, $\\partial \\theta / \\partial y = x / r^2$ and $\\partial \\theta / \\partial x = -y / r^2$. For $y \\ge 0$ the angle is nonincreasing in $x$, so the minimum has $x = \\overline{x}$ and the maximum $x = \\underline{x}$; at that $x$ the angle is nondecreasing in $y$ if $x > 0$, nonincreasing if $x < 0$, and constant ($\\pi/2$) at $x = 0$. For $y \\le 0$ (with $\\underline{y} < 0$) the angle is nondecreasing in $x$ and the same rule applies to $y$. If $\\boldsymbol{y}$ straddles zero the branch-cut case has been excluded, so $\\underline{x} \\ge 0$ and both bounds sit at $x = \\underline{x}$ (the minimum at $\\underline{y}$, the maximum at $\\overline{y}$). A zero bound of $\\boldsymbol{y}$ belongs to the side of the other bound: $\\mathrm{atan2}(+0, x < 0) = \\pi$ is the limit from $y > 0$ and $\\mathrm{atan2}(0, x > 0) = 0$ the limit from $y < 0$. Every edge of the box is therefore monotone and the extrema over a box are at corners, also when the origin is a corner or lies on an edge, since the angles seen near the origin are those of the neighbouring corners. The axis points are between these two extremes. A box whose extreme corner is the origin (a degenerate box) uses the general corner hull."
 msgstr ""
 
-#: manual/floating/design/interval.md:443
+#: manual/floating/design/interval.md:445
 msgid "**`sinpi`, `cospi`, `sin`, `cos`.** With the index range $K$ of the previous section, an extremum of each kind inside gives $\\pm 1$ without evaluation. Without any extremum inside, $\\boldsymbol{x}$ lies in one arc between two consecutive extrema and the function is monotone there: sine increases through an index $\\equiv 0 \\pmod 4$ and decreases through $\\equiv 2$ (when $K$ contains an index), and otherwise the arc is $k = \\lceil q^- \\rceil - 1$, increasing for $k \\equiv 0, 3$ and decreasing for $k \\equiv 1, 2$. Cosine is sine shifted by one index. The lower bound is then the bound value rounded down at the lower bound of the arc direction and the upper bound the other bound rounded up; with one extremum inside, the opposite bound is the better of the two bounds."
 msgstr ""
 
-#: manual/floating/design/interval.md:455
+#: manual/floating/design/interval.md:457
 msgid "**Narrow intervals.** On a monotone interval of positive width $d$, let $a$ be the endpoint with the smaller image. A single trial rounds $f(a)$ down to $p+16$ bits and takes its successor. This encloses $f(a)$ in $[L,H]$. Rounding $L$ down to $p$ bits gives the exact lower endpoint for that precision because the grids are nested. Let $[u,v]$ enclose the increase from the smaller to the larger image. If $L+u$ and $H+v$ round up to the same $p$-bit value, it is the upper endpoint. If the sums disagree, keep the lower endpoint and evaluate the other endpoint directly. A failed first trial leaves both evaluations to the ordinary path."
 msgstr ""
 
-#: manual/floating/design/interval.md:457
+#: manual/floating/design/interval.md:459
 msgid "The trial requires an exact short width. For the exponential, $d \\leq \\exp(d)-1 \\leq d/(1-d)$ when $0 < d < 1$, by the series. Multiply these bounds by the positive enclosure of the smaller image. For the logarithm on $[x,y]$ with $x>0$, integration gives $d/y \\leq \\ln(y)-\\ln(x) \\leq d/x$. For sine and cosine on an arc without extrema, the derivative magnitude at $a$ is $\\sqrt{1-f(a)^2}$. It changes by at most $d$ because $|f''|\\leq 1$. Widen the derivative bounds by $d$ and multiply by the width. This last argument uses radians and does not apply to `sinpi` or `cospi`. All short bounds round outwards."
 msgstr ""
 
-#: manual/floating/design/interval.md:459
+#: manual/floating/design/interval.md:461
 msgid "The trial starts at $p\\geq 32$ and uses a finite width represented exactly in 32 bits. Write $w=d$ for the exponential and circular functions, or $w=d/2^{\\lfloor\\log_2 x\\rfloor}$ for the logarithm. The screen $\\lfloor\\log_2 w\\rfloor\\leq\\min(20-p,-\\lfloor p/2\\rfloor-8)$ keeps the effects of finite slope precision and curvature small. It also guarantees $d<1$ for the exponential. Proximity to a quarter turn, a tiny angle or a logarithm near zero can make the trial unprofitable. These checks only select the method. The two rounded sums certify the result."
 msgstr ""
 
-#: manual/floating/design/interval.md:461
+#: manual/floating/design/interval.md:463
 msgid "For a nonzero point in radians, `sin`, `cos` and `tan` need one downward evaluation. If it is exact, the upper endpoint is the same value. If it is inexact, the upper endpoint is its successor in the same format. The existing reduction limits and handling of signed zeros still apply."
 msgstr ""
 
-#: manual/floating/design/interval.md:463
+#: manual/floating/design/interval.md:465
 msgid "**`sin`, `cos`, `tan` (`try_` forms).** Each bound value is the correctly rounded value of the binary kernel in the directed mode (`Binary::try_sin_ctx` and its siblings). For $|t| < 1$, $|2t/\\pi| < 1$. The ceiling is $1$ for $t > 0$ and $0$ otherwise, and the floor is $-1$ for $t < 0$ and $0$ otherwise. This avoids a denominator whose size grows with the magnitude of a negative exponent. If both bounds qualify, the index range $K$ needs no enclosure of $\\pi$. In particular $[0,0]$ needs no extra precision even at `binary_precision_max`. When $K$ requires an enclosure of $\\pi$, it is taken once from `certified_pi_interval` at $w + 48$ bits, where $w = p + m + 96$ is a working precision ($p$ the precision of the interval, $m = \\max(0, 1 + \\lfloor\\log_2 \\max(|a|,|b|)\\rfloor)$ for bounds $a,b$). Its width is about $2^{-(w + 47)}$. $K$ can hold a spurious index, only for $|\\xi - k\\pi/2| < 2^{-(p + 140)}$, an absolute bound that does not depend on the number of bits of the bound. A spurious extremum does not change a sine or cosine bound, because that close to an extremum the directed value already rounds to $\\pm 1$; a spurious pole makes the tangent the whole line, which keeps the inclusion property."
 msgstr ""
 
-#: manual/floating/design/interval.md:480
+#: manual/floating/design/interval.md:482
 msgid "The non-`try` `sin`, `cos` and `tan` are the `try_` forms with a fallback: when the kernel cannot certify a bound they return $[-1, 1]$ (Entire for `tan`), where the `try_` forms report an error."
 msgstr ""
 
-#: manual/floating/design/interval.md:484
+#: manual/floating/design/interval.md:486
 msgid "Certified evaluation of elementary-function bounds"
 msgstr ""
 
-#: manual/floating/design/interval.md:486
+#: manual/floating/design/interval.md:488
 msgid "$e^{\\underline{x}}$ is not a dyadic number, so a bound needs a directed rounding of the exact value: $\\operatorname{RD}_p(f(a))$ is a valid lower bound and $\\operatorname{RU}_p(f(b))$ a valid upper bound by property (i). This package does not implement the series itself. Each bound is evaluated by the certified `try_*_ctx` function of [`binary`](binary.md) in an unbounded context of the interval's precision, rounded toward $-\\infty$ for a lower bound and toward $+\\infty$ for an upper bound; those functions refine a working precision until the two directed roundings agree (a Ziv-style acceptance test[^ziv]) and report a certification failure when the work limit runs out."
 msgstr ""
 
-#: manual/floating/design/interval.md:497
+#: manual/floating/design/interval.md:499
 msgid "What this package adds is the interval analysis around the point kernels: the domain restriction (an argument outside the domain is dropped, and the result is Empty when nothing is left, which is decided by comparisons before any kernel runs), the monotonicity and critical-point analysis of the previous section (which bound gives which bound, where an extremum of `sin` or a pole of `tan` lies), the handling of infinite bounds, and the fallback range. An enclosure of $\\pi$ is needed only to locate critical points and poles of the trigonometric functions, and for the fallbacks of the inverse trigonometric functions; it comes from the cached binary-splitting constant of `binary` (`atan(+inf)` is $\\pi/2$ correctly rounded in each direction, and the scaling by 2 is exact)."
 msgstr ""
 
-#: manual/floating/design/interval.md:509
+#: manual/floating/design/interval.md:511
 msgid "A. Ziv, \"Fast evaluation of elementary mathematical functions with correctly rounded last bit\", *ACM TOMS* 17(3), 1991; J.-M. Muller et al., *Handbook of Floating-Point Arithmetic*, 2nd ed., Birkhäuser, 2018, §10."
 msgstr ""
 
-#: manual/floating/design/interval.md:513
+#: manual/floating/design/interval.md:515
 msgid "The IEEE 1788 decoration model"
 msgstr ""
 
-#: manual/floating/design/interval.md:515
+#: manual/floating/design/interval.md:517
 msgid "A bare interval result says where the values lie, not whether the function was defined. IEEE 1788 attaches a *decoration* to each result of evaluating $f$ on a box $\\boldsymbol{x}$:"
 msgstr ""
 
-#: manual/floating/design/interval.md:519
+#: manual/floating/design/interval.md:521
 msgid "Decoration"
 msgstr ""
 
-#: manual/floating/design/interval.md:519
+#: manual/floating/design/interval.md:521
 msgid "Property $p_d(f, \\boldsymbol{x})$"
 msgstr ""
 
-#: manual/floating/design/interval.md:521
+#: manual/floating/design/interval.md:523
 msgid "$\\boldsymbol{x}$ is non-empty and bounded, $\\boldsymbol{x} \\subseteq D_f$, $f$ is continuous at each point of $\\boldsymbol{x}$, and the result is bounded"
 msgstr ""
 
-#: manual/floating/design/interval.md:522
+#: manual/floating/design/interval.md:524
 msgid "$\\boldsymbol{x}$ is non-empty, $\\boldsymbol{x} \\subseteq D_f$ and $f \\vert_{\\boldsymbol{x}}$ is continuous"
 msgstr ""
 
-#: manual/floating/design/interval.md:523
+#: manual/floating/design/interval.md:525
 msgid "$\\boldsymbol{x}$ is non-empty and $\\boldsymbol{x} \\subseteq D_f$"
 msgstr ""
 
-#: manual/floating/design/interval.md:524
+#: manual/floating/design/interval.md:526
 msgid "always true"
 msgstr ""
 
-#: manual/floating/design/interval.md:525
+#: manual/floating/design/interval.md:527
 msgid "the value is NaI, not an interval"
 msgstr ""
 
-#: manual/floating/design/interval.md:527
+#: manual/floating/design/interval.md:529
 msgid "The decorations are totally ordered by strength, $\\text{com} > \\text{dac} > \\text{def} > \\text{trv} > \\text{ill}$, because each property implies the next (continuity of $f$ at each point of $\\boldsymbol{x}$ implies continuity of the restriction, but not conversely: `atan2` restricted to a box lying on its branch cut from above is continuous, while `atan2` is not). A decorated operation $g$ applied to decorated inputs $(\\boldsymbol{y}_j, d_j)$ returns"
 msgstr ""
 
-#: manual/floating/design/interval.md:539
+#: manual/floating/design/interval.md:541
 msgid "*Why the minimum is sound.* Suppose $\\boldsymbol{y}_j$ was produced by $f_j$ on $\\boldsymbol{x}$ with property $p_{d_j}$, and $g$ has $p_{d_g}$ on the box of the $\\boldsymbol{y}_j$. If $d \\ge \\text{def}$, each $f_j$ is defined on $\\boldsymbol{x}$ with values in $\\boldsymbol{y}_j$ (inclusion property), and $g$ is defined on those values, so $g \\circ (f_1, \\dots, f_k)$ is defined on $\\boldsymbol{x}$. If $d \\ge \\text{dac}$, the same holds for continuity, because a composition of continuous functions is continuous. Boundedness for `com` is a property of the final result and is checked on it. By induction the decoration of a whole expression is a true statement about the expression on the input box. This is what interval existence proofs need: for example, if $\\boldsymbol{x}$ is bounded and $F(\\boldsymbol{x}) \\subseteq \\boldsymbol{x}$ with decoration at least `dac`, the function is continuous on the compact non-empty interval $\\boldsymbol{x}$ and maps it into itself, so Brouwer's theorem gives a fixed point in $\\boldsymbol{x}$. Boundedness matters: $\\xi \\mapsto \\xi + 1$ maps Entire into itself, continuously, without a fixed point. Without the decoration, $\\sqrt{[-1, 4]} = [0, 2]$ would wrongly suggest that $\\sqrt{\\cdot}$ is defined on $[-1, 4]$."
 msgstr ""
 
-#: manual/floating/design/interval.md:558
+#: manual/floating/design/interval.md:560
 msgid "The package computes $d_g$ from the operands by the domain tests listed in the [API reference](../api/interval.md#decorated-intervals): division by an interval containing 0, a logarithm reaching $\\xi \\le 0$, `sqrt` below 0, a pole of `tanpi` or of a negative-degree `rootn` in the argument and so on give `trv`; `atan2` across its branch cut gives `def` (defined but discontinuous) and touching the cut from above gives `dac`. Set operations (`intersection`, `convex_hull`, `cancel_*`) are not point functions and always give `trv`. The result is made canonical: an empty result is always `trv` (the properties above require a non-empty box), and `com` on an unbounded result becomes `dac` (this is how overflow is reported). NaI, the result of an invalid decorated construction, absorbs every operation, and is distinct from $\\emptyset$, which is a valid set."
 msgstr ""
 
-#: manual/floating/design/interval.md:571
+#: manual/floating/design/interval.md:573
 msgid "Integer functions"
 msgstr ""
 
-#: manual/floating/design/interval.md:573
+#: manual/floating/design/interval.md:575
 msgid ""
 "`sign`, `ceil`, `floor`, `trunc`, `roundTiesToEven` and `roundTiesToAway` (IEEE 1788-2015 Table 9.1) are nondecreasing with integer values, so the bare result is $[f(\\underline{x}), f(\\overline{x})]$ and no rounding happens. Their decoration needs one observation: a function with values in $\\mathbb{Z}$ (or $\\{-1, 0, 1\\}$) restricted to an interval is continuous exactly when it is constant on it, by the intermediate value theorem. So the strongest decoration $d_g$ of 11.2 is `def` when $f(\\underline{x}) \\n"
 "e f(\\overline{x})$. When $f$ is constant, `dac` holds, and `com` holds when in addition $\\boldsymbol{x}$ is bounded and contains no point where $f$ is discontinuous on the real line. With $k = f(\\underline{x}) = f(\\overline{x})$ that last test is a bound comparison, because a constant box lies in a single step of the function:"
 msgstr ""
 
-#: manual/floating/design/interval.md:586
+#: manual/floating/design/interval.md:588
 msgid "Points of discontinuity"
 msgstr ""
 
-#: manual/floating/design/interval.md:586
+#: manual/floating/design/interval.md:588
 msgid "$\\boldsymbol{x}$ contains one iff"
 msgstr ""
 
-#: manual/floating/design/interval.md:588
+#: manual/floating/design/interval.md:590
 msgid "integers, $\\operatorname{ceil}(n) = n$"
 msgstr ""
 
-#: manual/floating/design/interval.md:589
+#: manual/floating/design/interval.md:591
 msgid "integers, $\\operatorname{floor}(n) = n$"
 msgstr ""
 
-#: manual/floating/design/interval.md:590
+#: manual/floating/design/interval.md:592
 msgid "nonzero integers"
 msgstr ""
 
-#: manual/floating/design/interval.md:590
+#: manual/floating/design/interval.md:592
 msgid "$k > 0$: $\\underline{x} = k$; $k < 0$: $\\overline{x} = k$; $k = 0$: never"
 msgstr ""
 
-#: manual/floating/design/interval.md:592
+#: manual/floating/design/interval.md:594
 msgid "$\\underline{x} = k - 1/2$ or $\\overline{x} = k + 1/2$"
 msgstr ""
 
-#: manual/floating/design/interval.md:594
+#: manual/floating/design/interval.md:596
 msgid "This is why the ITF1788 corpus has `ceil([1.1, 2.0]_com) = [2, 2]_dac` (the restriction is constant, but $2$ is a point of discontinuity) next to `floor([-1.2, -1.1]_com) = [-2, -2]_com`. An unbounded box is never `com`, and is `def` for `ceil`, `floor`, `trunc` and the roundings (the function is not constant on it), `dac` for `sign` on a half line that excludes 0. The corpus's 55 decorated integer-function cases and the tests of the package (each function with the jump as the lower bound, the upper bound, a point box and in the interior) agree with this rule."
 msgstr ""
 
-#: manual/floating/design/interval.md:603
+#: manual/floating/design/interval.md:605
 msgid "Reverse multiplication and two-output division"
 msgstr ""
 
-#: manual/floating/design/interval.md:605
+#: manual/floating/design/interval.md:607
 msgid "$\\boldsymbol{c} /_{\\text{set}} \\boldsymbol{b}$ (IEEE 1788-2015 10.5.5) is computed by cases on whether $0 \\in \\boldsymbol{c}$ and $0 \\in \\boldsymbol{b}$. Both intervals are nonempty (otherwise the set is empty)."
 msgstr ""
 
-#: manual/floating/design/interval.md:609
-#: manual/floating/design/interval.md:876
+#: manual/floating/design/interval.md:611
+#: manual/floating/design/interval.md:878
 msgid "Set"
 msgstr ""
 
-#: manual/floating/design/interval.md:611
+#: manual/floating/design/interval.md:613
 msgid "$\\mathbb{R}$: $x \\cdot 0 = 0 \\in \\boldsymbol{c}$ for every $x$"
 msgstr ""
 
-#: manual/floating/design/interval.md:612
+#: manual/floating/design/interval.md:614
 msgid ""
 "the interval quotient $\\boldsymbol{c} / \\boldsymbol{b}$ (closed bounds; the bound 0 of an unattained limit is open when $0 \\n"
 "otin \\boldsymbol{c}$)"
 msgstr ""
 
-#: manual/floating/design/interval.md:613
+#: manual/floating/design/interval.md:615
 msgid "empty"
 msgstr ""
 
-#: manual/floating/design/interval.md:614
+#: manual/floating/design/interval.md:616
 msgid ""
 "only $y \\n"
 "e 0$ contributes: one or two components below"
 msgstr ""
 
-#: manual/floating/design/interval.md:616
+#: manual/floating/design/interval.md:618
 msgid "In the last row let $n$ be the bound of $\\boldsymbol{c}$ nearest to zero. The divisor values $y \\in [\\underline{b}, 0)$ give $x \\le n / \\underline{b}$ when $\\boldsymbol{c} > 0$ and $x \\ge n / \\underline{b}$ when $\\boldsymbol{c} < 0$; the values $y \\in (0, \\overline{b}]$ give $x \\ge n / \\overline{b}$ when $\\boldsymbol{c} > 0$ and $x \\le n / \\overline{b}$ when $\\boldsymbol{c} < 0$. A divisor side exists only when $\\underline{b} < 0$, respectively $\\overline{b} > 0$. The quotient $n / \\pm\\infty$ is 0 and is the unattained bound of the component, so that component is open there. A finite divisor bound gives an attained exact quotient. Each ray needs just one directed division at its finite end."
 msgstr ""
 
-#: manual/floating/design/interval.md:627
+#: manual/floating/design/interval.md:629
 msgid "The division uses the maximum precision of all operands, including the prior. If the `inexact` flag is set, the rounded bound lies strictly outside its component. Marking that bound open gives the exact intersection test. No representable prior endpoint lies strictly between an exact bound and its directed rounding at this precision. For example, at three bits the smallest enclosure of $1/3$ is $[5/16,6/16]$. A prior ending at $5/16$ misses the solution of $3x=1$."
 msgstr ""
 
-#: manual/floating/design/interval.md:635
+#: manual/floating/design/interval.md:637
 msgid "`mul_rev_to_pair` closes the components. `mul_rev(b, c, x)` intersects each component, with its open bounds, with the closed interval $\\boldsymbol{x}$ and takes the hull of what is nonempty (a lower bound $L$ and upper bound $U$ meet when $L < U$, or $L = U$ and both bounds are closed). This is why the hull of the set and the intersection of $\\boldsymbol{x}$ with its hull differ: for $\\boldsymbol{b} = [-1, 1]$, $\\boldsymbol{c} = [1, 1]$ the set avoids $(-1, 1)$, so the prior $[0, 0.5]$ gives Empty. All 533 corpus cases of `mulRev`, `mulRevTen` and `mulRevToPair` agree with the construction."
 msgstr ""
 
-#: manual/floating/design/interval.md:644
+#: manual/floating/design/interval.md:646
 msgid "Reverse functions of even and monotone algebraic functions"
 msgstr ""
 
-#: manual/floating/design/interval.md:646
+#: manual/floating/design/interval.md:648
 msgid "`sqr_rev`, `abs_rev`, `cosh_rev` and `pown_rev` (IEEE 1788-2015 10.5.4) share one scheme. The preimage of $\\boldsymbol{c}$ under $\\varphi$ is a union of at most two intervals, found from the inverse of $\\varphi$ at the bounds of $\\boldsymbol{c}$ after cutting $\\boldsymbol{c}$ to the range of $\\varphi$:"
 msgstr ""
 
-#: manual/floating/design/interval.md:651
+#: manual/floating/design/interval.md:653
 msgid "for an even $\\varphi$ ($x^2$, $\\lvert x\\rvert$, $\\cosh$, a positive even power $x^p$) with inverse $r$ on the positive side, and $\\boldsymbol{c}' = \\boldsymbol{c} \\cap \\text{range}$: the two pieces $[-r(\\overline{c'}), -r(\\underline{c'})]$ and $[r(\\underline{c'}), r(\\overline{c'})]$;"
 msgstr ""
 
-#: manual/floating/design/interval.md:655
+#: manual/floating/design/interval.md:657
 msgid "for an odd $x^p$ with $p > 0$, increasing: $[r(\\underline{c}), r(\\overline{c})]$;"
 msgstr ""
 
-#: manual/floating/design/interval.md:656
+#: manual/floating/design/interval.md:658
 msgid "for a negative odd power, $x^p$ decreases on each side of the pole at zero. Invert the bounds of each sign separately in reverse order."
 msgstr ""
 
-#: manual/floating/design/interval.md:658
+#: manual/floating/design/interval.md:660
 msgid "for a negative even power, $x^p$ decreases as $\\lvert x\\rvert$ grows. Invert the positive part of the target in reverse order, then reflect that piece to obtain the negative branch."
 msgstr ""
 
-#: manual/floating/design/interval.md:662
+#: manual/floating/design/interval.md:664
 msgid "For either negative power, $x = 0$ is excluded. An infinite target bound gives $r = 0$ as a limit, so a piece end at zero is open."
 msgstr ""
 
-#: manual/floating/design/interval.md:665
+#: manual/floating/design/interval.md:667
 msgid "Each nonlinear bound comes from one directed evaluation of `try_rootn_ctx` or `try_acosh_ctx` at the result precision. As in `mul_rev`, the `inexact` flag marks a rounded bound as open. Reflecting a piece exchanges both the bounds and their open flags. The result is the hull of the nonempty intersections with $\\boldsymbol{x}$. If certification fails, the corresponding bound widens to a bound of the range. For negative powers each branch still excludes zero. The trivial decoration (`trv`) is attached by the decorated forms. All 360 corpus cases of these functions in `libieeep1788_tests_rev.itl` and `abs_rev.itl` agree."
 msgstr ""
 
-#: manual/floating/design/interval.md:675
+#: manual/floating/design/interval.md:677
 msgid "Reverse sine, cosine and tangent"
 msgstr ""
 
-#: manual/floating/design/interval.md:677
+#: manual/floating/design/interval.md:679
 msgid "`sin_rev`, `cos_rev` and `tan_rev` (IEEE 1788-2015 10.5.4) return the hull of the part of a periodic union of intervals that lies in the prior $\\boldsymbol{x}$. A piece bound has the form $t = \\tfrac{m}{2}\\pi + \\sigma\\,\\alpha(s)$ with an integer $m$, $\\sigma = \\pm 1$ and $\\alpha$ one of $\\arcsin$, $\\arccos$, $\\arctan$ of a bound $s$ of $\\boldsymbol{c}$ (a pole of $\\tan$ has no $\\alpha$). The result takes the piece bounds that matter, so the comparison of a prior bound with a piece bound has to be exact; a wrong answer there moves a result bound by a whole period (for example `sin_rev([0, 0], x = [RU(pi), 6])`)."
 msgstr ""
 
-#: manual/floating/design/interval.md:685
+#: manual/floating/design/interval.md:687
 msgid "*Which piece bounds can be values.* If $t = d$ with $d$ a nonzero value, then $d$ is algebraic, and so is $s$. For $\\sin d = \\pm s$ the Lindemann-Weierstrass theorem says $e^{id}$ is transcendental, so $\\sin d$ cannot be algebraic; the same holds for $\\cos d$ and $\\tan d$. Every bound is therefore irrational (a pole $\\pm\\pi/2 + \\pi k$ and the bounds from $s = \\pm 1$ are nonzero rational multiples of $\\pi$) except $t = 0$, which needs $m = 0$ and $\\alpha = 0$: $\\arcsin 0$ and $\\arctan 0$, and $\\arccos 1$. Those bounds are compared with the prior by an exact test, and every other bound has a strict answer for every value $d$. A pole therefore never equals a value, and the trigonometric reverse functions need no open flag."
 msgstr ""
 
-#: manual/floating/design/interval.md:695
+#: manual/floating/design/interval.md:697
 msgid "*Comparison and rounding.* Each bound is evaluated as an enclosure at a working precision $w$, starting at $p + b + 96$ bits ($b = \\max(0, k + 1)$ for the adjusted exponent $k$ of the larger prior bound), from the certified enclosure of $\\pi$ and the certified `asin`, `acos`, `atan` of the exact point $s$. After the exact zero cases, $t$ lies strictly between the binary bounds of its enclosure. If its upper bound equals a prior bound $d$, then $t<d$. Equality at the lower bound gives $t>d$. For rounding, `next_up_ctx` finds the first value of the result format strictly above the lower bound. If it reaches or passes the upper bound, there is no representable value in the open interval. Rounding the two bounds outwards then gives exactly $\\operatorname{RD}(t)$ and $\\operatorname{RU}(t)$."
 msgstr ""
 
-#: manual/floating/design/interval.md:706
+#: manual/floating/design/interval.md:708
 msgid "Otherwise the loop doubles $w$ until the iteration limit or until the next precision would exceed $2^{28}$ bits. The comparison uses at most 12 enclosures and rounding permits at most 12 doublings. An undecided comparison keeps the prior bound, so a piece that might intersect the prior survives. Rounding uses the last enclosure. The hull can then be wider. Tests cover a cap of 0 or 1 and use cached enclosures to exercise the last legal precision without allocating a large constant. All 136 pinned ITF1788 cases finish at the first precision $w = p + b + 96$."
 msgstr ""
 
-#: manual/floating/design/interval.md:715
+#: manual/floating/design/interval.md:717
 msgid "*Pieces and indices.* A piece $[\\mathrm{lo}(k), \\mathrm{hi}(k)]$ belongs to a family with $m = \\text{offset} + \\text{period} \\cdot k$ (in units of $\\pi/2$, the period is 4 for $\\sin$ and $\\cos$ and 2 for $\\tan$). The first piece that reaches the lower prior bound $x_l$ has its upper bound in a window of a dozen consecutive values of $m$ around $2 x_l/\\pi$, which is computed exactly in rational arithmetic from the lower and upper bound of the enclosure of $\\pi$, widened by a stated margin: a bound lies in $[(m-2)\\pi/2, (m+2)\\pi/2]$ since $\\lvert\\alpha\\rvert \\le \\pi$, so a piece below the window cannot reach $x_l$ and the predecessor of a piece above it already does. The same holds at $x_h$ with the lower bounds. Every piece of the window is tested for meeting the prior (`hi >= x_l` and `lo <= x_h`, both exact), the lower bound of the result is the minimum over the met pieces of $x_l$ or $\\operatorname{RD}(\\mathrm{lo})$, and the upper bound the maximum of $x_h$ or $\\operatorname{RU}(\\mathrm{hi})$; no two transcendental bounds are compared with each other, since $\\operatorname{RD}$ is monotone. The work is two searches of a few pieces each, whatever the prior spans, and its cost follows the number of bits of the period index through the working precision. A singleton prior $[0,0]$ needs only a membership test of $f(0)$ in the target. For any other prior, a zero bound costs $p+96$ working bits because finding the first piece can still require $\\pi$. The same limit as in the forward functions applies. A bound of the prior whose reduction needs more than 8,000,000 working bits ($\\max(0, k) + p + 96$ for the adjusted exponent $k$ of the bound) is kept (valid, not tight). It is decided before any work (the working precision comes only from the bounds inside it, and a prior whose finite bounds are all beyond it is returned at once), so such a bound never costs $\\pi$ at its precision."
 msgstr ""
 
-#: manual/floating/design/interval.md:737
+#: manual/floating/design/interval.md:739
 msgid "*Tightness against the corpus.* The tests compare the result with an enumeration of every piece (`trig_reverse_reference_wbtest.mbt`), with no index arithmetic in common with the implementation, over 4,200 random cases at precisions 24 and 53 that include priors with a bound next to a piece bound. Six distinct corpus cases (twelve with the decorated copies) have an expected value that is one or two ulps wider than the hull; they are listed on the [conformance page](../../conformance/interval.md)."
 msgstr ""
 
-#: manual/floating/design/interval.md:744
+#: manual/floating/design/interval.md:746
 msgid "Reverse power with an interval exponent"
 msgstr ""
 
-#: manual/floating/design/interval.md:746
+#: manual/floating/design/interval.md:748
 msgid "`pow_rev1(b, c, x)` (IEEE 1788-2015 10.5.4) reduces to the set division of `mul_rev` in logarithm coordinates (see the [API page](../api/interval.md#intervalpow_rev1)): the pieces of $\\exp(L /_{\\text{set}} \\boldsymbol{b})$ come from the same case split as $c /_{\\text{set}} b$ (whether $0 \\in L$, that is $1 \\in \\boldsymbol{c}$, and whether $0 \\in \\boldsymbol{b}$), with the sign of a bound of $L$ decided by comparing the bound of $\\boldsymbol{c}$ with 1. The bound $x = 0$ of a piece is open (it comes from $\\ln x \\to -\\infty$); the zero part $\\{0\\}$ is a piece of its own; $x = 1$ is open when it is the limit of a quotient by an unbounded $\\boldsymbol{b}$ and attained when $c_\\text{end} = 1$; every other finite bound is attained."
 msgstr ""
 
-#: manual/floating/design/interval.md:755
+#: manual/floating/design/interval.md:757
 msgid ""
 "*Exactness of a bound* $x = c^{1/\\beta}$, $c > 0$, $\\beta \\n"
 "e 0$ finite. Write $\\beta = s\\,u\\,2^j$ and $c = C\\,2^\\gamma$ with $u$ and $C$ odd, $p = 2^{\\max(-j, 0)}$ and $q = u\\,2^{\\max(j, 0)}$. Then $x = c^{s p / q}$ with $\\gcd(p, q) = 1$, and $x$ is rational iff $c$ is a perfect $q$-th power in $\\mathbb{Q}$, that is $C = m^q$ and $q \\mid \\gamma$ (for $C > 1$ this needs $q \\le \\operatorname{bitlen}(C)$, a comparison, and then one integer root; for $C = 1$ it needs $q \\mid \\gamma$, a divisibility test; no power of $c$ is formed). The value is then $(m\\,2^{\\gamma/q})^{s p}$. There are three classes of bound and each has its own line in the procedure:"
 msgstr ""
 
-#: manual/floating/design/interval.md:763
+#: manual/floating/design/interval.md:765
 msgid "Comparison with a prior bound"
 msgstr ""
 
-#: manual/floating/design/interval.md:765
+#: manual/floating/design/interval.md:767
 msgid "dyadic"
 msgstr ""
 
-#: manual/floating/design/interval.md:765
+#: manual/floating/design/interval.md:767
 msgid "$s = +1$ or $m = 1$"
 msgstr ""
 
-#: manual/floating/design/interval.md:765
+#: manual/floating/design/interval.md:767
 msgid "exact (it is $m^p 2^{\\ldots}$)"
 msgstr ""
 
-#: manual/floating/design/interval.md:765
+#: manual/floating/design/interval.md:767
 msgid "exact `with_precision`"
 msgstr ""
 
-#: manual/floating/design/interval.md:766
+#: manual/floating/design/interval.md:768
 msgid "rational, not dyadic"
 msgstr ""
 
-#: manual/floating/design/interval.md:766
+#: manual/floating/design/interval.md:768
 msgid "$s = -1$ and $m > 1$, for example $9^{1/(-2)} = 1/3$"
 msgstr ""
 
-#: manual/floating/design/interval.md:766
+#: manual/floating/design/interval.md:768
 msgid "exact cross-multiplication"
 msgstr ""
 
-#: manual/floating/design/interval.md:766
+#: manual/floating/design/interval.md:768
 msgid "integer division with directed rounding"
 msgstr ""
 
-#: manual/floating/design/interval.md:767
+#: manual/floating/design/interval.md:769
 msgid "irrational"
 msgstr ""
 
-#: manual/floating/design/interval.md:767
+#: manual/floating/design/interval.md:769
 msgid "otherwise"
 msgstr ""
 
-#: manual/floating/design/interval.md:767
+#: manual/floating/design/interval.md:769
 msgid "the loop below"
 msgstr ""
 
-#: manual/floating/design/interval.md:769
+#: manual/floating/design/interval.md:771
 msgid "A rational that is not dyadic is never a value, so its comparisons are strict without any refinement. An irrational value is not rational, so it differs from every value, and the loop terminates: the working precision starts at $p + 64 + e_t$, with $e_t$ the exponent of $t = \\ln(c)/\\beta$ (the result needs the absolute error of $t$ below $2^{-p}$), and doubles up to the cap of 12 as in `sin_rev`; at the cap an undecided comparison counts as met in both conditions and the bound written for that piece is the prior's own bound."
 msgstr ""
 
-#: manual/floating/design/interval.md:776
+#: manual/floating/design/interval.md:778
 msgid "The shared refinement loop of `pow_rev1`, `pow_rev2` and the reverse `atan2` functions also stops before the working precision would exceed `binary_precision_max`. It rounds the last enclosure outward when one is available. If even the initial enclosure needs too many bits, the result keeps the prior end, including an infinite one. For `pow_rev1` the lower end is always at least zero. Dyadic and rational endpoints bypass this loop. Integer quotients with guard bits round directly to the requested precision, so their temporary coefficients need no wider binary format."
 msgstr ""
 
-#: manual/floating/design/interval.md:785
+#: manual/floating/design/interval.md:787
 msgid "The sign of $t$ is exact, so $\\exp(t) > 1$ iff $t > 0$: the enclosure is strict at the value 1, and an exponent such as $\\beta = 2^{10^9}$, where $x = 1 + 2^{-10^9}\\ln c$, is decided at once ($\\operatorname{RD} = 1$, $\\operatorname{RU} = 1 + \\text{ulp}$). The range of stored values is decided with a certified upper bound of $\\ln 2$, by a test that is sufficient and never wrong. Above: every finite value is below $2^{e_{\\max}+1}$ ($e_{\\max}$ is the exponent of the leading bit), so if the enclosure of $t$ lies wholly at or above $(e_{\\max}+1)\\ln 2$ the enclosure of the value is [largest finite value at $w$ bits, $+\\infty$], built explicitly, and a lower bound then rounds down to the largest finite value of the result precision; the top binade $[2^{e_{\\max}}, 2^{e_{\\max}+1})$ is finite and goes through $\\exp$. Below: the stored values at $w$ bits go down to the leading bit $e_{\\min}-w+1$, so if the enclosure of $t$ lies wholly at or below $(e_{\\min}-w)\\ln 2$ the enclosure is $[0, 2^{e_{\\min}-w+1}]$, the smallest positive stored value at $w$ bits, and an upper bound rounds up to the smallest positive stored value of the result precision. Between the limits $\\exp$ is used, with gradual underflow (the enclosure is at most one quantum $2^{e_{\\min}-w+1}$ wide). `Interval::exp` of an interval with a bound past the range returns the range of the function $[0, +\\infty]$ at some precisions (issue [#569](https://github.com/Luna-Flow/floating/issues/569)); the point `exp` of the lower bound is a tight bound, so the two bounds give the enclosure. If the enclosure of $t$ straddles the upper limit, $\\exp$ returns an infinite upper bound; the loops stop with it only if its lower bound is checked to be at least $2^{e_{\\max}+1}(1 - 2^{-(w-64)})$ (the largest finite value at $w - 64$ bits), which says exactly that the upper bound is $+\\infty$ and the lower bound rounds down to the largest finite value of the result at every precision $p \\le w - 64$, hence at every further precision; otherwise the loops go on to their cap. If it straddles the lower limit the loops go on and terminate, since the quantum shrinks with $w$ while the value is fixed. An exact dyadic bound in the subnormal range is kept exact, at a datum precision of at least $e_{\\min} - \\text{low} + 1$ bits within `pow_value_budget`, where $\\text{low}$ is the exponent of the coefficient's lowest bit (the stored values at $P$ bits are the multiples of $2^{e_{\\min}-P+1}$; the leading-bit formula is too small for a coefficient of more than one bit), and the datum built is checked to carry the value asked (an exact class never carries a rounded value) (for example $2^{-2^{30}}$ is the stored value $2^{e_{\\min}-2}$, and $3 \\cdot 2^{e_{\\min}-5}$ needs 6 bits; the result for a point set is $[v, v]$ for every prior that contains it, in about 0.2 s); an exact bound above $2^{e_{\\max}+1}$ (for example $2^{(2^{30})}$), a rational bound in the subnormal range, and a dyadic bound below the budget are decided by the loop, which clamps at the limits (a rational is never a value, so its separation terminates at the first precision)."
 msgstr ""
 
-#: manual/floating/design/interval.md:789
+#: manual/floating/design/interval.md:791
 msgid "*Budgets*, in bits and not in terms of 53: the exactness test runs only for $C$ and $q$ within `pow_int_budget` = 65,536 bits (an exact 65,535-bit square takes about 80 ms, against about 20 ms for the forward `sqrt` of the same operand) and an exact result is materialised only within `pow_value_budget` = 262,144 bits (a value of millions of bits would be built only to be rounded to $p$ bits). Above a budget the bound goes to the loop with its documented fallback. The corpus needs none of this: its 429 cases need the first working precision of the loop at most ($w = p + 64 = 117$ at $p = 53$, measured), and the oracle reproduces all of them."
 msgstr ""
 
-#: manual/floating/design/interval.md:797
+#: manual/floating/design/interval.md:799
 msgid "*Tests.* The definition tests cover the classes (including a 2000-bit perfect square and a $\\beta$ with 500 fractional bits), the open bounds at 0 and 1 against a prior that touches them from both sides, and exponents and prior bounds of magnitude $2^{\\pm 10^9}$. The reference test (`pow_reverse_reference_wbtest.mbt`) does not use the pieces: it evaluates the condition for a value $x$ with the forward `Interval::pow` at 200 bits, since $\\beta \\mapsto x^\\beta$ is monotone and its range over $\\boldsymbol{b}$ is the interval `pow(x, b)`, and checks, at precisions 24, 53 and 113, that every value certainly in the set is in the result, that a point a quarter of a value outside either bound that comes from a piece is not in the set, and that the value one step inside is not certainly outside while the next one is certainly inside. A sample runs in every test run; the long run is an interval gate stage."
 msgstr ""
 
-#: manual/floating/design/interval.md:807
+#: manual/floating/design/interval.md:809
 msgid "Reverse power with an interval base"
 msgstr ""
 
-#: manual/floating/design/interval.md:809
+#: manual/floating/design/interval.md:811
 msgid "`pow_rev2(a, c, x)` (IEEE 1788-2015 10.5.4) is the same set division with the roles exchanged (see the [API page](../api/interval.md#intervalpow_rev2)): the unknown is the exponent, and the set is $L /_{\\text{set}} M$ with $L = \\ln(\\boldsymbol{c} \\cap (0, +\\infty))$ and $M = \\ln(\\boldsymbol{a} \\cap (0, +\\infty))$, plus $(0, +\\infty)$ when $0 \\in \\boldsymbol{a}$ and $0 \\in \\boldsymbol{c}$. The pieces come from the same case split as `pow_rev1` (whether $1 \\in \\boldsymbol{c}$ and whether $1 \\in \\boldsymbol{a}$, the signs of the logarithms being comparisons with 1), and a piece bound is the quotient $\\ln(c_\\text{end}) / \\ln(a_\\text{end})$, with the infinities and the open 0 as in `pow_rev1` (here no value is mapped through $\\exp$, so there is no bound at 1)."
 msgstr ""
 
-#: manual/floating/design/interval.md:818
+#: manual/floating/design/interval.md:820
 msgid ""
 "*Exactness of a bound* $r = \\ln(C)/\\ln(A)$ for values $A \\n"
 "e 1$ and $C > 0$. Write $A = \\alpha\\,2^i$ and $C = \\gamma\\,2^j$ with $\\alpha$ and $\\gamma$ odd and positive (the exponents $i$ and $j$ carry the sign of the logarithms). $r$ is rational iff $A$ and $C$ are multiplicatively dependent, and then:"
 msgstr ""
 
-#: manual/floating/design/interval.md:822
+#: manual/floating/design/interval.md:824
 msgid "Bound"
 msgstr ""
 
-#: manual/floating/design/interval.md:826
+#: manual/floating/design/interval.md:828
 msgid "exactly one of $\\alpha$, $\\gamma$ is 1"
 msgstr ""
 
-#: manual/floating/design/interval.md:826
+#: manual/floating/design/interval.md:828
 msgid ""
 "irrational ($C \\n"
 "e 1$)"
 msgstr ""
 
-#: manual/floating/design/interval.md:827
+#: manual/floating/design/interval.md:829
 msgid "both exceed 1"
 msgstr ""
 
-#: manual/floating/design/interval.md:827
+#: manual/floating/design/interval.md:829
 msgid "the multiplicative Euclidean algorithm gives $B$ with $\\alpha = B^{i'}$, $\\gamma = B^{j'}$ and $\\gcd(i', j') = 1$; $r = j'/i'$ iff $i\\,j' = j\\,i'$, else irrational"
 msgstr ""
 
-#: manual/floating/design/interval.md:829
+#: manual/floating/design/interval.md:831
 msgid "The algorithm divides the larger odd integer by a power of the smaller, $y^k$ with $k = \\lfloor (\\operatorname{bitlen}(x) - 1) / \\operatorname{bitlen}(y) \\rfloor$ (so that $y^k \\le x$; it divides $x$ whenever both are powers of one base), and an inexact division proves independence; a high power of a small base ($3$ against $3^{40000}$) takes a few steps, not one per factor. The exponents of $B$ are recovered by running the steps backwards, and the exact check $\\alpha = B^{i'}$, $\\gamma = B^{j'}$ is made before the value is used. The value $j'/i'$ is a value iff the reduced denominator is a power of two (class dyadic), and otherwise a rational that is not a value (compared by exact cross-multiplication, rounded by integer division with directed rounding, the sign taken into account). An odd part beyond `pow_int_budget` = 65,536 bits gives the class Unknown, decided by the loop like an irrational bound."
 msgstr ""
 
-#: manual/floating/design/interval.md:839
+#: manual/floating/design/interval.md:841
 msgid "*Working precision.* The first working precision of the loop is $p + 64 + e_r$, with $e_r$ the exponent of the quotient: $\\ln$ has a relative error of about $2^{-w}$ also for an argument next to 1 (the enclosure of $\\ln(1 + 2^{-52})$ keeps its full width in bits), so only the integer part of the quotient costs bits. A base one unit from 1 gives a quotient of about $2^{51}$, and the tests check that its enclosure is tight (adjacent values) at precision 53."
 msgstr ""
 
-#: manual/floating/design/interval.md:844
+#: manual/floating/design/interval.md:846
 msgid "*Budgets*, in bits: one call of the exactness test at the budget ($3^{41340}$ against $3$, 65,524 bits) takes about 7 ms, against about 6 ms for the forward `pow` of the same operand at 200 bits, so the budget of `pow_rev1` is kept. The corpus needs none of it: the oracle finds no irrational piece bound among its 375 statements (every bound is exact, a value or a rational), so the loop and its fallback are covered by the tests below and not by the corpus."
 msgstr ""
 
-#: manual/floating/design/interval.md:848
+#: manual/floating/design/interval.md:850
 msgid "*Corpus.* Two statements of the corpus expect a value that is valid but wider than the hull (`powRev2 [0.25, 0.5] [2, inf]` expects Entire and `powRev2 [0.25, 1] [2, inf]` expects $[-\\infty, 0]$, where $a_0^\\beta \\ge 2$ with $a_0 < 1$ needs $\\beta \\le -1/2$); they are refinements, with the oracle (`tools/itl_pow2_reverse_oracle.py`, which derives the set from the corner quotients and shares no code with `interval`) giving 373 equal and 2 refined of 375 statements."
 msgstr ""
 
-#: manual/floating/design/interval.md:854
+#: manual/floating/design/interval.md:856
 msgid "*Tests.* The definition tests cover the classes (including the Euclid steps, $3$ against $3^{40000}$, and a beyond-budget odd part), exact and rounded rational bounds with their sign, the examples of the corpus, the open bounds at 0 against a prior that touches them, a base one unit from 1 on both sides, and bases, results and prior bounds of magnitude $2^{\\pm 10^9}$. The reference test (`pow_reverse2_reference_wbtest.mbt`) evaluates the condition for a value $\\beta$ with the forward `Interval::pow` at 200 bits (the range of $a_0^\\beta$ over $\\boldsymbol{a}$ is the interval `pow(a, beta)`) and checks, at precisions 24, 53 and 113, that every value certainly in the set is in the result, that a point a quarter of a value outside a bound that comes from a piece is not in the set, and that the value one step inside is not certainly outside while the next one is certainly inside. A sample runs in every test run; the long run is an interval gate stage."
 msgstr ""
 
-#: manual/floating/design/interval.md:864
+#: manual/floating/design/interval.md:866
 msgid "Reverse arctangent of two arguments"
 msgstr ""
 
-#: manual/floating/design/interval.md:866
+#: manual/floating/design/interval.md:868
 msgid "`atan2_rev1(b, c, x)` and `atan2_rev2(a, c, x)` (IEEE 1788-2015 10.5.4, equations (6) and (7), Table 10.1; see the [API page](../api/interval.md#intervalatan2_rev1-and-intervalatan2_rev2)). With $\\Theta = \\boldsymbol{c} \\cap (-\\pi, \\pi]$ the set is the projection of the sector $\\{\\, r(\\cos t, \\sin t) : r > 0,\\ t \\in \\Theta \\,\\}$ on the axis of the unknown (the ordinate for Rev1, the abscissa for Rev2), cut by the strip of the given operand: a point of the ray at the angle $t$ has the ordinate $r \\sin t$ and the abscissa $r \\cos t$. Away from the axis directions this is the product $y = b_0 \\tan t$ (Rev1) or $x_0 = a_0 \\cot t$ (Rev2) of an operand point and the trigonometric value, so each piece is an interval product, and the hull is taken over the pieces inside the prior as for `pow_rev1`. Write $b^+ = \\boldsymbol{b} \\cap (0, \\infty)$ and $b^- = \\boldsymbol{b} \\cap (-\\infty, 0)$ (likewise $a^\\pm$)."
 msgstr ""
 
-#: manual/floating/design/interval.md:876
+#: manual/floating/design/interval.md:878
 msgid "Piece"
 msgstr ""
 
-#: manual/floating/design/interval.md:876
+#: manual/floating/design/interval.md:878
 msgid "Angles $t$"
 msgstr ""
 
-#: manual/floating/design/interval.md:876
+#: manual/floating/design/interval.md:878
 msgid "Needs"
 msgstr ""
 
-#: manual/floating/design/interval.md:878
-#: manual/floating/design/interval.md:879
 #: manual/floating/design/interval.md:880
 #: manual/floating/design/interval.md:881
+#: manual/floating/design/interval.md:882
+#: manual/floating/design/interval.md:883
 msgid "Rev1"
 msgstr ""
 
-#: manual/floating/design/interval.md:878
+#: manual/floating/design/interval.md:880
 msgid "right"
 msgstr ""
 
-#: manual/floating/design/interval.md:879
+#: manual/floating/design/interval.md:881
 msgid "upper-left"
 msgstr ""
 
-#: manual/floating/design/interval.md:879
+#: manual/floating/design/interval.md:881
 msgid "$b^- \\cdot \\tan(\\Theta_{ul})$, a subset of $[0, \\infty)$; $\\tan \\pi = 0$ is attained"
 msgstr ""
 
-#: manual/floating/design/interval.md:880
+#: manual/floating/design/interval.md:882
 msgid "lower-left"
 msgstr ""
 
-#: manual/floating/design/interval.md:880
+#: manual/floating/design/interval.md:882
 msgid "$b^- \\cdot \\tan(\\Theta_{ll})$, a subset of $(-\\infty, 0)$; the bound at $-\\pi$ is open"
 msgstr ""
 
-#: manual/floating/design/interval.md:881
+#: manual/floating/design/interval.md:883
 msgid "up, down"
 msgstr ""
 
-#: manual/floating/design/interval.md:881
+#: manual/floating/design/interval.md:883
 msgid "$t = \\pi/2$ or $t = -\\pi/2$ in $\\Theta$"
 msgstr ""
 
-#: manual/floating/design/interval.md:881
-#: manual/floating/design/interval.md:884
+#: manual/floating/design/interval.md:883
+#: manual/floating/design/interval.md:886
 msgid "$(0, +\\infty)$ or $(-\\infty, 0)$"
 msgstr ""
 
-#: manual/floating/design/interval.md:882
-#: manual/floating/design/interval.md:883
 #: manual/floating/design/interval.md:884
+#: manual/floating/design/interval.md:885
+#: manual/floating/design/interval.md:886
 msgid "Rev2"
 msgstr ""
 
-#: manual/floating/design/interval.md:882
+#: manual/floating/design/interval.md:884
 msgid "upper half-plane"
 msgstr ""
 
-#: manual/floating/design/interval.md:882
+#: manual/floating/design/interval.md:884
 msgid "$a^+ \\cdot \\cot(\\Theta_u)$ ($\\cot$ decreases from $+\\infty$ to $-\\infty$)"
 msgstr ""
 
-#: manual/floating/design/interval.md:883
+#: manual/floating/design/interval.md:885
 msgid "lower half-plane"
 msgstr ""
 
-#: manual/floating/design/interval.md:883
+#: manual/floating/design/interval.md:885
 msgid "$a^- \\cdot \\cot(\\Theta_l)$; the bound at $-\\pi$ is open"
 msgstr ""
 
-#: manual/floating/design/interval.md:884
+#: manual/floating/design/interval.md:886
 msgid "right, left"
 msgstr ""
 
-#: manual/floating/design/interval.md:884
+#: manual/floating/design/interval.md:886
 msgid "$t = 0$ or $t = \\pi$ in $\\Theta$"
 msgstr ""
 
-#: manual/floating/design/interval.md:886
+#: manual/floating/design/interval.md:888
 msgid "The tangent (cotangent) interval of a piece has one bound per bound of $\\Theta_r$: the tangent of a bound of $\\boldsymbol{c}$ inside the region, or the limit at a boundary of the region: $\\pm\\infty$ at $\\pm\\pi/2$ for the tangent (at $0$ and $\\pi$ for the cotangent), 0 at $-\\pi$, 0 and $\\pi$ for the tangent. Whether a bound of $\\boldsymbol{c}$ is below or above $-\\pi$, $-\\pi/2$, $0$, $\\pi/2$ or $\\pi$ is decided exactly, in seven zones (`atan2_zone`): $\\pi$ is irrational, so a value is never equal to a multiple of it, and only $0$ is an exact angle. The enclosure starts at 64 bits. Equality with a directed bound already decides the side of $\\pi$ or $\\pi/2$ by irrationality. Doubling the precision up to that of the angle therefore suffices, since no angle of that precision lies strictly between adjacent bounds. For a prior $[0,0]$ the axis tests alone decide the result. The product of the operand part with the trigonometric interval is monotone in each variable, so each extreme is the product of two bounds, chosen by the signs of the bounds of the trigonometric interval (no numerical comparison between corners is needed), and a bound is attained only if both factors are: the limit 0 of $b^+$ (when $0 \\in \\boldsymbol{b}$) and the infinities are not attained, $\\tan 0 = 0$ and $\\tan \\pi = 0$ are, and $\\tan(-\\pi) = 0$ is not."
 msgstr ""
 
-#: manual/floating/design/interval.md:901
+#: manual/floating/design/interval.md:903
 msgid ""
 "*Branch cut and origin.* The angle $\\pi$ is attained and $-\\pi$ never, so $\\pi \\in \\boldsymbol{c}$ puts $y = 0$ into the Rev1 set when $b^- \\n"
 "e \\emptyset$ (a bound of the upper-left piece, attained) and $x_0 < 0$ into the Rev2 set when $0 \\in \\boldsymbol{a}$, while a $\\boldsymbol{c}$ with lower bound $\\le -\\pi$ gives a lower-left piece whose bound at $-\\pi$ (the limit of $\\tan$ at $-\\pi$) is open. The origin is excluded: for $\\boldsymbol{b} = \\{0\\}$ there are only the up and down pieces, so $y = 0$ is not reachable and $\\operatorname{atan2Rev1}(\\{0\\}, \\{0\\})$ is Empty; for $\\boldsymbol{a} = \\{0\\}$ there are only the angles $0$ and $\\pi$, so $x_0 = 0$ is not in the set."
 msgstr ""
 
-#: manual/floating/design/interval.md:908
+#: manual/floating/design/interval.md:910
 msgid "*Exactness of a bound.* The exact bounds are $0$ and the infinities. Every other bound is $b_\\text{end} \\tan(c_\\text{end})$ (Rev1) or $a_\\text{end} / \\tan(c_\\text{end})$ (Rev2) with a nonzero value operand bound and a nonzero value angle, which is irrational: $\\tan$ of a nonzero algebraic number is transcendental (Lindemann-Weierstrass) and a nonzero rational times a transcendental number is transcendental, so the bound differs from every value, comparisons with a prior bound are strict, and the loop of `pow_rev1` (the working precision doubles up to the cap of 12; an undecided comparison counts as met and the prior's own bound is written) terminates. No integer test and no budget are involved. The first working precision is $p + 96$: the forward `tan` of a point has a relative error of about $2^{-w}$ also next to $\\pi/2$, $0$ and $\\pi$ (the argument reduction runs at the working precision), and the loop needs the value to a relative $2^{-(p+2)}$. An angle one value from $\\pi$ gives a cotangent of order $2^{p}$ (the tests check the result is two adjacent values that contain the 200-bit reference)."
 msgstr ""
 
-#: manual/floating/design/interval.md:919
+#: manual/floating/design/interval.md:921
 msgid "*Evidence.* The ITF1788 corpus has no `atan2Rev` case, so the evidence is ours. `tools/itl_atan2_reverse_oracle.py` (pure Python, 260 digits, no `interval` code) derives the exact hull by polar rectangles (an angle interval times an operand part of one sign, with corner limits) and validates every expected hull by the forward definition of the operation, which shares nothing with the case analysis. For a fixed ordinate $y$, $\\operatorname{atan2}(y, b_0)$ is monotone and continuous in $b_0$ on each side of 0 (decreasing for $y > 0$, increasing for $y < 0$; for $y = 0$ it is 0 for $b_0 > 0$ and $\\pi$ for $b_0 < 0$), so its image over $\\boldsymbol{b}$ is an interval decided from the bounds of $\\boldsymbol{b}$, and $y$ is a member iff the image meets $\\boldsymbol{c}$ (Rev2 likewise, with the ordinate part split at 0). The validation tests an attained bound, three points a geometric step inside each piece bound ($10^{-9}$, $10^{-15}$, $10^{-30}$ relative) and six points beyond each bound of the hull, inside the prior ($10^{-30}$, $10^{-15}$, $10^{-9}$, $10^{-3}$, 1 and 100 relative). The generated file `testdata/interval/generated/atan2_rev.itl` (see its README) has 16,260 cases, run as the `atan2-reverse` phase, counted apart from the ITF1788 total. The reference test (`atan2_reverse_reference_wbtest.mbt`) evaluates membership of a value with the forward `Interval::atan2` of points at 200 bits (the same monotone image, with the cut treated explicitly) and checks, at precisions 24, 53 and 113, that every value certainly in the set is in the result, that a point a quarter of a value outside a bound that comes from a piece is not in the set, and that the value one step inside is not certainly outside while the next one is certainly inside. The maximum working precision on the generated corpus is 149 bits (the first working precision, $p + 96$ at $p = 53$; none of the 6,813 evaluations of the loop doubled it)."
 msgstr ""
 
-#: manual/floating/design/interval.md:937
+#: manual/floating/design/interval.md:939
 msgid "Interval literals and text input"
 msgstr ""
 
-#: manual/floating/design/interval.md:939
+#: manual/floating/design/interval.md:941
 msgid "`from_string` (IEEE 1788-2015 `textToInterval`, 9.7, 12.11, 12.12.7, 13.2; see the [API page](../api/interval.md#intervalfrom_string-and-decoratedintervalfrom_string)) is a hand-written parser of the portable grammar (Tables 9.5 and 12.2) over the characters of the string. A number literal is read into one of four exact descriptions: an infinity, a decimal $d \\cdot 10^{e}$ (the digits without the point and the exponent minus the number of digits after the point), a hexadecimal $h \\cdot 2^{e}$ (the exponent minus four times the number of hexadecimal digits after the point), or a rational $p/q$ with $q$ positive. An exponent field is saturated at $10^{15}$ in magnitude (beyond every range). The uncertain form $m?rve$ is turned into two decimal descriptions by the definition of 9.7.3: $\\operatorname{ulp}(m) = 10^{-k}$ with $k$ the number of digits after the point of $m$, the bounds are $(M \\mp r) 10^{e-k}$ with $M$ the integer of the digits (one ulp being $10^{-k}$; for the empty radius, half an ulp, as $(10M \\mp 5) 10^{e-k-1}$), the direction $u$ or $d$ keeps one side, and the radius $?$ is unbounded; the arithmetic is on big integers, so no rounding precedes the final one."
 msgstr ""
 
-#: manual/floating/design/interval.md:950
+#: manual/floating/design/interval.md:952
 msgid "*Rounding.* Each bound is correctly rounded, outward and exactly: a decimal and a hexadecimal description go through the correctly rounded directed conversions of `Binary` (`from_string_ctx`, `from_hex_ctx`, which accept any exponent), and a rational is divided by integer division to a quotient of at least $p + 3$ bits with the sticky remainder (the same rule as the exact rational bounds of `pow_rev1`). A literal whose exact result is beyond the range of stored values is therefore decided by those conversions from the exponent without forming the value, and `1e400000000` has the lower bound the largest finite value and the upper bound $+\\infty$. Both converters accept an exponent field of any length (`from_hex_ctx` saturates it at $2^{60}$ like `from_string_ctx`; before issue 597 it rejected an exponent beyond $10^{12}$ and the parser clamped it). The invariants are checked: a failure of a converter or of the digit parser aborts instead of returning a bound."
 msgstr ""
 
-#: manual/floating/design/interval.md:957
+#: manual/floating/design/interval.md:959
 msgid "*The order $l \\le u$.* It is decided from the exact results, so rounding never makes a nonempty literal Empty and an empty one nonempty: two decimal bounds are compared by the adjusted exponent and then the digit strings (trailing zeros removed, the shorter padded with zeros), which needs no power of ten whatever the exponent; two hexadecimal bounds are compared exactly by the position of the leading bit and then the aligned coefficients, without a power; any other pair is first separated by roundings at 64 bits and otherwise compared by cross-multiplication of the exact numerators and denominators, a power being formed only for an exponent of magnitude at most 65,536. A pair that is neither separated nor within that limit (two bounds of different radices that agree to 64 bits and have an exponent beyond 65,536) is undecided: 12.12.7 case (b) allows it and requires the result to contain both bounds, so the result is the hull of the four roundings (a false positive, which the standard permits; a false negative is not possible)."
 msgstr ""
 
-#: manual/floating/design/interval.md:966
+#: manual/floating/design/interval.md:968
 msgid "*Rejections.* Every failed call is an `Err` of the parse kind whose message names the rule of the grammar or of 12.11 that was broken (a missing digit, the exponent field of a hexadecimal literal, the denominator of a rational, the order of the bounds, an infinite bound on the wrong side, the characters after the literal, the decoration literal, a decoration not permitted for the value by 11.4, a decoration on a bare literal). The test table asserts the reason of every rejected string. A literal longer than `interval_literal_max_length` is not parsed and gives Entire (12.11.5)."
 msgstr ""
 
-#: manual/floating/design/interval.md:972
+#: manual/floating/design/interval.md:974
 msgid "*Evidence.* The independent oracle `tools/interval_literal_oracle.py` (pure Python, no `interval` code) evaluates a literal from whole-string patterns (a special form, the two bound strings of an inf-sup form cut at the comma, the groups of an uncertain pattern) to an exact `Fraction`, derives the uncertain form from the definition of the ulp, and rounds each bound with integer arithmetic against the range of stored values (gradual underflow to the quantum $2^{e_{\\min}-p+1}$, the largest finite value $(2^p - 1) 2^{e_{\\max}-p+1}$); it also checks every one of 20,000 rational literals against the rounded bounds by cross-multiplication (the rounded lower bound is not above the value and the value below it is below, and likewise for the upper bound). The generated table (9,919 literals: the vectors of Tables 9.4 and 12.1, the negative examples, and random decimal, hexadecimal, rational, uncertain, decorated and special literals at precisions 24, 53 and 113, bare and decorated) is compared with the parser in `interval_literal_wbtest.mbt`."
 msgstr ""
 
-#: manual/floating/design/interval.md:980
+#: manual/floating/design/interval.md:982
 msgid "Relations: certainly and possibly"
 msgstr ""
 
-#: manual/floating/design/interval.md:982
+#: manual/floating/design/interval.md:984
 msgid "An interval stands for an unknown point, so a comparison of two intervals asks a quantified question. Two quantifiers give the useful relations:"
 msgstr ""
 
-#: manual/floating/design/interval.md:996
+#: manual/floating/design/interval.md:998
 msgid "For the first line, \"$\\Leftarrow$\" is $\\xi \\le \\overline{x} < \\underline{y} \\le \\eta$. For \"$\\Rightarrow$\": if $\\overline{x}$ and $\\underline{y}$ are finite they are elements, so $\\overline{x} < \\underline{y}$; if $\\overline{x} = +\\infty$ or $\\underline{y} = -\\infty$, a large $\\xi$ or a small $\\eta$ violates $\\xi < \\eta$, and the bound test is false as well. The second line is the nonempty intersection of two intervals. \"Possibly less\" is the negation of \"certainly not less\", so the two families are dual: `DefinitelyLt::definitely_lt(x, y)` is false exactly when some pair satisfies $\\xi \\ge \\eta$. With empty operands the universal statements would be vacuously true, which would let a caller prove anything from an empty enclosure; the `DefinitelyLt` and `DefinitelyLe` relations (and `Overlaps`, `MaybeEq`) therefore return false for empty operands, whereas the IEEE 1788 relation `precedes` ($\\forall\\xi\\,\\forall\\eta: \\xi \\le \\eta$) is defined to be vacuously true."
 msgstr ""
 
-#: manual/floating/design/interval.md:1009
+#: manual/floating/design/interval.md:1011
 msgid "The set relations (`subset`, `interior`, `disjoint`, `==`) and the IEEE 1788 orders (`less`: $\\forall\\xi\\,\\exists\\eta\\, \\xi \\le \\eta$ and $\\forall\\eta\\,\\exists\\xi\\, \\xi \\le \\eta$, which reduces to comparing both bound pairs) are evaluated by bound comparisons in the same way. None of these relations is a total order, and the trait method `@lf_arith.Contains::contains(x, y)` is set inclusion $\\boldsymbol{y} \\subseteq \\boldsymbol{x}$, matching the enclosure reading of the [`arithmetic`](https://lunaflow.cn/en/arithmetic/) traits."
 msgstr ""
 
-#: manual/floating/design/interval.md:1020
+#: manual/floating/design/interval.md:1022
 msgid "Bounds, not midpoint and radius"
 msgstr ""
 
-#: manual/floating/design/interval.md:1022
+#: manual/floating/design/interval.md:1024
 msgid "*Problem.* An interval can be stored as bounds $[\\underline{x}, \\overline{x}]$ (inf–sup) or as a midpoint and radius $\\langle m, r\\rangle$, as in Arb.[^arb]"
 msgstr ""
 
-#: manual/floating/design/interval.md:1025
+#: manual/floating/design/interval.md:1027
 msgid "*Midpoint–radius arithmetic.* With $x = m_x + \\delta_x$, $|\\delta_x| \\le r_x$ and likewise for $y$:"
 msgstr ""
 
-#: manual/floating/design/interval.md:1035
+#: manual/floating/design/interval.md:1037
 msgid "With a rounded midpoint $m = \\operatorname{RN}_p(m_x \\circ m_y)$, the rounding error $|m - m_x \\circ m_y| \\le 2^{-p}|m|$ is added, so"
 msgstr ""
 
-#: manual/floating/design/interval.md:1043
+#: manual/floating/design/interval.md:1045
 msgid "These are cheap (the radius needs only a few bits), but the product radius overestimates: for $\\boldsymbol{x} = \\boldsymbol{y} = \\langle 1, 1\\rangle = [0, 2]$ it gives $\\langle 1, 3\\rangle = [-2, 4]$ while the exact product is $[0, 4]$. Rump showed that the width can grow by a factor up to $1.5$ per multiplication compared to inf–sup.[^rump]"
 msgstr ""
 
-#: manual/floating/design/interval.md:1049
+#: manual/floating/design/interval.md:1051
 msgid "*Options.* (a) midpoint–radius storage with low-precision radii; (b) bound storage with full-precision bounds; (c) both."
 msgstr ""
 
-#: manual/floating/design/interval.md:1052
+#: manual/floating/design/interval.md:1054
 msgid "*Chosen: (b).* IEEE 1788 is defined on bounds, half-unbounded and empty sets have no midpoint–radius form, and the hulls in the [bound formulas](#bound-formulas) are exact before rounding, so inf–sup results are as tight as the precision allows. The cost is that both bounds carry $p$ bits, so wide intervals at high precision store many useless bits. The midpoint–radius *view* (`from_midpoint_radius`, `midpoint`, `radius`) is kept for users who reason in $c \\pm r$, with the conversions derived [above](#from-midpointradius-to-bounds)."
 msgstr ""
 
-#: manual/floating/design/interval.md:1061
+#: manual/floating/design/interval.md:1063
 msgid "J. van der Hoeven, \"Ball arithmetic\", 2009; F. Johansson, \"Arb: efficient arbitrary-precision midpoint-radius interval arithmetic\", *IEEE Trans. Computers* 66(8), 2017."
 msgstr ""
 
-#: manual/floating/design/interval.md:1065
+#: manual/floating/design/interval.md:1067
 msgid "S. M. Rump, \"Fast and parallel interval arithmetic\", *BIT* 39(3), 1999."
 msgstr ""
 
-#: manual/floating/design/interval.md:1068
+#: manual/floating/design/interval.md:1070
 msgid "Bound operations: one directed rounding of the exact result"
 msgstr ""
 
-#: manual/floating/design/interval.md:1070
+#: manual/floating/design/interval.md:1072
 msgid "*Problem.* Bound candidates can be computed with directed rounding at each step, or exactly and rounded once. Rounding at each step would not give the tightest enclosure; forming the exact result of a sum or a product by hand costs alignment and bookkeeping the binary layer already does."
 msgstr ""
 
-#: manual/floating/design/interval.md:1075
+#: manual/floating/design/interval.md:1077
 msgid "*Chosen.* Every bound sum, difference and product of two `Binary` bounds is one directed contextual operation of `binary` (`add_ctx`, `sub_ctx`, `mul_ctx`, `fma_ctx`) in a context of the precision $p$ of the result and the direction of the bound: lower bounds toward $-\\infty$, upper bounds toward $+\\infty$, radii and widths upward. Each of them computes as if its exact operands were summed or multiplied exactly and rounds that value once, so by property (iii) the result is the tightest $p$-bit bound. The exponent range is the one of the library, so the three issues that an exact route had to handle itself belong to the binary layer:"
 msgstr ""
 
-#: manual/floating/design/interval.md:1085
+#: manual/floating/design/interval.md:1087
 msgid "*Far addends.* Adding $A = 2^{10^9}$ and $s = 2^{-10^9}$ exactly aligns two coefficients over two billion bits (about 750 MB for one interval addition, issue #24). `add_ctx` does not align them: a term whose leading bit lies beyond the rounding position only decides the side of the rounding, and it is a sticky bit there. Soundness and tightness do not depend on a bound for the distance, and no precision label of an operand enters."
 msgstr ""
 
-#: manual/floating/design/interval.md:1091
+#: manual/floating/design/interval.md:1093
 msgid "*The edge of the exponent range.* A result beyond the range is clamped by the rounding direction of the operation: a lower bound to $-\\infty$ or the largest finite number, an upper bound to $+\\infty$ or the largest finite number, a tiny result to zero or the smallest positive number. This keeps, for example, $\\exp([10^9, 10^9])$ an enclosure $[\\text{largest finite}, +\\infty)$ instead of collapsing it."
 msgstr ""
 
-#: manual/floating/design/interval.md:1097
+#: manual/floating/design/interval.md:1099
 msgid "*Gradual underflow.* A result below the normal range lies on the grid of the format, and the directed rounding goes to that grid, not to the grid of the few bits the exact result happens to have."
 msgstr ""
 
-#: manual/floating/design/interval.md:1101
+#: manual/floating/design/interval.md:1103
 msgid "The sign of a zero that is the result of an exact cancellation is the one of the direction ($-0$ toward $-\\infty$); it is not part of the interval (see the observers). Division and square root, whose exact results are not dyadic, are computed directly with directed rounding at precision $p$. The midpoint needs the exact half-sum of the two bounds, not a rounded one: it adds the bounds rounded toward zero to $p + 65{,}538$ bits and makes the result odd when that rounding was inexact (round to odd), so that the one rounding that follows, to at most $p$ bits in any direction, is the rounding of the exact result; an exponent gap of less than 65,536 places gives the exact center."
 msgstr ""
 
-#: manual/floating/design/interval.md:1111
+#: manual/floating/design/interval.md:1113
 msgid "Contexts and double rounding"
 msgstr ""
 
-#: manual/floating/design/interval.md:1113
+#: manual/floating/design/interval.md:1115
 msgid "`IntervalContext` carries a target precision $q$ and exponent range; `apply_ctx` rounds bounds outward into it, and the operations compute at the operands' precision $p$ and the context is applied to the result. Rounding twice is harmless for directed rounding when $q \\le p$:"
 msgstr ""
 
-#: manual/floating/design/interval.md:1122
+#: manual/floating/design/interval.md:1124
 msgid "because $F_q \\subseteq F_p$ (a $q$-bit significand is a $p$-bit one padded with zeros): every $f \\in F_q$ below $a$ is in $F_p$, hence below $\\operatorname{RD}_p(a)$, and conversely. So `(x + y).apply_ctx(ctx)` equals a single outward rounding of the exact sum into the context whenever the operands are at least as precise as the context. Overflow is resolved in the enclosing direction: an upper bound above the range becomes $+\\infty$, a positive lower bound becomes the largest finite number (still below the true value). Underflow rounds outward on the subnormal grid, so a tiny positive upper bound becomes the smallest subnormal and never 0. The flags are returned, never stored globally."
 msgstr ""
 
-#: manual/floating/design/interval.md:1133
+#: manual/floating/design/interval.md:1135
 msgid "Total and `try_` forms"
 msgstr ""
 
-#: manual/floating/design/interval.md:1135
+#: manual/floating/design/interval.md:1137
 msgid "*Problem.* Certified evaluation can fail: the refinement limit may run out, or an argument may be too large to reduce. Aborting would break long computations; returning a silent wide interval hides a lost guarantee of tightness."
 msgstr ""
 
-#: manual/floating/design/interval.md:1140
+#: manual/floating/design/interval.md:1142
 msgid "*Chosen.* Both, with one kernel. The `try_` forms return an `ArithmeticError` with a certification detail (operation, stage, reason, precision). The total form is the `try_` form with a fallback: when the `try_` form fails it returns the range of the function over its domain, which keeps the inclusion property: $[0, +\\infty)$ for `exp`, `exp2`, `exp10` and `pow`, $[-1, +\\infty)$ for `expm1`, Entire for the logarithms, `sinh`, `asinh`, `atanh`, `tan`, `tanpi` and `log1p`, $[-1, 1]$ for `sin`, `cos`, `sinpi`, `cospi` and `tanh`, $[1, +\\infty)$ for `cosh`, $[0, +\\infty)$ for `acosh`, $[-\\pi/2, \\pi/2]$ for `atan` and `asin`, $[0, \\pi]$ for `acos`, $[-\\pi, \\pi]$ for `atan2`. For `rootn` the fallback is $[0,+\\infty)$ for an even degree and Entire for an odd degree. The $\\pi$ of a fallback is evaluated at no more than 64 bits and rounded outward, so the fallback of `atan`, `asin` and `acos` cannot fail at any precision; the fallback of `atan2` evaluates $\\pi$ at the full precision. The domain is decided before the kernel runs. A box with no point in the domain gives Empty. Degree zero is a parameter error for `try_rootn` and gives Empty for `rootn`. Trigonometric reduction is capped: when $\\max(0, k) + p + 96$ exceeds 8,000,000, with $k$ the adjusted exponent of the larger bound magnitude, reduction would need more working bits than the limit, so the `try_` forms report a resource limit and the total forms return the fallback."
 msgstr ""
 
-#: manual/floating/design/interval.md:1157
+#: manual/floating/design/interval.md:1159
 msgid "*Why one kernel.* Until this was settled the total forms of fifteen functions had a kernel of their own (exact-rational series), which aborted at a high precision (about 32,000 bits for `ln`, issue 449) and lost all relative accuracy for a tiny argument in the hyperbolic functions, while the `try_` forms used the `binary` kernels and had neither limit. Keeping two kernels for the same function meant two sets of bugs, and results that depended on which form the caller chose."
 msgstr ""
 
-#: manual/floating/design/interval.md:1165
+#: manual/floating/design/interval.md:1167
 msgid "Decorations in a separate type"
 msgstr ""
 
-#: manual/floating/design/interval.md:1167
+#: manual/floating/design/interval.md:1169
 msgid "*Problem.* Decorations cost a field and a minimum per operation, and most users do not need them."
 msgstr ""
 
-#: manual/floating/design/interval.md:1170
+#: manual/floating/design/interval.md:1172
 msgid "*Chosen.* `Interval` is the bare set; `DecoratedInterval` wraps it with a decoration and the NaI state. Bare operations stay cheap and simple, and the decorated type cannot be mixed with bare values by accident."
 msgstr ""
 
-#: manual/floating/design/interval.md:1174
+#: manual/floating/design/interval.md:1176
 msgid "The precision of the value"
 msgstr ""
 
-#: manual/floating/design/interval.md:1176
+#: manual/floating/design/interval.md:1178
 msgid "Each interval carries the precision of the value; binary operations use the larger precision of the value. This keeps a sequence of operations at the precision of its most precise input without a context argument, which is what a set-valued type needs to compose with operators (`x + y`). An `IntervalContext` is used when a specific format must be imposed."
 msgstr ""
 
-#: manual/floating/design/interval.md:1184
+#: manual/floating/design/interval.md:1186
 msgid "Representation invariant"
 msgstr ""
 
-#: manual/floating/design/interval.md:1186
+#: manual/floating/design/interval.md:1188
 msgid ""
 "A non-empty `Interval` has non-NaN bounds, $\\underline{x} \\le \\overline{x}$, $\\underline{x} \\n"
 "e +\\infty$, $\\overline{x} \\n"
 "e -\\infty$ and precision $\\ge 1$. The empty flag accompanies the pair $(+\\infty,-\\infty)$."
 msgstr ""
 
-#: manual/floating/design/interval.md:1190
+#: manual/floating/design/interval.md:1192
 msgid "The general constructor `store_interval` rejects invalid endpoint pairs. For non-empty sums and differences, monotonicity gives $a_l+b_l\\le a_u+b_u$ and $a_l-b_u\\le a_u-b_l$. Neither pair combines opposite infinities. Directed rounding preserves order, so these two operations can call `store_ordered_interval` directly."
 msgstr ""
 
-#: manual/floating/design/interval.md:1192
+#: manual/floating/design/interval.md:1194
 msgid "`sqrt` can also call `store_ordered_interval` directly. After restriction to the nonnegative domain, the lower bound is finite and the square root is increasing. Outward rounding preserves the order, including an infinite upper bound."
 msgstr ""
 
-#: manual/floating/design/interval.md:1194
+#: manual/floating/design/interval.md:1196
 msgid "The shared writer checks the precision and keeps bounds already at that precision. It uses `Binary::with_precision` to round other lower bounds down and upper bounds up, preserving the sign of each infinity."
 msgstr ""
 
-#: manual/floating/design/interval.md:1196
+#: manual/floating/design/interval.md:1198
 msgid "The native backend stores an `Interval` as a value containing both endpoint references, the precision and the empty flag. Copying this value shares the immutable endpoints. The construction checks and the rules for equality and identity are unchanged."
 msgstr ""
 
-#: manual/floating/design/interval.md:1198
+#: manual/floating/design/interval.md:1200
 msgid "Inclusion"
 msgstr ""
 
-#: manual/floating/design/interval.md:1200
+#: manual/floating/design/interval.md:1202
 msgid "Each public operation $F$ of `Interval` satisfies $f(\\boldsymbol{x}) \\subseteq F(\\boldsymbol{x})$, by the bound formulas and Corollary 2 for arithmetic, by the critical-point analysis and certified bound enclosures for elementary functions, and by the fallbacks for uncertified cases. By the fundamental theorem, so does every composition."
 msgstr ""
 
-#: manual/floating/design/interval.md:1209
+#: manual/floating/design/interval.md:1211
 msgid "Basic arithmetic, `sqr`, `pown`, `fma`, `abs`, `min`, `max`, `intersection`, `convex_hull` of non-empty operands and `sqrt` return the outward rounding of the exact hull, so each bound is within one ulp of optimal. Trigonometric and arctangent bounds are correctly directed roundings when certified; the other elementary functions are usually within a few ulps. Not tight: fallbacks; `pown` with $n < -4096$ and 0 inside (Entire);  `with_precision` and `normalized` round the bounds outward, which is the tightest enclosure and the identity on an interval already representable at the target precision, so `convex_hull` with an Empty operand and the checked capabilities do not widen either."
 msgstr ""
 
-#: manual/floating/design/interval.md:1223
+#: manual/floating/design/interval.md:1225
 msgid "The decoration of a result is a true statement about the function evaluated, by the induction argument above."
 msgstr ""
 
-#: manual/floating/design/interval.md:1226
+#: manual/floating/design/interval.md:1228
 msgid "Complexity"
 msgstr ""
 
-#: manual/floating/design/interval.md:1228
+#: manual/floating/design/interval.md:1230
 msgid "Arithmetic performs at most four bound products or two sums, $O(M(p))$ for $p$-bit bounds with multiplication cost $M(p)$. Elementary functions cost one or two directed evaluations of the `binary` kernels at precision $p$ (see [`binary`](binary.md) for their cost), plus the index range for the trigonometric functions."
 msgstr ""
 
-#: manual/floating/design/interval.md:1236
+#: manual/floating/design/interval.md:1238
 msgid "Package tests check directed bounds, the far-addend and exponent-range cases, decorations and relations; the pinned ITF1788 corpus runs 6,632 cases in strict mode (see [conformance](../../conformance/interval.md))."
 msgstr ""
 
-#: manual/floating/design/interval.md:1240
+#: manual/floating/design/interval.md:1242
 msgid "Known limitations"
 msgstr ""
 
-#: manual/floating/design/interval.md:1242
+#: manual/floating/design/interval.md:1244
 msgid "No limitation is open at present. Decorated `rootn` with a negative degree lowers the decoration to `trv` when 0 is in the argument, as the decoration rules of IEEE 1788-2015 11.6 require; `library/src/interval/interval_decorated_wbtest.mbt` checks degrees `-1`, `-2` and `-3`."
 msgstr ""
 
-#: manual/floating/design/interval.md:1249
+#: manual/floating/design/interval.md:1251
 msgid "**Midpoint–radius storage** (Arb-style): cheaper radii, but overestimating products and no representation for half-unbounded sets; see [above](#bounds-not-midpoint-and-radius)."
 msgstr ""
 
-#: manual/floating/design/interval.md:1252
+#: manual/floating/design/interval.md:1254
 msgid "**Hardware `Double` bounds with switched rounding directions:** fixed precision, process-global state, and rounding-direction control is not available on every MoonBit target."
 msgstr ""
 
-#: manual/floating/design/interval.md:1255
+#: manual/floating/design/interval.md:1257
 msgid "**Round to nearest and inflate by one ulp** (\"epsilon inflation\"): simpler, but about one ulp wider per bound than directed rounding, and only valid for operations whose nearest-rounded result is known to be within one ulp, which excludes most elementary function kernels."
 msgstr ""
 
-#: manual/floating/design/interval.md:1259
+#: manual/floating/design/interval.md:1261
 msgid "**Aborting on uncertified elementary functions:** a single hard argument would stop a whole computation; the `try_` forms cover callers who need the failure."
 msgstr ""
 
-#: manual/floating/design/interval.md:1262
+#: manual/floating/design/interval.md:1264
 msgid "**Treating division by zero-containing intervals as an error:** IEEE 1788 defines these results as sets (Entire, half-unbounded or empty), and extended division is what makes interval Newton methods work."
 msgstr ""
 
-#: manual/floating/design/interval.md:1268
+#: manual/floating/design/interval.md:1270
 msgid "The package deliberately does not:"
 msgstr ""
 
-#: manual/floating/design/interval.md:1270
+#: manual/floating/design/interval.md:1272
 msgid "provide reverse versions of division and reciprocal (Table 10.1 does not require them: change `z = x / y` to `x = y z` and use `mul_rev`);"
 msgstr ""
 
-#: manual/floating/design/interval.md:1272
+#: manual/floating/design/interval.md:1274
 msgid "promise tight results: fallbacks and the dependency problem may widen enclosures arbitrarily;"
 msgstr ""
 
-#: manual/floating/design/interval.md:1274
+#: manual/floating/design/interval.md:1276
 msgid "define a total order on intervals;"
 msgstr ""
 
-#: manual/floating/design/interval.md:1275
+#: manual/floating/design/interval.md:1277
 msgid "convert decimal data outward on its own: `from_double` and `exact` enclose binary values, and enclosing a decimal literal is the caller's job (see the [tutorial](../tutorial/interval.md#enclose-a-decimal-constant));"
 msgstr ""
 
-#: manual/floating/design/interval.md:1278
+#: manual/floating/design/interval.md:1280
 msgid "implement intervals over decimal bounds, complex intervals, interval vectors or matrices, or Taylor models;"
 msgstr ""
 
-#: manual/floating/design/interval.md:1280
+#: manual/floating/design/interval.md:1282
 msgid "report status through global flags: flags come back from `apply_ctx` and `midpoint_ctx` and decorations travel with values."
 msgstr ""
 

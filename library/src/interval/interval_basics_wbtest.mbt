@@ -177,7 +177,12 @@ test "interval basics: product, quotient, powers, fma and width are the exact hu
         precision~,
       )
       if f[0] == "mul" {
-        multiplication_bounds(a, b, precision)
+        let r = a.mul(b)
+        assert_false(r.is_empty())
+        assert_eq(r.precision(), precision)
+        assert_eq(r.lo_.precision(), precision)
+        assert_eq(r.hi_.precision(), precision)
+        (r.lo_, r.hi_)
       } else {
         let r = quotient_interval_nonzero_denominator(a, b, precision)
         (r.lo_, r.hi_)
