@@ -1701,7 +1701,7 @@ msgstr "`just gate decimal` は native、Wasm、Wasm-GC、JavaScript で実行�
 #: manual/floating-tools/design/internal/runner_cli.md:84
 #: manual/floating-tools/design/numeric_expr.md:194
 #: manual/floating-tools/design/semantic.md:229
-#: manual/floating/design/binary.md:2303
+#: manual/floating/design/binary.md:2311
 #: manual/floating/design/binary_checked.md:333
 #: manual/floating/design/decimal.md:1517
 #: manual/floating/design/decimal_checked.md:297
@@ -6954,7 +6954,7 @@ msgstr "`environment` は各実行についてターゲット、プロファイ�
 #: manual/floating-tools/design/internal/runner_cli.md:61
 #: manual/floating-tools/design/numeric_expr.md:129
 #: manual/floating-tools/design/semantic.md:196
-#: manual/floating/design/binary.md:2230
+#: manual/floating/design/binary.md:2238
 #: manual/floating/design/binary_checked.md:201
 #: manual/floating/design/decimal.md:1449
 #: manual/floating/design/decimal_checked.md:207
@@ -6962,7 +6962,7 @@ msgstr "`environment` は各実行についてターゲット、プロファイ�
 #: manual/floating/design/decimal_gda_checked.md:205
 #: manual/floating/design/def.md:182
 #: manual/floating/design/internal.md:139
-#: manual/floating/design/internal/decimal_kernel.md:326
+#: manual/floating/design/internal/decimal_kernel.md:336
 #: manual/floating/design/interval.md:1180
 #: manual/floating/design/interval_checked.md:144
 msgid "Correctness and invariants"
@@ -7009,7 +7009,7 @@ msgstr "**スケール不変性。** すべてのサンプルに定数 $\\lambda
 #: manual/floating-tools/design/internal/runner_cli.md:75
 #: manual/floating-tools/design/numeric_expr.md:179
 #: manual/floating-tools/design/semantic.md:216
-#: manual/floating/design/binary.md:2278
+#: manual/floating/design/binary.md:2286
 #: manual/floating/design/binary_checked.md:320
 #: manual/floating/design/decimal.md:1496
 #: manual/floating/design/decimal_checked.md:285
@@ -22387,46 +22387,50 @@ msgid "Operands with at least 4 limbs of which at most one eighth are nonzero us
 msgstr "少なくとも 4 肢があり、非ゼロの肢が全体の八分の一以下のオペランドには、非ゼロの肢だけを掛ける疎な乗算を使います。除数が $0 < d < 2^{32}$ を満たし、被除数が複数の肢を持つとき、ネイティブでは $m = \\lfloor (2^{64}-1)/d \\rfloor$ を一度だけ計算します。商の各肢について、$m$ との積の上位半分を二度求めると、推定値は正しい値と等しいか一つ小さくなります。残差と $d$ を一度比較すれば補正の要否が分かります。Wasm と LLVM は各肢を二つに分けてそれぞれ除算します。より大きい除数には Knuth のアルゴリズム D を使い、ターゲットごとのしきい値に達すると Burnikel–Ziegler 再帰に切り替えます。最大公約数は二つの肢を超えるとバイナリ（Stein）法から Lehmer の一括処理に切り替えます。ベンチマークスイートでターゲットごとのしきい値を測定します。"
 
 #: manual/floating/design/binary.md:2161
+msgid "Burnikel–Ziegler division reads blocks of $w$ words from the high end. Let $D$ be the normalized divisor and $R=2^{64w}$. For a remainder $0\\le r<D$ and the next block $0\\le x<R$, the partial dividend satisfies $rR+x<DR$. Each quotient digit therefore fits in its own block. The first nonzero digit of length $\\ell$ at word offset $i$ fixes the result length at $i+\\ell$. A single digit returns directly. Writing a quotient of $s$ words costs $O(s)$ in addition to the recursive divisions."
+msgstr "Burnikel–Ziegler 除算では上位から $w$ 語ずつブロックを読み取る。正規化した除数を $D$ とし、$R=2^{64w}$ と置く。余りが $0\\le r<D$ で次のブロックが $0\\le x<R$ なら、部分被除数は $rR+x<DR$ を満たす。したがって商の各桁はそれぞれのブロックに収まる。最初の非零桁の長さが $\\ell$ 語で、語オフセット $i$ にあれば、商の長さはちょうど $i+\\ell$ 語となる。商が一桁ならそのまま返す。再帰的な除算に加え、$s$ 語の商の書き込みに $O(s)$ の計算量がかかる。"
+
+#: manual/floating/design/binary.md:2169
 msgid "A Lehmer round is valid only when its single-word digits come from the same bit window of both operands: digits taken from each operand's own top limb have unrelated scales, and the cofactors they produce subtract only a small multiple of the smaller operand per round. Each round therefore keeps $a \\ge b$, runs Euclid on the leading 63 bits of $a$ and the bits of $b$ in the same window, and takes one division step $a \\bmod b$ instead when $b$ has no bits in that window (then $a / b \\ge 2^{62}$) or when the cofactor matrix would make an operand negative or shrink neither. Every matrix applied has determinant $\\pm 1$, so the gcd is unchanged, and a long $a$ is reduced modulo a short $b$ in one step however different their lengths are; below eight limbs of $b$ the loop finishes with plain Euclid."
 msgstr "Lehmer のラウンドが有効なのは、その 1 ワードの桁が両方のオペランドの同じビット窓から取られる場合だけです。各オペランド自身の最上位リムから取った桁は互いに無関係なスケールを持ち、それらから得られる余因子は 1 ラウンドあたり小さい方のオペランドの小さな倍数しか引けません。そのため各ラウンドは $a \\ge b$ を保ち、$a$ の上位 63 ビットと同じ窓にある $b$ のビットに対して Euclid の互除法を実行します。$b$ がその窓にビットを持たない場合（このとき $a / b \\ge 2^{62}$）や、余因子行列がいずれかのオペランドを負にするか、どちらも縮めない場合は、代わりに除算 $a \\bmod b$ を 1 ステップ行います。適用される行列の行列式はすべて $\\pm 1$ なので gcd は変わらず、長い $a$ は、長さがどれほど違っても短い $b$ を法として 1 ステップで縮約されます。$b$ が 8 リム未満になると、ループは通常の Euclid の互除法で終わります。"
 
-#: manual/floating/design/binary.md:2173
+#: manual/floating/design/binary.md:2181
 msgid "**Why exactness is preserved.** Schoolbook, Karatsuba and Toom-3 evaluate integer polynomial identities, for example"
 msgstr "**厳密性が保たれる理由。** 筆算法、Karatsuba、Toom-3 は整数の多項式恒等式を評価します。たとえば"
 
-#: manual/floating/design/binary.md:2180
+#: manual/floating/design/binary.md:2188
 msgid "and Toom-3 (evaluation at $0, 1, -1, 2, \\infty$) interpolates with exact divisions by 2 and 3 of signed intermediates known to be multiples, so they are exact integer computations. The NTT is the only modular step. It splits each operand into 16-bit digits, so each coefficient of the digit convolution is at most"
 msgstr "そして Toom-3（$0, 1, -1, 2, \\infty$ での評価）は、倍数であることがわかっている符号付き中間値を 2 と 3 で厳密に割って補間するので、これらは厳密な整数計算です。剰余演算を行うステップは NTT だけです。NTT は各オペランドを 16 ビットの桁に分割するので、桁の畳み込みの各係数は高々"
 
-#: manual/floating/design/binary.md:2189
+#: manual/floating/design/binary.md:2197
 msgid "for transform lengths up to $2^{23}$. It computes the convolution modulo the primes $p_1 = 998244353 = 119 \\cdot 2^{23} + 1$ and $p_2 = 754974721 = 45 \\cdot 2^{24} + 1$, both of which have $2^{23}$-th roots of unity, and recombines by the Chinese remainder theorem, which is unique in $[0, p_1 p_2)$ with $p_1 p_2 \\approx 2^{59.4} > 2^{55}$. So the recombined coefficients are the exact integers. The length check precedes every transform; a longer product uses overlapping blocks of admissible length or falls back to Toom-3. Division paths return $(q, r)$ with $n = qd + r$ and $0 \\le r < d$ by construction; the Newton path corrects its approximate quotient with the remainder and aborts if more than two corrections would be needed, which would indicate a bug rather than a numerical event. Because all paths compute the same integers, the choice of algorithm cannot change any rounded result, flag or encoding."
 msgstr "です（変換長が $2^{23}$ までの場合）。NTT は素数 $p_1 = 998244353 = 119 \\cdot 2^{23} + 1$ と $p_2 = 754974721 = 45 \\cdot 2^{24} + 1$ を法として畳み込みを計算します。どちらも $2^{23}$ 乗根の 1 を持ちます。そして中国剰余定理によって再結合しますが、これは $p_1 p_2 \\approx 2^{59.4} > 2^{55}$ なので $[0, p_1 p_2)$ において一意です。したがって再結合された係数は厳密な整数です。長さの検査はすべての変換に先立って行われ、より長い積は許容される長さの重なり合うブロックを用いるか、Toom-3 にフォールバックします。除算の経路は、構成上 $n = qd + r$ かつ $0 \\le r < d$ を満たす $(q, r)$ を返します。Newton の経路は近似的な商を剰余で補正し、2 回を超える補正が必要になる場合は中断します。そのような事態は数値的な現象ではなくバグを示すものだからです。すべての経路が同じ整数を計算するので、アルゴリズムの選択によって丸められた結果、フラグ、エンコーディングが変わることはありません。"
 
-#: manual/floating/design/binary.md:2203
+#: manual/floating/design/binary.md:2211
 msgid "Ordering NaN in `compare`"
 msgstr "`compare` における NaN の順序付け"
 
-#: manual/floating/design/binary.md:2205
+#: manual/floating/design/binary.md:2213
 msgid "**Problem.** MoonBit's `Compare` trait asks for a three-way comparison that sorting and ordered maps can rely on. IEEE comparison is a partial order: NaN is unordered with everything, itself included."
 msgstr "**問題。** MoonBit の `Compare` トレイトは、ソートや順序付きマップが依拠できる 3 通りの比較を要求します。IEEE の比較は半順序であり、NaN は自分自身を含むあらゆるものと順序付けられません。"
 
-#: manual/floating/design/binary.md:2209
+#: manual/floating/design/binary.md:2217
 msgid "**Options.** (1) Abort on NaN; every sort of data that might contain a NaN then becomes a crash. (2) Use IEEE `totalOrder`, which is total but distinguishes $-0 < +0$ and puts negative NaNs below $-\\infty$, so `compare` would disagree with numerical equality on zeros. (3) Keep the numerical order on numbers and put all NaNs in one class above it."
 msgstr "**選択肢。** (1) NaN で中断する。この場合、NaN を含みうるデータのソートはすべてクラッシュになります。(2) IEEE の `totalOrder` を用いる。これは全順序ですが $-0 < +0$ を区別し、負の NaN を $-\\infty$ より下に置くので、`compare` がゼロについて数値的な等価性と食い違ってしまいます。(3) 数については数値的な順序を保ち、すべての NaN をその上の 1 つのクラスに置く。"
 
-#: manual/floating/design/binary.md:2216
+#: manual/floating/design/binary.md:2224
 msgid "**Choice.** Option (3). Define the key $\\kappa(x) = (0, x)$ for a number and $\\kappa(\\mathrm{NaN}) = (1, 0)$, ordered lexicographically; `compare(x, y)` is the comparison of $\\kappa(x)$ and $\\kappa(y)$, with $-0$ and $+0$ mapped to the same number. A comparison of keys in a totally ordered set is reflexive, transitive and total, so `compare` is a total preorder; it is not antisymmetric ($-0$ and $+0$, or two NaNs with different payloads, compare equal but are different values), which `Compare` does not require. The cost is that `nan > 1` is true under `<`, so code that needs IEEE semantics must use `compare_checked` (error on NaN), `compare_quiet` / `compare_signaling` (four-valued, with flags) or `total_order`. `==` is `Eq`, which is `compare(x, y) == 0`, so it ignores the sign of a zero, the precision and the payload of a NaN; the structural equality, the only one that is a congruence for every method (precision and payload included), is `identical`."
 msgstr "**選択。** 選択肢 (3) です。数に対してキー $\\kappa(x) = (0, x)$、$\\kappa(\\mathrm{NaN}) = (1, 0)$ を定義し、辞書式に順序付けます。`compare(x, y)` は $\\kappa(x)$ と $\\kappa(y)$ の比較であり、$-0$ と $+0$ は同じ数に対応付けられます。全順序集合におけるキーの比較は反射的、推移的、全域的なので、`compare` は全前順序です。反対称ではありません（$-0$ と $+0$、あるいはペイロードの異なる 2 つの NaN は等しいと比較されますが、異なる値です）が、`Compare` はそれを要求しません。代償として `<` のもとで `nan > 1` が真になるので、IEEE の意味論を必要とするコードは `compare_checked`（NaN でエラー）、`compare_quiet` / `compare_signaling`（4 値、フラグ付き）、または `total_order` を使わなければなりません。`==` は `Eq` で、これは `compare(x, y) == 0` なので、零の符号、精度、NaN のペイロードを区別しません。（精度とペイロードを含め）すべてのメソッドについて合同関係となる唯一の等価性は、構造的な等価性 `identical` です。"
 
-#: manual/floating/design/binary.md:2232
+#: manual/floating/design/binary.md:2240
 msgid "**Canonical form.** Every finite value produced by the API has $c$ odd or $c = 0, e = 0$, and $\\operatorname{bits}(c) \\le$ its precision; stored exponents never saturate (a saturated exponent is classified as overflow or underflow first)."
 msgstr "**正準形。** API が生成するすべての有限値は、$c$ が奇数または $c = 0, e = 0$ であり、$\\operatorname{bits}(c) \\le$ その精度を満たします。保存される指数が飽和することはありません（飽和する指数は、先にオーバーフローまたはアンダーフローとして分類されます）。"
 
-#: manual/floating/design/binary.md:2236
+#: manual/floating/design/binary.md:2244
 msgid "**Correct rounding.** For every arithmetic operation, conversion and elementary function and every context, the returned finite value equals $\\circ(r)$ for the exact real result $r$, with the range rules above. By (R1), $\\circ(r) = r$ and no flag is raised whenever $r \\in F$; `apply_ctx` is idempotent."
 msgstr "**正しい丸め。** すべての算術演算、変換、初等関数、すべてのコンテキストについて、返される有限値は、上記の範囲規則のもとで厳密な実数の結果 $r$ に対する $\\circ(r)$ に等しくなります。(R1) により、$r \\in F$ のときは常に $\\circ(r) = r$ であり、フラグは発生しません。`apply_ctx` は冪等です。"
 
-#: manual/floating/design/binary.md:2241
+#: manual/floating/design/binary.md:2249
 msgid ""
 "**Flags.** `inexact` iff $\\circ(r) \\n"
 "e r$; `overflow` implies `inexact`; `underflow` iff tiny (per the context rule) and inexact; `division_by_zero` only for an exact infinite result of finite operands; `invalid_operation` iff a quiet NaN was produced from non-NaN operands or a signaling NaN was consumed. Exceptions to the last rule: `min_num` and `max_num` return a value and no flags; $\\operatorname{pow}(x, \\pm 0)$, $\\operatorname{pown}(x, 0)$ and $\\operatorname{pow}(1, y)$ return $1$ for a quiet NaN operand without the flag (a signaling NaN operand raises it). `combine` is associative, commutative and idempotent."
@@ -22434,83 +22438,83 @@ msgstr ""
 "**フラグ。** `inexact` は $\\circ(r) \\n"
 "e r$ のときに限り立ちます。`overflow` は `inexact` を含意します。`underflow` は（コンテキストの規則で）極小かつ不正確のときに限り立ちます。`division_by_zero` は有限のオペランドから厳密な無限大の結果が得られた場合にのみ立ちます。`invalid_operation` は、NaN でないオペランドから quiet NaN が生成されたか、signaling NaN が消費されたときに限り立ちます。最後の規則の例外として、`min_num` と `max_num` は値を返し、フラグは返しません。$\\operatorname{pow}(x, \\pm 0)$、$\\operatorname{pown}(x, 0)$、$\\operatorname{pow}(1, y)$ は、quiet NaN のオペランドに対してフラグを立てずに $1$ を返します（signaling NaN のオペランドはフラグを立てます）。`combine` は結合的、可換、冪等です。"
 
-#: manual/floating/design/binary.md:2251
+#: manual/floating/design/binary.md:2259
 msgid "**Error model.** Consequently, in the normal range, $|\\circ(r) - r| \\le u|r|$ for nearest and $< 2u|r|$ for directed rounding, with the absolute term $\\eta/2$ (respectively $\\eta$) below $2^{e_{\\min}}$, and subnormal sums and differences are exact."
 msgstr "**誤差モデル。** したがって正規化範囲では、最近接丸めで $|\\circ(r) - r| \\le u|r|$、方向付き丸めで $< 2u|r|$ が成り立ち、$2^{e_{\\min}}$ 未満では絶対誤差項 $\\eta/2$（方向付き丸めでは $\\eta$）となり、非正規化数の和と差は厳密です。"
 
-#: manual/floating/design/binary.md:2255
+#: manual/floating/design/binary.md:2263
 msgid "**Monotonicity.** Each operation is monotone in each argument where the real function is, because it is $\\circ \\circ f$ with $\\circ$ monotone; in particular RD and RU results bracket the exact result, which `interval` and the directed square roots of `sqrt_ctx` rely on."
 msgstr "**単調性。** 実関数がある引数について単調であれば、対応する演算もその引数について単調です。演算は $\\circ \\circ f$ で、$\\circ$ が単調だからです。特に RD と RU の結果は厳密な結果を挟み、`interval` と `sqrt_ctx` の方向付き平方根はこれに依存しています。"
 
-#: manual/floating/design/binary.md:2259
+#: manual/floating/design/binary.md:2267
 msgid "**Exactness theorems.** `remainder`, `scaleb` in the normal range, `copy_sign`, `neg`, `abs`, `logb` and decoding are exact; the integral roundings never need a second rounding; `fma(a, b, -RN(ab))` is exact without underflow."
 msgstr "**厳密性の定理。** `remainder`、正規化範囲での `scaleb`、`copy_sign`、`neg`、`abs`、`logb`、デコードは厳密です。整数への丸めは 2 回目の丸めを必要としません。`fma(a, b, -RN(ab))` はアンダーフローがなければ厳密です。"
 
-#: manual/floating/design/binary.md:2263
+#: manual/floating/design/binary.md:2271
 msgid "**Complexity.** Addition is linear in the operand length (and independent of the exponent gap, by the far-operand rule); multiplication follows the kernel table, $O(n^2)$ to $O(n \\log n)$; division and square root cost a constant number of multiplications of the same size at large $n$; `remainder` costs $O(\\log(q_x - q_y))$ modular multiplications; an elementary function evaluates its series at the working precision $w$, and because $w$ grows geometrically the total cost of all attempts is within a constant factor of the last one."
 msgstr "**計算量。** 加算はオペランドの長さに対して線形です（大きく離れたオペランドの規則により、指数の差には依存しません）。乗算はカーネルの表に従い、$O(n^2)$ から $O(n \\log n)$ です。除算と平方根は、$n$ が大きいとき同じサイズの乗算の定数回分のコストです。`remainder` は $O(\\log(q_x - q_y))$ 回の剰余乗算のコストです。初等関数は作業精度 $w$ で級数を評価し、$w$ は幾何級数的に増加するので、すべての試行の総コストは最後の試行の定数倍以内に収まります。"
 
-#: manual/floating/design/binary.md:2272
+#: manual/floating/design/binary.md:2280
 msgid "The longer proofs (the far-operand addition rule, `nextUp`, the remainder reduction, the Ziv acceptance test and the NTT bound) are collected in the attachment."
 msgstr "より長い証明（大きく離れたオペランドの加算規則、`nextUp`、剰余の還元、Ziv の受理判定、NTT の上界）は添付資料にまとめてあります。"
 
-#: manual/floating/design/binary.md:2276
+#: manual/floating/design/binary.md:2284
 msgid "[Rounding and exactness proofs for the binary package](../../../attachments/design_binary_rounding_proofs.typ)"
 msgstr "[binary の丸めと厳密性の証明](../../../attachments/design_binary_rounding_proofs.typ)"
 
-#: manual/floating/design/binary.md:2280
+#: manual/floating/design/binary.md:2288
 msgid "**Host `Double` for anything but `from_double`.** Routing binary16, binary32 or binary128 through `Double` double-rounds, loses signaling NaNs on some targets and cannot represent binary128 at all. Interchange encoding is done on `BinCoeff` bit patterns instead."
 msgstr "**`from_double` 以外でのホストの `Double` の使用。** binary16、binary32、binary128 を `Double` 経由で扱うと二重丸めが起き、一部のターゲットでは signaling NaN が失われ、binary128 はまったく表現できません。代わりに交換形式のエンコーディングは `BinCoeff` のビットパターン上で行います。"
 
-#: manual/floating/design/binary.md:2284
+#: manual/floating/design/binary.md:2292
 msgid "**A fixed number of guard bits.** Three guard bits suffice for addition of two $p$-bit operands, but not for division, square root, conversions from decimal or operands wider than the context. Deciding from exact integer data (round, sticky, remainder sign, midpoint comparison) works for all of them with one finalizer."
 msgstr "**固定数のガードビット。** 2 つの $p$ ビットのオペランドの加算には 3 つのガードビットで十分ですが、除算、平方根、10 進からの変換、コンテキストより広いオペランドには不十分です。厳密な整数データ（ラウンドビット、スティッキービット、剰余の符号、中点との比較）から判定する方法なら、1 つの最終処理関数でそのすべてに対応できます。"
 
-#: manual/floating/design/binary.md:2289
+#: manual/floating/design/binary.md:2297
 msgid "**Rounding to $p$ bits, then to the subnormal grid.** This double rounding produces wrong subnormal results; the finalizer shifts once to the coarser of the two positions."
 msgstr "**$p$ ビットに丸めてから非正規化数の格子に丸めること。** この二重丸めは誤った非正規化数の結果を生みます。最終処理関数は、2 つの位置のうち粗い方へ一度だけシフトします。"
 
-#: manual/floating/design/binary.md:2292
+#: manual/floating/design/binary.md:2300
 msgid "**Ziv with an estimated error bound.** It requires a separate error analysis for every function and every reduction, and a mistake in it silently returns a wrong last bit. Outward-rounded enclosures make the bound a computed quantity, at the cost of evaluating every operation twice."
 msgstr "**見積もった誤差限界による Ziv。** 関数ごと、還元ごとに個別の誤差解析が必要になり、その誤りは黙って誤った最終ビットを返すことにつながります。外向きに丸めた包含区間を用いれば、すべての演算を 2 回評価するコストと引き換えに、限界は計算される量になります。"
 
-#: manual/floating/design/binary.md:2296
+#: manual/floating/design/binary.md:2304
 msgid "**Global flags and rounding state.** IEEE 754 describes flags as sticky global state. A returned `BinaryFlags` value composes with pure code, concurrent code and the `Result` style of `@lf_arith`, and `combine` recovers the sticky behaviour where wanted."
 msgstr "**大域的なフラグと丸め状態。** IEEE 754 はフラグをスティッキーな大域状態として記述しています。返される `BinaryFlags` の値は、純粋なコード、並行コード、`@lf_arith` の `Result` スタイルと組み合わせられ、必要な場合は `combine` によってスティッキーな振る舞いを再現できます。"
 
-#: manual/floating/design/binary.md:2300
+#: manual/floating/design/binary.md:2308
 msgid "**`compare` aborting on NaN, or `compare` as `totalOrder`.** See [Ordering NaN in `compare`](#ordering-nan-in-compare)."
 msgstr "**NaN で中断する `compare`、あるいは `totalOrder` としての `compare`。** [`compare` における NaN の順序付け](#ordering-nan-in-compare)を参照してください。"
 
-#: manual/floating/design/binary.md:2305
+#: manual/floating/design/binary.md:2313
 msgid "`binary` deliberately does not:"
 msgstr "`binary` は意図的に以下を行いません。"
 
-#: manual/floating/design/binary.md:2307
+#: manual/floating/design/binary.md:2315
 msgid "provide interval or ball arithmetic: enclosures are internal to the certification loops; `interval` builds inf-sup interval arithmetic (a lower bound and an upper bound) on top of `Binary`;"
 msgstr "区間演算やボール演算を提供すること。包含区間は認証ループの内部でのみ用いられます。`interval` は `Binary` の上にinf-sup の区間演算（下端と上端）を構築しています。"
 
-#: manual/floating/design/binary.md:2310
+#: manual/floating/design/binary.md:2318
 msgid "implement IEEE 754 alternate exception handling (traps, substitution) or sticky global flags: flags are returned values;"
 msgstr "IEEE 754 の代替例外処理（トラップ、置換）やスティッキーな大域フラグを実装すること。フラグは返り値です。"
 
-#: manual/floating/design/binary.md:2312
+#: manual/floating/design/binary.md:2320
 msgid "implement decimal floating-point (`decimal`, `decimal_gda`) or the non-binary IEEE operations on them;"
 msgstr "10 進浮動小数点（`decimal`、`decimal_gda`）や、それに対する 2 進以外の IEEE 演算を実装すること。"
 
-#: manual/floating/design/binary.md:2314
+#: manual/floating/design/binary.md:2322
 msgid "promise any NaN payload for a newly generated NaN (it uses payload 0), or propagate payloads of more than one input;"
 msgstr "新たに生成された NaN に特定のペイロードを約束すること（ペイロード 0 を用います）、あるいは複数の入力のペイロードを伝播すること。"
 
-#: manual/floating/design/binary.md:2316
+#: manual/floating/design/binary.md:2324
 msgid "guarantee completion of an elementary function within any time for every input: certification has a budget, and an exhausted budget is reported, not hidden;"
 msgstr "すべての入力について、初等関数が一定時間内に完了することを保証すること。認証には予算があり、予算が尽きた場合は隠されずに報告されます。"
 
-#: manual/floating/design/binary.md:2319
+#: manual/floating/design/binary.md:2327
 msgid "expose limb layout, thresholds or transform parameters: they may change without notice as long as every result, flag and encoding stays the same;"
 msgstr "リムの配置、しきい値、変換のパラメータを公開すること。すべての結果、フラグ、エンコーディングが変わらない限り、これらは予告なく変更される可能性があります。"
 
-#: manual/floating/design/binary.md:2321
+#: manual/floating/design/binary.md:2329
 msgid "claim conformance beyond the finite corpus recorded in [conformance](../../conformance/binary.md)."
 msgstr "[適合性](../../conformance/binary.md)に記録された有限のコーパスを超える適合性を主張すること。"
 
@@ -25954,70 +25958,74 @@ msgid "Normalization multiplies the operands by $\\lfloor B/(v_{n-1}+1)\\rfloor$
 msgstr "正規化では両オペランドに $\\lfloor B/(v_{n-1}+1)\\rfloor$ を掛ける。被除数の上位二つのリムと除数の最上位リムから仮の商を求め、除数の次のリムで必要に応じて引き下げる。積を引いて必要な加え戻しを行った後も、最後の余りには正規化係数が掛かっている。この係数での除算は正確である。余りがゼロかどうかは、余りを構築せずにバッファを直接読んで判定できる。"
 
 #: manual/floating/design/internal/decimal_kernel.md:246
+msgid "Burnikel–Ziegler division pads the divisor to $w$ limbs. Write $D$ for the padded divisor and $R=B^w$ for the block radix. If the remainder is $0\\le r<D$ and the next block is $0\\le x<R$, then $rR+x<DR$. Each quotient digit fits in $w$ limbs. The first nonzero digit determines the size of the output array, and a single digit needs no separate array. This makes quotient assembly linear in the output length. The kernel still removes the padding exactly and checks $n=qd+r$ with $0\\le r<d$ on the original operands. If a bound or check fails, it retries with Knuth's algorithm."
+msgstr "Burnikel–Ziegler 除算で $w$ リムにパディングした除数を $D$ とし、ブロックの基数を $R=B^w$ と置く。$0\\le r<D$ で次のブロックが $0\\le x<R$ なら $rR+x<DR$ が成り立つ。商の各桁は $w$ リムに収まる。最初の非零桁で出力配列の長さが決まり、商が一桁なら別の配列は要らない。したがって商の組み立てにかかる時間は出力長に比例する。カーネルは引き続きパディングを正確に取り除き、元のオペランドで $n=qd+r$ と $0\\le r<d$ を検証する。範囲を外れるか検証に失敗した場合は Knuth のアルゴリズムで再計算する。"
+
+#: manual/floating/design/internal/decimal_kernel.md:256
 msgid "The schoolbook product and square in column order"
 msgstr "列順の筆算の積と二乗"
 
-#: manual/floating/design/internal/decimal_kernel.md:248
+#: manual/floating/design/internal/decimal_kernel.md:258
 msgid "Column $c$ sums $a_i b_{c-i}$ in base $B=10^9$. If the shorter operand has at most 18 limbs, each sum fits with the incoming carry in one `UInt64`. For longer operands, reserve the last 1 to 16 terms and split each preceding group of 16 independently as $qB+r$. The quotients go to the outgoing carry. The final reduction combines the remainders, incoming carry and reserved terms. A column has $n<2^{30}$ terms because the result array has fewer than $2^{31}$ limbs. The outgoing carry is below $\\mathrm{carry}/B+nB$, hence below $1.08\\cdot10^{18}$ by induction. Even with $2^{26}$ remainders, the final sum stays below $1.08\\cdot10^{18}+2^{26}B+16B^2<2^{64}$."
 msgstr "列 $c$ は基数 $B=10^9$ で $a_i b_{c-i}$ を加算する。短い方のオペランドが 18 リム以下なら、各列の和と前の列からの繰り上がりが同じ `UInt64` に収まる。より長いオペランドでは、最後の 1 項から 16 項を残し、それより前の 16 項ずつの和を独立に $qB+r$ に分解する。商は次の列への繰り上がりに加える。最後に、各余りと前の列からの繰り上がりと残した項をまとめて処理する。結果配列のリム数は $2^{31}$ 未満なので、各列の項数は $n<2^{30}$ である。次の列への繰り上がりは $\\mathrm{carry}/B+nB$ 未満であり、帰納法により $1.08\\cdot10^{18}$ 未満となる。余りが $2^{26}$ 個あっても最後の和は $1.08\\cdot10^{18}+2^{26}B+16B^2<2^{64}$ を下回る。"
 
-#: manual/floating/design/internal/decimal_kernel.md:259
+#: manual/floating/design/internal/decimal_kernel.md:269
 msgid "For up to 18 limbs in the shorter operand, `dec_coeff_mul_columns_short` uses a scalar counting loop. In earlier measurements on 4, 12, 16, 17 and 18 limbs, setting up a vectorized loop added 4 to 11 percent on columns of 16 to 18 terms. Both loops read the operands in place. Copying them to `FixedArray` gave no speedup in those measurements."
 msgstr "短い方のオペランドが 18 リム以下なら、`dec_coeff_mul_columns_short` はスカラーのカウントループを使う。以前の 4、12、16、17、18 リムでの測定では、16 項から 18 項の列で、ベクトル化ループの初期化により所要時間が 4 から 11 パーセント増えた。どちらのループもオペランドをその場で読み取る。当時の測定では `FixedArray` へのコピーによる高速化は見られなかった。"
 
-#: manual/floating/design/internal/decimal_kernel.md:265
+#: manual/floating/design/internal/decimal_kernel.md:275
 msgid "The square sums the cross terms $a_i a_{c-i}$, $i < c - i$, once, in the same groups (starting at 0, so sixteen of them are below $1.6\\cdot 10^{19}$), folds, and doubles the two parts afterwards: the column value is $\\text{carry} + a_{c/2}^2 + 2s$ (below $\\text{carry} + 10^{18} + 2\\cdot 10^{9}$) and the carry out is $\\lfloor \\text{value}/B \\rfloor + 2q_{\\text{total}}$. A doubled term would be below $2\\cdot 10^{18}$ and only 9 of them would fit a word; doubling after the sum keeps 16 per fold. With at most $\\ell/2 < 2^{29}$ cross terms per column $2q_{\\text{total}} < 2^{30} B$ and the carry stays below $1.08\\cdot 10^{18}$ as for the product."
 msgstr "二乗は交差項 $a_i a_{c-i}$（$i < c - i$）を一度だけ、同じ組で合計し（0 から始めるので 16 項の和は $1.6\\cdot 10^{19}$ 未満）、畳み込んだ後で 2 つの部分を 2 倍します。列の値は $\\text{carry} + a_{c/2}^2 + 2s$（$\\text{carry} + 10^{18} + 2\\cdot 10^{9}$ 未満）、繰り上がりは $\\lfloor \\text{value}/B \\rfloor + 2q_{\\text{total}}$ です。2 倍した項は $2\\cdot 10^{18}$ 未満になり、1 語に入るのは 9 個だけですが、合計してから 2 倍にすれば 1 回の畳み込みあたり 16 個を保てます。1 列の交差項は高々 $\\ell/2 < 2^{29}$ 個で、$2q_{\\text{total}} < 2^{30} B$ となり、繰り上がりは積と同様に $1.08\\cdot 10^{18}$ 未満に収まります。"
 
-#: manual/floating/design/internal/decimal_kernel.md:274
+#: manual/floating/design/internal/decimal_kernel.md:284
 msgid "The following native instruction counts predate independent reduction of product groups. They explain the existing Karatsuba thresholds. This change does not retune them."
 msgstr "以下のネイティブ命令数は、積のグループを独立に処理するように変更する前の測定値であり、既存の Karatsuba しきい値の根拠を示す。今回の変更ではこれらのしきい値を維持している。"
 
-#: manual/floating/design/internal/decimal_kernel.md:278
+#: manual/floating/design/internal/decimal_kernel.md:288
 msgid "With the faster loops the Karatsuba thresholds of the native build were measured again (instructions per call, one level against the schoolbook product at the same size, repetition counts large enough that two runs agree to 0.2 percent): the product costs 232,302 (schoolbook) against 241,489 at 160 limbs, 332,354 against 326,978 at 192 and 450,385 against 425,681 at 224, so it crosses near 180 limbs; the square costs 458,323 against 470,582 at 320 limbs, 552,045 against 551,981 at 352 and 654,450 against 639,024 at 384, so it crosses at 352. The thresholds are now 192 and 352 (they were 96 and 48). The other targets keep theirs, which were measured against the former loops and are stale; each of their threshold files says so and they are not measured again here. The repetition counts matter: an instruction count per call is the difference of two counts divided by the difference, and a difference of only 15 million instructions (about 100 calls of a 128-limb product) varied by 18 percent between two runs from the one-time costs of the allocator (page faults counted as instructions); with a difference of at least 800 million two runs agree to 0.2 percent."
 msgstr "ループが速くなったので、ネイティブビルドの Karatsuba の閾値を測り直しました（1 回の呼び出しあたりの命令数、同じ大きさでの 1 段の Karatsuba と筆算の積の比較で、繰り返し回数は 2 回の実行が 0.2 パーセント以内で一致する大きさです）。積は 160 リムブで筆算 232,302 対 Karatsuba 241,489、192 リムブで 332,354 対 326,978、224 リムブで 450,385 対 425,681 で、交点は 180 リムブ付近です。二乗は 320 リムブで 458,323 対 470,582、352 リムブで 552,045 対 551,981、384 リムブで 654,450 対 639,024 で、交点は 352 です。閾値は 192 と 352 になりました（以前は 96 と 48）。ほかのターゲットは元の値のままで、それらは以前のループに対して測ったものなので古くなっています。各ファイルにそう書いてあり、ここでは測り直していません。繰り返し回数は重要です。1 回あたりの命令数は 2 つの回数の差を回数の差で割ったもので、1,500 万命令だけの差（128 リムブの積の約 100 回）は、アロケータの一回限りのコスト（ページフォルトが命令として数えられる）のため、2 回の実行で 18 パーセント変わりました。差が 8 億以上なら 2 回の実行は 0.2 パーセント以内で一致します。"
 
-#: manual/floating/design/internal/decimal_kernel.md:295
+#: manual/floating/design/internal/decimal_kernel.md:305
 msgid "`has_finite_decimal_expansion_repr(numerator, denominator)` answers whether $N/D$ has a finite decimal expansion without a gcd. Let $D = 2^{a}5^{b}u$ with $u$ prime to 10. In lowest terms the quotient has the denominator $D/\\gcd(N, D)$, and that has no prime other than 2 and 5 exactly when the gcd takes every prime of $u$ out, i.e. when $u \\mid N$ ($u$ is coprime to the factors 2 and 5 of $D$). So the quotient is finite iff $u \\mid N$. The valuations of 2 and 5 are those of the lowest limb when both are below 9 ($10^{9}$ is divisible by $2^{9}$ and $5^{9}$); then $u = D/2^{a}5^{b}$ is one division by a unit, and for $D$ prime to 10 the test is $D \\mid N$. Otherwise the factors are removed by division. `dec_coeff_div_scaled_inexact` uses the same unit for the remainder of its division. The white-box test compares the decision with the previous implementation and with the decision of the gcd route on divisors with factors 2 and 5 of valuation up to 37 and 25 (the lowest limb zero), multiples and non-multiples of $u$, and 1 to 120 limbs."
 msgstr "`has_finite_decimal_expansion_repr(numerator, denominator)` は、gcd を使わずに $N/D$ が有限の十進展開を持つかどうかを答えます。$D = 2^{a}5^{b}u$（$u$ は 10 と互いに素）とします。既約分数での商の分母は $D/\\gcd(N, D)$ で、これが 2 と 5 以外の素数を持たないのは、gcd が $u$ の素因数をすべて取り去るとき、つまり $u \\mid N$ のときです（$u$ は $D$ の因数 2 と 5 と互いに素です）。したがって商が有限なのは $u \\mid N$ のとき、かつそのときに限ります。両方の付値が 9 未満のとき、2 と 5 の付値は最下位リムブの付値です（$10^{9}$ は $2^{9}$ と $5^{9}$ で割り切れます）。このとき $u = D/2^{a}5^{b}$ は単位による除算 1 回で、10 と互いに素な $D$ では検査は $D \\mid N$ です。それ以外では因数を除算で取り除きます。`dec_coeff_div_scaled_inexact` は、除算の剰余に同じ単位を使います。ホワイトボックステストは、この判定を以前の実装および gcd の経路の判定と比較し、2 と 5 の付値が 37 と 25 まで（最下位リムブが零）の除数、$u$ の倍数と非倍数、1 から 120 リムブを対象にします。"
 
-#: manual/floating/design/internal/decimal_kernel.md:310
+#: manual/floating/design/internal/decimal_kernel.md:320
 msgid "Conversion between `BigInt` and units"
 msgstr "`BigInt` とユニットの間の変換"
 
-#: manual/floating/design/internal/decimal_kernel.md:312
+#: manual/floating/design/internal/decimal_kernel.md:322
 msgid "`dec_coeff_from_bigint_repr` and `dec_coeff_to_bigint_repr` run on a quotient tree over the powers $P_k = 10^{9\\cdot 2^k}$ (formed by squaring, only as far as the operand needs). A value $x < P_{k+1}$ is split as $x = q\\,P_k + r$ with $q, r < P_k$, and the two halves recurse on blocks of $2^k$ units; the opposite direction joins two blocks of $2^k$ units as $\\mathrm{high}\\,P_k + \\mathrm{low}$. The cost is $O(M(n)\\log n)$ in the cost $M$ of the core `BigInt` product and division; dividing by $10^9$ once per unit (and multiplying by $10^9$ once per unit in the other direction) would be $O(n^2)$. A block of 64 units or fewer is converted by the `BigInt` decimal text; the leaf size is within 0.3 % of the cheapest of 16, 32, 64 and 128 units on 100 to $10^5$ digits (table in the pull request that introduced the tree). The white-box test keeps the quadratic version as the reference and compares both directions on every digit count up to 400, at the block boundaries and at 20,000 digits."
 msgstr "`dec_coeff_from_bigint_repr` と `dec_coeff_to_bigint_repr` は、冪 $P_k = 10^{9\\cdot 2^k}$ の商の木の上で動作します（冪は 2 乗で作り、オペランドが必要とする分だけ作ります）。値 $x < P_{k+1}$ は $x = q\\,P_k + r$（$q, r < P_k$）に分けられ、2 つの半分は $2^k$ ユニットのブロックで再帰します。逆方向では $2^k$ ユニットの 2 つのブロックを $\\mathrm{high}\\,P_k + \\mathrm{low}$ として結合します。コストは、コア `BigInt` の乗算と除算のコスト $M$ に対して $O(M(n)\\log n)$ です。ユニットごとに $10^9$ で 1 回割る（逆方向ではユニットごとに $10^9$ を 1 回掛ける）と $O(n^2)$ になります。64 ユニット以下のブロックは `BigInt` の十進テキストで変換します。葉のサイズは、100 から $10^5$ 桁で 16、32、64、128 ユニットのうち最も安いものとの差が 0.3 % 以内です（表はこの木を導入したプルリクエストにあります）。ホワイトボックステストは 2 次版を参照として残し、400 までのすべての桁数、ブロック境界、20,000 桁で両方向を比較します。"
 
-#: manual/floating/design/internal/decimal_kernel.md:328
+#: manual/floating/design/internal/decimal_kernel.md:338
 msgid "**Canonical form.** A `Limbs` value has no leading zero limb and is at least $10^{18}$; a smaller value is `Small`. Equal integers therefore have equal representations, and `DecCoeff::to_string` is the plain decimal string."
 msgstr "**正準形。** `Limbs` の値は先頭にゼロのリムを持たず、$10^{18}$ 以上です。それより小さい値は `Small` です。したがって等しい整数は等しい表現を持ち、`DecCoeff::to_string` は素直な 10 進文字列になります。"
 
-#: manual/floating/design/internal/decimal_kernel.md:331
+#: manual/floating/design/internal/decimal_kernel.md:341
 msgid "**Persistence.** No operation mutates the limbs of an operand."
 msgstr "**永続性。** どの演算もオペランドのリムを書き換えません。"
 
-#: manual/floating/design/internal/decimal_kernel.md:332
+#: manual/floating/design/internal/decimal_kernel.md:342
 msgid "**Totality inside the contract.** A violated precondition aborts; it is never mapped to a value."
 msgstr "**契約の範囲内での全域性。** 事前条件に違反すると中断します。違反が何らかの値に変換されることはありません。"
 
-#: manual/floating/design/internal/decimal_kernel.md:334
+#: manual/floating/design/internal/decimal_kernel.md:344
 msgid "**Exactness.** All results equal the `BigInt` result. The white-box tests compare with `BigInt` at limb boundaries, at the threshold of every target and for forced algorithms on nines, powers of ten and sparse operands."
 msgstr "**厳密性。** すべての結果は `BigInt` の結果と等しくなります。ホワイトボックステストは、リムの境界、各ターゲットの閾値、そして 9 だけの数、10 のべき、疎なオペランドに対する強制指定のアルゴリズムで、`BigInt` と比較します。"
 
-#: manual/floating/design/internal/decimal_kernel.md:338
+#: manual/floating/design/internal/decimal_kernel.md:348
 msgid "Trade-offs and limitations"
 msgstr "トレードオフと制約"
 
-#: manual/floating/design/internal/decimal_kernel.md:340
+#: manual/floating/design/internal/decimal_kernel.md:350
 msgid "Sharing means a performance change hits both standards; every change is measured on both. The kernel is not a general bignum: it has no negative numbers except `SignedDecCoeff` for intermediate values, and no radix other than $10^{9}$."
 msgstr "共有するということは、性能の変更が両方の標準に及ぶということです。変更はどれも両方で測定します。カーネルは汎用の多倍長整数ではありません。途中の値のための `SignedDecCoeff` を除いて負の数はなく、$10^{9}$ 以外の基数もありません。"
 
-#: manual/floating/design/internal/decimal_kernel.md:345
+#: manual/floating/design/internal/decimal_kernel.md:355
 msgid "References"
 msgstr "参考文献"
 
-#: manual/floating/design/internal/decimal_kernel.md:347
+#: manual/floating/design/internal/decimal_kernel.md:357
 msgid "D. E. Knuth, *The Art of Computer Programming*, vol. 2, 3rd ed., §4.3.1; C. Burnikel and J. Ziegler, \"Fast recursive division\", MPI-I-98-1-022, 1998; R. Brent and P. Zimmermann, *Modern Computer Arithmetic*, Cambridge 2010, §1.3–1.4 and §2.4."
 msgstr "D. E. Knuth, *The Art of Computer Programming*, vol. 2, 3rd ed., §4.3.1；C. Burnikel and J. Ziegler, \"Fast recursive division\", MPI-I-98-1-022, 1998；R. Brent and P. Zimmermann, *Modern Computer Arithmetic*, Cambridge 2010, §1.3–1.4 and §2.4。"
 
