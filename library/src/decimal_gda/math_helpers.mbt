@@ -511,45 +511,26 @@ fn decimal_power_large_integer_exponent_bound_result(
   guard base.class == FpClass::Finite && !base.coefficient.is_zero() else {
     return None
   }
-  guard count > 0 else { return None }
   let negative = base.negative && (count & 1) == 1
-  let digits = base.coefficient.digits10()
-  let lower_base = base.exponent10 + digits - 1
-  let lower_product = signed_dec_coeff(
-    (count < 0) != (lower_base < 0),
-    dec_coeff_multiply_repr(
-      dec_coeff_from_int_magnitude(count),
-      dec_coeff_from_int_magnitude(lower_base),
-    ),
-  )
-  if dec_coeff_signed_compare_int_repr(
-      lower_product.negative,
-      lower_product.magnitude,
-      ctx.e_max,
-    ) >
-    0 {
+  // Write a = adjusted exponent of |x|. For n > 0, the adjusted
+  // exponent of |x|^n is in [n*a, n*(a+1)-1]. For n < 0 the
+  // inequalities reverse, giving [n*(a+1), n*a]. Keep the upper
+  // endpoint for a power of ten. Both products fit Int64.
+  let n = count.to_int64()
+  let start = n * adjusted_exponent64(base)
+  let (lower, upper) = if n > 0L {
+    (start, start + n - 1L)
+  } else {
+    (start + n, start)
+  }
+  if lower > ctx.e_max.to_int64() {
     return Some(decimal_overflow_result(negative, ctx))
   }
-  // For positive integer powers the exact adjusted exponent lies in
-  // [n*(e+d-1), n*(e+d)-1]. Only the upper end is safe for a tiny shortcut,
-  // and only at Etiny - 2 or below: an adjusted exponent of Etiny - 1 can
-  // still reach half of 10^Etiny (9.9E-200^2 = 9.801E-399 in decimal64),
-  // which the nearest modes round up.
-  let upper_base = base.exponent10 + digits
-  let upper_product = signed_dec_coeff(
-    (count < 0) != (upper_base < 0),
-    dec_coeff_multiply_repr(
-      dec_coeff_from_int_magnitude(count),
-      dec_coeff_from_int_magnitude(upper_base),
-    ),
-  ).sub(signed_dec_coeff(false, dec_coeff_from_int(1)))
-  if dec_coeff_signed_compare_int_repr(
-      upper_product.negative,
-      upper_product.magnitude,
-      etiny(ctx) - 1,
-    ) <
-    0 {
-    return Some(decimal_power_tiny_result(negative, ctx))
+  // Etiny - 1 can still reach the midpoint of zero and the least
+  // positive value. Leave it to the ordinary final rounding.
+  if upper < etiny(ctx).to_int64() - 1L {
+    let tiny = decimal_power_tiny_result(negative, ctx)
+    return Some(decimal_power_finalize_result(tiny, ctx))
   }
   None
 }
@@ -567,6 +548,29 @@ fn decimal_power_integer_exact_result(
   let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)
   let n = abs_int(count)
   let negative = base.negative && (n & 1) == 1
+  let exponent = base.exponent10.to_int64() * n.to_int64()
+  // The subset takes its reciprocal last. If the denominator fits the
+  // exact power budget, one division rounds it directly to the context.
+  // Rounding 0.5^6 to four digits first would turn 1/0.015625 into
+  // 1/0.01562 and report an inexact result instead of exactly 64.
+  if count < 0 &&
+    !ctx.extended &&
+    precision <= decimal_power_exact_digit_limit &&
+    n <= decimal_power_exact_digit_limit / base.coefficient.digits10() &&
+    exponent10_from_int64(exponent) is Some(scale) {
+    let coefficient = dec_coeff_exact_power_repr(base.coefficient, n)
+    let denominator = finite_with_exponent_repr(
+      negative,
+      coefficient,
+      scale,
+      coefficient.digits10(),
+    )
+    // The operands have already been prepared. Never round this internal
+    // denominator as a new subset input.
+    return Some(
+      Decimal::one_raw(precision~).decimal_div_ctx_impl(denominator, ctx),
+    )
+  }
   let magnitude = if ctx.precision == 0 {
     dec_coeff_exact_power_repr(base.coefficient, n)
   } else {
@@ -575,35 +579,19 @@ fn decimal_power_integer_exact_result(
       None => return None
     }
   }
-  // GDA's integer-power path keeps both the repeated-multiply accumulator
-  // and the optional 1/x result as decNumber Unit coefficients
-  // (decNumber.c lines 2167-2215); retain the same representation here.
-  let exact = finite_with_exponent_repr(
-    negative,
-    magnitude,
-    base.exponent10 * n,
-    precision,
-  )
+  // Keep the scale of the power and its reciprocal wide until rounding.
   if count > 0 {
-    Some(
-      normalize_decimal_parts_ctx_repr(
-        negative,
-        magnitude,
-        base.exponent10 * n,
-        ctx,
-      ),
+    return Some(
+      normalize_decimal_parts_ctx_wide_repr(negative, magnitude, exponent, ctx),
     )
-  } else {
-    match exact_decimal_reciprocal(exact, ctx) {
-      Some(result) => Some(result)
-      None =>
-        if ctx.precision == 0 {
-          Some(
-            decimal_div_finite_work(Decimal::one_raw(precision~), exact, ctx),
-          )
-        } else {
-          None
-        }
+  }
+  match exact_decimal_reciprocal(negative, magnitude, exponent, ctx) {
+    Some(result) => Some(result)
+    None => {
+      guard ctx.precision == 0 else { return None }
+      guard exponent10_from_int64(exponent) is Some(e) else { return None }
+      let exact = finite_with_exponent_repr(negative, magnitude, e, precision)
+      Some(decimal_div_finite_work(Decimal::one_raw(precision~), exact, ctx))
     }
   }
 }
@@ -615,6 +603,15 @@ fn decimal_power_integer_bounded_result(
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
   let work_ctx = decimal_power_integer_work_ctx(count, ctx)
+  // For a subset reciprocal the products form its denominator D. A
+  // normal result can have 10^(-Emax-1) < |D| <= 10^(-Emin). Applying
+  // the result range to D could flush 0.09 before computing 1/0.09.
+  // Only the private accumulator needs the extra decade at Emax = 999999999.
+  let product_ctx = if count < 0 && !ctx.extended {
+    { ..work_ctx, e_min: -ctx.e_max - 1, e_max: -ctx.e_min, }
+  } else {
+    work_ctx
+  }
   let one = Decimal::one_raw(
     precision=finite_precision_for_coeff(dec_coeff_from_int(1), work_ctx),
   )
@@ -647,7 +644,7 @@ fn decimal_power_integer_bounded_result(
     if (magnitude & bit_mask) != 0 {
       seen_bit = true
       let (next_acc, mul_flags) = decimal_mul_finite_work_power_fast(
-        acc, factor0, work_ctx,
+        acc, factor0, product_ctx,
       )
       flags = flags.combine(mul_flags)
       acc = next_acc
@@ -658,7 +655,7 @@ fn decimal_power_integer_bounded_result(
     bit_mask = bit_mask >> 1
     if bit_mask > 0 && seen_bit {
       let (next_acc, square_flags) = decimal_mul_finite_work_power_fast(
-        acc, acc, work_ctx,
+        acc, acc, product_ctx,
       )
       flags = flags.combine(square_flags)
       acc = next_acc
@@ -2313,9 +2310,8 @@ fn decimal_power_positive_integer_restricted(rhs : Decimal) -> Bool {
 }
 
 ///|
-/// Digits an exact non-integral power may take in a context of unlimited
-/// precision, where every exact value is representable and no rounding
-/// boundary narrows the search.
+/// Digit budget for exact subset denominators and for exact non-integral
+/// powers at unlimited precision, where no rounding boundary narrows the search.
 let decimal_power_exact_digit_limit : Int32 = 1024
 
 ///|

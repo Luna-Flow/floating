@@ -1086,7 +1086,9 @@ test "decimal exact integer power and reciprocal keep coefficient units" {
   assert_false(positive_flags.inexact)
 
   let (reciprocal, reciprocal_flags) = exact_decimal_reciprocal(
-    Decimal::from_string("4E+1", precision=16).unwrap(),
+    base.negative,
+    base.coefficient,
+    base.exponent10.to_int64(),
     exact_ctx,
   ).unwrap()
   assert_eq(reciprocal.coefficient.to_bigint(), 25N)

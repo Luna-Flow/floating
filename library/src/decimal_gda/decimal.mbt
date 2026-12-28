@@ -108,16 +108,13 @@ fn exact_result_is_subnormal(
 
 ///|
 fn exact_decimal_reciprocal(
-  value : Decimal,
+  negative : Bool,
+  coefficient : DecCoeff,
+  exponent10 : Int64,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard value.class == FpClass::Finite && !value.coefficient.is_zero() else {
-    return None
-  }
-  let (without_twos, twos) = dec_coeff_count_factor_unit_repr(
-    value.coefficient,
-    2,
-  )
+  guard !coefficient.is_zero() else { return None }
+  let (without_twos, twos) = dec_coeff_count_factor_unit_repr(coefficient, 2)
   let (without_fives, fives) = dec_coeff_count_factor_unit_repr(without_twos, 5)
   guard dec_coeff_compare_repr(without_fives, dec_coeff_from_int(1)) == 0 else {
     return None
@@ -128,10 +125,10 @@ fn exact_decimal_reciprocal(
     dec_coeff_pow_unit_repr(5, scale - fives),
   )
   Some(
-    normalize_decimal_parts_ctx_repr(
-      value.negative,
+    normalize_decimal_parts_ctx_wide_repr(
+      negative,
       magnitude,
-      -scale - value.exponent10,
+      -scale.to_int64() - exponent10,
       ctx,
     ),
   )

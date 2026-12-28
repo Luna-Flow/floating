@@ -642,3 +642,26 @@ test "power overflows with the sign of the power, not of the reciprocal (#265)" 
   ]
   issue265_check(rows)
 }
+
+///|
+// oracle: A
+// source: 0.1000001 < 1/9, so the exact reciprocal squared exceeds
+//   81 at Emax=0. The even exponent requires positive infinity.
+// shares: Decimal::from_string and to_string in issue265_check
+test "an overflowing rounded reciprocal keeps the sign of the power" {
+  // The adjusted-exponent bounds straddle Emax. At four working
+  // digits the reciprocal itself rounds to -10 (issue 265).
+  issue265_check([
+    (
+      "power",
+      ["-0.1000001", "-2"],
+      1,
+      0,
+      0,
+      false,
+      HalfEven,
+      "Infinity",
+      "xr..o...",
+    ),
+  ])
+}
