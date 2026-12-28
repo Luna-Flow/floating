@@ -22,7 +22,6 @@ oracle; `--write` regenerates the entries for powRev1.
 from __future__ import annotations
 
 import argparse
-import json
 import math
 import sys
 from dataclasses import dataclass
@@ -31,7 +30,8 @@ from fractions import Fraction
 from pathlib import Path
 
 import itl_refinements as refs
-from itl_trig_reverse_oracle import Enc, _bound_text, compare as enc_compare, rounded_end, ulps
+from itl_refinements import operand
+from itl_trig_reverse_oracle import Enc, _bound_text, compare as enc_compare, rounded_end
 
 DIGITS = 260
 ERROR = Fraction(1, 10**230)
@@ -296,13 +296,6 @@ def hull(
     return lower, upper
 
 
-def operand(word: str) -> tuple[bool, Bound, Bound]:
-    interval = refs.parse_interval(word)
-    if interval.empty:
-        return True, math.inf, -math.inf
-    return False, interval.lo, interval.hi
-
-
 def oracle_value(statement: refs.Statement, corpus_word: str) -> str | None:
     if statement.operation != "powRev1":
         return None
@@ -322,15 +315,7 @@ def oracle_value(statement: refs.Statement, corpus_word: str) -> str | None:
 
 def classify(statement: refs.Statement) -> tuple[str, str | None]:
     word = refs.split_words(statement.expected)[0]
-    refined = oracle_value(statement, word)
-    assert refined is not None
-    corpus = refs.parse_interval(word)
-    exact_value = refs.parse_interval(refined)
-    if refs.same_set(corpus, exact_value):
-        return "equal", None
-    if refs.contains(corpus, exact_value):
-        return "refined", refined
-    return "wrong", refined
+    return refs.classify_result(word, oracle_value(statement, word))
 
 
 def main(argv: list[str] | None = None) -> int:

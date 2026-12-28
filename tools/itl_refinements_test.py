@@ -53,6 +53,13 @@ class ParseTest(unittest.TestCase):
             refs.split_words("[1.0, 2.0]_com [empty]"), ["[1.0, 2.0]_com", "[empty]"]
         )
 
+    def test_reverse_operands_and_verdicts(self) -> None:
+        self.assertEqual(refs.operand("[empty]_trv"), (True, math.inf, -math.inf))
+        self.assertEqual(refs.operand("[1,2]_com"), (False, 1, 2))
+        self.assertEqual(refs.classify_result("[1,2]", "[1.0,2]"), ("equal", None))
+        self.assertEqual(refs.classify_result("[1,2]", "[1]"), ("refined", "[1]"))
+        self.assertEqual(refs.classify_result("[1,2]", "[0,2]"), ("wrong", "[0,2]"))
+
     def test_interval_words(self) -> None:
         interval = refs.parse_interval("[-0x1p+0, 0x1.8p+1]_trv")
         self.assertEqual((interval.lo, interval.hi, interval.decoration), (-1, 3, "trv"))

@@ -220,6 +220,12 @@ def parse_interval(word: str) -> Interval:
     return Interval(False, parse_bound(parts[0]), parse_bound(parts[1]), decoration)
 
 
+def operand(word: str) -> tuple[bool, Bound, Bound]:
+    """A binary64 interval without its decoration, including the empty interval's sentinels."""
+    interval = parse_interval(word)
+    return interval.empty, interval.lo, interval.hi
+
+
 def contains(outer: Interval, inner: Interval) -> bool:
     """Whether the set `inner` is a subset of the set `outer`."""
     if inner.empty:
@@ -233,6 +239,18 @@ def same_set(left: Interval, right: Interval) -> bool:
     if left.empty or right.empty:
         return left.empty and right.empty
     return left.lo == right.lo and left.hi == right.hi
+
+
+def classify_result(word: str, refined: str | None) -> tuple[str, str | None]:
+    """Compare a corpus interval with the exact hull supplied by a reverse oracle."""
+    assert refined is not None
+    corpus = parse_interval(word)
+    exact = parse_interval(refined)
+    if same_set(corpus, exact):
+        return "equal", None
+    if contains(corpus, exact):
+        return "refined", refined
+    return "wrong", refined
 
 
 def load(path: Path) -> list[Refinement]:

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Tests of the pure part of tools/interval_forward_oracle.py."""
+"""Tests of tools/interval_forward_oracle.py."""
 
 from __future__ import annotations
 
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -33,6 +34,21 @@ class RowsTest(unittest.TestCase):
         self.assertEqual({op for op, _, _ in rows}, {"asin", "acos", "atan", "atan2", "pow", "tan", "cot"})
         for op, _, y in rows:
             self.assertEqual(y is not None, op in ("pow", "atan2"))
+
+    def test_batch_consumes_one_pair_per_request_in_order(self) -> None:
+        rows = [("sin", "0x1p0", None), ("pow", "0x1p0", "0x1p1")]
+
+        def run(command, *, check):
+            self.assertTrue(check)
+            self.assertEqual(Path(command[1]).read_text(), "sin 200 0x1p0\npow 200 0x1p0 0x1p1\n")
+            Path(command[2]).write_text(output)
+
+        with patch.object(oracle, "compile_oracle", return_value=Path("helper")), patch.object(oracle.subprocess, "run", run):
+            output = "a b\nc d\n"
+            self.assertEqual(oracle.run_oracle(rows, Path("."), "cc"), [("a", "b"), ("c", "d")])
+            output = "a b\n"
+            with self.assertRaises(AssertionError):
+                oracle.run_oracle(rows, Path("."), "cc")
 
     def test_input_text(self) -> None:
         self.assertEqual(oracle.input_text([("pow", "0x1p0", "0x1p1")]), "pow 200 0x1p0 0x1p1\n")
