@@ -192,3 +192,21 @@ test "decimal integer powers distinguish a working limit from overflow" {
   assert_true(v.class == FpClass::Infinity && !v.negative)
   assert_true(f == { ..DecimalFlags::new(), overflow: true, inexact: true, })
 }
+
+///|
+// oracle: A
+// source: (-0.5)^(-65) = -2^65 = -36893488147419103232. At p=1,
+//   Emax=18, the largest finite magnitude is 9E+18. Floor gives
+//   negative infinity and Ceiling gives the largest negative magnitude
+//   in range (IEEE 754-2019 4.3, 7.4).
+// shares: from_string and to_string perform I/O. Only pown_ctx evaluates a power.
+test "decimal power selects the target rounding mode on overflow" {
+  let x = Decimal::from_string("-0.5").unwrap()
+  let ctx = DecimalContext::new(precision=1, e_max=18)
+  let flags = { ..DecimalFlags::new(), overflow: true, inexact: true, }
+  for (mode, want) in [(DecimalRound::Floor, "-inf"), (Ceiling, "-9E+18")] {
+    let (z, f) = x.pown_ctx(-65, ctx.with_round(mode))
+    assert_eq(z.to_string(), want)
+    assert_true(f == flags)
+  }
+}

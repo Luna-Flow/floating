@@ -821,9 +821,9 @@ fn decimal_certified_power_result(
     Some(result) => return Ok(result)
     None => ()
   }
-  // The enclosure decides an exact power only when the value is representable
-  // in binary, so `4^1.5` is returned exactly but `32^0.2` is not. Deciding it
-  // in decimal first covers the rest.
+  // Check rational powers in decimal first. The composed enclosure
+  // can keep straddling an exact result even if it is a binary fraction,
+  // as in `4^1.5` and `32^0.2`.
   match decimal_power_exact_rational_result(base, exponent, ctx) {
     Some(result) => return Ok(result)
     None => ()

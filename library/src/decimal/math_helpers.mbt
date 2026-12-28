@@ -982,11 +982,9 @@ fn decimal_power_coeff_correctly_rounded_result(
       !lower.coefficient.is_zero() else {
       return None
     }
-    // If the lower directed bound is already above the target's adjusted
-    // exponent range, the exact power must overflow as well.  Resolve this
-    // before independently normalizing the interval: one endpoint can round
-    // to infinity while the other rounds to the largest finite value under a
-    // directed mode, even though the exact result is unambiguously overflow.
+    // When the lower bound already exceeds the target range, both
+    // bounds must overflow. Use the target rounding mode for the result
+    // and avoid normalizing each bound separately.
     if adjusted_exponent64(lower) > ctx.e_max.to_int64() {
       return Some(decimal_overflow_result(negative, ctx))
     }
@@ -2698,13 +2696,11 @@ fn decimal_power_exponent_fraction(
 }
 
 ///|
-/// Decides `base^exponent` for a positive base and a non-integral exponent
-/// whose value is exactly representable. With the exponent reduced to `p / q`
-/// in lowest terms, `base^(p/q)` is a decimal exactly when `base^(1/q)` is, so
-/// the root is taken first and then raised: every intermediate stays the size
-/// of the result, however large `base^p` would be. The certified refinement
-/// loop cannot decide such a result: its enclosure straddles the exact value,
-/// so no refinement ever makes the two endpoints round alike.
+/// A finite decimal value of `base^(p/q)` in lowest terms requires
+/// a finite decimal q-th root. For negative p the reciprocal of the
+/// root must also terminate. Take the root first, then raise the
+/// selected factor to |p|. This avoids constructing `base^p` and can
+/// decide exact results and midpoints that refinement alone may miss.
 fn decimal_power_exact_rational_result(
   base : Decimal,
   exponent : Decimal,

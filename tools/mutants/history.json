@@ -437,6 +437,12 @@
    "change": "replacement",
    "reason": "The representative is always inexact and normal rounding now sets its flag. Clear that flag directly to retain the original defect.",
    "original_obligation": "a result strictly on one side of the anchor is inexact (IEEE 754-2019 7.6)"
+  },
+  {
+   "id": "decimal-B193",
+   "change": "replacement",
+   "original_obligation": "If the lower directed bound of a power enclosure is above e_max the exact power overflows, resolved before the endpoints are normalized separately (IEEE 754-2019 7.4).",
+   "reason": "Skipping the early exit now normalizes both overflowing endpoints with the target mode and gives the same result. The previous replacement survived even on 63d959d1. At the same exit, leak the lower bound's working mode into the overflow decision to exercise the distinction between infinity and the largest finite value. Keep the original issue 193 tests."
   }
  ]
 }
