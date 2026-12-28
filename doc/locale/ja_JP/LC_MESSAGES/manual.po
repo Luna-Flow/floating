@@ -536,11 +536,11 @@ msgstr "レベル"
 #: manual/conformance/interval.md:20
 #: manual/index.md:71
 #: manual/index.md:80
-#: manual/index.md:95
-#: manual/index.md:102
-#: manual/index.md:113
-#: manual/index.md:123
-#: manual/index.md:137
+#: manual/index.md:96
+#: manual/index.md:103
+#: manual/index.md:114
+#: manual/index.md:124
+#: manual/index.md:138
 #: manual/numeric_semantics.md:599
 msgid "API"
 msgstr "API"
@@ -1708,7 +1708,7 @@ msgstr "`just gate decimal` は native、Wasm、Wasm-GC、JavaScript で実行�
 #: manual/floating/design/decimal_gda.md:1202
 #: manual/floating/design/decimal_gda_checked.md:262
 #: manual/floating/design/def.md:318
-#: manual/floating/design/experimental/assume_rh.md:108
+#: manual/floating/design/experimental/assume_rh.md:120
 #: manual/floating/design/experimental/non_rh.md:80
 #: manual/floating/design/internal.md:212
 #: manual/floating/design/interval.md:1292
@@ -4164,7 +4164,7 @@ msgstr "各候補について、当該ケースとデータセットの有効な
 #: manual/floating/api/decimal_gda.md:2012
 #: manual/floating/api/decimal_gda_checked.md:316
 #: manual/floating/api/def.md:448
-#: manual/floating/api/experimental/assume_rh.md:61
+#: manual/floating/api/experimental/assume_rh.md:75
 #: manual/floating/api/experimental/non_rh.md:58
 #: manual/floating/api/internal.md:540
 #: manual/floating/api/internal/binary_kernel.md:84
@@ -9801,7 +9801,7 @@ msgstr "[bench の設計](../design/bench.md)"
 #: manual/floating/tutorial/decimal_gda.md:24
 #: manual/floating/tutorial/decimal_gda_checked.md:22
 #: manual/floating/tutorial/def.md:21
-#: manual/floating/tutorial/experimental/assume_rh.md:12
+#: manual/floating/tutorial/experimental/assume_rh.md:13
 #: manual/floating/tutorial/experimental/non_rh.md:13
 #: manual/floating/tutorial/internal.md:20
 #: manual/floating/tutorial/interval.md:23
@@ -9869,7 +9869,7 @@ msgstr "これは次の意味です。`binary/mul` のデータセット 2 に�
 #: manual/floating/tutorial/decimal_gda.md:61
 #: manual/floating/tutorial/decimal_gda_checked.md:58
 #: manual/floating/tutorial/def.md:48
-#: manual/floating/tutorial/experimental/assume_rh.md:32
+#: manual/floating/tutorial/experimental/assume_rh.md:33
 #: manual/floating/tutorial/experimental/non_rh.md:31
 #: manual/floating/tutorial/internal.md:53
 #: manual/floating/tutorial/interval.md:87
@@ -9941,7 +9941,7 @@ msgstr "plan-compiles テストはスキップしないでください。この�
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:76
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:70
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:88
-#: manual/floating-tools/tutorial/consistency.md:82
+#: manual/floating-tools/tutorial/consistency.md:95
 #: manual/floating-tools/tutorial/differential.md:174
 #: manual/floating-tools/tutorial/differential/harness.md:50
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:40
@@ -9961,7 +9961,7 @@ msgstr "plan-compiles テストはスキップしないでください。この�
 #: manual/floating/tutorial/decimal_gda.md:281
 #: manual/floating/tutorial/decimal_gda_checked.md:176
 #: manual/floating/tutorial/def.md:163
-#: manual/floating/tutorial/experimental/assume_rh.md:48
+#: manual/floating/tutorial/experimental/assume_rh.md:70
 #: manual/floating/tutorial/experimental/non_rh.md:46
 #: manual/floating/tutorial/internal.md:165
 #: manual/floating/tutorial/interval.md:306
@@ -9993,7 +9993,7 @@ msgstr "[性能の索引](../../performance/index.md)と `performance/` のペ�
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:84
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:80
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:97
-#: manual/floating-tools/tutorial/consistency.md:88
+#: manual/floating-tools/tutorial/consistency.md:101
 #: manual/floating-tools/tutorial/differential.md:185
 #: manual/floating-tools/tutorial/differential/harness.md:59
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:45
@@ -10013,7 +10013,7 @@ msgstr "[性能の索引](../../performance/index.md)と `performance/` のペ�
 #: manual/floating/tutorial/decimal_gda.md:372
 #: manual/floating/tutorial/decimal_gda_checked.md:254
 #: manual/floating/tutorial/def.md:197
-#: manual/floating/tutorial/experimental/assume_rh.md:85
+#: manual/floating/tutorial/experimental/assume_rh.md:107
 #: manual/floating/tutorial/experimental/non_rh.md:62
 #: manual/floating/tutorial/internal.md:180
 #: manual/floating/tutorial/interval.md:398
@@ -10049,7 +10049,7 @@ msgstr "**僅差のときは、速い方ではなく安定した候補が選ば�
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:95
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:91
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:104
-#: manual/floating-tools/tutorial/consistency.md:95
+#: manual/floating-tools/tutorial/consistency.md:108
 #: manual/floating-tools/tutorial/differential.md:196
 #: manual/floating-tools/tutorial/differential/harness.md:66
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:51
@@ -10069,7 +10069,7 @@ msgstr "**僅差のときは、速い方ではなく安定した候補が選ば�
 #: manual/floating/tutorial/decimal_gda.md:409
 #: manual/floating/tutorial/decimal_gda_checked.md:268
 #: manual/floating/tutorial/def.md:215
-#: manual/floating/tutorial/experimental/assume_rh.md:91
+#: manual/floating/tutorial/experimental/assume_rh.md:113
 #: manual/floating/tutorial/experimental/non_rh.md:68
 #: manual/floating/tutorial/internal.md:194
 #: manual/floating/tutorial/interval.md:454
@@ -11273,42 +11273,50 @@ msgid "The timed callback returns the method index with the interval. This small
 msgstr "計測中のコールバックは区間とともにメソッドの番号を返します。この小さなコストはすべての実装にかかります。検証では同じ入力で同じメソッドを別に呼び出し、両端点と精度を照合します。数学的な上下界は独立した証明書と端点テストで確認します。"
 
 #: manual/floating-tools/tutorial/consistency.md:55
+msgid "Compare mixed-precision division"
+msgstr "混合精度の除算を比較する"
+
+#: manual/floating-tools/tutorial/consistency.md:57
+msgid "The native division benchmark compares `Binary::div_ctx` with `@assume_rh.div_ctx`. At each input width it checks three pseudorandom pairs and one pair whose leading words agree. Both methods must produce the same 53-bit result and flags. Set `ASSUME_RH_DIV_BENCH` to `probe` to check the inputs or `run` to measure both methods."
+msgstr "ネイティブ除算のベンチマークでは `Binary::div_ctx` と `@assume_rh.div_ctx` を比較します。入力幅ごとに、疑似乱数の組を三つと最上位ワードが一致する組を一つ確認します。両方の方法で 53 ビットの結果とフラグが一致する必要があります。`ASSUME_RH_DIV_BENCH` を `probe` にすると入力を確認し、`run` にすると両方の実行時間を測定します。"
+
+#: manual/floating-tools/tutorial/consistency.md:68
 msgid "Add a cross-package law"
 msgstr "パッケージ横断の法則を追加する"
 
-#: manual/floating-tools/tutorial/consistency.md:57
+#: manual/floating-tools/tutorial/consistency.md:70
 msgid "Write a white-box test in `core_wbtest.mbt` (arithmetic laws) or `api_audit_wbtest.mbt` (observable API behaviour). State the law against an exact oracle whenever possible:"
 msgstr "`core_wbtest.mbt`（算術の法則）または `api_audit_wbtest.mbt`（観測可能な API の振る舞い）にホワイトボックステストを書きます。可能な限り、法則は厳密なオラクルに対して記述してください。"
 
-#: manual/floating-tools/tutorial/consistency.md:74
+#: manual/floating-tools/tutorial/consistency.md:87
 msgid "Use official decTest rows as fixed witnesses when you test GDA cohort or flag rules, and quote the row id in the test name."
 msgstr "GDA のコホートやフラグの規則をテストする際は、公式の decTest の行を固定の証拠として用い、テスト名にその行 ID を記してください。"
 
-#: manual/floating-tools/tutorial/consistency.md:77
+#: manual/floating-tools/tutorial/consistency.md:90
 msgid "Decide where a test belongs"
 msgstr "テストの置き場所を決める"
 
-#: manual/floating-tools/tutorial/consistency.md:79
+#: manual/floating-tools/tutorial/consistency.md:92
 msgid "A law about one package goes into that package's own tests. A test belongs here when it needs two or more packages, or an oracle such as `semantic` exact rationals."
 msgstr "1 つのパッケージに関する法則は、そのパッケージ自身のテストに置きます。2 つ以上のパッケージが必要なテスト、または `semantic` の厳密な有理数のようなオラクルを必要とするテストはここに置きます。"
 
-#: manual/floating-tools/tutorial/consistency.md:84
+#: manual/floating-tools/tutorial/consistency.md:97
 msgid "The conformance corpora ([verification](../../conformance/index.md)) check each core against external references; this suite checks the cores against each other and against exact arithmetic."
 msgstr "適合性コーパス（[検証](../../conformance/index.md)）は各コアを外部の参照実装に対して検査します。このスイートはコア同士、およびコアと厳密演算とを照合します。"
 
-#: manual/floating-tools/tutorial/consistency.md:90
+#: manual/floating-tools/tutorial/consistency.md:103
 msgid "**Run from a workspace.** The package imports sibling Luna-Flow modules; use the repository wrapper or a workspace that resolves them."
 msgstr "**ワークスペースから実行してください。** このパッケージは兄弟関係にある Luna-Flow モジュールをインポートします。リポジトリのラッパーか、それらを解決できるワークスペースを使ってください。"
 
-#: manual/floating-tools/tutorial/consistency.md:92
+#: manual/floating-tools/tutorial/consistency.md:105
 msgid "**Keep tests deterministic.** Use fixed seeds and explicit contexts; no test may depend on timing or the target's `Double` formatting."
 msgstr "**テストは決定的に保ってください。** 固定のシードと明示的なコンテキストを使い、タイミングやターゲットの `Double` の書式に依存するテストを書いてはいけません。"
 
-#: manual/floating-tools/tutorial/consistency.md:97
+#: manual/floating-tools/tutorial/consistency.md:110
 msgid "[consistency API](../api/consistency.md) for the file layout."
 msgstr "ファイル構成については [consistency API](../api/consistency.md)。"
 
-#: manual/floating-tools/tutorial/consistency.md:98
+#: manual/floating-tools/tutorial/consistency.md:111
 msgid "[consistency design](../design/consistency.md) for what the suite proves."
 msgstr "このスイートが何を証明するかについては [consistency 設計](../design/consistency.md)。"
 
@@ -19224,40 +19232,48 @@ msgid "experimental/assume_rh API"
 msgstr "experimental/assume_rh API"
 
 #: manual/floating/api/experimental/assume_rh.md:5
-msgid "Enclose Chebyshev sums for nonnegative integer arguments. This experimental package uses the Riemann hypothesis (RH) above $10^{19}$ and the [`non_rh` bounds](non_rh.md) through $10^{19}$ inclusive."
-msgstr "非負整数を引数とするチェビシェフ和を区間で囲みます。この実験的パッケージでは、$10^{19}$ を超える入力にはリーマン予想（RH）を使い、[`non_rh` の評価](non_rh.md)を $10^{19}$ 以下の全域に適用します。"
+msgid "Enclose Chebyshev sums or divide wide binary values at lower precision. The Chebyshev functions use the Riemann hypothesis (RH) above $10^{19}$ and the [`non_rh` bounds](non_rh.md) through $10^{19}$ inclusive."
+msgstr "チェビシェフ和を区間で囲むか、幅の広い二進数を除算し、より低い精度に丸めます。チェビシェフ関数は $10^{19}$ を超える入力でリーマン予想（RH）を使い、$10^{19}$ 以下では [`non_rh` の評価](non_rh.md)を使います。"
 
 #: manual/floating/api/experimental/assume_rh.md:11
 msgid "To migrate from `Luna-Flow/floating/experimental/rh`, choose this import for the RH estimate and replace `@rh` with `@assume_rh`. Use `binary` to construct a `BinCoeff`. The stable arithmetic packages do not import either experimental package."
 msgstr "`Luna-Flow/floating/experimental/rh` から移行して RH に基づく評価を使うには、このパッケージをインポートし、`@rh` を `@assume_rh` に置き換えます。`binary` を使って `BinCoeff` を構築します。安定版の算術パッケージは、どちらの実験的パッケージもインポートしません。"
 
-#: manual/floating/api/experimental/assume_rh.md:23
+#: manual/floating/api/experimental/assume_rh.md:25
+msgid "`@assume_rh.div_ctx(left, right, context)` takes two `@binary.Binary` operands and a `@binary.BinaryContext`. It returns the same `(@binary.Binary, @binary.BinaryFlags)` as `left.div_ctx(right, context)` in all five rounding modes. It shares the leading-word reader with the Chebyshev functions. The division result is independent of RH."
+msgstr "`@assume_rh.div_ctx(left, right, context)` は二つの `@binary.Binary` オペランドと一つの `@binary.BinaryContext` を受け取ります。五つの丸めモードのいずれでも、戻り値 `(@binary.Binary, @binary.BinaryFlags)` は `left.div_ctx(right, context)` と一致します。最上位ワードを読み取る処理をチェビシェフ関数と共有します。除算の結果は RH に依存しません。"
+
+#: manual/floating/api/experimental/assume_rh.md:31
+msgid "On Native, LLVM, Wasm and Wasm-GC, the kernel can certify a result from two leading words when both coefficients exceed 128 bits and the target precision is at most 53 bits. Near a rounding boundary or an exponent limit, for unsupported inputs and on JavaScript it uses ordinary division. The stable division API never selects this kernel."
+msgstr "Native、LLVM、Wasm、Wasm-GC では、両方の係数が 128 ビットを超え、目標精度が 53 ビット以下の場合、カーネルは各係数の最上位ワードだけで結果の確定を試みます。丸め境界や指数限界の近く、対象外の入力、JavaScript では通常の除算を使います。安定版の除算 API はこのカーネルを選択しません。"
+
+#: manual/floating/api/experimental/assume_rh.md:37
 #: manual/floating/api/experimental/non_rh.md:21
 msgid "`chebyshev_theta` and `chebyshev_psi`"
 msgstr "`chebyshev_theta` と `chebyshev_psi`"
 
-#: manual/floating/api/experimental/assume_rh.md:25
+#: manual/floating/api/experimental/assume_rh.md:39
 msgid "Both accept any `UInt64`. The first encloses the natural logarithm of the product of primes up to $n$. The second encloses the natural logarithm of $\\operatorname{lcm}(1,\\ldots,n)$. Both include $n$ and give the singleton zero for $n<2$. Above $10^{19}$ the two sums share one error bound around $n$. The exact sums can differ even when the intervals agree."
 msgstr "どちらも任意の `UInt64` を受け付けます。前者は $n$ 以下の素数の積の自然対数を、後者は $\\operatorname{lcm}(1,\\ldots,n)$ の自然対数を区間で囲みます。どちらも上限の $n$ を含めて計算し、$n<2$ のときは 0 だけを含む一点区間を返します。$10^{19}$ を超えると、二つの和には $n$ を中心とする共通の誤差限界を使います。区間が一致しても、厳密な和の値は異なることがあります。"
 
-#: manual/floating/api/experimental/assume_rh.md:31
+#: manual/floating/api/experimental/assume_rh.md:45
 msgid "`chebyshev_theta_coeff` and `chebyshev_psi_coeff`"
 msgstr "`chebyshev_theta_coeff` と `chebyshev_psi_coeff`"
 
-#: manual/floating/api/experimental/assume_rh.md:33
+#: manual/floating/api/experimental/assume_rh.md:47
 msgid "These functions accept an exact `@binary.BinCoeff` of at most `@binary.binary_value_e_max + 1` bits ($2^{30}$). Inputs that fit in `UInt64` give the same result as the corresponding function above."
 msgstr "これらの関数は、厳密な整数を表す `@binary.BinCoeff` を最大 `@binary.binary_value_e_max + 1` ビット（$2^{30}$ ビット）まで受け付けます。`UInt64` に収まる入力では、上記の対応する関数と同じ結果を返します。"
 
-#: manual/floating/api/experimental/assume_rh.md:47
+#: manual/floating/api/experimental/assume_rh.md:61
 #: manual/floating/api/experimental/non_rh.md:44
 msgid "Precision and errors"
 msgstr "精度とエラー"
 
-#: manual/floating/api/experimental/assume_rh.md:49
-msgid "All four functions accept `precision` from 1 to `@binary.binary_precision_max` ($2^{28}$), defaulting to 53 bits. The lower endpoint rounds down and the upper endpoint rounds up. At the exponent limit the upper endpoint can round to positive infinity. Excess input width, invalid precision or failure to certify a small logarithm returns `Err`."
-msgstr "四つの関数はいずれも `precision` に 1 から `@binary.binary_precision_max`（$2^{28}$）までの値を指定でき、既定値は 53 ビットです。下端点は下向きに、上端点は上向きに丸めます。指数の上限では、上端点が正の無限大に丸められることがあります。入力のビット長が上限を超えた場合、精度が無効な場合、または小さな入力に対する対数の上下界を証明できない場合は、`Err` を返します。"
+#: manual/floating/api/experimental/assume_rh.md:63
+msgid "All four Chebyshev functions accept `precision` from 1 to `@binary.binary_precision_max` ($2^{28}$), defaulting to 53 bits. The lower endpoint rounds down and the upper endpoint rounds up. At the exponent limit the upper endpoint can round to positive infinity. Excess input width, invalid precision or failure to certify a small logarithm returns `Err`."
+msgstr "四つのチェビシェフ関数の `precision` は 1 から `@binary.binary_precision_max`（$2^{28}$）までで、既定値は 53 ビットです。下端は下向き、上端は上向きに丸めます。指数の上限では、上向きの丸めで上端が正の無限大になることがあります。入力のビット長が上限を超えた場合、精度が無効な場合、小さい引数の対数を保証できない場合は `Err` を返します。"
 
-#: manual/floating/api/experimental/assume_rh.md:56
+#: manual/floating/api/experimental/assume_rh.md:70
 msgid "Increasing precision can reduce rounding error. The analytic estimate still contributes to the width. Endpoint values may change as the experiment evolves. See the [tutorial](../../tutorial/experimental/assume_rh.md) and the [error analysis](../../design/experimental/assume_rh.md)."
 msgstr "精度を上げると丸め誤差を小さくできる場合がありますが、解析的な評価による幅は残ります。実験の進展に伴い、端点の値が変わることがあります。[チュートリアル](../../tutorial/experimental/assume_rh.md)と[誤差解析](../../design/experimental/assume_rh.md)も参照してください。"
 
@@ -25804,24 +25820,52 @@ msgid "The RH bound can certify both rounded endpoints before taking a square ro
 msgstr "RH による評価を使うと、平方根を求める前に丸め後の両端点を確定できる。$w=s+28+2j$ とおく。$j\\ge6$ なので、正の因子は $B\\le16t+2$ と $D\\le16t-84$ を満たす。したがって $BD<(16t)^2\\le2^{10+2j}$ となり、$aK<5\\times2^{55}$ と合わせると $H<(5/8)2^w$ が得られる。$t\\le2^{28}$ なら $BD<(16t)^2\\le2^{64}$ なので、積は 1 ワードに収まる。これより長い入力では多倍長の係数乗算を使う。"
 
 #: manual/floating/design/experimental/assume_rh.md:90
-msgid "Write $g=t-p$. At $g\\ge w+2$, the spacing $U=2^g$ satisfies $H<5U/32$. The original integer construction has $0\\le n-C2^e<2^e$ and $Q2^e\\le H+2^e$. Thus the lower endpoint is at least $n-H-2^{e+1}$ and the upper endpoint, including its extra unit, is at most $n+H+2^{e+1}$. Because $g\\ge44$ and $e=\\max(0,g-64)$, we have $H+2^{e+1}<3U/16$."
-msgstr "$g=t-p$ とおく。$g\\ge w+2$ では、隣接する値の間隔 $U=2^g$ に対して $H<5U/32$ が成り立つ。元の整数による構成では $0\\le n-C2^e<2^e$ および $Q2^e\\le H+2^e$ である。このため下端点は $n-H-2^{e+1}$ 以上で、上端点は余分な 1 単位を含めても $n+H+2^{e+1}$ 以下になる。$g\\ge44$ と $e=\\max(0,g-64)$ から $H+2^{e+1}<3U/16$ が従う。"
+msgid "Write $g=t-p$. When $g\\ge w+2$ and $p\\le62$, take the leading word $A=\\lfloor n/U\\rfloor$ in units of $U=2^{t-64}$. Set $d=\\max(0,w-t+64)$ and $M=\\lceil5\\cdot2^d/8\\rceil$. Since $d\\le62-p\\le61$, the numerator plus seven fits in 64 bits. We have $H<MU$ and $2^e$ divides $U$, so even the extra unit in $1+\\lfloor H/2^e\\rfloor$ leaves $Q2^e\\le MU$."
+msgstr "$g=t-p$ と置きます。$g\\ge w+2$ かつ $p\\le62$ のとき、$U=2^{t-64}$ を単位として最上位ワード $A=\\lfloor n/U\\rfloor$ を取り出します。$d=\\max(0,w-t+64)$、$M=\\lceil5\\cdot2^d/8\\rceil$ とします。$d\\le62-p\\le61$ なので分子に 7 を加えても 64 ビットに収まります。$H<MU$ かつ $U$ は $2^e$ の倍数なので、$1+\\lfloor H/2^e\\rfloor$ の 1 を加えても $Q2^e\\le MU$ が成り立ちます。"
 
 #: manual/floating/design/experimental/assume_rh.md:97
-msgid "When $g\\ge w+2$ and $p\\le60$, inspect the four bits after the first $p$ bits in the leading 64-bit word. If they encode 3 through 12, both endpoints lie strictly between the same adjacent multiples of $U$. Return those two multiples directly."
-msgstr "$g\\ge w+2$ かつ $p\\le60$ のとき、先頭の 64 ビットのうち上位 $p$ ビットに続く 4 ビットを調べる。これらが 3 以上 12 以下の整数を表すとき、両端点は隣り合う同じ 2 つの $U$ の整数倍の間にあり、そのどちらにも一致しない。この 2 つの整数倍を直接返す。"
+msgid "Let $L=2^{64-p}$ and $r=A\\bmod L$. The truncated center is at least $AU$, and the center with any upper correction is at most $(A+1)U$. If $M\\le r\\le L-1-M$, both unrounded endpoints stay in the closed interval between $\\lfloor A/L\\rfloor 2^g$ and the next multiple of $2^g$. They straddle the center strictly, so directed rounding returns exactly those two multiples. Equality on either margin is safe."
+msgstr "$L=2^{64-p}$、$r=A\\bmod L$ とします。切り捨てた中心は $AU$ 以上で、上端の補正を含めても $(A+1)U$ 以下です。$M\\le r\\le L-1-M$ なら、丸め前の両端は $\\lfloor A/L\\rfloor 2^g$ から次の $2^g$ の倍数までの閉区間に収まります。両端は中心を厳密に挟むので、有向丸めでちょうどこの二つの倍数を得ます。判定の両側で等号を許せます。"
 
-#: manual/floating/design/experimental/assume_rh.md:102
-msgid "Otherwise, if $e\\ge w$, then $H<2^e$ gives $Q=1$. For $p>60$ this also skips extracting the leading word. A full radius calculation reuses that word if the prefix test ran, taking only the first 61 bits for odd $t$ or 62 for even $t$. Both shortcuts preserve the directed endpoints, including overflow at the exponent limit."
-msgstr "直接返さなかった場合、$e\\ge w$ なら $H<2^e$ から $Q=1$ となる。このとき $p>60$ なら先頭のワードを取り出す処理も省ける。半径をすべて計算する場合、上位ビットの判定で取り出したワードがあれば再利用する。半径には $t$ が奇数なら上位 61 ビット、$t$ が偶数なら上位 62 ビットだけを使う。どちらの方法でも、指数の上限でオーバーフローする場合を含め、方向指定丸め後の端点は変わらない。"
+#: manual/floating/design/experimental/assume_rh.md:104
+msgid "If $e\\ge w$, then $H<2^e$ gives $Q=1$. For $p\\le62$, a second word resolves any uncertainty left by the first. Write $C=F2^{64}+v$, with $0\\le v<2^{64}$. The lower value $C-1$ crosses the left boundary only at $v=0$. The upper value $C+2$ crosses the right boundary only at $v=2^{64}-1$."
+msgstr "$e\\ge w$ なら $H<2^e$ より $Q=1$ です。$p\\le62$ のときは、最初のワードで確定しなかった場合も二つ目のワードで判定できます。$C=F2^{64}+v$、$0\\le v<2^{64}$ と書きます。下端の $C-1$ が左の境界を越えるのは $v=0$ の場合だけで、上端の $C+2$ が右の境界を越えるのは $v=2^{64}-1$ の場合だけです。"
 
 #: manual/floating/design/experimental/assume_rh.md:110
+msgid "In units of $2^{g-1}$, start at $2F$ and $2F+2$. Subtract one at the left crossing and add one at the right crossing. Moving half a spacing outwards gives the same directed neighbor as the actual tiny crossing, even where the spacing halves below a power of two or doubles above it. The larger coefficient is at most $2^{63}+1$."
+msgstr "$2^{g-1}$ を単位とし、$2F$ と $2F+2$ から始めます。左の境界を越えれば下端から 1 を引き、右の境界を越えれば上端に 1 を加えます。半間隔だけ外側に動かしても、有向丸めの結果は実際に境界をわずかに越えた場合と同じです。2 のべき乗の直下で間隔が半分に、直上で 2 倍になる場合にも成り立ちます。大きい方の係数は最大 $2^{63}+1$ です。"
+
+#: manual/floating/design/experimental/assume_rh.md:116
+msgid "For $p>62$, a unit radius needs no leading word. A full radius calculation reuses the word if available. The shortcuts preserve the directed endpoints, including overflow at the exponent limit."
+msgstr "$p>62$ で半径が 1 単位なら、最上位ワードを読む必要はありません。半径を完全に計算する場合は、読み出し済みのワードを再利用します。いずれの簡略化でも、指数上限でのオーバーフローを含めて有向丸め後の端点は変わりません。"
+
+#: manual/floating/design/experimental/assume_rh.md:122
 msgid "A `BinCoeff` fitting in `UInt64` uses the word algorithm. A coefficient wider than `@binary.binary_value_e_max + 1` bits returns `Err`. At the largest supported exponent, upward rounding can give positive infinity. The [API](../../api/experimental/assume_rh.md) guarantees enclosure. The analytic radius and the leading-bit estimates both contribute to the width."
 msgstr "`BinCoeff` が `UInt64` に収まる場合は、1 ワード用のアルゴリズムを使う。係数のビット長が `@binary.binary_value_e_max + 1` を超える場合は `Err` を返す。サポートする最大の指数では、上向きの丸めで正の無限大になることがある。[API](../../api/experimental/assume_rh.md) は区間が真の値を含むことを保証する。区間幅には、解析的に求めた半径と上位ビットによる近似の両方が影響する。"
 
-#: manual/floating/design/experimental/assume_rh.md:116
+#: manual/floating/design/experimental/assume_rh.md:128
 msgid "The width check uses `Coeff::bit_length_within` before extracting the prefix. A coefficient whose bit count would wrap a 32-bit integer must still return `Err`. On JavaScript, counting the digits of a valid input reads the whole integer even though the radius uses only a prefix."
 msgstr "上位ビットを取り出す前に `Coeff::bit_length_within` でビット長を検査します。ビット長が 32 ビット整数で折り返すような係数でも `Err` を返す必要があります。JavaScript では半径の計算に上位ビットだけを使いますが、有効な入力の桁数を調べる際に整数全体を読み取ります。"
+
+#: manual/floating/design/experimental/assume_rh.md:130
+msgid "Mixed-precision division"
+msgstr "混合精度の除算"
+
+#: manual/floating/design/experimental/assume_rh.md:132
+msgid "The Chebyshev bound and `div_ctx` share a reader for the leading 64 bits. On word-based targets it reads at most two adjacent words without allocating a shifted coefficient. Division uses the following integer argument independently of RH."
+msgstr "チェビシェフの評価と `div_ctx` は上位 64 ビットを読み取る関数を共有します。ワード単位のバックエンドでは、隣り合う二つのワードまでを読み取り、シフト後の係数の領域は確保しません。除算には RH に依存しない次の整数の議論を使います。"
+
+#: manual/floating/design/experimental/assume_rh.md:137
+msgid "Write the positive coefficients as $(a+u)2^{m-64}$ and $(b+v)2^{n-64}$, where $m,n$ are their bit lengths, $2^{63}\\le a,b<2^{64}$ and $0\\le u,v<1$. Set $M=2^{63}$, $X=M(a+u)/(b+v)$, $y=Ma/b$ and $q=\\lfloor y\\rfloor$. Since $X-y<M/b\\le1$ and $y-X<Ma/b^2<2$, the exact scaled quotient satisfies $q-2<X<q+2$."
+msgstr "正の係数を $(a+u)2^{m-64}$ と $(b+v)2^{n-64}$ と書きます。$m,n$ はそれぞれのビット長で、$2^{63}\\le a,b<2^{64}$、$0\\le u,v<1$ です。$M=2^{63}$、$X=M(a+u)/(b+v)$、$y=Ma/b$、$q=\\lfloor y\\rfloor$ とします。$X-y<M/b\\le1$ と $y-X<Ma/b^2<2$ から、スケール調整後の正確な商は $q-2<X<q+2$ を満たします。"
+
+#: manual/floating/design/experimental/assume_rh.md:143
+msgid "For target precision $p\\le53$, set $h=\\lfloor\\log_2 q\\rfloor$, which is 62 or 63, and $g=2^{h-p}$. Within $[2^h,2^{h+1}]$ the representable values and midpoints alternate at multiples of $g$, including both powers of two. If $2\\le q\\bmod g\\le g-2$, then $X$ and $q$ are strictly between the same two multiples. Neither can be exact or a tie."
+msgstr "目標精度が $p\\le53$ のとき、$h=\\lfloor\\log_2 q\\rfloor$ は 62 または 63 で、$g=2^{h-p}$ と置きます。$[2^h,2^{h+1}]$ では、両端の 2 のべき乗を含め、表現可能な値と中点が $g$ の倍数に交互に並びます。$2\\le q\\bmod g\\le g-2$ なら、$X$ と $q$ は隣接する同じ二つの倍数の間にあり、どちらの端にも一致しません。いずれも正確に表せず、中点にもなりません。"
+
+#: manual/floating/design/experimental/assume_rh.md:150
+msgid "For input coefficient exponents $e_L,e_R$, let $E=e_L-e_R+m-n$. The exact magnitude is $X2^{E-63}$, with leading exponent $E-1$ or $E$. The kernel requires $e_{\\min}<E<e_{\\max}$ so both are normal and a rounding carry fits. Starting from $\\lfloor q/(2g)\\rfloor$, both nearest modes increment the magnitude if the bit of weight $g$ is set. Directed modes increment only when rounding away from zero for the given sign. The result uses the scale $2g\\cdot2^{E-63}$ and only the inexact flag. If a check fails, ordinary division receives the original operands."
+msgstr "入力係数の指数を $e_L,e_R$ として $E=e_L-e_R+m-n$ と置きます。商の正確な絶対値は $X2^{E-63}$ で、最上位ビットの指数は $E-1$ または $E$ です。いずれも正規数で、丸めの繰り上がりも収まるように $e_{\\min}<E<e_{\\max}$ を要求します。$\\lfloor q/(2g)\\rfloor$ から始め、二つの最近接丸めでは重み $g$ のビットが 1 なら絶対値に 1 を加えます。有向丸めでは、与えられた符号に対してゼロから遠ざかる場合だけ 1 を加えます。尺度は $2g\\cdot2^{E-63}$ で、不正確フラグだけが立ちます。いずれかの判定に失敗すると、元のオペランドで通常の除算を行います。"
 
 #: manual/floating/design/experimental/non_rh.md:1
 msgid "experimental/non_rh design"
@@ -29289,27 +29333,36 @@ msgstr "厳密な整数を表す `BinCoeff` を使う"
 msgid "`chebyshev_theta_coeff` or `chebyshev_psi_coeff`"
 msgstr "`chebyshev_theta_coeff` または `chebyshev_psi_coeff`"
 
-#: manual/floating/tutorial/experimental/assume_rh.md:14
+#: manual/floating/tutorial/experimental/assume_rh.md:11
+#: manual/floating/tutorial/experimental/assume_rh.md:49
+msgid "Divide wide values at lower precision"
+msgstr "幅の広い数を除算して低い精度に丸める"
+
+#: manual/floating/tutorial/experimental/assume_rh.md:15
 msgid "Import `Luna-Flow/floating/experimental/assume_rh` and `Luna-Flow/floating/binary`. For the comparison also import `Luna-Flow/floating/experimental/non_rh`. Both packages use the same bounds through $10^{19}$. For larger `UInt64` inputs, `assume_rh` uses the Riemann hypothesis to reduce the radius. On that range the integer endpoints fit exactly at 65 bits."
 msgstr "`Luna-Flow/floating/experimental/assume_rh` と `Luna-Flow/floating/binary` をインポートします。比較のために `Luna-Flow/floating/experimental/non_rh` もインポートします。二つの実験的パッケージは $10^{19}$ 以下で同じ上下界を使います。これより大きい `UInt64` の入力に対しては、`assume_rh` がリーマン予想を利用して半径を小さくします。この範囲では、整数の両端点を 65 ビットで厳密に表せます。"
 
-#: manual/floating/tutorial/experimental/assume_rh.md:34
+#: manual/floating/tutorial/experimental/assume_rh.md:35
 msgid "Parse $2^{64}$ as an integer coefficient. The upper and lower bounds enclose $\\theta(2^{64})$ within an interval narrower than $2^{40}$."
 msgstr "$2^{64}$ を整数係数としてパースします。得られた上下界は、$\\theta(2^{64})$ を幅が $2^{40}$ 未満の区間で囲みます。"
 
-#: manual/floating/tutorial/experimental/assume_rh.md:50
+#: manual/floating/tutorial/experimental/assume_rh.md:51
+msgid "Let $D = 2^{128}+3$. The two wide coefficients $5D$ and $3D$ give the quotient $5/3$. At 53 bits it rounds upward to the nearest representable value and raises `inexact`. The experimental kernel needs only the top words for this example. Its rounding test works independently of RH."
+msgstr "$D = 2^{128}+3$ とします。二つの幅の広い係数 $5D$ と $3D$ の商は $5/3$ です。53 ビットの最近接丸めでは上側の表現可能な値が選ばれ、`inexact` が立ちます。この例では実験カーネルは各係数の最上位ワードだけを使います。丸めの判定に RH は不要です。"
+
+#: manual/floating/tutorial/experimental/assume_rh.md:72
 msgid "At $n=25\\times2^{59}$, the nearest 25-bit rounding boundaries are $2^{38}=274877906944$ away. The RH radius is $269161779200$. The two [unconditional bounds](non_rh.md) have radii $275961779200$ and $281161779200$. Only the RH enclosure lies entirely inside the rounding cell. Request exact integer endpoints first, then round both to the target precision."
 msgstr "$n=25\\times2^{59}$ では、25 ビットの最近接丸めの境界までの距離が $2^{38}=274877906944$ です。RH による半径は $269161779200$ で、2 つの[無条件の評価](non_rh.md)の半径は $275961779200$ と $281161779200$ です。全体が同じ値に丸められるのは RH による区間だけです。まず厳密な整数の両端点を求め、それぞれを目標の精度に丸めます。"
 
-#: manual/floating/tutorial/experimental/assume_rh.md:69
+#: manual/floating/tutorial/experimental/assume_rh.md:91
 msgid "With a one-bit endpoint precision the adjacent values on either side of $2^{64}$ are $2^{63}$ and $2^{65}$. Higher precision distinguishes a much smaller interval around the same center."
 msgstr "端点の精度が 1 ビットの場合、$2^{64}$ のすぐ下とすぐ上にある表現可能な値は、それぞれ $2^{63}$ と $2^{65}$ です。精度を上げると、同じ中心の周りでずっと狭い区間を表せます。"
 
-#: manual/floating/tutorial/experimental/assume_rh.md:87
+#: manual/floating/tutorial/experimental/assume_rh.md:109
 msgid "Keep the original integer when constructing `BinCoeff`. Converting through a rounded floating-point value can change the argument. A narrower enclosure can still straddle the threshold of interest."
 msgstr "`BinCoeff` を構築するときは、元の整数をそのまま使ってください。丸めた浮動小数点数を経由して変換すると、引数の値が変わることがあります。また、区間が狭くなっても、判定したいしきい値をまたぐ場合があります。"
 
-#: manual/floating/tutorial/experimental/assume_rh.md:93
+#: manual/floating/tutorial/experimental/assume_rh.md:115
 msgid "See the [API](../../api/experimental/assume_rh.md) for error cases and the [design](../../design/experimental/assume_rh.md) for the RH bound."
 msgstr "エラーが生じる条件は [API](../../api/experimental/assume_rh.md) を、RH に基づく評価は[設計](../../design/experimental/assume_rh.md)を参照してください。"
 
@@ -30373,31 +30426,31 @@ msgstr "数値コア"
 
 #: manual/index.md:71
 #: manual/index.md:80
-#: manual/index.md:95
-#: manual/index.md:102
-#: manual/index.md:113
-#: manual/index.md:123
-#: manual/index.md:137
+#: manual/index.md:96
+#: manual/index.md:103
+#: manual/index.md:114
+#: manual/index.md:124
+#: manual/index.md:138
 msgid "Part"
 msgstr "構成要素"
 
 #: manual/index.md:71
 #: manual/index.md:80
-#: manual/index.md:95
-#: manual/index.md:102
-#: manual/index.md:113
-#: manual/index.md:123
-#: manual/index.md:137
+#: manual/index.md:96
+#: manual/index.md:103
+#: manual/index.md:114
+#: manual/index.md:124
+#: manual/index.md:138
 msgid "Tutorial"
 msgstr "チュートリアル"
 
 #: manual/index.md:71
 #: manual/index.md:80
-#: manual/index.md:95
-#: manual/index.md:102
-#: manual/index.md:113
-#: manual/index.md:123
-#: manual/index.md:137
+#: manual/index.md:96
+#: manual/index.md:103
+#: manual/index.md:114
+#: manual/index.md:124
+#: manual/index.md:138
 msgid "Design"
 msgstr "設計"
 
@@ -30570,722 +30623,722 @@ msgid "Experimental packages"
 msgstr "実験パッケージ"
 
 #: manual/index.md:90
-msgid "The former `experimental/rh` import has been removed. For the same `UInt64` signatures and unconditional estimates, import `experimental/non_rh`. Choose `experimental/assume_rh` for bounds that use the Riemann hypothesis and for inputs wider than 64 bits. Both packages are opt-in."
-msgstr "従来の `experimental/rh` はインポートできなくなりました。従来と同じ `UInt64` のシグネチャで無条件に成り立つ評価を使うには、`experimental/non_rh` をインポートしてください。リーマン予想に基づく評価を使う場合や、64 ビットを超える入力を扱う場合は `experimental/assume_rh` を選びます。どちらのパッケージも明示的にインポートして利用します。"
+msgid "The former `experimental/rh` import has been removed. For the same `UInt64` signatures and unconditional estimates, import `experimental/non_rh`. Choose `experimental/assume_rh` for bounds that use the Riemann hypothesis and for inputs wider than 64 bits. It also offers `div_ctx` for division of wide binary values at lower precision. Both packages are opt-in."
+msgstr "従来の `experimental/rh` は廃止されました。同じ `UInt64` のシグネチャと無条件の評価を使うには `experimental/non_rh` をインポートします。リーマン予想に基づく評価や 64 ビットを超える入力には `experimental/assume_rh` を選びます。このパッケージの `div_ctx` は、幅の広い二進数を除算し、より低い精度に丸めます。両パッケージとも明示的に選択して使用します。"
 
-#: manual/index.md:97
+#: manual/index.md:98
 msgid "`experimental/non_rh` encloses Chebyshev sums on the full `UInt64` range"
 msgstr "`experimental/non_rh` は `UInt64` の全範囲でチェビシェフ和を区間で囲む"
 
-#: manual/index.md:97
+#: manual/index.md:98
 msgid "[tutorial](floating/tutorial/experimental/non_rh.md)"
 msgstr "[チュートリアル](floating/tutorial/experimental/non_rh.md)"
 
-#: manual/index.md:97
+#: manual/index.md:98
 msgid "[API](floating/api/experimental/non_rh.md)"
 msgstr "[API](floating/api/experimental/non_rh.md)"
 
-#: manual/index.md:97
+#: manual/index.md:98
 msgid "[design](floating/design/experimental/non_rh.md)"
 msgstr "[設計](floating/design/experimental/non_rh.md)"
 
-#: manual/index.md:98
+#: manual/index.md:99
 msgid "`experimental/assume_rh` encloses Chebyshev sums for `UInt64` and `BinCoeff` inputs"
 msgstr "`experimental/assume_rh` は `UInt64` と `BinCoeff` の入力に対してチェビシェフ和を区間で囲む"
 
-#: manual/index.md:98
+#: manual/index.md:99
 msgid "[tutorial](floating/tutorial/experimental/assume_rh.md)"
 msgstr "[チュートリアル](floating/tutorial/experimental/assume_rh.md)"
 
-#: manual/index.md:98
+#: manual/index.md:99
 msgid "[API](floating/api/experimental/assume_rh.md)"
 msgstr "[API](floating/api/experimental/assume_rh.md)"
 
-#: manual/index.md:98
+#: manual/index.md:99
 msgid "[design](floating/design/experimental/assume_rh.md)"
 msgstr "[設計](floating/design/experimental/assume_rh.md)"
 
-#: manual/index.md:100
+#: manual/index.md:101
 msgid "Library infrastructure"
 msgstr "ライブラリのインフラ"
 
-#: manual/index.md:104
+#: manual/index.md:105
 msgid "`internal`: big-integer, parsing, normalization and rounding helpers, dyadic enclosures"
 msgstr "`internal`：多倍長整数、パース、正規化、丸めのヘルパー、2 進有理数による包含区間"
 
-#: manual/index.md:104
+#: manual/index.md:105
 msgid "[tutorial](floating/tutorial/internal.md)"
 msgstr "[チュートリアル](floating/tutorial/internal.md)"
 
-#: manual/index.md:104
+#: manual/index.md:105
 msgid "[API](floating/api/internal.md)"
 msgstr "[API](floating/api/internal.md)"
 
-#: manual/index.md:104
+#: manual/index.md:105
 msgid "[design](floating/design/internal.md)"
 msgstr "[設計](floating/design/internal.md)"
 
-#: manual/index.md:105
+#: manual/index.md:106
 msgid "`internal/decimal_kernel`: exact integer arithmetic on decimal coefficients, shared by `decimal` and `decimal_gda`"
 msgstr "`internal/decimal_kernel`：10 進係数の厳密な整数演算（`decimal` と `decimal_gda` が共有）"
 
-#: manual/index.md:105
+#: manual/index.md:106
 msgid "[tutorial](floating/tutorial/internal/decimal_kernel.md)"
 msgstr "[チュートリアル](floating/tutorial/internal/decimal_kernel.md)"
 
-#: manual/index.md:105
+#: manual/index.md:106
 msgid "[API](floating/api/internal/decimal_kernel.md)"
 msgstr "[API](floating/api/internal/decimal_kernel.md)"
 
-#: manual/index.md:105
+#: manual/index.md:106
 msgid "[design](floating/design/internal/decimal_kernel.md)"
 msgstr "[設計](floating/design/internal/decimal_kernel.md)"
 
-#: manual/index.md:106
+#: manual/index.md:107
 msgid "`internal/binary_kernel`: exact integer arithmetic on the coefficients of `binary`"
 msgstr "`internal/binary_kernel`：`binary` の係数に対する厳密な整数演算"
 
-#: manual/index.md:106
+#: manual/index.md:107
 msgid "[tutorial](floating/tutorial/internal/binary_kernel.md)"
 msgstr "[チュートリアル](floating/tutorial/internal/binary_kernel.md)"
 
-#: manual/index.md:106
+#: manual/index.md:107
 msgid "[API](floating/api/internal/binary_kernel.md)"
 msgstr "[API](floating/api/internal/binary_kernel.md)"
 
-#: manual/index.md:106
+#: manual/index.md:107
 msgid "[design](floating/design/internal/binary_kernel.md)"
 msgstr "[設計](floating/design/internal/binary_kernel.md)"
 
-#: manual/index.md:108
+#: manual/index.md:109
 msgid "Tools module: expressions and corpus frontends"
 msgstr "ツールモジュール: 式とコーパスのフロントエンド"
 
-#: manual/index.md:110
+#: manual/index.md:111
 msgid "The pages of the packages below live under [`floating-tools/`](floating-tools/index.md), which holds only the packages of the tools module; the pages of the library packages live under [`floating/`](floating/index.md)."
 msgstr "以下のパッケージのページは [`floating-tools/`](floating-tools/index.md) の下にあり、このディレクトリにはツールモジュールのパッケージだけが入ります。ライブラリの各パッケージのページは [`floating/`](floating/index.md) の下にあります。"
 
-#: manual/index.md:115
+#: manual/index.md:116
 msgid "`numeric_expr`: host-independent numeric expression syntax and evaluation"
 msgstr "`numeric_expr`：ホストに依存しない数値式の構文と評価"
 
-#: manual/index.md:115
+#: manual/index.md:116
 msgid "[tutorial](floating-tools/tutorial/numeric_expr.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/numeric_expr.md)"
 
-#: manual/index.md:115
+#: manual/index.md:116
 msgid "[API](floating-tools/api/numeric_expr.md)"
 msgstr "[API](floating-tools/api/numeric_expr.md)"
 
-#: manual/index.md:115
+#: manual/index.md:116
 msgid "[design](floating-tools/design/numeric_expr.md)"
 msgstr "[設計](floating-tools/design/numeric_expr.md)"
 
-#: manual/index.md:116
+#: manual/index.md:117
 msgid "`frontend/gda_expr`: parse and execute GDA `.decTest` files"
 msgstr "`frontend/gda_expr`：GDA の `.decTest` ファイルをパースして実行する"
 
-#: manual/index.md:116
+#: manual/index.md:117
 msgid "[tutorial](floating-tools/tutorial/frontend/gda_expr.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/frontend/gda_expr.md)"
 
-#: manual/index.md:116
+#: manual/index.md:117
 msgid "[API](floating-tools/api/frontend/gda_expr.md)"
 msgstr "[API](floating-tools/api/frontend/gda_expr.md)"
 
-#: manual/index.md:116
+#: manual/index.md:117
 msgid "[design](floating-tools/design/frontend/gda_expr.md)"
 msgstr "[設計](floating-tools/design/frontend/gda_expr.md)"
 
-#: manual/index.md:117
+#: manual/index.md:118
 msgid "`frontend/itl_expr`: parse and execute ITF1788 interval test rows"
 msgstr "`frontend/itl_expr`：ITF1788 の区間テストの行をパースして実行する"
 
-#: manual/index.md:117
+#: manual/index.md:118
 msgid "[tutorial](floating-tools/tutorial/frontend/itl_expr.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/frontend/itl_expr.md)"
 
-#: manual/index.md:117
+#: manual/index.md:118
 msgid "[API](floating-tools/api/frontend/itl_expr.md)"
 msgstr "[API](floating-tools/api/frontend/itl_expr.md)"
 
-#: manual/index.md:117
+#: manual/index.md:118
 msgid "[design](floating-tools/design/frontend/itl_expr.md)"
 msgstr "[設計](floating-tools/design/frontend/itl_expr.md)"
 
-#: manual/index.md:118
+#: manual/index.md:119
 msgid "`frontend/mpfr_expr`: parse and execute pinned MPFR witnesses"
 msgstr "`frontend/mpfr_expr`：固定された MPFR の証拠データ（witness）をパースして実行する"
 
-#: manual/index.md:118
+#: manual/index.md:119
 msgid "[tutorial](floating-tools/tutorial/frontend/mpfr_expr.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/frontend/mpfr_expr.md)"
 
-#: manual/index.md:118
+#: manual/index.md:119
 msgid "[API](floating-tools/api/frontend/mpfr_expr.md)"
 msgstr "[API](floating-tools/api/frontend/mpfr_expr.md)"
 
-#: manual/index.md:118
+#: manual/index.md:119
 msgid "[design](floating-tools/design/frontend/mpfr_expr.md)"
 msgstr "[設計](floating-tools/design/frontend/mpfr_expr.md)"
 
-#: manual/index.md:119
+#: manual/index.md:120
 msgid "`frontend/testfloat_expr`: parse and execute Berkeley TestFloat vectors"
 msgstr "`frontend/testfloat_expr`：Berkeley TestFloat のベクタをパースして実行する"
 
-#: manual/index.md:119
+#: manual/index.md:120
 msgid "[tutorial](floating-tools/tutorial/frontend/testfloat_expr.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/frontend/testfloat_expr.md)"
 
-#: manual/index.md:119
+#: manual/index.md:120
 msgid "[API](floating-tools/api/frontend/testfloat_expr.md)"
 msgstr "[API](floating-tools/api/frontend/testfloat_expr.md)"
 
-#: manual/index.md:119
+#: manual/index.md:120
 msgid "[design](floating-tools/design/frontend/testfloat_expr.md)"
 msgstr "[設計](floating-tools/design/frontend/testfloat_expr.md)"
 
-#: manual/index.md:121
+#: manual/index.md:122
 msgid "Tools module: conformance command line"
 msgstr "ツールモジュール: 適合性コマンドライン"
 
-#: manual/index.md:125
+#: manual/index.md:126
 msgid "`cli`: native dispatcher for the four conformance backends"
 msgstr "`cli`：四つの適合性検証バックエンドのためのネイティブディスパッチャ"
 
-#: manual/index.md:125
+#: manual/index.md:126
 msgid "[tutorial](floating-tools/tutorial/cli.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/cli.md)"
 
-#: manual/index.md:125
+#: manual/index.md:126
 msgid "[API](floating-tools/api/cli.md)"
 msgstr "[API](floating-tools/api/cli.md)"
 
-#: manual/index.md:125
+#: manual/index.md:126
 msgid "[design](floating-tools/design/cli.md)"
 msgstr "[設計](floating-tools/design/cli.md)"
 
-#: manual/index.md:126
+#: manual/index.md:127
 msgid "`cli/dispatch`: the argument scanning and exit code of `cli`, as a library"
 msgstr "`cli/dispatch`: `cli` の引数走査と終了コードをライブラリとして提供"
 
-#: manual/index.md:126
+#: manual/index.md:127
 msgid "[tutorial](floating-tools/tutorial/cli/dispatch.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/cli/dispatch.md)"
 
-#: manual/index.md:126
+#: manual/index.md:127
 msgid "[API](floating-tools/api/cli/dispatch.md)"
 msgstr "[API](floating-tools/api/cli/dispatch.md)"
 
-#: manual/index.md:126
+#: manual/index.md:127
 msgid "[design](floating-tools/design/cli/dispatch.md)"
 msgstr "[設計](floating-tools/design/cli/dispatch.md)"
 
-#: manual/index.md:127
+#: manual/index.md:128
 msgid "`cli/gda_expr_cli`: file and output adapter for `.decTest` runs"
 msgstr "`cli/gda_expr_cli`：`.decTest` 実行のためのファイルおよび出力アダプタ"
 
-#: manual/index.md:127
+#: manual/index.md:128
 msgid "[tutorial](floating-tools/tutorial/cli/gda_expr_cli.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/cli/gda_expr_cli.md)"
 
-#: manual/index.md:127
+#: manual/index.md:128
 msgid "[API](floating-tools/api/cli/gda_expr_cli.md)"
 msgstr "[API](floating-tools/api/cli/gda_expr_cli.md)"
 
-#: manual/index.md:127
+#: manual/index.md:128
 msgid "[design](floating-tools/design/cli/gda_expr_cli.md)"
 msgstr "[設計](floating-tools/design/cli/gda_expr_cli.md)"
 
-#: manual/index.md:128
+#: manual/index.md:129
 msgid "`cli/itl_expr_cli`: file and JSON adapter for ITF1788 runs"
 msgstr "`cli/itl_expr_cli`：ITF1788 実行のためのファイルおよび JSON アダプタ"
 
-#: manual/index.md:128
+#: manual/index.md:129
 msgid "[tutorial](floating-tools/tutorial/cli/itl_expr_cli.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/cli/itl_expr_cli.md)"
 
-#: manual/index.md:128
+#: manual/index.md:129
 msgid "[API](floating-tools/api/cli/itl_expr_cli.md)"
 msgstr "[API](floating-tools/api/cli/itl_expr_cli.md)"
 
-#: manual/index.md:128
+#: manual/index.md:129
 msgid "[design](floating-tools/design/cli/itl_expr_cli.md)"
 msgstr "[設計](floating-tools/design/cli/itl_expr_cli.md)"
 
-#: manual/index.md:129
+#: manual/index.md:130
 msgid "`cli/mpfr_expr_cli`: command adapter for MPFR witness runs"
 msgstr "`cli/mpfr_expr_cli`：MPFR 証拠データ実行のためのコマンドアダプタ"
 
-#: manual/index.md:129
+#: manual/index.md:130
 msgid "[tutorial](floating-tools/tutorial/cli/mpfr_expr_cli.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/cli/mpfr_expr_cli.md)"
 
-#: manual/index.md:129
+#: manual/index.md:130
 msgid "[API](floating-tools/api/cli/mpfr_expr_cli.md)"
 msgstr "[API](floating-tools/api/cli/mpfr_expr_cli.md)"
 
-#: manual/index.md:129
+#: manual/index.md:130
 msgid "[design](floating-tools/design/cli/mpfr_expr_cli.md)"
 msgstr "[設計](floating-tools/design/cli/mpfr_expr_cli.md)"
 
-#: manual/index.md:130
+#: manual/index.md:131
 msgid "`cli/testfloat_expr_cli`: command adapter for TestFloat runs"
 msgstr "`cli/testfloat_expr_cli`：TestFloat 実行のためのコマンドアダプタ"
 
-#: manual/index.md:130
+#: manual/index.md:131
 msgid "[tutorial](floating-tools/tutorial/cli/testfloat_expr_cli.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/cli/testfloat_expr_cli.md)"
 
-#: manual/index.md:130
+#: manual/index.md:131
 msgid "[API](floating-tools/api/cli/testfloat_expr_cli.md)"
 msgstr "[API](floating-tools/api/cli/testfloat_expr_cli.md)"
 
-#: manual/index.md:130
+#: manual/index.md:131
 msgid "[design](floating-tools/design/cli/testfloat_expr_cli.md)"
 msgstr "[設計](floating-tools/design/cli/testfloat_expr_cli.md)"
 
-#: manual/index.md:131
+#: manual/index.md:132
 msgid "`differential`: seeded random differential harness against MPFR and libmpdec"
 msgstr "`differential`：MPFR と libmpdec に対するシード付きランダム差分ハーネス"
 
-#: manual/index.md:131
+#: manual/index.md:132
 msgid "[tutorial](floating-tools/tutorial/differential.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/differential.md)"
 
-#: manual/index.md:131
+#: manual/index.md:132
 msgid "[API](floating-tools/api/differential.md)"
 msgstr "[API](floating-tools/api/differential.md)"
 
-#: manual/index.md:131
+#: manual/index.md:132
 msgid "[design](floating-tools/design/differential.md)"
 msgstr "[設計](floating-tools/design/differential.md)"
 
-#: manual/index.md:132
+#: manual/index.md:133
 msgid "`differential/harness`: the batches, specification and `run` of `differential`, as a library"
 msgstr "`differential/harness`: `differential` のバッチ、仕様、`run` をライブラリとして提供"
 
-#: manual/index.md:132
+#: manual/index.md:133
 msgid "[tutorial](floating-tools/tutorial/differential/harness.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/differential/harness.md)"
 
-#: manual/index.md:132
+#: manual/index.md:133
 msgid "[API](floating-tools/api/differential/harness.md)"
 msgstr "[API](floating-tools/api/differential/harness.md)"
 
-#: manual/index.md:132
+#: manual/index.md:133
 msgid "[design](floating-tools/design/differential/harness.md)"
 msgstr "[設計](floating-tools/design/differential/harness.md)"
 
-#: manual/index.md:133
+#: manual/index.md:134
 msgid "`differential/interval_mpfr`: the untimed differential stage of `Interval` against MPFR"
 msgstr "`differential/interval_mpfr`: `Interval` を MPFR と照合する計時なしの差分ステージ"
 
-#: manual/index.md:133
+#: manual/index.md:134
 msgid "[tutorial](floating-tools/tutorial/differential/interval_mpfr.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/differential/interval_mpfr.md)"
 
-#: manual/index.md:133
+#: manual/index.md:134
 msgid "[API](floating-tools/api/differential/interval_mpfr.md)"
 msgstr "[API](floating-tools/api/differential/interval_mpfr.md)"
 
-#: manual/index.md:133
+#: manual/index.md:134
 msgid "[design](floating-tools/design/differential/interval_mpfr.md)"
 msgstr "[設計](floating-tools/design/differential/interval_mpfr.md)"
 
-#: manual/index.md:135
+#: manual/index.md:136
 msgid "Tools module: infrastructure and evidence"
 msgstr "ツールモジュール: インフラと証拠"
 
-#: manual/index.md:139
+#: manual/index.md:140
 msgid "`internal/conformance`: source locations, deterministic shards, case dispositions and summaries"
 msgstr "`internal/conformance`：ソース位置、決定的なシャード、ケースの処理区分、サマリー"
 
-#: manual/index.md:139
+#: manual/index.md:140
 msgid "[tutorial](floating-tools/tutorial/internal/conformance.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/internal/conformance.md)"
 
-#: manual/index.md:139
+#: manual/index.md:140
 msgid "[API](floating-tools/api/internal/conformance.md)"
 msgstr "[API](floating-tools/api/internal/conformance.md)"
 
-#: manual/index.md:139
+#: manual/index.md:140
 msgid "[design](floating-tools/design/internal/conformance.md)"
 msgstr "[設計](floating-tools/design/internal/conformance.md)"
 
-#: manual/index.md:140
+#: manual/index.md:141
 msgid "`internal/runner_cli`: shared command-line options, files, diagnostics and JSON"
 msgstr "`internal/runner_cli`：共有のコマンドラインオプション、ファイル、診断、JSON"
 
-#: manual/index.md:140
+#: manual/index.md:141
 msgid "[tutorial](floating-tools/tutorial/internal/runner_cli.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/internal/runner_cli.md)"
 
-#: manual/index.md:140
+#: manual/index.md:141
 msgid "[API](floating-tools/api/internal/runner_cli.md)"
 msgstr "[API](floating-tools/api/internal/runner_cli.md)"
 
-#: manual/index.md:140
+#: manual/index.md:141
 msgid "[design](floating-tools/design/internal/runner_cli.md)"
 msgstr "[設計](floating-tools/design/internal/runner_cli.md)"
 
-#: manual/index.md:141
+#: manual/index.md:142
 msgid "`semantic`: exact, representation-independent projection for comparisons across packages"
 msgstr "`semantic`：パッケージ間の比較のための、厳密で表現に依存しない射影"
 
-#: manual/index.md:141
+#: manual/index.md:142
 msgid "[tutorial](floating-tools/tutorial/semantic.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/semantic.md)"
 
-#: manual/index.md:141
+#: manual/index.md:142
 msgid "[API](floating-tools/api/semantic.md)"
 msgstr "[API](floating-tools/api/semantic.md)"
 
-#: manual/index.md:141
+#: manual/index.md:142
 msgid "[design](floating-tools/design/semantic.md)"
 msgstr "[設計](floating-tools/design/semantic.md)"
 
-#: manual/index.md:142
+#: manual/index.md:143
 msgid "`consistency` checks cross-package laws and compares Chebyshev bounds"
 msgstr "`consistency` はパッケージ間で成り立つ法則を検証し、チェビシェフ和の上下界を比較する"
 
-#: manual/index.md:142
+#: manual/index.md:143
 msgid "[tutorial](floating-tools/tutorial/consistency.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/consistency.md)"
 
-#: manual/index.md:142
+#: manual/index.md:143
 msgid "[API](floating-tools/api/consistency.md)"
 msgstr "[API](floating-tools/api/consistency.md)"
 
-#: manual/index.md:142
+#: manual/index.md:143
 msgid "[design](floating-tools/design/consistency.md)"
 msgstr "[設計](floating-tools/design/consistency.md)"
 
-#: manual/index.md:143
+#: manual/index.md:144
 msgid "`doc_examples`: executable documentation examples run by `just docs`"
 msgstr "`doc_examples`：`just docs` で実行される実行可能なドキュメントの例"
 
-#: manual/index.md:143
+#: manual/index.md:144
 msgid "[tutorial](floating-tools/tutorial/doc_examples.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/doc_examples.md)"
 
-#: manual/index.md:143
+#: manual/index.md:144
 msgid "[API](floating-tools/api/doc_examples.md)"
 msgstr "[API](floating-tools/api/doc_examples.md)"
 
-#: manual/index.md:143
+#: manual/index.md:144
 msgid "[design](floating-tools/design/doc_examples.md)"
 msgstr "[設計](floating-tools/design/doc_examples.md)"
 
-#: manual/index.md:144
+#: manual/index.md:145
 msgid "`bench`: shared Maremark benchmark infrastructure"
 msgstr "`bench`：共有の Maremark ベンチマーク基盤"
 
-#: manual/index.md:144
+#: manual/index.md:145
 msgid "[tutorial](floating-tools/tutorial/bench.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/bench.md)"
 
-#: manual/index.md:144
+#: manual/index.md:145
 msgid "[API](floating-tools/api/bench.md)"
 msgstr "[API](floating-tools/api/bench.md)"
 
-#: manual/index.md:144
+#: manual/index.md:145
 msgid "[design](floating-tools/design/bench.md)"
 msgstr "[設計](floating-tools/design/bench.md)"
 
-#: manual/index.md:145
+#: manual/index.md:146
 msgid "`bench/binary`: binary arithmetic and elementary-function benchmarks"
 msgstr "`bench/binary`：二進算術と初等関数のベンチマーク"
 
-#: manual/index.md:145
+#: manual/index.md:146
 msgid "[tutorial](floating-tools/tutorial/bench/binary.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/bench/binary.md)"
 
-#: manual/index.md:145
+#: manual/index.md:146
 msgid "[API](floating-tools/api/bench/binary.md)"
 msgstr "[API](floating-tools/api/bench/binary.md)"
 
-#: manual/index.md:145
+#: manual/index.md:146
 msgid "[design](floating-tools/design/bench/binary.md)"
 msgstr "[設計](floating-tools/design/bench/binary.md)"
 
-#: manual/index.md:146
+#: manual/index.md:147
 msgid "`bench/decimal`: IEEE decimal benchmarks"
 msgstr "`bench/decimal`：IEEE 十進ベンチマーク"
 
-#: manual/index.md:146
+#: manual/index.md:147
 msgid "[tutorial](floating-tools/tutorial/bench/decimal.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/bench/decimal.md)"
 
-#: manual/index.md:146
+#: manual/index.md:147
 msgid "[API](floating-tools/api/bench/decimal.md)"
 msgstr "[API](floating-tools/api/bench/decimal.md)"
 
-#: manual/index.md:146
+#: manual/index.md:147
 msgid "[design](floating-tools/design/bench/decimal.md)"
 msgstr "[設計](floating-tools/design/bench/decimal.md)"
 
-#: manual/index.md:147
+#: manual/index.md:148
 msgid "`bench/decimal_gda`: GDA decimal benchmarks"
 msgstr "`bench/decimal_gda`：GDA 十進ベンチマーク"
 
-#: manual/index.md:147
+#: manual/index.md:148
 msgid "[tutorial](floating-tools/tutorial/bench/decimal_gda.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/bench/decimal_gda.md)"
 
-#: manual/index.md:147
+#: manual/index.md:148
 msgid "[API](floating-tools/api/bench/decimal_gda.md)"
 msgstr "[API](floating-tools/api/bench/decimal_gda.md)"
 
-#: manual/index.md:147
+#: manual/index.md:148
 msgid "[design](floating-tools/design/bench/decimal_gda.md)"
 msgstr "[設計](floating-tools/design/bench/decimal_gda.md)"
 
-#: manual/index.md:148
+#: manual/index.md:149
 msgid "`bench/interval`: interval arithmetic benchmarks"
 msgstr "`bench/interval`：区間算術ベンチマーク"
 
-#: manual/index.md:148
+#: manual/index.md:149
 msgid "[tutorial](floating-tools/tutorial/bench/interval.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/bench/interval.md)"
 
-#: manual/index.md:148
+#: manual/index.md:149
 msgid "[API](floating-tools/api/bench/interval.md)"
 msgstr "[API](floating-tools/api/bench/interval.md)"
 
-#: manual/index.md:148
+#: manual/index.md:149
 msgid "[design](floating-tools/design/bench/interval.md)"
 msgstr "[設計](floating-tools/design/bench/interval.md)"
 
-#: manual/index.md:149
+#: manual/index.md:150
 msgid "`bench/external`: timing against MPFR and libmpdec on shared operands"
 msgstr "`bench/external`：共有オペランドでの MPFR・libmpdec との計時比較"
 
-#: manual/index.md:149
+#: manual/index.md:150
 msgid "[tutorial](floating-tools/tutorial/bench/external.md)"
 msgstr "[チュートリアル](floating-tools/tutorial/bench/external.md)"
 
-#: manual/index.md:149
+#: manual/index.md:150
 msgid "[API](floating-tools/api/bench/external.md)"
 msgstr "[API](floating-tools/api/bench/external.md)"
 
-#: manual/index.md:149
+#: manual/index.md:150
 msgid "[design](floating-tools/design/bench/external.md), [performance](performance/external.md)"
 msgstr "[設計](floating-tools/design/bench/external.md), [性能](performance/external.md)"
 
-#: manual/index.md:151
+#: manual/index.md:152
 msgid "Guides"
 msgstr "ガイド"
 
-#: manual/index.md:153
+#: manual/index.md:154
 msgid "Guide"
 msgstr "ガイド"
 
-#: manual/index.md:153
+#: manual/index.md:154
 msgid "Read it for"
 msgstr "読むべき場面"
 
-#: manual/index.md:155
+#: manual/index.md:156
 msgid "[Getting started](getting_started.md)"
 msgstr "[はじめに](getting_started.md)"
 
-#: manual/index.md:155
+#: manual/index.md:156
 msgid "choosing a package, installing, first values, contexts and failure models"
 msgstr "パッケージの選択、インストール、最初の値、コンテキストと失敗モデル"
 
-#: manual/index.md:156
+#: manual/index.md:157
 msgid "[Numeric semantics](numeric_semantics.md)"
 msgstr "[数値意味論](numeric_semantics.md)"
 
-#: manual/index.md:156
+#: manual/index.md:157
 msgid "the shared vocabulary: exact value and rounded result, rounding functions, ulp and unit roundoff, flags, quantum, signed zero, NaN, enclosures"
 msgstr "共通の語彙: 厳密値と丸められた結果、丸め関数、ulp と単位丸め誤差、フラグ、量子、符号付きゼロ、NaN、包含区間"
 
-#: manual/index.md:157
+#: manual/index.md:158
 msgid "[Architecture](architecture.md)"
 msgstr "[アーキテクチャ](architecture.md)"
 
-#: manual/index.md:157
+#: manual/index.md:158
 msgid "package layers, the numeric core pipeline, certified elementary functions, invariants"
 msgstr "パッケージのレイヤー、数値コアのパイプライン、認証付き初等関数、不変条件"
 
-#: manual/index.md:158
+#: manual/index.md:159
 msgid "[floating](floating/index.md)"
 msgstr "[floating](floating/index.md)"
 
-#: manual/index.md:158
+#: manual/index.md:159
 msgid "what `Luna-Flow/floating` holds and where its package pages are"
 msgstr "`Luna-Flow/floating` が何を含み、そのパッケージページがどこにあるか"
 
-#: manual/index.md:159
+#: manual/index.md:160
 msgid "[floating-tools](floating-tools/index.md)"
 msgstr "[floating-tools](floating-tools/index.md)"
 
-#: manual/index.md:159
+#: manual/index.md:160
 msgid "what `Luna-Flow/floating-tools` holds and where its package pages are"
 msgstr "`Luna-Flow/floating-tools` が含むものと、そのパッケージのページの場所"
 
-#: manual/index.md:160
+#: manual/index.md:161
 msgid "[Verification](floating-tools/verification.md)"
 msgstr "[検証](floating-tools/verification.md)"
 
-#: manual/index.md:160
+#: manual/index.md:161
 msgid "the gates, CI and how to reproduce a result"
 msgstr "ゲート、CI、結果を再現する方法"
 
-#: manual/index.md:161
+#: manual/index.md:162
 msgid "[Conformance](conformance/index.md)"
 msgstr "[適合性](conformance/index.md)"
 
-#: manual/index.md:161
+#: manual/index.md:162
 msgid "the published claims and how far they are checked, the implementation-defined choices, the known gaps and the checklist"
 msgstr "公開された主張とその検査範囲、実装定義の選択、既知のギャップ、チェックリスト"
 
-#: manual/index.md:162
+#: manual/index.md:163
 msgid "[Performance](performance/index.md)"
 msgstr "[性能](performance/index.md)"
 
-#: manual/index.md:162
+#: manual/index.md:163
 msgid "how the measurements are made and how far they carry"
 msgstr "計測の方法と、結果がどこまで通用するか"
 
-#: manual/index.md:163
+#: manual/index.md:164
 msgid "[External baseline](performance/external.md)"
 msgstr "[外部ベースライン](performance/external.md)"
 
-#: manual/index.md:163
+#: manual/index.md:164
 msgid "`floating` timed against MPFR and libmpdec: method, machine, ratios"
 msgstr "`floating` を MPFR と libmpdec と比べた計時：手法、マシン、比"
 
-#: manual/index.md:164
+#: manual/index.md:165
 msgid "[Repository conventions](conventions.md)"
 msgstr "[リポジトリの規約](conventions.md)"
 
-#: manual/index.md:164
+#: manual/index.md:165
 msgid "documentation rules and the review checklist"
 msgstr "ドキュメントの規則とレビューのチェックリスト"
 
-#: manual/index.md:166
+#: manual/index.md:167
 msgid "The application surface is the numerical cores, `def` and the checked wrappers; `semantic` and `numeric_expr` are provisional integration surfaces. The other packages publish interfaces because repository tools compose them, and their design pages state narrower stability promises."
 msgstr "アプリケーション向けの公開面は、数値コア、`def`、checked ラッパーです。`semantic` と `numeric_expr` は暫定的な統合用の公開面です。その他のパッケージは、リポジトリのツールがそれらを合成するためにインターフェースを公開しており、その設計ページではより限定的な安定性の約束を述べています。"
 
-#: manual/index.md:171
+#: manual/index.md:172
 msgid "Exported types"
 msgstr "エクスポートされる型"
 
-#: manual/index.md:173
+#: manual/index.md:174
 msgid "Binary floating point (`binary`)"
 msgstr "二進浮動小数点（`binary`）"
 
-#: manual/index.md:175
+#: manual/index.md:176
 msgid "Values: `Binary` (signed dyadic number with a precision, signed zeros, infinities and NaNs with payloads) and its exact coefficient `BinCoeff`"
 msgstr "値：`Binary`（精度を持つ符号付き二進有理数、符号付きゼロ、無限大、ペイロード付き NaN）とその厳密な係数 `BinCoeff`"
 
-#: manual/index.md:177
+#: manual/index.md:178
 msgid "Contexts and status: `BinaryContext`, `BinaryRoundingMode`, `TininessDetection`, `BinaryFlags`"
 msgstr "コンテキストとステータス：`BinaryContext`、`BinaryRoundingMode`、`TininessDetection`、`BinaryFlags`"
 
-#: manual/index.md:179
+#: manual/index.md:180
 msgid "Interchange: `BinaryInterchange`, `BinaryInterchangeFormat` (binary16, 32, 64, 128 and wider)"
 msgstr "交換形式：`BinaryInterchange`、`BinaryInterchangeFormat`（binary16、32、64、128 およびそれより広い形式）"
 
-#: manual/index.md:181
+#: manual/index.md:182
 msgid "Limits: `binary_value_e_min`, `binary_value_e_max`, `binary_precision_max`"
 msgstr "制限値：`binary_value_e_min`、`binary_value_e_max`、`binary_precision_max`"
 
-#: manual/index.md:184
+#: manual/index.md:185
 msgid "Decimal floating point (`decimal`, `decimal_gda`)"
 msgstr "十進浮動小数点（`decimal`、`decimal_gda`）"
 
-#: manual/index.md:186
+#: manual/index.md:187
 msgid "IEEE 754 decimal: `Decimal`, `DecimalContext`, `DecimalRoundingMode`, `DecimalFlags`, and the DPD/BID interchange types `DecimalInterchange`, `DecimalInterchangeFormat`, `DecimalInterchangeEncoding`"
 msgstr "IEEE 754 十進：`Decimal`、`DecimalContext`、`DecimalRoundingMode`、`DecimalFlags`、および DPD/BID 交換形式の型 `DecimalInterchange`、`DecimalInterchangeFormat`、`DecimalInterchangeEncoding`"
 
-#: manual/index.md:190
+#: manual/index.md:191
 msgid "General Decimal Arithmetic: `Decimal`, `GdaContext`, `GdaRoundingMode`, `GdaFlags`, `GdaSignal`, `GdaTrapSet`, `GdaOutcome`, `GdaInterchange`, `GdaInterchangeFormat`, and one free function per GDA operation (`add`, `divide`, `quantize`, `power`, ...)"
 msgstr "General Decimal Arithmetic：`Decimal`、`GdaContext`、`GdaRoundingMode`、`GdaFlags`、`GdaSignal`、`GdaTrapSet`、`GdaOutcome`、`GdaInterchange`、`GdaInterchangeFormat`、および GDA の各演算に一つずつ対応する自由関数（`add`、`divide`、`quantize`、`power` など）"
 
-#: manual/index.md:195
+#: manual/index.md:196
 msgid "Intervals (`interval`)"
 msgstr "区間（`interval`）"
 
-#: manual/index.md:197
+#: manual/index.md:198
 msgid "`Interval` (bare interval), `DecoratedInterval` with its `Decoration`, `OverlapState`"
 msgstr "`Interval`（bare 区間）、`Decoration` を伴う `DecoratedInterval`、`OverlapState`"
 
-#: manual/index.md:199
+#: manual/index.md:200
 msgid "`IntervalContext` and `IntervalFlags` for intervals in a target format"
 msgstr "目標形式の区間のための `IntervalContext` と `IntervalFlags`"
 
-#: manual/index.md:201
+#: manual/index.md:202
 msgid "Pipelines and shared vocabulary"
 msgstr "パイプラインと共通語彙"
 
-#: manual/index.md:203
+#: manual/index.md:204
 msgid "Checked wrappers: `BinaryChecked`, `DecimalChecked`, `GdaDecimalChecked`, `IntervalChecked`"
 msgstr "checked ラッパー：`BinaryChecked`、`DecimalChecked`、`GdaDecimalChecked`、`IntervalChecked`"
 
-#: manual/index.md:205
+#: manual/index.md:206
 msgid "`def`: `Sign`, `PartialOrder`, the `Floating` trait, `is_finite`, `is_infinite`, `is_nan`, `is_zero`, and the re-exported `RoundingMode`, `ArithmeticContext` and `ArithmeticError` of `Luna-Flow/arithmetic`"
 msgstr "`def`：`Sign`、`PartialOrder`、`Floating` トレイト、`is_finite`、`is_infinite`、`is_nan`、`is_zero`、および `Luna-Flow/arithmetic` から再エクスポートされた `RoundingMode`、`ArithmeticContext`、`ArithmeticError`"
 
-#: manual/index.md:210
+#: manual/index.md:211
 msgid "`numeric_expr`: `Expr`, `Literal`, `Operation`, `SourceSpan`, `EvalError` and `evaluate`"
 msgstr "`numeric_expr`：`Expr`、`Literal`、`Operation`、`SourceSpan`、`EvalError`、`evaluate`"
 
-#: manual/index.md:213
+#: manual/index.md:214
 msgid "Where to read next"
 msgstr "次に読むもの"
 
-#: manual/index.md:215
+#: manual/index.md:216
 msgid "**New to the library.** Read [getting started](getting_started.md), then the tutorial of the package you chose, for example the [`binary` tutorial](floating/tutorial/binary.md) or the [`decimal` tutorial](floating/tutorial/decimal.md). Keep [numeric semantics](numeric_semantics.md) open for the vocabulary."
 msgstr "**ライブラリを初めて使う場合。** [はじめに](getting_started.md)を読み、次に選んだパッケージのチュートリアル、たとえば [`binary` チュートリアル](floating/tutorial/binary.md)や [`decimal` チュートリアル](floating/tutorial/decimal.md)を読んでください。用語については[数値意味論](numeric_semantics.md)を手元に開いておいてください。"
 
-#: manual/index.md:220
+#: manual/index.md:221
 msgid "**Using it in an application or library.** Read [numeric semantics](numeric_semantics.md) once, then work from the API pages of your packages. Before you rely on a standard behaviour, check the matching conformance page; for pipelines, read the tutorial of the checked wrapper."
 msgstr "**アプリケーションやライブラリで使う場合。** [数値意味論](numeric_semantics.md)を一度読み、その後は使用するパッケージの API ページを参照して作業してください。標準の振る舞いに依拠する前に、対応する適合性ページを確認してください。パイプラインについては、checked ラッパーのチュートリアルを読んでください。"
 
-#: manual/index.md:225
+#: manual/index.md:226
 msgid "**Contributing.** Read [architecture](architecture.md), [verification](floating-tools/verification.md) and the [repository conventions](conventions.md), then the design page of the package you change. Changes to an optimized path also need the [performance index](performance/index.md) and the package's performance page."
 msgstr "**コントリビュートする場合。** [アーキテクチャ](architecture.md)、[検証](floating-tools/verification.md)、[リポジトリの規約](conventions.md)を読み、次に変更するパッケージの設計ページを読んでください。最適化された経路を変更する場合は、[性能の索引](performance/index.md)とそのパッケージの性能ページも必要です。"
 
-#: manual/index.md:232
+#: manual/index.md:233
 msgid "Evidence snapshot"
 msgstr "証拠の概要"
 
-#: manual/index.md:234
+#: manual/index.md:235
 msgid "The pinned GDA `official` corpus passes **64,986/64,986 legal executable scalar rows**, and `official0` passes 16,124/16,124. The 141 `#` placeholder or non-scalar rows are diagnostic exclusions."
 msgstr "固定された GDA の `official` コーパスは **64,986/64,986 件の正当な実行可能スカラー行** をパスし、`official0` は 16,124/16,124 件をパスします。残る 141 件の `#` プレースホルダ行または非スカラー行は診断上の除外対象です。"
 
-#: manual/index.md:237
+#: manual/index.md:238
 msgid "The binary TestFloat level-1 matrix passes 254,227,872 vectors across binary16/32/64/128, including fused multiply-add, remainder, round to integral, integer conversions and the comparison predicates, plus pinned MPFR square-root and elementary-function witnesses."
 msgstr "二進の TestFloat レベル 1 マトリクスは、binary16/32/64/128 にわたる 254,227,872 個のベクタをパスします。これには融合積和、剰余、整数値への丸め、整数変換、比較述語が含まれ、さらに固定された MPFR の平方根および初等関数の証拠データもパスします。"
 
-#: manual/index.md:241
+#: manual/index.md:242
 msgid "The strict ITF1788 aggregate passes 6,632/6,632 selected interval cases."
 msgstr "strict ITF1788 の集計は、選択された区間ケース 6,632/6,632 件に合格します。"
 
-#: manual/index.md:242
+#: manual/index.md:243
 msgid "The IEEE decimal gate covers decimal32/64/128 DPD and BID encodings, flags and arithmetic on four targets."
 msgstr "IEEE 十進のゲートは、四つのターゲット上で decimal32/64/128 の DPD および BID エンコーディング、フラグ、算術をカバーします。"
 
-#: manual/index.md:245
+#: manual/index.md:246
 msgid "These finite results do not imply support for every operation, every future corpus revision or every real input. Read the conformance page of a package before turning a result into a compatibility claim."
 msgstr "これらの有限の結果は、あらゆる演算、将来のあらゆるコーパス改訂、あらゆる実数入力に対するサポートを意味するものではありません。結果を互換性の主張とする前に、そのパッケージの適合性ページを読んでください。"
 
-#: manual/index.md:249
+#: manual/index.md:250
 msgid "Validation"
 msgstr "検証"
 
-#: manual/index.md:251
+#: manual/index.md:252
 msgid "Recommended checks before a release, from the repository root:"
 msgstr "リリース前に、リポジトリのルートから実行することを推奨するチェック："
 
-#: manual/index.md:261
+#: manual/index.md:262
 msgid "[Verification](floating-tools/verification.md) explains each gate and how to reproduce a published result."
 msgstr "[検証](floating-tools/verification.md)では、各ゲートと、公開された結果を再現する方法を説明しています。"
 
-#: manual/index.md:264
+#: manual/index.md:265
 msgid "`pkg.generated.mbti` defines what is public, and source and tests define behaviour; if a page and the generated interface disagree, the interface wins."
 msgstr "何が公開されているかは `pkg.generated.mbti` が定義し、振る舞いはソースとテストが定義します。ページと生成されたインターフェースが食い違う場合は、インターフェースが優先されます。"
 
@@ -34471,6 +34524,15 @@ msgstr "平方根の各端は、方向付き丸めで一度ずつ評価するだ
 #: manual/performance/interval.md:89
 msgid "Performance evidence is subordinate to enclosure correctness. The 0.7.1 interval gate passes 4,656/4,656 selected strict ITF1788 cases, including the integer-power regression boundary, as the [semantic gate](index.md#semantic-gate) of the chapter requires. See [Conformance](../conformance/interval.md) and [Design](../floating/design/interval.md)."
 msgstr "performance evidence は enclosure correctness に従属します。0.7.1 interval gate は pinned strict ITF1788 case 4,656/4,656 を通過し、integer-power regression boundary も含みます。これはこの章の[意味論ゲート](index.md#semantic-gate)の要件です。[Conformance](../conformance/interval.md)と[Design](../floating/design/interval.md)を参照してください。"
+
+#~ msgid "Write $g=t-p$. At $g\\ge w+2$, the spacing $U=2^g$ satisfies $H<5U/32$. The original integer construction has $0\\le n-C2^e<2^e$ and $Q2^e\\le H+2^e$. Thus the lower endpoint is at least $n-H-2^{e+1}$ and the upper endpoint, including its extra unit, is at most $n+H+2^{e+1}$. Because $g\\ge44$ and $e=\\max(0,g-64)$, we have $H+2^{e+1}<3U/16$."
+#~ msgstr "$g=t-p$ とおく。$g\\ge w+2$ では、隣接する値の間隔 $U=2^g$ に対して $H<5U/32$ が成り立つ。元の整数による構成では $0\\le n-C2^e<2^e$ および $Q2^e\\le H+2^e$ である。このため下端点は $n-H-2^{e+1}$ 以上で、上端点は余分な 1 単位を含めても $n+H+2^{e+1}$ 以下になる。$g\\ge44$ と $e=\\max(0,g-64)$ から $H+2^{e+1}<3U/16$ が従う。"
+
+#~ msgid "When $g\\ge w+2$ and $p\\le60$, inspect the four bits after the first $p$ bits in the leading 64-bit word. If they encode 3 through 12, both endpoints lie strictly between the same adjacent multiples of $U$. Return those two multiples directly."
+#~ msgstr "$g\\ge w+2$ かつ $p\\le60$ のとき、先頭の 64 ビットのうち上位 $p$ ビットに続く 4 ビットを調べる。これらが 3 以上 12 以下の整数を表すとき、両端点は隣り合う同じ 2 つの $U$ の整数倍の間にあり、そのどちらにも一致しない。この 2 つの整数倍を直接返す。"
+
+#~ msgid "Otherwise, if $e\\ge w$, then $H<2^e$ gives $Q=1$. For $p>60$ this also skips extracting the leading word. A full radius calculation reuses that word if the prefix test ran, taking only the first 61 bits for odd $t$ or 62 for even $t$. Both shortcuts preserve the directed endpoints, including overflow at the exponent limit."
+#~ msgstr "直接返さなかった場合、$e\\ge w$ なら $H<2^e$ から $Q=1$ となる。このとき $p>60$ なら先頭のワードを取り出す処理も省ける。半径をすべて計算する場合、上位ビットの判定で取り出したワードがあれば再利用する。半径には $t$ が奇数なら上位 61 ビット、$t$ が偶数なら上位 62 ビットだけを使う。どちらの方法でも、指数の上限でオーバーフローする場合を含め、方向指定丸め後の端点は変わらない。"
 
 #~ msgid "The [release benchmarks](https://github.com/Luna-Flow/floating/releases/tag/v0.12.2) compare the arithmetic implementation at `970b4202` with the preceding release. In seven alternating rounds on the same machine, the geometric mean of the new-to-old time ratios was 0.648 over 116 workloads shared with the preceding release. That release could not compute IEEE decimal `exp` or `ln` at 1,000 digits in the default context. Both now pass validation. Neither contributes to the speed comparison."
 #~ msgstr "[リリース時のベンチマーク](https://github.com/Luna-Flow/floating/releases/tag/v0.12.2)では、`970b4202` の演算実装を前回の正式版と比較しました。同じマシンで 7 ラウンド交互に計測した結果、前回の正式版と共通の 116 件について、新版の実行時間を旧版の実行時間で割った比の幾何平均は 0.648 でした。旧版では既定のコンテキストで 1,000 桁の IEEE 十進 `exp` と `ln` を計算できませんでした。新版では両方とも検証に合格しています。この 2 件は速度比較から除外しました。"

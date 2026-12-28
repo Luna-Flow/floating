@@ -87,23 +87,35 @@ Together with $aK<5\times2^{55}$ this gives $H<(5/8)2^w$.
 For $t\le2^{28}$, $BD<(16t)^2\le2^{64}$, so the product fits in
 one word. Larger inputs use coefficient multiplication.
 
-Write $g=t-p$. At $g\ge w+2$, the spacing $U=2^g$ satisfies
-$H<5U/32$. The original integer construction has
-$0\le n-C2^e<2^e$ and $Q2^e\le H+2^e$. Thus the lower endpoint is at
-least $n-H-2^{e+1}$ and the upper endpoint, including its extra unit,
-is at most $n+H+2^{e+1}$. Because $g\ge44$ and $e=\max(0,g-64)$,
-we have $H+2^{e+1}<3U/16$.
+Write $g=t-p$. When $g\ge w+2$ and $p\le62$, take the leading word
+$A=\lfloor n/U\rfloor$ in units of $U=2^{t-64}$. Set
+$d=\max(0,w-t+64)$ and $M=\lceil5\cdot2^d/8\rceil$.
+Since $d\le62-p\le61$, the numerator plus seven fits in 64 bits.
+We have $H<MU$ and $2^e$ divides $U$, so even the extra unit in
+$1+\lfloor H/2^e\rfloor$ leaves $Q2^e\le MU$.
 
-When $g\ge w+2$ and $p\le60$, inspect the four bits after the first
-$p$ bits in the leading 64-bit word. If they encode 3 through 12, both
-endpoints lie strictly between the same adjacent multiples of $U$.
-Return those two multiples directly.
+Let $L=2^{64-p}$ and $r=A\bmod L$. The truncated center is at least
+$AU$, and the center with any upper correction is at most $(A+1)U$.
+If $M\le r\le L-1-M$, both unrounded endpoints stay in the closed
+interval between $\lfloor A/L\rfloor 2^g$ and the next multiple of
+$2^g$. They straddle the center strictly, so directed rounding returns
+exactly those two multiples. Equality on either margin is safe.
 
-Otherwise, if $e\ge w$, then $H<2^e$ gives $Q=1$. For $p>60$ this
-also skips extracting the leading word. A full radius calculation
-reuses that word if the prefix test ran, taking only the first 61 bits
-for odd $t$ or 62 for even $t$. Both shortcuts
-preserve the directed endpoints, including overflow at the exponent limit.
+If $e\ge w$, then $H<2^e$ gives $Q=1$. For $p\le62$, a second word
+resolves any uncertainty left by the first. Write $C=F2^{64}+v$, with
+$0\le v<2^{64}$. The lower value $C-1$ crosses the left boundary only
+at $v=0$. The upper value $C+2$ crosses the right boundary only at
+$v=2^{64}-1$.
+
+In units of $2^{g-1}$, start at $2F$ and $2F+2$. Subtract one at
+the left crossing and add one at the right crossing. Moving half a
+spacing outwards gives the same directed neighbor as the actual tiny
+crossing, even where the spacing halves below a power of two or
+doubles above it. The larger coefficient is at most $2^{63}+1$.
+
+For $p>62$, a unit radius needs no leading word. A full radius
+calculation reuses the word if available. The shortcuts preserve the
+directed endpoints, including overflow at the exponent limit.
 
 ## Boundaries
 
@@ -114,3 +126,33 @@ The [API](../../api/experimental/assume_rh.md) guarantees enclosure. The
 analytic radius and the leading-bit estimates both contribute to the width.
 
 The width check uses `Coeff::bit_length_within` before extracting the prefix. A coefficient whose bit count would wrap a 32-bit integer must still return `Err`. On JavaScript, counting the digits of a valid input reads the whole integer even though the radius uses only a prefix.
+
+## Mixed-precision division
+
+The Chebyshev bound and `div_ctx` share a reader for the leading 64
+bits. On word-based targets it reads at most two adjacent words without
+allocating a shifted coefficient. Division uses the following integer
+argument independently of RH.
+
+Write the positive coefficients as $(a+u)2^{m-64}$ and $(b+v)2^{n-64}$,
+where $m,n$ are their bit lengths, $2^{63}\le a,b<2^{64}$ and
+$0\le u,v<1$. Set $M=2^{63}$, $X=M(a+u)/(b+v)$, $y=Ma/b$ and
+$q=\lfloor y\rfloor$. Since $X-y<M/b\le1$ and $y-X<Ma/b^2<2$,
+the exact scaled quotient satisfies $q-2<X<q+2$.
+
+For target precision $p\le53$, set $h=\lfloor\log_2 q\rfloor$,
+which is 62 or 63, and $g=2^{h-p}$. Within $[2^h,2^{h+1}]$ the
+representable values and midpoints alternate at multiples of $g$,
+including both powers of two. If $2\le q\bmod g\le g-2$, then $X$
+and $q$ are strictly between the same two multiples. Neither can be
+exact or a tie.
+
+For input coefficient exponents $e_L,e_R$, let $E=e_L-e_R+m-n$.
+The exact magnitude is $X2^{E-63}$, with leading exponent $E-1$ or $E$.
+The kernel requires $e_{\min}<E<e_{\max}$ so both are normal and a
+rounding carry fits. Starting from $\lfloor q/(2g)\rfloor$, both
+nearest modes increment the magnitude if the bit of weight $g$ is set.
+Directed modes increment only when rounding away from zero for the
+given sign. The result uses the scale $2g\cdot2^{E-63}$ and only
+the inexact flag. If a check fails, ordinary division receives the
+original operands.

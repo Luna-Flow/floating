@@ -90,7 +90,8 @@ verified, and how) and a performance page (measurements and their method).
 The former `experimental/rh` import has been removed. For the same `UInt64`
 signatures and unconditional estimates, import `experimental/non_rh`.
 Choose `experimental/assume_rh` for bounds that use the Riemann hypothesis
-and for inputs wider than 64 bits. Both packages are opt-in.
+and for inputs wider than 64 bits. It also offers `div_ctx` for division
+of wide binary values at lower precision. Both packages are opt-in.
 
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |

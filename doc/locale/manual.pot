@@ -536,11 +536,11 @@ msgstr ""
 #: manual/conformance/interval.md:20
 #: manual/index.md:71
 #: manual/index.md:80
-#: manual/index.md:95
-#: manual/index.md:102
-#: manual/index.md:113
-#: manual/index.md:123
-#: manual/index.md:137
+#: manual/index.md:96
+#: manual/index.md:103
+#: manual/index.md:114
+#: manual/index.md:124
+#: manual/index.md:138
 #: manual/numeric_semantics.md:599
 msgid "API"
 msgstr ""
@@ -1708,7 +1708,7 @@ msgstr ""
 #: manual/floating/design/decimal_gda.md:1202
 #: manual/floating/design/decimal_gda_checked.md:262
 #: manual/floating/design/def.md:318
-#: manual/floating/design/experimental/assume_rh.md:108
+#: manual/floating/design/experimental/assume_rh.md:120
 #: manual/floating/design/experimental/non_rh.md:80
 #: manual/floating/design/internal.md:212
 #: manual/floating/design/interval.md:1292
@@ -4164,7 +4164,7 @@ msgstr ""
 #: manual/floating/api/decimal_gda.md:2012
 #: manual/floating/api/decimal_gda_checked.md:316
 #: manual/floating/api/def.md:448
-#: manual/floating/api/experimental/assume_rh.md:61
+#: manual/floating/api/experimental/assume_rh.md:75
 #: manual/floating/api/experimental/non_rh.md:58
 #: manual/floating/api/internal.md:540
 #: manual/floating/api/internal/binary_kernel.md:84
@@ -9774,7 +9774,7 @@ msgstr ""
 #: manual/floating/tutorial/decimal_gda.md:24
 #: manual/floating/tutorial/decimal_gda_checked.md:22
 #: manual/floating/tutorial/def.md:21
-#: manual/floating/tutorial/experimental/assume_rh.md:12
+#: manual/floating/tutorial/experimental/assume_rh.md:13
 #: manual/floating/tutorial/experimental/non_rh.md:13
 #: manual/floating/tutorial/internal.md:20
 #: manual/floating/tutorial/interval.md:23
@@ -9842,7 +9842,7 @@ msgstr ""
 #: manual/floating/tutorial/decimal_gda.md:61
 #: manual/floating/tutorial/decimal_gda_checked.md:58
 #: manual/floating/tutorial/def.md:48
-#: manual/floating/tutorial/experimental/assume_rh.md:32
+#: manual/floating/tutorial/experimental/assume_rh.md:33
 #: manual/floating/tutorial/experimental/non_rh.md:31
 #: manual/floating/tutorial/internal.md:53
 #: manual/floating/tutorial/interval.md:87
@@ -9914,7 +9914,7 @@ msgstr ""
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:76
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:70
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:88
-#: manual/floating-tools/tutorial/consistency.md:82
+#: manual/floating-tools/tutorial/consistency.md:95
 #: manual/floating-tools/tutorial/differential.md:174
 #: manual/floating-tools/tutorial/differential/harness.md:50
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:40
@@ -9934,7 +9934,7 @@ msgstr ""
 #: manual/floating/tutorial/decimal_gda.md:281
 #: manual/floating/tutorial/decimal_gda_checked.md:176
 #: manual/floating/tutorial/def.md:163
-#: manual/floating/tutorial/experimental/assume_rh.md:48
+#: manual/floating/tutorial/experimental/assume_rh.md:70
 #: manual/floating/tutorial/experimental/non_rh.md:46
 #: manual/floating/tutorial/internal.md:165
 #: manual/floating/tutorial/interval.md:306
@@ -9966,7 +9966,7 @@ msgstr ""
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:84
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:80
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:97
-#: manual/floating-tools/tutorial/consistency.md:88
+#: manual/floating-tools/tutorial/consistency.md:101
 #: manual/floating-tools/tutorial/differential.md:185
 #: manual/floating-tools/tutorial/differential/harness.md:59
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:45
@@ -9986,7 +9986,7 @@ msgstr ""
 #: manual/floating/tutorial/decimal_gda.md:372
 #: manual/floating/tutorial/decimal_gda_checked.md:254
 #: manual/floating/tutorial/def.md:197
-#: manual/floating/tutorial/experimental/assume_rh.md:85
+#: manual/floating/tutorial/experimental/assume_rh.md:107
 #: manual/floating/tutorial/experimental/non_rh.md:62
 #: manual/floating/tutorial/internal.md:180
 #: manual/floating/tutorial/interval.md:398
@@ -10022,7 +10022,7 @@ msgstr ""
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:95
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:91
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:104
-#: manual/floating-tools/tutorial/consistency.md:95
+#: manual/floating-tools/tutorial/consistency.md:108
 #: manual/floating-tools/tutorial/differential.md:196
 #: manual/floating-tools/tutorial/differential/harness.md:66
 #: manual/floating-tools/tutorial/differential/interval_mpfr.md:51
@@ -10042,7 +10042,7 @@ msgstr ""
 #: manual/floating/tutorial/decimal_gda.md:409
 #: manual/floating/tutorial/decimal_gda_checked.md:268
 #: manual/floating/tutorial/def.md:215
-#: manual/floating/tutorial/experimental/assume_rh.md:91
+#: manual/floating/tutorial/experimental/assume_rh.md:113
 #: manual/floating/tutorial/experimental/non_rh.md:68
 #: manual/floating/tutorial/internal.md:194
 #: manual/floating/tutorial/interval.md:454
@@ -11246,42 +11246,50 @@ msgid "The timed callback returns the method index with the interval. This small
 msgstr ""
 
 #: manual/floating-tools/tutorial/consistency.md:55
-msgid "Add a cross-package law"
+msgid "Compare mixed-precision division"
 msgstr ""
 
 #: manual/floating-tools/tutorial/consistency.md:57
+msgid "The native division benchmark compares `Binary::div_ctx` with `@assume_rh.div_ctx`. At each input width it checks three pseudorandom pairs and one pair whose leading words agree. Both methods must produce the same 53-bit result and flags. Set `ASSUME_RH_DIV_BENCH` to `probe` to check the inputs or `run` to measure both methods."
+msgstr ""
+
+#: manual/floating-tools/tutorial/consistency.md:68
+msgid "Add a cross-package law"
+msgstr ""
+
+#: manual/floating-tools/tutorial/consistency.md:70
 msgid "Write a white-box test in `core_wbtest.mbt` (arithmetic laws) or `api_audit_wbtest.mbt` (observable API behaviour). State the law against an exact oracle whenever possible:"
 msgstr ""
 
-#: manual/floating-tools/tutorial/consistency.md:74
+#: manual/floating-tools/tutorial/consistency.md:87
 msgid "Use official decTest rows as fixed witnesses when you test GDA cohort or flag rules, and quote the row id in the test name."
 msgstr ""
 
-#: manual/floating-tools/tutorial/consistency.md:77
+#: manual/floating-tools/tutorial/consistency.md:90
 msgid "Decide where a test belongs"
 msgstr ""
 
-#: manual/floating-tools/tutorial/consistency.md:79
+#: manual/floating-tools/tutorial/consistency.md:92
 msgid "A law about one package goes into that package's own tests. A test belongs here when it needs two or more packages, or an oracle such as `semantic` exact rationals."
 msgstr ""
 
-#: manual/floating-tools/tutorial/consistency.md:84
+#: manual/floating-tools/tutorial/consistency.md:97
 msgid "The conformance corpora ([verification](../../conformance/index.md)) check each core against external references; this suite checks the cores against each other and against exact arithmetic."
 msgstr ""
 
-#: manual/floating-tools/tutorial/consistency.md:90
+#: manual/floating-tools/tutorial/consistency.md:103
 msgid "**Run from a workspace.** The package imports sibling Luna-Flow modules; use the repository wrapper or a workspace that resolves them."
 msgstr ""
 
-#: manual/floating-tools/tutorial/consistency.md:92
+#: manual/floating-tools/tutorial/consistency.md:105
 msgid "**Keep tests deterministic.** Use fixed seeds and explicit contexts; no test may depend on timing or the target's `Double` formatting."
 msgstr ""
 
-#: manual/floating-tools/tutorial/consistency.md:97
+#: manual/floating-tools/tutorial/consistency.md:110
 msgid "[consistency API](../api/consistency.md) for the file layout."
 msgstr ""
 
-#: manual/floating-tools/tutorial/consistency.md:98
+#: manual/floating-tools/tutorial/consistency.md:111
 msgid "[consistency design](../design/consistency.md) for what the suite proves."
 msgstr ""
 
@@ -19183,40 +19191,48 @@ msgid "experimental/assume_rh API"
 msgstr ""
 
 #: manual/floating/api/experimental/assume_rh.md:5
-msgid "Enclose Chebyshev sums for nonnegative integer arguments. This experimental package uses the Riemann hypothesis (RH) above $10^{19}$ and the [`non_rh` bounds](non_rh.md) through $10^{19}$ inclusive."
+msgid "Enclose Chebyshev sums or divide wide binary values at lower precision. The Chebyshev functions use the Riemann hypothesis (RH) above $10^{19}$ and the [`non_rh` bounds](non_rh.md) through $10^{19}$ inclusive."
 msgstr ""
 
 #: manual/floating/api/experimental/assume_rh.md:11
 msgid "To migrate from `Luna-Flow/floating/experimental/rh`, choose this import for the RH estimate and replace `@rh` with `@assume_rh`. Use `binary` to construct a `BinCoeff`. The stable arithmetic packages do not import either experimental package."
 msgstr ""
 
-#: manual/floating/api/experimental/assume_rh.md:23
+#: manual/floating/api/experimental/assume_rh.md:25
+msgid "`@assume_rh.div_ctx(left, right, context)` takes two `@binary.Binary` operands and a `@binary.BinaryContext`. It returns the same `(@binary.Binary, @binary.BinaryFlags)` as `left.div_ctx(right, context)` in all five rounding modes. It shares the leading-word reader with the Chebyshev functions. The division result is independent of RH."
+msgstr ""
+
+#: manual/floating/api/experimental/assume_rh.md:31
+msgid "On Native, LLVM, Wasm and Wasm-GC, the kernel can certify a result from two leading words when both coefficients exceed 128 bits and the target precision is at most 53 bits. Near a rounding boundary or an exponent limit, for unsupported inputs and on JavaScript it uses ordinary division. The stable division API never selects this kernel."
+msgstr ""
+
+#: manual/floating/api/experimental/assume_rh.md:37
 #: manual/floating/api/experimental/non_rh.md:21
 msgid "`chebyshev_theta` and `chebyshev_psi`"
 msgstr ""
 
-#: manual/floating/api/experimental/assume_rh.md:25
+#: manual/floating/api/experimental/assume_rh.md:39
 msgid "Both accept any `UInt64`. The first encloses the natural logarithm of the product of primes up to $n$. The second encloses the natural logarithm of $\\operatorname{lcm}(1,\\ldots,n)$. Both include $n$ and give the singleton zero for $n<2$. Above $10^{19}$ the two sums share one error bound around $n$. The exact sums can differ even when the intervals agree."
 msgstr ""
 
-#: manual/floating/api/experimental/assume_rh.md:31
+#: manual/floating/api/experimental/assume_rh.md:45
 msgid "`chebyshev_theta_coeff` and `chebyshev_psi_coeff`"
 msgstr ""
 
-#: manual/floating/api/experimental/assume_rh.md:33
+#: manual/floating/api/experimental/assume_rh.md:47
 msgid "These functions accept an exact `@binary.BinCoeff` of at most `@binary.binary_value_e_max + 1` bits ($2^{30}$). Inputs that fit in `UInt64` give the same result as the corresponding function above."
 msgstr ""
 
-#: manual/floating/api/experimental/assume_rh.md:47
+#: manual/floating/api/experimental/assume_rh.md:61
 #: manual/floating/api/experimental/non_rh.md:44
 msgid "Precision and errors"
 msgstr ""
 
-#: manual/floating/api/experimental/assume_rh.md:49
-msgid "All four functions accept `precision` from 1 to `@binary.binary_precision_max` ($2^{28}$), defaulting to 53 bits. The lower endpoint rounds down and the upper endpoint rounds up. At the exponent limit the upper endpoint can round to positive infinity. Excess input width, invalid precision or failure to certify a small logarithm returns `Err`."
+#: manual/floating/api/experimental/assume_rh.md:63
+msgid "All four Chebyshev functions accept `precision` from 1 to `@binary.binary_precision_max` ($2^{28}$), defaulting to 53 bits. The lower endpoint rounds down and the upper endpoint rounds up. At the exponent limit the upper endpoint can round to positive infinity. Excess input width, invalid precision or failure to certify a small logarithm returns `Err`."
 msgstr ""
 
-#: manual/floating/api/experimental/assume_rh.md:56
+#: manual/floating/api/experimental/assume_rh.md:70
 msgid "Increasing precision can reduce rounding error. The analytic estimate still contributes to the width. Endpoint values may change as the experiment evolves. See the [tutorial](../../tutorial/experimental/assume_rh.md) and the [error analysis](../../design/experimental/assume_rh.md)."
 msgstr ""
 
@@ -25687,23 +25703,51 @@ msgid "The RH bound can certify both rounded endpoints before taking a square ro
 msgstr ""
 
 #: manual/floating/design/experimental/assume_rh.md:90
-msgid "Write $g=t-p$. At $g\\ge w+2$, the spacing $U=2^g$ satisfies $H<5U/32$. The original integer construction has $0\\le n-C2^e<2^e$ and $Q2^e\\le H+2^e$. Thus the lower endpoint is at least $n-H-2^{e+1}$ and the upper endpoint, including its extra unit, is at most $n+H+2^{e+1}$. Because $g\\ge44$ and $e=\\max(0,g-64)$, we have $H+2^{e+1}<3U/16$."
+msgid "Write $g=t-p$. When $g\\ge w+2$ and $p\\le62$, take the leading word $A=\\lfloor n/U\\rfloor$ in units of $U=2^{t-64}$. Set $d=\\max(0,w-t+64)$ and $M=\\lceil5\\cdot2^d/8\\rceil$. Since $d\\le62-p\\le61$, the numerator plus seven fits in 64 bits. We have $H<MU$ and $2^e$ divides $U$, so even the extra unit in $1+\\lfloor H/2^e\\rfloor$ leaves $Q2^e\\le MU$."
 msgstr ""
 
 #: manual/floating/design/experimental/assume_rh.md:97
-msgid "When $g\\ge w+2$ and $p\\le60$, inspect the four bits after the first $p$ bits in the leading 64-bit word. If they encode 3 through 12, both endpoints lie strictly between the same adjacent multiples of $U$. Return those two multiples directly."
+msgid "Let $L=2^{64-p}$ and $r=A\\bmod L$. The truncated center is at least $AU$, and the center with any upper correction is at most $(A+1)U$. If $M\\le r\\le L-1-M$, both unrounded endpoints stay in the closed interval between $\\lfloor A/L\\rfloor 2^g$ and the next multiple of $2^g$. They straddle the center strictly, so directed rounding returns exactly those two multiples. Equality on either margin is safe."
 msgstr ""
 
-#: manual/floating/design/experimental/assume_rh.md:102
-msgid "Otherwise, if $e\\ge w$, then $H<2^e$ gives $Q=1$. For $p>60$ this also skips extracting the leading word. A full radius calculation reuses that word if the prefix test ran, taking only the first 61 bits for odd $t$ or 62 for even $t$. Both shortcuts preserve the directed endpoints, including overflow at the exponent limit."
+#: manual/floating/design/experimental/assume_rh.md:104
+msgid "If $e\\ge w$, then $H<2^e$ gives $Q=1$. For $p\\le62$, a second word resolves any uncertainty left by the first. Write $C=F2^{64}+v$, with $0\\le v<2^{64}$. The lower value $C-1$ crosses the left boundary only at $v=0$. The upper value $C+2$ crosses the right boundary only at $v=2^{64}-1$."
 msgstr ""
 
 #: manual/floating/design/experimental/assume_rh.md:110
-msgid "A `BinCoeff` fitting in `UInt64` uses the word algorithm. A coefficient wider than `@binary.binary_value_e_max + 1` bits returns `Err`. At the largest supported exponent, upward rounding can give positive infinity. The [API](../../api/experimental/assume_rh.md) guarantees enclosure. The analytic radius and the leading-bit estimates both contribute to the width."
+msgid "In units of $2^{g-1}$, start at $2F$ and $2F+2$. Subtract one at the left crossing and add one at the right crossing. Moving half a spacing outwards gives the same directed neighbor as the actual tiny crossing, even where the spacing halves below a power of two or doubles above it. The larger coefficient is at most $2^{63}+1$."
 msgstr ""
 
 #: manual/floating/design/experimental/assume_rh.md:116
+msgid "For $p>62$, a unit radius needs no leading word. A full radius calculation reuses the word if available. The shortcuts preserve the directed endpoints, including overflow at the exponent limit."
+msgstr ""
+
+#: manual/floating/design/experimental/assume_rh.md:122
+msgid "A `BinCoeff` fitting in `UInt64` uses the word algorithm. A coefficient wider than `@binary.binary_value_e_max + 1` bits returns `Err`. At the largest supported exponent, upward rounding can give positive infinity. The [API](../../api/experimental/assume_rh.md) guarantees enclosure. The analytic radius and the leading-bit estimates both contribute to the width."
+msgstr ""
+
+#: manual/floating/design/experimental/assume_rh.md:128
 msgid "The width check uses `Coeff::bit_length_within` before extracting the prefix. A coefficient whose bit count would wrap a 32-bit integer must still return `Err`. On JavaScript, counting the digits of a valid input reads the whole integer even though the radius uses only a prefix."
+msgstr ""
+
+#: manual/floating/design/experimental/assume_rh.md:130
+msgid "Mixed-precision division"
+msgstr ""
+
+#: manual/floating/design/experimental/assume_rh.md:132
+msgid "The Chebyshev bound and `div_ctx` share a reader for the leading 64 bits. On word-based targets it reads at most two adjacent words without allocating a shifted coefficient. Division uses the following integer argument independently of RH."
+msgstr ""
+
+#: manual/floating/design/experimental/assume_rh.md:137
+msgid "Write the positive coefficients as $(a+u)2^{m-64}$ and $(b+v)2^{n-64}$, where $m,n$ are their bit lengths, $2^{63}\\le a,b<2^{64}$ and $0\\le u,v<1$. Set $M=2^{63}$, $X=M(a+u)/(b+v)$, $y=Ma/b$ and $q=\\lfloor y\\rfloor$. Since $X-y<M/b\\le1$ and $y-X<Ma/b^2<2$, the exact scaled quotient satisfies $q-2<X<q+2$."
+msgstr ""
+
+#: manual/floating/design/experimental/assume_rh.md:143
+msgid "For target precision $p\\le53$, set $h=\\lfloor\\log_2 q\\rfloor$, which is 62 or 63, and $g=2^{h-p}$. Within $[2^h,2^{h+1}]$ the representable values and midpoints alternate at multiples of $g$, including both powers of two. If $2\\le q\\bmod g\\le g-2$, then $X$ and $q$ are strictly between the same two multiples. Neither can be exact or a tie."
+msgstr ""
+
+#: manual/floating/design/experimental/assume_rh.md:150
+msgid "For input coefficient exponents $e_L,e_R$, let $E=e_L-e_R+m-n$. The exact magnitude is $X2^{E-63}$, with leading exponent $E-1$ or $E$. The kernel requires $e_{\\min}<E<e_{\\max}$ so both are normal and a rounding carry fits. Starting from $\\lfloor q/(2g)\\rfloor$, both nearest modes increment the magnitude if the bit of weight $g$ is set. Directed modes increment only when rounding away from zero for the given sign. The result uses the scale $2g\\cdot2^{E-63}$ and only the inexact flag. If a check fails, ordinary division receives the original operands."
 msgstr ""
 
 #: manual/floating/design/experimental/non_rh.md:1
@@ -29134,27 +29178,36 @@ msgstr ""
 msgid "`chebyshev_theta_coeff` or `chebyshev_psi_coeff`"
 msgstr ""
 
-#: manual/floating/tutorial/experimental/assume_rh.md:14
+#: manual/floating/tutorial/experimental/assume_rh.md:11
+#: manual/floating/tutorial/experimental/assume_rh.md:49
+msgid "Divide wide values at lower precision"
+msgstr ""
+
+#: manual/floating/tutorial/experimental/assume_rh.md:15
 msgid "Import `Luna-Flow/floating/experimental/assume_rh` and `Luna-Flow/floating/binary`. For the comparison also import `Luna-Flow/floating/experimental/non_rh`. Both packages use the same bounds through $10^{19}$. For larger `UInt64` inputs, `assume_rh` uses the Riemann hypothesis to reduce the radius. On that range the integer endpoints fit exactly at 65 bits."
 msgstr ""
 
-#: manual/floating/tutorial/experimental/assume_rh.md:34
+#: manual/floating/tutorial/experimental/assume_rh.md:35
 msgid "Parse $2^{64}$ as an integer coefficient. The upper and lower bounds enclose $\\theta(2^{64})$ within an interval narrower than $2^{40}$."
 msgstr ""
 
-#: manual/floating/tutorial/experimental/assume_rh.md:50
+#: manual/floating/tutorial/experimental/assume_rh.md:51
+msgid "Let $D = 2^{128}+3$. The two wide coefficients $5D$ and $3D$ give the quotient $5/3$. At 53 bits it rounds upward to the nearest representable value and raises `inexact`. The experimental kernel needs only the top words for this example. Its rounding test works independently of RH."
+msgstr ""
+
+#: manual/floating/tutorial/experimental/assume_rh.md:72
 msgid "At $n=25\\times2^{59}$, the nearest 25-bit rounding boundaries are $2^{38}=274877906944$ away. The RH radius is $269161779200$. The two [unconditional bounds](non_rh.md) have radii $275961779200$ and $281161779200$. Only the RH enclosure lies entirely inside the rounding cell. Request exact integer endpoints first, then round both to the target precision."
 msgstr ""
 
-#: manual/floating/tutorial/experimental/assume_rh.md:69
+#: manual/floating/tutorial/experimental/assume_rh.md:91
 msgid "With a one-bit endpoint precision the adjacent values on either side of $2^{64}$ are $2^{63}$ and $2^{65}$. Higher precision distinguishes a much smaller interval around the same center."
 msgstr ""
 
-#: manual/floating/tutorial/experimental/assume_rh.md:87
+#: manual/floating/tutorial/experimental/assume_rh.md:109
 msgid "Keep the original integer when constructing `BinCoeff`. Converting through a rounded floating-point value can change the argument. A narrower enclosure can still straddle the threshold of interest."
 msgstr ""
 
-#: manual/floating/tutorial/experimental/assume_rh.md:93
+#: manual/floating/tutorial/experimental/assume_rh.md:115
 msgid "See the [API](../../api/experimental/assume_rh.md) for error cases and the [design](../../design/experimental/assume_rh.md) for the RH bound."
 msgstr ""
 
@@ -30218,31 +30271,31 @@ msgstr ""
 
 #: manual/index.md:71
 #: manual/index.md:80
-#: manual/index.md:95
-#: manual/index.md:102
-#: manual/index.md:113
-#: manual/index.md:123
-#: manual/index.md:137
+#: manual/index.md:96
+#: manual/index.md:103
+#: manual/index.md:114
+#: manual/index.md:124
+#: manual/index.md:138
 msgid "Part"
 msgstr ""
 
 #: manual/index.md:71
 #: manual/index.md:80
-#: manual/index.md:95
-#: manual/index.md:102
-#: manual/index.md:113
-#: manual/index.md:123
-#: manual/index.md:137
+#: manual/index.md:96
+#: manual/index.md:103
+#: manual/index.md:114
+#: manual/index.md:124
+#: manual/index.md:138
 msgid "Tutorial"
 msgstr ""
 
 #: manual/index.md:71
 #: manual/index.md:80
-#: manual/index.md:95
-#: manual/index.md:102
-#: manual/index.md:113
-#: manual/index.md:123
-#: manual/index.md:137
+#: manual/index.md:96
+#: manual/index.md:103
+#: manual/index.md:114
+#: manual/index.md:124
+#: manual/index.md:138
 msgid "Design"
 msgstr ""
 
@@ -30415,722 +30468,722 @@ msgid "Experimental packages"
 msgstr ""
 
 #: manual/index.md:90
-msgid "The former `experimental/rh` import has been removed. For the same `UInt64` signatures and unconditional estimates, import `experimental/non_rh`. Choose `experimental/assume_rh` for bounds that use the Riemann hypothesis and for inputs wider than 64 bits. Both packages are opt-in."
+msgid "The former `experimental/rh` import has been removed. For the same `UInt64` signatures and unconditional estimates, import `experimental/non_rh`. Choose `experimental/assume_rh` for bounds that use the Riemann hypothesis and for inputs wider than 64 bits. It also offers `div_ctx` for division of wide binary values at lower precision. Both packages are opt-in."
 msgstr ""
 
-#: manual/index.md:97
+#: manual/index.md:98
 msgid "`experimental/non_rh` encloses Chebyshev sums on the full `UInt64` range"
 msgstr ""
 
-#: manual/index.md:97
+#: manual/index.md:98
 msgid "[tutorial](floating/tutorial/experimental/non_rh.md)"
 msgstr ""
 
-#: manual/index.md:97
+#: manual/index.md:98
 msgid "[API](floating/api/experimental/non_rh.md)"
 msgstr ""
 
-#: manual/index.md:97
+#: manual/index.md:98
 msgid "[design](floating/design/experimental/non_rh.md)"
 msgstr ""
 
-#: manual/index.md:98
+#: manual/index.md:99
 msgid "`experimental/assume_rh` encloses Chebyshev sums for `UInt64` and `BinCoeff` inputs"
 msgstr ""
 
-#: manual/index.md:98
+#: manual/index.md:99
 msgid "[tutorial](floating/tutorial/experimental/assume_rh.md)"
 msgstr ""
 
-#: manual/index.md:98
+#: manual/index.md:99
 msgid "[API](floating/api/experimental/assume_rh.md)"
 msgstr ""
 
-#: manual/index.md:98
+#: manual/index.md:99
 msgid "[design](floating/design/experimental/assume_rh.md)"
 msgstr ""
 
-#: manual/index.md:100
+#: manual/index.md:101
 msgid "Library infrastructure"
 msgstr ""
 
-#: manual/index.md:104
+#: manual/index.md:105
 msgid "`internal`: big-integer, parsing, normalization and rounding helpers, dyadic enclosures"
 msgstr ""
 
-#: manual/index.md:104
+#: manual/index.md:105
 msgid "[tutorial](floating/tutorial/internal.md)"
 msgstr ""
 
-#: manual/index.md:104
+#: manual/index.md:105
 msgid "[API](floating/api/internal.md)"
 msgstr ""
 
-#: manual/index.md:104
+#: manual/index.md:105
 msgid "[design](floating/design/internal.md)"
 msgstr ""
 
-#: manual/index.md:105
+#: manual/index.md:106
 msgid "`internal/decimal_kernel`: exact integer arithmetic on decimal coefficients, shared by `decimal` and `decimal_gda`"
 msgstr ""
 
-#: manual/index.md:105
+#: manual/index.md:106
 msgid "[tutorial](floating/tutorial/internal/decimal_kernel.md)"
 msgstr ""
 
-#: manual/index.md:105
+#: manual/index.md:106
 msgid "[API](floating/api/internal/decimal_kernel.md)"
 msgstr ""
 
-#: manual/index.md:105
+#: manual/index.md:106
 msgid "[design](floating/design/internal/decimal_kernel.md)"
 msgstr ""
 
-#: manual/index.md:106
+#: manual/index.md:107
 msgid "`internal/binary_kernel`: exact integer arithmetic on the coefficients of `binary`"
 msgstr ""
 
-#: manual/index.md:106
+#: manual/index.md:107
 msgid "[tutorial](floating/tutorial/internal/binary_kernel.md)"
 msgstr ""
 
-#: manual/index.md:106
+#: manual/index.md:107
 msgid "[API](floating/api/internal/binary_kernel.md)"
 msgstr ""
 
-#: manual/index.md:106
+#: manual/index.md:107
 msgid "[design](floating/design/internal/binary_kernel.md)"
 msgstr ""
 
-#: manual/index.md:108
+#: manual/index.md:109
 msgid "Tools module: expressions and corpus frontends"
 msgstr ""
 
-#: manual/index.md:110
+#: manual/index.md:111
 msgid "The pages of the packages below live under [`floating-tools/`](floating-tools/index.md), which holds only the packages of the tools module; the pages of the library packages live under [`floating/`](floating/index.md)."
 msgstr ""
 
-#: manual/index.md:115
+#: manual/index.md:116
 msgid "`numeric_expr`: host-independent numeric expression syntax and evaluation"
 msgstr ""
 
-#: manual/index.md:115
+#: manual/index.md:116
 msgid "[tutorial](floating-tools/tutorial/numeric_expr.md)"
 msgstr ""
 
-#: manual/index.md:115
+#: manual/index.md:116
 msgid "[API](floating-tools/api/numeric_expr.md)"
 msgstr ""
 
-#: manual/index.md:115
+#: manual/index.md:116
 msgid "[design](floating-tools/design/numeric_expr.md)"
 msgstr ""
 
-#: manual/index.md:116
+#: manual/index.md:117
 msgid "`frontend/gda_expr`: parse and execute GDA `.decTest` files"
 msgstr ""
 
-#: manual/index.md:116
+#: manual/index.md:117
 msgid "[tutorial](floating-tools/tutorial/frontend/gda_expr.md)"
 msgstr ""
 
-#: manual/index.md:116
+#: manual/index.md:117
 msgid "[API](floating-tools/api/frontend/gda_expr.md)"
 msgstr ""
 
-#: manual/index.md:116
+#: manual/index.md:117
 msgid "[design](floating-tools/design/frontend/gda_expr.md)"
 msgstr ""
 
-#: manual/index.md:117
+#: manual/index.md:118
 msgid "`frontend/itl_expr`: parse and execute ITF1788 interval test rows"
 msgstr ""
 
-#: manual/index.md:117
+#: manual/index.md:118
 msgid "[tutorial](floating-tools/tutorial/frontend/itl_expr.md)"
 msgstr ""
 
-#: manual/index.md:117
+#: manual/index.md:118
 msgid "[API](floating-tools/api/frontend/itl_expr.md)"
 msgstr ""
 
-#: manual/index.md:117
+#: manual/index.md:118
 msgid "[design](floating-tools/design/frontend/itl_expr.md)"
 msgstr ""
 
-#: manual/index.md:118
+#: manual/index.md:119
 msgid "`frontend/mpfr_expr`: parse and execute pinned MPFR witnesses"
 msgstr ""
 
-#: manual/index.md:118
+#: manual/index.md:119
 msgid "[tutorial](floating-tools/tutorial/frontend/mpfr_expr.md)"
 msgstr ""
 
-#: manual/index.md:118
+#: manual/index.md:119
 msgid "[API](floating-tools/api/frontend/mpfr_expr.md)"
 msgstr ""
 
-#: manual/index.md:118
+#: manual/index.md:119
 msgid "[design](floating-tools/design/frontend/mpfr_expr.md)"
 msgstr ""
 
-#: manual/index.md:119
+#: manual/index.md:120
 msgid "`frontend/testfloat_expr`: parse and execute Berkeley TestFloat vectors"
 msgstr ""
 
-#: manual/index.md:119
+#: manual/index.md:120
 msgid "[tutorial](floating-tools/tutorial/frontend/testfloat_expr.md)"
 msgstr ""
 
-#: manual/index.md:119
+#: manual/index.md:120
 msgid "[API](floating-tools/api/frontend/testfloat_expr.md)"
 msgstr ""
 
-#: manual/index.md:119
+#: manual/index.md:120
 msgid "[design](floating-tools/design/frontend/testfloat_expr.md)"
 msgstr ""
 
-#: manual/index.md:121
+#: manual/index.md:122
 msgid "Tools module: conformance command line"
 msgstr ""
 
-#: manual/index.md:125
+#: manual/index.md:126
 msgid "`cli`: native dispatcher for the four conformance backends"
 msgstr ""
 
-#: manual/index.md:125
+#: manual/index.md:126
 msgid "[tutorial](floating-tools/tutorial/cli.md)"
 msgstr ""
 
-#: manual/index.md:125
+#: manual/index.md:126
 msgid "[API](floating-tools/api/cli.md)"
 msgstr ""
 
-#: manual/index.md:125
+#: manual/index.md:126
 msgid "[design](floating-tools/design/cli.md)"
 msgstr ""
 
-#: manual/index.md:126
+#: manual/index.md:127
 msgid "`cli/dispatch`: the argument scanning and exit code of `cli`, as a library"
 msgstr ""
 
-#: manual/index.md:126
+#: manual/index.md:127
 msgid "[tutorial](floating-tools/tutorial/cli/dispatch.md)"
 msgstr ""
 
-#: manual/index.md:126
+#: manual/index.md:127
 msgid "[API](floating-tools/api/cli/dispatch.md)"
 msgstr ""
 
-#: manual/index.md:126
+#: manual/index.md:127
 msgid "[design](floating-tools/design/cli/dispatch.md)"
 msgstr ""
 
-#: manual/index.md:127
+#: manual/index.md:128
 msgid "`cli/gda_expr_cli`: file and output adapter for `.decTest` runs"
 msgstr ""
 
-#: manual/index.md:127
+#: manual/index.md:128
 msgid "[tutorial](floating-tools/tutorial/cli/gda_expr_cli.md)"
 msgstr ""
 
-#: manual/index.md:127
+#: manual/index.md:128
 msgid "[API](floating-tools/api/cli/gda_expr_cli.md)"
 msgstr ""
 
-#: manual/index.md:127
+#: manual/index.md:128
 msgid "[design](floating-tools/design/cli/gda_expr_cli.md)"
 msgstr ""
 
-#: manual/index.md:128
+#: manual/index.md:129
 msgid "`cli/itl_expr_cli`: file and JSON adapter for ITF1788 runs"
 msgstr ""
 
-#: manual/index.md:128
+#: manual/index.md:129
 msgid "[tutorial](floating-tools/tutorial/cli/itl_expr_cli.md)"
 msgstr ""
 
-#: manual/index.md:128
+#: manual/index.md:129
 msgid "[API](floating-tools/api/cli/itl_expr_cli.md)"
 msgstr ""
 
-#: manual/index.md:128
+#: manual/index.md:129
 msgid "[design](floating-tools/design/cli/itl_expr_cli.md)"
 msgstr ""
 
-#: manual/index.md:129
+#: manual/index.md:130
 msgid "`cli/mpfr_expr_cli`: command adapter for MPFR witness runs"
 msgstr ""
 
-#: manual/index.md:129
+#: manual/index.md:130
 msgid "[tutorial](floating-tools/tutorial/cli/mpfr_expr_cli.md)"
 msgstr ""
 
-#: manual/index.md:129
+#: manual/index.md:130
 msgid "[API](floating-tools/api/cli/mpfr_expr_cli.md)"
 msgstr ""
 
-#: manual/index.md:129
+#: manual/index.md:130
 msgid "[design](floating-tools/design/cli/mpfr_expr_cli.md)"
 msgstr ""
 
-#: manual/index.md:130
+#: manual/index.md:131
 msgid "`cli/testfloat_expr_cli`: command adapter for TestFloat runs"
 msgstr ""
 
-#: manual/index.md:130
+#: manual/index.md:131
 msgid "[tutorial](floating-tools/tutorial/cli/testfloat_expr_cli.md)"
 msgstr ""
 
-#: manual/index.md:130
+#: manual/index.md:131
 msgid "[API](floating-tools/api/cli/testfloat_expr_cli.md)"
 msgstr ""
 
-#: manual/index.md:130
+#: manual/index.md:131
 msgid "[design](floating-tools/design/cli/testfloat_expr_cli.md)"
 msgstr ""
 
-#: manual/index.md:131
+#: manual/index.md:132
 msgid "`differential`: seeded random differential harness against MPFR and libmpdec"
 msgstr ""
 
-#: manual/index.md:131
+#: manual/index.md:132
 msgid "[tutorial](floating-tools/tutorial/differential.md)"
 msgstr ""
 
-#: manual/index.md:131
+#: manual/index.md:132
 msgid "[API](floating-tools/api/differential.md)"
 msgstr ""
 
-#: manual/index.md:131
+#: manual/index.md:132
 msgid "[design](floating-tools/design/differential.md)"
 msgstr ""
 
-#: manual/index.md:132
+#: manual/index.md:133
 msgid "`differential/harness`: the batches, specification and `run` of `differential`, as a library"
 msgstr ""
 
-#: manual/index.md:132
+#: manual/index.md:133
 msgid "[tutorial](floating-tools/tutorial/differential/harness.md)"
 msgstr ""
 
-#: manual/index.md:132
+#: manual/index.md:133
 msgid "[API](floating-tools/api/differential/harness.md)"
 msgstr ""
 
-#: manual/index.md:132
+#: manual/index.md:133
 msgid "[design](floating-tools/design/differential/harness.md)"
 msgstr ""
 
-#: manual/index.md:133
+#: manual/index.md:134
 msgid "`differential/interval_mpfr`: the untimed differential stage of `Interval` against MPFR"
 msgstr ""
 
-#: manual/index.md:133
+#: manual/index.md:134
 msgid "[tutorial](floating-tools/tutorial/differential/interval_mpfr.md)"
 msgstr ""
 
-#: manual/index.md:133
+#: manual/index.md:134
 msgid "[API](floating-tools/api/differential/interval_mpfr.md)"
 msgstr ""
 
-#: manual/index.md:133
+#: manual/index.md:134
 msgid "[design](floating-tools/design/differential/interval_mpfr.md)"
 msgstr ""
 
-#: manual/index.md:135
+#: manual/index.md:136
 msgid "Tools module: infrastructure and evidence"
 msgstr ""
 
-#: manual/index.md:139
+#: manual/index.md:140
 msgid "`internal/conformance`: source locations, deterministic shards, case dispositions and summaries"
 msgstr ""
 
-#: manual/index.md:139
+#: manual/index.md:140
 msgid "[tutorial](floating-tools/tutorial/internal/conformance.md)"
 msgstr ""
 
-#: manual/index.md:139
+#: manual/index.md:140
 msgid "[API](floating-tools/api/internal/conformance.md)"
 msgstr ""
 
-#: manual/index.md:139
+#: manual/index.md:140
 msgid "[design](floating-tools/design/internal/conformance.md)"
 msgstr ""
 
-#: manual/index.md:140
+#: manual/index.md:141
 msgid "`internal/runner_cli`: shared command-line options, files, diagnostics and JSON"
 msgstr ""
 
-#: manual/index.md:140
+#: manual/index.md:141
 msgid "[tutorial](floating-tools/tutorial/internal/runner_cli.md)"
 msgstr ""
 
-#: manual/index.md:140
+#: manual/index.md:141
 msgid "[API](floating-tools/api/internal/runner_cli.md)"
 msgstr ""
 
-#: manual/index.md:140
+#: manual/index.md:141
 msgid "[design](floating-tools/design/internal/runner_cli.md)"
 msgstr ""
 
-#: manual/index.md:141
+#: manual/index.md:142
 msgid "`semantic`: exact, representation-independent projection for comparisons across packages"
 msgstr ""
 
-#: manual/index.md:141
+#: manual/index.md:142
 msgid "[tutorial](floating-tools/tutorial/semantic.md)"
 msgstr ""
 
-#: manual/index.md:141
+#: manual/index.md:142
 msgid "[API](floating-tools/api/semantic.md)"
 msgstr ""
 
-#: manual/index.md:141
+#: manual/index.md:142
 msgid "[design](floating-tools/design/semantic.md)"
 msgstr ""
 
-#: manual/index.md:142
+#: manual/index.md:143
 msgid "`consistency` checks cross-package laws and compares Chebyshev bounds"
 msgstr ""
 
-#: manual/index.md:142
+#: manual/index.md:143
 msgid "[tutorial](floating-tools/tutorial/consistency.md)"
 msgstr ""
 
-#: manual/index.md:142
+#: manual/index.md:143
 msgid "[API](floating-tools/api/consistency.md)"
 msgstr ""
 
-#: manual/index.md:142
+#: manual/index.md:143
 msgid "[design](floating-tools/design/consistency.md)"
 msgstr ""
 
-#: manual/index.md:143
+#: manual/index.md:144
 msgid "`doc_examples`: executable documentation examples run by `just docs`"
 msgstr ""
 
-#: manual/index.md:143
+#: manual/index.md:144
 msgid "[tutorial](floating-tools/tutorial/doc_examples.md)"
 msgstr ""
 
-#: manual/index.md:143
+#: manual/index.md:144
 msgid "[API](floating-tools/api/doc_examples.md)"
 msgstr ""
 
-#: manual/index.md:143
+#: manual/index.md:144
 msgid "[design](floating-tools/design/doc_examples.md)"
 msgstr ""
 
-#: manual/index.md:144
+#: manual/index.md:145
 msgid "`bench`: shared Maremark benchmark infrastructure"
 msgstr ""
 
-#: manual/index.md:144
+#: manual/index.md:145
 msgid "[tutorial](floating-tools/tutorial/bench.md)"
 msgstr ""
 
-#: manual/index.md:144
+#: manual/index.md:145
 msgid "[API](floating-tools/api/bench.md)"
 msgstr ""
 
-#: manual/index.md:144
+#: manual/index.md:145
 msgid "[design](floating-tools/design/bench.md)"
 msgstr ""
 
-#: manual/index.md:145
+#: manual/index.md:146
 msgid "`bench/binary`: binary arithmetic and elementary-function benchmarks"
 msgstr ""
 
-#: manual/index.md:145
+#: manual/index.md:146
 msgid "[tutorial](floating-tools/tutorial/bench/binary.md)"
 msgstr ""
 
-#: manual/index.md:145
+#: manual/index.md:146
 msgid "[API](floating-tools/api/bench/binary.md)"
 msgstr ""
 
-#: manual/index.md:145
+#: manual/index.md:146
 msgid "[design](floating-tools/design/bench/binary.md)"
 msgstr ""
 
-#: manual/index.md:146
+#: manual/index.md:147
 msgid "`bench/decimal`: IEEE decimal benchmarks"
 msgstr ""
 
-#: manual/index.md:146
+#: manual/index.md:147
 msgid "[tutorial](floating-tools/tutorial/bench/decimal.md)"
 msgstr ""
 
-#: manual/index.md:146
+#: manual/index.md:147
 msgid "[API](floating-tools/api/bench/decimal.md)"
 msgstr ""
 
-#: manual/index.md:146
+#: manual/index.md:147
 msgid "[design](floating-tools/design/bench/decimal.md)"
 msgstr ""
 
-#: manual/index.md:147
+#: manual/index.md:148
 msgid "`bench/decimal_gda`: GDA decimal benchmarks"
 msgstr ""
 
-#: manual/index.md:147
+#: manual/index.md:148
 msgid "[tutorial](floating-tools/tutorial/bench/decimal_gda.md)"
 msgstr ""
 
-#: manual/index.md:147
+#: manual/index.md:148
 msgid "[API](floating-tools/api/bench/decimal_gda.md)"
 msgstr ""
 
-#: manual/index.md:147
+#: manual/index.md:148
 msgid "[design](floating-tools/design/bench/decimal_gda.md)"
 msgstr ""
 
-#: manual/index.md:148
+#: manual/index.md:149
 msgid "`bench/interval`: interval arithmetic benchmarks"
 msgstr ""
 
-#: manual/index.md:148
+#: manual/index.md:149
 msgid "[tutorial](floating-tools/tutorial/bench/interval.md)"
 msgstr ""
 
-#: manual/index.md:148
+#: manual/index.md:149
 msgid "[API](floating-tools/api/bench/interval.md)"
 msgstr ""
 
-#: manual/index.md:148
+#: manual/index.md:149
 msgid "[design](floating-tools/design/bench/interval.md)"
 msgstr ""
 
-#: manual/index.md:149
+#: manual/index.md:150
 msgid "`bench/external`: timing against MPFR and libmpdec on shared operands"
 msgstr ""
 
-#: manual/index.md:149
+#: manual/index.md:150
 msgid "[tutorial](floating-tools/tutorial/bench/external.md)"
 msgstr ""
 
-#: manual/index.md:149
+#: manual/index.md:150
 msgid "[API](floating-tools/api/bench/external.md)"
 msgstr ""
 
-#: manual/index.md:149
+#: manual/index.md:150
 msgid "[design](floating-tools/design/bench/external.md), [performance](performance/external.md)"
 msgstr ""
 
-#: manual/index.md:151
+#: manual/index.md:152
 msgid "Guides"
 msgstr ""
 
-#: manual/index.md:153
+#: manual/index.md:154
 msgid "Guide"
 msgstr ""
 
-#: manual/index.md:153
+#: manual/index.md:154
 msgid "Read it for"
 msgstr ""
 
-#: manual/index.md:155
+#: manual/index.md:156
 msgid "[Getting started](getting_started.md)"
 msgstr ""
 
-#: manual/index.md:155
+#: manual/index.md:156
 msgid "choosing a package, installing, first values, contexts and failure models"
 msgstr ""
 
-#: manual/index.md:156
+#: manual/index.md:157
 msgid "[Numeric semantics](numeric_semantics.md)"
 msgstr ""
 
-#: manual/index.md:156
+#: manual/index.md:157
 msgid "the shared vocabulary: exact value and rounded result, rounding functions, ulp and unit roundoff, flags, quantum, signed zero, NaN, enclosures"
 msgstr ""
 
-#: manual/index.md:157
+#: manual/index.md:158
 msgid "[Architecture](architecture.md)"
 msgstr ""
 
-#: manual/index.md:157
+#: manual/index.md:158
 msgid "package layers, the numeric core pipeline, certified elementary functions, invariants"
 msgstr ""
 
-#: manual/index.md:158
+#: manual/index.md:159
 msgid "[floating](floating/index.md)"
 msgstr ""
 
-#: manual/index.md:158
+#: manual/index.md:159
 msgid "what `Luna-Flow/floating` holds and where its package pages are"
 msgstr ""
 
-#: manual/index.md:159
+#: manual/index.md:160
 msgid "[floating-tools](floating-tools/index.md)"
 msgstr ""
 
-#: manual/index.md:159
+#: manual/index.md:160
 msgid "what `Luna-Flow/floating-tools` holds and where its package pages are"
 msgstr ""
 
-#: manual/index.md:160
+#: manual/index.md:161
 msgid "[Verification](floating-tools/verification.md)"
 msgstr ""
 
-#: manual/index.md:160
+#: manual/index.md:161
 msgid "the gates, CI and how to reproduce a result"
 msgstr ""
 
-#: manual/index.md:161
+#: manual/index.md:162
 msgid "[Conformance](conformance/index.md)"
 msgstr ""
 
-#: manual/index.md:161
+#: manual/index.md:162
 msgid "the published claims and how far they are checked, the implementation-defined choices, the known gaps and the checklist"
 msgstr ""
 
-#: manual/index.md:162
+#: manual/index.md:163
 msgid "[Performance](performance/index.md)"
 msgstr ""
 
-#: manual/index.md:162
+#: manual/index.md:163
 msgid "how the measurements are made and how far they carry"
 msgstr ""
 
-#: manual/index.md:163
+#: manual/index.md:164
 msgid "[External baseline](performance/external.md)"
 msgstr ""
 
-#: manual/index.md:163
+#: manual/index.md:164
 msgid "`floating` timed against MPFR and libmpdec: method, machine, ratios"
 msgstr ""
 
-#: manual/index.md:164
+#: manual/index.md:165
 msgid "[Repository conventions](conventions.md)"
 msgstr ""
 
-#: manual/index.md:164
+#: manual/index.md:165
 msgid "documentation rules and the review checklist"
 msgstr ""
 
-#: manual/index.md:166
+#: manual/index.md:167
 msgid "The application surface is the numerical cores, `def` and the checked wrappers; `semantic` and `numeric_expr` are provisional integration surfaces. The other packages publish interfaces because repository tools compose them, and their design pages state narrower stability promises."
 msgstr ""
 
-#: manual/index.md:171
+#: manual/index.md:172
 msgid "Exported types"
 msgstr ""
 
-#: manual/index.md:173
+#: manual/index.md:174
 msgid "Binary floating point (`binary`)"
 msgstr ""
 
-#: manual/index.md:175
+#: manual/index.md:176
 msgid "Values: `Binary` (signed dyadic number with a precision, signed zeros, infinities and NaNs with payloads) and its exact coefficient `BinCoeff`"
 msgstr ""
 
-#: manual/index.md:177
+#: manual/index.md:178
 msgid "Contexts and status: `BinaryContext`, `BinaryRoundingMode`, `TininessDetection`, `BinaryFlags`"
 msgstr ""
 
-#: manual/index.md:179
+#: manual/index.md:180
 msgid "Interchange: `BinaryInterchange`, `BinaryInterchangeFormat` (binary16, 32, 64, 128 and wider)"
 msgstr ""
 
-#: manual/index.md:181
+#: manual/index.md:182
 msgid "Limits: `binary_value_e_min`, `binary_value_e_max`, `binary_precision_max`"
 msgstr ""
 
-#: manual/index.md:184
+#: manual/index.md:185
 msgid "Decimal floating point (`decimal`, `decimal_gda`)"
 msgstr ""
 
-#: manual/index.md:186
+#: manual/index.md:187
 msgid "IEEE 754 decimal: `Decimal`, `DecimalContext`, `DecimalRoundingMode`, `DecimalFlags`, and the DPD/BID interchange types `DecimalInterchange`, `DecimalInterchangeFormat`, `DecimalInterchangeEncoding`"
 msgstr ""
 
-#: manual/index.md:190
+#: manual/index.md:191
 msgid "General Decimal Arithmetic: `Decimal`, `GdaContext`, `GdaRoundingMode`, `GdaFlags`, `GdaSignal`, `GdaTrapSet`, `GdaOutcome`, `GdaInterchange`, `GdaInterchangeFormat`, and one free function per GDA operation (`add`, `divide`, `quantize`, `power`, ...)"
 msgstr ""
 
-#: manual/index.md:195
+#: manual/index.md:196
 msgid "Intervals (`interval`)"
 msgstr ""
 
-#: manual/index.md:197
+#: manual/index.md:198
 msgid "`Interval` (bare interval), `DecoratedInterval` with its `Decoration`, `OverlapState`"
 msgstr ""
 
-#: manual/index.md:199
+#: manual/index.md:200
 msgid "`IntervalContext` and `IntervalFlags` for intervals in a target format"
 msgstr ""
 
-#: manual/index.md:201
+#: manual/index.md:202
 msgid "Pipelines and shared vocabulary"
 msgstr ""
 
-#: manual/index.md:203
+#: manual/index.md:204
 msgid "Checked wrappers: `BinaryChecked`, `DecimalChecked`, `GdaDecimalChecked`, `IntervalChecked`"
 msgstr ""
 
-#: manual/index.md:205
+#: manual/index.md:206
 msgid "`def`: `Sign`, `PartialOrder`, the `Floating` trait, `is_finite`, `is_infinite`, `is_nan`, `is_zero`, and the re-exported `RoundingMode`, `ArithmeticContext` and `ArithmeticError` of `Luna-Flow/arithmetic`"
 msgstr ""
 
-#: manual/index.md:210
+#: manual/index.md:211
 msgid "`numeric_expr`: `Expr`, `Literal`, `Operation`, `SourceSpan`, `EvalError` and `evaluate`"
 msgstr ""
 
-#: manual/index.md:213
+#: manual/index.md:214
 msgid "Where to read next"
 msgstr ""
 
-#: manual/index.md:215
+#: manual/index.md:216
 msgid "**New to the library.** Read [getting started](getting_started.md), then the tutorial of the package you chose, for example the [`binary` tutorial](floating/tutorial/binary.md) or the [`decimal` tutorial](floating/tutorial/decimal.md). Keep [numeric semantics](numeric_semantics.md) open for the vocabulary."
 msgstr ""
 
-#: manual/index.md:220
+#: manual/index.md:221
 msgid "**Using it in an application or library.** Read [numeric semantics](numeric_semantics.md) once, then work from the API pages of your packages. Before you rely on a standard behaviour, check the matching conformance page; for pipelines, read the tutorial of the checked wrapper."
 msgstr ""
 
-#: manual/index.md:225
+#: manual/index.md:226
 msgid "**Contributing.** Read [architecture](architecture.md), [verification](floating-tools/verification.md) and the [repository conventions](conventions.md), then the design page of the package you change. Changes to an optimized path also need the [performance index](performance/index.md) and the package's performance page."
 msgstr ""
 
-#: manual/index.md:232
+#: manual/index.md:233
 msgid "Evidence snapshot"
 msgstr ""
 
-#: manual/index.md:234
+#: manual/index.md:235
 msgid "The pinned GDA `official` corpus passes **64,986/64,986 legal executable scalar rows**, and `official0` passes 16,124/16,124. The 141 `#` placeholder or non-scalar rows are diagnostic exclusions."
 msgstr ""
 
-#: manual/index.md:237
+#: manual/index.md:238
 msgid "The binary TestFloat level-1 matrix passes 254,227,872 vectors across binary16/32/64/128, including fused multiply-add, remainder, round to integral, integer conversions and the comparison predicates, plus pinned MPFR square-root and elementary-function witnesses."
 msgstr ""
 
-#: manual/index.md:241
+#: manual/index.md:242
 msgid "The strict ITF1788 aggregate passes 6,632/6,632 selected interval cases."
 msgstr ""
 
-#: manual/index.md:242
+#: manual/index.md:243
 msgid "The IEEE decimal gate covers decimal32/64/128 DPD and BID encodings, flags and arithmetic on four targets."
 msgstr ""
 
-#: manual/index.md:245
+#: manual/index.md:246
 msgid "These finite results do not imply support for every operation, every future corpus revision or every real input. Read the conformance page of a package before turning a result into a compatibility claim."
 msgstr ""
 
-#: manual/index.md:249
+#: manual/index.md:250
 msgid "Validation"
 msgstr ""
 
-#: manual/index.md:251
+#: manual/index.md:252
 msgid "Recommended checks before a release, from the repository root:"
 msgstr ""
 
-#: manual/index.md:261
+#: manual/index.md:262
 msgid "[Verification](floating-tools/verification.md) explains each gate and how to reproduce a published result."
 msgstr ""
 
-#: manual/index.md:264
+#: manual/index.md:265
 msgid "`pkg.generated.mbti` defines what is public, and source and tests define behaviour; if a page and the generated interface disagree, the interface wins."
 msgstr ""
 
