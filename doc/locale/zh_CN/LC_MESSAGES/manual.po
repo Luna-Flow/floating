@@ -4164,10 +4164,10 @@ msgstr "对每个候选，它取该用例和数据集的有效确认性观测，
 #: manual/floating/api/decimal_gda.md:2012
 #: manual/floating/api/decimal_gda_checked.md:316
 #: manual/floating/api/def.md:448
-#: manual/floating/api/experimental/assume_rh.md:75
-#: manual/floating/api/experimental/non_rh.md:58
+#: manual/floating/api/experimental/assume_rh.md:61
+#: manual/floating/api/experimental/non_rh.md:73
 #: manual/floating/api/internal.md:540
-#: manual/floating/api/internal/binary_kernel.md:84
+#: manual/floating/api/internal/binary_kernel.md:88
 #: manual/floating/api/internal/decimal_kernel.md:91
 #: manual/floating/api/interval.md:2325
 #: manual/floating/api/interval_checked.md:532
@@ -5423,7 +5423,7 @@ msgstr "`equal` 比较分片、严格标志、过滤器文本和偏差；`to_rep
 #: manual/floating/api/decimal.md:2540
 #: manual/floating/api/decimal_gda.md:2014
 #: manual/floating/api/internal.md:542
-#: manual/floating/api/internal/binary_kernel.md:86
+#: manual/floating/api/internal/binary_kernel.md:90
 #: manual/floating/api/internal/decimal_kernel.md:93
 #: manual/floating/api/interval.md:2327
 msgid "This snapshot is the generated `pkg.generated.mbti` of the package. It is the authority when prose and interface disagree."
@@ -9801,8 +9801,8 @@ msgstr "[bench 设计](../design/bench.md)"
 #: manual/floating/tutorial/decimal_gda.md:24
 #: manual/floating/tutorial/decimal_gda_checked.md:22
 #: manual/floating/tutorial/def.md:21
-#: manual/floating/tutorial/experimental/assume_rh.md:13
-#: manual/floating/tutorial/experimental/non_rh.md:13
+#: manual/floating/tutorial/experimental/assume_rh.md:12
+#: manual/floating/tutorial/experimental/non_rh.md:14
 #: manual/floating/tutorial/internal.md:20
 #: manual/floating/tutorial/interval.md:23
 #: manual/floating/tutorial/interval_checked.md:21
@@ -9869,8 +9869,8 @@ msgstr "含义是：对于 `binary/mul` 的数据集 2，`core/binary` 路径与
 #: manual/floating/tutorial/decimal_gda.md:61
 #: manual/floating/tutorial/decimal_gda_checked.md:58
 #: manual/floating/tutorial/def.md:48
-#: manual/floating/tutorial/experimental/assume_rh.md:33
-#: manual/floating/tutorial/experimental/non_rh.md:31
+#: manual/floating/tutorial/experimental/assume_rh.md:32
+#: manual/floating/tutorial/experimental/non_rh.md:32
 #: manual/floating/tutorial/internal.md:53
 #: manual/floating/tutorial/interval.md:87
 #: manual/floating/tutorial/interval_checked.md:60
@@ -9961,8 +9961,8 @@ msgstr "保持 plan-compiles 测试不被跳过：它会在每次常规测试运
 #: manual/floating/tutorial/decimal_gda.md:281
 #: manual/floating/tutorial/decimal_gda_checked.md:176
 #: manual/floating/tutorial/def.md:163
-#: manual/floating/tutorial/experimental/assume_rh.md:70
-#: manual/floating/tutorial/experimental/non_rh.md:46
+#: manual/floating/tutorial/experimental/assume_rh.md:48
+#: manual/floating/tutorial/experimental/non_rh.md:68
 #: manual/floating/tutorial/internal.md:165
 #: manual/floating/tutorial/interval.md:306
 #: manual/floating/tutorial/interval_checked.md:169
@@ -10013,8 +10013,8 @@ msgstr "[性能总览](../../performance/index.md)和 `performance/` 页面记�
 #: manual/floating/tutorial/decimal_gda.md:372
 #: manual/floating/tutorial/decimal_gda_checked.md:254
 #: manual/floating/tutorial/def.md:197
-#: manual/floating/tutorial/experimental/assume_rh.md:107
-#: manual/floating/tutorial/experimental/non_rh.md:62
+#: manual/floating/tutorial/experimental/assume_rh.md:85
+#: manual/floating/tutorial/experimental/non_rh.md:84
 #: manual/floating/tutorial/internal.md:180
 #: manual/floating/tutorial/interval.md:398
 #: manual/floating/tutorial/interval_checked.md:234
@@ -10069,8 +10069,8 @@ msgstr "**近似平局时选更稳定者，而不是更快者。** `tune_dataset
 #: manual/floating/tutorial/decimal_gda.md:409
 #: manual/floating/tutorial/decimal_gda_checked.md:268
 #: manual/floating/tutorial/def.md:215
-#: manual/floating/tutorial/experimental/assume_rh.md:113
-#: manual/floating/tutorial/experimental/non_rh.md:68
+#: manual/floating/tutorial/experimental/assume_rh.md:91
+#: manual/floating/tutorial/experimental/non_rh.md:90
 #: manual/floating/tutorial/internal.md:194
 #: manual/floating/tutorial/interval.md:454
 #: manual/floating/tutorial/interval_checked.md:250
@@ -11277,8 +11277,8 @@ msgid "Compare mixed-precision division"
 msgstr "对比混合精度除法"
 
 #: manual/floating-tools/tutorial/consistency.md:57
-msgid "The native division benchmark compares `Binary::div_ctx` with `@assume_rh.div_ctx`. At each input width it checks three pseudorandom pairs and one pair whose leading words agree. Both methods must produce the same 53-bit result and flags. Set `ASSUME_RH_DIV_BENCH` to `probe` to check the inputs or `run` to measure both methods."
-msgstr "原生除法基准对比 `Binary::div_ctx` 和 `@assume_rh.div_ctx`。每种输入位宽各检查三对伪随机数和一对最高字相同的数。两种方法必须给出相同的 53 位结果和标志。将 `ASSUME_RH_DIV_BENCH` 设为 `probe` 可检查输入，设为 `run` 可测量两种方法的耗时。"
+msgid "The native division benchmark compares `Binary::div_ctx` with `@non_rh.div_ctx`. At each input width it checks three pseudorandom pairs and one pair whose leading words agree. Both methods must produce the same 53-bit result and flags. Set `NON_RH_DIV_BENCH` to `probe` to check the inputs or `run` to measure both methods."
+msgstr "原生除法基准对比 `Binary::div_ctx` 和 `@non_rh.div_ctx`。每种输入位宽各检查三对伪随机数和一对最高字相同的数。两种方法必须给出相同的 53 位结果和标志。将 `NON_RH_DIV_BENCH` 设为 `probe` 可检查输入，设为 `run` 可测量两种方法的耗时。"
 
 #: manual/floating-tools/tutorial/consistency.md:68
 msgid "Add a cross-package law"
@@ -16797,7 +16797,7 @@ msgstr "从 `exp2` 到 `atanh` 的上述七组函数的定义域与特殊值："
 #: manual/floating/api/decimal_gda.md:1189
 #: manual/floating/api/decimal_gda.md:1196
 #: manual/floating/api/decimal_gda.md:1413
-#: manual/floating/api/experimental/non_rh.md:26
+#: manual/floating/api/experimental/non_rh.md:41
 #: manual/floating/api/interval.md:973
 #: manual/floating/api/interval.md:2051
 #: manual/floating/design/experimental/non_rh.md:24
@@ -19232,48 +19232,40 @@ msgid "experimental/assume_rh API"
 msgstr "experimental/assume_rh API"
 
 #: manual/floating/api/experimental/assume_rh.md:5
-msgid "Enclose Chebyshev sums or divide wide binary values at lower precision. The Chebyshev functions use the Riemann hypothesis (RH) above $10^{19}$ and the [`non_rh` bounds](non_rh.md) through $10^{19}$ inclusive."
-msgstr "计算切比雪夫和的包围区间，或将两个宽二进制数相除并舍入到较低精度。切比雪夫函数在输入超过 $10^{19}$ 时使用黎曼猜想（RH），在输入不超过 $10^{19}$ 时使用 [`non_rh` 的界](non_rh.md)。"
+msgid "Enclose Chebyshev sums for `UInt64` and `BinCoeff` inputs. The Chebyshev functions use the Riemann hypothesis (RH) above $10^{19}$ and the [`non_rh` bounds](non_rh.md) through $10^{19}$ inclusive."
+msgstr "为 `UInt64` 和 `BinCoeff` 输入计算切比雪夫和的包围区间。输入大于 $10^{19}$ 时使用黎曼猜想（RH），小于或等于 $10^{19}$ 时使用 [`non_rh` 的界](non_rh.md)。"
 
 #: manual/floating/api/experimental/assume_rh.md:11
 msgid "To migrate from `Luna-Flow/floating/experimental/rh`, choose this import for the RH estimate and replace `@rh` with `@assume_rh`. Use `binary` to construct a `BinCoeff`. The stable arithmetic packages do not import either experimental package."
 msgstr "从 `Luna-Flow/floating/experimental/rh` 迁移时，如需采用基于 RH 的估计，请按下例导入，并将 `@rh` 替换为 `@assume_rh`。用 `binary` 构造 `BinCoeff`。稳定的算术包不导入这两个实验性包中的任何一个。"
 
-#: manual/floating/api/experimental/assume_rh.md:25
-msgid "`@assume_rh.div_ctx(left, right, context)` takes two `@binary.Binary` operands and a `@binary.BinaryContext`. It returns the same `(@binary.Binary, @binary.BinaryFlags)` as `left.div_ctx(right, context)` in all five rounding modes. It shares the leading-word reader with the Chebyshev functions. The division result is independent of RH."
-msgstr "`@assume_rh.div_ctx(left, right, context)` 接受两个 `@binary.Binary` 操作数和一个 `@binary.BinaryContext`。在五种舍入模式下，返回的 `(@binary.Binary, @binary.BinaryFlags)` 都与 `left.div_ctx(right, context)` 一致。它和切比雪夫函数共用读取最高字的代码。除法结果不依赖 RH。"
-
-#: manual/floating/api/experimental/assume_rh.md:31
-msgid "On Native, LLVM, Wasm and Wasm-GC, the kernel can certify a result from two leading words when both coefficients exceed 128 bits and the target precision is at most 53 bits. Near a rounding boundary or an exponent limit, for unsupported inputs and on JavaScript it uses ordinary division. The stable division API never selects this kernel."
-msgstr "在 Native、LLVM、Wasm 和 Wasm-GC 上，如果两个系数都超过 128 位且目标精度不超过 53 位，内核可尝试只用两个最高字确定结果。接近舍入边界或指数限制时、遇到不支持的输入时以及在 JavaScript 上，它都使用常规除法。稳定除法 API 不会选择此内核。"
-
-#: manual/floating/api/experimental/assume_rh.md:37
-#: manual/floating/api/experimental/non_rh.md:21
+#: manual/floating/api/experimental/assume_rh.md:23
+#: manual/floating/api/experimental/non_rh.md:36
 msgid "`chebyshev_theta` and `chebyshev_psi`"
 msgstr "`chebyshev_theta` 和 `chebyshev_psi`"
 
-#: manual/floating/api/experimental/assume_rh.md:39
+#: manual/floating/api/experimental/assume_rh.md:25
 msgid "Both accept any `UInt64`. The first encloses the natural logarithm of the product of primes up to $n$. The second encloses the natural logarithm of $\\operatorname{lcm}(1,\\ldots,n)$. Both include $n$ and give the singleton zero for $n<2$. Above $10^{19}$ the two sums share one error bound around $n$. The exact sums can differ even when the intervals agree."
 msgstr "两个函数均接受任意 `UInt64` 值。前者求不超过 $n$ 的所有素数之积的自然对数包络，后者求 $\\operatorname{lcm}(1,\\ldots,n)$ 的自然对数包络。两者都包含上限 $n$，在 $n<2$ 时均返回仅含零的单点区间。输入大于 $10^{19}$ 时，两个和相对于 $n$ 的误差界相同。即使返回的区间相同，两个和的精确值也可能不同。"
 
-#: manual/floating/api/experimental/assume_rh.md:45
+#: manual/floating/api/experimental/assume_rh.md:31
 msgid "`chebyshev_theta_coeff` and `chebyshev_psi_coeff`"
 msgstr "`chebyshev_theta_coeff` 和 `chebyshev_psi_coeff`"
 
-#: manual/floating/api/experimental/assume_rh.md:47
+#: manual/floating/api/experimental/assume_rh.md:33
 msgid "These functions accept an exact `@binary.BinCoeff` of at most `@binary.binary_value_e_max + 1` bits ($2^{30}$). Inputs that fit in `UInt64` give the same result as the corresponding function above."
 msgstr "两个函数接受精确的 `@binary.BinCoeff`，位长上限为 `@binary.binary_value_e_max + 1` 位（$2^{30}$ 位）。若输入可用 `UInt64` 表示，结果与上面对应的函数相同。"
 
-#: manual/floating/api/experimental/assume_rh.md:61
-#: manual/floating/api/experimental/non_rh.md:44
+#: manual/floating/api/experimental/assume_rh.md:47
+#: manual/floating/api/experimental/non_rh.md:59
 msgid "Precision and errors"
 msgstr "精度与错误"
 
-#: manual/floating/api/experimental/assume_rh.md:63
+#: manual/floating/api/experimental/assume_rh.md:49
 msgid "All four Chebyshev functions accept `precision` from 1 to `@binary.binary_precision_max` ($2^{28}$), defaulting to 53 bits. The lower endpoint rounds down and the upper endpoint rounds up. At the exponent limit the upper endpoint can round to positive infinity. Excess input width, invalid precision or failure to certify a small logarithm returns `Err`."
 msgstr "四个切比雪夫函数的 `precision` 范围均为 1 到 `@binary.binary_precision_max`（$2^{28}$），默认为 53 位。下端点向下舍入，上端点向上舍入。在指数上限处，上端点向上舍入可能得到正无穷。输入过宽、精度无效或无法认证小数值的对数时返回 `Err`。"
 
-#: manual/floating/api/experimental/assume_rh.md:70
+#: manual/floating/api/experimental/assume_rh.md:56
 msgid "Increasing precision can reduce rounding error. The analytic estimate still contributes to the width. Endpoint values may change as the experiment evolves. See the [tutorial](../../tutorial/experimental/assume_rh.md) and the [error analysis](../../design/experimental/assume_rh.md)."
 msgstr "提高精度可减小舍入误差，但解析估计仍会影响区间宽度。随着实验性实现的改进，端点值可能变化。参见[教程](../../tutorial/experimental/assume_rh.md)和[误差分析](../../design/experimental/assume_rh.md)。"
 
@@ -19282,42 +19274,50 @@ msgid "experimental/non_rh API"
 msgstr "experimental/non_rh API"
 
 #: manual/floating/api/experimental/non_rh.md:5
-msgid "Enclose the two Chebyshev functions for any `UInt64` using finite estimates that hold independently of the Riemann hypothesis (RH). The stable arithmetic packages have no dependency on this experimental package."
-msgstr "利用在有限范围内成立且不依赖黎曼猜想（RH）的估计，为任意 `UInt64` 输入计算两个切比雪夫函数的包络。稳定的算术包不依赖这个实验性包。"
+msgid "Divide wide binary values at lower precision or enclose Chebyshev sums for any `UInt64`. Both operations work independently of the Riemann hypothesis (RH). The stable arithmetic packages do not import this package."
+msgstr "将宽二进制数相除并把商舍入到较低精度，或为任意 `UInt64` 输入计算切比雪夫和的包围区间。两种运算都不依赖黎曼猜想（RH）。稳定算术包不导入本包。"
 
 #: manual/floating/api/experimental/non_rh.md:11
-msgid "Replace `Luna-Flow/floating/experimental/rh` in `moon.pkg` with the import below and change `@rh` to `@non_rh` at call sites. The two signatures are unchanged. For wider arguments see [`assume_rh`](assume_rh.md)."
-msgstr "若原来导入的是 `Luna-Flow/floating/experimental/rh`，请按下例修改 `moon.pkg`，并将调用处的 `@rh` 改为 `@non_rh`。两个函数的签名均保持不变。对于位长更大的参数，参见 [`assume_rh`](assume_rh.md)。"
+msgid "Replace `Luna-Flow/floating/experimental/rh` in `moon.pkg` with the import below and change `@rh` to `@non_rh` at call sites. The two Chebyshev signatures are unchanged. For wider Chebyshev inputs see [`assume_rh`](assume_rh.md). Import `binary` to construct the operands and context for division."
+msgstr "将 `moon.pkg` 中的 `Luna-Flow/floating/experimental/rh` 替换为以下导入，并将调用处的 `@rh` 改为 `@non_rh`。两个切比雪夫函数的签名保持不变。更宽的切比雪夫输入见 [`assume_rh`](assume_rh.md)。做除法时，导入 `binary` 来构造操作数和上下文。"
 
-#: manual/floating/api/experimental/non_rh.md:23
+#: manual/floating/api/experimental/non_rh.md:25
+msgid "`@non_rh.div_ctx(left, right, context)` takes two `@binary.Binary` operands and a `@binary.BinaryContext`. It returns the same `(@binary.Binary, @binary.BinaryFlags)` as `left.div_ctx(right, context)` in all five rounding modes. The division result is independent of RH."
+msgstr "`@non_rh.div_ctx(left, right, context)` 接受两个 `@binary.Binary` 操作数和一个 `@binary.BinaryContext`。在五种舍入模式下，返回的 `(@binary.Binary, @binary.BinaryFlags)` 都与 `left.div_ctx(right, context)` 一致。除法结果不依赖 RH。"
+
+#: manual/floating/api/experimental/non_rh.md:30
+msgid "On Native, LLVM, Wasm and Wasm-GC, the kernel can certify a result from two leading words when both coefficients exceed 128 bits and the target precision is at most 53 bits. Near a rounding boundary or an exponent limit, for unsupported inputs and on JavaScript it uses ordinary division. The stable division API never selects this kernel."
+msgstr "在 Native、LLVM、Wasm 和 Wasm-GC 上，如果两个系数都超过 128 位且目标精度不超过 53 位，内核可尝试只用两个最高字确定结果。接近舍入边界或指数限制时、遇到不支持的输入时以及在 JavaScript 上，它都使用常规除法。稳定除法 API 不会选择此内核。"
+
+#: manual/floating/api/experimental/non_rh.md:38
 msgid "Both functions enclose natural logarithms and include the upper limit $n$. For $n=0$ or $n=1$ each sum is empty and returns the singleton zero."
 msgstr "两个函数都计算自然对数的包络，且都包含上限 $n$。当 $n=0$ 或 $n=1$ 时，两个和均为空和，函数返回仅含零的单点区间。"
 
-#: manual/floating/api/experimental/non_rh.md:26
+#: manual/floating/api/experimental/non_rh.md:41
 msgid "Quantity enclosed"
 msgstr "区间包围的量"
 
-#: manual/floating/api/experimental/non_rh.md:26
+#: manual/floating/api/experimental/non_rh.md:41
 msgid "First input using an estimate"
 msgstr "开始采用估计的最小输入"
 
-#: manual/floating/api/experimental/non_rh.md:28
+#: manual/floating/api/experimental/non_rh.md:43
 msgid "$\\theta(n)=\\sum_{q\\le n}\\log q$ over primes $q$"
 msgstr "$\\theta(n)=\\sum_{q\\le n}\\log q$，其中 $q$ 遍历素数"
 
-#: manual/floating/api/experimental/non_rh.md:29
+#: manual/floating/api/experimental/non_rh.md:44
 msgid "$\\psi(n)=\\sum_{q^k\\le n,\\,k\\ge1}\\log q$ over prime powers"
 msgstr "对素数幂求和，$\\psi(n)=\\sum_{q^k\\le n,\\,k\\ge1}\\log q$"
 
-#: manual/floating/api/experimental/non_rh.md:31
+#: manual/floating/api/experimental/non_rh.md:46
 msgid "Below each cutoff the function forms an exact integer product and encloses its logarithm. The [design](../../design/experimental/non_rh.md) gives the estimates from the cutoff onward."
 msgstr "输入低于相应阈值时，函数先精确计算整数乘积，再求其对数的包络。[设计](../../design/experimental/non_rh.md)列出了从阈值开始采用的估计。"
 
-#: manual/floating/api/experimental/non_rh.md:46
+#: manual/floating/api/experimental/non_rh.md:61
 msgid "`precision` sets the binary precision of both endpoints. It defaults to 53 and ranges from 1 through `@binary.binary_precision_max` ($2^{28}$). Invalid precision or failure to certify a logarithm returns `Err`. On success the closed interval rounds its lower endpoint down and its upper endpoint up."
 msgstr "`precision` 设置两个端点的二进制精度，默认为 53 位，取值范围为 1 至 `@binary.binary_precision_max`（$2^{28}$）。精度无效或无法认证对数结果时返回 `Err`。成功时返回闭区间，下端点向下舍入，上端点向上舍入。"
 
-#: manual/floating/api/experimental/non_rh.md:52
+#: manual/floating/api/experimental/non_rh.md:67
 msgid "The dyadic bounds at 74 through 129 for $\\psi$ and 599 through 1422 for $\\theta$ need at most 17 bits. Above $10^{19}$ the integer bounds need at most 65 bits. Extra precision cannot remove the uncertainty of the bound. Callers can rely on containment even if later versions refine the endpoints. See the [tutorial](../../tutorial/experimental/non_rh.md) for a threshold test."
 msgstr "计算 $\\psi$ 时若输入为 74 至 129，或计算 $\\theta$ 时若输入为 599 至 1422，至多需要 17 位即可精确表示二进有理数界。输入大于 $10^{19}$ 时，整数界至多需要 65 位。提高精度无法消除估计本身的不确定性。即使后续版本收紧端点，调用方仍可依赖区间的包含性。[教程](../../tutorial/experimental/non_rh.md)演示了如何判断是否超过阈值。"
 
@@ -19602,64 +19602,68 @@ msgstr "非负整数。在 Native、LLVM、Wasm 和 Wasm-GC 上它是 `CoeffRepr
 msgid "`Coeff::bit_length_within(limit)` returns the bit count when it is at most `limit`, including zero for the zero coefficient. Wider inputs return `None`. The limb implementation computes the count in 64 bits before narrowing it. JavaScript checks the shifted integer before counting hexadecimal digits."
 msgstr "当位数不超过 `limit` 时，`Coeff::bit_length_within(limit)` 返回位数，其中零系数的位数为零。位数超过限制时返回 `None`。字肢实现先用 64 位整数计算位数，再缩窄类型。JavaScript 实现先检查移位后的整数，再统计十六进制数字。"
 
-#: manual/floating/api/internal/binary_kernel.md:56
+#: manual/floating/api/internal/binary_kernel.md:54
+msgid "`bin_coeff_window(value, shift)` reads 64 bits starting at a nonnegative bit offset from the low end. It fills bits above the coefficient with zeros. The offset need not be a multiple of 64."
+msgstr "`bin_coeff_window(value, shift)` 从低位端起偏移非负的 `shift` 位，读取 64 位。超出系数高位端的部分补零。偏移量无需是 64 的倍数。"
+
+#: manual/floating/api/internal/binary_kernel.md:60
 msgid "The storage on the targets that are not JavaScript: `Inline64(low)` and `Inline128(high, low)` for values below $2^{64}$ and $2^{128}$, and `Heap(words, len)` for larger ones, with `len` little-endian 64-bit limbs of which the top one is nonzero. The constructors are readable because the word-sized fast paths of `binary` pattern-match on them; build values with the functions below."
 msgstr "非 JavaScript 目标上的存储：低于 $2^{64}$ 和 $2^{128}$ 的值分别用 `Inline64(low)` 和 `Inline128(high, low)`，更大的值用 `Heap(words, len)`，其中有 `len` 个小端 64 位肢，最高肢非零。构造器可读是因为 `binary` 的单字快速路径会对它们做模式匹配；构造值请使用下面的函数。"
 
-#: manual/floating/api/internal/binary_kernel.md:63
+#: manual/floating/api/internal/binary_kernel.md:67
 #: manual/floating/api/internal/decimal_kernel.md:67
 msgid "Function families"
 msgstr "函数族"
 
-#: manual/floating/api/internal/binary_kernel.md:65
+#: manual/floating/api/internal/binary_kernel.md:69
 #: manual/floating/api/internal/decimal_kernel.md:72
 msgid "Family"
 msgstr "族"
 
-#: manual/floating/api/internal/binary_kernel.md:65
+#: manual/floating/api/internal/binary_kernel.md:69
 #: manual/floating/api/internal/decimal_kernel.md:72
 msgid "Functions"
 msgstr "函数"
 
-#: manual/floating/api/internal/binary_kernel.md:67
+#: manual/floating/api/internal/binary_kernel.md:71
 #: manual/floating/api/internal/decimal_kernel.md:74
 msgid "build and convert"
 msgstr "构造与转换"
 
-#: manual/floating/api/internal/binary_kernel.md:68
+#: manual/floating/api/internal/binary_kernel.md:72
 #: manual/floating/api/internal/decimal_kernel.md:75
 msgid "shape"
 msgstr "形态查询"
 
-#: manual/floating/api/internal/binary_kernel.md:69
+#: manual/floating/api/internal/binary_kernel.md:73
 msgid "compare"
 msgstr "比较"
 
-#: manual/floating/api/internal/binary_kernel.md:70
+#: manual/floating/api/internal/binary_kernel.md:74
 msgid "add, subtract, shift"
 msgstr "加、减、移位"
 
-#: manual/floating/api/internal/binary_kernel.md:71
+#: manual/floating/api/internal/binary_kernel.md:75
 msgid "bit operations"
 msgstr "位运算"
 
-#: manual/floating/api/internal/binary_kernel.md:72
+#: manual/floating/api/internal/binary_kernel.md:76
 msgid "multiply and divide"
 msgstr "乘与除"
 
-#: manual/floating/api/internal/binary_kernel.md:73
+#: manual/floating/api/internal/binary_kernel.md:77
 msgid "number theory and roots"
 msgstr "数论与开方"
 
-#: manual/floating/api/internal/binary_kernel.md:74
+#: manual/floating/api/internal/binary_kernel.md:78
 msgid "limb rows (C on native, portable elsewhere)"
 msgstr "肢行（native 上为 C，其他目标为可移植实现）"
 
-#: manual/floating/api/internal/binary_kernel.md:75
+#: manual/floating/api/internal/binary_kernel.md:79
 msgid "machine words"
 msgstr "机器字"
 
-#: manual/floating/api/internal/binary_kernel.md:77
+#: manual/floating/api/internal/binary_kernel.md:81
 msgid "The per-target thresholds (`bin_coeff_*_min_words`, `*_words`, `*_cutoff`) are private: they live in `coeff_thresholds_<target>.mbt` and are selected by `moon.pkg`. Preconditions are checked with `abort` (a negative shift count, a radix of `to_radix_string` outside `2..=36`): they are programmer errors of the caller, never conditions of an operation. `Coeff::div_rem_checked` returns an `Err` for a zero divisor, and `Coeff::parse` for a radix outside `2..=36`."
 msgstr "分目标阈值（`bin_coeff_*_min_words`、`*_words`、`*_cutoff`）是私有的：它们位于 `coeff_thresholds_<target>.mbt`，由 `moon.pkg` 选择。前置条件用 `abort` 检查（负的移位量、`to_radix_string` 的基数超出 `2..=36`）：它们是调用者的编程错误，而不是运算的状况。`Coeff::div_rem_checked` 对零除数返回 `Err`，`Coeff::parse` 对超出 `2..=36` 的基数同样如此。"
 
@@ -25847,26 +25851,6 @@ msgstr "若 `BinCoeff` 可用 `UInt64` 表示，则采用单字整数算法。�
 msgid "The width check uses `Coeff::bit_length_within` before extracting the prefix. A coefficient whose bit count would wrap a 32-bit integer must still return `Err`. On JavaScript, counting the digits of a valid input reads the whole integer even though the radius uses only a prefix."
 msgstr "在提取高位之前，先用 `Coeff::bit_length_within` 检查位数。即使系数的位数会使 32 位整数回绕，也必须返回 `Err`。在 JavaScript 上，半径计算只用到高位，但统计合法输入的位数仍需读取整个整数。"
 
-#: manual/floating/design/experimental/assume_rh.md:130
-msgid "Mixed-precision division"
-msgstr "混合精度除法"
-
-#: manual/floating/design/experimental/assume_rh.md:132
-msgid "The Chebyshev bound and `div_ctx` share a reader for the leading 64 bits. On word-based targets it reads at most two adjacent words without allocating a shifted coefficient. Division uses the following integer argument independently of RH."
-msgstr "切比雪夫界和 `div_ctx` 共用读取最高 64 位的函数。在以机器字为单位的后端上，该函数最多读取两个相邻的机器字，不为移位后的系数分配空间。除法使用下面的整数推导，不依赖 RH。"
-
-#: manual/floating/design/experimental/assume_rh.md:137
-msgid "Write the positive coefficients as $(a+u)2^{m-64}$ and $(b+v)2^{n-64}$, where $m,n$ are their bit lengths, $2^{63}\\le a,b<2^{64}$ and $0\\le u,v<1$. Set $M=2^{63}$, $X=M(a+u)/(b+v)$, $y=Ma/b$ and $q=\\lfloor y\\rfloor$. Since $X-y<M/b\\le1$ and $y-X<Ma/b^2<2$, the exact scaled quotient satisfies $q-2<X<q+2$."
-msgstr "将正系数写成 $(a+u)2^{m-64}$ 和 $(b+v)2^{n-64}$，其中 $m,n$ 为各自的位长，$2^{63}\\le a,b<2^{64}$，$0\\le u,v<1$。令 $M=2^{63}$、$X=M(a+u)/(b+v)$、$y=Ma/b$、$q=\\lfloor y\\rfloor$。由 $X-y<M/b\\le1$ 和 $y-X<Ma/b^2<2$ 可知，缩放后的精确商满足 $q-2<X<q+2$。"
-
-#: manual/floating/design/experimental/assume_rh.md:143
-msgid "For target precision $p\\le53$, set $h=\\lfloor\\log_2 q\\rfloor$, which is 62 or 63, and $g=2^{h-p}$. Within $[2^h,2^{h+1}]$ the representable values and midpoints alternate at multiples of $g$, including both powers of two. If $2\\le q\\bmod g\\le g-2$, then $X$ and $q$ are strictly between the same two multiples. Neither can be exact or a tie."
-msgstr "目标精度 $p\\le53$ 时，令 $h=\\lfloor\\log_2 q\\rfloor$，其值为 62 或 63，再令 $g=2^{h-p}$。在 $[2^h,2^{h+1}]$ 内，可表示数和中点交替出现在 $g$ 的整数倍上，包括两端的二次幂。若 $2\\le q\\bmod g\\le g-2$，则 $X$ 和 $q$ 严格位于同一对相邻倍数之间。两者都不可能是精确值或中点。"
-
-#: manual/floating/design/experimental/assume_rh.md:150
-msgid "For input coefficient exponents $e_L,e_R$, let $E=e_L-e_R+m-n$. The exact magnitude is $X2^{E-63}$, with leading exponent $E-1$ or $E$. The kernel requires $e_{\\min}<E<e_{\\max}$ so both are normal and a rounding carry fits. Starting from $\\lfloor q/(2g)\\rfloor$, both nearest modes increment the magnitude if the bit of weight $g$ is set. Directed modes increment only when rounding away from zero for the given sign. The result uses the scale $2g\\cdot2^{E-63}$ and only the inexact flag. If a check fails, ordinary division receives the original operands."
-msgstr "设输入系数的指数为 $e_L,e_R$，令 $E=e_L-e_R+m-n$。精确商的绝对值为 $X2^{E-63}$，最高位指数为 $E-1$ 或 $E$。内核要求 $e_{\\min}<E<e_{\\max}$，以保证两种情形均为正规数，舍入进位也不会溢出。从 $\\lfloor q/(2g)\\rfloor$ 出发，两种最近舍入模式都在权重为 $g$ 的位为 1 时将绝对值加一。定向舍入仅在给定符号下向远离零的方向舍入时加一。结果的尺度为 $2g\\cdot2^{E-63}$，仅置位不精确标志。任一检查失败时，常规除法使用原始操作数。"
-
 #: manual/floating/design/experimental/non_rh.md:1
 msgid "experimental/non_rh design"
 msgstr "experimental/non_rh 设计"
@@ -25950,6 +25934,26 @@ msgstr "在此区间内，二阶导数满足 $8\\pi x^{3/2}F_c''(x)=2-\\log x(\\
 #: manual/floating/design/experimental/non_rh.md:82
 msgid "Round the exact dyadic endpoints down on the left and up on the right. At fixed precision both maps preserve containment. Computing a full prime product for large inputs would require a sieve growing with $n$. The finite estimates avoid that cost but retain analytic uncertainty at every precision. For wider inputs use [`assume_rh`](assume_rh.md)."
 msgstr "当端点为精确的二进有理数时，左端点向下舍入，右端点向上舍入。在固定精度下，两种舍入映射均保持包含关系。对大输入计算完整的素数乘积，需要随 $n$ 增大而扩大的筛表。有限范围内的估计省去了这项开销，但在任何精度下都保留了解析估计的不确定性。对于更宽的输入，使用 [`assume_rh`](assume_rh.md)。"
+
+#: manual/floating/design/experimental/non_rh.md:88
+msgid "Mixed-precision division"
+msgstr "混合精度除法"
+
+#: manual/floating/design/experimental/non_rh.md:90
+msgid "`div_ctx` and the wide Chebyshev bounds in `assume_rh` share the 64-bit window reader in `internal/binary_kernel`. On word-based targets it reads at most two adjacent words without allocating a shifted coefficient. Division uses the following integer argument independently of RH."
+msgstr "`div_ctx` 与 `assume_rh` 中宽输入的切比雪夫界共用 `internal/binary_kernel` 的 64 位窗口读取函数。在以机器字为单位的后端上，该函数最多读取两个相邻的机器字，不为移位后的系数分配空间。除法使用下面的整数推导，不依赖 RH。"
+
+#: manual/floating/design/experimental/non_rh.md:96
+msgid "Write the positive coefficients as $(a+u)2^{m-64}$ and $(b+v)2^{n-64}$, where $m,n$ are their bit lengths, $2^{63}\\le a,b<2^{64}$ and $0\\le u,v<1$. Set $M=2^{63}$, $X=M(a+u)/(b+v)$, $y=Ma/b$ and $q=\\lfloor y\\rfloor$. Since $X-y<M/b\\le1$ and $y-X<Ma/b^2<2$, the exact scaled quotient satisfies $q-2<X<q+2$."
+msgstr "将正系数写成 $(a+u)2^{m-64}$ 和 $(b+v)2^{n-64}$，其中 $m,n$ 为各自的位长，$2^{63}\\le a,b<2^{64}$，$0\\le u,v<1$。令 $M=2^{63}$、$X=M(a+u)/(b+v)$、$y=Ma/b$、$q=\\lfloor y\\rfloor$。由 $X-y<M/b\\le1$ 和 $y-X<Ma/b^2<2$ 可知，缩放后的精确商满足 $q-2<X<q+2$。"
+
+#: manual/floating/design/experimental/non_rh.md:102
+msgid "For target precision $p\\le53$, set $h=\\lfloor\\log_2 q\\rfloor$, which is 62 or 63, and $g=2^{h-p}$. Within $[2^h,2^{h+1}]$ the representable values and midpoints alternate at multiples of $g$, including both powers of two. If $2\\le q\\bmod g\\le g-2$, then $X$ and $q$ are strictly between the same two multiples. Neither can be exact or a tie."
+msgstr "目标精度 $p\\le53$ 时，令 $h=\\lfloor\\log_2 q\\rfloor$，其值为 62 或 63，再令 $g=2^{h-p}$。在 $[2^h,2^{h+1}]$ 内，可表示数和中点交替出现在 $g$ 的整数倍上，包括两端的二次幂。若 $2\\le q\\bmod g\\le g-2$，则 $X$ 和 $q$ 严格位于同一对相邻倍数之间。两者都不可能是精确值或中点。"
+
+#: manual/floating/design/experimental/non_rh.md:109
+msgid "For input coefficient exponents $e_L,e_R$, let $E=e_L-e_R+m-n$. The exact magnitude is $X2^{E-63}$, with leading exponent $E-1$ or $E$. The kernel requires $e_{\\min}<E<e_{\\max}$ so both are normal and a rounding carry fits. Starting from $\\lfloor q/(2g)\\rfloor$, both nearest modes increment the magnitude if the bit of weight $g$ is set. Directed modes increment only when rounding away from zero for the given sign. The result uses the scale $2g\\cdot2^{E-63}$ and only the inexact flag. If a check fails, ordinary division receives the original operands."
+msgstr "设输入系数的指数为 $e_L,e_R$，令 $E=e_L-e_R+m-n$。精确商的绝对值为 $X2^{E-63}$，最高位指数为 $E-1$ 或 $E$。内核要求 $e_{\\min}<E<e_{\\max}$，以保证两种情形均为正规数，舍入进位也不会溢出。从 $\\lfloor q/(2g)\\rfloor$ 出发，两种最近舍入模式都在权重为 $g$ 的位为 1 时将绝对值加一。定向舍入仅在给定符号下向远离零的方向舍入时加一。结果的尺度为 $2g\\cdot2^{E-63}$，仅置位不精确标志。任一检查失败时，常规除法使用原始操作数。"
 
 #: manual/floating/design/internal.md:1
 msgid "internal design"
@@ -29333,36 +29337,27 @@ msgstr "使用精确的 `BinCoeff`"
 msgid "`chebyshev_theta_coeff` or `chebyshev_psi_coeff`"
 msgstr "`chebyshev_theta_coeff` 或 `chebyshev_psi_coeff`"
 
-#: manual/floating/tutorial/experimental/assume_rh.md:11
-#: manual/floating/tutorial/experimental/assume_rh.md:49
-msgid "Divide wide values at lower precision"
-msgstr "将宽数相除并舍入到较低精度"
-
-#: manual/floating/tutorial/experimental/assume_rh.md:15
+#: manual/floating/tutorial/experimental/assume_rh.md:14
 msgid "Import `Luna-Flow/floating/experimental/assume_rh` and `Luna-Flow/floating/binary`. For the comparison also import `Luna-Flow/floating/experimental/non_rh`. Both packages use the same bounds through $10^{19}$. For larger `UInt64` inputs, `assume_rh` uses the Riemann hypothesis to reduce the radius. On that range the integer endpoints fit exactly at 65 bits."
 msgstr "导入 `Luna-Flow/floating/experimental/assume_rh` 和 `Luna-Flow/floating/binary`。为了进行比较，还需导入 `Luna-Flow/floating/experimental/non_rh`。输入不超过 $10^{19}$ 时，两包采用相同的界。对于更大的 `UInt64` 输入，`assume_rh` 利用黎曼猜想缩小半径。在这一范围内，65 位精度即可精确表示整数端点。"
 
-#: manual/floating/tutorial/experimental/assume_rh.md:35
+#: manual/floating/tutorial/experimental/assume_rh.md:34
 msgid "Parse $2^{64}$ as an integer coefficient. The upper and lower bounds enclose $\\theta(2^{64})$ within an interval narrower than $2^{40}$."
 msgstr "将 $2^{64}$ 解析为整数系数。上下界把 $\\theta(2^{64})$ 限定在宽度小于 $2^{40}$ 的区间内。"
 
-#: manual/floating/tutorial/experimental/assume_rh.md:51
-msgid "Let $D = 2^{128}+3$. The two wide coefficients $5D$ and $3D$ give the quotient $5/3$. At 53 bits it rounds upward to the nearest representable value and raises `inexact`. The experimental kernel needs only the top words for this example. Its rounding test works independently of RH."
-msgstr "取 $D = 2^{128}+3$。两个宽系数 $5D$ 与 $3D$ 相除得到 $5/3$。在 53 位精度下，它按最近舍入规则向上舍入，并置位 `inexact`。本例中，实验性内核只需读取最高字。舍入判据不依赖 RH。"
-
-#: manual/floating/tutorial/experimental/assume_rh.md:72
+#: manual/floating/tutorial/experimental/assume_rh.md:50
 msgid "At $n=25\\times2^{59}$, the nearest 25-bit rounding boundaries are $2^{38}=274877906944$ away. The RH radius is $269161779200$. The two [unconditional bounds](non_rh.md) have radii $275961779200$ and $281161779200$. Only the RH enclosure lies entirely inside the rounding cell. Request exact integer endpoints first, then round both to the target precision."
 msgstr "在 $n=25\\times2^{59}$ 处，最近的 25 位舍入分界点距 $n$ 为 $2^{38}=274877906944$。RH 界的半径为 $269161779200$，两个[无条件界](non_rh.md)的半径分别为 $275961779200$ 和 $281161779200$。只有 RH 给出的区间完全落在同一个舍入区间内。先获取精确的整数端点，再将两个端点舍入到目标精度。"
 
-#: manual/floating/tutorial/experimental/assume_rh.md:91
+#: manual/floating/tutorial/experimental/assume_rh.md:69
 msgid "With a one-bit endpoint precision the adjacent values on either side of $2^{64}$ are $2^{63}$ and $2^{65}$. Higher precision distinguishes a much smaller interval around the same center."
 msgstr "当端点精度为一位时，$2^{64}$ 两侧与之相邻的可表示数分别为 $2^{63}$ 和 $2^{65}$。提高精度即可在同一中心值附近分辨出窄得多的区间。"
 
-#: manual/floating/tutorial/experimental/assume_rh.md:109
+#: manual/floating/tutorial/experimental/assume_rh.md:87
 msgid "Keep the original integer when constructing `BinCoeff`. Converting through a rounded floating-point value can change the argument. A narrower enclosure can still straddle the threshold of interest."
 msgstr "构造 `BinCoeff` 时应保留原始整数。若先转为经过舍入的浮点值，可能会改变参数的值。即使包络变窄，仍可能跨过所关心的阈值。"
 
-#: manual/floating/tutorial/experimental/assume_rh.md:115
+#: manual/floating/tutorial/experimental/assume_rh.md:93
 msgid "See the [API](../../api/experimental/assume_rh.md) for error cases and the [design](../../design/experimental/assume_rh.md) for the RH bound."
 msgstr "错误情形见 [API](../../api/experimental/assume_rh.md)，基于 RH 的界见[设计](../../design/experimental/assume_rh.md)。"
 
@@ -29386,23 +29381,32 @@ msgstr "每个素数幂各计一次"
 msgid "Supply an integer wider than 64 bits"
 msgstr "传入超过 64 位的整数"
 
-#: manual/floating/tutorial/experimental/non_rh.md:15
+#: manual/floating/tutorial/experimental/non_rh.md:12
+#: manual/floating/tutorial/experimental/non_rh.md:47
+msgid "Divide wide values at lower precision"
+msgstr "将宽数相除并舍入到较低精度"
+
+#: manual/floating/tutorial/experimental/non_rh.md:16
 msgid "Import `Luna-Flow/floating/experimental/non_rh` and `Luna-Flow/floating/binary`. At eight the primes multiply to 210 and the least common multiple is 840. Their logarithms lie on opposite sides of six."
 msgstr "导入 `Luna-Flow/floating/experimental/non_rh` 和 `Luna-Flow/floating/binary`。输入为八时，所含素数之积为 210，从一到八的最小公倍数为 840。前者的自然对数小于六，后者大于六。"
 
-#: manual/floating/tutorial/experimental/non_rh.md:33
+#: manual/floating/tutorial/experimental/non_rh.md:34
 msgid "At one million the estimate of $\\psi$ has radius 940. Its endpoints fit exactly at 113 bits. Raising the precision further leaves the width at 1880."
 msgstr "输入为一百万时，$\\psi$ 的估计区间半径为 940。113 位精度即可精确表示两个端点。继续提高精度，区间宽度仍为 1880。"
 
-#: manual/floating/tutorial/experimental/non_rh.md:48
+#: manual/floating/tutorial/experimental/non_rh.md:49
+msgid "Let $D = 2^{128}+3$. The two wide coefficients $5D$ and $3D$ give the quotient $5/3$. At 53 bits it rounds upward to the nearest representable value and raises `inexact`. The experimental kernel needs only the top words for this example. Its rounding test works independently of RH."
+msgstr "取 $D = 2^{128}+3$。两个宽系数 $5D$ 与 $3D$ 相除得到 $5/3$。在 53 位精度下，它按最近舍入规则向上舍入，并置位 `inexact`。本例中，实验性内核只需读取最高字。舍入判据不依赖 RH。"
+
+#: manual/floating/tutorial/experimental/non_rh.md:70
 msgid "The next interval proves $\\theta(100000)<100000$. It contains 99500, so a comparison with that threshold needs a tighter estimate or a direct calculation of the prime product."
 msgstr "下面的区间证明了 $\\theta(100000)<100000$。由于区间包含 99500，要判断函数值与该阈值的大小关系，就需要更紧的估计或直接计算素数乘积。"
 
-#: manual/floating/tutorial/experimental/non_rh.md:64
+#: manual/floating/tutorial/experimental/non_rh.md:86
 msgid "A midpoint is an estimate. Compare both endpoints with the threshold and allow an undecided result. Handle `Err` if the precision comes from a user or a small logarithm fails certification."
 msgstr "中点只是估计值。应将两个端点都与阈值比较，并允许结果为“无法判定”。若精度由用户提供，或小整数情形下的对数结果未能通过认证，应处理 `Err`。"
 
-#: manual/floating/tutorial/experimental/non_rh.md:70
+#: manual/floating/tutorial/experimental/non_rh.md:92
 msgid "See the [API](../../api/experimental/non_rh.md) for the input limits and the [design](../../design/experimental/non_rh.md) for the certificates."
 msgstr "输入限制见 [API](../../api/experimental/non_rh.md)，证书见[设计](../../design/experimental/non_rh.md)。"
 
@@ -30623,12 +30627,12 @@ msgid "Experimental packages"
 msgstr "实验性包"
 
 #: manual/index.md:90
-msgid "The former `experimental/rh` import has been removed. For the same `UInt64` signatures and unconditional estimates, import `experimental/non_rh`. Choose `experimental/assume_rh` for bounds that use the Riemann hypothesis and for inputs wider than 64 bits. It also offers `div_ctx` for division of wide binary values at lower precision. Both packages are opt-in."
-msgstr "原来的 `experimental/rh` 导入已移除。要保留原有的 `UInt64` 签名和无条件估计，请导入 `experimental/non_rh`。要使用黎曼猜想给出的界或处理超过 64 位的输入，请选用 `experimental/assume_rh`。该包还提供 `div_ctx`，可将两个宽二进制数相除并舍入到较低精度。两个包均需显式选用。"
+msgid "The former `experimental/rh` import has been removed. For the same `UInt64` signatures and unconditional estimates, import `experimental/non_rh`. The same package offers `div_ctx` for mixed-precision binary division. Choose `experimental/assume_rh` for Chebyshev bounds that use the Riemann hypothesis and for sums at inputs wider than 64 bits. Both packages are opt-in."
+msgstr "原有的 `experimental/rh` 导入路径已移除。要沿用相同的 `UInt64` 签名和无条件估计，请导入 `experimental/non_rh`。该包还提供混合精度二进制除法 `div_ctx`。要使用依赖黎曼猜想的切比雪夫界或处理超过 64 位的输入，请选择 `experimental/assume_rh`。两个包都需要显式导入。"
 
 #: manual/index.md:98
-msgid "`experimental/non_rh` encloses Chebyshev sums on the full `UInt64` range"
-msgstr "`experimental/non_rh` 为整个 `UInt64` 范围内的输入计算切比雪夫和的包络"
+msgid "`experimental/non_rh` encloses Chebyshev sums on `UInt64` and divides wide binary values"
+msgstr "`experimental/non_rh` 为 `UInt64` 输入提供切比雪夫和的包围区间，并支持宽二进制数除法"
 
 #: manual/index.md:98
 msgid "[tutorial](floating/tutorial/experimental/non_rh.md)"
@@ -34524,6 +34528,9 @@ msgstr "现在，平方根的每个端点只需计算一次，并按指定方向
 #: manual/performance/interval.md:89
 msgid "Performance evidence is subordinate to enclosure correctness. The 0.7.1 interval gate passes 4,656/4,656 selected strict ITF1788 cases, including the integer-power regression boundary, as the [semantic gate](index.md#semantic-gate) of the chapter requires. See [Conformance](../conformance/interval.md) and [Design](../floating/design/interval.md)."
 msgstr "性能证据从属于 enclosure correctness。0.7.1 interval gate 通过 4,656/4,656 条固定的 strict ITF1788 case，其中包括 integer-power regression boundary，这是本章[语义门禁](index.md#semantic-gate)的要求。参见[一致性说明](../conformance/interval.md)和[设计](../floating/design/interval.md)。"
+
+#~ msgid "Enclose the two Chebyshev functions for any `UInt64` using finite estimates that hold independently of the Riemann hypothesis (RH). The stable arithmetic packages have no dependency on this experimental package."
+#~ msgstr "利用在有限范围内成立且不依赖黎曼猜想（RH）的估计，为任意 `UInt64` 输入计算两个切比雪夫函数的包络。稳定的算术包不依赖这个实验性包。"
 
 #~ msgid "Write $g=t-p$. At $g\\ge w+2$, the spacing $U=2^g$ satisfies $H<5U/32$. The original integer construction has $0\\le n-C2^e<2^e$ and $Q2^e\\le H+2^e$. Thus the lower endpoint is at least $n-H-2^{e+1}$ and the upper endpoint, including its extra unit, is at most $n+H+2^{e+1}$. Because $g\\ge44$ and $e=\\max(0,g-64)$, we have $H+2^{e+1}<3U/16$."
 #~ msgstr "令 $g=t-p$。当 $g\\ge w+2$ 时，相邻数间距 $U=2^g$ 满足 $H<5U/32$。原有的整数构造满足 $0\\le n-C2^e<2^e$ 和 $Q2^e\\le H+2^e$。因此下端点至少为 $n-H-2^{e+1}$，上端点计入额外一个单位后至多为 $n+H+2^{e+1}$。由 $g\\ge44$ 和 $e=\\max(0,g-64)$ 可得 $H+2^{e+1}<3U/16$。"

@@ -1,7 +1,20 @@
 # experimental/non_rh
 
-Import `Luna-Flow/floating/experimental/non_rh` explicitly for the experimental
-Chebyshev bounds. `chebyshev_theta(n)` encloses the logarithm of the product
+Import `Luna-Flow/floating/experimental/non_rh` for two experiments that
+work independently of the Riemann hypothesis.
+
+## Mixed-precision division
+
+`div_ctx(x, y, context)` returns the same value and flags as
+`x.div_ctx(y, context)`. On word-based targets it can use the leading
+64 bits of two coefficients wider than 128 bits to round the quotient
+to 1–53 bits. It falls back to ordinary division near rounding
+boundaries and for other inputs. The proof uses integer inequalities
+and is independent of RH.
+
+## Chebyshev enclosures
+
+`chebyshev_theta(n)` encloses the logarithm of the product
 of the primes up to `n`. `chebyshev_psi(n)` encloses the logarithm of the
 least common multiple of the integers from one to `n`. Both use natural logs
 and return `Result[Interval, ArithmeticError]`.

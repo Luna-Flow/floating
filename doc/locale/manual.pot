@@ -4164,10 +4164,10 @@ msgstr ""
 #: manual/floating/api/decimal_gda.md:2012
 #: manual/floating/api/decimal_gda_checked.md:316
 #: manual/floating/api/def.md:448
-#: manual/floating/api/experimental/assume_rh.md:75
-#: manual/floating/api/experimental/non_rh.md:58
+#: manual/floating/api/experimental/assume_rh.md:61
+#: manual/floating/api/experimental/non_rh.md:73
 #: manual/floating/api/internal.md:540
-#: manual/floating/api/internal/binary_kernel.md:84
+#: manual/floating/api/internal/binary_kernel.md:88
 #: manual/floating/api/internal/decimal_kernel.md:91
 #: manual/floating/api/interval.md:2325
 #: manual/floating/api/interval_checked.md:532
@@ -5421,7 +5421,7 @@ msgstr ""
 #: manual/floating/api/decimal.md:2540
 #: manual/floating/api/decimal_gda.md:2014
 #: manual/floating/api/internal.md:542
-#: manual/floating/api/internal/binary_kernel.md:86
+#: manual/floating/api/internal/binary_kernel.md:90
 #: manual/floating/api/internal/decimal_kernel.md:93
 #: manual/floating/api/interval.md:2327
 msgid "This snapshot is the generated `pkg.generated.mbti` of the package. It is the authority when prose and interface disagree."
@@ -9774,8 +9774,8 @@ msgstr ""
 #: manual/floating/tutorial/decimal_gda.md:24
 #: manual/floating/tutorial/decimal_gda_checked.md:22
 #: manual/floating/tutorial/def.md:21
-#: manual/floating/tutorial/experimental/assume_rh.md:13
-#: manual/floating/tutorial/experimental/non_rh.md:13
+#: manual/floating/tutorial/experimental/assume_rh.md:12
+#: manual/floating/tutorial/experimental/non_rh.md:14
 #: manual/floating/tutorial/internal.md:20
 #: manual/floating/tutorial/interval.md:23
 #: manual/floating/tutorial/interval_checked.md:21
@@ -9842,8 +9842,8 @@ msgstr ""
 #: manual/floating/tutorial/decimal_gda.md:61
 #: manual/floating/tutorial/decimal_gda_checked.md:58
 #: manual/floating/tutorial/def.md:48
-#: manual/floating/tutorial/experimental/assume_rh.md:33
-#: manual/floating/tutorial/experimental/non_rh.md:31
+#: manual/floating/tutorial/experimental/assume_rh.md:32
+#: manual/floating/tutorial/experimental/non_rh.md:32
 #: manual/floating/tutorial/internal.md:53
 #: manual/floating/tutorial/interval.md:87
 #: manual/floating/tutorial/interval_checked.md:60
@@ -9934,8 +9934,8 @@ msgstr ""
 #: manual/floating/tutorial/decimal_gda.md:281
 #: manual/floating/tutorial/decimal_gda_checked.md:176
 #: manual/floating/tutorial/def.md:163
-#: manual/floating/tutorial/experimental/assume_rh.md:70
-#: manual/floating/tutorial/experimental/non_rh.md:46
+#: manual/floating/tutorial/experimental/assume_rh.md:48
+#: manual/floating/tutorial/experimental/non_rh.md:68
 #: manual/floating/tutorial/internal.md:165
 #: manual/floating/tutorial/interval.md:306
 #: manual/floating/tutorial/interval_checked.md:169
@@ -9986,8 +9986,8 @@ msgstr ""
 #: manual/floating/tutorial/decimal_gda.md:372
 #: manual/floating/tutorial/decimal_gda_checked.md:254
 #: manual/floating/tutorial/def.md:197
-#: manual/floating/tutorial/experimental/assume_rh.md:107
-#: manual/floating/tutorial/experimental/non_rh.md:62
+#: manual/floating/tutorial/experimental/assume_rh.md:85
+#: manual/floating/tutorial/experimental/non_rh.md:84
 #: manual/floating/tutorial/internal.md:180
 #: manual/floating/tutorial/interval.md:398
 #: manual/floating/tutorial/interval_checked.md:234
@@ -10042,8 +10042,8 @@ msgstr ""
 #: manual/floating/tutorial/decimal_gda.md:409
 #: manual/floating/tutorial/decimal_gda_checked.md:268
 #: manual/floating/tutorial/def.md:215
-#: manual/floating/tutorial/experimental/assume_rh.md:113
-#: manual/floating/tutorial/experimental/non_rh.md:68
+#: manual/floating/tutorial/experimental/assume_rh.md:91
+#: manual/floating/tutorial/experimental/non_rh.md:90
 #: manual/floating/tutorial/internal.md:194
 #: manual/floating/tutorial/interval.md:454
 #: manual/floating/tutorial/interval_checked.md:250
@@ -11250,7 +11250,7 @@ msgid "Compare mixed-precision division"
 msgstr ""
 
 #: manual/floating-tools/tutorial/consistency.md:57
-msgid "The native division benchmark compares `Binary::div_ctx` with `@assume_rh.div_ctx`. At each input width it checks three pseudorandom pairs and one pair whose leading words agree. Both methods must produce the same 53-bit result and flags. Set `ASSUME_RH_DIV_BENCH` to `probe` to check the inputs or `run` to measure both methods."
+msgid "The native division benchmark compares `Binary::div_ctx` with `@non_rh.div_ctx`. At each input width it checks three pseudorandom pairs and one pair whose leading words agree. Both methods must produce the same 53-bit result and flags. Set `NON_RH_DIV_BENCH` to `probe` to check the inputs or `run` to measure both methods."
 msgstr ""
 
 #: manual/floating-tools/tutorial/consistency.md:68
@@ -16756,7 +16756,7 @@ msgstr ""
 #: manual/floating/api/decimal_gda.md:1189
 #: manual/floating/api/decimal_gda.md:1196
 #: manual/floating/api/decimal_gda.md:1413
-#: manual/floating/api/experimental/non_rh.md:26
+#: manual/floating/api/experimental/non_rh.md:41
 #: manual/floating/api/interval.md:973
 #: manual/floating/api/interval.md:2051
 #: manual/floating/design/experimental/non_rh.md:24
@@ -19191,48 +19191,40 @@ msgid "experimental/assume_rh API"
 msgstr ""
 
 #: manual/floating/api/experimental/assume_rh.md:5
-msgid "Enclose Chebyshev sums or divide wide binary values at lower precision. The Chebyshev functions use the Riemann hypothesis (RH) above $10^{19}$ and the [`non_rh` bounds](non_rh.md) through $10^{19}$ inclusive."
+msgid "Enclose Chebyshev sums for `UInt64` and `BinCoeff` inputs. The Chebyshev functions use the Riemann hypothesis (RH) above $10^{19}$ and the [`non_rh` bounds](non_rh.md) through $10^{19}$ inclusive."
 msgstr ""
 
 #: manual/floating/api/experimental/assume_rh.md:11
 msgid "To migrate from `Luna-Flow/floating/experimental/rh`, choose this import for the RH estimate and replace `@rh` with `@assume_rh`. Use `binary` to construct a `BinCoeff`. The stable arithmetic packages do not import either experimental package."
 msgstr ""
 
-#: manual/floating/api/experimental/assume_rh.md:25
-msgid "`@assume_rh.div_ctx(left, right, context)` takes two `@binary.Binary` operands and a `@binary.BinaryContext`. It returns the same `(@binary.Binary, @binary.BinaryFlags)` as `left.div_ctx(right, context)` in all five rounding modes. It shares the leading-word reader with the Chebyshev functions. The division result is independent of RH."
-msgstr ""
-
-#: manual/floating/api/experimental/assume_rh.md:31
-msgid "On Native, LLVM, Wasm and Wasm-GC, the kernel can certify a result from two leading words when both coefficients exceed 128 bits and the target precision is at most 53 bits. Near a rounding boundary or an exponent limit, for unsupported inputs and on JavaScript it uses ordinary division. The stable division API never selects this kernel."
-msgstr ""
-
-#: manual/floating/api/experimental/assume_rh.md:37
-#: manual/floating/api/experimental/non_rh.md:21
+#: manual/floating/api/experimental/assume_rh.md:23
+#: manual/floating/api/experimental/non_rh.md:36
 msgid "`chebyshev_theta` and `chebyshev_psi`"
 msgstr ""
 
-#: manual/floating/api/experimental/assume_rh.md:39
+#: manual/floating/api/experimental/assume_rh.md:25
 msgid "Both accept any `UInt64`. The first encloses the natural logarithm of the product of primes up to $n$. The second encloses the natural logarithm of $\\operatorname{lcm}(1,\\ldots,n)$. Both include $n$ and give the singleton zero for $n<2$. Above $10^{19}$ the two sums share one error bound around $n$. The exact sums can differ even when the intervals agree."
 msgstr ""
 
-#: manual/floating/api/experimental/assume_rh.md:45
+#: manual/floating/api/experimental/assume_rh.md:31
 msgid "`chebyshev_theta_coeff` and `chebyshev_psi_coeff`"
 msgstr ""
 
-#: manual/floating/api/experimental/assume_rh.md:47
+#: manual/floating/api/experimental/assume_rh.md:33
 msgid "These functions accept an exact `@binary.BinCoeff` of at most `@binary.binary_value_e_max + 1` bits ($2^{30}$). Inputs that fit in `UInt64` give the same result as the corresponding function above."
 msgstr ""
 
-#: manual/floating/api/experimental/assume_rh.md:61
-#: manual/floating/api/experimental/non_rh.md:44
+#: manual/floating/api/experimental/assume_rh.md:47
+#: manual/floating/api/experimental/non_rh.md:59
 msgid "Precision and errors"
 msgstr ""
 
-#: manual/floating/api/experimental/assume_rh.md:63
+#: manual/floating/api/experimental/assume_rh.md:49
 msgid "All four Chebyshev functions accept `precision` from 1 to `@binary.binary_precision_max` ($2^{28}$), defaulting to 53 bits. The lower endpoint rounds down and the upper endpoint rounds up. At the exponent limit the upper endpoint can round to positive infinity. Excess input width, invalid precision or failure to certify a small logarithm returns `Err`."
 msgstr ""
 
-#: manual/floating/api/experimental/assume_rh.md:70
+#: manual/floating/api/experimental/assume_rh.md:56
 msgid "Increasing precision can reduce rounding error. The analytic estimate still contributes to the width. Endpoint values may change as the experiment evolves. See the [tutorial](../../tutorial/experimental/assume_rh.md) and the [error analysis](../../design/experimental/assume_rh.md)."
 msgstr ""
 
@@ -19241,42 +19233,50 @@ msgid "experimental/non_rh API"
 msgstr ""
 
 #: manual/floating/api/experimental/non_rh.md:5
-msgid "Enclose the two Chebyshev functions for any `UInt64` using finite estimates that hold independently of the Riemann hypothesis (RH). The stable arithmetic packages have no dependency on this experimental package."
+msgid "Divide wide binary values at lower precision or enclose Chebyshev sums for any `UInt64`. Both operations work independently of the Riemann hypothesis (RH). The stable arithmetic packages do not import this package."
 msgstr ""
 
 #: manual/floating/api/experimental/non_rh.md:11
-msgid "Replace `Luna-Flow/floating/experimental/rh` in `moon.pkg` with the import below and change `@rh` to `@non_rh` at call sites. The two signatures are unchanged. For wider arguments see [`assume_rh`](assume_rh.md)."
+msgid "Replace `Luna-Flow/floating/experimental/rh` in `moon.pkg` with the import below and change `@rh` to `@non_rh` at call sites. The two Chebyshev signatures are unchanged. For wider Chebyshev inputs see [`assume_rh`](assume_rh.md). Import `binary` to construct the operands and context for division."
 msgstr ""
 
-#: manual/floating/api/experimental/non_rh.md:23
+#: manual/floating/api/experimental/non_rh.md:25
+msgid "`@non_rh.div_ctx(left, right, context)` takes two `@binary.Binary` operands and a `@binary.BinaryContext`. It returns the same `(@binary.Binary, @binary.BinaryFlags)` as `left.div_ctx(right, context)` in all five rounding modes. The division result is independent of RH."
+msgstr ""
+
+#: manual/floating/api/experimental/non_rh.md:30
+msgid "On Native, LLVM, Wasm and Wasm-GC, the kernel can certify a result from two leading words when both coefficients exceed 128 bits and the target precision is at most 53 bits. Near a rounding boundary or an exponent limit, for unsupported inputs and on JavaScript it uses ordinary division. The stable division API never selects this kernel."
+msgstr ""
+
+#: manual/floating/api/experimental/non_rh.md:38
 msgid "Both functions enclose natural logarithms and include the upper limit $n$. For $n=0$ or $n=1$ each sum is empty and returns the singleton zero."
 msgstr ""
 
-#: manual/floating/api/experimental/non_rh.md:26
+#: manual/floating/api/experimental/non_rh.md:41
 msgid "Quantity enclosed"
 msgstr ""
 
-#: manual/floating/api/experimental/non_rh.md:26
+#: manual/floating/api/experimental/non_rh.md:41
 msgid "First input using an estimate"
 msgstr ""
 
-#: manual/floating/api/experimental/non_rh.md:28
+#: manual/floating/api/experimental/non_rh.md:43
 msgid "$\\theta(n)=\\sum_{q\\le n}\\log q$ over primes $q$"
 msgstr ""
 
-#: manual/floating/api/experimental/non_rh.md:29
+#: manual/floating/api/experimental/non_rh.md:44
 msgid "$\\psi(n)=\\sum_{q^k\\le n,\\,k\\ge1}\\log q$ over prime powers"
 msgstr ""
 
-#: manual/floating/api/experimental/non_rh.md:31
+#: manual/floating/api/experimental/non_rh.md:46
 msgid "Below each cutoff the function forms an exact integer product and encloses its logarithm. The [design](../../design/experimental/non_rh.md) gives the estimates from the cutoff onward."
 msgstr ""
 
-#: manual/floating/api/experimental/non_rh.md:46
+#: manual/floating/api/experimental/non_rh.md:61
 msgid "`precision` sets the binary precision of both endpoints. It defaults to 53 and ranges from 1 through `@binary.binary_precision_max` ($2^{28}$). Invalid precision or failure to certify a logarithm returns `Err`. On success the closed interval rounds its lower endpoint down and its upper endpoint up."
 msgstr ""
 
-#: manual/floating/api/experimental/non_rh.md:52
+#: manual/floating/api/experimental/non_rh.md:67
 msgid "The dyadic bounds at 74 through 129 for $\\psi$ and 599 through 1422 for $\\theta$ need at most 17 bits. Above $10^{19}$ the integer bounds need at most 65 bits. Extra precision cannot remove the uncertainty of the bound. Callers can rely on containment even if later versions refine the endpoints. See the [tutorial](../../tutorial/experimental/non_rh.md) for a threshold test."
 msgstr ""
 
@@ -19559,64 +19559,68 @@ msgstr ""
 msgid "`Coeff::bit_length_within(limit)` returns the bit count when it is at most `limit`, including zero for the zero coefficient. Wider inputs return `None`. The limb implementation computes the count in 64 bits before narrowing it. JavaScript checks the shifted integer before counting hexadecimal digits."
 msgstr ""
 
-#: manual/floating/api/internal/binary_kernel.md:56
+#: manual/floating/api/internal/binary_kernel.md:54
+msgid "`bin_coeff_window(value, shift)` reads 64 bits starting at a nonnegative bit offset from the low end. It fills bits above the coefficient with zeros. The offset need not be a multiple of 64."
+msgstr ""
+
+#: manual/floating/api/internal/binary_kernel.md:60
 msgid "The storage on the targets that are not JavaScript: `Inline64(low)` and `Inline128(high, low)` for values below $2^{64}$ and $2^{128}$, and `Heap(words, len)` for larger ones, with `len` little-endian 64-bit limbs of which the top one is nonzero. The constructors are readable because the word-sized fast paths of `binary` pattern-match on them; build values with the functions below."
 msgstr ""
 
-#: manual/floating/api/internal/binary_kernel.md:63
+#: manual/floating/api/internal/binary_kernel.md:67
 #: manual/floating/api/internal/decimal_kernel.md:67
 msgid "Function families"
 msgstr ""
 
-#: manual/floating/api/internal/binary_kernel.md:65
+#: manual/floating/api/internal/binary_kernel.md:69
 #: manual/floating/api/internal/decimal_kernel.md:72
 msgid "Family"
 msgstr ""
 
-#: manual/floating/api/internal/binary_kernel.md:65
+#: manual/floating/api/internal/binary_kernel.md:69
 #: manual/floating/api/internal/decimal_kernel.md:72
 msgid "Functions"
 msgstr ""
 
-#: manual/floating/api/internal/binary_kernel.md:67
+#: manual/floating/api/internal/binary_kernel.md:71
 #: manual/floating/api/internal/decimal_kernel.md:74
 msgid "build and convert"
 msgstr ""
 
-#: manual/floating/api/internal/binary_kernel.md:68
+#: manual/floating/api/internal/binary_kernel.md:72
 #: manual/floating/api/internal/decimal_kernel.md:75
 msgid "shape"
 msgstr ""
 
-#: manual/floating/api/internal/binary_kernel.md:69
+#: manual/floating/api/internal/binary_kernel.md:73
 msgid "compare"
 msgstr ""
 
-#: manual/floating/api/internal/binary_kernel.md:70
+#: manual/floating/api/internal/binary_kernel.md:74
 msgid "add, subtract, shift"
 msgstr ""
 
-#: manual/floating/api/internal/binary_kernel.md:71
+#: manual/floating/api/internal/binary_kernel.md:75
 msgid "bit operations"
 msgstr ""
 
-#: manual/floating/api/internal/binary_kernel.md:72
+#: manual/floating/api/internal/binary_kernel.md:76
 msgid "multiply and divide"
 msgstr ""
 
-#: manual/floating/api/internal/binary_kernel.md:73
+#: manual/floating/api/internal/binary_kernel.md:77
 msgid "number theory and roots"
 msgstr ""
 
-#: manual/floating/api/internal/binary_kernel.md:74
+#: manual/floating/api/internal/binary_kernel.md:78
 msgid "limb rows (C on native, portable elsewhere)"
 msgstr ""
 
-#: manual/floating/api/internal/binary_kernel.md:75
+#: manual/floating/api/internal/binary_kernel.md:79
 msgid "machine words"
 msgstr ""
 
-#: manual/floating/api/internal/binary_kernel.md:77
+#: manual/floating/api/internal/binary_kernel.md:81
 msgid "The per-target thresholds (`bin_coeff_*_min_words`, `*_words`, `*_cutoff`) are private: they live in `coeff_thresholds_<target>.mbt` and are selected by `moon.pkg`. Preconditions are checked with `abort` (a negative shift count, a radix of `to_radix_string` outside `2..=36`): they are programmer errors of the caller, never conditions of an operation. `Coeff::div_rem_checked` returns an `Err` for a zero divisor, and `Coeff::parse` for a radix outside `2..=36`."
 msgstr ""
 
@@ -25730,26 +25734,6 @@ msgstr ""
 msgid "The width check uses `Coeff::bit_length_within` before extracting the prefix. A coefficient whose bit count would wrap a 32-bit integer must still return `Err`. On JavaScript, counting the digits of a valid input reads the whole integer even though the radius uses only a prefix."
 msgstr ""
 
-#: manual/floating/design/experimental/assume_rh.md:130
-msgid "Mixed-precision division"
-msgstr ""
-
-#: manual/floating/design/experimental/assume_rh.md:132
-msgid "The Chebyshev bound and `div_ctx` share a reader for the leading 64 bits. On word-based targets it reads at most two adjacent words without allocating a shifted coefficient. Division uses the following integer argument independently of RH."
-msgstr ""
-
-#: manual/floating/design/experimental/assume_rh.md:137
-msgid "Write the positive coefficients as $(a+u)2^{m-64}$ and $(b+v)2^{n-64}$, where $m,n$ are their bit lengths, $2^{63}\\le a,b<2^{64}$ and $0\\le u,v<1$. Set $M=2^{63}$, $X=M(a+u)/(b+v)$, $y=Ma/b$ and $q=\\lfloor y\\rfloor$. Since $X-y<M/b\\le1$ and $y-X<Ma/b^2<2$, the exact scaled quotient satisfies $q-2<X<q+2$."
-msgstr ""
-
-#: manual/floating/design/experimental/assume_rh.md:143
-msgid "For target precision $p\\le53$, set $h=\\lfloor\\log_2 q\\rfloor$, which is 62 or 63, and $g=2^{h-p}$. Within $[2^h,2^{h+1}]$ the representable values and midpoints alternate at multiples of $g$, including both powers of two. If $2\\le q\\bmod g\\le g-2$, then $X$ and $q$ are strictly between the same two multiples. Neither can be exact or a tie."
-msgstr ""
-
-#: manual/floating/design/experimental/assume_rh.md:150
-msgid "For input coefficient exponents $e_L,e_R$, let $E=e_L-e_R+m-n$. The exact magnitude is $X2^{E-63}$, with leading exponent $E-1$ or $E$. The kernel requires $e_{\\min}<E<e_{\\max}$ so both are normal and a rounding carry fits. Starting from $\\lfloor q/(2g)\\rfloor$, both nearest modes increment the magnitude if the bit of weight $g$ is set. Directed modes increment only when rounding away from zero for the given sign. The result uses the scale $2g\\cdot2^{E-63}$ and only the inexact flag. If a check fails, ordinary division receives the original operands."
-msgstr ""
-
 #: manual/floating/design/experimental/non_rh.md:1
 msgid "experimental/non_rh design"
 msgstr ""
@@ -25832,6 +25816,26 @@ msgstr ""
 
 #: manual/floating/design/experimental/non_rh.md:82
 msgid "Round the exact dyadic endpoints down on the left and up on the right. At fixed precision both maps preserve containment. Computing a full prime product for large inputs would require a sieve growing with $n$. The finite estimates avoid that cost but retain analytic uncertainty at every precision. For wider inputs use [`assume_rh`](assume_rh.md)."
+msgstr ""
+
+#: manual/floating/design/experimental/non_rh.md:88
+msgid "Mixed-precision division"
+msgstr ""
+
+#: manual/floating/design/experimental/non_rh.md:90
+msgid "`div_ctx` and the wide Chebyshev bounds in `assume_rh` share the 64-bit window reader in `internal/binary_kernel`. On word-based targets it reads at most two adjacent words without allocating a shifted coefficient. Division uses the following integer argument independently of RH."
+msgstr ""
+
+#: manual/floating/design/experimental/non_rh.md:96
+msgid "Write the positive coefficients as $(a+u)2^{m-64}$ and $(b+v)2^{n-64}$, where $m,n$ are their bit lengths, $2^{63}\\le a,b<2^{64}$ and $0\\le u,v<1$. Set $M=2^{63}$, $X=M(a+u)/(b+v)$, $y=Ma/b$ and $q=\\lfloor y\\rfloor$. Since $X-y<M/b\\le1$ and $y-X<Ma/b^2<2$, the exact scaled quotient satisfies $q-2<X<q+2$."
+msgstr ""
+
+#: manual/floating/design/experimental/non_rh.md:102
+msgid "For target precision $p\\le53$, set $h=\\lfloor\\log_2 q\\rfloor$, which is 62 or 63, and $g=2^{h-p}$. Within $[2^h,2^{h+1}]$ the representable values and midpoints alternate at multiples of $g$, including both powers of two. If $2\\le q\\bmod g\\le g-2$, then $X$ and $q$ are strictly between the same two multiples. Neither can be exact or a tie."
+msgstr ""
+
+#: manual/floating/design/experimental/non_rh.md:109
+msgid "For input coefficient exponents $e_L,e_R$, let $E=e_L-e_R+m-n$. The exact magnitude is $X2^{E-63}$, with leading exponent $E-1$ or $E$. The kernel requires $e_{\\min}<E<e_{\\max}$ so both are normal and a rounding carry fits. Starting from $\\lfloor q/(2g)\\rfloor$, both nearest modes increment the magnitude if the bit of weight $g$ is set. Directed modes increment only when rounding away from zero for the given sign. The result uses the scale $2g\\cdot2^{E-63}$ and only the inexact flag. If a check fails, ordinary division receives the original operands."
 msgstr ""
 
 #: manual/floating/design/internal.md:1
@@ -29178,36 +29182,27 @@ msgstr ""
 msgid "`chebyshev_theta_coeff` or `chebyshev_psi_coeff`"
 msgstr ""
 
-#: manual/floating/tutorial/experimental/assume_rh.md:11
-#: manual/floating/tutorial/experimental/assume_rh.md:49
-msgid "Divide wide values at lower precision"
-msgstr ""
-
-#: manual/floating/tutorial/experimental/assume_rh.md:15
+#: manual/floating/tutorial/experimental/assume_rh.md:14
 msgid "Import `Luna-Flow/floating/experimental/assume_rh` and `Luna-Flow/floating/binary`. For the comparison also import `Luna-Flow/floating/experimental/non_rh`. Both packages use the same bounds through $10^{19}$. For larger `UInt64` inputs, `assume_rh` uses the Riemann hypothesis to reduce the radius. On that range the integer endpoints fit exactly at 65 bits."
 msgstr ""
 
-#: manual/floating/tutorial/experimental/assume_rh.md:35
+#: manual/floating/tutorial/experimental/assume_rh.md:34
 msgid "Parse $2^{64}$ as an integer coefficient. The upper and lower bounds enclose $\\theta(2^{64})$ within an interval narrower than $2^{40}$."
 msgstr ""
 
-#: manual/floating/tutorial/experimental/assume_rh.md:51
-msgid "Let $D = 2^{128}+3$. The two wide coefficients $5D$ and $3D$ give the quotient $5/3$. At 53 bits it rounds upward to the nearest representable value and raises `inexact`. The experimental kernel needs only the top words for this example. Its rounding test works independently of RH."
-msgstr ""
-
-#: manual/floating/tutorial/experimental/assume_rh.md:72
+#: manual/floating/tutorial/experimental/assume_rh.md:50
 msgid "At $n=25\\times2^{59}$, the nearest 25-bit rounding boundaries are $2^{38}=274877906944$ away. The RH radius is $269161779200$. The two [unconditional bounds](non_rh.md) have radii $275961779200$ and $281161779200$. Only the RH enclosure lies entirely inside the rounding cell. Request exact integer endpoints first, then round both to the target precision."
 msgstr ""
 
-#: manual/floating/tutorial/experimental/assume_rh.md:91
+#: manual/floating/tutorial/experimental/assume_rh.md:69
 msgid "With a one-bit endpoint precision the adjacent values on either side of $2^{64}$ are $2^{63}$ and $2^{65}$. Higher precision distinguishes a much smaller interval around the same center."
 msgstr ""
 
-#: manual/floating/tutorial/experimental/assume_rh.md:109
+#: manual/floating/tutorial/experimental/assume_rh.md:87
 msgid "Keep the original integer when constructing `BinCoeff`. Converting through a rounded floating-point value can change the argument. A narrower enclosure can still straddle the threshold of interest."
 msgstr ""
 
-#: manual/floating/tutorial/experimental/assume_rh.md:115
+#: manual/floating/tutorial/experimental/assume_rh.md:93
 msgid "See the [API](../../api/experimental/assume_rh.md) for error cases and the [design](../../design/experimental/assume_rh.md) for the RH bound."
 msgstr ""
 
@@ -29231,23 +29226,32 @@ msgstr ""
 msgid "Supply an integer wider than 64 bits"
 msgstr ""
 
-#: manual/floating/tutorial/experimental/non_rh.md:15
+#: manual/floating/tutorial/experimental/non_rh.md:12
+#: manual/floating/tutorial/experimental/non_rh.md:47
+msgid "Divide wide values at lower precision"
+msgstr ""
+
+#: manual/floating/tutorial/experimental/non_rh.md:16
 msgid "Import `Luna-Flow/floating/experimental/non_rh` and `Luna-Flow/floating/binary`. At eight the primes multiply to 210 and the least common multiple is 840. Their logarithms lie on opposite sides of six."
 msgstr ""
 
-#: manual/floating/tutorial/experimental/non_rh.md:33
+#: manual/floating/tutorial/experimental/non_rh.md:34
 msgid "At one million the estimate of $\\psi$ has radius 940. Its endpoints fit exactly at 113 bits. Raising the precision further leaves the width at 1880."
 msgstr ""
 
-#: manual/floating/tutorial/experimental/non_rh.md:48
-msgid "The next interval proves $\\theta(100000)<100000$. It contains 99500, so a comparison with that threshold needs a tighter estimate or a direct calculation of the prime product."
-msgstr ""
-
-#: manual/floating/tutorial/experimental/non_rh.md:64
-msgid "A midpoint is an estimate. Compare both endpoints with the threshold and allow an undecided result. Handle `Err` if the precision comes from a user or a small logarithm fails certification."
+#: manual/floating/tutorial/experimental/non_rh.md:49
+msgid "Let $D = 2^{128}+3$. The two wide coefficients $5D$ and $3D$ give the quotient $5/3$. At 53 bits it rounds upward to the nearest representable value and raises `inexact`. The experimental kernel needs only the top words for this example. Its rounding test works independently of RH."
 msgstr ""
 
 #: manual/floating/tutorial/experimental/non_rh.md:70
+msgid "The next interval proves $\\theta(100000)<100000$. It contains 99500, so a comparison with that threshold needs a tighter estimate or a direct calculation of the prime product."
+msgstr ""
+
+#: manual/floating/tutorial/experimental/non_rh.md:86
+msgid "A midpoint is an estimate. Compare both endpoints with the threshold and allow an undecided result. Handle `Err` if the precision comes from a user or a small logarithm fails certification."
+msgstr ""
+
+#: manual/floating/tutorial/experimental/non_rh.md:92
 msgid "See the [API](../../api/experimental/non_rh.md) for the input limits and the [design](../../design/experimental/non_rh.md) for the certificates."
 msgstr ""
 
@@ -30468,11 +30472,11 @@ msgid "Experimental packages"
 msgstr ""
 
 #: manual/index.md:90
-msgid "The former `experimental/rh` import has been removed. For the same `UInt64` signatures and unconditional estimates, import `experimental/non_rh`. Choose `experimental/assume_rh` for bounds that use the Riemann hypothesis and for inputs wider than 64 bits. It also offers `div_ctx` for division of wide binary values at lower precision. Both packages are opt-in."
+msgid "The former `experimental/rh` import has been removed. For the same `UInt64` signatures and unconditional estimates, import `experimental/non_rh`. The same package offers `div_ctx` for mixed-precision binary division. Choose `experimental/assume_rh` for Chebyshev bounds that use the Riemann hypothesis and for sums at inputs wider than 64 bits. Both packages are opt-in."
 msgstr ""
 
 #: manual/index.md:98
-msgid "`experimental/non_rh` encloses Chebyshev sums on the full `UInt64` range"
+msgid "`experimental/non_rh` encloses Chebyshev sums on `UInt64` and divides wide binary values"
 msgstr ""
 
 #: manual/index.md:98

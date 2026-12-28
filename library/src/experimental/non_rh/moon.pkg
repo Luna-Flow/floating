@@ -4,3 +4,11 @@ import {
   "Luna-Flow/floating/internal/binary_kernel",
   "Luna-Flow/floating/interval",
 }
+
+options(
+  targets: {
+    "prefix_nonjs.mbt": [ "not", "js" ],
+    "prefix_nonjs_wbtest.mbt": [ "not", "js" ],
+    "prefix_js.mbt": [ "js" ],
+  },
+)

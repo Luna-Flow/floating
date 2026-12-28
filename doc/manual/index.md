@@ -89,13 +89,13 @@ verified, and how) and a performance page (measurements and their method).
 
 The former `experimental/rh` import has been removed. For the same `UInt64`
 signatures and unconditional estimates, import `experimental/non_rh`.
-Choose `experimental/assume_rh` for bounds that use the Riemann hypothesis
-and for inputs wider than 64 bits. It also offers `div_ctx` for division
-of wide binary values at lower precision. Both packages are opt-in.
+The same package offers `div_ctx` for mixed-precision binary division.
+Choose `experimental/assume_rh` for Chebyshev bounds that use the Riemann
+hypothesis and for sums at inputs wider than 64 bits. Both packages are opt-in.
 
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |
-| `experimental/non_rh` encloses Chebyshev sums on the full `UInt64` range | [tutorial](floating/tutorial/experimental/non_rh.md) | [API](floating/api/experimental/non_rh.md) | [design](floating/design/experimental/non_rh.md) |
+| `experimental/non_rh` encloses Chebyshev sums on `UInt64` and divides wide binary values | [tutorial](floating/tutorial/experimental/non_rh.md) | [API](floating/api/experimental/non_rh.md) | [design](floating/design/experimental/non_rh.md) |
 | `experimental/assume_rh` encloses Chebyshev sums for `UInt64` and `BinCoeff` inputs | [tutorial](floating/tutorial/experimental/assume_rh.md) | [API](floating/api/experimental/assume_rh.md) | [design](floating/design/experimental/assume_rh.md) |
 
 ### Library infrastructure

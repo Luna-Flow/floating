@@ -2,21 +2,36 @@
 
 ## Purpose
 
-Enclose the two Chebyshev functions for any `UInt64` using finite estimates
-that hold independently of the Riemann hypothesis (RH). The stable
-arithmetic packages have no dependency on this experimental package.
+Divide wide binary values at lower precision or enclose Chebyshev sums
+for any `UInt64`. Both operations work independently of the Riemann
+hypothesis (RH). The stable arithmetic packages do not import this package.
 
 ## Importing
 
 Replace `Luna-Flow/floating/experimental/rh` in `moon.pkg` with the import
-below and change `@rh` to `@non_rh` at call sites. The two signatures are
-unchanged. For wider arguments see [`assume_rh`](assume_rh.md).
+below and change `@rh` to `@non_rh` at call sites. The two Chebyshev
+signatures are unchanged. For wider Chebyshev inputs see [`assume_rh`](assume_rh.md).
+Import `binary` to construct the operands and context for division.
 
 ```moonbit nocheck
 import {
+  "Luna-Flow/floating/binary",
   "Luna-Flow/floating/experimental/non_rh",
 }
 ```
+
+## `div_ctx`
+
+`@non_rh.div_ctx(left, right, context)` takes two `@binary.Binary`
+operands and a `@binary.BinaryContext`. It returns the same
+`(@binary.Binary, @binary.BinaryFlags)` as `left.div_ctx(right, context)`
+in all five rounding modes. The division result is independent of RH.
+
+On Native, LLVM, Wasm and Wasm-GC, the kernel can certify a result from
+two leading words when both coefficients exceed 128 bits and the target
+precision is at most 53 bits. Near a rounding boundary or an exponent
+limit, for unsupported inputs and on JavaScript it uses ordinary
+division. The stable division API never selects this kernel.
 
 ## `chebyshev_theta` and `chebyshev_psi`
 
@@ -64,6 +79,7 @@ package "Luna-Flow/floating/experimental/non_rh"
 
 import {
   "Luna-Flow/arithmetic",
+  "Luna-Flow/floating/binary",
   "Luna-Flow/floating/interval",
 }
 
@@ -71,6 +87,8 @@ import {
 pub fn chebyshev_psi(UInt64, precision? : Int32) -> Result[@interval.Interval, @arithmetic.ArithmeticError]
 
 pub fn chebyshev_theta(UInt64, precision? : Int32) -> Result[@interval.Interval, @arithmetic.ArithmeticError]
+
+pub fn div_ctx(@binary.Binary, @binary.Binary, @binary.BinaryContext) -> (@binary.Binary, @binary.BinaryFlags)
 
 // Errors
 

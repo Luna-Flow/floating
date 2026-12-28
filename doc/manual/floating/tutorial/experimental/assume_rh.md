@@ -8,7 +8,6 @@ integer that exceeds `UInt64`.
 | Enclose the log of a prime product | `@assume_rh.chebyshev_theta` |
 | Enclose the log of a least common multiple | `@assume_rh.chebyshev_psi` |
 | Use an exact `BinCoeff` | `chebyshev_theta_coeff` or `chebyshev_psi_coeff` |
-| Divide wide values at lower precision | `@assume_rh.div_ctx` |
 
 ## Quick start
 
@@ -43,27 +42,6 @@ test "enclose a sum beyond the word range" {
   let limit = @binary.Binary::make(@binary.BinCoeff::one(), 40, 66)
   assert_true(theta.width() < limit)
   assert_true(theta.is_member(@binary.Binary::from_coefficient(n, precision=66)))
-}
-```
-
-## Divide wide values at lower precision
-
-Let $D = 2^{128}+3$. The two wide coefficients $5D$ and $3D$ give the
-quotient $5/3$. At 53 bits it rounds upward to the nearest representable
-value and raises `inexact`. The experimental kernel needs only the top
-words for this example. Its rounding test works independently of RH.
-
-```moonbit
-///|
-test "round a wide quotient to 53 bits" {
-  let a = @binary.BinCoeff::parse("5" + "0".repeat(31) + "f", radix=16).unwrap()
-  let b = @binary.BinCoeff::parse("3" + "0".repeat(31) + "9", radix=16).unwrap()
-  let x = @binary.Binary::from_coefficient(a, precision=131)
-  let y = @binary.Binary::from_coefficient(b, precision=130)
-  let ctx = @binary.BinaryContext::new(precision=53)
-  let (result, flags) = @assume_rh.div_ctx(x, y, ctx)
-  assert_eq(result.to_hex(), "0x1aaaaaaaaaaaabp-52")
-  assert_true(flags.inexact())
 }
 ```
 

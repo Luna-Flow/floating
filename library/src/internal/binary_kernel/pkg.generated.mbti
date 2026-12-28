@@ -38,6 +38,8 @@ pub fn bin_coeff_sqrt_scaled_rounded(Coeff, Int32, Int32) -> Coeff
 
 pub fn bin_coeff_sub_normalized_odd(Coeff, Coeff) -> (Coeff, Int32)
 
+pub fn bin_coeff_window(Coeff, Int32) -> UInt64
+
 pub fn bin_coeff_word(Coeff, Int32) -> UInt64
 
 pub fn bin_coeff_words_div_small(FixedArray[UInt64], FixedArray[UInt64], Int32, UInt64) -> UInt64

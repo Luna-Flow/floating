@@ -29,25 +29,25 @@ fn division_bench_value(
 }
 
 ///|
-/// ASSUME_RH_DIV_BENCH=probe checks the cases and compiles the plan.
-/// ASSUME_RH_DIV_BENCH=run also measures both implementations.
+/// NON_RH_DIV_BENCH=probe checks the cases and compiles the plan.
+/// NON_RH_DIV_BENCH=run also measures both implementations.
 #skip("performance benchmark")
 // oracle: S
-// source: consistency only. Independent quotient tests live in experimental/assume_rh.
+// source: consistency only. Independent quotient tests live in experimental/non_rh.
 // shares: the reference is the stable implementation, also used on fallback.
 async test "mixed-precision binary division" {
-  let timed = match @env.get_env_var("ASSUME_RH_DIV_BENCH") {
+  let timed = match @env.get_env_var("NON_RH_DIV_BENCH") {
     None => return ()
     Some("probe") => false
     Some("run") => true
-    Some(_) => abort("ASSUME_RH_DIV_BENCH must be probe or run")
+    Some(_) => abort("NON_RH_DIV_BENCH must be probe or run")
   }
   let ctx = @binary.BinaryContext::new(precision=53)
   let stable = fn(input : DivisionBenchInput) {
     input.left.div_ctx(input.right, ctx)
   }
   let candidate = fn(input : DivisionBenchInput) {
-    @assume_rh.div_ctx(input.left, input.right, ctx)
+    @non_rh.div_ctx(input.left, input.right, ctx)
   }
   let inputs : Array[DivisionBenchInput] = []
   for bits in [256, 2048, 8192] {
@@ -73,7 +73,7 @@ async test "mixed-precision binary division" {
       inputs.push(input)
     }
   }
-  let id = "assume_rh/div_ctx/p53"
+  let id = "non_rh/div_ctx/p53"
   let label = fn(input : DivisionBenchInput) { input.tag }
   let spec = @benchkit.immutable_bench(
     id,
@@ -86,7 +86,7 @@ async test "mixed-precision binary division" {
       @runner.Implementation::stateless("stable", "1", input => {
         @model.OperationResult::completed(stable(input), ())
       }),
-      @runner.Implementation::stateless("assume_rh", "1", input => {
+      @runner.Implementation::stateless("non_rh", "1", input => {
         @model.OperationResult::completed(candidate(input), ())
       }),
     ],

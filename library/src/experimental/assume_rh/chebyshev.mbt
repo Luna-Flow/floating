@@ -145,7 +145,11 @@ fn wide_bounds(n : Coeff, p : Int32) -> Result[Interval, @def.ArithmeticError] {
   let check_prefix = p <= 62 && gap >= w + 2
   // Reuse the leading word when the prefix check cannot decide.
   // A unit radius with no prefix check needs no leading word.
-  let head = if check_prefix || e < w { leading_word(n, bits) } else { 0UL }
+  let head = if check_prefix || e < w {
+    @binary_kernel.bin_coeff_window(n, bits - 64)
+  } else {
+    0UL
+  }
   if check_prefix {
     // U = 2^(bits-64) is one unit of head. The rounded radius is at
     // most margin * U, since H is strictly smaller and 2^e divides U.
@@ -165,7 +169,7 @@ fn wide_bounds(n : Coeff, p : Int32) -> Result[Interval, @def.ArithmeticError] {
       )
     }
     if e >= w {
-      return unit_bounds(floor, word_at(n, e), gap, p)
+      return unit_bounds(floor, @binary_kernel.bin_coeff_window(n, e), gap, p)
     }
   }
   // Keep at most p+64 bits in the center. If any bits were omitted,

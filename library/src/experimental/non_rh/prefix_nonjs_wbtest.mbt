@@ -20,8 +20,8 @@ test "one unit from a quotient grid line can cross it, two cannot" {
       ("1fffffffffffff8040000000000000001", den_low, true, "0x1p1"),
       ("10000000000000801ffffffffffffffff", den_high, true, "0x1p0"),
     ] {
-    let x = Binary::make(BinCoeff::parse(a, radix=16).unwrap(), 0, 129)
-    let y = Binary::make(BinCoeff::parse(b, radix=16).unwrap(), 0, 129)
+    let x = Binary::make(@binary.BinCoeff::parse(a, radix=16).unwrap(), 0, 129)
+    let y = Binary::make(@binary.BinCoeff::parse(b, radix=16).unwrap(), 0, 129)
     assert_eq(prefix_quotient(x, y, ctx) is Some(_), accept)
     let (result, flags) = div_ctx(x, y, ctx)
     assert_eq(result.to_hex(), expected)
@@ -46,18 +46,4 @@ test "the quotient binade determines the midpoint spacing" {
   let b = prefix_div_input("1", "f".repeat(32), 0)
   assert_true(prefix_quotient(a, b, ctx) is None)
   prefix_div_choices(a, b, 53, "0x1p-1", "0x10000000000001p-53", true, true)
-}
-
-///|
-// oracle: A
-// source: (0xfedcba9876543211 * 2^s) + 1 starts with the same
-//   64 bits for every s >= 1, including aligned and split windows.
-// shares: coefficient shifts and addition build the input.
-test "the leading word can straddle any two source limbs" {
-  for s in 1..<=192 {
-    let n = Coeff::from_uint64(0xfedcba9876543211UL)
-      .shift_left(s)
-      .add(Coeff::one())
-    assert_eq(leading_word(n, 64 + s), 0xfedcba9876543211UL)
-  }
 }

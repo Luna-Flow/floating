@@ -1,4 +1,7 @@
 ///|
+using @binary {type Binary}
+
+///|
 /// Experimental mixed-precision division. Returns the same rounded value
 /// and flags as `left.div_ctx(right, context)`. On word-based backends a
 /// leading-word test may resolve the quotient of two wide coefficients
