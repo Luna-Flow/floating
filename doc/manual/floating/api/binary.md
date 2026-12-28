@@ -115,11 +115,11 @@ it, compare it or build one. Neither its constructor nor its field is visible
 outside `binary`. Other packages in the library
 use the two functions to pass the kernel value to or from `BinCoeff`.
 
-The coefficient is exact. On native, LLVM and Wasm targets, it uses an inline
-64-bit or 128-bit word or an array of 64-bit limbs; on JavaScript, it uses a host
-`bigint`. Callers cannot observe the representation. The [design page](../design/binary.md#the-coefficient-kernel)
-describes the algorithm selection: schoolbook, Karatsuba, Toom-3,
-number-theoretic transform and staged division. `Debug` prints the integer.
+The coefficient is exact. Native, LLVM, Wasm and Wasm-GC store an array of
+64-bit words and its effective length. JavaScript uses a host `bigint`.
+The public API hides this choice. The [design page](../design/binary.md#the-coefficient-kernel)
+describes schoolbook multiplication, Karatsuba, Toom-3, the number-theoretic
+transform and staged division. `Debug` prints the integer.
 
 ### `BinCoeff::to_kernel`, `BinCoeff::from_kernel` (internal bridge)
 
@@ -237,8 +237,8 @@ test "BinCoeff converts and compares exact natural numbers" {
 `Binary` represents a finite dyadic number, a signed infinity or a NaN, and
 carries a working precision. Its representation, `@binary_kernel.BinRepr`, is
 internal, carries no compatibility promise and is read only inside the package.
-Like `BinCoeff`, the representation uses an internal kernel type. A value is
-one heap object.
+Like `BinCoeff`, the representation uses an internal kernel type. The newtype
+adds no wrapper object.
 
 ```mbti
 #derive(@debug.Debug)

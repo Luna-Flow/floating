@@ -57,10 +57,10 @@ and is the default precision of plain operations on it.
 
 ### Representation of a value
 
-A `Binary` is a newtype over the internal enum `BinRepr`, so a value is one
-heap object (the constructors of an enum hold their scalar fields inline, and a
-newtype adds no object). The constructors are the forms of a finite value and
-the two kinds of non-finite value:
+A `Binary` is a newtype over the internal enum `BinRepr`. The newtype adds
+no wrapper object. The enum stores scalar fields directly. On Native, LLVM,
+Wasm and Wasm-GC, the coefficient width determines which constructor holds a
+finite value. Two other constructors cover infinities and NaNs.
 
 | constructor | holds | when |
 | --- | --- | --- |
@@ -70,12 +70,12 @@ the two kinds of non-finite value:
 | `Inf` | sign, $p$ | $\pm\infty$ |
 | `NaN` | sign, signaling bit, payload, $p$ | a NaN |
 
-The form of a finite value is a function of its coefficient, so the
-representation stays unique and the structural equality of the stored data is
-still the equality of the datum. A result of at most 128 bits costs one
-allocation, where a record of seven fields plus a coefficient object cost two;
-a result of more than 128 bits is the value object, a `Coeff` and its limb
-array. On the JavaScript target a coefficient is a host bigint and there is no
+Coefficients of at most 128 bits fit in the scalar fields of `Fin64` or
+`Fin128`. For wider coefficients, `FinBig` stores the two fields of `Coeff`
+directly. These are a reference to an array of words and its effective
+length. Coefficient equality depends only on the significant words. Array
+lengths and contents beyond the significant prefix can differ. On the
+JavaScript target a coefficient is a host bigint and there is no
 word path, so the type has only `FinBig`, `Inf` and `NaN`. Only
 `bin_repr_nonjs.mbt` and `bin_repr_js.mbt` (the constructors and the
 accessors) and the `_nonjs` fast paths match on it; every other reader uses an
@@ -295,11 +295,11 @@ For a two-word product let $B=2^{64}$. A single word product is at most $(B-1)^2
 - No increment: $q$ is the position of the lowest set bit of $W$ at or above $\sigma$, and the coefficient is $W \gg q$.
 - Increment: $K + 1$ has as many trailing zeros as $K$ has trailing ones, say $t$, and $(K + 1) \gg t = (K \gg t) \mid 1$ because bit $t$ of $K$ is zero. So $q$ is the position of the lowest zero bit of $W$ at or above $\sigma$ (at most $b$, since bit $b$ is zero) and the coefficient is $(W \gg q) \mid 1$; when every kept bit is set, $q = b$ and the coefficient is $1$, which is $2^p$ stripped. No carry is ever propagated.
 
-The coefficient is then $W \gg q$ written into the same array: the destination index never exceeds the source index, so one forward loop suffices, and the result keeps the array. The sticky flag stands for "the exact value is $W$ plus an amount in $(0, 1)$ units of bit 0". It is allowed only when $b > p$, and then it changes the decision only through $t$, because the discarded part $d + \varepsilon$ with integer $d < 2^{\sigma}$ and $0 < \varepsilon < 1$ is below, at or above the half $2^{\sigma - 1}$ exactly as $d$ is, except that $d = 2^{\sigma - 1}$ is above it. This is what lets a caller truncate a quotient, a square root or an aligned sum at $p + 2$ bits and pass the rest as one bit.
+The coefficient is then $W \gg q$ written into the same array: the destination index never exceeds the source index, so one forward loop suffices. A result wider than two words keeps the array. The sticky flag stands for "the exact value is $W$ plus an amount in $(0, 1)$ units of bit 0". It is allowed only when $b > p$, and then it changes the decision only through $t$, because the discarded part $d + \varepsilon$ with integer $d < 2^{\sigma}$ and $0 < \varepsilon < 1$ is below, at or above the half $2^{\sigma - 1}$ exactly as $d$ is, except that $d = 2^{\sigma - 1}$ is above it. This is what lets a caller truncate a quotient, a square root or an aligned sum at $p + 2$ bits and pass the rest as one bit.
 
-**Why.** The result array is the only allocation besides the value itself, and the rounding is one probe of a few limbs plus one shifting loop. The finisher takes the direction as a parameter so that the contextual operations can use it; the plain operators pass round to nearest even. The tests keep the previous finisher and the contextual rounding as references and compare value, sign, exponent and precision bit for bit in every direction, on ties, on all-ones carries and on cancelled leading limbs.
+**Why.** Rounding a fresh array in place takes one probe of a few limbs and one shifting loop. The finisher takes the direction as a parameter so that the contextual operations can use it; the plain operators pass round to nearest even. The tests keep the previous finisher and the contextual rounding as references and compare value, sign, exponent and precision bit for bit in every direction, on ties, on all-ones carries and on cancelled leading limbs.
 
-**Who owns the array.** The product (exact or short), the scaled and the short quotient and the packed square root of the coefficient kernel return a heap coefficient whose array nothing else refers to (the contract is stated in the kernel design page), so the fast paths of `mul`, `div` and `sqrt` hand it to the finisher as it is and it is rounded in place, with no copy. A coefficient of at most 128 bits has no array and takes the copying path; so does the rare division through a general quotient and remainder, whose array is not covered by the contract. The tests run each operation twice on the same operands, on a value with itself and on a copy of it, and check that no operand word changed.
+**Who owns the array.** On non-JS targets the kernel passes fresh arrays to the finisher for exact and accepted short products, scaled and accepted short quotients, and packed square roots. The finisher can round those words in place. A general quotient and remainder carry no such guarantee, so rounding a borrowed coefficient first copies its significant words. Tests repeat the operations with shared and distinct operands and check that their words stay unchanged.
 
 ### Division from quotient and remainder
 
@@ -738,7 +738,7 @@ attachment below.
 
 Before allocating a shift, `binary_compare_shifted` compares the two bit lengths plus their signed shifts in 64-bit arithmetic. Zero is handled separately. If the leading positions agree, the relative shift equals a difference of bit lengths and fits in 32 bits.
 
-On non-JS targets, two heap coefficients can be compared without a temporary array. For a relative left shift $64q+r$ with $0 \le r < 64$, word $i$ uses word $i-q$ shifted by $r$ and the high $r$ bits of word $i-q-1$. The scan starts at the high end and stops at the first difference. A whole-word shift reads one word at a time. If all shared words agree, the low $q$ words on the unshifted side must be checked against zero. Raw coefficients may be even. JS and inline operands use the existing integer operations.
+On non-JS targets, aligned comparison reads the significant words of both coefficients without a temporary array. For a relative left shift $64q+r$ with $0 \le r < 64$, word $i$ uses word $i-q$ shifted by $r$ and the high $r$ bits of word $i-q-1$. The scan starts at the high end and stops at the first difference. A whole-word shift reads one word at a time. If all shared words agree, the low $q$ words on the unshifted side must be checked against zero. Raw coefficients may be even. JavaScript uses host integer operations.
 
 ### One aligned pass for the sum of wide operands
 
@@ -756,13 +756,13 @@ So $n \le \lfloor (p + 3) / 64 \rfloor + 1$, whatever the exponent gap. One loop
 
 **Why the window is enough.** If $Y$ is cut, then $e_Y < t - K$, so its top is below $t - K + p = t - 3$ and the gap between the tops is at least $4$. Then for an addition $W \ge 2^{K-1}$ has at least $p + 3$ bits, and for a subtraction $|X| - |Y| > 2^{t-1} - 2^{t-4} \ge 2^{t-2}$, so $W = X - Y_t - 1$ has at least $K - 1 = p + 2$ bits. By the argument of the finisher (the discarded part is $d + \varepsilon$ with integer $d$ and $0 < \varepsilon < 1$), $p + 1$ bits and the sticky flag decide every rounding direction. If $Y$ is not cut the result is exact. When the tops differ by at most one, the exact difference fits the window ($\min(e_X, e_Y) \ge t - 1 - p$), and any number of leading limbs may cancel: the finisher scans down to the top limb. For equal tops the difference is formed as $\text{left} - \text{right}$ and negated in place when the final borrow is set, so no comparison pass is needed; an all-zero window is the exact zero, which the general path signs.
 
-**Direct normalization.** For two heap coefficients let $\delta=e_X-e_Y$. If $0\le\delta<64$ and the leading exponents differ by at least two, the sum or difference can often be written directly as an odd coefficient. First inspect the prefix of the highest word of $X$ above the leading bit of $Y$. For addition a zero in this prefix blocks a carry out. For subtraction a second set bit blocks a borrow from the leading bit. In either case the leading exponent stays fixed.
+**Direct normalization.** For two coefficients of at least three words each, let $\delta=e_X-e_Y$. If $0\le\delta<64$ and the leading exponents differ by at least two, the sum or difference can often be written directly as an odd coefficient. First inspect the prefix of the highest word of $X$ above the leading bit of $Y$. For addition a zero in this prefix blocks a carry out. For subtraction a second set bit blocks a borrow from the leading bit. In either case the leading exponent stays fixed.
 
 If this test is inconclusive, truncate both magnitudes on a common grid using at most 63 bits from each highest word. Call the truncated integers $u$ and $v$. Set $h=u+v+1$ for addition and $h=u-v$ for subtraction. The discarded fractions leave either $h-1$ or $h$ on that grid. These have the same bit length unless $h$ is a power of two, in which case the general window handles the pair.
 
 In units of $2^{e_Y}$ let the exact magnitude have $b$ bits. Rounding discards $k=\max(0,b-p)$ bits. For $k<64$ the lowest word determines the rounding direction and the inexact flag. Find the first one at or above bit $k$, or the first zero for an increment. If that bit is at position $q$ in the same word, start the window at $e_Y+q$. Otherwise use the general window.
 
-At position $q$, the exclusive OR of the two aligned input bits and the exact result bit gives the incoming carry or borrow. The window therefore begins with the exact truncated sum or difference. Its lowest bit is already one when rounding leaves the retained part unchanged, and zero when the increment reaches it. Setting that bit gives the rounded odd coefficient in one pass.
+At position $q$, the exclusive OR of the two aligned input bits and the exact result bit gives the incoming carry or borrow. The window therefore begins with the exact truncated sum or difference. Its lowest bit is already one when rounding leaves the retained part unchanged, and zero when the increment reaches it. Setting that bit gives the rounded odd coefficient in one pass. Both inputs occupy at least three words and their leading exponents differ by at least two, so $b>64$. Even a rounding carry stops at $q<64$, below the leading bit. The result has exactly $b-q$ bits, so `bin_coeff_view` can use the computed word count without scanning the array.
 
 When both inputs and the output occupy the same 3 to 13 words and $0<\delta,q<64$, the loop reuses the low word already computed for rounding. Let $a$ be the low word of $X\cdot 2^\delta$ and $s$ the low word of the result. Addition carries exactly when $s<a$. Subtraction borrows exactly when $s>a$. Each following step reads one new word from each input, propagates the carry or borrow and joins two adjacent result words across the shift by $q$. The last word includes the spill from shifting $X$. Larger or unequal lengths and zero shifts use the general loop.
 
@@ -2258,10 +2258,10 @@ integer-bound argument in this section.
 **Problem.** Precision costs integer multiplication and division of
 $p$-bit numbers, and $p$ ranges from 1 to $2^{28}$.
 
-**Choice.** The kernel is the internal package [`internal/binary_kernel`](internal/binary_kernel.md); `BinCoeff` is a newtype over its `Coeff`. `Coeff` stores up to 128 bits inline and larger values as
-little-endian 64-bit limbs (a host `bigint` on JavaScript), and dispatches on
-the operand length $n$ in 64-bit limbs. Every threshold below is in 64-bit
-limbs:
+**Choice.** `BinCoeff` is a newtype over `Coeff` in [`internal/binary_kernel`](internal/binary_kernel.md).
+JavaScript uses a host `bigint`. Other targets select algorithms by the
+number $n$ of significant 64-bit words in little-endian order. All thresholds
+below count these words, regardless of array capacity.
 
 | Product or square | Native, LLVM | Wasm, Wasm-GC |
 | --- | ---: | ---: |

@@ -460,3 +460,25 @@ writes the table of a run beside a release, as Markdown and CSV, one section per
 configuration; see the
 [tutorial](../floating-tools/tutorial/bench/external.md) for the commands and the
 [API page](../floating-tools/api/bench/external.md) for the benchmark cases.
+
+### Checking for SMT contention in a Windows VM benchmark
+
+Pinning the benchmark inside a virtual machine selects a virtual CPU. On a
+64-bit Windows host, another task can still use the other hardware thread of the
+same physical core. For a paired comparison, pin both builds to the same virtual
+CPU. Identify the corresponding host thread in the hypervisor and check the
+mapping again after a restart.
+
+On the host, run
+`python tools/benchmark_smt.py --pid PID --thread TID --cpu CPU --log audit.jsonl --attempts 8 -- COMMAND`.
+Supply the VM process ID, the host thread ID, a logical processor number and a
+new log path. Use a repeatable command that runs both builds in the guest in a
+fixed order and writes results only to standard output. Each retry repeats the
+whole pair. Check the exit status before using the output.
+
+The host tool requires one processor group, two hardware threads per selected
+core and Hyper-V performance counters. It checks for a change in the sibling’s
+run time, context switches, user time and processor utility across each pair. An
+unconfirmed idle interval also invalidates the pair. The tool restores the
+thread affinity on exit. This check detects observed contention and cannot
+reserve a core or guarantee the absence of interrupts.
