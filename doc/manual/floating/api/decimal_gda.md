@@ -1252,9 +1252,9 @@ algorithm. Such cases, an exponent $a/b$ in lowest terms with $x$ a perfect $b$-
 decided before the refinement loop, because they lie on the boundary of a directed rounding cell
 or on a midpoint, which the loop cannot certify.
 
-GDA 1.70 allows an inexact `power` result to be up to one unit in the last place in error (GDA 1.70, page 35
-(power)). The library always returns the correctly rounded result, so `Down`, `Floor` and
-`ZeroFiveUp` give `8.0000` where libmpdec gives `7.9999`.
+The library correctly rounds these non-integer powers. For example, `Down`,
+`Floor` and `ZeroFiveUp` give `8.0000` for `power(4, 1.5)` at precision five.
+Integer powers use a separate algorithm with bounded working precision.
 
 ### `try_exp`, `try_ln`, `try_log10`, `try_power`
 

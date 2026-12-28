@@ -78,6 +78,7 @@ the stable division path unchanged.
 
 ### Correctness
 
+- GDA integer powers keep wide exponents through reciprocal rounding. In subset contexts, `power` and `try_power` preserve small denominators until division. At precision two with exponent limits −1 and 2, `power(0.3, -2)` now gives 11 and `power(0.5, -6)` gives exactly 64.
 - Decimal `hypot` and `rootn` handle exact roots and halfway values even when the input has more digits than the result. Large root degrees no longer wrap the exponent remainder. Exact subnormal results retain the closest available exponent.
 - Decimal elementary functions use the input's full quantum when rounding a small one-sided correction. This fixes cases such as `expm1(1.049999999999999E-16)` at two digits, which rounds to `1.0E-16`.
 - Decimal integer powers distinguish overflow and tininess even when both bounds round to the same value. Exact integer powers can finish without extra working digits. Rational powers can now resolve a tie whose coefficient exponent is one below the smallest available exponent.
