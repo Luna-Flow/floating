@@ -21448,8 +21448,12 @@ msgid "gives $q$ directly, and the remainder gives the rounding data: $f = r/D$,
 msgstr "直接给出 $q$，余数则给出舍入数据：$f = r/D$，因此"
 
 #: manual/floating/design/binary.md:335
-msgid "No approximation of $N/D$ is involved; the rounding is decided by the sign of $2r - D$. When $e - \\tau < 0$ the shift is moved to the denominator, and a quotient below one unit is decided by comparing $2N$ with $D 2^{\\tau - e}$ without forming it."
-msgstr "不涉及对 $N/D$ 的任何近似；舍入由 $2r - D$ 的符号决定。当 $e - \\tau < 0$ 时，移位被移到分母上；小于一个单位的商通过比较 $2N$ 与 $D 2^{\\tau - e}$ 来判定，而无需构造它。"
+msgid "In the exact calculation the sign of $2r - D$ determines rounding. When $e - \\tau < 0$, the shift moves to the denominator. For a quotient below one unit, the kernel compares $2N$ with $D 2^{\\tau - e}$ without forming the shifted denominator."
+msgstr "精确计算时，$2r - D$ 的符号决定舍入方向。当 $e - \\tau < 0$ 时，移位改在分母上进行。若商小于一个单位，内核直接比较 $2N$ 与 $D 2^{\\tau - e}$，无需构造移位后的分母。"
+
+#: manual/floating/design/binary.md:338
+msgid "**Short division.** On non-JavaScript targets, wide division can use a quotient with guard bits. A trial digit comes from the top three words of the current window divided by the top two words of the normalized divisor. Before using that digit, the kernel checks that the first two words of the window are strictly smaller than the divisor prefix. This keeps the digit in one word and prevents the next step from dropping a nonzero remainder word. If the check fails, or the error bound cannot determine rounding, division falls back to the exact calculation."
+msgstr "**短除法。** 在非 JavaScript 后端，宽数除法可以使用带保护位的商。内核用当前窗口的最高三个字除以规格化除数的最高两个字，得到试商。使用试商前，内核会确认窗口最高两个字组成的数严格小于除数的两字前缀，从而保证试商能用一个字表示，下一步移动窗口时也不会丢失非零的余数高字。如果检查失败，或误差界不足以判定舍入方向，除法就回退到精确计算。"
 
 #: manual/floating/design/binary.md:340
 msgid "**Directed endpoint division.** `Binary::div_endpoint` uses the requested rounding direction in the default exponent range. When the target precision equals the larger input precision, non-JavaScript backends try the one-word kernel through 60 bits, the two-word kernel from 61 through 128 bits and the coefficient kernel above 128 bits. The method calls `div_ctx` on JavaScript, when the target precision differs from the larger input precision or when the kernel declines the operands. This covers signed zeros, infinities, NaNs and exponents near the range limits."

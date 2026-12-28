@@ -159,3 +159,24 @@ test "div preserves directed range endpoints across signed exponent gaps" {
     )
   }
 }
+
+///|
+// oracle: A
+// source: D+1 is divisible by 2^98. Thus A/D = 1-2^-98-2^-98/D.
+// Since D > 2^255, the quotient is less than 2^-353 below 1-2^-98.
+// The adjacent 256-bit endpoints in [1/2,1) are spaced by 2^-256.
+// shares: Core BigInt shifts and BinCoeff::parse give exact coefficients.
+// Binary::make and Interval::exact construct the inputs. The bound checks
+// use public accessors and Binary::identical.
+test "div encloses a point quotient just below a 256-bit endpoint" {
+  let p = 256
+  let d = (1N << 255) + (1N << 193) - 1N
+  let a = d - ((d + 1N) >> 98)
+  let hi = (1N << p) - (1N << (p - 98))
+  let dyadic = fn(n : @def.BigInt, e : Int32) {
+    @binary.Binary::make(@binary.BinCoeff::parse(n.to_string()).unwrap(), e, p)
+  }
+  let x = Interval::exact(dyadic(a, 0))
+  let y = Interval::exact(dyadic(d, 0))
+  assert_quotient_bounds(x.div(y), dyadic(hi - 1N, -p), dyadic(hi, -p))
+}

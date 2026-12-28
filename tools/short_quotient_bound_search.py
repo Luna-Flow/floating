@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Search for inputs where a weakened bound of the short quotient returns a wrongly rounded value.
 
-`bin_coeff_div_short_quotient` (library/src/internal/binary_kernel/coeff_knuth_words_nonjs.mbt) returns an
-approximation `Q` of `floor(N / D)` unless `Q mod 2^m` is within `lower = 2 n` of a grid point from above
+`bin_coeff_div_short_quotient` (library/src/internal/binary_kernel/coeff_knuth_words_nonjs.mbt) returns a
+candidate `Q` only if every trial digit fits in one word. The rounding check declines when
+`Q mod 2^m` is within `lower = 2 n` of a grid point from above
 or within `upper = floor(top two limbs of the final window / top limb of D) + 2` from below. This is a
 Python port of the quotient loop and of that test (written from the source), with the two bounds as
 parameters: `upper_add` (the kernel has 2) and `lower_mult` (the kernel has 2, `lower = lower_mult n`).
@@ -30,22 +31,14 @@ def short_div(N, D, precision, upper_add=2, lower_mult=2):
     nl = (N.bit_length() + 63) // 64
     ql = nl - dl + 1
     top = v >> (64 * (dl - 1))
-    dnext = (v >> (64 * (dl - 2))) & M
     two = v >> (64 * (dl - 2))
     q = 0
     for off in range(ql - 1, -1, -1):
         window = w >> (64 * off)
-        high = window >> (64 * dl)
-        if high < top:
-            trial = (window >> (64 * (dl - 2))) // two
-        else:
-            nxt = (window >> (64 * (dl - 1))) & M
-            aft = (window >> (64 * (dl - 2))) & M
-            trial = M
-            rem = nxt + top
-            while rem < B and trial * dnext > (rem << 64) + aft:
-                trial -= 1
-                rem += top
+        # Exact Python arithmetic includes the equal-high-word case.
+        trial = (window >> (64 * (dl - 2))) // two
+        if trial >= B:
+            return "decline", None
         skip = max(0, dl - 1 - off)
         piece = v >> (64 * skip)  # divisor limbs from skip
         sub = (trial * piece) << (64 * (off + skip))
@@ -56,7 +49,7 @@ def short_div(N, D, precision, upper_add=2, lower_mult=2):
                 return "bad", None
         w -= sub
         q |= trial << (64 * off)
-    wh = (w >> (64 * dl)) & M
+    wh = w >> (64 * dl)
     if wh >= top:
         return "decline", None
     wn = (w >> (64 * (dl - 1))) & M

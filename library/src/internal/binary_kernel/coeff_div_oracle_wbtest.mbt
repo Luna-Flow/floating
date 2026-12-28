@@ -42,9 +42,9 @@
 ///   returns an approximation that must round as the exact quotient does in
 ///   the three ways (nearest even, down, up; the rounding of the returned
 ///   value is written out here with `Coeff` shifts and bit tests), or declines;
-///   it must not decline when the exact quotient is farther than
-///   `2 (2 n + 8)` units of the last limb from every rounding boundary
-///   (`must`, the oracle's own bound).
+///   a `must` row requires a result. There the two leading limbs are the
+///   whole divisor and the quotient is far from every rounding boundary.
+///   For a wider divisor, a trial digit can overflow even far from a boundary.
 ///   A returned approximation is never on a grid point or a midpoint, so rounding
 ///   it half up (as this driver does) and rounding to nearest even coincide; the
 ///   oracle rounds the exact quotient with its sticky bit, so a row on a
@@ -264,8 +264,10 @@ test "oracle: division routes against CPython, divisors up to 130 limbs" {
   assert_true(counts[0] > 1000)
   assert_true(counts[4] > 100 && counts[5] > 100)
   assert_true(counts[6] > 100 && counts[7] > 100 && counts[8] > 100)
-  // the short quotient must return on most rows far from a boundary
   assert_true(counts[1] > counts[0] * 9 / 10)
+  // Only short quotients can decline. Check their coverage separately.
+  let declined = counts[0] - counts[1]
+  assert_true(2 * declined < counts[8])
 }
 
 ///|

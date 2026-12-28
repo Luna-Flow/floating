@@ -332,10 +332,10 @@ $$
 g = [\,2r \ge D\,], \qquad t = [\,r \ne 0 \wedge 2r \ne D\,].
 $$
 
-No approximation of $N/D$ is involved; the rounding is decided by the sign of
-$2r - D$. When $e - \tau < 0$ the shift is moved to the denominator, and a
-quotient below one unit is decided by comparing $2N$ with $D 2^{\tau - e}$
-without forming it.
+In the exact calculation the sign of $2r - D$ determines rounding.
+When $e - \tau < 0$, the shift moves to the denominator. For a quotient below one unit, the kernel compares $2N$ with $D 2^{\tau - e}$ without forming the shifted denominator.
+
+**Short division.** On non-JavaScript targets, wide division can use a quotient with guard bits. A trial digit comes from the top three words of the current window divided by the top two words of the normalized divisor. Before using that digit, the kernel checks that the first two words of the window are strictly smaller than the divisor prefix. This keeps the digit in one word and prevents the next step from dropping a nonzero remainder word. If the check fails, or the error bound cannot determine rounding, division falls back to the exact calculation.
 
 **Directed endpoint division.** `Binary::div_endpoint` uses the requested
 rounding direction in the default exponent range. When the target precision

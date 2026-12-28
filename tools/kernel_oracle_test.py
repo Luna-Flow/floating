@@ -2,6 +2,7 @@ import unittest
 from unittest import mock
 
 import kernel_oracle as oracle
+import short_quotient_bound_search as short
 
 
 class GeneratorTests(unittest.TestCase):
@@ -230,6 +231,24 @@ class RowSemanticsTests(unittest.TestCase):
         self.assertEqual(oracle.knuth_events(window, d)["top"], 1)
         # an exact quotient of a random pair needs no correction
         self.assertEqual(oracle.knuth_events(7 * d + 3, d)["addback"], 0)
+
+    def test_short_quotient_prefix_and_rounding_are_separate_checks(self) -> None:
+        b = 1 << 64
+        d = b**3 - 1
+        n = (d - b // 4) << 192
+        # The next digit needs a full extra bit, even though the exact
+        # quotient is far from a rounding boundary.
+        self.assertEqual(n // d, b**3 - b // 4 - 1)
+        self.assertEqual(oracle.shortq_must(n // d, 128, 3), 0)
+        self.assertEqual(short.short_div(n, d, 128), ("decline", None))
+
+        d = (5 << 125) + b // 2 + 1
+        n = (d - b // 4) << 128
+        q, r = divmod(n, d)
+        self.assertEqual(oracle.shortq_must(q, 80, 2), 1)
+        status, approximate = short.short_div(n, d, 80)
+        self.assertEqual(status, "ok")
+        self.assertEqual(short.kernel_rounds(approximate, 80), short.rounds(q, r != 0, 80))
 
     def test_sqrt_rows_use_the_floor_root_and_the_packed_rounding(self) -> None:
         random = oracle.Random(1)

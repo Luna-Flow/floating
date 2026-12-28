@@ -13,8 +13,8 @@
 /// `short`), of `2 q + s` with `s = 1` for a nonzero remainder of `dividend 2^scale / divisor`
 /// (`scaled`), or of the three roundings to `precision` bits of the exact quotient of
 /// `dividend 2^scale / divisor` (`shortq`, as the short product: nearest even, down, up,
-/// each as an odd coefficient and an exponent); `must` is 1 for `shortq` when the exact
-/// quotient is far from every rounding boundary, so that the kernel must not decline.
+/// each as an odd coefficient and an exponent). A `shortq` row with `must` set to 1
+/// has a two-limb divisor and enough distance from every rounding boundary to require a result.
 let div_oracle_table : String =
   #|div-w1-n1s0-div div 0:+0000000000000001@0 64.0 1270151578044165526 pr 0 0 0 11143610005140012717
   #|div-w1-n1s0-knuth knuth 0:+0000000000000001@0 64.0 7510634192648850529 pr 0 0 0 3461336857250533233
@@ -6422,6 +6422,7 @@ let div_oracle_table : String =
   #|div-sb64-ones-s5-1-shortq shortq 4096.1 0:+D@65,-D@0,-1@0 13937575600336589855 pr 0 4126 0 384780456221935474
   #|div-sb64-ones-s6-0-shortq shortq 4096.1 0:+D@65,+1@0 13922189227317127957 pr 0 4096 0 7109181040777790
   #|div-sb64-ones-s6-1-shortq shortq 4096.1 0:+D@65,+1@0 10707012080215243736 pr 0 4126 0 3794402175830394312
+  #|div-prefix-fit-shortq shortq 0:+A000000000000000@1,+8000000000000001@0 0:+A000000000000000@1,+4000000000000001@0 7181466282811722437 pr 128 80 1 1753040143718363904
   #|div-sw0-ones-shortq shortq 0:+FFFFFFFFFFFFFFFF@0,+FFFFFFFFFFFFFFFF@1,+FFFFFFFFFFFFFFFF@2,+FFFFFFFFFFFFFFFF@3 0:+78AFCA4000000000@0,+50D62AD6544A34F3@1,+0E279E9157B0E8BD@2,+0672F6C28F02003D@3,+8750327A45174466@4,+AF29D529ABB5CB0C@5,+F1D8616EA84F1742@6,+F98D093D70FDFFC2@7,+00000345BAE8BB99@8 541038645754502495 pr 0 261 0 4037397904278857309
   #|div-sw1-rand-shortq shortq 0:+BDBB98F371B4F60D@0,+EB5D40B02C62A082@1,+A9BE2D8BE1B5184B@2,+BFB74BB8608CDE0E@3 0:+E4A8CED5FFFFFFFF@0,+C6DED2904E6AA898@1,+F588531349DF17A0@2,+40BD306A5EBDAF7C@3,+CB550DDD33C9D581@4,+63A570483C8309B7@5,+CEADB4C36E4A7413@6,+000000052ED983C9@7 4932429492766562730 pr 0 193 0 6475453400035320552
   #|div-sw2-minmid-shortq shortq 0:+EC906089456CFB3A@0,+21D6A35753E0DDE1@1,+AD6C2C57B16C97B5@2,+8000000000000000@3 0:+7F9FD95000000000@0,+D33929E5D6DFC3C1@1,+D8086D87D3C9A533@2,+1288CD15E40CC708@3,+624B8B779C527F1D@4,+D66C378DB25EE172@5,+BBAEDF4CE98EABF0@6,+3FB61708C46820F0@7,+000000D8C9C35A2B@8 16030253158595980836 pr 0 261 0 15336061958240617795
