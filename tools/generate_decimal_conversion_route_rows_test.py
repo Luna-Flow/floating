@@ -5,13 +5,11 @@ computed by the generator."""
 from __future__ import annotations
 
 import contextlib
-import io
-import tempfile
 import unittest
 import unittest.mock
-from pathlib import Path
 
 import generate_decimal_conversion_route_rows as gen
+import table_test_support
 
 SMALL_TEXT = '///|\nfn f() -> Array[(String, Int32)] {\n  [\n    ("PA", "3E0", 2, "3", 0),\n  ]\n}\n'
 
@@ -172,45 +170,17 @@ class TableSizeTest(unittest.TestCase):
         self.assertEqual(frm, 5 * 15 * 3 * 2 * 5)
 
 
-class CheckPathTest(unittest.TestCase):
-    """The unified `--check` and write paths, in process, on a temporary file."""
+class CheckPathTest(table_test_support.SingleTableTest):
+    generator = gen
+    row_line = '    ("PA", "3E0", 2, "3", 0),'
+    expected_text = SMALL_TEXT
 
     def setUp(self) -> None:
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        self.target = Path(directory.name) / "decimal_conversion_route_rows_wbtest.mbt"
-        for patch in (
-            unittest.mock.patch.object(gen, "OUTPUT", self.target),
-            unittest.mock.patch.object(gen, "render", lambda: SMALL_TEXT),
-        ):
-            patch.start()
-            self.addCleanup(patch.stop)
-
-    def run_main(self, *argv: str) -> tuple[int, str, str]:
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = gen.main(list(argv))
-        return code, out.getvalue(), err.getvalue()
-
-    def test_write_then_check(self) -> None:
-        code, out, _ = self.run_main()
-        self.assertEqual(code, 0)
-        self.assertEqual(self.target.read_text(encoding="utf-8"), SMALL_TEXT)
-        self.assertEqual(out, f"generate_decimal_conversion_route_rows.py: wrote 1 file, {self.target.stat().st_size} bytes\n")
-        self.assertEqual(self.run_main("--check"), (0, "generate_decimal_conversion_route_rows.py: 1 file matches\n", ""))
+        super().setUp()
+        self.replace(gen, "render", lambda: SMALL_TEXT)
 
     def test_a_rewrapped_file_passes_and_a_changed_digit_fails(self) -> None:
-        self.run_main()
-        line = '    ("PA", "3E0", 2, "3", 0),'
-        self.target.write_text(SMALL_TEXT.replace(line, line.replace(", ", ",\n      ")), encoding="utf-8")
-        self.assertEqual(self.run_main("--check")[0], 0)
-        self.target.write_text(SMALL_TEXT.replace('"3", 0)', '"4", 0)'), encoding="utf-8")
-        code, out, err = self.run_main("--check")
-        self.assertEqual((code, out), (1, ""))
-        self.assertEqual(
-            err,
-            f"generate_decimal_conversion_route_rows.py: stale: {self.target}; run python3 tools/generate_decimal_conversion_route_rows.py\n",
-        )
+        self.check_rewrap_and_change('"3", 0)', '"4", 0)')
 
 
 if __name__ == "__main__":

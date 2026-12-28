@@ -34,8 +34,9 @@ from pathlib import Path
 import generate_decimal_pm1_rows as pm1
 import generate_mpfr_decimal_random as decm
 import table_io
+from decimal_table_source import mpfr_lines
 
-table_io.register(__file__)
+main = table_io.register_generator(__file__, __doc__, lambda: outputs())
 
 sys.set_int_max_str_digits(0)
 ROOT = Path(__file__).resolve().parents[1]
@@ -187,10 +188,8 @@ class Rows:
         others = [c for c in candidates if c.op != "compound"]
         for candidate in compound:
             self.keep(candidate, decm.certify_exact_compound(candidate))
-        for offset in range(0, len(others), decm.CHUNK):
-            chunk = others[offset : offset + decm.CHUNK]
-            for candidate, enclosure in zip(chunk, decm.enclose(chunk, binary)):
-                self.keep(candidate, None if enclosure is None else decm.certify(candidate, enclosure))
+        for candidate, row in decm.certify_chunks(others, binary):
+            self.keep(candidate, row)
         self.pending = []
 
     def keep(self, candidate, row) -> None:
@@ -322,21 +321,12 @@ def render(rows: Rows) -> str:
         "// Columns: op, rounding, precision, e_min, e_max, clamp, tininess, x, y, n,",
         "// expected (compared with total_order_compare), flags.",
     ]
-    chunks = [rows.rows[i : i + CHUNK_ROWS] for i in range(0, len(rows.rows), CHUNK_ROWS)]
-    for index, chunk in enumerate(chunks):
-        # Functions, not top-level lets: the initializer of every top-level
-        # value shares one Wasm function, whose local count Wasm limits.
-        lines += ["", "///|", f"fn rcp_rows_{index}() -> Array[", f"  {ROW_TYPE},", "] {", "  ["]
-        for op, c, x, y, n, expected, flags in chunk:
-            clamp = "true" if c.clamp else "false"
-            lines.append(
-                f'  ("{op}", "{c.rounding}", {c.precision}, {c.emin}, {c.emax}, {clamp}, "{c.tininess}", "{x}", "{y}", {n}, "{expected}", "{flags}"),'
-            )
-        lines += ["  ]", "}"]
-    lines += ["", "///|", f"fn rcp_rows() -> Array[{ROW_TYPE}] {{", "  let rows = []"]
-    for index in range(len(chunks)):
-        lines.append(f"  rows.append(rcp_rows_{index}())")
-    lines += ["  rows", "}"]
+    tuples = [
+        f'("{op}", "{c.rounding}", {c.precision}, {c.emin}, {c.emax}, {"true" if c.clamp else "false"}, '
+        f'"{c.tininess}", "{x}", "{y}", {n}, "{expected}", "{flags}"),'
+        for op, c, x, y, n, expected, flags in rows.rows
+    ]
+    lines += mpfr_lines("rcp_rows", ROW_TYPE, tuples, CHUNK_ROWS)
     return "\n".join(lines) + "\n"
 
 
@@ -345,10 +335,6 @@ def outputs() -> list[table_io.Output]:
     text = render(rows)
     print(f"{len(rows.rows)} rows, {rows.dropped} candidates not certified", file=sys.stderr)
     return [table_io.Output(OUTPUT, text)]
-
-
-def main(argv: list[str] | None = None) -> int:
-    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 
 The nightly `check_oracle_tables.py` runs the `--check` of these tools (the table generators; the oracle
 programs `*_oracle.py` stay outside it and are found by their `--check` option as before). A tool is in the list when its
-module is named in `MODULES` and registers itself at import (`table_io.register(__file__)`); `load` imports
+module is named in `MODULES` and calls `table_io.register_generator` or `table_io.register` at import. `load` imports
 every module of the list and fails when one does not register, so a tool cannot be listed and not follow
 the contract. A tool that registers but is not listed is found by `table_registry_test.py`.
 

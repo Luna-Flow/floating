@@ -7,6 +7,7 @@ from pathlib import Path, PurePosixPath
 
 from corpus_common import (
     archive_path,
+    ensure_archive,
     ensure_artifact,
     repo_path,
     run_fetcher,
@@ -60,15 +61,7 @@ def sync_zip(
     root: Path = REPO_ROOT,
     ensure: Callable[..., None] = ensure_artifact,
 ) -> None:
-    archive = repo_path(root, spec["archive"])
-    destination = repo_path(root, spec["destination"])
-    ensure(
-        spec["url"],
-        spec["sha256"],
-        archive,
-        verify_only=verify_only,
-        force=force,
-    )
+    archive, destination = ensure_archive(root, spec, verify_only, force, ensure)
     members = validate_zip(archive, spec)
     if not verify_only:
         extract_zip(archive, destination, spec["root"], members)

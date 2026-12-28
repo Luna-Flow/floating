@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 import table_io
 
-table_io.register(__file__)
+main = table_io.register_generator(__file__, __doc__, lambda: outputs())
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/decimal/decimal_conversion_route_rows_wbtest.mbt"
@@ -163,10 +163,6 @@ def render() -> str:
 def outputs() -> list[table_io.Output]:
     text = render()
     return [table_io.Output(OUTPUT, text)]
-
-
-def main(argv: list[str] | None = None) -> int:
-    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

@@ -37,21 +37,17 @@ from pathlib import Path
 
 import context_rules
 import table_io
+from decimal_row_generation import IEEE_ROUNDINGS, letters, round_with_flags
+from decimal_table_source import elementary_lines, quote
 
-table_io.register(__file__)
+main = table_io.register_generator(__file__, __doc__, lambda: outputs())
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/decimal/exp_range_rows_wbtest.mbt"
 CHUNK_ROWS = 500
 ROW_TYPE = "(String, String, Int32, Int32, Int32, Bool, String, String, String, String)"
 PREC = 400
-ROUNDINGS = {
-    "half_even": decimal.ROUND_HALF_EVEN,
-    "half_up": decimal.ROUND_HALF_UP,
-    "down": decimal.ROUND_DOWN,
-    "ceiling": decimal.ROUND_CEILING,
-    "floor": decimal.ROUND_FLOOR,
-}
+ROUNDINGS = IEEE_ROUNDINGS.copy()
 # (name, precision, e_min, e_max, clamp)
 CONTEXTS = [
     ("narrow", 51, -10, 11, True),  # the context of issue #363
@@ -168,30 +164,9 @@ def true_value(op: str, x: Decimal, y: Decimal | None, n: int | None) -> Decimal
     raise ValueError(op)
 
 
-def letters(flags: dict) -> str:
-    out = ""
-    for key, letter in (
-        (decimal.Inexact, "x"),
-        (decimal.Overflow, "o"),
-        (decimal.Underflow, "u"),
-    ):
-        if flags.get(key):
-            out += letter
-    return out or "-"
-
-
 def rounded(value: Decimal, spec, rounding: str) -> tuple[str, str]:
     _, precision, e_min, e_max, clamp = spec
-    ctx = decimal.Context(
-        prec=precision,
-        rounding=ROUNDINGS[rounding],
-        Emin=e_min,
-        Emax=e_max,
-        clamp=1 if clamp else 0,
-        traps=[],
-    )
-    result = ctx.plus(value)
-    return str(result), letters(ctx.flags)
+    return round_with_flags(value, precision, e_min, e_max, clamp, ROUNDINGS[rounding])
 
 
 def trim(x: Decimal, digits: int) -> Decimal:
@@ -474,10 +449,6 @@ def all_rows() -> list[tuple]:
     return rows
 
 
-def quote(text: str) -> str:
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
-
-
 def render(rows: list[tuple]) -> str:
     out = [
         "///|",
@@ -487,29 +458,7 @@ def render(rows: list[tuple]) -> str:
         "// expected (compared with total_order_compare), flags.",
         "",
     ]
-    chunks = [rows[i : i + CHUNK_ROWS] for i in range(0, len(rows), CHUNK_ROWS)]
-    for index, chunk in enumerate(chunks):
-        out.append("///|")
-        out.append(f"fn exp_range_rows_{index}() -> Array[{ROW_TYPE}] {{")
-        out.append("  [")
-        for r in chunk:
-            op, rounding, p, lo, hi, clamp, x, y, expected, flags = r
-            out.append(
-                f"    ({quote(op)}, {quote(rounding)}, {p}, {lo}, {hi}, "
-                f"{'true' if clamp else 'false'}, {quote(x)}, {quote(y)}, "
-                f"{quote(expected)}, {quote(flags)}),"
-            )
-        out.append("  ]")
-        out.append("}")
-        out.append("")
-    out.append("///|")
-    out.append(f"fn exp_range_rows() -> Array[{ROW_TYPE}] {{")
-    out.append(f"  let rows : Array[{ROW_TYPE}] = []")
-    for index in range(len(chunks)):
-        out.append(f"  for row in exp_range_rows_{index}() {{ rows.push(row) }}")
-    out.append("  rows")
-    out.append("}")
-    out.append("")
+    out += elementary_lines("exp_range_rows", ROW_TYPE, rows, CHUNK_ROWS)
     return "\n".join(out)
 
 
@@ -517,10 +466,6 @@ def outputs() -> list[table_io.Output]:
     sys.set_int_max_str_digits(0)
     text = render(all_rows())
     return [table_io.Output(OUTPUT, text)]
-
-
-def main(argv: list[str] | None = None) -> int:
-    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

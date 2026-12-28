@@ -24,8 +24,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 import table_io
+from decimal_table_source import quote, table_lines
 
-table_io.register(__file__)
+main = table_io.register_generator(__file__, __doc__, lambda: outputs())
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/decimal/to_binary_rows_wbtest.mbt"
@@ -126,10 +127,6 @@ def all_rows() -> list[tuple]:
     return rows
 
 
-def quote(text: str) -> str:
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
-
-
 def render(rows: list[tuple]) -> str:
     out = [
         "///|",
@@ -139,20 +136,11 @@ def render(rows: list[tuple]) -> str:
         "// (the expected value is C * 2^k).",
         "",
     ]
-    chunks = [rows[i : i + CHUNK_ROWS] for i in range(0, len(rows), CHUNK_ROWS)]
-    for index, chunk in enumerate(chunks):
-        out.append("///|")
-        out.append(f"fn to_binary_rows_{index}() -> Array[{ROW_TYPE}] {{")
-        out.append("  [")
-        for text, precision, mode, coefficient, exponent in chunk:
-            out.append(f"    ({quote(text)}, {precision}, {quote(mode)}, {quote(coefficient)}, {exponent}),")
-        out += ["  ]", "}", ""]
-    out.append("///|")
-    out.append(f"fn to_binary_rows() -> Array[{ROW_TYPE}] {{")
-    out.append(f"  let rows : Array[{ROW_TYPE}] = []")
-    for index in range(len(chunks)):
-        out.append(f"  for row in to_binary_rows_{index}() {{ rows.push(row) }}")
-    out += ["  rows", "}", ""]
+    tuples = [
+        f"({quote(text)}, {precision}, {quote(mode)}, {quote(coefficient)}, {exponent}),"
+        for text, precision, mode, coefficient, exponent in rows
+    ]
+    out += table_lines("to_binary_rows", ROW_TYPE, tuples, CHUNK_ROWS)
     return "\n".join(out)
 
 
@@ -160,10 +148,6 @@ def outputs() -> list[table_io.Output]:
     sys.set_int_max_str_digits(0)
     text = render(all_rows())
     return [table_io.Output(OUTPUT, text)]
-
-
-def main(argv: list[str] | None = None) -> int:
-    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 def rows_count(text: str) -> list[str]:

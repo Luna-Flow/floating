@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 
-import json
-import shutil
 import zipfile
 from collections.abc import Callable
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 from corpus_common import (
-    archive_path,
+    corpus_files,
+    ensure_archive,
     ensure_artifact,
-    repo_path,
+    extract_flat,
     run_fetcher,
     staged_directory,
+    write_stamp,
 )
 
 
@@ -20,17 +20,12 @@ DEFAULT_MANIFEST = REPO_ROOT / "testdata/interval/corpora.json"
 
 
 def validate_archive(archive: Path, spec: dict) -> list[zipfile.ZipInfo]:
-    with zipfile.ZipFile(archive) as bundle:
-        members = []
-        for member in bundle.infolist():
-            path = archive_path(member.filename)
-            if not member.is_dir() and len(path.parts) >= 2 and path.parts[-2] == "itl" and path.suffix == ".itl":
-                members.append(member)
-        if len(members) != spec["expectedItlFiles"]:
-            raise ValueError(
-                f"unexpected ITL count: expected {spec['expectedItlFiles']}, got {len(members)}"
-            )
-        return members
+    members = corpus_files(archive, ".itl", parent="itl")
+    if len(members) != spec["expectedItlFiles"]:
+        raise ValueError(
+            f"unexpected ITL count: expected {spec['expectedItlFiles']}, got {len(members)}"
+        )
+    return members
 
 
 def install(
@@ -42,35 +37,18 @@ def install(
     root: Path = REPO_ROOT,
     ensure: Callable[..., None] = ensure_artifact,
 ) -> None:
-    archive = repo_path(root, spec["archive"])
-    destination = repo_path(root, spec["destination"])
-    ensure(
-        spec["url"],
-        spec["sha256"],
-        archive,
-        verify_only=verify_only,
-        force=force,
-    )
+    archive, destination = ensure_archive(root, spec, verify_only, force, ensure)
     members = validate_archive(archive, spec)
     if not verify_only:
         with staged_directory(destination, prefix=".itf1788-") as temporary:
-            with zipfile.ZipFile(archive) as bundle:
-                for member in members:
-                    with bundle.open(member) as source, (temporary / PurePosixPath(member.filename).name).open("wb") as target:
-                        shutil.copyfileobj(source, target)
-            (temporary / ".corpus.json").write_text(
-                json.dumps(
-                    {
-                        "url": spec["url"],
-                        "revision": spec["revision"],
-                        "sha256": spec["sha256"],
-                        "itlFiles": len(members),
-                    },
-                    indent=2,
-                )
-                + "\n",
-                encoding="utf-8",
-            )
+            extract_flat(archive, temporary, members)
+            stamp = {
+                "url": spec["url"],
+                "revision": spec["revision"],
+                "sha256": spec["sha256"],
+                "itlFiles": len(members),
+            }
+            write_stamp(temporary, stamp)
     print(f"{'verified' if verify_only else 'installed'} {name}: {len(members)} ITL files")
 
 

@@ -4,14 +4,10 @@ numbers of up to 2 * 10^6 decimal digits and is not run here; its cheap parts ar
 
 from __future__ import annotations
 
-import contextlib
-import io
-import tempfile
 import unittest
-import unittest.mock
-from pathlib import Path
 
 import generate_decimal_to_bin_rows as gen
+import table_test_support
 
 ROW = ("3E0", 2, "ToNearestEven", "3", 0)
 ROW_LINE = '    ("3E0", 2, "ToNearestEven", "3", 0),'
@@ -118,45 +114,16 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(gen.rows_count(gen.render([ROW, ROW])), [ROW_LINE, ROW_LINE])
 
 
-class CheckPathTest(unittest.TestCase):
-    """The unified `--check` and write paths, in process, on a temporary file."""
+class CheckPathTest(table_test_support.SingleTableTest):
+    generator = gen
+    row_line = ROW_LINE
 
     def setUp(self) -> None:
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        self.target = Path(directory.name) / "to_binary_rows_wbtest.mbt"
-        for patch in (
-            unittest.mock.patch.object(gen, "OUTPUT", self.target),
-            unittest.mock.patch.object(gen, "all_rows", lambda: [ROW]),
-        ):
-            patch.start()
-            self.addCleanup(patch.stop)
-
-    def run_main(self, *argv: str) -> tuple[int, str, str]:
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = gen.main(list(argv))
-        return code, out.getvalue(), err.getvalue()
-
-    def test_write_then_check(self) -> None:
-        code, out, err = self.run_main()
-        self.assertEqual((code, err), (0, ""))
-        self.assertIn(ROW_LINE, self.target.read_text(encoding="utf-8"))
-        self.assertEqual(out, f"generate_decimal_to_bin_rows.py: wrote 1 file, {self.target.stat().st_size} bytes\n")
-        self.assertEqual(self.run_main("--check"), (0, "generate_decimal_to_bin_rows.py: 1 file matches\n", ""))
+        super().setUp()
+        self.replace(gen, "all_rows", lambda: [ROW])
 
     def test_a_rewrapped_file_passes_and_a_changed_digit_fails(self) -> None:
-        self.run_main()
-        text = self.target.read_text(encoding="utf-8")
-        self.target.write_text(text.replace(ROW_LINE, ROW_LINE.replace(", ", ",\n      ")), encoding="utf-8")
-        self.assertEqual(self.run_main("--check")[0], 0)
-        self.target.write_text(text.replace('"3E0"', '"4E0"'), encoding="utf-8")
-        code, out, err = self.run_main("--check")
-        self.assertEqual((code, out), (1, ""))
-        self.assertEqual(
-            err,
-            f"generate_decimal_to_bin_rows.py: stale: {self.target}; run python3 tools/generate_decimal_to_bin_rows.py\n",
-        )
+        self.check_rewrap_and_change('"3E0"', '"4E0"')
 
 
 if __name__ == "__main__":

@@ -28,6 +28,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import itl_refinements as refs
+from itl_refinements import operand
 from itl_pow_reverse_oracle import FILE, REFINEMENTS, CORPUS, ln_enc
 from itl_trig_reverse_oracle import Enc, _bound_text, compare as enc_compare, rounded_end
 
@@ -243,13 +244,6 @@ def hull(
     return lower, upper
 
 
-def operand(word: str) -> tuple[bool, Bound, Bound]:
-    interval = refs.parse_interval(word)
-    if interval.empty:
-        return True, INF, -INF
-    return False, interval.lo, interval.hi
-
-
 def oracle_value(statement: refs.Statement, corpus_word: str) -> str | None:
     if statement.operation != "powRev2":
         return None
@@ -269,15 +263,7 @@ def oracle_value(statement: refs.Statement, corpus_word: str) -> str | None:
 
 def classify(statement: refs.Statement) -> tuple[str, str | None]:
     word = refs.split_words(statement.expected)[0]
-    refined = oracle_value(statement, word)
-    assert refined is not None
-    corpus = refs.parse_interval(word)
-    exact_value = refs.parse_interval(refined)
-    if refs.same_set(corpus, exact_value):
-        return "equal", None
-    if refs.contains(corpus, exact_value):
-        return "refined", refined
-    return "wrong", refined
+    return refs.classify_result(word, oracle_value(statement, word))
 
 
 def main(argv: list[str] | None = None) -> int:

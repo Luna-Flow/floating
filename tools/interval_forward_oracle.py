@@ -22,8 +22,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
+from typing import TypeVar
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import interval_pi_oracle as pi_oracle  # noqa: E402
@@ -121,10 +123,20 @@ def compile_oracle(directory: Path, prefix: Path, cc: str) -> Path:
 
 
 def run_oracle(rows: list[Row], prefix: Path, cc: str) -> list[tuple[str, str]]:
+    return run_batch(rows, input_text, prefix, cc)
+
+
+Request = TypeVar("Request")
+
+
+def run_batch(
+    rows: list[Request], format_input: Callable[[list[Request]], str], prefix: Path, cc: str
+) -> list[tuple[str, str]]:
+    """Run interval_forward_oracle.c once and require one pair per request."""
     with tempfile.TemporaryDirectory() as tmp:
         directory = Path(tmp)
         binary = compile_oracle(directory, prefix, cc)
-        (directory / "in.txt").write_text(input_text(rows))
+        (directory / "in.txt").write_text(format_input(rows))
         subprocess.run([str(binary), str(directory / "in.txt"), str(directory / "out.txt")], check=True)
         pairs = [tuple(line.split()) for line in (directory / "out.txt").read_text().splitlines()]
     assert len(pairs) == len(rows)
@@ -153,21 +165,32 @@ def render(rows: list[Row], values: list[tuple[str, str]]) -> str:
     return "\n".join(lines)
 
 
+def parse_mpfr_options(parser: argparse.ArgumentParser, argv: list[str] | None) -> argparse.Namespace:
+    parser.add_argument("--prefix", type=Path, default=Path(os.environ.get("EXTBENCH_PREFIX", "/opt/homebrew")))
+    parser.add_argument("--cc", default="cc")
+    return parser.parse_args(argv)
+
+
+def have_mpfr(args: argparse.Namespace) -> bool:
+    return shutil.which(args.cc) is not None and (args.prefix / "include" / "mpfr.h").exists()
+
+
+def missing_mpfr(tool: str, check: bool) -> int:
+    if check:
+        print(f"{tool}: no C compiler or no MPFR under the prefix; check skipped")
+        return 0
+    print(f"{tool}: MPFR is required to write the table")
+    return 2
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--write", action="store_true")
     group.add_argument("--check", action="store_true")
-    parser.add_argument("--prefix", type=Path, default=Path(os.environ.get("EXTBENCH_PREFIX", "/opt/homebrew")))
-    parser.add_argument("--cc", default="cc")
-    args = parser.parse_args(argv)
-    have_mpfr = shutil.which(args.cc) is not None and (args.prefix / "include" / "mpfr.h").exists()
-    if not have_mpfr:
-        if args.check:
-            print("interval_forward_oracle: no C compiler or no MPFR under the prefix; check skipped")
-            return 0
-        print("interval_forward_oracle: MPFR is required to write the table")
-        return 2
+    args = parse_mpfr_options(parser, argv)
+    if not have_mpfr(args):
+        return missing_mpfr("interval_forward_oracle", args.check)
     rows = generate_rows()
     text = render(rows, run_oracle(rows, args.prefix, args.cc))
     if args.write:

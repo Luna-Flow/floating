@@ -3,16 +3,12 @@ Expected values are written out by hand from IEEE 754-2019 4.3, 7.4 and 7.5."""
 
 from __future__ import annotations
 
-import contextlib
-import io
-import tempfile
 import unittest
-import unittest.mock
 from fractions import Fraction
-from pathlib import Path
 
 import exponent_field_rows as rows_module
 import generate_exponent_field_rows as gen
+import table_test_support
 
 TOY = rows_module.BinaryRule("toy", 2, -2, 3)  # p = 2, emin = -2, emax = 3: largest finite 3 * 2^2 = 12
 ROW = (10, "1e+5", "toy", 2, -2, 3, "RNE", "before", "inf", "I-O")
@@ -87,38 +83,16 @@ class RenderTest(unittest.TestCase):
         )
 
 
-class CheckPathTest(unittest.TestCase):
+class CheckPathTest(table_test_support.SingleTableTest):
+    generator = gen
+    row_line = ROW_LINE
+
     def setUp(self) -> None:
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        self.target = Path(directory.name) / "exponent_field_rows_wbtest.mbt"
-        for patch in (
-            unittest.mock.patch.object(gen, "OUTPUT", self.target),
-            unittest.mock.patch.object(gen.exponent_field_rows, "all_rows", lambda: [ROW]),
-        ):
-            patch.start()
-            self.addCleanup(patch.stop)
-
-    def run_main(self, *argv: str) -> tuple[int, str, str]:
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = gen.main(list(argv))
-        return code, out.getvalue(), err.getvalue()
-
-    def test_write_then_check(self) -> None:
-        self.assertEqual(self.run_main()[0], 0)
-        self.assertIn(ROW_LINE, self.target.read_text(encoding="utf-8"))
-        self.assertEqual(self.run_main("--check"), (0, "generate_exponent_field_rows.py: 1 file matches\n", ""))
+        super().setUp()
+        self.replace(gen.exponent_field_rows, "all_rows", lambda: [ROW])
 
     def test_a_rewrapped_file_passes_and_a_changed_digit_fails(self) -> None:
-        self.run_main()
-        text = self.target.read_text(encoding="utf-8")
-        self.target.write_text(text.replace(ROW_LINE, ROW_LINE.replace(", ", ",\n      ")), encoding="utf-8")
-        self.assertEqual(self.run_main("--check")[0], 0)
-        self.target.write_text(text.replace('"1e+5"', '"1e+6"'), encoding="utf-8")
-        code, out, err = self.run_main("--check")
-        self.assertEqual((code, out), (1, ""))
-        self.assertTrue(err.startswith("generate_exponent_field_rows.py: stale: "))
+        self.check_rewrap_and_change('"1e+5"', '"1e+6"')
 
 
 if __name__ == "__main__":

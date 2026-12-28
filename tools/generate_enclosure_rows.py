@@ -30,7 +30,7 @@ from pathlib import Path
 import generate_function_boundary_rows as boundary
 import table_io
 
-table_io.register(__file__)
+main = table_io.register_generator(__file__, __doc__, lambda: outputs())
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUESTS = ROOT / "tools/enclosure_requests.txt"
@@ -115,10 +115,6 @@ def outputs() -> list[table_io.Output]:
     requests = parse_requests(REQUESTS.read_text(encoding="utf-8"))
     text = render_file(build(requests))
     return [table_io.Output(OUTPUT, text)]
-
-
-def main(argv: list[str] | None = None) -> int:
-    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

@@ -22,8 +22,9 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 import table_io
+from decimal_table_source import library_text, versions_comment
 
-table_io.register(__file__)
+main = table_io.register_generator(__file__, __doc__, lambda: outputs())
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/decimal/div_range_issue676_wbtest.mbt"
@@ -101,12 +102,6 @@ def rows() -> list[Row]:
     return table
 
 
-def library_text(value: decimal.Decimal) -> str:
-    """CPython's text of a result, with the special values spelled as in `Decimal::to_string`."""
-    text = str(value)
-    return {"Infinity": "inf", "-Infinity": "-inf", "NaN": "nan"}.get(text, text)
-
-
 def expected(row: Row, context: decimal.Context) -> str:
     left = decimal.Decimal(row.left)
     right = decimal.Decimal(row.right)
@@ -134,19 +129,8 @@ def table_text() -> str:
     return "\n".join(lines) + "\n"
 
 
-def versions_comment() -> str:
-    return (
-        f"// generated with Python {sys.version.split()[0]}, "
-        f"libmpdec {decimal.__libmpdec_version__}\n"
-    )
-
-
 def outputs() -> list[table_io.Output]:
     return [table_io.Output(OUTPUT, table_text(), embedded=True, preface=versions_comment())]
-
-
-def main(argv: list[str] | None = None) -> int:
-    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

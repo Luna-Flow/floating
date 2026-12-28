@@ -20,23 +20,16 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 import table_io
+from decimal_row_generation import ALL_ROUNDINGS, digits_text
+from decimal_table_source import library_text, table_lines as chunked_lines
 
-table_io.register(__file__)
+main = table_io.register_generator(__file__, __doc__, lambda: outputs())
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/decimal/plain_ctx_rows_wbtest.mbt"
 E_TINY = -2147483645
 E_MAX = 2147483646
-ROUNDINGS = {
-    "half_even": decimal.ROUND_HALF_EVEN,
-    "half_up": decimal.ROUND_HALF_UP,
-    "half_down": decimal.ROUND_HALF_DOWN,
-    "down": decimal.ROUND_DOWN,
-    "ceiling": decimal.ROUND_CEILING,
-    "floor": decimal.ROUND_FLOOR,
-    "up": decimal.ROUND_UP,
-    "zero_five_up": decimal.ROUND_05UP,
-}
+ROUNDINGS = ALL_ROUNDINGS.copy()
 SHORT_ROWS = 450
 LONG_ROWS = 150
 SHORT_DIGITS = 40
@@ -80,11 +73,6 @@ def python_context(spec: Spec) -> decimal.Context:
     )
 
 
-def library_text(value: decimal.Decimal) -> str:
-    text = str(value)
-    return {"Infinity": "inf", "-Infinity": "-inf", "NaN": "nan"}.get(text, text)
-
-
 def flag_letters(context: decimal.Context) -> str:
     return "".join(
         letter if context.flags[signal] else "."
@@ -109,21 +97,6 @@ def in_storage(text: str) -> bool:
     value = decimal.Decimal(text)
     exponent = value.as_tuple().exponent
     return exponent >= E_TINY and value.adjusted() <= E_MAX
-
-
-def digits_text(generator: random.Random, count: int) -> str:
-    """Runs of nines and zeros make carries and cancellations frequent."""
-    style = generator.randrange(5)
-    out = []
-    for index in range(count):
-        if style == 0:
-            digit = 9
-        elif style == 1 and generator.randrange(3) != 0:
-            digit = 0
-        else:
-            digit = generator.randrange(10)
-        out.append("1" if index == 0 and digit == 0 else str(digit))
-    return "".join(out)
 
 
 def operand(generator: random.Random, spec: Spec, max_digits: int) -> str:
@@ -256,18 +229,7 @@ CHUNK_ROWS = 100
 
 
 def table_lines(name: str, row_type: str, rows: list[str]) -> list[str]:
-    """A table as chunked functions plus one function that joins them: a top-level `let` of
-    many tuples makes the module initialiser of a wasm test build exceed the limit on locals."""
-    out: list[str] = []
-    chunks = [rows[i : i + CHUNK_ROWS] for i in range(0, len(rows), CHUNK_ROWS)]
-    for index, chunk in enumerate(chunks):
-        out += ["///|", f"fn {name}_{index}() -> Array[{row_type}] {{", "  ["]
-        out += [f"    {row}" for row in chunk]
-        out += ["  ]", "}", ""]
-    out += ["///|", f"fn {name}() -> Array[{row_type}] {{", f"  let rows : Array[{row_type}] = []"]
-    out += [f"  for row in {name}_{index}() {{ rows.push(row) }}" for index in range(len(chunks))]
-    out += ["  rows", "}", ""]
-    return out
+    return chunked_lines(name, row_type, rows, CHUNK_ROWS)
 
 
 ROW_TYPE = "(Int32, String, String, String, String, String, String)"
@@ -313,10 +275,6 @@ def outputs() -> list[table_io.Output]:
     sys.set_int_max_str_digits(0)
     text = render()
     return [table_io.Output(OUTPUT, text)]
-
-
-def main(argv: list[str] | None = None) -> int:
-    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

@@ -37,6 +37,7 @@ import decimal_row_table as table
 import generate_decimal_pm1_rows as pm1
 import generate_mpfr_decimal_random as decm
 import table_io
+from decimal_table_source import mpfr_lines
 
 table_io.register(__file__)
 
@@ -108,16 +109,13 @@ class Rows:
         for index, (op, context, x, y) in enumerate(self.pending):
             operands = (x,) if y is None else (x, y)
             candidates.append(decm.Candidate(index, op, context, operands, 0))
-        for offset in range(0, len(candidates), decm.CHUNK):
-            chunk = candidates[offset : offset + decm.CHUNK]
-            for candidate, enclosure in zip(chunk, decm.enclose(chunk, binary)):
-                row = None if enclosure is None else decm.certify(candidate, enclosure)
-                if row is None:
-                    self.dropped += 1
-                    continue
-                fields = row.split()
-                self.rows.append((candidate.op, candidate.context, fields[5], fields[6], fields[8], fields[9]))
-                self.certified.append(True)
+        for candidate, row in decm.certify_chunks(candidates, binary):
+            if row is None:
+                self.dropped += 1
+                continue
+            fields = row.split()
+            self.rows.append((candidate.op, candidate.context, fields[5], fields[6], fields[8], fields[9]))
+            self.certified.append(True)
         self.pending = []
 
 
@@ -273,19 +271,12 @@ def render_sampled(rows: Rows, step: int = SAMPLE_STEP) -> str:
         "// expected (compared with total_order_compare), flags.",
     ]
     kept = [rows.rows[index] for index in sampled_indices(rows, step)]
-    chunks = [kept[i : i + CHUNK_ROWS] for i in range(0, len(kept), CHUNK_ROWS)]
-    for index, chunk in enumerate(chunks):
-        lines += ["", "///|", f"fn pii_rows_{index}() -> Array[", f"  {ROW_TYPE},", "] {", "  ["]
-        for op, c, x, y, expected, flags in chunk:
-            clamp = "true" if c.clamp else "false"
-            lines.append(
-                f'  ("{op}", "{c.rounding}", {c.precision}, {c.emin}, {c.emax}, {clamp}, "{c.tininess}", "{x}", "{y}", "{expected}", "{flags}"),'
-            )
-        lines += ["  ]", "}"]
-    lines += ["", "///|", f"fn pii_rows() -> Array[{ROW_TYPE}] {{", "  let rows = []"]
-    for index in range(len(chunks)):
-        lines.append(f"  rows.append(pii_rows_{index}())")
-    lines += ["  rows", "}"]
+    tuples = [
+        f'("{op}", "{c.rounding}", {c.precision}, {c.emin}, {c.emax}, {"true" if c.clamp else "false"}, '
+        f'"{c.tininess}", "{x}", "{y}", "{expected}", "{flags}"),'
+        for op, c, x, y, expected, flags in kept
+    ]
+    lines += mpfr_lines("pii_rows", ROW_TYPE, tuples, CHUNK_ROWS)
     return "\n".join(lines) + "\n"
 
 

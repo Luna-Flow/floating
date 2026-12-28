@@ -25,6 +25,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import itl_refinements as refs
+from itl_refinements import operand
 
 DIGITS = 260
 ERROR = Fraction(1, 10**230)
@@ -180,16 +181,6 @@ def rounded_end(enc: Enc, upper: bool) -> Fraction:
     return refs.round_binary64(enc.hi, up=True) if upper else refs.round_binary64(enc.lo, up=False)
 
 
-def operand(word: str) -> tuple[bool, Fraction | float, Fraction | float]:
-    """A statement operand as a binary64 interval (a decimal bound is rounded
-    outward by the parser); returns (is_empty, lower, upper), ignoring the
-    decoration suffix."""
-    interval = refs.parse_interval(word)
-    if interval.empty:
-        return True, math.inf, -math.inf
-    return False, interval.lo, interval.hi
-
-
 def _pieces(
     kind: str, c: tuple[Fraction | float, Fraction | float], kmin: int, kmax: int
 ) -> list[tuple[Enc, Enc]]:
@@ -300,15 +291,7 @@ def ulps(value: Fraction, reference: Fraction) -> int:
 def classify(statement: refs.Statement) -> tuple[str, str | None]:
     """('equal' | 'refined' | 'wrong', refined value) for a trig reverse statement."""
     word = refs.split_words(statement.expected)[0]
-    refined = oracle_value(statement, word)
-    assert refined is not None
-    corpus = refs.parse_interval(word)
-    exact_value = refs.parse_interval(refined)
-    if refs.same_set(corpus, exact_value):
-        return "equal", None
-    if refs.contains(corpus, exact_value):
-        return "refined", refined
-    return "wrong", refined
+    return refs.classify_result(word, oracle_value(statement, word))
 
 
 def reason(statement: refs.Statement, refined: str) -> str:

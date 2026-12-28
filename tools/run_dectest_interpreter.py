@@ -9,10 +9,12 @@ import sys
 import time
 from pathlib import Path
 
+import corpus_common
 import fetch_decimal_corpora
 from conformance_cli import build_backend, executable_path
 from conformance_runtime import ensure_available, ordered_parallel_map
 from conformance_ui import Console, Progress, SummaryRow, print_summary
+from corpus_common import load_json
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -24,15 +26,8 @@ DEFAULT_OUTPUT = REPO_ROOT / ".tmp/dectest-interpreter"
 DEFAULT_EXECUTABLE = executable_path("gda")
 
 
-def load_json(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
 def repo_path(value: str) -> Path:
-    path = (REPO_ROOT / value).resolve()
-    if path != REPO_ROOT and REPO_ROOT not in path.parents:
-        raise ValueError(f"path escapes repository: {value}")
-    return path
+    return corpus_common.repo_path(REPO_ROOT, value, label="path")
 
 
 def resolve_corpus(config: dict, manifest: dict, override: str) -> tuple[str, Path]:

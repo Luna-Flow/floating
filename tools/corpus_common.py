@@ -18,8 +18,12 @@ import context_rules
 CorpusSync = Callable[[str, dict, bool, bool], None]
 
 
+def load_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def load_manifest(path: Path, collection: str) -> dict:
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload = load_json(path)
     if payload.get("schemaVersion") != 1 or not isinstance(
         payload.get(collection), dict
     ):
@@ -43,10 +47,10 @@ def verify_sha256(path: Path, expected_hash: str) -> None:
         )
 
 
-def repo_path(root: Path, value: str) -> Path:
+def repo_path(root: Path, value: str, *, label: str = "manifest path") -> Path:
     path = (root / value).resolve()
     if path != root and root not in path.parents:
-        raise ValueError(f"manifest path escapes repository: {value}")
+        raise ValueError(f"{label} escapes repository: {value}")
     return path
 
 
@@ -145,6 +149,42 @@ def ensure_artifact(
             raise FileNotFoundError(f"artifact is missing: {destination}")
         download(url, expected_hash, destination)
     verify_sha256(destination, expected_hash)
+
+
+def ensure_archive(
+    root: Path, spec: dict, verify_only: bool, force: bool, ensure: Callable[..., None]
+) -> tuple[Path, Path]:
+    # Resolve both paths before downloading, even on a verification-only run.
+    archive = repo_path(root, spec["archive"])
+    destination = repo_path(root, spec["destination"])
+    ensure(spec["url"], spec["sha256"], archive, verify_only=verify_only, force=force)
+    return archive, destination
+
+
+def corpus_files(archive: Path, suffix: str, *, parent: str | None = None) -> list[zipfile.ZipInfo]:
+    """Select files in archive order, validating even the entries that will be skipped."""
+    with zipfile.ZipFile(archive) as bundle:
+        members = []
+        for member in bundle.infolist():
+            path = archive_path(member.filename)
+            if member.is_dir() or path.suffix != suffix:
+                continue
+            if parent is None or path.parent.name == parent:
+                members.append(member)
+        return members
+
+
+def extract_flat(archive: Path, directory: Path, members: list[zipfile.ZipInfo]) -> None:
+    """Copy the selected files by basename into a staging directory."""
+    with zipfile.ZipFile(archive) as bundle:
+        for member in members:
+            output = directory / PurePosixPath(member.filename).name
+            with bundle.open(member) as source, output.open("wb") as target:
+                shutil.copyfileobj(source, target)
+
+
+def write_stamp(directory: Path, stamp: dict) -> None:
+    (directory / ".corpus.json").write_text(json.dumps(stamp, indent=2) + "\n", encoding="utf-8")
 
 
 def run_fetcher(

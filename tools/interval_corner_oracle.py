@@ -27,11 +27,7 @@ MPFR, `--prefix` or `EXTBENCH_PREFIX`, default /opt/homebrew); `--check` recompu
 from __future__ import annotations
 
 import argparse
-import os
-import shutil
-import subprocess
 import sys
-import tempfile
 from fractions import Fraction
 from pathlib import Path
 
@@ -145,14 +141,7 @@ def input_text(requests: list[tuple[str, int, str, str | None]]) -> str:
 
 
 def run_oracle(requests: list[tuple[str, int, str, str | None]], prefix: Path, cc: str) -> list[tuple[str, str]]:
-    with tempfile.TemporaryDirectory() as tmp:
-        directory = Path(tmp)
-        binary = forward.compile_oracle(directory, prefix, cc)
-        (directory / "in.txt").write_text(input_text(requests))
-        subprocess.run([str(binary), str(directory / "in.txt"), str(directory / "out.txt")], check=True)
-        pairs = [tuple(line.split()) for line in (directory / "out.txt").read_text().splitlines()]
-    assert len(pairs) == len(requests)
-    return [(lo, hi) for lo, hi in pairs]
+    return forward.run_batch(requests, input_text, prefix, cc)
 
 
 def mpfr_value(text: str) -> Fraction:
@@ -235,16 +224,9 @@ def main(argv: list[str] | None = None) -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--write", action="store_true")
     group.add_argument("--check", action="store_true")
-    parser.add_argument("--prefix", type=Path, default=Path(os.environ.get("EXTBENCH_PREFIX", "/opt/homebrew")))
-    parser.add_argument("--cc", default="cc")
-    args = parser.parse_args(argv)
-    have_mpfr = shutil.which(args.cc) is not None and (args.prefix / "include" / "mpfr.h").exists()
-    if not have_mpfr:
-        if args.check:
-            print("interval_corner_oracle: no C compiler or no MPFR under the prefix; check skipped")
-            return 0
-        print("interval_corner_oracle: MPFR is required to write the table")
-        return 2
+    args = forward.parse_mpfr_options(parser, argv)
+    if not forward.have_mpfr(args):
+        return forward.missing_mpfr("interval_corner_oracle", args.check)
     text = build(args.prefix, args.cc)
     if args.write:
         TARGET.write_text(text)
