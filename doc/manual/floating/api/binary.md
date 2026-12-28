@@ -2223,11 +2223,12 @@ pub fn Binary::sinpi_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::try_sinpi_ctx(Self, BinaryContext) -> Result[(Self, BinaryFlags), @arithmetic.ArithmeticError]
 ```
 
-The period is reduced exactly on the binary representation, so huge
-arguments cost nothing extra. For integral $n$, $\operatorname{sinpi}(n)$ is
-$\pm 0$ with the sign of $n$; at $n + \frac12$ it is $\pm 1$. An infinite
-argument is a domain case. By Niven's theorem these are the only dyadic
-arguments with a dyadic result.
+The argument is reduced exactly to $x=n/2+r$ with $|r|\le 1/4$. The work
+depends on the input width. There is no need to compute extra digits of $\pi$
+for each leading bit of the argument. For integral $n$,
+$\operatorname{sinpi}(n)$ is $\pm 0$ with the sign of $n$. At $n + \frac12$ it
+is $\pm 1$. An infinite argument is a domain error. By Niven's theorem these
+are the only dyadic arguments with a dyadic result.
 
 ### `Binary::cospi`, `Binary::cospi_ctx`, `Binary::try_cospi_ctx`
 

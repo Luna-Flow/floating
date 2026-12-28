@@ -47,6 +47,7 @@ the stable division path unchanged.
 
 ### Performance
 
+- Binary `sinpi`, `cospi` and `tanpi` reduce the input exactly once and select the two products that enclose the angle. Near an extremum, `sinpi` and `cospi` can round directly from the residual exponent.
 - Binary `log1p` uses a fixed-point ratio near zero and a guarded logarithm when it can safely retain the significant bits of the increment. This also lets `log1p(-1/2)` at 32768 bits finish without exhausting the series limit.
 - Binary `pown` can certify a result close to a power of two from the rounded product chain. This avoids an exact power that could be much larger than the input and requested result.
 - Binary short division checks only the lower rounding boundary. More quotients just below a representable value or midpoint can now finish without repeating the division. The kernel also skips the last multiply and subtract.

@@ -28,3 +28,32 @@
 test "sinpi, tanpi and cospi of tiny arguments round with their flags" {
   assert_true(fbr_check_group("pi_tiny", 72, 120) > 0)
 }
+
+///|
+// oracle: A
+// source: Q=2^-1073741949 is the least quantum at p=128. For z=pi*Q
+//   use 31/10 < pi < 22/7 and 0 < z < 1/8. Then
+//   3Q < z*(1-z^2/6) < sin(z) < tan(z) < z/(1-z^2/2) < 7Q/2.
+//   Both round to 3Q, inexact and tiny under either tininess rule.
+//   As 0 < 1-cos(z) < 8Q^2 < 2^-129, cosine rounds to 1, inexact.
+// shares: make, one and neg supply exact dyadics. identical and
+//   to_testfloat_bits inspect the result and flags.
+test "pi-scaled functions preserve the least input quantum (#316)" {
+  let q = Binary::make(BinCoeff::one(), -1073741949, 128)
+  let triple = Binary::make(BinCoeff::from_uint64(3UL), -1073741949, 128)
+  let one = Binary::one(precision=128)
+  for (x, want) in [(q, triple), (q.neg(), triple.neg())] {
+    for tininess in [BeforeRounding, AfterRounding] {
+      let ctx = BinaryContext::new(precision=128, tininess~)
+      let (s, fs) = x.try_sinpi_ctx(ctx).unwrap()
+      let (t, ft) = x.try_tanpi_ctx(ctx).unwrap()
+      let (c, fc) = x.try_cospi_ctx(ctx).unwrap()
+      assert_true(s.identical(want))
+      assert_true(t.identical(want))
+      assert_true(c.identical(one))
+      assert_eq(fs.to_testfloat_bits(), 3)
+      assert_eq(ft.to_testfloat_bits(), 3)
+      assert_eq(fc.to_testfloat_bits(), 1)
+    }
+  }
+}
