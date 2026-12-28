@@ -309,23 +309,21 @@ pub fn Decimal::try_compound_ctx(
   if limited {
     return Err(decimal_context_limit("compound", ctx))
   }
-  // Tiny x: (1 + x)^n - 1 has the sign of n x and |(1 + x)^n - 1| <=
-  // |n x| e^|n x| < 10^(adjusted(x) + 12) for |n| <= 2^31, so the result is a
-  // one-sided neighbour of the anchor 1 when that bound is far below its ulp;
-  // 1 + x (up to two million digits) is never formed.
+  // For the tiny x selected below, v = n log(1+x) has the sign
+  // of n x and |v| <= 2 |n x|. Thus |exp(v)-1| <= |v| exp(|v|)
+  // is below 10^(adjusted(x) + 12) even for negative n (|n| <= 2^31).
+  // This avoids forming 1 + x with up to two million digits.
   let one = Decimal::one(precision~)
   let error_exponent = adjusted_exponent64(self) + 12L
-  if error_exponent < -(decimal_math_target_precision(ctx).to_int64() + 3L) {
-    match
-      decimal_tiny_argument_result(
-        one,
-        (n > 0) == !self.negative,
-        error_exponent,
-        ctx,
-      ) {
-      Some(result) => return Ok(result)
-      None => ()
-    }
+  match
+    decimal_tiny_argument_result(
+      one,
+      (n > 0) == !self.negative,
+      error_exponent,
+      ctx,
+    ) {
+    Some(result) => return Ok(result)
+    None => ()
   }
   // Otherwise the exact power when it is short enough to sit on a rounding
   // boundary, else the certified exp(n log1p(x)).

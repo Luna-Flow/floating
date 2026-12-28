@@ -24,32 +24,12 @@ fn decimal_exact_constant(
   preferred : Int64,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  // Start from the member at the preferred exponent when it lies below the
-  // given one (trailing zeros appended): if that member needs more digits than
-  // the precision, the rounding drops zeros and raises Rounded, as for every
-  // other exact result whose preferred member does not fit. A few zeros beyond
-  // the precision are enough for that; the value is unchanged.
-  let target = decimal_math_target_precision(ctx).to_int64()
-  let digits = coefficient.digits10().to_int64()
-  let pad = Int64::min(
-    exponent10.to_int64() - preferred,
-    Int64::max(0L, target + 2L - digits),
+  // Only exact results need a preferred cohort. Defer padding until
+  // after rounding so that an overflow or a coarse subnormal grid
+  // never needs an intermediate the length of the requested result.
+  let rounded = normalize_decimal_parts_math_ctx_repr(
+    negative, coefficient, exponent10, ctx,
   )
-  let (coefficient, exponent10) = if pad > 0L && !coefficient.is_zero() {
-    (
-      dec_coeff_shift_power10_repr(coefficient, pad.to_int()),
-      exponent10 - pad.to_int(),
-    )
-  } else {
-    (coefficient, exponent10)
-  }
-  let exact = finite_with_exponent_repr(
-    negative,
-    coefficient,
-    exponent10,
-    Int32::max(1, coefficient.digits10()),
-  )
-  let rounded = decimal_apply_finite_ctx(exact, decimal_math_result_ctx(ctx))
   decimal_power_adjust_exact_cohort(rounded, preferred, ctx)
 }
 

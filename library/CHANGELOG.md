@@ -78,6 +78,9 @@ the stable division path unchanged.
 
 ### Correctness
 
+- Decimal `hypot` and `rootn` handle exact roots and halfway values even when the input has more digits than the result. Large root degrees no longer wrap the exponent remainder. Exact subnormal results retain the closest available exponent.
+- Decimal elementary functions use the input's full quantum when rounding a small one-sided correction. This fixes cases such as `expm1(1.049999999999999E-16)` at two digits, which rounds to `1.0E-16`.
+- Decimal integer powers distinguish overflow and tininess even when both bounds round to the same value. Exact integer powers can finish without extra working digits. Rational powers can now resolve a tie whose coefficient exponent is one below the smallest available exponent.
 - Binary `tanh`, `expm1`, `exp2m1` and `exp10m1` now respect the spacing below one and both tininess rules when the smallest normal magnitude is one. This includes signed zero at one bit of precision.
 - Binary `log10p1` recognizes exact powers of ten even for very wide operands. For example, `log10p1(10^21475 - 1)` at 15 bits returns 21475 without setting the inexact flag.
 - Conversion from binary to decimal now classifies extreme exponents without falsely reporting overflow or rounding a nonzero subnormal to zero. Decimal formatting compares powers of ten on successively finer binary grids.

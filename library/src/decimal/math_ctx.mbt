@@ -214,10 +214,7 @@ pub fn Decimal::try_pow_ctx(
         match decimal_power_machine_integer_count(exponent) {
           Some(count) =>
             if count != 0 {
-              let (value, flags) = decimal_power_integer_finite_result(
-                self, count, ctx,
-              )
-              return Ok((value, flags))
+              return decimal_power_integer_finite_result(self, count, ctx)
             }
           None => ()
         }
@@ -277,7 +274,7 @@ pub fn Decimal::try_pow_ctx(
         result,
       ) {
         let finalized = result
-        let finalized = if decimal_exact_cohort_adjustable(finalized, ctx) {
+        let finalized = if decimal_exact_cohort_adjustable(finalized) {
           match decimal_power_preferred_exponent(self.exponent10, exponent) {
             Some(preferred) =>
               decimal_power_adjust_exact_cohort(finalized, preferred, ctx)
@@ -290,8 +287,7 @@ pub fn Decimal::try_pow_ctx(
       })
     }
   }
-  let (result, flags) = self.power_ctx_impl(exponent, ctx)
-  Ok((result, flags))
+  self.power_ctx_impl(exponent, ctx)
 }
 
 ///|
@@ -299,7 +295,7 @@ fn Decimal::power_ctx_impl(
   self : Decimal,
   exponent : Decimal,
   ctx : DecimalContext,
-) -> (Decimal, DecimalFlags) {
+) -> Result[(Decimal, DecimalFlags), @def.ArithmeticError] {
   // Reached for what `try_pow_ctx` does not decide itself: the special table,
   // the ten routes, NaN, an infinite base, the operand range and the domain of
   // a non-integer exponent, and a finite nonzero base with an integer exponent
@@ -309,34 +305,34 @@ fn Decimal::power_ctx_impl(
   // table; a positive base with a non-integer exponent that no helper handles
   // is decided in `try_pow_ctx`).
   match decimal_power_ieee_special_result(self, exponent, ctx) {
-    Some(result) => return result
+    Some(result) => return Ok(result)
     None => ()
   }
   match decimal_power_simple_ten_result(self, exponent, ctx) {
-    Some(result) => return result
+    Some(result) => return Ok(result)
     None => ()
   }
   match decimal_power_exact_ten_result(self, exponent, ctx) {
-    Some(result) => return result
+    Some(result) => return Ok(result)
     None => ()
   }
   match quiet_nan_pair(self, exponent, ctx) {
-    Some(result) => return result
+    Some(result) => return Ok(result)
     None => ()
   }
   let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)
   match
     decimal_power_infinite_base_noninteger_result(self, exponent, precision) {
-    Some(result) => return result
+    Some(result) => return Ok(result)
     None => ()
   }
   match
     decimal_power_finite_noninteger_operand_range_result(self, exponent, ctx) {
-    Some(result) => return result
+    Some(result) => return Ok(result)
     None => ()
   }
   match decimal_power_finite_noninteger_domain_result(self, exponent, ctx) {
-    Some(result) => return result
+    Some(result) => return Ok(result)
     None => ()
   }
   match decimal_power_gda_integer_count(exponent) {

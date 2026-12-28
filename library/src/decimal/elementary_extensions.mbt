@@ -141,14 +141,13 @@ fn decimal_certified_saturated_unary_result(
     return None
   }
   let magnitude = { ..value, negative: false, }
-  let threshold = Decimal::from_int(ctx.precision * 6)
+  let threshold = decimal_pm1_integer(ctx.precision.to_int64() * 6L)
   if magnitude.compare(threshold) < 0 {
     return None
   }
-  // Since e > 5/2, the function's gap from ±1 is below 10^(-2p).
-  // The representative ±(1 - 10^(-(p+2))) is on the same side of the
-  // limit and within that bound, so it has the same rounded result. Running
-  // it through normal context rounding also supplies tininess/overflow flags.
+  // Since e > 5/2, the gap from +/-1 is below 10^(-2p).
+  // Both it and the marker 10^(-p-2) are strictly below 10^(-p-1).
+  // Normal rounding also decides the range flags.
   let scale = ctx.precision + 2
   let power = dec_coeff_power10_repr(scale)
   let coefficient = dec_coeff_magnitude_sub_unit(power, 1)
@@ -1072,20 +1071,8 @@ pub fn Decimal::atanh_ctx(
 }
 
 ///|
-/// The exact `degree`-th root of `value`, or `None`: even degrees take exact
-/// square roots first, then integer Newton steps from the root of the leading
-/// digits (`dec_coeff_exact_nth_root_repr` of the kernel). The previous
-/// iteration started at `10^ceil(d / degree)`, up to ten times the root, and
-/// needed about `2.3 degree` linear steps (#376).
-fn dec_coeff_exact_root_repr(value : DecCoeff, degree : Int32) -> DecCoeff? {
-  dec_coeff_exact_nth_root_repr(value, degree)
-}
-
-///|
-/// rootn(x, n) when the root is exactly representable at the target
-/// precision. The certified evaluation cannot decide such a value: every
-/// enclosure straddles it, so half modes returned it with `inexact` and the
-/// directed modes failed certification.
+/// Detect exact roots and rounding midpoints before enclosure refinement.
+/// An interval straddling either cannot decide every rounding direction.
 fn decimal_rootn_exact_result(
   value : Decimal,
   degree : Int32,
@@ -1103,83 +1090,108 @@ fn decimal_rootn_exact_result(
     return exact_decimal_reciprocal(value, ctx)
   }
   guard !value.negative || degree % 2 != 0 else { return None }
-  // Int.min has no positive Int magnitude; let the certified path handle it.
-  guard degree != -2147483647 - 1 else { return None }
-  let n = abs_int(degree)
-  let target_precision = decimal_math_target_precision(ctx)
   let (coefficient, exponent) = remove_factor10_repr(
     value.coefficient,
     value.exponent10,
   )
-  // Write |x| = radicand * 10^(n * root_exponent) with 0 <= shift < n.
-  let shift = (exponent % n + n) % n
-  // `coefficient` has no trailing zero, so `coefficient 10^shift` with
-  // `0 < shift < n` has 2 and 5 adjusted by the same `shift` in the exponents of
-  // the factorization, and `min(v2, v5)` of `coefficient` is 0: such a number is
-  // an n-th power only if `n` divides `shift`. An exact root needs `shift == 0`.
-  guard shift == 0 else { return None }
-  let root_exponent = (exponent - shift) / n
-  let radicand_digits = coefficient.digits10().to_int64() + shift.to_int64()
-  // If r >= 2, then r^n >= 2^n. A d-digit radicand is less than
-  // 10^d < 2^(4d), so a degree of at least 4d cannot be a perfect root.
-  if !(dec_coeff_compare_repr(coefficient, dec_coeff_from_int(1)) == 0 &&
-    shift == 0) &&
-    n.to_int64() >= 4L * radicand_digits {
-    return None
-  }
-  guard coefficient.digits10().to_int64() + shift.to_int64() <=
-    n.to_int64() * target_precision.to_int64() else {
-    return None
-  }
-  let radicand = dec_coeff_shift_power10_repr(coefficient, shift)
-  let root = match dec_coeff_exact_root_repr(radicand, n) {
-    Some(root) => root
-    None => return None
-  }
-  guard root.digits10() <= target_precision else { return None }
-  let exact = finite_with_exponent_repr(
-    value.negative,
-    root,
-    root_exponent,
-    target_precision,
-  )
-  if degree > 0 {
-    Some(apply_finite_ctx(exact, ctx))
+  // An n-th power of a coefficient with no trailing zeros still has
+  // none. Only divisibility matters. Adding n to a positive remainder
+  // can wrap for degrees near Int.max.
+  guard exponent % degree == 0 else { return None }
+  let digits = coefficient.digits10().to_int64()
+  let n = degree.to_int64().abs()
+  let target = decimal_math_target_precision(ctx).to_int64()
+  // A midpoint has at most p + 1 significant digits. For a terminating
+  // reciprocal, the stripped root is 1, 2^k or 5^k. Since 5^k < (2^k)^3
+  // for k > 0, three times that width also covers the unrounded divisor.
+  let width = if ctx.precision == 0 {
+    target
+  } else if degree > 0 {
+    target + 1L
   } else {
+    3L * (target + 1L)
+  }
+  guard digits <= n * width else { return None }
+  let root = if dec_coeff_matches_unit_repr(coefficient, 1) {
+    coefficient
+  } else {
+    // r >= 2 implies 2^n <= r^n < 10^digits < 2^(4*digits).
+    // This also excludes the magnitude of Int.min before conversion.
+    guard n < 4L * digits else { return None }
+    match dec_coeff_exact_nth_root_repr(coefficient, n.to_int()) {
+      Some(root) => root
+      None => return None
+    }
+  }
+  let root_exponent = (exponent.to_int64() / n).to_int()
+  if degree > 0 {
+    let preferred = if ctx.precision == 0 {
+      root_exponent.to_int64()
+    } else {
+      decimal_floor_div64(value.exponent10.to_int64(), n)
+    }
+    Some(
+      decimal_exact_constant(
+        value.negative,
+        root,
+        root_exponent,
+        preferred,
+        ctx,
+      ),
+    )
+  } else {
+    let exact = finite_with_exponent_repr(
+      value.negative,
+      root,
+      root_exponent,
+      root.digits10(),
+    )
     exact_decimal_reciprocal(exact, ctx)
   }
 }
 
 ///|
-/// hypot(x, y) when it is exactly representable at the target precision, for
-/// the same reason as `decimal_rootn_exact_result`.
-fn decimal_hypot_exact_result(
+/// For bounded nonzero operands, either certify a strict displacement
+/// from the larger input or round the exact sum of squares just once.
+fn decimal_hypot_finite_result(
   left : Decimal,
   right : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard left.class == FpClass::Finite && right.class == FpClass::Finite else {
-    return None
-  }
-  let target_precision = decimal_math_target_precision(ctx)
   if left.coefficient.is_zero() || right.coefficient.is_zero() {
-    // The exact result |other| has the preferred exponent min(Q(x), Q(y))
-    // (9.2.2).
     let other = if left.coefficient.is_zero() { right } else { left }
-    let preferred = Int32::min(left.exponent10, right.exponent10).to_int64()
     return Some(
-      decimal_power_adjust_exact_cohort(
-        apply_finite_ctx({ ..other, negative: false, }, ctx),
-        preferred,
+      decimal_exact_constant(
+        false,
+        other.coefficient,
+        other.exponent10,
+        Int32::min(left.exponent10, right.exponent10).to_int64(),
         ctx,
       ),
     )
   }
-  // A representable root z = sqrt(x^2 + y^2) with y << x satisfies
-  // z - x ~ y^2 / (2x); with more than p + 2 orders of magnitude between the
-  // operands that difference lies below the last digit z could have.
-  let gap = adjusted_exponent(left) - adjusted_exponent(right)
-  guard abs_int(gap) <= target_precision + 2 else { return None }
+  let a = adjusted_exponent64(left)
+  let b = adjusted_exponent64(right)
+  if ctx.precision > 0 {
+    let (large, high, low) = if a >= b { (left, a, b) } else { (right, b, a) }
+    // 0 < hypot(x,y) - x < y^2/(2x) for x >= y > 0. If the
+    // displacement may cross a boundary, 2*(high-low) is bounded
+    // by max(p+1, digits(x)-1) + 2. Alignment below is then bounded
+    // by the input lengths and the precision, independent of range.
+    match
+      decimal_tiny_argument_result(
+        { ..large, negative: false, },
+        true,
+        2L * (low + 1L) - high,
+        ctx,
+      ) {
+      Some(result) => return Some(result)
+      None => ()
+    }
+  } else if (a - b).abs() > 36L {
+    // Preserve the default 34-digit exact search for internal contexts.
+    return None
+  }
   let left_square_exponent = 2 * left.exponent10
   let right_square_exponent = 2 * right.exponent10
   let exponent = Int32::min(left_square_exponent, right_square_exponent)
@@ -1194,8 +1206,14 @@ fn decimal_hypot_exact_result(
     ),
   )
   let square = finite_with_exponent_repr(false, sum, exponent, sum.digits10())
-  match exact_finite_sqrt(square, target_precision) {
-    Some(root) if root.coefficient.digits10() <= target_precision =>
+  // floor(Q(square)/2) = min(Q(left), Q(right)). The ordinary
+  // square root handles ties, directed rounding and tininess.
+  if ctx.precision > 0 && ctx.precision <= decimal_elementary_precision_limit {
+    return Some(square.sqrt_ctx(ctx))
+  }
+  let target = decimal_math_target_precision(ctx)
+  match exact_finite_sqrt(square, target) {
+    Some(root) if ctx.precision > 0 || root.coefficient.digits10() <= target =>
       Some(apply_finite_ctx(root, ctx))
     _ => None
   }
@@ -1246,25 +1264,9 @@ pub fn Decimal::try_hypot_ctx(
   if limited {
     return Err(decimal_context_limit("hypot", ctx))
   }
-  match decimal_hypot_exact_result(self, other, ctx) {
+  match decimal_hypot_finite_result(self, other, ctx) {
     Some(result) => return Ok(result)
     None => ()
-  }
-  let (large, small) = if adjusted_exponent(self) >= adjusted_exponent(other) {
-    (self, other)
-  } else {
-    (other, self)
-  }
-  if !small.coefficient.is_zero() {
-    let large = { ..large, negative: false, }
-    let small = { ..small, negative: false, }
-    let error_exponent = 2L *
-      (small.exponent10.to_int64() + small.coefficient.digits10().to_int64()) -
-      adjusted_exponent(large).to_int64()
-    match decimal_tiny_argument_result(large, true, error_exponent, ctx) {
-      Some(result) => return Ok(result)
-      None => ()
-    }
   }
   decimal_certified_binary_result(self, other, ctx, "hypot", fn(lhs, rhs) {
     lhs.try_hypot(rhs)
@@ -1336,15 +1338,14 @@ pub fn Decimal::try_atan2_ctx(
   if limited {
     return Err(decimal_context_limit("atan2", ctx))
   }
-  // The tiny-argument decision below needs `3 top < adjusted(ratio) - p - 3`,
-  // with top = adjusted(ratio) + 1 and adjusted(ratio) >= D - 1 for
-  // D = adjusted(y) - adjusted(x): that is `2 D < -(p + 4)` at the most, so no
-  // other ratio is formed (the exact division costs a gcd and two powers).
+  // For a = adjusted(y/x), the cubic correction needs
+  // 3*(a+1) <= a-p-1. Since a >= adjusted(y)-adjusted(x)-1,
+  // 2*(adjusted(y)-adjusted(x)) <= -p-2 is necessary.
   let distance = adjusted_exponent64(self) - adjusted_exponent64(abscissa)
   if !abscissa.negative &&
     !self.coefficient.is_zero() &&
     !abscissa.coefficient.is_zero() &&
-    2L * distance < -(ctx.precision.to_int64() + 4L) {
+    2L * distance <= -ctx.precision.to_int64() - 2L {
     match
       exact_decimal_division_result(
         self,
