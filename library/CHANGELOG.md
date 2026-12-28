@@ -15,6 +15,7 @@ notes live in this file.
 
 **Performance**
 
+- Binary short division checks only the lower rounding boundary. More quotients just below a representable value or midpoint can now finish without repeating the division. The kernel also skips the last multiply and subtract.
 - Interval division selects the two bounds from the signs of the operands and rounds them directly. The zero test reads the signs of the stored bounds.
 - On Native, LLVM and Wasm-GC, the integer square root of a single word now corrects a floating-point estimate with exact integer comparisons and returns the exact remainder.
 - For wide binary products, the native kernel can compute a full central product with Karatsuba and reuse its scratch space for the two remaining corners. It preserves the same rounding bound.

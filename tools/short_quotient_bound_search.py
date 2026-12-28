@@ -1,36 +1,29 @@
 #!/usr/bin/env python3
-"""Search for inputs where a weakened bound of the short quotient returns a wrongly rounded value.
+"""Search for misrounding when the short quotient loses its lower margin.
 
-`bin_coeff_div_short_quotient` (library/src/internal/binary_kernel/coeff_knuth_words_nonjs.mbt) returns a
-candidate `Q` only if every trial digit fits in one word. The rounding check declines when
-`Q mod 2^m` is within `lower = 2 n` of a grid point from above
-or within `upper = floor(top two limbs of the final window / top limb of D) + 2` from below. This is a
-Python port of the quotient loop and of that test (written from the source), with the two bounds as
-parameters: `upper_add` (the kernel has 2) and `lower_mult` (the kernel has 2, `lower = lower_mult n`).
-It reports the inputs for which the returned value rounds differently from the exact quotient.
+The short loop requires every trial to fit in one word. Its last trial
+divides the remaining window by the leading two words of D with all lower
+words zero. It follows that Q - 2 n < N / D < Q + 1. A short quotient may
+be returned when its residue modulo the rounding grid exceeds 2 n.
 
-Result (divisors of 2 to 4 limbs, quotients within a few units of a multiple of 2^m, m = 32 to 40, 2.4 million
-cases): with the kernel's bounds no input is wrong; with `lower = 0` about 0.3 percent of the cases are
-wrong (the witnesses are rows of the `div` table of kernel_oracle.py); with `upper_add = 0` no input is wrong,
-which the argument in the header of coeff_div_oracle_wbtest.mbt explains (the `+ 2` is a margin).
+Compare the kernel with a variant that sets the lower margin to zero.
+With seed 20261118, 2.4 million cases near rounding boundaries produced
+no misrounding in the kernel and 6,823 in the weakened variant. The
+div-sw rows of kernel_oracle.py include witnesses for this check.
 
-    python3 tools/short_quotient_bound_search.py SEED COUNT
+    python3 tools/short_quotient_bound_search.py 20261118 2400000
 """
 import random, sys
 B = 1 << 64
 M = B - 1
 
-def limbs(x, n):
-    return [(x >> (64 * i)) & M for i in range(n)]
-
-def short_div(N, D, precision, upper_add=2, lower_mult=2):
+def short_div(N, D, precision, *, lower_mult=2):
     dl = (D.bit_length() + 63) // 64
     shift = 64 * dl - D.bit_length()
     v = D << shift
     w = N << shift
     nl = (N.bit_length() + 63) // 64
     ql = nl - dl + 1
-    top = v >> (64 * (dl - 1))
     two = v >> (64 * (dl - 2))
     q = 0
     for off in range(ql - 1, -1, -1):
@@ -39,6 +32,10 @@ def short_div(N, D, precision, upper_add=2, lower_mult=2):
         trial = (window >> (64 * (dl - 2))) // two
         if trial >= B:
             return "decline", None
+        if off == 0:
+            # The final trial is exact for the two-word prefix.
+            q |= trial
+            break
         skip = max(0, dl - 1 - off)
         piece = v >> (64 * skip)  # divisor limbs from skip
         sub = (trial * piece) << (64 * (off + skip))
@@ -49,20 +46,16 @@ def short_div(N, D, precision, upper_add=2, lower_mult=2):
                 return "bad", None
         w -= sub
         q |= trial << (64 * off)
-    wh = w >> (64 * dl)
-    if wh >= top:
-        return "decline", None
-    wn = (w >> (64 * (dl - 1))) & M
-    upper = (wh * B + wn) // top + upper_add
+    assert (q - 2 * dl) * D < N < (q + 1) * D
     lower = lower_mult * dl
     bits = q.bit_length()
-    if bits == 0:
+    if bits == 0 or precision <= 0:
         return "decline", None
     m = bits - precision - 1
     if m < 32:
         return "decline", None
     r = q & ((1 << m) - 1)
-    if not (r > lower and ((1 << m) - 1 - r) >= upper):
+    if r <= lower:
         return "decline", None
     return "ok", q
 
@@ -108,9 +101,10 @@ def main(seed, count):
         r = rnd.choice([0, 1, D - 1, rnd.randrange(D)])
         N = D * E + r
         if N.bit_length() < D.bit_length(): continue
-        exact, sticky = divmod(N, D)[0], (N % D != 0)
-        for name, (ua, lm) in {"base": (2, 2), "M14": (0, 2), "M15": (2, 0), "M14+M15": (0, 0)}.items():
-            status, q = short_div(N, D, precision, ua, lm)
+        exact, remainder = divmod(N, D)
+        sticky = remainder != 0
+        for name, lm in (("base", 2), ("M15", 0)):
+            status, q = short_div(N, D, precision, lower_mult=lm)
             key = (name, status)
             stats[key] = stats.get(key, 0) + 1
             if status == "ok":

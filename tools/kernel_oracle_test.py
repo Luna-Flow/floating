@@ -250,6 +250,23 @@ class RowSemanticsTests(unittest.TestCase):
         self.assertEqual(status, "ok")
         self.assertEqual(short.kernel_rounds(approximate, 80), short.rounds(q, r != 0, 80))
 
+    def test_short_quotient_keeps_a_fraction_just_below_the_next_grid_point(self) -> None:
+        d = (1 << 128) - 1
+        self.assertEqual(short.short_div(d, d, -64), ("decline", None))
+        for precision in (-1, 0):
+            n = d * ((1 << 33) + 5)
+            self.assertEqual(short.short_div(n, d, precision), ("decline", None))
+        for precision in (31, 129):
+            for spacing in (32, 63, 64, 65, 127, 128, 129):
+                grid = 1 << (precision + spacing + 1)
+                n = d * grid - 1
+                status, q = short.short_div(n, d, precision)
+                self.assertEqual((status, q), ("ok", grid - 1))
+                self.assertEqual(short.kernel_rounds(q, precision), short.rounds(grid - 1, True, precision))
+                self.assertEqual(short.short_div(n + 1, d, precision), ("decline", None))
+                self.assertEqual(short.short_div(n + 1 + 4 * d, d, precision), ("decline", None))
+                self.assertEqual(short.short_div(n + 1 + 5 * d, d, precision), ("ok", grid + 5))
+
     def test_sqrt_rows_use_the_floor_root_and_the_packed_rounding(self) -> None:
         random = oracle.Random(1)
         self.assertEqual(oracle.eval_spec("0:+0A@0", 0, random), 10)
