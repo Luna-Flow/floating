@@ -6,14 +6,38 @@ notes live in this file.
 
 ## Unreleased
 
-**Experimental feature and migration**
+## 0.12.2 - 2026-12-28
 
-- The experimental Chebyshev API now has two imports. The old `Luna-Flow/floating/experimental/rh` import has been removed. Stable packages keep their existing public interfaces.
+### Highlights
+
+This release fixes a rounding error in wide binary division that could
+exclude the exact quotient from an interval. It also speeds up binary
+logarithms and trigonometric functions, decimal arithmetic and directed
+interval operations. The stable packages retain their supported signatures.
+
+The [release benchmarks](https://github.com/Luna-Flow/floating/releases/tag/v0.12.2)
+compare 118 native workloads with 0.12.1 using the same benchmark harness.
+
+### Breaking
+
+Only the experimental Chebyshev imports change. Replace
+`Luna-Flow/floating/experimental/rh` in `moon.pkg` with one of the two paths
+below and use `@non_rh` or `@assume_rh` in place of `@rh`.
+
+### Experimental feature
+
+The new packages separate unconditional enclosures from those that use
+the Riemann hypothesis (RH). Both use the same bounds through `10^19`.
+For example, at $25 \times 2^{59}$, round both endpoints of each 65-bit
+enclosure to 25 bits with ties to even. With the RH bounds, both
+endpoints round to the same value for each sum. Each unconditional
+interval spans three possible rounded values.
+
 - Use `Luna-Flow/floating/experimental/non_rh` for `chebyshev_theta` and `chebyshev_psi` on `UInt64` with unconditional bounds. Certified dyadic bounds cover 880 small inputs. The upper end of the range uses an integer multiply and an offset to bound the radius.
 - Use `Luna-Flow/floating/experimental/assume_rh` for the same functions and the new `chebyshev_theta_coeff` and `chebyshev_psi_coeff` entry points on `BinCoeff`. Above `10^19` the [Lee and Nosal estimate](https://arxiv.org/pdf/2312.05628#page=2) gives a common radius for both functions under RH. Increasing endpoint precision does not remove the uncertainty of the estimate.
-- For wide inputs, `assume_rh` skips the square root and products when the RH bound certifies adjacent endpoints from four extra bits or shows that the scaled radius is exactly one. When needed, the full radius uses 61 or 62 bits of the leading word, reusing it after a prefix check. The directed endpoints are unchanged.
+- For wide inputs, `assume_rh` skips the square root and products when the RH bound certifies adjacent endpoints from four extra bits or shows that the scaled radius is exactly one. When needed, the full radius uses 61 or 62 bits of the leading word, reusing it after a prefix check. These shortcuts produce the same directed endpoints as the full computation.
 
-**Performance**
+### Performance
 
 - Binary short division checks only the lower rounding boundary. More quotients just below a representable value or midpoint can now finish without repeating the division. The kernel also skips the last multiply and subtract.
 - Interval division selects the two bounds from the signs of the operands and rounds them directly. The zero test reads the signs of the stored bounds.
@@ -39,19 +63,19 @@ notes live in this file.
 - Binary multiplication, division and square root use the compiler's high product operation. For plain products up to 62 bits of precision, the low bit of the odd product often settles rounding without scanning the discarded bits.
 - Wide binary sums now resolve more leading carries and borrows before allocating the result. On x86-64 with SSE2 the native C kernel shifts adjacent words together.
 - Decimal division can scale and normalize the numerator in one pass. The Knuth path rounds nonterminating quotients in the same buffer for both `decimal` and `decimal_gda`.
-- Interval addition and subtraction now use the directed binary kernels without constructing flag tuples for eligible endpoints. The new `Binary::add_endpoint` method is internal to the module.
+- Interval addition and subtraction now use the directed binary kernels without constructing flag tuples for eligible endpoints. The new `Binary::add_endpoint`, `Binary::mul_endpoint` and `Binary::div_endpoint` methods are internal to the module.
 
-**Correctness**
+### Correctness
 
 - Fixed a rounding error in wide binary division that could also leave the exact quotient outside an interval result. When a trial digit would exceed one word, short division now falls back to exact division before advancing the remainder window.
 - On Apple arm64 the internal multiply, add-multiply and subtract-multiply rows now read earlier writes when the destination starts one to three words after the source in the same array.
 - The internal binary window kernel now preserves a whole initial addend on Apple arm64. All backends that implement the kernel handle two simultaneous carries or borrows. Public floating-point operations already pass a single bit.
 
-**Documentation and tests**
+### Documentation and tests
 
 - The binary `exp` design now accounts for both sources of reduction error on negative inputs. New tests cover a zero residual and the last accepted unsigned quotient. The existing outward rounding bounds still apply.
 
-**Build**
+### Build
 
 - Fixed duplicate kernel and threshold definitions when checking the library with `--target llvm`.
 

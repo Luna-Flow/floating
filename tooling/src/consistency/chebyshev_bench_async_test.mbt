@@ -140,7 +140,9 @@ async test "Chebyshev wide bounds" {
       ("assume_rh/p53", n => @assume_rh.chebyshev_psi_coeff(n).unwrap()),
       (
         "assume_rh/full",
-        n => @assume_rh.chebyshev_psi_coeff(n, precision=n.bit_length()).unwrap(),
+        n => {
+          @assume_rh.chebyshev_psi_coeff(n, precision=n.bit_length()).unwrap()
+        },
       ),
     ],
     timed~,

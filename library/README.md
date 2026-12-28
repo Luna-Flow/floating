@@ -14,7 +14,7 @@ enclosures are explicit values in every API rather than hidden global state.
 ## Install
 
 ```bash
-moon add Luna-Flow/floating@0.12.1
+moon add Luna-Flow/floating@0.12.2
 ```
 
 Use the current stable MoonBit toolchain. The release checks use
@@ -87,6 +87,19 @@ are not part of this module: they live in the separate module
 [package map](https://github.com/Luna-Flow/floating/blob/main/doc/manual/index.md) lists every package with its tutorial,
 API and design pages; `internal` and `internal/decimal_kernel` stay in this module as
 repository infrastructure.
+
+### Experimental Chebyshev bounds
+
+For `UInt64` inputs, replace `Luna-Flow/floating/experimental/rh` with
+[`Luna-Flow/floating/experimental/non_rh`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating/api/experimental/non_rh.md)
+and change `@rh` to `@non_rh`. The functions `chebyshev_theta` and
+`chebyshev_psi` keep their signatures and give unconditional bounds.
+
+[`Luna-Flow/floating/experimental/assume_rh`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating/api/experimental/assume_rh.md)
+also accepts wider integers via `chebyshev_theta_coeff` and
+`chebyshev_psi_coeff`. It uses the same finite estimates through `10^19`
+and the Riemann hypothesis above that point. Both packages are opt-in.
+Their APIs may change between releases.
 
 ## Documentation
 

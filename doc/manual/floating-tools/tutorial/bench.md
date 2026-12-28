@@ -17,7 +17,7 @@ comparisons with bootstrap confidence intervals.
 ## Quick start
 
 To use the reduction functions in your own module, import the package in
-`moon.pkg`. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.1`.
+`moon.pkg`. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.2`.
 
 ```moonbit nocheck
 import {
@@ -121,10 +121,10 @@ fn square_spec() -> @runner.BenchSpec[Int, BigInt, BigInt, BigInt, BigInt, Unit,
     context => (1N << context.dataset_key.scale) - 1N,
     value => value.bit_length().to_string(),
     [
-      @runner.Implementation::stateless("mul-self", "0.12.1", x => {
+      @runner.Implementation::stateless("mul-self", "0.12.2", x => {
         @model.OperationResult::completed(x * x, ())
       }),
-      @runner.Implementation::stateless("pow", "0.12.1", x => {
+      @runner.Implementation::stateless("pow", "0.12.2", x => {
         @model.OperationResult::completed(x.pow(2N), ())
       }),
     ],

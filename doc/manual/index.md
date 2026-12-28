@@ -1,9 +1,10 @@
 # floating
 
-This manual covers `Luna-Flow/floating` and `Luna-Flow/floating-tools` 0.12.1.
-This patch speeds up high-precision arithmetic and fixes rounding, status
-flags and interval bounds. The [release notes](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1)
-include benchmark comparisons.
+This manual covers `Luna-Flow/floating` and `Luna-Flow/floating-tools` 0.12.2.
+This release fixes rounding in wide binary division, speeds up arithmetic
+and introduces separate experimental Chebyshev packages. The
+[release notes](https://github.com/Luna-Flow/floating/releases/tag/v0.12.2)
+include benchmarks and migration instructions.
 
 ## Overview
 
@@ -28,7 +29,7 @@ The library is built around three contracts:
 ## Install
 
 ```bash
-moon add Luna-Flow/floating@0.12.1
+moon add Luna-Flow/floating@0.12.2
 ```
 
 Then import the packages you need in your `moon.pkg`:

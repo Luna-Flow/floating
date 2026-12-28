@@ -1,15 +1,14 @@
 <!-- historical-performance-baseline: 0.11.0 -->
+<!-- historical-performance-baseline: 0.12.1 -->
 # External reference benchmarks
 
-## Native comparison for 0.12.1
+## Native comparison for 0.12.2
 
-The [release benchmarks](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1)
-compare the arithmetic implementation at `970b4202` with the preceding
-release. In seven alternating rounds on the same machine,
-the geometric mean of the new-to-old time ratios was 0.648 over 116 workloads
-shared with the preceding release. That release could not compute IEEE decimal
-`exp` or `ln` at 1,000 digits in the default context. Both now pass validation.
-Neither contributes to the speed comparison.
+The [release benchmarks](https://github.com/Luna-Flow/floating/releases/tag/v0.12.2)
+compare the arithmetic at `8db07e20` with version 0.12.1. Both builds use
+the benchmark harness from `8db07e20` and seed `20261118`. The two versions
+alternate which runs first over seven rounds. The chart shows the ratio of
+median net times for each of 118 workloads. Each GDA workload appears once.
 
 The native release builds used GCC 13.3.0 on an Ubuntu 24.04 x86-64 guest
 with 10 virtual CPUs and 12 GiB of memory on a Ryzen 9 9950X Windows host.
