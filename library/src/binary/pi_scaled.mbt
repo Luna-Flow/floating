@@ -110,183 +110,62 @@ fn binary_pi_scaled_exact(
 }
 
 ///|
-fn binary_pi_periodic_remainder(value : Binary) -> Binary? {
-  guard value.classify() == FpClass::Finite else { return None }
-  if value.is_zero() {
-    return Some(value)
-  }
-  if value.exponent2() >= 1 {
-    return Some(
-      if value.is_sign_minus() {
-        Binary::negative_zero_raw(precision=value.precision())
-      } else {
-        Binary::zero_raw(precision=value.precision())
-      },
-    )
-  }
-  let modulus_shift = 1 - value.exponent2()
+/// Write x = sign * C * 2^e after the exact cases, with C odd and
+/// e <= -2. Round 2*|x| = C / 2^shift to the nearest integer n.
+/// The guard bit is an exact tie only for shift = 1. As in the
+/// quarter-point comparisons, ties of 2*x go toward positive infinity.
+/// Return x minus its signed half-integer, and the quadrant modulo four.
+fn binary_pi_scaled_quadrant_reduction(value : Binary) -> (Binary, Int32) {
+  let negative = value.is_sign_minus()
+  let shift = -1 - value.exponent2()
   let magnitude = value.coefficient_()
-  let residue = if modulus_shift >= magnitude.bit_length() {
+  let up = magnitude.test_bit(shift - 1) && (shift > 1 || !negative)
+  let whole = magnitude.shift_right(shift)
+  let n = if up { whole.add(Coeff::one()) } else { whole }
+  // If n != 0 then shift <= bits(C), even for subnormal inputs.
+  let residue = if n.is_zero() {
     magnitude
   } else {
-    let quotient = magnitude.shift_right(modulus_shift)
-    magnitude.sub_checked(quotient.shift_left(modulus_shift)).unwrap()
+    let anchor = n.shift_left(shift)
+    if up {
+      anchor.sub_checked(magnitude).unwrap()
+    } else {
+      magnitude.sub_checked(anchor).unwrap()
+    }
   }
-  if residue.is_zero() {
-    return Some(
-      if value.is_sign_minus() {
-        Binary::negative_zero_raw(precision=value.precision())
-      } else {
-        Binary::zero_raw(precision=value.precision())
-      },
-    )
-  }
-  // Built at the width of the argument, not of the residue: a Binary of
-  // width w stores nothing below 2^(e_min - (w - 1)), so a tiny argument near
-  // the implementation subnormal limit would be flushed to zero.
+  // Keep the input width so a tiny residual stays on the grid (#316).
   let reduced = Binary::make_coeff(
     residue,
     value.exponent2(),
     Int32::max(value.precision(), residue.bit_length()),
+    negative=negative != up,
   )
-  Some(if value.is_sign_minus() { reduced.neg() } else { reduced })
+  let quadrant = (if n.test_bit(0) { 1 } else { 0 }) +
+    (if n.test_bit(1) { 2 } else { 0 })
+  (reduced, if negative { (4 - quadrant) & 3 } else { quadrant })
 }
 
 ///|
-fn binary_pi_scaled_quadrant_reduction(
-  value : Binary,
-  work_precision : Int32,
-) -> (Binary, Int32)? {
-  let threshold_precision = Int32::max(4, value.precision())
-  let quarter = Binary::make_coeff(Coeff::one(), -2, threshold_precision)
-  let three_quarters = Binary::make_coeff(
-    Coeff::from_uint64(3UL),
-    -2,
-    threshold_precision,
-  )
-  let five_quarters = Binary::make_coeff(
-    Coeff::from_uint64(5UL),
-    -2,
-    threshold_precision,
-  )
-  let seven_quarters = Binary::make_coeff(
-    Coeff::from_uint64(7UL),
-    -2,
-    threshold_precision,
-  )
-  let quadrant = if value.compare(seven_quarters.neg()) < 0 {
-    -4
-  } else if value.compare(five_quarters.neg()) < 0 {
-    -3
-  } else if value.compare(three_quarters.neg()) < 0 {
-    -2
-  } else if value.compare(quarter.neg()) < 0 {
-    -1
-  } else if value.compare(quarter) < 0 {
-    0
-  } else if value.compare(three_quarters) < 0 {
-    1
-  } else if value.compare(five_quarters) < 0 {
-    2
-  } else if value.compare(seven_quarters) < 0 {
-    3
-  } else {
-    4
-  }
-  let half_integer = match quadrant {
-    -4 => Binary::from_int_raw(-2, precision=work_precision)
-    -3 =>
-      Binary::make_coeff(
-        Coeff::from_uint64(3UL),
-        -1,
-        work_precision,
-        negative=true,
-      )
-    -2 => Binary::from_int_raw(-1, precision=work_precision)
-    -1 => Binary::make_coeff(Coeff::one(), -1, work_precision, negative=true)
-    0 => Binary::zero_raw(precision=work_precision)
-    1 => Binary::make_coeff(Coeff::one(), -1, work_precision)
-    2 => Binary::one_raw(precision=work_precision)
-    3 => Binary::make_coeff(Coeff::from_uint64(3UL), -1, work_precision)
-    _ => Binary::from_int_raw(2, precision=work_precision)
-  }
-  let (residual, flags) = value.sub_ctx(
-    half_integer,
-    binary_working_context(work_precision),
-  )
-  guard !flags.inexact() else { return None }
-  let residue = match quadrant {
-    -3 | 1 => 1
-    -2 | 2 => 2
-    -1 | 3 => 3
-    _ => 0
-  }
-  Some((residual, residue))
-}
-
-///|
+/// The residual is exact, so its sign selects both ends of r * pi.
 fn binary_pi_scaled_bounds(
-  value : Binary,
+  residual : Binary,
+  quadrant : Int32,
   operation : BinaryTrigonometricOperation,
   work_precision : Int32,
 ) -> (Binary, Binary)? {
-  let reduced = match binary_pi_periodic_remainder(value) {
-    Some(remainder) => remainder
-    None => return None
-  }
-  let reduction = match
-    binary_pi_scaled_quadrant_reduction(reduced, work_precision) {
-    Some(result) => result
-    None => return None
-  }
-  let residual = reduction.0
-  let quadrant = reduction.1
-  let pi = match binary_pi_bounds(work_precision) {
-    Some(value) => value
-    None => return None
-  }
-  let downward = binary_working_context(
+  guard binary_pi_bounds(work_precision) is Some(pi) else { return None }
+  let (low, high) = if residual.is_sign_minus() { (pi.1, pi.0) } else { pi }
+  let down = binary_working_context(
     work_precision,
     rounding=RoundTowardNegative,
   )
-  let upward = binary_working_context(
-    work_precision,
-    rounding=RoundTowardPositive,
-  )
-  let input_lower = residual.with_precision_raw(
-    work_precision,
-    BinaryRoundingMode::RoundTowardNegative,
-  )
-  let input_upper = residual.with_precision_raw(
-    work_precision,
-    BinaryRoundingMode::RoundTowardPositive,
-  )
-  let lower_candidates = [
-    input_lower.mul_ctx(pi.0, downward).0,
-    input_lower.mul_ctx(pi.1, downward).0,
-    input_upper.mul_ctx(pi.0, downward).0,
-    input_upper.mul_ctx(pi.1, downward).0,
-  ]
-  let upper_candidates = [
-    input_lower.mul_ctx(pi.0, upward).0,
-    input_lower.mul_ctx(pi.1, upward).0,
-    input_upper.mul_ctx(pi.0, upward).0,
-    input_upper.mul_ctx(pi.1, upward).0,
-  ]
-  let mut lower = lower_candidates[0]
-  let mut upper = upper_candidates[0]
-  for candidate in lower_candidates[1:] {
-    if candidate.compare(lower) < 0 {
-      lower = candidate
-    }
-  }
-  for candidate in upper_candidates[1:] {
-    if candidate.compare(upper) > 0 {
-      upper = candidate
-    }
-  }
+  let up = binary_working_context(work_precision, rounding=RoundTowardPositive)
   binary_reduced_trigonometric_bounds(
-    lower, upper, quadrant, operation, work_precision,
+    residual.mul_ctx(low, down).0,
+    residual.mul_ctx(high, up).0,
+    quadrant,
+    operation,
+    work_precision,
   )
 }
 
@@ -314,10 +193,22 @@ fn Binary::try_pi_scaled_ctx(
         Some(result) => return Ok(result)
         None => ()
       }
+      let (r, quadrant) = binary_pi_scaled_quadrant_reduction(self)
+      let stationary = match operation {
+        Sin => quadrant % 2 == 1
+        Cos => quadrant % 2 == 0
+        Tan => false
+      }
+      // Here the magnitude is cos(pi*r) and r is nonzero.
+      // 0 < 1 - cos(pi*r) < 8*r^2 < 2^(3 + 2*binary_top_bound(r)).
+      if stationary &&
+        2L * binary_top_bound(r) + context.precision.to_int64() <= -4L {
+        return Ok(binary_saturated_unit(quadrant >= 2, context))
+      }
       binary_ziv_round(
         operation.name() + "pi",
         context,
-        fn(work) { binary_pi_scaled_bounds(self, operation, work) },
+        fn(work) { binary_pi_scaled_bounds(r, quadrant, operation, work) },
         initial=Int32::max(context.precision + 96, self.precision() + 32),
       )
     }
