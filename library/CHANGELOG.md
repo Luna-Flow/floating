@@ -10,8 +10,8 @@ notes live in this file.
 
 - The experimental Chebyshev API now has two imports. The old `Luna-Flow/floating/experimental/rh` import has been removed. Stable packages keep their existing public interfaces.
 - Use `Luna-Flow/floating/experimental/non_rh` for `chebyshev_theta` and `chebyshev_psi` on `UInt64` with unconditional bounds. Certified dyadic bounds cover 880 small inputs. The upper end of the range uses an integer multiply and an offset to bound the radius.
-- Use `Luna-Flow/floating/experimental/asm_rh` for the same functions and the new `chebyshev_theta_coeff` and `chebyshev_psi_coeff` entry points on `BinCoeff`. Above `10^19` the [Lee and Nosal estimate](https://arxiv.org/pdf/2312.05628#page=2) gives a common radius for both functions under RH. Increasing endpoint precision does not remove the uncertainty of the estimate.
-- For wide inputs, `asm_rh` skips the square root and products when the RH bound certifies adjacent endpoints from four extra bits or shows that the scaled radius is exactly one. When needed, the full radius uses 61 or 62 bits of the leading word, reusing it after a prefix check. The directed endpoints are unchanged.
+- Use `Luna-Flow/floating/experimental/assume_rh` for the same functions and the new `chebyshev_theta_coeff` and `chebyshev_psi_coeff` entry points on `BinCoeff`. Above `10^19` the [Lee and Nosal estimate](https://arxiv.org/pdf/2312.05628#page=2) gives a common radius for both functions under RH. Increasing endpoint precision does not remove the uncertainty of the estimate.
+- For wide inputs, `assume_rh` skips the square root and products when the RH bound certifies adjacent endpoints from four extra bits or shows that the scaled radius is exactly one. When needed, the full radius uses 61 or 62 bits of the leading word, reusing it after a prefix check. The directed endpoints are unchanged.
 
 **Performance**
 

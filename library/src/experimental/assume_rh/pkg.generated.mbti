@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "Luna-Flow/floating/experimental/asm_rh"
+package "Luna-Flow/floating/experimental/assume_rh"
 
 import {
   "Luna-Flow/arithmetic",

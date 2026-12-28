@@ -48,7 +48,7 @@ CHEBYSHEV_BENCH=probe moon test --release --target native --frozen \
 Change `probe` to `run` for Maremark timing. The `CHEBYSHEV_BOUNDS=` lines
 give the case, implementation, argument or bit length and two hexadecimal
 endpoints. Compare the `MAREMARK_JSONL=` measurements at matching scales
-and precisions. Only `asm_rh` accepts inputs wider than 64 bits.
+and precisions. Only `assume_rh` accepts inputs wider than 64 bits.
 
 The timed callback returns the method index with the interval. This small cost applies to every implementation. Validation compares the endpoints and precision with a separate call to the same method on the same input. The independent certificates and endpoint tests check the mathematical bounds.
 

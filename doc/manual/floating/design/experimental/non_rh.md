@@ -83,4 +83,4 @@ Round the exact dyadic endpoints down on the left and up on the right.
 At fixed precision both maps preserve containment. Computing a full prime
 product for large inputs would require a sieve growing with $n$. The
 finite estimates avoid that cost but retain analytic uncertainty at every
-precision. For wider inputs use [`asm_rh`](asm_rh.md).
+precision. For wider inputs use [`assume_rh`](assume_rh.md).

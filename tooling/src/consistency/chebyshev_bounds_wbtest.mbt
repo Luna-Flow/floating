@@ -19,14 +19,14 @@ test "experimental Chebyshev endpoints match both certified progressions" {
       let bounds = if first == 74 {
         [
           @non_rh.chebyshev_psi(word, precision=17),
-          @asm_rh.chebyshev_psi(word, precision=17),
-          @asm_rh.chebyshev_psi_coeff(input, precision=17),
+          @assume_rh.chebyshev_psi(word, precision=17),
+          @assume_rh.chebyshev_psi_coeff(input, precision=17),
         ]
       } else {
         [
           @non_rh.chebyshev_theta(word, precision=17),
-          @asm_rh.chebyshev_theta(word, precision=17),
-          @asm_rh.chebyshev_theta_coeff(input, precision=17),
+          @assume_rh.chebyshev_theta(word, precision=17),
+          @assume_rh.chebyshev_theta_coeff(input, precision=17),
         ]
       }
       for result in bounds {
@@ -51,8 +51,8 @@ test "the RH interval certifies a common 25-bit rounding at a word input" {
   let n = 25UL << 59
   for
     result in [
-      @asm_rh.chebyshev_theta(n, precision=65),
-      @asm_rh.chebyshev_psi(n, precision=65),
+      @assume_rh.chebyshev_theta(n, precision=65),
+      @assume_rh.chebyshev_psi(n, precision=65),
     ] {
     let bounds = result.unwrap()
     for x in [bounds.lower_bound(), bounds.upper_bound()] {

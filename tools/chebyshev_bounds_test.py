@@ -1,7 +1,7 @@
 """Rational certificates for the Chebyshev bounds, independent of MoonBit.
 
 Run python3 tools/chebyshev_bounds_test.py. The analytic inputs are documented
-in doc/manual/floating/design/experimental/{non_rh,asm_rh}.md.
+in doc/manual/floating/design/experimental/{non_rh,assume_rh}.md.
 """
 
 import unittest

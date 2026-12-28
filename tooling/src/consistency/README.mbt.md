@@ -28,7 +28,7 @@ CHEBYSHEV_BENCH=run moon test --release --target native --frozen \
 ```
 
 The `UInt64` cases exercise both functions at 53 and 128 bits around the
-switches and near the largest input. The wide cases use `asm_rh` at 53 bits
+switches and near the largest input. The wide cases use `assume_rh` at 53 bits
 and at the input bit length. Both functions share this wide path, so the
 experiment times just `chebyshev_psi_coeff`.
 
@@ -37,4 +37,4 @@ length), lower endpoint and upper endpoint separated by `|`. The benchmark
 prints them before timing. Parse `MAREMARK_JSONL=` lines separately and keep
 the implementation and the scale when comparing observations. The two
 packages can produce different widths. For correctness checks, run the
-tests in `library/src/experimental/non_rh` and `library/src/experimental/asm_rh`.
+tests in `library/src/experimental/non_rh` and `library/src/experimental/assume_rh`.

@@ -1708,7 +1708,7 @@ msgstr "`just gate decimal` は native、Wasm、Wasm-GC、JavaScript で実行�
 #: manual/floating/design/decimal_gda.md:1202
 #: manual/floating/design/decimal_gda_checked.md:262
 #: manual/floating/design/def.md:318
-#: manual/floating/design/experimental/asm_rh.md:108
+#: manual/floating/design/experimental/assume_rh.md:108
 #: manual/floating/design/experimental/non_rh.md:80
 #: manual/floating/design/internal.md:212
 #: manual/floating/design/interval.md:1292
@@ -3935,7 +3935,7 @@ msgstr "bench API"
 #: manual/floating/api/decimal_gda.md:3
 #: manual/floating/api/decimal_gda_checked.md:3
 #: manual/floating/api/def.md:3
-#: manual/floating/api/experimental/asm_rh.md:3
+#: manual/floating/api/experimental/assume_rh.md:3
 #: manual/floating/api/experimental/non_rh.md:3
 #: manual/floating/api/internal.md:3
 #: manual/floating/api/internal/binary_kernel.md:3
@@ -3981,7 +3981,7 @@ msgstr "`bench` は `floating` の共通ベンチマークツールキットで�
 #: manual/floating/api/decimal_gda.md:32
 #: manual/floating/api/decimal_gda_checked.md:20
 #: manual/floating/api/def.md:16
-#: manual/floating/api/experimental/asm_rh.md:9
+#: manual/floating/api/experimental/assume_rh.md:9
 #: manual/floating/api/experimental/non_rh.md:9
 #: manual/floating/api/internal.md:56
 #: manual/floating/api/internal/binary_kernel.md:23
@@ -4164,7 +4164,7 @@ msgstr "各候補について、当該ケースとデータセットの有効な
 #: manual/floating/api/decimal_gda.md:2012
 #: manual/floating/api/decimal_gda_checked.md:316
 #: manual/floating/api/def.md:448
-#: manual/floating/api/experimental/asm_rh.md:61
+#: manual/floating/api/experimental/assume_rh.md:61
 #: manual/floating/api/experimental/non_rh.md:58
 #: manual/floating/api/internal.md:540
 #: manual/floating/api/internal/binary_kernel.md:84
@@ -4914,8 +4914,8 @@ msgid "endpoint checks for all 880 inputs using the two certified dyadic estimat
 msgstr "二進有理数による二つの証明済みの評価式について、対象となる全 880 入力の端点を検証する"
 
 #: manual/floating-tools/api/consistency.md:46
-msgid "optional native Maremark comparison of `non_rh` and `asm_rh` at common inputs and of two precisions for wide inputs"
-msgstr "Maremark を使ったオプションの native ベンチマーク。共通の入力で `non_rh` と `asm_rh` を比較し、ビット長の大きな入力では二通りの精度で比較する"
+msgid "optional native Maremark comparison of `non_rh` and `assume_rh` at common inputs and of two precisions for wide inputs"
+msgstr "Maremark を使ったオプションの native ベンチマーク。共通の入力で `non_rh` と `assume_rh` を比較し、ビット長の大きな入力では二通りの精度で比較する"
 
 #: manual/floating-tools/api/consistency.md:47
 msgid "`decimal` and `decimal_gda` agree on a zero `quantize` result under `clamp`"
@@ -9688,7 +9688,7 @@ msgstr "このチュートリアルでは、`floating` のベンチマークス�
 #: manual/floating/tutorial/decimal_gda.md:12
 #: manual/floating/tutorial/decimal_gda_checked.md:13
 #: manual/floating/tutorial/def.md:12
-#: manual/floating/tutorial/experimental/asm_rh.md:6
+#: manual/floating/tutorial/experimental/assume_rh.md:6
 #: manual/floating/tutorial/experimental/non_rh.md:7
 #: manual/floating/tutorial/internal.md:10
 #: manual/floating/tutorial/internal/binary_kernel.md:9
@@ -9730,7 +9730,7 @@ msgstr "やりたいこと"
 #: manual/floating/tutorial/decimal_gda.md:12
 #: manual/floating/tutorial/decimal_gda_checked.md:13
 #: manual/floating/tutorial/def.md:12
-#: manual/floating/tutorial/experimental/asm_rh.md:6
+#: manual/floating/tutorial/experimental/assume_rh.md:6
 #: manual/floating/tutorial/experimental/non_rh.md:7
 #: manual/floating/tutorial/internal.md:10
 #: manual/floating/tutorial/internal/binary_kernel.md:9
@@ -9801,7 +9801,7 @@ msgstr "[bench の設計](../design/bench.md)"
 #: manual/floating/tutorial/decimal_gda.md:24
 #: manual/floating/tutorial/decimal_gda_checked.md:22
 #: manual/floating/tutorial/def.md:21
-#: manual/floating/tutorial/experimental/asm_rh.md:12
+#: manual/floating/tutorial/experimental/assume_rh.md:12
 #: manual/floating/tutorial/experimental/non_rh.md:13
 #: manual/floating/tutorial/internal.md:20
 #: manual/floating/tutorial/interval.md:23
@@ -9869,7 +9869,7 @@ msgstr "これは次の意味です。`binary/mul` のデータセット 2 に�
 #: manual/floating/tutorial/decimal_gda.md:61
 #: manual/floating/tutorial/decimal_gda_checked.md:58
 #: manual/floating/tutorial/def.md:48
-#: manual/floating/tutorial/experimental/asm_rh.md:32
+#: manual/floating/tutorial/experimental/assume_rh.md:32
 #: manual/floating/tutorial/experimental/non_rh.md:31
 #: manual/floating/tutorial/internal.md:53
 #: manual/floating/tutorial/interval.md:87
@@ -9961,7 +9961,7 @@ msgstr "plan-compiles テストはスキップしないでください。この�
 #: manual/floating/tutorial/decimal_gda.md:281
 #: manual/floating/tutorial/decimal_gda_checked.md:176
 #: manual/floating/tutorial/def.md:163
-#: manual/floating/tutorial/experimental/asm_rh.md:48
+#: manual/floating/tutorial/experimental/assume_rh.md:48
 #: manual/floating/tutorial/experimental/non_rh.md:46
 #: manual/floating/tutorial/internal.md:165
 #: manual/floating/tutorial/interval.md:306
@@ -10013,7 +10013,7 @@ msgstr "[性能の索引](../../performance/index.md)と `performance/` のペ�
 #: manual/floating/tutorial/decimal_gda.md:372
 #: manual/floating/tutorial/decimal_gda_checked.md:254
 #: manual/floating/tutorial/def.md:197
-#: manual/floating/tutorial/experimental/asm_rh.md:85
+#: manual/floating/tutorial/experimental/assume_rh.md:85
 #: manual/floating/tutorial/experimental/non_rh.md:62
 #: manual/floating/tutorial/internal.md:180
 #: manual/floating/tutorial/interval.md:398
@@ -10069,7 +10069,7 @@ msgstr "**僅差のときは、速い方ではなく安定した候補が選ば�
 #: manual/floating/tutorial/decimal_gda.md:409
 #: manual/floating/tutorial/decimal_gda_checked.md:268
 #: manual/floating/tutorial/def.md:215
-#: manual/floating/tutorial/experimental/asm_rh.md:91
+#: manual/floating/tutorial/experimental/assume_rh.md:91
 #: manual/floating/tutorial/experimental/non_rh.md:68
 #: manual/floating/tutorial/internal.md:194
 #: manual/floating/tutorial/interval.md:454
@@ -11265,8 +11265,8 @@ msgid "Run the independent certificates and print the endpoint pairs before meas
 msgstr "二つの実験的パッケージの性能を測定する前に、独立した手法で上下界を検証し、両端点の組を出力します。"
 
 #: manual/floating-tools/tutorial/consistency.md:48
-msgid "Change `probe` to `run` for Maremark timing. The `CHEBYSHEV_BOUNDS=` lines give the case, implementation, argument or bit length and two hexadecimal endpoints. Compare the `MAREMARK_JSONL=` measurements at matching scales and precisions. Only `asm_rh` accepts inputs wider than 64 bits."
-msgstr "`probe` を `run` に変えると、Maremark で実行時間を測定できます。`CHEBYSHEV_BOUNDS=` で始まる各行には、ケース、実装、引数またはそのビット長、16 進数で表した両端点が示されます。入力の規模と精度をそろえて `MAREMARK_JSONL=` の測定値を比較してください。64 ビットを超える入力を受け付けるのは `asm_rh` だけです。"
+msgid "Change `probe` to `run` for Maremark timing. The `CHEBYSHEV_BOUNDS=` lines give the case, implementation, argument or bit length and two hexadecimal endpoints. Compare the `MAREMARK_JSONL=` measurements at matching scales and precisions. Only `assume_rh` accepts inputs wider than 64 bits."
+msgstr "`probe` を `run` に変えると、Maremark で実行時間を測定できます。`CHEBYSHEV_BOUNDS=` で始まる各行には、ケース、実装、引数またはそのビット長、16 進数で表した両端点が示されます。入力の規模と精度をそろえて `MAREMARK_JSONL=` の測定値を比較してください。64 ビットを超える入力を受け付けるのは `assume_rh` だけです。"
 
 #: manual/floating-tools/tutorial/consistency.md:53
 msgid "The timed callback returns the method index with the interval. This small cost applies to every implementation. Validation compares the endpoints and precision with a separate call to the same method on the same input. The independent certificates and endpoint tests check the mathematical bounds."
@@ -19219,47 +19219,47 @@ msgstr "`BigInt` は `moonbitlang/core/bigint` の任意精度整数で、係数
 msgid "These methods are the derived `Eq` instance, promoted explicitly so that `a.equal(b)` remains available; prefer `==` and `!=`."
 msgstr "これらのメソッドは導出された `Eq` インスタンスであり、`a.equal(b)` を引き続き使えるように明示的に昇格されています。`==` と `!=` の使用を推奨します。"
 
-#: manual/floating/api/experimental/asm_rh.md:1
-msgid "experimental/asm_rh API"
-msgstr "experimental/asm_rh API"
+#: manual/floating/api/experimental/assume_rh.md:1
+msgid "experimental/assume_rh API"
+msgstr "experimental/assume_rh API"
 
-#: manual/floating/api/experimental/asm_rh.md:5
+#: manual/floating/api/experimental/assume_rh.md:5
 msgid "Enclose Chebyshev sums for nonnegative integer arguments. This experimental package uses the Riemann hypothesis (RH) above $10^{19}$ and the [`non_rh` bounds](non_rh.md) through $10^{19}$ inclusive."
 msgstr "非負整数を引数とするチェビシェフ和を区間で囲みます。この実験的パッケージでは、$10^{19}$ を超える入力にはリーマン予想（RH）を使い、[`non_rh` の評価](non_rh.md)を $10^{19}$ 以下の全域に適用します。"
 
-#: manual/floating/api/experimental/asm_rh.md:11
-msgid "To migrate from `Luna-Flow/floating/experimental/rh`, choose this import for the RH estimate and replace `@rh` with `@asm_rh`. Use `binary` to construct a `BinCoeff`. The stable arithmetic packages do not import either experimental package."
-msgstr "`Luna-Flow/floating/experimental/rh` から移行して RH に基づく評価を使うには、このパッケージをインポートし、`@rh` を `@asm_rh` に置き換えます。`binary` を使って `BinCoeff` を構築します。安定版の算術パッケージは、どちらの実験的パッケージもインポートしません。"
+#: manual/floating/api/experimental/assume_rh.md:11
+msgid "To migrate from `Luna-Flow/floating/experimental/rh`, choose this import for the RH estimate and replace `@rh` with `@assume_rh`. Use `binary` to construct a `BinCoeff`. The stable arithmetic packages do not import either experimental package."
+msgstr "`Luna-Flow/floating/experimental/rh` から移行して RH に基づく評価を使うには、このパッケージをインポートし、`@rh` を `@assume_rh` に置き換えます。`binary` を使って `BinCoeff` を構築します。安定版の算術パッケージは、どちらの実験的パッケージもインポートしません。"
 
-#: manual/floating/api/experimental/asm_rh.md:23
+#: manual/floating/api/experimental/assume_rh.md:23
 #: manual/floating/api/experimental/non_rh.md:21
 msgid "`chebyshev_theta` and `chebyshev_psi`"
 msgstr "`chebyshev_theta` と `chebyshev_psi`"
 
-#: manual/floating/api/experimental/asm_rh.md:25
+#: manual/floating/api/experimental/assume_rh.md:25
 msgid "Both accept any `UInt64`. The first encloses the natural logarithm of the product of primes up to $n$. The second encloses the natural logarithm of $\\operatorname{lcm}(1,\\ldots,n)$. Both include $n$ and give the singleton zero for $n<2$. Above $10^{19}$ the two sums share one error bound around $n$. The exact sums can differ even when the intervals agree."
 msgstr "どちらも任意の `UInt64` を受け付けます。前者は $n$ 以下の素数の積の自然対数を、後者は $\\operatorname{lcm}(1,\\ldots,n)$ の自然対数を区間で囲みます。どちらも上限の $n$ を含めて計算し、$n<2$ のときは 0 だけを含む一点区間を返します。$10^{19}$ を超えると、二つの和には $n$ を中心とする共通の誤差限界を使います。区間が一致しても、厳密な和の値は異なることがあります。"
 
-#: manual/floating/api/experimental/asm_rh.md:31
+#: manual/floating/api/experimental/assume_rh.md:31
 msgid "`chebyshev_theta_coeff` and `chebyshev_psi_coeff`"
 msgstr "`chebyshev_theta_coeff` と `chebyshev_psi_coeff`"
 
-#: manual/floating/api/experimental/asm_rh.md:33
+#: manual/floating/api/experimental/assume_rh.md:33
 msgid "These functions accept an exact `@binary.BinCoeff` of at most `@binary.binary_value_e_max + 1` bits ($2^{30}$). Inputs that fit in `UInt64` give the same result as the corresponding function above."
 msgstr "これらの関数は、厳密な整数を表す `@binary.BinCoeff` を最大 `@binary.binary_value_e_max + 1` ビット（$2^{30}$ ビット）まで受け付けます。`UInt64` に収まる入力では、上記の対応する関数と同じ結果を返します。"
 
-#: manual/floating/api/experimental/asm_rh.md:47
+#: manual/floating/api/experimental/assume_rh.md:47
 #: manual/floating/api/experimental/non_rh.md:44
 msgid "Precision and errors"
 msgstr "精度とエラー"
 
-#: manual/floating/api/experimental/asm_rh.md:49
+#: manual/floating/api/experimental/assume_rh.md:49
 msgid "All four functions accept `precision` from 1 to `@binary.binary_precision_max` ($2^{28}$), defaulting to 53 bits. The lower endpoint rounds down and the upper endpoint rounds up. At the exponent limit the upper endpoint can round to positive infinity. Excess input width, invalid precision or failure to certify a small logarithm returns `Err`."
 msgstr "四つの関数はいずれも `precision` に 1 から `@binary.binary_precision_max`（$2^{28}$）までの値を指定でき、既定値は 53 ビットです。下端点は下向きに、上端点は上向きに丸めます。指数の上限では、上端点が正の無限大に丸められることがあります。入力のビット長が上限を超えた場合、精度が無効な場合、または小さな入力に対する対数の上下界を証明できない場合は、`Err` を返します。"
 
-#: manual/floating/api/experimental/asm_rh.md:56
-msgid "Increasing precision can reduce rounding error. The analytic estimate still contributes to the width. Endpoint values may change as the experiment evolves. See the [tutorial](../../tutorial/experimental/asm_rh.md) and the [error analysis](../../design/experimental/asm_rh.md)."
-msgstr "精度を上げると丸め誤差を小さくできる場合がありますが、解析的な評価による幅は残ります。実験の進展に伴い、端点の値が変わることがあります。[チュートリアル](../../tutorial/experimental/asm_rh.md)と[誤差解析](../../design/experimental/asm_rh.md)も参照してください。"
+#: manual/floating/api/experimental/assume_rh.md:56
+msgid "Increasing precision can reduce rounding error. The analytic estimate still contributes to the width. Endpoint values may change as the experiment evolves. See the [tutorial](../../tutorial/experimental/assume_rh.md) and the [error analysis](../../design/experimental/assume_rh.md)."
+msgstr "精度を上げると丸め誤差を小さくできる場合がありますが、解析的な評価による幅は残ります。実験の進展に伴い、端点の値が変わることがあります。[チュートリアル](../../tutorial/experimental/assume_rh.md)と[誤差解析](../../design/experimental/assume_rh.md)も参照してください。"
 
 #: manual/floating/api/experimental/non_rh.md:1
 msgid "experimental/non_rh API"
@@ -19270,8 +19270,8 @@ msgid "Enclose the two Chebyshev functions for any `UInt64` using finite estimat
 msgstr "任意の `UInt64` に対し、リーマン予想（RH）の成否に依存しない有限範囲の評価を使って、二つのチェビシェフ関数の値を区間で囲みます。安定版の算術パッケージは、この実験的パッケージに依存しません。"
 
 #: manual/floating/api/experimental/non_rh.md:11
-msgid "Replace `Luna-Flow/floating/experimental/rh` in `moon.pkg` with the import below and change `@rh` to `@non_rh` at call sites. The two signatures are unchanged. For wider arguments see [`asm_rh`](asm_rh.md)."
-msgstr "`Luna-Flow/floating/experimental/rh` を指定している `moon.pkg` のインポートを以下のものに置き換え、呼び出し箇所の `@rh` を `@non_rh` に変更します。二つの関数のシグネチャは変わりません。ビット長がさらに大きい引数については [`asm_rh`](asm_rh.md) を参照してください。"
+msgid "Replace `Luna-Flow/floating/experimental/rh` in `moon.pkg` with the import below and change `@rh` to `@non_rh` at call sites. The two signatures are unchanged. For wider arguments see [`assume_rh`](assume_rh.md)."
+msgstr "`Luna-Flow/floating/experimental/rh` を指定している `moon.pkg` のインポートを以下のものに置き換え、呼び出し箇所の `@rh` を `@non_rh` に変更します。二つの関数のシグネチャは変わりません。ビット長がさらに大きい引数については [`assume_rh`](assume_rh.md) を参照してください。"
 
 #: manual/floating/api/experimental/non_rh.md:23
 msgid "Both functions enclose natural logarithms and include the upper limit $n$. For $n=0$ or $n=1$ each sum is empty and returns the singleton zero."
@@ -25731,95 +25731,95 @@ msgstr "`Sign` はゼロや NaN の符号ビットを公開しません。"
 msgid "The laws are documented and tested by the implementations; the trait does not enforce them for downstream implementations."
 msgstr "法則は文書化され、実装によってテストされていますが、トレイトが下流の実装に対してそれを強制することはありません。"
 
-#: manual/floating/design/experimental/asm_rh.md:1
-msgid "experimental/asm_rh design"
-msgstr "experimental/asm_rh の設計"
+#: manual/floating/design/experimental/assume_rh.md:1
+msgid "experimental/assume_rh design"
+msgstr "experimental/assume_rh の設計"
 
-#: manual/floating/design/experimental/asm_rh.md:3
+#: manual/floating/design/experimental/assume_rh.md:3
 msgid "Mathematical basis"
 msgstr "数学的根拠"
 
-#: manual/floating/design/experimental/asm_rh.md:5
+#: manual/floating/design/experimental/assume_rh.md:5
 msgid "This package takes the Riemann hypothesis (RH) as established. The [Lean FRO and Mathlib Initiative statement](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) reports verification of Levent Alpöge's Lean proof of Mathlib's `RiemannHypothesis`. The [independent checks](https://math.mit.edu/~drew/grh/) include the theorem statement, axioms and proof term. The explicit estimates below come from a separate paper. The MoonBit implementation and its rounding steps have their own tests."
 msgstr "このパッケージではリーマン予想（RH）を証明済みのものとして扱う。[Lean FRO と Mathlib Initiative の声明](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)によれば、Levent Alpöge が Lean で記述した Mathlib の `RiemannHypothesis` の証明は検証済みである。[独立した検証](https://math.mit.edu/~drew/grh/)の対象には、定理の記述、公理、証明項が含まれる。以下の明示的な評価は別の論文に基づく。MoonBit による実装と各段階の丸めについては、専用のテストがある。"
 
-#: manual/floating/design/experimental/asm_rh.md:13
+#: manual/floating/design/experimental/assume_rh.md:13
 msgid "By [Lee and Nosal, Theorem 1.2](https://arxiv.org/pdf/2312.05628#page=2), RH bounds the distance from $n$ by $R(n)=\\sqrt n\\log n(\\log n-\\log\\log n)/(8\\pi)$ for $\\psi(n)$ from 101 and $\\theta(n)$ from 2657. The logarithms are natural. Through $10^{19}$ the package uses the same [finite bounds](non_rh.md) as `non_rh`. Above that threshold a common radius about $n$ encloses either sum."
 msgstr "[Lee と Nosal の定理 1.2](https://arxiv.org/pdf/2312.05628#page=2)によると、RH のもとで、$n$ との差の絶対値は $R(n)=\\sqrt n\\log n(\\log n-\\log\\log n)/(8\\pi)$ 以下となる。この評価は $\\psi(n)$ では 101 以上、$\\theta(n)$ では 2657 以上で成り立つ。対数は自然対数である。$10^{19}$ 以下では、[有限範囲での評価](non_rh.md)を `non_rh` と共用する。これを超える範囲では、$n$ を中心とする共通の半径でどちらの和も囲める。"
 
-#: manual/floating/design/experimental/asm_rh.md:21
+#: manual/floating/design/experimental/assume_rh.md:21
 msgid "The upper part of the word range"
 msgstr "1 ワードで表せる範囲の上端付近"
 
-#: manual/floating/design/experimental/asm_rh.md:23
+#: manual/floating/design/experimental/assume_rh.md:23
 msgid "For $10^{19}<n<2^{64}$, $\\log n>43.7$ gives $\\log\\log n>3.77$. Thus $R(n)\\le F_{3.77}(n)$ for the concave function $F_c(x)=\\sqrt x\\log x(\\log x-c)/(8\\pi)$ in the [finite-range derivation](non_rh.md#larger-integers). Apply that tangent formula with $t=(3.85\\times10^9)^2$, $\\log t<44.143$ and $\\pi>3.141$. At $10^{19}$ and $2^{64}$ the resulting line lies below $87x/2^{33}+123200000000-1$. The comparison of affine functions extends between those points, so $r=\\lfloor87n/2^{33}\\rfloor+123200000000$ is an upper bound on $R(n)$."
 msgstr "$10^{19}<n<2^{64}$ では、$\\log n>43.7$ から $\\log\\log n>3.77$ が従う。したがって $R(n)\\le F_{3.77}(n)$ が成り立つ。ここで、凹関数 $F_c(x)=\\sqrt x\\log x(\\log x-c)/(8\\pi)$ は[有限範囲での評価の導出](non_rh.md#larger-integers)で用いたものである。そこで導いた接線の式に $t=(3.85\\times10^9)^2$、$\\log t<44.143$、$\\pi>3.141$ を適用する。$10^{19}$ と $2^{64}$ の両点で、得られる直線は $87x/2^{33}+123200000000-1$ より下にある。二つのアフィン関数の大小関係は両点の間でも保たれるので、$r=\\lfloor87n/2^{33}\\rfloor+123200000000$ は $R(n)$ の上界となる。"
 
-#: manual/floating/design/experimental/asm_rh.md:33
+#: manual/floating/design/experimental/assume_rh.md:33
 msgid "Use the high word of $n(87\\times2^{31})$ for the quotient. Compared with `non_rh`, the radius before endpoint rounding decreases by 6800000000 for $\\psi$ and 12000000000 for $\\theta$. At low precision both estimates can round to the same endpoints."
 msgstr "商には $n(87\\times2^{31})$ の上位ワードを使う。`non_rh` と比べると、端点を丸める前の半径は $\\psi$ で 6800000000、$\\theta$ で 12000000000 小さくなる。精度が低いと、どちらの評価も丸めた後の端点が一致することがある。"
 
-#: manual/floating/design/experimental/asm_rh.md:38
+#: manual/floating/design/experimental/assume_rh.md:38
 msgid "A radius from the leading bits"
 msgstr "上位ビットから求める半径"
 
-#: manual/floating/design/experimental/asm_rh.md:40
+#: manual/floating/design/experimental/assume_rh.md:40
 msgid "For a wider integer let $t$ be its bit length, $65\\le t\\le2^{30}$. The following bounds avoid full-width square roots and logarithms."
 msgstr "1 ワードに収まらない整数のビット長を $t$ とし、$65\\le t\\le2^{30}$ とする。以下の評価を使えば、整数全体に対する平方根や対数を計算せずに済む。"
 
-#: manual/floating/design/experimental/asm_rh.md:43
+#: manual/floating/design/experimental/assume_rh.md:43
 msgid "Put $s=\\lfloor(t-61)/2\\rfloor$ and $P=\\lfloor n/2^{2s}\\rfloor$. The prefix $P$ has 61 or 62 bits. With $a=1+\\lfloor\\sqrt P\\rfloor$, $n/2^{2s}<P+1\\le a^2$, so $\\sqrt n<a2^s$."
 msgstr "$s=\\lfloor(t-61)/2\\rfloor$、$P=\\lfloor n/2^{2s}\\rfloor$ とおく。上位部分 $P$ のビット長は 61 または 62 である。$a=1+\\lfloor\\sqrt P\\rfloor$ とおけば $n/2^{2s}<P+1\\le a^2$ なので、$\\sqrt n<a2^s$ が従う。"
 
-#: manual/floating/design/experimental/asm_rh.md:46
+#: manual/floating/design/experimental/assume_rh.md:46
 msgid "Write $n=u2^{t-1}$ with $1\\le u<2$ and take $m=\\lfloor16u\\rfloor$ from the first five bits. The tangent at $3/2$ gives $\\log u\\le\\log(3/2)+(2/3)(u-3/2)\\le(2/3)(u-7/8)$, since $\\log(3/2)<5/12$. As $\\log 2>2/3$, we have $\\log_2 n\\le B/16$ for $B=16t+m-29$."
 msgstr "$n=u2^{t-1}$ と表し、$1\\le u<2$ とする。先頭の 5 ビットから $m=\\lfloor16u\\rfloor$ を取り出す。$3/2$ における接線から $\\log u\\le\\log(3/2)+(2/3)(u-3/2)\\le(2/3)(u-7/8)$ が得られる。最後の不等式には $\\log(3/2)<5/12$ を用いた。$\\log 2>2/3$ なので $\\log_2 n\\le B/16$ が成り立つ。ここで $B=16t+m-29$ である。"
 
-#: manual/floating/design/experimental/asm_rh.md:51
+#: manual/floating/design/experimental/assume_rh.md:51
 msgid "Put $j=\\lfloor\\log_2(t-1)\\rfloor$. Since $\\log n\\ge2^j\\log 2$ and $\\log 2>2/3>2^{-5/8}$, $\\log_2(\\log n)\\ge j-10/16$. Thus $\\log_2 n-\\log_2(\\log n)\\le D/16$ for $D=B-16j+10$."
 msgstr "$j=\\lfloor\\log_2(t-1)\\rfloor$ とおく。$\\log n\\ge2^j\\log 2$ かつ $\\log 2>2/3>2^{-5/8}$ であるから、$\\log_2(\\log n)\\ge j-10/16$ が成り立つ。したがって $\\log_2 n-\\log_2(\\log n)\\le D/16$ を得る。ここで $D=B-16j+10$ である。"
 
-#: manual/floating/design/experimental/asm_rh.md:56
+#: manual/floating/design/experimental/assume_rh.md:56
 msgid "Set $K=82105250$. To certify $(\\log 2)^2/(8\\pi)<K/2^{32}$, bound $\\log 2=2\\operatorname{atanh}(1/3)$ from above with twelve terms and a geometric bound on the tail. Machin's identity with alternating sums gives a lower bound for $\\pi$. Combining the three inequalities gives $R(n)\\le H=aKBD\\,2^{s-40}$. The two factors of $1/16$ account for eight bits of the exponent. The product $aK$ fits in 64 bits and $aKBD$ fits in 128 bits."
 msgstr "$K=82105250$ とおく。$(\\log 2)^2/(8\\pi)<K/2^{32}$ を証明するために、$\\log 2=2\\operatorname{atanh}(1/3)$ の級数の最初の 12 項を用い、残りを等比級数で上から抑える。マチンの公式と交代級数の部分和から $\\pi$ の下界が得られる。三つの不等式を組み合わせると $R(n)\\le H=aKBD\\,2^{s-40}$ となる。$1/16$ という因子が二つあるため、指数は合計で 8 小さくなる。積 $aK$ は 64 ビットに、$aKBD$ は 128 ビットに収まる。"
 
-#: manual/floating/design/experimental/asm_rh.md:64
+#: manual/floating/design/experimental/assume_rh.md:64
 msgid "Directed rounding"
 msgstr "方向を指定した丸め"
 
-#: manual/floating/design/experimental/asm_rh.md:66
+#: manual/floating/design/experimental/assume_rh.md:66
 msgid "For endpoint precision $p$, choose $e=\\max(0,t-p-64)$ and $C=\\lfloor n/2^e\\rfloor$. If $s-40\\ge e$, take the exact integer $Q=H/2^e$. Otherwise take $Q=1+\\lfloor H/2^e\\rfloor$. The lower endpoint before rounding is $(C-Q)2^e$. The upper endpoint is $(C+Q)2^e$ when $e=0$ and $(C+Q+1)2^e$ otherwise. The extra unit covers the discarded part of $n$. Round the lower endpoint down and the upper endpoint up to $p$ bits."
 msgstr "端点の精度を $p$ ビットとし、$e=\\max(0,t-p-64)$、$C=\\lfloor n/2^e\\rfloor$ とおく。$s-40\\ge e$ なら厳密な整数 $Q=H/2^e$ を取り、それ以外では $Q=1+\\lfloor H/2^e\\rfloor$ とする。丸める前の下端点は $(C-Q)2^e$ である。上端点が $(C+Q)2^e$ となるのは $e=0$ のときで、それ以外では $(C+Q+1)2^e$ とする。余分に加えた 1 単位で、$n$ から切り捨てた部分を覆う。下端点は下向きに、上端点は上向きに、それぞれ $p$ ビットに丸める。"
 
-#: manual/floating/design/experimental/asm_rh.md:74
+#: manual/floating/design/experimental/assume_rh.md:74
 msgid "`python3 tools/chebyshev_bounds_test.py` checks the tangent, constants and product sizes with rational arithmetic. To show $C>Q$, bound $H/2^{t-1}$ using $a\\le2^{31}$ and $B,D\\le16t+2$. The resulting bound is below $2^{-24}$ at $t=65,66$ and decreases every two bits because $(16t+34)^2<2(16t+2)^2$. The center retains at least 65 bits, so the two integer roundings cannot close this gap."
 msgstr "`python3 tools/chebyshev_bounds_test.py` は、接線、定数、積のビット長を有理数演算で検証する。$C>Q$ を示すには、$H/2^{t-1}$ の上界を $a\\le2^{31}$ と $B,D\\le16t+2$ を使って求める。この上界は $2^{-24}$ を下回る。実際、$t=65,66$ でこの不等式が成り立ち、$(16t+34)^2<2(16t+2)^2$ によりビット長が 2 増すごとに上界は小さくなる。中心値は少なくとも 65 ビットを保持しているため、2 回の整数丸めでこの差が埋まることはない。"
 
-#: manual/floating/design/experimental/asm_rh.md:81
+#: manual/floating/design/experimental/assume_rh.md:81
 msgid "Skipping the radius calculation"
 msgstr "半径の計算を省く条件"
 
-#: manual/floating/design/experimental/asm_rh.md:83
+#: manual/floating/design/experimental/assume_rh.md:83
 msgid "The RH bound can certify both rounded endpoints before taking a square root. Put $w=s+28+2j$. Since $j\\ge6$, the positive factors satisfy $B\\le16t+2$ and $D\\le16t-84$. Hence $BD<(16t)^2\\le2^{10+2j}$. Together with $aK<5\\times2^{55}$ this gives $H<(5/8)2^w$. For $t\\le2^{28}$, $BD<(16t)^2\\le2^{64}$, so the product fits in one word. Larger inputs use coefficient multiplication."
 msgstr "RH による評価を使うと、平方根を求める前に丸め後の両端点を確定できる。$w=s+28+2j$ とおく。$j\\ge6$ なので、正の因子は $B\\le16t+2$ と $D\\le16t-84$ を満たす。したがって $BD<(16t)^2\\le2^{10+2j}$ となり、$aK<5\\times2^{55}$ と合わせると $H<(5/8)2^w$ が得られる。$t\\le2^{28}$ なら $BD<(16t)^2\\le2^{64}$ なので、積は 1 ワードに収まる。これより長い入力では多倍長の係数乗算を使う。"
 
-#: manual/floating/design/experimental/asm_rh.md:90
+#: manual/floating/design/experimental/assume_rh.md:90
 msgid "Write $g=t-p$. At $g\\ge w+2$, the spacing $U=2^g$ satisfies $H<5U/32$. The original integer construction has $0\\le n-C2^e<2^e$ and $Q2^e\\le H+2^e$. Thus the lower endpoint is at least $n-H-2^{e+1}$ and the upper endpoint, including its extra unit, is at most $n+H+2^{e+1}$. Because $g\\ge44$ and $e=\\max(0,g-64)$, we have $H+2^{e+1}<3U/16$."
 msgstr "$g=t-p$ とおく。$g\\ge w+2$ では、隣接する値の間隔 $U=2^g$ に対して $H<5U/32$ が成り立つ。元の整数による構成では $0\\le n-C2^e<2^e$ および $Q2^e\\le H+2^e$ である。このため下端点は $n-H-2^{e+1}$ 以上で、上端点は余分な 1 単位を含めても $n+H+2^{e+1}$ 以下になる。$g\\ge44$ と $e=\\max(0,g-64)$ から $H+2^{e+1}<3U/16$ が従う。"
 
-#: manual/floating/design/experimental/asm_rh.md:97
+#: manual/floating/design/experimental/assume_rh.md:97
 msgid "When $g\\ge w+2$ and $p\\le60$, inspect the four bits after the first $p$ bits in the leading 64-bit word. If they encode 3 through 12, both endpoints lie strictly between the same adjacent multiples of $U$. Return those two multiples directly."
 msgstr "$g\\ge w+2$ かつ $p\\le60$ のとき、先頭の 64 ビットのうち上位 $p$ ビットに続く 4 ビットを調べる。これらが 3 以上 12 以下の整数を表すとき、両端点は隣り合う同じ 2 つの $U$ の整数倍の間にあり、そのどちらにも一致しない。この 2 つの整数倍を直接返す。"
 
-#: manual/floating/design/experimental/asm_rh.md:102
+#: manual/floating/design/experimental/assume_rh.md:102
 msgid "Otherwise, if $e\\ge w$, then $H<2^e$ gives $Q=1$. For $p>60$ this also skips extracting the leading word. A full radius calculation reuses that word if the prefix test ran, taking only the first 61 bits for odd $t$ or 62 for even $t$. Both shortcuts preserve the directed endpoints, including overflow at the exponent limit."
 msgstr "直接返さなかった場合、$e\\ge w$ なら $H<2^e$ から $Q=1$ となる。このとき $p>60$ なら先頭のワードを取り出す処理も省ける。半径をすべて計算する場合、上位ビットの判定で取り出したワードがあれば再利用する。半径には $t$ が奇数なら上位 61 ビット、$t$ が偶数なら上位 62 ビットだけを使う。どちらの方法でも、指数の上限でオーバーフローする場合を含め、方向指定丸め後の端点は変わらない。"
 
-#: manual/floating/design/experimental/asm_rh.md:110
-msgid "A `BinCoeff` fitting in `UInt64` uses the word algorithm. A coefficient wider than `@binary.binary_value_e_max + 1` bits returns `Err`. At the largest supported exponent, upward rounding can give positive infinity. The [API](../../api/experimental/asm_rh.md) guarantees enclosure. The analytic radius and the leading-bit estimates both contribute to the width."
-msgstr "`BinCoeff` が `UInt64` に収まる場合は、1 ワード用のアルゴリズムを使う。係数のビット長が `@binary.binary_value_e_max + 1` を超える場合は `Err` を返す。サポートする最大の指数では、上向きの丸めで正の無限大になることがある。[API](../../api/experimental/asm_rh.md) は区間が真の値を含むことを保証する。区間幅には、解析的に求めた半径と上位ビットによる近似の両方が影響する。"
+#: manual/floating/design/experimental/assume_rh.md:110
+msgid "A `BinCoeff` fitting in `UInt64` uses the word algorithm. A coefficient wider than `@binary.binary_value_e_max + 1` bits returns `Err`. At the largest supported exponent, upward rounding can give positive infinity. The [API](../../api/experimental/assume_rh.md) guarantees enclosure. The analytic radius and the leading-bit estimates both contribute to the width."
+msgstr "`BinCoeff` が `UInt64` に収まる場合は、1 ワード用のアルゴリズムを使う。係数のビット長が `@binary.binary_value_e_max + 1` を超える場合は `Err` を返す。サポートする最大の指数では、上向きの丸めで正の無限大になることがある。[API](../../api/experimental/assume_rh.md) は区間が真の値を含むことを保証する。区間幅には、解析的に求めた半径と上位ビットによる近似の両方が影響する。"
 
-#: manual/floating/design/experimental/asm_rh.md:116
+#: manual/floating/design/experimental/assume_rh.md:116
 msgid "The width check uses `Coeff::bit_length_within` before extracting the prefix. A coefficient whose bit count would wrap a 32-bit integer must still return `Err`. On JavaScript, counting the digits of a valid input reads the whole integer even though the radius uses only a prefix."
 msgstr "上位ビットを取り出す前に `Coeff::bit_length_within` でビット長を検査します。ビット長が 32 ビット整数で折り返すような係数でも `Err` を返す必要があります。JavaScript では半径の計算に上位ビットだけを使いますが、有効な入力の桁数を調べる際に整数全体を読み取ります。"
 
@@ -25904,8 +25904,8 @@ msgid "The second derivative satisfies $8\\pi x^{3/2}F_c''(x)=2-\\log x(\\log x-
 msgstr "この区間では、2 階導関数が $8\\pi x^{3/2}F_c''(x)=2-\\log x(\\log x-c)/4<0$ を満たす。したがって、$t=(4\\times10^9)^2$ における接線は $F_c$ の上界を与える。$L=\\log t$、$a=L(L-c)$、$d=4L-2c$ とおくと、接線の式は $((a+d)x+(a-d)t)/(16\\pi\\sqrt t)$ となる。ここでは二つの係数はいずれも正で、$L$ とともに増加する。有理数演算による検証には $L<44.22$ と $\\pi>3.141$ を使う。これらの不等式はそれぞれ指数関数の級数とマチンの公式で確認する。$10^{19}$ と $2^{64}$ の両点で、得られる直線は $87x/2^{33}+B-1$ より下にある。どちらもアフィン関数なので、切り捨てのための 1 単位の余裕を含めて、区間全体でこの大小関係が成り立つ。"
 
 #: manual/floating/design/experimental/non_rh.md:82
-msgid "Round the exact dyadic endpoints down on the left and up on the right. At fixed precision both maps preserve containment. Computing a full prime product for large inputs would require a sieve growing with $n$. The finite estimates avoid that cost but retain analytic uncertainty at every precision. For wider inputs use [`asm_rh`](asm_rh.md)."
-msgstr "二進有理数で厳密に表した左端点を下向きに、右端点を上向きに丸める。精度を固定すれば、どちらの写像も包含関係を保つ。大きな入力に対してすべての素数の積を計算するには、$n$ とともに大きくなるふるいが必要になる。有限範囲の評価を使えばこの計算コストを避けられるが、どの精度でも解析的な評価に由来する不確かさが残る。ビット長がさらに大きい入力には [`asm_rh`](asm_rh.md) を使う。"
+msgid "Round the exact dyadic endpoints down on the left and up on the right. At fixed precision both maps preserve containment. Computing a full prime product for large inputs would require a sieve growing with $n$. The finite estimates avoid that cost but retain analytic uncertainty at every precision. For wider inputs use [`assume_rh`](assume_rh.md)."
+msgstr "二進有理数で厳密に表した左端点を下向きに、右端点を上向きに丸める。精度を固定すれば、どちらの写像も包含関係を保つ。大きな入力に対してすべての素数の積を計算するには、$n$ とともに大きくなるふるいが必要になる。有限範囲の評価を使えばこの計算コストを避けられるが、どの精度でも解析的な評価に由来する不確かさが残る。ビット長がさらに大きい入力には [`assume_rh`](assume_rh.md) を使う。"
 
 #: manual/floating/design/internal.md:1
 msgid "internal design"
@@ -29265,53 +29265,53 @@ msgstr "[`semantic` チュートリアル](../../floating-tools/tutorial/semanti
 msgid "[Numeric semantics guide](../../numeric_semantics.md) for the shared vocabulary of the repository."
 msgstr "リポジトリ共通の語彙については[数値意味論ガイド](../../numeric_semantics.md)を参照してください。"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:1
-msgid "experimental/asm_rh tutorial"
-msgstr "experimental/asm_rh チュートリアル"
+#: manual/floating/tutorial/experimental/assume_rh.md:1
+msgid "experimental/assume_rh tutorial"
+msgstr "experimental/assume_rh チュートリアル"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:3
+#: manual/floating/tutorial/experimental/assume_rh.md:3
 msgid "Compare two bounds for the same Chebyshev sum, then enclose the sum at an integer that exceeds `UInt64`."
 msgstr "同じチェビシェフ和に対する二つの評価を比較し、次に `UInt64` の上限を超える整数での和を区間で囲みます。"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:8
+#: manual/floating/tutorial/experimental/assume_rh.md:8
 msgid "Enclose the log of a prime product"
 msgstr "素数の積の対数を区間で囲む"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:9
+#: manual/floating/tutorial/experimental/assume_rh.md:9
 msgid "Enclose the log of a least common multiple"
 msgstr "最小公倍数の対数を区間で囲む"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:10
+#: manual/floating/tutorial/experimental/assume_rh.md:10
 msgid "Use an exact `BinCoeff`"
 msgstr "厳密な整数を表す `BinCoeff` を使う"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:10
+#: manual/floating/tutorial/experimental/assume_rh.md:10
 msgid "`chebyshev_theta_coeff` or `chebyshev_psi_coeff`"
 msgstr "`chebyshev_theta_coeff` または `chebyshev_psi_coeff`"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:14
-msgid "Import `Luna-Flow/floating/experimental/asm_rh` and `Luna-Flow/floating/binary`. For the comparison also import `Luna-Flow/floating/experimental/non_rh`. Both packages use the same bounds through $10^{19}$. For larger `UInt64` inputs, `asm_rh` uses the Riemann hypothesis to reduce the radius. On that range the integer endpoints fit exactly at 65 bits."
-msgstr "`Luna-Flow/floating/experimental/asm_rh` と `Luna-Flow/floating/binary` をインポートします。比較のために `Luna-Flow/floating/experimental/non_rh` もインポートします。二つの実験的パッケージは $10^{19}$ 以下で同じ上下界を使います。これより大きい `UInt64` の入力に対しては、`asm_rh` がリーマン予想を利用して半径を小さくします。この範囲では、整数の両端点を 65 ビットで厳密に表せます。"
+#: manual/floating/tutorial/experimental/assume_rh.md:14
+msgid "Import `Luna-Flow/floating/experimental/assume_rh` and `Luna-Flow/floating/binary`. For the comparison also import `Luna-Flow/floating/experimental/non_rh`. Both packages use the same bounds through $10^{19}$. For larger `UInt64` inputs, `assume_rh` uses the Riemann hypothesis to reduce the radius. On that range the integer endpoints fit exactly at 65 bits."
+msgstr "`Luna-Flow/floating/experimental/assume_rh` と `Luna-Flow/floating/binary` をインポートします。比較のために `Luna-Flow/floating/experimental/non_rh` もインポートします。二つの実験的パッケージは $10^{19}$ 以下で同じ上下界を使います。これより大きい `UInt64` の入力に対しては、`assume_rh` がリーマン予想を利用して半径を小さくします。この範囲では、整数の両端点を 65 ビットで厳密に表せます。"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:34
+#: manual/floating/tutorial/experimental/assume_rh.md:34
 msgid "Parse $2^{64}$ as an integer coefficient. The upper and lower bounds enclose $\\theta(2^{64})$ within an interval narrower than $2^{40}$."
 msgstr "$2^{64}$ を整数係数としてパースします。得られた上下界は、$\\theta(2^{64})$ を幅が $2^{40}$ 未満の区間で囲みます。"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:50
+#: manual/floating/tutorial/experimental/assume_rh.md:50
 msgid "At $n=25\\times2^{59}$, the nearest 25-bit rounding boundaries are $2^{38}=274877906944$ away. The RH radius is $269161779200$. The two [unconditional bounds](non_rh.md) have radii $275961779200$ and $281161779200$. Only the RH enclosure lies entirely inside the rounding cell. Request exact integer endpoints first, then round both to the target precision."
 msgstr "$n=25\\times2^{59}$ では、25 ビットの最近接丸めの境界までの距離が $2^{38}=274877906944$ です。RH による半径は $269161779200$ で、2 つの[無条件の評価](non_rh.md)の半径は $275961779200$ と $281161779200$ です。全体が同じ値に丸められるのは RH による区間だけです。まず厳密な整数の両端点を求め、それぞれを目標の精度に丸めます。"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:69
+#: manual/floating/tutorial/experimental/assume_rh.md:69
 msgid "With a one-bit endpoint precision the adjacent values on either side of $2^{64}$ are $2^{63}$ and $2^{65}$. Higher precision distinguishes a much smaller interval around the same center."
 msgstr "端点の精度が 1 ビットの場合、$2^{64}$ のすぐ下とすぐ上にある表現可能な値は、それぞれ $2^{63}$ と $2^{65}$ です。精度を上げると、同じ中心の周りでずっと狭い区間を表せます。"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:87
+#: manual/floating/tutorial/experimental/assume_rh.md:87
 msgid "Keep the original integer when constructing `BinCoeff`. Converting through a rounded floating-point value can change the argument. A narrower enclosure can still straddle the threshold of interest."
 msgstr "`BinCoeff` を構築するときは、元の整数をそのまま使ってください。丸めた浮動小数点数を経由して変換すると、引数の値が変わることがあります。また、区間が狭くなっても、判定したいしきい値をまたぐ場合があります。"
 
-#: manual/floating/tutorial/experimental/asm_rh.md:93
-msgid "See the [API](../../api/experimental/asm_rh.md) for error cases and the [design](../../design/experimental/asm_rh.md) for the RH bound."
-msgstr "エラーが生じる条件は [API](../../api/experimental/asm_rh.md) を、RH に基づく評価は[設計](../../design/experimental/asm_rh.md)を参照してください。"
+#: manual/floating/tutorial/experimental/assume_rh.md:93
+msgid "See the [API](../../api/experimental/assume_rh.md) for error cases and the [design](../../design/experimental/assume_rh.md) for the RH bound."
+msgstr "エラーが生じる条件は [API](../../api/experimental/assume_rh.md) を、RH に基づく評価は[設計](../../design/experimental/assume_rh.md)を参照してください。"
 
 #: manual/floating/tutorial/experimental/non_rh.md:1
 msgid "experimental/non_rh tutorial"
@@ -30570,8 +30570,8 @@ msgid "Experimental packages"
 msgstr "実験パッケージ"
 
 #: manual/index.md:89
-msgid "The former `experimental/rh` import has been removed. For the same `UInt64` signatures and unconditional estimates, import `experimental/non_rh`. Choose `experimental/asm_rh` for bounds that use the Riemann hypothesis and for inputs wider than 64 bits. Both packages are opt-in."
-msgstr "従来の `experimental/rh` はインポートできなくなりました。従来と同じ `UInt64` のシグネチャで無条件に成り立つ評価を使うには、`experimental/non_rh` をインポートしてください。リーマン予想に基づく評価を使う場合や、64 ビットを超える入力を扱う場合は `experimental/asm_rh` を選びます。どちらのパッケージも明示的にインポートして利用します。"
+msgid "The former `experimental/rh` import has been removed. For the same `UInt64` signatures and unconditional estimates, import `experimental/non_rh`. Choose `experimental/assume_rh` for bounds that use the Riemann hypothesis and for inputs wider than 64 bits. Both packages are opt-in."
+msgstr "従来の `experimental/rh` はインポートできなくなりました。従来と同じ `UInt64` のシグネチャで無条件に成り立つ評価を使うには、`experimental/non_rh` をインポートしてください。リーマン予想に基づく評価を使う場合や、64 ビットを超える入力を扱う場合は `experimental/assume_rh` を選びます。どちらのパッケージも明示的にインポートして利用します。"
 
 #: manual/index.md:96
 msgid "`experimental/non_rh` encloses Chebyshev sums on the full `UInt64` range"
@@ -30590,20 +30590,20 @@ msgid "[design](floating/design/experimental/non_rh.md)"
 msgstr "[設計](floating/design/experimental/non_rh.md)"
 
 #: manual/index.md:97
-msgid "`experimental/asm_rh` encloses Chebyshev sums for `UInt64` and `BinCoeff` inputs"
-msgstr "`experimental/asm_rh` は `UInt64` と `BinCoeff` の入力に対してチェビシェフ和を区間で囲む"
+msgid "`experimental/assume_rh` encloses Chebyshev sums for `UInt64` and `BinCoeff` inputs"
+msgstr "`experimental/assume_rh` は `UInt64` と `BinCoeff` の入力に対してチェビシェフ和を区間で囲む"
 
 #: manual/index.md:97
-msgid "[tutorial](floating/tutorial/experimental/asm_rh.md)"
-msgstr "[チュートリアル](floating/tutorial/experimental/asm_rh.md)"
+msgid "[tutorial](floating/tutorial/experimental/assume_rh.md)"
+msgstr "[チュートリアル](floating/tutorial/experimental/assume_rh.md)"
 
 #: manual/index.md:97
-msgid "[API](floating/api/experimental/asm_rh.md)"
-msgstr "[API](floating/api/experimental/asm_rh.md)"
+msgid "[API](floating/api/experimental/assume_rh.md)"
+msgstr "[API](floating/api/experimental/assume_rh.md)"
 
 #: manual/index.md:97
-msgid "[design](floating/design/experimental/asm_rh.md)"
-msgstr "[設計](floating/design/experimental/asm_rh.md)"
+msgid "[design](floating/design/experimental/assume_rh.md)"
+msgstr "[設計](floating/design/experimental/assume_rh.md)"
 
 #: manual/index.md:99
 msgid "Library infrastructure"

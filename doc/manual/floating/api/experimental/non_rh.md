@@ -10,7 +10,7 @@ arithmetic packages have no dependency on this experimental package.
 
 Replace `Luna-Flow/floating/experimental/rh` in `moon.pkg` with the import
 below and change `@rh` to `@non_rh` at call sites. The two signatures are
-unchanged. For wider arguments see [`asm_rh`](asm_rh.md).
+unchanged. For wider arguments see [`assume_rh`](assume_rh.md).
 
 ```moonbit nocheck
 import {

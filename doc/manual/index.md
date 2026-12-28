@@ -88,13 +88,13 @@ verified, and how) and a performance page (measurements and their method).
 
 The former `experimental/rh` import has been removed. For the same `UInt64`
 signatures and unconditional estimates, import `experimental/non_rh`.
-Choose `experimental/asm_rh` for bounds that use the Riemann hypothesis
+Choose `experimental/assume_rh` for bounds that use the Riemann hypothesis
 and for inputs wider than 64 bits. Both packages are opt-in.
 
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |
 | `experimental/non_rh` encloses Chebyshev sums on the full `UInt64` range | [tutorial](floating/tutorial/experimental/non_rh.md) | [API](floating/api/experimental/non_rh.md) | [design](floating/design/experimental/non_rh.md) |
-| `experimental/asm_rh` encloses Chebyshev sums for `UInt64` and `BinCoeff` inputs | [tutorial](floating/tutorial/experimental/asm_rh.md) | [API](floating/api/experimental/asm_rh.md) | [design](floating/design/experimental/asm_rh.md) |
+| `experimental/assume_rh` encloses Chebyshev sums for `UInt64` and `BinCoeff` inputs | [tutorial](floating/tutorial/experimental/assume_rh.md) | [API](floating/api/experimental/assume_rh.md) | [design](floating/design/experimental/assume_rh.md) |
 
 ### Library infrastructure
 

@@ -1,6 +1,6 @@
-# experimental/asm_rh
+# experimental/assume_rh
 
-Import `Luna-Flow/floating/experimental/asm_rh` for Chebyshev enclosures
+Import `Luna-Flow/floating/experimental/assume_rh` for Chebyshev enclosures
 using the Riemann hypothesis. The stable packages do not import this package.
 
 - `chebyshev_theta(n)` encloses the natural logarithm of the product of

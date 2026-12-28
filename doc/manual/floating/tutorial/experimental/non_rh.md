@@ -8,7 +8,7 @@ so the comparison can avoid constructing a large integer.
 | --- | --- |
 | Count each prime once | `@non_rh.chebyshev_theta` |
 | Count each power of a prime | `@non_rh.chebyshev_psi` |
-| Supply an integer wider than 64 bits | [`asm_rh`](asm_rh.md) |
+| Supply an integer wider than 64 bits | [`assume_rh`](assume_rh.md) |
 
 ## Quick start
 
