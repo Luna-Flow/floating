@@ -28,6 +28,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 import table_io
+from decimal_table_source import table_lines
 
 table_io.register(__file__)
 
@@ -199,17 +200,11 @@ def render(rows: list[tuple[str, int, str, str]]) -> str:
         "// library-ran: no",
         "",
     ]
-    chunks = [rows[i : i + CHUNK_ROWS] for i in range(0, len(rows), CHUNK_ROWS)]
-    for index, chunk in enumerate(chunks):
-        out += ["///|", f"fn to_binary_large_rows_{index}() -> Array[(String, Int32, String, String)] {{", "  ["]
-        for text, precision, mode, expected in chunk:
-            out.append(f"    ({quote(text)}, {precision}, {quote(mode)}, {quote(expected)}),")
-        out += ["  ]", "}", ""]
-    out += ["///|", "fn to_binary_large_rows() -> Array[(String, Int32, String, String)] {",
-            "  let rows : Array[(String, Int32, String, String)] = []"]
-    for index in range(len(chunks)):
-        out.append(f"  for row in to_binary_large_rows_{index}() {{ rows.push(row) }}")
-    out += ["  rows", "}", ""]
+    tuples = [
+        f"({quote(text)}, {precision}, {quote(mode)}, {quote(expected)}),"
+        for text, precision, mode, expected in rows
+    ]
+    out += table_lines("to_binary_large_rows", "(String, Int32, String, String)", tuples, CHUNK_ROWS)
     return "\n".join(out)
 
 

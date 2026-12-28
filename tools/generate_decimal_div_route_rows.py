@@ -18,16 +18,13 @@ import decimal
 import sys
 from pathlib import Path
 import table_io
+from decimal_row_generation import ALL_ROUNDINGS
 
 table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/decimal/div_route_rows_wbtest.mbt"
-ROUNDINGS = {
-    "half_even": decimal.ROUND_HALF_EVEN, "half_up": decimal.ROUND_HALF_UP, "half_down": decimal.ROUND_HALF_DOWN,
-    "down": decimal.ROUND_DOWN, "ceiling": decimal.ROUND_CEILING, "floor": decimal.ROUND_FLOOR, "up": decimal.ROUND_UP,
-    "zero_five_up": decimal.ROUND_05UP,
-}
+ROUNDINGS = ALL_ROUNDINGS.copy()
 CONTEXTS = [(7, -95, 96, True), (16, -383, 384, True), (3, -8, 9, False), (1, -2, 3, False), (5, -999999, 999999, False)]
 PAIRS = {
     "S": [("sNaN", "3"), ("NaN", "2"), ("3", "-NaN5"), ("Infinity", "0"), ("0", "0"), ("1", "0"), ("-1", "0E-3"),

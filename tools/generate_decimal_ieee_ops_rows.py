@@ -28,19 +28,14 @@ from pathlib import Path
 
 import corpus_common
 import table_io
+from decimal_row_generation import IEEE_ROUNDINGS
 
 table_io.register(__file__)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "library/src/decimal/ieee_ops_rows_wbtest.mbt"
 
-ROUNDINGS = {
-    "half_even": decimal.ROUND_HALF_EVEN,
-    "half_up": decimal.ROUND_HALF_UP,
-    "down": decimal.ROUND_DOWN,
-    "ceiling": decimal.ROUND_CEILING,
-    "floor": decimal.ROUND_FLOOR,
-}
+ROUNDINGS = IEEE_ROUNDINGS.copy()
 # (precision, emax): the smallest formats exercise the range limits at once,
 # decimal32 and decimal64 the interchange formats.
 FORMATS = [(1, 3), (2, 3), (3, 2), (3, 5), (5, 9), (9, 10), (7, 96), (16, 384)]

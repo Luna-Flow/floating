@@ -40,6 +40,8 @@ from pathlib import Path
 import generate_decimal_to_bin_rows as to_bin
 import interval_pi_oracle
 import table_io
+from decimal_row_generation import IEEE_ROUNDINGS, digits_text
+from decimal_table_source import library_text, table_lines as chunked_lines
 
 table_io.register(__file__)
 
@@ -88,12 +90,6 @@ def plain_context() -> decimal.Context:
         clamp=0,
         traps=[],
     )
-
-
-def library_text(value: decimal.Decimal) -> str:
-    """CPython's text, with the special values spelled as in `Decimal::to_string`."""
-    text = str(value)
-    return {"Infinity": "inf", "-Infinity": "-inf", "NaN": "nan"}.get(text, text)
 
 
 def gap_rows() -> list[tuple[str, str]]:
@@ -282,21 +278,6 @@ def terminates(numerator: int, divisor: int) -> bool:
     return prime_to_ten(divisor // math.gcd(numerator, divisor)) == 1
 
 
-def digits_text(generator: random.Random, count: int) -> str:
-    """A number of `count` digits; runs of nines and zeros make carries and cancellations frequent."""
-    style = generator.randrange(5)
-    out = []
-    for index in range(count):
-        if style == 0:
-            digit = 9
-        elif style == 1 and generator.randrange(3) != 0:
-            digit = 0
-        else:
-            digit = generator.randrange(10)
-        out.append("1" if index == 0 and digit == 0 else str(digit))
-    return "".join(out)
-
-
 def word_rows() -> list[tuple[str, int, bool, int]]:
     generator = random.Random(WORD_SEED)
     counts = (1, 5, 9, 10, 18, 19, 30, 45)
@@ -324,13 +305,7 @@ def pi_hex_bounds() -> tuple[str, str]:
     return f"0x{lo:x}p-{fraction}", f"0x{hi:x}p-{fraction}"
 
 
-PYTHON_MODES = {
-    "half_even": decimal.ROUND_HALF_EVEN,
-    "half_up": decimal.ROUND_HALF_UP,
-    "down": decimal.ROUND_DOWN,
-    "ceiling": decimal.ROUND_CEILING,
-    "floor": decimal.ROUND_FLOOR,
-}
+PYTHON_MODES = IEEE_ROUNDINGS.copy()
 # (base mantissa, base exponent2) of the values of the issue 467 test: small integers and doubles
 FROM_BINARY_BASES: tuple[tuple[int, int], ...] = (
     (1, 0), (3, 0), (5, 0), (7, 0), (10, 0), (100, 0), (255, 0), (12345, 0),
@@ -489,18 +464,7 @@ CHUNK_ROWS = 100
 
 
 def table_lines(name: str, row_type: str, rows: list[str]) -> list[str]:
-    """A table as chunked functions plus one function that joins them: a top-level `let` of
-    many tuples makes the module initialiser of a wasm test build exceed the limit on locals."""
-    out: list[str] = []
-    chunks = [rows[i : i + CHUNK_ROWS] for i in range(0, len(rows), CHUNK_ROWS)]
-    for index, chunk in enumerate(chunks):
-        out += ["///|", f"fn {name}_{index}() -> Array[{row_type}] {{", "  ["]
-        out += [f"    {row}" for row in chunk]
-        out += ["  ]", "}", ""]
-    out += ["///|", f"fn {name}() -> Array[{row_type}] {{", f"  let rows : Array[{row_type}] = []"]
-    out += [f"  for row in {name}_{index}() {{ rows.push(row) }}" for index in range(len(chunks))]
-    out += ["  rows", "}", ""]
-    return out
+    return chunked_lines(name, row_type, rows, CHUNK_ROWS)
 
 
 def quote(text: str) -> str:

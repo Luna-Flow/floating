@@ -22,6 +22,7 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 import table_io
+from decimal_table_source import library_text, versions_comment
 
 table_io.register(__file__)
 
@@ -101,12 +102,6 @@ def rows() -> list[Row]:
     return table
 
 
-def library_text(value: decimal.Decimal) -> str:
-    """CPython's text of a result, with the special values spelled as in `Decimal::to_string`."""
-    text = str(value)
-    return {"Infinity": "inf", "-Infinity": "-inf", "NaN": "nan"}.get(text, text)
-
-
 def expected(row: Row, context: decimal.Context) -> str:
     left = decimal.Decimal(row.left)
     right = decimal.Decimal(row.right)
@@ -132,13 +127,6 @@ def table_text() -> str:
         lines.append(f"  ({fields}),")
     lines.append("]")
     return "\n".join(lines) + "\n"
-
-
-def versions_comment() -> str:
-    return (
-        f"// generated with Python {sys.version.split()[0]}, "
-        f"libmpdec {decimal.__libmpdec_version__}\n"
-    )
 
 
 def outputs() -> list[table_io.Output]:

@@ -30,6 +30,8 @@ from pathlib import Path
 
 import context_rules
 import table_io
+from decimal_row_generation import IEEE_ROUNDINGS, letters, round_with_flags
+from decimal_table_source import elementary_lines, quote
 
 table_io.register(__file__)
 
@@ -38,13 +40,7 @@ OUTPUT = ROOT / "library/src/decimal/atan2pi_scaled_rows_wbtest.mbt"
 ROW_TYPE = "(String, String, Int32, Int32, Int32, Bool, String, String, String, String)"
 CHUNK_ROWS = 400
 PREC = 450
-ROUNDINGS = {
-    "half_even": decimal.ROUND_HALF_EVEN,
-    "half_up": decimal.ROUND_HALF_UP,
-    "down": decimal.ROUND_DOWN,
-    "ceiling": decimal.ROUND_CEILING,
-    "floor": decimal.ROUND_FLOOR,
-}
+ROUNDINGS = IEEE_ROUNDINGS.copy()
 CONTEXTS = [
     (51, -10, 11, True),
     (7, -95, 96, True),
@@ -123,30 +119,9 @@ def true_value(y: Decimal, x: Decimal) -> Decimal:
     return -magnitude if y < 0 else magnitude
 
 
-def letters(flags: dict) -> str:
-    out = ""
-    for key, letter in (
-        (decimal.Inexact, "x"),
-        (decimal.Overflow, "o"),
-        (decimal.Underflow, "u"),
-    ):
-        if flags.get(key):
-            out += letter
-    return out or "-"
-
-
 def rounded(value: Decimal, spec, rounding: str) -> tuple[str, str]:
     precision, e_min, e_max, clamp = spec
-    ctx = decimal.Context(
-        prec=precision,
-        rounding=ROUNDINGS[rounding],
-        Emin=e_min,
-        Emax=e_max,
-        clamp=1 if clamp else 0,
-        traps=[],
-    )
-    result = ctx.plus(value)
-    return str(result), letters(ctx.flags)
+    return round_with_flags(value, precision, e_min, e_max, clamp, ROUNDINGS[rounding])
 
 
 def threshold(precision: int) -> int:
@@ -216,10 +191,6 @@ def all_rows() -> list[tuple]:
     return rows
 
 
-def quote(text: str) -> str:
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
-
-
 def render(rows: list[tuple]) -> str:
     out = [
         "///|",
@@ -229,24 +200,7 @@ def render(rows: list[tuple]) -> str:
         "// (compared with total_order_compare), flags.",
         "",
     ]
-    chunks = [rows[i : i + CHUNK_ROWS] for i in range(0, len(rows), CHUNK_ROWS)]
-    for index, chunk in enumerate(chunks):
-        out.append("///|")
-        out.append(f"fn atan2pi_scaled_rows_{index}() -> Array[{ROW_TYPE}] {{")
-        out.append("  [")
-        for r in chunk:
-            op, rounding, p, lo, hi, clamp, y, x, expected, flags = r
-            out.append(
-                f"    ({quote(op)}, {quote(rounding)}, {p}, {lo}, {hi}, {'true' if clamp else 'false'}, "
-                f"{quote(y)}, {quote(x)}, {quote(expected)}, {quote(flags)}),"
-            )
-        out += ["  ]", "}", ""]
-    out.append("///|")
-    out.append(f"fn atan2pi_scaled_rows() -> Array[{ROW_TYPE}] {{")
-    out.append(f"  let rows : Array[{ROW_TYPE}] = []")
-    for index in range(len(chunks)):
-        out.append(f"  for row in atan2pi_scaled_rows_{index}() {{ rows.push(row) }}")
-    out += ["  rows", "}", ""]
+    out += elementary_lines("atan2pi_scaled_rows", ROW_TYPE, rows, CHUNK_ROWS)
     return "\n".join(out)
 
 

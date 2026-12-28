@@ -19,6 +19,7 @@ import decimal
 import sys
 from pathlib import Path
 import table_io
+from decimal_table_source import versions_comment
 
 table_io.register(__file__)
 
@@ -78,13 +79,6 @@ def table_text() -> str:
         lines.append(f'  ("{operand}", "{expected}"),')
     lines.append("]")
     return "\n".join(lines) + "\n"
-
-
-def versions_comment() -> str:
-    return (
-        f"// generated with Python {sys.version.split()[0]}, "
-        f"libmpdec {decimal.__libmpdec_version__}\n"
-    )
 
 
 def outputs() -> list[table_io.Output]:

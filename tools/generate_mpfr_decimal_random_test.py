@@ -1,6 +1,7 @@
 import shutil
 import unittest
 from fractions import Fraction
+from unittest.mock import call, patch
 
 import generate_mpfr_decimal_random as tool
 
@@ -75,6 +76,15 @@ class CandidateTests(unittest.TestCase):
 
 
 class RowTests(unittest.TestCase):
+    def test_chunks_preserve_order_and_both_kinds_of_failure(self) -> None:
+        with patch.object(tool, "CHUNK", 2), patch.object(
+            tool, "enclose", side_effect=[["lo", None], ["hi"]]
+        ) as enclose, patch.object(tool, "certify", side_effect=[None, "row"]) as certify:
+            rows = list(tool.certify_chunks(["a", "b", "c"], "helper"))
+        self.assertEqual(enclose.call_args_list, [call(["a", "b"], "helper"), call(["c"], "helper")])
+        self.assertEqual(certify.call_args_list, [call("a", "lo"), call("c", "hi")])
+        self.assertEqual(rows, [("a", None), ("b", None), ("c", "row")])
+
     @unittest.skipUnless(shutil.which("cc"), "needs a C compiler")
     def test_rows_are_reproducible_and_well_formed(self) -> None:
         try:

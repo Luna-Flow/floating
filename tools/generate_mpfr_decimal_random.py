@@ -34,6 +34,7 @@ import decimal
 import os
 import subprocess
 import sys
+from collections.abc import Iterator
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
@@ -441,6 +442,14 @@ def rational_bound(value: Fraction, upper: bool, context: Context) -> Decimal:
     return Decimal((1 if negative else 0, tuple(int(c) for c in str(quotient)), shift))
 
 
+def certify_chunks(candidates: list[Candidate], binary: Path) -> Iterator[tuple[Candidate, str | None]]:
+    """Yield in input order, including failures for the caller to retry, replace or count."""
+    for offset in range(0, len(candidates), CHUNK):
+        chunk = candidates[offset : offset + CHUNK]
+        for candidate, enclosure in zip(chunk, enclose(chunk, binary)):
+            yield candidate, None if enclosure is None else certify(candidate, enclosure)
+
+
 def certify_exact_compound(candidate: Candidate) -> str | None:
     """compound(x, n) from exact rational arithmetic on (1 + x)^n.
 
@@ -581,14 +590,9 @@ def generate(op: str, seed: int, start: int, count: int, mpfr_prefix: str | None
                 if row is not None:
                     rows[candidate.index] = row
             candidates = []
-        for offset in range(0, len(candidates), CHUNK):
-            chunk = candidates[offset : offset + CHUNK]
-            for candidate, enclosure in zip(chunk, enclose(chunk, binary)):
-                if enclosure is None:
-                    continue
-                row = certify(candidate, enclosure)
-                if row is not None:
-                    rows[candidate.index] = row
+        for candidate, row in certify_chunks(candidates, binary):
+            if row is not None:
+                rows[candidate.index] = row
         pending = [index for index in pending if index not in rows]
     return [rows[index] for index in sorted(rows)]
 

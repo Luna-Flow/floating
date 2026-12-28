@@ -36,6 +36,7 @@ from pathlib import Path
 
 import generate_mpfr_decimal_random as decm
 import table_io
+from decimal_table_source import mpfr_lines
 
 table_io.register(__file__)
 
@@ -232,17 +233,14 @@ class Rows:
             decm.Candidate(index, op, context, (x,), 0)
             for index, (op, context, x) in enumerate(self.pending)
         ]
-        for offset in range(0, len(candidates), decm.CHUNK):
-            chunk = candidates[offset : offset + decm.CHUNK]
-            for candidate, enclosure in zip(chunk, decm.enclose(chunk, binary)):
-                row = None if enclosure is None else decm.certify(candidate, enclosure)
-                if row is None:
-                    row = libmpdec_certify(candidate)
-                if row is None:
-                    self.dropped += 1
-                    continue
-                fields = row.split()
-                self.rows.append((candidate.op, candidate.context, fields[5], fields[8], fields[9]))
+        for candidate, row in decm.certify_chunks(candidates, binary):
+            if row is None:
+                row = libmpdec_certify(candidate)
+            if row is None:
+                self.dropped += 1
+                continue
+            fields = row.split()
+            self.rows.append((candidate.op, candidate.context, fields[5], fields[8], fields[9]))
         self.pending = []
 
 
@@ -431,21 +429,12 @@ def render(rows: Rows) -> str:
         "// Columns: op, rounding, precision, e_min, e_max, clamp, tininess, x,",
         "// expected (compared with total_order_compare), flags.",
     ]
-    chunks = [rows.rows[i : i + CHUNK_ROWS] for i in range(0, len(rows.rows), CHUNK_ROWS)]
-    for index, chunk in enumerate(chunks):
-        # Functions, not top-level lets: a top-level value is constructed when
-        # the test process starts, for every test of the package.
-        lines += ["", "///|", f"fn pm1_rows_{index}() -> Array[", f"  {ROW_TYPE},", "] {", "  ["]
-        for op, c, x, expected, flags in chunk:
-            clamp = "true" if c.clamp else "false"
-            lines.append(
-                f'  ("{op}", "{c.rounding}", {c.precision}, {c.emin}, {c.emax}, {clamp}, "{c.tininess}", "{x}", "{expected}", "{flags}"),'
-            )
-        lines += ["  ]", "}"]
-    lines += ["", "///|", f"fn pm1_rows() -> Array[{ROW_TYPE}] {{", "  let rows = []"]
-    for index in range(len(chunks)):
-        lines.append(f"  rows.append(pm1_rows_{index}())")
-    lines += ["  rows", "}"]
+    tuples = [
+        f'("{op}", "{c.rounding}", {c.precision}, {c.emin}, {c.emax}, {"true" if c.clamp else "false"}, '
+        f'"{c.tininess}", "{x}", "{expected}", "{flags}"),'
+        for op, c, x, expected, flags in rows.rows
+    ]
+    lines += mpfr_lines("pm1_rows", ROW_TYPE, tuples, CHUNK_ROWS)
     return "\n".join(lines) + "\n"
 
 
