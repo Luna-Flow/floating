@@ -902,8 +902,8 @@ DIV_HEADER = """///|
 /// `short`), of `2 q + s` with `s = 1` for a nonzero remainder of `dividend 2^scale / divisor`
 /// (`scaled`), or of the three roundings to `precision` bits of the exact quotient of
 /// `dividend 2^scale / divisor` (`shortq`, as the short product: nearest even, down, up,
-/// each as an odd coefficient and an exponent); `must` is 1 for `shortq` when the exact
-/// quotient is far from every rounding boundary, so that the kernel must not decline.
+/// each as an odd coefficient and an exponent). A `shortq` row with `must` set to 1
+/// has a two-limb divisor and enough distance from every rounding boundary to require a result.
 let div_oracle_table : String =
 """
 
@@ -1015,8 +1015,10 @@ def round_exact_quotient(quotient: int, sticky: bool, precision: int) -> list[tu
 
 
 def shortq_must(quotient: int, precision: int, divisor_limbs: int) -> int:
+    # For two limbs the prefix is the entire divisor. With a longer divisor,
+    # a trial digit can overflow even far from every rounding boundary.
     s = quotient.bit_length() - precision
-    if s - 1 < 40:
+    if divisor_limbs != 2 or s - 1 < 40:
         return 0
     grid = 1 << (s - 1)
     remainder = quotient % grid
@@ -1274,6 +1276,9 @@ def div_row_list() -> list[tuple]:
             for nk in ("s1", "s2", "s3", "s4", "s5", "s6"):
                 for pi, precision in enumerate((64 * n, 64 * n + 30)):
                     add(f"div-sb{n}-{dk}-{nk}-{pi}", "shortq", kinds[dk], nspec_kinds(n + 1, n)[nk], "pr", 0, precision)
+    # Equal high words with a smaller next word: the first nonzero digit fits.
+    add("div-prefix-fit", "shortq", "0:+A000000000000000@1,+8000000000000001@0",
+        "0:+A000000000000000@1,+4000000000000001@0", scale=128, precision=80)
     # the short quotient where the lower bound of the decline test is needed: found by
     # `tools/short_quotient_bound_search.py` (a search over divisors of 3 and 4 limbs and quotients next
     # to a rounding boundary); the kernel declines these, a kernel without the bound `2 n` returns a

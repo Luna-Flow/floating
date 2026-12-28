@@ -42,6 +42,7 @@ notes live in this file.
 
 **Correctness**
 
+- Fixed a rounding error in wide binary division that could also leave the exact quotient outside an interval result. When a trial digit would exceed one word, short division now falls back to exact division before advancing the remainder window.
 - On Apple arm64 the internal multiply, add-multiply and subtract-multiply rows now read earlier writes when the destination starts one to three words after the source in the same array.
 - The internal binary window kernel now preserves a whole initial addend on Apple arm64. All backends that implement the kernel handle two simultaneous carries or borrows. Public floating-point operations already pass a single bit.
 

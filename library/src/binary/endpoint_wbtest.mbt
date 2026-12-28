@@ -290,3 +290,55 @@ test "directed quotients bracket dense ratios without mutating the operands" {
     assert_true(same.identical(Binary::one(precision=p)))
   }
 }
+
+///|
+// oracle: A
+// source: D = 2^255 + 2^193 - 1. The two ratios are 1 - 2/D
+// and 1 - 2^-98 - 1/(D*2^98). In each row the positive ratio is
+// strictly less than high by less than half the spacing 2^-p below
+// high. Both directions and signs are inexact.
+// shares: endpoint_integer constructs exactly representable inputs and
+// neighbours. Binary::neg supplies signs. binary_inexact_flags constructs
+// the flag mask. identical and assert_identical_with_flags compare results.
+test "short division near one keeps the enclosing neighbours" {
+  let d = (1N << 255) + (1N << 193) - 1N
+  let y = endpoint_integer(d, 0, 256)
+  let flags = binary_inexact_flags(false)
+  for
+    (a, p, units) in [
+      (d - 2N, 158, 1N << 158),
+      (d - ((d + 1N) >> 98), 256, (1N << 256) - (1N << 158)),
+    ] {
+    let x = endpoint_integer(a, 0, 256)
+    let high = endpoint_integer(units, -p, p)
+    let low = endpoint_integer(units - 1N, -p, p)
+    if p == 256 {
+      assert_identical(x.div(y), high)
+      assert_identical(x.neg().div(y), high.neg())
+    }
+    for
+      mode in [
+        BinaryRoundingMode::RoundTiesToEven,
+        RoundTiesToAway,
+        RoundTowardZero,
+        RoundTowardPositive,
+        RoundTowardNegative,
+      ] {
+      let context = BinaryContext::new(precision=p, rounding=mode)
+      let pos = if mode == RoundTowardNegative || mode == RoundTowardZero {
+        low
+      } else {
+        high
+      }
+      let neg = if mode == RoundTowardPositive || mode == RoundTowardZero {
+        low.neg()
+      } else {
+        high.neg()
+      }
+      assert_identical_with_flags(x.div_ctx(y, context), (pos, flags))
+      assert_identical_with_flags(x.neg().div_ctx(y, context), (neg, flags))
+      assert_true(x.div_endpoint(y, p, mode).identical(pos))
+      assert_true(x.neg().div_endpoint(y, p, mode).identical(neg))
+    }
+  }
+}

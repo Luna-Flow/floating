@@ -460,9 +460,16 @@ pub fn bin_coeff_div_short_ok(
 /// position `k` subtracts `q * D_k * B^k` where `D_k` is the divisor with its
 /// lowest `max(0, denominator_len - 1 - k)` limbs set to zero. The digit
 /// estimate, the correction and the add-back are those of
-/// `bin_coeff_knuth_words_core`, with the add-back of `D_k`. The window stays
-/// non-negative after every digit (the estimate is at most one above the digit
-/// for the full divisor, and `D_k <= D`), so the digits satisfy
+/// `bin_coeff_knuth_words_core`, with the add-back of `D_k`.
+///
+/// Let T be D with only the top two limbs retained. Decline if the current
+/// n+1 limb window W is at least B*T: the trial digit floor(W/T) must fit
+/// in one limb. For k >= 1, T <= D_k < T + B^(n-2), so the trial is at
+/// least floor(W/D_k) and at most one larger. After a possible add-back
+/// the remainder is below D_k. Its high limb is zero, so sliding the
+/// window loses nothing. At k = 0 only the top divisor limb remains.
+/// The remainder is non-negative and below T + B^n, and no slide follows.
+/// On success the digits therefore satisfy
 /// `N = Q * D + R - S` with `0 <= R` the final window and
 /// `0 <= S < (denominator_len - 1) * B^denominator_len` the sum of the dropped
 /// products `q_k * (D mod B^l_k) * B^k` (each below `B^denominator_len`, and
@@ -474,7 +481,7 @@ fn bin_coeff_knuth_short_core(
   denominator_len : Int32,
   quotient : FixedArray[UInt64],
   quotient_len : Int32,
-) -> Unit {
+) -> Bool {
   let divisor_top = divisor.unsafe_get(denominator_len - 1)
   let divisor_next = divisor.unsafe_get(denominator_len - 2)
   let reciprocal = bin_knuth_reciprocal_3by2(divisor_top, divisor_next)
@@ -496,6 +503,9 @@ fn bin_coeff_knuth_short_core(
         high, next, after, divisor_top, divisor_next, reciprocal,
       )
     } else {
+      // Truncating the divisor can leave a remainder large enough
+      // to overflow the next trial digit.
+      guard high == divisor_top && next < divisor_next else { return false }
       trial = bin_knuth_digit_top(next, after, divisor_top, divisor_next)
     }
     // dividend[offset + skip ..= offset + n] -= trial * divisor[skip ..< n], one row
@@ -521,6 +531,7 @@ fn bin_coeff_knuth_short_core(
     quotient.unsafe_set(offset, trial)
     offset -= 1
   }
+  true
 }
 
 ///|
@@ -578,9 +589,11 @@ pub fn bin_words_div_short_quotient(
   )
   let quotient_len = numerator_len - denominator_len + 1
   let quotient = FixedArray::make(quotient_len, 0UL)
-  bin_coeff_knuth_short_core(
+  guard bin_coeff_knuth_short_core(
     work, normalized, denominator_len, quotient, quotient_len,
-  )
+  ) else {
+    return bin_decline_words
+  }
   // the upper bound h of N / D - Q, from the top two limbs of the final window
   let top = normalized.unsafe_get(denominator_len - 1)
   let window_high = work.unsafe_get(denominator_len)

@@ -90,7 +90,7 @@ fn short_div_check(
 
 ///|
 // oracle: B, S
-// source: B: the exact quotient and remainder from core BigInt / and %, rounded to nearest even to the precision by short_div_reference_round (written in the test: kept bits, round bit, a tie only when the division is exact), the truncation and the inexact flag of the directed modes; S: the counts (the fallback is rare, the exact quotients all decline, the neighbours return)
+// source: B: the exact quotient and remainder from core BigInt / and %, rounded to nearest even to the precision by short_div_reference_round (written in the test: kept bits, round bit, a tie only when the division is exact), the truncation and the inexact flag of the directed modes; S: the fallback rate on the sampled operands
 // shares: bin_coeff_test_from_bigint and bin_coeff_sqrt_test_value (the operands), Coeff::to_string read back with parse_bigint (the approximate quotient is read through the decimal text)
 // primitives: core BigInt (moonbitlang/core) division and shifts are an implementation independent of the kernel; Coeff::to_string: see the text path in `radix conversion of powers of the radix and their neighbours at chunk edges` (coeff_radix_nonjs_wbtest.mbt)
 test "short quotient rounds like the exact quotient on random operands" {
@@ -140,17 +140,13 @@ test "short quotient rounds like the exact quotient on random operands" {
 }
 
 ///|
-/// Operands next to a rounding boundary. For dividend and divisor of at most
-/// `precision` bits the quotient is either exactly on the grid of halfway and
-/// representable points or at least `2^(quotient_bits - precision)` away from
-/// it (the numerator `A * 2^scale - T * B` of the distance is a nonzero
-/// integer), which is far more than the bound of the short quotient. So the
-/// adversarial inputs are the exact quotients (`A = T * B`, on the grid and
-/// halfway when `T` has `precision` or `precision + 1` bits) and their
-/// neighbours (`A = T * B +- delta`), for divisors that are hard for the digit
-/// estimates (all ones, `2^k + 1`, a top limb just above half).
+/// With `A = T * D`, the scaled quotient is the representable value
+/// `T * 2^scale`. Adding `delta` to the dividend moves it by
+/// `delta * 2^scale / D`. A nonzero integer numerator alone gives no
+/// uniform separation from a rounding boundary as `D` grows. Exercise
+/// both sides of these points with divisors that stress the trial digit.
 // oracle: B, S
-// source: B: the exact quotient and remainder from core BigInt / and %, rounded to nearest even to the precision by short_div_reference_round (written in the test: kept bits, round bit, a tie only when the division is exact), the truncation and the inexact flag of the directed modes; S: the counts (the fallback is rare, the exact quotients all decline, the neighbours return)
+// source: B: the exact quotient and remainder from core BigInt / and %, rounded to nearest even to the precision by short_div_reference_round (written in the test: kept bits, round bit, a tie only when the division is exact), the truncation and the inexact flag of the directed modes; S: exact quotients all decline and some neighbours return
 // shares: bin_coeff_test_from_bigint and bin_coeff_sqrt_test_value (the operands), Coeff::to_string read back with parse_bigint (the approximate quotient is read through the decimal text)
 // primitives: core BigInt (moonbitlang/core) division and shifts are an implementation independent of the kernel; Coeff::to_string: see the text path in `radix conversion of powers of the radix and their neighbours at chunk edges` (coeff_radix_nonjs_wbtest.mbt)
 test "short quotient on exact quotients and their neighbours" {
@@ -169,8 +165,8 @@ test "short quotient on exact quotients and their neighbours" {
       let divisor_bits = divisor_big.bit_length()
       for precision in [limbs * 64, limbs * 64 + 1, limbs * 64 + 17] {
         for extra in [0, 1, 2, 5] {
-          // T has `precision - divisor_bits - extra` or fewer bits: A = T * B
-          // has at most `precision` bits
+          // The product has at most `precision + extra` bits, so the
+          // test also covers dividends wider than the output precision.
           let t_bits = precision - divisor_bits + extra
           if t_bits < 1 {
             continue
@@ -199,7 +195,7 @@ test "short quotient on exact quotients and their neighbours" {
     }
   }
   assert_eq(exact_returned, 0)
-  // the neighbours are returned wherever the guard bits allow it
+  // some neighbours pass both the trial digit and rounding checks
   assert_true(neighbours_returned > 0)
   assert_true(neighbours_total > 1000)
 }
@@ -241,4 +237,25 @@ test "an exact quotient needs no deferred words" {
     bin_coeff_from_words(packed, packed.length()) ==
     bin_coeff_test_from_bigint(q << 1),
   )
+}
+
+///|
+// oracle: B
+// source: The first truncated row subtracts one too much and adds back.
+// A later three-by-two estimate can reach 2^64. Check any accepted result
+// against independently rounded BigInt quotients on either side of the
+// top-limb boundary, with and without a normalization shift.
+// shares: short_div_check builds the operands and reads the approximation.
+// primitives: core BigInt division, remainder and shifts.
+test "short quotient does not lose a high limb before the last row" {
+  let b = 1N << 64
+  for limbs in [5, 6, 9] {
+    for top in [(b >> 1) + 4N, 5N * (b >> 3), b - 1N] {
+      let d = ((top + 1N) << ((limbs - 1) * 64)) - 1N
+      let a = d - (1N << ((limbs - 4) * 64))
+      for shift in [0, 1, 17, 63] {
+        ignore(short_div_check(a >> shift, 192, d >> shift, 158))
+      }
+    }
+  }
 }
