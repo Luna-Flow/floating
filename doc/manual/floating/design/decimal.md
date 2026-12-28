@@ -750,34 +750,41 @@ result is not a decimal), and a negative value that rounds to zero converts to
 
 `convert_format`, `from_binary_ctx` and `to_binary_ctx` (IEEE 754-2019 5.4.2)
 each round the exact source value once in the destination's context and return
-the flags of that rounding.
-Decimal to decimal is `apply_ctx` of the format's context, so the preferred
-exponent $Q(\text{source})$ is the one the normalization keeps when the value
-fits. Binary to decimal does not form the expansion $c\,2^e$, whose cost grows
-with $|e|$: it takes the first $p + 1$ significant digits of $|x|$, truncated, from
-the correctly rounded digit string of `Binary::to_decimal_string_ctx`, appends a
-sticky digit $1$ when digits were dropped, and rounds that decimal once with
-`apply_ctx`. A rounding of a decimal depends on the digits beyond the kept ones
-only as zero, below half, a tie or above half, and the surrogate (the digits and
-the sticky digit) lies strictly inside the unit after the truncated digits as $x$
-does, so for every kept length up to $p$ (fewer digits for a subnormal result, so
-nothing is rounded twice) the result and its flags are those of $x$, and the
-tininess of the unrounded value is the one of $x$ (same leading digit). An exact
-value has no sticky digit; its trailing zeros are dropped and an integer takes
-exponent 0, the preferred exponent, or, when it has more than $p$ digits, the
-member closest to it (IEEE 754-2019 5.2): zeros are appended up to $p + 1$ digits,
-and the zero that `apply_ctx` rounds away leaves the $p$-digit member with the
-exponent closest to 0 (`1E+20` in decimal64 is `1000000000000000E+5`). The digits are not
-formed for a value whose estimate
-$\lfloor 0.30103\,(\operatorname{bits} + e)\rfloor$ lies more than two beyond
-$e_{\max}$ or three below $E_{\text{tiny}}$, which stands for every such value in
-the rounding (overflow, or a result of zero or the least subnormal). Decimal to binary is the exact decimal text rounded by
+the flags of that rounding. Decimal to decimal is `apply_ctx` of the format's
+context, so the preferred exponent $Q(\text{source})$ is the one the
+normalization keeps when the value fits.
+
+For a finite target precision $p$, `Binary::to_decimal_string_ctx` supplies the
+first $p+1$ significant digits of $|x|$ by truncation. If it drops a nonzero
+digit, append a sticky $1$. For any retained length up to $p$, this preserves
+whether the discarded part is zero, below half, exactly half or above half. The
+leading digit and its exponent also preserve tininess before rounding. Thus
+`apply_ctx` gives the same value and flags in one rounding, even for a
+subnormal result.
+
+An exact conversion uses the exponent closest to zero that holds the digits
+(IEEE 754-2019 5.2). For an integer that needs more than $p$ digits at exponent
+zero, padding to $p+1$ digits lets `apply_ctx` discard a trailing zero and
+retain $p$ digits. For example, `1E+20` in decimal64 becomes
+`1000000000000000E+5`.
+
+For $|x|=c\,2^e>0$ let $b=\operatorname{bits}(c)+e$, so $2^{b-1}\le |x|<2^b$.
+The estimate $D=\lfloor1292913986\,b/2^{32}\rfloor$ uses a signed 64-bit
+product and an arithmetic right shift. The multiplier is
+$\lfloor2^{32}\log_{10}2\rfloor$. Since $|b|<2^{31}$, its truncation costs less
+than $1/2$ before flooring. The significand contributes at most $\log_{10}2$,
+so $D$ differs from $\lfloor\log_{10}|x|\rfloor$ by at most one. Only if
+$D>e_{\max}+2$ or $D<E_{\text{tiny}}-3$ does this test replace the magnitude by
+a range marker for the final rounding.
+
+Decimal to binary is the exact decimal text rounded by
 `Binary::from_string_ctx`, which is correctly rounded for any exponent and is
-checked against MPFR; the corpus runs both directions through the MPFR rows of
+checked against MPFR. The corpus runs both directions through the MPFR rows of
 `mpfr_strtofr` and `mpfr_get_str` and through exact rows for every pair of
-decimal32/64/128 and binary16/32/64/128 (`tools/generate_decimal_conversion_rows.py`).
-A NaN keeps its sign and the payload it can hold ($p - 1$ digits, $p - 2$ bits),
-and a signaling NaN is quieted with the invalid operation exception.
+decimal32/64/128 and binary16/32/64/128
+(`tools/generate_decimal_conversion_rows.py`). A NaN keeps its sign and the
+payload it can hold ($p - 1$ digits, $p - 2$ bits), and a signaling NaN is
+quieted with the invalid operation exception.
 
 ### Interchange encodings
 

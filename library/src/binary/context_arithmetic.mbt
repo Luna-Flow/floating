@@ -1488,6 +1488,40 @@ fn binary_pow_ziv(
           Some(result) => return Some(result)
           None => ()
         }
+      // A power-of-two approximation 2^e can certify a power near a
+      // binade edge of the base. Check e = n*k for signed n and either
+      // adjacent edge k. Exact powers of two were handled before Ziv.
+      None if approximation.is_finite() &&
+        approximation.coefficient_bits() == 1 &&
+        context.precision <= binary_precision_max &&
+        approximation.exponent2_() >= binary_value_e_min - context.precision => {
+        let e = approximation.exponent2_()
+        let count = exponent.to_uint64().reinterpret_as_int64()
+        let n = if reciprocal { -count } else { count }
+        let offset = e.to_int64() - n * base.exact_top().to_int64()
+        if offset == 0L || offset == n {
+          // Let d = max(0, implementation e_min - e) <= p. Each
+          // intermediate anchor A lies between 1 and 2^e, so both
+          // A * (1 +/- 2^(1+d-work)) are on the working grid.
+          // Multiplication and monotone rounding preserve either
+          // exterior. Hence the relative leaf error is < 2^(1+d-work).
+          // Bernoulli gives a relative power error < 2^(d-p-3).
+          // For d <= 1 this is below the nearer p-bit half spacing.
+          // For d >= 2 both values round tiny even without range
+          // limits, and differ from 2^e by < 1/16 of a target
+          // quantum. The sign of that difference also decides the
+          // case where 2^e is half the smallest quantum.
+          let above = (offset == 0L) != reciprocal
+          let shift = context.precision + 2
+          let unit = Coeff::one().shift_left(shift)
+          let proxy = if above {
+            unit.add(Coeff::one())
+          } else {
+            unit.sub_checked(Coeff::one()).unwrap()
+          }
+          return Some(binary_round_dyadic(negative, proxy, e - shift, context))
+        }
+      }
       None => ()
     }
     let next_work = binary_mul_sat(work, 2)

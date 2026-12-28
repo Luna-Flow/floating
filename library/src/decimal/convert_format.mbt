@@ -19,12 +19,13 @@ pub fn Decimal::convert_format(
 }
 
 ///|
-/// The number of decimal digits in the adjusted exponent estimate of a binary
-/// value `c * 2^e`, from below and above: `floor(log10(2) * bits)` within one.
-/// Used only to take a value out of the way of the exponent range, where the
-/// result does not depend on the digits.
+/// Here bits = floor(log2 |x|) + 1 and |bits| < 2^31. Multiplying
+/// by floor(2^32 * log10(2)) fits in Int64 and costs less than half
+/// a decimal exponent of error before the signed shift. The unknown
+/// significand costs at most log10(2) more. Thus the two floors
+/// differ by at most one, including for negative exponents.
 fn binary_decimal_magnitude(bits : Int64) -> Int64 {
-  bits * 30103L / 100000L
+  (bits * 1_292_913_986L) >> 32
 }
 
 ///|

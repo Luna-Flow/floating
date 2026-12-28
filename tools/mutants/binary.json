@@ -888,7 +888,7 @@
    "file": "library/src/binary/elementary_certified.mbt",
    "site": "  if magnitude.compare(limit.mul(quarter)) < 0 {\n    return None\n  }\n  guard binary_ln2_bounds(work)",
    "replacement": "  if magnitude.compare(limit.mul(quarter)) >= 0 {\n    return None\n  }\n  guard binary_ln2_bounds(work)",
-   "obligation": "tanh of a large finite argument rounds to +-1 or the adjacent value +-(1 - 2^-p) by the rounding direction alone; it does not fail to certify.",
+   "obligation": "tanh of a large finite argument rounds to +-1 or the adjacent value toward zero in the target grid. It does not fail to certify.",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
     "library/src/binary/tanh_saturation_issue185_wbtest.mbt"

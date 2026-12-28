@@ -401,6 +401,12 @@
    "change": "obligation",
    "reason": "The division direction is now chosen inside extended_division_bound before calling div_endpoint. The mutation still reverses the direction of both bounds on every inexact finite quotient. The change in the obligation names its new owner.",
    "original_obligation": "directed_division rounds toward positive for an upper bound and toward negative for a lower bound."
+  },
+  {
+   "id": "binary-B185",
+   "change": "obligation",
+   "reason": "The test still requires tanh to certify saturation. The predecessor of one depends on the target grid when e_min is zero.",
+   "original_obligation": "tanh of a large finite argument rounds to +-1 or the adjacent value +-(1 - 2^-p) by the rounding direction alone; it does not fail to certify."
   }
  ]
 }
