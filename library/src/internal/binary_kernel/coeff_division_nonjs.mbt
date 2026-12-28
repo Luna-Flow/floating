@@ -153,13 +153,7 @@ fn bin_coeff_div_rem_burnikel_ziegler(
       output = Some(FixedArray::make(offset + len, 0UL))
     }
     if output is Some(words) {
-      match quotient_digit.0 {
-        Heap(source, _) => source.blit_to(words, len~, dst_offset=offset)
-        _ =>
-          for i in 0..<len {
-            words[offset + i] = bin_coeff_word(quotient_digit, i)
-          }
-      }
+      quotient_digit.words.blit_to(words, len~, dst_offset=offset)
     }
     remainder = next_remainder
     if offset == 0 {

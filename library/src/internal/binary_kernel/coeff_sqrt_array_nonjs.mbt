@@ -29,17 +29,7 @@ fn bin_coeff_sqrt_store_words(
   guard bin_coeff_word_len(value) <= count else {
     abort("Coeff square root block exceeded its width")
   }
-  match value.0 {
-    Heap(words, len) =>
-      for index in 0..<len {
-        destination.unsafe_set(offset + index, words.unsafe_get(index))
-      }
-    Inline64(word) => destination.unsafe_set(offset, word)
-    Inline128(high, low) => {
-      destination.unsafe_set(offset, low)
-      destination.unsafe_set(offset + 1, high)
-    }
-  }
+  FixedArray::unsafe_blit(destination, offset, value.words, 0, value.used)
 }
 
 ///|
@@ -269,11 +259,10 @@ fn bin_coeff_sqrt_rem_words_recursive(value : Coeff) -> (Coeff, Coeff) {
   }
   let shift = (limbs * 64 - bits) & -2
   let normalized = value.shift_left(shift)
-  let source = match normalized.0 {
-    Heap(words, len) if len == limbs => words
-    _ => abort("Coeff square root normalisation lost its width")
+  guard normalized.used == limbs else {
+    abort("Coeff square root normalisation lost its width")
   }
-  bin_coeff_sqrt_rem_normalized(source, limbs, shift)
+  bin_coeff_sqrt_rem_normalized(normalized.words, limbs, shift)
 }
 
 ///|
@@ -345,11 +334,8 @@ pub fn bin_coeff_sqrt_rem_scaled(
 ///
 /// The caller tells the cases apart by the bit length (`<= precision + 1`).
 ///
-/// If the result is `Heap(words, len)`, `words` is an array
-/// that no operand and no other value refers to (its length may exceed `len`),
-/// which the caller may keep, hand on or modify. Results of up to 128 bits are
-/// `Inline64` or `Inline128` and carry no array; `Coeff::zero()` is a shared
-/// constant, recognised by `is_zero()`.
+/// A wide result owns its words, including any spare capacity.
+/// Callers may transfer the array or modify it once they own it.
 pub fn bin_coeff_sqrt_scaled_rounded(
   value : Coeff,
   scale : Int32,
@@ -371,11 +357,9 @@ pub fn bin_coeff_sqrt_scaled_rounded(
 }
 
 ///|
-/// `bin_coeff_sqrt_scaled_rounded` as a fresh array of limbs (the top limb may
-/// be zero), without the coefficient box that the packed value would be in:
-/// the same value, the same two cases (the root rounded to nearest when it has
-/// exactly `precision` bits, else `4 * root + 2 * b + s`), the same ownership
-/// (no operand and no other value refers to the array).
+/// Return the same rounded root or packed root and two low bits as
+/// bin_coeff_sqrt_scaled_rounded. The result is a fresh array whose
+/// highest limb may be zero.
 pub fn bin_words_sqrt_scaled_rounded(
   value : Coeff,
   scale : Int32,
@@ -430,22 +414,17 @@ pub fn bin_words_sqrt_scaled_rounded(
 /// `value * 4 + low` for `low < 4` as a fresh array (one limb more than the
 /// value; the top limb may be zero).
 fn bin_words_shift2_or(value : Coeff, low : UInt64) -> FixedArray[UInt64] {
-  match value.0 {
-    Inline64(word) => [(word << 2) | low, word >> 62]
-    Inline128(high, word) =>
-      [(word << 2) | low, (high << 2) | (word >> 62), high >> 62]
-    Heap(words, len) => {
-      let result = FixedArray::make(len + 1, 0UL)
-      let mut carry = low
-      for index in 0..<len {
-        let word = words.unsafe_get(index)
-        result.unsafe_set(index, (word << 2) | carry)
-        carry = word >> 62
-      }
-      result.unsafe_set(len, carry)
-      result
-    }
+  let len = value.used
+  let words = value.words
+  let result = FixedArray::make(len + 1, 0UL)
+  let mut carry = low
+  for index in 0..<len {
+    let word = words.unsafe_get(index)
+    result.unsafe_set(index, (word << 2) | carry)
+    carry = word >> 62
   }
+  result.unsafe_set(len, carry)
+  result
 }
 
 ///|
@@ -453,33 +432,21 @@ fn bin_words_shift2_or(value : Coeff, low : UInt64) -> FixedArray[UInt64] {
 /// arithmetic (a shift and an addition of a general `Coeff` allocate several
 /// temporaries, which costs more than the square root of a 128-bit radicand).
 fn bin_coeff_shift2_or(value : Coeff, low : UInt64) -> Coeff {
-  match value.0 {
-    Inline64(word) =>
-      if word >> 62 == 0UL {
-        Coeff::from_uint64((word << 2) | low)
-      } else {
-        bin_coeff_inline(word >> 62, (word << 2) | low)
-      }
-    Inline128(high, word) => {
-      let top = high >> 62
-      let new_high = (high << 2) | (word >> 62)
-      let new_low = (word << 2) | low
-      if top == 0UL {
-        bin_coeff_inline(new_high, new_low)
-      } else {
-        bin_coeff_from_words([new_low, new_high, top], 3)
-      }
-    }
-    Heap(words, len) => {
-      let result = FixedArray::make(len + 1, 0UL)
-      let mut carry = low
-      for index in 0..<len {
-        let word = words.unsafe_get(index)
-        result.unsafe_set(index, (word << 2) | carry)
-        carry = word >> 62
-      }
-      result.unsafe_set(len, carry)
-      bin_coeff_from_words(result, len + 1)
-    }
+  if value.used == 1 {
+    let word = value.words.unsafe_get(0)
+    return bin_coeff_inline(word >> 62, (word << 2) | low)
   }
+  if value.used == 2 {
+    let word = value.words.unsafe_get(0)
+    let high = value.words.unsafe_get(1)
+    let top = high >> 62
+    let new_high = (high << 2) | (word >> 62)
+    let new_low = (word << 2) | low
+    if top == 0UL {
+      return bin_coeff_inline(new_high, new_low)
+    }
+    return bin_coeff_view([new_low, new_high, top], 3)
+  }
+  let words = bin_words_shift2_or(value, low)
+  bin_coeff_from_words(words, words.length())
 }

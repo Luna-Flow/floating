@@ -13590,8 +13590,8 @@ msgid "The inner type `@binary_kernel.Coeff` belongs to the internal package `in
 msgstr "内部型 `@binary_kernel.Coeff` は内部パッケージ `internal/binary_kernel` に属します。このパッケージをインポートできるのは `Luna-Flow/floating` 内のコードだけです。内部型に互換性の保証はありません。モジュール外では `BinCoeff` は抽象型です。ユーザーはカーネル値に対してメソッドを呼び出したり、読み取ったり、比較したり、構築したりできません。コンストラクターもフィールドも `binary` の外からは見えません。ライブラリ内の他のパッケージは、この 2 つの関数で `BinCoeff` とカーネル値の間のデータを渡します。"
 
 #: manual/floating/api/binary.md:118
-msgid "The coefficient is exact. On native, LLVM and Wasm targets, it uses an inline 64-bit or 128-bit word or an array of 64-bit limbs; on JavaScript, it uses a host `bigint`. Callers cannot observe the representation. The [design page](../design/binary.md#the-coefficient-kernel) describes the algorithm selection: schoolbook, Karatsuba, Toom-3, number-theoretic transform and staged division. `Debug` prints the integer."
-msgstr "係数は厳密です。native、LLVM、Wasm ターゲットではインラインの 64 ビットまたは 128 ビットのワード、あるいは 64 ビット limb の配列を使います。JavaScript ではホストの `bigint` を使います。呼び出し側から表現は見えません。[設計ページ](../design/binary.md#the-coefficient-kernel)では schoolbook、Karatsuba、Toom-3、数論変換、段階的除算というアルゴリズム選択を説明します。`Debug` は整数を表示します。"
+msgid "The coefficient is exact. Native, LLVM, Wasm and Wasm-GC store an array of 64-bit words and its effective length. JavaScript uses a host `bigint`. The public API hides this choice. The [design page](../design/binary.md#the-coefficient-kernel) describes schoolbook multiplication, Karatsuba, Toom-3, the number-theoretic transform and staged division. `Debug` prints the integer."
+msgstr "係数は厳密です。Native、LLVM、Wasm、Wasm-GC では 64 ビットワードの配列とその有効長を保持します。JavaScript ではホストの `bigint` を使います。公開 API はこの違いを隠します。[設計ページ](../design/binary.md#the-coefficient-kernel)では筆算による乗算、Karatsuba、Toom-3、数論変換、段階的除算を説明します。`Debug` は整数を表示します。"
 
 #: manual/floating/api/binary.md:124
 msgid "`BinCoeff::to_kernel`, `BinCoeff::from_kernel` (internal bridge)"
@@ -13658,8 +13658,8 @@ msgid "The value type"
 msgstr "値の型"
 
 #: manual/floating/api/binary.md:237
-msgid "`Binary` represents a finite dyadic number, a signed infinity or a NaN, and carries a working precision. Its representation, `@binary_kernel.BinRepr`, is internal, carries no compatibility promise and is read only inside the package. Like `BinCoeff`, the representation uses an internal kernel type. A value is one heap object."
-msgstr "`Binary` は有限の二進有理数、符号付き無限大、または NaN を表し、作業精度を持ちます。その表現 `@binary_kernel.BinRepr` は内部型であり、互換性の保証はなく、パッケージ内でのみ読み取られます。`BinCoeff` と同様に、表現には内部カーネル型を使います。値は 1 つのヒープオブジェクトです。"
+msgid "`Binary` represents a finite dyadic number, a signed infinity or a NaN, and carries a working precision. Its representation, `@binary_kernel.BinRepr`, is internal, carries no compatibility promise and is read only inside the package. Like `BinCoeff`, the representation uses an internal kernel type. The newtype adds no wrapper object."
+msgstr "`Binary` は有限の二進有理数、符号付き無限大、または NaN を表し、作業精度を持ちます。その表現 `@binary_kernel.BinRepr` は内部型であり、互換性の保証はなく、パッケージ内でのみ読み取られます。`BinCoeff` と同様に、表現には内部カーネル型を使います。newtype によるラッパーオブジェクトの追加はありません。"
 
 #: manual/floating/api/binary.md:248
 msgid "A finite `Binary` is $(-1)^s \\cdot c \\cdot 2^{e}$ with $s$ the sign bit, $c$ a `BinCoeff` and $e$ = `exponent2()`. Every value built through this API has a canonical representation: a nonzero $c$ is odd (factors of two are moved into $e$), a zero has $c = 0$ and $e = 0$ and keeps its sign, and $c$ has at most `precision()` bits. The precision is an attribute of the value: plain operations work at the larger precision of their operands, and contextual operations stamp the context precision on their result."
@@ -19603,8 +19603,8 @@ msgid "The coefficient type"
 msgstr "係数の型"
 
 #: manual/floating/api/internal/binary_kernel.md:48
-msgid "A non-negative integer. On Native, LLVM, Wasm and Wasm-GC it is a newtype over `CoeffRepr`; on JavaScript it is a host `bigint`. The value is persistent: no function mutates an operand."
-msgstr "非負整数です。Native、LLVM、Wasm、Wasm-GC では `CoeffRepr` 上の newtype、JavaScript ではホストの `bigint` です。値は永続的で、どの関数もオペランドを変更しません。"
+msgid "A nonnegative integer. Native, LLVM, Wasm and Wasm-GC store little-endian 64-bit words and a count `used`. Only the first `used` words contribute to the value. JavaScript uses a host `bigint`. Operations preserve their inputs."
+msgstr "非負整数です。Native、LLVM、Wasm、Wasm-GC ではリトルエンディアンの 64 ビットワードと有効ワード数 `used` を保持します。値を決めるのは先頭の `used` ワードだけです。JavaScript ではホストの `bigint` を使います。演算は入力を変更しません。"
 
 #: manual/floating/api/internal/binary_kernel.md:52
 msgid "`Coeff::bit_length_within(limit)` returns the bit count when it is at most `limit`, including zero for the zero coefficient. Wider inputs return `None`. The limb implementation computes the count in 64 bits before narrowing it. JavaScript checks the shifted integer before counting hexadecimal digits."
@@ -19615,8 +19615,8 @@ msgid "`bin_coeff_window(value, shift)` reads 64 bits starting at a nonnegative 
 msgstr "`bin_coeff_window(value, shift)` は下位端から非負の `shift` ビットだけ進んだ位置で 64 ビットを読み取ります。係数の上位端を超えた部分はゼロで埋めます。オフセットは 64 の倍数でなくてもかまいません。"
 
 #: manual/floating/api/internal/binary_kernel.md:60
-msgid "The storage on the targets that are not JavaScript: `Inline64(low)` and `Inline128(high, low)` for values below $2^{64}$ and $2^{128}$, and `Heap(words, len)` for larger ones, with `len` little-endian 64-bit limbs of which the top one is nonzero. The constructors are readable because the word-sized fast paths of `binary` pattern-match on them; build values with the functions below."
-msgstr "JavaScript 以外のターゲットでの格納形式です。$2^{64}$ 未満と $2^{128}$ 未満の値には `Inline64(low)` と `Inline128(high, low)`、それより大きい値には `Heap(words, len)` を使い、`len` 個のリトルエンディアン 64 ビットリムを持ち、最上位リムは 0 ではありません。`binary` の 1 ワード用高速パスがこれらにパターンマッチするため、コンストラクタは読み取り可能です。値の構築には下の関数を使ってください。"
+msgid "On non-JS targets, `bin_coeff_from_words(words, maximum_len)` trims high zeros from the first `maximum_len` words, with `0 <= maximum_len <= words.length()`. An empty prefix gives zero. Only results wider than two words retain the array. `bin_coeff_view(words, used)` shares the array without trimming. It requires `1 <= used <= words.length()` and a nonzero top word except for zero stored in one word. Keep the array unchanged while either result refers to it."
+msgstr "JS 以外のターゲットでは、`bin_coeff_from_words(words, maximum_len)` は先頭の `maximum_len` ワードから上位のゼロを取り除きます。ここで `0 <= maximum_len <= words.length()` です。空の接頭部はゼロを表します。配列を保持するのは結果が 2 ワードを超える場合だけです。`bin_coeff_view(words, used)` は上位のゼロを取り除かず、常に配列を共有します。`1 <= used <= words.length()` を満たし、ゼロを 1 ワードで表す場合を除いて最上位の有効ワードが非ゼロである必要があります。いずれかの結果が配列を参照している間、呼び出し側はその配列を変更してはいけません。"
 
 #: manual/floating/api/internal/binary_kernel.md:67
 #: manual/floating/api/internal/decimal_kernel.md:67
@@ -21177,8 +21177,8 @@ msgid "Representation of a value"
 msgstr "値の表現"
 
 #: manual/floating/design/binary.md:60
-msgid "A `Binary` is a newtype over the internal enum `BinRepr`, so a value is one heap object (the constructors of an enum hold their scalar fields inline, and a newtype adds no object). The constructors are the forms of a finite value and the two kinds of non-finite value:"
-msgstr "`Binary` は内部の列挙型 `BinRepr` 上の newtype なので、値は 1 つのヒープオブジェクトです（列挙型のコンストラクタはスカラーフィールドをインラインで保持し、newtype はオブジェクトを増やしません）。コンストラクタは、有限値の各形式と 2 種類の非有限値に対応します。"
+msgid "A `Binary` is a newtype over the internal enum `BinRepr`. The newtype adds no wrapper object. The enum stores scalar fields directly. On Native, LLVM, Wasm and Wasm-GC, the coefficient width determines which constructor holds a finite value. Two other constructors cover infinities and NaNs."
+msgstr "`Binary` は内部の列挙型 `BinRepr` 上の newtype で、ラッパーオブジェクトを追加しません。列挙型にはスカラーフィールドを直接格納します。Native、LLVM、Wasm、Wasm-GC では、係数のビット幅によって有限値に使うコンストラクタが決まります。残る 2 つのコンストラクタは無限大と NaN を表します。"
 
 #: manual/floating/design/binary.md:65
 msgid "constructor"
@@ -21217,8 +21217,8 @@ msgid "sign, signaling bit, payload, $p$"
 msgstr "符号、signaling ビット、ペイロード、$p$"
 
 #: manual/floating/design/binary.md:73
-msgid "The form of a finite value is a function of its coefficient, so the representation stays unique and the structural equality of the stored data is still the equality of the datum. A result of at most 128 bits costs one allocation, where a record of seven fields plus a coefficient object cost two; a result of more than 128 bits is the value object, a `Coeff` and its limb array. On the JavaScript target a coefficient is a host bigint and there is no word path, so the type has only `FinBig`, `Inf` and `NaN`. Only `bin_repr_nonjs.mbt` and `bin_repr_js.mbt` (the constructors and the accessors) and the `_nonjs` fast paths match on it; every other reader uses an accessor. Accessors that only need a test or a length (`coefficient_is_zero`, `coefficient_bits`, `is_word`, `word_`, `is_pair`, `pair_high`, `pair_low`) return scalars: a function on a hot path never returns an option of a scalar or a tuple, because both are heap objects. The general readers get the coefficient as a `Coeff`, which a value of at most 128 bits builds on demand."
-msgstr "有限値の形式はその係数の関数なので、表現は一意のままであり、格納データの構造的等価性は依然としてデータそのものの等価性です。128 ビット以下の結果は 1 回の割り当てで済みますが、7 フィールドのレコードと係数オブジェクトでは 2 回かかります。128 ビットを超える結果は、値オブジェクト、`Coeff`、およびそのリム配列です。JavaScript ターゲットでは係数はホストの bigint であり、ワード経路はないため、この型には `FinBig`、`Inf`、`NaN` しかありません。これに対してマッチするのは、`bin_repr_nonjs.mbt` と `bin_repr_js.mbt`（コンストラクタとアクセサ）および `_nonjs` の高速経路だけで、ほかの読み取り側はすべてアクセサを使います。判定または長さだけが必要なアクセサ（`coefficient_is_zero`、`coefficient_bits`、`is_word`、`word_`、`is_pair`、`pair_high`、`pair_low`）はスカラーを返します。ホットパス上の関数は、スカラーの option やタプルを決して返しません。どちらもヒープオブジェクトだからです。汎用の読み取り側は係数を `Coeff` として得ますが、128 ビット以下の値ではそれを必要に応じて構築します。"
+msgid "Coefficients of at most 128 bits fit in the scalar fields of `Fin64` or `Fin128`. For wider coefficients, `FinBig` stores the two fields of `Coeff` directly. These are a reference to an array of words and its effective length. Coefficient equality depends only on the significant words. Array lengths and contents beyond the significant prefix can differ. On the JavaScript target a coefficient is a host bigint and there is no word path, so the type has only `FinBig`, `Inf` and `NaN`. Only `bin_repr_nonjs.mbt` and `bin_repr_js.mbt` (the constructors and the accessors) and the `_nonjs` fast paths match on it; every other reader uses an accessor. Accessors that only need a test or a length (`coefficient_is_zero`, `coefficient_bits`, `is_word`, `word_`, `is_pair`, `pair_high`, `pair_low`) return scalars: a function on a hot path never returns an option of a scalar or a tuple, because both are heap objects. The general readers get the coefficient as a `Coeff`, which a value of at most 128 bits builds on demand."
+msgstr "128 ビット以下の係数は `Fin64` または `Fin128` のスカラーフィールドに収まります。それより幅の広い係数では、`FinBig` が `Coeff` の 2 つのフィールドであるワード配列の参照と有効長を直接保持します。係数の等価性は有効ワードだけを比較して判定します。値が同じでも配列長や最後の有効ワードより後の内容が異なることがあります。JavaScript ターゲットでは係数はホストの bigint であり、ワード経路はないため、この型には `FinBig`、`Inf`、`NaN` しかありません。これに対してマッチするのは、`bin_repr_nonjs.mbt` と `bin_repr_js.mbt`（コンストラクタとアクセサ）および `_nonjs` の高速経路だけで、ほかの読み取り側はすべてアクセサを使います。判定または長さだけが必要なアクセサ（`coefficient_is_zero`、`coefficient_bits`、`is_word`、`word_`、`is_pair`、`pair_high`、`pair_low`）はスカラーを返します。ホットパス上の関数は、スカラーの option やタプルを決して返しません。どちらもヒープオブジェクトだからです。汎用の読み取り側は係数を `Coeff` として得ますが、128 ビット以下の値ではそれを必要に応じて構築します。"
 
 #: manual/floating/design/binary.md:88
 msgid "The IEEE 754 binary formats"
@@ -21444,16 +21444,16 @@ msgid "Increment: $K + 1$ has as many trailing zeros as $K$ has trailing ones, s
 msgstr "加算あり：$K + 1$ の末尾のゼロの数は $K$ の末尾の 1 の数（$t$ とする）に等しく、$K$ のビット $t$ がゼロなので $(K + 1) \\gg t = (K \\gg t) \\mid 1$ である。したがって $q$ は $W$ の $\\sigma$ 以上で最下位のゼロのビットの位置（ビット $b$ はゼロなので $b$ 以下）で、係数は $(W \\gg q) \\mid 1$ である。残るビットがすべて 1 のときは $q = b$ で係数は $1$、つまり末尾のゼロを除いた $2^p$ である。桁上げは一度も伝播しない。"
 
 #: manual/floating/design/binary.md:298
-msgid "The coefficient is then $W \\gg q$ written into the same array: the destination index never exceeds the source index, so one forward loop suffices, and the result keeps the array. The sticky flag stands for \"the exact value is $W$ plus an amount in $(0, 1)$ units of bit 0\". It is allowed only when $b > p$, and then it changes the decision only through $t$, because the discarded part $d + \\varepsilon$ with integer $d < 2^{\\sigma}$ and $0 < \\varepsilon < 1$ is below, at or above the half $2^{\\sigma - 1}$ exactly as $d$ is, except that $d = 2^{\\sigma - 1}$ is above it. This is what lets a caller truncate a quotient, a square root or an aligned sum at $p + 2$ bits and pass the rest as one bit."
-msgstr "係数 $W \\gg q$ は同じ配列に書き戻される。書き込み先の添字は読み出し元の添字を超えないので、前向きのループ 1 回で足り、結果はその配列を保持する。スティッキーフラグは「正確な値は $W$ に、ビット 0 の単位で $(0, 1)$ の量を加えたもの」を意味する。これは $b > p$ のときだけ許され、そのとき判定には $t$ を通してのみ影響する。捨てられる部分 $d + \\varepsilon$（整数 $d < 2^{\\sigma}$、$0 < \\varepsilon < 1$）は半分の値 $2^{\\sigma - 1}$ に対して $d$ と同じ側にあり、$d = 2^{\\sigma - 1}$ のときだけ半分より大きくなる。これにより、呼び出し側は商、平方根、整列した和を $p + 2$ ビットで打ち切り、残りを 1 ビットとして渡せる。"
+msgid "The coefficient is then $W \\gg q$ written into the same array: the destination index never exceeds the source index, so one forward loop suffices. A result wider than two words keeps the array. The sticky flag stands for \"the exact value is $W$ plus an amount in $(0, 1)$ units of bit 0\". It is allowed only when $b > p$, and then it changes the decision only through $t$, because the discarded part $d + \\varepsilon$ with integer $d < 2^{\\sigma}$ and $0 < \\varepsilon < 1$ is below, at or above the half $2^{\\sigma - 1}$ exactly as $d$ is, except that $d = 2^{\\sigma - 1}$ is above it. This is what lets a caller truncate a quotient, a square root or an aligned sum at $p + 2$ bits and pass the rest as one bit."
+msgstr "係数 $W \\gg q$ は同じ配列に書き戻される。書き込み先の添字は読み出し元の添字を超えないので、前向きのループ 1 回で足りる。結果が 2 ワードを超える場合はその配列を保持する。スティッキーフラグは「正確な値は $W$ に、ビット 0 の単位で $(0, 1)$ の量を加えたもの」を意味する。これは $b > p$ のときだけ許され、そのとき判定には $t$ を通してのみ影響する。捨てられる部分 $d + \\varepsilon$（整数 $d < 2^{\\sigma}$、$0 < \\varepsilon < 1$）は半分の値 $2^{\\sigma - 1}$ に対して $d$ と同じ側にあり、$d = 2^{\\sigma - 1}$ のときだけ半分より大きくなる。これにより、呼び出し側は商、平方根、整列した和を $p + 2$ ビットで打ち切り、残りを 1 ビットとして渡せる。"
 
 #: manual/floating/design/binary.md:300
-msgid "**Why.** The result array is the only allocation besides the value itself, and the rounding is one probe of a few limbs plus one shifting loop. The finisher takes the direction as a parameter so that the contextual operations can use it; the plain operators pass round to nearest even. The tests keep the previous finisher and the contextual rounding as references and compare value, sign, exponent and precision bit for bit in every direction, on ties, on all-ones carries and on cancelled leading limbs."
-msgstr "**なぜか。** 値そのものを除けば、結果の配列が唯一の割り当てであり、丸めは数個のリムの確認とシフトのループ 1 回である。仕上げ関数は方向を引数に取るので、文脈つきの演算が後で使える。通常の演算子は最近接偶数を渡す。テストは以前の仕上げ関数と文脈つきの丸めを参照として残し、すべての方向で値、符号、指数、精度をビット単位で比較する。対象は同点、すべて 1 の桁上げ、打ち消された上位リムである。"
+msgid "**Why.** Rounding a fresh array in place takes one probe of a few limbs and one shifting loop. The finisher takes the direction as a parameter so that the contextual operations can use it; the plain operators pass round to nearest even. The tests keep the previous finisher and the contextual rounding as references and compare value, sign, exponent and precision bit for bit in every direction, on ties, on all-ones carries and on cancelled leading limbs."
+msgstr "**なぜか。** 新しい配列をその場で丸めるには、数個のリムを確認してシフトのループを 1 回実行すればよい。仕上げ関数は方向を引数に取るので、文脈つきの演算が後で使える。通常の演算子は最近接偶数を渡す。テストは以前の仕上げ関数と文脈つきの丸めを参照として残し、すべての方向で値、符号、指数、精度をビット単位で比較する。対象は同点、すべて 1 の桁上げ、打ち消された上位リムである。"
 
 #: manual/floating/design/binary.md:302
-msgid "**Who owns the array.** The product (exact or short), the scaled and the short quotient and the packed square root of the coefficient kernel return a heap coefficient whose array nothing else refers to (the contract is stated in the kernel design page), so the fast paths of `mul`, `div` and `sqrt` hand it to the finisher as it is and it is rounded in place, with no copy. A coefficient of at most 128 bits has no array and takes the copying path; so does the rare division through a general quotient and remainder, whose array is not covered by the contract. The tests run each operation twice on the same operands, on a value with itself and on a copy of it, and check that no operand word changed."
-msgstr "**配列の所有者。** 係数カーネルが返す積（正確な積と短い積）、スケールした商、短い商、パックした平方根は、他のどのオブジェクトからも参照されない配列を持つヒープ係数であり（約束はカーネルの設計ページに書かれている）、`mul`、`div`、`sqrt` の高速経路はそれをそのまま仕上げ関数に渡して、コピーせずその場で丸める。128 ビット以下の係数には配列がないのでコピーする経路を通る。一般の商と余りを経由するまれな除法も、その配列が約束の対象外なので同様である。テストは同じオペランドで各演算を 2 回行い、ある値とそれ自身、およびそのコピーでも行い、どのオペランドの語も変わっていないことを確かめる。"
+msgid "**Who owns the array.** On non-JS targets the kernel passes fresh arrays to the finisher for exact and accepted short products, scaled and accepted short quotients, and packed square roots. The finisher can round those words in place. A general quotient and remainder carry no such guarantee, so rounding a borrowed coefficient first copies its significant words. Tests repeat the operations with shared and distinct operands and check that their words stay unchanged."
+msgstr "**配列の所有権。** JS 以外のターゲットでは、カーネルは厳密な積、判定に通った短い積、スケーリングした商、判定に通った短い商、パックした平方根について、新しい配列を仕上げ関数に渡します。仕上げ関数はその場で丸められます。一般の商と余りの計算にはこの保証がないため、借用した係数を丸めるときは先に有効ワードをコピーします。テストでは共有するオペランドと独立したオペランドで演算を繰り返し、各オペランドのワードが変わらないことを確かめます。"
 
 #: manual/floating/design/binary.md:304
 msgid "Division from quotient and remainder"
@@ -21738,8 +21738,8 @@ msgid "Before allocating a shift, `binary_compare_shifted` compares the two bit 
 msgstr "`binary_compare_shifted` はゼロを別に扱い、シフト結果の領域を確保する前に、各係数のビット長と符号付きシフト量の和を 64 ビット整数で求めて比較します。最上位ビットの位置が等しければ、相対シフト量はビット長の差に等しく、32 ビットに収まります。"
 
 #: manual/floating/design/binary.md:741
-msgid "On non-JS targets, two heap coefficients can be compared without a temporary array. For a relative left shift $64q+r$ with $0 \\le r < 64$, word $i$ uses word $i-q$ shifted by $r$ and the high $r$ bits of word $i-q-1$. The scan starts at the high end and stops at the first difference. A whole-word shift reads one word at a time. If all shared words agree, the low $q$ words on the unshifted side must be checked against zero. Raw coefficients may be even. JS and inline operands use the existing integer operations."
-msgstr "JS 以外のターゲットでは、ヒープ上の係数同士を一時配列なしで比較できます。相対左シフト量を $64q+r$、$0 \\le r < 64$ とします。ワード $i$ はワード $i-q$ を $r$ ビット左シフトしたものとワード $i-q-1$ の上位 $r$ ビットから成ります。最上位から走査し、最初の差で止めます。シフト量がワード長の倍数なら、一度に 1 ワードを読みます。重なる範囲がすべて一致した場合、生の係数は偶数にもなり得るので、シフトしていない側の下位 $q$ ワードがゼロかどうかも調べます。JS とインライン格納のオペランドには従来の整数演算を使います。"
+msgid "On non-JS targets, aligned comparison reads the significant words of both coefficients without a temporary array. For a relative left shift $64q+r$ with $0 \\le r < 64$, word $i$ uses word $i-q$ shifted by $r$ and the high $r$ bits of word $i-q-1$. The scan starts at the high end and stops at the first difference. A whole-word shift reads one word at a time. If all shared words agree, the low $q$ words on the unshifted side must be checked against zero. Raw coefficients may be even. JavaScript uses host integer operations."
+msgstr "JS 以外のターゲットでは、桁をそろえて比較するときに一時配列を使わず両係数の有効ワードを読み取ります。相対左シフト量を $64q+r$、$0 \\le r < 64$ とします。ワード $i$ はワード $i-q$ を $r$ ビット左シフトしたものとワード $i-q-1$ の上位 $r$ ビットから成ります。最上位から走査し、最初の差で止めます。シフト量がワード長の倍数なら、一度に 1 ワードを読みます。重なる範囲がすべて一致した場合、生の係数は偶数にもなり得るので、シフトしていない側の下位 $q$ ワードがゼロかどうかも調べます。JavaScript ではホストの整数演算を使います。"
 
 #: manual/floating/design/binary.md:743
 msgid "One aligned pass for the sum of wide operands"
@@ -21766,8 +21766,8 @@ msgid "**Why the window is enough.** If $Y$ is cut, then $e_Y < t - K$, so its t
 msgstr "**なぜ窓で足りるか。** $Y$ が切り落とされるなら $e_Y < t - K$ なので、その上位ビットは $t - K + p = t - 3$ より下にあり、上位ビットの差は 4 以上である。すると加算では $W \\ge 2^{K-1}$ で少なくとも $p + 3$ ビットあり、減算では $|X| - |Y| > 2^{t-1} - 2^{t-4} \\ge 2^{t-2}$ なので $W = X - Y_t - 1$ は少なくとも $K - 1 = p + 2$ ビットある。仕上げ関数の議論（捨てられる部分は $d + \\varepsilon$、$d$ は整数、$0 < \\varepsilon < 1$）により、$p + 1$ ビットとスティッキーフラグですべての丸め方向が決まる。$Y$ が切り落とされなければ結果は正確である。上位ビットの差が 1 以下のとき、正確な差は窓に収まり（$\\min(e_X, e_Y) \\ge t - 1 - p$）、上位のリムはいくつ打ち消されてもよい。仕上げ関数が上から走査して最上位の非ゼロリムを見つける。上位ビットが等しいときは差を「左 − 右」で作り、最後の借りが立っていればその場で符号を反転するので、比較の走査は要らない。窓がすべてゼロなら正確なゼロで、その符号は一般経路が決める。"
 
 #: manual/floating/design/binary.md:759
-msgid "**Direct normalization.** For two heap coefficients let $\\delta=e_X-e_Y$. If $0\\le\\delta<64$ and the leading exponents differ by at least two, the sum or difference can often be written directly as an odd coefficient. First inspect the prefix of the highest word of $X$ above the leading bit of $Y$. For addition a zero in this prefix blocks a carry out. For subtraction a second set bit blocks a borrow from the leading bit. In either case the leading exponent stays fixed."
-msgstr "**直接の正規化。** ヒープ上の 2 つの係数に対して $\\delta=e_X-e_Y$ とします。$0\\le\\delta<64$ で最上位ビットの指数が 2 以上離れていれば、和や差を奇数の係数として直接書き出せることがよくあります。まず $X$ の最上位ワードのうち、$Y$ の最上位ビットより上の部分を調べます。加算ではこの部分に 0 があれば桁上がりがそこで止まります。減算では最上位以外にも 1 があれば最上位ビットから借りる必要がありません。いずれの場合も最上位ビットの指数は変わりません。"
+msgid "**Direct normalization.** For two coefficients of at least three words each, let $\\delta=e_X-e_Y$. If $0\\le\\delta<64$ and the leading exponents differ by at least two, the sum or difference can often be written directly as an odd coefficient. First inspect the prefix of the highest word of $X$ above the leading bit of $Y$. For addition a zero in this prefix blocks a carry out. For subtraction a second set bit blocks a borrow from the leading bit. In either case the leading exponent stays fixed."
+msgstr "**直接の正規化。** 両係数がそれぞれ 3 ワード以上のとき、 $\\delta=e_X-e_Y$ とします。$0\\le\\delta<64$ で最上位ビットの指数が 2 以上離れていれば、和や差を奇数の係数として直接書き出せることがよくあります。まず $X$ の最上位ワードのうち、$Y$ の最上位ビットより上の部分を調べます。加算ではこの部分に 0 があれば桁上がりがそこで止まります。減算では最上位以外にも 1 があれば最上位ビットから借りる必要がありません。いずれの場合も最上位ビットの指数は変わりません。"
 
 #: manual/floating/design/binary.md:761
 msgid "If this test is inconclusive, truncate both magnitudes on a common grid using at most 63 bits from each highest word. Call the truncated integers $u$ and $v$. Set $h=u+v+1$ for addition and $h=u-v$ for subtraction. The discarded fractions leave either $h-1$ or $h$ on that grid. These have the same bit length unless $h$ is a power of two, in which case the general window handles the pair."
@@ -21778,8 +21778,8 @@ msgid "In units of $2^{e_Y}$ let the exact magnitude have $b$ bits. Rounding dis
 msgstr "$2^{e_Y}$ を単位とした正確な結果の絶対値が $b$ ビットであるとします。丸めで捨てるのは $k=\\max(0,b-p)$ ビットです。$k<64$ なら、最下位ワードから丸め方向と不正確フラグを決定できます。ビット $k$ から上に向かって最初の 1 を、切り上げる場合は最初の 0 を探します。同じワード内の位置 $q$ に見つかれば、ウィンドウを $e_Y+q$ から始めます。それ以外では汎用のウィンドウを使います。"
 
 #: manual/floating/design/binary.md:765
-msgid "At position $q$, the exclusive OR of the two aligned input bits and the exact result bit gives the incoming carry or borrow. The window therefore begins with the exact truncated sum or difference. Its lowest bit is already one when rounding leaves the retained part unchanged, and zero when the increment reaches it. Setting that bit gives the rounded odd coefficient in one pass."
-msgstr "位置 $q$ で、桁をそろえた 2 つの入力ビットと正確な結果の対応するビットとの排他的論理和を取ると、下位からの桁上がりまたは借りが得られます。これにより、ウィンドウ内で正確な和または差の切り捨て値を計算できます。丸めで保持部分が変わらない場合は最下位ビットがすでに 1 で、増分がそこまで伝わる場合は 0 です。このビットを 1 にすれば、1 回の走査で丸めた奇数の係数が得られます。"
+msgid "At position $q$, the exclusive OR of the two aligned input bits and the exact result bit gives the incoming carry or borrow. The window therefore begins with the exact truncated sum or difference. Its lowest bit is already one when rounding leaves the retained part unchanged, and zero when the increment reaches it. Setting that bit gives the rounded odd coefficient in one pass. Both inputs occupy at least three words and their leading exponents differ by at least two, so $b>64$. Even a rounding carry stops at $q<64$, below the leading bit. The result has exactly $b-q$ bits, so `bin_coeff_view` can use the computed word count without scanning the array."
+msgstr "位置 $q$ で、桁をそろえた 2 つの入力ビットと正確な結果の対応するビットとの排他的論理和を取ると、下位からの桁上がりまたは借りが得られます。これにより、ウィンドウ内で正確な和または差の切り捨て値を計算できます。丸めで保持部分が変わらない場合は最下位ビットがすでに 1 で、増分がそこまで伝わる場合は 0 です。このビットを 1 にすれば、1 回の走査で丸めた奇数の係数が得られます。両入力はそれぞれ 3 ワード以上で、最上位ビットの指数が 2 以上離れているため、$b>64$ です。丸めによる桁上がりも最上位ビットより下の $q<64$ で止まります。結果のビット数は正確に $b-q$ なので、`bin_coeff_view` は配列を走査せず、計算したワード数をそのまま使えます。"
 
 #: manual/floating/design/binary.md:767
 msgid "When both inputs and the output occupy the same 3 to 13 words and $0<\\delta,q<64$, the loop reuses the low word already computed for rounding. Let $a$ be the low word of $X\\cdot 2^\\delta$ and $s$ the low word of the result. Addition carries exactly when $s<a$. Subtraction borrows exactly when $s>a$. Each following step reads one new word from each input, propagates the carry or borrow and joins two adjacent result words across the shift by $q$. The last word includes the spill from shifting $X$. Larger or unequal lengths and zero shifts use the general loop."
@@ -22680,8 +22680,8 @@ msgid "**Problem.** Precision costs integer multiplication and division of $p$-b
 msgstr "**問題。** 精度のコストは $p$ ビットの数の整数乗算と整数除算であり、$p$ は 1 から $2^{28}$ までの範囲をとります。"
 
 #: manual/floating/design/binary.md:2261
-msgid "**Choice.** The kernel is the internal package [`internal/binary_kernel`](internal/binary_kernel.md); `BinCoeff` is a newtype over its `Coeff`. `Coeff` stores up to 128 bits inline and larger values as little-endian 64-bit limbs (a host `bigint` on JavaScript), and dispatches on the operand length $n$ in 64-bit limbs. Every threshold below is in 64-bit limbs:"
-msgstr "**選択。** カーネルは内部パッケージ [`internal/binary_kernel`](internal/binary_kernel.md) で、`BinCoeff` はその `Coeff` 上の newtype です。`Coeff` は 128 ビットまでをインラインで、それより大きい値をリトルエンディアン 64 ビットリム（JavaScript ではホストの `bigint`）として格納し、オペランド長 $n$（64 ビットリム単位）で振り分けます。以下のしきい値はすべて 64 ビットリム単位です。"
+msgid "**Choice.** `BinCoeff` is a newtype over `Coeff` in [`internal/binary_kernel`](internal/binary_kernel.md). JavaScript uses a host `bigint`. Other targets select algorithms by the number $n$ of significant 64-bit words in little-endian order. All thresholds below count these words, regardless of array capacity."
+msgstr "**選択。** `BinCoeff` は [`internal/binary_kernel`](internal/binary_kernel.md) の `Coeff` 上の newtype です。JavaScript ではホストの `bigint` を使います。ほかのターゲットではリトルエンディアンで並ぶ有効な 64 ビットワードの数 $n$ によってアルゴリズムを選びます。以下のしきい値はすべて配列の容量にかかわらず有効ワード数で表します。"
 
 #: manual/floating/design/binary.md:2266
 msgid "Product or square"
@@ -26193,12 +26193,8 @@ msgid "`Binary` is a rounding layer on top of one arithmetic: non-negative integ
 msgstr "`Binary` は 1 つの算術の上に載った丸め層です。その算術とは最大 $2^{28}$ ビットの非負整数です。整数部分は単一の契約を持つ 1 つのパッケージであるべきで、そうすれば浮動小数点層なしでアルゴリズムを測定、置換、テストでき、丸め層がその内部に踏み込むこともできません。したがってこのパッケージには整数から整数への関数だけが含まれます。"
 
 #: manual/floating/design/internal/binary_kernel.md:13
-msgid ""
-"A coefficient $c \\ge 0$ is stored as $c = \\sum_{i<n} w_i 2^{64 i}$ with $0 \\le w_i < 2^{64}$ and $w_{n-1} \\n"
-"e 0$; values below $2^{128}$ are kept in one or two machine words without an array. Every operation computes an exact result:"
-msgstr ""
-"係数 $c \\ge 0$ は $c = \\sum_{i<n} w_i 2^{64 i}$（$0 \\le w_i < 2^{64}$、$w_{n-1} \\n"
-"e 0$）として格納されます。$2^{128}$ 未満の値は配列なしで 1 つまたは 2 つのマシンワードに保持されます。すべての演算は厳密な結果を計算します。"
+msgid "On non-JS targets a coefficient $c \\ge 0$ has $n$ significant words, with $c = \\sum_{i<n} w_i 2^{64 i}$ and $0 \\le w_i < 2^{64}$. The highest word is nonzero unless $c = 0$, which uses one zero word. The following operations give exact results."
+msgstr "JS 以外のターゲットでは、係数 $c \\ge 0$ は $n$ 個の有効ワードを持ち、$c = \\sum_{i<n} w_i 2^{64 i}$、$0 \\le w_i < 2^{64}$ を満たします。最上位ワードは、ゼロのワード 1 個で表す $c = 0$ の場合を除いて非ゼロです。次の演算は厳密な結果を返します。"
 
 #: manual/floating/design/internal/binary_kernel.md:18
 #: manual/floating/design/internal/decimal_kernel.md:22
@@ -26280,12 +26276,12 @@ msgid "Representation"
 msgstr "Context、flag、interchange"
 
 #: manual/floating/design/internal/binary_kernel.md:40
-msgid "`Coeff` is a newtype over a three-case enum (`Inline64`, `Inline128`, `Heap`); `Binary` stores it directly"
-msgstr "`Coeff` は 3 ケースの列挙（`Inline64`、`Inline128`、`Heap`）上の newtype で、`Binary` はそれを直接保持します"
+msgid "On non-JS targets `Coeff` is a value type with a word array `words` and an effective length `used`"
+msgstr "JS 以外のターゲットでは `Coeff` はワード配列 `words` と有効長 `used` を持つ値型"
 
 #: manual/floating/design/internal/binary_kernel.md:40
-msgid "One allocation per coefficient instead of two (10 to 15% fewer instructions per `Binary` operation at 53 to 512 bits, [#427](https://github.com/Luna-Flow/floating/pull/427))."
-msgstr "係数ごとの確保が 2 回から 1 回になります（53 から 512 ビットで `Binary` 演算あたりの命令数が 10 から 15% 減、[#427](https://github.com/Luna-Flow/floating/pull/427)）。"
+msgid "`FinBig` holds both fields directly. `Fin64` and `Fin128` still store the coefficient in one or two scalar fields."
+msgstr "`FinBig` は両フィールドを直接保持します。`Fin64` と `Fin128` は従来どおり 1 個または 2 個のスカラーフィールドに係数を格納します。"
 
 #: manual/floating/design/internal/binary_kernel.md:41
 msgid "`Coeff` is a host `bigint` (`coeff_js.mbt`); no kernel algorithms"
@@ -26384,16 +26380,16 @@ msgid "The cutoffs are named `*_min_words` or `*_words` (64-bit limbs) and chose
 msgstr "切り替え点は `*_min_words` または `*_words`（64 ビットリム）と名付けられ、ターゲットごとに `coeff_thresholds_<target>.mbt` で選ばれます。これらは意味論ではなく方針です。振り分けテストはすべての切り替え点をちょうど跨ぎ、教科書的乗算の結果と比較します。初等関数の切り替え点はカーネルの方針ではなく、`binary` に残ります。"
 
 #: manual/floating/design/internal/binary_kernel.md:133
-msgid "A `Heap` coefficient has `len >= 3` limbs, the top limb is nonzero, and no function mutates the array of an operand."
-msgstr "`Heap` の係数は `len >= 3` 個のリムを持ち、最上位リムは 0 ではなく、どの関数もオペランドの配列を変更しません。"
+msgid "On non-JS targets, `1 <= used <= words.length()`. Readers ignore all words beyond `used`, even when those words are nonzero."
+msgstr "JS 以外のターゲットでは `1 <= used <= words.length()` が成り立ちます。読み取り時には `used` を超えた領域のワードを、非ゼロでも無視します。"
 
 #: manual/floating/design/internal/binary_kernel.md:135
-msgid "The producers of fresh values (`Coeff::mul` for nonzero operands, `bin_coeff_div_scaled_quotient`, `bin_coeff_div_short_quotient`, `bin_coeff_mul_short`, `bin_coeff_sqrt_scaled_rounded`) return a `Heap` coefficient whose array no operand and no other value refers to; inline results and the shared `Coeff::zero()` carry no array, and a shift by zero returns its receiver. A caller may keep or modify such an array."
-msgstr "新しい値を作る関数（非零のオペランドに対する `Coeff::mul`、`bin_coeff_div_scaled_quotient`、`bin_coeff_div_short_quotient`、`bin_coeff_mul_short`、`bin_coeff_sqrt_scaled_rounded`）は、どのオペランドも他の値も参照しない配列を持つ `Heap` 係数を返す。インライン結果と共有の `Coeff::zero()` は配列を持たず、シフト量が 0 のときはレシーバ自身を返す。呼び出し側はそのような配列を保持または変更してよい。"
+msgid "Treat every operand array as read-only. `Coeff::zero()` and `Coeff::one()` share their respective arrays across calls. A shift by zero can return its input. Copying a `Coeff` copies the array reference and length."
+msgstr "オペランドの配列はすべて読み取り専用として扱います。`Coeff::zero()` と `Coeff::one()` はそれぞれ呼び出し間で同じ配列を共有します。シフト量がゼロなら入力自体を返すことがあります。`Coeff` をコピーすると配列の参照と長さがコピーされます。"
 
 #: manual/floating/design/internal/binary_kernel.md:136
-msgid "`Inline64` and `Inline128` are the only representations of values below $2^{128}$; `bin_coeff_from_words` normalizes."
-msgstr "`Inline64` と `Inline128` は $2^{128}$ 未満の値の唯一の表現であり、`bin_coeff_from_words` が正規化します。"
+msgid "`bin_words_mul` returns a writable array. It copies one or two words and reuses a wider product's exclusive array after clearing its unused tail."
+msgstr "`bin_words_mul` は書き込み可能な配列を返します。結果が 1 または 2 ワードならコピーします。それより長い積では、未使用の末尾をゼロで埋めてから積が専有する配列を再利用します。"
 
 #: manual/floating/design/internal/binary_kernel.md:138
 msgid "No function aborts except on a violated precondition (a negative shift, a radix of `to_radix_string` outside `2..=36`)."
@@ -31908,8 +31904,8 @@ msgid "In the tables below, \"times faster\" is the time of the baseline divided
 msgstr "以下の表では、「X 倍高速」はベースラインの時間を現在の実装の時間で割った値、「X 倍少ない」はベースラインの retired instructions を現在の実装の retired instructions で割った値を表します。各表の前の文に、そのベースラインを示すか、記録されていないことを示します。表に示していない限り、絶対的な時間や数、マシン、オペレーティングシステム、ツールチェーン、コミット、コマンドは記録されていません。「記載なし」のセルは、その値にターゲット、精度、条件が記録されていないことを表します。"
 
 #: manual/performance/binary.md:27
-msgid "Non-JS targets use inline 64/128-bit coefficients and little-endian 64-bit limbs above 128 bits; JavaScript uses a hidden host `bigint` adapter. The public `BinCoeff` type keeps that backend choice unobservable. The move from 32-bit to 64-bit limbs (issue #19) is staged: addition, subtraction, comparison, shifts, the schoolbook multiplication and squaring, and the Karatsuba and Toom-3 steps work on 64-bit limbs; division, the square-root kernels and the NTT digit conversion work on 64-bit limbs as well (the Wasm routes on 32-bit limbs and the Wasm NTT conversion excepted, see below). A 64-bit limb product needs the high half of a 64 by 64 bit multiplication, which MoonBit has no instruction for, so it is computed from four 32 by 32 bit products in the portable loops (Native uses a 128-bit product in its C and assembly rows); the schoolbook kernel is faster than on 32-bit limbs (first table below) because it runs a quarter of the limb steps."
-msgstr "非 JS ターゲットはインラインの 64/128 ビット係数を使い、128 ビットを超える部分にはリトルエンディアンの 64 ビットリムを使います。JavaScript はホストの `bigint` アダプタを隠して使います。公開の `BinCoeff` 型は、このバックエンドの選択を外から見えないようにします。32 ビットリムから 64 ビットリムへの移行（課題 #19）は段階的です。加算、減算、比較、シフト、スクールブック乗算と二乗、Karatsuba と Toom-3 の各ステップは 64 ビットリムで動き、除算、平方根カーネル、NTT の桁変換も 64 ビットリムで動きます（32 ビットリム上の Wasm 経路と Wasm の NTT 変換は例外で、下記参照）。64 ビットリムの積には 64 ビット同士の乗算の上位半分が必要ですが、MoonBit にはその命令がないため、可搬ループでは 32 ビット同士の積 4 つから計算します（Native の C とアセンブリの行では 128 ビットの積を使います）。スクールブックのカーネルは、リムのステップが 4 分の 1 で済むため、32 ビットリムの場合より速くなります（下の最初の表を参照）。"
+msgid "On non-JS targets `Binary` stores coefficients up to 128 bits inline. The coefficient kernel uses little-endian 64-bit limbs and an effective length. JavaScript uses a host `bigint`. The public `BinCoeff` type keeps that backend choice unobservable. The move from 32-bit to 64-bit limbs (issue #19) is staged: addition, subtraction, comparison, shifts, the schoolbook multiplication and squaring, and the Karatsuba and Toom-3 steps work on 64-bit limbs; division, the square-root kernels and the NTT digit conversion work on 64-bit limbs as well (the Wasm routes on 32-bit limbs and the Wasm NTT conversion excepted, see below). A 64-bit limb product needs the high half of a 64 by 64 bit multiplication. The portable row loops compute it from four 32 by 32 bit products (Native uses a 128-bit product in its C and assembly rows); the schoolbook kernel is faster than on 32-bit limbs (first table below) because it runs a quarter of the limb steps."
+msgstr "JS 以外のターゲットでは `Binary` は 128 ビット以下の係数をインラインで保持します。係数カーネルはリトルエンディアンの 64 ビットリムとその有効長を使います。JavaScript はホストの `bigint` を使います。公開の `BinCoeff` 型は、このバックエンドの選択を外から見えないようにします。32 ビットリムから 64 ビットリムへの移行（課題 #19）は段階的です。加算、減算、比較、シフト、スクールブック乗算と二乗、Karatsuba と Toom-3 の各ステップは 64 ビットリムで動き、除算、平方根カーネル、NTT の桁変換も 64 ビットリムで動きます（32 ビットリム上の Wasm 経路と Wasm の NTT 変換は例外で、下記参照）。64 ビットリムの積には 64 ビット同士の乗算の上位半分が必要ですが、可搬な行演算のループでは 32 ビット同士の積 4 つから計算します（Native の C とアセンブリの行では 128 ビットの積を使います）。スクールブックのカーネルは、リムのステップが 4 分の 1 で済むため、32 ビットリムの場合より速くなります（下の最初の表を参照）。"
 
 #: manual/performance/binary.md:29
 msgid "Paired runs against the 32-bit implementation; the rows of the whole stage are paired Native runs."
@@ -34450,6 +34446,22 @@ msgstr "バージョンの比較では両方に同じビルドモードを使っ
 #: manual/performance/external.md:449
 msgid "`run` writes the inputs, the reference results, the raw rounds, the summary and the samples under `.tmp/external`; `publish` copies the compact summary to `testdata/external_baseline/summary-VERSION-CONFIGURATION.json`, the samples (the pairs of every case) to `samples-VERSION-CONFIGURATION.json.gz`, the tables to `summary-CONFIGURATION.md`, and regenerates the tables of that configuration on this page. The raw JSONL (about 12 MB) is not committed; its checksums and the checksums of the operand and reference files are in the published summary. `just bench external recompute SUMMARY SAMPLES` recomputes a summary from its samples; `just bench external compare OLD NEW` compares two summaries (net ratios when both are resolved, raw ratios otherwise) and `just bench external table OLD NEW...` writes the table of a run beside a release, as Markdown and CSV, one section per configuration; see the [tutorial](../floating-tools/tutorial/bench/external.md) for the commands and the [API page](../floating-tools/api/bench/external.md) for the benchmark cases."
 msgstr "`run` は `.tmp/external` の下に、入力、参照結果、生のラウンド、要約、サンプルを書き出します。`publish` はコンパクトな要約を `testdata/external_baseline/summary-VERSION-CONFIGURATION.json` に、サンプル（各ケースのペア）を `samples-VERSION-CONFIGURATION.json.gz` に、表を `summary-CONFIGURATION.md` にコピーし、このページのその構成の表を再生成します。生の JSONL（約 12 MB）はコミットしません。そのチェックサム、およびオペランドファイルと参照ファイルのチェックサムは、公開された要約にあります。`just bench external recompute SUMMARY SAMPLES` はサンプルから要約を再計算し、`just bench external compare OLD NEW` は 2 つの要約を比較します（両方が判定済みならネット比、そうでなければ生の比）。`just bench external table OLD NEW...` は、実行結果を以前のリリースと並べた表（Markdown と CSV、構成ごとに 1 節）を書き出します。コマンドは[チュートリアル](../floating-tools/tutorial/bench/external.md)、ベンチマークのケースは [API ページ](../floating-tools/api/bench/external.md)を参照してください。"
+
+#: manual/performance/external.md:464
+msgid "Checking for SMT contention in a Windows VM benchmark"
+msgstr "Windows ホスト上の仮想マシンで SMT の競合を調べる"
+
+#: manual/performance/external.md:466
+msgid "Pinning the benchmark inside a virtual machine selects a virtual CPU. On a 64-bit Windows host, another task can still use the other hardware thread of the same physical core. For a paired comparison, pin both builds to the same virtual CPU. Identify the corresponding host thread in the hypervisor and check the mapping again after a restart."
+msgstr "仮想マシン内でベンチマークを固定しても、選べるのは仮想 CPU です。64 ビット Windows ホストでは、同じ物理コア上のもう一つのハードウェアスレッドを別のタスクが使うことがあります。比較する二つのビルドを同じ仮想 CPU に固定し、ハイパーバイザーで対応するホストスレッドを確認します。再起動後は対応を再確認してください。"
+
+#: manual/performance/external.md:472
+msgid "On the host, run `python tools/benchmark_smt.py --pid PID --thread TID --cpu CPU --log audit.jsonl --attempts 8 -- COMMAND`. Supply the VM process ID, the host thread ID, a logical processor number and a new log path. Use a repeatable command that runs both builds in the guest in a fixed order and writes results only to standard output. Each retry repeats the whole pair. Check the exit status before using the output."
+msgstr "ホストで `python tools/benchmark_smt.py --pid PID --thread TID --cpu CPU --log audit.jsonl --attempts 8 -- COMMAND` を実行します。仮想マシンのプロセス ID、ホストのスレッド ID、論理プロセッサ番号、新しいログのパスを指定します。ゲスト内で両ビルドを一定の順序で実行し、結果を標準出力だけに書き出す、繰り返し可能なコマンドを使います。再試行ではペア全体を測り直します。結果を使う前に終了ステータスを確認してください。"
+
+#: manual/performance/external.md:479
+msgid "The host tool requires one processor group, two hardware threads per selected core and Hyper-V performance counters. It checks for a change in the sibling’s run time, context switches, user time and processor utility across each pair. An unconfirmed idle interval also invalidates the pair. The tool restores the thread affinity on exit. This check detects observed contention and cannot reserve a core or guarantee the absence of interrupts."
+msgstr "このツールには、単一のプロセッサグループ、選択したコア上の二つのハードウェアスレッド、Hyper-V のパフォーマンスカウンターが必要です。各ペアについて、同じコア上のもう一方のスレッドの実行時間、コンテキストスイッチ数、ユーザー時間、プロセッサユーティリティーの変化を調べます。アイドル期間を確認できない場合もペアを無効とします。終了時にスレッドのアフィニティーを復元します。観測された競合を検出するための検査であり、コアの占有や割り込みがないことは保証できません。"
 
 #: manual/performance/index.md:1
 msgid "Performance"

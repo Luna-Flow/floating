@@ -19,8 +19,8 @@ test "bounded coefficient widths reject lengths before Int32 wraparound" {
 
 ///|
 /// The 64-bit-limb storage and its 32-bit compatibility view agree with the
-/// bits of the value, at every boundary between the inline and heap
-/// representations and with a top limb whose upper half is zero.
+/// bits of the value at one- and two-word boundaries and with a top
+/// limb whose upper half is zero.
 fn bin_coeff_words_test_value(bits : Int32, fill : Int32) -> Coeff {
   // `bits` bits: the top bit set, the rest from a pattern
   let words = FixedArray::make((bits + 63) / 64, 0UL)
@@ -43,7 +43,7 @@ fn bin_coeff_words_test_value(bits : Int32, fill : Int32) -> Coeff {
 
 ///|
 // oracle: A, S
-// source: A: the word count (bits + 63) / 64, the limb count (bits + 31) / 32, bit_length, the 32-bit limbs as the low and high halves of the 64-bit words, and the representation class (inline up to 64 bits, two words up to 128, heap above) written from the layout; S: shift out and back, doubling and subtracting, the order of a value and its double
+// source: A: the word count (bits + 63) / 64, the limb count (bits + 31) / 32, bit_length, the 32-bit limbs as the low and high halves of the 64-bit words, and the canonical prefix (one word up to 64 bits, two up to 128, at least three above) written from the layout; S: shift out and back, doubling and subtracting, the order of a value and its double
 // shares: bin_coeff_words_test_value builds the value (top bit set, the rest from a pattern); Coeff::shift_left, shift_right, add, sub_checked and compare in the identities
 test "Coeff 64-bit limbs: sizes, words and the 32-bit view agree" {
   for
@@ -76,17 +76,12 @@ test "Coeff 64-bit limbs: sizes, words and the 32-bit view agree" {
         limbs[index] = bin_coeff_limb(value, index)
       }
       assert_eq(bin_coeff_from_limbs(limbs, limb_len + 1), value)
-      // representation invariants: inline up to 128 bits, heap above
-      match value.0 {
-        Inline64(_) => assert_true(bits <= 64)
-        Inline128(high, _) => {
-          assert_true(bits > 64 && bits <= 128)
-          assert_true(high != 0UL)
-        }
-        Heap(words, len) => {
-          assert_true(bits > 128)
-          assert_true(len >= 3 && words[len - 1] != 0UL)
-        }
+      // The significant prefix is canonical, regardless of spare capacity.
+      assert_eq(value.used, (bits + 63) / 64)
+      assert_true(value.words.length() >= value.used)
+      assert_true(value.words[value.used - 1] != 0UL)
+      if value.used <= 2 {
+        assert_eq(value.words.length(), value.used)
       }
       // shifts round trip through the word paths
       for amount in [1, 5, 31, 32, 63, 64, 65, 127, 128, 129, 200] {
@@ -740,10 +735,10 @@ test "the array forms of the short product, the short and the exact scaled divis
 
 ///|
 // oracle: A
-// source: written out in the test: the limbs above the value are zero, the first limbs and the length are the literals, small values give exact-size arrays [5] and [9, 3] from the definition of the inline form
+// source: written out in the test: the limbs above the value are zero, the first limbs and the length are the literals, small values give exact-size arrays [5] and [9, 3] from the ownership rule
 // shares: Coeff::from_uint64, bin_coeff_from_words and bin_coeff_inline build the values; bin_coeff_owned_words is the code under test; physical_equal and the array comparison read the result
 test "bin_coeff_owned_words clears the limbs above a heap value: the array form never exposes scratch" {
-  // a heap coefficient over a longer array with a dirty tail, as
+  // a wide coefficient over a longer array with a dirty tail, as
   // `bin_coeff_mul_short` builds one (H in the first limbs, scratch above)
   let array : FixedArray[UInt64] = [
     0x1111UL, 0x2222UL, 0x3333UL, 0x4444UL, 0xDEAD_BEEFUL, 0xFFFF_FFFFUL, 0x7UL,
@@ -765,4 +760,150 @@ test "bin_coeff_owned_words clears the limbs above a heap value: the array form 
   // small values give exact-size arrays
   assert_eq(bin_coeff_owned_words(Coeff::from_uint64(5UL)), [5UL])
   assert_eq(bin_coeff_owned_words(bin_coeff_inline(3UL, 9UL)), [9UL, 3UL])
+}
+
+///|
+// oracle: A
+// source: 5 * 2^128 + 7 has bit length 131. Both high scratch
+// words lie outside the supplied three-word prefix.
+// shares: the word constructor and the coefficient accessors under test
+test "coefficient views ignore scratch and isolate short values" {
+  let source : FixedArray[UInt64] = [7UL, 0UL, 5UL, 99UL, 42UL]
+  let wide = bin_coeff_from_words(source, 3)
+  let exact = bin_coeff_from_words([7UL, 0UL, 5UL], 3)
+  assert_eq(wide, exact)
+  assert_eq(wide.compare(exact), 0)
+  assert_eq(wide.bit_length(), 131)
+  assert_eq(bin_coeff_word(wide, -1), 0UL)
+  assert_eq(bin_coeff_word(wide, 3), 0UL)
+  assert_eq(bin_coeff_limb(wide, 6), 0U)
+  assert_true(bin_coeff_from_words([], 0).is_zero())
+  let short : FixedArray[UInt64] = [13UL, 17UL, 91UL]
+  let first = bin_coeff_from_words(short, 1)
+  let second = bin_coeff_from_words(short, 2)
+  short[0] = 33UL
+  short[1] = 44UL
+  assert_eq(bin_coeff_word(first, 0), 13UL)
+  assert_eq(bin_coeff_word(second, 0), 13UL)
+  assert_eq(bin_coeff_word(second, 1), 17UL)
+  let zero = bin_coeff_owned_words(Coeff::zero())
+  let one = bin_coeff_owned_words(Coeff::one())
+  zero[0] = 45UL
+  one[0] = 46UL
+  assert_eq(bin_coeff_word(Coeff::zero(), 0), 0UL)
+  assert_eq(bin_coeff_word(Coeff::one(), 0), 1UL)
+}
+
+///|
+// oracle: A
+// source: with B = 2^64, (B^2-1)+1 = B^2 and twice B^2-1
+// is 2*B^2-2. The two sums overflow at different high-word steps.
+// shares: the word constructors and the coefficient accessors under test
+test "coefficient sums retain both kinds of carry across 128 bits" {
+  let full = 0xffff_ffff_ffff_ffffUL
+  let x = bin_coeff_inline(full, full)
+  let carry = x.add(Coeff::one())
+  let partial = x.add(x)
+  assert_eq(carry, bin_coeff_from_words([0UL, 0UL, 1UL], 3))
+  assert_eq(partial, bin_coeff_from_words([full - 1UL, full, 1UL], 3))
+  assert_eq(carry.sub_checked(Coeff::one()).unwrap(), x)
+  assert_eq(carry.shift_right(64), bin_coeff_inline(1UL, 0UL))
+  assert_eq(carry.shift_right(128), Coeff::one())
+}
+
+///|
+// oracle: A
+// source: expand X = 5*B^2+7 in base B = 2^64. Its square is
+// 25*B^4+70*B^2+49 and X*(B+1) is 5*B^3+5*B^2+7*B+7.
+// shares: nothing. The unused suffix has deliberately nonzero words.
+test "a borrowed coefficient never includes scratch in shifts or products" {
+  let source : FixedArray[UInt64] = [7UL, 0UL, 5UL, 99UL, 42UL]
+  let x = bin_coeff_from_words(source, 3)
+  let high = 1UL << 63
+  assert_eq(bin_coeff_window(x, 129), 2UL)
+  assert_eq(bin_coeff_window(x, 191), 0UL)
+  assert_eq(bin_coeff_window(x, 192), 0UL)
+  assert_eq(x.shift_right(1), bin_coeff_from_words([3UL, high, 2UL], 3))
+  assert_eq(x.shift_right(64), bin_coeff_inline(5UL, 0UL))
+  assert_eq(x.shift_right(128).to_uint64(), Some(5UL))
+  assert_eq(x.shift_left(63), bin_coeff_from_words([high, 3UL, high, 2UL], 4))
+  let y = bin_coeff_inline(1UL, 1UL)
+  let expected = bin_coeff_from_words([7UL, 7UL, 5UL, 5UL], 4)
+  assert_eq(x.mul(y), expected)
+  assert_eq(y.mul(x), expected)
+  assert_eq(x.square(), bin_coeff_from_words([49UL, 0UL, 70UL, 0UL, 25UL], 5))
+  let product = bin_words_mul(y, x)
+  product[0] = 19UL
+  assert_eq(source, [7UL, 0UL, 5UL, 99UL, 42UL])
+  assert_eq(y.words, [1UL, 1UL])
+}
+
+///|
+// oracle: A
+// source: for B = 2^64, D = B^n/2+1 and N = 3D+2. The packed
+// quotient 2q+sticky is 7 for N/D and 2 for D/D.
+// shares: nothing. The word vectors are the base B expansions.
+test "a normalized two or three word divisor can be borrowed without mutation" {
+  let high = 1UL << 63
+  for n in [2, 3] {
+    let d : FixedArray[UInt64] = if n == 2 {
+      [1UL, high, 99UL]
+    } else {
+      [1UL, 0UL, high, 99UL]
+    }
+    let a : FixedArray[UInt64] = if n == 2 {
+      [5UL, high, 1UL, 77UL]
+    } else {
+      [5UL, 0UL, high, 1UL, 77UL]
+    }
+    let divisor = bin_coeff_from_words(d, n)
+    let dividend = bin_coeff_from_words(a, n + 1)
+    let before_d = divisor.words.copy()
+    let before_n = dividend.words.copy()
+    let q = bin_words_div_scaled_quotient(dividend, 0, divisor)
+    let exact = bin_words_div_scaled_quotient(divisor, 0, divisor)
+    assert_eq(q[0], 7UL)
+    assert_eq(exact[0], 2UL)
+    for i in 1..<q.length() {
+      assert_eq(q[i], 0UL)
+    }
+    for i in 1..<exact.length() {
+      assert_eq(exact[i], 0UL)
+    }
+    q[0] = 0UL
+    exact[0] = 0UL
+    assert_eq(divisor.words, before_d)
+    assert_eq(dividend.words, before_n)
+    assert_eq(d[n], 99UL)
+    assert_eq(a[n + 1], 77UL)
+  }
+}
+
+///|
+// oracle: A
+// source: for B = 2^64, B^6-1 has floor root B^3-1 and
+// remainder 2*B^3-2. Its nearest integer is B^3.
+// shares: nothing. All expected values follow from this expansion.
+test "root carrying past the top word does not consume the source" {
+  let u = 0xffff_ffff_ffff_ffffUL
+  let source : FixedArray[UInt64] = [u, u, u, u, u, u, 91UL]
+  let x = bin_coeff_from_words(source, 6)
+  let (root, rest) = bin_coeff_sqrt_rem_scaled(x, 0)
+  assert_eq(root, bin_coeff_from_words([u, u, u], 3))
+  assert_eq(rest, bin_coeff_from_words([u - 1UL, u, u, 1UL], 4))
+  let rounded = bin_words_sqrt_scaled_rounded(x, 0, 192)
+  assert_eq(rounded, [0UL, 0UL, 0UL, 1UL])
+  rounded[0] = 13UL
+  assert_eq(source, [u, u, u, u, u, u, 91UL])
+}
+
+///|
+// oracle: A
+// source: subtracting a number from itself gives zero with zero bits removed.
+// shares: nothing
+test "exact coefficient cancellation stops at the end of the prefix" {
+  let value = bin_coeff_from_words([1UL, 0UL, 1UL, 93UL], 3)
+  let (zero, removed) = bin_coeff_sub_normalized_odd(value, value)
+  assert_eq(zero.to_uint64(), Some(0UL))
+  assert_eq(removed, 0)
 }

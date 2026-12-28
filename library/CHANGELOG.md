@@ -51,6 +51,7 @@ the stable division path unchanged.
 - Binary `log1p` uses a fixed-point ratio near zero and a guarded logarithm when it can safely retain the significant bits of the increment. This also lets `log1p(-1/2)` at 32768 bits finish without exhausting the series limit.
 - Binary `pown` can certify a result close to a power of two from the rounded product chain. This avoids an exact power that could be much larger than the input and requested result.
 - Binary short division checks only the lower rounding boundary. More quotients just below a representable value or midpoint can now finish without repeating the division. The kernel also skips the last multiply and subtract.
+- On non-JavaScript targets, wide binary values store the array and its significant length together. This saves a separate allocation for each wide result, including both endpoints of an interval sum.
 - Interval division selects the two bounds from the signs of the operands and rounds them directly. The zero test reads the signs of the stored bounds.
 - On Native, LLVM and Wasm-GC, the integer square root of a single word now corrects a floating-point estimate with exact integer comparisons and returns the exact remainder.
 - For wide binary products, the native kernel can compute a full central product with Karatsuba and reuse its scratch space for the two remaining corners. It preserves the same rounding bound.

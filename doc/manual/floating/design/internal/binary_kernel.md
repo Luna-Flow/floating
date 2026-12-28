@@ -10,10 +10,10 @@ package therefore contains only functions from integers to integers.
 
 ## Mathematical background
 
-A coefficient $c \ge 0$ is stored as $c = \sum_{i<n} w_i 2^{64 i}$ with
-$0 \le w_i < 2^{64}$ and $w_{n-1} \ne 0$; values below $2^{128}$ are kept in
-one or two machine words without an array. Every operation computes an exact
-result:
+On non-JS targets a coefficient $c \ge 0$ has $n$ significant words, with
+$c = \sum_{i<n} w_i 2^{64 i}$ and $0 \le w_i < 2^{64}$. The highest word
+is nonzero unless $c = 0$, which uses one zero word. The following operations
+give exact results.
 
 - $\operatorname{add}(a,b) = a + b$, $\operatorname{sub}(a,b) = a - b$ for
   $a \ge b$, $\operatorname{mul}(a,b) = ab$;
@@ -37,7 +37,7 @@ choice of algorithm cannot change a rounded result, a flag or an encoding.
 | Where the type lives | `Coeff` is defined here; `BinCoeff` in `binary` is a newtype `struct BinCoeff(@binary_kernel.Coeff)` | A re-export of an internal type (`pub using`) does not give another module (the tools module) the methods of the type; a newtype does, and it is erased. |
 | Unwrapping | `struct BinCoeff(@binary_kernel.Coeff)` (abstract, printed as `type BinCoeff` in the interface); `BinCoeff` has no arithmetic | The other library packages (`interval`) do arithmetic on coefficients: `value.to_kernel()` gives them the kernel type and `BinCoeff::from_kernel(c)` wraps a result. Neither the constructor nor the field is visible outside `binary`, so no other package builds or reads a `BinCoeff` by hand, and both bridge functions are marked in the API page as internal (`#internal` has no effect on the generated interface or on the documentation tool). Outside the module the inner type is inert: a method call, `==` and a qualified call on it are compile errors, and the import is refused by the solver, so the field exposes no operation and no compatibility promise. |
 | Why not a record wrapper | A newtype, never `struct BinCoeff { kernel : Coeff }` | A record wrapper allocates a second object per value: +49% retired instructions on a small `add` in the throwaway measurement. A newtype and a call across the package boundary cost nothing measurable. |
-| Representation | `Coeff` is a newtype over a three-case enum (`Inline64`, `Inline128`, `Heap`); `Binary` stores it directly | One allocation per coefficient instead of two (10 to 15% fewer instructions per `Binary` operation at 53 to 512 bits, [#427](https://github.com/Luna-Flow/floating/pull/427)). |
+| Representation | On non-JS targets `Coeff` is a value type with a word array `words` and an effective length `used` | `FinBig` holds both fields directly. `Fin64` and `Fin128` still store the coefficient in one or two scalar fields. |
 | JavaScript | `Coeff` is a host `bigint` (`coeff_js.mbt`); no kernel algorithms | The host's arbitrary-precision integers are the kernel there. |
 | Machine words | `binary_fast_*` live here | The word-wide `mul_high` and `div_wide` are used by the kernel and by the single-word paths of `binary`. |
 
@@ -130,10 +130,10 @@ The cutoffs of the elementary functions are not kernel policy and stay in
 
 ## Invariants
 
-- A `Heap` coefficient has `len >= 3` limbs, the top limb is nonzero, and no
-  function mutates the array of an operand.
-- The producers of fresh values (`Coeff::mul` for nonzero operands, `bin_coeff_div_scaled_quotient`, `bin_coeff_div_short_quotient`, `bin_coeff_mul_short`, `bin_coeff_sqrt_scaled_rounded`) return a `Heap` coefficient whose array no operand and no other value refers to; inline results and the shared `Coeff::zero()` carry no array, and a shift by zero returns its receiver. A caller may keep or modify such an array.
-- `Inline64` and `Inline128` are the only representations of values below
-  $2^{128}$; `bin_coeff_from_words` normalizes.
+- On non-JS targets, `1 <= used <= words.length()`. Readers ignore all words
+  beyond `used`, even when those words are nonzero.
+- Treat every operand array as read-only. `Coeff::zero()` and `Coeff::one()` share their respective arrays across calls. A shift by zero can return its input. Copying a `Coeff` copies the array reference and length.
+- `bin_words_mul` returns a writable array. It copies one or two words and
+  reuses a wider product's exclusive array after clearing its unused tail.
 - No function aborts except on a violated precondition (a negative shift, a
   radix of `to_radix_string` outside `2..=36`).

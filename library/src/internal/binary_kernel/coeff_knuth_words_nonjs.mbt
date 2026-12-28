@@ -1,6 +1,6 @@
 ///|
 /// Knuth's algorithm D on 64-bit digits (issue #19, stage 3): quotient and
-/// remainder of two heap values whose divisor has at least one 64-bit limb.
+/// remainder of two coefficients whose divisor has at least one 64-bit limb.
 /// The digit estimate divides 128 by 64 bits and the correction compares
 /// 128-bit products, so it needs the high half of a 64 by 64 bit product
 /// (`bin_coeff_mul_high`) and `binary_fast_div_wide`.
@@ -374,9 +374,7 @@ pub fn bin_words_div_scaled_quotient(
     scale + 1 + normalization_shift,
     numerator_len + 1,
   )
-  let normalized = bin_knuth_normalized_divisor(
-    divisor, normalization_shift, denominator_len,
-  )
+  let normalized = bin_knuth_normalized_divisor(divisor, normalization_shift)
   let quotient_len = numerator_len - denominator_len + 1
   let capacity = (numerator_bits + 63) / 64 - denominator_len + 2
   let quotient = FixedArray::make(capacity, 0UL)
@@ -564,9 +562,7 @@ pub fn bin_words_div_short_quotient(
     scale + normalization_shift,
     numerator_len + 1,
   )
-  let normalized = bin_knuth_normalized_divisor(
-    divisor, normalization_shift, denominator_len,
-  )
+  let normalized = bin_knuth_normalized_divisor(divisor, normalization_shift)
   let quotient_len = numerator_len - denominator_len + 1
   let quotient = FixedArray::make(quotient_len, 0UL)
   guard bin_coeff_knuth_short_core(
@@ -627,15 +623,14 @@ pub fn bin_coeff_div_short_quotient(
 
 ///|
 /// The divisor is only read. When it already has its top bit set,
-/// borrow its array. The digit loops read only the first count words.
+/// borrow the significant prefix. The digit loops stop at divisor.used.
 fn bin_knuth_normalized_divisor(
   divisor : Coeff,
   shift : Int32,
-  count : Int32,
 ) -> FixedArray[UInt64] {
-  if shift == 0 && divisor.0 is Heap(words, _) {
-    words
+  if shift == 0 {
+    divisor.words
   } else {
-    bin_coeff_words_shifted(divisor, shift, count)
+    bin_coeff_words_shifted(divisor, shift, divisor.used)
   }
 }

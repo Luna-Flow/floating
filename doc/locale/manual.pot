@@ -13563,7 +13563,7 @@ msgid "The inner type `@binary_kernel.Coeff` belongs to the internal package `in
 msgstr ""
 
 #: manual/floating/api/binary.md:118
-msgid "The coefficient is exact. On native, LLVM and Wasm targets, it uses an inline 64-bit or 128-bit word or an array of 64-bit limbs; on JavaScript, it uses a host `bigint`. Callers cannot observe the representation. The [design page](../design/binary.md#the-coefficient-kernel) describes the algorithm selection: schoolbook, Karatsuba, Toom-3, number-theoretic transform and staged division. `Debug` prints the integer."
+msgid "The coefficient is exact. Native, LLVM, Wasm and Wasm-GC store an array of 64-bit words and its effective length. JavaScript uses a host `bigint`. The public API hides this choice. The [design page](../design/binary.md#the-coefficient-kernel) describes schoolbook multiplication, Karatsuba, Toom-3, the number-theoretic transform and staged division. `Debug` prints the integer."
 msgstr ""
 
 #: manual/floating/api/binary.md:124
@@ -13631,7 +13631,7 @@ msgid "The value type"
 msgstr ""
 
 #: manual/floating/api/binary.md:237
-msgid "`Binary` represents a finite dyadic number, a signed infinity or a NaN, and carries a working precision. Its representation, `@binary_kernel.BinRepr`, is internal, carries no compatibility promise and is read only inside the package. Like `BinCoeff`, the representation uses an internal kernel type. A value is one heap object."
+msgid "`Binary` represents a finite dyadic number, a signed infinity or a NaN, and carries a working precision. Its representation, `@binary_kernel.BinRepr`, is internal, carries no compatibility promise and is read only inside the package. Like `BinCoeff`, the representation uses an internal kernel type. The newtype adds no wrapper object."
 msgstr ""
 
 #: manual/floating/api/binary.md:248
@@ -19560,7 +19560,7 @@ msgid "The coefficient type"
 msgstr ""
 
 #: manual/floating/api/internal/binary_kernel.md:48
-msgid "A non-negative integer. On Native, LLVM, Wasm and Wasm-GC it is a newtype over `CoeffRepr`; on JavaScript it is a host `bigint`. The value is persistent: no function mutates an operand."
+msgid "A nonnegative integer. Native, LLVM, Wasm and Wasm-GC store little-endian 64-bit words and a count `used`. Only the first `used` words contribute to the value. JavaScript uses a host `bigint`. Operations preserve their inputs."
 msgstr ""
 
 #: manual/floating/api/internal/binary_kernel.md:52
@@ -19572,7 +19572,7 @@ msgid "`bin_coeff_window(value, shift)` reads 64 bits starting at a nonnegative 
 msgstr ""
 
 #: manual/floating/api/internal/binary_kernel.md:60
-msgid "The storage on the targets that are not JavaScript: `Inline64(low)` and `Inline128(high, low)` for values below $2^{64}$ and $2^{128}$, and `Heap(words, len)` for larger ones, with `len` little-endian 64-bit limbs of which the top one is nonzero. The constructors are readable because the word-sized fast paths of `binary` pattern-match on them; build values with the functions below."
+msgid "On non-JS targets, `bin_coeff_from_words(words, maximum_len)` trims high zeros from the first `maximum_len` words, with `0 <= maximum_len <= words.length()`. An empty prefix gives zero. Only results wider than two words retain the array. `bin_coeff_view(words, used)` shares the array without trimming. It requires `1 <= used <= words.length()` and a nonzero top word except for zero stored in one word. Keep the array unchanged while either result refers to it."
 msgstr ""
 
 #: manual/floating/api/internal/binary_kernel.md:67
@@ -21118,7 +21118,7 @@ msgid "Representation of a value"
 msgstr ""
 
 #: manual/floating/design/binary.md:60
-msgid "A `Binary` is a newtype over the internal enum `BinRepr`, so a value is one heap object (the constructors of an enum hold their scalar fields inline, and a newtype adds no object). The constructors are the forms of a finite value and the two kinds of non-finite value:"
+msgid "A `Binary` is a newtype over the internal enum `BinRepr`. The newtype adds no wrapper object. The enum stores scalar fields directly. On Native, LLVM, Wasm and Wasm-GC, the coefficient width determines which constructor holds a finite value. Two other constructors cover infinities and NaNs."
 msgstr ""
 
 #: manual/floating/design/binary.md:65
@@ -21158,7 +21158,7 @@ msgid "sign, signaling bit, payload, $p$"
 msgstr ""
 
 #: manual/floating/design/binary.md:73
-msgid "The form of a finite value is a function of its coefficient, so the representation stays unique and the structural equality of the stored data is still the equality of the datum. A result of at most 128 bits costs one allocation, where a record of seven fields plus a coefficient object cost two; a result of more than 128 bits is the value object, a `Coeff` and its limb array. On the JavaScript target a coefficient is a host bigint and there is no word path, so the type has only `FinBig`, `Inf` and `NaN`. Only `bin_repr_nonjs.mbt` and `bin_repr_js.mbt` (the constructors and the accessors) and the `_nonjs` fast paths match on it; every other reader uses an accessor. Accessors that only need a test or a length (`coefficient_is_zero`, `coefficient_bits`, `is_word`, `word_`, `is_pair`, `pair_high`, `pair_low`) return scalars: a function on a hot path never returns an option of a scalar or a tuple, because both are heap objects. The general readers get the coefficient as a `Coeff`, which a value of at most 128 bits builds on demand."
+msgid "Coefficients of at most 128 bits fit in the scalar fields of `Fin64` or `Fin128`. For wider coefficients, `FinBig` stores the two fields of `Coeff` directly. These are a reference to an array of words and its effective length. Coefficient equality depends only on the significant words. Array lengths and contents beyond the significant prefix can differ. On the JavaScript target a coefficient is a host bigint and there is no word path, so the type has only `FinBig`, `Inf` and `NaN`. Only `bin_repr_nonjs.mbt` and `bin_repr_js.mbt` (the constructors and the accessors) and the `_nonjs` fast paths match on it; every other reader uses an accessor. Accessors that only need a test or a length (`coefficient_is_zero`, `coefficient_bits`, `is_word`, `word_`, `is_pair`, `pair_high`, `pair_low`) return scalars: a function on a hot path never returns an option of a scalar or a tuple, because both are heap objects. The general readers get the coefficient as a `Coeff`, which a value of at most 128 bits builds on demand."
 msgstr ""
 
 #: manual/floating/design/binary.md:88
@@ -21382,15 +21382,15 @@ msgid "Increment: $K + 1$ has as many trailing zeros as $K$ has trailing ones, s
 msgstr ""
 
 #: manual/floating/design/binary.md:298
-msgid "The coefficient is then $W \\gg q$ written into the same array: the destination index never exceeds the source index, so one forward loop suffices, and the result keeps the array. The sticky flag stands for \"the exact value is $W$ plus an amount in $(0, 1)$ units of bit 0\". It is allowed only when $b > p$, and then it changes the decision only through $t$, because the discarded part $d + \\varepsilon$ with integer $d < 2^{\\sigma}$ and $0 < \\varepsilon < 1$ is below, at or above the half $2^{\\sigma - 1}$ exactly as $d$ is, except that $d = 2^{\\sigma - 1}$ is above it. This is what lets a caller truncate a quotient, a square root or an aligned sum at $p + 2$ bits and pass the rest as one bit."
+msgid "The coefficient is then $W \\gg q$ written into the same array: the destination index never exceeds the source index, so one forward loop suffices. A result wider than two words keeps the array. The sticky flag stands for \"the exact value is $W$ plus an amount in $(0, 1)$ units of bit 0\". It is allowed only when $b > p$, and then it changes the decision only through $t$, because the discarded part $d + \\varepsilon$ with integer $d < 2^{\\sigma}$ and $0 < \\varepsilon < 1$ is below, at or above the half $2^{\\sigma - 1}$ exactly as $d$ is, except that $d = 2^{\\sigma - 1}$ is above it. This is what lets a caller truncate a quotient, a square root or an aligned sum at $p + 2$ bits and pass the rest as one bit."
 msgstr ""
 
 #: manual/floating/design/binary.md:300
-msgid "**Why.** The result array is the only allocation besides the value itself, and the rounding is one probe of a few limbs plus one shifting loop. The finisher takes the direction as a parameter so that the contextual operations can use it; the plain operators pass round to nearest even. The tests keep the previous finisher and the contextual rounding as references and compare value, sign, exponent and precision bit for bit in every direction, on ties, on all-ones carries and on cancelled leading limbs."
+msgid "**Why.** Rounding a fresh array in place takes one probe of a few limbs and one shifting loop. The finisher takes the direction as a parameter so that the contextual operations can use it; the plain operators pass round to nearest even. The tests keep the previous finisher and the contextual rounding as references and compare value, sign, exponent and precision bit for bit in every direction, on ties, on all-ones carries and on cancelled leading limbs."
 msgstr ""
 
 #: manual/floating/design/binary.md:302
-msgid "**Who owns the array.** The product (exact or short), the scaled and the short quotient and the packed square root of the coefficient kernel return a heap coefficient whose array nothing else refers to (the contract is stated in the kernel design page), so the fast paths of `mul`, `div` and `sqrt` hand it to the finisher as it is and it is rounded in place, with no copy. A coefficient of at most 128 bits has no array and takes the copying path; so does the rare division through a general quotient and remainder, whose array is not covered by the contract. The tests run each operation twice on the same operands, on a value with itself and on a copy of it, and check that no operand word changed."
+msgid "**Who owns the array.** On non-JS targets the kernel passes fresh arrays to the finisher for exact and accepted short products, scaled and accepted short quotients, and packed square roots. The finisher can round those words in place. A general quotient and remainder carry no such guarantee, so rounding a borrowed coefficient first copies its significant words. Tests repeat the operations with shared and distinct operands and check that their words stay unchanged."
 msgstr ""
 
 #: manual/floating/design/binary.md:304
@@ -21671,7 +21671,7 @@ msgid "Before allocating a shift, `binary_compare_shifted` compares the two bit 
 msgstr ""
 
 #: manual/floating/design/binary.md:741
-msgid "On non-JS targets, two heap coefficients can be compared without a temporary array. For a relative left shift $64q+r$ with $0 \\le r < 64$, word $i$ uses word $i-q$ shifted by $r$ and the high $r$ bits of word $i-q-1$. The scan starts at the high end and stops at the first difference. A whole-word shift reads one word at a time. If all shared words agree, the low $q$ words on the unshifted side must be checked against zero. Raw coefficients may be even. JS and inline operands use the existing integer operations."
+msgid "On non-JS targets, aligned comparison reads the significant words of both coefficients without a temporary array. For a relative left shift $64q+r$ with $0 \\le r < 64$, word $i$ uses word $i-q$ shifted by $r$ and the high $r$ bits of word $i-q-1$. The scan starts at the high end and stops at the first difference. A whole-word shift reads one word at a time. If all shared words agree, the low $q$ words on the unshifted side must be checked against zero. Raw coefficients may be even. JavaScript uses host integer operations."
 msgstr ""
 
 #: manual/floating/design/binary.md:743
@@ -21699,7 +21699,7 @@ msgid "**Why the window is enough.** If $Y$ is cut, then $e_Y < t - K$, so its t
 msgstr ""
 
 #: manual/floating/design/binary.md:759
-msgid "**Direct normalization.** For two heap coefficients let $\\delta=e_X-e_Y$. If $0\\le\\delta<64$ and the leading exponents differ by at least two, the sum or difference can often be written directly as an odd coefficient. First inspect the prefix of the highest word of $X$ above the leading bit of $Y$. For addition a zero in this prefix blocks a carry out. For subtraction a second set bit blocks a borrow from the leading bit. In either case the leading exponent stays fixed."
+msgid "**Direct normalization.** For two coefficients of at least three words each, let $\\delta=e_X-e_Y$. If $0\\le\\delta<64$ and the leading exponents differ by at least two, the sum or difference can often be written directly as an odd coefficient. First inspect the prefix of the highest word of $X$ above the leading bit of $Y$. For addition a zero in this prefix blocks a carry out. For subtraction a second set bit blocks a borrow from the leading bit. In either case the leading exponent stays fixed."
 msgstr ""
 
 #: manual/floating/design/binary.md:761
@@ -21711,7 +21711,7 @@ msgid "In units of $2^{e_Y}$ let the exact magnitude have $b$ bits. Rounding dis
 msgstr ""
 
 #: manual/floating/design/binary.md:765
-msgid "At position $q$, the exclusive OR of the two aligned input bits and the exact result bit gives the incoming carry or borrow. The window therefore begins with the exact truncated sum or difference. Its lowest bit is already one when rounding leaves the retained part unchanged, and zero when the increment reaches it. Setting that bit gives the rounded odd coefficient in one pass."
+msgid "At position $q$, the exclusive OR of the two aligned input bits and the exact result bit gives the incoming carry or borrow. The window therefore begins with the exact truncated sum or difference. Its lowest bit is already one when rounding leaves the retained part unchanged, and zero when the increment reaches it. Setting that bit gives the rounded odd coefficient in one pass. Both inputs occupy at least three words and their leading exponents differ by at least two, so $b>64$. Even a rounding carry stops at $q<64$, below the leading bit. The result has exactly $b-q$ bits, so `bin_coeff_view` can use the computed word count without scanning the array."
 msgstr ""
 
 #: manual/floating/design/binary.md:767
@@ -22594,7 +22594,7 @@ msgid "**Problem.** Precision costs integer multiplication and division of $p$-b
 msgstr ""
 
 #: manual/floating/design/binary.md:2261
-msgid "**Choice.** The kernel is the internal package [`internal/binary_kernel`](internal/binary_kernel.md); `BinCoeff` is a newtype over its `Coeff`. `Coeff` stores up to 128 bits inline and larger values as little-endian 64-bit limbs (a host `bigint` on JavaScript), and dispatches on the operand length $n$ in 64-bit limbs. Every threshold below is in 64-bit limbs:"
+msgid "**Choice.** `BinCoeff` is a newtype over `Coeff` in [`internal/binary_kernel`](internal/binary_kernel.md). JavaScript uses a host `bigint`. Other targets select algorithms by the number $n$ of significant 64-bit words in little-endian order. All thresholds below count these words, regardless of array capacity."
 msgstr ""
 
 #: manual/floating/design/binary.md:2266
@@ -26076,9 +26076,7 @@ msgid "`Binary` is a rounding layer on top of one arithmetic: non-negative integ
 msgstr ""
 
 #: manual/floating/design/internal/binary_kernel.md:13
-msgid ""
-"A coefficient $c \\ge 0$ is stored as $c = \\sum_{i<n} w_i 2^{64 i}$ with $0 \\le w_i < 2^{64}$ and $w_{n-1} \\n"
-"e 0$; values below $2^{128}$ are kept in one or two machine words without an array. Every operation computes an exact result:"
+msgid "On non-JS targets a coefficient $c \\ge 0$ has $n$ significant words, with $c = \\sum_{i<n} w_i 2^{64 i}$ and $0 \\le w_i < 2^{64}$. The highest word is nonzero unless $c = 0$, which uses one zero word. The following operations give exact results."
 msgstr ""
 
 #: manual/floating/design/internal/binary_kernel.md:18
@@ -26161,11 +26159,11 @@ msgid "Representation"
 msgstr ""
 
 #: manual/floating/design/internal/binary_kernel.md:40
-msgid "`Coeff` is a newtype over a three-case enum (`Inline64`, `Inline128`, `Heap`); `Binary` stores it directly"
+msgid "On non-JS targets `Coeff` is a value type with a word array `words` and an effective length `used`"
 msgstr ""
 
 #: manual/floating/design/internal/binary_kernel.md:40
-msgid "One allocation per coefficient instead of two (10 to 15% fewer instructions per `Binary` operation at 53 to 512 bits, [#427](https://github.com/Luna-Flow/floating/pull/427))."
+msgid "`FinBig` holds both fields directly. `Fin64` and `Fin128` still store the coefficient in one or two scalar fields."
 msgstr ""
 
 #: manual/floating/design/internal/binary_kernel.md:41
@@ -26265,15 +26263,15 @@ msgid "The cutoffs are named `*_min_words` or `*_words` (64-bit limbs) and chose
 msgstr ""
 
 #: manual/floating/design/internal/binary_kernel.md:133
-msgid "A `Heap` coefficient has `len >= 3` limbs, the top limb is nonzero, and no function mutates the array of an operand."
+msgid "On non-JS targets, `1 <= used <= words.length()`. Readers ignore all words beyond `used`, even when those words are nonzero."
 msgstr ""
 
 #: manual/floating/design/internal/binary_kernel.md:135
-msgid "The producers of fresh values (`Coeff::mul` for nonzero operands, `bin_coeff_div_scaled_quotient`, `bin_coeff_div_short_quotient`, `bin_coeff_mul_short`, `bin_coeff_sqrt_scaled_rounded`) return a `Heap` coefficient whose array no operand and no other value refers to; inline results and the shared `Coeff::zero()` carry no array, and a shift by zero returns its receiver. A caller may keep or modify such an array."
+msgid "Treat every operand array as read-only. `Coeff::zero()` and `Coeff::one()` share their respective arrays across calls. A shift by zero can return its input. Copying a `Coeff` copies the array reference and length."
 msgstr ""
 
 #: manual/floating/design/internal/binary_kernel.md:136
-msgid "`Inline64` and `Inline128` are the only representations of values below $2^{128}$; `bin_coeff_from_words` normalizes."
+msgid "`bin_words_mul` returns a writable array. It copies one or two words and reuses a wider product's exclusive array after clearing its unused tail."
 msgstr ""
 
 #: manual/floating/design/internal/binary_kernel.md:138
@@ -31753,7 +31751,7 @@ msgid "In the tables below, \"times faster\" is the time of the baseline divided
 msgstr ""
 
 #: manual/performance/binary.md:27
-msgid "Non-JS targets use inline 64/128-bit coefficients and little-endian 64-bit limbs above 128 bits; JavaScript uses a hidden host `bigint` adapter. The public `BinCoeff` type keeps that backend choice unobservable. The move from 32-bit to 64-bit limbs (issue #19) is staged: addition, subtraction, comparison, shifts, the schoolbook multiplication and squaring, and the Karatsuba and Toom-3 steps work on 64-bit limbs; division, the square-root kernels and the NTT digit conversion work on 64-bit limbs as well (the Wasm routes on 32-bit limbs and the Wasm NTT conversion excepted, see below). A 64-bit limb product needs the high half of a 64 by 64 bit multiplication, which MoonBit has no instruction for, so it is computed from four 32 by 32 bit products in the portable loops (Native uses a 128-bit product in its C and assembly rows); the schoolbook kernel is faster than on 32-bit limbs (first table below) because it runs a quarter of the limb steps."
+msgid "On non-JS targets `Binary` stores coefficients up to 128 bits inline. The coefficient kernel uses little-endian 64-bit limbs and an effective length. JavaScript uses a host `bigint`. The public `BinCoeff` type keeps that backend choice unobservable. The move from 32-bit to 64-bit limbs (issue #19) is staged: addition, subtraction, comparison, shifts, the schoolbook multiplication and squaring, and the Karatsuba and Toom-3 steps work on 64-bit limbs; division, the square-root kernels and the NTT digit conversion work on 64-bit limbs as well (the Wasm routes on 32-bit limbs and the Wasm NTT conversion excepted, see below). A 64-bit limb product needs the high half of a 64 by 64 bit multiplication. The portable row loops compute it from four 32 by 32 bit products (Native uses a 128-bit product in its C and assembly rows); the schoolbook kernel is faster than on 32-bit limbs (first table below) because it runs a quarter of the limb steps."
 msgstr ""
 
 #: manual/performance/binary.md:29
@@ -34294,6 +34292,22 @@ msgstr ""
 
 #: manual/performance/external.md:449
 msgid "`run` writes the inputs, the reference results, the raw rounds, the summary and the samples under `.tmp/external`; `publish` copies the compact summary to `testdata/external_baseline/summary-VERSION-CONFIGURATION.json`, the samples (the pairs of every case) to `samples-VERSION-CONFIGURATION.json.gz`, the tables to `summary-CONFIGURATION.md`, and regenerates the tables of that configuration on this page. The raw JSONL (about 12 MB) is not committed; its checksums and the checksums of the operand and reference files are in the published summary. `just bench external recompute SUMMARY SAMPLES` recomputes a summary from its samples; `just bench external compare OLD NEW` compares two summaries (net ratios when both are resolved, raw ratios otherwise) and `just bench external table OLD NEW...` writes the table of a run beside a release, as Markdown and CSV, one section per configuration; see the [tutorial](../floating-tools/tutorial/bench/external.md) for the commands and the [API page](../floating-tools/api/bench/external.md) for the benchmark cases."
+msgstr ""
+
+#: manual/performance/external.md:464
+msgid "Checking for SMT contention in a Windows VM benchmark"
+msgstr ""
+
+#: manual/performance/external.md:466
+msgid "Pinning the benchmark inside a virtual machine selects a virtual CPU. On a 64-bit Windows host, another task can still use the other hardware thread of the same physical core. For a paired comparison, pin both builds to the same virtual CPU. Identify the corresponding host thread in the hypervisor and check the mapping again after a restart."
+msgstr ""
+
+#: manual/performance/external.md:472
+msgid "On the host, run `python tools/benchmark_smt.py --pid PID --thread TID --cpu CPU --log audit.jsonl --attempts 8 -- COMMAND`. Supply the VM process ID, the host thread ID, a logical processor number and a new log path. Use a repeatable command that runs both builds in the guest in a fixed order and writes results only to standard output. Each retry repeats the whole pair. Check the exit status before using the output."
+msgstr ""
+
+#: manual/performance/external.md:479
+msgid "The host tool requires one processor group, two hardware threads per selected core and Hyper-V performance counters. It checks for a change in the sibling’s run time, context switches, user time and processor utility across each pair. An unconfirmed idle interval also invalidates the pair. The tool restores the thread affinity on exit. This check detects observed contention and cannot reserve a core or guarantee the absence of interrupts."
 msgstr ""
 
 #: manual/performance/index.md:1

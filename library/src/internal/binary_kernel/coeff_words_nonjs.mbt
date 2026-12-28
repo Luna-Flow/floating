@@ -615,32 +615,40 @@ fn bin_coeff_words_sqr_scratch(
 }
 
 ///|
-/// The square of a heap value by the word-range Karatsuba square.
+/// The square of a wide value by the word-range Karatsuba square.
 fn bin_coeff_square_words(value : Coeff) -> Coeff {
-  match value.0 {
-    Heap(words, len) => {
-      let result = FixedArray::make(2 * len, 0UL)
-      let scratch = FixedArray::make(bin_coeff_words_scratch_len(len), 0UL)
-      bin_coeff_words_sqr_scratch(result, 0, words, 0, len, scratch, 0)
-      bin_coeff_from_words(result, 2 * len)
-    }
-    _ => value.mul(value)
+  let len = value.used
+  if len < 3 {
+    return value.mul(value)
   }
+  let result = FixedArray::make(2 * len, 0UL)
+  let scratch = FixedArray::make(bin_coeff_words_scratch_len(len), 0UL)
+  bin_coeff_words_sqr_scratch(result, 0, value.words, 0, len, scratch, 0)
+  bin_coeff_from_words(result, 2 * len)
 }
 
 ///|
-/// Product of two heap values by the word-range Karatsuba method.
+/// Product of two wide values by the word-range Karatsuba method.
 fn bin_coeff_mul_words(left : Coeff, right : Coeff) -> Coeff {
-  match (left.0, right.0) {
-    (Heap(_, left_len), Heap(_, right_len)) if Int32::min(left_len, right_len) >=
-      bin_coeff_limb32_min_words => bin_coeff_mul_limb32(left, right)
-    (Heap(left_words, left_len), Heap(right_words, right_len)) => {
-      let result = FixedArray::make(left_len + right_len, 0UL)
-      bin_coeff_words_mul(
-        result, 0, left_words, 0, left_len, right_words, 0, right_len,
-      )
-      bin_coeff_from_words(result, left_len + right_len)
-    }
-    _ => bin_coeff_mul_schoolbook(left, right)
+  let left_len = left.used
+  let right_len = right.used
+  let shorter = Int32::min(left_len, right_len)
+  if shorter < 3 {
+    return bin_coeff_mul_schoolbook(left, right)
   }
+  if shorter >= bin_coeff_limb32_min_words {
+    return bin_coeff_mul_limb32(left, right)
+  }
+  let result = FixedArray::make(left_len + right_len, 0UL)
+  bin_coeff_words_mul(
+    result,
+    0,
+    left.words,
+    0,
+    left_len,
+    right.words,
+    0,
+    right_len,
+  )
+  bin_coeff_from_words(result, left_len + right_len)
 }

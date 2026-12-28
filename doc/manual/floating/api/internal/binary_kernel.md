@@ -45,9 +45,9 @@ examples are marked `nocheck`.
 
 ### `Coeff`
 
-A non-negative integer. On Native, LLVM, Wasm and Wasm-GC it is a newtype over
-`CoeffRepr`; on JavaScript it is a host `bigint`. The value is persistent: no
-function mutates an operand.
+A nonnegative integer. Native, LLVM, Wasm and Wasm-GC store little-endian
+64-bit words and a count `used`. Only the first `used` words contribute to
+the value. JavaScript uses a host `bigint`. Operations preserve their inputs.
 
 `Coeff::bit_length_within(limit)` returns the bit count when it is at most `limit`, including zero for the zero coefficient. Wider inputs return `None`. The limb implementation computes the count in 64 bits before narrowing it. JavaScript checks the shifted integer before counting hexadecimal digits.
 
@@ -55,20 +55,20 @@ function mutates an operand.
 bit offset from the low end. It fills bits above the coefficient with
 zeros. The offset need not be a multiple of 64.
 
-### `CoeffRepr`
+### `bin_coeff_from_words`
 
-The storage on the targets that are not JavaScript: `Inline64(low)` and
-`Inline128(high, low)` for values below $2^{64}$ and $2^{128}$, and
-`Heap(words, len)` for larger ones, with `len` little-endian 64-bit limbs of
-which the top one is nonzero. The constructors are readable because the
-word-sized fast paths of `binary` pattern-match on them; build values with
-the functions below.
+On non-JS targets, `bin_coeff_from_words(words, maximum_len)` trims high
+zeros from the first `maximum_len` words, with `0 <= maximum_len <= words.length()`.
+An empty prefix gives zero. Only results wider than two words retain the array.
+`bin_coeff_view(words, used)` shares the array without trimming. It requires
+`1 <= used <= words.length()` and a nonzero top word except for zero stored in
+one word. Keep the array unchanged while either result refers to it.
 
 ## Function families
 
 | Family | Functions |
 | --- | --- |
-| build and convert | `Coeff::zero`, `Coeff::one`, `Coeff::from_uint64`, `Coeff::from_bytes_be`, `Coeff::parse`, `bin_coeff_from_words`, `bin_coeff_inline`, `Coeff::to_uint64`, `Coeff::to_bytes_be`, `Coeff::to_radix_string`, `Coeff::to_string` |
+| build and convert | `Coeff::zero`, `Coeff::one`, `Coeff::from_uint64`, `Coeff::from_bytes_be`, `Coeff::parse`, `bin_coeff_from_words`, `bin_coeff_view`, `bin_coeff_inline`, `Coeff::to_uint64`, `Coeff::to_bytes_be`, `Coeff::to_radix_string`, `Coeff::to_string` |
 | shape | `Coeff::is_zero`, `Coeff::is_odd`, `Coeff::bit_length`, `Coeff::bit_length_within`, `Coeff::ctz`, `Coeff::test_bit`, `bin_coeff_word`, `bin_coeff_window` |
 | compare | `Coeff::compare`, `Coeff::equal`, `Coeff::not_equal`, `Coeff::op_lt`, `Coeff::op_le`, `Coeff::op_gt`, `Coeff::op_ge` |
 | add, subtract, shift | `Coeff::add`, `Coeff::sub_checked`, `Coeff::shift_left`, `Coeff::shift_right`, `Coeff::shl`, `Coeff::shr`, `bin_coeff_add_normalized_odd`, `bin_coeff_sub_normalized_odd` |
@@ -131,6 +131,8 @@ pub fn bin_coeff_sqrt_scaled_rounded(Coeff, Int32, Int32) -> Coeff
 
 pub fn bin_coeff_sub_normalized_odd(Coeff, Coeff) -> (Coeff, Int32)
 
+pub fn bin_coeff_view(FixedArray[UInt64], Int32) -> Coeff
+
 pub fn bin_coeff_window(Coeff, Int32) -> UInt64
 
 pub fn bin_coeff_word(Coeff, Int32) -> UInt64
@@ -182,7 +184,10 @@ pub(all) enum BinRepr {
 }
 
 #derive(@debug.Debug)
-pub struct Coeff(CoeffRepr)
+pub struct Coeff {
+  words : FixedArray[UInt64]
+  used : Int32
+}
 pub fn Coeff::add(Self, Self) -> Self
 pub fn Coeff::add_shifted_left(Self, Int32, Self) -> Self
 pub fn Coeff::bit_and(Self, Self) -> Self
@@ -229,13 +234,6 @@ pub impl Mul for Coeff
 pub impl Shl for Coeff
 pub impl Show for Coeff
 pub impl Shr for Coeff
-
-#derive(@debug.Debug)
-pub enum CoeffRepr {
-  Inline64(UInt64)
-  Inline128(UInt64, UInt64)
-  Heap(FixedArray[UInt64], Int32)
-}
 
 // Type aliases
 

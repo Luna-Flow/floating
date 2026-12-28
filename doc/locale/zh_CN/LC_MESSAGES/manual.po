@@ -13590,8 +13590,8 @@ msgid "The inner type `@binary_kernel.Coeff` belongs to the internal package `in
 msgstr "内部类型 `@binary_kernel.Coeff` 属于内部包 `internal/binary_kernel`；只有 `Luna-Flow/floating` 中的代码才能导入该包。这个内部类型没有兼容性承诺。在模块之外，`BinCoeff` 是抽象类型：用户不能对内核值调用方法、读取、比较或构造它。它的构造函数和字段在 `binary` 之外都不可见。库中的其他包使用这两个函数在 `BinCoeff` 与内核值之间传递数据。"
 
 #: manual/floating/api/binary.md:118
-msgid "The coefficient is exact. On native, LLVM and Wasm targets, it uses an inline 64-bit or 128-bit word or an array of 64-bit limbs; on JavaScript, it uses a host `bigint`. Callers cannot observe the representation. The [design page](../design/binary.md#the-coefficient-kernel) describes the algorithm selection: schoolbook, Karatsuba, Toom-3, number-theoretic transform and staged division. `Debug` prints the integer."
-msgstr "系数是精确的。在 native、LLVM 和 Wasm 目标上，它使用内联的 64 位或 128 位字，或 64 位 limb 数组；在 JavaScript 上，它使用宿主 `bigint`。调用者无法观察这种表示。[设计页](../design/binary.md#the-coefficient-kernel)介绍算法选择：schoolbook、Karatsuba、Toom-3、数论变换和分阶段除法。`Debug` 会打印整数。"
+msgid "The coefficient is exact. Native, LLVM, Wasm and Wasm-GC store an array of 64-bit words and its effective length. JavaScript uses a host `bigint`. The public API hides this choice. The [design page](../design/binary.md#the-coefficient-kernel) describes schoolbook multiplication, Karatsuba, Toom-3, the number-theoretic transform and staged division. `Debug` prints the integer."
+msgstr "系数是精确的。Native、LLVM、Wasm 和 Wasm-GC 保存 64 位字数组及其有效长度。JavaScript 使用宿主的 `bigint`。公开 API 隐藏这一选择。[设计页](../design/binary.md#the-coefficient-kernel)介绍朴素乘法、Karatsuba、Toom-3、数论变换及分阶段除法。`Debug` 输出整数。"
 
 #: manual/floating/api/binary.md:124
 msgid "`BinCoeff::to_kernel`, `BinCoeff::from_kernel` (internal bridge)"
@@ -13658,8 +13658,8 @@ msgid "The value type"
 msgstr "值类型"
 
 #: manual/floating/api/binary.md:237
-msgid "`Binary` represents a finite dyadic number, a signed infinity or a NaN, and carries a working precision. Its representation, `@binary_kernel.BinRepr`, is internal, carries no compatibility promise and is read only inside the package. Like `BinCoeff`, the representation uses an internal kernel type. A value is one heap object."
-msgstr "`Binary` 表示有限二进有理数、带符号无穷或 NaN，并携带工作精度。其表示 `@binary_kernel.BinRepr` 是内部类型，没有兼容性承诺，且只在包内读取。与 `BinCoeff` 一样，它使用内部内核类型。一个值是一个堆对象。"
+msgid "`Binary` represents a finite dyadic number, a signed infinity or a NaN, and carries a working precision. Its representation, `@binary_kernel.BinRepr`, is internal, carries no compatibility promise and is read only inside the package. Like `BinCoeff`, the representation uses an internal kernel type. The newtype adds no wrapper object."
+msgstr "`Binary` 表示有限二进有理数、带符号无穷或 NaN，并携带工作精度。其表示 `@binary_kernel.BinRepr` 是内部类型，没有兼容性承诺，且只在包内读取。与 `BinCoeff` 一样，它使用内部内核类型。newtype 不会增加包装对象。"
 
 #: manual/floating/api/binary.md:248
 msgid "A finite `Binary` is $(-1)^s \\cdot c \\cdot 2^{e}$ with $s$ the sign bit, $c$ a `BinCoeff` and $e$ = `exponent2()`. Every value built through this API has a canonical representation: a nonzero $c$ is odd (factors of two are moved into $e$), a zero has $c = 0$ and $e = 0$ and keeps its sign, and $c$ has at most `precision()` bits. The precision is an attribute of the value: plain operations work at the larger precision of their operands, and contextual operations stamp the context precision on their result."
@@ -19603,8 +19603,8 @@ msgid "The coefficient type"
 msgstr "系数类型"
 
 #: manual/floating/api/internal/binary_kernel.md:48
-msgid "A non-negative integer. On Native, LLVM, Wasm and Wasm-GC it is a newtype over `CoeffRepr`; on JavaScript it is a host `bigint`. The value is persistent: no function mutates an operand."
-msgstr "非负整数。在 Native、LLVM、Wasm 和 Wasm-GC 上它是 `CoeffRepr` 之上的 newtype；在 JavaScript 上它是宿主 `bigint`。值是持久的：没有任何函数会修改操作数。"
+msgid "A nonnegative integer. Native, LLVM, Wasm and Wasm-GC store little-endian 64-bit words and a count `used`. Only the first `used` words contribute to the value. JavaScript uses a host `bigint`. Operations preserve their inputs."
+msgstr "非负整数。Native、LLVM、Wasm 和 Wasm-GC 用小端序的 64 位字和有效字数 `used` 表示系数。只有前 `used` 个字参与取值。JavaScript 使用宿主的 `bigint`。运算保留输入不变。"
 
 #: manual/floating/api/internal/binary_kernel.md:52
 msgid "`Coeff::bit_length_within(limit)` returns the bit count when it is at most `limit`, including zero for the zero coefficient. Wider inputs return `None`. The limb implementation computes the count in 64 bits before narrowing it. JavaScript checks the shifted integer before counting hexadecimal digits."
@@ -19615,8 +19615,8 @@ msgid "`bin_coeff_window(value, shift)` reads 64 bits starting at a nonnegative 
 msgstr "`bin_coeff_window(value, shift)` 从低位端起偏移非负的 `shift` 位，读取 64 位。超出系数高位端的部分补零。偏移量无需是 64 的倍数。"
 
 #: manual/floating/api/internal/binary_kernel.md:60
-msgid "The storage on the targets that are not JavaScript: `Inline64(low)` and `Inline128(high, low)` for values below $2^{64}$ and $2^{128}$, and `Heap(words, len)` for larger ones, with `len` little-endian 64-bit limbs of which the top one is nonzero. The constructors are readable because the word-sized fast paths of `binary` pattern-match on them; build values with the functions below."
-msgstr "非 JavaScript 目标上的存储：低于 $2^{64}$ 和 $2^{128}$ 的值分别用 `Inline64(low)` 和 `Inline128(high, low)`，更大的值用 `Heap(words, len)`，其中有 `len` 个小端 64 位肢，最高肢非零。构造器可读是因为 `binary` 的单字快速路径会对它们做模式匹配；构造值请使用下面的函数。"
+msgid "On non-JS targets, `bin_coeff_from_words(words, maximum_len)` trims high zeros from the first `maximum_len` words, with `0 <= maximum_len <= words.length()`. An empty prefix gives zero. Only results wider than two words retain the array. `bin_coeff_view(words, used)` shares the array without trimming. It requires `1 <= used <= words.length()` and a nonzero top word except for zero stored in one word. Keep the array unchanged while either result refers to it."
+msgstr "在非 JS 目标上，`bin_coeff_from_words(words, maximum_len)` 去掉前 `maximum_len` 个字中的高位零，其中 `0 <= maximum_len <= words.length()`。空前缀表示零。只有超过两个字的结果才保留该数组。`bin_coeff_view(words, used)` 始终共享数组，不去掉高位零。调用者须保证 `1 <= used <= words.length()`，且最高有效字非零，唯一例外是用一个字表示的零。只要任一结果仍引用该数组，调用者就不得修改它。"
 
 #: manual/floating/api/internal/binary_kernel.md:67
 #: manual/floating/api/internal/decimal_kernel.md:67
@@ -21177,8 +21177,8 @@ msgid "Representation of a value"
 msgstr "值的表示"
 
 #: manual/floating/design/binary.md:60
-msgid "A `Binary` is a newtype over the internal enum `BinRepr`, so a value is one heap object (the constructors of an enum hold their scalar fields inline, and a newtype adds no object). The constructors are the forms of a finite value and the two kinds of non-finite value:"
-msgstr "`Binary` 是内部枚举 `BinRepr` 之上的 newtype，因此一个值就是一个堆对象（枚举的构造子把标量字段内联存放，而 newtype 不增加对象）。构造子对应有限值的各种形式以及两类非有限值："
+msgid "A `Binary` is a newtype over the internal enum `BinRepr`. The newtype adds no wrapper object. The enum stores scalar fields directly. On Native, LLVM, Wasm and Wasm-GC, the coefficient width determines which constructor holds a finite value. Two other constructors cover infinities and NaNs."
+msgstr "`Binary` 是内部枚举 `BinRepr` 之上的 newtype，不会增加包装对象。枚举直接保存标量字段。在 Native、LLVM、Wasm 和 Wasm-GC 上，系数位宽决定有限值使用哪个构造子。另外两个构造子分别表示无穷和 NaN。"
 
 #: manual/floating/design/binary.md:65
 msgid "constructor"
@@ -21217,8 +21217,8 @@ msgid "sign, signaling bit, payload, $p$"
 msgstr "符号、信号位、payload、$p$"
 
 #: manual/floating/design/binary.md:73
-msgid "The form of a finite value is a function of its coefficient, so the representation stays unique and the structural equality of the stored data is still the equality of the datum. A result of at most 128 bits costs one allocation, where a record of seven fields plus a coefficient object cost two; a result of more than 128 bits is the value object, a `Coeff` and its limb array. On the JavaScript target a coefficient is a host bigint and there is no word path, so the type has only `FinBig`, `Inf` and `NaN`. Only `bin_repr_nonjs.mbt` and `bin_repr_js.mbt` (the constructors and the accessors) and the `_nonjs` fast paths match on it; every other reader uses an accessor. Accessors that only need a test or a length (`coefficient_is_zero`, `coefficient_bits`, `is_word`, `word_`, `is_pair`, `pair_high`, `pair_low`) return scalars: a function on a hot path never returns an option of a scalar or a tuple, because both are heap objects. The general readers get the coefficient as a `Coeff`, which a value of at most 128 bits builds on demand."
-msgstr "有限值的形式是其系数的函数，因此表示保持唯一，所存数据的结构相等仍然就是数据本身的相等。不超过 128 位的结果只需一次分配，而七个字段的记录加一个系数对象需要两次；超过 128 位的结果是值对象、一个 `Coeff` 及其 limb 数组。在 JavaScript 目标上，系数是宿主 bigint，没有字位路径，因此该类型只有 `FinBig`、`Inf` 和 `NaN`。只有 `bin_repr_nonjs.mbt` 和 `bin_repr_js.mbt`（构造子与访问器）以及 `_nonjs` 快速路径会对其进行匹配；其余读取者都使用访问器。只需要判断或长度的访问器（`coefficient_is_zero`、`coefficient_bits`、`is_word`、`word_`、`is_pair`、`pair_high`、`pair_low`）返回标量：热路径上的函数从不返回标量的 option 或元组，因为二者都是堆对象。通用读取者以 `Coeff` 形式获取系数，不超过 128 位的值会按需构建它。"
+msgid "Coefficients of at most 128 bits fit in the scalar fields of `Fin64` or `Fin128`. For wider coefficients, `FinBig` stores the two fields of `Coeff` directly. These are a reference to an array of words and its effective length. Coefficient equality depends only on the significant words. Array lengths and contents beyond the significant prefix can differ. On the JavaScript target a coefficient is a host bigint and there is no word path, so the type has only `FinBig`, `Inf` and `NaN`. Only `bin_repr_nonjs.mbt` and `bin_repr_js.mbt` (the constructors and the accessors) and the `_nonjs` fast paths match on it; every other reader uses an accessor. Accessors that only need a test or a length (`coefficient_is_zero`, `coefficient_bits`, `is_word`, `word_`, `is_pair`, `pair_high`, `pair_low`) return scalars: a function on a hot path never returns an option of a scalar or a tuple, because both are heap objects. The general readers get the coefficient as a `Coeff`, which a value of at most 128 bits builds on demand."
+msgstr "不超过 128 位的系数放在 `Fin64` 或 `Fin128` 的标量字段中。对于更宽的系数，`FinBig` 直接存储 `Coeff` 的两个字段，即字数组的引用及其有效长度。判断系数相等时只比较有效字。相等的值可以有不同的数组长度，最后一个有效字之后的内容也可以不同。在 JavaScript 目标上，系数是宿主 bigint，没有字位路径，因此该类型只有 `FinBig`、`Inf` 和 `NaN`。只有 `bin_repr_nonjs.mbt` 和 `bin_repr_js.mbt`（构造子与访问器）以及 `_nonjs` 快速路径会对其进行匹配；其余读取者都使用访问器。只需要判断或长度的访问器（`coefficient_is_zero`、`coefficient_bits`、`is_word`、`word_`、`is_pair`、`pair_high`、`pair_low`）返回标量：热路径上的函数从不返回标量的 option 或元组，因为二者都是堆对象。通用读取者以 `Coeff` 形式获取系数，不超过 128 位的值会按需构建它。"
 
 #: manual/floating/design/binary.md:88
 msgid "The IEEE 754 binary formats"
@@ -21444,16 +21444,16 @@ msgid "Increment: $K + 1$ has as many trailing zeros as $K$ has trailing ones, s
 msgstr "加一：$K + 1$ 的末尾零个数等于 $K$ 的末尾一个数，记为 $t$，并且因为 $K$ 的第 $t$ 位为零，$(K + 1) \\gg t = (K \\gg t) \\mid 1$。所以 $q$ 是 $W$ 在 $\\sigma$ 及以上的最低为零的位的位置（至多为 $b$，因为第 $b$ 位为零），系数为 $(W \\gg q) \\mid 1$；当所有保留位都为 1 时，$q = b$，系数为 $1$，即去掉末尾零的 $2^p$。全程不传播进位。"
 
 #: manual/floating/design/binary.md:298
-msgid "The coefficient is then $W \\gg q$ written into the same array: the destination index never exceeds the source index, so one forward loop suffices, and the result keeps the array. The sticky flag stands for \"the exact value is $W$ plus an amount in $(0, 1)$ units of bit 0\". It is allowed only when $b > p$, and then it changes the decision only through $t$, because the discarded part $d + \\varepsilon$ with integer $d < 2^{\\sigma}$ and $0 < \\varepsilon < 1$ is below, at or above the half $2^{\\sigma - 1}$ exactly as $d$ is, except that $d = 2^{\\sigma - 1}$ is above it. This is what lets a caller truncate a quotient, a square root or an aligned sum at $p + 2$ bits and pass the rest as one bit."
-msgstr "随后系数 $W \\gg q$ 写回同一个数组：目标下标从不超过源下标，所以一次向前的循环就够了，结果直接持有该数组。粘滞标志表示“精确值是 $W$ 加上第 0 位单位的 $(0, 1)$ 内的一个量”。它只在 $b > p$ 时允许，此时它只通过 $t$ 影响判定：被舍弃部分 $d + \\varepsilon$（整数 $d < 2^{\\sigma}$，$0 < \\varepsilon < 1$）与半值 $2^{\\sigma - 1}$ 的大小关系和 $d$ 相同，只是 $d = 2^{\\sigma - 1}$ 时它大于半值。因此调用者可以把商、平方根或对齐后的和截断在 $p + 2$ 位，把其余部分作为一个比特传入。"
+msgid "The coefficient is then $W \\gg q$ written into the same array: the destination index never exceeds the source index, so one forward loop suffices. A result wider than two words keeps the array. The sticky flag stands for \"the exact value is $W$ plus an amount in $(0, 1)$ units of bit 0\". It is allowed only when $b > p$, and then it changes the decision only through $t$, because the discarded part $d + \\varepsilon$ with integer $d < 2^{\\sigma}$ and $0 < \\varepsilon < 1$ is below, at or above the half $2^{\\sigma - 1}$ exactly as $d$ is, except that $d = 2^{\\sigma - 1}$ is above it. This is what lets a caller truncate a quotient, a square root or an aligned sum at $p + 2$ bits and pass the rest as one bit."
+msgstr "随后系数 $W \\gg q$ 写回同一个数组：目标下标从不超过源下标，所以一次正向循环就够了。超过两个字的结果保留该数组。粘滞标志表示“精确值是 $W$ 加上第 0 位单位的 $(0, 1)$ 内的一个量”。它只在 $b > p$ 时允许，此时它只通过 $t$ 影响判定：被舍弃部分 $d + \\varepsilon$（整数 $d < 2^{\\sigma}$，$0 < \\varepsilon < 1$）与半值 $2^{\\sigma - 1}$ 的大小关系和 $d$ 相同，只是 $d = 2^{\\sigma - 1}$ 时它大于半值。因此调用者可以把商、平方根或对齐后的和截断在 $p + 2$ 位，把其余部分作为一个比特传入。"
 
 #: manual/floating/design/binary.md:300
-msgid "**Why.** The result array is the only allocation besides the value itself, and the rounding is one probe of a few limbs plus one shifting loop. The finisher takes the direction as a parameter so that the contextual operations can use it; the plain operators pass round to nearest even. The tests keep the previous finisher and the contextual rounding as references and compare value, sign, exponent and precision bit for bit in every direction, on ties, on all-ones carries and on cancelled leading limbs."
-msgstr "**为什么。** 除值本身外，结果数组是唯一的分配；舍入就是对几个肢的一次探测加一次移位循环。收尾函数把方向作为参数，以便上下文运算以后使用；普通运算符传入舍入到最近偶数。测试保留了先前的收尾函数和上下文舍入作为参照，在每个方向上逐位比较值、符号、指数和精度，覆盖平局、全 1 进位和被抵消的高位肢。"
+msgid "**Why.** Rounding a fresh array in place takes one probe of a few limbs and one shifting loop. The finisher takes the direction as a parameter so that the contextual operations can use it; the plain operators pass round to nearest even. The tests keep the previous finisher and the contextual rounding as references and compare value, sign, exponent and precision bit for bit in every direction, on ties, on all-ones carries and on cancelled leading limbs."
+msgstr "**为什么。** 在新数组上原地舍入只需检查几个字，再做一次移位循环。收尾函数把方向作为参数，以便上下文运算以后使用；普通运算符传入舍入到最近偶数。测试保留了先前的收尾函数和上下文舍入作为参照，在每个方向上逐位比较值、符号、指数和精度，覆盖平局、全 1 进位和被抵消的高位肢。"
 
 #: manual/floating/design/binary.md:302
-msgid "**Who owns the array.** The product (exact or short), the scaled and the short quotient and the packed square root of the coefficient kernel return a heap coefficient whose array nothing else refers to (the contract is stated in the kernel design page), so the fast paths of `mul`, `div` and `sqrt` hand it to the finisher as it is and it is rounded in place, with no copy. A coefficient of at most 128 bits has no array and takes the copying path; so does the rare division through a general quotient and remainder, whose array is not covered by the contract. The tests run each operation twice on the same operands, on a value with itself and on a copy of it, and check that no operand word changed."
-msgstr "**数组归谁所有。** 系数内核返回的乘积（精确乘积与短乘积）、缩放商与短商以及打包的平方根，是一个没有任何其他对象引用其数组的堆系数（约定写在内核设计页），所以 `mul`、`div`、`sqrt` 的快速路径把它原样交给收尾函数，原地舍入，不再复制。不超过 128 位的系数没有数组，走复制路径；偶尔经由通用商与余数的除法也走复制路径，因为它的数组不在约定之内。测试对同样的操作数把每个运算做两遍，对一个值与自身以及与它的副本也做，并检查没有任何操作数的字被改动。"
+msgid "**Who owns the array.** On non-JS targets the kernel passes fresh arrays to the finisher for exact and accepted short products, scaled and accepted short quotients, and packed square roots. The finisher can round those words in place. A general quotient and remainder carry no such guarantee, so rounding a borrowed coefficient first copies its significant words. Tests repeat the operations with shared and distinct operands and check that their words stay unchanged."
+msgstr "**数组的所有权。** 在非 JS 目标上，内核把精确乘积、通过判据的短乘积、缩放商、通过判据的短商以及打包的平方根以新数组交给收尾函数。收尾函数可原地舍入。一般求商余运算没有这种保证，因此对借用的系数舍入前要先复制有效字。测试分别使用共享和独立的操作数重复运算，检查操作数的字是否保持不变。"
 
 #: manual/floating/design/binary.md:304
 msgid "Division from quotient and remainder"
@@ -21738,8 +21738,8 @@ msgid "Before allocating a shift, `binary_compare_shifted` compares the two bit 
 msgstr "`binary_compare_shifted` 单独处理零，再以 64 位整数分别求出两个位长与其有符号移位量之和，先比较这两个和，暂不为移位分配空间。若最高位位置相同，相对移位量就等于位长之差，可用 32 位整数表示。"
 
 #: manual/floating/design/binary.md:741
-msgid "On non-JS targets, two heap coefficients can be compared without a temporary array. For a relative left shift $64q+r$ with $0 \\le r < 64$, word $i$ uses word $i-q$ shifted by $r$ and the high $r$ bits of word $i-q-1$. The scan starts at the high end and stops at the first difference. A whole-word shift reads one word at a time. If all shared words agree, the low $q$ words on the unshifted side must be checked against zero. Raw coefficients may be even. JS and inline operands use the existing integer operations."
-msgstr "在非 JS 目标上，两个存放在堆中的系数可以直接比较，无需临时数组。设相对左移量为 $64q+r$，其中 $0 \\le r < 64$。第 $i$ 个字由第 $i-q$ 个字左移 $r$ 位后与第 $i-q-1$ 个字的高 $r$ 位拼成。从最高字开始扫描，遇到首个差异即停止。若移位量是整字的倍数，每次只需读取一个字。若重叠部分的字都相同，还要检查未移位一侧的低 $q$ 个字是否全为零，因为原始系数可以是偶数。JS 目标及内联存储的操作数仍使用已有整数运算。"
+msgid "On non-JS targets, aligned comparison reads the significant words of both coefficients without a temporary array. For a relative left shift $64q+r$ with $0 \\le r < 64$, word $i$ uses word $i-q$ shifted by $r$ and the high $r$ bits of word $i-q-1$. The scan starts at the high end and stops at the first difference. A whole-word shift reads one word at a time. If all shared words agree, the low $q$ words on the unshifted side must be checked against zero. Raw coefficients may be even. JavaScript uses host integer operations."
+msgstr "在非 JS 目标上，对齐比较直接读取两个系数的有效字，无需临时数组。设相对左移量为 $64q+r$，其中 $0 \\le r < 64$。第 $i$ 个字由第 $i-q$ 个字左移 $r$ 位后与第 $i-q-1$ 个字的高 $r$ 位拼成。从最高字开始扫描，遇到首个差异即停止。若移位量是整字的倍数，每次只需读取一个字。若重叠部分的字都相同，还要检查未移位一侧的低 $q$ 个字是否全为零，因为原始系数可以是偶数。JavaScript 使用宿主的整数运算。"
 
 #: manual/floating/design/binary.md:743
 msgid "One aligned pass for the sum of wide operands"
@@ -21766,8 +21766,8 @@ msgid "**Why the window is enough.** If $Y$ is cut, then $e_Y < t - K$, so its t
 msgstr "**为什么窗口足够。** 若 $Y$ 被截断，则 $e_Y < t - K$，它的最高位低于 $t - K + p = t - 3$，两个最高位相差至少 $4$。于是对加法，$W \\ge 2^{K-1}$ 至少有 $p + 3$ 位；对减法，$|X| - |Y| > 2^{t-1} - 2^{t-4} \\ge 2^{t-2}$，所以 $W = X - Y_t - 1$ 至少有 $K - 1 = p + 2$ 位。按收尾函数的论证（被舍弃部分为 $d + \\varepsilon$，$d$ 为整数，$0 < \\varepsilon < 1$），$p + 1$ 位加粘滞标志即可决定每一种舍入方向。若 $Y$ 未被截断，结果是精确的。当两个最高位相差不超过 1 时，精确的差落在窗口内（$\\min(e_X, e_Y) \\ge t - 1 - p$），任意多个高位肢都可能相消：收尾函数从上往下扫描找到最高的非零肢。最高位相等时，差按“左减右”形成，并在最终借位置位时原地取负，因此不需要比较遍历；全零窗口就是精确的零，由通用路径给出符号。"
 
 #: manual/floating/design/binary.md:759
-msgid "**Direct normalization.** For two heap coefficients let $\\delta=e_X-e_Y$. If $0\\le\\delta<64$ and the leading exponents differ by at least two, the sum or difference can often be written directly as an odd coefficient. First inspect the prefix of the highest word of $X$ above the leading bit of $Y$. For addition a zero in this prefix blocks a carry out. For subtraction a second set bit blocks a borrow from the leading bit. In either case the leading exponent stays fixed."
-msgstr "**直接规格化。** 对于两个堆上系数，令 $\\delta=e_X-e_Y$。若 $0\\le\\delta<64$ 且最高位的指数至少相差二，通常可将和或差直接写成奇系数。先查看 $X$ 最高字中位于 $Y$ 最高位上方的前缀。加法时，前缀中有一个零就能阻止进位溢出。减法时，再有一个置位就能避免向最高位借位。两种情况下最高位的指数都不变。"
+msgid "**Direct normalization.** For two coefficients of at least three words each, let $\\delta=e_X-e_Y$. If $0\\le\\delta<64$ and the leading exponents differ by at least two, the sum or difference can often be written directly as an odd coefficient. First inspect the prefix of the highest word of $X$ above the leading bit of $Y$. For addition a zero in this prefix blocks a carry out. For subtraction a second set bit blocks a borrow from the leading bit. In either case the leading exponent stays fixed."
+msgstr "**直接规格化。** 当两个系数各有至少三个有效字时，令 $\\delta=e_X-e_Y$。若 $0\\le\\delta<64$ 且最高位的指数至少相差二，通常可将和或差直接写成奇系数。先查看 $X$ 最高字中位于 $Y$ 最高位上方的前缀。加法时，前缀中有一个零就能阻止进位溢出。减法时，再有一个置位就能避免向最高位借位。两种情况下最高位的指数都不变。"
 
 #: manual/floating/design/binary.md:761
 msgid "If this test is inconclusive, truncate both magnitudes on a common grid using at most 63 bits from each highest word. Call the truncated integers $u$ and $v$. Set $h=u+v+1$ for addition and $h=u-v$ for subtraction. The discarded fractions leave either $h-1$ or $h$ on that grid. These have the same bit length unless $h$ is a power of two, in which case the general window handles the pair."
@@ -21778,8 +21778,8 @@ msgid "In units of $2^{e_Y}$ let the exact magnitude have $b$ bits. Rounding dis
 msgstr "以 $2^{e_Y}$ 为单位，设精确结果的绝对值有 $b$ 位。舍入时丢弃 $k=\\max(0,b-p)$ 位。当 $k<64$ 时，最低字即可确定舍入方向和不精确标志。从第 $k$ 位起向高位寻找第一个一。若舍入时要加一，则寻找第一个零。若该位在同一字的位置 $q$，窗口从 $e_Y+q$ 开始。否则使用通用窗口。"
 
 #: manual/floating/design/binary.md:765
-msgid "At position $q$, the exclusive OR of the two aligned input bits and the exact result bit gives the incoming carry or borrow. The window therefore begins with the exact truncated sum or difference. Its lowest bit is already one when rounding leaves the retained part unchanged, and zero when the increment reaches it. Setting that bit gives the rounded odd coefficient in one pass."
-msgstr "在位置 $q$，将对齐后的两个输入位与精确结果的对应位做异或，即得传入的进位或借位。因此窗口中算出的是精确和或差的截断值。若舍入不改变保留部分，其最低位已经是一。若进位传播到此处，该位原本为零。将该位置一即可在一趟计算中得到舍入后的奇系数。"
+msgid "At position $q$, the exclusive OR of the two aligned input bits and the exact result bit gives the incoming carry or borrow. The window therefore begins with the exact truncated sum or difference. Its lowest bit is already one when rounding leaves the retained part unchanged, and zero when the increment reaches it. Setting that bit gives the rounded odd coefficient in one pass. Both inputs occupy at least three words and their leading exponents differ by at least two, so $b>64$. Even a rounding carry stops at $q<64$, below the leading bit. The result has exactly $b-q$ bits, so `bin_coeff_view` can use the computed word count without scanning the array."
+msgstr "在位置 $q$，将对齐后的两个输入位与精确结果的对应位做异或，即得传入的进位或借位。因此窗口中算出的是精确和或差的截断值。若舍入不改变保留部分，其最低位已经是一。若进位传播到此处，该位原本为零。将该位置一即可在一趟计算中得到舍入后的奇系数。两个输入各有至少三个有效字，且最高位的指数相差至少二，因此 $b>64$。即使舍入产生进位，进位也在 $q<64$ 处停止，无法到达最高位。结果恰有 $b-q$ 位，因此 `bin_coeff_view` 可以直接使用算出的字数，无需扫描数组。"
 
 #: manual/floating/design/binary.md:767
 msgid "When both inputs and the output occupy the same 3 to 13 words and $0<\\delta,q<64$, the loop reuses the low word already computed for rounding. Let $a$ be the low word of $X\\cdot 2^\\delta$ and $s$ the low word of the result. Addition carries exactly when $s<a$. Subtraction borrows exactly when $s>a$. Each following step reads one new word from each input, propagates the carry or borrow and joins two adjacent result words across the shift by $q$. The last word includes the spill from shifting $X$. Larger or unequal lengths and zero shifts use the general loop."
@@ -22680,8 +22680,8 @@ msgid "**Problem.** Precision costs integer multiplication and division of $p$-b
 msgstr "**问题。** 精度的代价来自 $p$ 位数的整数乘法和除法，而 $p$ 的范围从 1 到 $2^{28}$。"
 
 #: manual/floating/design/binary.md:2261
-msgid "**Choice.** The kernel is the internal package [`internal/binary_kernel`](internal/binary_kernel.md); `BinCoeff` is a newtype over its `Coeff`. `Coeff` stores up to 128 bits inline and larger values as little-endian 64-bit limbs (a host `bigint` on JavaScript), and dispatches on the operand length $n$ in 64-bit limbs. Every threshold below is in 64-bit limbs:"
-msgstr "**选择。** 内核是内部包 [`internal/binary_kernel`](internal/binary_kernel.md)；`BinCoeff` 是其 `Coeff` 之上的 newtype。`Coeff` 内联存储至多 128 位，更大的值存为小端 64 位肢（在 JavaScript 上为宿主 `bigint`），并按操作数的 64 位肢长度 $n$ 分派。下面的每个阈值都以 64 位肢为单位："
+msgid "**Choice.** `BinCoeff` is a newtype over `Coeff` in [`internal/binary_kernel`](internal/binary_kernel.md). JavaScript uses a host `bigint`. Other targets select algorithms by the number $n$ of significant 64-bit words in little-endian order. All thresholds below count these words, regardless of array capacity."
+msgstr "**选择。** `BinCoeff` 是 [`internal/binary_kernel`](internal/binary_kernel.md) 中 `Coeff` 之上的 newtype。JavaScript 使用宿主的 `bigint`。其他目标按小端序排列的 64 位有效字数 $n$ 选择算法。下列阈值均以有效字数计算，与数组容量无关。"
 
 #: manual/floating/design/binary.md:2266
 msgid "Product or square"
@@ -26193,12 +26193,8 @@ msgid "`Binary` is a rounding layer on top of one arithmetic: non-negative integ
 msgstr "`Binary` 是建立在同一种算术之上的舍入层：至多 $2^{28}$ 位的非负整数。整数部分应当是一个有单一契约的包，这样算法就可以脱离浮点层来测量、替换和测试，舍入层也无法越过它。因此本包只包含从整数到整数的函数。"
 
 #: manual/floating/design/internal/binary_kernel.md:13
-msgid ""
-"A coefficient $c \\ge 0$ is stored as $c = \\sum_{i<n} w_i 2^{64 i}$ with $0 \\le w_i < 2^{64}$ and $w_{n-1} \\n"
-"e 0$; values below $2^{128}$ are kept in one or two machine words without an array. Every operation computes an exact result:"
-msgstr ""
-"系数 $c \\ge 0$ 存为 $c = \\sum_{i<n} w_i 2^{64 i}$，其中 $0 \\le w_i < 2^{64}$，$w_{n-1} \\n"
-"e 0$；低于 $2^{128}$ 的值保存在一个或两个机器字中，不使用数组。每个运算都计算精确结果："
+msgid "On non-JS targets a coefficient $c \\ge 0$ has $n$ significant words, with $c = \\sum_{i<n} w_i 2^{64 i}$ and $0 \\le w_i < 2^{64}$. The highest word is nonzero unless $c = 0$, which uses one zero word. The following operations give exact results."
+msgstr "在非 JS 目标上，系数 $c \\ge 0$ 有 $n$ 个有效字，满足 $c = \\sum_{i<n} w_i 2^{64 i}$ 和 $0 \\le w_i < 2^{64}$。除 $c = 0$ 用一个零字表示外，最高有效字非零。以下运算给出精确结果。"
 
 #: manual/floating/design/internal/binary_kernel.md:18
 #: manual/floating/design/internal/decimal_kernel.md:22
@@ -26280,12 +26276,12 @@ msgid "Representation"
 msgstr "Context、flags 与 interchange"
 
 #: manual/floating/design/internal/binary_kernel.md:40
-msgid "`Coeff` is a newtype over a three-case enum (`Inline64`, `Inline128`, `Heap`); `Binary` stores it directly"
-msgstr "`Coeff` 是三种情形枚举（`Inline64`、`Inline128`、`Heap`）之上的 newtype；`Binary` 直接存储它"
+msgid "On non-JS targets `Coeff` is a value type with a word array `words` and an effective length `used`"
+msgstr "在非 JS 目标上，`Coeff` 是包含字数组 `words` 和有效长度 `used` 的值类型"
 
 #: manual/floating/design/internal/binary_kernel.md:40
-msgid "One allocation per coefficient instead of two (10 to 15% fewer instructions per `Binary` operation at 53 to 512 bits, [#427](https://github.com/Luna-Flow/floating/pull/427))."
-msgstr "每个系数一次分配而不是两次（在 53 到 512 位时每个 `Binary` 运算少 10% 到 15% 的指令，[#427](https://github.com/Luna-Flow/floating/pull/427)）。"
+msgid "`FinBig` holds both fields directly. `Fin64` and `Fin128` still store the coefficient in one or two scalar fields."
+msgstr "`FinBig` 直接保存这两个字段。`Fin64` 和 `Fin128` 仍用一个或两个标量字段保存系数。"
 
 #: manual/floating/design/internal/binary_kernel.md:41
 msgid "`Coeff` is a host `bigint` (`coeff_js.mbt`); no kernel algorithms"
@@ -26384,16 +26380,16 @@ msgid "The cutoffs are named `*_min_words` or `*_words` (64-bit limbs) and chose
 msgstr "分界点命名为 `*_min_words` 或 `*_words`（64 位肢），按目标在 `coeff_thresholds_<target>.mbt` 中选择。它们是策略而非语义：分派测试会恰好跨过每一个分界点，并与朴素乘法的结果比较。初等函数的分界点不是内核策略，仍留在 `binary`。"
 
 #: manual/floating/design/internal/binary_kernel.md:133
-msgid "A `Heap` coefficient has `len >= 3` limbs, the top limb is nonzero, and no function mutates the array of an operand."
-msgstr "`Heap` 系数有 `len >= 3` 个肢，最高肢非零，且没有函数会修改操作数的数组。"
+msgid "On non-JS targets, `1 <= used <= words.length()`. Readers ignore all words beyond `used`, even when those words are nonzero."
+msgstr "在非 JS 目标上，`1 <= used <= words.length()`。读取时忽略 `used` 之外的字，即使这些字非零。"
 
 #: manual/floating/design/internal/binary_kernel.md:135
-msgid "The producers of fresh values (`Coeff::mul` for nonzero operands, `bin_coeff_div_scaled_quotient`, `bin_coeff_div_short_quotient`, `bin_coeff_mul_short`, `bin_coeff_sqrt_scaled_rounded`) return a `Heap` coefficient whose array no operand and no other value refers to; inline results and the shared `Coeff::zero()` carry no array, and a shift by zero returns its receiver. A caller may keep or modify such an array."
-msgstr "生成新值的函数（对非零操作数的 `Coeff::mul`、`bin_coeff_div_scaled_quotient`、`bin_coeff_div_short_quotient`、`bin_coeff_mul_short`、`bin_coeff_sqrt_scaled_rounded`）返回的 `Heap` 系数拥有一个数组，任何操作数和其他值都不引用它；内联结果和共享的 `Coeff::zero()` 不带数组，移位量为零时返回接收者本身。调用者可以保留或修改这样的数组。"
+msgid "Treat every operand array as read-only. `Coeff::zero()` and `Coeff::one()` share their respective arrays across calls. A shift by zero can return its input. Copying a `Coeff` copies the array reference and length."
+msgstr "所有操作数的数组都按只读处理。多次调用 `Coeff::zero()` 和 `Coeff::one()` 时，两者各自共享一个数组。移位量为零时可直接返回输入。复制 `Coeff` 只复制数组引用和长度。"
 
 #: manual/floating/design/internal/binary_kernel.md:136
-msgid "`Inline64` and `Inline128` are the only representations of values below $2^{128}$; `bin_coeff_from_words` normalizes."
-msgstr "`Inline64` 和 `Inline128` 是低于 $2^{128}$ 的值的唯一表示；`bin_coeff_from_words` 会做规范化。"
+msgid "`bin_words_mul` returns a writable array. It copies one or two words and reuses a wider product's exclusive array after clearing its unused tail."
+msgstr "`bin_words_mul` 返回可写数组。它复制只有一两个字的结果。对于更宽的乘积，它清零未使用的尾部后复用乘积独占的数组。"
 
 #: manual/floating/design/internal/binary_kernel.md:138
 msgid "No function aborts except on a violated precondition (a negative shift, a radix of `to_radix_string` outside `2..=36`)."
@@ -31908,8 +31904,8 @@ msgid "In the tables below, \"times faster\" is the time of the baseline divided
 msgstr "在下面的表中，“快 X 倍”指基线耗时除以当前实现耗时所得的比值，“少 X 倍”指基线的 retired instructions 数除以当前实现的 retired instructions 数所得的比值。表前的说明文字写明其基线，或写明基线未记录。除非表中给出，绝对时间或计数、机器、操作系统、工具链、提交与命令均未记录。写作“未说明”的单元格表示该数值没有记录其目标、精度或条件。"
 
 #: manual/performance/binary.md:27
-msgid "Non-JS targets use inline 64/128-bit coefficients and little-endian 64-bit limbs above 128 bits; JavaScript uses a hidden host `bigint` adapter. The public `BinCoeff` type keeps that backend choice unobservable. The move from 32-bit to 64-bit limbs (issue #19) is staged: addition, subtraction, comparison, shifts, the schoolbook multiplication and squaring, and the Karatsuba and Toom-3 steps work on 64-bit limbs; division, the square-root kernels and the NTT digit conversion work on 64-bit limbs as well (the Wasm routes on 32-bit limbs and the Wasm NTT conversion excepted, see below). A 64-bit limb product needs the high half of a 64 by 64 bit multiplication, which MoonBit has no instruction for, so it is computed from four 32 by 32 bit products in the portable loops (Native uses a 128-bit product in its C and assembly rows); the schoolbook kernel is faster than on 32-bit limbs (first table below) because it runs a quarter of the limb steps."
-msgstr "非 JS 目标使用内联的 64/128 位系数，128 位以上使用小端 64 位 limb；JavaScript 使用隐藏的宿主 `bigint` 适配器。公开的 `BinCoeff` 类型使后端选择不可观察。从 32 位 limb 到 64 位 limb 的迁移（问题 #19）分阶段进行：加法、减法、比较、移位、schoolbook 乘法与平方，以及 Karatsuba 和 Toom-3 步骤已在 64 位 limb 上工作；除法、平方根内核和 NTT 数字转换同样在 64 位 limb 上工作（Wasm 上基于 32 位 limb 的路径和 Wasm 的 NTT 转换除外，见下文）。64 位 limb 乘积需要 64 乘 64 位乘法的高半部分，MoonBit 没有对应指令，因此在可移植循环中由四个 32 乘 32 位乘积算出（Native 在其 C 与汇编行实现中使用 128 位乘积）；schoolbook 内核比 32 位 limb 上的更快（见下文第一个表），因为它只执行四分之一的 limb 步骤。"
+msgid "On non-JS targets `Binary` stores coefficients up to 128 bits inline. The coefficient kernel uses little-endian 64-bit limbs and an effective length. JavaScript uses a host `bigint`. The public `BinCoeff` type keeps that backend choice unobservable. The move from 32-bit to 64-bit limbs (issue #19) is staged: addition, subtraction, comparison, shifts, the schoolbook multiplication and squaring, and the Karatsuba and Toom-3 steps work on 64-bit limbs; division, the square-root kernels and the NTT digit conversion work on 64-bit limbs as well (the Wasm routes on 32-bit limbs and the Wasm NTT conversion excepted, see below). A 64-bit limb product needs the high half of a 64 by 64 bit multiplication. The portable row loops compute it from four 32 by 32 bit products (Native uses a 128-bit product in its C and assembly rows); the schoolbook kernel is faster than on 32-bit limbs (first table below) because it runs a quarter of the limb steps."
+msgstr "在非 JS 目标上，`Binary` 内联保存不超过 128 位的系数。系数内核使用小端序的 64 位字及其有效长度。JavaScript 使用宿主的 `bigint`。公开的 `BinCoeff` 类型使后端选择不可观察。从 32 位 limb 到 64 位 limb 的迁移（问题 #19）分阶段进行：加法、减法、比较、移位、schoolbook 乘法与平方，以及 Karatsuba 和 Toom-3 步骤已在 64 位 limb 上工作；除法、平方根内核和 NTT 数字转换同样在 64 位 limb 上工作（Wasm 上基于 32 位 limb 的路径和 Wasm 的 NTT 转换除外，见下文）。64 位 limb 乘积需要 64 乘 64 位乘法的高半部分，可移植的行运算循环通过四个 32 乘 32 位乘积算出这一部分（Native 在其 C 与汇编行实现中使用 128 位乘积）；schoolbook 内核比 32 位 limb 上的更快（见下文第一个表），因为它只执行四分之一的 limb 步骤。"
 
 #: manual/performance/binary.md:29
 msgid "Paired runs against the 32-bit implementation; the rows of the whole stage are paired Native runs."
@@ -34450,6 +34446,22 @@ msgstr "做版本对照时，两边应使用相同的构建模式。单独测量
 #: manual/performance/external.md:449
 msgid "`run` writes the inputs, the reference results, the raw rounds, the summary and the samples under `.tmp/external`; `publish` copies the compact summary to `testdata/external_baseline/summary-VERSION-CONFIGURATION.json`, the samples (the pairs of every case) to `samples-VERSION-CONFIGURATION.json.gz`, the tables to `summary-CONFIGURATION.md`, and regenerates the tables of that configuration on this page. The raw JSONL (about 12 MB) is not committed; its checksums and the checksums of the operand and reference files are in the published summary. `just bench external recompute SUMMARY SAMPLES` recomputes a summary from its samples; `just bench external compare OLD NEW` compares two summaries (net ratios when both are resolved, raw ratios otherwise) and `just bench external table OLD NEW...` writes the table of a run beside a release, as Markdown and CSV, one section per configuration; see the [tutorial](../floating-tools/tutorial/bench/external.md) for the commands and the [API page](../floating-tools/api/bench/external.md) for the benchmark cases."
 msgstr "`run` 在 `.tmp/external` 下写出输入、参考结果、原始各轮、汇总和样本；`publish` 把紧凑的汇总复制到 `testdata/external_baseline/summary-VERSION-CONFIGURATION.json`，把样本（每个用例的配对）复制到 `samples-VERSION-CONFIGURATION.json.gz`，把表复制到 `summary-CONFIGURATION.md`，并重新生成本页中该配置的表。原始 JSONL（约 12 MB）不提交；其校验和以及操作数文件和参考文件的校验和都在已发布的汇总中。`just bench external recompute SUMMARY SAMPLES` 由样本重新计算一份汇总；`just bench external compare OLD NEW` 比较两份汇总（两者都已判定时比较净比值，否则比较原始比值），`just bench external table OLD NEW...` 写出一次运行与某个发布并列的表（Markdown 和 CSV，每种配置一节）；命令见[教程](../floating-tools/tutorial/bench/external.md)，基准测试用例见 [API 页面](../floating-tools/api/bench/external.md)。"
+
+#: manual/performance/external.md:464
+msgid "Checking for SMT contention in a Windows VM benchmark"
+msgstr "检查 Windows 宿主机上虚拟机跑分的同核竞争"
+
+#: manual/performance/external.md:466
+msgid "Pinning the benchmark inside a virtual machine selects a virtual CPU. On a 64-bit Windows host, another task can still use the other hardware thread of the same physical core. For a paired comparison, pin both builds to the same virtual CPU. Identify the corresponding host thread in the hypervisor and check the mapping again after a restart."
+msgstr "在虚拟机内绑核只能选定虚拟 CPU。在 64 位 Windows 宿主机上，其他任务仍可能使用同一物理核的另一个硬件线程。配对比较时，把两个版本绑定到同一个虚拟 CPU，在虚拟机管理程序中查明对应的宿主线程。虚拟机重启后要重新核对映射。"
+
+#: manual/performance/external.md:472
+msgid "On the host, run `python tools/benchmark_smt.py --pid PID --thread TID --cpu CPU --log audit.jsonl --attempts 8 -- COMMAND`. Supply the VM process ID, the host thread ID, a logical processor number and a new log path. Use a repeatable command that runs both builds in the guest in a fixed order and writes results only to standard output. Each retry repeats the whole pair. Check the exit status before using the output."
+msgstr "在宿主机上运行 `python tools/benchmark_smt.py --pid PID --thread TID --cpu CPU --log audit.jsonl --attempts 8 -- COMMAND`。依次指定虚拟机进程 ID、宿主线程 ID、逻辑处理器编号和新日志路径。命令必须能重复执行，每次在虚拟机内按固定顺序运行两个版本，只把结果写到标准输出。每次重试都会重跑整对，使用结果前请检查退出状态。"
+
+#: manual/performance/external.md:479
+msgid "The host tool requires one processor group, two hardware threads per selected core and Hyper-V performance counters. It checks for a change in the sibling’s run time, context switches, user time and processor utility across each pair. An unconfirmed idle interval also invalidates the pair. The tool restores the thread affinity on exit. This check detects observed contention and cannot reserve a core or guarantee the absence of interrupts."
+msgstr "宿主工具要求系统只有一个处理器组，所选物理核有两个硬件线程，且 Hyper-V 性能计数器可用。每对测量都检查同核另一线程的运行时间、上下文切换次数、用户态时间和处理器效用计数是否变化。无法确认空闲时段时整对作废。工具退出时恢复线程亲和性。这种检查能识别观测到的竞争，不能独占物理核，也不能保证完全没有中断。"
 
 #: manual/performance/index.md:1
 msgid "Performance"

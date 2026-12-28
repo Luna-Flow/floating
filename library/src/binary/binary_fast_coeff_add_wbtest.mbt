@@ -120,10 +120,12 @@ fn ref_add(left : Binary, right : Binary) -> Binary? {
     return ref_add_wide(left, right, target, left_shift, right_shift, precision)
   }
   let words = FixedArray::make(count, 0UL)
-  let left_words = binary_coeff_fast_array(left.coefficient_())
-  let left_len = binary_coeff_fast_len(left.coefficient_())
-  let right_words = binary_coeff_fast_array(right.coefficient_())
-  let right_len = binary_coeff_fast_len(right.coefficient_())
+  let left_coefficient = left.coefficient_()
+  let left_words = left_coefficient.words
+  let left_len = left_coefficient.used
+  let right_coefficient = right.coefficient_()
+  let right_words = right_coefficient.words
+  let right_len = right_coefficient.used
   if left.negative() == right.negative() {
     let mut carry = 0UL
     for index in 0..<count {
@@ -660,4 +662,34 @@ test "wide sums distinguish a lost zero from a negative midpoint" {
     wide.identical(add_window_operand((27N << 188) + 5N, -191, 276).neg()),
   )
   assert_true(wf.equal(BinaryFlags::new()))
+}
+
+///|
+// oracle: A
+// source: h = 2^129. The exact sum is 11h + 27 with spacing 8.
+// Rounding down leaves (11*2^126 + 3)*8, a three-word coefficient.
+// Rounding up gives (11*2^124 + 1)*32, exactly two words.
+// shares: add_window_operand builds exact dyadics from integers.
+// Binary::identical compares each result with its expected datum.
+test "directed addition can cross the two-word boundary on a carry" {
+  let x = add_window_operand((5N << 127) + 1N, 3, 130)
+  let y = add_window_operand((1N << 129) + 19N, 0, 130)
+  let down : Binary? = binary_coeff_fast_add_signed(
+    x,
+    y,
+    false,
+    mode=RoundTowardNegative,
+  )
+  let up : Binary? = binary_coeff_fast_add_signed(
+    x,
+    y,
+    false,
+    mode=RoundTowardPositive,
+  )
+  assert_true(
+    down.unwrap().identical(add_window_operand((11N << 126) + 3N, 3, 130)),
+  )
+  assert_true(
+    up.unwrap().identical(add_window_operand((11N << 124) + 1N, 5, 130)),
+  )
 }

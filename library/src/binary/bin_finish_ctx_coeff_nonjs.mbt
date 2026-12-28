@@ -53,7 +53,7 @@ fn binary_ctx_coeff_words(value : Binary) -> Int32 {
 ///|
 /// `left + right` (`right` negated when `flip`) of two finite operands in
 /// `context`, for an operand of more than 128 bits (more than two words; below
-/// that the general route on inline coefficients is as fast) or, with `far`, for
+/// that the general route on small coefficients is as fast) or, with `far`, for
 /// operands whose exponents are further apart than the precision plus 3 (the
 /// caller has measured the gap: the sum is the larger operand and a sticky bit).
 /// The window of the sum starts at `top - (precision + 3)`, so an operand wider
