@@ -254,8 +254,8 @@ rests on: the corpus value is not wrong; the row is recorded because the two tex
 stage judges the row against the held value, reports it as the verdict `deviation`, and fails it if
 the result token of the row stops being the recorded corpus value. Nothing is reported upstream.
 
-There is one row of this kind: `official0/ln0.decTest` row `ln116` (`ln 0.99999991000000405` at 17
-digits, subset arithmetic) expects `-8.9999999999999879E-8`, decNumber's value, where the
+The first of these two rows, `official0/ln0.decTest` row `ln116` (`ln 0.99999991000000405` at 17
+digits, subset arithmetic), expects `-8.9999999999999879E-8`, decNumber's value, where the
 correctly rounded result is `-8.9999999999999878E-8`; the exact result is
 `-8.99999999999998784999918E-8`. The extended row `official/ln.decTest` `lnx116` lists the
 correctly rounded value, and decNumber itself returns the other one for it, as it does for `lnx732`.
@@ -263,6 +263,13 @@ Every other row of `exp`, `ln`, `log10`, and `squareroot` of the two corpora (4,
 of the supported operations) equals the correctly rounded result of CPython `decimal` in its own
 context, apart from rows that depend on the exponent range of CPython or on the subset rules that
 CPython does not have.
+
+The other row is `official0/randoms0.decTest` `rpow327`. With nine digits and `HalfUp`,
+decNumber 3.68 in subset mode gives `2.50762349E-26` for `2512953.3` raised to `-4`. In
+units of `1E-34` the exact result is `10^38 / 25129533^4`, strictly between `250762348`
+and `250762348.5`. The library rounds to `2.50762348E-26` and raises the same `Inexact`
+and `Rounded` flags. GDA 1.70 (Appendix A, `power`, note 1) permits other algorithms
+within one unit in the last place. The test requires this specific result and both flags.
 
 The second kind of row, 64 rows, follows from rule P of page 55 (GDA 1.70, page 55, Appendix A, The
 X3.274 subset): in a subset context a positive exponent is reduced to 0 when the coefficient then

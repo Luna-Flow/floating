@@ -284,3 +284,35 @@ test "bounded subset products admit denominators below the result range" {
   assert_eq(value.to_string(), "1.11E+999999999")
   assert_false(raised.overflow || raised.underflow || raised.subnormal)
 }
+
+///|
+// oracle: A
+// source: In 1E-34 units (2512953.3)^-4 is 10^38 / 25129533^4.
+//   The integer products below put it strictly between 250762348 and
+//   250762348.5. GDA Appendix A, power note 1 allows the adjacent
+//   decNumber subset result in official0/randoms0.decTest, rpow327.
+// shares: Decimal::from_string reads the input and to_string prints the result
+test "subset rpow327 rounds the exact reciprocal below the midpoint" {
+  let denominator = BigInt::from_int(25129533).pow(BigInt::from_int(4))
+  let scaled = BigInt::from_int(10).pow(BigInt::from_int(38))
+  let remainder = scaled - BigInt::from_int(250762348) * denominator
+  assert_true(remainder > BigInt::from_int(0))
+  assert_true(remainder + remainder < denominator)
+  let x = Decimal::from_string("2512953.3").unwrap()
+  let n = Decimal::from_int(-4)
+  let flags = { ..GdaFlags::new(), inexact: true, rounded: true, }
+  for
+    row in [
+      (GdaRoundingMode::HalfUp, "2.50762348E-26"),
+      (HalfEven, "2.50762348E-26"),
+      (Down, "2.50762348E-26"),
+      (Ceiling, "2.50762349E-26"),
+    ] {
+    let ctx = GdaContext::new(precision=9, rounding=row.0, extended=false)
+    for out in [power(x, n, ctx), try_power(x, n, ctx).unwrap()] {
+      assert_eq(out.value().to_string(), row.1)
+      assert_true(out.raised() == flags)
+      assert_true(out.next_context().flags() == flags)
+    }
+  }
+}
