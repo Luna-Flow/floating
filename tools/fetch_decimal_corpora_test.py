@@ -60,6 +60,13 @@ class ValidateArchiveTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unsafe archive member"):
                 fetcher.validate_archive(archive, {"expectedDecTestFiles": 1})
 
+    def test_an_unsafe_member_cannot_hide_behind_a_different_suffix(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "a.zip"
+            make_zip(archive, {**MEMBERS, "../readme.txt": b"x"})
+            with self.assertRaisesRegex(ValueError, "unsafe archive member"):
+                fetcher.validate_archive(archive, {"expectedDecTestFiles": 2})
+
 
 class ExtractTests(unittest.TestCase):
     def test_files_are_flattened_to_their_base_names(self) -> None:
@@ -119,6 +126,14 @@ class SyncCorpusTests(unittest.TestCase):
                 fetcher.sync_corpus("official", self.SPEC, True, True, root=root, ensure=fake_ensure([]))
             self.assertFalse((root / ".tmp/dec").exists())
             self.assertEqual(out.getvalue(), f"verified official: 2 files, sha256 {'ef' * 32}\n")
+
+    def test_a_bad_destination_fails_before_fetch_even_when_verifying(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            calls = []
+            spec = {**self.SPEC, "destination": "../outside"}
+            with self.assertRaisesRegex(ValueError, "manifest path escapes repository"):
+                fetcher.sync_corpus("official", spec, True, False, root=Path(directory).resolve(), ensure=fake_ensure(calls))
+            self.assertEqual(calls, [])
 
     def test_a_wrong_member_count_installs_nothing(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

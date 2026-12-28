@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 import argparse
-import hashlib
 import json
 import os
 import subprocess
@@ -11,11 +10,13 @@ import time
 from collections.abc import Sequence
 from pathlib import Path
 
+import corpus_common
 import fetch_binary_corpora
 import incremental
 from conformance_cli import CLI_C_FILE, build_backend, executable_path
 from conformance_runtime import ensure_available, ordered_parallel_map
 from conformance_ui import Console, Progress, SummaryRow, print_summary
+from corpus_common import load_json, sha256
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -88,23 +89,8 @@ ROUNDINGS = ("rnear_even", "rnear_maxMag", "rminMag", "rmin", "rmax")
 TININESS_MODES = ("after", "before")
 
 
-def load_json(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
 def repo_path(value: str) -> Path:
-    path = (REPO_ROOT / value).resolve()
-    if path != REPO_ROOT and REPO_ROOT not in path.parents:
-        raise ValueError(f"path escapes repository: {value}")
-    return path
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    return corpus_common.repo_path(REPO_ROOT, value, label="path")
 
 
 def artifacts_ready(manifest: dict) -> bool:

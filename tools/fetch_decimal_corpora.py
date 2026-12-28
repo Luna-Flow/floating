@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 
-import json
-import shutil
 import zipfile
 from collections.abc import Callable
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 from corpus_common import (
-    archive_path,
+    corpus_files,
+    ensure_archive,
     ensure_artifact,
-    repo_path,
+    extract_flat,
     run_fetcher,
     staged_directory,
+    write_stamp,
 )
 
 
@@ -20,27 +20,18 @@ DEFAULT_MANIFEST = REPO_ROOT / "testdata/decimal_gda/corpora.json"
 
 
 def validate_archive(archive: Path, spec: dict) -> list[zipfile.ZipInfo]:
-    with zipfile.ZipFile(archive) as bundle:
-        members = []
-        for member in bundle.infolist():
-            path = archive_path(member.filename)
-            if not member.is_dir() and path.suffix == ".decTest":
-                members.append(member)
-        expected = spec["expectedDecTestFiles"]
-        if len(members) != expected:
-            raise ValueError(
-                f"unexpected .decTest count in {archive}: expected {expected}, got {len(members)}"
-            )
-        return members
+    members = corpus_files(archive, ".decTest")
+    expected = spec["expectedDecTestFiles"]
+    if len(members) != expected:
+        raise ValueError(
+            f"unexpected .decTest count in {archive}: expected {expected}, got {len(members)}"
+        )
+    return members
 
 
 def extract(archive: Path, destination: Path, members: list[zipfile.ZipInfo]) -> None:
     with staged_directory(destination) as temporary:
-        with zipfile.ZipFile(archive) as bundle:
-            for member in members:
-                output = temporary / PurePosixPath(member.filename).name
-                with bundle.open(member) as source, output.open("wb") as target:
-                    shutil.copyfileobj(source, target)
+        extract_flat(archive, temporary, members)
 
 
 def sync_corpus(
@@ -52,15 +43,7 @@ def sync_corpus(
     root: Path = REPO_ROOT,
     ensure: Callable[..., None] = ensure_artifact,
 ) -> None:
-    archive = repo_path(root, spec["archive"])
-    destination = repo_path(root, spec["destination"])
-    ensure(
-        spec["url"],
-        spec["sha256"],
-        archive,
-        verify_only=verify_only,
-        force=force,
-    )
+    archive, destination = ensure_archive(root, spec, verify_only, force, ensure)
     members = validate_archive(archive, spec)
     if not verify_only:
         extract(archive, destination, members)
@@ -69,9 +52,7 @@ def sync_corpus(
             "sha256": spec["sha256"],
             "decTestFiles": len(members),
         }
-        (destination / ".corpus.json").write_text(
-            json.dumps(stamp, indent=2) + "\n", encoding="utf-8"
-        )
+        write_stamp(destination, stamp)
     action = "verified" if verify_only else "installed"
     print(f"{action} {name}: {len(members)} files, sha256 {spec['sha256']}")
 
