@@ -558,8 +558,8 @@ fn decimal_power_integer_bounded_result(
   base : Decimal,
   count : Int32,
   ctx : DecimalContext,
+  work_ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  let work_ctx = decimal_power_integer_work_ctx(count, ctx)
   let one = Decimal::one(
     precision=finite_precision_for_coeff(dec_coeff_from_int(1), work_ctx),
   )
@@ -647,6 +647,7 @@ fn decimal_power_large_integer_coeff_result(
   let odd = dec_coeff_is_odd(magnitude)
   let extra_digits = magnitude.digits10() + 2
   let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)
+  guard precision <= decimal_precision_max - extra_digits else { return None }
   let work_ctx = {
     ..ctx,
     precision: precision + extra_digits,
@@ -760,46 +761,31 @@ fn decimal_power_integer_finite_result(
   base : Decimal,
   count : Int32,
   ctx : DecimalContext,
-) -> (Decimal, DecimalFlags) {
-  let required_precision = finite_precision_for_coeff(
-      dec_coeff_from_int(1),
-      ctx,
-    ) +
-    dec_coeff_from_int_magnitude(count).digits10() +
-    2
-  if required_precision > 999_999_999 {
-    let negative = base.negative && (abs_int(count) & 1) == 1
-    return (
-      Decimal::inf(
-        negative~,
-        precision=finite_precision_for_coeff(dec_coeff_from_int(1), ctx),
-      ),
-      { ..DecimalFlags::new(), overflow: true, },
-    )
-  }
+) -> Result[(Decimal, DecimalFlags), @def.ArithmeticError] {
   match decimal_power_large_integer_exponent_bound_result(base, count, ctx) {
-    Some(result) => return result
+    Some(result) => return Ok(result)
     None => ()
   }
-  let result = match decimal_power_integer_exact_result(base, count, ctx) {
-    Some(result) => result
-    None => {
-      // The repeated-rounding scheme reports `inexact` exactly when the true
-      // power is inexact (it only ever discards zero digits of an exact
-      // power), and keeps the GDA cohort and flags for exact powers. An
-      // inexact result is then replaced by the correctly rounded one.
-      let bounded = decimal_power_integer_bounded_result(base, count, ctx)
-      if bounded.1.inexact {
-        match decimal_power_integer_correctly_rounded_result(base, count, ctx) {
-          Some(result) => result
-          None => bounded
-        }
-      } else {
-        bounded
-      }
+  match decimal_power_integer_exact_result(base, count, ctx) {
+    Some(result) => return Ok(result)
+    None => ()
+  }
+  // The auxiliary digits are only needed for repeated multiplication.
+  // Exceeding the working format says nothing about mathematical overflow.
+  let work_ctx = decimal_power_integer_work_ctx(count, ctx)
+  guard work_ctx.precision <= decimal_precision_max else {
+    return Err(decimal_context_limit("pow", ctx))
+  }
+  // Repeated rounding discards only zeros for an exact power. Keep
+  // its cohort and flags, but refine an inexact power with bounds.
+  let bounded = decimal_power_integer_bounded_result(base, count, ctx, work_ctx)
+  if bounded.1.inexact {
+    match decimal_power_integer_correctly_rounded_result(base, count, ctx) {
+      Some(result) => return Ok(result)
+      None => ()
     }
   }
-  result
+  Ok(bounded)
 }
 
 ///|
@@ -888,7 +874,10 @@ fn decimal_power_coeff_correctly_rounded_result(
   )
   // A power of ten is exact; it is never "known to be inexact".
   guard !dec_coeff_matches_unit_repr(coefficient, 1) else { return None }
-  let exact_limit = Int32::max(4 * precision, 64)
+  let exact_limit = Int32::max(
+    decimal_int_from_int64_clamped(4L * precision.to_int64()),
+    64,
+  )
   match dec_coeff_to_bounded_int(magnitude, exact_limit) {
     Some(n) if n.to_int64() * coefficient.digits10().to_int64() <=
       exact_limit.to_int64() => {
@@ -934,6 +923,7 @@ fn decimal_power_coeff_correctly_rounded_result(
   )
   let mut work_precision = precision + magnitude.digits10() + 8
   for _attempt in 0..<24 {
+    guard work_precision <= decimal_precision_max else { return None }
     let work = fn(mode : DecimalRound) {
       DecimalContext::{
         ..ctx,
@@ -1000,22 +990,34 @@ fn decimal_power_coeff_correctly_rounded_result(
     if adjusted_exponent64(lower) > ctx.e_max.to_int64() {
       return Some(decimal_overflow_result(negative, ctx))
     }
-    // IEEE 754-2019 7.5: for decimal formats tininess is detected before
-    // rounding, on the exact power. While the enclosure straddles 10^e_min the
-    // side of the exact power is unknown, and the delivered value alone does
-    // not tell it (1 / 1.00000000000000000001 rounds to 1 at precision 1, but is
-    // below 10^0): refine the enclosure first. The exact power is not 10^e_min
-    // itself (that would be exact), so the refinement separates it.
-    if _attempt < 8 &&
-      adjusted_exponent64(lower) < ctx.e_min.to_int64() &&
-      adjusted_exponent64(upper) >= ctx.e_min.to_int64() {
-      work_precision = work_precision * 2
-      continue
+    // The stripped base is not one. A nonzero power therefore cannot
+    // equal a power of ten. If the upper bound is one, its open left
+    // cell has the same rounding and flags as p+1 nines below it.
+    // This matters at both ends of the normal range. For example,
+    // 99.99 and 100 may both round to 90 but only 100 overflows.
+    let low_top = adjusted_exponent64(lower)
+    let high_top = adjusted_exponent64(upper)
+    if low_top < high_top &&
+      (
+        high_top == ctx.e_min.to_int64() ||
+        high_top == ctx.e_max.to_int64() + 1L
+      ) &&
+      decimal_power_of_ten_exponent(upper) is Some(_) {
+      let width = precision + 1
+      upper = finite_with_exponent_repr(
+        false,
+        dec_coeff_magnitude_sub_unit(dec_coeff_power10_repr(width), 1),
+        high_top.to_int() - width,
+        width,
+      )
     }
+    // Tininess is tested before rounding, even after many refinements.
+    let straddles_min = low_top < ctx.e_min.to_int64() &&
+      adjusted_exponent64(upper) >= ctx.e_min.to_int64()
     // Both bounds are rounded from a full-length member (issue 350).
     let lower = decimal_pad_coefficient_digits(lower, work_precision)
     let upper = decimal_pad_coefficient_digits(upper, work_precision)
-    let (rounded_lower, _) = normalize_decimal_parts_ctx_repr(
+    let (rounded_lower, lower_flags) = normalize_decimal_parts_ctx_repr(
       negative,
       lower.coefficient,
       lower.exponent10,
@@ -1027,18 +1029,21 @@ fn decimal_power_coeff_correctly_rounded_result(
       upper.exponent10,
       ctx,
     )
-    if decimal_same_representation(rounded_lower, rounded_upper) {
+    if !straddles_min &&
+      lower_flags.overflow == upper_flags.overflow &&
+      decimal_same_representation(rounded_lower, rounded_upper) {
       return Some(
         (
           rounded_upper,
           {
             ..upper_flags,
             inexact: true,
-            underflow: upper_flags.underflow || rounded_upper.is_subnormal(ctx),
+            underflow: low_top < ctx.e_min.to_int64(),
           },
         ),
       )
     }
+    // Twice decimal_precision_max still fits Int32.
     work_precision = work_precision * 2
   }
   None
@@ -2358,17 +2363,13 @@ fn decimal_power_ten_cohort_result(
 ///|
 /// Whether `decimal_power_adjust_exact_cohort` may move `result` within its
 /// cohort: a finite nonzero exact result without an exceptional flag.
-fn decimal_exact_cohort_adjustable(
-  result : (Decimal, DecimalFlags),
-  ctx : DecimalContext,
-) -> Bool {
+fn decimal_exact_cohort_adjustable(result : (Decimal, DecimalFlags)) -> Bool {
   let (value, flags) = result
   value.class == FpClass::Finite &&
   !value.coefficient.is_zero() &&
   !flags.inexact &&
   !flags.overflow &&
   !flags.underflow &&
-  !value.is_subnormal(ctx) &&
   !flags.invalid_operation
 }
 
@@ -2384,7 +2385,7 @@ fn decimal_power_adjust_exact_cohort(
   preferred : Int64,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  guard decimal_exact_cohort_adjustable(result, ctx) else { return result }
+  guard decimal_exact_cohort_adjustable(result) else { return result }
   let (value, flags) = result
   let precision = finite_precision_for_coeff(value.coefficient, ctx)
   let digits = value.coefficient.digits10()
@@ -2398,6 +2399,7 @@ fn decimal_power_adjust_exact_cohort(
   } else {
     value.exponent10.to_int64() - (precision - digits).to_int64()
   }
+  // Exact subnormals also choose a cohort, limited by Etiny.
   lowest = Int64::max(lowest, etiny(ctx).to_int64())
   let mut chosen = Int64::min(Int64::max(preferred, lowest), highest)
   if ctx.clamp && ctx.precision > 0 {
@@ -2804,7 +2806,14 @@ fn decimal_power_exact_rational_result(
     None => return None
   }
   let result_exponent = factor_exponent * count.to_int64()
-  guard result_exponent >= -1_000_000_000L && result_exponent <= 1_000_000_000L else {
+  // A representable coefficient can reach Etiny. A tie can need one
+  // more place even when the adjusted exponent is in the normal range.
+  let minimum = if ctx.precision > 0 {
+    Int64::min(-1_000_000_000L, etiny(ctx).to_int64() - 1L)
+  } else {
+    -1_000_000_000L
+  }
+  guard result_exponent >= minimum && result_exponent <= 1_000_000_000L else {
     return None
   }
   Some(

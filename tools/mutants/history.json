@@ -407,6 +407,36 @@
    "change": "obligation",
    "reason": "The test still requires tanh to certify saturation. The predecessor of one depends on the target grid when e_min is zero.",
    "original_obligation": "tanh of a large finite argument rounds to +-1 or the adjacent value +-(1 - 2^-p) by the rounding direction alone; it does not fail to certify."
+  },
+  {
+   "id": "decimal-B105a",
+   "change": "site",
+   "reason": "The positive degree branch now restores the preferred cohort. The defect is still to take that branch for a negative degree and skip the reciprocal.",
+   "original_obligation": "an exactly representable root of a negative degree is the correctly rounded reciprocal, flagged exact"
+  },
+  {
+   "id": "decimal-B105b",
+   "change": "replacement",
+   "reason": "The integer sum of squares is now rounded by sqrt_ctx for every supported positive precision. Bypass this result to send a 3-4-5 triple back through enclosure refinement as in the original regression.",
+   "original_obligation": "an exactly representable hypot (3-4-5 triples) is returned exact, with no inexact flag (IEEE 754-2019 7.6)"
+  },
+  {
+   "id": "certified-Y11",
+   "change": "obligation",
+   "reason": "The strict one-sided guard now accounts for the quantum of the input. Moving it by three places again allows a displacement across a midpoint, detectable with an 18-digit input to expm1 at precision two.",
+   "original_obligation": "the one-sided shortcut applies only when the error is far below the unit in the last place of the anchor (three guard digits)"
+  },
+  {
+   "id": "certified-Y11",
+   "change": "replacement",
+   "reason": "The strict one-sided guard now accounts for the quantum of the input. Moving it by three places again allows a displacement across a midpoint, detectable with an 18-digit input to expm1 at precision two.",
+   "original_obligation": "the one-sided shortcut applies only when the error is far below the unit in the last place of the anchor (three guard digits)"
+  },
+  {
+   "id": "certified-Y12",
+   "change": "replacement",
+   "reason": "The representative is always inexact and normal rounding now sets its flag. Clear that flag directly to retain the original defect.",
+   "original_obligation": "a result strictly on one side of the anchor is inexact (IEEE 754-2019 7.6)"
   }
  ]
 }

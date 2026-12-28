@@ -1122,8 +1122,8 @@
    "id": "decimal-B105a",
    "family": "flags and errors: exact rootn",
    "file": "library/src/decimal/elementary_extensions.mbt",
-   "site": "if degree > 0 {\n    Some(apply_finite_ctx(exact, ctx))",
-   "replacement": "if degree != 0 {\n    Some(apply_finite_ctx(exact, ctx))",
+   "site": "  if degree > 0 {\n    let preferred = if ctx.precision == 0 {",
+   "replacement": "  if degree != 0 {\n    let preferred = if ctx.precision == 0 {",
    "obligation": "an exactly representable root of a negative degree is the correctly rounded reciprocal, flagged exact",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
@@ -1136,8 +1136,8 @@
    "id": "decimal-B105b",
    "family": "flags and errors: exact hypot",
    "file": "library/src/decimal/elementary_extensions.mbt",
-   "site": "guard abs_int(gap) <= target_precision + 2 else { return None }",
-   "replacement": "guard abs_int(gap) < 0 else { return None }",
+   "site": "    return Some(square.sqrt_ctx(ctx))",
+   "replacement": "    return None",
    "obligation": "an exactly representable hypot (3-4-5 triples) is returned exact, with no inexact flag (IEEE 754-2019 7.6)",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
