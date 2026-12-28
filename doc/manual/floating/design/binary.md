@@ -1218,19 +1218,20 @@ fallback for nearest rounding. On a coarser subnormal grid the power-of-two
 test can still succeed. If neither test succeeds, the loop doubles $w$ between
 attempts and finally rounds the exact power or reciprocal.
 
-**hypot.** `hypot` forms $a^2 + b^2$ exactly from the coefficients and takes
-one correctly rounded square root, so it needs no loop; the cost is the
-alignment shift between the two squares. For $|a| \ge |b| > 0$,
-$|a| < \sqrt{a^2 + b^2} \le |a| + b^2 / (2|a|)$. Write $|a| = c \cdot 2^e$ with
-leading bit $2^t$ and $g = 2^{\min(e,\, t - p - 1)}$: $|a|$ and every rounding
-breakpoint near it are multiples of $g$, so when $b^2 < 2|a|g$ no breakpoint
-lies in $(|a|, |a| + b^2/(2|a|)]$ and every such $b$ gives the same rounded
-result and flags. $|b| < g/8$ is enough, and `binary_hypot_negligible_operand`
-then replaces $b$ by $g/8$, which keeps the shift at about twice the operand
-and target precisions however far apart the exponents are
-($\operatorname{hypot}(1, 2^{-600000}) = 1$ with `inexact`). A shift above
-$10^6$ bits is still refused as a `certification_failure`; after the
-replacement it needs a precision near $500\,000$ bits.
+**hypot.** If either finite operand is zero, `hypot` rounds the magnitude of
+the other operand once. Otherwise write $|a|=c\,2^e$ with $c$ odd and let $T,U$
+be the leading bit exponents of $|a|,|b|$ with $T\ge U$. For precision $p$, set
+$g=2^{\min(e,T-p)}$. The input $|a|$ and every nearby rounding boundary lie on
+this grid. The displacement satisfies
+$0<\sqrt{a^2+b^2}-|a|<b^2/(2|a|)<2^{2U+1-T}$.
+
+When $2U+1-T\le\min(e,T-p)$, `binary_hypot_negligible_result` can round just
+above $|a|$ without squaring either operand. This also handles a midpoint and
+preserves tininess and inexactness. For example,
+$\operatorname{hypot}(1,2^{-600000})$ rounds to 1 with `inexact` at 53 bits in
+round-to-nearest mode. Otherwise `hypot` forms the exact sum of squares and
+takes one correctly rounded square root. This path reports
+`certification_failure` if the required alignment exceeds $10^6$ bits.
 
 For the special angles in `atan`, `asin`, `acos` and `atan2` a shared loop
 rounds a signed multiple of $\pi$. The bounds on $\pi$ already have the
