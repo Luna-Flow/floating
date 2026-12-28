@@ -3,14 +3,11 @@ General Decimal Arithmetic specification (division, rounding, flags), not comput
 
 from __future__ import annotations
 
-import contextlib
-import io
-import tempfile
 import unittest
 import unittest.mock
-from pathlib import Path
 
 import generate_decimal_div_route_rows as gen
+import table_test_support
 
 ROW_LINE = '    ("FC", 3, -8, 9, "half_even", false, "1", "8", "0.125", "....."),'
 HAND_TEXT = "///|\nfn div_route_rows() -> Array[Int32] {\n  [\n" + ROW_LINE + "\n  ]\n}\n"
@@ -94,45 +91,17 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(rows[0], '    ("S", 7, -95, 96, "half_even", true, "sNaN", "3", "nan", "....i"),')
 
 
-class CheckPathTest(unittest.TestCase):
-    """The unified `--check` and write paths, in process, on a temporary file."""
+class CheckPathTest(table_test_support.SingleTableTest):
+    generator = gen
+    row_line = ROW_LINE
+    expected_text = HAND_TEXT
 
     def setUp(self) -> None:
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        self.target = Path(directory.name) / "div_route_rows_wbtest.mbt"
-        for patch in (
-            unittest.mock.patch.object(gen, "OUTPUT", self.target),
-            unittest.mock.patch.object(gen, "render", lambda: HAND_TEXT),
-        ):
-            patch.start()
-            self.addCleanup(patch.stop)
-
-    def run_main(self, *argv: str) -> tuple[int, str, str]:
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = gen.main(list(argv))
-        return code, out.getvalue(), err.getvalue()
-
-    def test_write_then_check(self) -> None:
-        code, out, _ = self.run_main()
-        self.assertEqual(code, 0)
-        self.assertEqual(self.target.read_text(encoding="utf-8"), HAND_TEXT)
-        self.assertEqual(out, f"generate_decimal_div_route_rows.py: wrote 1 file, {self.target.stat().st_size} bytes\n")
-        self.assertEqual(self.run_main("--check"), (0, "generate_decimal_div_route_rows.py: 1 file matches\n", ""))
+        super().setUp()
+        self.replace(gen, "render", lambda: HAND_TEXT)
 
     def test_a_rewrapped_file_passes_and_a_changed_digit_fails(self) -> None:
-        self.run_main()
-        text = self.target.read_text(encoding="utf-8")
-        self.target.write_text(text.replace(ROW_LINE, ROW_LINE.replace(", ", ",\n    ")), encoding="utf-8")
-        self.assertEqual(self.run_main("--check")[0], 0)
-        self.target.write_text(text.replace('"0.125"', '"0.126"'), encoding="utf-8")
-        code, out, err = self.run_main("--check")
-        self.assertEqual((code, out), (1, ""))
-        self.assertEqual(
-            err,
-            f"generate_decimal_div_route_rows.py: stale: {self.target}; run python3 tools/generate_decimal_div_route_rows.py\n",
-        )
+        self.check_rewrap_and_change('"0.125"', '"0.126"')
 
 
 if __name__ == "__main__":

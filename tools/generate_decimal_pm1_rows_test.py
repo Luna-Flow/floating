@@ -5,17 +5,13 @@ too heavy for a unit test and are not run here."""
 
 from __future__ import annotations
 
-import contextlib
-import io
-import tempfile
 import unittest
-import unittest.mock
 from decimal import Decimal
 from fractions import Fraction
-from pathlib import Path
 
 import generate_decimal_pm1_rows as gen
 import generate_mpfr_decimal_random as decm
+import table_test_support
 
 D32 = gen.ctx(gen.DECIMAL32, "half_even")  # p = 7, emin = -95, emax = 96
 ROW = ("exp2m1", D32, "3", "7", "-")
@@ -200,56 +196,17 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(text.count(ROW_LINE), 501)
 
 
-class CheckPathTest(unittest.TestCase):
-    """The unified `--check` and write paths, in process, on a temporary file."""
+class CheckPathTest(table_test_support.SingleTableTest):
+    generator = gen
+    row_line = ROW_LINE
+    progress = "1 rows, 0 candidates not certified\n"
 
     def setUp(self) -> None:
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        self.target = Path(directory.name) / "elementary_pm1_rows_wbtest.mbt"
-        for patch in (
-            unittest.mock.patch.object(gen, "OUTPUT", self.target),
-            unittest.mock.patch.object(gen, "build", one_row_rows),
-        ):
-            patch.start()
-            self.addCleanup(patch.stop)
-
-    def run_main(self, *argv: str) -> tuple[int, str, str]:
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = gen.main(list(argv))
-        return code, out.getvalue(), err.getvalue()
-
-    # outputs() reports "<rows> rows, <n> candidates not certified" on stderr before anything else.
-    PROGRESS = "1 rows, 0 candidates not certified\n"
-
-    def test_write_then_check(self) -> None:
-        code, out, err = self.run_main()
-        self.assertEqual((code, err), (0, self.PROGRESS))
-        self.assertIn(ROW_LINE, self.target.read_text(encoding="utf-8"))
-        self.assertEqual(out, f"generate_decimal_pm1_rows.py: wrote 1 file, {self.target.stat().st_size} bytes\n")
-        self.assertEqual(
-            self.run_main("--check"), (0, "generate_decimal_pm1_rows.py: 1 file matches\n", self.PROGRESS)
-        )
+        super().setUp()
+        self.replace(gen, "build", one_row_rows)
 
     def test_a_rewrapped_file_passes_and_a_changed_digit_fails(self) -> None:
-        self.run_main()
-        text = self.target.read_text(encoding="utf-8")
-        self.target.write_text(text.replace(ROW_LINE, ROW_LINE.replace(", ", ",\n    ")), encoding="utf-8")
-        self.assertEqual(self.run_main("--check")[0], 0)
-        self.target.write_text(text.replace('"7", "-")', '"8", "-")'), encoding="utf-8")
-        code, out, err = self.run_main("--check")
-        self.assertEqual((code, out), (1, ""))
-        self.assertEqual(
-            err,
-            self.PROGRESS
-            + f"generate_decimal_pm1_rows.py: stale: {self.target}; run python3 tools/generate_decimal_pm1_rows.py\n",
-        )
-
-    def test_a_missing_file_is_stale(self) -> None:
-        code, out, err = self.run_main("--check")
-        self.assertEqual((code, out), (1, ""))
-        self.assertIn(f"stale: {self.target};", err)
+        self.check_rewrap_and_change('"7", "-")', '"8", "-")')
 
 
 if __name__ == "__main__":

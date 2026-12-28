@@ -3,8 +3,8 @@
 The scripts of the repository: the gates, the corpus fetchers, the generators of
 expected values and white-box tables, the oracle programs written in C, the
 checks that no compiler enforces and the benchmark drivers. They are Python 3
-without third-party packages (the C programs need GMP, MPFR and libmpdec; `perf_history.py heatmap` draws with matplotlib, imported only there; tested with matplotlib 3.10.0 and numpy 2.2.6 on Python 3.13), and each
-has a `*_test.py` next to it; `just pr` runs the tests (`TEST: Python tooling`).
+without third-party packages (the C programs need GMP, MPFR and libmpdec; `perf_history.py heatmap` draws with matplotlib, imported only there; tested with matplotlib 3.10.0 and numpy 2.2.6 on Python 3.13). `just pr` runs `tools/*_test.py` as `TEST: Python tooling`.
+The generator tests also exercise their shared helpers.
 Nothing here is part of a published package.
 
 Run them from the repository root, normally through `just`.
@@ -61,6 +61,7 @@ SHA-256.
 | Script | Produces |
 | --- | --- |
 | `table_io.py`, `table_registry.py` | shared generate/check/write CLI (`--check`, `--write`, layout-free comparison for `.mbt`, byte-exact for the rest). Standard generators use `main = table_io.register_generator(__file__, __doc__, lambda: outputs())`. A tool with additional options calls `table_io.register(__file__)` directly. List both kinds in `table_registry.MODULES` for nightly discovery. The `*_oracle.py` programs keep their own checks. |
+| `table_test_support.py` | single-file CLI tests with per-generator fixtures, including write, check, rewrap, changed value and missing file cases |
 | `decimal_row_generation.py`, `decimal_table_source.py` | ordered rounding modes, seeded decimal operands and libmpdec rounding for generated rows, plus the MoonBit source layouts. The MPFR generators use `generate_mpfr_decimal_random.certify_chunks` and decide how to handle uncertified rows individually. |
 | `generate_mpfr_random_oracle.c`, `generate_mpfr_elementary_oracle.c`, `generate_mpfr_ln_wide_oracle.c`, `generate_mpfr_pow_oracle.c`, `generate_mpfr_decimal_string_oracle.c`, `generate_mpfr_decimal_interval_oracle.c`, `mpfr_decimal_enclosure.c` | MPFR 4.2.2 oracle rows (C programs) |
 | `generate_mpfr_decimal_random.py`, `generate_libmpdec_random.py`, `generate_decimal_elementary_oracle.py`, `range_boundary_rows.py`, `decimal_oracles.py` | seeded and range-boundary rows for the decimal and binary cores |
