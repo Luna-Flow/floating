@@ -3,6 +3,7 @@ package "Luna-Flow/floating/experimental/non_rh"
 
 import {
   "Luna-Flow/arithmetic",
+  "Luna-Flow/floating/binary",
   "Luna-Flow/floating/interval",
 }
 
@@ -10,6 +11,8 @@ import {
 pub fn chebyshev_psi(UInt64, precision? : Int32) -> Result[@interval.Interval, @arithmetic.ArithmeticError]
 
 pub fn chebyshev_theta(UInt64, precision? : Int32) -> Result[@interval.Interval, @arithmetic.ArithmeticError]
+
+pub fn div_ctx(@binary.Binary, @binary.Binary, @binary.BinaryContext) -> (@binary.Binary, @binary.BinaryFlags)
 
 // Errors
 

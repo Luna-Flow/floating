@@ -74,6 +74,22 @@ pub fn bin_coeff_word(value : Coeff, index : Int32) -> UInt64 {
 }
 
 ///|
+/// The low 64 bits after a nonnegative right shift, zero beyond the top.
+/// At most two adjacent words contribute, even for an unaligned shift.
+#inline
+pub fn bin_coeff_window(value : Coeff, shift : Int32) -> UInt64 {
+  let index = shift / 64
+  let offset = shift % 64
+  let low = bin_coeff_word(value, index)
+  if offset == 0 {
+    low
+  } else {
+    let high = bin_coeff_word(value, index + 1)
+    (low >> offset) | (high << (64 - offset))
+  }
+}
+
+///|
 /// Builds a value from little-endian 64-bit limbs; the array is kept by a
 /// heap value, so the caller must not modify it afterwards.
 pub fn bin_coeff_from_words(

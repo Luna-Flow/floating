@@ -41,7 +41,7 @@ tests in `library/src/experimental/non_rh` and `library/src/experimental/assume_
 
 ## Compare mixed-precision division
 
-`ASSUME_RH_DIV_BENCH=probe` checks the stable and experimental binary
+`NON_RH_DIV_BENCH=probe` checks the stable and experimental binary
 quotients and flags at 53 bits. Set it to `run` for native timings.
 Each 256-, 2048- and 8192-bit group includes three pseudorandom pairs
 and a pair that differs only in bit 1. The latter forces ordinary
@@ -49,8 +49,8 @@ division after the leading-word test. Compare observations for the
 same input and keep these fallback cases separate.
 
 ```sh
-ASSUME_RH_DIV_BENCH=probe moon test --release --target native --frozen \
+NON_RH_DIV_BENCH=probe moon test --release --target native --frozen \
   --include-skipped --no-parallelize tooling/src/consistency/division_bench_async_test.mbt
-ASSUME_RH_DIV_BENCH=run moon test --release --target native --frozen \
+NON_RH_DIV_BENCH=run moon test --release --target native --frozen \
   --include-skipped --no-parallelize tooling/src/consistency/division_bench_async_test.mbt
 ```

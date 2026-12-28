@@ -55,13 +55,13 @@ The timed callback returns the method index with the interval. This small cost a
 ### Compare mixed-precision division
 
 The native division benchmark compares `Binary::div_ctx` with
-`@assume_rh.div_ctx`. At each input width it checks three pseudorandom
+`@non_rh.div_ctx`. At each input width it checks three pseudorandom
 pairs and one pair whose leading words agree. Both methods must produce
-the same 53-bit result and flags. Set `ASSUME_RH_DIV_BENCH` to `probe`
+the same 53-bit result and flags. Set `NON_RH_DIV_BENCH` to `probe`
 to check the inputs or `run` to measure both methods.
 
 ```sh
-ASSUME_RH_DIV_BENCH=probe moon test --release --target native --frozen \
+NON_RH_DIV_BENCH=probe moon test --release --target native --frozen \
   --include-skipped --no-parallelize tooling/src/consistency/division_bench_async_test.mbt
 ```
 

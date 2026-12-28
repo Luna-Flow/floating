@@ -19,7 +19,7 @@ its computed result before timing and records the compiler settings.
 
 ### Changes
 
-- The opt-in `ASSUME_RH_DIV_BENCH` benchmark compares ordinary binary division with `@assume_rh.div_ctx` on wide inputs rounded to 53 bits. It checks the results and flags before timing and includes explicit fallback cases.
+- The opt-in `NON_RH_DIV_BENCH` benchmark compares ordinary binary division with `@non_rh.div_ctx` on wide inputs rounded to 53 bits. It checks the results and flags before timing and includes explicit fallback cases.
 - The external benchmark now preserves the computed result during dataset validation. Previously the null loop could overwrite it with the expected value before comparison. The separate reference probe and the timed loops are unchanged.
 - Native external benchmarks now record the library version, both C compilation plans, kernel settings and the test executable digest. Use `--strip` to measure a separate `native-strip` build. Resuming checks the original build and samples. Publication checks the raw rounds, samples and result tables before copying them. The default measurement protocol is unchanged.
 - The consistency suite checks both ends of all 880 short-range Chebyshev enclosures. The opt-in native benchmark compares `non_rh` with `assume_rh` at the same word inputs and exercises wide coefficients separately. Use `CHEBYSHEV_BENCH=probe` to print the bounds or `CHEBYSHEV_BENCH=run` to include timings.

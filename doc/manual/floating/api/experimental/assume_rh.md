@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Enclose Chebyshev sums or divide wide binary values at lower precision.
+Enclose Chebyshev sums for `UInt64` and `BinCoeff` inputs.
 The Chebyshev functions use the Riemann hypothesis (RH) above $10^{19}$
 and the [`non_rh` bounds](non_rh.md) through $10^{19}$ inclusive.
 
@@ -19,20 +19,6 @@ import {
   "Luna-Flow/floating/experimental/assume_rh",
 }
 ```
-
-## `div_ctx`
-
-`@assume_rh.div_ctx(left, right, context)` takes two `@binary.Binary`
-operands and a `@binary.BinaryContext`. It returns the same
-`(@binary.Binary, @binary.BinaryFlags)` as `left.div_ctx(right, context)`
-in all five rounding modes. It shares the leading-word reader with the
-Chebyshev functions. The division result is independent of RH.
-
-On Native, LLVM, Wasm and Wasm-GC, the kernel can certify a result from
-two leading words when both coefficients exceed 128 bits and the target
-precision is at most 53 bits. Near a rounding boundary or an exponent
-limit, for unsupported inputs and on JavaScript it uses ordinary
-division. The stable division API never selects this kernel.
 
 ## `chebyshev_theta` and `chebyshev_psi`
 
@@ -93,8 +79,6 @@ pub fn chebyshev_psi_coeff(@binary.BinCoeff, precision? : Int32) -> Result[@inte
 pub fn chebyshev_theta(UInt64, precision? : Int32) -> Result[@interval.Interval, @arithmetic.ArithmeticError]
 
 pub fn chebyshev_theta_coeff(@binary.BinCoeff, precision? : Int32) -> Result[@interval.Interval, @arithmetic.ArithmeticError]
-
-pub fn div_ctx(@binary.Binary, @binary.Binary, @binary.BinaryContext) -> (@binary.Binary, @binary.BinaryFlags)
 
 // Errors
 

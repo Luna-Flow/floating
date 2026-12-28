@@ -51,6 +51,10 @@ function mutates an operand.
 
 `Coeff::bit_length_within(limit)` returns the bit count when it is at most `limit`, including zero for the zero coefficient. Wider inputs return `None`. The limb implementation computes the count in 64 bits before narrowing it. JavaScript checks the shifted integer before counting hexadecimal digits.
 
+`bin_coeff_window(value, shift)` reads 64 bits starting at a nonnegative
+bit offset from the low end. It fills bits above the coefficient with
+zeros. The offset need not be a multiple of 64.
+
 ### `CoeffRepr`
 
 The storage on the targets that are not JavaScript: `Inline64(low)` and
@@ -65,7 +69,7 @@ the functions below.
 | Family | Functions |
 | --- | --- |
 | build and convert | `Coeff::zero`, `Coeff::one`, `Coeff::from_uint64`, `Coeff::from_bytes_be`, `Coeff::parse`, `bin_coeff_from_words`, `bin_coeff_inline`, `Coeff::to_uint64`, `Coeff::to_bytes_be`, `Coeff::to_radix_string`, `Coeff::to_string` |
-| shape | `Coeff::is_zero`, `Coeff::is_odd`, `Coeff::bit_length`, `Coeff::bit_length_within`, `Coeff::ctz`, `Coeff::test_bit`, `bin_coeff_word` |
+| shape | `Coeff::is_zero`, `Coeff::is_odd`, `Coeff::bit_length`, `Coeff::bit_length_within`, `Coeff::ctz`, `Coeff::test_bit`, `bin_coeff_word`, `bin_coeff_window` |
 | compare | `Coeff::compare`, `Coeff::equal`, `Coeff::not_equal`, `Coeff::op_lt`, `Coeff::op_le`, `Coeff::op_gt`, `Coeff::op_ge` |
 | add, subtract, shift | `Coeff::add`, `Coeff::sub_checked`, `Coeff::shift_left`, `Coeff::shift_right`, `Coeff::shl`, `Coeff::shr`, `bin_coeff_add_normalized_odd`, `bin_coeff_sub_normalized_odd` |
 | bit operations | `Coeff::bit_and`, `Coeff::bit_or`, `Coeff::bit_xor` |
@@ -126,6 +130,8 @@ pub fn bin_coeff_sqrt_rem_scaled(Coeff, Int32) -> (Coeff, Coeff)
 pub fn bin_coeff_sqrt_scaled_rounded(Coeff, Int32, Int32) -> Coeff
 
 pub fn bin_coeff_sub_normalized_odd(Coeff, Coeff) -> (Coeff, Int32)
+
+pub fn bin_coeff_window(Coeff, Int32) -> UInt64
 
 pub fn bin_coeff_word(Coeff, Int32) -> UInt64
 

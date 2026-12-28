@@ -37,7 +37,7 @@ interval spans three possible rounded values.
 - Use `Luna-Flow/floating/experimental/assume_rh` for the same functions and the new `chebyshev_theta_coeff` and `chebyshev_psi_coeff` entry points on `BinCoeff`. Above `10^19` the [Lee and Nosal estimate](https://arxiv.org/pdf/2312.05628#page=2) gives a common radius for both functions under RH. Increasing endpoint precision does not remove the uncertainty of the estimate.
 - For wide inputs, `assume_rh` scales the RH error bound to the leading 64 bits. When those bits certify both directed endpoints, it skips the square root and products at precisions up to 62 bits. A separate check handles a scaled radius of one. The full calculation reuses the leading word if needed.
 
-The new `@assume_rh.div_ctx(left, right, context)` kernel rounds the
+The new `@non_rh.div_ctx(left, right, context)` kernel rounds the
 quotient of two wide binary values to a narrower precision. It reads
 the leading 64 bits of each coefficient and uses integer error bounds
 to certify the result and flags. If the certificate fails it calls

@@ -16,8 +16,6 @@ pub fn chebyshev_theta(UInt64, precision? : Int32) -> Result[@interval.Interval,
 
 pub fn chebyshev_theta_coeff(@binary.BinCoeff, precision? : Int32) -> Result[@interval.Interval, @arithmetic.ArithmeticError]
 
-pub fn div_ctx(@binary.Binary, @binary.Binary, @binary.BinaryContext) -> (@binary.Binary, @binary.BinaryFlags)
-
 // Errors
 
 // Types and methods
