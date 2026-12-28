@@ -526,18 +526,35 @@ and $2^n$, where every value rounds alike in each direction, so a
 representative of the same binade stands for it and the huge integer is never
 formed; below $p + 2$ bits it is exact or a tie and is rounded as it is.
 
+**Exact `log10p1` results.** For a nonzero dyadic $x$, an integral
+$\log_{10}(1+x)$ requires $x=10^k-1$ with $k>0$. This is an odd positive
+integer, so the normalized exponent must be zero. Only
+$k=\operatorname{ctz}(x+1)$ is possible. If $t=\lfloor\log_2(x+1)\rfloor$, then
+$3k\le t<4k$ is necessary. The code checks
+$\lfloor t/4\rfloor<k\le\lfloor t/3\rfloor$ before forming $5^k$, avoiding
+overflow in the size test. It returns $k$ through `binary_integer_result` only
+if $(x+1)/2^k=5^k$.
+
+**Saturation near one.** For `expm1`, `exp2m1`, `exp10m1` and `tanh`, a finite
+magnitude $1-d$ with $0<d<2^{-(p+1)}$ exceeds the midpoint between $1$ and its
+predecessor. Both nearest modes give magnitude $1$. Rounding inward (toward
+smaller magnitude) selects the predecessor of $1$ in the target format, which
+is $1-2^{1-p}$ when $e_{\min}=0$ and $1-2^{-p}$ otherwise. At $e_{\min}=0$ the
+exact magnitude is tiny. After rounding, tininess uses the unrestricted $p$-bit
+result, which lies below $1$ only for inward rounding.
+
 `rsqrt`, `compound` and `powr` (second family of
-[#235](https://github.com/Luna-Flow/floating/issues/235)) add no new
-rounding logic: each reduces to an operation that already owns the exact cases
-and the range decision, after the special values of 9.2.1. $1/\sqrt{x}$ is
-`rootn(x, -2)`, $x^y$ for $x > 0$ is `pow`, and $(1 + x)^n$ is `pown` of the
-exact sum $1 + x$ whenever that sum fits in $2^{26}$ bits. The one decision
-of its own is the tiny rule of `compound`: for $|n x| < 2^{-(p + 9)}$ the exact
-value is $1 + \delta$ with $|\delta| < 2^{-(p+8)}$, far inside the window
-around $1$ bounded by the breakpoints $1 - 2^{-(p+1)}$ and $1 + 2^{-p}$, so the
-result is $1$ or its neighbour by direction alone and equals the rounding of
-the surrogate $1 \pm 2^{-(p+3)}$, which `binary_round_dyadic` takes through
-the same finalizer as any exact value.
+[#235](https://github.com/Luna-Flow/floating/issues/235)) reuse existing
+rounding and range decisions after the special cases of 9.2.1. $1/\sqrt{x}$
+uses `rootn(x, -2)` and $x^y$ for $x>0$ uses `pow`. For $(1+x)^n$, `compound`
+uses `pown` when it constructs the exact sum within a working width of $2^{26}$
+bits.
+
+For $0<|nx|<2^{-(p+9)}$, the exact factor is $1+\delta$ with
+$|\delta|<2^{-(p+8)}$ and the sign of $\delta$ equal to that of $nx$. It rounds
+like $1\pm2^{-(p+3)}$ on the same side of $1$. The shortcut passes this
+surrogate to `binary_round_dyadic`, preserving the target spacing and both
+tininess rules even when $e_{\min}=0$.
 
 `asinpi`, `acospi`, `atanpi` and `atan2pi` (third and last family of
 [#235](https://github.com/Luna-Flow/floating/issues/235)) are
@@ -583,7 +600,7 @@ The layer exposes (all internal):
 | `binary_pole_result(negative, context)` | $\pm\infty$ with `divideByZero` |
 | `binary_integer_result(n, context)` | an integer result rounded as a dyadic |
 | `binary_pow2_minus_one_integer(n, context)` | $2^n - 1$ for any integer $n \ne 0$ |
-| `binary_saturated_minus_one(context)` | $-1 + \varepsilon$ decided by direction |
+| `binary_saturated_unit(negative, context)` | $\pm(1-d)$ for $0<d<2^{-p-1}$, with the target predecessor and both tininess rules |
 | `binary_positive_exp_minus_one_overflow(...)` | certain overflow of $b^x - 1$ from certified $\log_2 b$ |
 | `binary_ziv_round(operation, context, bounds_at)` | the Ziv driver: `bounds_at(work)` returns a certified enclosure of an inexact result |
 | `binary_round_dyadic(negative, coefficient, exponent, context)` | an exact value, both tininess rules, overflow, subnormals |
@@ -591,25 +608,25 @@ The layer exposes (all internal):
 | `binary_tiny_argument_result(anchor, above, scale, context)` | a result within $2^{scale}$ of a representable anchor, above or below it, decided by direction |
 | `binary_tiny_nonzero_result(negative, context)` | a nonzero result below a quarter of the smallest subnormal |
 
-To add a function: (1) write the special-value table of 9.2.1 and Table 9.1
-from the PDF text and quote it in the file header and the tests; (2) check a
-NaN first (`binary_nan_unary`), a signaling NaN before any shortcut; (3) list the
+(1) To add a function, write the special-value table of 9.2.1 and Table 9.1
+from the PDF text and quote it in the file header and the tests. (2) Check a
+NaN first (`binary_nan_unary`), a signaling NaN before any shortcut. (3) List the
 exact results (by Niven-type arguments or direct algebra) and return them
-through `binary_round_dyadic`; (4) find the anchors and the ranges that cluster
+through `binary_round_dyadic`. (4) Find the anchors and the ranges that cluster
 (a tiny or huge argument, an extreme ratio) and decide them with
-`binary_tiny_argument_result` with a proved bound on the distance; (5) write the
-enclosure for `binary_ziv_round`, with the working precision at least the
-operand precision plus 16 and the operation known to be inexact; (6) add the
+`binary_tiny_argument_result` with a proved bound on the distance. (5) Write
+the enclosure for `binary_ziv_round`, using the exact input or directed bounds
+on it, with the result known to be inexact. (6) Add the
 `try_*_ctx`, `*_ctx` and plain forms, the `BinaryChecked` wrappers and the
-`mpfr_expr` operation; (7) test against a model that does not use the code under
+`mpfr_expr` operation. (7) Test against a model that does not use the code under
 test (an exact rational, an anchor table, the result at precision $p + 150$), at
 the subnormal limit of the implementation and of a few bounded formats, in every
-rounding direction and both tininess modes; (8) add the MPFR operation to
+rounding direction and both tininess modes. (8) Add the MPFR operation to
 `tools/generate_mpfr_random_oracle.c` as a new family appended after the existing
 operations (the rows of older families stay byte for byte), generate range
 boundary rows in `tools/range_boundary_rows.py`, run 1,000,000 native and 100,000
 cases on each other backend and the boundary sweep, and add a few boundary rows
-to `testdata/binary/random-regressions.txt`; (9) document the function, its
+to `testdata/binary/random-regressions.txt`. (9) Document the function, its
 evidence and, for a defect of the oracle, the finding.
 
 The oracle is not the specification. Findings about MPFR 4.2.2 (Homebrew bottle,
@@ -881,16 +898,20 @@ parse error beyond the 32-bit range) and its results for every in-range
 sequence.
 
 **Fixed digits.** `to_decimal_string_ctx(x, d)` needs
-$\operatorname{round}(x / 10^{E - d + 1})$ with $E = \lfloor \log_{10}|x|
-\rfloor$. $E$ starts from $\lfloor \operatorname{top}(x) \log_{10} 2 \rfloor$,
-which is within one of the answer, and is corrected by comparing $|x|$ with
-$10^{E+1}$, first through directed bounds of the power and, when they
-straddle, exactly. The quotient is formed exactly as an integer division when
-its operands have at most $2^{20}$ bits, so ties and exact results are
-recognised; otherwise directed enclosures are widened until both ends round
-to the same integer, which terminates because such a quotient is neither an
-integer nor a half-integer. A carry into a new leading digit
-($9.99 \to 10.0$) increments $E$ and repeats.
+$\operatorname{round}(x / 10^{E - d + 1})$ with $E=\lfloor\log_{10}|x|\rfloor$.
+The estimate $\lfloor\operatorname{top}(x)\log_{10}2\rfloor$ is within one of
+$E$. To compare $|x|$ with $10^n$, round the power upward to $U$ at $w=64$
+bits. Since $\operatorname{prev}(U)<10^n\le U$, only a value strictly between
+the two grid points can need more precision. If the power is exact at this
+precision the comparison is settled. If undecided, double $w$ up to the input
+precision and repeat. At that precision the grid contains $|x|$ even for
+subnormals.
+
+For operands of at most $2^{20}$ bits the quotient is computed by exact integer
+division, which recognizes ties and exact results. Otherwise refine directed
+bounds until both ends round to the same integer. This terminates because such
+a quotient is neither an integer nor a half-integer. A carry into a new leading
+digit ($9.99 \to 10.0$) increments $E$ and repeats the rounding.
 
 **Shortest output.** Let $I(x)$ be the set of reals that round to $x$ under
 RNE in the context; it is an interval containing $x$. For each digit count
@@ -984,20 +1005,15 @@ sequence is $117, 175, 262, \ldots, 10053$ bits, and a hard-to-round input
 that needs more than that fails with a `CertificationFailure` carrying the
 refinement count; `Some(n)` with a larger $n$ certifies it.
 
-With $L$ = `None` the count is unbounded, but the loop is not: it stops, with
-the same `CertificationFailure`, when $w$ exceeds
-$\max(8\,000\,000,\ 256\,w_0)$ bits (capped at $10^9$ so $w$ fits `Int32`),
-and a trigonometric argument that needs more than $8\,000\,000$ bits for its
-reduction is still refused with `ResourceLimit` whatever the limit. So `None`
-cannot allocate without bound: each step costs $O(M(w))$ for the working
-precision $w \le$ the cap, and the number of steps is at most
-$\log_{1.5}(\text{cap}/w_0)$. A result that sits at distance
-$\delta$ from a breakpoint needs $w \approx \log_2(1/\delta)$, so the default
-$L = 12$ decides everything farther than about $2^{-10000}$ from a breakpoint
-at binary64 and `None` extends that to the cap. Functions without a context
-argument (the `Interval` enclosures) keep $12$. The exact fallback of the
-integer power `pown` (12 Ziv rounds, then an exact product) cannot fail and
-is not governed by the limit.
+With $L$ set to `None`, the loop has a working precision cap of
+$\min(10^9,\max(8\,000\,000,256w_0))$ bits. It reports `CertificationFailure`
+if the next precision exceeds the cap. Trigonometric reduction still reports
+`ResourceLimit` above $8\,000\,000$ bits. Each step costs $O(M(w))$ for the
+working precision $w$, which grows by about a factor of 1.5 at high precision.
+For a result at distance $\delta$ from a rounding boundary, an estimate for the
+required precision is $\log_2(1/\delta)$ bits. The default 12 attempts at
+binary64 reach about 10,000 bits. Functions without a context argument,
+including `Interval` enclosures, retain the 12-attempt limit.
 
 **Termination.** Ziv's argument has two parts. First, $f(x)$ must not be a
 breakpoint of $\circ$ (a point of $F$, a midpoint, or a flag threshold), all
@@ -1167,27 +1183,40 @@ example $2^{2^{-16000}}$ in binary128 is then $1$ with `inexact`.
     F. Johansson, "Arb: efficient arbitrary-precision midpoint-radius interval
     arithmetic", *IEEE Trans. Computers* 66(8), 2017.
 
-**Integer powers.** `pown_ctx` computes $x^n$ by an addition chain at
-$w = p + \operatorname{bits}(n) + \operatorname{bits}(p) + 4$ bits with
-round-to-nearest. Each chain step $a_k = a_i + a_j$ multiplies two
-approximations; if $x^{a} \prod (1 + \delta)^{E(a)}$ describes the error
-structure, then $E(a_k) = E(a_i) + E(a_j) + 1$ and $E(1) = 0$, so by
-induction $E(a) \le a - 1$. The computed value is therefore
-$x^n (1 + \theta)$ with $|\theta| \le \gamma_{n-1} = (n-1)u_w/(1 - (n-1)u_w)$
-in Higham's notation, which is below $2^{\operatorname{bits}(n)}$ units in the
-last place of the $w$-bit result. The code uses the radius
-$2^{\operatorname{bits}(n) + 2}$ units (one more factor of two for a negative
-power, whose reciprocal adds $n$ further factors), builds the interval, and
-accepts when both ends round alike, by the same (R2) argument. When 12
-attempts (with $w$ doubled between them) do not certify, the exact power
-$c^n 2^{ne}$ is formed and rounded, so the result is correctly rounded in
-every case. A power certainly outside the range is decided first from
-certified $\log_2$ bounds; powers of two and powers whose exact value fits
-in $p$ bits are computed exactly. The Ziv path therefore only sees $c^n$ with
-$c > 1$ odd and more than $p$ bits, or $1/c^n$, which is not dyadic: neither
-is in $F$, so the `inexact` it reports is right (the flag argument above). A
-$c^n$ with exactly $p + 1$ bits is a midpoint; the enclosure then never
-certifies under nearest rounding and the exact fallback decides it.
+**Integer powers.** For $N=|n|>0$, `pown_ctx` uses an addition chain with
+initial working precision $w=p+\operatorname{bits}(N)+\operatorname{bits}(p)+4$
+and round-to-nearest. Each step $a_k=a_i+a_j$ multiplies two approximations.
+Counting factors of the form $1+\delta$ with multiplicity gives
+$E(a_k)=E(a_i)+E(a_j)+1$ and $E(1)=0$ for an exact input. In the normal range
+this gives Higham's relative error bound $\gamma_{N-1}=(N-1)u_w/(1-(N-1)u_w)$.
+For $n<0$ rounding the reciprocal adds $N$ factors. The enclosure extends by
+$2^{\operatorname{bits}(N)+2}$ units of the stored coefficient in both
+directions, twice as many for a negative exponent. Certification checks that
+the endpoints agree on the rounded value, overflow, the leading exponent and
+the result with unbounded exponents. The power-of-two test below uses
+monotonicity even on the implementation's subnormal grid.
+
+Integer `pown` can make 12 attempts before forming the exact power. If the
+working result is a power of two $2^E$, the algorithm checks that $E=nk$ for
+the signed exponent $n$ and one of the two powers $2^k$ bracketing the base
+magnitude. Exact powers of two have already been handled. Let
+$D=\max(0,e_{\min}^{\mathrm{impl}}-E)$. When $D\le p$, monotone rounding on the
+working grid confines the relative error of the base or reciprocal with respect
+to its anchor to less than $2^{1+D-w}$. Bernoulli's inequality bounds the
+relative error of the power by $2^{D-p-3}$. For $D\le 1$ this stays inside the
+nearer half spacing. For $D\ge 2$ the absolute error is less than one sixteenth
+of a target subnormal step and both sides remain tiny even after rounding with
+unbounded exponents. Rounding the signed proxy with magnitude $2^E(1\pm
+2^{-p-2})$ on the known side therefore gives the result and exception flags,
+including at half the smallest step.
+
+For $|x|=c\,2^e$ with odd $c>1$, the loop only sees positive powers when $c^N$
+has more than $p$ bits, or reciprocals that are not dyadic. Both give
+`inexact`. If $c^N$ has exactly $p+1$ bits, the positive power is a midpoint on
+the unrestricted $p$-bit grid. A midpoint of the target grid needs the exact
+fallback for nearest rounding. On a coarser subnormal grid the power-of-two
+test can still succeed. If neither test succeeds, the loop doubles $w$ between
+attempts and finally rounds the exact power or reciprocal.
 
 **hypot.** `hypot` forms $a^2 + b^2$ exactly from the coefficients and takes
 one correctly rounded square root, so it needs no loop; the cost is the
@@ -1432,7 +1461,38 @@ not an estimate. The last step converts to
 `Binary::make_coeff(coeff, exp, w, mode=RoundTowardNegative / RoundTowardPositive)`, which is
 what the existing fixed-point series already does.
 
-**The `ln` series loop on limb arrays.** The fixed-point series of `ln` ($\ln v = 2 \sum_k P(k) / (2k + 1)$ with $P(0) = Z$, $P(k) = \lfloor P(k-1) Q / 2^F \rfloor$, the terms $T(k) = \lfloor P(k) / (2k + 1) \rfloor$ and the stop at $P(k) < 2^6$) computed each term with four `Coeff` operations that each allocate a result (the product, the shift, the quotient with its remainder, the sum): about four allocations and 3,700 instructions per term at 576 working bits. On the targets with limb rows the loop keeps `P`, `Q`, the product, the quotient and the sum in five limb arrays allocated once per call. A term is the exact product by `bin_limbs_mul_1` and `bin_limbs_addmul_1` (so the same integer as `P(k-1) Q`), the floor by $2^F$ as one copy pass with the shift $F = 64 w + r$ (limb offset $w$, bit offset $r$, the case $r = 0$ apart), the quotient by the odd divisor in place from the top limb, and the sum with a carry. The divisor is at most $20001$ (the loop stops after 10000 terms), so the running remainder $\rho < 2^{15}$ and $\rho \cdot 2^{32} + h < 2^{47}$ for a half limb $h$. Wasm and Wasm-GC therefore divide the two halves separately. Native and LLVM use one division for a single limb and a precomputed reciprocal for a longer array. Every integer equals the `Coeff` form's, so the bounds and their error analysis (above) are unchanged bit for bit; the JavaScript target keeps the `Coeff` form, since a host `BigInt` has no limb rows. The tests keep the `Coeff` loop as the reference and compare the sum and the term count for every $F$ from 60 to 700 (so every residue of $F$ modulo 64, in particular $F + 1$ a multiple of 64 and one below and above it, at one to eleven limbs), for terms whose product has a zero top limb, and the bounds of the whole function on exact results at 380 working precisions.
+**The fixed-point `ln` series.** For $0<z\le1/3$ the kernel encloses
+$2\operatorname{artanh}z$. In units of $2^{-F}$ it forms
+$Z=\lfloor 2^Fz\rfloor$, $Q=\lfloor Z^2/2^F\rfloor$, $P_0=Z$ and
+$P_k=\lfloor P_{k-1}Q/2^F\rfloor$. At the first $n\ge1$ with $P_n<64$ it
+returns bounds from $2[S,S+2n+70]\,2^{-F}$, where
+$S=\sum_{k<n}\lfloor P_k/(2k+1)\rfloor$. If no such index occurs by $10000$,
+the kernel declines.
+
+All truncations round down. Since $0\le 2^Fz^2-Q<5/3$, the power error
+$d_k=2^Fz^{2k+1}-P_k$ satisfies $d_0<1$ and $d_k<d_{k-1}/9+5/9+1<2$ by
+induction. Each retained term therefore loses less than two units. The tail
+costs at most $(P_n+2)/((2n+1)(1-z^2))<70$ units.
+
+The limb loop reuses five arrays for the power, multiplier, product, quotient
+and sum. `fixed_limbs_mul_shift` takes the exact product and shifts it right by
+$F$ bits. `bin_coeff_words_div_small` divides by $2k+1\le20001$. JavaScript
+uses `Coeff` with host `BigInt`. Tests compare the two integer recurrences
+across $60\le F\le700$, including products with a zero top limb.
+
+**Small `log1p` arguments.** For $0<|x|\le1/2$ let
+$s=\max(16,-\lfloor\log_2|x|\rfloor)$. When $w\ge192$,
+$s\le\max(16,\lfloor w/512\rfloor)$ and $w+s+4$ does not exceed
+`binary_precision_max`, form directed bounds on $1+x$ from the original input
+at $w+s+4$ bits. The extra places allow for cancellation near one. Monotonicity
+gives the logarithm bounds from the endpoints. An exact sum needs one
+evaluation.
+
+Otherwise, at each nonzero endpoint of the input enclosure $y=\pm c\,2^e$ the
+fixed-point kernel can use $z=|y|/(2+y)=c/(2^{1-e}\pm c)\le1/3$. For $y<0$
+negate and exchange the bounds. If the shift or series exceeds its budget, the
+scalar enclosure remains available. The final rounding still requires agreement
+of the bounds.
 
 **Shared fixed-point toolkit.** The kernels below share one private layer,
 `elementary_toolkit.mbt` (issue

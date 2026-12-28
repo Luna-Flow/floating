@@ -47,6 +47,8 @@ the stable division path unchanged.
 
 ### Performance
 
+- Binary `log1p` uses a fixed-point ratio near zero and a guarded logarithm when it can safely retain the significant bits of the increment. This also lets `log1p(-1/2)` at 32768 bits finish without exhausting the series limit.
+- Binary `pown` can certify a result close to a power of two from the rounded product chain. This avoids an exact power that could be much larger than the input and requested result.
 - Binary short division checks only the lower rounding boundary. More quotients just below a representable value or midpoint can now finish without repeating the division. The kernel also skips the last multiply and subtract.
 - Interval division selects the two bounds from the signs of the operands and rounds them directly. The zero test reads the signs of the stored bounds.
 - On Native, LLVM and Wasm-GC, the integer square root of a single word now corrects a floating-point estimate with exact integer comparisons and returns the exact remainder.
@@ -75,6 +77,9 @@ the stable division path unchanged.
 
 ### Correctness
 
+- Binary `tanh`, `expm1`, `exp2m1` and `exp10m1` now respect the spacing below one and both tininess rules when the smallest normal magnitude is one. This includes signed zero at one bit of precision.
+- Binary `log10p1` recognizes exact powers of ten even for very wide operands. For example, `log10p1(10^21475 - 1)` at 15 bits returns 21475 without setting the inexact flag.
+- Conversion from binary to decimal now classifies extreme exponents without falsely reporting overflow or rounding a nonzero subnormal to zero. Decimal formatting compares powers of ten on successively finer binary grids.
 - Fixed a rounding error in wide binary division that could also leave the exact quotient outside an interval result. When a trial digit would exceed one word, short division now falls back to exact division before advancing the remainder window.
 - On Apple arm64 the internal multiply, add-multiply and subtract-multiply rows now read earlier writes when the destination starts one to three words after the source in the same array.
 - The internal binary window kernel now preserves a whole initial addend on Apple arm64. All backends that implement the kernel handle two simultaneous carries or borrows. Public floating-point operations already pass a single bit.

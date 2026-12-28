@@ -355,15 +355,13 @@ quantum of the source: for conversions between decimal formats, IEEE 754-2019
 and keeps the cohort member. Conversion to a narrower format rounds and can
 overflow or underflow; a large exponent is folded down.
 
-`from_binary_ctx(x, ctx)` rounds the exact value of a binary float once under
-the decimal context (precision, exponent range, direction) with the flags of
-the rounding. For an exact conversion, the preferred exponent is 0, the
-exponent closest to 0 that holds the digits: `0.5` is `5E-1`, and `96` is `96`.
-An inexact conversion has
-`precision` digits because the preferred exponent is the least possible. A
-value beyond the exponent range, or far below it, overflows or underflows
-without its digits being formed. An in-range value is correctly rounded at any
-binary exponent, at a cost that does not grow with the exponent.
+`from_binary_ctx(x, ctx)` rounds the exact binary value once in the decimal
+context and returns the rounding flags. Exact conversions use the exponent
+closest to the preferred exponent $0$ that holds the digits. For example, `0.5`
+becomes `5E-1` and `96` remains `96`. An inexact normal result has `precision`
+digits. A subnormal result may have fewer. With finite precision, even a large
+binary exponent does not require expanding the entire value into decimal
+digits.
 
 `to_binary_ctx(ctx)` rounds the exact decimal value once under a
 `BinaryContext`. The destination may be binary16 through binary128, or a
