@@ -52,6 +52,19 @@ and precisions. Only `assume_rh` accepts inputs wider than 64 bits.
 
 The timed callback returns the method index with the interval. This small cost applies to every implementation. Validation compares the endpoints and precision with a separate call to the same method on the same input. The independent certificates and endpoint tests check the mathematical bounds.
 
+### Compare mixed-precision division
+
+The native division benchmark compares `Binary::div_ctx` with
+`@assume_rh.div_ctx`. At each input width it checks three pseudorandom
+pairs and one pair whose leading words agree. Both methods must produce
+the same 53-bit result and flags. Set `ASSUME_RH_DIV_BENCH` to `probe`
+to check the inputs or `run` to measure both methods.
+
+```sh
+ASSUME_RH_DIV_BENCH=probe moon test --release --target native --frozen \
+  --include-skipped --no-parallelize tooling/src/consistency/division_bench_async_test.mbt
+```
+
 ### Add a cross-package law
 
 Write a white-box test in `core_wbtest.mbt` (arithmetic laws) or

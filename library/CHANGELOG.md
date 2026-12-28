@@ -24,7 +24,7 @@ Only the experimental Chebyshev imports change. Replace
 `Luna-Flow/floating/experimental/rh` in `moon.pkg` with one of the two paths
 below and use `@non_rh` or `@assume_rh` in place of `@rh`.
 
-### Experimental feature
+### Experimental features
 
 The new packages separate unconditional enclosures from those that use
 the Riemann hypothesis (RH). Both use the same bounds through `10^19`.
@@ -35,7 +35,15 @@ interval spans three possible rounded values.
 
 - Use `Luna-Flow/floating/experimental/non_rh` for `chebyshev_theta` and `chebyshev_psi` on `UInt64` with unconditional bounds. Certified dyadic bounds cover 880 small inputs. The upper end of the range uses an integer multiply and an offset to bound the radius.
 - Use `Luna-Flow/floating/experimental/assume_rh` for the same functions and the new `chebyshev_theta_coeff` and `chebyshev_psi_coeff` entry points on `BinCoeff`. Above `10^19` the [Lee and Nosal estimate](https://arxiv.org/pdf/2312.05628#page=2) gives a common radius for both functions under RH. Increasing endpoint precision does not remove the uncertainty of the estimate.
-- For wide inputs, `assume_rh` skips the square root and products when the RH bound certifies adjacent endpoints from four extra bits or shows that the scaled radius is exactly one. When needed, the full radius uses 61 or 62 bits of the leading word, reusing it after a prefix check. These shortcuts produce the same directed endpoints as the full computation.
+- For wide inputs, `assume_rh` scales the RH error bound to the leading 64 bits. When those bits certify both directed endpoints, it skips the square root and products at precisions up to 62 bits. A separate check handles a scaled radius of one. The full calculation reuses the leading word if needed.
+
+The new `@assume_rh.div_ctx(left, right, context)` kernel rounds the
+quotient of two wide binary values to a narrower precision. It reads
+the leading 64 bits of each coefficient and uses integer error bounds
+to certify the result and flags. If the certificate fails it calls
+`Binary::div_ctx`. The division proof is independent of RH. This kernel
+shares the leading-word reader with the Chebyshev functions and leaves
+the stable division path unchanged.
 
 ### Performance
 

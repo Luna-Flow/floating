@@ -183,15 +183,44 @@ class ChebyshevBoundsTest(unittest.TestCase):
             if last <= 2**28:
                 self.assertLess(b * d, 2**64)
             self.assertLess(8 * factor * b * d, 5 * 2**(28 + 2*j + 40))
-        # A spacing is 2^gap. The discarded center and the integer radius
-        # together contribute at most two units of size 2^max(0, gap-64).
-        min_gap = (65 - 61) // 2 + 28 + 2*6 + 2
-        self.assertLess(Q(5, 32) + Q(2, 2**min(min_gap, 64)), Q(3, 16))
+        # One spacing contains 2^(64-p) units of the leading word. Check
+        # all possible exponents of the margin and every machine shift.
+        for p in range(1, 63):
+            width = 1 << (64 - p)
+            for d in range(63 - p):
+                limit = 5 << d
+                self.assertLess(limit + 7, 2**64)
+                margin = (limit + 7) >> 3
+                self.assertTrue(8*(margin-1) < limit <= 8*margin)
+                self.assertLess(2*margin, width)
+                if p <= 60:  # Includes every old four-bit success.
+                    self.assertLessEqual(16*margin, 3*width)
+
+    def test_rh_unit_neighbors(self):
+        # In a half-spacing representation check both powers of two and
+        # interior endpoints. Between the exceptional tails the true
+        # endpoints are monotone. Checking the extremes covers the range.
+        def outward(x, p, up):
+            step = 1 << (x.bit_length() - p)
+            return ((x + (step - 1 if up else 0)) // step) * step
+
+        word = 2**64
+        for p in range(1, 63):
+            for f in {2**(p-1), 3*2**(p-1)//2, 2**p-1}:
+                for r in (0, 1, word-2, word-1):
+                    center = f*word + r
+                    low = 2*f - (r == 0)
+                    high = 2*(f+1) + (r == word-1)
+                    self.assertLess(high, word)
+                    self.assertEqual(outward(low << 63, p, False),
+                                     outward(center-1, p, False))
+                    self.assertEqual(outward(high << 63, p, True),
+                                     outward(center+2, p, True))
 
     def test_rh_prefix_witnesses(self):
         # Each fixture lies in the last p-bit spacing below 2^t. The extreme
         # prefixes have identical floor roots and identical leading five bits.
-        for t, p in ((128, 53), (146, 60), (148, 61), (256, 53)):
+        for t, p in ((128, 53), (146, 60), (148, 61), (150, 62), (256, 53)):
             lo, hi = 2**t - 2**(t - p), 2**t - 1
             s = (t - 61) // 2
             self.assertEqual(isqrt(lo >> (2*s)), isqrt(hi >> (2*s)))
@@ -203,15 +232,15 @@ class ChebyshevBoundsTest(unittest.TestCase):
             h = Q(a * 82_105_250 * b * d * 2**s, 2**40)
             error = 2 * 2**max(0, t - p - 64)
             if t == 128:
-                self.assertTrue(2**72 + error < h < 3 * 2**71 - error)
+                self.assertTrue(300 * 2**64 + error < h < 301 * 2**64 - error)
             elif t == 256:
                 self.assertTrue(2**138 < h < 2**139)
             else:
                 self.assertLess(h + error, 2**(t - p - 2))
 
-    def test_rh_unit_radius_without_prefix(self):
-        # At 61 bits the four-bit test is unavailable. Derive Q from the
-        # full integer formula, then round across the change in spacing.
+    def test_rh_unit_radius_after_prefix(self):
+        # An all-ones prefix needs the low word of the center. Derive Q
+        # from the full formula and round across the change in spacing.
         n, p = 2**276 - 1, 61
         t = n.bit_length()
         s, j = (t - 61) // 2, (t - 1).bit_length() - 1

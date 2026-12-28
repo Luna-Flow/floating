@@ -1,7 +1,19 @@
 # experimental/assume_rh
 
 Import `Luna-Flow/floating/experimental/assume_rh` for Chebyshev enclosures
-using the Riemann hypothesis. The stable packages do not import this package.
+using the Riemann hypothesis or an experimental binary division kernel.
+The stable packages do not import this package.
+
+## Mixed-precision division
+
+`div_ctx(x, y, context)` returns the same value and flags as
+`x.div_ctx(y, context)`. On word-based targets it can use the leading
+64 bits of two coefficients wider than 128 bits to round the quotient
+to 1–53 bits. It falls back to ordinary division near rounding
+boundaries and for other inputs. The proof uses integer inequalities
+and is independent of RH.
+
+## Chebyshev enclosures
 
 - `chebyshev_theta(n)` encloses the natural logarithm of the product of
   primes at most `n`.

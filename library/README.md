@@ -88,7 +88,7 @@ are not part of this module: they live in the separate module
 API and design pages; `internal` and `internal/decimal_kernel` stay in this module as
 repository infrastructure.
 
-### Experimental Chebyshev bounds
+### Experimental Chebyshev bounds and binary division
 
 For `UInt64` inputs, replace `Luna-Flow/floating/experimental/rh` with
 [`Luna-Flow/floating/experimental/non_rh`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating/api/experimental/non_rh.md)
@@ -100,6 +100,11 @@ also accepts wider integers via `chebyshev_theta_coeff` and
 `chebyshev_psi_coeff`. It uses the same finite estimates through `10^19`
 and the Riemann hypothesis above that point. Both packages are opt-in.
 Their APIs may change between releases.
+
+For mixed-precision division, `@assume_rh.div_ctx(x, y, context)` can
+round a quotient using only the leading words of two wide coefficients.
+It returns the same value and flags as `x.div_ctx(y, context)`. Its
+rounding test uses integer bounds and is independent of RH.
 
 ## Documentation
 

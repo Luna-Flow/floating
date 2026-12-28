@@ -33,12 +33,13 @@ import {
 
 warnings = "-unused_package"
 
-// The context vectors use the file system. The optional benchmark uses
-// async and measures only native code.
+// The context vectors use the file system. The optional benchmarks
+// use async and measure only native code.
 
 options(
   targets: {
     "context_vectors_wbtest.mbt": [ "native" ],
     "chebyshev_bench_async_test.mbt": [ "native" ],
+    "division_bench_async_test.mbt": [ "native" ],
   },
 )
