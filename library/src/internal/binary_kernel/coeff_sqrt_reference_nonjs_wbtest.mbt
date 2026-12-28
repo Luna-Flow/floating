@@ -115,25 +115,29 @@ fn bin_coeff_sqrt_rem_u512(value : Coeff) -> (Coeff, Coeff) {
 /// for values of at most 512 bits (the base case of the divide-and-conquer
 /// recursion); wider values use the restoring reference.
 fn bin_coeff_sqrt_rem_fixed_width(value : Coeff) -> (Coeff, Coeff) {
-  match value.0 {
-    Inline64(word) => {
+  match value.used {
+    1 => {
+      let word = value.words.unsafe_get(0)
       let (root, remainder) = bin_coeff_sqrt_rem_u64(word)
       (Coeff::from_uint64(root), Coeff::from_uint64(remainder))
     }
-    Inline128(high, low) =>
+    2 => {
+      let low = value.words.unsafe_get(0)
+      let high = value.words.unsafe_get(1)
       if bin_coeff_sqrt_words_enabled {
         bin_coeff_sqrt_rem_u128_words(high, low)
       } else {
         bin_coeff_sqrt_rem_u128(high, low)
       }
-    Heap(_, _) if value.bit_length() <= 256 =>
+    }
+    _ if value.bit_length() <= 256 =>
       if bin_coeff_sqrt_words_enabled {
         bin_coeff_sqrt_rem_u256_words(value)
       } else {
         bin_coeff_sqrt_rem_u256(value)
       }
-    Heap(_, _) if value.bit_length() <= 512 => bin_coeff_sqrt_rem_u512(value)
-    Heap(_, _) => bin_coeff_sqrt_rem_restoring(value)
+    _ if value.bit_length() <= 512 => bin_coeff_sqrt_rem_u512(value)
+    _ => bin_coeff_sqrt_rem_restoring(value)
   }
 }
 

@@ -85,21 +85,14 @@ fn[R : BinaryFinishResult] binary_coeff_fast_finish(
   }
   let count = (bits + 63) / 64
   let words = FixedArray::make(count, 0UL)
-  match magnitude.0 {
-    Heap(source, _) => FixedArray::unsafe_blit(words, 0, source, 0, count)
-    _ =>
-      for index in 0..<count {
-        words.unsafe_set(index, bin_coeff_word(magnitude, index))
-      }
-  }
+  FixedArray::unsafe_blit(words, 0, magnitude.words, 0, count)
   bin_finish_words(negative, words, count, exponent, precision, inexact, mode)
 }
 
 ///|
-/// Rounds a kernel result that is an array (the first `count` limbs, the top
-/// ones possibly zero) to `precision` bits and builds the value: rounded in place, no
-/// coefficient box between the kernel and the result. The array must be fresh
-/// (the array forms of the kernel guarantee it).
+/// Round the first count limbs of a fresh kernel result in place.
+/// The top limbs may be zero. Array producers transfer ownership
+/// to this finisher.
 fn[R : BinaryFinishResult] binary_coeff_fast_finish_array(
   negative : Bool,
   words : FixedArray[UInt64],
@@ -124,27 +117,6 @@ fn binary_coeff_fast_words_bits(
     top -= 1
   }
   64 * top + binary_fast_bits(words.unsafe_get(top))
-}
-
-///|
-/// The little-endian words of `value`: the array of a heap coefficient itself
-/// (not to be modified), a fresh small array otherwise. The count comes from
-/// `binary_coeff_fast_len`; a returned tuple would be a heap object.
-fn binary_coeff_fast_array(value : Coeff) -> FixedArray[UInt64] {
-  match value.0 {
-    Heap(words, _) => words
-    Inline64(low) => [low]
-    Inline128(high, low) => [low, high]
-  }
-}
-
-///|
-fn binary_coeff_fast_len(value : Coeff) -> Int32 {
-  match value.0 {
-    Heap(_, len) => len
-    Inline64(_) => 1
-    Inline128(_, _) => 2
-  }
 }
 
 ///|
@@ -350,13 +322,13 @@ fn[R : BinaryFinishResult] binary_sum_normalized_window(
   mode : BinaryRoundingMode,
 ) -> R? {
   // In units of 2^exponent the magnitude is (x << delta) +/- y.
-  guard delta >= 0 &&
-    delta < 64 &&
-    gap >= 2 &&
-    x.0 is Heap(xs, nx) &&
-    y.0 is Heap(ys, ny) else {
+  let nx = x.used
+  let ny = y.used
+  guard delta >= 0 && delta < 64 && gap >= 2 && nx >= 3 && ny >= 3 else {
     return None
   }
+  let xs = x.words
+  let ys = y.words
   // The first d bits of x lie strictly above y. A carry can move the
   // top only across all ones, and a borrow only across 100...0.
   let high = xs.unsafe_get(nx - 1)
@@ -394,9 +366,9 @@ fn[R : BinaryFinishResult] binary_sum_normalized_window(
   )
   // An increment carries to the first zero. Otherwise keep the first
   // one. In both cases the lowest output bit is one.
-  let kept = (if increment { low.lnot() } else { low }) >> discard
+  let kept = (if increment { low.lnot() } else { low }) & mask.lnot()
   guard kept != 0UL else { return None }
-  let position = discard + kept.reinterpret_as_int64().ctz()
+  let position = kept.reinterpret_as_int64().ctz()
   let count = (bits - position + 63) / 64
   let words = FixedArray::make(count, 0UL)
   if count <= binary_sum_short_max_limbs &&
@@ -432,7 +404,9 @@ fn[R : BinaryFinishResult] binary_sum_normalized_window(
     R::make(
       finite_normalized(
         negative,
-        bin_coeff_from_words(words, count),
+        // Position is below 64. The carry stops there, strictly below the
+        // leading bit, so the size calculated above uses every output word.
+        @binary_kernel.bin_coeff_view(words, count),
         exponent + position,
         precision,
       ),
@@ -516,13 +490,13 @@ fn[R : BinaryFinishResult] binary_coeff_fast_add_parts(
   let borrow = bin_limbs_window_combine(
     words,
     count,
-    binary_coeff_fast_array(x_coefficient),
-    binary_coeff_fast_len(x_coefficient),
+    x_coefficient.words,
+    x_coefficient.used,
     x_shift / 64,
     x_shift % 64,
-    binary_coeff_fast_array(y_coefficient),
+    y_coefficient.words,
     if y_top > base {
-      binary_coeff_fast_len(y_coefficient)
+      y_coefficient.used
     } else {
       0
     },
@@ -808,12 +782,11 @@ fn binary_div_low_words_quotient(
   k : Int32,
   top_bits~ : Int32 = 0,
 ) -> Coeff? {
-  guard dividend.0 is Heap(n, nl) &&
-    divisor.0 is Heap(d, dl) &&
-    nl > k &&
-    dl > k else {
-    return None
-  }
+  let nl = dividend.used
+  let dl = divisor.used
+  guard nl >= 3 && dl >= 3 && nl > k && dl > k else { return None }
+  let n = dividend.words
+  let d = divisor.words
   let low = d.unsafe_get(0)
   guard (low & 1UL) != 0UL else { return None }
   let inverse = binary_div_word_inverse(low)

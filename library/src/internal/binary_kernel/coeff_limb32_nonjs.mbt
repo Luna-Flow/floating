@@ -378,7 +378,7 @@ fn bin_coeff_limb32_mul_blocks(
 }
 
 ///|
-/// The 32-bit limbs of a heap value's 64-bit words.
+/// The 32-bit limbs of a wide value's 64-bit words.
 fn bin_coeff_limb32_unpack(
   words : FixedArray[UInt64],
   word_len : Int32,
@@ -393,28 +393,28 @@ fn bin_coeff_limb32_unpack(
 }
 
 ///|
-/// Product of two heap values through 32-bit limb ranges.
+/// Product of two wide values through 32-bit limb ranges.
 fn bin_coeff_mul_limb32(left : Coeff, right : Coeff) -> Coeff {
-  match (left.0, right.0) {
-    (Heap(left_words, left_len), Heap(right_words, right_len)) => {
-      let left_limbs = bin_coeff_limb32_unpack(left_words, left_len)
-      let right_limbs = bin_coeff_limb32_unpack(right_words, right_len)
-      let limb_len = 2 * (left_len + right_len)
-      let product = FixedArray::make(limb_len, 0U)
-      bin_coeff_limb32_mul(
-        product,
-        0,
-        left_limbs,
-        0,
-        2 * left_len,
-        right_limbs,
-        0,
-        2 * right_len,
-      )
-      bin_coeff_from_limbs(product, limb_len)
-    }
-    _ => bin_coeff_mul_schoolbook(left, right)
+  let left_len = left.used
+  let right_len = right.used
+  if Int32::min(left_len, right_len) < 3 {
+    return bin_coeff_mul_schoolbook(left, right)
   }
+  let left_limbs = bin_coeff_limb32_unpack(left.words, left_len)
+  let right_limbs = bin_coeff_limb32_unpack(right.words, right_len)
+  let limb_len = 2 * (left_len + right_len)
+  let product = FixedArray::make(limb_len, 0U)
+  bin_coeff_limb32_mul(
+    product,
+    0,
+    left_limbs,
+    0,
+    2 * left_len,
+    right_limbs,
+    0,
+    2 * right_len,
+  )
+  bin_coeff_from_limbs(product, limb_len)
 }
 
 ///|
@@ -422,47 +422,22 @@ fn bin_coeff_mul_limb32(left : Coeff, right : Coeff) -> Coeff {
 /// the 32-bit-limb routes of Wasm and Wasm-GC in this file (multiplication,
 /// squaring, Knuth division) and by the tests that compare against them.
 fn bin_coeff_limb_len(value : Coeff) -> Int32 {
-  match value.0 {
-    Inline64(value) => if value >> 32 == 0UL { 1 } else { 2 }
-    Inline128(high, _) => if high >> 32 == 0UL { 3 } else { 4 }
-    Heap(words, len) =>
-      if words.unsafe_get(len - 1) >> 32 == 0UL {
-        2 * len - 1
-      } else {
-        2 * len
-      }
+  let len = value.used
+  if value.words.unsafe_get(len - 1) >> 32 == 0UL {
+    2 * len - 1
+  } else {
+    2 * len
   }
 }
 
 ///|
 /// The `index`-th 32-bit limb of the 32-bit view.
 fn bin_coeff_limb(value : Coeff, index : Int32) -> UInt32 {
-  match value.0 {
-    Inline64(low) =>
-      match index {
-        0 => (low & bin_coeff_limb_mask).to_uint()
-        1 => (low >> 32).to_uint()
-        _ => 0U
-      }
-    Inline128(high, low) =>
-      match index {
-        0 => (low & bin_coeff_limb_mask).to_uint()
-        1 => (low >> 32).to_uint()
-        2 => (high & bin_coeff_limb_mask).to_uint()
-        3 => (high >> 32).to_uint()
-        _ => 0U
-      }
-    Heap(words, len) =>
-      if index >= 0 && index < 2 * len {
-        let word = words.unsafe_get(index >> 1)
-        if (index & 1) == 0 {
-          (word & bin_coeff_limb_mask).to_uint()
-        } else {
-          (word >> 32).to_uint()
-        }
-      } else {
-        0U
-      }
+  let word = bin_coeff_word(value, index >> 1)
+  if (index & 1) == 0 {
+    (word & bin_coeff_limb_mask).to_uint()
+  } else {
+    (word >> 32).to_uint()
   }
 }
 
@@ -487,7 +462,7 @@ fn bin_coeff_from_limbs(
     } else {
       0UL
     }
-    return Coeff(Inline64(high | low))
+    return Coeff::from_uint64(high | low)
   }
   if len <= 4 {
     let low = limbs.unsafe_get(0).to_uint64() |
@@ -507,7 +482,7 @@ fn bin_coeff_from_limbs(
     }
     words.unsafe_set(index, high | low)
   }
-  Coeff(Heap(words, word_len))
+  bin_coeff_view(words, word_len)
 }
 
 ///|

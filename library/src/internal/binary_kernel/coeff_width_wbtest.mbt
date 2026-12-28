@@ -1,7 +1,7 @@
 ///|
 // oracle: A
 // source: zero has width 0. For positive k, 2^(k-1) has width k,
-// including the transitions from one to two words and to a heap.
+// including the transitions at two and three words.
 // shares: Coeff::one and shift_left build the powers of two.
 test "coefficient width uses an inclusive bit limit" {
   assert_eq(Coeff::zero().bit_length_within(0), Some(0))
