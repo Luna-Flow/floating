@@ -219,11 +219,10 @@ def group_hypot_range() -> list[str]:
 
 
 def group_hypot_negligible() -> list[str]:
-    """hypot with a smaller operand whose leading bit sits next to the bound below which the
-    library replaces it by a power of two (`binary_hypot_negligible_operand`: the bound is
-    min(exponent of the larger operand, its leading bit - p - 1) - 2, and the shortcut applies
-    when the smaller leading bit is below bound - 1). The values are MPFR's whichever way the
-    library takes them."""
+    """Preserve the historical sample around the former negligible-operand threshold.
+    The original bound depended on the larger operand and the target precision.
+    MPFR supplies the values and flags independently of the current shortcut.
+    """
     b = Builder("hypot_negligible")
     larges = [(1, 0), (3, 0), (0xFFFFF, -20), (0x5, -1073741700)]
     for p in (2, 3, 5, 11, 24, 53):

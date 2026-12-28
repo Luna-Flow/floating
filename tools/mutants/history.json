@@ -443,6 +443,12 @@
    "change": "replacement",
    "original_obligation": "If the lower directed bound of a power enclosure is above e_max the exact power overflows, resolved before the endpoints are normalized separately (IEEE 754-2019 7.4).",
    "reason": "Skipping the early exit now normalizes both overflowing endpoints with the target mode and gives the same result. The previous replacement survived even on 63d959d1. At the same exit, leak the lower bound's working mode into the overflow decision to exercise the distinction between infinity and the largest finite value. Keep the original issue 193 tests."
+  },
+  {
+   "id": "binary-B103",
+   "change": "replacement",
+   "reason": "The direct half-step certificate replaces the recursive power-of-two substitution. Disable the new guard to expose the same excessive alignment and retain the original resource test.",
+   "original_obligation": "hypot with a negligible operand does not materialize the exponent gap (it rounds like hypot(a, tiny power of two))"
   }
  ]
 }

@@ -690,14 +690,15 @@
    "id": "binary-B103",
    "family": "exponent and precision: hypot",
    "file": "library/src/binary/elementary_certified.mbt",
-   "site": "guard small_top < bound - 1L && bound >= -2147483648L else { return None }",
-   "replacement": "guard small_top < bound - 1L && bound < -2147483648L else { return None }",
+   "site": "guard bound <= grid else { return None }",
+   "replacement": "guard bound <= grid && top < small_top else { return None }",
    "obligation": "hypot with a negligible operand does not materialize the exponent gap (it rounds like hypot(a, tiny power of two))",
    "obligation_kind": "resource and termination",
    "expected_tests": [
-    "library/src/binary/tiny_argument_wbtest.mbt::Binary hypot ignores the exponent gap of a negligible operand"
+    "library/src/binary/tiny_argument_wbtest.mbt::Binary hypot ignores the exponent gap of a negligible operand",
+    "library/src/binary/hypot_half_grid_wbtest.mbt::hypot certifies a half step at maximum precision"
    ],
-   "validity": "the shortcut is only taken outside the exponent range, so operands differing by more than 500000 binades go through the exact sum of squares and fail",
+   "validity": "The larger top cannot be smaller. Bypassing the certificate sends hypot(1, 2^-600000) to a 1200000-bit alignment, which fails the existing range-reduction budget.",
    "source": "bug #103, fix PR #107 reversed"
   },
   {

@@ -129,8 +129,8 @@ test "Binary hypot ignores the exponent gap of a negligible operand" {
       assert_eq(flags.to_testfloat_bits(), 1)
     }
   }
-  // Just past the threshold (5 * 2^-70) and just before it (2^-40, the exact
-  // sum of squares) the results agree.
+  // On either side of the old negligible-operand threshold (5 * 2^-70
+  // and 2^-40), both displacements fit the one-sided rounding test.
   for context in tiny_contexts(53) {
     for
       small in [

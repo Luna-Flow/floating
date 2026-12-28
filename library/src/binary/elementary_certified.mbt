@@ -2315,50 +2315,57 @@ pub fn Binary::ln(self : Binary) -> Binary {
 }
 
 ///|
-/// For finite nonzero `a` and `b` with `|b|` far below `|a|`, hypot(a, b) lies
-/// in `(|a|, |a| + b^2 / (2|a|)]`. With `|a| = c * 2^e`, every rounding breakpoint
-/// of the target precision is a multiple of `g = 2^min(e, top(a) - precision - 1)`,
-/// and so is `|a|`; as long as `b^2 < 2 |a| g` no breakpoint lies in that range and
-/// every such `b` rounds alike. `|b| < 2^(min(e, top(a) - precision - 1) - 3)`
-/// is enough, and the smaller operand is then replaced by that power of two, so
-/// the exact sum of squares stays small however far apart the exponents are.
-fn binary_hypot_negligible_operand(
+/// For finite nonzero operands let a be the magnitude with greater top
+/// exponent T and let U be the other top exponent. The displacement
+/// hypot(a,b) - a is strictly between 0 and b^2/(2a) < 2^(2U+1-T).
+/// Both a and every p-bit half step nearby are multiples of 2^grid.
+/// If the bound fits, the norm is inside the first open half step to
+/// the right of a. The subnormal grid can only be coarser.
+fn binary_hypot_negligible_result(
   left : Binary,
   right : Binary,
   context : BinaryContext,
-) -> (Binary, Binary)? {
-  guard left.classify() == FpClass::Finite &&
-    right.classify() == FpClass::Finite &&
-    !left.is_zero() &&
-    !right.is_zero() else {
-    return None
-  }
-  let left_top = left.exponent2().to_int64() +
-    (left.coefficient_bits() - 1).to_int64()
-  let right_top = right.exponent2().to_int64() +
-    (right.coefficient_bits() - 1).to_int64()
-  let (large, large_top, small_top) = if left_top >= right_top {
-    (left, left_top, right_top)
+) -> (Binary, BinaryFlags)? {
+  let x = left.exact_top()
+  let y = right.exact_top()
+  let (anchor, top, small_top) = if x >= y {
+    (left, x, y)
   } else {
-    (right, right_top, left_top)
+    (right, y, x)
   }
-  let bound = Int64::min(
-      large.exponent2().to_int64(),
-      large_top - context.precision.to_int64() - 1L,
-    ) -
-    2L
-  guard small_top < bound - 1L && bound >= -2147483648L else { return None }
-  // A Binary of width w stores nothing below 2^(e_min - (w - 1)), so the
-  // power of two is built wide enough to be kept, not flushed to zero or to
-  // 2^e_min when it lies in the implementation subnormal range.
-  let width = binary_value_e_min.to_int64() - (bound - 1L) + 2L
-  guard width <= 1073741824L else { return None }
-  let replacement = Binary::make_coeff(
-    Coeff::one(),
-    (bound - 1L).to_int(),
-    Int64::max(1L, width).to_int(),
+  let exponent = anchor.exponent2_()
+  let half_step = top.to_int64() - context.precision.to_int64()
+  let grid = Int64::min(exponent.to_int64(), half_step)
+  let bound = 2L * small_top.to_int64() + 1L - top.to_int64()
+  guard bound <= grid else { return None }
+  if top > context.range_e_max() {
+    return Some(binary_overflow_result(false, context))
+  }
+  let c = anchor.coefficient_()
+  // An odd coefficient longer than p+1 bits already lies inside the cell.
+  if exponent.to_int64() < half_step {
+    return Some(binary_round_dyadic(false, c, exponent, context))
+  }
+  let target = binary_target_exponent(top, context)
+  if exponent <= target {
+    // A quarter of the low bit enters the same target cell. When the
+    // operand has fewer than p bits, even rounding up at unbounded
+    // exponent cannot change its top bit. That preserves tininess too.
+    let witness = c.add_shifted_left(2, Coeff::one())
+    return Some(binary_round_dyadic(false, witness, exponent - 2, context))
+  }
+  // The operand is exact and the next value still has top bit T.
+  // Only an upward result needs the low bits of the target precision.
+  let (rounded, scale) = if context.rounding == RoundTowardPositive {
+    (c.add_shifted_left(exponent - target, Coeff::one()), target)
+  } else {
+    (c, exponent)
+  }
+  Some(
+    binary_finalize_known_top(
+      false, rounded, scale, true, top, top, top, context,
+    ),
   )
-  Some((large.abs(), replacement))
 }
 
 ///|
@@ -2384,29 +2391,21 @@ pub fn Binary::try_hypot_ctx(
     Some(result) => return Ok(result)
     None => ()
   }
-  match binary_hypot_negligible_operand(self, other, context) {
-    Some(operands) => return operands.0.try_hypot_ctx(operands.1, context)
-    None => ()
-  }
-  // |x|^2 + |y|^2 = T * 2^(2 m) with m the smaller exponent of the nonzero
-  // operands: the exponent stays at the operands' own scale (it is halved by
-  // the square root below), so operands near 2^+-2^30 do not leave the range
-  // of the exponent field or of Binary::make.
-  if self.is_zero() && other.is_zero() {
+  let left_zero = self.coefficient_is_zero()
+  if left_zero || other.coefficient_is_zero() {
+    let a = if left_zero { other } else { self }
     return Ok(
-      (Binary::zero_raw(precision=context.precision), BinaryFlags::new()),
+      binary_round_dyadic(false, a.coefficient_(), a.exponent2_(), context),
     )
   }
-  let left_exponent = if self.is_zero() {
-    other.exponent2().to_int64()
-  } else {
-    self.exponent2().to_int64()
+  match binary_hypot_negligible_result(self, other, context) {
+    Some(result) => return Ok(result)
+    None => ()
   }
-  let right_exponent = if other.is_zero() {
-    self.exponent2().to_int64()
-  } else {
-    other.exponent2().to_int64()
-  }
+  // Factor out 2^(2m) from the sum of squares, retaining only m.
+  // Doubling the input exponents directly can exceed the stored range.
+  let left_exponent = self.exponent2_().to_int64()
+  let right_exponent = other.exponent2_().to_int64()
   let half_exponent = Int64::min(left_exponent, right_exponent)
   let left_shift = (left_exponent - half_exponent) * 2L
   let right_shift = (right_exponent - half_exponent) * 2L
