@@ -81,14 +81,9 @@ fn bin_coeff_div_rem_knuth_words(
 }
 
 ///|
-/// The digit estimate of Knuth's algorithm D for `high >= divisor_top` (so
-/// `high == divisor_top`): the digit is at most `B - 1`, and the correction
-/// compares `trial * divisor_next` with the remainder estimate and `after`.
-/// The loops used this estimate for every digit before the reciprocal
-/// (`bin_knuth_digit_3by2`); it stays for this rare case, where the
-/// three-by-two division does not apply (its precondition is `<high, next> <
-/// <divisor_top, divisor_next>`). The test file keeps the old estimate for
-/// `high < divisor_top` as the reference of the new one.
+/// Knuth's digit estimate when `high == divisor_top`. Start at B - 1 and
+/// correct using the next words. Full division always has a digit below B.
+/// Short division first checks `next < divisor_next` to ensure the same.
 fn bin_knuth_digit_top(
   next : UInt64,
   after : UInt64,
@@ -455,26 +450,21 @@ pub fn bin_coeff_div_short_ok(
 }
 
 ///|
-/// The quotient loop of Knuth's algorithm D with a truncated divisor ("short
-/// division", the basecase of Harvey and Zimmermann's ShortDiv): the digit at
-/// position `k` subtracts `q * D_k * B^k` where `D_k` is the divisor with its
-/// lowest `max(0, denominator_len - 1 - k)` limbs set to zero. The digit
-/// estimate, the correction and the add-back are those of
-/// `bin_coeff_knuth_words_core`, with the add-back of `D_k`.
+/// The quotient loop of Knuth's algorithm D with a truncated divisor (the
+/// base case of Harvey and Zimmermann's ShortDiv). Let B = 2^64. D has n
+/// normalized words. T retains the leading two words of D and clears the
+/// others. At digit k >= 1, D_k clears the lowest max(0, n - 1 - k) words.
 ///
-/// Let T be D with only the top two limbs retained. Decline if the current
-/// n+1 limb window W is at least B*T: the trial digit floor(W/T) must fit
-/// in one limb. For k >= 1, T <= D_k < T + B^(n-2), so the trial is at
-/// least floor(W/D_k) and at most one larger. After a possible add-back
-/// the remainder is below D_k. Its high limb is zero, so sliding the
-/// window loses nothing. At k = 0 only the top divisor limb remains.
-/// The remainder is non-negative and below T + B^n, and no slide follows.
-/// On success the digits therefore satisfy
-/// `N = Q * D + R - S` with `0 <= R` the final window and
-/// `0 <= S < (denominator_len - 1) * B^denominator_len` the sum of the dropped
-/// products `q_k * (D mod B^l_k) * B^k` (each below `B^denominator_len`, and
-/// zero for `k >= denominator_len - 1`). The remainder `R` is left in
-/// `dividend[0 ..= denominator_len]`.
+/// For each window W require W < B*T so the trial floor(W/T) fits in a word.
+/// Since T <= D_k < T + B^(n-2), this trial is at most one above floor(W/D_k).
+/// Subtract its row and add back D_k if necessary. The remainder is below
+/// D_k, so sliding the window cannot drop a nonzero high word.
+///
+/// At k = 0 take the trial q directly. The conceptual divisor is D_0 = T,
+/// so R = W - q*T is in [0,T). No further digit needs the remainder.
+/// The returned Q therefore satisfies N = Q*D + R - S, where S is the
+/// sum of q_k*(D - D_k)*B^k. Only k < n - 1 can contribute, each term
+/// is below B^n, and 0 <= S < (n - 1)*B^n.
 fn bin_coeff_knuth_short_core(
   dividend : FixedArray[UInt64],
   divisor : FixedArray[UInt64],
@@ -508,6 +498,12 @@ fn bin_coeff_knuth_short_core(
       guard high == divisor_top && next < divisor_next else { return false }
       trial = bin_knuth_digit_top(next, after, divisor_top, divisor_next)
     }
+    // Use the final trial directly. Its two-word divisor leaves a
+    // remainder below D, which no subsequent digit needs.
+    if offset == 0 {
+      quotient.unsafe_set(0, trial)
+      return true
+    }
     // dividend[offset + skip ..= offset + n] -= trial * divisor[skip ..< n], one row
     let skip = Int32::max(0, denominator_len - 1 - offset)
     let high_index = offset + denominator_len
@@ -535,39 +531,23 @@ fn bin_coeff_knuth_short_core(
 }
 
 ///|
-/// Array form: the quotient as a fresh array (its top limbs may be zero), or
-/// `bin_decline_words` when the rounding is not certain.
+/// Return a fresh array holding an approximate quotient Q for
+/// N = dividend * 2^scale and D = divisor. The top words may be zero.
+/// Requires `bin_coeff_div_short_ok`. For nonpositive precision or an
+/// inconclusive rounding test return the shared empty
+/// `bin_decline_words` array so the caller can divide exactly.
 ///
-/// An approximate quotient `Q` of `dividend * 2^scale` by `divisor`, rounded
-/// correctly if it is returned, else `Coeff::zero()` (the caller then divides
-/// exactly). Requires `bin_coeff_div_short_ok`.
+/// Normalize N and D by the same power of two. The short loop gives
+/// N = Q*D + R - S with 0 <= R < T <= D and 0 <= S < (n - 1)*B^n.
+/// Since D >= B^n/2, we have Q - 2n < N/D < Q + 1.
 ///
-/// Error bound. With `N = dividend * 2^scale`, `D = divisor` (normalised by a
-/// shift to `n` limbs with the top bit set, so `D >= B^n / 2`; `B = 2^64`) and
-/// the digits of `bin_coeff_knuth_short_core`, `N / D - Q = (R - S) / D`, with
-/// `0 <= S < (n - 1) B^n`, hence `S / D < 2 (n - 1)`, and `0 <= R`, so
-/// `N / D > Q - 2 n`. The final window `R < (r1 * B + r0 + 1) * B^(n - 1)` for its
-/// top two limbs `r1, r0`, and `D >= D_top * B^(n - 1)`, so
-/// `N / D < Q + h` for `h = floor((r1 * B + r0) / D_top) + 2` (if `r1 < D_top`;
-/// otherwise the function declines). So `N / D` lies in `(Q - 2 n, Q + h)`
-/// whatever the quality of the digit estimates, which only moves `h`.
-///
-/// Rounding to `precision` bits: let `m = bit_length(Q) - precision - 1` (at
-/// least `guard_bits` of them: else decline). The grid of halfway and
-/// representable points has the spacing `2^m`, and no multiple of it lies in
-/// `[Q - 2 n, Q + h]` exactly when `r = Q mod 2^m` satisfies `r > 2 n` and
-/// `2^m - 1 - r >= h`. Then the rounded value of `N / D` (nearest, directed,
-/// any mode) is that of `Q`, and the result is inexact; the power of two at
-/// the top of `Q` is a multiple of the spacing, so the interval does not
-/// straddle a change of the bit length. An exact quotient or a quotient near a
-/// grid point fails the test and is divided exactly.
-///
-/// If the result is `Heap(words, len)`, `words` is an array
-/// that no operand and no other value refers to (its length may exceed `len`),
-/// which the caller may keep, hand on or modify. Results of up to 128 bits are
-/// `Inline64` or `Inline128` and carry no array; `Coeff::zero()` is a shared
-/// constant, recognised by `is_zero()`.
-/// The shared zero is the "declined" answer.
+/// Let m = bit_length(Q) - precision - 1. Representable values and
+/// midpoints in this binade lie on the grid of multiples of 2^m.
+/// If Q mod 2^m exceeds 2n, the exact quotient stays above the previous
+/// grid point. The next grid point is an integer at least Q + 1. Neither
+/// value reaches it. The grid includes the powers of two at both ends of
+/// the binade, so the bit length, all rounding decisions and the inexact
+/// flag agree. No test on the upper side is needed.
 pub fn bin_words_div_short_quotient(
   dividend : Coeff,
   scale : Int32,
@@ -594,25 +574,12 @@ pub fn bin_words_div_short_quotient(
   ) else {
     return bin_decline_words
   }
-  // the upper bound h of N / D - Q, from the top two limbs of the final window
-  let top = normalized.unsafe_get(denominator_len - 1)
-  let window_high = work.unsafe_get(denominator_len)
-  if window_high >= top {
-    return bin_decline_words
-  }
-  let upper = binary_fast_div_wide(
-      window_high,
-      work.unsafe_get(denominator_len - 1),
-      top,
-    ) +
-    2UL
-  let lower = (2 * denominator_len).to_uint64()
   // the quotient limbs, trimmed
   let mut used = quotient_len
   while used > 0 && quotient.unsafe_get(used - 1) == 0UL {
     used -= 1
   }
-  if used == 0 {
+  if used == 0 || precision <= 0 {
     return bin_decline_words
   }
   let bits = (used - 1) * 64 + bin_coeff_u64_bits(quotient.unsafe_get(used - 1))
@@ -620,47 +587,25 @@ pub fn bin_words_div_short_quotient(
   if spacing_bits < bin_coeff_short_division_guard_bits {
     return bin_decline_words
   }
-  // r = Q mod 2^spacing_bits must exceed `lower`, and its complement within
-  // spacing_bits bits must be at least `upper`
-  let limbs = (spacing_bits + 63) / 64
-  let top_bits = spacing_bits - (limbs - 1) * 64
-  let top_mask = if top_bits == 64 {
-    0xFFFF_FFFF_FFFF_FFFFUL
+  // A successful final estimate gives Q - 2n < N / D < Q + 1.
+  // The next grid point is an integer, so only check the distance
+  // above the lower grid point. Its low word has to exceed 2n or
+  // a higher word within the spacing bits must be nonzero.
+  let mut bound = (2 * denominator_len).to_uint64()
+  let full = spacing_bits / 64
+  for index in 0..<full {
+    if quotient.unsafe_get(index) > bound {
+      return quotient
+    }
+    bound = 0UL
+  }
+  // bits > spacing_bits, so word full exists even for a zero mask.
+  let mask = (1UL << (spacing_bits % 64)) - 1UL
+  if (quotient.unsafe_get(full) & mask) > bound {
+    quotient
   } else {
-    (1UL << top_bits) - 1UL
+    bin_decline_words
   }
-  let mut remainder_above = false
-  let mut complement_above = false
-  for index in 1..<limbs {
-    let word = if index == limbs - 1 {
-      quotient.unsafe_get(index) & top_mask
-    } else {
-      quotient.unsafe_get(index)
-    }
-    let full = if index == limbs - 1 {
-      top_mask
-    } else {
-      0xFFFF_FFFF_FFFF_FFFFUL
-    }
-    if word != 0UL {
-      remainder_above = true
-    }
-    if full - word != 0UL {
-      complement_above = true
-    }
-  }
-  let word0 = if limbs == 1 {
-    quotient.unsafe_get(0) & top_mask
-  } else {
-    quotient.unsafe_get(0)
-  }
-  let full0 = if limbs == 1 { top_mask } else { 0xFFFF_FFFF_FFFF_FFFFUL }
-  let remainder_ok = remainder_above || word0 > lower
-  let complement_ok = complement_above || full0 - word0 >= upper
-  if !remainder_ok || !complement_ok {
-    return bin_decline_words
-  }
-  quotient
 }
 
 ///|

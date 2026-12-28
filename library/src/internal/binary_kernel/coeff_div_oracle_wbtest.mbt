@@ -49,17 +49,12 @@
 ///   it half up (as this driver does) and rounding to nearest even coincide; the
 ///   oracle rounds the exact quotient with its sticky bit, so a row on a
 ///   boundary passes only by declining.
-///   The two bounds of the decline test. The lower bound `2 n` is needed: the rows
-///   `div-sw*` are quotients found by `tools/short_quotient_bound_search.py` for which a kernel
-///   with `lower = 0` returns a value that rounds differently from the exact quotient (about
-///   0.3 percent of the quotients next to a boundary, in the search), and the kernel
-///   declines them. The `+ 2` of the upper bound is a margin, not tested from the
-///   tight side because no input can: with `E = floor(N / D)`, `N = Q D + R - S`, `S >= 0`
-///   and `R < (a + 1) B^(n-1)` for the top two limbs `a` of the final window, `E - Q <=
-///   floor(a / top)`, so a returned `Q` at least `floor(a / top)` below the next grid point
-///   cannot have an exact quotient on or past it; a kernel without the `+ 2` is equivalent
-///   (derived from the comment of `bin_coeff_knuth_short_core`; no wrong input in 2.4
-///   million searched cases).
+///   A successful last trial divides its window W by the two-word
+///   prefix T (lower words zeroed), giving a remainder below T <= D.
+///   Earlier rows only drop nonnegative parts of the divisor. Hence
+///   floor(N / D) <= Q, and only the lower margin needs testing. The
+///   `div-sw*` cases from `tools/short_quotient_bound_search.py` expose
+///   wrong rounding when that margin is removed.
 
 ///|
 fn oracle_hex_u64(text : String) -> UInt64 {

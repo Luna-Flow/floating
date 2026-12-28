@@ -293,48 +293,57 @@ test "directed quotients bracket dense ratios without mutating the operands" {
 
 ///|
 // oracle: A
-// source: D = 2^255 + 2^193 - 1. The two ratios are 1 - 2/D
-// and 1 - 2^-98 - 1/(D*2^98). In each row the positive ratio is
-// strictly less than high by less than half the spacing 2^-p below
-// high. Both directions and signs are inexact.
-// shares: endpoint_integer constructs exactly representable inputs and
-// neighbours. Binary::neg supplies signs. binary_inexact_flags constructs
-// the flag mask. identical and assert_identical_with_flags compare results.
-test "short division near one keeps the enclosing neighbours" {
-  let d = (1N << 255) + (1N << 193) - 1N
-  let y = endpoint_integer(d, 0, 256)
+// source: with D = 2^255 + 2^193 - 1 the first two ratios are
+// 1 - 2/D and 1 - 2^-98 - 1/(D*2^98), less than half a step below
+// high. With d = 2^128 - 1 the third is 1 - 2^-127 - 2^-127/d.
+// The fourth is 1 - 2^-130 - 2^-130/d, just below the midpoint below 1.
+// Finally, t = 2^128 - 5 and u = (11t - 1)/20 give 2^130 u = (4u+11)t - 1.
+// Thus u/t is just below the midpoint between (2u+5) and (2u+6) units.
+// All are inexact. Below one the step at precision p is 2^-p.
+// shares: endpoint_integer constructs the inputs and neighbours, Binary::neg
+// supplies signs, binary_inexact_flags constructs the flag mask. identical
+// and assert_identical_with_flags compare results.
+test "short division brackets values near grid points and midpoints" {
+  let wide = (1N << 255) + (1N << 193) - 1N
+  let d = (1N << 128) - 1N
+  let t = d - 4N
+  let u = (11N * t - 1N) / 20N
   let flags = binary_inexact_flags(false)
   for
-    (a, p, units) in [
-      (d - 2N, 158, 1N << 158),
-      (d - ((d + 1N) >> 98), 256, (1N << 256) - (1N << 158)),
+    (divisor, a, e, input_p, p, units, nearer_high) in [
+      (wide, wide - 2N, 0, 256, 158, 1N << 158, true),
+      (
+        wide,
+        wide - ((wide + 1N) >> 98),
+        0,
+        256,
+        256,
+        (1N << 256) - (1N << 158),
+        true,
+      ),
+      (d, d - 2N, 0, 129, 129, (1N << 129) - 4N, true),
+      (d, 4N * d - 1N, -2, 130, 129, 1N << 129, false),
+      (t, u, 0, 129, 129, 2N * u + 6N, false),
     ] {
-    let x = endpoint_integer(a, 0, 256)
+    let x = endpoint_integer(a, e, input_p)
+    let y = endpoint_integer(divisor, 0, input_p)
     let high = endpoint_integer(units, -p, p)
     let low = endpoint_integer(units - 1N, -p, p)
-    if p == 256 {
-      assert_identical(x.div(y), high)
-      assert_identical(x.neg().div(y), high.neg())
+    let nearest = if nearer_high { high } else { low }
+    if p == input_p {
+      assert_identical(x.div(y), nearest)
+      assert_identical(x.neg().div(y), nearest.neg())
     }
     for
-      mode in [
-        BinaryRoundingMode::RoundTiesToEven,
-        RoundTiesToAway,
-        RoundTowardZero,
-        RoundTowardPositive,
-        RoundTowardNegative,
+      (mode, pos, magnitude) in [
+        (BinaryRoundingMode::RoundTiesToEven, nearest, nearest),
+        (RoundTiesToAway, nearest, nearest),
+        (RoundTowardZero, low, low),
+        (RoundTowardPositive, high, low),
+        (RoundTowardNegative, low, high),
       ] {
       let context = BinaryContext::new(precision=p, rounding=mode)
-      let pos = if mode == RoundTowardNegative || mode == RoundTowardZero {
-        low
-      } else {
-        high
-      }
-      let neg = if mode == RoundTowardPositive || mode == RoundTowardZero {
-        low.neg()
-      } else {
-        high.neg()
-      }
+      let neg = magnitude.neg()
       assert_identical_with_flags(x.div_ctx(y, context), (pos, flags))
       assert_identical_with_flags(x.neg().div_ctx(y, context), (neg, flags))
       assert_true(x.div_endpoint(y, p, mode).identical(pos))

@@ -259,3 +259,80 @@ test "short quotient does not lose a high limb before the last row" {
     }
   }
 }
+
+///|
+// oracle: A, B
+// source: A: for D equal to its two-word prefix followed by three zero
+// words and N = q D + r, the short quotient is q. Even N/D = q + 1 - 1/D
+// must round below the grid point for truncation. B: short_div_check
+// compares the rounded result with independent BigInt division.
+// shares: bin_coeff_test_from_bigint constructs the operands. bin_limbs_big
+// reads back the words. short_div_check reads Coeff::to_string as BigInt.
+// primitives: core BigInt division, remainder and shifts implement the
+// reference rounding in short_div_reference_round.
+test "a short quotient just below a grid point can be certified" {
+  let b = 1N << 64
+  let exact_prefix = (1N << 128) - 1N
+  assert_true(short_div_check(exact_prefix - 2N, 163, exact_prefix, 129))
+  assert_true(short_div_check(4N * exact_prefix - 1N, 161, exact_prefix, 129))
+  for top in [b >> 1, (b >> 1) + 1N, b - 1N] {
+    for low in [0N, 1N, b - 1N] {
+      let d = (top * b + low) << 192
+      let den = bin_coeff_test_from_bigint(d)
+      for j in [1N, 2N, 3N, 4N, 5N] {
+        let q = b - j
+        for rem in [0N, d >> 1, d - 1N] {
+          let a = bin_coeff_test_from_bigint(q * d + rem)
+          let words = bin_words_div_short_quotient(a, 0, den, 31)
+          assert_eq(bin_limbs_big(words, 0, words.length()), q)
+          assert_true(short_div_check(q * d + rem, 0, d, 31))
+        }
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: the normalized divisor is exactly its leading two words.
+// The quotient is exact. A grid narrower than 32 bits must decline.
+// For larger grids, a residue of 2n is
+// insufficient, 2n+1 is sufficient, and a nonzero higher word in
+// the residue suffices even with a zero low word.
+// shares: core BigInt shifts and bin_coeff_test_from_bigint build inputs.
+test "the lower margin spans partial and complete words" {
+  let d = (1N << 127) + 1N
+  let den = bin_coeff_test_from_bigint(d)
+  for m in [31, 32, 33, 63, 64, 65, 127, 128, 129, 192, 193] {
+    let base = 1N << (m + 31)
+    let grid = 1N << m
+    for rem in [0N, 4N, 5N, grid >> 1, grid - 1N, grid, grid + 4N] {
+      let q = base + rem
+      let a = bin_coeff_test_from_bigint(q * d)
+      let words = bin_words_div_short_quotient(a, 0, den, 31)
+      if m >= 32 && rem % grid > 4N {
+        assert_eq(bin_limbs_big(words, 0, words.length()), q)
+      } else {
+        assert_eq(words.length(), 0)
+      }
+    }
+  }
+}
+
+///|
+// oracle: S
+// source: nonpositive precision has no rounding grid and must decline
+// without reading past the one-word quotient.
+// shares: bin_coeff_test_from_bigint constructs a two-word divisor.
+test "short division declines nonpositive precision" {
+  let d = bin_coeff_test_from_bigint(1N << 64)
+  assert_true(bin_coeff_div_short_ok(d, 0, d))
+  assert_eq(bin_words_div_short_quotient(d, 0, d, -64).length(), 0)
+  // With the precision check removed, the low bits of the quotient
+  // would pass the lower margin for p = 0 or -1.
+  let a = bin_coeff_test_from_bigint(((1N << 33) + 5N) << 64)
+  assert_true(bin_coeff_div_short_ok(a, 0, d))
+  for p in [-1, 0] {
+    assert_eq(bin_words_div_short_quotient(a, 0, d, p).length(), 0)
+  }
+}

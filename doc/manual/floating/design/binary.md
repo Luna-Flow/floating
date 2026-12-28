@@ -337,6 +337,10 @@ When $e - \tau < 0$, the shift moves to the denominator. For a quotient below on
 
 **Short division.** On non-JavaScript targets, wide division can use a quotient with guard bits. A trial digit comes from the top three words of the current window divided by the top two words of the normalized divisor. Before using that digit, the kernel checks that the first two words of the window are strictly smaller than the divisor prefix. This keeps the digit in one word and prevents the next step from dropping a nonzero remainder word. If the check fails, or the error bound cannot determine rounding, division falls back to the exact calculation.
 
+Normalize the scaled numerator $N$ and the $n$-word divisor $D$ by the same shift. To obtain the last digit of the short quotient $Q$, divide the remaining window by $D$ with all but its top two words cleared. The remainder is below $D$. With $B = 2^{64}$, at most $n-1$ rows omit a nonzero part of the product. Each omitted part is less than $B^n$ after shifting. Their sum is less than $(n-1)B^n$, and $D \ge B^n/2$, so $Q-2n < N/D < Q+1$.
+
+For precision $p$, set $m = \operatorname{bitlength}(Q)-p-1$. When $m \ge 32$, the grid of multiples of $2^m$ contains every representable value and midpoint in the binade of $Q$. If $Q \bmod 2^m > 2n$, the exact quotient and $Q$ lie strictly above the same grid point. The next grid point is an integer at least $Q+1$, so neither reaches it. They round alike and both are inexact at precision $p$. This lets the kernel skip the final subtraction and the upper-bound calculation.
+
 **Directed endpoint division.** `Binary::div_endpoint` uses the requested
 rounding direction in the default exponent range. When the target precision
 equals the larger input precision, non-JavaScript backends try the one-word
