@@ -222,22 +222,26 @@ fn binary_log2p1_exact_exponent(value : Binary) -> Int32? {
 }
 
 ///|
-/// `x = 10^k - 1` for a positive integer `x` (an odd `c` with exponent 0):
-/// `k`, found by comparing `c + 1` with the powers of ten of the right size.
+/// If c + 1 = 10^k for k > 0, its trailing zeros give the only possible
+/// k. The remaining odd part must be exactly 5^k.
 fn binary_log10p1_exact_exponent(value : Binary) -> Int32? {
   if value.is_sign_minus() || value.exponent2() != 0 {
     return None
   }
   let next = value.coefficient_().add(Coeff::one())
-  let estimate = (next.bit_length() - 1) * 30103 / 100000
-  for k in estimate..<=(estimate + 1) {
-    if k > 0 &&
-      Coeff::from_uint64(10UL).pow_nat(k.reinterpret_as_uint()).compare(next) ==
-      0 {
-      return Some(k)
-    }
+  let k = next.ctz()
+  // 2^(3k) < 10^k < 2^(4k), so 3k <= top < 4k. Reject mismatched
+  // sizes before building a power, without multiplying a bit count.
+  let top = next.bit_length() - 1
+  if k <= top / 4 || k > top / 3 {
+    return None
   }
-  None
+  let odd = Coeff::from_uint64(5UL).pow_nat(k.reinterpret_as_uint())
+  if next.shift_right(k).compare(odd) == 0 {
+    Some(k)
+  } else {
+    None
+  }
 }
 
 ///|
@@ -252,7 +256,7 @@ fn binary_try_exp_base_minus_one(
   ln_base_bounds : (Int32) -> (Binary, Binary)?,
   context : BinaryContext,
 ) -> Result[(Binary, BinaryFlags), @def.ArithmeticError] {
-  // 2^x - 1 = -1 + d with d < 2^-(p + 3) once x <= -(p + 3); for 10^x it is
+  // 2^x - 1 = -1 + d with d <= 2^-(p + 3) once x <= -(p + 3); for 10^x it is
   // enough that x <= -ceil((p + 3) / 3), as 10^(-1/3) < 1/2.
   if value.is_sign_minus() {
     let limit = if saturation_is_third {
@@ -261,7 +265,7 @@ fn binary_try_exp_base_minus_one(
       -saturation_limit
     }
     if value.compare(Binary::from_int_raw(limit, precision=53)) <= 0 {
-      return Ok(binary_saturated_minus_one(context))
+      return Ok(binary_saturated_unit(true, context))
     }
   }
   match

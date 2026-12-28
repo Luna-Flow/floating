@@ -65,7 +65,7 @@ pub fn Binary::rsqrt(self : Binary) -> Binary {
 /// `1 + delta`, `delta` of the sign of `n x` and below a quarter of the spacing
 /// next to 1, so the rounding direction alone decides between 1 and its
 /// neighbour. The representative `1 +- 2^-(p + 3)` rounds alike in every
-/// direction (always inexact, never underflow).
+/// direction. The dyadic rounder also detects tininess when e_min = 0.
 fn binary_compound_tiny_result(
   positive_delta : Bool,
   context : BinaryContext,

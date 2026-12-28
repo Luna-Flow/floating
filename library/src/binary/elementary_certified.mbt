@@ -678,31 +678,14 @@ fn binary_expm1_negative_saturation(
   if value.compare(threshold) > 0 {
     return None
   }
-  let toward_zero = match context.rounding {
-    RoundTowardZero | RoundTowardPositive => true
-    RoundTiesToEven | RoundTiesToAway | RoundTowardNegative => false
-  }
-  let result = if toward_zero {
-    finite_from_parts(
-      true,
-      Coeff::one()
-      .shift_left(context.precision)
-      .sub_checked(Coeff::one())
-      .unwrap(),
-      -context.precision,
-      context.precision,
-    )
-  } else {
-    Binary::one_raw(precision=context.precision).neg()
-  }
-  Some((result, binary_inexact_flags(false)))
+  Some(binary_saturated_unit(true, context))
 }
 
 ///|
 /// For `|x| > (p + 4) ln 2 / 2`, `1 - tanh|x| = 2 / (e^(2|x|) + 1) < 2 e^(-2|x|)
 /// < 2^-(p + 3)`, less than a quarter of the spacing `2^-p` below 1, so
-/// `tanh x` rounds to `+-1` or to the adjacent value `+-(1 - 2^-p)` by the
-/// rounding direction alone. The general enclosure works with `e^(2|x|)`,
+/// the rounded magnitude is one or its predecessor in the target grid. The
+/// general enclosure works with `e^(2|x|)`,
 /// which leaves the exponent range long before that.
 fn binary_tanh_saturation(
   value : Binary,
@@ -727,32 +710,7 @@ fn binary_tanh_saturation(
   if magnitude.compare(threshold) <= 0 {
     return None
   }
-  let negative = value.is_sign_minus()
-  let toward_zero = match context.rounding {
-    RoundTowardZero => true
-    RoundTowardPositive => negative
-    RoundTowardNegative => !negative
-    RoundTiesToEven | RoundTiesToAway => false
-  }
-  let result = if toward_zero {
-    finite_from_parts(
-      negative,
-      Coeff::one()
-      .shift_left(context.precision)
-      .sub_checked(Coeff::one())
-      .unwrap(),
-      -context.precision,
-      context.precision,
-    )
-  } else {
-    let one = Binary::one_raw(precision=context.precision)
-    if negative {
-      one.neg()
-    } else {
-      one
-    }
-  }
-  Some((result, binary_inexact_flags(false)))
+  Some(binary_saturated_unit(value.is_sign_minus(), context))
 }
 
 ///|
@@ -1253,6 +1211,56 @@ fn binary_atanh_small_bounds(
 }
 
 ///|
+/// Use ln on [1/2, 3/2]. Form 1+x from the original value before
+/// rounding. An exact sum needs just one evaluation. The sign determines
+/// whether ln needs normalization below one. Ziv checks the enclosure.
+fn binary_log1p_reduced_bounds(value : Binary, w : Int32) -> (Binary, Binary)? {
+  let one = Binary::one_raw(precision=w)
+  let down = binary_working_context(w, rounding=RoundTowardNegative)
+  let (lo, flags) = one.add_ctx(value, down)
+  let hi = if flags.inexact() {
+    one.add_ctx(value, binary_working_context(w, rounding=RoundTowardPositive)).0
+  } else {
+    lo
+  }
+  binary_bounds_at_ends(lo, hi, fn(point) {
+    if value.is_sign_minus() {
+      binary_ln_bounds(point, w)
+    } else {
+      binary_ln_unit_bounds(point, w, entry=true)
+    }
+  })
+}
+
+///|
+/// For a small x the sum 1+x loses up to -floor(log2 |x|) places
+/// relative to x. At the 128-bit target crossover (64 working guard
+/// bits), allow 16 extra places plus four for rounding. Let this budget
+/// grow with the precision so the series left to the fixed-point path
+/// stays short: for q = -floor(log2 |x|) > max(16, w/512) the ratio
+/// |x/(2+x)| is below 2^(1-q), even rounding |x| up to the next power
+/// of two. Keep the scalar enclosure for inputs outside either budget.
+fn binary_log1p_small_bounds(
+  value : Binary,
+  lower : Binary,
+  upper : Binary,
+  w : Int32,
+) -> (Binary, Binary)? {
+  // Refinement can exceed the public precision limit. Keep the
+  // fixed-point scale and shift bounds in Int32 on that path too.
+  guard w <= binary_precision_max else { return None }
+  let places = Int64::max(16L, 1L - binary_top_bound(value))
+  if w >= 128 + 64 &&
+    places <= Int32::max(16, w / 512).to_int64() &&
+    places + 4L <= (binary_precision_max - w).to_int64() {
+    return binary_log1p_reduced_bounds(value, w + places.to_int() + 4)
+  }
+  binary_bounds_at_ends(lower, upper, fn(point) {
+    binary_log1p_fixed_bounds(point, w)
+  })
+}
+
+///|
 fn binary_log1p_bounds(
   value : Binary,
   work_precision : Int32,
@@ -1266,7 +1274,6 @@ fn binary_log1p_bounds(
     rounding=RoundTowardPositive,
   )
   let one = Binary::one_raw(precision=work_precision)
-  let two = Binary::from_int_raw(2, precision=work_precision)
   let lower_input = value.with_precision_raw(
     work_precision,
     BinaryRoundingMode::RoundTowardNegative,
@@ -1277,6 +1284,13 @@ fn binary_log1p_bounds(
   )
   let half = Binary::make_coeff(Coeff::one(), -1, work_precision)
   if lower_input.compare(half.neg()) >= 0 && upper_input.compare(half) <= 0 {
+    if binary_log1p_small_bounds(
+        value, lower_input, upper_input, work_precision,
+      )
+      is Some(bounds) {
+      return Some(bounds)
+    }
+    let two = Binary::from_int_raw(2, precision=work_precision)
     let denominator = (
       two.add_ctx(lower_input, downward).0,
       two.add_ctx(upper_input, upward).0,
