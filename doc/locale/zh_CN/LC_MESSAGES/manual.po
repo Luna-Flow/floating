@@ -1703,7 +1703,7 @@ msgstr "`just gate decimal` 运行 native、Wasm、Wasm-GC 与 JavaScript。LLVM
 #: manual/floating-tools/design/semantic.md:229
 #: manual/floating/design/binary.md:2449
 #: manual/floating/design/binary_checked.md:333
-#: manual/floating/design/decimal.md:1532
+#: manual/floating/design/decimal.md:1510
 #: manual/floating/design/decimal_checked.md:297
 #: manual/floating/design/decimal_gda.md:1202
 #: manual/floating/design/decimal_gda_checked.md:262
@@ -6986,7 +6986,7 @@ msgstr "`environment` 在每次运行中记录目标、配置文件和数据类�
 #: manual/floating-tools/design/semantic.md:196
 #: manual/floating/design/binary.md:2376
 #: manual/floating/design/binary_checked.md:201
-#: manual/floating/design/decimal.md:1464
+#: manual/floating/design/decimal.md:1442
 #: manual/floating/design/decimal_checked.md:207
 #: manual/floating/design/decimal_gda.md:1149
 #: manual/floating/design/decimal_gda_checked.md:205
@@ -7041,7 +7041,7 @@ msgstr "**尺度不变性。** 将所有样本乘以常数 $\\lambda > 0$ 会使
 #: manual/floating-tools/design/semantic.md:216
 #: manual/floating/design/binary.md:2424
 #: manual/floating/design/binary_checked.md:320
-#: manual/floating/design/decimal.md:1511
+#: manual/floating/design/decimal.md:1489
 #: manual/floating/design/decimal_checked.md:285
 #: manual/floating/design/decimal_gda.md:1185
 #: manual/floating/design/decimal_gda_checked.md:253
@@ -13045,7 +13045,7 @@ msgstr "**MPFR（二进制）**"
 
 #: manual/floating-tools/verification.md:204
 #: manual/floating-tools/verification.md:247
-#: manual/floating/design/decimal.md:1452
+#: manual/floating/design/decimal.md:1430
 #: manual/floating/design/decimal_gda.md:1141
 msgid "native"
 msgstr "native"
@@ -23763,66 +23763,82 @@ msgid "Three kinds of inputs are decided outside the enclosure-agreement test. E
 msgstr "三类输入在包含区间一致性测试之外判定。精确结果需要保留其优先指数和标志；整数幂使用精确整数信息；范围边界结果可由代表值判定；非整数幂使用一个复合包含区间。"
 
 #: manual/floating/design/decimal.md:920
-msgid "If $f(x)$ is a representable decimal and the enclosure is not a point, $L < f(x) < U$ round to different neighbours in a directed direction, forever. In a nearest direction both bounds round to $f(x)$ itself, but with `inexact`, so the agreement test would *accept* the right value with wrong flags and with all $p$ digits instead of the preferred exponent: the soundness argument above assumed that $f(x)$ is not representable. The code therefore detects exact cases before the loop (`exp(0)`, `ln(1)`, $\\log_{10} 10^{k}$, integer and half-integer arguments of `sinpi`/`cospi`/`tanpi`, odd quarter-integers of `tanpi`, `acos(1)`, integer arguments of `exp2`/`exp10`, $x^{1/2}$, integer powers, …). For the algebraic functions this is a finite integer computation: `rootn` strips the trailing zeros of the coefficient, aligns the exponent to a multiple of the degree $n$ and tests the integer $n$-th root (Newton's iteration from above) of the result, so $\\sqrt[3]{0.008} = 0.2$; `hypot` forms $x^2 + y^2$ exactly when the adjusted exponents of the operands differ by at most $p + 2$ (beyond that, $\\sqrt{x^2+y^2} - |x| \\approx y^2/(2|x|)$ is below the last digit the result could have) and tests it with the exact square root, so $\\operatorname{hypot}(0.3, 0.4) = 0.5$; a zero operand gives the other operand's magnitude. `interval` returns point intervals for exact binary results such as $\\log_2 8 = 3$, $\\log_2 0.125 = -3$ and $4^{1.5} = 8$. A power whose exact result is representable in decimal but not in binary is decided in decimal instead: the exponent is reduced to $p/q$ in lowest terms — a decimal exponent is $c \\cdot 10^{-k}$, so $q$ keeps only the twos and fives the coefficient cannot cancel — and the result is exact exactly when $x^{p/q}$ is a decimal. By Bézout there are integers $a, b$ with $ap + bq = 1$, so $x^{1/q} = (x^{p/q})^{a} x^{b}$ is rational whenever $x^{p/q}$ is, and a rational $q$-th root of a decimal is again a decimal (its denominator divides a power of ten). The test therefore writes $x = r \\cdot 10^{qe}$ with $r$ an integer keeping fewer than $q$ trailing zeros, decides whether $r$ is a perfect $q$-th power by a bisection over the root's digit count, and only then raises the root to $p$ (the reciprocal of the root, for a negative exponent). Every intermediate is then no longer than the result, so $0.0016^{0.25} = 0.2$, $32^{0.2} = 2$ and $(2^{1200} \\cdot 10^{-1200})^{1.5} = 2^{1800} \\cdot 10^{-1800}$ at precision 1000 are all decided at once, although $x^{3}$ in the last one has 1084 digits. Only a value of at most $p + 1$ significant digits can sit on a rounding boundary — a representable value in the directed directions, a midpoint in the nearest directions — so the search covers exactly those and leaves a longer exact result, which lies strictly inside its rounding cell, to the enclosure."
-msgstr "若 $f(x)$ 是可表示的十进制数而包含区间不是一个点，则在定向舍入方向上 $L < f(x) < U$ 会舍入到不同的相邻值，永远如此。在就近方向上两个界都舍入到 $f(x)$ 本身，但带有 `inexact`，因此一致性测试会以错误的标志、并以全部 $p$ 位而非首选指数*接受*正确的值：上文的可靠性论证假设了 $f(x)$ 不可表示。因此代码在循环之前检测精确情形（`exp(0)`、`ln(1)`、$\\log_{10} 10^{k}$、`sinpi`/`cospi`/`tanpi` 的整数与半整数参数、`tanpi` 的奇数四分之一整数参数、`acos(1)`、`exp2`/`exp10` 的整数参数、$x^{1/2}$、整数次幂……）。对代数函数而言，这是有限的整数计算：`rootn` 去除系数的尾随零，把指数对齐到次数 $n$ 的倍数，再检验结果的整数 $n$ 次根（从上方逼近的 Newton 迭代），因此 $\\sqrt[3]{0.008} = 0.2$；当操作数的调整指数相差至多 $p + 2$ 时，`hypot` 精确构成 $x^2 + y^2$（超出此范围时，$\\sqrt{x^2+y^2} - |x| \\approx y^2/(2|x|)$ 低于结果可能具有的最后一位），并用精确平方根检验，因此 $\\operatorname{hypot}(0.3, 0.4) = 0.5$；零操作数给出另一个操作数的绝对值。对于精确的二进制结果，如 $\\log_2 8 = 3$、$\\log_2 0.125 = -3$ 和 $4^{1.5} = 8$，`interval` 返回点区间。精确结果在十进制中可表示但在二进制中不可表示的幂，改为在十进制中判定：指数被约化为最简形式 $p/q$——十进制指数为 $c \\cdot 10^{-k}$，因此 $q$ 只保留系数无法约掉的 2 和 5——而结果精确的充要条件是 $x^{p/q}$ 为十进制数。由 Bézout 定理，存在整数 $a, b$ 使 $ap + bq = 1$，于是只要 $x^{p/q}$ 是有理数，$x^{1/q} = (x^{p/q})^{a} x^{b}$ 就是有理数；而十进制数的有理 $q$ 次根仍是十进制数（其分母整除 10 的某个幂）。因此检验将其写成 $x = r \\cdot 10^{qe}$，其中整数 $r$ 的尾随零少于 $q$ 个，再对根的位数做二分来判定 $r$ 是否为完全 $q$ 次幂，最后才把根升到 $p$ 次（指数为负时则升根的倒数）。这样每个中间量都不比结果更长，因此 $0.0016^{0.25} = 0.2$、$32^{0.2} = 2$，以及精度 1000 下的 $(2^{1200} \\cdot 10^{-1200})^{1.5} = 2^{1800} \\cdot 10^{-1800}$ 都能立即判定，尽管最后一例中的 $x^{3}$ 有 1084 位。只有至多 $p + 1$ 位有效数字的值才可能落在舍入边界上——定向舍入方向下是可表示值，就近方向下是中点——因此搜索恰好覆盖这些值，而更长的精确结果严格位于其舍入单元内部，交给包含区间处理。"
+msgid "If $f(x)$ is representable and $L<f(x)<U$, rounding the two bounds in a directed mode can keep giving different values. Nearest rounding can give the right value with a spurious `inexact` flag and extra digits. A midpoint also separates the nearest results. The elementary functions first check algebraic identities, including `exp(0)`, `ln(1)`, powers of ten for `log10`, and the integers, half-integers and odd quarter-integers handled by the scaled trigonometric functions. Exact results use the available exponent closest to the preferred one, even for subnormals."
+msgstr "当 $f(x)$ 可表示且 $L<f(x)<U$ 时，两个端点按同一方向舍入可能一直得到不同的值。按最近舍入可能得到正确的值，却误置 `inexact` 标志并多出尾零。中点也会使两端的最近舍入结果不同。初等函数首先检查代数恒等式，包括 `exp(0)`、`ln(1)`、`log10` 的十次幂输入，以及缩放三角函数所处理的整数、半整数和奇数个四分之一。精确结果选取最接近首选指数的可用指数，次正规数也遵循这一规则。"
+
+#: manual/floating/design/decimal.md:929
+msgid "For `rootn`, strip decimal trailing zeros and write $|x|=c\\,10^e$. A finite decimal root of degree $n>1$ requires $n\\mid e$ and a perfect integer $n$-th power $c$. The kernel takes exact square roots first for even degrees and then uses integer Newton steps. A midpoint can need $p+1$ digits. For a negative degree, a terminating reciprocal has a stripped divisor of the form $1$, $2^k$ or $5^k$. Keeping up to $3(p+1)$ digits before inversion suffices because $5^k<(2^k)^3$ for $k>0$. Thus `rootn(625, -2)` is exactly $0.04$ at one digit."
+msgstr "`rootn` 去掉十进制尾零后写成 $|x|=c\\,10^e$。对 $n>1$，存在有限十进制的 $n$ 次根需要 $n\\mid e$，且 $c$ 是完全 $n$ 次幂。内核对偶数次数先求精确平方根，再用整数牛顿迭代。中点可能需要 $p+1$ 位。次数为负且倒数为有限十进制时，去尾后的除数系数只能是 $1$、$2^k$ 或 $5^k$。当 $k>0$ 时有 $5^k<(2^k)^3$，因此求倒数前保留至多 $3(p+1)$ 位即可。例如 `rootn(625, -2)` 在一位精度下精确等于 $0.04$。"
+
+#: manual/floating/design/decimal.md:937
+msgid "For `hypot` with magnitudes $x\\ge y>0$, the correction satisfies $0<\\sqrt{x^2+y^2}-x<y^2/(2x)$. The one-sided test below uses the full input quantum of $x$. When that test cannot decide, the ordinary bounded-precision path forms $x^2+y^2$ exactly and calls the decimal square root. Its preferred exponent is $\\min(Q(x),Q(y))$. At two digits, `hypot(0.63, 0.84)` is exactly halfway between $1.0$ and $1.1$, so ties to even returns $1.0$ with `inexact`."
+msgstr "对绝对值 $x\\ge y>0$，`hypot` 的修正量满足 $0<\\sqrt{x^2+y^2}-x<y^2/(2x)$。下文的单侧判定使用 $x$ 的原始量子。若无法确定，常规有限精度路径会精确计算 $x^2+y^2$，再调用十进制平方根。首选指数为 $\\min(Q(x),Q(y))$。在两位精度下，`hypot(0.63, 0.84)` 恰好位于 $1.0$ 与 $1.1$ 的中点，最近偶数舍入返回 $1.0$ 并置 `inexact`。"
+
+#: manual/floating/design/decimal.md:944
+msgid "For a positive base and a reduced fractional exponent $a/b$, Bézout's identity shows that a rational $x^{a/b}$ implies a rational $x^{1/b}$. For a decimal base the reduced denominator of that root divides a power of ten. Testing the root before raising it to $|a|$ avoids large intermediates, as in $0.0016^{0.25}=0.2$ and $32^{0.2}=2$. The test includes coefficients down to exponent $E_{\\text{tiny}}-1$ because a midpoint may require that last digit."
+msgstr "对正底数和最简分数指数 $a/b$，由贝祖等式可知，若 $x^{a/b}$ 为有理数，则 $x^{1/b}$ 也是有理数。对十进制底数，该根的最简分母整除某个十的幂。先检查根，再求 $|a|$ 次幂，可以避免构造过大的中间值，例如 $0.0016^{0.25}=0.2$ 和 $32^{0.2}=2$。检查范围包括系数指数低至 $E_{\\text{tiny}}-1$ 的情形，因为中点可能需要这最后一位。"
+
+#: manual/floating/design/decimal.md:951
+msgid "For integral exponents `pow_ctx` checks range bounds and exact powers before requesting any extra working digits. For the remaining cases it first computes a bounded square-and-multiply result at $p+\\operatorname{digits}(|n|)+2$ digits. An exact power keeps its cohort and flags. If the power is inexact and the stripped coefficient $c$ satisfies $|n|\\operatorname{digits}(c)\\le\\max(4p,64)$, the kernel rounds $c^{|n|}$ with its exponent, or divides once for negative $n$. Otherwise it evaluates lower and upper bounds at $p+\\operatorname{digits}(|n|)+8$ digits, doubling the precision on each retry."
+msgstr "指数为整数时，`pow_ctx` 先检查范围界和精确幂，再申请额外工作位。其余情况先在 $p+\\operatorname{digits}(|n|)+2$ 位上做有限精度的平方乘运算。精确幂保留其同值表示和标志。若幂不精确且去掉尾零的系数 $c$ 满足 $|n|\\operatorname{digits}(c)\\le\\max(4p,64)$，内核将 $c^{|n|}$ 连同指数一起舍入，负指数则做一次除法。否则用 $p+\\operatorname{digits}(|n|)+8$ 位计算上下界，每次重试都将精度加倍。"
 
 #: manual/floating/design/decimal.md:961
-msgid "Integer powers are not certified; they are rounded once from exact integer information. `pow_ctx` with an integral exponent $n$ that does not fit in $p$ digits first runs the General Decimal Arithmetic square-and-multiply with $p + \\operatorname{digits}(n) + 2$ working digits. That scheme only ever discards zero digits of an exact power, so it reports `inexact` exactly when the true power is inexact, and it gives exact powers their GDA cohort and flags. An inexact result is then replaced by the correctly rounded one. With $c$ the coefficient stripped of trailing zeros, if $|n| \\cdot \\operatorname{digits}(c) \\le \\max(4p, 64)$ the exact power $c^{|n|}$ is formed and rounded once (a negative $n$ divides once, correctly rounded). Otherwise $c^{|n|}$ has more than $p + 1$ significant digits and no trailing zero, so it is never a $p$-digit number or midpoint; lower and upper bounds from square-and-multiply in `Down` and `Up` at a working precision of $p + \\operatorname{digits}(n) + 8$ digits, doubled on each attempt, are refined until they round to the same representation. So $3.339434^3 = 37.240765000\\ldots$ is `37.24077` in decimal32. If the bounds leave the working exponent range, the GDA result is kept; its error is below one unit in the last place. A power that the exponent bounds place below $10^{E_{\\text{tiny}}-2}$ (including an exact power of ten below $10^{E_{\\text{tiny}}}$) is not evaluated: it rounds like any non-zero value below $\\tfrac12 10^{E_{\\text{tiny}}}$, to zero in the nearest directions and to $\\pm 10^{E_{\\text{tiny}}}$ when the rounding direction is away from zero for its sign (IEEE 754-2019 7.5)."
-msgstr "整数次幂不经过认证，而是依据精确的整数信息只舍入一次。当整数指数 $n$ 无法容纳在 $p$ 位中时，`pow_ctx` 先以 $p + \\operatorname{digits}(n) + 2$ 位工作精度运行 General Decimal Arithmetic 的平方再相乘算法。该方案只会丢弃精确幂中的零数字，因此恰在真实幂不精确时报告 `inexact`，并为精确幂给出其 GDA 同值类成员与标志。不精确的结果随后被替换为正确舍入的结果。设 $c$ 为去除尾随零后的系数：若 $|n| \\cdot \\operatorname{digits}(c) \\le \\max(4p, 64)$，则构成精确幂 $c^{|n|}$ 并只舍入一次（负的 $n$ 再做一次正确舍入的除法）。否则 $c^{|n|}$ 有多于 $p + 1$ 个有效数字且没有尾随零，因此它绝不是 $p$ 位数或中点；以 $p + \\operatorname{digits}(n) + 8$ 位工作精度（每次尝试加倍）在 `Down` 和 `Up` 下用平方再相乘算法得到下界和上界，并不断细化，直到它们舍入为同一表示。因此 $3.339434^3 = 37.240765000\\ldots$ 在 decimal32 中为 `37.24077`。若界超出工作指数范围，则保留 GDA 结果；其误差小于最后一位的一个单位。若指数界把幂置于 $10^{E_{\\text{tiny}}-2}$ 之下（包括低于 $10^{E_{\\text{tiny}}}$ 的精确十的幂），则不求值：它与任何低于 $\\tfrac12 10^{E_{\\text{tiny}}}$ 的非零值一样舍入，就近方向给出零，当舍入方向对其符号为远离零时给出 $\\pm 10^{E_{\\text{tiny}}}$（IEEE 754-2019 7.5）。"
+msgid "The bounds must agree in representation and overflow status, and must determine tininess before rounding. For example, rounding toward zero at $p=1$ and $e_{\\max}=1$ gives 90 for both 99.99 and 100, but only 100 overflows. After excluding powers of ten, an upper bound equal to $10^k$ at a range boundary is strict. The adjacent open interval rounds like $10^k-10^{k-p-1}$. If refinement runs out of working range or attempts, the bounded result is retained. A nonzero magnitude below $10^{E_{\\text{tiny}}-2}$ is already below half the smallest subnormal, so its sign and the rounding direction decide between zero and the smallest subnormal."
+msgstr "上下界的表示和溢出状态必须一致，并且要能在舍入前确定是否微小。例如 $p=1$、$e_{\\max}=1$ 时，99.99 和 100 向零舍入都得到 90，但只有 100 溢出。排除十的幂后，若上界恰好是范围边界 $10^k$，则真值严格小于它。紧邻该点的左侧开区间与 $10^k-10^{k-p-1}$ 舍入相同。若精化耗尽工作范围或尝试次数，则保留先前的有限精度结果。非零幅度若低于 $10^{E_{\\text{tiny}}-2}$，便已小于最小次正规数的一半，由符号和舍入方向决定返回零还是最小次正规数。"
 
-#: manual/floating/design/decimal.md:986
+#: manual/floating/design/decimal.md:971
 msgid "An enclosure such as $[0, \\text{tiny}]$ has bounds that round with different flags. Any value $\\ge 10^{e_{\\max}+2}$ overflows identically, and any non-zero value $\\le 10^{E_{\\text{tiny}}-2} < \\tfrac12 10^{E_{\\text{tiny}}}$ rounds identically (to zero or to the smallest subnormal, depending only on the direction and sign), so far bounds are replaced by such representatives; the binary test uses $3.322 > \\log_2 10$ so the replacement is conservative. `exp`, `exp2` and `exp10` share one range decision. For $b^x$ with $b \\in \\{e, 2, 10\\}$ let $k \\ge 1/\\log_{10} b$ be the integer 3, 4 or 1. Then $x \\ge k\\,(e_{\\max}+1)$ gives $b^x = 10^{x \\log_{10} b} \\ge 10^{e_{\\max}+1}$, above the largest finite number $(10^p - 1)\\,10^{e_{\\max}-p+1}$, so the overflow result of the rounding direction applies (IEEE 754-2019 7.4); and $x \\le -k\\,(1 - E_{\\text{tiny}})$ gives $b^x \\le 10^{E_{\\text{tiny}}-1}$, below half of the smallest subnormal and, as $E_{\\text{tiny}} \\le e_{\\min}$, tiny before and after rounding, so the result is zero or the smallest subnormal by direction with `inexact` and `underflow` (IEEE 754-2019 7.5). The comparison is exact and the margin is the whole slack between $k$ and $1/\\log_{10} b$: an argument between the true boundary and the threshold is not decided here but by the Ziv loop, which is sound there because the threshold is at most $4\\,(1 - E_{\\text{tiny}})$ with $E_{\\text{tiny}} \\ge -1999997$, far below the exponent range of the binary enclosure. Without the decision a very negative argument (for `exp2`, beyond $2^{31}$ binades) has the enclosure $[0, \\text{tiny}]$ and never certifies. The conformance page records tests on both sides of each threshold and at results just inside and outside the range, in all eight rounding directions. `power` bounds $y \\log_2 x$ with directed 128-bit arithmetic for the same purpose."
 msgstr "像 $[0, \\text{tiny}]$ 这样的包含区间，其界舍入后带有不同的标志。任何 $\\ge 10^{e_{\\max}+2}$ 的值都会以相同方式上溢；任何非零且 $\\le 10^{E_{\\text{tiny}}-2} < \\tfrac12 10^{E_{\\text{tiny}}}$ 的值也都会以相同方式舍入（结果为零或最小次正规数，只取决于舍入方向和符号），因此远处的界会替换为这样的代表值；二进制侧使用 $3.322 > \\log_2 10$，保证替换是保守的。`exp`、`exp2` 和 `exp10` 共用一个范围判定。对于 $b^x$，其中 $b \\in \\{e, 2, 10\\}$，令整数 $k \\ge 1/\\log_{10} b$，对应的 $k$ 分别为 3、4、1。于是 $x \\ge k\\,(e_{\\max}+1)$ 推出 $b^x = 10^{x \\log_{10} b} \\ge 10^{e_{\\max}+1}$，超过最大有限数 $(10^p - 1)\\,10^{e_{\\max}-p+1}$，所以采用该舍入方向的上溢结果（IEEE 754-2019 7.4）；而 $x \\le -k\\,(1 - E_{\\text{tiny}})$ 推出 $b^x \\le 10^{E_{\\text{tiny}}-1}$，低于最小次正规数的一半，并且由于 $E_{\\text{tiny}} \\le e_{\\min}$，舍入前后都属于微小结果，因此按方向得到零或最小次正规数，并置 `inexact` 和 `underflow`（IEEE 754-2019 7.5）。比较是精确的，余量正是 k 与 $1/\\log_{10} b$ 的差距：真实边界与阈值之间的参数不在此处判定，而交由 Ziv 循环；该处的判定可靠，因为阈值至多为 $4\\,(1 - E_{\\text{tiny}})$，且 $E_{\\text{tiny}} \\ge -1999997$，远低于二进制包含区间的指数范围。没有这项判定时，很负的参数（对于 `exp2`，超过 $2^{31}$ 个二进位）会产生包含区间 $[0, \\text{tiny}]$，循环无法认证。符合性页面记录了阈值两侧以及结果刚好位于范围内外时的测试，覆盖全部八个舍入方向。出于同样目的，`power` 使用定向的 128 位算术界定 $y \\log_2 x$。"
 
-#: manual/floating/design/decimal.md:1014
+#: manual/floating/design/decimal.md:999
 msgid "For a positive base the Ziv loop evaluates $x^y = \\exp(y \\ln x)$ in interval arithmetic: one `ln` enclosure, one interval product and one `exp` enclosure, instead of the four corners times two directions (eight correctly rounded binary powers) of `interval`'s `try_pow`. The loop needs an enclosure, not tight bounds, and correct rounding makes the delivered value independent of the enclosure's width, so the result, cohort and flags are those of the tighter evaluation. The composition loses about $\\lceil \\log_2 |y \\ln x| \\rceil$ bits of relative accuracy, because the relative error of $\\exp(t)$ is the absolute error of $t$. The initial working precision therefore grows by a bound of that quantity, taken from the adjusted exponents of $x$ and $y$ ($|\\ln x| \\le \\ln 10\\,(|\\operatorname{adjusted}(x)| + 1)$ and $|y| < 10^{\\operatorname{adjusted}(y)+1}$), so the first attempt usually decides when this bound is sufficient."
 msgstr "对于正底数，Ziv 循环用区间算术计算 $x^y = \\exp(y \\ln x)$：一次 `ln` 包含区间、一次区间乘法和一次 `exp` 包含区间，而不是 `interval` 的 `try_pow` 所做的四个角点乘两个方向（共八次正确舍入的二进制幂）。循环只需要包含区间，不需要紧的界；又因为正确舍入使最终结果与包含区间宽度无关，所以结果、cohort 和标志与更紧的求值完全相同。该复合会损失约 $\\lceil \\log_2 |y \\ln x| \\rceil$ 位相对精度，因为 $\\exp(t)$ 的相对误差就是 $t$ 的绝对误差。因此初始工作精度要增加该量的一个上界，它由 $x$ 与 $y$ 的调整指数得到（$|\\ln x| \\le \\ln 10\\,(|\\operatorname{adjusted}(x)| + 1)$ 且 $|y| < 10^{\\operatorname{adjusted}(y)+1}$），使得第一次尝试通常就能判定。"
 
-#: manual/floating/design/decimal.md:1030
+#: manual/floating/design/decimal.md:1015
 msgid "`exp2m1`, `exp10m1`, `log2p1` and `log10p1`, along with the later IEEE 754-2019 9.2 families, share three range and exact-result rules. An exact result is formed as an exact decimal, rounded once by the context and then moved to the cohort member nearest the preferred exponent, using the cohort rule of `power`. A context that cannot hold the value rounds it with its own flags; a result whose certified bracket of $\\log_2$ lies above $\\log_2 10\\,(e_{\\max}+2)$ or below $\\log_2 10\\,(E_{\\text{tiny}}-2)$ rounds like the representative $10^{e_{\\max}+2}$ or $10^{E_{\\text{tiny}}-2}$ using a certified logarithmic range bound; every other result comes from the Ziv loop above. No result is a zero or an infinity chosen because the argument is small or large: a tiny result is the rounding of its certified bounds, so subnormals, `Underflow` under the before-rounding rule and the sign of a zero are those of the context."
 msgstr "`exp2m1`、`exp10m1`、`log2p1` 和 `log10p1`，以及后来加入的 IEEE 754-2019 9.2 函数族，共用三项范围与精确结果规则。精确结果先构造成精确十进制数，由上下文舍入一次，再按照 `power` 的同值类规则移到最接近首选指数的同值类成员。如果上下文无法容纳该值，就用上下文自身的标志对其舍入；如果经认证的 $\\log_2$ 区间高于 $\\log_2 10\\,(e_{\\max}+2)$ 或低于 $\\log_2 10\\,(E_{\\text{tiny}}-2)$，则用经认证的对数范围界判定其舍入与代表值 $10^{e_{\\max}+2}$ 或 $10^{E_{\\text{tiny}}-2}$ 相同；其余结果由上文的 Ziv 循环产生。没有结果会仅因参数大小而被直接选为零或无穷：微小结果是对其经认证的界的舍入，因此次正规结果、舍入前规则下的 `Underflow` 标志以及零的符号都由上下文决定。"
 
-#: manual/floating/design/decimal.md:1046
+#: manual/floating/design/decimal.md:1031
 msgid "The four functions evaluate `expm1(x ln b)` and `log1p(x) / ln b` on the input interval ($\\ln 2$ and $\\ln 10$ as certified `interval` intervals). Both primitives are series in $x$, so the relative width of the enclosure is a few units of the working precision for every legal operand, down to $x = 10^{-1\\,999\\,996}$; no tiny-argument anchor is needed because the slopes $\\ln b$ and $1/\\ln b$ are irrational. Before the loop:"
 msgstr "这四个函数在输入区间上计算 `expm1(x ln b)` 与 `log1p(x) / ln b`（$\\ln 2$ 与 $\\ln 10$ 是经过认证的 `interval` 区间）。两个基本函数都是 $x$ 的级数，因此对每个合法操作数（直到 $x = 10^{-1\\,999\\,996}$），包络的相对宽度都只有工作精度的几个单位；由于斜率 $\\ln b$ 与 $1/\\ln b$ 是无理数，不需要微小参数的锚点。在循环之前："
 
-#: manual/floating/design/decimal.md:1054
+#: manual/floating/design/decimal.md:1039
 msgid "$b^x$ is rational only for an integer $x$ ($2^r$ and $10^r$ are irrational for a non-integer rational $r$), and $\\log_b(1+x)$ is rational only when $1+x = b^k$. For $0 < |n| \\le 4(p+2)$ the value $2^n-1$, $10^n-1$, $-(1-2^{-m})$ or $-(1-10^{-m})$ is formed and rounded once; $k$ is found from $x$ without forming $1+x$ ($x+1$ a power of two, compared first on its lowest nine digits; all nines; a coefficient $10^m - 5^m$ or $10^m - 1$ with $m$ fraction digits). The preferred exponent is 0 (IEEE 754-2019 9.2.2), so `exp2m1(4)` is `15` and `log2p1(-0.50)` is `-1`."
 msgstr "只有整数 $x$ 使 $b^x$ 为有理数（对非整数的有理数 $r$，$2^r$ 与 $10^r$ 是无理数），而 $\\log_b(1+x)$ 只在 $1+x = b^k$ 时为有理数。当 $0 < |n| \\le 4(p+2)$ 时，构成 $2^n-1$、$10^n-1$、$-(1-2^{-m})$ 或 $-(1-10^{-m})$ 并舍入一次；$k$ 直接由 $x$ 求得而不构成 $1+x$（$x+1$ 是二的幂，先比较其最低九位；全为九；带 $m$ 位小数的系数 $10^m - 5^m$ 或 $10^m - 1$）。首选指数为 0（IEEE 754-2019 9.2.2），因此 `exp2m1(4)` 为 `15`，`log2p1(-0.50)` 为 `-1`。"
 
-#: manual/floating/design/decimal.md:1063
+#: manual/floating/design/decimal.md:1048
 msgid "For an integer $n > 4(p+2)$, $2^n$ has $D \\ge p+3$ digits and every rounding boundary of a $D$-digit integer is a multiple of the even number $5 \\cdot 10^{D-p-1}$; neither $2^n$ (no factor 5) nor the odd $2^n - 1$ is one, so both lie in one open rounding cell and `exp2m1(n)` is `exp2(n)`. $10^n - 1$ lies above the midpoint $10^n - 5 \\cdot 10^{n-p-1}$ and below $10^n$, where an enclosure can never separate it from the representable $10^n$; the representative $10^n - 10^{n-p-2}$ has the same rounding and is formed instead of a number of $n$ digits. Towards $-1$, for $x \\le -(p+2)$ (base 10) or $x \\le -(4p+8)$ (base 2) the value is $-1 + \\delta$ with $0 < \\delta \\le 10^{-(p+2)}$ and rounds like $-(1 - 10^{-(p+2)})$, as for `expm1`."
 msgstr "对整数 $n > 4(p+2)$，$2^n$ 有 $D \\ge p+3$ 位，而 $D$ 位整数的每个舍入边界都是偶数 $5 \\cdot 10^{D-p-1}$ 的倍数；$2^n$（没有因子 5）和奇数 $2^n - 1$ 都不是边界，因此二者位于同一个开舍入单元中，`exp2m1(n)` 即 `exp2(n)`。$10^n - 1$ 位于中点 $10^n - 5 \\cdot 10^{n-p-1}$ 之上、$10^n$ 之下，包含区间永远无法把它与可表示的 $10^n$ 分开；代表值 $10^n - 10^{n-p-2}$ 的舍入相同，于是构成它而不构成一个 $n$ 位的数。在趋向 $-1$ 的一侧，当 $x \\le -(p+2)$（底 10）或 $x \\le -(4p+8)$（底 2）时，值为 $-1 + \\delta$，$0 < \\delta \\le 10^{-(p+2)}$，其舍入与 $-(1 - 10^{-(p+2)})$ 相同，与 `expm1` 一样。"
 
-#: manual/floating/design/decimal.md:1075
+#: manual/floating/design/decimal.md:1060
 msgid "$x \\ge \\lceil 3.322\\,(e_{\\max}+2) \\rceil$ (base 2) or $x \\ge e_{\\max}+2$ (base 10) gives the overflow result of the context."
 msgstr "$x \\ge \\lceil 3.322\\,(e_{\\max}+2) \\rceil$（底 2）或 $x \\ge e_{\\max}+2$（底 10）给出上下文的上溢结果。"
 
-#: manual/floating/design/decimal.md:1078
+#: manual/floating/design/decimal.md:1063
 msgid "For $|x| \\le 10^{-5}$ all four satisfy $0 < |f(x)| < 3|x|$ with the sign of $x$, so $|x| < 10^{E_{\\text{tiny}}-3}$ puts $f(x)$ below $10^{E_{\\text{tiny}}-2}$, where it rounds like the representative $\\pm 10^{E_{\\text{tiny}}-2}$ that the enclosure would use for its bounds. The result is that rounding, decided without converting $x$ to binary (the conversion of $10^{-1\\,999\\,997}$ alone costs about a second)."
 msgstr "当 $|x| \\le 10^{-5}$ 时，四个函数都满足 $0 < |f(x)| < 3|x|$ 且与 $x$ 同号，因此 $|x| < 10^{E_{\\text{tiny}}-3}$ 使 $f(x)$ 低于 $10^{E_{\\text{tiny}}-2}$，在那里它的舍入与包含区间为其界所用的代表值 $\\pm 10^{E_{\\text{tiny}}-2}$ 相同。结果就是这一舍入，而无需把 $x$ 转换为二进制（仅 $10^{-1\\,999\\,997}$ 的转换就要约一秒）。"
 
-#: manual/floating/design/decimal.md:1086
+#: manual/floating/design/decimal.md:1071
 msgid "For $|x| < 10^{-(p+11)}$, write $x = m\\,10^{q}$; then $f(x) = c\\,x\\,(1 + d)$ with $c = \\ln b$ or $1/\\ln b$ and $|d| \\le 2.31|x|$, so $f(x)/10^{q}$ lies in $c\\,m\\,[1 - 2^{k}, 1 + 2^{k}]$ for $2^{k} \\ge 4|x|$. The bounds of that enclosure have a few dozen digits, where the binary bounds of $f(x)$ itself would expand to about $0.7|q|$ digits; scaled back by $10^{q}$ they are rounded with the context and accepted under the same agreement test as the loop, which decides the rare value too close to a rounding boundary. The certified $\\ln 2$ and $\\ln 10$ intervals are kept per working precision. Both only change the cost: on 10,000 random rows of each function the executed instructions fell from 57 to 12 (`exp2m1`), 60 to 14 (`exp10m1`), 102 to 17 (`log2p1`) and 102 to 18 (`log10p1`) billion, the level of `exp` (13) and `log1p` (18)."
 msgstr "当 $|x| < 10^{-(p+11)}$ 时，记 $x = m\\,10^{q}$；则 $f(x) = c\\,x\\,(1 + d)$，其中 $c = \\ln b$ 或 $1/\\ln b$，$|d| \\le 2.31|x|$，因此对 $2^{k} \\ge 4|x|$，$f(x)/10^{q}$ 位于 $c\\,m\\,[1 - 2^{k}, 1 + 2^{k}]$ 中。这个包含区间的界只有几十位，而 $f(x)$ 自身的二进制界会展开成约 $0.7|q|$ 位；把它们按 $10^{q}$ 缩放回去后由上下文舍入，并用与循环相同的一致性检验决定是否接受，极少数离舍入边界太近的值仍由循环决定。经过认证的 $\\ln 2$ 与 $\\ln 10$ 区间按工作精度缓存。二者都只改变开销：在每个函数 10,000 条随机行上，执行的指令数从 570 亿降到 120 亿（`exp2m1`）、600 亿降到 140 亿（`exp10m1`）、1020 亿降到 170 亿（`log2p1`）、1020 亿降到 180 亿（`log10p1`），与 `exp`（130 亿）和 `log1p`（180 亿）相当。"
 
-#: manual/floating/design/decimal.md:1100
+#: manual/floating/design/decimal.md:1085
 msgid "$x = -1$ is $-\\infty$ with `division_by_zero` and $x < -1$ is invalid for `log2p1` and `log10p1` (Table 9.1). Near $-1$ an operand of $D$ digits keeps $1 + x \\ge 10^{-D}$, which $w_0$ resolves, as for `log1p`."
 msgstr "对 `log2p1` 与 `log10p1`，$x = -1$ 给出 $-\\infty$ 并引发 `division_by_zero`，$x < -1$ 为无效操作（表 9.1）。在 $-1$ 附近，$D$ 位的操作数保持 $1 + x \\ge 10^{-D}$，$w_0$ 足以分辨，与 `log1p` 相同。"
 
-#: manual/floating/design/decimal.md:1106
+#: manual/floating/design/decimal.md:1091
 msgid "`rSqrt`, `compound` and `powr` take their exact results from the exact-case path, and none of them expands a binary bound near an extreme power of ten."
 msgstr "`rSqrt`、`compound` 与 `powr` 的精确结果都由精确情形路径给出，而且都不会在极端的十的幂附近展开二进制界。"
 
-#: manual/floating/design/decimal.md:1110
+#: manual/floating/design/decimal.md:1095
 msgid "`rsqrt(x)` terminates exactly when $x = 2^{2i}5^{2j}$: with $c$ the coefficient stripped of trailing zeros and $e$ its exponent, $c$ is $2^a$ or $5^b$ with $a$ (or $b$) and $e$ even, and the value is $5^{a/2}10^{-(e+a)/2}$ or $2^{b/2}10^{-(e+b)/2}$. It is formed when it has at most $p + 1$ digits and given the preferred exponent $-\\lfloor Q(x)/2 \\rfloor$ (IEEE 754-2019 9.2.2); a longer one ends in a 5 or a non-zero even digit beyond the $(p+1)$-th place, so it is neither representable nor a midpoint, and the enclosure decides it. Every other $x$ is written $x = s\\,10^{2k}$ with $s \\in [1, 100)$: the Ziv loop encloses $1/\\sqrt{s}$, whose bounds are moderate, and multiplies them by $10^{-k}$ (an exponent shift) before the context rounds them, under the same agreement test. An operand $10^{-1\\,999\\,997}$ costs what $1$ costs."
 msgstr "`rsqrt(x)` 恰在 $x = 2^{2i}5^{2j}$ 时终止：设 $c$ 为去掉尾随零的系数、$e$ 为其指数，则 $c$ 是 $2^a$ 或 $5^b$，且 $a$（或 $b$）与 $e$ 为偶数，值为 $5^{a/2}10^{-(e+a)/2}$ 或 $2^{b/2}10^{-(e+b)/2}$。当它最多有 $p + 1$ 位时构成它，并给予首选指数 $-\\lfloor Q(x)/2 \\rfloor$（IEEE 754-2019 9.2.2）；更长的值在第 $(p+1)$ 位之后以 5 或非零偶数位结尾，既不可表示也不是中点，由包含区间决定。其余 $x$ 写成 $x = s\\,10^{2k}$，$s \\in [1, 100)$：Ziv 循环对 $1/\\sqrt{s}$ 求包含区间，其界大小适中，再乘以 $10^{-k}$（即指数平移）后由上下文舍入，并采用相同的一致性检验。操作数 $10^{-1\\,999\\,997}$ 的开销与 $1$ 相同。"
 
-#: manual/floating/design/decimal.md:1124
+#: manual/floating/design/decimal.md:1109
 msgid "`compound(x,n)` uses the special values of IEEE 754-2019 9.2.1 (with $x < -1$ invalid also for $n = 0$, Table 9.1). For a tiny $x$, $(1+x)^n - 1$ has the sign of $nx$ and $|(1+x)^n - 1| \\le |nx|\\,e^{|nx|} < 10^{\\operatorname{adj}(x) + 12}$ for $|n| \\le 2^{31}$, so a bound decides a one-sided neighbour of 1 and $1 + x$ (up to two million digits) is never formed. Otherwise $1 + x = c\\,10^{e}$ is formed exactly ($c$ without trailing zeros, $d$ digits, exponent $\\min(0, Q(x))$ before stripping). For $n > 0$, $c^n$ has more than $\\max((d-1)n, 0.301n)$ digits and no trailing zero, so beyond $p + 1$ digits it is neither representable nor a midpoint; shorter powers are formed and rounded once with the preferred exponent $\\lfloor n \\min(0, Q(x)) \\rfloor$. For $n < 0$, $c^{n}$ terminates only for $c = 2^a$ or $5^b$ (the values $5^{a|n|}10^{-(a+e)|n|}$ and $2^{b|n|}10^{-(b+e)|n|}$), formed while they have at most $p + 2$ digits. Every other case is the Ziv loop on $\\exp(n \\operatorname{log1p}(x))$ ($\\operatorname{log1p}$ of $x$ itself, so $1 + x$ is never rounded), after `decimal_range_from_log2_bracket` on $n \\operatorname{log1p}(x)/\\ln 2$ whenever $|n| \\max(\\operatorname{adj}(x) + 2, -Q(x), 1)$ does not already keep the result inside the range. `Int32`'s minimum $-2^{31}$ is taken as an `Int64`. `pown(1 + x, n)` is not used: when this function was written, its exponents beyond the machine count gave wrong values and some negative ones a spurious `Clamped` for a base near 1 (issues [#348](https://github.com/Luna-Flow/floating/issues/348) and [#350](https://github.com/Luna-Flow/floating/issues/350), since fixed). Instead, the Ziv loop evaluates $\\exp(n\\operatorname{log1p}(x))$ without forming $1 + x$."
 msgstr "`compound(x,n)` 使用 IEEE 754-2019 9.2.1 列出的特殊值（表 9.1 还规定，即使 $x < -1$ 且 $n = 0$，结果也无效）。对微小的 $x$，$(1+x)^n - 1$ 与 $nx$ 同号；当 $|n| \\le 2^{31}$ 时，$|(1+x)^n - 1| \\le |nx|\\,e^{|nx|} < 10^{\\operatorname{adj}(x) + 12}$，因此可由界限判定 1 的一个单侧邻值，从不构造 $1 + x$（它最多可能有两百万位）。否则精确构造 $1 + x = c\\,10^{e}$（$c$ 不带末尾零，有 $d$ 位，去除末尾零前的指数为 $\\min(0, Q(x))$）。当 $n > 0$ 时，$c^n$ 的位数大于 $\\max((d-1)n, 0.301n)$ 且没有末尾零，因此超过 $p + 1$ 位时既不可表示也不是中点；更短的幂会被构造并以首选指数 $\\lfloor n \\min(0, Q(x)) \\rfloor$ 舍入一次。当 $n < 0$ 时，$c^{n}$ 仅在 $c = 2^a$ 或 $5^b$ 时终止（取值为 $5^{a|n|}10^{-(a+e)|n|}$ 或 $2^{b|n|}10^{-(b+e)|n|}$），并且仅在最多 $p + 2$ 位时构造。其余情况通过 $\\exp(n \\operatorname{log1p}(x))$ 的 Ziv 循环求值（对 $x$ 本身计算 $\\operatorname{log1p}$，因此 $1 + x$ 不会被舍入）；当 $|n| \\max(\\operatorname{adj}(x) + 2, -Q(x), 1)$ 尚不能将结果限制在范围内时，先用 `decimal_range_from_log2_bracket` 对 $n \\operatorname{log1p}(x)/\\ln 2$ 作范围判定。`Int32` 的最小值 $-2^{31}$ 按 `Int64` 处理。不使用 `pown(1 + x, n)`：编写该函数时，对接近 1 的底数，超出机器计数范围的指数会给出错误值，部分负指数还会多引发 `Clamped`（问题 [#348](https://github.com/Luna-Flow/floating/issues/348) 和 [#350](https://github.com/Luna-Flow/floating/issues/350)，现已修复）。相反，Ziv 循环计算 $\\exp(n\\operatorname{log1p}(x))$，而不构造 $1 + x$。"
 
-#: manual/floating/design/decimal.md:1150
+#: manual/floating/design/decimal.md:1135
 msgid ""
 "`powr(x,y)` follows the invalid pairs listed in IEEE 754-2019 9.2.1: $(\\pm 0, \\pm 0)$, $(+\\infty, \\pm 0)$, $(1, \\pm\\infty)$ and $x < 0$, and a NaN result for a NaN operand even when $y = \\pm 0$. Two cases are not stated and are read as follows: $x < 0$ with $y$ a quiet NaN is invalid (the NaN rule is stated \"for $x \\ge 0$\"), and $+\\infty^{y}$ for $y \\n"
 "e 0$ and $x^{\\pm\\infty}$ for $x \\n"
@@ -23832,200 +23848,200 @@ msgstr ""
 "e 0$ 时的 $+\\infty^{y}$，以及当 $x \\n"
 "otin \\{0, 1\\}$ 时的 $x^{\\pm\\infty}$，依据 $e^{y \\ln x}$ 的连续性处理。其余所有组合都有 $x \\ge 0$，此时 $x^y$ 与 `pow` 是同一函数，且首选指数相同（$\\lfloor y Q(x) \\rfloor$），因此对 $|x|$ 使用 `power`（将 $-0$ 作为 $+0$ 传入，否则 `pow` 会应用奇整数的符号规则）。"
 
-#: manual/floating/design/decimal.md:1162
+#: manual/floating/design/decimal.md:1147
 msgid "`asinPi`, `acosPi`, `atanPi` and `atan2Pi` evaluate $\\operatorname{asin}(x)/\\pi$, $\\operatorname{acos}(x)/\\pi$, $\\operatorname{atan}(x)/\\pi$ and $\\operatorname{atan2}(y, x)/\\pi$ in the existing Ziv driver, with $\\pi$ enclosed as $[\\operatorname{RD}(\\pi), \\operatorname{RU}(\\pi)]$ taken from the cached binary-splitting constant of `binary` (twice the correctly rounded $\\pi/2$ of `atan(+inf)`, the same interval as $4\\operatorname{atan}(1)$ bit for bit) and the angle enclosure divided by it (error: the angle, $\\pi$ and the division, about 4 ulp relative)."
 msgstr "`asinPi`、`acosPi`、`atanPi` 与 `atan2Pi` 在现有的 Ziv 驱动中计算 $\\operatorname{asin}(x)/\\pi$、$\\operatorname{acos}(x)/\\pi$、$\\operatorname{atan}(x)/\\pi$ 与 $\\operatorname{atan2}(y, x)/\\pi$：取 $\\pi$ 的包含区间 $[\\operatorname{RD}(\\pi), \\operatorname{RU}(\\pi)]$，它来自 `binary` 已缓存的二分拆分常数（`atan(+inf)` 正确舍入的 $\\pi/2$ 的两倍，与 $4\\operatorname{atan}(1)$ 是逐位相同的区间），把角度包含区间除以它（误差来自角度、$\\pi$ 与除法，相对误差约 4 ulp）。"
 
-#: manual/floating/design/decimal.md:1173
+#: manual/floating/design/decimal.md:1158
 msgid "By Niven's theorem a rational $x$ has a rational $\\operatorname{asin}(x)/\\pi$ or $\\operatorname{acos}(x)/\\pi$ only at $0, \\pm\\tfrac12, \\pm 1$ and a rational $\\operatorname{atan}(x)/\\pi$ only at $0, \\pm 1$, so the dyadic exact results are those of IEEE 754-2019 9.2.1 and $\\operatorname{atanPi}(\\pm 1) = \\pm\\tfrac14$, $\\operatorname{atan2Pi}(\\pm a, \\pm a) = \\pm\\tfrac14, \\pm\\tfrac34$. They are built by the exact-case path at the preferred exponent 0 (IEEE 754-2019 9.2.2). $\\pm\\tfrac16$, $\\tfrac13$ and $\\tfrac23$ do not terminate, so they sit strictly inside a rounding cell and the loop decides them. No Pi function is anchored at a tiny argument: $x/\\pi$ is irrational and nowhere near a representable value."
 msgstr "由 Niven 定理可知，有理数 $x$ 的 $\\operatorname{asin}(x)/\\pi$ 或 $\\operatorname{acos}(x)/\\pi$ 仅在 $0, \\pm\\tfrac12, \\pm 1$ 处为有理数，而 $\\operatorname{atan}(x)/\\pi$ 仅在 $0, \\pm 1$ 处为有理数。因此，二进制有限的精确结果是 IEEE 754-2019 9.2.1 所列结果，以及 $\\operatorname{atanPi}(\\pm 1) = \\pm\\tfrac14$ 和 $\\operatorname{atan2Pi}(\\pm a, \\pm a) = \\pm\\tfrac14, \\pm\\tfrac34$。这些结果由精确情形路径按首选指数 0 构造（IEEE 754-2019 9.2.2）。$\\pm\\tfrac16$、$\\tfrac13$ 和 $\\tfrac23$ 不会终止为有限小数，因此严格位于舍入单元内部，由循环判定。没有 Pi 函数会在微小参数处设置锚点：$x/\\pi$ 是无理数，且远离任何可表示值。"
 
-#: manual/floating/design/decimal.md:1185
+#: manual/floating/design/decimal.md:1170
 msgid "The clusters near $\\pm\\tfrac12$ and $\\pm 1$ are the only inexact results that approach a representable value. Their distance from the anchor does not depend on the digits of the operand, so a $w_0$ that grows with $D$ cannot cover it. A bound decides each case on one side of the anchor: $\\operatorname{atanPi}(x) = \\pm(\\tfrac12 - \\delta)$ with $0 < \\delta < 1/(\\pi|x|) < 10^{-\\operatorname{adj}(x)}$ for a large $|x|$; $\\operatorname{acosPi}(x) = \\tfrac12 - \\operatorname{asin}(x)/\\pi$ with distance at most $|x|/2 < 10^{\\operatorname{adj}(x)+1}$ for a tiny $|x|$ (the easy one to miss: $\\operatorname{acos}$ of a tiny $x$ is near the irrational $\\pi/2$, but $\\operatorname{acosPi}$ is near the representable $\\tfrac12$, below it for $x > 0$ and above for $x < 0$); $\\operatorname{atan2Pi}(y, x)$ with $D = \\operatorname{adj}(y) - \\operatorname{adj}(x)$ is $\\pm(\\tfrac12 \\mp \\delta)$ with $\\delta < 10^{1-D}$ for a large ratio (below $\\tfrac12$ in magnitude for $x > 0$, above for $x < 0$), and $\\pm(1 - \\delta)$ with $\\delta < 10^{D+1}$ for $x < 0$ and a small ratio. The guard (error exponent below the anchor's adjusted exponent minus $p + 3$) picks the threshold; between it and the moderate range the enclosure resolves the gap at the working precision. The tests compare every anchored result with the plain loop in all eight rounding directions, on both sides."
 msgstr "聚集在 $\\pm\\tfrac12$ 和 $\\pm 1$ 附近的结果簇，是仅有的会逼近某个可表示值的不精确结果。它们到锚点的距离不取决于操作数的位数，因此随 $D$ 增长的 $w_0$ 无法覆盖该距离。界在锚点的一侧判定每种情形：当 $|x|$ 很大时，$\\operatorname{atanPi}(x) = \\pm(\\tfrac12 - \\delta)$，其中 $0 < \\delta < 1/(\\pi|x|) < 10^{-\\operatorname{adj}(x)}$；当 $|x|$ 很小时，$\\operatorname{acosPi}(x) = \\tfrac12 - \\operatorname{asin}(x)/\\pi$，距离至多为 $|x|/2 < 10^{\\operatorname{adj}(x)+1}$（容易忽略的一点是：微小 $x$ 的 $\\operatorname{acos}$ 接近无理数 $\\pi/2$，但 $\\operatorname{acosPi}$ 接近可表示的 $\\tfrac12$，$x > 0$ 时低于它，$x < 0$ 时高于它）；令 $D = \\operatorname{adj}(y) - \\operatorname{adj}(x)$，当比值很大时，$\\operatorname{atan2Pi}(y, x)$ 为 $\\pm(\\tfrac12 \\mp \\delta)$，其中 $\\delta < 10^{1-D}$（$x > 0$ 时绝对值小于 $\\tfrac12$，$x < 0$ 时大于它）；当 $x < 0$ 且比值很小时，它为 $\\pm(1 - \\delta)$，其中 $\\delta < 10^{D+1}$。当误差指数低于锚点调整后指数减 $p + 3$ 时，保护条件选定阈值；在该阈值与中等范围之间，包含区间以工作精度分辨这个间隔。测试在全部八个舍入方向下，对锚定结果与普通循环进行比较，并覆盖锚点两侧。"
 
-#: manual/floating/design/decimal.md:1206
+#: manual/floating/design/decimal.md:1191
 msgid "For $|x| \\le 10^{-4}$, $\\operatorname{asin}(x)/x \\in [1, 1 + x^2]$ and $\\operatorname{atan}(x)/x \\in [1 - x^2, 1]$, and the same holds for $\\operatorname{atan2Pi}(y, x)$ with $x > 0$ and the ratio $y/x$. Once $x^2 < 2^{-(8\\max(D,p)+400)}$ the loop encloses the moderate value $(s/\\pi)(1 \\pm 2^{-k})$ with $s = x\\,10^{-\\operatorname{adj}(x)}$ (or the quotient of the two scaled mantissas) and shifts the bounds by $10^{\\operatorname{adj}(x)}$ before the context rounds them, as for `rsqrt` (`decimal_certified_scaled_result`): an operand $10^{-1\\,999\\,996}$ costs what $10^{-300}$ costs, where the exact decimal bounds of a binary number near $2^{-6.6\\cdot 10^6}$ have about two million digits (an unscaled `asinpi(7E-9999)` took more than a minute in a debug build before this path existed). For $\\operatorname{atan2Pi}(y, x)$ with $x > 0$ the derivation is: $\\operatorname{atan2Pi}(y, x) = \\operatorname{sign}(y) \\operatorname{atan}(r)/\\pi$ with $r = |y/x| = (s_y/s_x)\\,10^{D}$, where $s_y, s_x \\in [1, 10)$ are the operands scaled by their adjusted exponents and $D = \\operatorname{adj}(y) - \\operatorname{adj}(x)$, so $r < 10^{D+1}$; for $r \\le 1$, $\\operatorname{atan}(r)/r \\in [1 - r^2, 1]$, hence $\\operatorname{atan}(r)/\\pi = (s_y/(s_x \\pi))\\,10^{D}(1 - e)$ with $0 \\le e \\le r^2 < 10^{-t}$, $t = -(2D + 2)$, and the loop encloses the moderate factor $(s_y/(s_x\\pi))(1 - 2^{-k})$, $k \\le 3.32\\,t$, and shifts it by $D$. The path is taken when $3t \\ge 8\\max(D_{\\text{digits}}, p) + 400$, where it is decidable; the derivation itself needs only $t > 0$. The operands of every other case are first multiplied by $10^{-\\operatorname{adj}(x)}$ (the ratio, hence the angle, is unchanged), so operands with exponents of millions of digits and a moderate ratio cost what moderate operands cost. `library/src/decimal/atan2pi_scaled_wbtest.mbt` and the generated rows of `tools/generate_decimal_atan2pi_scaled_rows.py` (Python `decimal` at 450 digits, a cross-check only) cover ratios on both sides of the condition, both signs of $y$ and of $x$ (for $x < 0$ the result is $\\pm(1 - \\operatorname{atan}(r)/\\pi)$, next to $\\pm 1$, and takes the other anchored path), the four formats and all eight rounding directions; replacing $1 - 2^{-k}$ by $1 + 2^{-k}$ or the condition by $t > 0$ makes rows fail (checked by mutation)."
 msgstr "当 $|x| \\le 10^{-4}$ 时，$\\operatorname{asin}(x)/x \\in [1, 1 + x^2]$，$\\operatorname{atan}(x)/x \\in [1 - x^2, 1]$；对 $x > 0$ 的 $\\operatorname{atan2Pi}(y, x)$，以比值 $y/x$ 代入同样成立。一旦 $x^2 < 2^{-(8\\max(D,p)+400)}$，循环就包含区间中等大小的值 $(s/\\pi)(1 \\pm 2^{-k})$（$s = x\\,10^{-\\operatorname{adj}(x)}$，或两个缩放尾数之商），并在上下文舍入之前把界平移 $10^{\\operatorname{adj}(x)}$，做法与 `rsqrt` 相同（`decimal_certified_scaled_result`）：操作数 $10^{-1\\,999\\,996}$ 的代价与 $10^{-300}$ 相当，而接近 $2^{-6.6\\cdot 10^6}$ 的二进制数的精确十进制界有约两百万位（在这条路径出现之前，未缩放的 `asinpi(7E-9999)` 在调试构建中耗时超过一分钟）。对 $x > 0$ 的 $\\operatorname{atan2Pi}(y, x)$，推导如下：$\\operatorname{atan2Pi}(y, x) = \\operatorname{sign}(y) \\operatorname{atan}(r)/\\pi$，其中 $r = |y/x| = (s_y/s_x)\\,10^{D}$，$s_y, s_x \\in [1, 10)$ 是按调整指数缩放后的操作数，$D = \\operatorname{adj}(y) - \\operatorname{adj}(x)$，因此 $r < 10^{D+1}$；当 $r \\le 1$ 时，$\\operatorname{atan}(r)/r \\in [1 - r^2, 1]$，于是 $\\operatorname{atan}(r)/\\pi = (s_y/(s_x \\pi))\\,10^{D}(1 - e)$，其中 $0 \\le e \\le r^2 < 10^{-t}$，$t = -(2D + 2)$；循环包含区间中等大小的因子 $(s_y/(s_x\\pi))(1 - 2^{-k})$，$k \\le 3.32\\,t$，并把它平移 $D$。当 $3t \\ge 8\\max(D_{\\text{digits}}, p) + 400$ 时走这条路径，此时可以判定；推导本身只需要 $t > 0$。其余情形的操作数先乘以 $10^{-\\operatorname{adj}(x)}$（比值，因而角度不变），所以指数有数百万位而比值适中的操作数，其代价与适中操作数相当。`library/src/decimal/atan2pi_scaled_wbtest.mbt` 以及 `tools/generate_decimal_atan2pi_scaled_rows.py` 生成的行（450 位的 Python `decimal`，仅作交叉核对）覆盖条件两侧的比值、$y$ 与 $x$ 的两种符号（对 $x < 0$，结果是 $\\pm(1 - \\operatorname{atan}(r)/\\pi)$，靠近 $\\pm 1$，走另一条锚点路径）、四种格式和全部八个舍入方向；把 $1 - 2^{-k}$ 换成 $1 + 2^{-k}$，或把条件换成 $t > 0$，都会使行失败（经变异检查）。"
 
-#: manual/floating/design/decimal.md:1240
+#: manual/floating/design/decimal.md:1225
 msgid "Operands of extreme exponent and the cost of a first attempt"
 msgstr "指数极端的操作数与第一次尝试的代价"
 
-#: manual/floating/design/decimal.md:1242
+#: manual/floating/design/decimal.md:1227
 msgid "The following paths keep the cost of a call independent of the size of its operands' exponents while preserving correctly rounded results."
 msgstr "以下路径在保持正确舍入结果的同时，使调用成本不受操作数指数大小影响。"
 
-#: manual/floating/design/decimal.md:1245
+#: manual/floating/design/decimal.md:1230
 msgid "*Conversion to binary.* For $x = c\\,10^{-s}$ the quotient $\\lfloor c\\,2^{u} / 10^{s} \\rfloor$ is formed once, with $u = p + 3 + \\lceil s \\log_2 10 \\rceil$ (so $10^s < 2^{u-p-3}$ and the quotient keeps at least $p + 3$ bits: two bits below the target position and a sticky bit), made odd when the remainder is not zero; the remainder test is a multiplication, not a second division, and the lower and upper bound of a ball come from the same quotient. For $|{\\rm exponent}_{10}| \\ge 4096$ the exact $5^s$ (rebuilt on every call above the power cache) is replaced by a lower and an upper bound $m\\,2^{k}$ with $m$ of $p + \\text{bits}(c) + 80$ bits, made by binary powering with a directed trim after every product; the two bounds are rounded in the requested direction and the result is kept only if they agree (monotonicity of rounding), otherwise the exact conversion decides, so the result is the exact conversion bit for bit. For a negative exponent the quotient of the bounds is used only when $2 s > 4\\,\\text{bits}(c)$, where $5^s > c$ guarantees that the division is inexact (the sticky bit is set)."
 msgstr "*转换为二进制。* 对 $x = c\\,10^{-s}$，商 $\\lfloor c\\,2^{u} / 10^{s} \\rfloor$ 只计算一次，其中 $u = p + 3 + \\lceil s \\log_2 10 \\rceil$（于是 $10^s < 2^{u-p-3}$，商至少保留 $p + 3$ 位：目标位置之下两位和一个粘滞位），余数不为零时把商置为奇数；余数判定用一次乘法，而不是第二次除法，球的下界和上界来自同一个商。当 $|{\\rm exponent}_{10}| \\ge 4096$ 时，精确的 $5^s$（在幂缓存之上每次调用都要重建）被下界和上界 $m\\,2^{k}$ 取代，$m$ 为 $p + \\text{bits}(c) + 80$ 位，由二进制幂运算并在每次乘积后做定向截断得到；两个界按所要求的方向舍入，仅当二者一致时才采用结果（舍入的单调性），否则由精确转换决定，因此结果与精确转换逐位相同。对负指数，仅当 $2 s > 4\\,\\text{bits}(c)$ 时才使用界的商，此时 $5^s > c$ 保证除法不精确（粘滞位被置位）。"
 
-#: manual/floating/design/decimal.md:1260
+#: manual/floating/design/decimal.md:1245
 msgid "*First working precision.* $\\max(64, \\lfloor 3.321929\\,\\max(D, p) \\rfloor + 31)$ bits instead of $\\max(128, 4 \\max(D, p) + 64)$: the schedule grows by a factor of 1.5 when an enclosure does not decide, so a low start costs an attempt and never a result. On 16,536 rows (exp, exp2, exp10, expm1, the inverse functions of $\\pi$ and atan2Pi, five formats) the number of operand conversions was 14,489 before and 14,490 after."
 msgstr "*第一次工作精度。* 取 $\\max(64, \\lfloor 3.321929\\,\\max(D, p) \\rfloor + 31)$ 位，而不是 $\\max(128, 4 \\max(D, p) + 64)$：包络无法判定时，调度会把精度乘以 1.5，所以起点偏低只多一次尝试，不会改变结果。在 16,536 行（exp、exp2、exp10、expm1、$\\pi$ 的反函数与 atan2Pi，五种格式）上，操作数转换次数改动前为 14,489，改动后为 14,490。"
 
+#: manual/floating/design/decimal.md:1251
+msgid "*One-sided corrections.* Let the nonzero decimal anchor be $a$ and set $s=\\min(Q(a),\\operatorname{adj}(a)-p-1)$. The anchor, nearby grid points, midpoints and range boundaries are multiples of $10^s$, including in the decade immediately below. For $0<\\delta<10^s$, the result $a\\pm\\delta$ rounds with the same flags as $a\\pm10^{s-1}$. For $0<|x|<10^t$ with $t\\le-1$, $|b^x-1|<10^{t+1}$ for $b\\in\\{2,e,10\\}$, and both $\\operatorname{expm1}(x)-x$ and $x-\\operatorname{log1p}(x)$ are positive and below $10^{2t}$. If the bound reaches across a rounding threshold, the enclosure decides."
+msgstr "*单侧修正。* 设非零十进制基准值为 $a$，令 $s=\\min(Q(a),\\operatorname{adj}(a)-p-1)$。基准值、邻近格点、中点和范围边界都是 $10^s$ 的整数倍，紧邻的下一个较低数量级也满足这一点。若 $0<\\delta<10^s$，则 $a\\pm\\delta$ 与 $a\\pm10^{s-1}$ 的舍入结果和标志相同。当 $0<|x|<10^t$ 且 $t\\le-1$ 时，对 $b\\in\\{2,e,10\\}$ 有 $|b^x-1|<10^{t+1}$，且 $\\operatorname{expm1}(x)-x$ 和 $x-\\operatorname{log1p}(x)$ 都为正且小于 $10^{2t}$。若界可能越过舍入门槛，便改用包围区间判定。"
+
+#: manual/floating/design/decimal.md:1259
+msgid "*Exact tests before refinement.* For `atan2`, let $D=\\operatorname{adj}(y)-\\operatorname{adj}(x)$. The cubic bound can satisfy the one-sided test only if $2D\\le-p-2$, so only then can forming the exact ratio pay off. For a multiple of ten with $\\operatorname{adj}(x)\\ge p+2$, $1+x$ ends in 1 and cannot be a power of 2, 5 or 10. The `compound` kernel avoids forming it in that case and also for $n>0$ with $\\operatorname{adj}(x)<-(p+2)$. The square root reuses the integer remainder."
+msgstr "*精化前的精确判定。* 对 `atan2`，令 $D=\\operatorname{adj}(y)-\\operatorname{adj}(x)$。只有在 $2D\\le-p-2$ 时，三次误差界才可能满足单侧判定，因而仅在此时才值得构造精确比值。若 $x$ 是十的倍数且 $\\operatorname{adj}(x)\\ge p+2$，则 $1+x$ 的末位为 1，不可能是 2、5 或 10 的幂。在这种情况下，以及 $n>0$ 且 $\\operatorname{adj}(x)<-(p+2)$ 时，`compound` 内核都避免构造该和。平方根会复用整数开方的余数。"
+
 #: manual/floating/design/decimal.md:1266
-msgid "*Tiny arguments of exp, exp2, exp10, expm1 and log1p.* For $|x| < 10^{t}$, $t \\le -1$: $|b^x - 1| \\le |x|\\ln b\\,e^{|x| \\ln b} < 10^{t+1}$ for $b \\in \\{e, 2, 10\\}$ ($\\ln b < 2.31$, $e^{0.231} < 1.3$) with the sign of $x$, so the result is $1$ plus or minus less than $10^{t+1}$, one-sided next to the representable 1 and decided by a one-sided bound once $t + 1 < -(p + 3)$; and $\\operatorname{expm1}(x) - x = x^2/2 + \\dots > 0$, $x - \\operatorname{log1p}(x) = x^2/2 - \\dots > 0$, both below $x^2$ for $0 < |x| < 1/2$, so expm1 lies above $x$ and log1p below it, within $10^{2t}$. Rows on both sides of the thresholds, both signs, three formats and all eight directions have independently computed expected values; flipping a side makes rows fail."
-msgstr "*exp、exp2、exp10、expm1 和 log1p 的微小参数。* 对 $|x| < 10^{t}$ 且 $t \\le -1$，当 $b \\in \\{e, 2, 10\\}$ 时，$|b^x - 1| \\le |x|\\ln b\\,e^{|x| \\ln b} < 10^{t+1}$（$\\ln b < 2.31$，$e^{0.231} < 1.3$），且符号与 x 相同。因此结果是 1 加上或减去一个小于 10^{t+1} 的量，位于可表示的 $1$ 旁边的一侧，与 1 的距离小于 $10^{t+1}$；当 $t + 1 < -(p + 3)$ 时，由单侧界判定。并且，对 $0 < |x| < 1/2$，$\\operatorname{expm1}(x) - x = x^2/2 + \\dots > 0$ 及 $x - \\operatorname{log1p}(x) = x^2/2 - \\dots > 0$ 都小于 $x^2$，所以 expm1 高于 $x$，log1p 低于 $x$，两者距离均在 $10^{2t}$ 内。阈值两侧、正负两种符号、三种格式和全部八种舍入方向的测试行都有独立计算的期望值；反转任一侧都会导致测试行失败。"
-
-#: manual/floating/design/decimal.md:1277
-msgid "*Exact tests before the loop.* An exact $n$-th root of a decimal needs $\\text{exponent} \\bmod n = 0$ once trailing zeros are removed ($c\\,10^{\\text{shift}}$ with $0 < \\text{shift} < n$ and $\\min(v_2(c), v_5(c)) = 0$ has $v_2$ or $v_5$ equal to the shift, not a multiple of $n$), and the root comes from the kernel (square roots first for even degrees, Newton from the root of the leading digits); `atan2` forms the exact ratio only when $2D < -(p + 4)$ with $D = \\operatorname{adj}(y) - \\operatorname{adj}(x)$, the necessary condition of the tiny-argument decision; `compound` does not form $1 + x$ when $x$ is an integer multiple of 10 with $\\operatorname{adj}(x) \\ge p + 2$ (the sum ends in 1: no power of 2, 5 or 10) or for $n > 0$ when $\\operatorname{adj}(x) < -(p + 2)$ (more than $p + 2$ digits); `sqrt` reuses the remainder of the integer root."
-msgstr "*循环之前的精确性测试。* 去掉尾随零后，十进制数的精确 $n$ 次根要求 $\\text{exponent} \\bmod n = 0$（对 $0 < \\text{shift} < n$ 且 $\\min(v_2(c), v_5(c)) = 0$ 的 $c\\,10^{\\text{shift}}$，$v_2$ 或 $v_5$ 等于 shift，不是 $n$ 的倍数），并且根由内核给出（偶数次先开平方，再从首位数字的根出发做牛顿迭代）；`atan2` 仅当 $2D < -(p + 4)$ 时才构造精确比值，其中 $D = \\operatorname{adj}(y) - \\operatorname{adj}(x)$，这是微小参数判定的必要条件；`compound` 在 $x$ 是 10 的整数倍且 $\\operatorname{adj}(x) \\ge p + 2$ 时（和以 1 结尾：不是 2、5 或 10 的幂），或在 $n > 0$ 且 $\\operatorname{adj}(x) < -(p + 2)$ 时（多于 $p + 2$ 位），不构造 $1 + x$；`sqrt` 复用整数平方根的余数。"
-
-#: manual/floating/design/decimal.md:1288
 msgid "*Negative integer power.* For $n = |{\\rm count}|$, $|b|^n \\in [10^{n\\,lb}, 10^{n\\,ub})$ with $lb = \\operatorname{adj}(b)$, $ub = lb + 1$, hence $1/|b|^n \\in (10^{-n\\,ub}, 10^{-n\\,lb}]$: it overflows when $-n\\,ub > e_{\\max}$ and lies below half of the smallest subnormal when $-n\\,lb \\le E_{\\text{tiny}} - 2$; the exponent product of the exact path is formed in 64 bits."
 msgstr "*负整数幂。* 对 $n = |{\\rm count}|$，$|b|^n \\in [10^{n\\,lb}, 10^{n\\,ub})$，其中 $lb = \\operatorname{adj}(b)$，$ub = lb + 1$，因此 $1/|b|^n \\in (10^{-n\\,ub}, 10^{-n\\,lb}]$：当 $-n\\,ub > e_{\\max}$ 时上溢，当 $-n\\,lb \\le E_{\\text{tiny}} - 2$ 时低于最小次正规数的一半；精确路径中的指数乘积以 64 位形成。"
 
-#: manual/floating/design/decimal.md:1294
+#: manual/floating/design/decimal.md:1272
 msgid "Outward-rounded bounds"
 msgstr "外向舍入的界"
 
-#: manual/floating/design/decimal.md:1296
+#: manual/floating/design/decimal.md:1274
 msgid "The Ziv driver turns the two binary bounds $L \\le U$ of an enclosure into decimals and rounds both to the context. Expanding $c \\cdot 2^{-s}$ exactly costs $c \\cdot 5^{s}$, about $0.7 s$ digits, which is quadratic in the decimal exponent of the argument under a wide-range context (`1E-999990` took more than 80 s in `expm1`). For a non-degenerate enclosure the driver instead rounds $L$ down and $U$ up to $D = \\max(p + 12,\\ 0.3\\,b + 4)$ digits, $b$ being the bit length of the bound coefficients (so a refined enclosure is never widened beyond about one binary ulp). The powers $5^{s}$ and $2^{s}$ are computed by binary powering with a directed trim to $D + 4$ digits after every product: $O(\\log s)$ products of $D$-digit numbers, independent of $s$."
 msgstr "Ziv 驱动把包含区间的两个二进制界 $L \\le U$ 转为十进制，并都舍入到上下文。精确展开 $c \\cdot 2^{-s}$ 需要计算 $c \\cdot 5^{s}$，约 $0.7 s$ 位，这在宽范围上下文中与参数的十进制指数成二次关系（`expm1` 对 `1E-999990` 曾耗时超过 80 秒）。对非退化的包含区间，驱动改为把 $L$ 向下、$U$ 向上舍入到 $D = \\max(p + 12,\\ 0.3\\,b + 4)$ 位，其中 $b$ 为界系数的二进制位数（因此细化后的包含区间至多被放宽约一个二进制 ulp）。$5^{s}$ 与 $2^{s}$ 用二进制幂法计算，每次乘积后向定向方向截断到 $D + 4$ 位：共 $O(\\log s)$ 次 $D$ 位数乘法，与 $s$ 无关。"
 
-#: manual/floating/design/decimal.md:1307
+#: manual/floating/design/decimal.md:1285
 msgid "*Soundness.* Every trim moves towards the chosen side (down for the lower magnitude bound, up for the upper one, with signs swapped for negative bounds), and products of positive bounds are bounds, so by induction the computed power brackets the exact power, and $L' \\le L \\le U \\le U'$. Rounding to the context is monotone, so $\\mathrm{rnd}(L') = \\mathrm{rnd}(U')$ implies $\\mathrm{rnd}(x)$ is that value for every $x \\in [L, U]$, and the flags are compared as before. The guard digits only affect tightness, not soundness. A degenerate enclosure ($L = U$, binary-exact) keeps the exact expansion, and infinite, zero and out-of-range bounds are converted as before. A certified result is unchanged; only an enclosure that straddles a rounding boundary at a distance below $10^{-D}$ relative is refused one step earlier, and the next refinement widens $D$ with the binary precision."
 msgstr "*可靠性。* 每次截断都朝所选方向移动（绝对值的下界取向下，上界取向上；负界的方向对调），正数界的乘积仍是界，因此由归纳法，所算的幂包住精确幂，且 $L' \\le L \\le U \\le U'$。向上下文的舍入是单调的，所以 $\\mathrm{rnd}(L') = \\mathrm{rnd}(U')$ 蕴含对每个 $x \\in [L, U]$，$\\mathrm{rnd}(x)$ 都是该值，标志的比较与以前相同。保护位只影响紧致度，不影响可靠性。退化包含区间（$L = U$，二进制精确）保持精确展开，无穷、零与超出范围的界的转换不变。已认证的结果不变；只有在距舍入边界相对距离小于 $10^{-D}$ 处跨越边界的包含区间会提前一步被拒绝，下一次细化会随二进制精度放宽 $D$。"
 
-#: manual/floating/design/decimal.md:1320
+#: manual/floating/design/decimal.md:1298
 msgid "The elementary functions and the `pow` family refuse contexts with $p$ above the field `elementary_precision_limit` of the context (`Some(999_999)` by default and `None` for no limit, an escape entry with no guarantee of time or memory) for an ordinary operand; the exponent range of the context is not limited; the special operands and the exact points of IEEE 754-2019 9.2.1 are answered first, in every context, and the limit is tested before the first step that computes (`not_computed`, and `Err` of the certification-failure kind in the `try_` forms; the decNumber limit of the precision, see the `decimal_gda` design page), which bounds the size of the exact bound conversions."
 msgstr "对于普通操作数，初等函数和 `pow` 系列拒绝 $p$ 高于上下文字段 `elementary_precision_limit` 的上下文（默认 `Some(999_999)`，`None` 表示无限制，是不保证时间或内存的逃生入口）；上下文的指数范围不受限制；IEEE 754-2019 9.2.1 的特殊操作数和精确点先于它得到回答，在每个上下文中都成立，上下文限制在第一个需要计算的步骤之前检查（`not_computed`，`try_` 形式中为认证失败一类的 `Err`；精度的这一限制来自 decNumber，见 `decimal_gda` 设计页），以此限制界精确转换的规模。"
 
-#: manual/floating/design/decimal.md:1324
+#: manual/floating/design/decimal.md:1302
 msgid "*The exponentials split off the power of ten.* The binary ball kernel holds binary exponents of about $\\pm 2^{30}$, while a result near $10^{e_{\\max}}$ with $e_{\\max}$ up to $10^9$ has a binary exponent of $3.3\\cdot 10^9$. So `exp`, `exp2`, `exp10`, `expm1`, `exp2m1`, `exp10m1`, `sinh`, `cosh`, `pow` and `compound`, for an argument $z$ (in natural-logarithm units) whose magnitude reaches $10^6$, never form $e^z$ as one interval. With $k = \\operatorname{round}(z / \\ln 10)$ and $r = z - k \\ln 10$, $e^z = 10^k e^r$ holds for every integer $k$, so the choice of $k$ (read from the midpoint of an enclosure, in 64-bit arithmetic) cannot make the result wrong, only $r$ larger. The enclosure of $r$ is formed with 96 extra working bits (the absolute error of $z$ is about $|z|\\,2^{-w}$ at $w$ working bits, and $|z| \\le 3(e_{\\max}+3) < 2^{32}$ after the coarse decisions, so the subtraction $z - k\\ln 10$ loses at most 32 bits; the other 64 are margin for $z = x \\ln b$ and $y \\ln x$), the enclosure of $e^r$ lies in about $[0.1, 10]$, its endpoints are converted to decimals outward as usual, and $k$ is added to their decimal exponents, an exact operation. The two scaled endpoints are rounded to the context and must agree in value and flags, as for every certified result; overflow, underflow and the subnormal range are thus decided from the exact exponent $k + e$ and never from a binary exponent. The coarse decisions that precede the loop (an argument beyond $\\pm k(e_{\\max}+1)$ or $\\pm k(1-e_{\\mathrm{tiny}})$, $k = 3, 4, 1$ for $e^x, 2^x, 10^x$, and the corresponding overflow of `expm1`, `sinh` and `cosh` at $3(e_{\\max}+3)$) keep $|k| \\le 1.8\\cdot 10^9$, so $k + e$ stays in `Int32`. For `expm1`, `exp2m1`, `exp10m1`, `sinh` and `cosh` of a positive argument the factor $(1 - e^{-x})$, $(1 - e^{-2x})/2$ or $(1 + e^{-2x})/2$ is an interval $1 \\mp [0, 10^{-M}]$ with $M = \\min(k - 1, \\text{working digits} + 12)$, a bound of $e^{-x} < 10^{-(k-1)}$, so it has an ordinary exponent too. Arguments below $10^6$ keep the single-interval route."
 msgstr "*指数函数分离出十的幂。* 二进制球算术内核容纳的二进制指数约为 $\\pm 2^{30}$，而接近 $10^{e_{\\max}}$（$e_{\\max}$ 最大为 $10^9$）的结果，其二进制指数为 $3.3\\cdot 10^9$。因此，当自变量 $z$（以自然对数为单位）的绝对值达到 $10^6$ 时，`exp`、`exp2`、`exp10`、`expm1`、`exp2m1`、`exp10m1`、`sinh`、`cosh`、`pow` 和 `compound` 从不把 $e^z$ 作为一个区间来形成。取 $k = \\operatorname{round}(z / \\ln 10)$ 和 $r = z - k \\ln 10$，则对每个整数 $k$ 都有 $e^z = 10^k e^r$，所以 $k$ 的选取（由包含区间的中点在 64 位算术中读出）不会使结果出错，至多使 $r$ 变大。$r$ 的包含区间使用 96 个额外的工作位（$z$ 的绝对误差约为 $|z|\\,2^{-w}$（$w$ 为工作位数），粗略判定之后 $|z| \\le 3(e_{\\max}+3) < 2^{32}$，所以减法 $z - k\\ln 10$ 至多损失 32 位；其余 64 位是为 $z = x \\ln b$ 和 $y \\ln x$ 留的余量），$e^r$ 的包含区间约在 $[0.1, 10]$ 之内，其端点照常向外转换为十进制数，再把 $k$ 加到它们的十进制指数上，这是精确的运算。两个缩放后的端点按上下文舍入，必须在值和标志上一致，这与所有认证结果相同；因此上溢、下溢和次正规范围由精确的指数 $k + e$ 决定，而绝不由二进制指数决定。循环之前的粗略判定（自变量超出 $\\pm k(e_{\\max}+1)$ 或 $\\pm k(1-e_{\\mathrm{tiny}})$，对 $e^x, 2^x, 10^x$ 分别取 $k = 3, 4, 1$，以及 `expm1`、`sinh`、`cosh` 在 $3(e_{\\max}+3)$ 处对应的上溢）使 $|k| \\le 1.8\\cdot 10^9$，所以 $k + e$ 仍在 `Int32` 之内。对正自变量的 `expm1`、`exp2m1`、`exp10m1`、`sinh` 和 `cosh`，因子 $(1 - e^{-x})$、$(1 - e^{-2x})/2$ 或 $(1 + e^{-2x})/2$ 是区间 $1 \\mp [0, 10^{-M}]$，其中 $M = \\min(k - 1, \\text{工作位数} + 12)$，它是 $e^{-x} < 10^{-(k-1)}$ 的一个界，因此它的指数也是普通大小。小于 $10^6$ 的自变量仍使用单区间路径。"
 
-#: manual/floating/design/decimal.md:1326
+#: manual/floating/design/decimal.md:1304
 msgid "A. Ziv, \"Fast evaluation of elementary mathematical functions with correctly rounded last bit\", *ACM TOMS* 17(3), 1991; J.-M. Muller et al., *Handbook of Floating-Point Arithmetic*, 2nd ed., Birkhäuser 2018, ch. 12; J. van der Hoeven, \"Ball arithmetic\", 2009, for the enclosure model."
 msgstr "A. Ziv, \"Fast evaluation of elementary mathematical functions with correctly rounded last bit\", *ACM TOMS* 17(3), 1991；J.-M. Muller et al., *Handbook of Floating-Point Arithmetic*, 2nd ed., Birkhäuser 2018, ch. 12；包络模型参见 J. van der Hoeven, \"Ball arithmetic\", 2009。"
 
-#: manual/floating/design/decimal.md:1331
+#: manual/floating/design/decimal.md:1309
 msgid "Coefficient kernels"
 msgstr "系数内核"
 
-#: manual/floating/design/decimal.md:1333
+#: manual/floating/design/decimal.md:1311
 msgid "**Problem.** Rounding at decimal positions needs fast division by powers of ten and fast digit counts; large precisions need sub-quadratic multiplication and division."
 msgstr "**问题。** 在十进制位置上舍入需要快速除以十的幂和快速计数位数；大精度需要次二次复杂度的乘法和除法。"
 
-#: manual/floating/design/decimal.md:1337
+#: manual/floating/design/decimal.md:1315
 msgid "**Choice.** `DecCoeff`, defined in the internal package `internal/decimal_kernel` that `decimal` shares with `decimal_gda` (neither package exposes it), is either a `Small(UInt64)` below $10^{18}$ or a little-endian array of base-$10^{9}$ limbs with no leading zero limb and a cached digit count. The package holds only status-free integer arithmetic; the finalizer, flags and contexts stay in each decimal package (see [the shared kernel](decimal_gda.md#a-gda-package-independent-of-decimal)). Base $10^9$ is the largest power of ten below $2^{30}$, so a limb product is below $10^{18} < 2^{60}$; shifting by a multiple of nine digits moves limbs, and `digits10` is a limb count plus the digits of the top limb. `BigInt` appears only at the public boundary."
 msgstr "**选择。** `DecCoeff` 定义在内部包 `internal/decimal_kernel` 中，由 `decimal` 与 `decimal_gda` 共用（两个包都不公开它），它要么是小于 $10^{18}$ 的 `Small(UInt64)`，要么是以 $10^{9}$ 为基数的小端 limb 数组，没有前导零 limb，并缓存位数。该包只包含与状态无关的整数运算；最终化例程、标志和上下文留在各个十进制包里（参见[共享内核](decimal_gda.md#a-gda-package-independent-of-decimal)）。基数 $10^9$ 是小于 $2^{30}$ 的最大的十的幂，因此 limb 乘积小于 $10^{18} < 2^{60}$；按九位的整数倍移位就是移动 limb，`digits10` 等于 limb 个数加上最高 limb 的位数。`BigInt` 只出现在公共边界上。"
 
-#: manual/floating/design/decimal.md:1348
+#: manual/floating/design/decimal.md:1326
 msgid "Multiplication dispatch:"
 msgstr "乘法分派："
 
-#: manual/floating/design/decimal.md:1350
+#: manual/floating/design/decimal.md:1328
 msgid "Shape"
 msgstr "形状"
 
-#: manual/floating/design/decimal.md:1350
+#: manual/floating/design/decimal.md:1328
 msgid "Algorithm"
 msgstr "算法"
 
-#: manual/floating/design/decimal.md:1350
+#: manual/floating/design/decimal.md:1328
 #: manual/floating/design/decimal_checked.md:280
 #: manual/floating/design/decimal_gda_checked.md:248
 #: manual/floating/design/def.md:299
 msgid "Cost"
 msgstr "开销"
 
-#: manual/floating/design/decimal.md:1352
+#: manual/floating/design/decimal.md:1330
 msgid "one limb each"
 msgstr "各一个 limb"
 
-#: manual/floating/design/decimal.md:1352
+#: manual/floating/design/decimal.md:1330
 msgid "inline"
 msgstr "内联"
 
-#: manual/floating/design/decimal.md:1353
+#: manual/floating/design/decimal.md:1331
 msgid "many zero limbs ($n_a' n_b' \\cdot 4 < n_a n_b$ non-zero limbs)"
 msgstr "大量零 limb（$n_a' n_b' \\cdot 4 < n_a n_b$ 个非零 limb）"
 
-#: manual/floating/design/decimal.md:1353
+#: manual/floating/design/decimal.md:1331
 msgid "sparse products"
 msgstr "稀疏乘积"
 
-#: manual/floating/design/decimal.md:1354
+#: manual/floating/design/decimal.md:1332
 msgid "balanced blocks of the short length"
 msgstr "按较短长度划分的平衡分块"
 
-#: manual/floating/design/decimal.md:1355
+#: manual/floating/design/decimal.md:1333
 msgid "small"
 msgstr "小规模"
 
-#: manual/floating/design/decimal.md:1355
+#: manual/floating/design/decimal.md:1333
 msgid "Comba columns / schoolbook"
 msgstr "Comba 按列 / 教科书算法"
 
-#: manual/floating/design/decimal.md:1356
+#: manual/floating/design/decimal.md:1334
 msgid "from the Karatsuba threshold"
 msgstr "达到 Karatsuba 阈值起"
 
-#: manual/floating/design/decimal.md:1356
+#: manual/floating/design/decimal.md:1334
 msgid "Karatsuba"
 msgstr "Karatsuba"
 
-#: manual/floating/design/decimal.md:1357
+#: manual/floating/design/decimal.md:1335
 msgid "from the Toom-3 threshold"
 msgstr "达到 Toom-3 阈值起"
 
-#: manual/floating/design/decimal.md:1357
-#: manual/floating/design/decimal.md:1450
+#: manual/floating/design/decimal.md:1335
+#: manual/floating/design/decimal.md:1428
 #: manual/floating/design/decimal_gda.md:1139
 msgid "Toom-3"
 msgstr "Toom-3"
 
-#: manual/floating/design/decimal.md:1358
+#: manual/floating/design/decimal.md:1336
 msgid "from the NTT threshold"
 msgstr "达到 NTT 阈值起"
 
-#: manual/floating/design/decimal.md:1358
+#: manual/floating/design/decimal.md:1336
 msgid "two-prime NTT"
 msgstr "双素数 NTT"
 
-#: manual/floating/design/decimal.md:1360
+#: manual/floating/design/decimal.md:1338
 msgid "With $B=10^9$ and a shorter operand of at most 18 limbs, a Comba column and its incoming carry fit in a `UInt64`. The sum is below $18(B-1)^2+2\\cdot 10^{10}<2^{64}$. For longer operands, the kernel splits the column into independent groups of 16 products and combines their remainders with the final group."
 msgstr "当 $B=10^9$ 且较短的操作数至多有 18 个字时，Comba 乘法中每列的和与进位可用一个 `UInt64` 保存。总和小于 $18(B-1)^2+2\\cdot 10^{10}<2^{64}$。对于更长的操作数，内核将每列按 16 个乘积一组独立计算，再把各组余数与最后一组合并。"
 
-#: manual/floating/design/decimal.md:1365
+#: manual/floating/design/decimal.md:1343
 msgid "The NTT splits the coefficients into base-$10^5$ digits and convolves them modulo the primes $p_1 = 998\\,244\\,353 = 119\\cdot 2^{23} + 1$ and $p_2 = 754\\,974\\,721 = 45 \\cdot 2^{24} + 1$, both of which have $2^{23}$-th roots of unity, so transforms up to length $2^{23}$ exist. A convolution coefficient is a sum of at most $m = \\min(n_a, n_b)$ products of digits below $10^{5}$, hence below $m \\cdot 99999^{2}$; it is recovered exactly from its residues by the Chinese remainder theorem,"
 msgstr "NTT 把系数拆分为以 $10^5$ 为基数的数字，并在模素数 $p_1 = 998\\,244\\,353 = 119\\cdot 2^{23} + 1$ 和 $p_2 = 754\\,974\\,721 = 45 \\cdot 2^{24} + 1$ 下进行卷积，这两个素数都有 $2^{23}$ 次单位根，因此长度至多为 $2^{23}$ 的变换都存在。卷积系数是至多 $m = \\min(n_a, n_b)$ 个小于 $10^{5}$ 的数字乘积之和，因而小于 $m \\cdot 99999^{2}$；它可以由中国剩余定理从其余数精确恢复，"
 
-#: manual/floating/design/decimal.md:1377
+#: manual/floating/design/decimal.md:1355
 msgid "as long as $m \\cdot 99999^{2} < p_1 p_2 = 753\\,649\\,251\\,896\\,000\\,513$, i.e. $m < 7.5 \\cdot 10^{7}$. The transform limit $2^{23}$ allows at most $m = 2^{22}$, and $2^{22} \\cdot 99999^{2} = 41\\,942\\,201\\,143\\,394\\,304 < p_1 p_2$, so the bound always holds below the transform limit (the kernel checks it before every transform). Base $10^{9}$ digits would need $m\\cdot 10^{18} < p_1p_2$, impossible for any $m \\ge 1$, which is why the NTT uses smaller digits. When the bounds do not hold the kernel falls back to Toom-3."
 msgstr "只要 $m \\cdot 99999^{2} < p_1 p_2 = 753\\,649\\,251\\,896\\,000\\,513$，即 $m < 7.5 \\cdot 10^{7}$。变换长度上限 $2^{23}$ 最多允许 $m = 2^{22}$，而 $2^{22} \\cdot 99999^{2} = 41\\,942\\,201\\,143\\,394\\,304 < p_1 p_2$，所以在变换长度上限以内这个界总是成立（内核在每次变换之前都会检查它）。若用基数 $10^{9}$ 的数字，则需要 $m\\cdot 10^{18} < p_1p_2$，这对任何 $m \\ge 1$ 都不可能，所以 NTT 使用更小的数字。当这些界不成立时，内核回退到 Toom-3。"
 
-#: manual/floating/design/decimal.md:1386
+#: manual/floating/design/decimal.md:1364
 msgid "Division uses one-limb division, Knuth's Algorithm D,[^knuth] Burnikel–Ziegler recursive division, or Newton reciprocal division. Newton computes $r \\approx S/d$ for $S = B^{n+1}$ by $r_{k+1} = \\lfloor r_k (2S - d r_k)/S \\rfloor$: with $r_k = S/d - \\varepsilon_k$ one gets $S/d - r_{k+1} \\approx d\\,\\varepsilon_k^{2}/S$, so the number of correct limbs doubles per step. The iteration must increase monotonically from below; if it does not, or the final quotient correction takes more than $2n+8$ steps, the routine falls back to Burnikel–Ziegler, which itself falls back to Algorithm D on unsupported shapes."
 msgstr "除法使用单 limb 除法、Knuth 的 Algorithm D、[^knuth] Burnikel–Ziegler 递归除法或 Newton 倒数除法。Newton 方法通过 $r_{k+1} = \\lfloor r_k (2S - d r_k)/S \\rfloor$ 为 $S = B^{n+1}$ 计算 $r \\approx S/d$：由 $r_k = S/d - \\varepsilon_k$ 可得 $S/d - r_{k+1} \\approx d\\,\\varepsilon_k^{2}/S$，因此每一步正确的 limb 数翻倍。迭代必须从下方单调递增；若不是这样，或最终的商修正需要超过 $2n+8$ 步，该例程就回退到 Burnikel–Ziegler，而后者在不支持的形状上又回退到 Algorithm D。"
 
-#: manual/floating/design/decimal.md:1396
+#: manual/floating/design/decimal.md:1374
 msgid "In step D4 of Algorithm D, let $u$ be a numerator limb, $v$ a divisor limb, $q$ the trial digit and $c$ the incoming borrow, all in $[0,B)$. For $t=vq+(B-1-u)+c<B^2$, the stored limb is $B-1-(t\\bmod B)=u-vq-c+B\\lfloor t/B\\rfloor$. The next borrow is $\\lfloor t/B\\rfloor$. JavaScript and WebAssembly divide $t$ directly. Native builds split $vq+(B-1-u)$ first, so division can start before $c$ is known. Adding $c$ to the remainder produces at most one carry. All targets use the same trial-digit correction and add-back steps."
 msgstr "在算法 D 的 D4 步骤中，设 $u$ 为被除数的一个字，$v$ 为除数的一个字，$q$ 为试商，$c$ 为传入的借位，均属于 $[0,B)$。令 $t=vq+(B-1-u)+c<B^2$，则写入的字为 $B-1-(t\\bmod B)=u-vq-c+B\\lfloor t/B\\rfloor$。下一借位为 $\\lfloor t/B\\rfloor$。JavaScript 和 WebAssembly 直接对 $t$ 做除法。原生构建先对 $vq+(B-1-u)$ 求商和余数，因此无需等待 $c$ 即可开始除法。将 $c$ 加到余数上至多产生一次进位。所有目标都使用相同的试商修正与加回步骤。"
 
-#: manual/floating/design/decimal.md:1405
+#: manual/floating/design/decimal.md:1383
 msgid "The integer square root with remainder $(s, \\rho)$, $N = s^2 + \\rho$ and $0 \\le \\rho \\le 2s$, is Zimmermann's `SqrtRem`[^zimmermann] on limbs. With $n$ limbs, $\\ell = \\lfloor (n-1)/4 \\rfloor$ limbs per block and $X = 10^{9\\ell}$, write $N = H X^2 + a_1 X + a_0$ with $a_1, a_0 < X$; the root $s'$ and remainder $\\rho'$ of $H$ come from the recursion, $(q, u) = \\operatorname{divrem}(\\rho' X + a_1,\\, 2s')$, $s = s' X + q$ and $\\rho = u X + a_0 - q^2$, and if $\\rho < 0$ then $\\rho \\leftarrow \\rho + 2s - 1$ and $s \\leftarrow s - 1$. The report proves that this is correct, with this single correction, when the top part $H = a_3 X + a_2$ has $a_3 \\ge X/4$. With $\\ell \\le (n-1)/4$ the block $a_3$ has at least $\\ell + 1$ limbs, so $a_3 \\ge X$ for every radicand with a non-zero top limb and no scaling is needed (the binary kernel scales its radicand by an even power of two because its blocks are halves of an even limb count). The quotient is at most $X$ (because $\\rho' \\le 2s'$ and $a_1 < X \\le 2s'$), and a quotient of exactly $X$ is capped to $X - 1$ with $2s'$ added to $u$. The division by $2s'$ is the division of $\\lfloor D/2 \\rfloor$ by $s'$ (the remainder is $2r + (D \\bmod 2)$), so $2s'$ is never formed and cannot carry out of the limbs of $s'$; the divisor is normalized for Algorithm D. Up to four limbs the base case takes a root of at most 18 digits from a double estimate corrected with exact limb arithmetic, and the word root covers one and two limbs. The Karatsuba root is faster than the Newton iteration from three limbs on, so there is no crossover to a Newton path: at 3, 8, 32, 128 and 512 limbs it takes 2,096, 6,465, 15,369, 66,536 and 594,956 instructions against 7,967, 24,168, 74,345, 341,256 and 3,627,494. The square of the quotient block is a schoolbook product up to 16 limbs and the kernel's square above. For rounding, the scalar entry returns the root and how the remainder compares with it (zero; at most $s$; above $s$), since $N > (s + \\tfrac12)^2$ iff $\\rho > s$, without building the remainder. The white-box tests compare it with the Newton reference for every length from 3 to 70 limbs, squares and their neighbours, powers of ten, every recursion depth from 0 to 6, a class that caps the quotient and a class built to take the correction step."
 msgstr "带余数的整数平方根 $(s, \\rho)$，$N = s^2 + \\rho$，$0 \\le \\rho \\le 2s$，在肢上用 Zimmermann 的 `SqrtRem`[^zimmermann]。设有 $n$ 个肢，每块 $\\ell = \\lfloor (n-1)/4 \\rfloor$ 个肢，$X = 10^{9\\ell}$，写 $N = H X^2 + a_1 X + a_0$，$a_1, a_0 < X$；$H$ 的根 $s'$ 和余数 $\\rho'$ 来自递归，$(q, u) = \\operatorname{divrem}(\\rho' X + a_1,\\, 2s')$，$s = s' X + q$，$\\rho = u X + a_0 - q^2$，若 $\\rho < 0$ 则 $\\rho \\leftarrow \\rho + 2s - 1$，$s \\leftarrow s - 1$。报告证明：当高部分 $H = a_3 X + a_2$ 满足 $a_3 \\ge X/4$ 时，这个算法正确，且只需这一步修正。由于 $\\ell \\le (n-1)/4$，块 $a_3$ 至少有 $\\ell + 1$ 个肢，所以对每个最高肢非零的被开方数都有 $a_3 \\ge X$，无需缩放（二进制内核要把被开方数乘以 2 的偶次幂，因为它的块是偶数个肢的一半）。商至多为 $X$（因为 $\\rho' \\le 2s'$ 且 $a_1 < X \\le 2s'$），恰为 $X$ 的商被截为 $X - 1$，并把 $2s'$ 加到 $u$ 上。除以 $2s'$ 就是用 $s'$ 除 $\\lfloor D/2 \\rfloor$（余数为 $2r + (D \\bmod 2)$），所以 $2s'$ 从不形成，也不会溢出 $s'$ 的肢数；除数为算法 D 做规格化。至多四个肢时，基础情形用双精度估计加精确的肢运算修正，求出至多 18 位的根，单字根覆盖一个和两个肢。从三个肢起 Karatsuba 根就比牛顿迭代快，所以不存在转到牛顿路径的交叉点：在 3、8、32、128 和 512 个肢时它用 2,096、6,465、15,369、66,536 和 594,956 条指令，牛顿迭代则是 7,967、24,168、74,345、341,256 和 3,627,494。商块的平方在 16 个肢以内是教科书乘法，之上用内核的平方。对于舍入，标量入口返回根以及余数与根的比较结果（零；至多 $s$；大于 $s$），因为 $N > (s + \\tfrac12)^2$ 当且仅当 $\\rho > s$，无需构造余数。白盒测试把它与牛顿参照对照：3 到 70 个肢的每个长度、平方数及其邻近数、10 的幂、从 0 到 6 的每个递归深度、一个使商被截断的类，以及一个专门构造成会执行修正步骤的类。"
 
-#: manual/floating/design/decimal.md:1437
+#: manual/floating/design/decimal.md:1415
 msgid "The recursion shares the two output arrays. Each child writes the low prefixes for $s'$ and $\\rho'$. After copying $\\rho'$ into the dividend, the parent may use that prefix for the normalized divisor. Division finishes before the parent fills the remainder. A capped quotient still needs $s'$ in its original position. Once the cap adjustment is complete, the parent moves $s'$ upward from the high end to avoid overwriting unread words, then fills the low block with $q$. The consumed dividend has room for $q^2$ because $2\\ell \\le \\lceil n/2 \\rceil$. The code clears those limbs before squaring and subtracts the square once, after any correction. The input limbs remain read-only."
 msgstr "递归调用共用两个输出数组。每个子调用把 $s'$ 和 $\\rho'$ 写入各自数组的低位部分。父调用将 $\\rho'$ 复制到被除数后，可用这段空间存放归一化的除数。除法结束后，父调用才填入余数。若商需要限幅，调整时仍要在原位置读取 $s'$。调整完毕，父调用从高位开始将 $s'$ 上移，以免覆盖尚未读取的字，随后把 $q$ 写入低位块。由于 $2\\ell \\le \\lceil n/2 \\rceil$，用完的被除数缓冲区足以存放 $q^2$。计算平方前先将这些字清零，完成必要的修正后再统一减去平方值。输入数组始终只读。"
 
-#: manual/floating/design/decimal.md:1439
+#: manual/floating/design/decimal.md:1417
 msgid "P. Zimmermann, \"Karatsuba Square Root\", INRIA research report RR-3805, 1999 (the algorithm and its proof, with the condition $a_3 \\ge X/4$); Brent and Zimmermann, *Modern Computer Arithmetic*, Algorithm 1.12 (§1.5.1)."
 msgstr "P. Zimmermann，《Karatsuba 平方根》（\"Karatsuba Square Root\"），INRIA 研究报告 RR-3805，1999（算法及其证明，条件为 $a_3 \\ge X/4$）；Brent 与 Zimmermann，*Modern Computer Arithmetic*，算法 1.12（§1.5.1）。"
 
-#: manual/floating/design/decimal.md:1443
+#: manual/floating/design/decimal.md:1421
 msgid "D. E. Knuth, *The Art of Computer Programming*, vol. 2, 3rd ed., §4.3.1 (Algorithm D) and §4.3.3; R. Brent and P. Zimmermann, *Modern Computer Arithmetic*, Cambridge 2010, §1.3–1.4 and §2.4 (NTT); C. Burnikel and J. Ziegler, \"Fast recursive division\", MPI-I-98-1-022, 1998."
 msgstr "D. E. Knuth, *The Art of Computer Programming*, vol. 2, 3rd ed., §4.3.1 (Algorithm D) and §4.3.3；R. Brent and P. Zimmermann, *Modern Computer Arithmetic*, Cambridge 2010, §1.3–1.4 and §2.4 (NTT)；C. Burnikel and J. Ziegler, \"Fast recursive division\", MPI-I-98-1-022, 1998。"
 
-#: manual/floating/design/decimal.md:1448
+#: manual/floating/design/decimal.md:1426
 msgid "The crossovers are measured per target and stored in target-specific files:"
 msgstr "各交叉点按目标平台测量，并存放在目标平台专属的文件中："
 
-#: manual/floating/design/decimal.md:1450
+#: manual/floating/design/decimal.md:1428
 #: manual/floating/design/decimal_gda.md:1139
 #: manual/performance/binary.md:31
 #: manual/performance/binary.md:177
@@ -24043,157 +24059,157 @@ msgstr "各交叉点按目标平台测量，并存放在目标平台专属的文
 msgid "Target"
 msgstr "目标平台"
 
-#: manual/floating/design/decimal.md:1450
+#: manual/floating/design/decimal.md:1428
 #: manual/floating/design/decimal_gda.md:1139
 msgid "Karatsuba mul / square"
 msgstr "Karatsuba mul/square"
 
-#: manual/floating/design/decimal.md:1450
+#: manual/floating/design/decimal.md:1428
 #: manual/floating/design/decimal_gda.md:1139
 msgid "first NTT mul / square"
 msgstr "首个 NTT mul/square"
 
-#: manual/floating/design/decimal.md:1450
+#: manual/floating/design/decimal.md:1428
 #: manual/floating/design/decimal_gda.md:1139
 #: manual/performance/binary.md:263
 msgid "Burnikel–Ziegler"
 msgstr "Burnikel–Ziegler"
 
-#: manual/floating/design/decimal.md:1450
+#: manual/floating/design/decimal.md:1428
 msgid "Newton"
 msgstr "Newton"
 
-#: manual/floating/design/decimal.md:1452
+#: manual/floating/design/decimal.md:1430
 #: manual/floating/design/decimal_gda.md:1141
 msgid "from 2,816"
 msgstr "从 2,816 起"
 
-#: manual/floating/design/decimal.md:1452
+#: manual/floating/design/decimal.md:1430
 msgid "disabled"
 msgstr "已禁用"
 
-#: manual/floating/design/decimal.md:1453
+#: manual/floating/design/decimal.md:1431
 #: manual/floating/design/decimal_gda.md:1142
 msgid "LLVM"
 msgstr "LLVM"
 
-#: manual/floating/design/decimal.md:1454
+#: manual/floating/design/decimal.md:1432
 msgid "Wasm / Wasm-GC / JS"
 msgstr "Wasm / Wasm-GC / JS"
 
-#: manual/floating/design/decimal.md:1456
+#: manual/floating/design/decimal.md:1434
 msgid "(limbs of nine digits). On native the NTT threshold also depends on the transform length — 1,728, 2,816, 4,608, 7,680, then 8,192 limbs for multiplication and 640, 1,040, 1,824, 3,648, 7,296, then 8,192 for squaring — and the Burnikel–Ziegler entry moves to 5,120 and 10,240 limbs for larger block lengths. These are dispatch boundaries: they change cost, never results. The native Newton path is implemented and tested but disabled because native measurements do not show a crossover."
 msgstr "（limb 为九位数字。）在 native 上，NTT 阈值还取决于变换长度——乘法依次为 1,728、2,816、4,608、7,680，然后是 8,192 个 limb；平方依次为 640、1,040、1,824、3,648、7,296，然后是 8,192——而对于更大的分块长度，Burnikel–Ziegler 的起点移到 5,120 和 10,240 个 limb。这些是分派边界：它们只改变开销，从不改变结果。native 的 Newton 路径已实现并经过测试，但处于禁用状态，因为 native 上的测量没有显示出交叉点。"
 
-#: manual/floating/design/decimal.md:1466
+#: manual/floating/design/decimal.md:1444
 msgid "**Representation.** A finite `Decimal` has $c \\ge 0$; `DecCoeff` limbs are canonical (no leading zero limb, exact digit count). A zero's sign is kept in the sign bit; `coefficient()` never carries a sign."
 msgstr "**表示。** 有限的 `Decimal` 满足 $c \\ge 0$；`DecCoeff` 的 limb 是规范的（无前导零 limb，位数精确）。零的符号保存在符号位中；`coefficient()` 从不携带符号。"
 
-#: manual/floating/design/decimal.md:1469
+#: manual/floating/design/decimal.md:1447
 msgid "**Single rounding.** Every context result of `+`, `-`, `×`, `/`, `fma`, `sqrt`, `scaleb`, quantize and the conversions is the exact result rounded once, in the normal and in the subnormal range; integer powers are correctly rounded; certified elementary results are correctly rounded whenever they are returned, and a failure is reported, never approximated. The exceptions are listed under [known deviations](#known-deviations)."
 msgstr "**单次舍入。** `+`、`-`、`×`、`/`、`fma`、`sqrt`、`scaleb`、quantize 和各种转换的每个上下文结果，无论在正规范围还是次正规范围，都是精确结果舍入一次所得；整数次幂是正确舍入的；经认证的初等函数结果只要返回就是正确舍入的，失败时会报告失败，而绝不给出近似值。例外情况列于[已知偏差](#known-deviations)。"
 
-#: manual/floating/design/decimal.md:1476
+#: manual/floating/design/decimal.md:1454
 msgid "**Error bound.** For normal results of those operations, $\\operatorname{fl}(x) = x(1+\\delta)$ with $|\\delta| \\le \\tfrac12 10^{1-p}$ in the nearest directions and $|\\delta| < 10^{1-p}$ in the directed directions."
 msgstr "**误差界。** 对这些运算的正规结果，$\\operatorname{fl}(x) = x(1+\\delta)$，其中在就近方向下 $|\\delta| \\le \\tfrac12 10^{1-p}$，在定向舍入方向下 $|\\delta| < 10^{1-p}$。"
 
-#: manual/floating/design/decimal.md:1479
+#: manual/floating/design/decimal.md:1457
 msgid "**Exactness is visible.** `inexact` is raised if and only if the returned value differs from the exact result."
 msgstr "**精确性可见。** 当且仅当返回值与精确结果不同时引发 `inexact`。"
 
-#: manual/floating/design/decimal.md:1481
+#: manual/floating/design/decimal.md:1459
 msgid "**Cohort preservation.** An exact result that fits is returned at the preferred exponent; `quantize_ctx` either returns exponent $q_y$ or fails."
 msgstr "**同值类保持。** 能放下的精确结果以首选指数返回；`quantize_ctx` 要么返回指数 $q_y$，要么失败。"
 
-#: manual/floating/design/decimal.md:1483
+#: manual/floating/design/decimal.md:1461
 msgid "**Flags.** `combine` is associative, commutative and idempotent with identity `new()`."
 msgstr "**标志。** `combine` 满足结合律、交换律和幂等律，单位元为 `new()`。"
 
-#: manual/floating/design/decimal.md:1485
+#: manual/floating/design/decimal.md:1463
 msgid "**Ordering.** `compare` is a total preorder (NaNs equal to each other and above every number, $-0 = +0$); `total_order_compare` is a total order on representations and refines `compare` on non-NaN values."
 msgstr "**序。** `compare` 是全预序（NaN 彼此相等且大于所有数，$-0 = +0$）；`total_order_compare` 是表示上的全序，并在非 NaN 值上细化 `compare`。"
 
-#: manual/floating/design/decimal.md:1488
+#: manual/floating/design/decimal.md:1466
 msgid "**Encodings.** Decoding then encoding canonical bits is the identity; encoding then decoding a value that fits the format is the identity, including cohort, sign of zero and NaN payload (DPD and BID)."
 msgstr "**编码。** 对规范比特先解码再编码是恒等映射；对适合该格式的值先编码再解码也是恒等映射，包括同值类、零的符号和 NaN 载荷（DPD 与 BID）。"
 
-#: manual/floating/design/decimal.md:1491
+#: manual/floating/design/decimal.md:1469
 msgid "**Complexity.** Comparison, addition, shifts and one-limb division are $O(n)$ in limbs; multiplication and division follow the dispatch table."
 msgstr "**复杂度。** 比较、加法、移位和单 limb 除法相对 limb 数为 $O(n)$；乘法和除法遵循分派表。"
 
-#: manual/floating/design/decimal.md:1494
+#: manual/floating/design/decimal.md:1472
 msgid "Known deviations"
 msgstr "已知偏差"
 
-#: manual/floating/design/decimal.md:1496
+#: manual/floating/design/decimal.md:1474
 msgid "No behaviour of the current branch contradicts the goals above. A deviation found later is listed here, reproduced in the [API reference](../api/decimal.md) next to the operation, and tracked in a GitHub issue together with the pull request that proposes a fix."
 msgstr "当前分支没有任何行为与上述目标相矛盾。日后若发现偏差，会列在此处，在 [API 参考](../api/decimal.md)中相应运算旁给出复现，并由 GitHub issue 连同提出修复的 pull request 一并跟踪。"
 
-#: manual/floating/design/decimal.md:1501
+#: manual/floating/design/decimal.md:1479
 msgid "The proofs of the midpoint test, the `ZeroFiveUp` double-rounding lemma, the overflow table, the fold-down bound, the certification lemma and the kernel bounds are collected in the attachment:"
 msgstr "中点测试、`ZeroFiveUp` 双重舍入引理、上溢表、下折界、认证引理以及各内核界的证明汇集在附录中："
 
-#: manual/floating/design/decimal.md:1505
+#: manual/floating/design/decimal.md:1483
 msgid "[Rounding proofs for decimal](../../../attachments/design_decimal_rounding.typ)"
 msgstr "[decimal 的舍入证明](../../../attachments/design_decimal_rounding.typ)"
 
-#: manual/floating/design/decimal.md:1507
+#: manual/floating/design/decimal.md:1485
 msgid "The [conformance page](../../conformance/decimal.md) records the finite evidence (fixed IEEE corpus, exhaustive declet check, MPFR-certified elementary rows, four targets)."
 msgstr "[符合性页面](../../conformance/decimal.md)记录了有限的证据（固定的 IEEE 测试语料、穷举的 declet 检查、经 MPFR 认证的初等函数用例、四个目标平台）。"
 
-#: manual/floating/design/decimal.md:1513
+#: manual/floating/design/decimal.md:1491
 msgid "**A binary `BigInt` coefficient.** Rounding at a decimal position needs a division by $10^{s}$ and a digit count at every operation; with a binary coefficient both are expensive, with base-$10^{9}$ limbs they are limb moves and one small division."
 msgstr "**二进制的 `BigInt` 系数。** 在十进制位置上舍入，每次运算都需要除以 $10^{s}$ 并计数位数；用二进制系数时两者都很昂贵，而用基数 $10^{9}$ 的 limb 时，它们只是 limb 移动加一次小除法。"
 
-#: manual/floating/design/decimal.md:1517
+#: manual/floating/design/decimal.md:1495
 msgid "**Ambient context and sticky flags.** Rejected for explicitness and composability; the flags monoid gives the same information."
 msgstr "**环境上下文与粘滞标志。** 出于显式性和可组合性的考虑而被否决；标志幺半群提供了同样的信息。"
 
-#: manual/floating/design/decimal.md:1519
+#: manual/floating/design/decimal.md:1497
 msgid "**A `compare` that aborts on NaN.** Sorting and generic `Compare` code would abort on data containing NaN. The current `compare` is a total preorder and IEEE semantics are available through `compare_checked`, `compare_quiet`, `compare_signaling` and `total_order_compare`."
 msgstr "**遇到 NaN 就中止的 `compare`。** 排序和泛型 `Compare` 代码会在含 NaN 的数据上中止。当前的 `compare` 是全预序，IEEE 语义可通过 `compare_checked`、`compare_quiet`、`compare_signaling` 和 `total_order_compare` 获得。"
 
-#: manual/floating/design/decimal.md:1523
+#: manual/floating/design/decimal.md:1501
 msgid "**Fixed-precision transcendental kernels with an analytic error bound.** Faster for small precisions, but a correctness proof per function and per precision; the enclosure loop is correct by construction and its failure mode is explicit."
 msgstr "**带解析误差界的固定精度超越函数内核。** 在小精度下更快，但需要针对每个函数、每种精度给出正确性证明；包络循环在构造上即正确，且其失败方式是显式的。"
 
-#: manual/floating/design/decimal.md:1527
+#: manual/floating/design/decimal.md:1505
 msgid "**One package for IEEE and GDA.** Sticky status, traps and trap precedence change the type of every operation; they live in `decimal_gda`."
 msgstr "**IEEE 与 GDA 共用一个包。** 粘滞状态、陷阱及陷阱优先级会改变每个运算的类型；它们放在 `decimal_gda` 中。"
 
-#: manual/floating/design/decimal.md:1529
+#: manual/floating/design/decimal.md:1507
 msgid "**Normalizing every result.** Losing the cohort would make `12.30` and `12.3` indistinguishable and break quantum-sensitive protocols."
 msgstr "**规范化每个结果。** 丢失同值类会使 `12.30` 与 `12.3` 无法区分，并破坏对量子敏感的协议。"
 
-#: manual/floating/design/decimal.md:1534
+#: manual/floating/design/decimal.md:1512
 msgid "`decimal` deliberately does not:"
 msgstr "`decimal` 有意不做以下事情："
 
-#: manual/floating/design/decimal.md:1536
+#: manual/floating/design/decimal.md:1514
 msgid "keep sticky status or traps (use `decimal_checked` or `decimal_gda`);"
 msgstr "保持粘滞状态或陷阱（请使用 `decimal_checked` 或 `decimal_gda`）；"
 
-#: manual/floating/design/decimal.md:1537
+#: manual/floating/design/decimal.md:1515
 msgid "round the context-free operators to a context: `*` is exact, `+` and `/` round to the operand precision only, and none applies an exponent range;"
 msgstr "把无上下文运算符舍入到某个上下文：`*` 是精确的，`+` 和 `/` 只舍入到操作数精度，且都不施加指数范围；"
 
-#: manual/floating/design/decimal.md:1539
+#: manual/floating/design/decimal.md:1517
 msgid "guarantee that elementary-function certification succeeds: after the refinement limit of the context (twelve by default, `with_refinement_limit`; the last steps work with very wide numbers and can take a long time) it reports `CertificationFailure` (`try_*_ctx`) or NaN with `not_computed` (`*_ctx`);"
 msgstr "保证初等函数的认证一定成功：在上下文的细化限制耗尽后（默认十二步，见 `with_refinement_limit`；最后几步要处理非常宽的数，可能耗时很长），它会报告 `CertificationFailure`（`try_*_ctx`），或返回带 `not_computed` 的 NaN（`*_ctx`）；"
 
-#: manual/floating/design/decimal.md:1543
+#: manual/floating/design/decimal.md:1521
 msgid "evaluate elementary functions of an ordinary operand in contexts with a precision above the elementary precision limit (999,999 by default; special operands and the exact points of IEEE 754-2019 9.2.1 are answered first, in every context);"
 msgstr "在精度高于初等函数精度限制（默认 999,999）的上下文中计算普通操作数的初等函数（特殊操作数与 IEEE 754-2019 9.2.1 的精确点在任何上下文中都先得到答复）；"
 
-#: manual/floating/design/decimal.md:1547
+#: manual/floating/design/decimal.md:1525
 msgid "preserve NaN payloads through binary conversions;"
 msgstr "在二进制转换中保留 NaN 载荷；"
 
-#: manual/floating/design/decimal.md:1548
+#: manual/floating/design/decimal.md:1526
 msgid "expose its coefficient representation, kernel selection or thresholds;"
 msgstr "暴露其系数表示、内核选择或阈值；"
 
-#: manual/floating/design/decimal.md:1549
+#: manual/floating/design/decimal.md:1527
 msgid "claim conformance beyond the finite evidence on the [conformance page](../../conformance/decimal.md)."
 msgstr "作出超出[符合性页面](../../conformance/decimal.md)上有限证据的符合性声明。"
 
@@ -34592,6 +34608,18 @@ msgstr "现在，平方根的每个端点只需计算一次，并按指定方向
 #: manual/performance/interval.md:89
 msgid "Performance evidence is subordinate to enclosure correctness. The 0.7.1 interval gate passes 4,656/4,656 selected strict ITF1788 cases, including the integer-power regression boundary, as the [semantic gate](index.md#semantic-gate) of the chapter requires. See [Conformance](../conformance/interval.md) and [Design](../floating/design/interval.md)."
 msgstr "性能证据从属于 enclosure correctness。0.7.1 interval gate 通过 4,656/4,656 条固定的 strict ITF1788 case，其中包括 integer-power regression boundary，这是本章[语义门禁](index.md#semantic-gate)的要求。参见[一致性说明](../conformance/interval.md)和[设计](../floating/design/interval.md)。"
+
+#~ msgid "If $f(x)$ is a representable decimal and the enclosure is not a point, $L < f(x) < U$ round to different neighbours in a directed direction, forever. In a nearest direction both bounds round to $f(x)$ itself, but with `inexact`, so the agreement test would *accept* the right value with wrong flags and with all $p$ digits instead of the preferred exponent: the soundness argument above assumed that $f(x)$ is not representable. The code therefore detects exact cases before the loop (`exp(0)`, `ln(1)`, $\\log_{10} 10^{k}$, integer and half-integer arguments of `sinpi`/`cospi`/`tanpi`, odd quarter-integers of `tanpi`, `acos(1)`, integer arguments of `exp2`/`exp10`, $x^{1/2}$, integer powers, …). For the algebraic functions this is a finite integer computation: `rootn` strips the trailing zeros of the coefficient, aligns the exponent to a multiple of the degree $n$ and tests the integer $n$-th root (Newton's iteration from above) of the result, so $\\sqrt[3]{0.008} = 0.2$; `hypot` forms $x^2 + y^2$ exactly when the adjusted exponents of the operands differ by at most $p + 2$ (beyond that, $\\sqrt{x^2+y^2} - |x| \\approx y^2/(2|x|)$ is below the last digit the result could have) and tests it with the exact square root, so $\\operatorname{hypot}(0.3, 0.4) = 0.5$; a zero operand gives the other operand's magnitude. `interval` returns point intervals for exact binary results such as $\\log_2 8 = 3$, $\\log_2 0.125 = -3$ and $4^{1.5} = 8$. A power whose exact result is representable in decimal but not in binary is decided in decimal instead: the exponent is reduced to $p/q$ in lowest terms — a decimal exponent is $c \\cdot 10^{-k}$, so $q$ keeps only the twos and fives the coefficient cannot cancel — and the result is exact exactly when $x^{p/q}$ is a decimal. By Bézout there are integers $a, b$ with $ap + bq = 1$, so $x^{1/q} = (x^{p/q})^{a} x^{b}$ is rational whenever $x^{p/q}$ is, and a rational $q$-th root of a decimal is again a decimal (its denominator divides a power of ten). The test therefore writes $x = r \\cdot 10^{qe}$ with $r$ an integer keeping fewer than $q$ trailing zeros, decides whether $r$ is a perfect $q$-th power by a bisection over the root's digit count, and only then raises the root to $p$ (the reciprocal of the root, for a negative exponent). Every intermediate is then no longer than the result, so $0.0016^{0.25} = 0.2$, $32^{0.2} = 2$ and $(2^{1200} \\cdot 10^{-1200})^{1.5} = 2^{1800} \\cdot 10^{-1800}$ at precision 1000 are all decided at once, although $x^{3}$ in the last one has 1084 digits. Only a value of at most $p + 1$ significant digits can sit on a rounding boundary — a representable value in the directed directions, a midpoint in the nearest directions — so the search covers exactly those and leaves a longer exact result, which lies strictly inside its rounding cell, to the enclosure."
+#~ msgstr "若 $f(x)$ 是可表示的十进制数而包含区间不是一个点，则在定向舍入方向上 $L < f(x) < U$ 会舍入到不同的相邻值，永远如此。在就近方向上两个界都舍入到 $f(x)$ 本身，但带有 `inexact`，因此一致性测试会以错误的标志、并以全部 $p$ 位而非首选指数*接受*正确的值：上文的可靠性论证假设了 $f(x)$ 不可表示。因此代码在循环之前检测精确情形（`exp(0)`、`ln(1)`、$\\log_{10} 10^{k}$、`sinpi`/`cospi`/`tanpi` 的整数与半整数参数、`tanpi` 的奇数四分之一整数参数、`acos(1)`、`exp2`/`exp10` 的整数参数、$x^{1/2}$、整数次幂……）。对代数函数而言，这是有限的整数计算：`rootn` 去除系数的尾随零，把指数对齐到次数 $n$ 的倍数，再检验结果的整数 $n$ 次根（从上方逼近的 Newton 迭代），因此 $\\sqrt[3]{0.008} = 0.2$；当操作数的调整指数相差至多 $p + 2$ 时，`hypot` 精确构成 $x^2 + y^2$（超出此范围时，$\\sqrt{x^2+y^2} - |x| \\approx y^2/(2|x|)$ 低于结果可能具有的最后一位），并用精确平方根检验，因此 $\\operatorname{hypot}(0.3, 0.4) = 0.5$；零操作数给出另一个操作数的绝对值。对于精确的二进制结果，如 $\\log_2 8 = 3$、$\\log_2 0.125 = -3$ 和 $4^{1.5} = 8$，`interval` 返回点区间。精确结果在十进制中可表示但在二进制中不可表示的幂，改为在十进制中判定：指数被约化为最简形式 $p/q$——十进制指数为 $c \\cdot 10^{-k}$，因此 $q$ 只保留系数无法约掉的 2 和 5——而结果精确的充要条件是 $x^{p/q}$ 为十进制数。由 Bézout 定理，存在整数 $a, b$ 使 $ap + bq = 1$，于是只要 $x^{p/q}$ 是有理数，$x^{1/q} = (x^{p/q})^{a} x^{b}$ 就是有理数；而十进制数的有理 $q$ 次根仍是十进制数（其分母整除 10 的某个幂）。因此检验将其写成 $x = r \\cdot 10^{qe}$，其中整数 $r$ 的尾随零少于 $q$ 个，再对根的位数做二分来判定 $r$ 是否为完全 $q$ 次幂，最后才把根升到 $p$ 次（指数为负时则升根的倒数）。这样每个中间量都不比结果更长，因此 $0.0016^{0.25} = 0.2$、$32^{0.2} = 2$，以及精度 1000 下的 $(2^{1200} \\cdot 10^{-1200})^{1.5} = 2^{1800} \\cdot 10^{-1800}$ 都能立即判定，尽管最后一例中的 $x^{3}$ 有 1084 位。只有至多 $p + 1$ 位有效数字的值才可能落在舍入边界上——定向舍入方向下是可表示值，就近方向下是中点——因此搜索恰好覆盖这些值，而更长的精确结果严格位于其舍入单元内部，交给包含区间处理。"
+
+#~ msgid "Integer powers are not certified; they are rounded once from exact integer information. `pow_ctx` with an integral exponent $n$ that does not fit in $p$ digits first runs the General Decimal Arithmetic square-and-multiply with $p + \\operatorname{digits}(n) + 2$ working digits. That scheme only ever discards zero digits of an exact power, so it reports `inexact` exactly when the true power is inexact, and it gives exact powers their GDA cohort and flags. An inexact result is then replaced by the correctly rounded one. With $c$ the coefficient stripped of trailing zeros, if $|n| \\cdot \\operatorname{digits}(c) \\le \\max(4p, 64)$ the exact power $c^{|n|}$ is formed and rounded once (a negative $n$ divides once, correctly rounded). Otherwise $c^{|n|}$ has more than $p + 1$ significant digits and no trailing zero, so it is never a $p$-digit number or midpoint; lower and upper bounds from square-and-multiply in `Down` and `Up` at a working precision of $p + \\operatorname{digits}(n) + 8$ digits, doubled on each attempt, are refined until they round to the same representation. So $3.339434^3 = 37.240765000\\ldots$ is `37.24077` in decimal32. If the bounds leave the working exponent range, the GDA result is kept; its error is below one unit in the last place. A power that the exponent bounds place below $10^{E_{\\text{tiny}}-2}$ (including an exact power of ten below $10^{E_{\\text{tiny}}}$) is not evaluated: it rounds like any non-zero value below $\\tfrac12 10^{E_{\\text{tiny}}}$, to zero in the nearest directions and to $\\pm 10^{E_{\\text{tiny}}}$ when the rounding direction is away from zero for its sign (IEEE 754-2019 7.5)."
+#~ msgstr "整数次幂不经过认证，而是依据精确的整数信息只舍入一次。当整数指数 $n$ 无法容纳在 $p$ 位中时，`pow_ctx` 先以 $p + \\operatorname{digits}(n) + 2$ 位工作精度运行 General Decimal Arithmetic 的平方再相乘算法。该方案只会丢弃精确幂中的零数字，因此恰在真实幂不精确时报告 `inexact`，并为精确幂给出其 GDA 同值类成员与标志。不精确的结果随后被替换为正确舍入的结果。设 $c$ 为去除尾随零后的系数：若 $|n| \\cdot \\operatorname{digits}(c) \\le \\max(4p, 64)$，则构成精确幂 $c^{|n|}$ 并只舍入一次（负的 $n$ 再做一次正确舍入的除法）。否则 $c^{|n|}$ 有多于 $p + 1$ 个有效数字且没有尾随零，因此它绝不是 $p$ 位数或中点；以 $p + \\operatorname{digits}(n) + 8$ 位工作精度（每次尝试加倍）在 `Down` 和 `Up` 下用平方再相乘算法得到下界和上界，并不断细化，直到它们舍入为同一表示。因此 $3.339434^3 = 37.240765000\\ldots$ 在 decimal32 中为 `37.24077`。若界超出工作指数范围，则保留 GDA 结果；其误差小于最后一位的一个单位。若指数界把幂置于 $10^{E_{\\text{tiny}}-2}$ 之下（包括低于 $10^{E_{\\text{tiny}}}$ 的精确十的幂），则不求值：它与任何低于 $\\tfrac12 10^{E_{\\text{tiny}}}$ 的非零值一样舍入，就近方向给出零，当舍入方向对其符号为远离零时给出 $\\pm 10^{E_{\\text{tiny}}}$（IEEE 754-2019 7.5）。"
+
+#~ msgid "*Tiny arguments of exp, exp2, exp10, expm1 and log1p.* For $|x| < 10^{t}$, $t \\le -1$: $|b^x - 1| \\le |x|\\ln b\\,e^{|x| \\ln b} < 10^{t+1}$ for $b \\in \\{e, 2, 10\\}$ ($\\ln b < 2.31$, $e^{0.231} < 1.3$) with the sign of $x$, so the result is $1$ plus or minus less than $10^{t+1}$, one-sided next to the representable 1 and decided by a one-sided bound once $t + 1 < -(p + 3)$; and $\\operatorname{expm1}(x) - x = x^2/2 + \\dots > 0$, $x - \\operatorname{log1p}(x) = x^2/2 - \\dots > 0$, both below $x^2$ for $0 < |x| < 1/2$, so expm1 lies above $x$ and log1p below it, within $10^{2t}$. Rows on both sides of the thresholds, both signs, three formats and all eight directions have independently computed expected values; flipping a side makes rows fail."
+#~ msgstr "*exp、exp2、exp10、expm1 和 log1p 的微小参数。* 对 $|x| < 10^{t}$ 且 $t \\le -1$，当 $b \\in \\{e, 2, 10\\}$ 时，$|b^x - 1| \\le |x|\\ln b\\,e^{|x| \\ln b} < 10^{t+1}$（$\\ln b < 2.31$，$e^{0.231} < 1.3$），且符号与 x 相同。因此结果是 1 加上或减去一个小于 10^{t+1} 的量，位于可表示的 $1$ 旁边的一侧，与 1 的距离小于 $10^{t+1}$；当 $t + 1 < -(p + 3)$ 时，由单侧界判定。并且，对 $0 < |x| < 1/2$，$\\operatorname{expm1}(x) - x = x^2/2 + \\dots > 0$ 及 $x - \\operatorname{log1p}(x) = x^2/2 - \\dots > 0$ 都小于 $x^2$，所以 expm1 高于 $x$，log1p 低于 $x$，两者距离均在 $10^{2t}$ 内。阈值两侧、正负两种符号、三种格式和全部八种舍入方向的测试行都有独立计算的期望值；反转任一侧都会导致测试行失败。"
+
+#~ msgid "*Exact tests before the loop.* An exact $n$-th root of a decimal needs $\\text{exponent} \\bmod n = 0$ once trailing zeros are removed ($c\\,10^{\\text{shift}}$ with $0 < \\text{shift} < n$ and $\\min(v_2(c), v_5(c)) = 0$ has $v_2$ or $v_5$ equal to the shift, not a multiple of $n$), and the root comes from the kernel (square roots first for even degrees, Newton from the root of the leading digits); `atan2` forms the exact ratio only when $2D < -(p + 4)$ with $D = \\operatorname{adj}(y) - \\operatorname{adj}(x)$, the necessary condition of the tiny-argument decision; `compound` does not form $1 + x$ when $x$ is an integer multiple of 10 with $\\operatorname{adj}(x) \\ge p + 2$ (the sum ends in 1: no power of 2, 5 or 10) or for $n > 0$ when $\\operatorname{adj}(x) < -(p + 2)$ (more than $p + 2$ digits); `sqrt` reuses the remainder of the integer root."
+#~ msgstr "*循环之前的精确性测试。* 去掉尾随零后，十进制数的精确 $n$ 次根要求 $\\text{exponent} \\bmod n = 0$（对 $0 < \\text{shift} < n$ 且 $\\min(v_2(c), v_5(c)) = 0$ 的 $c\\,10^{\\text{shift}}$，$v_2$ 或 $v_5$ 等于 shift，不是 $n$ 的倍数），并且根由内核给出（偶数次先开平方，再从首位数字的根出发做牛顿迭代）；`atan2` 仅当 $2D < -(p + 4)$ 时才构造精确比值，其中 $D = \\operatorname{adj}(y) - \\operatorname{adj}(x)$，这是微小参数判定的必要条件；`compound` 在 $x$ 是 10 的整数倍且 $\\operatorname{adj}(x) \\ge p + 2$ 时（和以 1 结尾：不是 2、5 或 10 的幂），或在 $n > 0$ 且 $\\operatorname{adj}(x) < -(p + 2)$ 时（多于 $p + 2$ 位），不构造 $1 + x$；`sqrt` 复用整数平方根的余数。"
 
 #~ msgid "**Integer powers.** `pown_ctx` computes $x^n$ by an addition chain at $w = p + \\operatorname{bits}(n) + \\operatorname{bits}(p) + 4$ bits with round-to-nearest. Each chain step $a_k = a_i + a_j$ multiplies two approximations; if $x^{a} \\prod (1 + \\delta)^{E(a)}$ describes the error structure, then $E(a_k) = E(a_i) + E(a_j) + 1$ and $E(1) = 0$, so by induction $E(a) \\le a - 1$. The computed value is therefore $x^n (1 + \\theta)$ with $|\\theta| \\le \\gamma_{n-1} = (n-1)u_w/(1 - (n-1)u_w)$ in Higham's notation, which is below $2^{\\operatorname{bits}(n)}$ units in the last place of the $w$-bit result. The code uses the radius $2^{\\operatorname{bits}(n) + 2}$ units (one more factor of two for a negative power, whose reciprocal adds $n$ further factors), builds the interval, and accepts when both ends round alike, by the same (R2) argument. When 12 attempts (with $w$ doubled between them) do not certify, the exact power $c^n 2^{ne}$ is formed and rounded, so the result is correctly rounded in every case. A power certainly outside the range is decided first from certified $\\log_2$ bounds; powers of two and powers whose exact value fits in $p$ bits are computed exactly. The Ziv path therefore only sees $c^n$ with $c > 1$ odd and more than $p$ bits, or $1/c^n$, which is not dyadic: neither is in $F$, so the `inexact` it reports is right (the flag argument above). A $c^n$ with exactly $p + 1$ bits is a midpoint; the enclosure then never certifies under nearest rounding and the exact fallback decides it."
 #~ msgstr "**整数幂。** `pown_ctx` 在 $w = p + \\operatorname{bits}(n) + \\operatorname{bits}(p) + 4$ 位下以就近舍入通过加法链计算 $x^n$。每个链步 $a_k = a_i + a_j$ 将两个近似值相乘；若 $x^{a} \\prod (1 + \\delta)^{E(a)}$ 描述了误差结构，则 $E(a_k) = E(a_i) + E(a_j) + 1$ 且 $E(1) = 0$，由归纳得 $E(a) \\le a - 1$。因此计算值为 $x^n (1 + \\theta)$，用 Higham 的记号即 $|\\theta| \\le \\gamma_{n-1} = (n-1)u_w/(1 - (n-1)u_w)$，它小于 $w$ 位结果的 $2^{\\operatorname{bits}(n)}$ 个末位单位。代码使用半径 $2^{\\operatorname{bits}(n) + 2}$ 个单位（对负幂再多一个因子 2，其倒数还会再增加 $n$ 个因子），构建区间，并在两端舍入相同时接受，依据同样的 (R2) 论证。若 12 次尝试（每次之间 $w$ 加倍）仍无法认证，则构造精确幂 $c^n 2^{ne}$ 并舍入，因此结果在任何情况下都是正确舍入的。必然超出范围的幂会先依据经认证的 $\\log_2$ 界判定；2 的幂以及精确值能放入 $p$ 位的幂会被精确计算。因此 Ziv 路径只会遇到 $c > 1$ 为奇数且多于 $p$ 位的 $c^n$，或者不是二进有理数的 $1/c^n$：两者都不在 $F$ 中，所以它报告的 `inexact` 是正确的（见上文关于标志的论证）。恰好有 $p + 1$ 位的 $c^n$ 是中点；此时包络在就近舍入下永远无法完成认证，由精确回退来判定。"

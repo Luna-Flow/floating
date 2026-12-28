@@ -1703,7 +1703,7 @@ msgstr ""
 #: manual/floating-tools/design/semantic.md:229
 #: manual/floating/design/binary.md:2449
 #: manual/floating/design/binary_checked.md:333
-#: manual/floating/design/decimal.md:1532
+#: manual/floating/design/decimal.md:1510
 #: manual/floating/design/decimal_checked.md:297
 #: manual/floating/design/decimal_gda.md:1202
 #: manual/floating/design/decimal_gda_checked.md:262
@@ -6980,7 +6980,7 @@ msgstr ""
 #: manual/floating-tools/design/semantic.md:196
 #: manual/floating/design/binary.md:2376
 #: manual/floating/design/binary_checked.md:201
-#: manual/floating/design/decimal.md:1464
+#: manual/floating/design/decimal.md:1442
 #: manual/floating/design/decimal_checked.md:207
 #: manual/floating/design/decimal_gda.md:1149
 #: manual/floating/design/decimal_gda_checked.md:205
@@ -7035,7 +7035,7 @@ msgstr ""
 #: manual/floating-tools/design/semantic.md:216
 #: manual/floating/design/binary.md:2424
 #: manual/floating/design/binary_checked.md:320
-#: manual/floating/design/decimal.md:1511
+#: manual/floating/design/decimal.md:1489
 #: manual/floating/design/decimal_checked.md:285
 #: manual/floating/design/decimal_gda.md:1185
 #: manual/floating/design/decimal_gda_checked.md:253
@@ -13018,7 +13018,7 @@ msgstr ""
 
 #: manual/floating-tools/verification.md:204
 #: manual/floating-tools/verification.md:247
-#: manual/floating/design/decimal.md:1452
+#: manual/floating/design/decimal.md:1430
 #: manual/floating/design/decimal_gda.md:1141
 msgid "native"
 msgstr ""
@@ -23662,266 +23662,282 @@ msgid "Three kinds of inputs are decided outside the enclosure-agreement test. E
 msgstr ""
 
 #: manual/floating/design/decimal.md:920
-msgid "If $f(x)$ is a representable decimal and the enclosure is not a point, $L < f(x) < U$ round to different neighbours in a directed direction, forever. In a nearest direction both bounds round to $f(x)$ itself, but with `inexact`, so the agreement test would *accept* the right value with wrong flags and with all $p$ digits instead of the preferred exponent: the soundness argument above assumed that $f(x)$ is not representable. The code therefore detects exact cases before the loop (`exp(0)`, `ln(1)`, $\\log_{10} 10^{k}$, integer and half-integer arguments of `sinpi`/`cospi`/`tanpi`, odd quarter-integers of `tanpi`, `acos(1)`, integer arguments of `exp2`/`exp10`, $x^{1/2}$, integer powers, …). For the algebraic functions this is a finite integer computation: `rootn` strips the trailing zeros of the coefficient, aligns the exponent to a multiple of the degree $n$ and tests the integer $n$-th root (Newton's iteration from above) of the result, so $\\sqrt[3]{0.008} = 0.2$; `hypot` forms $x^2 + y^2$ exactly when the adjusted exponents of the operands differ by at most $p + 2$ (beyond that, $\\sqrt{x^2+y^2} - |x| \\approx y^2/(2|x|)$ is below the last digit the result could have) and tests it with the exact square root, so $\\operatorname{hypot}(0.3, 0.4) = 0.5$; a zero operand gives the other operand's magnitude. `interval` returns point intervals for exact binary results such as $\\log_2 8 = 3$, $\\log_2 0.125 = -3$ and $4^{1.5} = 8$. A power whose exact result is representable in decimal but not in binary is decided in decimal instead: the exponent is reduced to $p/q$ in lowest terms — a decimal exponent is $c \\cdot 10^{-k}$, so $q$ keeps only the twos and fives the coefficient cannot cancel — and the result is exact exactly when $x^{p/q}$ is a decimal. By Bézout there are integers $a, b$ with $ap + bq = 1$, so $x^{1/q} = (x^{p/q})^{a} x^{b}$ is rational whenever $x^{p/q}$ is, and a rational $q$-th root of a decimal is again a decimal (its denominator divides a power of ten). The test therefore writes $x = r \\cdot 10^{qe}$ with $r$ an integer keeping fewer than $q$ trailing zeros, decides whether $r$ is a perfect $q$-th power by a bisection over the root's digit count, and only then raises the root to $p$ (the reciprocal of the root, for a negative exponent). Every intermediate is then no longer than the result, so $0.0016^{0.25} = 0.2$, $32^{0.2} = 2$ and $(2^{1200} \\cdot 10^{-1200})^{1.5} = 2^{1800} \\cdot 10^{-1800}$ at precision 1000 are all decided at once, although $x^{3}$ in the last one has 1084 digits. Only a value of at most $p + 1$ significant digits can sit on a rounding boundary — a representable value in the directed directions, a midpoint in the nearest directions — so the search covers exactly those and leaves a longer exact result, which lies strictly inside its rounding cell, to the enclosure."
+msgid "If $f(x)$ is representable and $L<f(x)<U$, rounding the two bounds in a directed mode can keep giving different values. Nearest rounding can give the right value with a spurious `inexact` flag and extra digits. A midpoint also separates the nearest results. The elementary functions first check algebraic identities, including `exp(0)`, `ln(1)`, powers of ten for `log10`, and the integers, half-integers and odd quarter-integers handled by the scaled trigonometric functions. Exact results use the available exponent closest to the preferred one, even for subnormals."
+msgstr ""
+
+#: manual/floating/design/decimal.md:929
+msgid "For `rootn`, strip decimal trailing zeros and write $|x|=c\\,10^e$. A finite decimal root of degree $n>1$ requires $n\\mid e$ and a perfect integer $n$-th power $c$. The kernel takes exact square roots first for even degrees and then uses integer Newton steps. A midpoint can need $p+1$ digits. For a negative degree, a terminating reciprocal has a stripped divisor of the form $1$, $2^k$ or $5^k$. Keeping up to $3(p+1)$ digits before inversion suffices because $5^k<(2^k)^3$ for $k>0$. Thus `rootn(625, -2)` is exactly $0.04$ at one digit."
+msgstr ""
+
+#: manual/floating/design/decimal.md:937
+msgid "For `hypot` with magnitudes $x\\ge y>0$, the correction satisfies $0<\\sqrt{x^2+y^2}-x<y^2/(2x)$. The one-sided test below uses the full input quantum of $x$. When that test cannot decide, the ordinary bounded-precision path forms $x^2+y^2$ exactly and calls the decimal square root. Its preferred exponent is $\\min(Q(x),Q(y))$. At two digits, `hypot(0.63, 0.84)` is exactly halfway between $1.0$ and $1.1$, so ties to even returns $1.0$ with `inexact`."
+msgstr ""
+
+#: manual/floating/design/decimal.md:944
+msgid "For a positive base and a reduced fractional exponent $a/b$, Bézout's identity shows that a rational $x^{a/b}$ implies a rational $x^{1/b}$. For a decimal base the reduced denominator of that root divides a power of ten. Testing the root before raising it to $|a|$ avoids large intermediates, as in $0.0016^{0.25}=0.2$ and $32^{0.2}=2$. The test includes coefficients down to exponent $E_{\\text{tiny}}-1$ because a midpoint may require that last digit."
+msgstr ""
+
+#: manual/floating/design/decimal.md:951
+msgid "For integral exponents `pow_ctx` checks range bounds and exact powers before requesting any extra working digits. For the remaining cases it first computes a bounded square-and-multiply result at $p+\\operatorname{digits}(|n|)+2$ digits. An exact power keeps its cohort and flags. If the power is inexact and the stripped coefficient $c$ satisfies $|n|\\operatorname{digits}(c)\\le\\max(4p,64)$, the kernel rounds $c^{|n|}$ with its exponent, or divides once for negative $n$. Otherwise it evaluates lower and upper bounds at $p+\\operatorname{digits}(|n|)+8$ digits, doubling the precision on each retry."
 msgstr ""
 
 #: manual/floating/design/decimal.md:961
-msgid "Integer powers are not certified; they are rounded once from exact integer information. `pow_ctx` with an integral exponent $n$ that does not fit in $p$ digits first runs the General Decimal Arithmetic square-and-multiply with $p + \\operatorname{digits}(n) + 2$ working digits. That scheme only ever discards zero digits of an exact power, so it reports `inexact` exactly when the true power is inexact, and it gives exact powers their GDA cohort and flags. An inexact result is then replaced by the correctly rounded one. With $c$ the coefficient stripped of trailing zeros, if $|n| \\cdot \\operatorname{digits}(c) \\le \\max(4p, 64)$ the exact power $c^{|n|}$ is formed and rounded once (a negative $n$ divides once, correctly rounded). Otherwise $c^{|n|}$ has more than $p + 1$ significant digits and no trailing zero, so it is never a $p$-digit number or midpoint; lower and upper bounds from square-and-multiply in `Down` and `Up` at a working precision of $p + \\operatorname{digits}(n) + 8$ digits, doubled on each attempt, are refined until they round to the same representation. So $3.339434^3 = 37.240765000\\ldots$ is `37.24077` in decimal32. If the bounds leave the working exponent range, the GDA result is kept; its error is below one unit in the last place. A power that the exponent bounds place below $10^{E_{\\text{tiny}}-2}$ (including an exact power of ten below $10^{E_{\\text{tiny}}}$) is not evaluated: it rounds like any non-zero value below $\\tfrac12 10^{E_{\\text{tiny}}}$, to zero in the nearest directions and to $\\pm 10^{E_{\\text{tiny}}}$ when the rounding direction is away from zero for its sign (IEEE 754-2019 7.5)."
+msgid "The bounds must agree in representation and overflow status, and must determine tininess before rounding. For example, rounding toward zero at $p=1$ and $e_{\\max}=1$ gives 90 for both 99.99 and 100, but only 100 overflows. After excluding powers of ten, an upper bound equal to $10^k$ at a range boundary is strict. The adjacent open interval rounds like $10^k-10^{k-p-1}$. If refinement runs out of working range or attempts, the bounded result is retained. A nonzero magnitude below $10^{E_{\\text{tiny}}-2}$ is already below half the smallest subnormal, so its sign and the rounding direction decide between zero and the smallest subnormal."
 msgstr ""
 
-#: manual/floating/design/decimal.md:986
+#: manual/floating/design/decimal.md:971
 msgid "An enclosure such as $[0, \\text{tiny}]$ has bounds that round with different flags. Any value $\\ge 10^{e_{\\max}+2}$ overflows identically, and any non-zero value $\\le 10^{E_{\\text{tiny}}-2} < \\tfrac12 10^{E_{\\text{tiny}}}$ rounds identically (to zero or to the smallest subnormal, depending only on the direction and sign), so far bounds are replaced by such representatives; the binary test uses $3.322 > \\log_2 10$ so the replacement is conservative. `exp`, `exp2` and `exp10` share one range decision. For $b^x$ with $b \\in \\{e, 2, 10\\}$ let $k \\ge 1/\\log_{10} b$ be the integer 3, 4 or 1. Then $x \\ge k\\,(e_{\\max}+1)$ gives $b^x = 10^{x \\log_{10} b} \\ge 10^{e_{\\max}+1}$, above the largest finite number $(10^p - 1)\\,10^{e_{\\max}-p+1}$, so the overflow result of the rounding direction applies (IEEE 754-2019 7.4); and $x \\le -k\\,(1 - E_{\\text{tiny}})$ gives $b^x \\le 10^{E_{\\text{tiny}}-1}$, below half of the smallest subnormal and, as $E_{\\text{tiny}} \\le e_{\\min}$, tiny before and after rounding, so the result is zero or the smallest subnormal by direction with `inexact` and `underflow` (IEEE 754-2019 7.5). The comparison is exact and the margin is the whole slack between $k$ and $1/\\log_{10} b$: an argument between the true boundary and the threshold is not decided here but by the Ziv loop, which is sound there because the threshold is at most $4\\,(1 - E_{\\text{tiny}})$ with $E_{\\text{tiny}} \\ge -1999997$, far below the exponent range of the binary enclosure. Without the decision a very negative argument (for `exp2`, beyond $2^{31}$ binades) has the enclosure $[0, \\text{tiny}]$ and never certifies. The conformance page records tests on both sides of each threshold and at results just inside and outside the range, in all eight rounding directions. `power` bounds $y \\log_2 x$ with directed 128-bit arithmetic for the same purpose."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1014
+#: manual/floating/design/decimal.md:999
 msgid "For a positive base the Ziv loop evaluates $x^y = \\exp(y \\ln x)$ in interval arithmetic: one `ln` enclosure, one interval product and one `exp` enclosure, instead of the four corners times two directions (eight correctly rounded binary powers) of `interval`'s `try_pow`. The loop needs an enclosure, not tight bounds, and correct rounding makes the delivered value independent of the enclosure's width, so the result, cohort and flags are those of the tighter evaluation. The composition loses about $\\lceil \\log_2 |y \\ln x| \\rceil$ bits of relative accuracy, because the relative error of $\\exp(t)$ is the absolute error of $t$. The initial working precision therefore grows by a bound of that quantity, taken from the adjusted exponents of $x$ and $y$ ($|\\ln x| \\le \\ln 10\\,(|\\operatorname{adjusted}(x)| + 1)$ and $|y| < 10^{\\operatorname{adjusted}(y)+1}$), so the first attempt usually decides when this bound is sufficient."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1030
+#: manual/floating/design/decimal.md:1015
 msgid "`exp2m1`, `exp10m1`, `log2p1` and `log10p1`, along with the later IEEE 754-2019 9.2 families, share three range and exact-result rules. An exact result is formed as an exact decimal, rounded once by the context and then moved to the cohort member nearest the preferred exponent, using the cohort rule of `power`. A context that cannot hold the value rounds it with its own flags; a result whose certified bracket of $\\log_2$ lies above $\\log_2 10\\,(e_{\\max}+2)$ or below $\\log_2 10\\,(E_{\\text{tiny}}-2)$ rounds like the representative $10^{e_{\\max}+2}$ or $10^{E_{\\text{tiny}}-2}$ using a certified logarithmic range bound; every other result comes from the Ziv loop above. No result is a zero or an infinity chosen because the argument is small or large: a tiny result is the rounding of its certified bounds, so subnormals, `Underflow` under the before-rounding rule and the sign of a zero are those of the context."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1046
+#: manual/floating/design/decimal.md:1031
 msgid "The four functions evaluate `expm1(x ln b)` and `log1p(x) / ln b` on the input interval ($\\ln 2$ and $\\ln 10$ as certified `interval` intervals). Both primitives are series in $x$, so the relative width of the enclosure is a few units of the working precision for every legal operand, down to $x = 10^{-1\\,999\\,996}$; no tiny-argument anchor is needed because the slopes $\\ln b$ and $1/\\ln b$ are irrational. Before the loop:"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1054
+#: manual/floating/design/decimal.md:1039
 msgid "$b^x$ is rational only for an integer $x$ ($2^r$ and $10^r$ are irrational for a non-integer rational $r$), and $\\log_b(1+x)$ is rational only when $1+x = b^k$. For $0 < |n| \\le 4(p+2)$ the value $2^n-1$, $10^n-1$, $-(1-2^{-m})$ or $-(1-10^{-m})$ is formed and rounded once; $k$ is found from $x$ without forming $1+x$ ($x+1$ a power of two, compared first on its lowest nine digits; all nines; a coefficient $10^m - 5^m$ or $10^m - 1$ with $m$ fraction digits). The preferred exponent is 0 (IEEE 754-2019 9.2.2), so `exp2m1(4)` is `15` and `log2p1(-0.50)` is `-1`."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1063
+#: manual/floating/design/decimal.md:1048
 msgid "For an integer $n > 4(p+2)$, $2^n$ has $D \\ge p+3$ digits and every rounding boundary of a $D$-digit integer is a multiple of the even number $5 \\cdot 10^{D-p-1}$; neither $2^n$ (no factor 5) nor the odd $2^n - 1$ is one, so both lie in one open rounding cell and `exp2m1(n)` is `exp2(n)`. $10^n - 1$ lies above the midpoint $10^n - 5 \\cdot 10^{n-p-1}$ and below $10^n$, where an enclosure can never separate it from the representable $10^n$; the representative $10^n - 10^{n-p-2}$ has the same rounding and is formed instead of a number of $n$ digits. Towards $-1$, for $x \\le -(p+2)$ (base 10) or $x \\le -(4p+8)$ (base 2) the value is $-1 + \\delta$ with $0 < \\delta \\le 10^{-(p+2)}$ and rounds like $-(1 - 10^{-(p+2)})$, as for `expm1`."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1075
+#: manual/floating/design/decimal.md:1060
 msgid "$x \\ge \\lceil 3.322\\,(e_{\\max}+2) \\rceil$ (base 2) or $x \\ge e_{\\max}+2$ (base 10) gives the overflow result of the context."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1078
+#: manual/floating/design/decimal.md:1063
 msgid "For $|x| \\le 10^{-5}$ all four satisfy $0 < |f(x)| < 3|x|$ with the sign of $x$, so $|x| < 10^{E_{\\text{tiny}}-3}$ puts $f(x)$ below $10^{E_{\\text{tiny}}-2}$, where it rounds like the representative $\\pm 10^{E_{\\text{tiny}}-2}$ that the enclosure would use for its bounds. The result is that rounding, decided without converting $x$ to binary (the conversion of $10^{-1\\,999\\,997}$ alone costs about a second)."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1086
+#: manual/floating/design/decimal.md:1071
 msgid "For $|x| < 10^{-(p+11)}$, write $x = m\\,10^{q}$; then $f(x) = c\\,x\\,(1 + d)$ with $c = \\ln b$ or $1/\\ln b$ and $|d| \\le 2.31|x|$, so $f(x)/10^{q}$ lies in $c\\,m\\,[1 - 2^{k}, 1 + 2^{k}]$ for $2^{k} \\ge 4|x|$. The bounds of that enclosure have a few dozen digits, where the binary bounds of $f(x)$ itself would expand to about $0.7|q|$ digits; scaled back by $10^{q}$ they are rounded with the context and accepted under the same agreement test as the loop, which decides the rare value too close to a rounding boundary. The certified $\\ln 2$ and $\\ln 10$ intervals are kept per working precision. Both only change the cost: on 10,000 random rows of each function the executed instructions fell from 57 to 12 (`exp2m1`), 60 to 14 (`exp10m1`), 102 to 17 (`log2p1`) and 102 to 18 (`log10p1`) billion, the level of `exp` (13) and `log1p` (18)."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1100
+#: manual/floating/design/decimal.md:1085
 msgid "$x = -1$ is $-\\infty$ with `division_by_zero` and $x < -1$ is invalid for `log2p1` and `log10p1` (Table 9.1). Near $-1$ an operand of $D$ digits keeps $1 + x \\ge 10^{-D}$, which $w_0$ resolves, as for `log1p`."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1106
+#: manual/floating/design/decimal.md:1091
 msgid "`rSqrt`, `compound` and `powr` take their exact results from the exact-case path, and none of them expands a binary bound near an extreme power of ten."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1110
+#: manual/floating/design/decimal.md:1095
 msgid "`rsqrt(x)` terminates exactly when $x = 2^{2i}5^{2j}$: with $c$ the coefficient stripped of trailing zeros and $e$ its exponent, $c$ is $2^a$ or $5^b$ with $a$ (or $b$) and $e$ even, and the value is $5^{a/2}10^{-(e+a)/2}$ or $2^{b/2}10^{-(e+b)/2}$. It is formed when it has at most $p + 1$ digits and given the preferred exponent $-\\lfloor Q(x)/2 \\rfloor$ (IEEE 754-2019 9.2.2); a longer one ends in a 5 or a non-zero even digit beyond the $(p+1)$-th place, so it is neither representable nor a midpoint, and the enclosure decides it. Every other $x$ is written $x = s\\,10^{2k}$ with $s \\in [1, 100)$: the Ziv loop encloses $1/\\sqrt{s}$, whose bounds are moderate, and multiplies them by $10^{-k}$ (an exponent shift) before the context rounds them, under the same agreement test. An operand $10^{-1\\,999\\,997}$ costs what $1$ costs."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1124
+#: manual/floating/design/decimal.md:1109
 msgid "`compound(x,n)` uses the special values of IEEE 754-2019 9.2.1 (with $x < -1$ invalid also for $n = 0$, Table 9.1). For a tiny $x$, $(1+x)^n - 1$ has the sign of $nx$ and $|(1+x)^n - 1| \\le |nx|\\,e^{|nx|} < 10^{\\operatorname{adj}(x) + 12}$ for $|n| \\le 2^{31}$, so a bound decides a one-sided neighbour of 1 and $1 + x$ (up to two million digits) is never formed. Otherwise $1 + x = c\\,10^{e}$ is formed exactly ($c$ without trailing zeros, $d$ digits, exponent $\\min(0, Q(x))$ before stripping). For $n > 0$, $c^n$ has more than $\\max((d-1)n, 0.301n)$ digits and no trailing zero, so beyond $p + 1$ digits it is neither representable nor a midpoint; shorter powers are formed and rounded once with the preferred exponent $\\lfloor n \\min(0, Q(x)) \\rfloor$. For $n < 0$, $c^{n}$ terminates only for $c = 2^a$ or $5^b$ (the values $5^{a|n|}10^{-(a+e)|n|}$ and $2^{b|n|}10^{-(b+e)|n|}$), formed while they have at most $p + 2$ digits. Every other case is the Ziv loop on $\\exp(n \\operatorname{log1p}(x))$ ($\\operatorname{log1p}$ of $x$ itself, so $1 + x$ is never rounded), after `decimal_range_from_log2_bracket` on $n \\operatorname{log1p}(x)/\\ln 2$ whenever $|n| \\max(\\operatorname{adj}(x) + 2, -Q(x), 1)$ does not already keep the result inside the range. `Int32`'s minimum $-2^{31}$ is taken as an `Int64`. `pown(1 + x, n)` is not used: when this function was written, its exponents beyond the machine count gave wrong values and some negative ones a spurious `Clamped` for a base near 1 (issues [#348](https://github.com/Luna-Flow/floating/issues/348) and [#350](https://github.com/Luna-Flow/floating/issues/350), since fixed). Instead, the Ziv loop evaluates $\\exp(n\\operatorname{log1p}(x))$ without forming $1 + x$."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1150
+#: manual/floating/design/decimal.md:1135
 msgid ""
 "`powr(x,y)` follows the invalid pairs listed in IEEE 754-2019 9.2.1: $(\\pm 0, \\pm 0)$, $(+\\infty, \\pm 0)$, $(1, \\pm\\infty)$ and $x < 0$, and a NaN result for a NaN operand even when $y = \\pm 0$. Two cases are not stated and are read as follows: $x < 0$ with $y$ a quiet NaN is invalid (the NaN rule is stated \"for $x \\ge 0$\"), and $+\\infty^{y}$ for $y \\n"
 "e 0$ and $x^{\\pm\\infty}$ for $x \\n"
 "otin \\{0, 1\\}$ follow $e^{y \\ln x}$ by continuity. Every remaining pair has $x \\ge 0$, where $x^y$ is the same function as `pow`, and the preferred exponents agree ($\\lfloor y Q(x) \\rfloor$), so the result is `power` on $|x|$ (a $-0$ is passed as $+0$, where `pow` would apply its odd-integer sign rule)."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1162
+#: manual/floating/design/decimal.md:1147
 msgid "`asinPi`, `acosPi`, `atanPi` and `atan2Pi` evaluate $\\operatorname{asin}(x)/\\pi$, $\\operatorname{acos}(x)/\\pi$, $\\operatorname{atan}(x)/\\pi$ and $\\operatorname{atan2}(y, x)/\\pi$ in the existing Ziv driver, with $\\pi$ enclosed as $[\\operatorname{RD}(\\pi), \\operatorname{RU}(\\pi)]$ taken from the cached binary-splitting constant of `binary` (twice the correctly rounded $\\pi/2$ of `atan(+inf)`, the same interval as $4\\operatorname{atan}(1)$ bit for bit) and the angle enclosure divided by it (error: the angle, $\\pi$ and the division, about 4 ulp relative)."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1173
+#: manual/floating/design/decimal.md:1158
 msgid "By Niven's theorem a rational $x$ has a rational $\\operatorname{asin}(x)/\\pi$ or $\\operatorname{acos}(x)/\\pi$ only at $0, \\pm\\tfrac12, \\pm 1$ and a rational $\\operatorname{atan}(x)/\\pi$ only at $0, \\pm 1$, so the dyadic exact results are those of IEEE 754-2019 9.2.1 and $\\operatorname{atanPi}(\\pm 1) = \\pm\\tfrac14$, $\\operatorname{atan2Pi}(\\pm a, \\pm a) = \\pm\\tfrac14, \\pm\\tfrac34$. They are built by the exact-case path at the preferred exponent 0 (IEEE 754-2019 9.2.2). $\\pm\\tfrac16$, $\\tfrac13$ and $\\tfrac23$ do not terminate, so they sit strictly inside a rounding cell and the loop decides them. No Pi function is anchored at a tiny argument: $x/\\pi$ is irrational and nowhere near a representable value."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1185
+#: manual/floating/design/decimal.md:1170
 msgid "The clusters near $\\pm\\tfrac12$ and $\\pm 1$ are the only inexact results that approach a representable value. Their distance from the anchor does not depend on the digits of the operand, so a $w_0$ that grows with $D$ cannot cover it. A bound decides each case on one side of the anchor: $\\operatorname{atanPi}(x) = \\pm(\\tfrac12 - \\delta)$ with $0 < \\delta < 1/(\\pi|x|) < 10^{-\\operatorname{adj}(x)}$ for a large $|x|$; $\\operatorname{acosPi}(x) = \\tfrac12 - \\operatorname{asin}(x)/\\pi$ with distance at most $|x|/2 < 10^{\\operatorname{adj}(x)+1}$ for a tiny $|x|$ (the easy one to miss: $\\operatorname{acos}$ of a tiny $x$ is near the irrational $\\pi/2$, but $\\operatorname{acosPi}$ is near the representable $\\tfrac12$, below it for $x > 0$ and above for $x < 0$); $\\operatorname{atan2Pi}(y, x)$ with $D = \\operatorname{adj}(y) - \\operatorname{adj}(x)$ is $\\pm(\\tfrac12 \\mp \\delta)$ with $\\delta < 10^{1-D}$ for a large ratio (below $\\tfrac12$ in magnitude for $x > 0$, above for $x < 0$), and $\\pm(1 - \\delta)$ with $\\delta < 10^{D+1}$ for $x < 0$ and a small ratio. The guard (error exponent below the anchor's adjusted exponent minus $p + 3$) picks the threshold; between it and the moderate range the enclosure resolves the gap at the working precision. The tests compare every anchored result with the plain loop in all eight rounding directions, on both sides."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1206
+#: manual/floating/design/decimal.md:1191
 msgid "For $|x| \\le 10^{-4}$, $\\operatorname{asin}(x)/x \\in [1, 1 + x^2]$ and $\\operatorname{atan}(x)/x \\in [1 - x^2, 1]$, and the same holds for $\\operatorname{atan2Pi}(y, x)$ with $x > 0$ and the ratio $y/x$. Once $x^2 < 2^{-(8\\max(D,p)+400)}$ the loop encloses the moderate value $(s/\\pi)(1 \\pm 2^{-k})$ with $s = x\\,10^{-\\operatorname{adj}(x)}$ (or the quotient of the two scaled mantissas) and shifts the bounds by $10^{\\operatorname{adj}(x)}$ before the context rounds them, as for `rsqrt` (`decimal_certified_scaled_result`): an operand $10^{-1\\,999\\,996}$ costs what $10^{-300}$ costs, where the exact decimal bounds of a binary number near $2^{-6.6\\cdot 10^6}$ have about two million digits (an unscaled `asinpi(7E-9999)` took more than a minute in a debug build before this path existed). For $\\operatorname{atan2Pi}(y, x)$ with $x > 0$ the derivation is: $\\operatorname{atan2Pi}(y, x) = \\operatorname{sign}(y) \\operatorname{atan}(r)/\\pi$ with $r = |y/x| = (s_y/s_x)\\,10^{D}$, where $s_y, s_x \\in [1, 10)$ are the operands scaled by their adjusted exponents and $D = \\operatorname{adj}(y) - \\operatorname{adj}(x)$, so $r < 10^{D+1}$; for $r \\le 1$, $\\operatorname{atan}(r)/r \\in [1 - r^2, 1]$, hence $\\operatorname{atan}(r)/\\pi = (s_y/(s_x \\pi))\\,10^{D}(1 - e)$ with $0 \\le e \\le r^2 < 10^{-t}$, $t = -(2D + 2)$, and the loop encloses the moderate factor $(s_y/(s_x\\pi))(1 - 2^{-k})$, $k \\le 3.32\\,t$, and shifts it by $D$. The path is taken when $3t \\ge 8\\max(D_{\\text{digits}}, p) + 400$, where it is decidable; the derivation itself needs only $t > 0$. The operands of every other case are first multiplied by $10^{-\\operatorname{adj}(x)}$ (the ratio, hence the angle, is unchanged), so operands with exponents of millions of digits and a moderate ratio cost what moderate operands cost. `library/src/decimal/atan2pi_scaled_wbtest.mbt` and the generated rows of `tools/generate_decimal_atan2pi_scaled_rows.py` (Python `decimal` at 450 digits, a cross-check only) cover ratios on both sides of the condition, both signs of $y$ and of $x$ (for $x < 0$ the result is $\\pm(1 - \\operatorname{atan}(r)/\\pi)$, next to $\\pm 1$, and takes the other anchored path), the four formats and all eight rounding directions; replacing $1 - 2^{-k}$ by $1 + 2^{-k}$ or the condition by $t > 0$ makes rows fail (checked by mutation)."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1240
+#: manual/floating/design/decimal.md:1225
 msgid "Operands of extreme exponent and the cost of a first attempt"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1242
+#: manual/floating/design/decimal.md:1227
 msgid "The following paths keep the cost of a call independent of the size of its operands' exponents while preserving correctly rounded results."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1245
+#: manual/floating/design/decimal.md:1230
 msgid "*Conversion to binary.* For $x = c\\,10^{-s}$ the quotient $\\lfloor c\\,2^{u} / 10^{s} \\rfloor$ is formed once, with $u = p + 3 + \\lceil s \\log_2 10 \\rceil$ (so $10^s < 2^{u-p-3}$ and the quotient keeps at least $p + 3$ bits: two bits below the target position and a sticky bit), made odd when the remainder is not zero; the remainder test is a multiplication, not a second division, and the lower and upper bound of a ball come from the same quotient. For $|{\\rm exponent}_{10}| \\ge 4096$ the exact $5^s$ (rebuilt on every call above the power cache) is replaced by a lower and an upper bound $m\\,2^{k}$ with $m$ of $p + \\text{bits}(c) + 80$ bits, made by binary powering with a directed trim after every product; the two bounds are rounded in the requested direction and the result is kept only if they agree (monotonicity of rounding), otherwise the exact conversion decides, so the result is the exact conversion bit for bit. For a negative exponent the quotient of the bounds is used only when $2 s > 4\\,\\text{bits}(c)$, where $5^s > c$ guarantees that the division is inexact (the sticky bit is set)."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1260
+#: manual/floating/design/decimal.md:1245
 msgid "*First working precision.* $\\max(64, \\lfloor 3.321929\\,\\max(D, p) \\rfloor + 31)$ bits instead of $\\max(128, 4 \\max(D, p) + 64)$: the schedule grows by a factor of 1.5 when an enclosure does not decide, so a low start costs an attempt and never a result. On 16,536 rows (exp, exp2, exp10, expm1, the inverse functions of $\\pi$ and atan2Pi, five formats) the number of operand conversions was 14,489 before and 14,490 after."
 msgstr ""
 
+#: manual/floating/design/decimal.md:1251
+msgid "*One-sided corrections.* Let the nonzero decimal anchor be $a$ and set $s=\\min(Q(a),\\operatorname{adj}(a)-p-1)$. The anchor, nearby grid points, midpoints and range boundaries are multiples of $10^s$, including in the decade immediately below. For $0<\\delta<10^s$, the result $a\\pm\\delta$ rounds with the same flags as $a\\pm10^{s-1}$. For $0<|x|<10^t$ with $t\\le-1$, $|b^x-1|<10^{t+1}$ for $b\\in\\{2,e,10\\}$, and both $\\operatorname{expm1}(x)-x$ and $x-\\operatorname{log1p}(x)$ are positive and below $10^{2t}$. If the bound reaches across a rounding threshold, the enclosure decides."
+msgstr ""
+
+#: manual/floating/design/decimal.md:1259
+msgid "*Exact tests before refinement.* For `atan2`, let $D=\\operatorname{adj}(y)-\\operatorname{adj}(x)$. The cubic bound can satisfy the one-sided test only if $2D\\le-p-2$, so only then can forming the exact ratio pay off. For a multiple of ten with $\\operatorname{adj}(x)\\ge p+2$, $1+x$ ends in 1 and cannot be a power of 2, 5 or 10. The `compound` kernel avoids forming it in that case and also for $n>0$ with $\\operatorname{adj}(x)<-(p+2)$. The square root reuses the integer remainder."
+msgstr ""
+
 #: manual/floating/design/decimal.md:1266
-msgid "*Tiny arguments of exp, exp2, exp10, expm1 and log1p.* For $|x| < 10^{t}$, $t \\le -1$: $|b^x - 1| \\le |x|\\ln b\\,e^{|x| \\ln b} < 10^{t+1}$ for $b \\in \\{e, 2, 10\\}$ ($\\ln b < 2.31$, $e^{0.231} < 1.3$) with the sign of $x$, so the result is $1$ plus or minus less than $10^{t+1}$, one-sided next to the representable 1 and decided by a one-sided bound once $t + 1 < -(p + 3)$; and $\\operatorname{expm1}(x) - x = x^2/2 + \\dots > 0$, $x - \\operatorname{log1p}(x) = x^2/2 - \\dots > 0$, both below $x^2$ for $0 < |x| < 1/2$, so expm1 lies above $x$ and log1p below it, within $10^{2t}$. Rows on both sides of the thresholds, both signs, three formats and all eight directions have independently computed expected values; flipping a side makes rows fail."
-msgstr ""
-
-#: manual/floating/design/decimal.md:1277
-msgid "*Exact tests before the loop.* An exact $n$-th root of a decimal needs $\\text{exponent} \\bmod n = 0$ once trailing zeros are removed ($c\\,10^{\\text{shift}}$ with $0 < \\text{shift} < n$ and $\\min(v_2(c), v_5(c)) = 0$ has $v_2$ or $v_5$ equal to the shift, not a multiple of $n$), and the root comes from the kernel (square roots first for even degrees, Newton from the root of the leading digits); `atan2` forms the exact ratio only when $2D < -(p + 4)$ with $D = \\operatorname{adj}(y) - \\operatorname{adj}(x)$, the necessary condition of the tiny-argument decision; `compound` does not form $1 + x$ when $x$ is an integer multiple of 10 with $\\operatorname{adj}(x) \\ge p + 2$ (the sum ends in 1: no power of 2, 5 or 10) or for $n > 0$ when $\\operatorname{adj}(x) < -(p + 2)$ (more than $p + 2$ digits); `sqrt` reuses the remainder of the integer root."
-msgstr ""
-
-#: manual/floating/design/decimal.md:1288
 msgid "*Negative integer power.* For $n = |{\\rm count}|$, $|b|^n \\in [10^{n\\,lb}, 10^{n\\,ub})$ with $lb = \\operatorname{adj}(b)$, $ub = lb + 1$, hence $1/|b|^n \\in (10^{-n\\,ub}, 10^{-n\\,lb}]$: it overflows when $-n\\,ub > e_{\\max}$ and lies below half of the smallest subnormal when $-n\\,lb \\le E_{\\text{tiny}} - 2$; the exponent product of the exact path is formed in 64 bits."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1294
+#: manual/floating/design/decimal.md:1272
 msgid "Outward-rounded bounds"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1296
+#: manual/floating/design/decimal.md:1274
 msgid "The Ziv driver turns the two binary bounds $L \\le U$ of an enclosure into decimals and rounds both to the context. Expanding $c \\cdot 2^{-s}$ exactly costs $c \\cdot 5^{s}$, about $0.7 s$ digits, which is quadratic in the decimal exponent of the argument under a wide-range context (`1E-999990` took more than 80 s in `expm1`). For a non-degenerate enclosure the driver instead rounds $L$ down and $U$ up to $D = \\max(p + 12,\\ 0.3\\,b + 4)$ digits, $b$ being the bit length of the bound coefficients (so a refined enclosure is never widened beyond about one binary ulp). The powers $5^{s}$ and $2^{s}$ are computed by binary powering with a directed trim to $D + 4$ digits after every product: $O(\\log s)$ products of $D$-digit numbers, independent of $s$."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1307
+#: manual/floating/design/decimal.md:1285
 msgid "*Soundness.* Every trim moves towards the chosen side (down for the lower magnitude bound, up for the upper one, with signs swapped for negative bounds), and products of positive bounds are bounds, so by induction the computed power brackets the exact power, and $L' \\le L \\le U \\le U'$. Rounding to the context is monotone, so $\\mathrm{rnd}(L') = \\mathrm{rnd}(U')$ implies $\\mathrm{rnd}(x)$ is that value for every $x \\in [L, U]$, and the flags are compared as before. The guard digits only affect tightness, not soundness. A degenerate enclosure ($L = U$, binary-exact) keeps the exact expansion, and infinite, zero and out-of-range bounds are converted as before. A certified result is unchanged; only an enclosure that straddles a rounding boundary at a distance below $10^{-D}$ relative is refused one step earlier, and the next refinement widens $D$ with the binary precision."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1320
+#: manual/floating/design/decimal.md:1298
 msgid "The elementary functions and the `pow` family refuse contexts with $p$ above the field `elementary_precision_limit` of the context (`Some(999_999)` by default and `None` for no limit, an escape entry with no guarantee of time or memory) for an ordinary operand; the exponent range of the context is not limited; the special operands and the exact points of IEEE 754-2019 9.2.1 are answered first, in every context, and the limit is tested before the first step that computes (`not_computed`, and `Err` of the certification-failure kind in the `try_` forms; the decNumber limit of the precision, see the `decimal_gda` design page), which bounds the size of the exact bound conversions."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1324
+#: manual/floating/design/decimal.md:1302
 msgid "*The exponentials split off the power of ten.* The binary ball kernel holds binary exponents of about $\\pm 2^{30}$, while a result near $10^{e_{\\max}}$ with $e_{\\max}$ up to $10^9$ has a binary exponent of $3.3\\cdot 10^9$. So `exp`, `exp2`, `exp10`, `expm1`, `exp2m1`, `exp10m1`, `sinh`, `cosh`, `pow` and `compound`, for an argument $z$ (in natural-logarithm units) whose magnitude reaches $10^6$, never form $e^z$ as one interval. With $k = \\operatorname{round}(z / \\ln 10)$ and $r = z - k \\ln 10$, $e^z = 10^k e^r$ holds for every integer $k$, so the choice of $k$ (read from the midpoint of an enclosure, in 64-bit arithmetic) cannot make the result wrong, only $r$ larger. The enclosure of $r$ is formed with 96 extra working bits (the absolute error of $z$ is about $|z|\\,2^{-w}$ at $w$ working bits, and $|z| \\le 3(e_{\\max}+3) < 2^{32}$ after the coarse decisions, so the subtraction $z - k\\ln 10$ loses at most 32 bits; the other 64 are margin for $z = x \\ln b$ and $y \\ln x$), the enclosure of $e^r$ lies in about $[0.1, 10]$, its endpoints are converted to decimals outward as usual, and $k$ is added to their decimal exponents, an exact operation. The two scaled endpoints are rounded to the context and must agree in value and flags, as for every certified result; overflow, underflow and the subnormal range are thus decided from the exact exponent $k + e$ and never from a binary exponent. The coarse decisions that precede the loop (an argument beyond $\\pm k(e_{\\max}+1)$ or $\\pm k(1-e_{\\mathrm{tiny}})$, $k = 3, 4, 1$ for $e^x, 2^x, 10^x$, and the corresponding overflow of `expm1`, `sinh` and `cosh` at $3(e_{\\max}+3)$) keep $|k| \\le 1.8\\cdot 10^9$, so $k + e$ stays in `Int32`. For `expm1`, `exp2m1`, `exp10m1`, `sinh` and `cosh` of a positive argument the factor $(1 - e^{-x})$, $(1 - e^{-2x})/2$ or $(1 + e^{-2x})/2$ is an interval $1 \\mp [0, 10^{-M}]$ with $M = \\min(k - 1, \\text{working digits} + 12)$, a bound of $e^{-x} < 10^{-(k-1)}$, so it has an ordinary exponent too. Arguments below $10^6$ keep the single-interval route."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1326
+#: manual/floating/design/decimal.md:1304
 msgid "A. Ziv, \"Fast evaluation of elementary mathematical functions with correctly rounded last bit\", *ACM TOMS* 17(3), 1991; J.-M. Muller et al., *Handbook of Floating-Point Arithmetic*, 2nd ed., Birkhäuser 2018, ch. 12; J. van der Hoeven, \"Ball arithmetic\", 2009, for the enclosure model."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1331
+#: manual/floating/design/decimal.md:1309
 msgid "Coefficient kernels"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1333
+#: manual/floating/design/decimal.md:1311
 msgid "**Problem.** Rounding at decimal positions needs fast division by powers of ten and fast digit counts; large precisions need sub-quadratic multiplication and division."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1337
+#: manual/floating/design/decimal.md:1315
 msgid "**Choice.** `DecCoeff`, defined in the internal package `internal/decimal_kernel` that `decimal` shares with `decimal_gda` (neither package exposes it), is either a `Small(UInt64)` below $10^{18}$ or a little-endian array of base-$10^{9}$ limbs with no leading zero limb and a cached digit count. The package holds only status-free integer arithmetic; the finalizer, flags and contexts stay in each decimal package (see [the shared kernel](decimal_gda.md#a-gda-package-independent-of-decimal)). Base $10^9$ is the largest power of ten below $2^{30}$, so a limb product is below $10^{18} < 2^{60}$; shifting by a multiple of nine digits moves limbs, and `digits10` is a limb count plus the digits of the top limb. `BigInt` appears only at the public boundary."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1348
+#: manual/floating/design/decimal.md:1326
 msgid "Multiplication dispatch:"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1350
+#: manual/floating/design/decimal.md:1328
 msgid "Shape"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1350
+#: manual/floating/design/decimal.md:1328
 msgid "Algorithm"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1350
+#: manual/floating/design/decimal.md:1328
 #: manual/floating/design/decimal_checked.md:280
 #: manual/floating/design/decimal_gda_checked.md:248
 #: manual/floating/design/def.md:299
 msgid "Cost"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1352
+#: manual/floating/design/decimal.md:1330
 msgid "one limb each"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1352
+#: manual/floating/design/decimal.md:1330
 msgid "inline"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1353
+#: manual/floating/design/decimal.md:1331
 msgid "many zero limbs ($n_a' n_b' \\cdot 4 < n_a n_b$ non-zero limbs)"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1353
+#: manual/floating/design/decimal.md:1331
 msgid "sparse products"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1354
+#: manual/floating/design/decimal.md:1332
 msgid "balanced blocks of the short length"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1355
+#: manual/floating/design/decimal.md:1333
 msgid "small"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1355
+#: manual/floating/design/decimal.md:1333
 msgid "Comba columns / schoolbook"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1356
+#: manual/floating/design/decimal.md:1334
 msgid "from the Karatsuba threshold"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1356
+#: manual/floating/design/decimal.md:1334
 msgid "Karatsuba"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1357
+#: manual/floating/design/decimal.md:1335
 msgid "from the Toom-3 threshold"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1357
-#: manual/floating/design/decimal.md:1450
+#: manual/floating/design/decimal.md:1335
+#: manual/floating/design/decimal.md:1428
 #: manual/floating/design/decimal_gda.md:1139
 msgid "Toom-3"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1358
+#: manual/floating/design/decimal.md:1336
 msgid "from the NTT threshold"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1358
+#: manual/floating/design/decimal.md:1336
 msgid "two-prime NTT"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1360
+#: manual/floating/design/decimal.md:1338
 msgid "With $B=10^9$ and a shorter operand of at most 18 limbs, a Comba column and its incoming carry fit in a `UInt64`. The sum is below $18(B-1)^2+2\\cdot 10^{10}<2^{64}$. For longer operands, the kernel splits the column into independent groups of 16 products and combines their remainders with the final group."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1365
+#: manual/floating/design/decimal.md:1343
 msgid "The NTT splits the coefficients into base-$10^5$ digits and convolves them modulo the primes $p_1 = 998\\,244\\,353 = 119\\cdot 2^{23} + 1$ and $p_2 = 754\\,974\\,721 = 45 \\cdot 2^{24} + 1$, both of which have $2^{23}$-th roots of unity, so transforms up to length $2^{23}$ exist. A convolution coefficient is a sum of at most $m = \\min(n_a, n_b)$ products of digits below $10^{5}$, hence below $m \\cdot 99999^{2}$; it is recovered exactly from its residues by the Chinese remainder theorem,"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1377
+#: manual/floating/design/decimal.md:1355
 msgid "as long as $m \\cdot 99999^{2} < p_1 p_2 = 753\\,649\\,251\\,896\\,000\\,513$, i.e. $m < 7.5 \\cdot 10^{7}$. The transform limit $2^{23}$ allows at most $m = 2^{22}$, and $2^{22} \\cdot 99999^{2} = 41\\,942\\,201\\,143\\,394\\,304 < p_1 p_2$, so the bound always holds below the transform limit (the kernel checks it before every transform). Base $10^{9}$ digits would need $m\\cdot 10^{18} < p_1p_2$, impossible for any $m \\ge 1$, which is why the NTT uses smaller digits. When the bounds do not hold the kernel falls back to Toom-3."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1386
+#: manual/floating/design/decimal.md:1364
 msgid "Division uses one-limb division, Knuth's Algorithm D,[^knuth] Burnikel–Ziegler recursive division, or Newton reciprocal division. Newton computes $r \\approx S/d$ for $S = B^{n+1}$ by $r_{k+1} = \\lfloor r_k (2S - d r_k)/S \\rfloor$: with $r_k = S/d - \\varepsilon_k$ one gets $S/d - r_{k+1} \\approx d\\,\\varepsilon_k^{2}/S$, so the number of correct limbs doubles per step. The iteration must increase monotonically from below; if it does not, or the final quotient correction takes more than $2n+8$ steps, the routine falls back to Burnikel–Ziegler, which itself falls back to Algorithm D on unsupported shapes."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1396
+#: manual/floating/design/decimal.md:1374
 msgid "In step D4 of Algorithm D, let $u$ be a numerator limb, $v$ a divisor limb, $q$ the trial digit and $c$ the incoming borrow, all in $[0,B)$. For $t=vq+(B-1-u)+c<B^2$, the stored limb is $B-1-(t\\bmod B)=u-vq-c+B\\lfloor t/B\\rfloor$. The next borrow is $\\lfloor t/B\\rfloor$. JavaScript and WebAssembly divide $t$ directly. Native builds split $vq+(B-1-u)$ first, so division can start before $c$ is known. Adding $c$ to the remainder produces at most one carry. All targets use the same trial-digit correction and add-back steps."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1405
+#: manual/floating/design/decimal.md:1383
 msgid "The integer square root with remainder $(s, \\rho)$, $N = s^2 + \\rho$ and $0 \\le \\rho \\le 2s$, is Zimmermann's `SqrtRem`[^zimmermann] on limbs. With $n$ limbs, $\\ell = \\lfloor (n-1)/4 \\rfloor$ limbs per block and $X = 10^{9\\ell}$, write $N = H X^2 + a_1 X + a_0$ with $a_1, a_0 < X$; the root $s'$ and remainder $\\rho'$ of $H$ come from the recursion, $(q, u) = \\operatorname{divrem}(\\rho' X + a_1,\\, 2s')$, $s = s' X + q$ and $\\rho = u X + a_0 - q^2$, and if $\\rho < 0$ then $\\rho \\leftarrow \\rho + 2s - 1$ and $s \\leftarrow s - 1$. The report proves that this is correct, with this single correction, when the top part $H = a_3 X + a_2$ has $a_3 \\ge X/4$. With $\\ell \\le (n-1)/4$ the block $a_3$ has at least $\\ell + 1$ limbs, so $a_3 \\ge X$ for every radicand with a non-zero top limb and no scaling is needed (the binary kernel scales its radicand by an even power of two because its blocks are halves of an even limb count). The quotient is at most $X$ (because $\\rho' \\le 2s'$ and $a_1 < X \\le 2s'$), and a quotient of exactly $X$ is capped to $X - 1$ with $2s'$ added to $u$. The division by $2s'$ is the division of $\\lfloor D/2 \\rfloor$ by $s'$ (the remainder is $2r + (D \\bmod 2)$), so $2s'$ is never formed and cannot carry out of the limbs of $s'$; the divisor is normalized for Algorithm D. Up to four limbs the base case takes a root of at most 18 digits from a double estimate corrected with exact limb arithmetic, and the word root covers one and two limbs. The Karatsuba root is faster than the Newton iteration from three limbs on, so there is no crossover to a Newton path: at 3, 8, 32, 128 and 512 limbs it takes 2,096, 6,465, 15,369, 66,536 and 594,956 instructions against 7,967, 24,168, 74,345, 341,256 and 3,627,494. The square of the quotient block is a schoolbook product up to 16 limbs and the kernel's square above. For rounding, the scalar entry returns the root and how the remainder compares with it (zero; at most $s$; above $s$), since $N > (s + \\tfrac12)^2$ iff $\\rho > s$, without building the remainder. The white-box tests compare it with the Newton reference for every length from 3 to 70 limbs, squares and their neighbours, powers of ten, every recursion depth from 0 to 6, a class that caps the quotient and a class built to take the correction step."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1437
+#: manual/floating/design/decimal.md:1415
 msgid "The recursion shares the two output arrays. Each child writes the low prefixes for $s'$ and $\\rho'$. After copying $\\rho'$ into the dividend, the parent may use that prefix for the normalized divisor. Division finishes before the parent fills the remainder. A capped quotient still needs $s'$ in its original position. Once the cap adjustment is complete, the parent moves $s'$ upward from the high end to avoid overwriting unread words, then fills the low block with $q$. The consumed dividend has room for $q^2$ because $2\\ell \\le \\lceil n/2 \\rceil$. The code clears those limbs before squaring and subtracts the square once, after any correction. The input limbs remain read-only."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1439
+#: manual/floating/design/decimal.md:1417
 msgid "P. Zimmermann, \"Karatsuba Square Root\", INRIA research report RR-3805, 1999 (the algorithm and its proof, with the condition $a_3 \\ge X/4$); Brent and Zimmermann, *Modern Computer Arithmetic*, Algorithm 1.12 (§1.5.1)."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1443
+#: manual/floating/design/decimal.md:1421
 msgid "D. E. Knuth, *The Art of Computer Programming*, vol. 2, 3rd ed., §4.3.1 (Algorithm D) and §4.3.3; R. Brent and P. Zimmermann, *Modern Computer Arithmetic*, Cambridge 2010, §1.3–1.4 and §2.4 (NTT); C. Burnikel and J. Ziegler, \"Fast recursive division\", MPI-I-98-1-022, 1998."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1448
+#: manual/floating/design/decimal.md:1426
 msgid "The crossovers are measured per target and stored in target-specific files:"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1450
+#: manual/floating/design/decimal.md:1428
 #: manual/floating/design/decimal_gda.md:1139
 #: manual/performance/binary.md:31
 #: manual/performance/binary.md:177
@@ -23939,157 +23955,157 @@ msgstr ""
 msgid "Target"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1450
+#: manual/floating/design/decimal.md:1428
 #: manual/floating/design/decimal_gda.md:1139
 msgid "Karatsuba mul / square"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1450
+#: manual/floating/design/decimal.md:1428
 #: manual/floating/design/decimal_gda.md:1139
 msgid "first NTT mul / square"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1450
+#: manual/floating/design/decimal.md:1428
 #: manual/floating/design/decimal_gda.md:1139
 #: manual/performance/binary.md:263
 msgid "Burnikel–Ziegler"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1450
+#: manual/floating/design/decimal.md:1428
 msgid "Newton"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1452
+#: manual/floating/design/decimal.md:1430
 #: manual/floating/design/decimal_gda.md:1141
 msgid "from 2,816"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1452
+#: manual/floating/design/decimal.md:1430
 msgid "disabled"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1453
+#: manual/floating/design/decimal.md:1431
 #: manual/floating/design/decimal_gda.md:1142
 msgid "LLVM"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1454
+#: manual/floating/design/decimal.md:1432
 msgid "Wasm / Wasm-GC / JS"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1456
+#: manual/floating/design/decimal.md:1434
 msgid "(limbs of nine digits). On native the NTT threshold also depends on the transform length — 1,728, 2,816, 4,608, 7,680, then 8,192 limbs for multiplication and 640, 1,040, 1,824, 3,648, 7,296, then 8,192 for squaring — and the Burnikel–Ziegler entry moves to 5,120 and 10,240 limbs for larger block lengths. These are dispatch boundaries: they change cost, never results. The native Newton path is implemented and tested but disabled because native measurements do not show a crossover."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1466
+#: manual/floating/design/decimal.md:1444
 msgid "**Representation.** A finite `Decimal` has $c \\ge 0$; `DecCoeff` limbs are canonical (no leading zero limb, exact digit count). A zero's sign is kept in the sign bit; `coefficient()` never carries a sign."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1469
+#: manual/floating/design/decimal.md:1447
 msgid "**Single rounding.** Every context result of `+`, `-`, `×`, `/`, `fma`, `sqrt`, `scaleb`, quantize and the conversions is the exact result rounded once, in the normal and in the subnormal range; integer powers are correctly rounded; certified elementary results are correctly rounded whenever they are returned, and a failure is reported, never approximated. The exceptions are listed under [known deviations](#known-deviations)."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1476
+#: manual/floating/design/decimal.md:1454
 msgid "**Error bound.** For normal results of those operations, $\\operatorname{fl}(x) = x(1+\\delta)$ with $|\\delta| \\le \\tfrac12 10^{1-p}$ in the nearest directions and $|\\delta| < 10^{1-p}$ in the directed directions."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1479
+#: manual/floating/design/decimal.md:1457
 msgid "**Exactness is visible.** `inexact` is raised if and only if the returned value differs from the exact result."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1481
+#: manual/floating/design/decimal.md:1459
 msgid "**Cohort preservation.** An exact result that fits is returned at the preferred exponent; `quantize_ctx` either returns exponent $q_y$ or fails."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1483
+#: manual/floating/design/decimal.md:1461
 msgid "**Flags.** `combine` is associative, commutative and idempotent with identity `new()`."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1485
+#: manual/floating/design/decimal.md:1463
 msgid "**Ordering.** `compare` is a total preorder (NaNs equal to each other and above every number, $-0 = +0$); `total_order_compare` is a total order on representations and refines `compare` on non-NaN values."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1488
+#: manual/floating/design/decimal.md:1466
 msgid "**Encodings.** Decoding then encoding canonical bits is the identity; encoding then decoding a value that fits the format is the identity, including cohort, sign of zero and NaN payload (DPD and BID)."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1491
+#: manual/floating/design/decimal.md:1469
 msgid "**Complexity.** Comparison, addition, shifts and one-limb division are $O(n)$ in limbs; multiplication and division follow the dispatch table."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1494
+#: manual/floating/design/decimal.md:1472
 msgid "Known deviations"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1496
+#: manual/floating/design/decimal.md:1474
 msgid "No behaviour of the current branch contradicts the goals above. A deviation found later is listed here, reproduced in the [API reference](../api/decimal.md) next to the operation, and tracked in a GitHub issue together with the pull request that proposes a fix."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1501
+#: manual/floating/design/decimal.md:1479
 msgid "The proofs of the midpoint test, the `ZeroFiveUp` double-rounding lemma, the overflow table, the fold-down bound, the certification lemma and the kernel bounds are collected in the attachment:"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1505
+#: manual/floating/design/decimal.md:1483
 msgid "[Rounding proofs for decimal](../../../attachments/design_decimal_rounding.typ)"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1507
+#: manual/floating/design/decimal.md:1485
 msgid "The [conformance page](../../conformance/decimal.md) records the finite evidence (fixed IEEE corpus, exhaustive declet check, MPFR-certified elementary rows, four targets)."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1513
+#: manual/floating/design/decimal.md:1491
 msgid "**A binary `BigInt` coefficient.** Rounding at a decimal position needs a division by $10^{s}$ and a digit count at every operation; with a binary coefficient both are expensive, with base-$10^{9}$ limbs they are limb moves and one small division."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1517
+#: manual/floating/design/decimal.md:1495
 msgid "**Ambient context and sticky flags.** Rejected for explicitness and composability; the flags monoid gives the same information."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1519
+#: manual/floating/design/decimal.md:1497
 msgid "**A `compare` that aborts on NaN.** Sorting and generic `Compare` code would abort on data containing NaN. The current `compare` is a total preorder and IEEE semantics are available through `compare_checked`, `compare_quiet`, `compare_signaling` and `total_order_compare`."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1523
+#: manual/floating/design/decimal.md:1501
 msgid "**Fixed-precision transcendental kernels with an analytic error bound.** Faster for small precisions, but a correctness proof per function and per precision; the enclosure loop is correct by construction and its failure mode is explicit."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1527
+#: manual/floating/design/decimal.md:1505
 msgid "**One package for IEEE and GDA.** Sticky status, traps and trap precedence change the type of every operation; they live in `decimal_gda`."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1529
+#: manual/floating/design/decimal.md:1507
 msgid "**Normalizing every result.** Losing the cohort would make `12.30` and `12.3` indistinguishable and break quantum-sensitive protocols."
 msgstr ""
 
-#: manual/floating/design/decimal.md:1534
+#: manual/floating/design/decimal.md:1512
 msgid "`decimal` deliberately does not:"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1536
+#: manual/floating/design/decimal.md:1514
 msgid "keep sticky status or traps (use `decimal_checked` or `decimal_gda`);"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1537
+#: manual/floating/design/decimal.md:1515
 msgid "round the context-free operators to a context: `*` is exact, `+` and `/` round to the operand precision only, and none applies an exponent range;"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1539
+#: manual/floating/design/decimal.md:1517
 msgid "guarantee that elementary-function certification succeeds: after the refinement limit of the context (twelve by default, `with_refinement_limit`; the last steps work with very wide numbers and can take a long time) it reports `CertificationFailure` (`try_*_ctx`) or NaN with `not_computed` (`*_ctx`);"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1543
+#: manual/floating/design/decimal.md:1521
 msgid "evaluate elementary functions of an ordinary operand in contexts with a precision above the elementary precision limit (999,999 by default; special operands and the exact points of IEEE 754-2019 9.2.1 are answered first, in every context);"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1547
+#: manual/floating/design/decimal.md:1525
 msgid "preserve NaN payloads through binary conversions;"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1548
+#: manual/floating/design/decimal.md:1526
 msgid "expose its coefficient representation, kernel selection or thresholds;"
 msgstr ""
 
-#: manual/floating/design/decimal.md:1549
+#: manual/floating/design/decimal.md:1527
 msgid "claim conformance beyond the finite evidence on the [conformance page](../../conformance/decimal.md)."
 msgstr ""
 
