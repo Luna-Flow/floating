@@ -27,6 +27,8 @@ import {
   "Luna-Flow/floating/interval" @ivl,
   "Luna-Flow/mare_mark/env_detect",
   "Luna-Flow/mare_mark/event",
+  "Luna-Flow/mare_mark/experiment",
+  "Luna-Flow/mare_mark/fixture",
   "Luna-Flow/mare_mark/model",
   "Luna-Flow/mare_mark/runner",
   "moonbitlang/async",
@@ -50,11 +52,12 @@ The first four grids contain 118 distinct package, operation and precision
 combinations. The optional decNumber grid adds 24 comparisons. The separate
 `_check` cases test the reference contexts before timing.
 
-Every case has a second implementation, `null`, next to `floating`: the same
-closure call and result store with the library call removed. Maremark runs the
-blocks of the two implementations interleaved (each with its own calibration),
-and the runner pairs them by block number. The null reads `expected` instead of
-the operands so that its output validates against the reference.
+Each case pairs `floating` with `null`, which reads from `expected_values`
+and stores the result without calling the library. The comparator checks
+both outputs against the canonical text in `expected`. Each implementation
+has its own output array during dataset validation. The timed blocks
+reuse a shared array. Maremark calibrates the two implementations
+separately and interleaves their blocks, paired by block number.
 
 One iteration of the timed function is one pass over the eight operand sets of
 the case, so a reported time per operation is the observation divided by
@@ -69,7 +72,8 @@ The inputs of the test are environment variables set by the runner:
 | `EXTBENCH_VERSION` | Library version from `library/moon.mod` for both the floating and null implementations |
 | `EXTBENCH_MOON_FLAGS` | Moon test mode and target recorded in the benchmark events |
 | `EXTBENCH_INPUTS` | operand file (required) |
-| `EXTBENCH_REFERENCE` | Reference results for each selected grid |
+| `EXTBENCH_REFERENCE` | Reference file for the selected grids, omitted by the standalone `quick` command |
+| `EXTBENCH_PROBE` | Set to `1` to check results without timing and print one `EXTBENCH_PROBE=` line per case |
 | `EXTBENCH_CASES` | comma-separated `kind/op/size`, in measurement order |
 | `EXTBENCH_SEED`, `EXTBENCH_ROUND` | Maremark seed and the round number copied to the log |
 | `EXTBENCH_WARMUP_ITERATIONS`, `EXTBENCH_WARMUP_US`, `EXTBENCH_TARGET_BATCH_US`, `EXTBENCH_MIN_BATCH`, `EXTBENCH_MAX_BATCH`, `EXTBENCH_MAX_SAMPLE_US`, `EXTBENCH_EXPLORATORY`, `EXTBENCH_CONFIRMATORY` | the measurement protocol, the same numbers the C harness receives |
@@ -82,11 +86,17 @@ runtime at validation there. The environment variables and the files are read th
 same way on the three targets.
 
 Ordinary tests cover the plans, exact parsing, interval endpoints, canonical
-text, context checks and the probe's mismatch count. The performance test
-`external baseline floating` is marked
-`#skip("performance benchmark")` and builds on native, wasm and js; the runner prints
-a `MAREMARK_JSONL=` line for every event, `EXTBENCH_CASE=kind/op/size
-round=R passed=P failed=F` for every case, and `EXTBENCH_FAILED=N` at the end.
+text, context checks and the probe's mismatch count. They also check that
+the two validation outputs stay distinct on all five grids. On native,
+wasm and js a runner test supplies a wrong binary reference and checks
+that only `null` passes.
+
+The timing test `external baseline floating` has
+`#skip("performance benchmark")`. It prints a `MAREMARK_JSONL=` line per
+event and a line beginning with `EXTBENCH_CASE=kind/op/size round=R
+passed=P failed=F` per case. The final line gives `EXTBENCH_FAILED=N`
+when all cases have reference data. Otherwise `EXTBENCH_NOT_VALIDATED=`
+lists the cases without a reference.
 
 ## Complete public interface
 

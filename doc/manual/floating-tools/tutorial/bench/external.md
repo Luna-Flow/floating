@@ -35,8 +35,8 @@ just bench external run
 The default grid has 118 cases. For the full 142 comparisons, point
 `--decnumber-src` at the directory containing `decNumber.c` from the pinned
 3.68 distribution. The runner verifies the source and header hashes.
-Use `probe` to check the results without timing. The standard run repeats
-this check automatically.
+Use `probe` to compare results with the reference libraries without timing.
+Every `run`, including `run --preset quick`, starts with this check.
 
 ```bash
 just bench external probe --decnumber-src "$DECNUMBER_SRC" --out .tmp/external-probe
@@ -121,8 +121,9 @@ A restricted run writes its own directory, so it never mixes with a full run.
 just bench external run --preset quick --ops add sqrt
 ```
 
-The `quick` preset uses short batches and two rounds, and is far noisier than the `standard` one. It exercises every path
-but is not a measurement to publish.
+The `quick` preset uses short batches and two rounds. It checks results
+against the selected reference libraries. Use it to try the full procedure
+before measuring with the less noisy `standard` preset.
 
 ### Check the gaps quickly
 
@@ -138,9 +139,10 @@ machine. The table shows the time of `floating`, the stored reference time, the
 ratio, the ratio of the stored run and a flag for ratios above `--flag-above`
 (10 by default). The machine state of the stored run differs from today's, so
 read a single absolute ratio as a guide and decide a change by timing the old
-and the new build alternately on the same machine. The floating results are
-checked against an untimed pass of the same function, not against the C library;
-only `run` validates against MPFR and libmpdec.
+and the new build alternately on the same machine. The standalone `quick`
+command compares two untimed evaluations of the same function. Each round log
+records `EXTBENCH_NOT_VALIDATED=` and the command prints `NOT VALIDATED`
+because the stored medians provide no reference values for these operands. Use `probe` or `run` for an independent check.
 
 ### Re-reduce and publish
 
@@ -310,8 +312,13 @@ the dispersion thresholds on the performance page.
 
 - Compare runs only when `machine.json` agrees on CPU, compilers and library
   versions.
-- A validation failure is reported but does not stop the timing: look for
-  `WARNING` lines and `validation_failed_cases` in `results.json`.
+- A failed reference context check stops `run`. The probe excludes
+  unsupported and mismatched cases from timing. Look for
+  `unsupported_cases` and `mismatched_cases` in `results.json`.
+- Each timed round also checks both implementations outside the measured
+  blocks. Missing or failed dataset validation stops `run`. For earlier
+  runs with shared validation arrays, see the
+  [oracle section of the design page](../../design/bench/external.md).
 - Do not run other heavy work during a measurement; the load average is
   recorded at the start and at the end only.
 
