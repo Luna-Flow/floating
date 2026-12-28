@@ -766,3 +766,14 @@ test "bin_coeff_owned_words clears the limbs above a heap value: the array form 
   assert_eq(bin_coeff_owned_words(Coeff::from_uint64(5UL)), [5UL])
   assert_eq(bin_coeff_owned_words(bin_coeff_inline(3UL, 9UL)), [9UL, 3UL])
 }
+
+///|
+// oracle: A
+// source: subtracting a number from itself gives zero with zero bits removed.
+// shares: nothing
+test "exact coefficient cancellation stops at the end of the prefix" {
+  let value = bin_coeff_from_words([1UL, 0UL, 1UL, 93UL], 3)
+  let (zero, removed) = bin_coeff_sub_normalized_odd(value, value)
+  assert_eq(zero.to_uint64(), Some(0UL))
+  assert_eq(removed, 0)
+}

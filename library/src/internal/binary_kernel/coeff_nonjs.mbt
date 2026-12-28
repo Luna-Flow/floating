@@ -380,16 +380,17 @@ pub fn bin_coeff_add_normalized_odd(
 }
 
 ///|
-/// Strips the trailing zero bits of the nonzero words `words[0..len)` in
-/// place and returns the value with the number of bits removed.
+/// Strip trailing zero bits from the significant prefix in place.
+/// Exact cancellation has no normalization shift.
 fn bin_coeff_normalize_odd_words(
   words : FixedArray[UInt64],
   len : Int32,
 ) -> (Coeff, Int32) {
   let mut first_nonzero = 0
-  while words.unsafe_get(first_nonzero) == 0UL {
+  while first_nonzero < len && words.unsafe_get(first_nonzero) == 0UL {
     first_nonzero += 1
   }
+  guard first_nonzero < len else { return (Coeff::zero(), 0) }
   let bit_shift = words.unsafe_get(first_nonzero).reinterpret_as_int64().ctz()
   let normalization_shift = first_nonzero * 64 + bit_shift
   if normalization_shift == 0 {
@@ -472,6 +473,7 @@ fn bin_coeff_sub_words(
 }
 
 ///|
+/// Subtract right from left (left >= right) and strip low zero bits.
 pub fn bin_coeff_sub_normalized_odd(
   left : Coeff,
   right : Coeff,
