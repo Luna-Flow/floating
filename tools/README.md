@@ -60,7 +60,7 @@ SHA-256.
 
 | Script | Produces |
 | --- | --- |
-| `table_io.py`, `table_registry.py` | the one generate/check/write contract of the table generators (the `*_oracle.py` programs stay independent of it) (`--check`, `--write`, one comparison rule: layout-free for `.mbt`, byte-exact for the rest) and the list of the tools that follow it, which the nightly `check_oracle_tables.py` runs; a tool registers with `table_io.register(__file__)` and is listed in `table_registry.MODULES` |
+| `table_io.py`, `table_registry.py` | shared generate/check/write CLI (`--check`, `--write`, layout-free comparison for `.mbt`, byte-exact for the rest). Standard generators use `main = table_io.register_generator(__file__, __doc__, lambda: outputs())`. A tool with additional options calls `table_io.register(__file__)` directly. List both kinds in `table_registry.MODULES` for nightly discovery. The `*_oracle.py` programs keep their own checks. |
 | `decimal_row_generation.py`, `decimal_table_source.py` | ordered rounding modes, seeded decimal operands and libmpdec rounding for generated rows, plus the MoonBit source layouts. The MPFR generators use `generate_mpfr_decimal_random.certify_chunks` and decide how to handle uncertified rows individually. |
 | `generate_mpfr_random_oracle.c`, `generate_mpfr_elementary_oracle.c`, `generate_mpfr_ln_wide_oracle.c`, `generate_mpfr_pow_oracle.c`, `generate_mpfr_decimal_string_oracle.c`, `generate_mpfr_decimal_interval_oracle.c`, `mpfr_decimal_enclosure.c` | MPFR 4.2.2 oracle rows (C programs) |
 | `generate_mpfr_decimal_random.py`, `generate_libmpdec_random.py`, `generate_decimal_elementary_oracle.py`, `range_boundary_rows.py`, `decimal_oracles.py` | seeded and range-boundary rows for the decimal and binary cores |

@@ -21,7 +21,7 @@ from pathlib import Path
 import table_io
 from decimal_table_source import versions_comment
 
-table_io.register(__file__)
+main = table_io.register_generator(__file__, __doc__, lambda: outputs())
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/decimal/quantum_ctx_wbtest.mbt"
@@ -83,10 +83,6 @@ def table_text() -> str:
 
 def outputs() -> list[table_io.Output]:
     return [table_io.Output(OUTPUT, table_text(), embedded=True, preface=versions_comment())]
-
-
-def main(argv: list[str] | None = None) -> int:
-    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

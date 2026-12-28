@@ -5,7 +5,7 @@ programs are deliberately independent of it).
 A generator builds the text of one or more committed files. This module decides whether a
 committed file still matches (`same_text`), parses the command line (`parse_mode`), runs the
 check or the write (`run`) and keeps the registry of the tools that follow the contract
-(`register`, `registered`; the nightly `check_oracle_tables.py` reads it).
+(`register_generator`, `register`, `registered`; the nightly `check_oracle_tables.py` reads it).
 
 The comparison rule (one rule for every tool):
 
@@ -252,6 +252,22 @@ def register(script: str | Path) -> None:
     """Called at import by a tool, as `table_io.register(__file__)`."""
     path = Path(script).resolve()
     _REGISTRY[path.name] = path
+
+
+def register_generator(
+    script: str, description: str, outputs: Callable[[], Sequence[Output]]
+) -> Callable[..., int]:
+    """Register a standard generator and return its main(argv=None).
+
+    Pass `lambda: outputs()` to defer lookup until after argument parsing.
+    Generators with additional options register directly and supply their own main.
+    """
+    register(script)
+
+    def main(argv: list[str] | None = None) -> int:
+        return run(Path(script).name, outputs, argv, description=description)
+
+    return main
 
 
 def registered() -> tuple[str, ...]:

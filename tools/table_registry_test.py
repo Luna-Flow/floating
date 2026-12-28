@@ -9,8 +9,12 @@ in the files of `tools/`."""
 
 from __future__ import annotations
 
+import contextlib
+import importlib
+import io
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 import check_oracle_tables as nightly
@@ -91,13 +95,13 @@ class RegistryTest(unittest.TestCase):
         self.assertIn("check_oracle_tables_test", str(raised.exception))
 
     def test_a_tool_that_registers_is_listed(self) -> None:
-        registering = {
-            path.name
-            for path in TOOLS.glob("*.py")
-            if not path.name.endswith("_test.py")
-            and path.name not in ("table_io.py", "table_registry.py")
-            and "table_io.register(" in path.read_text(encoding="utf-8")
-        }
+        registering = set()
+        for path in TOOLS.glob("*.py"):
+            if path.name.endswith("_test.py") or path.name in ("table_io.py", "table_registry.py"):
+                continue
+            text = path.read_text(encoding="utf-8")
+            if "table_io.register(" in text or "table_io.register_generator(" in text:
+                registering.add(path.name)
         self.assertEqual(registering, set(table_registry.load()))
 
     def test_a_program_found_only_by_the_regular_expression_does_not_use_the_registry(self) -> None:
@@ -118,7 +122,17 @@ class NightlyDiscoveryTest(unittest.TestCase):
         # it calls the contract itself
         for name in table_registry.load():
             text = (TOOLS / name).read_text(encoding="utf-8")
-            self.assertTrue(nightly.has_check_option(text) or "table_io.run(" in text, name)
+            self.assertTrue(nightly.has_check_option(text) or "table_io.register_generator(" in text, name)
+
+    def test_standard_entry_points_check_once_and_report_their_own_filename(self) -> None:
+        for name in sorted(GENERATORS - {"generate_decimal_pi_inverse_rows.py"}):  # additional CLI options
+            with self.subTest(name=name):
+                module = importlib.import_module(Path(name).stem)
+                out = io.StringIO()
+                with unittest.mock.patch.object(module, "outputs", return_value=[]) as build, contextlib.redirect_stdout(out):
+                    self.assertEqual(module.main(["--check"]), 0)
+                build.assert_called_once_with()
+                self.assertEqual(out.getvalue(), f"{name}: 0 files match\n")
 
     def test_a_tool_found_by_either_way_and_in_no_list_is_forgotten(self) -> None:
         plan = nightly.make_plan({"generate_new_rows.py"}, {"generate_new_rows.py"}, set(), {})

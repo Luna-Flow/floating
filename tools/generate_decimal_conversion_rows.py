@@ -32,7 +32,7 @@ from fractions import Fraction
 from pathlib import Path
 import table_io
 
-table_io.register(__file__)
+main = table_io.register_generator(__file__, __doc__, lambda: outputs())
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "library/src/decimal/convert_format_rows_wbtest.mbt"
@@ -422,10 +422,6 @@ def decimal_convert(coefficient: int, exponent: int, negative: bool, p: int, emi
 def outputs() -> list[table_io.Output]:
     text = "\n".join(all_rows())
     return [table_io.Output(OUTPUT, text)]
-
-
-def main(argv: list[str] | None = None) -> int:
-    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

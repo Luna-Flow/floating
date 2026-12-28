@@ -22,7 +22,7 @@ from decimal import Decimal, localcontext
 from pathlib import Path
 import table_io
 
-table_io.register(__file__)
+main = table_io.register_generator(__file__, __doc__, lambda: outputs())
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "library/src/binary/decimal_format_range_issue677_wbtest.mbt"
@@ -183,10 +183,6 @@ def drop_version_line(text: str) -> str:
 def outputs() -> list[table_io.Output]:
     text = TARGET.read_text(encoding="utf-8")
     return [table_io.Output(TARGET, text.replace(committed_block(text), current_block()), prepare=drop_version_line)]
-
-
-def main(argv: list[str] | None = None) -> int:
-    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

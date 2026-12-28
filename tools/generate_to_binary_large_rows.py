@@ -30,7 +30,7 @@ from pathlib import Path
 import table_io
 from decimal_table_source import table_lines
 
-table_io.register(__file__)
+main = table_io.register_generator(__file__, __doc__, lambda: outputs())
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "tooling/src/consistency/to_binary_large_rows_wbtest.mbt"
@@ -212,10 +212,6 @@ def outputs() -> list[table_io.Output]:
     sys.set_int_max_str_digits(0)
     text = render(all_rows())
     return [table_io.Output(OUTPUT, text)]
-
-
-def main(argv: list[str] | None = None) -> int:
-    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":

@@ -37,7 +37,7 @@ import random
 from pathlib import Path
 import table_io
 
-table_io.register(__file__)
+main = table_io.register_generator(__file__, __doc__, lambda: outputs())
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "library/src/decimal_gda/certified_exp_rows_wbtest.mbt"
@@ -220,10 +220,6 @@ def render(rows: list[Row]) -> str:
 def outputs() -> list[table_io.Output]:
     text_out = render(build())
     return [table_io.Output(OUTPUT, text_out)]
-
-
-def main(argv: list[str] | None = None) -> int:
-    return table_io.run(Path(__file__).name, outputs, argv, description=__doc__)
 
 
 if __name__ == "__main__":
