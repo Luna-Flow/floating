@@ -8,9 +8,10 @@ addition, subtraction, shifts and bit operations, the multiplication
 algorithms (schoolbook, Karatsuba, Toom-3 and the two-prime NTT), division
 (Knuth's algorithm D and Burnikel-Ziegler), the integer square root, the GCD,
 and the conversions to and from bytes and text in any radix, with the per-target
-thresholds that choose between the algorithms. Every function is an exact
-function of its arguments. The package raises no condition and has no notion of
-a rounding direction, a context or a flag; those belong to `binary`.
+thresholds that choose between the algorithms. The exact integer operations also serve as fallbacks for short products,
+quotients and root estimates. The compact native kernels accept a direction
+for rounding a magnitude. They return a certified shift or decline the
+operation. The caller in `binary` handles signs, contexts and flags.
 `internal/binary_kernel` also declares the internal enum `BinRepr`, the representation of `Binary` (one file per target: `repr_nonjs.mbt` and `repr_js.mbt`); see the design page of `binary`, section "Representation of a value".
 It is an internal package: code outside `Luna-Flow/floating` cannot import it.
 The public coefficient type `BinCoeff` of `binary` is a newtype over `Coeff`
@@ -73,9 +74,9 @@ one word. Keep the array unchanged while either result refers to it.
 | compare | `Coeff::compare`, `Coeff::equal`, `Coeff::not_equal`, `Coeff::op_lt`, `Coeff::op_le`, `Coeff::op_gt`, `Coeff::op_ge` |
 | add, subtract, shift | `Coeff::add`, `Coeff::sub_checked`, `Coeff::shift_left`, `Coeff::shift_right`, `Coeff::shl`, `Coeff::shr`, `bin_coeff_add_normalized_odd`, `bin_coeff_sub_normalized_odd` |
 | bit operations | `Coeff::bit_and`, `Coeff::bit_or`, `Coeff::bit_xor` |
-| multiply and divide | `Coeff::mul`, `bin_coeff_mul_short_ok`, `bin_coeff_mul_short`, `bin_words_mul`, `bin_words_mul_short`, `bin_coeff_short_product_limbs`, `Coeff::square`, `Coeff::div_rem_checked`, `bin_coeff_short_div_rem`, `bin_coeff_div_scaled_ok`, `bin_coeff_div_scaled_quotient`, `bin_coeff_div_short_ok`, `bin_coeff_div_short_quotient`, `bin_words_div_scaled_quotient`, `bin_words_div_short_quotient`, `bin_decline_words`, `bin_coeff_short_division_guard_bits` |
-| number theory and roots | `Coeff::gcd`, `Coeff::pow_nat`, `bin_coeff_sqrt_rem_kernel`, `bin_coeff_sqrt_rem_scaled`, `bin_coeff_sqrt_scaled_rounded`, `bin_words_sqrt_scaled_rounded` |
-| limb rows (C on native, portable elsewhere) | `bin_limbs_mul_1`, `bin_limbs_addmul_1`, `bin_limbs_submul_1`, `bin_limbs_product`, `bin_limbs_window_combine` |
+| multiply and divide | `bin_compact_product`, `bin_compact_product_max`, `bin_compact_quotient`, `bin_compact_quotient_max`, `Coeff::mul`, `bin_coeff_mul_short_ok`, `bin_coeff_mul_short`, `bin_words_mul`, `bin_words_mul_short`, `bin_coeff_short_product_limbs`, `Coeff::square`, `Coeff::div_rem_checked`, `bin_coeff_short_div_rem`, `bin_coeff_div_scaled_ok`, `bin_coeff_div_scaled_quotient`, `bin_coeff_div_short_ok`, `bin_coeff_div_short_quotient`, `bin_words_div_scaled_quotient`, `bin_words_div_short_quotient`, `bin_decline_words`, `bin_coeff_short_division_guard_bits` |
+| number theory and roots | `Coeff::gcd`, `Coeff::pow_nat`, `bin_coeff_sqrt_rem_kernel`, `bin_coeff_sqrt_rem_scaled`, `bin_coeff_sqrt_adjacent`, `bin_coeff_sqrt_scaled_rounded`, `bin_words_sqrt_scaled_rounded` |
+| limb rows (C on native, portable elsewhere) | `bin_limbs_mul_1`, `bin_limbs_addmul_1`, `bin_limbs_submul_1`, `bin_limbs_product`, `bin_limbs_window_combine`, `bin_limbs_window_sum` |
 | machine words | `binary_fast_bits`, `binary_fast_mul_high`, `binary_fast_div_wide`, `binary_fast_shl_high`, `binary_fast_shl_low` |
 
 The per-target thresholds (`bin_coeff_*_min_words`, `*_words`, `*_cutoff`) are
@@ -123,6 +124,8 @@ pub let bin_coeff_short_division_guard_bits : Int32
 
 pub fn bin_coeff_short_product_limbs(Int32) -> Int32
 
+pub fn bin_coeff_sqrt_adjacent(Coeff, Int32) -> (Coeff, Coeff)?
+
 pub fn bin_coeff_sqrt_rem_kernel(Coeff) -> (Coeff, Coeff)
 
 pub fn bin_coeff_sqrt_rem_scaled(Coeff, Int32) -> (Coeff, Coeff)
@@ -139,6 +142,14 @@ pub fn bin_coeff_word(Coeff, Int32) -> UInt64
 
 pub fn bin_coeff_words_div_small(FixedArray[UInt64], FixedArray[UInt64], Int32, UInt64) -> UInt64
 
+pub fn bin_compact_product(FixedArray[UInt64], FixedArray[UInt64], FixedArray[UInt64], Int32, Int32) -> Int32
+
+pub let bin_compact_product_max : Int32
+
+pub fn bin_compact_quotient(FixedArray[UInt64], FixedArray[UInt64], FixedArray[UInt64], Int32, Int32) -> Int32
+
+pub let bin_compact_quotient_max : Int32
+
 pub let bin_decline_words : FixedArray[UInt64]
 
 pub fn bin_limbs_addmul_1(FixedArray[UInt64], Int32, FixedArray[UInt64], Int32, Int32, UInt64) -> UInt64
@@ -150,6 +161,8 @@ pub fn bin_limbs_product(FixedArray[UInt64], Int32, FixedArray[UInt64], Int32, I
 pub fn bin_limbs_submul_1(FixedArray[UInt64], Int32, FixedArray[UInt64], Int32, Int32, UInt64) -> UInt64
 
 pub fn bin_limbs_window_combine(FixedArray[UInt64], Int32, FixedArray[UInt64], Int32, Int32, Int32, FixedArray[UInt64], Int32, Int32, Int32, Bool, UInt64) -> UInt64
+
+pub fn bin_limbs_window_sum(FixedArray[UInt64], FixedArray[UInt64], Int32, Int32, Int32, Bool) -> FixedArray[UInt64]
 
 pub fn bin_words_div_scaled_quotient(Coeff, Int32, Coeff, deferred? : Int32) -> FixedArray[UInt64]
 
@@ -174,14 +187,15 @@ pub fn binary_fast_shl_low(UInt64, Int32) -> UInt64
 // Errors
 
 // Types and methods
-#derive(Eq, @debug.Debug)
+#derive(Eq)
 pub(all) enum BinRepr {
-  Fin64(negative~ : Bool, word~ : UInt64, exponent2~ : Int32, precision~ : Int32)
-  Fin128(negative~ : Bool, high~ : UInt64, low~ : UInt64, exponent2~ : Int32, precision~ : Int32)
-  FinBig(negative~ : Bool, coefficient~ : Coeff, exponent2~ : Int32, precision~ : Int32)
+  Fin64(negative~ : Bool, precision~ : Int32, exponent2~ : Int32, word~ : UInt64)
+  Fin128(negative~ : Bool, precision~ : Int32, exponent2~ : Int32, high~ : UInt64, low~ : UInt64)
+  FinBig(negative~ : Bool, precision~ : Int32, exponent2~ : Int32, coefficient~ : Coeff)
   Inf(negative~ : Bool, precision~ : Int32)
-  NaN(negative~ : Bool, signaling~ : Bool, payload~ : Coeff, precision~ : Int32)
+  NaN(negative~ : Bool, precision~ : Int32, signaling~ : Bool, payload~ : Coeff)
 }
+pub impl @debug.Debug for BinRepr
 
 #derive(@debug.Debug)
 pub struct Coeff {

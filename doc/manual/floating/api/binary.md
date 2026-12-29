@@ -1003,6 +1003,14 @@ pub fn Binary::sqrt_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 $\sqrt{\pm 0} = \pm 0$, $\sqrt{+\infty} = +\infty$, and a negative nonzero
 argument gives a quiet NaN with `invalid_operation`.
 
+### `Binary::sqrt_endpoint` (internal bridge)
+
+The interval package uses this `#internal` method to round a square root once in the default exponent range. It returns the value of `sqrt_ctx` without exposing its flags. Its signature may change. Use `sqrt_ctx` in applications that select a context or inspect flags.
+
+```mbti
+pub fn Binary::sqrt_endpoint(Self, Int32, BinaryRoundingMode) -> Self
+```
+
 ### `Binary::fma_ctx`
 
 Fused multiply-add $\circ(x \cdot y + z)$ under a context.
@@ -2998,6 +3006,7 @@ pub fn Binary::sqrt(Self) -> Self
 pub fn Binary::sqrt_checked(Self, @arithmetic.ArithmeticContext) -> Result[Self, @arithmetic.ArithmeticError]
 pub fn Binary::sqrt_contextual(Self, @arithmetic.ArithmeticContext) -> Result[@arithmetic.ArithmeticOutcome[Self], @arithmetic.ArithmeticError]
 pub fn Binary::sqrt_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
+pub fn Binary::sqrt_endpoint(Self, Int32, BinaryRoundingMode) -> Self
 pub fn Binary::sub(Self, Self) -> Self
 pub fn Binary::sub_contextual(Self, Self, @arithmetic.ArithmeticContext) -> Result[@arithmetic.ArithmeticOutcome[Self], @arithmetic.ArithmeticError]
 pub fn Binary::sub_ctx(Self, Self, BinaryContext) -> (Self, BinaryFlags)

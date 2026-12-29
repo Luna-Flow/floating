@@ -114,11 +114,162 @@ For a subtraction row in C with `unsigned __int128`, let $B=2^{64}$, $P=ab+c$ an
   three on the same arrays and logs the tier that ran. Linux arm64 has not been
   run; the tier is enabled for Apple arm64 only.
 
-The short product `bin_words_mul_short` reads the original coefficient limbs directly. It keeps the high diagonals in one fresh array and aligns the result once. With `B = 2^64`, `m = ceil(p / 64) + 1` and operand bit lengths `L` and `R`, the result scale is `E = L + R - 64m`. Terms on diagonals below `d = floor(E / 64) - 1` sum to less than `(d + 1) B^(d + 1)`. After scaling and truncation, the error is below `d + 2` units, within the existing bound of `m + 1`. If that bound leaves rounding uncertain, multiplication computes the exact product.
+### A short product on its original grid
 
-For a retained width below four times the Karatsuba threshold, one call to `luna_short` processes all retained rows on native targets with C or assembly kernels. Each row uses the selected `addmul_1`. With `unsigned __int128`, the product, carry and destination limb fit in a single accumulator because `(B - 1)^2 + 2(B - 1) = B^2 - 1`. The portable implementation uses the same diagonals.
+With $B=2^{64}$, let $m=\lceil p/64\rceil+1$ and let $L,R$ be the operand bit
+lengths. The short product uses scale $E=L+R-64m$. For an eligible width,
+`bin_words_mul_short` keeps the terms $a_j b_i B^{i+j}$ with $i+j\ge d$,
+where $d=\lfloor(E-32)/64\rfloor$. It writes their sum in units of $B^d$
+and leaves the retained array at this natural alignment. The offset
+$h=E-64d$ is between 32 and 95 bits. Each row of the omitted triangle
+is below $B^{d+1}$. The total is below $(d+1) B^{d+1}$.
 
-At or above that width, split the retained word count `w` into two nearly equal parts. Take that many high words from each operand. The counts of the remaining low words sum to `d`, so the entire high-by-high product is retained and the low-by-low product contributes nothing. Karatsuba computes the high product. Two triangular row passes reuse its scratch space to add the remaining terms with `i + j >= d`. This gives the same retained integer and the same error bound. The width test starts at 128 retained words for C rows and 192 for assembly rows. The portable short product stops below either threshold.
+Two inexpensive tests usually settle the rounding.
+
+1. Every rounding boundary in the retained array is a multiple of
+   $2^{h+62}$. On the finer grid of spacing $2^{\max(h,64)+30}$, read the
+   30-bit residue above bit $\max(h,64)-1$. If it is nonzero and leaves
+   room for the omitted triangle and the fractional unit, both ends lie
+   strictly in the same cell. The final rounding loop alone shifts the
+   retained words.
+2. Near a fine-grid boundary, form the relevant low bits of
+   $H=\lfloor \mathrm{retained}/2^E\rfloor$. The error after scaling and
+   flooring is strictly less than $1+(d+1)2^{\max(64-h,0)}$. Check the
+   actual half-ulp grid, whose spacing in these units is
+   $2^{\operatorname{bits}(H)-p-1}$. This covers directed rounding,
+   halfway points and binade transitions.
+
+If the second test is inconclusive and $h<64$, add the high halves of
+the products with $i+j=d-1$ that the central product has not already
+included. The remaining low halves and smaller diagonals total less than
+$2d B^d<2^E$. After scaling and flooring the error is below two. This
+repair takes linear work. A remaining ambiguity, including a possible
+exact result, goes to full multiplication.
+
+#### Balancing the central product and the corners
+
+Below four times the Karatsuba cutoff, `luna_short` handles the retained
+rows on native targets. At and above that width, write $w$ for the
+retained word count. Multiply the leading $k$ words of each operand in
+full, then add the two remaining triangular regions. The central
+product may include extra terms below diagonal $d$. Discard its low
+$2k-w$ words. Each extra term is nonnegative, so the resulting lower
+bound lies between the original retained sum and the exact product in
+units of $B^d$. This preserves the error bound. During repair, skip the
+$2k-w$ indices already covered on diagonal $d-1$.
+
+With two Karatsuba levels, a word-product count for this choice is
+
+$$
+C(k) = 9k^2/16 + (w-k)^2.
+$$
+
+The first term counts nine square leaves. The second estimates two
+triangular corners and omits terms linear in the widths. The minimum
+is at $k=16w/25$. Round to a multiple of four so the two splits are
+balanced. If this would consume a whole operand, use two leading blocks
+whose lengths sum to $w$ and differ by at most one. The model selects
+a split. Actual costs also include carries, copies and the row kernels.
+
+#### Combining Karatsuba blocks
+
+For an $m$-word block let $R=B^m$. Write the low and high products as
+$A+RC$ and $D+RE$ and the absolute difference product as $P+RQ$.
+The signed cross term is the sum of the two outer products plus or
+minus the difference product. Before carrying, the two middle blocks
+of the result are
+
+$$
+(C+D)+A\pm P,\qquad (C+D)+E\pm Q.
+$$
+
+Read $C+D$ once before replacing either middle block. Two carry chains
+can proceed together and meet at the end. A shorter high block is
+zero-extended. Computing the absolute differences directly from
+consecutive input blocks leaves two $m$-word differences and their
+$2m$-word product in the local scratch area. Squaring needs one
+difference and its square.
+
+#### Compact native products
+
+On x86-64 with an unsigned 128-bit integer type, `bin_compact_product`
+can round products of two equally long coefficients with $4\le n\le10$
+words and a requested precision in $64(n-1)+1$ through $64n$. Here the
+cutoff is $d=n-1$. Each growing row starts with the high half of the
+preceding product on diagonal $d-1$. In units of $B^d$ the omitted low
+halves sum to less than $d$. The lower parts of the rows also sum to
+less than $d$. If the retained integer is $W$, the scaled exact result
+lies in $[W,W+2d)$.
+
+For a rounding cut from 17 to 64 bits, every half-ulp boundary lies
+on the grid of spacing $2^{16}$. A nonzero low residue with room for
+the error interval proves inexactness and determines the guard bit.
+The kernel combines rounding and removal of trailing zeros into one
+shift. If the grid, extent or low-word checks fail, the caller tries
+the ordinary short product and then exact multiplication. The output
+buffer remains untouched on a miss.
+
+Larger native C rows can group three multiplier words and update a
+column before storing it. Each step fits an unsigned double word since
+$(B-1)^2+2(B-1)=B^2-1$. A full product initializes its first strip
+without reading old result words. In a truncated triangle any leftover
+scalar rows come first, where the rows are shortest. The portable
+rows retain the same integer sums.
+
+In a compact product, a group of three rows starts with two or three
+high halves from the preceding diagonal. When the group ends at the
+operand boundary, its last row has no preceding product. That carry
+starts at zero. Two scalar rows initialize the first three words.
+Each group then extends the initialized prefix by three words.
+
+### Short division in groups of three
+
+The long triangular division loop can predict three quotient words
+from the leading four words of the divisor. It subtracts the remaining
+parts of the three rows together. If this produces a borrow past the
+window, the kernel declines the trial. Otherwise the corrected remainder
+is still below the same prefix. The grouped rows subtract exactly the
+same truncated divisor multiples as the individual rows for these
+digits. The error estimate depends on the omitted low terms, so it
+continues to hold even when a trial digit changes.
+
+### A quotient on a single rounding grid
+
+For two $n$-word coefficients $a,b$ with $4\le n\le16$, put $B=2^{64}$,
+$U=B^n$, $A=a2^{63}$ and $D=b2^s$. Choose $s$ so that $U/2\le D<U$.
+Use the leading two words $T$ of $D$ to form the usual reciprocal
+$M=\lfloor(B^3-1)/T\rfloor$. Compute $AM$ and $MD$ together.
+Require word $n$ of $MD$ to be $B-1$. The final sum is at most $2B-2$,
+so it cannot wrap to $B-1$. Thus $R=BU-MD$ lies in $[1,U]$, and the
+complement of the low $n$ words gives $R-1$.
+
+Set $t=R/U$. The target $AU/D$ equals $AM/(B-t)$. Start with residual
+$C=AM$. At step $j=n,\ldots,1$, take the $j$ leading words of $R-1$
+as $P_j$. This gives $0<tB^j-P_j\le1$. Predict the carry from the
+leading product and form a one-word digit $q_j$. Check that the digit
+fits and that the actual carry agrees with the prediction. The update
+
+$$
+C \gets C-q_j(B^{j+1}-P_j)
+$$
+
+then leaves $0\le C<B^{j+1}$. A failed check discards the trial.
+Writing the final residual as $hB+l$ and setting
+$Q=h+\sum_{j=1}^n q_jB^j$ gives
+
+$$
+AM-Q(B-t)=l+ht+\sum_{j=1}^n q_j(tB^j-P_j).
+$$
+
+Every term is between zero and $B-1$. Because $B-t\ge B-1$, the exact
+scaled quotient is in $[Q,Q+n+2]$. The compact path accepts only an
+interval strictly inside one open cell of width $2^{16}$ with a cut
+of 17 through 64 bits. It uses the same final shift as the product.
+For directed endpoints a coarser grid can instead use
+$q=\lfloor(Q+n+2)/2^u\rfloor$ for a nonnegative shift $u$. Since
+$n+2<2n$, this recovers the bound $q-2n<AU/(D2^u)<q+1$ needed by
+the short quotient test. Any unresolved case retains the ordinary
+division path.
 
 ## Thresholds
 

@@ -280,11 +280,30 @@ the rounded value.
 
 **Plain products that fit in two words.** On non-JavaScript targets, `mul` takes the larger input precision $p$. For $p\le62$, the nonzero input coefficients are odd integers of at most $p$ bits each. Their exact product $P$ occupies at most $2p$ bits. The two words come from `UInt64::mul_hi` and ordinary unsigned multiplication. The kernel also uses the high word in division and square root estimates.
 
-Let $s=\operatorname{bits}(P)-p$. If $s\ge2$, then $s\le p$ and the low bit of $P$ lies below the guard bit. Since $P$ is odd, the discarded part cannot equal half an ulp. Keep $g=\lfloor P/2^{s-1}\rfloor$, including the guard bit. The rounded magnitude is $\lfloor(g+1)/2\rfloor$ and $g+1\le2^{p+1}\le2^{63}$. The ordinary rounding routine handles $s\le1$, including ties. Context multiplication keeps its own precision and rounding rules.
+Let $s=\operatorname{bits}(P)-p$. For a canonical product with
+$s\ge2$, the low bit of $P$ lies below the guard bit. Since $P$ is
+odd, the discarded part cannot equal half an ulp. Keep
+$g=\lfloor P/2^{s-1}\rfloor$, including the guard bit. The rounded
+magnitude is $\lfloor(g+1)/2\rfloor$ and $g+1\le2^{p+1}\le2^{63}$.
+
+The kernel checks that the actual product is odd and $2\le s\le64$
+before taking this shortcut. The guard then lies in the low word and
+bit zero supplies a nonzero sticky bit. Ordinary inputs satisfy $s\le p$.
+For an even internal product, a higher guard, or $s\le1$, the full
+finisher examines the discarded bits and handles ties. For example,
+at three bits $3\cdot6=18$ lies halfway between $16$ and $20$ and
+rounds to $16$ under nearest-even. Context multiplication keeps its own
+precision and rounding rules.
 
 **Rounding a four-word intermediate.** When shifting right by at least 64 bits, locate the word that contains the rounding bit. That word and the next two cover the rounding bit and up to 128 retained bits. If the rounding bit is at the top of its word, the next two words are already aligned. Otherwise one shift joins each adjacent pair. Lower bits still determine the sticky bit when a rounding decision or the inexact flag needs it.
 
 For a two-word product let $B=2^{64}$. A single word product is at most $(B-1)^2$, so its high word is at most $B-2$. Adding the carry from the low word of each cross product to its own high word cannot overflow. The two adjusted high words are then added with their carry into the highest word.
+
+When the four-word product has a nonzero top word and an odd low
+word, rounding to at most 128 bits removes at least 65 bits. The guard
+is therefore above the low word and the low bit proves a nonzero tail.
+The pair kernel reads the retained window and guard directly. Even
+coefficients and shorter products keep the general tie test.
 
 ### Finishing a wide result in place
 
@@ -297,9 +316,14 @@ For a two-word product let $B=2^{64}$. A single word product is at most $(B-1)^2
 
 The coefficient is then $W \gg q$ written into the same array: the destination index never exceeds the source index, so one forward loop suffices. A result wider than two words keeps the array. The sticky flag stands for "the exact value is $W$ plus an amount in $(0, 1)$ units of bit 0". It is allowed only when $b > p$, and then it changes the decision only through $t$, because the discarded part $d + \varepsilon$ with integer $d < 2^{\sigma}$ and $0 < \varepsilon < 1$ is below, at or above the half $2^{\sigma - 1}$ exactly as $d$ is, except that $d = 2^{\sigma - 1}$ is above it. This is what lets a caller truncate a quotient, a square root or an aligned sum at $p + 2$ bits and pass the rest as one bit.
 
+A certified short product may omit more than one unit of its lowest
+word. Its proof places both the approximation and the exact result
+strictly between the same consecutive rounding boundaries. The sticky
+flag records that open cell. It does not bound the raw error by one bit.
+
 **Why.** Rounding a fresh array in place takes one probe of a few limbs and one shifting loop. The finisher takes the direction as a parameter so that the contextual operations can use it; the plain operators pass round to nearest even. The tests keep the previous finisher and the contextual rounding as references and compare value, sign, exponent and precision bit for bit in every direction, on ties, on all-ones carries and on cancelled leading limbs.
 
-**Who owns the array.** On non-JS targets the kernel passes fresh arrays to the finisher for exact and accepted short products, scaled and accepted short quotients, and packed square roots. The finisher can round those words in place. A general quotient and remainder carry no such guarantee, so rounding a borrowed coefficient first copies its significant words. Tests repeat the operations with shared and distinct operands and check that their words stay unchanged.
+**Who owns the array.** On non-JS targets the kernel passes fresh arrays to the finisher for exact and accepted short products, scaled and accepted short quotients, and packed square roots. The finisher can round those words in place. A general quotient and remainder carry no such guarantee, so rounding a borrowed coefficient first copies its significant words. Tests repeat the operations with shared and distinct operands and check that their words stay unchanged. Only the first `Coeff.used` words are significant. A donated work array can have a longer physical tail, and no later coefficient operation may read that tail as part of the magnitude.
 
 ### Division from quotient and remainder
 
@@ -337,9 +361,25 @@ When $e - \tau < 0$, the shift moves to the denominator. For a quotient below on
 
 **Short division.** On non-JavaScript targets, wide division can use a quotient with guard bits. A trial digit comes from the top three words of the current window divided by the top two words of the normalized divisor. Before using that digit, the kernel checks that the first two words of the window are strictly smaller than the divisor prefix. This keeps the digit in one word and prevents the next step from dropping a nonzero remainder word. If the check fails, or the error bound cannot determine rounding, division falls back to the exact calculation.
 
+The two leading divisor words $d_1,d_0$ stay fixed. With $B=2^{64}$
+and $D_2=d_1B+d_0$, the kernel precomputes
+$v=\lfloor(B^3-1)/D_2\rfloor-B$. It uses the three-by-two division
+algorithm of [Möller and Granlund](https://gmplib.org/~tege/division-paper.pdf)
+to obtain a quotient word and a two-word remainder from that reciprocal.
+The corrections here concern the leading divisor pair. A separate bound
+accounts for the remaining words omitted by short division.
+
 Normalize the scaled numerator $N$ and the $n$-word divisor $D$ by the same shift. To obtain the last digit of the short quotient $Q$, divide the remaining window by $D$ with all but its top two words cleared. The remainder is below $D$. With $B = 2^{64}$, at most $n-1$ rows omit a nonzero part of the product. Each omitted part is less than $B^n$ after shifting. Their sum is less than $(n-1)B^n$, and $D \ge B^n/2$, so $Q-2n < N/D < Q+1$.
 
 For precision $p$, set $m = \operatorname{bitlength}(Q)-p-1$. When $m \ge 32$, the grid of multiples of $2^m$ contains every representable value and midpoint in the binade of $Q$. If $Q \bmod 2^m > 2n$, the exact quotient and $Q$ lie strictly above the same grid point. The next grid point is an integer at least $Q+1$, so neither reaches it. They round alike and both are inexact at precision $p$. This lets the kernel skip the final subtraction and the upper-bound calculation.
+
+For equal lengths of 4 through 16 words, the native x86-64 kernel can
+precondition the divisor using the leading reciprocal. It checks the
+predicted carry of each digit. On success the interval for the scaled
+quotient has width at most $n+2$ units. The [integer kernel
+design](internal/binary_kernel.md) derives the bound and its conversion to
+the coarser grid used for directed endpoints. A failed trial leaves the
+ordinary short and exact division paths available.
 
 **Directed endpoint division.** `Binary::div_endpoint` uses the requested
 rounding direction in the default exponent range. When the target precision
@@ -353,9 +393,14 @@ NaNs and exponents near the range limits.
 The one-word kernel `binary_word_div_with` retains at least $p+2$ quotient
 bits and appends a sticky bit indicating whether the remainder is nonzero.
 `BinaryFinishResult` lets the same rounding decision supply either the
-endpoint alone or the value and flags for `div_ctx`. Even at 53 bits,
-directed division needs the remainder information because the ordinary
-hardware shortcut rounds to nearest even.
+endpoint alone or the value and flags for `div_ctx`.
+
+For eligible 53-bit endpoints the hardware supplies the nearest
+binary64 significand $m$. If the exact scaled magnitude is $x2^s/y$,
+the signed residual $x2^s-ym$ has magnitude at most $y/2$. Its low
+64 bits therefore give its exact sign, including equality. A directed
+result needs at most one representable step from the nearest estimate.
+The input sign and rounding direction select the side.
 
 **Testing for an integer quotient.** On non-JavaScript targets, the coefficient path of `div_ctx`
 can test divisibility before scaling up $N$. For a bit-length gap $63 \le k < 512$, set $m = \lfloor
@@ -400,9 +445,87 @@ because an operand with more bits than the context precision can make
 $\sqrt{X}$ an exact midpoint (for example $\sqrt{9/4} = 3/2$ rounded to one
 bit).
 
-**Wide roots rounded to nearest.** On non-JavaScript targets, `Binary::sqrt` can use a shortcut when the scaled radicand $N$ is an integer and its floor root has exactly $p$ bits, with $p\ge192$ and $64\mid p$. Let $H$ be the high root and $X$ the radix of the low block. For an uncapped quotient $0\le q<X$ from the outermost division, set $S=HX+q$. The estimate equals the floor root or exceeds it by one. With $D=N-S^2$, comparison with the squared midpoints gives $S-1$ for $D\le -S$, $S+1$ for $D>S$, and $S$ otherwise.
+**Compact roots.** On eligible 53-bit endpoints, let $m$ be the nearest
+hardware significand and $m+\varepsilon$ the exact scaled root.
+The scaled radicand minus $m^2$ equals $2m\varepsilon+\varepsilon^2$.
+Its magnitude is at most $m+1/4$, so the low word gives the signed
+residual for directed rounding.
 
-The division already gives $U=N-S^2+q^2$. Let $R$ be the radix of the high block and $T=2^{30}$. The leading words determine $\lfloor ST/(RX)\rfloor$ and $\lfloor UT/(RX)\rfloor$. Write $U=(2r+b)X+a_0$, where $r$ is the remainder after halving the dividend, $b$ the discarded bit and $a_0$ the low block of $N$. Since $M=R/T$ is even, $2r\bmod M\le M-2$ and $b+a_0/X<2$, so $\lfloor UT/(RX)\rfloor=\lfloor 2r/M\rfloor$. For $R=X$, set $v=\lfloor qT/X\rfloor$ and $a=\lfloor v^2/T\rfloor$. Then $a\le q^2T/(RX)<a+3$. For $R>X$, the scaled square is below $2^{-34}$ and we take $a=0$. If these bounds decide the comparison, the low word can often be adjusted directly. Uncertain comparisons, a capped quotient, or a carry or borrow into another word require the full square and remainder.
+For a one- or two-word input, scale to 255 or 256 bits, making the
+remaining exponent even. In base $B=2^{64}$, write $N=UB^2+V$ with
+$V$ either zero or $B^2/2$. Take the integer root $h$ of $U$ and
+write $U=h^2+r$. Divide $(rB+V/B)/2$ by $h$ to get a trial digit $q$
+and a remainder $u$. The identity
+
+$$
+N-(hB+q)^2=2uB-q^2
+$$
+
+decides whether to decrement $hB+q$. For $q<B$ the error lies strictly
+between $-(2(hB+q)-1)$ and $2(hB+q)+1$. For the exceptional $q=B$
+the floor is $(h+1)B-1$. With floor $t$, the exact root is above
+$t+1/2$ precisely when $N-t^2>t$. The implementation compares the
+residual with that threshold and passes guard and sticky bits to the
+pair finisher. It never forms the full 256-bit square.
+
+**Wide roots rounded to nearest.** On targets other than JavaScript, `Binary::sqrt` can shorten the last division when the scaled radicand $N$ is integral and its floor root has exactly $p$ bits. The guarded short division requires $192\le p\le32768$ and $64\mid p$. Set $B=2^{64}$, $k=\lfloor p/128\rfloor$, $n=p/64-k$, $X=B^k$, $R=B^n$ and $U=RX=2^p$. The exact high root $h$ and remainder $r$ give
+
+$$
+N=(h^2+r)X^2+a_1X+a_0,\qquad 0\le a_0,a_1<X,\qquad 0\le r\le 2h.
+$$
+
+For high roots of at most 32 words the kernel extends the leading two
+root words one digit at a time. To describe one step, write the current
+remainder as $r=2F+b$, with $b\in\{0,1\}$, and append words $u,v$ of
+the radicand. Define
+
+$$
+D=FB+\lfloor(bB+u)/2\rfloor,\qquad
+x=\lfloor((u\bmod 2)B+v)/2\rfloor.
+$$
+
+The next root digit $q$ satisfies $hq\le D$. Using only the leading two
+words of $h$ gives an upper trial. For a trial that fits one word, the
+new half remainder is
+
+$$
+DB+x-qhB-\lfloor(q^2+1-(v\bmod 2))/2\rfloor.
+$$
+
+Set $t=\lfloor q/2\rfloor$. The last term equals $qt+e$, where $e=0$
+for even $q$ and $e=t+1-(v\bmod 2)$ otherwise. If $x\ge e$, use $x-e$
+as the low word and append $t$ to $h$. Otherwise use $x-e+q$ and
+append $t+1$. Both choices fit a word and reduce the calculation to one
+multiply-subtract row. A negative residual or a trial wider than one
+word sends the caller to the exact path. Otherwise the digit is exact,
+and $(v-q)\bmod 2$ retains the missing bit.
+
+For longer prefixes the recursive path shares the private scaled
+radicand, root and scratch arrays. The final short division reads only
+the upper $k+3$ words of $(rX+a_1)B/2$ and writes each quotient digit
+over its last consumed input word. Every exact root starts with the
+root of its high block because $h^2X^2\le N<(h+1)^2X^2$. The leading
+two words therefore stay fixed once available. Their reciprocal serves
+all subsequent divisions.
+
+Short division with one guard word returns $Q=qB+f$, with $0\le q<X$, $0\le f<B$ and $Q-2n<B(rX+a_1)/(2h)<Q+1$. For $S=hX+q$ and $D=N-S^2$ this gives
+
+$$
+\frac{D}{U}=2\frac{h}{R}\left(\frac{f}{B}+e\right)+\frac{a_0}{U}-\frac{q^2}{U},
+\qquad -2n/B<e<1/B.
+$$
+
+Take $T=2^{30}$, $a=\lfloor Th/R\rfloor$, $b=\lfloor Tf/B\rfloor$ and $v=\lfloor Tq/X\rfloor$ if $R=X$, or $v=0$ otherwise. Then $a\le TS/U<a+1$ and
+
+$$
+z-8<TD/U<z+8,\qquad z=\left\lfloor(2ab-v^2)/T\right\rfloor.
+$$
+
+In these scaled units the product loses less than four units to truncation and the square less than two. When $R>X$, the omitted square is below $T/B$. Together the low block and division error cost less than one unit since $n\le256$. The final floor costs less than one more. The bounds must first establish $S-1<\sqrt N<S+1$. An integer radicand cannot equal a squared half-integer, so comparison with the squared midpoints gives $S-1$ for $D\le -S$, $S+1$ for $D>S$, and $S$ otherwise.
+
+A declined division, an uncertain comparison or an adjustment crossing a word boundary restarts from the original coefficient with exact division. Wider whole-word roots use that route directly. Its uncapped outer quotient can still avoid the full square. With $q=\lfloor(rX+a_1)/(2h)\rfloor<X$ and $S=hX+q$, the partial remainder $P=N-S^2+q^2$ equals $(2\rho+\beta)X+a_0$, where $\rho$ is the remainder after halving the dividend and $\beta$ the discarded bit. Since $0\le P<2hX$ and $q^2<X^2\le2hX$, the estimate $S$ equals $\lfloor\sqrt N\rfloor$ or exceeds it by one.
+
+Since $M=R/T$ is even, $2\rho\bmod M\le M-2$ and $\beta+a_0/X<2$, so $\lfloor TP/U\rfloor=\lfloor2\rho/M\rfloor$. For $R=X$, the scaled square $Tq^2/U$ lies in $[c,c+3)$ with $c=\lfloor v^2/T\rfloor$. For $R>X$ it is below $T/B$. A capped quotient, unresolved comparison or adjustment crossing a word boundary requires the full square and remainder.
 
 **One-word inputs.** On non-JavaScript targets, `sqrt_ctx` can round a positive normal result directly for $p\le60$. Scale the radicand to an integer $N$ of at least $2p-1$ bits, keeping the residual exponent even. For a truncated binary64 estimate $1\le q\le2^{53}$, compute $D=N-(q-1)^2$. If $0\le D<4q$, the integer root is $q-1$ for $D<2q-1$ and $q$ otherwise. Outside this bracket use a Newton step and exact square comparisons, falling back to the general path if necessary.
 
@@ -734,6 +857,57 @@ $0 < 1 - \varepsilon < 1$, so the same substitution applies to the borrowed
 form. The complete argument, including the subnormal shift, is in the
 attachment below.
 
+### Adding one or two words
+
+Let $d$ be the absolute difference between the two stored exponents.
+Factor out the smaller power of two. If both coefficients have at most
+$p$ bits, their aligned sum or difference has at most $p+d+1$ bits.
+The one-word kernel checks the actual coefficients against $p$, including
+when an internal value carries a precision label smaller than its width.
+
+For $p+d\le62$, take the sign relative to the left operand. Negate the
+right coefficient for unlike signs, then shift whichever operand has
+the larger exponent by $d$. Both aligned magnitudes are below $2^{62}$,
+so the exact signed sum fits in a 64-bit integer. At $p=53$ under
+nearest-even, a single conversion of that integer to binary64 gives the
+rounded significand. Every nonzero result is normal in binary64 before
+restoring the scale. Other precisions and directions round the integer
+directly. Exact cancellation uses the contextual zero-sign rule.
+
+For larger alignments with $d\le62$, factor out the sign of the operand
+with the larger exponent. Write $X=x2^d$ and $Y=\pm y$ for the two
+aligned integers. At $p=53$, nearest-even and directed interval bounds
+can use binary64. Both inputs are exact and every nonzero intermediate
+has magnitude between $1$ and $2^{116}$. Let $S$ be the nearest-even
+sum. Since $\operatorname{ulp}(Y)\le1$, $X$ is a multiple of that
+spacing. Thus $S-X$ is exact even when $X<|Y|$, by
+[Rump, Ogita and Oishi, Lemma 2.6](https://www.tuhh.de/ti3/paper/rump/RuOgOi07I.pdf#page=9).
+Comparing $S-X$ with $Y$ tells which side of the exact sum $S$ lies on.
+Move by one adjacent binary64 value when the direction requires it.
+
+The extended integer path drops at most $d+1\le63$ bits, all in the
+low word. For a cut of $s$ bits, put $U=2^s$. The guard mask is
+$\lfloor U/2\rfloor$ and the mask below it is $\lfloor(U-1)/2\rfloor$.
+Testing the low word against the second mask gives the sticky bit even
+for an internal coefficient that still has trailing zeros. Both masks
+vanish at $s=0$.
+
+For two-word inputs the integer kernel aligns one coefficient in three
+words. The shifted coefficient must fit 191 bits. A shift of at most 63
+bits meets this bound automatically. The other operand uses at most 128
+bits, so the exact sum is less than $2^{191}+2^{128}$. A negative
+difference has magnitude less than $2^{128}$. Its third word is all
+ones in two's complement, distinct from every nonnegative sum.
+Subtracting a pair adds its complement plus one. If the low word of the
+subtrahend is zero, that one carries into the middle word, even when
+adding the negated low word produces no wrap. These bounds apply at
+every destination precision.
+
+If all discarded bits and the first retained one (or first retained
+zero when rounding up) lie in the lowest word, a single right shift and
+setting the lowest bit produce the rounded odd coefficient. Other cases
+use the full finisher or a wider kernel.
+
 ### Comparing shifted coefficients
 
 Before allocating a shift, `binary_compare_shifted` compares the two bit lengths plus their signed shifts in 64-bit arithmetic. Zero is handled separately. If the leading positions agree, the relative shift equals a difference of bit lengths and fits in 32 bits.
@@ -752,7 +926,23 @@ $$
 
 Bit zero of the window has weight $2^L$. When $t-E < 64n$, choose $L=E$. Both operands then fit exactly, one operand needs no shift, and a bit remains for the carry. Otherwise choose $L=B$ and keep the original rounding window. This choice never allocates another limb.
 
-So $n \le \lfloor (p + 3) / 64 \rfloor + 1$, whatever the exponent gap. One loop over the limbs reads both operands through their shifts (the word and bit shift are computed once) and writes $X \pm Y$ once. $X$ is never cut ($e_X \ge t - p > t - K$). When $Y$ reaches below the window, its dropped part is non-zero, because stored coefficients are odd (bit 0 of $Y$ is dropped), and that is the sticky flag; when $Y$ lies entirely below, none of its limbs is read. For a subtraction with a cut operand the loop starts with a borrow of one: $|X| - |Y| = (X - Y_t - 1) + (1 - f)$ with $Y_t$ the integer part and $0 < f < 1$, as in the previous section. The window then holds the exact result, or a truncated one with the sticky flag, which the finisher of the previous section rounds in place.
+Thus $n\le\lfloor(p+3)/64\rfloor+1$ for every exponent gap. The
+general window checks both coefficient widths against $p$. This keeps
+$X$ whole since $e_X\ge t-p>t-K$. A single pass reads the shifted
+operands and writes the window of $X\pm Y$.
+
+If $Y$ lies entirely below the window, its nonzero value supplies the
+sticky bit without reading any limbs. On a partial cut, inspect the
+lowest $L-e_Y$ bits. This count is strictly less than the bit length
+of $Y$. An odd coefficient settles the test at the first limb. An
+internal coefficient with trailing zeros can lose only zeros, in which
+case the tail contributes neither a sticky bit nor a borrow.
+
+In units of $2^L$, write the smaller magnitude as $Y_t+f$ with $Y_t$
+integral and $0\le f<1$. For subtraction with $f>0$, the loop borrows
+one because $X-(Y_t+f)=(X-Y_t-1)+(1-f)$ in those units. For $f=0$
+it subtracts $Y_t$ exactly. The finisher rounds the window in place
+using the sticky bit.
 
 **Why the window is enough.** If $Y$ is cut, then $e_Y < t - K$, so its top is below $t - K + p = t - 3$ and the gap between the tops is at least $4$. Then for an addition $W \ge 2^{K-1}$ has at least $p + 3$ bits, and for a subtraction $|X| - |Y| > 2^{t-1} - 2^{t-4} \ge 2^{t-2}$, so $W = X - Y_t - 1$ has at least $K - 1 = p + 2$ bits. By the argument of the finisher (the discarded part is $d + \varepsilon$ with integer $d$ and $0 < \varepsilon < 1$), $p + 1$ bits and the sticky flag decide every rounding direction. If $Y$ is not cut the result is exact. When the tops differ by at most one, the exact difference fits the window ($\min(e_X, e_Y) \ge t - 1 - p$), and any number of leading limbs may cancel: the finisher scans down to the top limb. For equal tops the difference is formed as $\text{left} - \text{right}$ and negated in place when the final borrow is set, so no comparison pass is needed; an all-zero window is the exact zero, which the general path signs.
 
@@ -764,7 +954,9 @@ In units of $2^{e_Y}$ let the exact magnitude have $b$ bits. Rounding discards $
 
 At position $q$, the exclusive OR of the two aligned input bits and the exact result bit gives the incoming carry or borrow. The window therefore begins with the exact truncated sum or difference. Its lowest bit is already one when rounding leaves the retained part unchanged, and zero when the increment reaches it. Setting that bit gives the rounded odd coefficient in one pass. Both inputs occupy at least three words and their leading exponents differ by at least two, so $b>64$. Even a rounding carry stops at $q<64$, below the leading bit. The result has exactly $b-q$ bits, so `bin_coeff_view` can use the computed word count without scanning the array.
 
-When both inputs and the output occupy the same 3 to 13 words and $0<\delta,q<64$, the loop reuses the low word already computed for rounding. Let $a$ be the low word of $X\cdot 2^\delta$ and $s$ the low word of the result. Addition carries exactly when $s<a$. Subtraction borrows exactly when $s>a$. Each following step reads one new word from each input, propagates the carry or borrow and joins two adjacent result words across the shift by $q$. The last word includes the spill from shifting $X$. Larger or unequal lengths and zero shifts use the general loop.
+**Equal word counts.** For two $n$-word coefficients with $n\ge3$, order the operands by stored exponent, so $d=e_X-e_Y\ge0$. For $d\le62$, take $u$ and $v$ to be the integer parts of $X 2^d$ and $Y$ in units of $2^{64(n-1)+d+1}$. Each fits 63 bits. The same $h-1,h$ test works for addition and, if $u>v$, for subtraction. It can prove the width even when the leading exponents coincide. A zero or power of two fails the test.
+
+If $q<64$ and the rounded odd coefficient still occupies $n$ words, `bin_limbs_window_sum` writes the low $n$ words of $(X 2^d \pm Y) \mathbin{\mathrm{div}} 2^q$ to a fresh array. Short rows join adjacent words of the sum across the shift by $q$, including the spill from shifting $X$. Long native rows shift both inputs directly to the output grid, using the carry or borrow at $q$ as above. Setting bit zero completes the rounding. When either end of the result is uncertain, the other windows remain available.
 
 
 **Boundary.** The operands must satisfy the same range test as the other coefficient paths; a far operand costs only the sticky flag. The tests keep the earlier word loops as a test-only copy and compare bit for bit with it and with `add_ctx` and `sub_ctx`, in the sizes, gaps, cancellations and ties of those tests.
