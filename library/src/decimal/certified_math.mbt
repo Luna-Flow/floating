@@ -4,8 +4,8 @@
 /// bits, at least 64). In `Int32` the product wrapped for more than about 646
 /// million digits and the work precision came out as 64.
 fn decimal_certified_work_bits(value : Decimal, ctx : DecimalContext) -> Int64 {
-  let digits = if value.class == FpClass::Finite {
-    value.coefficient.digits10()
+  let digits = if value.is_finite() {
+    value.coefficient_repr().digits10()
   } else {
     1
   }
@@ -408,11 +408,11 @@ fn decimal_tiny_argument_result(
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
   guard ctx.precision > 0 &&
-    anchor.class == FpClass::Finite &&
-    !anchor.coefficient.is_zero() else {
+    anchor.is_finite() &&
+    !anchor.coefficient_repr().is_zero() else {
     return None
   }
-  let quantum = anchor.exponent10.to_int64()
+  let quantum = anchor.exponent10().to_int64()
   let sticky_limit = Int64::min(
     quantum,
     adjusted_exponent64(anchor) - ctx.precision.to_int64() - 1L,
@@ -421,9 +421,9 @@ fn decimal_tiny_argument_result(
   let sticky_exponent = sticky_limit - 1L
   guard sticky_exponent >= -2147483647L else { return None }
   let (negative, magnitude) = dec_coeff_signed_step_unit_repr(
-    anchor.negative,
+    anchor.is_sign_minus(),
     dec_coeff_shift_power10_repr(
-      anchor.coefficient,
+      anchor.coefficient_repr(),
       (quantum - sticky_exponent).to_int(),
     ),
     above,
@@ -615,11 +615,11 @@ fn decimal_exponential_coarse_extreme_result(
   value : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard value.class == FpClass::Finite && !value.coefficient.is_zero() else {
+  guard value.is_finite() && !value.coefficient_repr().is_zero() else {
     return None
   }
   let factor = base.range_factor()
-  if value.negative && etiny(ctx) <= 0 {
+  if value.is_sign_minus() && etiny(ctx) <= 0 {
     let guard_coefficient = dec_coeff_multiply_repr(
       dec_coeff_from_nonnegative_int(abs_int(etiny(ctx) - 1)),
       dec_coeff_from_int(factor),
@@ -640,7 +640,7 @@ fn decimal_exponential_coarse_extreme_result(
       )
     }
   }
-  if !value.negative && ctx.e_max >= 0 {
+  if !value.is_sign_minus() && ctx.e_max >= 0 {
     let guard_coefficient = dec_coeff_multiply_repr(
       dec_coeff_from_nonnegative_int(ctx.e_max + 1),
       dec_coeff_from_int(factor),
@@ -670,15 +670,15 @@ fn decimal_exp_tiny_result(
   value : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard value.class == FpClass::Finite && !value.coefficient.is_zero() else {
+  guard value.is_finite() && !value.coefficient_repr().is_zero() else {
     return None
   }
-  let top = value.exponent10.to_int64() +
-    value.coefficient.digits10().to_int64()
+  let top = value.exponent10().to_int64() +
+    value.coefficient_repr().digits10().to_int64()
   guard top <= -1L else { return None }
   decimal_tiny_argument_result(
     Decimal::from_int(1, precision=ctx.precision),
-    !value.negative,
+    !value.is_sign_minus(),
     top + 1L,
     ctx,
   )
@@ -689,11 +689,11 @@ fn decimal_certified_exp_result(
   value : Decimal,
   ctx : DecimalContext,
 ) -> Result[(Decimal, DecimalFlags), @def.ArithmeticError] {
-  if value.class == FpClass::Finite &&
+  if value.is_finite() &&
     @decimal_kernel.dec_coeff_exp_compact(
-      value.coefficient,
-      value.exponent10,
-      value.negative,
+      value.coefficient_repr(),
+      value.exponent10(),
+      value.is_sign_minus(),
       ctx.precision,
       ctx.decimal_rounding.kernel(),
       ctx.e_min,
@@ -751,11 +751,11 @@ fn decimal_power_out_of_range(
   exponent : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard base.class == FpClass::Finite &&
-    exponent.class == FpClass::Finite &&
-    !base.negative &&
-    !base.coefficient.is_zero() &&
-    !exponent.coefficient.is_zero() else {
+  guard base.is_finite() &&
+    exponent.is_finite() &&
+    !base.is_sign_minus() &&
+    !base.coefficient_repr().is_zero() &&
+    !exponent.coefficient_repr().is_zero() else {
     return None
   }
   let huge = ctx.e_max.to_int64() + 2L
@@ -852,8 +852,8 @@ fn decimal_certified_power_result(
   // log2 |y ln x| bits of relative accuracy, added as guard bits so the
   // refinement loop starts at a sufficient precision. Correct rounding makes
   // the delivered result independent of the enclosure's width.
-  if !base.negative &&
-    !base.coefficient.is_zero() &&
+  if !base.is_sign_minus() &&
+    !base.coefficient_repr().is_zero() &&
     decimal_power_scaled_applies(base, exponent) {
     return decimal_scaled_exp_result(
       ctx,
@@ -872,7 +872,7 @@ fn decimal_certified_power_result(
       },
     )
   }
-  guard !base.negative && !base.coefficient.is_zero() else {
+  guard !base.is_sign_minus() && !base.coefficient_repr().is_zero() else {
     return decimal_certified_binary_result(base, exponent, ctx, "power", fn(
       left,
       right,

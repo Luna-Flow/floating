@@ -8,17 +8,18 @@ fn reference_to_binary_parts(
   value : Decimal,
   precision : Int32,
 ) -> (BigInt, Int32) {
-  if value.exponent10 >= 0 {
+  if value.exponent10() >= 0 {
     return (
-      coeff_bigint(value.coefficient) * pow5(value.exponent10),
-      value.exponent10,
+      coeff_bigint(value.coefficient_repr()) * pow5(value.exponent10()),
+      value.exponent10(),
     )
   }
-  let scale = -value.exponent10
+  let scale = -value.exponent10()
   let log2_ten_scale = (scale.to_int64() * decimal_log2_10_ceil_ppm + 999_999L) /
     1_000_000L
   let binary_shift = precision + 3 + log2_ten_scale.to_int()
-  let numerator = abs_bigint(coeff_bigint(value.coefficient)) << binary_shift
+  let numerator = abs_bigint(coeff_bigint(value.coefficient_repr())) <<
+    binary_shift
   let denominator = pow10(scale)
   let truncated = numerator / denominator
   let quotient = if truncated * denominator == numerator {

@@ -486,22 +486,27 @@ fn gda_mul_core(
         gda_fast_product(lhs, rhs, ctx, subset~) is Some(outcome) {
         return gda_subset_finish(outcome, ctx, subset)
       }
-      // A compact product already checked the full exponent range.
-      // Reject extreme exponents before attempting any larger product.
-      if !subset {
-        match gda_mul_out_of_range(lhs, rhs, ctx) {
-          Some(outcome) => return outcome
-          None => ()
-        }
+      let left = lhs.exponent10()
+      let right = rhs.exponent10()
+      let exponent = left.to_int64() + right.to_int64()
+      // Etiny <= Emin. Only the outer bands can reach the range
+      // shortcut below. Leave the precise Etiny check in that helper.
+      if !subset &&
+        (
+          exponent >= ctx.e_max().to_int64() - 1L ||
+          exponent <= ctx.e_min().to_int64() - 3L
+        ) &&
+        gda_mul_out_of_range(lhs, rhs, ctx, exponent) is Some(outcome) {
+        return outcome
       }
-      if lhs.exponent10() == 0 &&
-        rhs.exponent10() == 0 &&
+      if left == 0 &&
+        right == 0 &&
         gda_exact_small_product(lhs, rhs, ctx, subset~) is Some(value) {
         return gda_completed_exact(value, ctx)
       }
-      match gda_mul_plain(lhs, rhs, ctx, subset~) {
-        Some(outcome) => return gda_subset_finish(outcome, ctx, subset)
-        None => ()
+      if gda_plain_context_ok(ctx, subset~) &&
+        gda_mul_plain(lhs, rhs, ctx, exponent) is Some(outcome) {
+        return gda_subset_finish(outcome, ctx, subset)
       }
     }
   }
@@ -517,16 +522,14 @@ fn gda_mul_core(
 /// `s = q1 + q2`. Above `e_max` the result overflows whatever the rounding
 /// does (rounding only raises the adjusted exponent); below `Etiny - 1` it is
 /// smaller than a tenth of the smallest subnormal and rounds as any such value
-/// does (`decimal_power_tiny_result`). The test costs two comparisons unless
-/// `s` is within a digit of an end of the range; every other class goes on to
-/// the lanes and the general route, which decide the same cases from the exact
-/// product.
+/// does (`decimal_power_tiny_result`). Other cases continue to the lanes
+/// and the general route, which decide from the exact product.
 fn gda_mul_out_of_range(
   lhs : Decimal,
   rhs : Decimal,
   ctx : GdaContext,
+  exponent : Int64,
 ) -> GdaOutcome[Decimal]? {
-  let exponent = lhs.exponent10().to_int64() + rhs.exponent10().to_int64()
   let top = ctx.e_max().to_int64()
   let bottom = etiny(ctx.decimal_context()).to_int64()
   guard exponent >= top - 1L || exponent <= bottom - 3L else { return None }

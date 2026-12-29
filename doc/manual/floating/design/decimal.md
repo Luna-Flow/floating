@@ -384,62 +384,62 @@ $R \ne 0$.
 
 #### Division
 
-The quotient $a/b$ of two finite non-zero values takes one of three exact
-routes, in this order.
+For finite nonzero operands, `div_ctx` first tries the plain path below.
+The general path checks the range, then distinguishes three cases.
+The operator `/` uses the same dispatch at the larger operand precision.
 
-1. *Divisor a power of ten.* The quotient is $a$ with a shifted exponent.
+1. *Divisor a power of ten.* If $c_b=10^s$, let $t$ be the number of trailing
+   zeros in $c_a$, capped at $s$. Cancel those zeros before rounding.
+   The exact coefficient $c_a/10^t$ has exponent $q_a-q_b-s+t$.
+   This reaches the preferred exponent $q_a-q_b$ when possible and keeps
+   any remaining zeros. In decimal32, `1.200 / 1.0` gives `1.20`.
 2. *Terminating quotient.* Reduce $c_a / c_b$ by $g = \gcd(c_a, c_b)$ to
-   $c_a'/c_b'$. The quotient has a finite decimal expansion if and only if
-   $c_b' = 2^{i}5^{j}$; with $k = \max(i, j)$,
+   $c_a'/c_b'$. A finite expansion exists exactly when $c_b' = 2^{i}5^{j}$.
+   With $k = \max(i, j)$,
    $$
    \frac{c_a'}{2^{i}5^{j}} = \frac{c_a'\,2^{k-i}\,5^{k-j}}{10^{k}},
    $$
-   so the exact result is the integer $c_a' 2^{k-i}5^{k-j}$ with exponent
-   $q_a - q_b - k$, handed to the finalizer like any exact result.
-   Whether the quotient terminates is decided before any gcd is formed: with
-   $c_b = 2^{a}5^{b}u$ and $u$ prime to 10, it terminates if and only if $u$
-   divides $c_a$ (the reduced denominator $c_b/\gcd(c_a, c_b)$ contains no prime
-   of $u$ exactly when the gcd takes all of $u$, and $u$ is coprime to the
-   factors 2 and 5 of $c_b$). The valuations $a$ and $b$ are read from the
-   lowest limb when both are below 9, so for a divisor prime to 10 (the usual
-   case) the test is $c_b \mid c_a$, one division of limb arrays. Only a
-   terminating quotient runs the gcd route above. A non-terminating one, which
-   is nearly every division of random operands, used to pay a gcd of the two
-   coefficients (quadratic, hundreds of allocations at 34 digits) to learn
-   that it has no exact result.
-3. *Non-terminating quotient.* The result is certainly inexact. Let
-   $a_c = \operatorname{adj}(c_a/c_b)$, found exactly by comparing $c_a$ with
-   $c_b$ scaled by the right power of ten. Scaling the numerator (or the
-   denominator) by $10^{p-1-a_c}$ makes the integer quotient have exactly $p$
-   digits: $N = Q D + R$. The increment decision compares $2R$ with $D$ — the
-   same midpoint test as above, now with the exact remainder as sticky
-   information — so the quotient is rounded once.
+   so the exact coefficient is $c_a' 2^{k-i}5^{k-j}$ at $q_a-q_b-k$. Both exact paths round directly to
+   the final grid. To skip the gcd for repeating quotients, write $c_b=2^r5^v u$ with $\gcd(u,10)=1$.
+   All factors of $u$ must cancel, so it suffices to test $u\mid c_a$. When $r,v<9$ the lowest limb
+   gives both valuations. The kernel caps each factor count at $2^{31}-1$ and leaves excess factors in
+   the cofactor. If $k$ exceeds this limit, division returns NaN with `not_computed`.
+3. *Repeating quotient.* For $p>0$ in the normal range, let
+   $a_c=\operatorname{adj}(c_a/c_b)$. Multiplying the ratio by
+   $10^{p-1-a_c}$ gives an integer part of exactly $p$ digits. For
+   $N=QD+R$, the remainder determines rounding. Comparing $2R$ with $D$
+   locates the quotient relative to the midpoint.
 
-The third route is used for normal results. For subnormal
-results the code forms the integer quotient of
-$c_a\,10^{k}$ by $c_b$ with $k = p + \operatorname{digits}(c_b) + 2$ (about
-$\operatorname{digits}(c_a) + p + 2$ digits), rounds it with `ZeroFiveUp`,
-and rounds that guarded quotient once more in the context direction, straight to
-its final grid: $p$ digits, or $10^{E_{\text{tiny}}}$ for a subnormal
-quotient. The context-free operator `/` uses the same guarded scheme. By the
-`ZeroFiveUp` lemma below the two roundings equal one rounding of the exact
-quotient, so $15/83294$ at five digits is `0.00018009`,[^div-05up] and in
-decimal32 $1 / 1.9999999999998\cdot 10^{101} = 5.0000000000005\cdot
-10^{-102}$ gives `1E-101`.
+For $p>0$, if the range check leaves a tiny repeating quotient to round,
+the general path needs just one guard digit.
+For coefficient lengths $n_a,n_b$, set $W=p+1+n_b$ and
+$k=\max(0,W-n_a)$. Append just $k$ zeros to $c_a$.
+Since $c_a\,10^k/c_b>10^{n_a-1+k-n_b}\ge10^p$, the integer quotient
+has at least $p+1$ digits. If $W$ exceeds the `Int32` limit, the operation
+reports `not_computed`.
 
-[^div-05up]: Rounding the guarded quotient in the context direction instead could
-    manufacture a tie: at five digits the guarded quotient of $15/83294$
-    would end in an exact half unit, and half-even would return `0.00018008`.
+With a nonzero remainder, `ZeroFiveUp` changes a final 0 to 1 or 5 to 6
+and leaves other digits alone. This preserves the adjusted exponent
+and the side of every grid point and midpoint on any coarser decimal
+grid.[^attachment] The final rounding goes straight to $10^{E_{\text{tiny}}}$.
+At $p=2$ and $e_{\max}=6$, half-even rounds $1/222222$ to `5E-6`.[^div-05up]
 
-`ZeroFiveUp` exists precisely to make such two-step schemes safe. If $x$ is
-first rounded with `ZeroFiveUp` to $p + k$ digits ($k \ge 1$) and then with
-any direction $\circ$ to $p$ digits, the result equals $\circ(x)$: an inexact
-`ZeroFiveUp` result ends in a digit other than 0 and 5, so it is never a
-$p$-digit number nor a $p$-digit midpoint, and it lies on the same side of
-every $p$-digit number and midpoint as $x$. The proof is in the
-attachment.[^attachment] The guarded division above relies on it; the
-finalizer needs no such lemma, because it rounds once at the target exponent
-$t$ derived above.
+[^div-05up]: The scaled quotient $10^8/222222$ lies just above 450.
+    Half-even would produce 450, then round the false tie to `4E-6`.
+    `ZeroFiveUp` gives 451, keeping the value above the midpoint.
+
+Exponent differences and the guard exponent $q_a-q_b-k$ use `Int64`.
+Tininess is tested **before rounding** against the original $e_{\min}$.
+An inexact tiny quotient raises `underflow` even when it rounds up to
+the least normal value.
+
+Only private contexts allow $p=0$. They keep all digits of a terminating
+quotient and use $p=1$ in the guard calculation for a repeating quotient.
+The latter is rounded to one digit. Both paths respect the storage floor
+$q=-2147483645$. Below it a terminating quotient uses its full coefficient
+width as a temporary precision with $E_{\text{tiny}}$ set to that floor.
+For a zero dividend and finite nonzero divisor, the preferred exponent
+is limited to $[-2147483645,2147483646]$ before the context limits apply.
 
 #### Plain sums, products and quotients
 

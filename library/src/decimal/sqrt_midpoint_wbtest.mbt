@@ -23,8 +23,8 @@ fn check_sqrt_integer_midpoint(p : Int32) -> Unit raise {
       ] {
       let ctx = DecimalContext::new(precision=p, rounding~)
       let (root, flags) = operand.sqrt_ctx(ctx)
-      assert_eq(root.coefficient.to_bigint(), s + delta)
-      assert_eq(root.exponent10, 0)
+      assert_eq(root.coefficient_repr().to_bigint(), s + delta)
+      assert_eq(root.exponent10(), 0)
       assert_true(flags.inexact())
       assert_false(flags.underflow() || flags.overflow())
     }

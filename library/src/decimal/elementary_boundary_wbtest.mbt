@@ -234,6 +234,6 @@ test "decimal hypot with a zero retains an exact subnormal cohort" {
   let ctx = DecimalContext::new(precision=8, e_max=1)
   let z = Decimal::make(0N, -50, 1)
   let (v, f) = Decimal::from_int(-100).try_hypot_ctx(z, ctx).unwrap()
-  assert_true(v.class == FpClass::Infinity && !v.negative)
+  assert_true(v.is_infinite() && !v.is_sign_minus())
   assert_true(f == { ..DecimalFlags::new(), overflow: true, inexact: true, })
 }

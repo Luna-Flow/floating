@@ -21,20 +21,20 @@ pub fn Decimal::try_log10_ctx(
   let limited = math_context_is_restricted(ctx) ||
     decimal_math_operand_out_of_range(self)
   let precision = finite_precision_for_coeff(dec_coeff_zero(), ctx)
-  match self.class {
+  match self.classify() {
     FpClass::NaN => Ok(quiet_nan_operand(self, ctx))
     FpClass::Infinity =>
       Ok(
-        if self.negative {
+        if self.is_sign_minus() {
           (Decimal::nan(precision~), invalid_flags())
         } else {
           (Decimal::inf(precision~), DecimalFlags::new())
         },
       )
     // IEEE 754-2019 §9.2.1: log(±0) is -inf and signals divideByZero.
-    FpClass::Finite if self.coefficient.is_zero() =>
+    FpClass::Finite if self.coefficient_repr().is_zero() =>
       Ok(decimal_elementary_division_by_zero(Sign::Negative, ctx))
-    FpClass::Finite if self.negative =>
+    FpClass::Finite if self.is_sign_minus() =>
       Ok((Decimal::nan(precision~), invalid_flags()))
     // 9.2.1: log10(1) is +0. The other exact powers of ten are exact results
     // of ordinary operands and follow the limit.
@@ -44,7 +44,7 @@ pub fn Decimal::try_log10_ctx(
       if limited {
         Err(decimal_context_limit("log10", ctx))
       } else if dec_coeff_compare_repr(
-          remove_factor10_repr(self.coefficient, 0).0,
+          remove_factor10_repr(self.coefficient_repr(), 0).0,
           dec_coeff_from_int(1),
         ) ==
         0 {
@@ -83,17 +83,17 @@ pub fn Decimal::try_exp_ctx(
   let limited = math_context_is_restricted(ctx) ||
     decimal_math_operand_out_of_range(self)
   let precision = finite_precision_for_coeff(dec_coeff_zero(), ctx)
-  match self.class {
+  match self.classify() {
     FpClass::NaN => Ok(quiet_nan_operand(self, ctx))
     FpClass::Infinity =>
       Ok(
-        if self.negative {
+        if self.is_sign_minus() {
           (Decimal::zero(precision~), DecimalFlags::new())
         } else {
           (Decimal::inf(precision~), DecimalFlags::new())
         },
       )
-    FpClass::Finite if self.coefficient.is_zero() =>
+    FpClass::Finite if self.coefficient_repr().is_zero() =>
       Ok((Decimal::one(precision~), DecimalFlags::new()))
     FpClass::Finite =>
       if limited {
@@ -137,20 +137,20 @@ pub fn Decimal::try_ln_ctx(
   let limited = math_context_is_restricted(ctx) ||
     decimal_math_operand_out_of_range(self)
   let precision = finite_precision_for_coeff(dec_coeff_zero(), ctx)
-  match self.class {
+  match self.classify() {
     FpClass::NaN => Ok(quiet_nan_operand(self, ctx))
     FpClass::Infinity =>
       Ok(
-        if self.negative {
+        if self.is_sign_minus() {
           (Decimal::nan(precision~), invalid_flags())
         } else {
           (Decimal::inf(precision~), DecimalFlags::new())
         },
       )
     // IEEE 754-2019 §9.2.1: log(±0) is -inf and signals divideByZero.
-    FpClass::Finite if self.coefficient.is_zero() =>
+    FpClass::Finite if self.coefficient_repr().is_zero() =>
       Ok(decimal_elementary_division_by_zero(Sign::Negative, ctx))
-    FpClass::Finite if self.negative =>
+    FpClass::Finite if self.is_sign_minus() =>
       Ok((Decimal::nan(precision~), invalid_flags()))
     FpClass::Finite if is_finite_decimal_one(self) =>
       Ok((Decimal::zero(precision~), DecimalFlags::new()))
@@ -193,9 +193,9 @@ pub fn Decimal::try_pow_ctx(
     }
   }
   let half = finite_with_exponent_repr(false, dec_coeff_from_int(5), -1, 1)
-  if self.class == FpClass::Finite &&
-    !self.negative &&
-    exponent.class == FpClass::Finite &&
+  if self.is_finite() &&
+    !self.is_sign_minus() &&
+    exponent.is_finite() &&
     exponent.compare(half) == 0 {
     let square_root = self.sqrt_ctx(ctx)
     return Ok(square_root)
@@ -203,8 +203,8 @@ pub fn Decimal::try_pow_ctx(
   match decimal_power_integer_is_odd(exponent) {
     Some(odd) =>
       if decimal_power_gda_integer_count(exponent) is None &&
-        self.class == FpClass::Finite &&
-        !self.coefficient.is_zero() &&
+        self.is_finite() &&
+        !self.coefficient_repr().is_zero() &&
         !is_finite_decimal_one(self) &&
         !is_finite_decimal_negative_one(self) {
         // decNumber's GDA compatibility count is smaller than the native
@@ -244,10 +244,10 @@ pub fn Decimal::try_pow_ctx(
       }
     None => ()
   }
-  let is_positive_noninteger = self.class == FpClass::Finite &&
-    !self.negative &&
-    !self.coefficient.is_zero() &&
-    exponent.class == FpClass::Finite &&
+  let is_positive_noninteger = self.is_finite() &&
+    !self.is_sign_minus() &&
+    !self.coefficient_repr().is_zero() &&
+    exponent.is_finite() &&
     decimal_power_integer_is_odd(exponent) is None &&
     decimal_power_gda_integer_count(exponent) is None
   if is_positive_noninteger {
@@ -258,7 +258,7 @@ pub fn Decimal::try_pow_ctx(
       decimal_power_exact_ten_result(self, exponent, ctx) is Some(_) ||
       decimal_power_finite_noninteger_operand_range_result(self, exponent, ctx)
       is Some(_) ||
-      decimal_power_one_finite_exponent_result(self, exponent, ctx) is Some(_)
+      is_finite_decimal_one(self)
     if !handled_before_certification {
       if math_context_is_restricted(ctx) {
         return Err(decimal_context_limit("pow", ctx))
@@ -275,7 +275,7 @@ pub fn Decimal::try_pow_ctx(
       ) {
         let finalized = result
         let finalized = if decimal_exact_cohort_adjustable(finalized) {
-          match decimal_power_preferred_exponent(self.exponent10, exponent) {
+          match decimal_power_preferred_exponent(self.exponent10(), exponent) {
             Some(preferred) =>
               decimal_power_adjust_exact_cohort(finalized, preferred, ctx)
             None => finalized

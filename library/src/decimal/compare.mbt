@@ -25,34 +25,40 @@ fn compare_same_adjusted_magnitude(
   b_digits : Int32,
 ) -> Int32 {
   if a_digits == b_digits {
-    return dec_coeff_compare_repr(a.coefficient, b.coefficient)
+    return dec_coeff_compare_repr(a.coefficient_repr(), b.coefficient_repr())
   }
   if a_digits > b_digits &&
-    dec_coeff_compare_repr(a.coefficient, dec_coeff_power10_repr(a_digits - 1)) ==
+    dec_coeff_compare_repr(
+      a.coefficient_repr(),
+      dec_coeff_power10_repr(a_digits - 1),
+    ) ==
     0 {
     return dec_coeff_compare_repr(
       dec_coeff_power10_repr(b_digits - 1),
-      b.coefficient,
+      b.coefficient_repr(),
     )
   }
   if b_digits > a_digits &&
-    dec_coeff_compare_repr(b.coefficient, dec_coeff_power10_repr(b_digits - 1)) ==
+    dec_coeff_compare_repr(
+      b.coefficient_repr(),
+      dec_coeff_power10_repr(b_digits - 1),
+    ) ==
     0 {
     return dec_coeff_compare_repr(
-      a.coefficient,
+      a.coefficient_repr(),
       dec_coeff_power10_repr(a_digits - 1),
     )
   }
   if a_digits > b_digits {
     dec_coeff_compare_scaled_repr(
-      a.coefficient,
-      b.coefficient,
+      a.coefficient_repr(),
+      b.coefficient_repr(),
       a_digits - b_digits,
     )
   } else {
     -dec_coeff_compare_scaled_repr(
-      b.coefficient,
-      a.coefficient,
+      b.coefficient_repr(),
+      a.coefficient_repr(),
       b_digits - a_digits,
     )
   }
@@ -60,25 +66,25 @@ fn compare_same_adjusted_magnitude(
 
 ///|
 fn compare_finite(a : Decimal, b : Decimal) -> Int32 {
-  if a.coefficient.is_zero() {
-    if b.coefficient.is_zero() {
+  if a.coefficient_repr().is_zero() {
+    if b.coefficient_repr().is_zero() {
       return 0
     }
-    return if b.negative { 1 } else { -1 }
+    return if b.is_sign_minus() { 1 } else { -1 }
   }
-  if b.coefficient.is_zero() {
-    return if a.negative { -1 } else { 1 }
+  if b.coefficient_repr().is_zero() {
+    return if a.is_sign_minus() { -1 } else { 1 }
   }
-  if a.negative != b.negative {
-    return if a.negative { -1 } else { 1 }
+  if a.is_sign_minus() != b.is_sign_minus() {
+    return if a.is_sign_minus() { -1 } else { 1 }
   }
-  let direction = if a.negative { -1 } else { 1 }
+  let direction = if a.is_sign_minus() { -1 } else { 1 }
   let adjusted_cmp = compare_int(adjusted_exponent(a), adjusted_exponent(b))
   if adjusted_cmp != 0 {
     return direction * adjusted_cmp
   }
-  let a_digits = a.coefficient.digits10()
-  let b_digits = b.coefficient.digits10()
+  let a_digits = a.coefficient_repr().digits10()
+  let b_digits = b.coefficient_repr().digits10()
   let magnitude_cmp = compare_same_adjusted_magnitude(a, b, a_digits, b_digits)
   direction * magnitude_cmp
 }
@@ -88,15 +94,15 @@ pub fn Decimal::compare_checked(
   self : Decimal,
   other : Decimal,
 ) -> Result[Int32, @def.ArithmeticError] {
-  guard self.class != FpClass::NaN && other.class != FpClass::NaN else {
+  guard !self.is_nan() && !other.is_nan() else {
     return Err(@def.ArithmeticError::unordered_comparison("NaN is unordered"))
   }
   Ok(
-    match (self.class, other.class) {
+    match (self.classify(), other.classify()) {
       (FpClass::Infinity, FpClass::Infinity) =>
-        if self.negative == other.negative {
+        if self.is_sign_minus() == other.is_sign_minus() {
           0
-        } else if self.negative {
+        } else if self.is_sign_minus() {
           -1
         } else {
           1
@@ -121,7 +127,7 @@ pub fn Decimal::compare_checked(
 
 ///|
 fn decimal_compare_relation(lhs : Decimal, rhs : Decimal) -> @def.PartialOrder {
-  if lhs.class == FpClass::NaN || rhs.class == FpClass::NaN {
+  if lhs.is_nan() || rhs.is_nan() {
     return @def.PartialOrder::Unordered
   }
   let comparison = lhs.compare(rhs)
@@ -252,17 +258,17 @@ pub fn Decimal::compare_quiet_unordered(
 /// NaN compares equal to every other NaN and greater than every non-NaN.
 /// Use the quiet/signaling predicates or `compare_checked` for IEEE semantics.
 pub fn Decimal::compare(self : Decimal, other : Decimal) -> Int32 {
-  match (self.class == FpClass::NaN, other.class == FpClass::NaN) {
+  match (self.is_nan(), other.is_nan()) {
     (true, true) => return 0
     (true, false) => return 1
     (false, true) => return -1
     (false, false) => ()
   }
-  match (self.class, other.class) {
+  match (self.classify(), other.classify()) {
     (FpClass::Infinity, FpClass::Infinity) =>
-      if self.negative == other.negative {
+      if self.is_sign_minus() == other.is_sign_minus() {
         0
-      } else if self.negative {
+      } else if self.is_sign_minus() {
         -1
       } else {
         1
@@ -294,19 +300,19 @@ pub fn Decimal::compare(self : Decimal, other : Decimal) -> Int32 {
 /// coefficient and exponent (the precision of the value is not compared). It
 /// takes no context, rounds nothing and raises no flags.
 pub fn Decimal::total_order_compare(self : Decimal, other : Decimal) -> Int32 {
-  if self.negative != other.negative {
-    return if self.negative { -1 } else { 1 }
+  if self.is_sign_minus() != other.is_sign_minus() {
+    return if self.is_sign_minus() { -1 } else { 1 }
   }
   let direction = decimal_order_sign(self)
-  match (self.class, other.class) {
+  match (self.classify(), other.classify()) {
     (FpClass::NaN, FpClass::NaN) => {
       let signal_cmp = compare_int(
-        if self.signaling_nan {
+        if self.is_signaling_nan() {
           0
         } else {
           1
         },
-        if other.signaling_nan {
+        if other.is_signaling_nan() {
           0
         } else {
           1
@@ -316,8 +322,8 @@ pub fn Decimal::total_order_compare(self : Decimal, other : Decimal) -> Int32 {
         return direction * signal_cmp
       }
       let payload_cmp = dec_coeff_compare_repr(
-        self.coefficient,
-        other.coefficient,
+        self.coefficient_repr(),
+        other.coefficient_repr(),
       )
       if payload_cmp != 0 {
         return direction * payload_cmp
@@ -334,11 +340,12 @@ pub fn Decimal::total_order_compare(self : Decimal, other : Decimal) -> Int32 {
       if numeric != 0 {
         return numeric
       }
-      let exponent_cmp = compare_int(self.exponent10, other.exponent10)
+      let exponent_cmp = compare_int(self.exponent10(), other.exponent10())
       if exponent_cmp != 0 {
         return direction * exponent_cmp
       }
-      dec_coeff_compare_repr(self.coefficient, other.coefficient) * direction
+      dec_coeff_compare_repr(self.coefficient_repr(), other.coefficient_repr()) *
+      direction
     }
   }
 }
@@ -352,8 +359,7 @@ pub fn Decimal::total_order(self : Decimal, other : Decimal) -> Bool {
 ///|
 /// IEEE 754-2019 totalOrderMag (§5.10): totalOrder of the absolute values.
 pub fn Decimal::total_order_mag(self : Decimal, other : Decimal) -> Bool {
-  { ..self, negative: false, }.total_order_compare({ ..other, negative: false, }) <=
-  0
+  self.with_sign_bit(false).total_order_compare(other.with_sign_bit(false)) <= 0
 }
 
 ///|

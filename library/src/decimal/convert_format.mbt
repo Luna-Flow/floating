@@ -264,23 +264,23 @@ pub fn Decimal::to_binary_ctx(
   self : Decimal,
   context : @binary.BinaryContext,
 ) -> (@binary.Binary, @binary.BinaryFlags) {
-  match self.class {
+  match self.classify() {
     FpClass::NaN => {
       let capacity = Int32::max(0, context.precision() - 2)
-      let payload = coeff_bigint(self.coefficient)
+      let payload = coeff_bigint(self.coefficient_repr())
       let modulus = BigInt::from_int(1) << capacity
       let kept = payload % modulus
       let payload = @binary.BinCoeff::from_bytes_be(kept.to_octets())
-      let value = if self.signaling_nan {
+      let value = if self.is_signaling_nan() {
         @binary.Binary::signaling_nan(
           payload~,
-          negative=self.negative,
+          negative=self.is_sign_minus(),
           precision=context.precision(),
         )
       } else {
         @binary.Binary::quiet_nan(
           payload~,
-          negative=self.negative,
+          negative=self.is_sign_minus(),
           precision=context.precision(),
         )
       }
@@ -295,9 +295,9 @@ pub fn Decimal::to_binary_ctx(
         @binary.BinaryFlags::new(),
       )
     FpClass::Finite =>
-      if self.coefficient.is_zero() {
+      if self.coefficient_repr().is_zero() {
         (
-          if self.negative {
+          if self.is_sign_minus() {
             @binary.Binary::negative_zero(precision=context.precision())
           } else {
             @binary.Binary::zero(precision=context.precision())
@@ -305,10 +305,10 @@ pub fn Decimal::to_binary_ctx(
           @binary.BinaryFlags::new(),
         )
       } else {
-        let text = (if self.negative { "-" } else { "" }) +
-          coeff_bigint(self.coefficient).to_string() +
+        let text = (if self.is_sign_minus() { "-" } else { "" }) +
+          coeff_bigint(self.coefficient_repr()).to_string() +
           "E" +
-          self.exponent10.to_string()
+          self.exponent10().to_string()
         match @binary.Binary::from_string_ctx(text, context) {
           Ok(result) => result
           Err(_) =>

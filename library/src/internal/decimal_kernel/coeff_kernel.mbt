@@ -1321,9 +1321,22 @@ fn dec_coeff_exact_divide_by_unit_repr(
 }
 
 ///|
+/// Remove at most Int32::max_value copies. The returned coefficient
+/// retains every factor beyond the count limit. For example, 2^2147483648
+/// fits in 646456994 decimal digits but its valuation does not fit in Int32.
+#inline
 pub fn dec_coeff_count_factor_unit_repr(
   coeff : DecCoeff,
   factor : Int32,
+) -> (DecCoeff, Int32) {
+  dec_coeff_extract_factor_unit_repr(coeff, factor, 2147483647)
+}
+
+///|
+fn dec_coeff_extract_factor_unit_repr(
+  coeff : DecCoeff,
+  factor : Int32,
+  limit : Int32,
 ) -> (DecCoeff, Int32) {
   guard !coeff.is_zero() else {
     abort("dec_coeff_count_factor_unit_repr expects a non-zero coefficient")
@@ -1342,7 +1355,7 @@ pub fn dec_coeff_count_factor_unit_repr(
     _ => (factor, 1)
   }
   if batch_count > 1 {
-    while true {
+    while count <= limit - batch_count {
       match dec_coeff_exact_divide_by_unit_repr(value, batch_factor) {
         Some(next) => {
           value = next
@@ -1352,7 +1365,7 @@ pub fn dec_coeff_count_factor_unit_repr(
       }
     }
   }
-  while true {
+  while count < limit {
     match dec_coeff_exact_divide_by_unit_repr(value, factor) {
       Some(next) => {
         value = next
@@ -1369,7 +1382,12 @@ fn dec_coeff_remove_factor_unit_repr(
   coeff : DecCoeff,
   factor : Int32,
 ) -> DecCoeff {
-  dec_coeff_count_factor_unit_repr(coeff, factor).0
+  let (rest, count) = dec_coeff_count_factor_unit_repr(coeff, factor)
+  if count == 2147483647 {
+    dec_coeff_remove_factor_unit_repr(rest, factor)
+  } else {
+    rest
+  }
 }
 
 ///|

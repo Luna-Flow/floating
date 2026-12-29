@@ -38,7 +38,7 @@ pub fn Decimal::add(self : Decimal, other : Decimal) -> Decimal {
   if decimal_add_plain(self, other, ctx, false) is Some(result) {
     return result.0
   }
-  if self.class == FpClass::Finite && other.class == FpClass::Finite {
+  if self.is_finite() && other.is_finite() {
     // the finite case of `add_ctx` without its operand and NaN preparation
     add_finite_values_ctx(self, other, ctx).0
   } else {
@@ -52,7 +52,7 @@ pub fn Decimal::sub(self : Decimal, other : Decimal) -> Decimal {
   if decimal_add_plain(self, other, ctx, true) is Some(result) {
     return result.0
   }
-  if self.class == FpClass::Finite && other.class == FpClass::Finite {
+  if self.is_finite() && other.is_finite() {
     add_finite_values_ctx(self, other.neg(), ctx).0
   } else {
     self.sub_ctx(other, ctx).0
@@ -66,19 +66,19 @@ fn add_finite_values_ctx(
   ctx : DecimalContext,
   allow_shortcuts~ : Bool = true,
 ) -> (Decimal, DecimalFlags) {
-  guard lhs_value.class == FpClass::Finite && rhs_value.class == FpClass::Finite else {
+  guard lhs_value.is_finite() && rhs_value.is_finite() else {
     abort("add_finite_ctx expects finite operands")
   }
   if lhs_value.is_zero() && rhs_value.is_zero() {
     let precision = finite_precision_for_default(ctx)
     let negative = if ctx.decimal_rounding == DecimalRound::Floor {
-      lhs_value.negative || rhs_value.negative
+      lhs_value.is_sign_minus() || rhs_value.is_sign_minus()
     } else {
-      lhs_value.negative && rhs_value.negative
+      lhs_value.is_sign_minus() && rhs_value.is_sign_minus()
     }
     let preferred_zero_exponent = Int32::min(
-      lhs_value.exponent10,
-      rhs_value.exponent10,
+      lhs_value.exponent10(),
+      rhs_value.exponent10(),
     )
     let zero_exponent = if ctx.precision > 0 &&
       preferred_zero_exponent < etiny(ctx) {
@@ -103,19 +103,19 @@ fn add_finite_values_ctx(
       // digits places and normalizing once rounds and clamps the delivered
       // result only, so an exact product in fma no longer reports a clamp
       // that its own exponent would have needed.
-      let preferred = Int32::min(zero.exponent10, nonzero.exponent10)
+      let preferred = Int32::min(zero.exponent10(), nonzero.exponent10())
       let room = Int32::max(
         0,
-        ctx.precision + 1 - nonzero.coefficient.digits10(),
+        ctx.precision + 1 - nonzero.coefficient_repr().digits10(),
       )
       let shift = Int64::min(
-        nonzero.exponent10.to_int64() - preferred.to_int64(),
+        nonzero.exponent10().to_int64() - preferred.to_int64(),
         room.to_int64(),
       ).to_int()
       return normalize_decimal_parts_ctx_repr(
-        nonzero.negative,
-        dec_coeff_shift_power10_repr(nonzero.coefficient, shift),
-        nonzero.exponent10 - shift,
+        nonzero.is_sign_minus(),
+        dec_coeff_shift_power10_repr(nonzero.coefficient_repr(), shift),
+        nonzero.exponent10() - shift,
         ctx,
       )
     }
@@ -169,7 +169,7 @@ fn add_finite_values_ctx(
       // beyond it. Every other extended case takes the exact path below. A
       // non-extended context rounds each operand to the precision first, so an
       // operand cannot round past e_max inside the operation.
-      let overflow_is_certain = low.negative == high.negative ||
+      let overflow_is_certain = low.is_sign_minus() == high.is_sign_minus() ||
         (
           precision >= 2 &&
           high_adjusted.to_int64() >= ctx.e_max.to_int64() + 2L
@@ -185,9 +185,9 @@ fn add_finite_values_ctx(
       if base_flags == DecimalFlags::new() &&
         decimal_same_representation(base, high) &&
         !base.is_subnormal(ctx) &&
-        !(low.negative != base.negative &&
+        !(low.is_sign_minus() != base.is_sign_minus() &&
         dec_coeff_compare_repr(
-          remove_factor10_repr(base.coefficient, 0).0,
+          remove_factor10_repr(base.coefficient_repr(), 0).0,
           dec_coeff_from_int(1),
         ) ==
         0) {
@@ -202,20 +202,20 @@ fn add_finite_values_ctx(
     // places the sum strictly between the same two neighbours as
     // `high + sign(low) * 10^(sticky_limit - 1)`, so rounding the latter
     // rounds the sum correctly in every mode.
-    let sticky_limit = Int32::min(high.exponent10, target_exponent - 2)
+    let sticky_limit = Int32::min(high.exponent10(), target_exponent - 2)
     if can_absorb && low_adjusted < sticky_limit {
       let sticky_exponent = sticky_limit - 1
       let units = dec_coeff_shift_power10_repr(
-        high.coefficient,
-        high.exponent10 - sticky_exponent,
+        high.coefficient_repr(),
+        high.exponent10() - sticky_exponent,
       )
-      let magnitude = if low.negative == high.negative {
+      let magnitude = if low.is_sign_minus() == high.is_sign_minus() {
         dec_coeff_magnitude_add_unit(units, 1)
       } else {
         dec_coeff_magnitude_sub_unit(units, 1)
       }
       let (value, flags) = normalize_decimal_parts_ctx_repr(
-        high.negative,
+        high.is_sign_minus(),
         magnitude,
         sticky_exponent,
         ctx,
@@ -233,7 +233,7 @@ fn add_finite_values_ctx(
   if exact_aligned_gap_too_large(lhs_value, rhs_value) {
     return not_computed_result(ctx)
   }
-  let target = Int32::min(lhs_value.exponent10, rhs_value.exponent10)
+  let target = Int32::min(lhs_value.exponent10(), rhs_value.exponent10())
   let (exact_negative, exact_magnitude) = decimal_exact_aligned_sum_result(
     lhs_value, rhs_value, target,
   )
@@ -247,7 +247,7 @@ fn add_finite_values_ctx(
   }
   let negative = if exact_magnitude.is_zero() {
     ctx.decimal_rounding == DecimalRound::Floor &&
-    (lhs_value.negative || rhs_value.negative)
+    (lhs_value.is_sign_minus() || rhs_value.is_sign_minus())
   } else {
     exact_negative
   }
@@ -310,8 +310,9 @@ fn decimal_add_non_nan_ctx(
   rhs : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  match (lhs.class, rhs.class) {
-    (FpClass::Infinity, FpClass::Infinity) if lhs.negative != rhs.negative =>
+  match (lhs.classify(), rhs.classify()) {
+    (FpClass::Infinity, FpClass::Infinity) if lhs.is_sign_minus() !=
+      rhs.is_sign_minus() =>
       (
         Decimal::nan(precision=finite_precision_for_default(ctx)),
         invalid_flags(),
@@ -406,7 +407,7 @@ fn Decimal::decimal_mul_ctx_general(
     Some(result) => return result
     None => ()
   }
-  match (self.class, other.class) {
+  match (self.classify(), other.classify()) {
     (FpClass::NaN, _) | (_, FpClass::NaN) =>
       (
         Decimal::nan(precision=finite_precision_for_default(ctx)),
@@ -422,7 +423,7 @@ fn Decimal::decimal_mul_ctx_general(
       } else {
         (
           Decimal::inf(
-            negative=!(self.negative == other.negative),
+            negative=!(self.is_sign_minus() == other.is_sign_minus()),
             precision=finite_precision_for_default(ctx),
           ),
           DecimalFlags::new(),
@@ -431,7 +432,7 @@ fn Decimal::decimal_mul_ctx_general(
     (FpClass::Infinity, FpClass::Infinity) =>
       (
         Decimal::inf(
-          negative=!(self.negative == other.negative),
+          negative=!(self.is_sign_minus() == other.is_sign_minus()),
           precision=finite_precision_for_default(ctx),
         ),
         DecimalFlags::new(),
@@ -439,10 +440,10 @@ fn Decimal::decimal_mul_ctx_general(
     (FpClass::Finite, FpClass::Finite) if self.is_zero() || other.is_zero() =>
       finalize_finite_ctx(
         finite_with_exponent(
-          self.negative != other.negative,
+          self.is_sign_minus() != other.is_sign_minus(),
           bigint_zero(),
           scaleb_int64_to_int(
-            self.exponent10.to_int64() + other.exponent10.to_int64(),
+            self.exponent10().to_int64() + other.exponent10().to_int64(),
           ),
           finite_precision_for_default(ctx),
         ),
@@ -450,11 +451,14 @@ fn Decimal::decimal_mul_ctx_general(
         ctx,
       )
     (FpClass::Finite, FpClass::Finite) => {
-      let exact = dec_coeff_multiply_repr(self.coefficient, other.coefficient)
+      let exact = dec_coeff_multiply_repr(
+        self.coefficient_repr(),
+        other.coefficient_repr(),
+      )
       normalize_decimal_parts_ctx_wide_repr(
-        self.negative != other.negative,
+        self.is_sign_minus() != other.is_sign_minus(),
         exact,
-        self.exponent10.to_int64() + other.exponent10.to_int64(),
+        self.exponent10().to_int64() + other.exponent10().to_int64(),
         ctx,
       )
     }
@@ -489,16 +493,19 @@ fn division_beyond_exponent_range(
   divisor : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  let difference = dividend.exponent10.to_int64() -
-    divisor.exponent10.to_int64()
-  let negative = dividend.negative != divisor.negative
+  let difference = dividend.exponent10().to_int64() -
+    divisor.exponent10().to_int64()
+  let negative = dividend.is_sign_minus() != divisor.is_sign_minus()
   let adjusted = difference +
-    (dividend.coefficient.digits10() - divisor.coefficient.digits10()).to_int64()
+    (dividend.coefficient_repr().digits10() -
+    divisor.coefficient_repr().digits10()).to_int64()
   if adjusted - 1L > ctx.e_max.to_int64() {
     return Some(decimal_overflow_result(negative, ctx))
   }
   let tiny = etiny(ctx).to_int64()
-  if adjusted <= tiny - 2L {
+  // Only a bounded context rounds to Etiny here. A precision-zero
+  // context would return the surrogate itself as an exact result.
+  if ctx.precision > 0 && adjusted <= tiny - 2L {
     return Some(
       normalize_decimal_parts_ctx_wide_repr(
         negative,
@@ -509,6 +516,17 @@ fn division_beyond_exponent_range(
     )
   }
   None
+}
+
+///|
+/// For a and b coefficient digits, A*10^k/B > 10^(a-1+k-b).
+/// A scaled width of at least p+1+b leaves at least one digit below
+/// the p-digit grid. Check the width before allocating the coefficient.
+#inline
+fn decimal_quotient_padding(a : Int32, b : Int32, precision : Int32) -> Int32? {
+  let width = precision.to_int64() + 1L + b.to_int64()
+  guard width <= 2147483647L else { return None }
+  Some(Int32::max(0, width.to_int() - a))
 }
 
 ///|
@@ -536,20 +554,26 @@ fn Decimal::decimal_div_ctx_general(
     Some(result) => return result
     None => ()
   }
-  match (self.class, other.class) {
+  match (self.classify(), other.classify()) {
     (FpClass::NaN, _) | (_, FpClass::NaN) =>
       abort("decimal_div_ctx_general: quiet_nan_pair handles every NaN operand")
     (_, FpClass::Finite) if other.is_zero() =>
-      if self.class == FpClass::Infinity {
+      if self.is_infinite() {
         (
-          Decimal::inf(negative=!(self.negative == other.negative), precision~),
+          Decimal::inf(
+            negative=!(self.is_sign_minus() == other.is_sign_minus()),
+            precision~,
+          ),
           DecimalFlags::new(),
         )
       } else if self.is_zero() {
         (Decimal::nan(precision~), div_zero_flags(true))
       } else {
         (
-          Decimal::inf(negative=!(self.negative == other.negative), precision~),
+          Decimal::inf(
+            negative=!(self.is_sign_minus() == other.is_sign_minus()),
+            precision~,
+          ),
           div_zero_flags(false),
         )
       }
@@ -557,13 +581,16 @@ fn Decimal::decimal_div_ctx_general(
       (Decimal::nan(precision~), invalid_flags())
     (FpClass::Infinity, _) =>
       (
-        Decimal::inf(negative=!(self.negative == other.negative), precision~),
+        Decimal::inf(
+          negative=!(self.is_sign_minus() == other.is_sign_minus()),
+          precision~,
+        ),
         DecimalFlags::new(),
       )
     (_, FpClass::Infinity) =>
       (
         finite_with_exponent(
-          self.negative != other.negative,
+          self.is_sign_minus() != other.is_sign_minus(),
           bigint_zero(),
           etiny(ctx),
           precision,
@@ -573,11 +600,17 @@ fn Decimal::decimal_div_ctx_general(
     (FpClass::Finite, FpClass::Finite) if self.is_zero() =>
       finalize_finite_ctx(
         finite_with_exponent(
-          self.negative != other.negative,
+          self.is_sign_minus() != other.is_sign_minus(),
           bigint_zero(),
-          scaleb_int64_to_int(
-            self.exponent10.to_int64() - other.exponent10.to_int64(),
-          ),
+          // Zero is exact even if its preferred exponent leaves storage.
+          // A bounded context can narrow the range further in finalize.
+          Int64::max(
+            decimal_value_e_tiny.to_int64(),
+            Int64::min(
+              decimal_value_e_max.to_int64(),
+              self.exponent10().to_int64() - other.exponent10().to_int64(),
+            ),
+          ).to_int(),
           precision,
         ),
         DecimalFlags::new(),
@@ -600,63 +633,52 @@ fn Decimal::decimal_div_ctx_general(
         Some(result) => return result
         None => ()
       }
-      let denominator = other.coefficient
-      let extra = precision + denominator.digits10() + 2
-      let numerator = dec_coeff_shift_power10_repr(self.coefficient, extra)
-      // The guarded quotient is rounded with `ZeroFiveUp` so that a nonzero
-      // remainder always leaves the retained low digit off 0 and 5. Rounding it
-      // with the target mode here could manufacture an exact tie that the exact
-      // quotient had already decided, and the final rounding would then apply
-      // the tie rule to it (decNumber uses DEC_ROUND_05UP for the same reason).
+      let dividend = self.coefficient_repr()
+      let denominator = other.coefficient_repr()
+      guard decimal_quotient_padding(
+          dividend.digits10(),
+          denominator.digits10(),
+          precision,
+        )
+        is Some(extra) else {
+        return not_computed_result(ctx)
+      }
+      let numerator = dec_coeff_shift_power10_repr(dividend, extra)
+      let negative = self.is_sign_minus() != other.is_sign_minus()
+      // With a remainder, ZeroFiveUp changes a last 0 to 1 and a last
+      // 5 to 6, leaving all other digits alone. Even a single discarded
+      // digit then distinguishes on-grid values and half-grid ties from
+      // values just above them. No carry can change the adjusted exponent.
       let q = round_positive_decimal_div_repr(
         numerator,
         denominator,
-        self.negative != other.negative,
+        negative,
         DecimalRound::ZeroFiveUp,
       )
-      // With a bounded precision, round the guarded quotient once, straight
-      // to its final grid: to `precision` digits when it is normal and to
-      // Etiny when it is subnormal. Rounding to `precision` digits first and
-      // then to Etiny would round a subnormal quotient twice.
-      // The guarded quotient keeps the exact quotient's tininess: ZeroFiveUp
-      // never carries it across 10^e_min, and its sticky low digit lets the
-      // p-digit rounding used by after-rounding detection see the exact
-      // value. Its normalization flags are therefore the quotient's, while
-      // the delivered value alone cannot tell a tiny quotient that rounded up
-      // to 10^e_min from a normal one.
-      let (value, flags) = if ctx.precision > 0 {
-        // The exponent of the guarded quotient is formed in 64 bits: the
-        // difference of two stored exponents plus the guard digits leaves
-        // `Int` (issue 676).
-        let (value, flags) = normalize_decimal_parts_ctx_wide_repr(
-          self.negative != other.negative,
-          q,
-          self.exponent10.to_int64() -
-          other.exponent10.to_int64() -
-          extra.to_int64(),
-          ctx,
-        )
-        (value, { ..flags, inexact: true, })
+      // Both a difference of stored exponents and a guard exponent can
+      // exceed the Int32 range even when the rounded answer is in range.
+      let exponent = self.exponent10().to_int64() -
+        other.exponent10().to_int64() -
+        extra.to_int64()
+      // Round once on the final grid. An internal exact context has no
+      // finite precision for a repeating quotient. Retain its one-digit
+      // fallback and use the storage floor as the lowest representable grid.
+      let target = if ctx.precision > 0 {
+        ctx
       } else {
-        let value = finalize_finite_ctx(
-            normalize_decimal_parts_gda_repr(
-              self.negative != other.negative,
-              q,
-              self.exponent10 - other.exponent10 - extra,
-              precision,
-              ctx.decimal_rounding,
-            ),
-            DecimalFlags::new(),
-            ctx,
-          ).0
-        (
-          value,
-          with_underflow_for_inexact_subnormal(
-            value,
-            { ..DecimalFlags::new(), inexact: true, },
-            ctx,
-          ),
-        )
+        { ..ctx, precision, e_min: decimal_value_e_tiny, }
+      }
+      let (value, flags) = normalize_decimal_parts_ctx_wide_repr(
+        negative, q, exponent, target,
+      )
+      // A tiny quotient can round up to the least normal value. Test
+      // tininess on the guarded coefficient before rounding.
+      let tiny = ctx.precision == 0 &&
+        tiny_for_underflow(ctx, exponent + q.digits10().to_int64() - 1L)
+      let flags = {
+        ..flags,
+        inexact: true,
+        underflow: flags.underflow || tiny,
       }
       (expand_inexact_division_cohort(value, ctx, pad_precision=true), flags)
     }
@@ -691,15 +713,9 @@ fn Decimal::decimal_fma_ctx_impl(
   let precision = finite_precision_for_default(ctx)
 
   let invalid_product = (
-      self.class == FpClass::Infinity &&
-      multiplier.class == FpClass::Finite &&
-      multiplier.is_zero()
+      self.is_infinite() && multiplier.is_finite() && multiplier.is_zero()
     ) ||
-    (
-      multiplier.class == FpClass::Infinity &&
-      self.class == FpClass::Finite &&
-      self.is_zero()
-    )
+    (multiplier.is_infinite() && self.is_finite() && self.is_zero())
   match quiet_nan_triplet(self, multiplier, addend, ctx) {
     Some(result) => return result
     None => ()
@@ -707,7 +723,7 @@ fn Decimal::decimal_fma_ctx_impl(
   if invalid_product {
     return (Decimal::nan(precision~), invalid_flags())
   }
-  match (self.class, multiplier.class, addend.class) {
+  match (self.classify(), multiplier.classify(), addend.classify()) {
     (FpClass::NaN, _, _) | (_, FpClass::NaN, _) | (_, _, FpClass::NaN) =>
       (
         Decimal::nan(precision~),
@@ -721,13 +737,13 @@ fn Decimal::decimal_fma_ctx_impl(
         (Decimal::nan(precision~), invalid_flags())
       } else {
         let product = Decimal::inf(
-          negative=self.negative != multiplier.negative,
+          negative=self.is_sign_minus() != multiplier.is_sign_minus(),
           precision~,
         )
-        match addend.class {
+        match addend.classify() {
           FpClass::Finite => (product, DecimalFlags::new())
           FpClass::Infinity =>
-            if product.negative == addend.negative {
+            if product.is_sign_minus() == addend.is_sign_minus() {
               (product, DecimalFlags::new())
             } else {
               (Decimal::nan(precision~), invalid_flags())
@@ -738,13 +754,13 @@ fn Decimal::decimal_fma_ctx_impl(
       }
     (FpClass::Infinity, FpClass::Infinity, _) => {
       let product = Decimal::inf(
-        negative=self.negative != multiplier.negative,
+        negative=self.is_sign_minus() != multiplier.is_sign_minus(),
         precision~,
       )
-      match addend.class {
+      match addend.classify() {
         FpClass::Finite => (product, DecimalFlags::new())
         FpClass::Infinity =>
-          if product.negative == addend.negative {
+          if product.is_sign_minus() == addend.is_sign_minus() {
             (product, DecimalFlags::new())
           } else {
             (Decimal::nan(precision~), invalid_flags())
@@ -755,19 +771,19 @@ fn Decimal::decimal_fma_ctx_impl(
     }
     (FpClass::Finite, FpClass::Finite, _) => {
       let product_coeff = dec_coeff_multiply_repr(
-        self.coefficient,
-        multiplier.coefficient,
+        self.coefficient_repr(),
+        multiplier.coefficient_repr(),
       )
-      let product_negative = self.negative != multiplier.negative
-      let product_exponent = self.exponent10.to_int64() +
-        multiplier.exponent10.to_int64()
-      if addend.class == FpClass::Finite &&
+      let product_negative = self.is_sign_minus() != multiplier.is_sign_minus()
+      let product_exponent = self.exponent10().to_int64() +
+        multiplier.exponent10().to_int64()
+      if addend.is_finite() &&
         !product_coeff.is_zero() &&
-        !addend.coefficient.is_zero() {
+        !addend.coefficient_repr().is_zero() {
         let product_adjusted = product_exponent +
           (product_coeff.digits10() - 1).to_int64()
-        let addend_adjusted = addend.exponent10.to_int64() +
-          (addend.coefficient.digits10() - 1).to_int64()
+        let addend_adjusted = addend.exponent10().to_int64() +
+          (addend.coefficient_repr().digits10() - 1).to_int64()
         // An adjusted exponent exactly at e_max + 1 can still round back to
         // the largest finite value after an opposite-sign addend.  Only a
         // product at least one full decade farther out is unconditionally
@@ -780,13 +796,13 @@ fn Decimal::decimal_fma_ctx_impl(
       // A product whose adjusted exponent exceeds `Int` is at least 10^(2^31),
       // which no finite addend (adjusted exponent at most 2^31 - 1) brings back
       // below e_max.
-      if addend.class == FpClass::Finite &&
+      if addend.is_finite() &&
         !product_coeff.is_zero() &&
         product_exponent + (product_coeff.digits10() - 1).to_int64() >
         2147483647L {
         return decimal_overflow_result(product_negative, ctx)
       }
-      if addend.class == FpClass::Finite &&
+      if addend.is_finite() &&
         !product_coeff.is_zero() &&
         product_exponent < -2147483648L {
         if addend.is_zero() {
@@ -801,8 +817,8 @@ fn Decimal::decimal_fma_ctx_impl(
         // and so is the addend. A product of magnitude below 10^m therefore
         // rounds like any other value strictly between 0 and 10^m with its
         // sign; 10^(m-1) keeps the alignment with the addend short.
-        let addend_adjusted = addend.exponent10.to_int64() +
-          (addend.coefficient.digits10() - 1).to_int64()
+        let addend_adjusted = addend.exponent10().to_int64() +
+          (addend.coefficient_repr().digits10() - 1).to_int64()
         // Product and addend both below 10^(Etiny - 1): the sum is tiny and
         // carries the sign of the operand with the larger adjusted exponent
         // (the product's exponent is the smaller one only when its adjusted
@@ -816,12 +832,12 @@ fn Decimal::decimal_fma_ctx_impl(
               if product_adjusted_tiny > addend_adjusted {
                 product_negative
               } else {
-                addend.negative
+                addend.is_sign_minus()
               },
               ctx,
             )
-          } else if product_negative == addend.negative {
-            return decimal_power_tiny_result(addend.negative, ctx)
+          } else if product_negative == addend.is_sign_minus() {
+            return decimal_power_tiny_result(addend.is_sign_minus(), ctx)
           }
         }
         let lowest_rounding = if ctx.precision > 0 {
@@ -832,7 +848,7 @@ fn Decimal::decimal_fma_ctx_impl(
         } else {
           etiny(ctx).to_int64()
         }
-        let m = Int64::min(addend.exponent10.to_int64(), lowest_rounding - 1L)
+        let m = Int64::min(addend.exponent10().to_int64(), lowest_rounding - 1L)
         let product_adjusted = product_exponent +
           (product_coeff.digits10() - 1).to_int64()
         if product_adjusted < m && m - 1L >= -2147483648L {
@@ -866,7 +882,7 @@ fn Decimal::decimal_fma_ctx_impl(
         product_exponent,
         finite_precision_for_coeff(product_coeff, decimal_exact_work_context()),
       )
-      match addend.class {
+      match addend.classify() {
         FpClass::Finite =>
           add_finite_values_ctx(
             exact_product,
@@ -899,7 +915,7 @@ pub fn Decimal::div(self : Decimal, other : Decimal) -> Decimal {
 /// of its precision label): a negative non-zero operand gives NaN (IEEE
 /// 754-2019 7.2), no flags are returned. `sqrt_checked` reports it as `Err`.
 pub fn Decimal::sqrt(self : Decimal) -> Decimal {
-  self.sqrt_ctx(decimal_plain_context(self.precision_)).0
+  self.sqrt_ctx(decimal_plain_context(self.precision())).0
 }
 
 ///|
@@ -929,9 +945,12 @@ fn decimal_sqrt_fixed_result(
   // at the nominal context precision and then again in normalization can
   // double-round a tiny square root (for example 1.2E-19 at p=2).
   let root_exponent = Int32::max(etiny(ctx), root_adjusted - precision + 1)
-  let scale = operand.exponent10 - root_exponent * 2
+  let scale = operand.exponent10() - root_exponent * 2
   let (quotient0, inexact, midpoint_cmp) = if scale >= 0 {
-    let radicand = dec_coeff_shift_power10_repr(operand.coefficient, scale)
+    let radicand = dec_coeff_shift_power10_repr(
+      operand.coefficient_repr(),
+      scale,
+    )
     // The remainder comparison is sufficient for both exactness
     // and rounding. No remainder coefficient needs to escape.
     let (root, state) = dec_coeff_sqrt_rounding(radicand)
@@ -948,9 +967,9 @@ fn decimal_sqrt_fixed_result(
     let denominator_digits = -scale
     let odd_scale = denominator_digits % 2 == 1
     let normalized_radicand = if odd_scale {
-      dec_coeff_multiply_by_unit_repr(operand.coefficient, 10)
+      dec_coeff_multiply_by_unit_repr(operand.coefficient_repr(), 10)
     } else {
-      operand.coefficient
+      operand.coefficient_repr()
     }
     let (root, state) = dec_coeff_sqrt_rounding(normalized_radicand)
     let parity_adjustment = if odd_scale { 1 } else { 0 }
@@ -969,7 +988,7 @@ fn decimal_sqrt_fixed_result(
       inexact,
       if inexact {
         dec_coeff_compare_repr(
-          dec_coeff_multiply_by_unit_repr(operand.coefficient, 4),
+          dec_coeff_multiply_by_unit_repr(operand.coefficient_repr(), 4),
           dec_coeff_multiply_repr(dec_coeff_square_repr(midpoint), denominator),
         )
       } else {
@@ -1024,9 +1043,9 @@ fn decimal_sqrt_tiny_result(
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
   guard ctx.precision > 0 &&
-    operand.class == FpClass::Finite &&
-    !operand.negative &&
-    !operand.coefficient.is_zero() else {
+    operand.is_finite() &&
+    !operand.is_sign_minus() &&
+    !operand.coefficient_repr().is_zero() else {
     return None
   }
   if adjusted_exponent64(operand) >> 1 <= etiny(ctx).to_int64() - 2L {
@@ -1047,21 +1066,24 @@ pub fn Decimal::sqrt_ctx(
   self : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
+  if decimal_sqrt_plain(self, ctx) is Some(result) {
+    return result
+  }
   let precision = finite_precision_for_default(ctx)
-  match self.class {
+  match self.classify() {
     FpClass::NaN => quiet_nan_operand(self, ctx)
     FpClass::Infinity =>
-      if self.negative {
+      if self.is_sign_minus() {
         (Decimal::nan(precision~), invalid_flags())
       } else {
         (Decimal::inf(precision~), DecimalFlags::new())
       }
     FpClass::Finite =>
-      if self.negative && !self.coefficient.is_zero() {
+      if self.is_sign_minus() && !self.coefficient_repr().is_zero() {
         (Decimal::nan(precision~), invalid_flags())
       } else if decimal_sqrt_tiny_result(self, ctx) is Some(tiny) {
         tiny
-      } else if !self.coefficient.is_zero() &&
+      } else if !self.coefficient_repr().is_zero() &&
         adjusted_exponent64(self) >> 1 > ctx.e_max.to_int64() {
         // The root already exceeds the range before rounding. Scaling
         // the radicand to twice the precision cannot change that decision.
@@ -1069,13 +1091,13 @@ pub fn Decimal::sqrt_ctx(
       } else {
         match exact_finite_sqrt(self, precision) {
           Some(root) =>
-            if root.coefficient.is_zero() {
+            if root.coefficient_repr().is_zero() {
               finalize_finite_ctx(root, DecimalFlags::new(), ctx)
             } else {
               normalize_decimal_parts_ctx_repr(
-                root.negative,
-                root.coefficient,
-                root.exponent10,
+                root.is_sign_minus(),
+                root.coefficient_repr(),
+                root.exponent10(),
                 ctx,
               )
             }

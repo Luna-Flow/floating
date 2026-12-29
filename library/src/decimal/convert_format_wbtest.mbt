@@ -148,8 +148,8 @@ test "binary to decimal: the MPFR mpfr_get_str rows" {
     )
     let (actual, flags) = Decimal::from_binary_ctx(x, context)
     let label = "\{value} n\{digits} \{mode}"
-    let text = coeff_bigint(actual.coefficient).to_string()
-    let adjusted = actual.exponent10 + text.length() - 1
+    let text = coeff_bigint(actual.coefficient_repr()).to_string()
+    let adjusted = actual.exponent10() + text.length() - 1
     // MPFR pads the digits to n; the preferred exponent of an exact result keeps
     // fewer digits, so the trailing zeros are compared away.
     let strip = fn(s : String) {
@@ -167,11 +167,11 @@ test "binary to decimal: the MPFR mpfr_get_str rows" {
     assert_eq((label, flags.inexact), (label, inexact))
     if !inexact {
       assert_eq(
-        (label, text, actual.exponent10),
+        (label, text, actual.exponent10()),
         (label, cohort_coefficient, cohort_exponent),
       )
     }
-    assert_eq((label, actual.negative), (label, x.is_sign_minus()))
+    assert_eq((label, actual.is_sign_minus()), (label, x.is_sign_minus()))
   }
 }
 
@@ -218,13 +218,17 @@ test "binary to decimal: every format pair and rounding direction, preferred exp
     let label = "\{hexa} \{format} \{mode}"
     if shape == "inf" {
       assert_true(actual.is_infinite(), msg=label)
-      assert_eq((label, actual.negative), (label, negative))
+      assert_eq((label, actual.is_sign_minus()), (label, negative))
     } else {
       assert_eq(
-        (label, coeff_bigint(actual.coefficient).to_string(), actual.exponent10),
+        (
+          label,
+          coeff_bigint(actual.coefficient_repr()).to_string(),
+          actual.exponent10(),
+        ),
         (label, coefficient, exponent),
       )
-      assert_eq((label, actual.negative), (label, negative))
+      assert_eq((label, actual.is_sign_minus()), (label, negative))
     }
     assert_eq((label, flags.inexact), (label, inexact))
     assert_eq((label, flags.overflow), (label, overflow))
@@ -257,13 +261,17 @@ test "decimal to decimal: convertFormat keeps the quantum of the source (IEEE 75
     let label = "\{text} to \{format}"
     if shape == "inf" {
       assert_true(actual.is_infinite(), msg=label)
-      assert_eq((label, actual.negative), (label, negative))
+      assert_eq((label, actual.is_sign_minus()), (label, negative))
     } else {
       assert_eq(
-        (label, coeff_bigint(actual.coefficient).to_string(), actual.exponent10),
+        (
+          label,
+          coeff_bigint(actual.coefficient_repr()).to_string(),
+          actual.exponent10(),
+        ),
         (label, coefficient, exponent),
       )
-      assert_eq((label, actual.negative), (label, negative))
+      assert_eq((label, actual.is_sign_minus()), (label, negative))
     }
     assert_eq((label, flags.inexact), (label, inexact))
     assert_eq((label, flags.overflow), (label, overflow))
@@ -285,7 +293,7 @@ test "convertFormat of NaNs: payload, sign and the signaling exception (IEEE 754
   let (narrow, flags) = quiet.convert_format(Decimal32)
   assert_true(narrow.is_nan())
   assert_false(narrow.is_signaling_nan())
-  assert_true(narrow.negative)
+  assert_true(narrow.is_sign_minus())
   assert_eq(narrow.nan_payload(), BigInt::from_int(123456))
   assert_false(flags.invalid_operation)
   // a payload beyond p - 1 = 6 digits is reduced to its low digits
@@ -337,7 +345,7 @@ test "convertFormat of NaNs: payload, sign and the signaling exception (IEEE 754
     DecimalContext::decimal64(),
   )
   assert_true(decimal_nan.is_nan())
-  assert_true(decimal_nan.negative)
+  assert_true(decimal_nan.is_sign_minus())
   assert_eq(decimal_nan.nan_payload(), BigInt::from_int(300))
   assert_false(flags.invalid_operation)
   let (from_signaling, flags) = Decimal::from_binary_ctx(
@@ -365,13 +373,15 @@ test "convertFormat of infinities and zeros keeps the sign" {
     @binary.Binary::inf(negative=true, precision=53),
     d64,
   )
-  assert_true(decimal_inf.is_infinite() && decimal_inf.negative)
+  assert_true(decimal_inf.is_infinite() && decimal_inf.is_sign_minus())
   let (negative_zero, flags) = Decimal::from_binary_ctx(
     @binary.Binary::negative_zero(precision=53),
     d64,
   )
-  assert_true(negative_zero.negative && negative_zero.coefficient.is_zero())
-  assert_eq(negative_zero.exponent10, 0)
+  assert_true(
+    negative_zero.is_sign_minus() && negative_zero.coefficient_repr().is_zero(),
+  )
+  assert_eq(negative_zero.exponent10(), 0)
   assert_false(flags.inexact)
 }
 
@@ -390,9 +400,9 @@ test "binary to decimal: an exact conversion returns the cohort member closest t
     assert_eq(
       (
         label,
-        coeff_bigint(actual.coefficient).to_string(),
-        actual.exponent10,
-        actual.negative,
+        coeff_bigint(actual.coefficient_repr()).to_string(),
+        actual.exponent10(),
+        actual.is_sign_minus(),
       ),
       (label, coefficient, exponent, negative),
     )
@@ -421,15 +431,15 @@ fn convert_identical_to_exact_expansion(
   assert_eq(
     (
       label,
-      coeff_bigint(new.coefficient).to_string(),
-      new.exponent10,
-      new.negative,
+      coeff_bigint(new.coefficient_repr()).to_string(),
+      new.exponent10(),
+      new.is_sign_minus(),
     ),
     (
       label,
-      coeff_bigint(old.coefficient).to_string(),
-      old.exponent10,
-      old.negative,
+      coeff_bigint(old.coefficient_repr()).to_string(),
+      old.exponent10(),
+      old.is_sign_minus(),
     ),
   )
   assert_true(new_flags == old_flags, msg=label + " flags")
@@ -481,9 +491,9 @@ test "binary to decimal: values beyond a binary exponent of 2^22 are correctly r
     assert_eq(
       (
         label,
-        coeff_bigint(actual.coefficient).to_string(),
-        actual.exponent10,
-        actual.negative,
+        coeff_bigint(actual.coefficient_repr()).to_string(),
+        actual.exponent10(),
+        actual.is_sign_minus(),
       ),
       (label, coefficient, exponent, negative),
     )

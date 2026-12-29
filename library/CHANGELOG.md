@@ -8,6 +8,17 @@ notes live in this file.
 
 ### Fixed
 
+- Keep reciprocal exponents wide when a negative integer power reaches
+  the bottom of the stored range. Retain any excess factors when their
+  count reaches the limit of a signed 32-bit integer.
+- Preserve the requested precision on subnormal quotients by powers of
+  ten. Cancel the common zeros before rounding once on the final grid.
+  Internal exact division now retains all representable digits and
+  respects the lower storage bound. Exact zero quotients keep their
+  sign and the closest representable exponent.
+- Keep the exponent of a repeating decimal quotient in 64 bits until
+  rounding. Internal precision-zero contexts could wrap a guard exponent
+  near the storage floor or return a tiny surrogate as an exact value.
 - Correct 53-bit binary quotients and square roots with exact integer
   residuals. Plain operations and endpoints rounded to nearest could
   return the wrong neighbour when the caller changed the hardware
@@ -18,6 +29,19 @@ notes live in this file.
 
 ### Performance
 
+- Account for existing dividend digits when scaling a repeating decimal
+  quotient. A single guard digit retains the side of each rounding boundary.
+- Avoid building the preferred cohort of a power of one twice.
+- Store ordinary decimal values in two words on 64-bit native targets.
+  The arithmetic interface and logical debug fields are unchanged.
+  Rebuild native dependents. Object identity can change across builds.
+- Reuse the integer square root kernel for full-width ordinary decimals
+  when an exact square is ruled out. In both decimal packages, propagate
+  carries through two columns at a time for eligible short shifts on
+  native targets.
+- Reuse the exponent sum in GDA product range checks. When rounding a
+  finite GDA result carries into an extra digit, construct the new
+  power of ten directly.
 - Check the nearest 53-bit binary square root using the input exponent.
   When the hardware result passes this check, it needs no further
   rounding correction.

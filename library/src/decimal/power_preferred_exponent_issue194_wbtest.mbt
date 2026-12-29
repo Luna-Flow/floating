@@ -82,3 +82,26 @@ test "pow and pown results take the preferred exponent (#194)" {
     )
   }
 }
+
+///|
+// oracle: A
+// source: IEEE 754-2019 9.2.2 and 5.2. For 1.00 raised to 1.25,
+// floor(-2 * 1.25) = -3. The exact result is 1000 * 10^-3.
+// At precision three the closest representable cohort member is
+// 100 * 10^-2. Both cases are exact and raise no flags.
+// shares: make supplies the operands. Check the public result of
+// pow_ctx against literal coefficient, exponent, sign and status.
+test "issue 194: fractional powers of positive one use the base quantum" {
+  let base = Decimal::make(100N, -2, 16)
+  let exponent = Decimal::make(125N, -2, 16)
+  for (precision, coefficient, q) in [(16, 1000N, -3), (3, 100N, -2)] {
+    let ctx = DecimalContext::new(precision~)
+    let (value, flags) = base.pow_ctx(exponent, ctx)
+    assert_true(value.is_finite())
+    assert_false(value.is_sign_minus())
+    assert_eq(value.coefficient(), coefficient)
+    assert_eq(value.exponent10(), q)
+    assert_eq(value.precision(), precision)
+    assert_true(flags == DecimalFlags::new())
+  }
+}

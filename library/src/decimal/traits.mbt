@@ -363,10 +363,11 @@ pub impl FromInteger for Decimal with fn from_integer(value : BigInt) -> Decimal
 
 ///|
 pub impl Eq for Decimal with fn equal(self, other) {
-  match (self.class, other.class) {
+  match (self.classify(), other.classify()) {
     (FpClass::NaN, FpClass::NaN) => true
     (FpClass::NaN, _) | (_, FpClass::NaN) => false
-    (FpClass::Infinity, FpClass::Infinity) => self.negative == other.negative
+    (FpClass::Infinity, FpClass::Infinity) =>
+      self.is_sign_minus() == other.is_sign_minus()
     (FpClass::Infinity, _) | (_, FpClass::Infinity) => false
     (FpClass::Finite, FpClass::Finite) => compare_finite(self, other) == 0
   }

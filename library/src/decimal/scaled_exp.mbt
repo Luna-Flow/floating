@@ -70,8 +70,8 @@ let decimal_scaled_exp_adjusted_threshold : Int64 = 6L
 ///|
 /// True when `exp`-like evaluation of `value` takes the split path.
 fn decimal_scaled_exp_applies(value : Decimal) -> Bool {
-  value.class == FpClass::Finite &&
-  !value.coefficient.is_zero() &&
+  value.is_finite() &&
+  !value.coefficient_repr().is_zero() &&
   adjusted_exponent64(value) >= decimal_scaled_exp_adjusted_threshold
 }
 
@@ -194,19 +194,17 @@ fn decimal_scaled_exp_target(
   )
   let (lower, upper) = decimal_certified_endpoints(interval, wide)
   guard lower is Some(lower) && upper is Some(upper) else { return None }
-  guard lower.class == FpClass::Finite && upper.class == FpClass::Finite else {
-    return None
-  }
+  guard lower.is_finite() && upper.is_finite() else { return None }
   let shift = fn(endpoint : Decimal) -> Decimal? {
-    let exponent = endpoint.exponent10.to_int64() + k
+    let exponent = endpoint.exponent10().to_int64() + k
     if exponent < -2_147_483_647L || exponent > 2_147_483_647L {
       None
     } else {
-      Some({
-        ..endpoint,
-        exponent10: exponent.to_int(),
-        negative: endpoint.negative != negate,
-      })
+      Some(
+        endpoint
+        .with_finite_exponent(exponent.to_int())
+        .with_sign_bit(endpoint.is_sign_minus() != negate),
+      )
     }
   }
   guard shift(lower) is Some(lower_scaled) && shift(upper) is Some(upper_scaled) else {
@@ -314,19 +312,21 @@ fn decimal_exp_family_coarse_overflow(
   value : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard value.class == FpClass::Finite && !value.coefficient.is_zero() else {
+  guard value.is_finite() && !value.coefficient_repr().is_zero() else {
     return None
   }
   match operation {
-    Expm1 => if value.negative { return None }
+    Expm1 => if value.is_sign_minus() { return None }
     Sinh | Cosh => ()
     _ => return None
   }
   guard ctx.e_max >= 0 else { return None }
   let limit = 3L * (ctx.e_max.to_int64() + 3L)
-  let magnitude = { ..value, negative: false, }
+  let magnitude = value.with_sign_bit(false)
   if magnitude.compare(decimal_pm1_integer(limit)) >= 0 {
-    Some(decimal_overflow_result(operation == Sinh && value.negative, ctx))
+    Some(
+      decimal_overflow_result(operation == Sinh && value.is_sign_minus(), ctx),
+    )
   } else {
     None
   }

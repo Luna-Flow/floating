@@ -17,40 +17,47 @@ fn decimal_to_integer_parts(
   negative_limit : UInt64,
   positive_limit : UInt64,
 ) -> ((Bool, UInt64)?, DecimalFlags) {
-  guard value.class == FpClass::Finite else { return (None, invalid_flags()) }
-  if value.coefficient.is_zero() {
+  guard value.is_finite() else { return (None, invalid_flags()) }
+  if value.coefficient_repr().is_zero() {
     return (Some((false, 0UL)), DecimalFlags::new())
   }
-  let digits = value.coefficient.digits10()
-  let (magnitude, changed) = if value.exponent10 >= 0 {
-    if digits.to_int64() + value.exponent10.to_int64() > 20L {
+  let digits = value.coefficient_repr().digits10()
+  let (magnitude, changed) = if value.exponent10() >= 0 {
+    if digits.to_int64() + value.exponent10().to_int64() > 20L {
       return (None, invalid_flags())
     }
-    (dec_coeff_shift_power10_repr(value.coefficient, value.exponent10), false)
+    (
+      dec_coeff_shift_power10_repr(value.coefficient_repr(), value.exponent10()),
+      false,
+    )
   } else {
-    let places = -value.exponent10.to_int64()
+    let places = -value.exponent10().to_int64()
     let shift = if places > digits.to_int64() + 1L {
       digits + 1
     } else {
       places.to_int()
     }
     dec_coeff_round_div_pow10(
-      value.coefficient,
+      value.coefficient_repr(),
       shift,
-      value.negative,
+      value.is_sign_minus(),
       ctx.decimal_rounding.kernel(),
     )
   }
   if magnitude.digits10() > 20 {
     return (None, invalid_flags())
   }
-  let limit = if value.negative { negative_limit } else { positive_limit }
+  let limit = if value.is_sign_minus() {
+    negative_limit
+  } else {
+    positive_limit
+  }
   let magnitude = coeff_bigint(magnitude)
   if magnitude > BigInt::from_uint64(limit) {
     return (None, invalid_flags())
   }
   (
-    Some((value.negative && !magnitude.is_zero(), magnitude.to_uint64())),
+    Some((value.is_sign_minus() && !magnitude.is_zero(), magnitude.to_uint64())),
     if exact && changed {
       { ..DecimalFlags::new(), inexact: true, }
     } else {

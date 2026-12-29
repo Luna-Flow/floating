@@ -43,3 +43,46 @@ test "decimal division keeps the context-free and contextual paths equal" {
     }
   }
 }
+
+///|
+// oracle: B
+// source: At p=2, Emax=6, Etiny=-6 the magnitude in grid units is
+//   10^6 / b. The two neighbours of 4.5 satisfy
+//   9 * 222222 = 1999998 < 2000000 < 2000007 = 9 * 222223.
+//   Also 3 * 333333 = 999999 < 1000000 < 4 * 333333.
+//   All three quotients are inexact and tiny before and after rounding.
+// shares: Decimal::from_string and DecimalContext::new build inputs.
+//   The five route checks only verify coverage. The expected coefficients,
+//   exponents and flags are independent of div_ctx and of all five routes.
+// primitives: integer comparisons and the sign rule for directed rounding
+test "an inexact subnormal quotient keeps the side of a midpoint or grid point" {
+  let nearest = DecimalContext::new(precision=2, e_max=6)
+  let ceiling = nearest.with_rounding(DecimalRoundingMode::RoundTowardPositive)
+  let floor = nearest.with_rounding(DecimalRoundingMode::RoundTowardNegative)
+  let expected = { ..DecimalFlags::new(), inexact: true, underflow: true, }
+  for
+    row in [
+      ("222222", nearest, "5", "5"),
+      ("222223", nearest, "4", "4"),
+      ("333333", ceiling, "4", "3"),
+      ("333333", floor, "3", "4"),
+    ] {
+    let (denominator, ctx, positive, negative) = row
+    let b = Decimal::from_string(denominator).unwrap()
+    for minus in [false, true] {
+      let a = Decimal::from_string(if minus { "-1" } else { "1" }).unwrap()
+      assert_true(decimal_div_plain(a, b, ctx) is None)
+      assert_true(division_beyond_exponent_range(a, b, ctx) is None)
+      assert_true(exact_division_by_power_of_ten_result(a, b, ctx) is None)
+      assert_true(exact_decimal_division_result(a, b, ctx) is None)
+      assert_true(bounded_inexact_decimal_division_result(a, b, ctx) is None)
+      let (v, flags) = a.div_ctx(b, ctx)
+      assert_true(v.is_finite() && v.is_sign_minus() == minus)
+      assert_eq(v.precision(), 2)
+      assert_eq(v.exponent10(), -6)
+      let digit = if minus { negative } else { positive }
+      assert_eq(v.coefficient().to_string(), digit)
+      assert_true(flags == expected)
+    }
+  }
+}

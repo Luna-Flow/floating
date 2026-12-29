@@ -595,6 +595,38 @@ test "decimal coefficient factor counting matches bigint factor counting" {
 }
 
 ///|
+// oracle: B
+// source: Each coefficient is 7 times a pure power of 2 or 5.
+//   With a count bound L, exactly min(L, n) factors may be removed.
+//   Cross the 29- and 12-factor batch boundaries on both sides and
+//   compare with one division at a time, keeping the unused factors.
+// shares: dec_coeff_from_bigint_repr and to_bigint convert operands.
+// primitives: repeated multiplication and exact division in BigInt
+test "factor count keeps excess factors when the count is full" {
+  for (factor, unit, n) in [(2, 2N, 61), (5, 5N, 27)] {
+    let mut x = 7N
+    for _ in 0..<n {
+      x = x * unit
+    }
+    let value = dec_coeff_from_bigint_repr(x)
+    let mut expected = x
+    for limit in 0..<(n + 3) {
+      let (rest, removed) = dec_coeff_extract_factor_unit_repr(
+        value, factor, limit,
+      )
+      assert_eq(removed, Int32::min(limit, n))
+      assert_eq(rest.to_bigint(), expected)
+      if limit < n {
+        expected = expected / unit
+      }
+    }
+    let (rest, count) = dec_coeff_count_factor_unit_repr(value, factor)
+    assert_eq(rest.to_bigint(), 7N)
+    assert_eq(count, n)
+  }
+}
+
+///|
 // oracle: A
 // source: written out: 9 * 10^1,000,000,008 mod 469,135,780 = 188,902,320 (CPython pow(10, 1000000008, 469135780) * 9 % 469135780)
 // shares: dec_coeff_from_int builds the operands; to_bigint reads the result; dec_coeff_shift_power10_mod_repr is the code under test

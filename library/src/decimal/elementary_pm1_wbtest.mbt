@@ -565,8 +565,16 @@ test "pm1 enclosures stay relatively tight down to 10^-1999997" {
       let interval = op.evaluate(input).unwrap()
       let lower = interval.lower_bound()
       let upper = interval.upper_bound()
-      assert_eq(lower.is_sign_minus(), x.negative, msg="\{op.name()} \{text}")
-      assert_eq(upper.is_sign_minus(), x.negative, msg="\{op.name()} \{text}")
+      assert_eq(
+        lower.is_sign_minus(),
+        x.is_sign_minus(),
+        msg="\{op.name()} \{text}",
+      )
+      assert_eq(
+        upper.is_sign_minus(),
+        x.is_sign_minus(),
+        msg="\{op.name()} \{text}",
+      )
       let width = upper.sub_ctx(lower, up).0
       assert_true(
         width.is_zero() || pm1_top(width) <= pm1_top(lower) - 190L,
@@ -592,8 +600,8 @@ test "pm1 log poles: operands with D digits just above -1 at D = 52, 500, 5000" 
     let two = x.try_log2p1_ctx(ctx).unwrap()
     let ten = x.try_log10p1_ctx(ctx).unwrap()
     // log2(10^-D * 1.0...) ~ -3.3219 D and log10 ~ -D.
-    assert_true(two.0.negative && two.1.inexact())
-    assert_true(ten.0.negative && ten.1.inexact())
+    assert_true(two.0.is_sign_minus() && two.1.inexact())
+    assert_true(ten.0.is_sign_minus() && ten.1.inexact())
     // 1 + x = 9 * 10^-D: log10p1(x) = -D + log10(9) lies in (-D, -D + 1).
     let low = Decimal::from_int(-digits, precision=16)
     let high = Decimal::from_int(1 - digits, precision=16)

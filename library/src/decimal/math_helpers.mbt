@@ -6,27 +6,30 @@ let decimal_integer_coeff_expansion_limit : Int32 = 4096
 
 ///|
 fn decimal_exact_integer_coeff(rhs : Decimal) -> (Bool, DecCoeff)? {
-  guard rhs.class == FpClass::Finite else { return None }
-  guard rhs.coefficient.digits10() <= decimal_integer_coeff_expansion_limit else {
+  guard rhs.is_finite() else { return None }
+  guard rhs.coefficient_repr().digits10() <=
+    decimal_integer_coeff_expansion_limit else {
     return None
   }
-  let magnitude = if rhs.exponent10 >= 0 {
-    guard rhs.exponent10 <=
-      decimal_integer_coeff_expansion_limit - rhs.coefficient.digits10() else {
+  let magnitude = if rhs.exponent10() >= 0 {
+    guard rhs.exponent10() <=
+      decimal_integer_coeff_expansion_limit - rhs.coefficient_repr().digits10() else {
       return None
     }
-    dec_coeff_shift_power10_repr(rhs.coefficient, rhs.exponent10)
+    dec_coeff_shift_power10_repr(rhs.coefficient_repr(), rhs.exponent10())
   } else {
-    let scale = -rhs.exponent10.to_int64()
-    guard scale <= coeff_trailing_decimal_zeros(rhs.coefficient).to_int64() else {
+    let scale = -rhs.exponent10().to_int64()
+    guard scale <=
+      coeff_trailing_decimal_zeros(rhs.coefficient_repr()).to_int64() else {
       return None
     }
-    match exact_divide_by_power_of_ten_repr(rhs.coefficient, scale.to_int()) {
+    match
+      exact_divide_by_power_of_ten_repr(rhs.coefficient_repr(), scale.to_int()) {
       Some(value) => value
       None => return None
     }
   }
-  Some((rhs.negative && !magnitude.is_zero(), magnitude))
+  Some((rhs.is_sign_minus() && !magnitude.is_zero(), magnitude))
 }
 
 ///|
@@ -34,29 +37,32 @@ fn decimal_exact_integer_coeff_bounded(
   rhs : Decimal,
   limit : Int32,
 ) -> (Bool, DecCoeff)? {
-  guard limit >= 0 && rhs.class == FpClass::Finite else { return None }
-  if rhs.exponent10 >= 0 {
-    let total_digits = rhs.coefficient.digits10().to_int64() +
-      rhs.exponent10.to_int64()
+  guard limit >= 0 && rhs.is_finite() else { return None }
+  if rhs.exponent10() >= 0 {
+    let total_digits = rhs.coefficient_repr().digits10().to_int64() +
+      rhs.exponent10().to_int64()
     let limit_digits = dec_coeff_from_int_magnitude(limit).digits10()
     guard total_digits <= limit_digits.to_int64() else { return None }
     let magnitude = dec_coeff_shift_power10_repr(
-      rhs.coefficient,
-      rhs.exponent10,
+      rhs.coefficient_repr(),
+      rhs.exponent10(),
     )
     match dec_coeff_to_bounded_int(magnitude, limit) {
-      Some(_) => Some((rhs.negative && !magnitude.is_zero(), magnitude))
+      Some(_) => Some((rhs.is_sign_minus() && !magnitude.is_zero(), magnitude))
       None => None
     }
   } else {
-    let scale = -rhs.exponent10.to_int64()
-    guard scale <= coeff_trailing_decimal_zeros(rhs.coefficient).to_int64() else {
+    let scale = -rhs.exponent10().to_int64()
+    guard scale <=
+      coeff_trailing_decimal_zeros(rhs.coefficient_repr()).to_int64() else {
       return None
     }
-    match exact_divide_by_power_of_ten_repr(rhs.coefficient, scale.to_int()) {
+    match
+      exact_divide_by_power_of_ten_repr(rhs.coefficient_repr(), scale.to_int()) {
       Some(magnitude) =>
         match dec_coeff_to_bounded_int(magnitude, limit) {
-          Some(_) => Some((rhs.negative && !magnitude.is_zero(), magnitude))
+          Some(_) =>
+            Some((rhs.is_sign_minus() && !magnitude.is_zero(), magnitude))
           None => None
         }
       None => None
@@ -79,10 +85,10 @@ fn decimal_power_integer_count(rhs : Decimal, limit : Int32) -> Int32? {
 
 ///|
 fn decimal_power_gda_integer_count(rhs : Decimal) -> Int32? {
-  if rhs.class != FpClass::Finite {
+  if !rhs.is_finite() {
     return None
   }
-  let negative = rhs.negative && !rhs.coefficient.is_zero()
+  let negative = rhs.is_sign_minus() && !rhs.coefficient_repr().is_zero()
   let limit = if negative { 1_999_999_997 } else { 999_999_999 }
   match decimal_exact_integer_coeff_bounded(rhs, limit) {
     Some((negative, magnitude)) =>
@@ -103,8 +109,8 @@ fn decimal_power_gda_integer_count(rhs : Decimal) -> Int32? {
 /// integer powers up to the native `Int` range can use logarithmic repeated
 /// squaring without expanding the exponent coefficient.
 fn decimal_power_machine_integer_count(rhs : Decimal) -> Int32? {
-  guard rhs.class == FpClass::Finite else { return None }
-  let negative = rhs.negative && !rhs.coefficient.is_zero()
+  guard rhs.is_finite() else { return None }
+  let negative = rhs.is_sign_minus() && !rhs.coefficient_repr().is_zero()
   let machine_limit = 2147483647
   match decimal_exact_integer_coeff_bounded(rhs, machine_limit) {
     Some((_, magnitude)) =>
@@ -121,19 +127,20 @@ fn decimal_power_machine_integer_count(rhs : Decimal) -> Int32? {
 
 ///|
 fn decimal_power_integer_is_odd(rhs : Decimal) -> Bool? {
-  guard rhs.class == FpClass::Finite else { return None }
-  guard !rhs.coefficient.is_zero() else { return Some(false) }
-  if rhs.exponent10 > 0 {
+  guard rhs.is_finite() else { return None }
+  guard !rhs.coefficient_repr().is_zero() else { return Some(false) }
+  if rhs.exponent10() > 0 {
     return Some(false)
   }
-  if rhs.exponent10 == 0 {
-    return Some(dec_coeff_is_odd(rhs.coefficient))
+  if rhs.exponent10() == 0 {
+    return Some(dec_coeff_is_odd(rhs.coefficient_repr()))
   }
-  let scale = -rhs.exponent10.to_int64()
-  guard scale <= coeff_trailing_decimal_zeros(rhs.coefficient).to_int64() else {
+  let scale = -rhs.exponent10().to_int64()
+  guard scale <= coeff_trailing_decimal_zeros(rhs.coefficient_repr()).to_int64() else {
     return None
   }
-  match exact_divide_by_power_of_ten_repr(rhs.coefficient, scale.to_int()) {
+  match
+    exact_divide_by_power_of_ten_repr(rhs.coefficient_repr(), scale.to_int()) {
     Some(magnitude) => Some(dec_coeff_is_odd(magnitude))
     None => None
   }
@@ -145,17 +152,17 @@ fn decimal_power_integer_is_odd(rhs : Decimal) -> Bool? {
 /// certification or coefficient expansion; parity alone is still available
 /// from `decimal_power_integer_is_odd`.
 fn decimal_power_integer_expansion_exceeds_limit(rhs : Decimal) -> Bool {
-  guard rhs.class == FpClass::Finite else { return false }
-  if rhs.exponent10 >= 0 {
-    rhs.coefficient.digits10() > decimal_integer_coeff_expansion_limit ||
-    rhs.exponent10 >
-    decimal_integer_coeff_expansion_limit - rhs.coefficient.digits10()
+  guard rhs.is_finite() else { return false }
+  if rhs.exponent10() >= 0 {
+    rhs.coefficient_repr().digits10() > decimal_integer_coeff_expansion_limit ||
+    rhs.exponent10() >
+    decimal_integer_coeff_expansion_limit - rhs.coefficient_repr().digits10()
   } else {
-    let scale = -rhs.exponent10.to_int64()
-    if scale > coeff_trailing_decimal_zeros(rhs.coefficient).to_int64() {
+    let scale = -rhs.exponent10().to_int64()
+    if scale > coeff_trailing_decimal_zeros(rhs.coefficient_repr()).to_int64() {
       false
     } else {
-      rhs.coefficient.digits10() - scale.to_int() >
+      rhs.coefficient_repr().digits10() - scale.to_int() >
       decimal_integer_coeff_expansion_limit
     }
   }
@@ -166,18 +173,18 @@ fn decimal_power_math_operand_out_of_range(
   value : Decimal,
   ctx : DecimalContext,
 ) -> Bool {
-  value.class == FpClass::Finite &&
-  (adjusted_exponent(value) > 999_999 || value.exponent10 < 2 * ctx.e_min - 2)
+  value.is_finite() &&
+  (adjusted_exponent(value) > 999_999 || value.exponent10() < 2 * ctx.e_min - 2)
 }
 
 ///|
 fn decimal_math_operand_out_of_range(value : Decimal) -> Bool {
-  value.class == FpClass::Finite &&
-  !value.coefficient.is_zero() &&
+  value.is_finite() &&
+  !value.coefficient_repr().is_zero() &&
   (
-    value.coefficient.digits10() > 999_999 ||
-    value.exponent10 + value.coefficient.digits10() > 1_000_000 ||
-    value.exponent10 + value.coefficient.digits10() < -1_999_996
+    value.coefficient_repr().digits10() > 999_999 ||
+    value.exponent10() + value.coefficient_repr().digits10() > 1_000_000 ||
+    value.exponent10() + value.coefficient_repr().digits10() < -1_999_996
   )
 }
 
@@ -187,14 +194,12 @@ fn decimal_power_finite_noninteger_operand_range_result(
   exponent : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard base.class == FpClass::Finite && exponent.class == FpClass::Finite else {
-    return None
-  }
+  guard base.is_finite() && exponent.is_finite() else { return None }
   // Zero has a defined result for every positive non-integral exponent and
   // raises DivisionByZero for every negative one. Let the domain helper below
   // handle it before rejecting an exponent whose representation is outside the
   // ordinary math operand range.
-  if base.coefficient.is_zero() {
+  if base.coefficient_repr().is_zero() {
     return None
   }
   match decimal_power_gda_integer_count(exponent) {
@@ -228,39 +233,14 @@ fn decimal_power_one_limit_result(
 }
 
 ///|
-fn decimal_power_one_finite_exponent_result(
-  base : Decimal,
-  exponent : Decimal,
-  ctx : DecimalContext,
-) -> (Decimal, DecimalFlags)? {
-  guard is_finite_decimal_one(base) && exponent.class == FpClass::Finite else {
-    return None
-  }
-  match decimal_power_integer_is_odd(exponent) {
-    Some(_) => None
-    None => {
-      let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)
-      // IEEE 754-2019 §9.2.1: pow(+1, y) is exact 1 for every finite y,
-      // including exponents outside the non-integral math context range; its
-      // cohort has the preferred exponent floor(y * Q(x)) of §9.2.2.
-      match decimal_power_preferred_exponent(base.exponent10, exponent) {
-        Some(preferred) =>
-          Some(decimal_power_ten_cohort_result(false, 0, preferred, ctx))
-        None => Some((Decimal::one(precision~), DecimalFlags::new()))
-      }
-    }
-  }
-}
-
-///|
 fn decimal_power_adjacent_one_directed_result(
   base : Decimal,
   exponent : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard exponent.class == FpClass::Finite &&
-    !exponent.negative &&
-    !exponent.coefficient.is_zero() else {
+  guard exponent.is_finite() &&
+    !exponent.is_sign_minus() &&
+    !exponent.coefficient_repr().is_zero() else {
     return None
   }
   let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)
@@ -302,16 +282,14 @@ fn decimal_power_finite_noninteger_domain_result(
   exponent : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard base.class == FpClass::Finite && exponent.class == FpClass::Finite else {
-    return None
-  }
+  guard base.is_finite() && exponent.is_finite() else { return None }
   match decimal_power_integer_is_odd(exponent) {
     Some(_) => return None
     None => ()
   }
   let precision = finite_precision_for_coeff(dec_coeff_zero(), ctx)
-  if base.coefficient.is_zero() {
-    if exponent.negative && !exponent.coefficient.is_zero() {
+  if base.coefficient_repr().is_zero() {
+    if exponent.is_sign_minus() && !exponent.coefficient_repr().is_zero() {
       return Some(decimal_elementary_division_by_zero(Sign::Positive, ctx))
     }
     // pow(+-0, y) for a non-integral y > 0 is +0 (9.2.1), at the preferred
@@ -319,7 +297,7 @@ fn decimal_power_finite_noninteger_domain_result(
     return Some(
       decimal_zero_at_preferred(
         false,
-        match decimal_power_preferred_exponent(base.exponent10, exponent) {
+        match decimal_power_preferred_exponent(base.exponent10(), exponent) {
           Some(preferred) => preferred
           None => 0L
         },
@@ -327,7 +305,7 @@ fn decimal_power_finite_noninteger_domain_result(
       ),
     )
   }
-  if base.negative {
+  if base.is_sign_minus() {
     return Some((Decimal::nan(precision~), invalid_flags()))
   }
   None
@@ -358,13 +336,13 @@ fn decimal_normalize_finite_work(
   value : Decimal,
   work_ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  guard value.class == FpClass::Finite else {
+  guard value.is_finite() else {
     abort("decimal_normalize_finite_work expects a finite operand")
   }
   normalize_decimal_parts_math_ctx_repr(
-    value.negative,
-    value.coefficient,
-    value.exponent10,
+    value.is_sign_minus(),
+    value.coefficient_repr(),
+    value.exponent10(),
     work_ctx,
   )
 }
@@ -374,13 +352,13 @@ fn decimal_apply_finite_ctx(
   value : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  guard value.class == FpClass::Finite else {
+  guard value.is_finite() else {
     abort("decimal_apply_finite_ctx expects a finite operand")
   }
   normalize_decimal_parts_ctx_repr(
-    value.negative,
-    value.coefficient,
-    value.exponent10,
+    value.is_sign_minus(),
+    value.coefficient_repr(),
+    value.exponent10(),
     ctx,
   )
 }
@@ -409,10 +387,10 @@ fn decimal_power_large_integer_exponent_bound_result(
   count : Int32,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard base.class == FpClass::Finite && !base.coefficient.is_zero() else {
+  guard base.is_finite() && !base.coefficient_repr().is_zero() else {
     return None
   }
-  let digits = base.coefficient.digits10()
+  let digits = base.coefficient_repr().digits10()
   if count < 0 {
     // |base|^n lies in [10^(n lb), 10^(n ub)) with lb = adjusted(base) and
     // ub = lb + 1, n = |count|, so 1 / |base|^n lies in (10^-(n ub),
@@ -422,8 +400,8 @@ fn decimal_power_large_integer_exponent_bound_result(
     // exponent product `exponent10 * n` of the exact path wraps around Int32
     // for 1E+999999 and n = 2E+9 (#375), so a result decided here never
     // reaches it.
-    let negative = base.negative && (count & 1) == 1
-    let upper_base = base.exponent10 + digits
+    let negative = base.is_sign_minus() && (count & 1) == 1
+    let upper_base = base.exponent10() + digits
     let upper_product = signed_dec_coeff(
       upper_base < 0,
       dec_coeff_multiply_repr(
@@ -439,7 +417,7 @@ fn decimal_power_large_integer_exponent_bound_result(
       0 {
       return Some(decimal_overflow_result(negative, ctx))
     }
-    let lower_base = base.exponent10 + digits - 1
+    let lower_base = base.exponent10() + digits - 1
     let lower_product = signed_dec_coeff(
       lower_base < 0,
       dec_coeff_multiply_repr(
@@ -457,8 +435,8 @@ fn decimal_power_large_integer_exponent_bound_result(
     }
     return None
   }
-  let negative = base.negative && (count & 1) == 1
-  let lower_base = base.exponent10 + digits - 1
+  let negative = base.is_sign_minus() && (count & 1) == 1
+  let lower_base = base.exponent10() + digits - 1
   let lower_product = signed_dec_coeff(
     (count < 0) != (lower_base < 0),
     dec_coeff_multiply_repr(
@@ -479,7 +457,7 @@ fn decimal_power_large_integer_exponent_bound_result(
   // and only at Etiny - 2 or below: an adjusted exponent of Etiny - 1 can
   // still reach half of 10^Etiny (9.9E-200^2 = 9.801E-399 in decimal64),
   // which the nearest modes round up.
-  let upper_base = base.exponent10 + digits
+  let upper_base = base.exponent10() + digits
   let upper_product = signed_dec_coeff(
     (count < 0) != (upper_base < 0),
     dec_coeff_multiply_repr(
@@ -504,17 +482,18 @@ fn decimal_power_integer_exact_result(
   count : Int32,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard base.class == FpClass::Finite && !base.coefficient.is_zero() else {
+  guard base.is_finite() && !base.coefficient_repr().is_zero() else {
     return None
   }
   guard count != 0 else { return None }
   let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)
   let n = abs_int(count)
-  let negative = base.negative && (n & 1) == 1
+  let negative = base.is_sign_minus() && (n & 1) == 1
   let magnitude = if ctx.precision == 0 {
-    dec_coeff_exact_power_repr(base.coefficient, n)
+    dec_coeff_exact_power_repr(base.coefficient_repr(), n)
   } else {
-    match dec_coeff_exact_power_if_fits_repr(base.coefficient, n, precision) {
+    match
+      dec_coeff_exact_power_if_fits_repr(base.coefficient_repr(), n, precision) {
       Some(value) => value
       None => return None
     }
@@ -523,7 +502,7 @@ fn decimal_power_integer_exact_result(
   // and the optional 1/x result as decNumber Unit coefficients
   // (decNumber.c lines 2167-2215); retain the same representation here.
   // `exponent10 * n` is formed in Int64: in Int32 it wraps around (#375).
-  let product = base.exponent10.to_int64() * n.to_int64()
+  let product = base.exponent10().to_int64() * n.to_int64()
   guard product >= -2147483647L && product <= 2147483647L else { return None }
   let exact = finite_with_exponent_repr(
     negative,
@@ -572,7 +551,7 @@ fn decimal_power_integer_bounded_result(
   } else {
     (base, DecimalFlags::new())
   }
-  guard factor0.class == FpClass::Finite else {
+  guard factor0.is_finite() else {
     // The reciprocal can only be infinite by overflowing in the work context.
     // Its sign is the sign of the base, not that of the power: GDA 1.70 power
     // gives the result sign 1 only for an odd integral exponent and a negative
@@ -634,7 +613,7 @@ fn decimal_power_large_integer_coeff_result(
   exponent : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard base.class == FpClass::Finite && !base.coefficient.is_zero() else {
+  guard base.is_finite() && !base.coefficient_repr().is_zero() else {
     return None
   }
   guard decimal_power_gda_integer_count(exponent) is None else { return None }
@@ -662,7 +641,7 @@ fn decimal_power_large_integer_coeff_result(
   } else {
     (base, DecimalFlags::new())
   }
-  guard factor0.class == FpClass::Finite else {
+  guard factor0.is_finite() else {
     // The reciprocal can only be infinite by overflowing in the work context.
     // Its sign is the sign of the base, not that of the power: GDA 1.70 power
     // gives the result sign 1 only for an odd integral exponent and a negative
@@ -733,7 +712,7 @@ fn decimal_power_large_integer_terminal_result(
   flags : DecimalFlags,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  let negative = base.negative && odd
+  let negative = base.is_sign_minus() && odd
   if flags.overflow {
     decimal_overflow_result(negative, ctx)
   } else {
@@ -748,7 +727,7 @@ fn decimal_power_terminal_result(
   flags : DecimalFlags,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  let negative = base.negative && (abs_int(count) & 1) == 1
+  let negative = base.is_sign_minus() && (abs_int(count) & 1) == 1
   if flags.overflow {
     decimal_overflow_result(negative, ctx)
   } else {
@@ -790,13 +769,14 @@ fn decimal_power_integer_finite_result(
 
 ///|
 fn decimal_same_representation(left : Decimal, right : Decimal) -> Bool {
-  left.class == right.class &&
-  left.negative == right.negative &&
+  left.classify() == right.classify() &&
+  left.is_sign_minus() == right.is_sign_minus() &&
   (
-    left.class != FpClass::Finite ||
+    !left.is_finite() ||
     (
-      left.exponent10 == right.exponent10 &&
-      dec_coeff_compare_repr(left.coefficient, right.coefficient) == 0
+      left.exponent10() == right.exponent10() &&
+      dec_coeff_compare_repr(left.coefficient_repr(), right.coefficient_repr()) ==
+      0
     )
   )
 }
@@ -809,20 +789,20 @@ fn decimal_same_representation(left : Decimal, right : Decimal) -> Bool {
 /// `clamped`, which never belongs to an inexact result, whose `p`-digit
 /// coefficient always has an exponent of at most `e_max - p + 1` (issue 350).
 fn decimal_pad_coefficient_digits(value : Decimal, digits : Int32) -> Decimal {
-  guard value.class == FpClass::Finite && !value.coefficient.is_zero() else {
+  guard value.is_finite() && !value.coefficient_repr().is_zero() else {
     return value
   }
-  let have = value.coefficient.digits10()
+  let have = value.coefficient_repr().digits10()
   guard have < digits else { return value }
   let shift = digits - have
-  guard value.exponent10.to_int64() - shift.to_int64() >= -2_100_000_000L else {
+  guard value.exponent10().to_int64() - shift.to_int64() >= -2_100_000_000L else {
     return value
   }
   finite_with_exponent_repr(
-    value.negative,
-    dec_coeff_shift_power10_repr(value.coefficient, shift),
-    value.exponent10 - shift,
-    Int32::max(value.precision_, digits),
+    value.is_sign_minus(),
+    dec_coeff_shift_power10_repr(value.coefficient_repr(), shift),
+    value.exponent10() - shift,
+    Int32::max(value.precision(), digits),
   )
 }
 
@@ -863,14 +843,14 @@ fn decimal_power_coeff_correctly_rounded_result(
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
   guard ctx.precision > 0 && !magnitude.is_zero() else { return None }
-  guard base.class == FpClass::Finite && !base.coefficient.is_zero() else {
+  guard base.is_finite() && !base.coefficient_repr().is_zero() else {
     return None
   }
   let precision = ctx.precision
-  let negative = base.negative && dec_coeff_is_odd(magnitude)
+  let negative = base.is_sign_minus() && dec_coeff_is_odd(magnitude)
   let (coefficient, exponent) = remove_factor10_repr(
-    base.coefficient,
-    base.exponent10,
+    base.coefficient_repr(),
+    base.exponent10(),
   )
   // A power of ten is exact; it is never "known to be inexact".
   guard !dec_coeff_matches_unit_repr(coefficient, 1) else { return None }
@@ -960,8 +940,8 @@ fn decimal_power_coeff_correctly_rounded_result(
         work_flags.underflow ||
         lower.is_subnormal(lower_ctx) ||
         upper.is_subnormal(upper_ctx) ||
-        lower.class != FpClass::Finite ||
-        upper.class != FpClass::Finite {
+        !lower.is_finite() ||
+        !upper.is_finite() {
         return None
       }
     }
@@ -977,9 +957,9 @@ fn decimal_power_coeff_correctly_rounded_result(
       !work_flags.underflow &&
       !lower.is_subnormal(lower_ctx) &&
       !upper.is_subnormal(upper_ctx) &&
-      lower.class == FpClass::Finite &&
-      upper.class == FpClass::Finite &&
-      !lower.coefficient.is_zero() else {
+      lower.is_finite() &&
+      upper.is_finite() &&
+      !lower.coefficient_repr().is_zero() else {
       return None
     }
     // When the lower bound already exceeds the target range, both
@@ -1017,14 +997,14 @@ fn decimal_power_coeff_correctly_rounded_result(
     let upper = decimal_pad_coefficient_digits(upper, work_precision)
     let (rounded_lower, lower_flags) = normalize_decimal_parts_ctx_repr(
       negative,
-      lower.coefficient,
-      lower.exponent10,
+      lower.coefficient_repr(),
+      lower.exponent10(),
       ctx,
     )
     let (rounded_upper, upper_flags) = normalize_decimal_parts_ctx_repr(
       negative,
-      upper.coefficient,
-      upper.exponent10,
+      upper.coefficient_repr(),
+      upper.exponent10(),
       ctx,
     )
     if !straddles_min &&
@@ -1085,8 +1065,8 @@ fn decimal_math_small_threshold(work_precision : Int32) -> Decimal {
 
 ///|
 fn decimal_math_abs(value : Decimal) -> Decimal {
-  if value.class == FpClass::Finite {
-    { ..value, negative: false, }
+  if value.is_finite() {
+    value.with_sign_bit(false)
   } else {
     value
   }
@@ -1094,7 +1074,7 @@ fn decimal_math_abs(value : Decimal) -> Decimal {
 
 ///|
 fn decimal_math_term_is_small(value : Decimal, threshold : Decimal) -> Bool {
-  guard value.class == FpClass::Finite else { return false }
+  guard value.is_finite() else { return false }
   decimal_math_abs(value).compare(threshold) <= 0
 }
 
@@ -1104,19 +1084,19 @@ fn decimal_mul_finite_by_small_int_work(
   factor : Int32,
   work_ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  guard value.class == FpClass::Finite else {
+  guard value.is_finite() else {
     abort("decimal_mul_finite_by_small_int_work expects a finite operand")
   }
   guard factor >= 0 else {
     abort("decimal_mul_finite_by_small_int_work expects a non-negative factor")
   }
   normalize_decimal_parts_math_ctx_repr(
-    value.negative,
+    value.is_sign_minus(),
     dec_coeff_multiply_repr(
-      value.coefficient,
+      value.coefficient_repr(),
       dec_coeff_from_nonnegative_int(factor),
     ),
-    value.exponent10,
+    value.exponent10(),
     work_ctx,
   )
 }
@@ -1127,7 +1107,7 @@ fn decimal_div_finite_by_small_int_work(
   divisor : Int32,
   work_ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  guard value.class == FpClass::Finite else {
+  guard value.is_finite() else {
     abort("decimal_div_finite_by_small_int_work expects a finite operand")
   }
   guard divisor > 0 else {
@@ -1136,31 +1116,34 @@ fn decimal_div_finite_by_small_int_work(
   let precision = finite_precision_for_coeff(dec_coeff_from_int(1), work_ctx)
   let denominator = dec_coeff_from_nonnegative_int(divisor)
   let extra = precision + denominator.digits10() + 2
-  let numerator = dec_coeff_shift_power10_repr(value.coefficient, extra)
-  let exact = has_finite_decimal_expansion_repr(value.coefficient, denominator)
+  let numerator = dec_coeff_shift_power10_repr(value.coefficient_repr(), extra)
+  let exact = has_finite_decimal_expansion_repr(
+    value.coefficient_repr(),
+    denominator,
+  )
   let q = round_positive_decimal_div_repr(
     numerator,
     denominator,
-    value.negative,
+    value.is_sign_minus(),
     work_ctx.decimal_rounding,
   )
   let (result, flags) = if exact {
     let exact_unrounded = normalize_decimal_parts_gda_repr(
-      value.negative,
+      value.is_sign_minus(),
       q,
-      value.exponent10 - extra,
+      value.exponent10() - extra,
       q.digits10(),
       work_ctx.decimal_rounding,
     )
     let (exact_discards, exact_rounding) = exact_result_rounding_flags(
       exact_unrounded,
-      value.exponent10,
+      value.exponent10(),
       work_ctx,
     )
     let rounded_value = normalize_decimal_parts_gda_repr(
-      value.negative,
+      value.is_sign_minus(),
       q,
-      value.exponent10 - extra,
+      value.exponent10() - extra,
       precision,
       work_ctx.decimal_rounding,
     )
@@ -1172,7 +1155,7 @@ fn decimal_div_finite_by_small_int_work(
       } else if !exact_rounding.inexact {
         expand_rounded_exact_cohort_toward_preferred_exponent(
           rounded_value,
-          value.exponent10,
+          value.exponent10(),
           work_ctx,
         )
       } else {
@@ -1189,7 +1172,7 @@ fn decimal_div_finite_by_small_int_work(
     } else {
       let exact_value = expand_exact_cohort_toward_preferred_exponent(
         rounded_value,
-        value.exponent10,
+        value.exponent10(),
         work_ctx,
       )
       let exact_value = if work_ctx.clamp {
@@ -1202,9 +1185,9 @@ fn decimal_div_finite_by_small_int_work(
   } else {
     finalize_finite_ctx(
       normalize_decimal_parts_gda_repr(
-        value.negative,
+        value.is_sign_minus(),
         q,
-        value.exponent10 - extra,
+        value.exponent10() - extra,
         precision,
         work_ctx.decimal_rounding,
       ),
@@ -1234,19 +1217,19 @@ fn decimal_div_finite_work(
   work_ctx : DecimalContext,
   keep_cohort~ : Bool = false,
 ) -> (Decimal, DecimalFlags) {
-  guard lhs.class == FpClass::Finite && rhs.class == FpClass::Finite else {
+  guard lhs.is_finite() && rhs.is_finite() else {
     abort("decimal_div_finite_work expects finite operands")
   }
-  guard !rhs.coefficient.is_zero() else {
+  guard !rhs.coefficient_repr().is_zero() else {
     abort("decimal_div_finite_work expects a non-zero divisor")
   }
   let precision = finite_precision_for_coeff(dec_coeff_from_int(1), work_ctx)
-  if lhs.coefficient.is_zero() {
+  if lhs.coefficient_repr().is_zero() {
     return finalize_finite_ctx(
       finite_with_exponent_repr(
-        lhs.negative != rhs.negative,
+        lhs.is_sign_minus() != rhs.is_sign_minus(),
         dec_coeff_zero(),
-        lhs.exponent10 - rhs.exponent10,
+        lhs.exponent10() - rhs.exponent10(),
         precision,
       ),
       DecimalFlags::new(),
@@ -1257,36 +1240,36 @@ fn decimal_div_finite_work(
     Some(result) => return result
     None => ()
   }
-  let denominator = rhs.coefficient
+  let denominator = rhs.coefficient_repr()
   let extra = precision + denominator.digits10() + 2
-  let numerator = dec_coeff_shift_power10_repr(lhs.coefficient, extra)
+  let numerator = dec_coeff_shift_power10_repr(lhs.coefficient_repr(), extra)
   let exact = has_finite_decimal_expansion_repr(
-    lhs.coefficient,
-    rhs.coefficient,
+    lhs.coefficient_repr(),
+    rhs.coefficient_repr(),
   )
   let q = round_positive_decimal_div_repr(
     numerator,
     denominator,
-    lhs.negative != rhs.negative,
+    lhs.is_sign_minus() != rhs.is_sign_minus(),
     work_ctx.decimal_rounding,
   )
   let (value, round_flags) = if exact {
     let exact_unrounded = normalize_decimal_parts_gda_repr(
-      lhs.negative != rhs.negative,
+      lhs.is_sign_minus() != rhs.is_sign_minus(),
       q,
-      lhs.exponent10 - rhs.exponent10 - extra,
+      lhs.exponent10() - rhs.exponent10() - extra,
       q.digits10(),
       work_ctx.decimal_rounding,
     )
     let (exact_discards, exact_rounding) = exact_result_rounding_flags(
       exact_unrounded,
-      lhs.exponent10 - rhs.exponent10,
+      lhs.exponent10() - rhs.exponent10(),
       work_ctx,
     )
     let rounded_value = normalize_decimal_parts_gda_repr(
-      lhs.negative != rhs.negative,
+      lhs.is_sign_minus() != rhs.is_sign_minus(),
       q,
-      lhs.exponent10 - rhs.exponent10 - extra,
+      lhs.exponent10() - rhs.exponent10() - extra,
       precision,
       work_ctx.decimal_rounding,
     )
@@ -1298,7 +1281,7 @@ fn decimal_div_finite_work(
       } else if !exact_rounding.inexact {
         expand_rounded_exact_cohort_toward_preferred_exponent(
           rounded_value,
-          lhs.exponent10 - rhs.exponent10,
+          lhs.exponent10() - rhs.exponent10(),
           work_ctx,
         )
       } else {
@@ -1315,7 +1298,7 @@ fn decimal_div_finite_work(
     } else {
       let exact_value = expand_exact_cohort_toward_preferred_exponent(
         rounded_value,
-        lhs.exponent10 - rhs.exponent10,
+        lhs.exponent10() - rhs.exponent10(),
         work_ctx,
       )
       let exact_value = if work_ctx.clamp || keep_cohort {
@@ -1328,9 +1311,9 @@ fn decimal_div_finite_work(
   } else {
     finalize_finite_ctx(
       normalize_decimal_parts_gda_repr(
-        lhs.negative != rhs.negative,
+        lhs.is_sign_minus() != rhs.is_sign_minus(),
         q,
-        lhs.exponent10 - rhs.exponent10 - extra,
+        lhs.exponent10() - rhs.exponent10() - extra,
         precision,
         work_ctx.decimal_rounding,
       ),
@@ -1359,13 +1342,13 @@ fn decimal_mul_finite_work(
   rhs : Decimal,
   work_ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  guard lhs.class == FpClass::Finite && rhs.class == FpClass::Finite else {
+  guard lhs.is_finite() && rhs.is_finite() else {
     abort("decimal_mul_finite_work expects finite operands")
   }
   normalize_decimal_parts_math_ctx_repr(
-    lhs.negative != rhs.negative,
-    dec_coeff_multiply_repr(lhs.coefficient, rhs.coefficient),
-    lhs.exponent10 + rhs.exponent10,
+    lhs.is_sign_minus() != rhs.is_sign_minus(),
+    dec_coeff_multiply_repr(lhs.coefficient_repr(), rhs.coefficient_repr()),
+    lhs.exponent10() + rhs.exponent10(),
     work_ctx,
   )
 }
@@ -1376,18 +1359,18 @@ fn decimal_mul_finite_work_power_fast(
   rhs : Decimal,
   work_ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  guard lhs.class == FpClass::Finite && rhs.class == FpClass::Finite else {
+  guard lhs.is_finite() && rhs.is_finite() else {
     abort("decimal_mul_finite_work_power_fast expects finite operands")
   }
-  if lhs.coefficient.is_zero() || rhs.coefficient.is_zero() {
+  if lhs.coefficient_repr().is_zero() || rhs.coefficient_repr().is_zero() {
     return normalize_decimal_parts_math_ctx_repr(
-      lhs.negative != rhs.negative,
+      lhs.is_sign_minus() != rhs.is_sign_minus(),
       dec_coeff_zero(),
-      lhs.exponent10 + rhs.exponent10,
+      lhs.exponent10() + rhs.exponent10(),
       work_ctx,
     )
   }
-  let negative = lhs.negative != rhs.negative
+  let negative = lhs.is_sign_minus() != rhs.is_sign_minus()
   let lower_adjusted = adjusted_exponent(lhs).to_int64() +
     adjusted_exponent(rhs).to_int64()
   if lower_adjusted > work_ctx.e_max.to_int64() {
@@ -1405,13 +1388,9 @@ fn decimal_power_terminal_work_result(
   value : Decimal,
   flags : DecimalFlags,
 ) -> Bool {
-  value.class != FpClass::Finite ||
+  !value.is_finite() ||
   flags.overflow ||
-  (
-    flags.underflow &&
-    value.class == FpClass::Finite &&
-    value.coefficient.is_zero()
-  )
+  (flags.underflow && value.is_finite() && value.coefficient_repr().is_zero())
 }
 
 ///|
@@ -1420,10 +1399,14 @@ fn decimal_sub_finite_work(
   rhs : Decimal,
   work_ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  guard lhs.class == FpClass::Finite && rhs.class == FpClass::Finite else {
+  guard lhs.is_finite() && rhs.is_finite() else {
     abort("decimal_sub_finite_work expects finite operands")
   }
-  decimal_add_finite_work(lhs, { ..rhs, negative: !rhs.negative, }, work_ctx)
+  decimal_add_finite_work(
+    lhs,
+    rhs.with_sign_bit(!rhs.is_sign_minus()),
+    work_ctx,
+  )
 }
 
 ///|
@@ -1432,10 +1415,10 @@ fn decimal_add_finite_work(
   rhs : Decimal,
   work_ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  guard lhs.class == FpClass::Finite && rhs.class == FpClass::Finite else {
+  guard lhs.is_finite() && rhs.is_finite() else {
     abort("decimal_add_finite_work expects finite operands")
   }
-  let target = Int32::min(lhs.exponent10, rhs.exponent10)
+  let target = Int32::min(lhs.exponent10(), rhs.exponent10())
   let (negative, exact) = decimal_exact_aligned_sum_result(lhs, rhs, target)
   normalize_decimal_parts_math_ctx_repr(negative, exact, target, work_ctx)
 }
@@ -1490,17 +1473,17 @@ fn decimal_ln_near_one_series(
   let one = Decimal::one(precision~)
   let threshold = decimal_math_small_threshold(work_ctx.precision)
   let (delta, delta_flags) = decimal_sub_finite_work(mantissa, one, work_ctx)
-  guard delta.class == FpClass::Finite else { return (delta, delta_flags) }
+  guard delta.is_finite() else { return (delta, delta_flags) }
   let (sum_base, sum_flags) = decimal_add_finite_work(mantissa, one, work_ctx)
-  guard sum_base.class == FpClass::Finite else {
+  guard sum_base.is_finite() else {
     return (sum_base, delta_flags.combine(sum_flags))
   }
   let (t, t_flags) = decimal_div_finite_work(delta, sum_base, work_ctx)
-  guard t.class == FpClass::Finite else {
+  guard t.is_finite() else {
     return (t, delta_flags.combine(sum_flags).combine(t_flags))
   }
   let (t2, t2_flags) = decimal_mul_finite_work(t, t, work_ctx)
-  guard t2.class == FpClass::Finite else {
+  guard t2.is_finite() else {
     return (
       t2,
       delta_flags.combine(sum_flags).combine(t_flags).combine(t2_flags),
@@ -1519,14 +1502,14 @@ fn decimal_ln_near_one_series(
     let (next_term0, mul_flags) = decimal_mul_finite_work(term, t2, work_ctx)
     flags = flags.combine(mul_flags)
     term = next_term0
-    if term.class != FpClass::Finite {
+    if !term.is_finite() {
       return (term, flags)
     }
     let (next_piece, div_flags) = decimal_div_finite_by_small_int_work(
       term, divisor, work_ctx,
     )
     flags = flags.combine(div_flags)
-    if next_piece.class != FpClass::Finite {
+    if !next_piece.is_finite() {
       return (next_piece, flags)
     }
     let (next_sum, add_flags) = decimal_add_finite_work(
@@ -1534,7 +1517,7 @@ fn decimal_ln_near_one_series(
     )
     flags = flags.combine(add_flags)
     sum = next_sum
-    if sum.class != FpClass::Finite {
+    if !sum.is_finite() {
       return (sum, flags)
     }
     if decimal_math_term_is_small(next_piece, threshold) {
@@ -1573,9 +1556,12 @@ fn _decimal_ln_positive_finite_work_result_with_ln10(
   let mut flags = DecimalFlags::new()
   let mut mantissa = finite_with_exponent_repr(
     false,
-    value.coefficient,
-    value.exponent10 - adjusted,
-    finite_precision_for_coeff(value.coefficient, decimal_exact_work_context()),
+    value.coefficient_repr(),
+    value.exponent10() - adjusted,
+    finite_precision_for_coeff(
+      value.coefficient_repr(),
+      decimal_exact_work_context(),
+    ),
   )
   let (mantissa0, mantissa_flags) = decimal_normalize_finite_work(
     mantissa, work_ctx,
@@ -1586,42 +1572,36 @@ fn _decimal_ln_positive_finite_work_result_with_ln10(
   while sqrt_reductions < 12 {
     let (delta, delta_flags) = decimal_sub_finite_work(mantissa, one, work_ctx)
     flags = flags.combine(delta_flags)
-    if delta.class != FpClass::Finite ||
-      decimal_math_term_is_small(delta, near_threshold) {
+    if !delta.is_finite() || decimal_math_term_is_small(delta, near_threshold) {
       break
     }
     let (next_mantissa, sqrt_flags) = mantissa.sqrt_ctx(work_ctx)
     flags = flags.combine(sqrt_flags)
     mantissa = next_mantissa
-    if mantissa.class != FpClass::Finite {
+    if !mantissa.is_finite() {
       return (mantissa, flags)
     }
     sqrt_reductions += 1
   }
   let (series, series_flags) = decimal_ln_near_one_series(mantissa, work_ctx)
   flags = flags.combine(series_flags)
-  guard series.class == FpClass::Finite else { return (series, flags) }
+  guard series.is_finite() else { return (series, flags) }
   let (scaled_series, scaled_flags) = if sqrt_reductions == 0 {
     (series, DecimalFlags::new())
   } else {
     decimal_mul_finite_by_small_int_work(series, 1 << sqrt_reductions, work_ctx)
   }
   flags = flags.combine(scaled_flags)
-  guard scaled_series.class == FpClass::Finite else {
-    return (scaled_series, flags)
-  }
+  guard scaled_series.is_finite() else { return (scaled_series, flags) }
   if adjusted == 0 {
     return (scaled_series, flags)
   }
   let scaled_exponent = signed_dec_coeff_from_int_product(adjusted, ln10_scaled)
-  let exponent_term = {
-    ..decimal_math_scaled_constant(
-      scaled_exponent.magnitude,
-      work_precision + 12,
-      work_ctx,
-    ),
-    negative: scaled_exponent.negative,
-  }
+  let exponent_term = decimal_math_scaled_constant(
+    scaled_exponent.magnitude,
+    work_precision + 12,
+    work_ctx,
+  ).with_sign_bit(scaled_exponent.negative)
   let (result, add_flags) = decimal_add_finite_work(
     scaled_series, exponent_term, work_ctx,
   )
@@ -1634,16 +1614,16 @@ fn decimal_ln_lookaside_work_result_with_ln10(
   work_ctx : DecimalContext,
   ln10_scaled : DecCoeff,
 ) -> (Decimal, DecimalFlags)? {
-  guard value.class == FpClass::Finite &&
-    !value.negative &&
-    !value.coefficient.is_zero() else {
+  guard value.is_finite() &&
+    !value.is_sign_minus() &&
+    !value.coefficient_repr().is_zero() else {
     return None
   }
   let (reduced0, _, power10s) = trim_trailing_decimal_zeros_repr(
-    value.coefficient,
+    value.coefficient_repr(),
     0,
   )
-  let decade = value.exponent10 + power10s
+  let decade = value.exponent10() + power10s
   let constant_scale = work_ctx.precision + 12
   let mut total_scaled = signed_dec_coeff_from_int_product(decade, ln10_scaled)
   if dec_coeff_matches_unit_repr(reduced0, 1) {
@@ -1673,7 +1653,7 @@ fn decimal_ln_lookaside_work_result_with_ln10(
   Some(
     (
       if total_scaled.negative {
-        { ..result, negative: true, }
+        result.with_sign_bit(true)
       } else {
         result
       },
@@ -1687,13 +1667,16 @@ fn decimal_finite_to_scaled_repr(
   value : Decimal,
   scale : Int32,
 ) -> (Bool, DecCoeff) {
-  let shift = value.exponent10 + scale
+  let shift = value.exponent10() + scale
   let magnitude = if shift >= 0 {
-    dec_coeff_shift_power10_repr(value.coefficient, shift)
+    dec_coeff_shift_power10_repr(value.coefficient_repr(), shift)
   } else {
-    dec_coeff_div_rem_repr(value.coefficient, dec_coeff_power10_repr(-shift)).0
+    dec_coeff_div_rem_repr(
+      value.coefficient_repr(),
+      dec_coeff_power10_repr(-shift),
+    ).0
   }
-  (value.negative && !magnitude.is_zero(), magnitude)
+  (value.is_sign_minus() && !magnitude.is_zero(), magnitude)
 }
 
 ///|
@@ -1716,7 +1699,7 @@ fn decimal_exp_series_result(
     )
     flags = flags.combine(mul_flags)
     term = next_term0
-    if term.class != FpClass::Finite {
+    if !term.is_finite() {
       return (term, flags)
     }
     let (next_term, div_flags) = decimal_div_finite_by_small_int_work(
@@ -1724,13 +1707,13 @@ fn decimal_exp_series_result(
     )
     flags = flags.combine(div_flags)
     term = next_term
-    if term.class != FpClass::Finite {
+    if !term.is_finite() {
       return (term, flags)
     }
     let (next_sum, add_flags) = decimal_add_finite_work(sum, term, work_ctx)
     flags = flags.combine(add_flags)
     sum = next_sum
-    if sum.class != FpClass::Finite {
+    if !sum.is_finite() {
       return (sum, flags)
     }
     if decimal_math_term_is_small(term, threshold) {
@@ -1785,7 +1768,7 @@ fn _decimal_exp_finite_work_result_with_ln10(
       work_ctx,
     ).0
   let mut halvings = 0
-  while reduced.class == FpClass::Finite &&
+  while reduced.is_finite() &&
         decimal_math_abs(reduced).compare(halving_threshold) > 0 &&
         halvings < 24 {
     let (next_reduced, div_flags) = decimal_div_finite_by_small_int_work(
@@ -1795,11 +1778,11 @@ fn _decimal_exp_finite_work_result_with_ln10(
     reduced = next_reduced
     halvings += 1
   }
-  guard reduced.class == FpClass::Finite else { return (reduced, flags) }
+  guard reduced.is_finite() else { return (reduced, flags) }
   let (series, series_flags) = decimal_exp_series_result(reduced, work_ctx)
   flags = flags.combine(series_flags)
   let mut result = series
-  guard result.class == FpClass::Finite else { return (result, flags) }
+  guard result.is_finite() else { return (result, flags) }
   let mut remaining = halvings
   while remaining > 0 {
     let (next_result, square_flags) = decimal_mul_finite_work(
@@ -1807,13 +1790,13 @@ fn _decimal_exp_finite_work_result_with_ln10(
     )
     flags = flags.combine(square_flags)
     result = next_result
-    if result.class != FpClass::Finite {
+    if !result.is_finite() {
       return (result, flags)
     }
     remaining -= 1
   }
   if exponent10 != 0 {
-    result = { ..result, exponent10: result.exponent10 + exponent10, }
+    result = result.with_finite_exponent(result.exponent10() + exponent10)
     let (normalized, normalize_flags) = decimal_normalize_finite_work(
       result, work_ctx,
     )
@@ -1878,11 +1861,11 @@ fn decimal_exp_extreme_half_even_result(
   value : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard value.class == FpClass::Finite && !value.coefficient.is_zero() else {
+  guard value.is_finite() && !value.coefficient_repr().is_zero() else {
     return None
   }
   let boundary = decimal_exp_boundary_entry(ctx)
-  if value.negative {
+  if value.is_sign_minus() {
     if value.compare(boundary.lower) <= 0 {
       Some(decimal_exp_underflow_zero_result(ctx))
     } else {
@@ -1898,7 +1881,7 @@ fn decimal_exp_extreme_half_even_result(
 ///|
 fn decimal_power_compare_abs_one(value : Decimal, precision : Int32) -> Int32 {
   compare_finite(
-    { ..value, negative: false, },
+    value.with_sign_bit(false),
     finite_with_exponent_repr(false, dec_coeff_from_int(1), 0, precision),
   )
 }
@@ -1909,12 +1892,12 @@ fn decimal_power_infinite_exponent_result(
   exponent : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard exponent.class == FpClass::Infinity else { return None }
+  guard exponent.is_infinite() else { return None }
   let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)
-  match base.class {
+  match base.classify() {
     FpClass::NaN => None
     FpClass::Infinity =>
-      if exponent.negative {
+      if exponent.is_sign_minus() {
         Some(
           (
             finite_with_exponent_repr(false, dec_coeff_zero(), 0, precision),
@@ -1925,8 +1908,8 @@ fn decimal_power_infinite_exponent_result(
         Some((Decimal::inf(precision~), DecimalFlags::new()))
       }
     FpClass::Finite =>
-      if base.coefficient.is_zero() {
-        if exponent.negative {
+      if base.coefficient_repr().is_zero() {
+        if exponent.is_sign_minus() {
           Some((Decimal::inf(precision~), DecimalFlags::new()))
         } else {
           Some(
@@ -1940,8 +1923,8 @@ fn decimal_power_infinite_exponent_result(
         let cmp = decimal_power_compare_abs_one(base, precision)
         if cmp == 0 {
           Some((Decimal::one(precision~), DecimalFlags::new()))
-        } else if (cmp < 0 && !exponent.negative) ||
-          (cmp > 0 && exponent.negative) {
+        } else if (cmp < 0 && !exponent.is_sign_minus()) ||
+          (cmp > 0 && exponent.is_sign_minus()) {
           Some(
             (
               finite_with_exponent_repr(false, dec_coeff_zero(), 0, precision),
@@ -1961,12 +1944,12 @@ fn decimal_power_infinite_base_noninteger_result(
   exponent : Decimal,
   precision : Int32,
 ) -> (Decimal, DecimalFlags)? {
-  guard base.class == FpClass::Infinity else { return None }
-  guard exponent.class == FpClass::Finite else { return None }
+  guard base.is_infinite() else { return None }
+  guard exponent.is_finite() else { return None }
   match decimal_power_integer_is_odd(exponent) {
     Some(_) => None
     None =>
-      if exponent.negative {
+      if exponent.is_sign_minus() {
         Some(
           (
             finite_with_exponent_repr(false, dec_coeff_zero(), 0, precision),
@@ -1991,14 +1974,14 @@ fn decimal_power_large_integer_result(
   odd : Bool,
   ctx : DecimalContext,
 ) -> Result[(Decimal, DecimalFlags), @def.ArithmeticError]? {
-  guard base.class == FpClass::Finite && !base.coefficient.is_zero() else {
+  guard base.is_finite() && !base.coefficient_repr().is_zero() else {
     return None
   }
   guard !is_finite_decimal_one(base) && !is_finite_decimal_negative_one(base) else {
     return None
   }
   guard decimal_power_gda_integer_count(exponent) is None else { return None }
-  let negative = base.negative && odd
+  let negative = base.is_sign_minus() && odd
   let magnitude = base.abs()
   let magnitude_ctx = if negative {
     match ctx.decimal_rounding {
@@ -2013,10 +1996,10 @@ fn decimal_power_large_integer_result(
     decimal_certified_power_result(magnitude, exponent, magnitude_ctx).map(fn(
       value,
     ) {
-      if value.0.class == FpClass::NaN {
+      if value.0.is_nan() {
         value
       } else {
-        ({ ..value.0, negative, }, value.1)
+        (value.0.with_sign_bit(negative), value.1)
       }
     }),
   )
@@ -2040,27 +2023,27 @@ fn decimal_power_huge_integer_exponent_result(
   odd : Bool,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard base.class == FpClass::Finite &&
-    !base.coefficient.is_zero() &&
-    exponent.class == FpClass::Finite &&
-    !exponent.coefficient.is_zero() else {
+  guard base.is_finite() &&
+    !base.coefficient_repr().is_zero() &&
+    exponent.is_finite() &&
+    !exponent.coefficient_repr().is_zero() else {
     return None
   }
   guard !is_finite_decimal_one(base) && !is_finite_decimal_negative_one(base) else {
     return None
   }
   let exponent_digits = adjusted_exponent64(exponent) + 1L
-  let q = Int64::min(base.exponent10.to_int64(), 0L)
+  let q = Int64::min(base.exponent10().to_int64(), 0L)
   guard exponent_digits - 1L + q - 1L >= 12L else { return None }
   let magnitude_above_one = compare_finite_magnitude_repr(
-      base.coefficient,
-      base.exponent10,
+      base.coefficient_repr(),
+      base.exponent10(),
       dec_coeff_from_int(1),
       0,
     ) >
     0
-  let negative = base.negative && odd
-  if magnitude_above_one != exponent.negative {
+  let negative = base.is_sign_minus() && odd
+  if magnitude_above_one != exponent.is_sign_minus() {
     Some(decimal_overflow_result(negative, ctx))
   } else {
     Some(decimal_power_tiny_result(negative, ctx))
@@ -2080,7 +2063,7 @@ fn decimal_power_ieee_special_result(
   if base.is_signaling_nan() || exponent.is_signaling_nan() {
     return quiet_nan_pair(base, exponent, ctx)
   }
-  if exponent.class == FpClass::Finite && exponent.coefficient.is_zero() {
+  if exponent.is_finite() && exponent.coefficient_repr().is_zero() {
     return Some((Decimal::one(precision~), DecimalFlags::new()))
   }
   // pow(+1, y) is exactly 1 for every y, and pow(-1, n) is +-1 for an integer
@@ -2089,18 +2072,18 @@ fn decimal_power_ieee_special_result(
   // the standard defines no preferred exponent for an infinite or NaN y.
   if is_finite_decimal_one(base) {
     return Some(
-      match decimal_power_preferred_exponent(base.exponent10, exponent) {
+      match decimal_power_preferred_exponent(base.exponent10(), exponent) {
         Some(preferred) =>
           decimal_power_ten_cohort_result(false, 0, preferred, ctx)
         None => (Decimal::one(precision~), DecimalFlags::new())
       },
     )
   }
-  if is_finite_decimal_negative_one(base) && exponent.class == FpClass::Finite {
+  if is_finite_decimal_negative_one(base) && exponent.is_finite() {
     match decimal_power_integer_is_odd(exponent) {
       Some(odd) =>
         return Some(
-          match decimal_power_preferred_exponent(base.exponent10, exponent) {
+          match decimal_power_preferred_exponent(base.exponent10(), exponent) {
             Some(preferred) =>
               decimal_power_ten_cohort_result(odd, 0, preferred, ctx)
             None =>
@@ -2118,16 +2101,16 @@ fn decimal_power_ieee_special_result(
       None => ()
     }
   }
-  if exponent.class == FpClass::Infinity {
+  if exponent.is_infinite() {
     return decimal_power_infinite_exponent_result(base, exponent, ctx)
   }
-  if exponent.class == FpClass::Finite {
+  if exponent.is_finite() {
     match decimal_power_integer_is_odd(exponent) {
       Some(odd) =>
-        match base.class {
+        match base.classify() {
           FpClass::Infinity => {
-            if exponent.negative {
-              let negative = base.negative && odd
+            if exponent.is_sign_minus() {
+              let negative = base.is_sign_minus() && odd
               return Some(
                 (
                   finite_with_exponent_repr(
@@ -2142,16 +2125,16 @@ fn decimal_power_ieee_special_result(
             }
             return Some(
               (
-                Decimal::inf(negative=base.negative && odd, precision~),
+                Decimal::inf(negative=base.is_sign_minus() && odd, precision~),
                 DecimalFlags::new(),
               ),
             )
           }
-          FpClass::Finite if base.coefficient.is_zero() => {
-            if exponent.negative {
+          FpClass::Finite if base.coefficient_repr().is_zero() => {
+            if exponent.is_sign_minus() {
               return Some(
                 decimal_elementary_division_by_zero(
-                  if base.negative && odd {
+                  if base.is_sign_minus() && odd {
                     Sign::Negative
                   } else {
                     Sign::Positive
@@ -2164,9 +2147,9 @@ fn decimal_power_ieee_special_result(
             // exponent floor(y * Q(x)) (9.2.2).
             return Some(
               decimal_zero_at_preferred(
-                base.negative && odd,
+                base.is_sign_minus() && odd,
                 match
-                  decimal_power_preferred_exponent(base.exponent10, exponent) {
+                  decimal_power_preferred_exponent(base.exponent10(), exponent) {
                   Some(preferred) => preferred
                   None => 0L
                 },
@@ -2184,14 +2167,19 @@ fn decimal_power_ieee_special_result(
 
 ///|
 fn decimal_power_simple_ten_exponent(base : Decimal) -> Int32? {
-  guard base.class == FpClass::Finite && !base.coefficient.is_zero() else {
+  guard base.is_finite() && !base.coefficient_repr().is_zero() else {
     return None
   }
-  if dec_coeff_compare_repr(base.coefficient, dec_coeff_from_int(10)) == 0 &&
-    base.exponent10 == 0 {
+  if dec_coeff_compare_repr(base.coefficient_repr(), dec_coeff_from_int(10)) ==
+    0 &&
+    base.exponent10() == 0 {
     Some(1)
-  } else if dec_coeff_compare_repr(base.coefficient, dec_coeff_from_int(1)) == 0 &&
-    base.exponent10 == -1 {
+  } else if dec_coeff_compare_repr(
+      base.coefficient_repr(),
+      dec_coeff_from_int(1),
+    ) ==
+    0 &&
+    base.exponent10() == -1 {
     Some(-1)
   } else {
     None
@@ -2200,17 +2188,17 @@ fn decimal_power_simple_ten_exponent(base : Decimal) -> Int32? {
 
 ///|
 fn decimal_power_of_ten_exponent(base : Decimal) -> Int32? {
-  guard base.class == FpClass::Finite && !base.coefficient.is_zero() else {
+  guard base.is_finite() && !base.coefficient_repr().is_zero() else {
     return None
   }
   let (remaining0, _, zeros) = trim_trailing_decimal_zeros_repr(
-    base.coefficient,
+    base.coefficient_repr(),
     0,
   )
   guard dec_coeff_compare_repr(remaining0, dec_coeff_from_int(1)) == 0 else {
     return None
   }
-  Some(base.exponent10 + zeros)
+  Some(base.exponent10() + zeros)
 }
 
 ///|
@@ -2255,15 +2243,15 @@ fn decimal_power_preferred_exponent(
   base_exponent10 : Int32,
   exponent : Decimal,
 ) -> Int64? {
-  guard exponent.class == FpClass::Finite else { return None }
+  guard exponent.is_finite() else { return None }
   let limit = 4611686018427387904L
-  if exponent.coefficient.is_zero() || base_exponent10 == 0 {
+  if exponent.coefficient_repr().is_zero() || base_exponent10 == 0 {
     return Some(0L)
   }
-  let negative = exponent.negative != (base_exponent10 < 0)
-  let numerator = coeff_bigint(exponent.coefficient) *
+  let negative = exponent.is_sign_minus() != (base_exponent10 < 0)
+  let numerator = coeff_bigint(exponent.coefficient_repr()) *
     BigInt::from_int(abs_int(base_exponent10))
-  let scale = exponent.exponent10
+  let scale = exponent.exponent10()
   let magnitude : BigInt = if scale >= 0 {
     if scale > 20 {
       return Some(if negative { -limit } else { limit })
@@ -2363,8 +2351,8 @@ fn decimal_power_ten_cohort_result(
 /// cohort: a finite nonzero exact result without an exceptional flag.
 fn decimal_exact_cohort_adjustable(result : (Decimal, DecimalFlags)) -> Bool {
   let (value, flags) = result
-  value.class == FpClass::Finite &&
-  !value.coefficient.is_zero() &&
+  value.is_finite() &&
+  !value.coefficient_repr().is_zero() &&
   !flags.inexact &&
   !flags.overflow &&
   !flags.underflow &&
@@ -2385,17 +2373,17 @@ fn decimal_power_adjust_exact_cohort(
 ) -> (Decimal, DecimalFlags) {
   guard decimal_exact_cohort_adjustable(result) else { return result }
   let (value, flags) = result
-  let precision = finite_precision_for_coeff(value.coefficient, ctx)
-  let digits = value.coefficient.digits10()
+  let precision = finite_precision_for_coeff(value.coefficient_repr(), ctx)
+  let digits = value.coefficient_repr().digits10()
   let (_, stripped_exponent) = remove_factor10_repr(
-    value.coefficient,
-    value.exponent10,
+    value.coefficient_repr(),
+    value.exponent10(),
   )
   let highest = stripped_exponent.to_int64()
   let mut lowest = if ctx.precision == 0 {
     -4611686018427387904L
   } else {
-    value.exponent10.to_int64() - (precision - digits).to_int64()
+    value.exponent10().to_int64() - (precision - digits).to_int64()
   }
   // Exact subnormals also choose a cohort, limited by Etiny.
   lowest = Int64::max(lowest, etiny(ctx).to_int64())
@@ -2403,17 +2391,20 @@ fn decimal_power_adjust_exact_cohort(
   if ctx.clamp && ctx.precision > 0 {
     chosen = Int64::min(chosen, (ctx.e_max - precision + 1).to_int64())
   }
-  if chosen < lowest || chosen == value.exponent10.to_int64() {
+  if chosen < lowest || chosen == value.exponent10().to_int64() {
     return result
   }
   let target = chosen.to_int()
-  let coefficient = if target < value.exponent10 {
-    dec_coeff_shift_power10_repr(value.coefficient, value.exponent10 - target)
+  let coefficient = if target < value.exponent10() {
+    dec_coeff_shift_power10_repr(
+      value.coefficient_repr(),
+      value.exponent10() - target,
+    )
   } else {
     match
       exact_divide_by_power_of_ten_repr(
-        value.coefficient,
-        target - value.exponent10,
+        value.coefficient_repr(),
+        target - value.exponent10(),
       ) {
       Some(quotient) => quotient
       None => return result
@@ -2421,10 +2412,10 @@ fn decimal_power_adjust_exact_cohort(
   }
   (
     finite_with_exponent_repr(
-      value.negative,
+      value.is_sign_minus(),
       coefficient,
       target,
-      value.precision_,
+      value.precision(),
     ),
     flags,
   )
@@ -2449,11 +2440,11 @@ fn decimal_power_simple_ten_result(
     return None
   }
   let negative = match decimal_power_integer_is_odd(exponent) {
-    Some(odd) => base.negative && odd
+    Some(odd) => base.is_sign_minus() && odd
     None => false
   }
   let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)
-  if dec_coeff_matches_unit_repr(base.coefficient, 10) && count > 0 {
+  if dec_coeff_matches_unit_repr(base.coefficient_repr(), 10) && count > 0 {
     if count + 1 <= precision {
       Some(
         finalize_finite_ctx(
@@ -2521,7 +2512,7 @@ fn decimal_power_exact_ten_result(
       )
   }
   let negative = match decimal_power_integer_is_odd(exponent) {
-    Some(odd) => base.negative && odd
+    Some(odd) => base.is_sign_minus() && odd
     None => false
   }
   let result_exponent_negative = count_negative != (base_power < 0)
@@ -2548,7 +2539,9 @@ fn decimal_power_exact_ten_result(
   // Overflow and underflow do not depend on the cohort of a power-of-ten
   // base (`10` and `1E+1` alike); the exact result below keeps the
   // repeated-multiplication exponent only for a unit coefficient.
-  guard dec_coeff_matches_unit_repr(base.coefficient, 1) else { return None }
+  guard dec_coeff_matches_unit_repr(base.coefficient_repr(), 1) else {
+    return None
+  }
   if count_magnitude.is_zero() {
     return Some(
       decimal_apply_finite_ctx(
@@ -2573,7 +2566,7 @@ fn decimal_power_exact_ten_result(
   // The preferred exponent floor(y * Q(x)) is that of the stored base
   // (`1.00` and `1E+0` are different cohorts), IEEE 754-2019 §9.2.2.
   let preferred = match
-    decimal_power_preferred_exponent(base.exponent10, exponent) {
+    decimal_power_preferred_exponent(base.exponent10(), exponent) {
     Some(value) => value
     None => return None
   }
@@ -2597,12 +2590,10 @@ fn decimal_power_ten_noninteger_result(
   exponent : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard !base.negative && base_power != 0 else { return None }
-  guard exponent.class == FpClass::Finite && exponent.exponent10 < 0 else {
-    return None
-  }
-  let scale = -exponent.exponent10
-  let numerator = coeff_bigint(exponent.coefficient) *
+  guard !base.is_sign_minus() && base_power != 0 else { return None }
+  guard exponent.is_finite() && exponent.exponent10() < 0 else { return None }
+  let scale = -exponent.exponent10()
+  let numerator = coeff_bigint(exponent.coefficient_repr()) *
     BigInt::from_int(abs_int(base_power))
   // |c * k| < 10^scale makes 0 < |k*y| < 1: not an integer.
   guard scale.to_int64() <= numerator.to_string().length().to_int64() else {
@@ -2611,7 +2602,7 @@ fn decimal_power_ten_noninteger_result(
   let divisor = pow10(scale)
   guard (numerator % divisor).is_zero() else { return None }
   let quotient = numerator / divisor
-  let result_negative = exponent.negative != (base_power < 0)
+  let result_negative = exponent.is_sign_minus() != (base_power < 0)
   // Every context exponent lies within +-2^31; a longer quotient is far
   // outside the range in the direction of its sign.
   if quotient.to_string().length() > 12 {
@@ -2632,7 +2623,7 @@ fn decimal_power_ten_noninteger_result(
     return Some(decimal_power_tiny_result(false, ctx))
   }
   let preferred = match
-    decimal_power_preferred_exponent(base.exponent10, exponent) {
+    decimal_power_preferred_exponent(base.exponent10(), exponent) {
     Some(value) => value
     None => return None
   }
@@ -2661,13 +2652,13 @@ fn decimal_power_exponent_fraction(
   exponent : Decimal,
   max_denominator : Int32,
 ) -> (DecCoeff, Int32)? {
-  guard exponent.class == FpClass::Finite && !exponent.coefficient.is_zero() else {
+  guard exponent.is_finite() && !exponent.coefficient_repr().is_zero() else {
     return None
   }
-  let scale = -exponent.exponent10
+  let scale = -exponent.exponent10()
   guard scale > 0 else { return None }
   let (without_twos, twos) = dec_coeff_count_factor_unit_repr(
-    exponent.coefficient,
+    exponent.coefficient_repr(),
     2,
   )
   let (without_fives, fives) = dec_coeff_count_factor_unit_repr(without_twos, 5)
@@ -2706,12 +2697,10 @@ fn decimal_power_exact_rational_result(
   exponent : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard base.class == FpClass::Finite && exponent.class == FpClass::Finite else {
-    return None
-  }
-  guard !base.negative &&
-    !base.coefficient.is_zero() &&
-    !exponent.coefficient.is_zero() else {
+  guard base.is_finite() && exponent.is_finite() else { return None }
+  guard !base.is_sign_minus() &&
+    !base.coefficient_repr().is_zero() &&
+    !exponent.coefficient_repr().is_zero() else {
     return None
   }
   // Write base = coefficient * 10^exponent10 without trailing zeros. A root
@@ -2719,8 +2708,8 @@ fn decimal_power_exact_rational_result(
   // root for q >= d * log2(10), and 3.3220 > log2(10). A coefficient of 1 is
   // a power of ten, which `decimal_power_exact_ten_result` decides.
   let (coefficient, exponent10) = remove_factor10_repr(
-    base.coefficient,
-    base.exponent10,
+    base.coefficient_repr(),
+    base.exponent10(),
   )
   let max_denominator = Int64::min(
     coefficient.digits10().to_int64() * 33220L / 10000L,
@@ -2760,7 +2749,7 @@ fn decimal_power_exact_rational_result(
   // raises the reciprocal instead; the reciprocal of a root 5^k is 2^k, which
   // keeps more than a third of its digits.
   let raised_limit = (result_limit - 1L) / count.to_int64() + 1L
-  let root_limit = if exponent.negative {
+  let root_limit = if exponent.is_sign_minus() {
     raised_limit * 3L
   } else {
     raised_limit
@@ -2772,7 +2761,7 @@ fn decimal_power_exact_rational_result(
     Some(value) => value
     None => return None
   }
-  let (factor, factor_exponent) = if exponent.negative {
+  let (factor, factor_exponent) = if exponent.is_sign_minus() {
     // 1 / root is a decimal exactly when root = 2^a * 5^b.
     let (without_twos, twos) = dec_coeff_count_factor_unit_repr(root, 2)
     let (without_fives, fives) = dec_coeff_count_factor_unit_repr(

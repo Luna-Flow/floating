@@ -55,8 +55,8 @@ subnormal is $E_{\text{tiny}} = e_{\min} - p + 1$.
 `Decimal` is an immutable decimal floating-point value.
 
 ```mbti
-#derive(@debug.Debug)
 type Decimal
+pub impl @debug.Debug for Decimal
 ```
 
 A `Decimal` represents a finite value $(-1)^s c\,10^q$ (including $\pm 0$),
@@ -70,8 +70,8 @@ but different exponents, such as `1.2` and `1.20`, are members of the same
 observable through `quantum`, `same_quantum`, `total_order_compare`, formatting
 and interchange encoding.
 
-The derived `Debug` implementation is promoted as `Decimal::to_repr`; see
-[Trait implementations](#trait-implementations).
+The `Debug` implementation exposes the logical fields through
+[`Decimal::to_repr`](#show-and-debug-decimalto_string-output-to_repr).
 
 ### `Decimal::precision`, `coefficient`, `exponent10`, `quantum`
 
@@ -2515,8 +2515,8 @@ values use the scientific-string rule of
 [`to_sci_string`](#decimalto_sci_string-to_eng_string), so trailing zeros and
 the exponent are visible: `1.20`, `1E+3`, `1.2E-7`. Special values are written
 in lower case: `inf`, `-inf`, `nan`, `snan`, `-nan12`. `output` writes the same
-text to a logger. `to_repr` is the derived structural representation used by
-`debug_inspect` and `assert_eq`.
+text to a logger. `to_repr` reports the class, sign, coefficient, exponent,
+precision and signaling NaN flag for `debug_inspect` and `assert_eq`.
 
 ```moonbit
 ///|
@@ -2561,7 +2561,6 @@ pub let decimal_value_e_tiny : Int32
 // Errors
 
 // Types and methods
-#derive(@debug.Debug)
 type Decimal
 pub fn Decimal::abs(Self) -> Self
 pub fn Decimal::abs_contextual(Self, @arithmetic.ArithmeticContext) -> Result[@arithmetic.ArithmeticOutcome[Self], @arithmetic.ArithmeticError]
@@ -2821,6 +2820,7 @@ pub impl Mul for Decimal
 pub impl Neg for Decimal
 pub impl Show for Decimal
 pub impl Sub for Decimal
+pub impl @debug.Debug for Decimal
 
 #derive(Eq)
 type DecimalContext

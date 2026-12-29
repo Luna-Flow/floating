@@ -11,9 +11,9 @@ fn stored_range_storable(x : Decimal) -> Bool {
   if !x.is_finite() {
     return true
   }
-  let digits = if x.is_zero() { 1 } else { x.coefficient.digits10() }
-  x.exponent10.to_int64() >= decimal_value_e_tiny.to_int64() &&
-  x.exponent10.to_int64() + (digits - 1).to_int64() <=
+  let digits = if x.is_zero() { 1 } else { x.coefficient_repr().digits10() }
+  x.exponent10().to_int64() >= decimal_value_e_tiny.to_int64() &&
+  x.exponent10().to_int64() + (digits - 1).to_int64() <=
   decimal_value_e_max.to_int64()
 }
 
@@ -32,12 +32,12 @@ test "the limits are the largest adjusted exponent and the smallest exponent" {
 // shares: Decimal::make, try_make, from_string, from_string_ctx and with_precision (the code under test), to_string; also read through exponent10 (they read the operands and results, not the code under test)
 test "make accepts the limits and refuses one beyond" {
   // largest adjusted exponent: 1 digit at 2147483646, 5 digits at 2147483642
-  assert_eq(Decimal::make(1N, 2147483646, 34).exponent10, 2147483646)
-  assert_eq(Decimal::make(12345N, 2147483642, 34).exponent10, 2147483642)
+  assert_eq(Decimal::make(1N, 2147483646, 34).exponent10(), 2147483646)
+  assert_eq(Decimal::make(12345N, 2147483642, 34).exponent10(), 2147483642)
   assert_true(Decimal::try_make(1N, 2147483647, 34) is Err(_))
   assert_true(Decimal::try_make(12345N, 2147483643, 34) is Err(_))
   // smallest exponent
-  assert_eq(Decimal::make(1N, -2147483645, 34).exponent10, -2147483645)
+  assert_eq(Decimal::make(1N, -2147483645, 34).exponent10(), -2147483645)
   assert_true(Decimal::try_make(1N, -2147483646, 34) is Err(_))
   // zeros are treated like every finite value
   assert_eq(Decimal::make(0N, 2147483646, 34).to_string(), "0E+2147483646")
@@ -61,7 +61,7 @@ test "the range is checked after the rounding to the precision, a carry included
   )
   // a long coefficient below the smallest exponent is rounded into the range
   let rounded = Decimal::make(1249N, -2147483646, 3)
-  assert_eq(rounded.exponent10, -2147483645)
+  assert_eq(rounded.exponent10(), -2147483645)
   assert_true(Decimal::try_make(1249N, -2147483647, 3) is Err(_))
 }
 
@@ -144,7 +144,7 @@ test "from_string accepts the limits and refuse one beyond" {
 // shares: Decimal::make, try_make, from_string, from_string_ctx and with_precision (the code under test), to_string; also read through exponent10, is_infinite (they read the operands and results, not the code under test)
 test "rounding without a context at the top of the range overflows by the mode" {
   let top = Decimal::make(9999N, 2147483643, 4)
-  assert_eq(top.exponent10, 2147483643)
+  assert_eq(top.exponent10(), 2147483643)
   assert_true(
     top
     .with_precision(2, DecimalRoundingMode::RoundTowardPositive)

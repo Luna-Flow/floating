@@ -143,15 +143,15 @@ test "decimal plain add keeps the preferred exponent of an exact sum" {
     .unwrap()
     .add(Decimal::from_string("0.001", precision=7).unwrap())
   // The sum keeps the preferred exponent min(-3, -3): it is not reduced.
-  assert_eq(sum.coefficient.to_bigint(), 1000000N)
-  assert_eq(sum.exponent10, -3)
-  assert_false(sum.negative)
+  assert_eq(sum.coefficient_repr().to_bigint(), 1000000N)
+  assert_eq(sum.exponent10(), -3)
+  assert_false(sum.is_sign_minus())
 
   let cancellation = Decimal::from_string("1.20", precision=7)
     .unwrap()
     .add(Decimal::from_string("-1.20", precision=7).unwrap())
-  assert_true(cancellation.coefficient.is_zero())
-  assert_false(cancellation.negative)
+  assert_true(cancellation.coefficient_repr().is_zero())
+  assert_false(cancellation.is_sign_minus())
 }
 
 ///|
@@ -216,16 +216,16 @@ test "decimal plain division keeps GDA quotient units through normalization" {
   let exact = Decimal::from_int(1, precision=16).div(
     Decimal::from_int(8, precision=16),
   )
-  assert_eq(exact.coefficient.to_bigint(), 125N)
-  assert_eq(exact.exponent10, -3)
-  assert_false(exact.negative)
+  assert_eq(exact.coefficient_repr().to_bigint(), 125N)
+  assert_eq(exact.exponent10(), -3)
+  assert_false(exact.is_sign_minus())
 
   let rounded = Decimal::from_int(-2, precision=3).div(
     Decimal::from_int(3, precision=3),
   )
-  assert_eq(rounded.coefficient.to_bigint(), 667N)
-  assert_eq(rounded.exponent10, -3)
-  assert_true(rounded.negative)
+  assert_eq(rounded.coefficient_repr().to_bigint(), 667N)
+  assert_eq(rounded.exponent10(), -3)
+  assert_true(rounded.is_sign_minus())
 }
 
 ///|
@@ -236,8 +236,8 @@ test "decimal unary finalize and zero compare stay coefficient-native" {
   let ctx = DecimalContext::new(precision=3)
   let value = Decimal::from_string("1234", precision=16).unwrap()
   let (applied, flags) = value.apply_ctx(ctx)
-  assert_eq(applied.coefficient.to_bigint(), 123N)
-  assert_eq(applied.exponent10, 1)
+  assert_eq(applied.coefficient_repr().to_bigint(), 123N)
+  assert_eq(applied.exponent10(), 1)
   assert_true(flags.inexact)
 
   let zero = Decimal::negative_zero(precision=16)
@@ -294,17 +294,49 @@ test "decimal exact integer power and reciprocal keep coefficient units" {
   let (positive, positive_flags) = decimal_power_integer_exact_result(
     base, 3, exact_ctx,
   ).unwrap()
-  assert_eq(positive.coefficient.to_bigint(), 64N)
-  assert_eq(positive.exponent10, 3)
+  assert_eq(positive.coefficient_repr().to_bigint(), 64N)
+  assert_eq(positive.exponent10(), 3)
   assert_false(positive_flags.inexact)
 
   let (reciprocal, reciprocal_flags) = exact_decimal_reciprocal(
     Decimal::from_string("4E+1", precision=16).unwrap(),
     exact_ctx,
   ).unwrap()
-  assert_eq(reciprocal.coefficient.to_bigint(), 25N)
-  assert_eq(reciprocal.exponent10, -3)
+  assert_eq(reciprocal.coefficient_repr().to_bigint(), 25N)
+  assert_eq(reciprocal.exponent10(), -3)
   assert_false(reciprocal_flags.inexact)
+}
+
+///|
+// oracle: B
+// source: 1 / (256 * 10^2147483644) = 390625 * 10^-2147483652.
+//   This is positive and below half of both 10^-10 and the least
+//   storage quantum, 10^-2147483645. Only rounding away from zero
+//   selects a nonzero magnitude in the two modes below.
+// shares: Decimal::from_string builds a legal input at the top of
+//   the storage range. The private reciprocal is the code under test.
+// primitives: 256 * 390625 = 100000000 and integer exponent addition
+test "decimal reciprocal keeps the exponent wide through the storage floor" {
+  let pos = Decimal::from_string("256E+2147483644").unwrap()
+  for negative in [false, true] {
+    let x = if negative { pos.neg() } else { pos }
+    for
+      (base, unit) in [
+        (DecimalContext::new(precision=6, e_max=6), -10),
+        (DecimalContext::raw(0, -6, 6), -2147483645),
+      ] {
+      for mode in [DecimalRound::HalfEven, Up] {
+        let ctx = base.with_round(mode)
+        let (v, f) = exact_decimal_reciprocal(x, ctx).unwrap()
+        assert_true(v.is_finite() && v.is_sign_minus() == negative)
+        assert_eq(v.coefficient(), if mode == Up { 1N } else { 0N })
+        assert_eq(v.exponent10(), unit)
+        assert_true(
+          f == { ..DecimalFlags::new(), underflow: true, inexact: true, },
+        )
+      }
+    }
+  }
 }
 
 ///|
@@ -314,13 +346,13 @@ test "decimal exact integer power and reciprocal keep coefficient units" {
 test "decimal exact square root uses GDA Newton unit operations" {
   let perfect = Decimal::from_string("15241578750190521", precision=32).unwrap()
   let exact = exact_finite_sqrt(perfect, 32).unwrap()
-  assert_eq(exact.coefficient.to_bigint(), 123456789N)
-  assert_eq(exact.exponent10, 0)
+  assert_eq(exact.coefficient_repr().to_bigint(), 123456789N)
+  assert_eq(exact.exponent10(), 0)
 
   let scaled = Decimal::from_string("1.4400", precision=16).unwrap()
   let scaled_exact = exact_finite_sqrt(scaled, 16).unwrap()
-  assert_eq(scaled_exact.coefficient.to_bigint(), 120N)
-  assert_eq(scaled_exact.exponent10, -2)
+  assert_eq(scaled_exact.coefficient_repr().to_bigint(), 120N)
+  assert_eq(scaled_exact.exponent10(), -2)
 
   assert_true(
     exact_finite_sqrt(Decimal::from_string("2", precision=16).unwrap(), 16)
@@ -644,9 +676,9 @@ test "repr normalization gives the libmpdec result and flags on finite values" {
     let (text, result, flags) = row
     let value = Decimal::from_string(text, precision=16).unwrap()
     let actual = normalize_decimal_parts_ctx_repr(
-      value.negative,
-      value.coefficient,
-      value.exponent10,
+      value.is_sign_minus(),
+      value.coefficient_repr(),
+      value.exponent10(),
       ctx,
     )
     assert_eq(
@@ -676,9 +708,9 @@ test "repr gda normalization rounds to the precision and reduces, as libmpdec" {
     let (text, result) = row
     let value = Decimal::from_string(text, precision=16).unwrap()
     let actual = normalize_decimal_parts_gda_repr(
-      value.negative,
-      value.coefficient,
-      value.exponent10,
+      value.is_sign_minus(),
+      value.coefficient_repr(),
+      value.exponent10(),
       5,
       DecimalRound::HalfEven,
     )

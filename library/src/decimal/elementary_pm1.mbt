@@ -118,7 +118,7 @@ fn decimal_pm1_below_subnormal_range(
   Some(
     decimal_apply_finite_ctx(
       finite_with_exponent(
-        value.negative,
+        value.is_sign_minus(),
         BigInt::from_int(1),
         tiny.to_int(),
         1,
@@ -198,10 +198,10 @@ fn decimal_pm1_tiny_scaled(
     precision=work,
   )
   let coefficient = finite_with_exponent_repr(
-    value.negative,
-    value.coefficient,
+    value.is_sign_minus(),
+    value.coefficient_repr(),
     0,
-    Int32::max(1, value.coefficient.digits10()),
+    Int32::max(1, value.coefficient_repr().digits10()),
   )
   let slope = match operation.slope(work) {
     Ok(slope) => slope
@@ -220,12 +220,12 @@ fn decimal_pm1_tiny_scaled(
   let (lower, upper) = decimal_certified_endpoints(scaled, wide)
   guard lower is Some(lower) &&
     upper is Some(upper) &&
-    lower.class == FpClass::Finite &&
-    upper.class == FpClass::Finite else {
+    lower.is_finite() &&
+    upper.is_finite() else {
     return Ok(None)
   }
   let shift = fn(endpoint : Decimal) -> Decimal {
-    { ..endpoint, exponent10: endpoint.exponent10 + value.exponent10, }
+    endpoint.with_finite_exponent(endpoint.exponent10() + value.exponent10())
   }
   let target_ctx = decimal_math_result_ctx(ctx)
   let lower_result = decimal_apply_finite_ctx(shift(lower), target_ctx)
@@ -248,7 +248,7 @@ fn decimal_exp_m1_coarse_overflow(
   operation : DecimalPm1,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard !value.negative && ctx.e_max >= 0 else { return None }
+  guard !value.is_sign_minus() && ctx.e_max >= 0 else { return None }
   let limit = ctx.e_max.to_int64() + 2L
   let guard_value = match operation {
     Exp2m1 => (limit * 3322L + 999L) / 1000L
@@ -315,7 +315,7 @@ fn decimal_exp_m1_finite(
     None => ()
   }
   let integral = decimal_power_integer_is_odd(value) is Some(_)
-  if integral && !value.negative {
+  if integral && !value.is_sign_minus() {
     // n > 4 (p + 2): b^n has D >= p + 3 digits.
     match operation {
       Exp2m1 =>
@@ -355,13 +355,12 @@ fn decimal_exp_m1_finite(
   // (base 2, 16^-(p + 2) < 10^-(p + 2)), b^x - 1 = -1 + d with
   // 0 < d <= 10^-(p + 2), in the same rounding cell as the representative
   // -(1 - 10^-(p + 2)) in every mode (as `expm1`).
-  if ctx.precision > 0 && value.negative {
+  if ctx.precision > 0 && value.is_sign_minus() {
     let p = ctx.precision
     let threshold = if operation == Exp2m1 { 4 * p + 8 } else { p + 2 }
-    if value.compare({
-        ..decimal_pm1_integer(threshold.to_int64()),
-        negative: true,
-      }) <=
+    if value.compare(
+        decimal_pm1_integer(threshold.to_int64()).with_sign_bit(true),
+      ) <=
       0 {
       let scale = p + 2
       let coefficient = dec_coeff_magnitude_sub_unit(
@@ -373,7 +372,7 @@ fn decimal_exp_m1_finite(
       )
     }
   }
-  if !value.negative && decimal_scaled_exp_applies(value) {
+  if !value.is_sign_minus() && decimal_scaled_exp_applies(value) {
     return decimal_scaled_exp_unary(
       value,
       ctx,
@@ -396,14 +395,14 @@ fn decimal_exp_m1_finite(
 /// number of fractional digits: coefficient `10^m - 5^m` (b = 2) or
 /// `10^m - 1` (b = 10).
 fn decimal_log_p1_exact_exponent(value : Decimal, base : Int32) -> Int64? {
-  guard value.class == FpClass::Finite && !value.coefficient.is_zero() else {
+  guard value.is_finite() && !value.coefficient_repr().is_zero() else {
     return None
   }
   let (coefficient, exponent) = remove_factor10_repr(
-    value.coefficient,
-    value.exponent10,
+    value.coefficient_repr(),
+    value.exponent10(),
   )
-  if !value.negative {
+  if !value.is_sign_minus() {
     guard exponent == 0 else { return None }
     let successor = dec_coeff_magnitude_add_unit(coefficient, 1)
     if base == 10 {
@@ -470,15 +469,15 @@ fn Decimal::try_pm1_ctx(
     decimal_math_operand_out_of_range(self)
   // 9.2: a signaling NaN signals invalid and gives a quiet NaN; a quiet NaN
   // propagates (payload and sign kept) with no exception.
-  if self.class == FpClass::NaN {
+  if self.is_nan() {
     return Ok(quiet_nan_operand(self, ctx))
   }
   let precision = finite_precision_for_coeff(dec_coeff_zero(), ctx)
-  if self.class == FpClass::Infinity {
+  if self.is_infinite() {
     // 9.2.1: exp2m1 and exp10m1 of +inf are +inf and of -inf are -1, log2p1
     // and log10p1 of +inf are +inf, all with no exception; -inf is outside
     // the domain [-1, +inf] of log2p1 and log10p1.
-    let result = if !self.negative {
+    let result = if !self.is_sign_minus() {
       (Decimal::inf(precision~), DecimalFlags::new())
     } else if operation.is_exp() {
       (Decimal::from_int(-1, precision~), DecimalFlags::new())
@@ -488,8 +487,8 @@ fn Decimal::try_pm1_ctx(
     return Ok(result)
   }
   // 9.2.1: f(+0) is +0 and f(-0) is -0 with no exception.
-  if self.coefficient.is_zero() {
-    return Ok(decimal_elementary_zero(self.negative, ctx))
+  if self.coefficient_repr().is_zero() {
+    return Ok(decimal_elementary_zero(self.is_sign_minus(), ctx))
   }
   if limited {
     return Err(decimal_context_limit(operation.name(), ctx))

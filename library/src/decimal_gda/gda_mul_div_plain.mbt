@@ -39,40 +39,41 @@ fn gda_plain_finish(
   ctx : GdaContext,
 ) -> GdaOutcome[Decimal] {
   let precision = ctx.precision()
-  let mut magnitude = magnitude
-  let mut exponent = exponent
-  if magnitude.exceeds_width(precision) {
-    // the rounding carried into 10^precision
-    exponent += 1
-    magnitude = match exact_divide_by_power_of_ten_repr(magnitude, 1) {
-      Some(value) => value
-      None => abort("gda_plain_finish expected an exact divide by 10")
-    }
+  // Rounding at p digits starts with at most 10^p - 1 and increments
+  // by at most one, only for a nonzero tail. An extra digit therefore
+  // means exactly 10^p. The callers left room for the exponent to rise.
+  // Borrow the coefficient for the width test, then move it unchanged
+  // into the result on the common path.
+  let value = if inexact && magnitude.exceeds_width(precision) {
+    finite_with_exponent_repr(
+      negative,
+      dec_coeff_power10_repr(precision - 1),
+      exponent + 1,
+      precision,
+    )
+  } else {
+    finite_with_exponent_repr(negative, magnitude, exponent, precision)
   }
-  let value = finite_with_exponent_repr(
-    negative, magnitude, exponent, precision,
-  )
   gda_complete_plain(value, ctx, discarded, inexact)
 }
 
 ///|
+/// The dispatcher has checked the context, finite operand classes
+/// and any subset constraints. It passes the sum of both exponents.
 fn gda_mul_plain(
   lhs : Decimal,
   rhs : Decimal,
   ctx : GdaContext,
-  subset~ : Bool = false,
+  exponent64 : Int64,
 ) -> GdaOutcome[Decimal]? {
-  guard gda_plain_context_ok(ctx, subset~) &&
-    lhs.is_finite() &&
-    rhs.is_finite() &&
+  // A nonzero product has at least one digit, so its adjusted exponent
+  // is at least exponent64. At Emax or above this lane always declines.
+  guard exponent64 >= -2147483648L &&
+    exponent64 < ctx.e_max().to_int64() &&
     lhs.payload is Some(a) &&
     rhs.payload is Some(b) &&
     !a.is_zero() &&
     !b.is_zero() else {
-    return None
-  }
-  let exponent64 = lhs.exponent10().to_int64() + rhs.exponent10().to_int64()
-  guard exponent64 >= -2147483648L && exponent64 <= 2147483647L else {
     return None
   }
   let precision = ctx.precision()

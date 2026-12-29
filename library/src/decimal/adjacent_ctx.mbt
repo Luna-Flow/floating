@@ -5,27 +5,31 @@ fn signed_units_at_quantum_repr(
   value : Decimal,
   quantum : Int32,
 ) -> ((Bool, DecCoeff), (Bool, DecCoeff), Bool) {
-  let shift = value.exponent10.to_int64() - quantum.to_int64()
+  let shift = value.exponent10().to_int64() - quantum.to_int64()
   if shift >= 0 {
-    let units = dec_coeff_shift_power10_repr(value.coefficient, shift.to_int())
-    let signed = (value.negative, units)
+    let units = dec_coeff_shift_power10_repr(
+      value.coefficient_repr(),
+      shift.to_int(),
+    )
+    let signed = (value.is_sign_minus(), units)
     return (signed, signed, true)
   }
   let scale = -shift
-  let (quotient, exact) = if scale >= value.coefficient.digits10().to_int64() {
+  let (quotient, exact) = if scale >=
+    value.coefficient_repr().digits10().to_int64() {
     (dec_coeff_zero(), false)
   } else {
     // Truncating the magnitude gives the units toward zero. Only whether
     // a nonzero digit was discarded matters for the opposite neighbor.
     let (units, inexact) = dec_coeff_round_div_pow10(
-      value.coefficient,
+      value.coefficient_repr(),
       scale.to_int(),
       false,
       Down,
     )
     (units, !inexact)
   }
-  if value.negative {
+  if value.is_sign_minus() {
     let ceil = if quotient.is_zero() && !exact {
       (false, dec_coeff_zero())
     } else {
@@ -55,8 +59,8 @@ fn next_quantum(
   ctx : DecimalContext,
   toward_positive : Bool,
 ) -> Int32 {
-  let precision = finite_precision_for_coeff(value.coefficient, ctx)
-  let moving_away_from_zero = if value.negative {
+  let precision = finite_precision_for_coeff(value.coefficient_repr(), ctx)
+  let moving_away_from_zero = if value.is_sign_minus() {
     !toward_positive
   } else {
     toward_positive
@@ -65,8 +69,8 @@ fn next_quantum(
   // The kernel predicate covers positive powers, so include 10^0 here.
   let boundary_adjust = if !moving_away_from_zero &&
     (
-      value.coefficient is DecCoeff::Small(1UL) ||
-      is_power_of_ten_coeff(value.coefficient)
+      value.coefficient_repr() is DecCoeff::Small(1UL) ||
+      is_power_of_ten_coeff(value.coefficient_repr())
     ) {
     0
   } else {
@@ -130,12 +134,12 @@ fn decimal_next(
   toward_positive : Bool,
 ) -> (Decimal, DecimalFlags) {
   let precision = finite_precision_for_default(ctx)
-  match value.class {
+  match value.classify() {
     FpClass::NaN => quiet_nan_operand(value, ctx)
     FpClass::Infinity =>
-      next_outside_range(value.negative, ctx, toward_positive)
+      next_outside_range(value.is_sign_minus(), ctx, toward_positive)
     FpClass::Finite =>
-      if value.coefficient.is_zero() {
+      if value.coefficient_repr().is_zero() {
         // The neighbors of either zero depend only on the destination format.
         (
           finite_with_exponent_repr(
@@ -149,7 +153,7 @@ fn decimal_next(
       } else {
         let adjusted = adjusted_exponent64(value)
         if adjusted > ctx.e_max.to_int64() {
-          return next_outside_range(value.negative, ctx, toward_positive)
+          return next_outside_range(value.is_sign_minus(), ctx, toward_positive)
         }
         let quantum = next_quantum(value, adjusted, ctx, toward_positive)
         let (floor_units, ceil_units, exact) = signed_units_at_quantum_repr(
@@ -169,7 +173,7 @@ fn decimal_next(
         if units_magnitude.is_zero() {
           return (
             finite_with_exponent_repr(
-              value.negative,
+              value.is_sign_minus(),
               dec_coeff_zero(),
               quantum,
               precision,
@@ -182,7 +186,7 @@ fn decimal_next(
         )
         if adjusted_exponent64(candidate) > ctx.e_max.to_int64() {
           (
-            Decimal::inf(negative=candidate.negative, precision~),
+            Decimal::inf(negative=candidate.is_sign_minus(), precision~),
             DecimalFlags::new(),
           )
         } else {
@@ -253,11 +257,11 @@ pub fn Decimal::logb_ctx(
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
   let precision = finite_precision_for(bigint_zero(), ctx)
-  match self.class {
+  match self.classify() {
     FpClass::NaN => quiet_nan_operand(self, ctx)
     FpClass::Infinity => (Decimal::inf(precision~), DecimalFlags::new())
     FpClass::Finite =>
-      if self.coefficient.is_zero() {
+      if self.coefficient_repr().is_zero() {
         (
           Decimal::inf(negative=true, precision~),
           { ..DecimalFlags::new(), division_by_zero: true, },

@@ -1,6 +1,6 @@
 ///|
-// The plain cases of `add_ctx`, `sub_ctx`, `mul_ctx` and `div_ctx`: finite
-// nonzero operands, a context with a precision, and a result that is neither
+// The plain cases of `add_ctx`, `sub_ctx`, `mul_ctx`, `div_ctx` and `sqrt_ctx`:
+// finite nonzero operands, a context with a precision, and a result that is neither
 // subnormal, nor beyond the range, nor folded down by the clamp. They compute
 // the result straight from the coefficients and return `None` for everything
 // else, which takes the general route unchanged; that route stays the
@@ -88,6 +88,65 @@ fn decimal_plain_adjusted_in_range(
 }
 
 ///|
+/// For a p-digit coefficient c, write a = q + p - 1 and
+/// E = floor(a/2) - p + 1. Then s = q - 2E = p - 1 + (a mod 2).
+/// The integer radicand c*10^s has 2p-1 or 2p digits, so its floor
+/// root has p digits. Keeping the adjusted exponent in range leaves
+/// room for a rounding carry even when the context clamps exponents.
+///
+/// Only take this path when the root cannot be exact. For even q
+/// a decimal root requires c to be a square. For odd q it requires
+/// 10c to be a square, hence 100 divides 10c. All possible squares
+/// retain the general route and its preferred exponent.
+fn decimal_sqrt_plain(
+  operand : Decimal,
+  ctx : DecimalContext,
+) -> (Decimal, DecimalFlags)? {
+  let p = ctx.precision
+  guard p > 0 &&
+    p <= decimal_precision_max &&
+    operand.is_finite() &&
+    !operand.is_sign_minus() &&
+    operand.payload is Some(magnitude) &&
+    !magnitude.is_zero() &&
+    magnitude.digits10() == p else {
+    return None
+  }
+  let q = operand.exponent10()
+  let adjusted = q.to_int64() + p.to_int64() - 1L
+  let root_adjusted = adjusted >> 1
+  guard decimal_plain_adjusted_in_range(root_adjusted, ctx) else { return None }
+  if (q & 1) == 0 {
+    guard !dec_coeff_may_be_square(magnitude) else { return None }
+  } else if dec_coeff_limb_at(magnitude, 0) % 10U == 0U {
+    return None
+  }
+  let scale = p - 1 + (adjusted & 1L).to_int()
+  let radicand = dec_coeff_shift_power10_repr(magnitude, scale)
+  let (root, state) = dec_coeff_sqrt_rounding(radicand)
+  guard state != DecSqrtRemainder::Zero else { return None }
+  // With an integer radicand the midpoint cannot be exact. The same
+  // strict remainder > root comparison is used by the GDA kernel.
+  let increment = decimal_sqrt_should_increment(
+    root,
+    if state == DecSqrtRemainder::AboveRoot {
+      1
+    } else {
+      -1
+    },
+    true,
+    ctx.decimal_rounding,
+  )
+  let coefficient = if increment {
+    dec_coeff_magnitude_add_unit(root, 1)
+  } else {
+    root
+  }
+  let exponent = (root_adjusted - p.to_int64() + 1L).to_int()
+  decimal_plain_finish(false, coefficient, exponent, true, ctx)
+}
+
+///|
 /// `lhs + rhs`, or `lhs - rhs` when `subtract_rhs`, in the plain case: the
 /// sum is nonzero and the alignment is bounded by one decimal word or
 /// by the rounding position of the larger operand.
@@ -98,20 +157,19 @@ fn decimal_add_plain(
   subtract_rhs : Bool,
 ) -> (Decimal, DecimalFlags)? {
   guard ctx.precision >= 1 &&
-    lhs.class == FpClass::Finite &&
-    rhs.class == FpClass::Finite else {
-    return None
-  }
-  let lhs_coefficient = lhs.coefficient
-  let rhs_coefficient = rhs.coefficient
-  guard !lhs_coefficient.is_zero() && !rhs_coefficient.is_zero() else {
+    lhs.is_finite() &&
+    rhs.is_finite() &&
+    lhs.payload is Some(lhs_coefficient) &&
+    rhs.payload is Some(rhs_coefficient) &&
+    !lhs_coefficient.is_zero() &&
+    !rhs_coefficient.is_zero() else {
     return None
   }
   let precision = ctx.precision
   // A gap of at most one decimal word adds at most two limbs.
   // Exact alignment is cheap even if the smaller operand is absorbed.
   // Wider gaps still use the adjusted exponents to limit storage.
-  let gap = lhs.exponent10.to_int64() - rhs.exponent10.to_int64()
+  let gap = lhs.exponent10().to_int64() - rhs.exponent10().to_int64()
   if gap < -18L || gap > 18L {
     let adjusted_gap = gap +
       lhs_coefficient.digits10().to_int64() -
@@ -122,12 +180,12 @@ fn decimal_add_plain(
       return None
     }
   }
-  let target = Int32::min(lhs.exponent10, rhs.exponent10)
+  let target = Int32::min(lhs.exponent10(), rhs.exponent10())
   let { magnitude, negative, digits: exact_digits, inexact, } = dec_coeff_sum_rounded(
     lhs_coefficient,
-    lhs.negative,
+    lhs.is_sign_minus(),
     rhs_coefficient,
-    rhs.negative != subtract_rhs,
+    rhs.is_sign_minus() != subtract_rhs,
     gap.to_int(),
     precision,
     ctx.decimal_rounding.kernel(),
@@ -158,23 +216,25 @@ fn decimal_mul_plain(
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
   guard ctx.precision >= 1 &&
-    lhs.class == FpClass::Finite &&
-    rhs.class == FpClass::Finite &&
-    !lhs.coefficient.is_zero() &&
-    !rhs.coefficient.is_zero() else {
+    lhs.is_finite() &&
+    rhs.is_finite() &&
+    lhs.payload is Some(lhs_coefficient) &&
+    rhs.payload is Some(rhs_coefficient) &&
+    !lhs_coefficient.is_zero() &&
+    !rhs_coefficient.is_zero() else {
     return None
   }
-  let exponent64 = lhs.exponent10.to_int64() + rhs.exponent10.to_int64()
+  let exponent64 = lhs.exponent10().to_int64() + rhs.exponent10().to_int64()
   guard exponent64 >= -2147483648L && exponent64 <= 2147483647L else {
     return None
   }
   let precision = ctx.precision
-  let negative = lhs.negative != rhs.negative
+  let negative = lhs.is_sign_minus() != rhs.is_sign_minus()
   if DECIMAL_WORD_PRODUCT &&
     precision <= 18 &&
     ctx.decimal_rounding is HalfEven &&
-    lhs.coefficient is DecCoeff::Small(x) &&
-    rhs.coefficient is DecCoeff::Small(y) {
+    lhs_coefficient is DecCoeff::Small(x) &&
+    rhs_coefficient is DecCoeff::Small(y) {
     let product = @decimal_kernel.dec_coeff_product_nearest(x, y, precision)
     if product.digits > 0 {
       let adjusted = exponent64 + product.digits.to_int64() - 1L
@@ -201,8 +261,8 @@ fn decimal_mul_plain(
     }
   }
   let { magnitude, digits, inexact, } = dec_coeff_product_rounded(
-    lhs.coefficient,
-    rhs.coefficient,
+    lhs_coefficient,
+    rhs_coefficient,
     precision,
     negative,
     ctx.decimal_rounding.kernel(),
@@ -233,24 +293,26 @@ fn decimal_div_plain(
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
   guard ctx.precision >= 1 &&
-    lhs.class == FpClass::Finite &&
-    rhs.class == FpClass::Finite &&
-    !lhs.coefficient.is_zero() &&
-    !rhs.coefficient.is_zero() else {
+    lhs.is_finite() &&
+    rhs.is_finite() &&
+    lhs.payload is Some(lhs_coefficient) &&
+    rhs.payload is Some(rhs_coefficient) &&
+    !lhs_coefficient.is_zero() &&
+    !rhs_coefficient.is_zero() else {
     return None
   }
-  let difference = lhs.exponent10.to_int64() - rhs.exponent10.to_int64()
+  let difference = lhs.exponent10().to_int64() - rhs.exponent10().to_int64()
   guard difference > -1000000000L && difference < 1000000000L else {
     return None
   }
   // Equality needs no factorization. Both decimal packages check
   // compact divisors in the shared quotient kernel.
-  if dec_coeff_compare_repr(lhs.coefficient, rhs.coefficient) == 0 {
+  if dec_coeff_compare_repr(lhs_coefficient, rhs_coefficient) == 0 {
     return None
   }
   let precision = ctx.precision
-  let lhs_digits = lhs.coefficient.digits10()
-  let rhs_digits = rhs.coefficient.digits10()
+  let lhs_digits = lhs_coefficient.digits10()
+  let rhs_digits = rhs_coefficient.digits10()
   // The adjusted exponent is upper or upper - 1. The plain path only
   // takes normal results strictly below Emax, so decline before padding.
   let upper = difference + (lhs_digits - rhs_digits).to_int64()
@@ -263,16 +325,16 @@ fn decimal_div_plain(
   if precision >= 128 &&
     rhs_digits > 9 &&
     rhs_digits <= (precision / 4 - lhs_digits) / 4 &&
-    has_finite_decimal_expansion_repr(lhs.coefficient, rhs.coefficient) {
+    has_finite_decimal_expansion_repr(lhs_coefficient, rhs_coefficient) {
     return None
   }
   let extra = Int32::max(0, precision + 2 + rhs_digits - lhs_digits)
-  let negative = lhs.negative != rhs.negative
+  let negative = lhs.is_sign_minus() != rhs.is_sign_minus()
   // zero stands for a quotient with a finite decimal expansion
   let { magnitude, digits, .. } = dec_coeff_quotient_rounded(
-    lhs.coefficient,
+    lhs_coefficient,
     extra,
-    rhs.coefficient,
+    rhs_coefficient,
     precision,
     negative,
     ctx.decimal_rounding.kernel(),
