@@ -869,8 +869,10 @@ For $p+d\le62$, take the sign relative to the left operand. Negate the
 right coefficient for unlike signs, then shift whichever operand has
 the larger exponent by $d$. Both aligned magnitudes are below $2^{62}$,
 so the exact signed sum fits in a 64-bit integer. Round its magnitude
-with the requested policy. Exact cancellation uses the contextual
-zero-sign rule.
+with the requested policy. The rounded magnitude is at most $2^{63}$,
+which fits in the unsigned word used to remove trailing zeros. Exact
+cancellation uses the contextual zero-sign rule, including negative
+zero under rounding toward negative infinity.
 
 For larger alignments with $d\le62$, factor out the sign of the operand
 with the larger exponent. Compute $x2^d \pm y$ in two words. If the
@@ -879,7 +881,9 @@ low word. Both paths use integer rounding even at $p=53$. A conversion
 to binary64 or a hardware addition can follow a different rounding
 direction selected by the calling thread. For example, $2^{53}+3$
 rounds to $2^{53}+4$ under nearest-even and to $2^{53}+2$ under
-rounding toward zero.
+rounding toward zero. Rewriting the sum as $(2^{53}+2)+1$ changes
+the gap between the stored exponents from 53 to one. Both alignments
+must give the same answer under each rounding direction.
 
 The extended integer path drops at most $d+1\le63$ bits, all in the
 low word. For a cut of $s$ bits, put $U=2^s$. The guard mask is
