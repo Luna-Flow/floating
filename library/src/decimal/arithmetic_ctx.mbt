@@ -503,7 +503,9 @@ fn division_beyond_exponent_range(
     return Some(decimal_overflow_result(negative, ctx))
   }
   let tiny = etiny(ctx).to_int64()
-  if adjusted <= tiny - 2L {
+  // Only a bounded context rounds to Etiny here. A precision-zero
+  // context would return the surrogate itself as an exact result.
+  if ctx.precision > 0 && adjusted <= tiny - 2L {
     return Some(
       normalize_decimal_parts_ctx_wide_repr(
         negative,
@@ -614,66 +616,51 @@ fn Decimal::decimal_div_ctx_general(
         Some(result) => return result
         None => ()
       }
+      // A/B has a repeating expansion. For a and b coefficient digits,
+      // A*10^k/B > 10^(a-1+k-b). A numerator at least p+1+b digits
+      // wide therefore leaves at least one digit below the p-digit grid.
+      // Count the digits already present before padding the numerator.
+      let dividend = self.coefficient_repr()
       let denominator = other.coefficient_repr()
-      let extra = precision + denominator.digits10() + 2
-      let numerator = dec_coeff_shift_power10_repr(
-        self.coefficient_repr(),
-        extra,
-      )
-      // The guarded quotient is rounded with `ZeroFiveUp` so that a nonzero
-      // remainder always leaves the retained low digit off 0 and 5. Rounding it
-      // with the target mode here could manufacture an exact tie that the exact
-      // quotient had already decided, and the final rounding would then apply
-      // the tie rule to it (decNumber uses DEC_ROUND_05UP for the same reason).
+      let width = precision.to_int64() + 1L + denominator.digits10().to_int64()
+      guard width <= 2147483647L else { return not_computed_result(ctx) }
+      let extra = Int32::max(0, width.to_int() - dividend.digits10())
+      let numerator = dec_coeff_shift_power10_repr(dividend, extra)
+      let negative = self.is_sign_minus() != other.is_sign_minus()
+      // With a remainder, ZeroFiveUp changes a last 0 to 1 and a last
+      // 5 to 6, leaving all other digits alone. Even a single discarded
+      // digit then distinguishes on-grid values and half-grid ties from
+      // values just above them. No carry can change the adjusted exponent.
       let q = round_positive_decimal_div_repr(
         numerator,
         denominator,
-        self.is_sign_minus() != other.is_sign_minus(),
+        negative,
         DecimalRound::ZeroFiveUp,
       )
-      // With a bounded precision, round the guarded quotient once, straight
-      // to its final grid: to `precision` digits when it is normal and to
-      // Etiny when it is subnormal. Rounding to `precision` digits first and
-      // then to Etiny would round a subnormal quotient twice.
-      // The guarded quotient keeps the exact quotient's tininess: ZeroFiveUp
-      // never carries it across 10^e_min, and its sticky low digit lets the
-      // p-digit rounding used by after-rounding detection see the exact
-      // value. Its normalization flags are therefore the quotient's, while
-      // the delivered value alone cannot tell a tiny quotient that rounded up
-      // to 10^e_min from a normal one.
-      let (value, flags) = if ctx.precision > 0 {
-        // The exponent of the guarded quotient is formed in 64 bits: the
-        // difference of two stored exponents plus the guard digits leaves
-        // `Int` (issue 676).
-        let (value, flags) = normalize_decimal_parts_ctx_wide_repr(
-          self.is_sign_minus() != other.is_sign_minus(),
-          q,
-          self.exponent10().to_int64() -
-          other.exponent10().to_int64() -
-          extra.to_int64(),
-          ctx,
-        )
-        (value, { ..flags, inexact: true, })
+      // Both a difference of stored exponents and a guard exponent can
+      // exceed the Int32 range even when the rounded answer is in range.
+      let exponent = self.exponent10().to_int64() -
+        other.exponent10().to_int64() -
+        extra.to_int64()
+      // Round once on the final grid. An internal exact context has no
+      // finite precision for a repeating quotient. Retain its one-digit
+      // fallback and use the storage floor as the lowest representable grid.
+      let target = if ctx.precision > 0 {
+        ctx
       } else {
-        let value = finalize_finite_ctx(
-            normalize_decimal_parts_gda_repr(
-              self.is_sign_minus() != other.is_sign_minus(),
-              q,
-              self.exponent10() - other.exponent10() - extra,
-              precision,
-              ctx.decimal_rounding,
-            ),
-            DecimalFlags::new(),
-            ctx,
-          ).0
-        (
-          value,
-          with_underflow_for_inexact_subnormal(
-            value,
-            { ..DecimalFlags::new(), inexact: true, },
-            ctx,
-          ),
-        )
+        { ..ctx, precision, e_min: decimal_value_e_tiny, }
+      }
+      let (value, flags) = normalize_decimal_parts_ctx_wide_repr(
+        negative, q, exponent, target,
+      )
+      // A tiny quotient can round up to the least normal value. Test
+      // tininess on the guarded coefficient before rounding.
+      let tiny = ctx.precision == 0 &&
+        tiny_for_underflow(ctx, exponent + q.digits10().to_int64() - 1L)
+      let flags = {
+        ..flags,
+        inexact: true,
+        underflow: flags.underflow || tiny,
       }
       (expand_inexact_division_cohort(value, ctx, pad_precision=true), flags)
     }

@@ -719,6 +719,36 @@
    "change": "replacement",
    "reason": "Classification now uses predicates. Checking is_nan() instead of is_infinite() still skips the overflow flags when division rounds to infinity.",
    "original_obligation": "At the top of the stored range a division by a power of ten that rounds to the infinity of the rounding mode is the overflow of the context, with its flags (IEEE 754-2019 7.4)."
+  },
+  {
+   "id": "decimal-B194",
+   "change": "replacement",
+   "reason": "The noninteger dispatch now checks the base directly. Its former optional result was discarded. Mutate the cohort returned by decimal_power_ieee_special_result, where replacing the base exponent by zero changes pow(1.00, 2) and pow(1.00, 1.25).",
+   "original_obligation": "pow(+1, y) is exactly 1 in the cohort of preferred exponent floor(y * Q(x)) (IEEE 754-2019 9.2.2)."
+  },
+  {
+   "id": "decimal-V08",
+   "change": "replacement",
+   "reason": "The scaled width now counts the dividend digits. Removing one digit from p+1+b instead of adding one fewer zero still tests a loss of one guard position. The raw-context 2/7 row distinguishes the results.",
+   "original_obligation": "the guarded quotient carries at least p + 2 digits beyond the divisor length so that the sticky digit lies below the rounding digit"
+  },
+  {
+   "id": "decimal-V08",
+   "change": "obligation",
+   "reason": "ZeroFiveUp encodes an inexact tail even when the rounding digit is the only discarded digit. The previous p+2 requirement described an implementation choice. The new lower bound is sharp and the mutant must still lose a digit in the same general route.",
+   "original_obligation": "the guarded quotient carries at least p + 2 digits beyond the divisor length so that the sticky digit lies below the rounding digit"
+  },
+  {
+   "id": "decimal-V07",
+   "change": "site",
+   "reason": "The sign is now named once for both rounding steps. The change still truncates an inexact quotient instead of encoding its discarded tail.",
+   "original_obligation": "the guarded quotient is rounded with ZeroFiveUp so that a nonzero remainder never leaves an exact midpoint digit (decNumber DEC_ROUND_05UP)"
+  },
+  {
+   "id": "decimal-B140",
+   "change": "replacement",
+   "reason": "The flags are set after both precision paths converge. Suppress the same Underflow signal at that point, including on a result which rounds up to the least normal number.",
+   "original_obligation": "the flags of the guarded quotient keep the underflow of the exact quotient (a tiny quotient rounding up to the smallest normal still underflows)"
   }
  ]
 }

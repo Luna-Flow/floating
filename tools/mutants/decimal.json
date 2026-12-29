@@ -568,8 +568,8 @@
    "id": "decimal-V07",
    "family": "rounding: guarded quotient",
    "file": "library/src/decimal/arithmetic_ctx.mbt",
-   "site": "        self.is_sign_minus() != other.is_sign_minus(),\n        DecimalRound::ZeroFiveUp,",
-   "replacement": "        self.is_sign_minus() != other.is_sign_minus(),\n        DecimalRound::Down,",
+   "site": "        negative,\n        DecimalRound::ZeroFiveUp,",
+   "replacement": "        negative,\n        DecimalRound::Down,",
    "obligation": "the guarded quotient is rounded with ZeroFiveUp so that a nonzero remainder never leaves an exact midpoint digit (decNumber DEC_ROUND_05UP)",
    "obligation_kind": "rounding",
    "expected_tests": [
@@ -586,9 +586,9 @@
    "id": "decimal-V08",
    "family": "exponent and precision: guarded quotient digits",
    "file": "library/src/decimal/arithmetic_ctx.mbt",
-   "site": "      let extra = precision + denominator.digits10() + 2\n      let numerator",
-   "replacement": "      let extra = precision + denominator.digits10() + 1\n      let numerator",
-   "obligation": "the guarded quotient carries at least p + 2 digits beyond the divisor length so that the sticky digit lies below the rounding digit",
+   "site": "      let width = precision.to_int64() + 1L + denominator.digits10().to_int64()",
+   "replacement": "      let width = precision.to_int64() + denominator.digits10().to_int64()",
+   "obligation": "The repeating quotient must keep a guard digit below the last retained digit. ZeroFiveUp must encode any nonzero tail before the final rounding.",
    "obligation_kind": "rounding",
    "expected_tests": [
     "library/src/decimal/div_route_wbtest.mbt",
@@ -596,8 +596,8 @@
     "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
     "library/src/decimal/division_double_rounding_wbtest.mbt"
    ],
-   "validity": "a subnormal or after-rounding case whose rounding digit equals the last guard digit",
-   "source": "review 910 (D7): `extra` p + 2 to p + 1 (general route sibling)"
+   "validity": "In a raw context a repeating quotient uses one significant digit. Without the guard digit, 2/7 truncated at tenths leaves 2 and the last rounding cannot recover 0.3.",
+   "source": "review 910 (D7): remove one digit from the numerator width for a guarded quotient"
   },
   {
    "id": "decimal-V09",
@@ -651,8 +651,8 @@
    "id": "decimal-V12",
    "family": "exponent and precision: tiny quotient",
    "file": "library/src/decimal/arithmetic_ctx.mbt",
-   "site": "  if adjusted <= tiny - 2L {",
-   "replacement": "  if adjusted <= tiny - 1L {",
+   "site": "  if ctx.precision > 0 && adjusted <= tiny - 2L {",
+   "replacement": "  if ctx.precision > 0 && adjusted <= tiny - 1L {",
    "obligation": "a quotient with adjusted exponent at most etiny - 2 is below a tenth of the smallest subnormal and rounds like 10^(etiny - 2)",
    "obligation_kind": "rounding",
    "expected_tests": [
@@ -1221,8 +1221,8 @@
    "id": "decimal-B50",
    "family": "rounding: division double rounding",
    "file": "library/src/decimal/arithmetic_ctx.mbt",
-   "site": "DecimalRound::ZeroFiveUp,\n      )\n      // With a bounded precision",
-   "replacement": "ctx.decimal_rounding,\n      )\n      // With a bounded precision",
+   "site": "DecimalRound::ZeroFiveUp,\n      )\n      // Both a difference",
+   "replacement": "ctx.decimal_rounding,\n      )\n      // Both a difference",
    "obligation": "the guarded quotient is rounded with ZeroFiveUp so a nonzero remainder never manufactures an exact tie (single rounding)",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
@@ -1361,8 +1361,8 @@
    "id": "decimal-B140",
    "family": "flags and errors: division underflow",
    "file": "library/src/decimal/arithmetic_ctx.mbt",
-   "site": "(value, { ..flags, inexact: true, })",
-   "replacement": "(value, { ..flags, underflow: false, inexact: true, })",
+   "site": "        underflow: flags.underflow || tiny,",
+   "replacement": "        underflow: false && (flags.underflow || tiny),",
    "obligation": "the flags of the guarded quotient keep the underflow of the exact quotient (a tiny quotient rounding up to the smallest normal still underflows)",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
@@ -1685,8 +1685,8 @@
    "id": "decimal-B194",
    "family": "regression",
    "file": "library/src/decimal/math_helpers.mbt",
-   "site": "      match decimal_power_preferred_exponent(base.exponent10(), exponent) {\n        Some(preferred) =>\n          Some(decimal_power_ten_cohort_result(false, 0, preferred, ctx))",
-   "replacement": "      match decimal_power_preferred_exponent(0, exponent) {\n        Some(preferred) =>\n          Some(decimal_power_ten_cohort_result(false, 0, preferred, ctx))",
+   "site": "      match decimal_power_preferred_exponent(base.exponent10(), exponent) {\n        Some(preferred) =>\n          decimal_power_ten_cohort_result(false, 0, preferred, ctx)",
+   "replacement": "      match decimal_power_preferred_exponent(0, exponent) {\n        Some(preferred) =>\n          decimal_power_ten_cohort_result(false, 0, preferred, ctx)",
    "obligation": "pow(+1, y) is exactly 1 in the cohort of preferred exponent floor(y * Q(x)) (IEEE 754-2019 9.2.2).",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [

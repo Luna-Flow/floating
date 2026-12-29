@@ -8,6 +8,9 @@ notes live in this file.
 
 ### Fixed
 
+- Keep the exponent of a repeating decimal quotient in 64 bits until
+  rounding. Internal precision-zero contexts could wrap a guard exponent
+  near the storage floor or return a tiny surrogate as an exact value.
 - Correct 53-bit binary quotients and square roots with exact integer
   residuals. Plain operations and endpoints rounded to nearest could
   return the wrong neighbour when the caller changed the hardware
@@ -18,6 +21,9 @@ notes live in this file.
 
 ### Performance
 
+- Account for existing dividend digits when scaling a repeating decimal
+  quotient. A single guard digit retains the side of each rounding boundary.
+- Avoid building the preferred cohort of a power of one twice.
 - Store ordinary decimal values in two words on 64-bit native targets.
   The arithmetic interface and logical debug fields are unchanged.
   Rebuild native dependents. Object identity can change across builds.

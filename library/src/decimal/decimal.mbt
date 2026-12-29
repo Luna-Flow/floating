@@ -338,8 +338,8 @@ fn bounded_inexact_decimal_division_result(
   let exponent_difference = dividend.exponent10().to_int64() -
     divisor.exponent10().to_int64()
   let adjusted = exponent_difference + adjusted_coefficient.to_int64()
-  // Keep the existing path for subnormal results: it carries enough extra
-  // quotient digits for the configured before/after tininess policy.
+  // Subnormal results use the guard digit to round directly to Etiny,
+  // keeping the exact quotient's tininess even if it rounds up to normal.
   guard adjusted >= ctx.e_min.to_int64() else { return None }
   let precision = finite_precision_for(bigint_one(), ctx)
   let scale = precision - 1 - adjusted_coefficient

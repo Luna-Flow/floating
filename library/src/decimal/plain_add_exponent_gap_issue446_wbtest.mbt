@@ -145,3 +145,23 @@ test "issue 446: the exact context cannot panic through the exponent gap" {
   let (difference, _) = a.sub_ctx(b, decimal_exact_work_context())
   inspect(difference.is_nan(), content="true")
 }
+
+///|
+// oracle: S
+// source: the exact working context refuses alignment beyond two billion
+// places. The stored exponent limits differ by 2^32 - 5. Subtracting in
+// Int32 first would give -5 or +5 and incorrectly admit either order.
+// shares: make supplies the operands. Check the predicate before entering
+// the exact path, then check its documented quiet NaN and complete flags.
+test "issue 446: exact alignment rejects both orders before Int32 wraparound" {
+  let high = Decimal::make(1N, 2_147_483_646, 34)
+  let low = Decimal::make(1N, -2_147_483_645, 34)
+  let ctx = decimal_exact_work_context()
+  for (a, b) in [(high, low), (low, high)] {
+    assert_true(exact_aligned_gap_too_large(a, b))
+    for (value, flags) in [a.add_ctx(b, ctx), a.sub_ctx(b, ctx)] {
+      assert_true(value.is_quiet_nan())
+      assert_true(flags == { ..DecimalFlags::new(), not_computed: true, })
+    }
+  }
+}

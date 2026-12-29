@@ -34,3 +34,38 @@ test "a zero sum follows the sign rule in every rounding direction" {
     assert_true(applied_flags == DecimalFlags::new())
   }
 }
+
+///|
+// oracle: A
+// source: IEEE 754-2019 5.2 and 6.3. At exponent -2 the two nonzero
+//   magnitudes 1.5 and 1.50 are both 150. Exact cancellation has
+//   exponent -2, no flags and a minus sign only toward negative infinity.
+// shares: Decimal::make and neg build the operands. The observers and
+//   flag equality read the results of add_ctx and sub_ctx.
+test "exact cancellation of nonzero decimals keeps the zero sign and quantum" {
+  let x = Decimal::make(15N, -1, 16)
+  let y = Decimal::make(150N, -2, 16)
+  let modes = [
+    (DecimalRoundingMode::RoundTowardNegative, true),
+    (DecimalRoundingMode::RoundTowardPositive, false),
+    (DecimalRoundingMode::RoundTowardZero, false),
+    (DecimalRoundingMode::RoundTiesToEven, false),
+    (DecimalRoundingMode::RoundTiesToAway, false),
+  ]
+  for (mode, negative) in modes {
+    let ctx = DecimalContext::new(precision=16, rounding=mode)
+    let results = [
+      x.sub_ctx(y, ctx),
+      y.sub_ctx(x, ctx),
+      x.add_ctx(y.neg(), ctx),
+      y.neg().add_ctx(x, ctx),
+    ]
+    for (value, flags) in results {
+      assert_true(value.is_zero())
+      assert_eq(value.is_sign_minus(), negative)
+      assert_eq(value.exponent10(), -2)
+      assert_eq(value.precision(), 16)
+      assert_true(flags == DecimalFlags::new())
+    }
+  }
+}

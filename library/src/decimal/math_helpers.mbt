@@ -233,29 +233,6 @@ fn decimal_power_one_limit_result(
 }
 
 ///|
-fn decimal_power_one_finite_exponent_result(
-  base : Decimal,
-  exponent : Decimal,
-  ctx : DecimalContext,
-) -> (Decimal, DecimalFlags)? {
-  guard is_finite_decimal_one(base) && exponent.is_finite() else { return None }
-  match decimal_power_integer_is_odd(exponent) {
-    Some(_) => None
-    None => {
-      let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)
-      // IEEE 754-2019 §9.2.1: pow(+1, y) is exact 1 for every finite y,
-      // including exponents outside the non-integral math context range; its
-      // cohort has the preferred exponent floor(y * Q(x)) of §9.2.2.
-      match decimal_power_preferred_exponent(base.exponent10(), exponent) {
-        Some(preferred) =>
-          Some(decimal_power_ten_cohort_result(false, 0, preferred, ctx))
-        None => Some((Decimal::one(precision~), DecimalFlags::new()))
-      }
-    }
-  }
-}
-
-///|
 fn decimal_power_adjacent_one_directed_result(
   base : Decimal,
   exponent : Decimal,

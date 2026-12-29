@@ -258,7 +258,7 @@ pub fn Decimal::try_pow_ctx(
       decimal_power_exact_ten_result(self, exponent, ctx) is Some(_) ||
       decimal_power_finite_noninteger_operand_range_result(self, exponent, ctx)
       is Some(_) ||
-      decimal_power_one_finite_exponent_result(self, exponent, ctx) is Some(_)
+      is_finite_decimal_one(self)
     if !handled_before_certification {
       if math_context_is_restricted(ctx) {
         return Err(decimal_context_limit("pow", ctx))
