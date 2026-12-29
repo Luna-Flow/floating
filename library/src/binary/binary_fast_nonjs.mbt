@@ -150,52 +150,13 @@ fn binary_fast_round(
 }
 
 ///|
-/// The integers X = x * 2^d and Y = +/- y are exactly representable.
-/// Every nonzero intermediate has magnitude between 1 and 2^116.
-/// Let S = RN(X+Y). Even if |X| < |Y|, S-X is exact:
-/// X is a multiple of ulp(Y) since ulp(Y) <= 1. See Rump, Ogita and
-/// Oishi, Accurate Floating-Point Summation I, Lemma 2.6. Comparing
-/// S-X with Y decides whether directed rounding needs the adjacent
-/// binary64 value. The sign of X was factored out of both operands.
-fn binary_sum_double(
-  x : UInt64,
-  y : UInt64,
-  d : Int32,
-  base : Int32,
-  x_negative : Bool,
-  subtract : Bool,
-  mode : BinaryRoundingMode,
-) -> Binary? {
-  let scale = d.to_uint64() << 52
-  let major = (x.reinterpret_as_int64().to_double().reinterpret_as_uint64() +
-  scale).reinterpret_as_double()
-  let signed_y = if subtract { 0UL - y } else { y }
-  let minor = signed_y.reinterpret_as_int64().to_double()
-  let sum = major + minor
-  guard sum != 0.0 else { return None }
-  let reversed = sum < 0.0
-  let negative = x_negative != reversed
-  let magnitude = sum.abs()
-  if mode == RoundTiesToEven {
-    return Some(binary_fast_from_double(negative, magnitude, base))
-  }
-  let up = (mode == RoundTowardPositive) != x_negative
-  let recovered = sum - major
-  let adjust = if up { recovered < minor } else { recovered > minor }
-  let corrected = if adjust {
-    let bits = magnitude.reinterpret_as_uint64()
-    (if up != reversed { bits + 1UL } else { bits - 1UL }).reinterpret_as_double()
-  } else {
-    magnitude
-  }
-  Some(binary_fast_from_double(negative, corrected, base))
-}
-
-///|
 /// Both operands fit the result precision p. Align only the operand
 /// with the larger stored exponent. For a distance d <= 62, the exact
 /// magnitude has at most p + d + 1 bits, so every discarded bit is in
 /// the low word. Larger distances use the wider kernels.
+/// Keep the entire sum integral even at p = 53. Converting to Double
+/// or adding two Doubles can follow the host rounding mode instead
+/// of the policy requested by the caller.
 fn[M : BinarySumRounding] binary_word_add_with(
   left : Binary,
   right : Binary,
@@ -232,12 +193,6 @@ fn[M : BinarySumRounding] binary_word_add_with(
     let reversed = signed >> 63 != 0UL
     let negative = ln != reversed
     let base = Int32::min(le, re)
-    if precision == 53 && mode == RoundTiesToEven {
-      // All nonzero results are normal in binary64. Converting the
-      // exact signed integer once performs the entire rounding.
-      let value = signed.reinterpret_as_int64().to_double().abs()
-      return Some(binary_fast_from_double(negative, value, base))
-    }
     // The rounded magnitude is at most 2^63, so its low one exists.
     let mag = if reversed { 0UL - signed } else { signed }
     let cut = binary_fast_bits(mag) - precision
@@ -254,22 +209,6 @@ fn[M : BinarySumRounding] binary_word_add_with(
   let x = if delta >= 0 { a } else { b }
   let y = if delta >= 0 { b } else { a }
   let x_negative = if delta >= 0 { ln } else { rn != flip }
-  if precision == 53 &&
-    (
-      mode == RoundTiesToEven ||
-      mode == RoundTowardPositive ||
-      mode == RoundTowardNegative
-    ) {
-    return binary_sum_double(
-      x,
-      y,
-      d,
-      Int32::min(le, re),
-      x_negative,
-      subtract,
-      mode,
-    )
-  }
   let aligned = x << d
   // Arithmetic modulo 2^128. A negated nonzero y has low word -y
   // and high word -1. A negative result has magnitude <= y.

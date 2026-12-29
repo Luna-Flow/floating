@@ -949,3 +949,45 @@ test "word multiplication handles a guard above the low word" {
   assert_true(binary_fast_mul(a, b).unwrap().identical(expected))
   assert_true(b.mul(a).identical(expected))
 }
+
+///|
+// oracle: A
+// source: At H=2^53 the spacing is two. H+1 and H+3 are midpoints
+// with even neighbours H and H+4. Each midpoint has two decompositions.
+// A leading operand H has stored exponent 53, whereas H+2 has exponent
+// one. Both alignments must make the same rounding decision.
+// shares: endpoint_integer makes exact inputs and neighbours. The
+// comparisons inspect all fields through Binary::identical.
+test "53-bit midpoint sums agree across both word alignments" {
+  let h = 1N << 53
+  let start = endpoint_integer(h, 0, 53)
+  let middle = endpoint_integer(h + 2N, 0, 53)
+  let end = endpoint_integer(h + 4N, 0, 53)
+  let one = Binary::from_int(1)
+  let three = Binary::from_int(3)
+  for
+    (a, b, subtract, lo, hi, even) in [
+      (start, one, false, start, middle, start),
+      (middle, one, true, start, middle, start),
+      (start, three, false, middle, end, end),
+      (middle, one, false, middle, end, end),
+    ] {
+    let rhs = if subtract { b.neg() } else { b }
+    assert_true(a.add(rhs).identical(even))
+    assert_true(rhs.add(a).identical(even))
+    assert_true(a.neg().sub(rhs).identical(even.neg()))
+    for mode in cc_modes {
+      let (pos, neg) = match mode {
+        RoundTiesToEven => (even, even.neg())
+        RoundTiesToAway => (hi, hi.neg())
+        RoundTowardPositive => (hi, lo.neg())
+        RoundTowardNegative => (lo, hi.neg())
+        RoundTowardZero => (lo, lo.neg())
+      }
+      assert_true(a.add_endpoint(b, 53, mode, subtract~).identical(pos))
+      assert_true(
+        a.neg().add_endpoint(b.neg(), 53, mode, subtract~).identical(neg),
+      )
+    }
+  }
+}
