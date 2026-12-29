@@ -6,6 +6,12 @@ notes live in this file.
 
 ## Unreleased
 
+### Fixed
+
+- Round 53-bit binary word sums and differences with integer arithmetic.
+  Plain operations and nearest-even endpoints could return the wrong
+  neighbour when the caller changed the hardware rounding direction.
+
 ### Performance
 
 - Reuse the output buffer during two balanced Karatsuba levels of a
