@@ -134,8 +134,8 @@ MUTATIONS: list[Mutation] = [
     Mutation(
         "decimal", "library/src/decimal/classify.mbt",
         "Decimal::is_zero (package decimal)", r"floating7decimal\d+Decimal\d+is__zero$",
-        "  self.class == FpClass::Finite && self.coefficient.is_zero()",
-        "  self.class == FpClass::Finite || self.coefficient.is_zero()", "key-only",
+        "  self.is_finite() && self.coefficient_repr().is_zero()",
+        "  self.is_finite() || self.coefficient_repr().is_zero()", "key-only",
     ),
     Mutation(
         "decimal-gda", "library/src/decimal_gda/classify.mbt",
