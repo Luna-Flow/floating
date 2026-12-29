@@ -171,6 +171,21 @@ balanced. If this would consume a whole operand, use two leading blocks
 whose lengths sum to $w$ and differ by at most one. The model selects
 a split. Actual costs also include carries, copies and the row kernels.
 
+When the central product has two balanced Karatsuba levels, the
+native x86-64 kernel can reuse the first $k$ words of the unpublished
+result as scratch space. This requires grouped rows and a positive
+overlap. The three local blocks of at most 128 words hold two differences
+and their product. Once the differences have been multiplied, their
+storage is available for the low and high products. The two inputs may
+coincide. The output must be separate from both.
+
+The retained central product and the two corners have a combined carry
+of at most two because $3(B-1)+2<3B$. After combining the sides, only
+the carry needs to propagate through the remaining central words. The
+rounding certificate and diagonal repair are unchanged. If the block
+does not fit or the native kernel declines, the general split overwrites
+the entire result.
+
 #### Combining Karatsuba blocks
 
 For an $m$-word block let $R=B^m$. Write the low and high products as

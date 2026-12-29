@@ -373,7 +373,7 @@ msgid "`internal` and `internal/*`, `cli` and `cli/*`, `bench` and `bench/*`, `c
 msgstr "`internal` 与 `internal/*`、`cli` 与 `cli/*`、`bench` 与 `bench/*`、`consistency` 以及 `doc_examples` 属于实现与验证基础设施。某个符号出现在 `pkg.generated.mbti` 中，并不意味着它成为长期的应用契约；依赖它之前请先阅读该包的设计页面。"
 
 #: manual/architecture.md:276
-#: manual/floating/design/internal/binary_kernel.md:282
+#: manual/floating/design/internal/binary_kernel.md:297
 msgid "Invariants"
 msgstr "不变量"
 
@@ -19692,7 +19692,6 @@ msgid "`internal/decimal_kernel` implements integer arithmetic on decimal coeffi
 msgstr "`internal/decimal_kernel` 为 `decimal`（IEEE 754）和 `decimal_gda`（通用十进制算术）实现十进制系数的整数运算。它提供持久化的系数类型、加减、比较、按十的幂移位、位数统计、移除尾零和单肢除法。乘法和除法根据编译目标选择算法。舍入辅助函数显式接收舍入方向。两个十进制包各自应用上下文规则并设置标志。只有 `Luna-Flow/floating` 内部的代码可以导入此包。两个十进制包都不对外公开该包的类型。请参阅[教程](../../tutorial/internal/decimal_kernel.md)和[设计说明](../../design/internal/decimal_kernel.md)。"
 
 #: manual/floating/api/internal/decimal_kernel.md:45
-#| msgid "A non-negative integer below $10^{18}$ uses `Small(UInt64)`. A coefficient of 19 to 36 digits uses `Pair(high, low)` in radix $10^{18}$. Larger values use `Limbs(units, digits)` with little-endian base-$10^9$ limbs, a nonzero top limb and a cached digit count. The value is persistent. No function mutates the limbs of an operand. The constructors are public because the two decimal packages pattern-match on them in a few fast paths; prefer the functions below."
 msgid "A non-negative integer below $10^{18}$ uses `Small(UInt64)`. A coefficient of 19 to 36 digits uses `Pair(high, low)` in radix $10^{18}$. Larger values use `Limbs(units, digits)` with little-endian base-$10^9$ limbs, a nonzero top limb and a cached digit count. The fixed buffer holds exactly the significant limbs. Operations leave their inputs unchanged. To work on a mutable copy, call `dec_coeff_copy_limbs`. The two decimal packages also match on the constructors in fast paths."
 msgstr "小于 $10^{18}$ 的非负整数用 `Small(UInt64)` 表示。19 到 36 位的系数用以 $10^{18}$ 为基数的 `Pair(high, low)` 表示。更大的值用 `Limbs(units, digits)` 表示，按低位在前的次序存放基数为 $10^9$ 的分块，最高分块非零，并缓存十进制位数。定长缓冲区只存放有效分块。运算保持输入不变。需要可修改的副本时，调用 `dec_coeff_copy_limbs`。两个十进制包在快速路径中也会对构造器做模式匹配。"
 
@@ -26569,86 +26568,94 @@ msgid "The first term counts nine square leaves. The second estimates two triang
 msgstr "第一项统计九个正方形叶块的单字乘法次数。第二项估算两个三角形角区的计算量，略去位宽的一次项。最小值在 $k=16w/25$ 处取得。将块长舍入到四的倍数，使两层划分都保持均衡。若这样会用尽一个操作数，就改取两个高位块，使其长度之和为 $w$，相差至多一个字。此模型用于选择划分方式。实际开销还包括进位、复制和行内核的执行开销。"
 
 #: manual/floating/design/internal/binary_kernel.md:174
+msgid "When the central product has two balanced Karatsuba levels, the native x86-64 kernel can reuse the first $k$ words of the unpublished result as scratch space. This requires grouped rows and a positive overlap. The three local blocks of at most 128 words hold two differences and their product. Once the differences have been multiplied, their storage is available for the low and high products. The two inputs may coincide. The output must be separate from both."
+msgstr "中心乘积需要两层平衡的 Karatsuba 分解时，原生 x86-64 内核可以把尚未返回的结果缓冲区的前 $k$ 个字用作临时空间。这条路径要求支持分组行运算且重叠宽度为正。三个局部块各自最多包含 128 个字，用来存放两个差及其乘积。计算出差的乘积后，就能复用原来存放两个差的空间来计算低半部和高半部的乘积。两个输入可以相同。输出必须与两个输入分别存储。"
+
+#: manual/floating/design/internal/binary_kernel.md:182
+msgid "The retained central product and the two corners have a combined carry of at most two because $3(B-1)+2<3B$. After combining the sides, only the carry needs to propagate through the remaining central words. The rounding certificate and diagonal repair are unchanged. If the block does not fit or the native kernel declines, the general split overwrites the entire result."
+msgstr "由于 $3(B-1)+2<3B$，将保留的中心乘积与两个角区相加时，进位最多为二。合并两侧之后，剩下的中心部分只需要传播进位。舍入判据和对角线修正保持不变。如果块的大小超出限制，或者原生内核未能完成计算，通用分块算法会重写整个结果。"
+
+#: manual/floating/design/internal/binary_kernel.md:189
 msgid "Combining Karatsuba blocks"
 msgstr "合并 Karatsuba 分块"
 
-#: manual/floating/design/internal/binary_kernel.md:176
+#: manual/floating/design/internal/binary_kernel.md:191
 msgid "For an $m$-word block let $R=B^m$. Write the low and high products as $A+RC$ and $D+RE$ and the absolute difference product as $P+RQ$. The signed cross term is the sum of the two outer products plus or minus the difference product. Before carrying, the two middle blocks of the result are"
 msgstr "对于含 $m$ 个字的块，令 $R=B^m$。将低位块和高位块的乘积分别写为 $A+RC$ 和 $D+RE$，将两个差的绝对值之积写为 $P+RQ$。两个外侧乘积之和加上或减去差的乘积，就得到带符号的交叉项。处理进位之前，结果中间的两个块分别为"
 
-#: manual/floating/design/internal/binary_kernel.md:186
+#: manual/floating/design/internal/binary_kernel.md:201
 msgid "Read $C+D$ once before replacing either middle block. Two carry chains can proceed together and meet at the end. A shorter high block is zero-extended. Computing the absolute differences directly from consecutive input blocks leaves two $m$-word differences and their $2m$-word product in the local scratch area. Squaring needs one difference and its square."
 msgstr "在覆盖任一中间块之前，只需读取一次 $C+D$。两条进位链可并行推进，在末端汇合。较短的高位块用零扩展。直接对相邻的输入块求差的绝对值，局部临时区只需存放两个各占 $m$ 个字的差值及其占 $2m$ 个字的乘积。计算平方时只需存放一个差值及其平方。"
 
-#: manual/floating/design/internal/binary_kernel.md:193
+#: manual/floating/design/internal/binary_kernel.md:208
 msgid "Compact native products"
 msgstr "原生目标上的紧凑乘积"
 
-#: manual/floating/design/internal/binary_kernel.md:195
+#: manual/floating/design/internal/binary_kernel.md:210
 msgid "On x86-64 with an unsigned 128-bit integer type, `bin_compact_product` can round products of two equally long coefficients with $4\\le n\\le10$ words and a requested precision in $64(n-1)+1$ through $64n$. Here the cutoff is $d=n-1$. Each growing row starts with the high half of the preceding product on diagonal $d-1$. In units of $B^d$ the omitted low halves sum to less than $d$. The lower parts of the rows also sum to less than $d$. If the retained integer is $W$, the scaled exact result lies in $[W,W+2d)$."
 msgstr "在支持 128 位无符号整数的 x86-64 上，若两个等长系数各有 $4\\le n\\le10$ 个字，目标精度介于 $64(n-1)+1$ 与 $64n$ 之间，`bin_compact_product` 可以直接对乘积舍入。截断位置为 $d=n-1$。逐行加长时，各行均以对角线 $d-1$ 上前一项乘积的高半部作为初始进位。以 $B^d$ 为单位，省略的低半部之和小于 $d$，各行更低部分的和也小于 $d$。若保留的整数为 $W$，则缩放后的精确结果落在 $[W,W+2d)$ 内。"
 
-#: manual/floating/design/internal/binary_kernel.md:204
+#: manual/floating/design/internal/binary_kernel.md:219
 msgid "For a rounding cut from 17 to 64 bits, every half-ulp boundary lies on the grid of spacing $2^{16}$. A nonzero low residue with room for the error interval proves inexactness and determines the guard bit. The kernel combines rounding and removal of trailing zeros into one shift. If the grid, extent or low-word checks fail, the caller tries the ordinary short product and then exact multiplication. The output buffer remains untouched on a miss."
 msgstr "当舍入需要丢弃 17 至 64 位时，每个半 ulp 边界都在间距为 $2^{16}$ 的网格上。若低位余数非零且误差区间完全落在同一开格内，就能证明结果不精确并确定保护位。内核用一次移位完成舍入和去除末尾零位。若网格、长度或低字检查失败，调用方依次尝试常规短乘法和精确乘法。未命中时，输出缓冲区保持原样。"
 
-#: manual/floating/design/internal/binary_kernel.md:212
+#: manual/floating/design/internal/binary_kernel.md:227
 msgid "Larger native C rows can group three multiplier words and update a column before storing it. Each step fits an unsigned double word since $(B-1)^2+2(B-1)=B^2-1$. A full product initializes its first strip without reading old result words. In a truncated triangle any leftover scalar rows come first, where the rows are shortest. The portable rows retain the same integer sums."
 msgstr "在原生 C 的较长乘法行中，可以将乘数的三个字分为一组，每列更新完毕后再写回。由于 $(B-1)^2+2(B-1)=B^2-1$，每一步都能用无符号双字容纳。计算完整乘积时，首组初始化无需读取原有的结果字。计算截断三角形时，先在最短的一端逐行处理不足一组的部分。可移植实现得到相同的整数和。"
 
-#: manual/floating/design/internal/binary_kernel.md:219
+#: manual/floating/design/internal/binary_kernel.md:234
 msgid "In a compact product, a group of three rows starts with two or three high halves from the preceding diagonal. When the group ends at the operand boundary, its last row has no preceding product. That carry starts at zero. Two scalar rows initialize the first three words. Each group then extends the initialized prefix by three words."
 msgstr "在紧凑乘法中，每组三行以前一条对角线上的两个或三个高半部作为初始进位。若该组恰好终止于操作数边界，末行没有前一项乘积，其初始进位为零。先用两个标量行初始化前三个字，此后每组将已初始化的前缀延长三个字。"
 
-#: manual/floating/design/internal/binary_kernel.md:225
+#: manual/floating/design/internal/binary_kernel.md:240
 msgid "Short division in groups of three"
 msgstr "每组三行的短除法"
 
-#: manual/floating/design/internal/binary_kernel.md:227
+#: manual/floating/design/internal/binary_kernel.md:242
 msgid "The long triangular division loop can predict three quotient words from the leading four words of the divisor. It subtracts the remaining parts of the three rows together. If this produces a borrow past the window, the kernel declines the trial. Otherwise the corrected remainder is still below the same prefix. The grouped rows subtract exactly the same truncated divisor multiples as the individual rows for these digits. The error estimate depends on the omitted low terms, so it continues to hold even when a trial digit changes."
 msgstr "在较长的三角形除法循环中，可以用除数的最高四个字预测三个商字，再一次减去这三行的剩余部分。若借位越过窗口，内核就放弃此次试商。否则，修正后的余数仍小于同一个前缀。对于给定的商字，分组运算和逐行运算减去的截断除数倍数完全相同。误差估计取决于省略的低位项，因此即使试商值发生变化，估计仍然成立。"
 
-#: manual/floating/design/internal/binary_kernel.md:236
+#: manual/floating/design/internal/binary_kernel.md:251
 msgid "A quotient on a single rounding grid"
 msgstr "在单一舍入网格上求商"
 
-#: manual/floating/design/internal/binary_kernel.md:238
+#: manual/floating/design/internal/binary_kernel.md:253
 msgid "For two $n$-word coefficients $a,b$ with $4\\le n\\le16$, put $B=2^{64}$, $U=B^n$, $A=a2^{63}$ and $D=b2^s$. Choose $s$ so that $U/2\\le D<U$. Use the leading two words $T$ of $D$ to form the usual reciprocal $M=\\lfloor(B^3-1)/T\\rfloor$. Compute $AM$ and $MD$ together. Require word $n$ of $MD$ to be $B-1$. The final sum is at most $2B-2$, so it cannot wrap to $B-1$. Thus $R=BU-MD$ lies in $[1,U]$, and the complement of the low $n$ words gives $R-1$."
 msgstr "设两个系数 $a,b$ 各有 $n$ 个字，且 $4\\le n\\le16$。令 $B=2^{64}$、$U=B^n$、$A=a2^{63}$、$D=b2^s$。选择 $s$ 使 $U/2\\le D<U$。用 $D$ 的最高两个字 $T$ 构造通常的倒数 $M=\\lfloor(B^3-1)/T\\rfloor$。同时计算 $AM$ 和 $MD$，并要求 $MD$ 下标为 $n$ 的字等于 $B-1$。最后的和至多为 $2B-2$，不可能回绕到 $B-1$。因此 $R=BU-MD$ 落在 $[1,U]$ 内，将低 $n$ 个字逐位取反即可得到 $R-1$。"
 
-#: manual/floating/design/internal/binary_kernel.md:246
+#: manual/floating/design/internal/binary_kernel.md:261
 msgid "Set $t=R/U$. The target $AU/D$ equals $AM/(B-t)$. Start with residual $C=AM$. At step $j=n,\\ldots,1$, take the $j$ leading words of $R-1$ as $P_j$. This gives $0<tB^j-P_j\\le1$. Predict the carry from the leading product and form a one-word digit $q_j$. Check that the digit fits and that the actual carry agrees with the prediction. The update"
 msgstr "令 $t=R/U$。目标值 $AU/D$ 等于 $AM/(B-t)$。初始残差为 $C=AM$。在第 $j=n,\\ldots,1$ 步，取 $R-1$ 的最高 $j$ 个字作为 $P_j$，于是 $0<tB^j-P_j\\le1$。根据最高字的乘积预测进位，构造单字商 $q_j$，检查它能否装入一个字，且实际进位是否与预测一致。执行更新"
 
-#: manual/floating/design/internal/binary_kernel.md:256
+#: manual/floating/design/internal/binary_kernel.md:271
 msgid "then leaves $0\\le C<B^{j+1}$. A failed check discards the trial. Writing the final residual as $hB+l$ and setting $Q=h+\\sum_{j=1}^n q_jB^j$ gives"
 msgstr "后得到 $0\\le C<B^{j+1}$。检查失败时舍弃此次试商。将最终残差写为 $hB+l$，再令 $Q=h+\\sum_{j=1}^n q_jB^j$，可得"
 
-#: manual/floating/design/internal/binary_kernel.md:264
+#: manual/floating/design/internal/binary_kernel.md:279
 msgid "Every term is between zero and $B-1$. Because $B-t\\ge B-1$, the exact scaled quotient is in $[Q,Q+n+2]$. The compact path accepts only an interval strictly inside one open cell of width $2^{16}$ with a cut of 17 through 64 bits. It uses the same final shift as the product. For directed endpoints a coarser grid can instead use $q=\\lfloor(Q+n+2)/2^u\\rfloor$ for a nonnegative shift $u$. Since $n+2<2n$, this recovers the bound $q-2n<AU/(D2^u)<q+1$ needed by the short quotient test. Any unresolved case retains the ordinary division path."
 msgstr "每一项都介于零与 $B-1$ 之间。由于 $B-t\\ge B-1$，缩放后的精确商落在 $[Q,Q+n+2]$ 内。紧凑路径只接受完全位于同一个宽度为 $2^{16}$ 的开格内、且需丢弃 17 至 64 位的区间。最终的移位与乘法相同。对于定向舍入的端点，可以选取非负移位量 $u$，在更粗的网格上使用 $q=\\lfloor(Q+n+2)/2^u\\rfloor$。由 $n+2<2n$ 可得短商判据所需的界 $q-2n<AU/(D2^u)<q+1$。若仍无法判定，则使用常规除法。"
 
-#: manual/floating/design/internal/binary_kernel.md:274
+#: manual/floating/design/internal/binary_kernel.md:289
 msgid "Thresholds"
 msgstr "阈值"
 
-#: manual/floating/design/internal/binary_kernel.md:276
+#: manual/floating/design/internal/binary_kernel.md:291
 msgid "The cutoffs are named `*_min_words` or `*_words` (64-bit limbs) and chosen per target in `coeff_thresholds_<target>.mbt`. They are policy, not semantics: the dispatch tests cross every one of them and compare with the schoolbook result. The cutoffs of the elementary functions are not kernel policy and stay in `binary`."
 msgstr "分界点命名为 `*_min_words` 或 `*_words`（64 位肢），按目标在 `coeff_thresholds_<target>.mbt` 中选择。它们是策略而非语义：分派测试会恰好跨过每一个分界点，并与朴素乘法的结果比较。初等函数的分界点不是内核策略，仍留在 `binary`。"
 
-#: manual/floating/design/internal/binary_kernel.md:284
+#: manual/floating/design/internal/binary_kernel.md:299
 msgid "On non-JS targets, `1 <= used <= words.length()`. Readers ignore all words beyond `used`, even when those words are nonzero."
 msgstr "在非 JS 目标上，`1 <= used <= words.length()`。读取时忽略 `used` 之外的字，即使这些字非零。"
 
-#: manual/floating/design/internal/binary_kernel.md:286
+#: manual/floating/design/internal/binary_kernel.md:301
 msgid "Treat every operand array as read-only. `Coeff::zero()` and `Coeff::one()` share their respective arrays across calls. A shift by zero can return its input. Copying a `Coeff` copies the array reference and length."
 msgstr "所有操作数的数组都按只读处理。多次调用 `Coeff::zero()` 和 `Coeff::one()` 时，两者各自共享一个数组。移位量为零时可直接返回输入。复制 `Coeff` 只复制数组引用和长度。"
 
-#: manual/floating/design/internal/binary_kernel.md:287
+#: manual/floating/design/internal/binary_kernel.md:302
 msgid "`bin_words_mul` returns a writable array. It copies one or two words and reuses a wider product's exclusive array after clearing its unused tail."
 msgstr "`bin_words_mul` 返回可写数组。它复制只有一两个字的结果。对于更宽的乘积，它清零未使用的尾部后复用乘积独占的数组。"
 
-#: manual/floating/design/internal/binary_kernel.md:289
+#: manual/floating/design/internal/binary_kernel.md:304
 msgid "No function aborts except on a violated precondition (a negative shift, a radix of `to_radix_string` outside `2..=36`)."
 msgstr "除违反前置条件（负移位、`to_radix_string` 的基数超出 `2..=36`）外，没有函数会中止。"
 
@@ -26661,7 +26668,6 @@ msgid "`decimal` and `decimal_gda` implement two different standards on top of t
 msgstr "`decimal` 和 `decimal_gda` 在同一种运算之上实现两个不同的标准：用十进制数字表示的非负整数。整数部分应当只存在一份，这样一个修复或一次测量对两者都有益，同时任何一个标准的内容都不会渗入其中。因此本包只包含从整数到整数的函数。"
 
 #: manual/floating/design/internal/decimal_kernel.md:13
-#| msgid "A coefficient $c \\ge 0$ is stored in base $B = 10^{9}$, the largest power of ten below $2^{30}$, so a limb product is below $B^{2} = 10^{18} < 2^{60}$ and fits a `UInt64` together with carries. Values below $10^{18}$ (two limbs) are kept as one `UInt64`. A value of 19 to 36 digits stores two such words in base $10^{18}$. Larger coefficients retain an array of limbs. Digit counts, trailing zeros, the half-unit comparison and the last-digit test of `ZeroFiveUp` are then limb operations; no binary-to-decimal conversion exists."
 msgid "A coefficient $c \\ge 0$ is stored in base $B = 10^{9}$, the largest power of ten below $2^{30}$, so a limb product is below $B^{2} = 10^{18} < 2^{60}$ and fits a `UInt64` together with carries. Values below $10^{18}$ (two limbs) are kept as one `UInt64`. A value of 19 to 36 digits stores two such words in base $10^{18}$. Larger coefficients use a `FixedArray[UInt32]` of significant limbs. A full, normalized result can keep its buffer. A shorter result with more than four limbs copies only the significant prefix. This keeps scratch space out of the stored coefficient. Counting digits and trailing zeros, comparing with half a unit and testing the last digit for `ZeroFiveUp` operate directly on the limbs."
 msgstr "系数 $c \\ge 0$ 以 $B = 10^{9}$ 为基数存储。它是小于 $2^{30}$ 的最大的 10 的整数次幂，因此两个分块的乘积小于 $B^{2} = 10^{18} < 2^{60}$，连同进位一起也能放入一个 `UInt64`。小于 $10^{18}$ 的值（两个分块）用一个 `UInt64` 存储。19 到 36 位的值以 $10^{18}$ 为基数，用两个这样的字存储。更大的系数用 `FixedArray[UInt32]` 存储有效分块。规格化结果占满缓冲区时可直接保留该缓冲区。较短的结果若仍超过四个分块，就只复制有效前缀。这样可以避免把临时空间留在系数中。计算十进制位数和末尾零数、与半个单位比较以及对 `ZeroFiveUp` 检查末位，都直接在分块上进行。"
 
