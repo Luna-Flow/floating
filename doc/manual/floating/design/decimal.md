@@ -448,7 +448,7 @@ the exact result, finalizes it and returns flags, through temporaries that are
 records and tuples: a 34-digit sum made 20 allocations, a product 14 and a
 quotient 38. Most operations need none of that machinery. When both operands are
 finite and nonzero, the context has a precision $p$, and the result is neither
-absorbed, nor subnormal, nor beyond the range, nor folded down by the clamp,
+subnormal, beyond the range, nor folded down by the clamp,
 the result is the exact result rounded once to $p$ digits, with `inexact`
 raised when a nonzero digit was discarded and no other flag.
 
@@ -461,10 +461,12 @@ more after a carry, never below $E_{\text{tiny}}$. For an exact result with
 fewer than $p$ digits the exponent is the exponent of the exact result, and in
 a clamping context the plain path requires it not to exceed
 $e_{\max} - p + 1$ (otherwise the finalizer folds the digits down, which the
-general route does). A sum also requires that the smaller adjusted exponent is
-not below $\hat e_1 - p + 1$ (no operand is absorbed; that case keeps its own
-sticky route) and a nonzero exact sum (the sign of a zero sum depends on the
-rounding direction); a product and a quotient require nonzero operands. A
+general route does). A sum requires a nonzero exact result because the
+sign of an exact zero depends on the rounding direction. If the exponent
+gap is at most 18, exact alignment grows an operand by at most two limbs,
+even when the smaller operand is absorbed. Larger gaps require the smaller
+adjusted exponent to be at least $\hat e_1-p+1$ to bound the alignment.
+A product and a quotient require nonzero operands. A
 quotient with a finite decimal expansion is left to the general route, because
 its exponent follows the ideal-exponent rules.
 
@@ -476,9 +478,13 @@ Larger sums and schoolbook products of distinct limb arrays can be
 rounded in place. The original digit count determines tininess and the
 result exponent.
 
-For $p>18$, let both coefficients have $p$ digits and let the exponent gap be $1\le d\le8$. At the higher exponent the magnitude is $H\pm L/f$, with $f=10^d$. Write $L=Qf+r$, $0\le r<f$. For addition the retained integer is $H+Q$ and the discarded part is $r/f$. For subtraction with $r>0$ they are $H-Q-1$ and $(f-r)/f$. With $r=0$ the difference is exact. The kernel combines adjacent limbs of $L$ with each limb of $H$ in one pass. It reports the original $p+d$ digits so GDA can distinguish a discarded zero from a nonzero tail.
+For $p>36$, let both coefficients have $p$ digits and let the exponent gap be $1\le d\le8$. At the higher exponent the magnitude is $H\pm L/f$, with $f=10^d$. Write $L=Qf+r$, $0\le r<f$. For addition the retained integer is $H+Q$ and the discarded part is $r/f$. For subtraction with $r>0$ they are $H-Q-1$ and $(f-r)/f$. With $r=0$ the difference is exact. The kernel combines adjacent limbs of $L$ with each limb of $H$ in one pass. It reports the original $p+d$ digits so GDA can distinguish a discarded zero from a nonzero tail.
 
-The leading limb decides whether this alignment is safe. For $n$ limbs in base $10^9$ let $U=10^{9(n-1)}$, $w=p-9(n-1)$, $h=\lfloor H/U\rfloor$ and $z=\lfloor L/(fU)\rfloor$. Use the shorter path for addition only if $h+z+1<10^w$, or for subtraction only if $h-z>10^{w-1}$. Then the result has $p$ digits before and after rounding. In particular, $H\le(h+1)U-1$ and $L/f<(z+1)U$ imply $H+L/f<10^p-1$ in the accepted addition case. Any uncertainty leaves the calculation at the lower exponent.
+The leading limb decides whether this alignment is safe. For $n$ limbs in base $10^9$ let $U=10^{9(n-1)}$, $w=p-9(n-1)$, $h=\lfloor H/U\rfloor$ and $z=\lfloor L/(fU)\rfloor$. Use the shorter path for addition only if $h+z+1<10^w$, or for subtraction only if $h-z>10^{w-1}$. Then the result has $p$ digits before and after rounding. In particular, $H\le(h+1)U-1$ and $L/f<(z+1)U$ imply $H+L/f<10^p-1$ in the accepted addition case. When equality makes the leading limb inconclusive, the same test uses the first two limbs with $U/10^9$ in place of $U$. Any remaining uncertainty leaves the calculation at the lower exponent.
+
+Since $10^9/f$ is divisible by ten, the next limb contributes nothing to the last retained decimal digit. The first limb therefore determines the rounding increment, including for ties to even and `ZeroFiveUp`. Combining that increment with the incoming carry avoids a second carry pass. The unit for exact subtraction and the rounding increment are mutually exclusive.
+
+At equal exponents the difference of two $p$-digit magnitudes is exact. Their sum needs at most one extra digit. If it grows, the kernel divides by ten in place and uses that digit for rounding.
 
 `decimal_div_plain` sends equal coefficients to the general route.
 The shared kernel checks for a terminating quotient before scaling
@@ -541,11 +547,12 @@ $\lfloor \sqrt N \rfloor$, where the iteration stops.
 
 Since the root is irrational it is never exact and never a midpoint, so the
 increment decision needs only the comparison $\sqrt{x}\,10^{-t} \gtrless r +
-\tfrac12$, done exactly as $4M \gtrless (2r+1)^2$. In the first branch the
-kernel root returns the remainder $m = M - r^2$, so that
-$4M - (2r+1)^2 = 4(m - r) - 1$ is positive exactly when $m > r$ and never
-zero: the decision is one comparison of the remainder with the root, and no
-square is formed. The second branch compares
+\tfrac12$, done exactly as $4M \gtrless (2r+1)^2$. In the first branch
+`dec_coeff_sqrt_rounding` reports which of $m=0$, $0<m\le r$ and $m>r$
+holds for the remainder $m=M-r^2$. Since $4M-(2r+1)^2=4(m-r)-1$ is
+positive exactly when $m>r$ and never zero, these three cases determine
+exactness and the midpoint comparison. The kernel compares the limbs
+directly and only converts the root into a coefficient. The second branch compares
 $4c \gtrless (2r+1)^2\,10^{-(q-2t)}$ (it needs a quotient, not the remainder
 of the root). An exact root is tried first, but only for an operand whose low
 unit is a square residue modulo 512 and modulo 625 (both divide $10^9$, so the
@@ -870,6 +877,13 @@ dilemma*).
 (fast, but correctness then depends on the bound being right for every
 function and argument); Ziv's adaptive strategy[^ziv] with rigorous error
 bounds.
+
+For `exp` on the native backend, a short decimal input and at most 18
+target digits allow a first certificate in decimal fixed point. The
+[coefficient kernel](internal/decimal_kernel.md) bounds the series,
+four squarings and reduction by $\ln 10$. A single normal rounding
+cell gives the requested direction and the inexact flag. Unresolved
+inputs continue with the ordinary enclosure loop.
 
 **Choice.** A Ziv loop over rigorous enclosures. For an operation $f$ and
 input $x$:
@@ -1314,9 +1328,10 @@ multiplication and division.
 
 **Choice.** `DecCoeff`, defined in the internal package
 `internal/decimal_kernel` that `decimal` shares with `decimal_gda` (neither
-package exposes it), is either a `Small(UInt64)` below $10^{18}$ or a
-little-endian array of base-$10^{9}$ limbs with no leading zero limb and a
-cached digit count. The package holds only status-free integer arithmetic;
+package exposes it), uses `Small(UInt64)` below $10^{18}$ and a
+pair of base-$10^{18}$ words from 19 through 36 digits. Larger values
+use a little-endian array of base-$10^{9}$ limbs with a nonzero top limb
+and a cached digit count. The package holds only status-free integer arithmetic;
 the finalizer, flags and contexts stay in each decimal package (see
 [the shared kernel](decimal_gda.md#a-gda-package-independent-of-decimal)). Base $10^9$ is the largest power of ten below
 $2^{30}$, so a limb product is below $10^{18} < 2^{60}$; shifting by a

@@ -371,3 +371,67 @@ test "the first trapped signal follows the handler order" {
     Completed(_, _, _) => fail("overflow must trap")
   }
 }
+
+///|
+// oracle: A
+// source: 1 / 6 at two significant digits is 0.16 rounded down and
+// 0.17 rounded up. Both discard a nonzero tail. GDA 1.70 accumulates
+// conditions, tests traps only on new signals, and leaves 1 + 1 exact.
+// shares: decimal constructors for the operands and to_string for output.
+test "GDA context branches keep independent rounding, traps and sticky status" {
+  let start = GdaContext::new(precision=2, rounding=Down).with_refinement_limit(
+    Some(7),
+  )
+  let one = Decimal::one(precision=2)
+  let six = Decimal::from_string("6").unwrap()
+  let rounded = divide(one, six, start)
+  assert_eq(rounded.value().to_string(), "0.16")
+  let branch = rounded.next_context().with_rounding(Up).trap(Inexact)
+  let trapped = divide(one, six, branch)
+  assert_true(trapped is Trapped(Inexact, _, _, _))
+  assert_eq(trapped.value().to_string(), "0.17")
+  let exact = add(one, one, trapped.next_context())
+  assert_true(exact is Completed(_, _, _))
+  assert_eq(exact.value().to_string(), "2")
+  assert_true(exact.raised() == GdaFlags::new())
+  assert_true(exact.next_context().flags().inexact())
+  assert_true(exact.next_context().flags().rounded())
+  assert_true(rounded.next_context().rounding() == Down)
+  assert_false(rounded.next_context().traps().inexact())
+  assert_true(start.flags() == GdaFlags::new())
+  assert_true(branch.clear_flags().traps().inexact())
+  assert_false(branch.reset().traps().inexact())
+  assert_true(branch.reset().flags() == GdaFlags::new())
+  assert_eq(branch.reset().refinement_limit(), Some(7))
+}
+
+///|
+// oracle: A
+// source: value returns the payload of each variant verbatim, including
+//   mutable reference identity. Reading a shared outcome leaves both its
+//   context and its raised conditions available to the second reader.
+// shares: direct construction of the outcome variants and payloads.
+test "taking a GDA value preserves shared and temporary payloads" {
+  let base = GdaContext::new(precision=16)
+  let payload = [3, 7]
+  let raised = gda_flags_rounded_inexact
+  let next = gda_context_with_flags(base, raised)
+  let shared : Array[GdaOutcome[Array[Int32]]] = [
+    Completed(payload, next, raised),
+    Trapped(Inexact, payload, next, raised),
+  ]
+  for outcome in shared {
+    let left = outcome.value()
+    left[0] += 1
+    assert_true(physical_equal(outcome.value(), payload))
+    assert_eq(outcome.value()[0], payload[0])
+    assert_true(outcome.raised() == raised)
+    assert_true(outcome.next_context().flags() == raised)
+  }
+  assert_eq(payload, [5, 7])
+  let first = GdaOutcome::Completed([11, 13], next, raised).value()
+  let second = GdaOutcome::Trapped(Inexact, [17, 19], next, raised).value()
+  assert_eq(first, [11, 13])
+  assert_eq(second, [17, 19])
+  assert_true(base.flags() == GdaFlags::new())
+}

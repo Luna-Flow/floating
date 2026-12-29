@@ -12,15 +12,15 @@ test "GDA coefficient stores one through eighteen digits inline" {
     assert_eq(coefficient.digits10(), digits10(value))
   }
   let boundary = dec_coeff_from_bigint_repr(1000000000000000000N)
-  assert_true(boundary is DecCoeff::Limbs(_, _))
+  assert_true(boundary is DecCoeff::Pair(1UL, 0UL))
   assert_eq(boundary.to_bigint(), 1000000000000000000N)
 }
 
 ///|
 // oracle: A
-// source: hand derivation: 999999999999999998 + 1 and +1 again, 10^18 minus 1; Small versus Limbs tag at the
+// source: hand derivation: 999999999999999998 + 1 and +1 again, 10^18 minus 1; Small versus Pair tag at the
 //   18/19 digit boundary
-// shares: dec_coeff_from_bigint_repr and dec_coeff_from_int (build the operands), the tags DecCoeff::Small and DecCoeff::Limbs (read the representation) and to_bigint (reads the results); dec_coeff_magnitude_add_repr and dec_coeff_magnitude_sub_repr are the code under test
+// shares: dec_coeff_from_bigint_repr and dec_coeff_from_int (build the operands), the tags DecCoeff::Small and DecCoeff::Pair (read the representation) and to_bigint (reads the results); dec_coeff_magnitude_add_repr and dec_coeff_magnitude_sub_repr are the code under test
 test "GDA coefficient scalar and limb paths remain canonical" {
   let left = dec_coeff_from_bigint_repr(999999999999999998N)
   let one = dec_coeff_from_int(1)
@@ -28,7 +28,7 @@ test "GDA coefficient scalar and limb paths remain canonical" {
   assert_true(inline_sum is DecCoeff::Small(_))
   assert_eq(inline_sum.to_bigint(), 999999999999999999N)
   let limb_sum = dec_coeff_magnitude_add_repr(inline_sum, one)
-  assert_true(limb_sum is DecCoeff::Limbs(_, _))
+  assert_true(limb_sum is DecCoeff::Pair(1UL, 0UL))
   assert_eq(limb_sum.to_bigint(), 1000000000000000000N)
   assert_eq(
     dec_coeff_magnitude_sub_repr(limb_sum, one).to_bigint(),

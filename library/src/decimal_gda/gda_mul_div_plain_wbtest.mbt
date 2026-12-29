@@ -17,12 +17,12 @@ fn mul_div_plain_check(
   let expected_div = complete_decimal_gda(value, ctx, flags)
   if !add_plain_same_outcome(multiply(lhs, rhs, ctx), expected_mul) {
     fail(
-      "multiply differs: \{lhs.to_sci_string()} * \{rhs.to_sci_string()} precision \{ctx.precision_}",
+      "multiply differs: \{lhs.to_sci_string()} * \{rhs.to_sci_string()} precision \{ctx.precision()}",
     )
   }
   if !add_plain_same_outcome(divide(lhs, rhs, ctx), expected_div) {
     fail(
-      "divide differs: \{lhs.to_sci_string()} / \{rhs.to_sci_string()} precision \{ctx.precision_}",
+      "divide differs: \{lhs.to_sci_string()} / \{rhs.to_sci_string()} precision \{ctx.precision()}",
     )
   }
 }

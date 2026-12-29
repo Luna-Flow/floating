@@ -824,6 +824,7 @@
    "obligation": "overflow is certified only when the whole enclosure lies above the upper bound of the overflow boundary",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
+    "library/src/decimal_gda/certified_overflow_cell_wbtest.mbt",
     "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
     "library/src/decimal_gda/elementary_gda_wbtest.mbt",
     "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt"
@@ -840,6 +841,7 @@
    "obligation": "a candidate that rounds to overflow is certified only when the whole enclosure lies above the upper bound of the overflow boundary",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
+    "library/src/decimal_gda/certified_overflow_cell_wbtest.mbt",
     "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
     "library/src/decimal_gda/elementary_gda_wbtest.mbt",
     "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt"
@@ -966,6 +968,7 @@
    "obligation": "under Up a negative result r certifies the cell [r, next(r)) (away from zero)",
    "obligation_kind": "rounding",
    "expected_tests": [
+    "library/src/decimal_gda/certified_cell_routes_wbtest.mbt::Up uses the side toward zero for a negative rounded power",
     "library/src/decimal_gda/elementary_gda_wbtest.mbt",
     "library/src/decimal_gda/power_underflow_rounding_issue168_wbtest.mbt",
     "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
@@ -1047,6 +1050,7 @@
    "obligation": "for |x| >= 10^3 the exp candidate is the decimal series: the exact conversion of a binary midpoint of exponent about 1.44 x never finishes for large x (the comment of the function)",
    "obligation_kind": "resource and termination",
    "expected_tests": [
+    "library/src/decimal_gda/certified_cell_routes_wbtest.mbt::large exp inputs switch to the series at one thousand",
     "library/src/decimal_gda/certified_exp_binary_candidate_wbtest.mbt",
     "library/src/decimal_gda/exp_extreme_issue796_wbtest.mbt",
     "library/src/decimal_gda/elementary_gda_wbtest.mbt"
@@ -1096,12 +1100,17 @@
    "obligation": "a cell whose lower boundary is zero (Ceiling, Up results at the smallest subnormal) has no logarithm and falls back to the next stage instead of failing",
    "obligation_kind": "error reporting",
    "expected_tests": [
+    "library/src/decimal_gda/certified_cell_routes_wbtest.mbt::a zero lower endpoint leaves logarithmic certification undecided",
     "library/src/decimal_gda/elementary_gda_wbtest.mbt",
     "library/src/decimal_gda/power_underflow_rounding_issue168_wbtest.mbt",
     "library/src/decimal_gda/power_subnormal_underflow_issue342_wbtest.mbt"
    ],
-   "validity": "ln of a zero ball is an error that is then propagated as a failure of the power; a directed-mode power at the smallest subnormal reveals it",
-   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)"
+   "validity": "Removing the zero check evaluates the endpoint logarithms for a positive subnormal cell with a zero lower endpoint. Only an error computing the upper logarithm can change the returned result.",
+   "source": "own reading of certified_math.mbt, enclosure rules of review 798 (D2) and 928 (D7)",
+   "equivalence": {
+    "scope": "conditional",
+    "argument": "For a zero lower endpoint decimal_bounded_ball gives [0, 0]. Interval::try_ln returns Ok(empty) when the upper endpoint is nonpositive. If both endpoint balls exist and the upper logarithm succeeds, the subsequent empty-log guard returns Ok(None), just as the original zero check does. A missing ball also returns Ok(None). An upper-log error can still be propagated by the mutant."
+   }
   },
   {
    "id": "certified-Z23",

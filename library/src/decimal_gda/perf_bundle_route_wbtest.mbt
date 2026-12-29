@@ -86,7 +86,7 @@ fn route_check(lhs : Decimal, rhs : Decimal, ctx : GdaContext) -> Unit raise {
   let expected = complete_decimal_gda(value, ctx, flags)
   if !add_plain_same_outcome(multiply(lhs, rhs, ctx), expected) {
     fail(
-      "multiply differs: \{lhs.to_sci_string()} * \{rhs.to_sci_string()} precision \{ctx.precision_} extended \{ctx.extended_} clamp \{ctx.clamp_}",
+      "multiply differs: \{lhs.to_sci_string()} * \{rhs.to_sci_string()} precision \{ctx.precision()} extended \{ctx.extended()} clamp \{ctx.clamp()}",
     )
   }
 }

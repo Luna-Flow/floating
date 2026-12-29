@@ -55,19 +55,21 @@ fn gda_context_unchecked(
     precision, rounding, e_min, e_max, clamp, extended,
   )
   {
-    precision_: precision,
-    rounding_: rounding,
-    e_min_: e_min,
-    e_max_: e_max,
-    clamp_: clamp,
-    extended_: extended,
     flags_: GdaFlags::new(),
-    traps_: GdaTrapSet::new(),
-    decimal_,
-    mathematical_: {
-      ..decimal_,
-      rounding: @lf_arith.RoundingMode::ToNearestEven,
-      decimal_rounding: DecimalRoundingMode::HalfEven,
+    policy: {
+      precision_: precision,
+      rounding_: rounding,
+      e_min_: e_min,
+      e_max_: e_max,
+      clamp_: clamp,
+      extended_: extended,
+      traps_: GdaTrapSet::new(),
+      decimal_,
+      mathematical_: {
+        ..decimal_,
+        rounding: @lf_arith.RoundingMode::ToNearestEven,
+        decimal_rounding: DecimalRoundingMode::HalfEven,
+      },
     },
   }
 }

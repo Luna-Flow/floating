@@ -4,6 +4,7 @@
 using @decimal_kernel {
   type DecCoeff,
   type DecCoeffRounding,
+  type DecSqrtRemainder,
   compare_finite_magnitude_repr,
   dec_coeff_addend_rounding_step,
   dec_coeff_quotient_rounded,
@@ -27,7 +28,6 @@ using @decimal_kernel {
   dec_coeff_from_unit_accumulator,
   dec_coeff_gcd_repr,
   dec_coeff_huge_shift_rounded_unit,
-  dec_coeff_integer_sqrt_rem_repr,
   dec_coeff_may_be_square,
   dec_coeff_is_odd,
   dec_coeff_limb_at,
@@ -51,6 +51,7 @@ using @decimal_kernel {
   dec_coeff_signed_add_repr,
   dec_coeff_signed_compare_int_repr,
   dec_coeff_signed_step_unit_repr,
+  dec_coeff_sqrt_rounding,
   dec_coeff_sqrt_should_increment,
   dec_coeff_square_repr,
   dec_coeff_to_bigint_repr,

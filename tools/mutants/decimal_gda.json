@@ -317,6 +317,7 @@
    "obligation": "the sum of two zeros is negative only when both are negative, outside the Floor mode (GDA 1.70, add; IEEE 754-2019 6.3)",
    "obligation_kind": "standard conformance",
    "expected_tests": [
+    "library/src/decimal_gda/finite_arithmetic_routes_wbtest.mbt::finite add retains signed zero and the preferred exponent",
     "library/src/decimal_gda/plus_minus_zero_sign_wbtest.mbt",
     "library/src/decimal_gda/gda_add_plain_wbtest.mbt",
     "library/src/decimal_gda/semantic_gda_wbtest.mbt"
@@ -333,6 +334,7 @@
    "obligation": "in Floor mode the sum of two zeros of opposite signs is -0 (IEEE 754-2019 6.3)",
    "obligation_kind": "standard conformance",
    "expected_tests": [
+    "library/src/decimal_gda/finite_arithmetic_routes_wbtest.mbt::finite add retains signed zero and the preferred exponent",
     "library/src/decimal_gda/plus_minus_zero_sign_wbtest.mbt",
     "library/src/decimal_gda/gda_add_plain_wbtest.mbt",
     "library/src/decimal_gda/semantic_gda_wbtest.mbt"
@@ -349,6 +351,7 @@
    "obligation": "the exponent of the sum of two zeros is the smaller of the two exponents (GDA 1.70, add: the ideal exponent)",
    "obligation_kind": "standard conformance",
    "expected_tests": [
+    "library/src/decimal_gda/finite_arithmetic_routes_wbtest.mbt::finite add retains signed zero and the preferred exponent",
     "library/src/decimal_gda/plus_minus_zero_sign_wbtest.mbt",
     "library/src/decimal_gda/gda_add_plain_wbtest.mbt",
     "library/src/decimal_gda/semantic_gda_wbtest.mbt"
@@ -365,6 +368,7 @@
    "obligation": "the exact sum of a zero and a nonzero number has the smaller exponent as its ideal exponent (GDA 1.70, add)",
    "obligation_kind": "standard conformance",
    "expected_tests": [
+    "library/src/decimal_gda/finite_arithmetic_routes_wbtest.mbt::finite add retains signed zero and the preferred exponent",
     "library/src/decimal_gda/addition_exponent_band_issue897_wbtest.mbt",
     "library/src/decimal_gda/gda_add_plain_wbtest.mbt",
     "library/src/decimal_gda/semantic_gda_wbtest.mbt"
@@ -423,6 +427,7 @@
    "obligation": "the guarded quotient of the working division is rounded with ZeroFiveUp (single rounding)",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
+    "library/src/decimal_gda/finite_arithmetic_routes_wbtest.mbt::working division keeps a nonzero tail beyond the halfway digit",
     "library/src/decimal_gda/division_double_rounding_wbtest.mbt"
    ],
    "validity": "a working-precision quotient near a midpoint is rounded twice",
@@ -858,6 +863,7 @@
    "obligation": "The exponent gap of two operands of a sum is taken in Int64: a gap above 2,000,000,000 digits is refused as not computable instead of wrapping.",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
+    "library/src/decimal_gda/finite_arithmetic_routes_wbtest.mbt::exact alignment tests a wide gap before padding",
     "library/src/decimal_gda/plain_add_exponent_gap_issue446_wbtest.mbt"
    ],
    "validity": "Operands with exponents more than 2^31 - 1 apart make the Int32 difference wrap to a small number, so the exact aligned route is taken and panics or gives a wrong sum.",
@@ -1105,8 +1111,8 @@
    "id": "decimal_gda-B762",
    "family": "regression",
    "file": "library/src/decimal_gda/gda_operations.mbt",
-   "site": "if !ctx.extended_ && gda_operand_is_long(value, ctx) {\n    return sqrt_subset(value, ctx)",
-   "replacement": "if !ctx.extended_ && ctx.precision_ < 0 && gda_operand_is_long(value, ctx) {\n    return sqrt_subset(value, ctx)",
+   "site": "if !ctx.extended() && gda_operand_is_long(value, ctx) {\n    return sqrt_subset(value, ctx)",
+   "replacement": "if !ctx.extended() && ctx.precision() < 0 && gda_operand_is_long(value, ctx) {\n    return sqrt_subset(value, ctx)",
    "obligation": "In a subset context sqrt rounds a long operand first with the algorithm of the context, not that of the mathematical context (GDA 1.70 page 56).",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
@@ -1119,8 +1125,8 @@
    "id": "decimal_gda-B762b",
    "family": "regression",
    "file": "library/src/decimal_gda/gda_operations.mbt",
-   "site": "if !ctx.extended_ && gda_operand_is_long(value, ctx) {\n    return ln_subset(value, ctx)",
-   "replacement": "if !ctx.extended_ && ctx.precision_ < 0 && gda_operand_is_long(value, ctx) {\n    return ln_subset(value, ctx)",
+   "site": "if !ctx.extended() && gda_operand_is_long(value, ctx) {\n    return ln_subset(value, ctx)",
+   "replacement": "if !ctx.extended() && ctx.precision() < 0 && gda_operand_is_long(value, ctx) {\n    return ln_subset(value, ctx)",
    "obligation": "In a subset context ln rounds a long operand first with the algorithm of the context, not that of the mathematical context (GDA 1.70 page 56).",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [

@@ -53,7 +53,7 @@ fn decimal_plain_finish(
   let precision = ctx.precision
   let mut magnitude = magnitude
   let mut exponent = exponent
-  if magnitude.digits10() > precision {
+  if magnitude.exceeds_width(precision) {
     // the rounding carried into 10^precision
     exponent += 1
     magnitude = match exact_divide_by_power_of_ten_repr(magnitude, 1) {
@@ -89,8 +89,8 @@ fn decimal_plain_adjusted_in_range(
 
 ///|
 /// `lhs + rhs`, or `lhs - rhs` when `subtract_rhs`, in the plain case: the
-/// smaller adjusted exponent is not below the rounding position of the larger
-/// (no operand is absorbed) and the sum is nonzero.
+/// sum is nonzero and the alignment is bounded by one decimal word or
+/// by the rounding position of the larger operand.
 fn decimal_add_plain(
   lhs : Decimal,
   rhs : Decimal,
@@ -108,31 +108,27 @@ fn decimal_add_plain(
     return None
   }
   let precision = ctx.precision
-  let lhs_digits = lhs_coefficient.digits10()
-  let rhs_digits = rhs_coefficient.digits10()
-  let lhs_adjusted = lhs.exponent10.to_int64() + lhs_digits.to_int64() - 1L
-  let rhs_adjusted = rhs.exponent10.to_int64() + rhs_digits.to_int64() - 1L
-  let high_adjusted = if lhs_adjusted >= rhs_adjusted {
-    lhs_adjusted
-  } else {
-    rhs_adjusted
+  // A gap of at most one decimal word adds at most two limbs.
+  // Exact alignment is cheap even if the smaller operand is absorbed.
+  // Wider gaps still use the adjusted exponents to limit storage.
+  let gap = lhs.exponent10.to_int64() - rhs.exponent10.to_int64()
+  if gap < -18L || gap > 18L {
+    let adjusted_gap = gap +
+      lhs_coefficient.digits10().to_int64() -
+      rhs_coefficient.digits10().to_int64()
+    guard adjusted_gap > -precision.to_int64() &&
+      adjusted_gap < precision.to_int64() &&
+      !exact_aligned_gap_too_large(lhs, rhs) else {
+      return None
+    }
   }
-  let low_adjusted = if lhs_adjusted >= rhs_adjusted {
-    rhs_adjusted
-  } else {
-    lhs_adjusted
-  }
-  guard low_adjusted >= high_adjusted - precision.to_int64() + 1L else {
-    return None
-  }
-  guard !exact_aligned_gap_too_large(lhs, rhs) else { return None }
   let target = Int32::min(lhs.exponent10, rhs.exponent10)
   let { magnitude, negative, digits: exact_digits, inexact, } = dec_coeff_sum_rounded(
     lhs_coefficient,
     lhs.negative,
     rhs_coefficient,
     rhs.negative != subtract_rhs,
-    lhs.exponent10 - rhs.exponent10,
+    gap.to_int(),
     precision,
     ctx.decimal_rounding.kernel(),
   )
@@ -146,6 +142,14 @@ fn decimal_add_plain(
   }
   decimal_plain_finish(negative, magnitude, target + discard, inexact, ctx)
 }
+
+///|
+#cfg(target="native")
+const DECIMAL_WORD_PRODUCT = true
+
+///|
+#cfg(not(target="native"))
+const DECIMAL_WORD_PRODUCT = false
 
 ///|
 fn decimal_mul_plain(
@@ -166,6 +170,36 @@ fn decimal_mul_plain(
   }
   let precision = ctx.precision
   let negative = lhs.negative != rhs.negative
+  if DECIMAL_WORD_PRODUCT &&
+    precision <= 18 &&
+    ctx.decimal_rounding is HalfEven &&
+    lhs.coefficient is DecCoeff::Small(x) &&
+    rhs.coefficient is DecCoeff::Small(y) {
+    let product = @decimal_kernel.dec_coeff_product_nearest(x, y, precision)
+    if product.digits > 0 {
+      let adjusted = exponent64 + product.digits.to_int64() - 1L
+      guard decimal_plain_adjusted_in_range(adjusted, ctx) else { return None }
+      let exponent = exponent64.to_int() +
+        Int32::max(0, product.digits - precision)
+      guard !ctx.clamp || exponent <= etop(ctx, precision) else { return None }
+      let value = finite_with_exponent_repr(
+        negative,
+        DecCoeff::Small(product.coefficient),
+        exponent,
+        precision,
+      )
+      return Some(
+        (
+          value,
+          if product.inexact {
+            decimal_flags_inexact_value
+          } else {
+            decimal_flags_none_value
+          },
+        ),
+      )
+    }
+  }
   let { magnitude, digits, inexact, } = dec_coeff_product_rounded(
     lhs.coefficient,
     rhs.coefficient,

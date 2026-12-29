@@ -100,14 +100,14 @@ test "decimal coefficient bytes equal the big integer octets" {
       continue
     }
     let coeff = dec_coeff_from_bigint_repr(n)
-    if coeff is Limbs(_, _) {
+    if !(coeff is Small(_)) {
       assert_true(decimal_coeff_to_be_bytes(coeff) == n.to_octets())
     }
   }
   for length in [250, 511, 512, 1000, 2047, 4999, 5000, 8918, 20000] {
     let n = BigInt::from_octets(endpoint_random_bytes(state, length))
     let coeff = dec_coeff_from_bigint_repr(n)
-    if coeff is Limbs(_, _) {
+    if !(coeff is Small(_)) {
       assert_true(decimal_coeff_to_be_bytes(coeff) == n.to_octets())
     }
   }
@@ -124,7 +124,7 @@ test "decimal coefficient bytes equal the big integer octets" {
           continue
         }
         let coeff = dec_coeff_from_bigint_repr(n)
-        if coeff is Limbs(_, _) {
+        if !(coeff is Small(_)) {
           assert_true(decimal_coeff_to_be_bytes(coeff) == n.to_octets())
         }
       }
@@ -217,7 +217,7 @@ test "binary coefficient at the word, four-limb and long-route boundaries" {
   ]
   for n in values {
     let coeff = dec_coeff_from_bigint_repr(n)
-    if coeff is Limbs(_, _) {
+    if !(coeff is Small(_)) {
       assert_true(decimal_coeff_to_be_bytes(coeff) == n.to_octets())
     }
     for exponent10 in [0, -36, 36, -2000, 2000] {

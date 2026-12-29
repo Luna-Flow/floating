@@ -8,10 +8,23 @@ notes live in this file.
 
 ### Performance
 
+- Store up to 36 decimal digits in two words. Round compact sums,
+  products, quotients and square roots using integer remainders, with
+  exact fallbacks at uncertain boundaries. For short inputs, a bounded
+  fixed-point evaluation can certify the decimal exponential.
 - Shorten binary exponential and logarithm series with shared reductions
   on the native C backend. Rational rotations reduce trigonometric
   arguments. A fixed-point enclosure can determine the requested result
   or both directed endpoints when it fits one rounding cell.
+
+### Native representation
+
+Rebuild native callers after updating. The compiler can now store
+`decimal.Decimal` and `decimal_gda.GdaContext` inline. Numeric operations
+and context observers keep their public signatures. Identity tests such
+as `physical_equal` are backend dependent and can differ for copies of
+an inline value. Use numeric comparison for decimals and the context
+observers for arithmetic settings, status and traps.
 
 ## 0.12.2 - 2026-12-28
 

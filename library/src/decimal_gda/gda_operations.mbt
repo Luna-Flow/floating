@@ -1,6 +1,6 @@
 ///|
 pub fn apply(value : Decimal, ctx : GdaContext) -> GdaOutcome[Decimal] {
-  if !ctx.extended_ {
+  if !ctx.extended() {
     return apply_subset(value, ctx)
   }
   let (result, flags) = value.apply_ctx(ctx.decimal_context())
@@ -56,7 +56,7 @@ pub fn fma(
 /// the context. A perfect square is exact, with the ideal exponent `floor(q / 2)`.
 /// A negative number is invalid; `sqrt(+inf)` is `+inf`.
 pub fn sqrt(value : Decimal, ctx : GdaContext) -> GdaOutcome[Decimal] {
-  if !ctx.extended_ && gda_operand_is_long(value, ctx) {
+  if !ctx.extended() && gda_operand_is_long(value, ctx) {
     return sqrt_subset(value, ctx)
   }
   let (result, flags) = value.sqrt_ctx(ctx.mathematical_decimal_context())
@@ -137,7 +137,7 @@ pub fn round_to_integral_exact(
   value : Decimal,
   ctx : GdaContext,
 ) -> GdaOutcome[Decimal] {
-  if !ctx.extended_ {
+  if !ctx.extended() {
     return round_to_integral_exact_subset(value, ctx)
   }
   let (result, flags) = value.to_integral_exact(ctx.decimal_context())
@@ -149,7 +149,7 @@ pub fn round_to_integral_value(
   value : Decimal,
   ctx : GdaContext,
 ) -> GdaOutcome[Decimal] {
-  if !ctx.extended_ {
+  if !ctx.extended() {
     return round_to_integral_value_subset(value, ctx)
   }
   let (result, flags) = value.to_integral_value(ctx.decimal_context())
@@ -167,7 +167,7 @@ pub fn round_to_integral_value(
 /// stops the evaluation, the result is NaN with `invalid_operation` and
 /// `try_exp` returns `Err`.
 pub fn exp(value : Decimal, ctx : GdaContext) -> GdaOutcome[Decimal] {
-  if !ctx.extended_ && gda_operand_is_long(value, ctx) {
+  if !ctx.extended() && gda_operand_is_long(value, ctx) {
     return exp_subset(value, ctx)
   }
   let (result, flags) = value.exp_ctx(ctx.mathematical_decimal_context())
@@ -192,7 +192,7 @@ fn exp_subset(value : Decimal, ctx : GdaContext) -> GdaOutcome[Decimal] {
 /// the evaluation the result is NaN with `invalid_operation` and `try_ln`
 /// returns `Err`.
 pub fn ln(value : Decimal, ctx : GdaContext) -> GdaOutcome[Decimal] {
-  if !ctx.extended_ && gda_operand_is_long(value, ctx) {
+  if !ctx.extended() && gda_operand_is_long(value, ctx) {
     return ln_subset(value, ctx)
   }
   let (result, flags) = value.ln_ctx(ctx.mathematical_decimal_context())
@@ -210,7 +210,7 @@ fn ln_subset(value : Decimal, ctx : GdaContext) -> GdaOutcome[Decimal] {
 
 ///|
 pub fn log10(value : Decimal, ctx : GdaContext) -> GdaOutcome[Decimal] {
-  if !ctx.extended_ && gda_operand_is_long(value, ctx) {
+  if !ctx.extended() && gda_operand_is_long(value, ctx) {
     return log10_subset(value, ctx)
   }
   let (result, flags) = value.log10_ctx(ctx.mathematical_decimal_context())
@@ -242,7 +242,7 @@ pub fn power(
 /// context. In a clamped context the exponent is not raised above
 /// `e_max - precision + 1`.
 pub fn reduce(value : Decimal, ctx : GdaContext) -> GdaOutcome[Decimal] {
-  if !ctx.extended_ {
+  if !ctx.extended() {
     return reduce_subset(value, ctx)
   }
   let (result, flags) = value.reduce_ctx(ctx.decimal_context())
@@ -251,7 +251,7 @@ pub fn reduce(value : Decimal, ctx : GdaContext) -> GdaOutcome[Decimal] {
 
 ///|
 pub fn next_plus(value : Decimal, ctx : GdaContext) -> GdaOutcome[Decimal] {
-  if !ctx.extended_ {
+  if !ctx.extended() {
     return next_plus_subset(value, ctx)
   }
   let (result, flags) = value.next_plus(ctx.decimal_context())
@@ -260,7 +260,7 @@ pub fn next_plus(value : Decimal, ctx : GdaContext) -> GdaOutcome[Decimal] {
 
 ///|
 pub fn next_minus(value : Decimal, ctx : GdaContext) -> GdaOutcome[Decimal] {
-  if !ctx.extended_ {
+  if !ctx.extended() {
     return next_minus_subset(value, ctx)
   }
   let (result, flags) = value.next_minus(ctx.decimal_context())
@@ -273,7 +273,7 @@ pub fn next_toward(
   target : Decimal,
   ctx : GdaContext,
 ) -> GdaOutcome[Decimal] {
-  if !ctx.extended_ {
+  if !ctx.extended() {
     return next_toward_subset(value, target, ctx)
   }
   let (result, flags) = value.next_toward(target, ctx.decimal_context())
@@ -286,7 +286,7 @@ pub fn scaleb(
   scale : Decimal,
   ctx : GdaContext,
 ) -> GdaOutcome[Decimal] {
-  if !ctx.extended_ {
+  if !ctx.extended() {
     return scaleb_subset(value, scale, ctx)
   }
   let (result, flags) = value.scaleb_ctx(scale, ctx.decimal_context())
@@ -299,7 +299,7 @@ pub fn shift(
   count : Decimal,
   ctx : GdaContext,
 ) -> GdaOutcome[Decimal] {
-  if !ctx.extended_ {
+  if !ctx.extended() {
     return shift_subset(value, count, ctx)
   }
   let (result, flags) = value.shift_ctx(count, ctx.decimal_context())
@@ -312,7 +312,7 @@ pub fn rotate(
   count : Decimal,
   ctx : GdaContext,
 ) -> GdaOutcome[Decimal] {
-  if !ctx.extended_ {
+  if !ctx.extended() {
     return rotate_subset(value, count, ctx)
   }
   let (result, flags) = value.rotate_ctx(count, ctx.decimal_context())
@@ -458,7 +458,7 @@ pub fn try_exp(
   // In a subset context a long operand is first rounded with the rounding of
   // the context (GDA 1.70, page 56), as `exp` does (#895). The result stays
   // half even: the rounding setting is not used for it (note 1 on pages 30-32).
-  let (value, operand_flags) = if !ctx.extended_ &&
+  let (value, operand_flags) = if !ctx.extended() &&
     gda_operand_is_long(value, ctx) {
     gda_prepare_operand(value, ctx)
   } else {
@@ -479,7 +479,7 @@ pub fn try_ln(
   // In a subset context a long operand is first rounded with the rounding of
   // the context (GDA 1.70, page 56), as `ln` does (#895). The result stays
   // half even: the rounding setting is not used for it (note 1 on pages 30-32).
-  let (value, operand_flags) = if !ctx.extended_ &&
+  let (value, operand_flags) = if !ctx.extended() &&
     gda_operand_is_long(value, ctx) {
     gda_prepare_operand(value, ctx)
   } else {
@@ -500,7 +500,7 @@ pub fn try_log10(
   // In a subset context a long operand is first rounded with the rounding of
   // the context (GDA 1.70, page 56), as `log10` does (#895). The result stays
   // half even: the rounding setting is not used for it (note 1 on pages 30-32).
-  let (value, operand_flags) = if !ctx.extended_ &&
+  let (value, operand_flags) = if !ctx.extended() &&
     gda_operand_is_long(value, ctx) {
     gda_prepare_operand(value, ctx)
   } else {
@@ -654,6 +654,6 @@ fn rotate_subset(
 /// context rounds it before use (GDA 1.70, page 56).
 fn gda_operand_is_long(value : Decimal, ctx : GdaContext) -> Bool {
   value.class == FpClass::Finite &&
-  ctx.precision_ > 0 &&
-  value.coefficient.digits10() > ctx.precision_
+  ctx.precision() > 0 &&
+  value.coefficient.digits10() > ctx.precision()
 }

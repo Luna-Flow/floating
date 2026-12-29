@@ -451,8 +451,11 @@ further facts:
 
 The cost is explicit threading; the
 [`decimal_gda_checked`](decimal_gda_checked.md) package removes it for linear
-pipelines. When nothing is raised, the input context is returned unchanged, so
-exact operations do not allocate a new context.
+pipelines. The context holds one reference to the immutable policy and
+one to the sticky flags. A native outcome stores both references inline.
+Updating the status shares the policy. Changing traps, the precision,
+rounding, exponent range or the refinement limit creates a new policy,
+so earlier outcomes keep their settings.
 
 ### Keep a trap's defined result
 
@@ -631,8 +634,8 @@ is taken when:
 
 - the context is extended and does not clamp;
 - both operands are finite and nonzero;
-- the smaller adjusted exponent is not below $\hat q_1 - p + 1$, so no operand
-  is absorbed;
+- the exponent gap is at most 18, so exact alignment adds at most two limbs,
+  or the smaller adjusted exponent is at least $\hat q_1 - p + 1$;
 - the nonzero exact sum has adjusted exponent in $[E_{\min}, E_{\max} - 1]$, so
   that after a possible carry into a digit beyond $p$ it can neither overflow
   nor be subnormal, and its exponent is not clamped.
@@ -645,10 +648,31 @@ and flags as rounding once. The shortcut computes that result directly (in the
 source: `gda_add_plain`):
 
 - The kernel rounds the sum in its own limb array or in two decimal
-  words. The earlier `gda_fast_wide_sum` route reads up to four limbs
+  words. Only `Small` can represent zero. Above 18 digits in an
+  unclamped context, two coefficients wider than one word pass
+  directly to decimal alignment after the finite and subset checks. Two paired
+  coefficients retain the full fractional word, and any longer
+  coefficient already exceeds the capacity of the binary wide route.
+  For eligible shorter inputs `gda_fast_wide_sum` reads up to four limbs
   as two base-$10^{18}$ digits, combines them into a binary integer
   using the high and low halves of one product, and propagates the carry
-  from the low half.
+  from the low half. On native targets the wide path divides by
+  $10^k$, $1\le k\le19$, using [Möller and Granlund, Algorithm 4](https://gmplib.org/~tege/division-paper.pdf#page=4).
+  For $B=2^{64}$, the normalized divisor $D$ lies in $[B/2,B)$.
+  The table stores $\lfloor(B^2-1)/D\rfloor-B$. Each call supplies
+  an upper word below the divisor, so the quotient fits one word.
+  Rounding uses the exact remainder from the low word of the dividend
+  minus the low word of the quotient times the divisor, modulo $B$.
+- For a compact quotient below $W=10^{18}$, let $d=10^k$,
+  $s=\lfloor\log_2 d\rfloor-1$, $t=\lfloor X/2^s\rfloor$ and
+  $I=\lfloor 2^{64+s}/d\rfloor$. The shared decimal product kernel supplies $I$.
+  Since $X<Wd$ and $t<4W$, the trial quotient has error
+  $0\le X/d-tI/2^{64}<1/2+4W/2^{64}<3/4$.
+  Its integer remainder is below $7d/4<2^{64}$, so one comparison
+  suffices. For a single input word, halving both $X$ and $d$ first
+  preserves the integer quotient because $d$ is even. Rounding the
+  scaled reciprocal of $d/2$ upward gives error below $1/(d/2)$
+  and therefore gives the exact quotient directly.
 - The flags are shared constants. Sharing is not observable, because `GdaFlags`
   and `DecimalFlags` are immutable records compared by value.
 - `gda_complete_plain` builds the outcome once. With an empty initial
@@ -669,10 +693,19 @@ rounded once to $p$ digits at the exponent $q_1 + q_2$ plus the digits
 discarded.
 
 Let $a$ and $b$ be the coefficients of dividend and divisor, with
-$n_a$ and $n_b$ digits, and let $k=\max(0,p+2+n_b-n_a)$. When $a,b<10^{18}$,
-$p\le18$ and $k\ge2$, the kernel divides $a\cdot10^{k-2}$ by $b$ and
-uses the exact remainder for rounding. A nonterminating quotient raises
-`rounded` and `inexact`. Outside these bounds the shortcut takes four steps.
+$n_a$ and $n_b$ digits. Write $s=p+n_b-n_a$. For $a,b<10^{18}$,
+$p\le18$ and $0\le s\le19$, the compact path divides $a\cdot10^s$ by
+$b$ to get $q$ and $r$. Since $10^{p-1}\le q<10^{p+1}\le10^{19}$,
+the quotient fits one word. A zero remainder leaves the preferred
+exponent to the general path. Otherwise the result is inexact even
+if the decimal expansion terminates. With $p$ quotient digits, compare
+$2r$ with $b$ to detect ties. With $p+1$ digits the last digit gives
+the rounding decision, and a final 5 is strictly above half because
+$r>0$. Both cases raise `rounded` and `inexact`.
+
+The plain kernel uses $k=\max(0,s+2)$. It also rounds from the
+remainder for nonterminating compact quotients when $s\ge0$.
+Outside these bounds the plain shortcut takes four steps.
 
 1. Divide $a \cdot 10^{k}$ by $b$ once. The quotient has at least $p + 2$
    digits.
@@ -681,9 +714,9 @@ uses the exact remainder for rounding. A nonterminating quotient raises
 3. Round the result once to $p$ digits.
 4. Raise `rounded` and `inexact`.
 
-For a one-limb divisor or two word-sized coefficients, the shared kernel
+For a one-limb divisor or two word-sized coefficients, the shared plain kernel
 checks for termination before scaling. Otherwise the remainder decides.
-A terminating quotient follows the general route because its exponent obeys the
+A terminating quotient found there follows the general route because its exponent obeys the
 [ideal exponent](#ideal-exponents) rules. The general route scales the
 dividend by $10^{p + n_b + 2}$ whatever $n_a$ is, which makes the quotient
 about twice as long as it must be. The value, the exponent and the flags of an
@@ -1018,6 +1051,13 @@ is $y$), the evaluation has five steps.
    multiplies the precision by about 1.5 and the last of twelve evaluations runs
    at roughly $1.5^{11} \approx 86$ times the starting precision.
 
+For `exp` in an extended context with at most 18 digits, the native
+[coefficient kernel](internal/decimal_kernel.md) can first certify the
+half-even result in decimal fixed point. A successful enclosure lies
+strictly within one normal rounding cell and raises Rounded and Inexact.
+Subset operands keep their context rounding before mathematical rounding.
+Unresolved cases keep the same binary enclosure and refinement limits.
+
 In step 2, both bounds share one conversion for finite nonzero inputs
 in range with decimal exponent of magnitude below 4096. For a magnitude
 $c\cdot10^{-k}$ with $k>0$, let $a$ and $b$ be the bit lengths of $c$
@@ -1113,9 +1153,10 @@ unit in the last place larger in magnitude and is a recorded deviation of the co
 ### Coefficient representation and kernels
 
 The kernel lives in `internal/decimal_kernel` and is shared with `decimal`
-([why](#a-gda-package-independent-of-decimal)). A coefficient is either `Small(UInt64)` for values below $10^{18}$ or
-an array of base-$10^9$ limbs with a cached digit count. Both are persistent:
-operations never mutate operand limbs. Decimal limbs make digit counts,
+([why](#a-gda-package-independent-of-decimal)). A coefficient below
+$10^{18}$ uses `Small(UInt64)`. From 19 to 36 digits it uses two
+base-$10^{18}$ words. Larger coefficients use base-$10^9$ limbs with
+a cached digit count. Operations never mutate operand limbs. Decimal limbs make digit counts,
 trailing-zero removal, the half-unit comparison and the `ZeroFiveUp` last-digit
 test constant-time or linear, without a binary-to-decimal conversion.
 Multiplication and division choose among schoolbook, Karatsuba, Toom-3, a

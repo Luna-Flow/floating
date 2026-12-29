@@ -816,6 +816,7 @@ pub fn dec_coeff_square_repr(value : DecCoeff) -> DecCoeff {
 /// The two Small operands and the target precision fit in 18 digits each.
 /// Return the rounded coefficient, the *unrounded* digit count (for tininess
 /// and the preferred exponent), and whether a nonzero digit was dropped.
+#cfg(not(target="native"))
 fn dec_coeff_round_small_product(
   x : UInt64,
   y : UInt64,
@@ -862,6 +863,14 @@ pub fn dec_coeff_product_rounded(
       return dec_coeff_round_small_product(x, y, precision, negative, mode)
     }
     DecCoeff::Small(x * y)
+  } else if DEC_COEFF_WIDE_PRODUCTS &&
+    precision > 18 &&
+    precision <= 36 &&
+    lhs is Pair(b, a) &&
+    rhs is Pair(d, c) &&
+    dec_coeff_product_pair_fits(b, d, precision) {
+    // At least one and at most two full decimal words are discarded.
+    return dec_coeff_product_pair(a, b, c, d, precision, negative, mode)
   } else if lhs is Limbs(_, _) &&
     rhs is Limbs(_, _) &&
     dec_coeff_compare_repr(lhs, rhs) != 0 {

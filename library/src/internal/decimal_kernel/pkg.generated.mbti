@@ -17,6 +17,8 @@ pub fn dec_coeff_addend_rounding_step(Bool, Bool, Bool, Bool, Int32, DecCoeffRou
 
 pub let dec_coeff_base : Int32
 
+pub fn dec_coeff_binary_quotient(UInt64, UInt64, Int32) -> UInt64
+
 pub let dec_coeff_burnikel_ziegler_threshold : Int32
 
 pub let dec_coeff_burnikel_ziegler_threshold_16k : Int32
@@ -56,6 +58,8 @@ pub fn dec_coeff_exact_nth_root_repr(DecCoeff, Int32) -> DecCoeff?
 pub fn dec_coeff_exact_power_if_fits_repr(DecCoeff, Int32, Int32) -> DecCoeff?
 
 pub fn dec_coeff_exact_power_repr(DecCoeff, Int32) -> DecCoeff
+
+pub fn dec_coeff_exp_compact(DecCoeff, Int32, Bool, Int32, DecCoeffRounding, Int32, Int32) -> (DecCoeff, Int32)?
 
 pub fn dec_coeff_floor_nth_root_repr(DecCoeff, Int32) -> DecCoeff
 
@@ -146,6 +150,8 @@ pub let dec_coeff_ntt_square_toom3_threshold_large : Int32
 pub fn dec_coeff_pow_unit_repr(Int32, Int32) -> DecCoeff
 
 pub fn dec_coeff_power10_repr(Int32) -> DecCoeff
+
+pub fn dec_coeff_product_nearest(UInt64, UInt64, Int32) -> DecCoeffNearestProduct
 
 pub fn dec_coeff_product_rounded(DecCoeff, DecCoeff, Int32, Bool, DecCoeffRounding) -> DecCoeffRounded
 
@@ -243,12 +249,20 @@ pub fn trim_trailing_decimal_zeros_repr(DecCoeff, Int32, max_drop? : Int32) -> (
 #derive(@debug.Debug)
 pub(all) enum DecCoeff {
   Small(UInt64)
+  Pair(UInt64, UInt64)
   Limbs(Array[UInt32], Int32)
 }
 pub fn DecCoeff::digits10(Self) -> Int32
+pub fn DecCoeff::exceeds_width(Self, Int32) -> Bool
 pub fn DecCoeff::is_zero(Self) -> Bool
 pub fn DecCoeff::to_bigint(Self) -> @bigint.BigInt
 pub fn DecCoeff::to_string(Self) -> String
+
+pub struct DecCoeffNearestProduct {
+  coefficient : UInt64
+  digits : Int32
+  inexact : Bool
+}
 
 pub struct DecCoeffRounded {
   magnitude : DecCoeff

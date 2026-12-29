@@ -25,16 +25,18 @@ fn gda_plain_working_context_build(precision : Int32) -> GdaContext {
     refinement_limit: Some(12),
   }
   {
-    precision_: precision,
-    rounding_: GdaRoundingMode::HalfEven,
-    e_min_: e_min,
-    e_max_: e_max,
-    clamp_: false,
-    extended_: true,
     flags_: GdaFlags::new(),
-    traps_: GdaTrapSet::new(),
-    decimal_,
-    mathematical_: decimal_,
+    policy: {
+      precision_: precision,
+      rounding_: GdaRoundingMode::HalfEven,
+      e_min_: e_min,
+      e_max_: e_max,
+      clamp_: false,
+      extended_: true,
+      traps_: GdaTrapSet::new(),
+      decimal_,
+      mathematical_: decimal_,
+    },
   }
 }
 
@@ -48,7 +50,7 @@ let gda_plain_working_context_cache : Ref[GdaContext] = Ref(
 ///|
 fn gda_plain_working_context(precision : Int32) -> GdaContext {
   let cached = gda_plain_working_context_cache.val
-  if cached.precision_ == precision {
+  if cached.precision() == precision {
     return cached
   }
   let built = gda_plain_working_context_build(precision)

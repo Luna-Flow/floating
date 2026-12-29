@@ -97,14 +97,23 @@ struct GdaTrapSet {
 /// `Trapped`. Build one with `GdaContext::new`, `try_new`, `basic_default` or
 /// `decimal32`, `decimal64` and `decimal128`; the `with_*` methods return a
 /// changed copy.
+#valtype
 struct GdaContext {
+  policy : GdaPolicy
+  flags_ : GdaFlags
+}
+
+///|
+/// Context updates accumulate flags without changing policy. Keeping
+/// the two references inline in GdaOutcome avoids a separate record
+/// for each status update. Every policy change builds a fresh policy.
+priv struct GdaPolicy {
   precision_ : Int32
   rounding_ : GdaRoundingMode
   e_min_ : Int32
   e_max_ : Int32
   clamp_ : Bool
   extended_ : Bool
-  flags_ : GdaFlags
   traps_ : GdaTrapSet
   // derived from the fields above, built once by `GdaContext::new`
   decimal_ : DecimalContext
@@ -457,14 +466,14 @@ fn arithmetic_rounding(mode : GdaRoundingMode) -> @lf_arith.RoundingMode {
 
 ///|
 fn GdaContext::decimal_context(self : GdaContext) -> DecimalContext {
-  self.decimal_
+  self.policy.decimal_
 }
 
 ///|
 fn GdaContext::mathematical_decimal_context(
   self : GdaContext,
 ) -> DecimalContext {
-  self.mathematical_
+  self.policy.mathematical_
 }
 
 ///|
@@ -522,19 +531,21 @@ fn GdaContext::build(
     precision, rounding, e_min, e_max, clamp, extended,
   )
   Ok({
-    precision_: precision,
-    rounding_: rounding,
-    e_min_: e_min,
-    e_max_: e_max,
-    clamp_: clamp,
-    extended_: extended,
     flags_: GdaFlags::new(),
-    traps_: traps,
-    decimal_,
-    mathematical_: {
-      ..decimal_,
-      rounding: @lf_arith.RoundingMode::ToNearestEven,
-      decimal_rounding: DecimalRoundingMode::HalfEven,
+    policy: {
+      precision_: precision,
+      rounding_: rounding,
+      e_min_: e_min,
+      e_max_: e_max,
+      clamp_: clamp,
+      extended_: extended,
+      traps_: traps,
+      decimal_,
+      mathematical_: {
+        ..decimal_,
+        rounding: @lf_arith.RoundingMode::ToNearestEven,
+        decimal_rounding: DecimalRoundingMode::HalfEven,
+      },
     },
   })
 }
@@ -663,9 +674,9 @@ pub fn GdaContext::with_precision(
 ) -> GdaContext {
   self.rebuilt(
     precision~,
-    rounding=self.rounding_,
-    e_min=self.e_min_,
-    e_max=self.e_max_,
+    rounding=self.policy.rounding_,
+    e_min=self.policy.e_min_,
+    e_max=self.policy.e_max_,
   )
 }
 
@@ -676,10 +687,10 @@ pub fn GdaContext::with_rounding(
   rounding : GdaRoundingMode,
 ) -> GdaContext {
   self.rebuilt(
-    precision=self.precision_,
+    precision=self.policy.precision_,
     rounding~,
-    e_min=self.e_min_,
-    e_max=self.e_max_,
+    e_min=self.policy.e_min_,
+    e_max=self.policy.e_max_,
   )
 }
 
@@ -692,8 +703,8 @@ pub fn GdaContext::with_exponent_range(
   e_max~ : Int32,
 ) -> GdaContext {
   self.rebuilt(
-    precision=self.precision_,
-    rounding=self.rounding_,
+    precision=self.policy.precision_,
+    rounding=self.policy.rounding_,
     e_min~,
     e_max~,
   )
@@ -712,9 +723,9 @@ fn GdaContext::rebuilt(
     rounding~,
     e_min~,
     e_max~,
-    clamp=self.clamp_,
-    extended=self.extended_,
-    traps=self.traps_,
+    clamp=self.policy.clamp_,
+    extended=self.policy.extended_,
+    traps=self.policy.traps_,
   )
   { ..fresh, flags_: self.flags_, }.with_refinement_limit(
     self.refinement_limit(),
@@ -767,32 +778,32 @@ pub fn GdaContext::radix(_self : GdaContext) -> Int32 {
 
 ///|
 pub fn GdaContext::precision(self : GdaContext) -> Int32 {
-  self.precision_
+  self.policy.precision_
 }
 
 ///|
 pub fn GdaContext::e_min(self : GdaContext) -> Int32 {
-  self.e_min_
+  self.policy.e_min_
 }
 
 ///|
 pub fn GdaContext::e_max(self : GdaContext) -> Int32 {
-  self.e_max_
+  self.policy.e_max_
 }
 
 ///|
 pub fn GdaContext::clamp(self : GdaContext) -> Bool {
-  self.clamp_
+  self.policy.clamp_
 }
 
 ///|
 pub fn GdaContext::extended(self : GdaContext) -> Bool {
-  self.extended_
+  self.policy.extended_
 }
 
 ///|
 pub fn GdaContext::rounding(self : GdaContext) -> GdaRoundingMode {
-  self.rounding_
+  self.policy.rounding_
 }
 
 ///|
@@ -805,7 +816,7 @@ pub fn GdaContext::flags(self : GdaContext) -> GdaFlags {
 
 ///|
 pub fn GdaContext::traps(self : GdaContext) -> GdaTrapSet {
-  self.traps_
+  self.policy.traps_
 }
 
 ///|
@@ -813,7 +824,7 @@ pub fn GdaContext::with_traps(
   self : GdaContext,
   traps : GdaTrapSet,
 ) -> GdaContext {
-  { ..self, traps_: traps, }
+  { ..self, policy: { ..self.policy, traps_: traps, }, }
 }
 
 ///|
@@ -822,7 +833,7 @@ pub fn GdaContext::with_traps(
 /// not be certified: `Some(12)` by default. `None` removes the count limit; the
 /// work precision still stops at a resource bound.
 pub fn GdaContext::refinement_limit(self : GdaContext) -> Int32? {
-  self.decimal_.refinement_limit()
+  self.policy.decimal_.refinement_limit()
 }
 
 ///|
@@ -834,8 +845,11 @@ pub fn GdaContext::with_refinement_limit(
 ) -> GdaContext {
   {
     ..self,
-    decimal_: self.decimal_.with_refinement_limit(limit),
-    mathematical_: self.mathematical_.with_refinement_limit(limit),
+    policy: {
+      ..self.policy,
+      decimal_: self.policy.decimal_.with_refinement_limit(limit),
+      mathematical_: self.policy.mathematical_.with_refinement_limit(limit),
+    },
   }
 }
 
@@ -845,7 +859,7 @@ pub fn GdaContext::trap(
   signal : GdaSignal,
   enabled~ : Bool = true,
 ) -> GdaContext {
-  { ..self, traps_: self.traps_.with_signal(signal, enabled~), }
+  self.with_traps(self.policy.traps_.with_signal(signal, enabled~))
 }
 
 ///|
@@ -855,7 +869,7 @@ pub fn GdaContext::clear_flags(self : GdaContext) -> GdaContext {
 
 ///|
 pub fn GdaContext::reset(self : GdaContext) -> GdaContext {
-  { ..self, flags_: GdaFlags::new(), traps_: GdaTrapSet::new(), }
+  self.clear_flags().with_traps(GdaTrapSet::new())
 }
 
 ///|
@@ -897,6 +911,7 @@ fn trapped_signal(raised : GdaFlags, traps : GdaTrapSet) -> GdaSignal? {
 /// A plain finite result raises nothing, Rounded alone or Rounded with
 /// Inexact. Only the last two signals can trap, in the same priority order
 /// as `trapped_signal`. Existing status never triggers a trap.
+#owned(value)
 fn gda_complete_plain(
   value : Decimal,
   context : GdaContext,
@@ -918,9 +933,9 @@ fn gda_complete_plain(
   } else {
     gda_context_with_flags(context, raised)
   }
-  if inexact && context.traps_.inexact {
+  if inexact && context.policy.traps_.inexact {
     Trapped(Inexact, value, next, raised)
-  } else if context.traps_.rounded {
+  } else if context.policy.traps_.rounded {
     Trapped(Rounded, value, next, raised)
   } else {
     Completed(value, next, raised)
@@ -1000,7 +1015,7 @@ fn[T] complete_gda(
     raised
   }
   let next_context = gda_context_with_flags(context, status_delta)
-  match trapped_signal(raised, context.traps_) {
+  match trapped_signal(raised, context.policy.traps_) {
     Some(signal) => Trapped(signal, value, next_context, raised)
     None => Completed(value, next_context, raised)
   }
@@ -1064,6 +1079,7 @@ pub fn[T, U] GdaOutcome::absorb(
 
 ///|
 /// Returns the result the specification defines, also for a `Trapped` outcome.
+#owned(self)
 pub fn[T] GdaOutcome::value(self : GdaOutcome[T]) -> T {
   match self {
     Completed(value, _, _) | Trapped(_, value, _, _) => value

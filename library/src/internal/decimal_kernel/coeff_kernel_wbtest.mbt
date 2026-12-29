@@ -1180,8 +1180,10 @@ test "word digit count equals the decimal text length at every power of ten boun
 fn limbs_are_canonical(coeff : DecCoeff) -> Bool {
   match coeff {
     Small(value) => value < dec_coeff_small_limit
+    Pair(hi, lo) =>
+      hi != 0UL && hi < dec_coeff_small_limit && lo < dec_coeff_small_limit
     Limbs(units, digits) => {
-      let mut ok = units.length() >= 3
+      let mut ok = units.length() >= 5
       for unit in units {
         if unit >= 1_000_000_000U {
           ok = false
@@ -1195,7 +1197,7 @@ fn limbs_are_canonical(coeff : DecCoeff) -> Bool {
 
 ///|
 // oracle: S
-// source: no value: the canonical form is checked by limbs_are_canonical, a predicate written in the test (every unit below 10^9, the top unit nonzero, at least three units for a Limbs value, the Small limit for a small one, and the stored digit count equal to dec_coeff_get_digits of the units)
+// source: no value: the canonical form is checked by limbs_are_canonical, a predicate written in the test (every unit below 10^9, the top unit nonzero, at least five units for a Limbs value, nonzero high word and both words below 10^18 for a Pair, the Small limit for a small one, and the stored digit count equal to dec_coeff_get_digits of the units)
 // shares: dec_coeff_from_decimal_digits_repr builds the operands; dec_coeff_get_digits and dec_coeff_small_limit (library values read by the predicate); the producers under test are dec_coeff_multiply_repr, dec_coeff_magnitude_add_repr, dec_coeff_shift_power10_repr, dec_coeff_div_rem_repr, dec_coeff_power10_repr and dec_coeff_multiply_by_unit_repr
 test "unit accumulator producers write limbs below the base" {
   let mut state = 0x5DEECE66DUL

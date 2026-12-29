@@ -443,6 +443,36 @@
    "change": "replacement",
    "original_obligation": "If the lower directed bound of a power enclosure is above e_max the exact power overflows, resolved before the endpoints are normalized separately (IEEE 754-2019 7.4).",
    "reason": "Skipping the early exit now normalizes both overflowing endpoints with the target mode and gives the same result. The previous replacement survived even on 63d959d1. At the same exit, leak the lower bound's working mode into the overflow decision to exercise the distinction between infinity and the largest finite value. Keep the original issue 193 tests."
+  },
+  {
+   "id": "decimal-S08",
+   "change": "file",
+   "reason": "The shared decimal square-root kernel now classifies the remainder for both decimal front ends. Move the strict comparison there and retain the existing route and IEEE vectors.",
+   "original_obligation": "the rounding position of a root is decided by the sign of 4 n - (2 s + 1)^2 = 4 (remainder - s) - 1, that is remainder > s, the exact midpoint test"
+  },
+  {
+   "id": "decimal-S08",
+   "change": "site",
+   "reason": "The kernel passes the sign of remainder minus root into the midpoint decision. Replacing > with >= still rounds up on equality, where the radicand is a quarter below the squared midpoint. An exact multiword equality test detects the change.",
+   "original_obligation": "the rounding position of a root is decided by the sign of 4 n - (2 s + 1)^2 = 4 (remainder - s) - 1, that is remainder > s, the exact midpoint test"
+  },
+  {
+   "id": "decimal_gda-B762",
+   "change": "replacement",
+   "reason": "The context now exposes its precision through an accessor. Testing that precision for a negative value still disables the subset operand rounding before the square root. The issue 762 test detects the skipped step.",
+   "original_obligation": "In a subset context sqrt rounds a long operand first with the algorithm of the context, not that of the mathematical context (GDA 1.70 page 56)."
+  },
+  {
+   "id": "decimal_gda-B762b",
+   "change": "replacement",
+   "reason": "The context now exposes its precision through an accessor. Testing that precision for a negative value still disables the subset operand rounding before the natural logarithm. The issue 762 test detects the skipped step.",
+   "original_obligation": "In a subset context ln rounds a long operand first with the algorithm of the context, not that of the mathematical context (GDA 1.70 page 56)."
+  },
+  {
+   "id": "certified-Z22",
+   "change": "equivalence",
+   "reason": "The zero endpoint has an empty logarithm. Both paths defer the cell decision if the upper endpoint logarithm succeeds. Its failure can still distinguish the mutant. Keep the original zero guard, the new directed-mode tests and the error-reporting obligation.",
+   "original_obligation": "a cell whose lower boundary is zero (Ceiling, Up results at the smallest subnormal) has no logarithm and falls back to the next stage instead of failing"
   }
  ]
 }

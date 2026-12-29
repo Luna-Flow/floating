@@ -121,6 +121,7 @@ fn finite_with_exponent(
 }
 
 ///|
+#owned(magnitude)
 fn finite_with_exponent_repr(
   negative : Bool,
   magnitude : DecCoeff,

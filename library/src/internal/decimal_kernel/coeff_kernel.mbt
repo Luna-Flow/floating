@@ -10,6 +10,9 @@
 #derive(Debug)
 pub(all) enum DecCoeff {
   Small(UInt64)
+  /// High and low base-10^18 words. The high word is nonzero.
+  Pair(UInt64, UInt64)
+  /// Little-endian base-10^9 units and their digit count, at least 37.
   Limbs(Array[UInt32], Int32)
 }
 
@@ -184,6 +187,7 @@ pub fn dec_coeff_power10_repr(shift : Int32) -> DecCoeff {
 pub fn dec_coeff_unit_len(coeff : DecCoeff) -> Int32 {
   match coeff {
     Small(value) => if value < dec_coeff_wide_base { 1 } else { 2 }
+    Pair(hi, _) => if hi < dec_coeff_wide_base { 3 } else { 4 }
     Limbs(units, _) => units.length()
   }
 }
@@ -198,6 +202,14 @@ pub fn dec_coeff_limb_at(coeff : DecCoeff, index : Int32) -> UInt32 {
         (value / dec_coeff_wide_base).to_uint()
       } else {
         0U
+      }
+    Pair(hi, lo) =>
+      match index {
+        0 => (lo % dec_coeff_wide_base).to_uint()
+        1 => (lo / dec_coeff_wide_base).to_uint()
+        2 => (hi % dec_coeff_wide_base).to_uint()
+        3 => (hi / dec_coeff_wide_base).to_uint()
+        _ => 0U
       }
     Limbs(units, _) => if index < units.length() { units[index] } else { 0U }
   }
@@ -215,6 +227,19 @@ pub fn dec_coeff_copy_limbs(coeff : DecCoeff) -> Array[UInt32] {
           (value / dec_coeff_wide_base).to_uint(),
         ]
       }
+    Pair(hi, lo) => {
+      let base = dec_coeff_wide_base
+      if hi < base {
+        [(lo % base).to_uint(), (lo / base).to_uint(), hi.to_uint()]
+      } else {
+        [
+          (lo % base).to_uint(),
+          (lo / base).to_uint(),
+          (hi % base).to_uint(),
+          (hi / base).to_uint(),
+        ]
+      }
+    }
     Limbs(units, _) => units.copy()
   }
 }
@@ -223,6 +248,7 @@ pub fn dec_coeff_copy_limbs(coeff : DecCoeff) -> Array[UInt32] {
 fn dec_coeff_digits_cached(coeff : DecCoeff) -> Int32 {
   match coeff {
     Small(value) => dec_coeff_small_digits(value)
+    Pair(hi, _) => 18 + dec_coeff_small_digits(hi)
     Limbs(_, digits) => digits
   }
 }
@@ -231,7 +257,7 @@ fn dec_coeff_digits_cached(coeff : DecCoeff) -> Int32 {
 fn dec_coeff_is_zero(coeff : DecCoeff) -> Bool {
   match coeff {
     Small(value) => value == 0UL
-    Limbs(_, _) => false
+    Pair(_, _) | Limbs(_, _) => false
   }
 }
 
@@ -239,7 +265,7 @@ fn dec_coeff_is_zero(coeff : DecCoeff) -> Bool {
 pub fn dec_coeff_small_value(coeff : DecCoeff) -> UInt64? {
   match coeff {
     DecCoeff::Small(value) => Some(value)
-    DecCoeff::Limbs(_, _) => None
+    DecCoeff::Pair(_, _) | DecCoeff::Limbs(_, _) => None
   }
 }
 
@@ -270,6 +296,22 @@ pub fn DecCoeff::to_bigint(self : DecCoeff) -> BigInt {
 ///|
 pub fn DecCoeff::digits10(self : DecCoeff) -> Int32 {
   dec_coeff_digits_cached(self)
+}
+
+///|
+/// Test a width limit directly. Rounding can carry into 10^precision,
+/// including across the Small / Pair and Pair / Limbs boundaries.
+#inline
+pub fn DecCoeff::exceeds_width(self : DecCoeff, precision : Int32) -> Bool {
+  match self {
+    Small(x) =>
+      precision < 1 ||
+      (precision < 18 && x >= dec_coeff_word_powers10[precision])
+    Pair(high, _) =>
+      precision <= 18 ||
+      (precision < 36 && high >= dec_coeff_word_powers10[precision - 18])
+    Limbs(_, digits) => digits > precision
+  }
 }
 
 ///|
@@ -454,6 +496,8 @@ pub fn dec_coeff_from_bigint_repr(magnitude : BigInt) -> DecCoeff {
 pub fn dec_coeff_to_bigint_repr(coeff : DecCoeff) -> BigInt {
   match coeff {
     Small(value) => BigInt::from_uint64(value)
+    Pair(hi, lo) =>
+      BigInt::from_uint64(hi) * 1000000000000000000N + BigInt::from_uint64(lo)
     Limbs(units, _) => dec_coeff_to_bigint(units)
   }
 }
@@ -968,6 +1012,9 @@ pub fn dec_coeff_shift_power10_repr(
 
 ///|
 pub fn dec_coeff_compare_repr(lhs : DecCoeff, rhs : DecCoeff) -> Int32 {
+  if lhs is Pair(a, b) && rhs is Pair(c, d) {
+    return if a != c { a.compare(c) } else { b.compare(d) }
+  }
   let lhs_len = dec_coeff_unit_len(lhs)
   let rhs_len = dec_coeff_unit_len(rhs)
   if lhs_len > rhs_len {
@@ -1367,12 +1414,9 @@ pub fn dec_coeff_from_unit_accumulator(
     } else {
       0UL
     }
-    let value = units[0].to_uint64() + high
-    if value < dec_coeff_small_limit {
-      Small(value)
-    } else {
-      Limbs(units, dec_coeff_get_digits(units, unit_len))
-    }
+    Small(units[0].to_uint64() + high)
+  } else if unit_len <= 4 {
+    Pair(dec_coeff_pair_high(units), dec_coeff_pair_low(units))
   } else {
     Limbs(units, dec_coeff_get_digits(units, unit_len))
   }
@@ -1862,7 +1906,7 @@ pub fn dec_coeff_div_rem_knuth_repr(
   dec_coeff_knuth_load(denominator, normalization, normalized_denominator)
   dec_coeff_knuth_load(numerator, normalization, normalized_numerator)
   let quotient = Array::make(numerator_len - denominator_len + 1, 0U)
-  dec_coeff_knuth_core(
+  dec_coeff_knuth_divide(
     normalized_numerator, numerator_len, normalized_denominator, denominator_len,
     quotient,
   )
@@ -2080,11 +2124,11 @@ pub fn dec_coeff_div_rem_repr(
 
 ///|
 /// The limbs of a coefficient as an array, read in place for a `Limbs` value
-/// (a `Small` has two at most).
+/// (a `Small` or `Pair` needs at most four).
 fn dec_coeff_limb_view(coeff : DecCoeff) -> Array[UInt32] {
   match coeff {
     Limbs(units, _) => units
-    Small(_) => dec_coeff_copy_limbs(coeff)
+    Small(_) | Pair(_, _) => dec_coeff_copy_limbs(coeff)
   }
 }
 

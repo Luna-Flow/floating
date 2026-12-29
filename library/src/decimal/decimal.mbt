@@ -128,11 +128,9 @@ fn exact_finite_sqrt(value : Decimal, precision : Int32) -> Decimal? {
   // A radicand whose low unit is not a square residue is not a square: the root
   // is not computed for it (the general route computes it once, at full width).
   guard dec_coeff_may_be_square(radicand) else { return None }
-  // The floor root and its remainder radicand - root^2 come from one Newton
-  // iteration: the radicand is a square exactly when the remainder is zero, so
-  // the root is not squared again.
-  let (root, remainder) = dec_coeff_integer_sqrt_rem_repr(radicand)
-  if remainder.is_zero() {
+  // The floor root is exact precisely when the remainder is zero.
+  let (root, state) = dec_coeff_sqrt_rounding(radicand)
+  if state == DecSqrtRemainder::Zero {
     let exact = finite_with_exponent_repr(
       false,
       root,

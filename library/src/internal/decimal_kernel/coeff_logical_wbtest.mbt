@@ -84,6 +84,7 @@ fn logical_ref_rotate(
 fn logical_same(a : DecCoeff, b : DecCoeff) -> Bool {
   match (a, b) {
     (Small(x), Small(y)) => x == y
+    (Pair(a, b), Pair(c, d)) => a == c && b == d
     (Limbs(x, dx), Limbs(y, dy)) => dx == dy && x == y
     _ => false
   }

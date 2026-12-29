@@ -37,7 +37,7 @@ fn sqrt_plain_flags(outcome : GdaOutcome[Decimal]) -> GdaFlags {
 /// answered (and agreed with the reference at the engine level too).
 fn sqrt_plain_check(value : Decimal, ctx : GdaContext) -> Bool raise {
   if !add_plain_same_outcome(sqrt(value, ctx), sqrt_plain_expected(value, ctx)) {
-    fail("sqrt differs: \{value.to_sci_string()} precision \{ctx.precision_}")
+    fail("sqrt differs: \{value.to_sci_string()} precision \{ctx.precision()}")
   }
   // the engine level: the operand as `sqrt_ctx` sees it (prepared for the
   // context), the plain path against the general route
@@ -52,7 +52,7 @@ fn sqrt_plain_check(value : Decimal, ctx : GdaContext) -> Bool raise {
       )
       if !add_plain_same_decimal(root, expected) || flags != expected_flags {
         fail(
-          "plain sqrt differs: \{value.to_sci_string()} precision \{ctx.precision_} plain \{root.to_sci_string()} expected \{expected.to_sci_string()}",
+          "plain sqrt differs: \{value.to_sci_string()} precision \{ctx.precision()} plain \{root.to_sci_string()} expected \{expected.to_sci_string()}",
         )
       }
       true
@@ -88,9 +88,9 @@ fn sqrt_plain_operand(
   // an exponent in the middle of the range, or near either end of it
   let place = add_plain_next(state) % 4UL
   let exponent = if place == 0UL {
-    2 * ctx.e_min_ + add_plain_range(state, -4, 12)
+    2 * ctx.e_min() + add_plain_range(state, -4, 12)
   } else if place == 1UL {
-    2 * ctx.e_max_ + add_plain_range(state, -12, 4)
+    2 * ctx.e_max() + add_plain_range(state, -12, 4)
   } else {
     add_plain_range(state, -60, 60)
   }
@@ -140,7 +140,7 @@ fn sqrt_plain_run(max_digits : Int32, seed : UInt64) -> Array[Int32] raise {
     let value = sqrt_plain_operand(state, ctx, kind, max_digits)
     // a non-extended context rounds the operand to its precision first, which
     // can turn a square into a non-square: those are not counted as squares
-    let counted = kind != 0UL || ctx.extended_
+    let counted = kind != 0UL || ctx.extended()
     if sqrt_plain_check(value, ctx) && counted {
       hits[kind.to_int()] = hits[kind.to_int()] + 1
     }

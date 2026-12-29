@@ -689,6 +689,24 @@ fn decimal_certified_exp_result(
   value : Decimal,
   ctx : DecimalContext,
 ) -> Result[(Decimal, DecimalFlags), @def.ArithmeticError] {
+  if value.class == FpClass::Finite &&
+    @decimal_kernel.dec_coeff_exp_compact(
+      value.coefficient,
+      value.exponent10,
+      value.negative,
+      ctx.precision,
+      ctx.decimal_rounding.kernel(),
+      ctx.e_min,
+      ctx.e_max,
+    )
+    is Some((magnitude, exponent)) {
+    return Ok(
+      (
+        finite_with_exponent_repr(false, magnitude, exponent, ctx.precision),
+        decimal_flags_inexact_value,
+      ),
+    )
+  }
   match decimal_exponential_coarse_extreme_result(Natural, value, ctx) {
     Some(result) => return Ok(result)
     None => ()
