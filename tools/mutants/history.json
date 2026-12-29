@@ -473,6 +473,12 @@
    "change": "equivalence",
    "reason": "The zero endpoint has an empty logarithm. Both paths defer the cell decision if the upper endpoint logarithm succeeds. Its failure can still distinguish the mutant. Keep the original zero guard, the new directed-mode tests and the error-reporting obligation.",
    "original_obligation": "a cell whose lower boundary is zero (Ceiling, Up results at the smallest subnormal) has no logarithm and falls back to the next stage instead of failing"
+  },
+  {
+   "id": "decimal-K06",
+   "change": "obligation",
+   "reason": "The upper bound on Small and the replacement are unchanged. The exact product 10^18 now uses the two-word Pair, so naming the old array representation would misstate the boundary case.",
+   "original_obligation": "a Small coefficient is strictly below 10^18; a product reaching 10^18 is a Limbs value"
   }
  ]
 }
