@@ -818,6 +818,23 @@ pub fn bin_words_div_short_quotient(
     bin_coeff_u64_bits(bin_coeff_word(divisor, denominator_len - 1))
   // The normalized numerator has 64n+gap bits. Taking c=floor(gap/64)+1
   // gives N < B^(n+c)/2 <= D B^c, so a higher trial would be zero.
+  // The triangular product can deliver the same short quotient bound
+  // directly for a normalized equal-width pair with one extra output word.
+  if denominator_len >= 4 &&
+    denominator_len <= bin_compact_quotient_max &&
+    gap / 64 == denominator_len {
+    let margin = gap - precision - 1
+    if margin >= bin_coeff_short_division_guard_bits && margin < 64 {
+      let w = bin_guarded_quotient(
+        dividend, divisor, normalization_shift, scale,
+      )
+      if w.length() != 0 &&
+        (w.unsafe_get(0) & ((1UL << margin) - 1UL)) >
+        (2 * denominator_len).to_uint64() {
+        return w
+      }
+    }
+  }
   let quotient_len = gap / 64 + 1
   let normalized = bin_knuth_normalized_divisor(divisor, normalization_shift)
   let compact_shift = scale + normalization_shift - 64 * (denominator_len - 2)

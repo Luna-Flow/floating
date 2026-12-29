@@ -578,6 +578,22 @@ fn[R : BinaryFinishResult] binary_coeff_fast_mul(
 }
 
 ///|
+/// At a certified open cell, ties cannot occur. The compact kernels
+/// only need truncation, nearest or increasing magnitude.
+#inline
+fn binary_magnitude_rounding(
+  negative : Bool,
+  mode : BinaryRoundingMode,
+) -> Int32 {
+  match mode {
+    RoundTiesToEven | RoundTiesToAway => 1
+    RoundTowardZero => 0
+    RoundTowardPositive => if negative { 0 } else { 2 }
+    RoundTowardNegative => if negative { 2 } else { 0 }
+  }
+}
+
+///|
 /// The product of two finite non-zero operands given by their parts.
 fn[R : BinaryFinishResult] binary_coeff_fast_mul_parts(
   negative : Bool,
@@ -598,18 +614,12 @@ fn[R : BinaryFinishResult] binary_coeff_fast_mul_parts(
     n == right_coefficient.used &&
     (precision - 1) >> 6 == n - 1 {
     let words = FixedArray::make(n, 0UL)
-    let rounding = match mode {
-      RoundTiesToEven | RoundTiesToAway => 1
-      RoundTowardZero => 0
-      RoundTowardPositive => if negative { 0 } else { 2 }
-      RoundTowardNegative => if negative { 2 } else { 0 }
-    }
     let shift = @binary_kernel.bin_compact_product(
       words,
       left_coefficient.words,
       right_coefficient.words,
       precision,
-      rounding,
+      binary_magnitude_rounding(negative, mode),
     )
     if shift >= 0 {
       return Some(
@@ -850,6 +860,35 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div_parts(
     return None
   }
   let exponent = left_exponent - right_exponent
+  let n = dividend.used
+  if n >= 4 &&
+    n <= @binary_kernel.bin_compact_quotient_max &&
+    n == divisor.used &&
+    (precision - 1) >> 6 == n - 1 {
+    let words = FixedArray::make(n, 0UL)
+    let shift = @binary_kernel.bin_compact_quotient(
+      words,
+      dividend.words,
+      divisor.words,
+      precision,
+      binary_magnitude_rounding(negative, mode),
+    )
+    if shift >= 0 {
+      return Some(
+        R::make(
+          Binary(
+            @binary_kernel.BinRepr::FinBig(
+              negative~,
+              coefficient=@binary_kernel.bin_coeff_view(words, n),
+              exponent2=exponent - shift,
+              precision~,
+            ),
+          ),
+          true,
+        ),
+      )
+    }
+  }
   let dividend_bits = dividend.bit_length()
   let divisor_bits = divisor.bit_length()
   guard dividend_bits <= binary_coeff_fast_bits_limit &&

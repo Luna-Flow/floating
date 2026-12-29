@@ -468,3 +468,65 @@ test "a negative residual after grouped short rows requests exact division" {
     assert_false(bin_knuth_short_in_place(w, n, d, n, inverse))
   }
 }
+
+///|
+// oracle: A
+// source: Core BigInt signed-free long division and exact subtraction
+//   determine every rounding boundary and the normalized output width.
+// shares: bin_coeff_test_from_bigint constructs words, Coeff::to_string
+//   recovers an integer, bin_coeff_sqrt_test_value generates inputs.
+test "compact quotient preserves the exact division grid or leaves output alone" {
+  for n = 4; n <= bin_compact_quotient_max; n = n + 1 {
+    let mut hits = 0
+    let width = 64 * n
+    let max = (1N << width) - 1N
+    let half = 1N << (width - 1)
+    let overflow = half + (2N << (width - 128))
+    let bad_d = (((1N << 128) - (1N << 64) + 1N) << (width - 128)) - 1N
+    for q in 0..<64 {
+      let p = width - q
+      let x = bin_coeff_sqrt_test_value(p, (p * 29 + 7).to_uint64()) | 1N
+      let y = bin_coeff_sqrt_test_value(p, (p * 37 + 19).to_uint64()) | 1N
+      for
+        (num, den) in [
+          (x, y),
+          (x, x),
+          (max, y),
+          (x, max),
+          (overflow, half),
+          (max, bad_d),
+          (max - 1N, max),
+        ] {
+        let a = bin_coeff_test_from_bigint(num)
+        let b = if num == den { a } else { bin_coeff_test_from_bigint(den) }
+        let tentative = p + den.bit_length() - num.bit_length()
+        let scale = if num << tentative >= den << p {
+          tentative - 1
+        } else {
+          tentative
+        }
+        let scaled = num << scale
+        let kept = scaled / den
+        let rem = scaled - kept * den
+        for mode in 0..<3 {
+          let dst = FixedArray::make(n, 0xa5a5UL)
+          let shift = bin_compact_quotient(dst, a.words, b.words, p, mode)
+          if shift < 0 {
+            for w in dst {
+              assert_eq(w, 0xa5a5UL)
+            }
+            continue
+          }
+          hits += 1
+          assert_true(rem != 0N && rem << 1 != den)
+          let bump = mode == 2 || (mode == 1 && rem << 1 > den)
+          let want = if bump { kept + 1N } else { kept }
+          assert_true(dst[n - 1] != 0UL && (dst[0] & 1UL) == 1UL)
+          let got = @string.parse_bigint(bin_coeff_view(dst, n).to_string())
+          assert_true(got << scale == want << shift)
+        }
+      }
+    }
+    assert_true(hits > 0)
+  }
+}

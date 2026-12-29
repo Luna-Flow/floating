@@ -203,6 +203,33 @@ pub fn bin_compact_product(
 }
 
 ///|
+/// Other targets use the usual short quotient and exact fallback.
+pub let bin_compact_quotient_max : Int32 = 0
+
+///|
+#inline
+pub fn bin_compact_quotient(
+  _out : FixedArray[UInt64],
+  _a : FixedArray[UInt64],
+  _b : FixedArray[UInt64],
+  _precision : Int32,
+  _rounding : Int32,
+) -> Int32 {
+  -1
+}
+
+///|
+#inline
+fn bin_guarded_quotient(
+  _a : Coeff,
+  _b : Coeff,
+  _normalization : Int32,
+  _scale : Int32,
+) -> FixedArray[UInt64] {
+  bin_decline_words
+}
+
+///|
 fn bin_limbs_short_three(
   r : FixedArray[UInt64],
   a : FixedArray[UInt64],

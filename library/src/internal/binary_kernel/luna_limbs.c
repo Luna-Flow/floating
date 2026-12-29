@@ -574,6 +574,33 @@ luna_seeded_triangle(uint64_t *w, const uint64_t *a, const uint64_t *b, int n) {
 #undef LUNA_SEEDED
   w[10] = luna_short_row(w, a, 10, b[9], 0);
 }
+
+/* Both compact paths supply w <= exact <= w + error, error < 65536.
+ * The open 16-bit cell excludes exact results, midpoints and powers
+ * of two when cut >= 17. Its high edge is never attained. */
+static inline __attribute__((always_inline)) int32_t
+luna_round_grid(uint64_t *out, uint64_t *w, int32_t n, int32_t precision,
+                int32_t rounding, uint32_t error) {
+  uint64_t top = w[n], guard = w[0] & 65535u;
+  if (!top || !guard || guard > 65535u - error) return -1;
+  int32_t cut = 64 * (n + 1) - __builtin_clzll(top) - precision;
+  if (cut < 17 || cut > 64) return -1;
+  int32_t off = cut - 1;
+  uint64_t head = (w[0] >> off) | (w[1] << (64 - off));
+  uint64_t increment = rounding == 1 ? (head & 1u) : (rounding == 2);
+  uint64_t low = (head >> 1) + increment;
+  if (!low) return -1;
+  int32_t zeros = __builtin_ctzll(low);
+  /* Check the low-word witness and the requested output width. */
+  if (zeros >= 63 || precision - zeros <= 64 * (n - 1)) return -1;
+  w[n + 1] = 0;
+  int32_t pos = cut + zeros, shift = pos & 63;
+  const uint64_t *p = w + (pos >> 6);
+  for (int32_t i = 0; i < n; ++i)
+    out[i] = (p[i] >> shift) | ((p[i + 1] << 1) << (63 - shift));
+  out[0] |= 1;
+  return pos;
+}
 #endif
 
 /* Try a compact n-word result (4 <= n <= 10) on the natural grid.
@@ -593,28 +620,139 @@ MOONBIT_FFI_EXPORT int32_t luna_compact_product(uint64_t *out,
   uint64_t w[12];
   int32_t drop = n - 1;
   luna_seeded_triangle(w, a, b, n);
-  uint64_t top = w[n], guard = w[0] & 65535u;
-  if (!top || !guard || guard > 65535u - 2u * (uint32_t)drop) return -1;
-  int32_t cut = 64 * (n + 1) - __builtin_clzll(top) - precision;
-  if (cut < 17 || cut > 64) return -1;
-  int32_t off = cut - 1;
-  uint64_t head = (w[0] >> off) | (w[1] << (64 - off));
-  uint64_t increment = rounding == 1 ? (head & 1u) : (rounding == 2);
-  uint64_t low = (head >> 1) + increment;
-  if (!low) return -1;
-  int32_t zeros = __builtin_ctzll(low);
-  /* Check the low-word witness and the requested output width. */
-  if (zeros >= 63 || precision - zeros <= 64 * (n - 1)) return -1;
-  w[n + 1] = 0;
-  int32_t pos = cut + zeros, shift = pos & 63;
-  const uint64_t *p = w + (pos >> 6);
-  for (int32_t i = 0; i < n; ++i)
-    out[i] = (p[i] >> shift) | ((p[i + 1] << 1) << (63 - shift));
-  out[0] |= 1;
-  return 64 * drop + pos;
+  int32_t pos = luna_round_grid(out, w, n, precision, rounding, 2u * (uint32_t)drop);
+  return pos < 0 ? -1 : 64 * drop + pos;
 #else
   (void)out; (void)a; (void)b; (void)n; (void)precision; (void)rounding;
   return -1;
+#endif
+}
+
+#if defined(LUNA_X64_WIDE)
+/* Same reciprocal as bin_knuth_reciprocal_3by2. In particular the high
+ * dividend word is strictly below the normalized divisor. */
+static inline uint64_t luna_reciprocal(uint64_t d1, uint64_t d0) {
+  uint64_t v = (uint64_t)((((luna_u128)~d1 << 64) | ~d0) / d1);
+  luna_u128 t = (luna_u128)v * d0;
+  uint64_t p = d1 * v + d0 + (uint64_t)(t >> 64);
+  if (p < (uint64_t)(t >> 64)) {
+    --v;
+    if (p > d1 || (p == d1 && (uint64_t)t >= d0)) --v;
+  }
+  return v;
+}
+
+/* B=2^64, U=B^n. Set A=a*2^63, D=b*2^s and M=B+v. Accept the
+ * preconditioner only when MD has word n equal to B-1 with no
+ * overflow. Then R=BU-MD is in [1,U], and r[] stores R-1.
+ * AM fits n+2 words since A < BU/2. Each product plus the two
+ * incoming words is bounded by (B-1)^2 + 2(B-1) = B^2-1. */
+static inline __attribute__((always_inline)) int
+luna_quotient_grid(uint64_t *w, const uint64_t *a, const uint64_t *b,
+                   unsigned n, unsigned s) {
+  uint64_t r[16];
+  uint64_t d1 = (b[n - 1] << s) | ((b[n - 2] >> 1) >> (63 - s));
+  uint64_t d0 = (b[n - 2] << s) | ((b[n - 3] >> 1) >> (63 - s));
+  uint64_t v = luna_reciprocal(d1, d0);
+  uint64_t pd = 0, cd = 0, prev = 0, carry = 0, hi_a = 0, hi_b = 0;
+  for (unsigned i = 0; i < n; ++i) {
+    uint64_t d = (b[i] << s) | hi_b;
+    uint64_t x = (a[i] << 63) | hi_a;
+    hi_a = a[i] >> 1;
+    hi_b = (b[i] >> 1) >> (63 - s);
+    luna_u128 da = (luna_u128)v * d + pd + cd;
+    luna_u128 na = (luna_u128)v * x + prev + carry;
+    r[i] = ~(uint64_t)da;
+    w[i] = (uint64_t)na;
+    cd = (uint64_t)(da >> 64);
+    carry = (uint64_t)(na >> 64);
+    pd = d;
+    prev = x;
+  }
+  if (pd + cd != UINT64_MAX) return 0;
+  luna_u128 z = (luna_u128)v * hi_a + prev + carry;
+  w[n] = (uint64_t)z;
+  uint64_t h = hi_a + (uint64_t)(z >> 64), top = r[n - 1], bad = 0;
+  /* Let t=R/U. At step j use P=floor((R-1)/B^(n-j)), so that
+   * 0 < t B^j-P <= 1. Subtract q*(B^(j+1)-P) from the current
+   * residual. A correct carry prediction makes it fit j+1 words. */
+  for (unsigned j = n; j > 0; --j) {
+    /* Remove the predicted carry from the two-word prefix. The
+     * remaining correction is below 3B. A second wrap means the
+     * trial was short. All rows are unsigned even on a failed trial. */
+    uint64_t y = w[j];
+    luna_u128 p = (luna_u128)h * top + ((luna_u128)y << 64);
+    uint64_t trial = (uint64_t)(p >> 64);
+    uint64_t inc = trial < y, q = h + inc;
+    bad |= q < h;
+    p += top & (0 - inc);
+    carry = 0;
+#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ >= 8
+#pragma GCC unroll 16
+#endif
+    for (unsigned i = 0; i < j - 1; ++i) {
+      luna_u128 z = (luna_u128)q * r[n - j + i] + w[i] + carry;
+      w[i] = (uint64_t)z;
+      carry = (uint64_t)(z >> 64);
+    }
+    p += (luna_u128)w[j - 1] + carry;
+    w[j - 1] = (uint64_t)p;
+    h = (uint64_t)(p >> 64);
+    bad |= h < trial;
+    w[j] = q;
+  }
+  /* Telescoping leaves a final residual hB+l. For Q with low
+   * digit h, AM-Q(B-t) = l + ht + sum(q_j*(t B^j-P_j)).
+   * Each of those n+2 terms is <= B-1, so Q <= AU/D <= Q+n+2. */
+  w[0] = h;
+  return !bad;
+}
+#endif
+
+/* Return a positive exponent decrement on success. The caller checks
+ * 4 <= n <= 16, and a fresh n-word result. Never write on a miss. */
+#if defined(LUNA_X64_WIDE) && defined(__GNUC__) && !defined(__clang__)
+__attribute__((optimize("O3")))
+#endif
+MOONBIT_FFI_EXPORT int32_t luna_compact_quotient(uint64_t *out,
+    const uint64_t *a, const uint64_t *b, int32_t n, int32_t precision,
+    int32_t rounding) {
+#if defined(LUNA_X64_WIDE)
+  uint64_t w[18];
+  if (!b[n - 1]) return -1;
+  unsigned s = (unsigned)__builtin_clzll(b[n - 1]);
+  if (!luna_quotient_grid(w, a, b, (unsigned)n, s)) return -1;
+  int32_t pos = luna_round_grid(out, w, n, precision, rounding, (uint32_t)n + 2);
+  return pos < 0 ? -1 : 64 * n + 63 - (int32_t)s - pos;
+#else
+  (void)out; (void)a; (void)b; (void)n; (void)precision; (void)rounding;
+  return -1;
+#endif
+}
+
+/* Return the approximate n+1 digit quotient for a caller that needs
+ * guard bits for two directed endpoints. The caller has a fresh w.
+ * If Q <= X <= Q+n+2 on the fine grid, set q=floor((Q+n+2)/2^off).
+ * Then q-2n < X/2^off < q+1 since n+2 < 2n for n >= 4.
+ * An uncertain trial discards the scratch array. */
+#if defined(LUNA_X64_WIDE) && defined(__GNUC__) && !defined(__clang__)
+__attribute__((optimize("O3")))
+#endif
+MOONBIT_FFI_EXPORT int32_t luna_guarded_quotient(uint64_t *w,
+    const uint64_t *a, const uint64_t *b, int32_t n, int32_t s, int32_t off) {
+#if defined(LUNA_X64_WIDE)
+  if (!luna_quotient_grid(w, a, b, (unsigned)n, (unsigned)s)) return 0;
+  w[0] += (uint32_t)n + 2;
+  if (w[0] < (uint32_t)n + 2) return 0;
+  if (off) {
+    for (int32_t i = 0; i < n; ++i)
+      w[i] = (w[i] >> off) | (w[i+1] << (64 - off));
+    w[n] >>= off;
+  }
+  return 1;
+#else
+  (void)w; (void)a; (void)b; (void)n; (void)s; (void)off;
+  return 0;
 #endif
 }
 

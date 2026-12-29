@@ -760,6 +760,95 @@ pub fn bin_compact_product(
 }
 
 ///|
+/// Largest compact quotient width in native words. Zero disables the path.
+pub let bin_compact_quotient_max : Int32 = if bin_native_div_wide {
+  16
+} else {
+  0
+}
+
+///|
+#borrow(out, a, b)
+extern "C" fn luna_compact_quotient(
+  out : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  b : FixedArray[UInt64],
+  n : Int32,
+  precision : Int32,
+  rounding : Int32,
+) -> Int32 = "luna_compact_quotient"
+
+///|
+/// On success, write a normalized, inexact quotient and return the exponent decrement.
+/// The output is fresh. On failure return -1 with the output untouched.
+/// Magnitude modes are truncation (0), nearest (1) and upward (2).
+#inline
+pub fn bin_compact_quotient(
+  out : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  b : FixedArray[UInt64],
+  precision : Int32,
+  rounding : Int32,
+) -> Int32 {
+  let n = out.length()
+  guard n >= 4 &&
+    n <= bin_compact_quotient_max &&
+    n <= a.length() &&
+    n <= b.length() &&
+    precision > 64 * (n - 1) &&
+    precision <= 64 * n &&
+    rounding >= 0 &&
+    rounding <= 2 &&
+    !physical_equal(out, a) &&
+    !physical_equal(out, b) else {
+    return -1
+  }
+  luna_compact_quotient(out, a, b, n, precision, rounding)
+}
+
+///|
+#borrow(out, a, b)
+extern "C" fn luna_guarded_quotient(
+  out : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  b : FixedArray[UInt64],
+  n : Int32,
+  normalization : Int32,
+  shift : Int32,
+) -> Int32 = "luna_guarded_quotient"
+
+///|
+/// Same strict bound as the short division loop, on a coarser grid.
+/// The caller passes two n-word coefficients and the divisor's clz.
+#inline
+fn bin_guarded_quotient(
+  a : Coeff,
+  b : Coeff,
+  normalization : Int32,
+  scale : Int32,
+) -> FixedArray[UInt64] {
+  let n = b.used
+  let shift = 64 * n + 63 - normalization - scale
+  guard n >= 4 &&
+    n <= bin_compact_quotient_max &&
+    a.used == n &&
+    n <= a.words.length() &&
+    n <= b.words.length() &&
+    normalization >= 0 &&
+    normalization < 64 &&
+    shift >= 0 &&
+    shift < 64 else {
+    return bin_decline_words
+  }
+  let w = FixedArray::make(n + 1, 0UL)
+  if luna_guarded_quotient(w, a.words, b.words, n, normalization, shift) != 0 {
+    w
+  } else {
+    bin_decline_words
+  }
+}
+
+///|
 #borrow(r, a)
 extern "C" fn luna_short_three(
   r : FixedArray[UInt64],
