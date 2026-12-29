@@ -83,9 +83,9 @@ pub fn Interval::exp(self : Interval) -> Interval {
     Ok(result) => result
     Err(_) =>
       store_interval(
-        @binary.Binary::zero(precision=self.precision_),
-        pos_inf(self.precision_),
-        self.precision_,
+        @binary.Binary::zero(precision=self.precision()),
+        pos_inf(self.precision()),
+        self.precision(),
       )
   }
 }
@@ -98,9 +98,9 @@ pub fn Interval::exp2(self : Interval) -> Interval {
     Ok(result) => result
     Err(_) =>
       store_interval(
-        @binary.Binary::zero(precision=self.precision_),
-        pos_inf(self.precision_),
-        self.precision_,
+        @binary.Binary::zero(precision=self.precision()),
+        pos_inf(self.precision()),
+        self.precision(),
       )
   }
 }
@@ -113,9 +113,9 @@ pub fn Interval::exp10(self : Interval) -> Interval {
     Ok(result) => result
     Err(_) =>
       store_interval(
-        @binary.Binary::zero(precision=self.precision_),
-        pos_inf(self.precision_),
-        self.precision_,
+        @binary.Binary::zero(precision=self.precision()),
+        pos_inf(self.precision()),
+        self.precision(),
       )
   }
 }
@@ -127,9 +127,9 @@ pub fn Interval::expm1(self : Interval) -> Interval {
     Ok(result) => result
     Err(_) =>
       store_interval(
-        @binary.Binary::from_int(-1, precision=self.precision_),
-        pos_inf(self.precision_),
-        self.precision_,
+        @binary.Binary::from_int(-1, precision=self.precision()),
+        pos_inf(self.precision()),
+        self.precision(),
       )
   }
 }
@@ -140,7 +140,7 @@ pub fn Interval::expm1(self : Interval) -> Interval {
 pub fn Interval::ln(self : Interval) -> Interval {
   match self.try_ln() {
     Ok(result) => result
-    Err(_) => whole_real(self.precision_)
+    Err(_) => whole_real(self.precision())
   }
 }
 
@@ -150,7 +150,7 @@ pub fn Interval::ln(self : Interval) -> Interval {
 pub fn Interval::log2(self : Interval) -> Interval {
   match self.try_log2() {
     Ok(result) => result
-    Err(_) => whole_real(self.precision_)
+    Err(_) => whole_real(self.precision())
   }
 }
 
@@ -160,7 +160,7 @@ pub fn Interval::log2(self : Interval) -> Interval {
 pub fn Interval::log10(self : Interval) -> Interval {
   match self.try_log10() {
     Ok(result) => result
-    Err(_) => whole_real(self.precision_)
+    Err(_) => whole_real(self.precision())
   }
 }
 
@@ -169,7 +169,7 @@ pub fn Interval::log10(self : Interval) -> Interval {
 pub fn Interval::log1p(self : Interval) -> Interval {
   match self.try_log1p() {
     Ok(result) => result
-    Err(_) => whole_real(self.precision_)
+    Err(_) => whole_real(self.precision())
   }
 }
 
@@ -198,8 +198,8 @@ pub fn Interval::try_exp(
   // A point interval: one certified enclosure gives both directed ends.
   if !self.is_empty() && self.lo_.compare(self.hi_) == 0 {
     return self.lo_
-      .try_exp_directed_pair(self.precision_)
-      .map(fn(pair) { store_interval(pair.0, pair.1, self.precision_) })
+      .try_exp_directed_pair(self.precision())
+      .map(fn(pair) { store_interval(pair.0, pair.1, self.precision()) })
   }
   self.try_certified_monotone(
     true,
@@ -216,26 +216,26 @@ pub fn Interval::try_expm1(
     return Ok(self)
   }
   let downward = @binary.BinaryContext::new(
-    precision=self.precision_,
+    precision=self.precision(),
     rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
   )
   let upward = @binary.BinaryContext::new(
-    precision=self.precision_,
+    precision=self.precision(),
     rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
   )
   let lower = if is_neg_inf(self.lo_) {
-    Ok(@binary.Binary::from_int(-1, precision=self.precision_))
+    Ok(@binary.Binary::from_int(-1, precision=self.precision()))
   } else {
     self.lo_.try_expm1_ctx(downward).map(fn(result) { result.0 })
   }
   let upper = if is_pos_inf(self.hi_) {
-    Ok(pos_inf(self.precision_))
+    Ok(pos_inf(self.precision()))
   } else {
     self.hi_.try_expm1_ctx(upward).map(fn(result) { result.0 })
   }
   lower.bind(fn(lower_bound) {
     upper.map(fn(upper_bound) {
-      store_interval(lower_bound, upper_bound, self.precision_)
+      store_interval(lower_bound, upper_bound, self.precision())
     })
   })
 }
@@ -247,25 +247,25 @@ pub fn Interval::try_ln(
   if self.is_empty() {
     return Ok(self)
   }
-  let zero = @binary.Binary::zero(precision=self.precision_)
+  let zero = @binary.Binary::zero(precision=self.precision())
   if self.hi_.compare(zero) <= 0 {
-    return Ok(empty_interval(self.precision_))
+    return Ok(empty_interval(self.precision()))
   }
   // A point interval of a positive value: one certified enclosure gives both ends.
   if self.lo_.compare(self.hi_) == 0 {
     return self.lo_
-      .try_ln_directed_pair(self.precision_)
-      .map(fn(pair) { store_interval(pair.0, pair.1, self.precision_) })
+      .try_ln_directed_pair(self.precision())
+      .map(fn(pair) { store_interval(pair.0, pair.1, self.precision()) })
   }
   if self.lo_.compare(zero) <= 0 {
     let upward = @binary.BinaryContext::new(
-      precision=self.precision_,
+      precision=self.precision(),
       rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
     )
     return self.hi_
       .try_ln_ctx(upward)
       .map(fn(result) {
-        store_interval(neg_inf(self.precision_), result.0, self.precision_)
+        store_interval(neg_inf(self.precision()), result.0, self.precision())
       })
   }
   self.try_certified_monotone(
@@ -282,31 +282,31 @@ pub fn Interval::try_log1p(
   if self.is_empty() {
     return Ok(self)
   }
-  let minus_one = @binary.Binary::from_int(-1, precision=self.precision_)
+  let minus_one = @binary.Binary::from_int(-1, precision=self.precision())
   if self.hi_.compare(minus_one) <= 0 {
-    return Ok(empty_interval(self.precision_))
+    return Ok(empty_interval(self.precision()))
   }
   let downward = @binary.BinaryContext::new(
-    precision=self.precision_,
+    precision=self.precision(),
     rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
   )
   let upward = @binary.BinaryContext::new(
-    precision=self.precision_,
+    precision=self.precision(),
     rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
   )
   let lower = if self.lo_.compare(minus_one) <= 0 {
-    Ok(neg_inf(self.precision_))
+    Ok(neg_inf(self.precision()))
   } else {
     self.lo_.try_log1p_ctx(downward).map(fn(result) { result.0 })
   }
   let upper = if is_pos_inf(self.hi_) {
-    Ok(pos_inf(self.precision_))
+    Ok(pos_inf(self.precision()))
   } else {
     self.hi_.try_log1p_ctx(upward).map(fn(result) { result.0 })
   }
   lower.bind(fn(lower_bound) {
     upper.map(fn(upper_bound) {
-      store_interval(lower_bound, upper_bound, self.precision_)
+      store_interval(lower_bound, upper_bound, self.precision())
     })
   })
 }
@@ -328,7 +328,7 @@ fn Interval::try_trig_point_interval(
     return None
   }
   let downward = @binary.BinaryContext::new(
-    precision=self.precision_,
+    precision=self.precision(),
     rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
   )
   // When downward rounding is inexact the upward result is exactly
@@ -341,7 +341,7 @@ fn Interval::try_trig_point_interval(
       } else {
         bound.0
       }
-      store_interval(bound.0, upper, self.precision_)
+      store_interval(bound.0, upper, self.precision())
     }),
   )
 }
@@ -360,15 +360,15 @@ fn Interval::try_radian_hull(
     return Ok(self)
   }
   if !self.is_common_interval() {
-    return Ok(unit_interval(self.precision_))
+    return Ok(unit_interval(self.precision()))
   }
   guard !trig_work_limit_exceeded(self) else {
     let initial_work = Int32::max(
-      trig_initial_work(self.lo_, self.precision_),
-      trig_initial_work(self.hi_, self.precision_),
+      trig_initial_work(self.lo_, self.precision()),
+      trig_initial_work(self.hi_, self.precision()),
     )
     return Err(
-      interval_range_resource_failure(operation, self.precision_, initial_work),
+      interval_range_resource_failure(operation, self.precision(), initial_work),
     )
   }
   if self.try_trig_point_interval(evaluate) is Some(result) {
@@ -407,15 +407,15 @@ pub fn Interval::try_tan(
     return Ok(self)
   }
   if !self.is_common_interval() {
-    return Ok(whole_real(self.precision_))
+    return Ok(whole_real(self.precision()))
   }
   let initial_work = Int32::max(
-    trig_initial_work(self.lo_, self.precision_),
-    trig_initial_work(self.hi_, self.precision_),
+    trig_initial_work(self.lo_, self.precision()),
+    trig_initial_work(self.hi_, self.precision()),
   )
   guard !trig_work_limit_exceeded(self) else {
     return Err(
-      interval_range_resource_failure("tan", self.precision_, initial_work),
+      interval_range_resource_failure("tan", self.precision(), initial_work),
     )
   }
   // A pole `pi/2 + k pi` (odd quarter-turn index) inside the interval makes
@@ -431,14 +431,14 @@ pub fn Interval::try_tan(
   let indices = trig_critical_indices(self)
   if index_range_contains_residue(indices.0, indices.1, 1) ||
     index_range_contains_residue(indices.0, indices.1, 3) {
-    return Ok(whole_real(self.precision_))
+    return Ok(whole_real(self.precision()))
   }
   let downward = @binary.BinaryContext::new(
-    precision=self.precision_,
+    precision=self.precision(),
     rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
   )
   let upward = @binary.BinaryContext::new(
-    precision=self.precision_,
+    precision=self.precision(),
     rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
   )
   self.lo_
@@ -448,9 +448,9 @@ pub fn Interval::try_tan(
     .try_tan_ctx(upward)
     .map(fn(upper) {
       store_interval(
-        canonical_interval_endpoint(lower.0, self.precision_),
-        canonical_interval_endpoint(upper.0, self.precision_),
-        self.precision_,
+        canonical_interval_endpoint(lower.0, self.precision()),
+        canonical_interval_endpoint(upper.0, self.precision()),
+        self.precision(),
       )
     })
   })

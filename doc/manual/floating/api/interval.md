@@ -101,8 +101,8 @@ fn fmt(x : @interval.Interval) -> String {
 `Interval` is a closed interval with `Binary` bounds and the precision of the value.
 
 ```mbti
-#derive(@debug.Debug)
 type Interval
+pub impl @debug.Debug for Interval
 ```
 
 A non-empty value satisfies $\underline{x} \le \overline{x}$, has no NaN
@@ -2459,7 +2459,6 @@ pub fn Decoration::to_repr(Self) -> @debug.Repr
 pub fn Decoration::to_string(Self) -> String
 pub impl Show for Decoration
 
-#derive(@debug.Debug)
 type Interval
 pub fn Interval::abs(Self) -> Self
 pub fn Interval::abs_rev(Self, x? : Self) -> Self
@@ -2618,6 +2617,7 @@ pub impl Mul for Interval
 pub impl Neg for Interval
 pub impl Show for Interval
 pub impl Sub for Interval
+pub impl @debug.Debug for Interval
 
 type IntervalContext
 pub fn IntervalContext::binary128() -> Self

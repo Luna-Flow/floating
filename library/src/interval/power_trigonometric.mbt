@@ -115,10 +115,18 @@ fn trig_initial_work(value : @binary.Binary, precision : Int32) -> Int32 {
 }
 
 ///|
-/// For |x| < 1, ceil(2x/pi) is 1 only for x > 0 and floor(2x/pi) is -1
+/// Since 3 < pi, the arc [-3/2,3/2] contains only one quarter turn.
+let trig_inner_limit : @binary.Binary = @binary.Binary::make(
+  @binary.BinCoeff::from_uint64(3UL),
+  -1,
+  2,
+)
+
+///|
+/// For |x| <= 3/2, ceil(2x/pi) is 1 only for x > 0 and floor(2x/pi) is -1
 /// only for x < 0. Avoid a denominator as wide as a tiny endpoint's exponent.
 fn trig_small_index(value : @binary.Binary, ceil~ : Bool) -> SignedBinCoeff? {
-  if value.ilogb().unwrap_or(-1) >= 0 {
+  if value.abs().compare(trig_inner_limit) > 0 {
     None
   } else if ceil && value.signum() == Sign::Positive {
     Some(signed_coeff_from_int(1))
@@ -153,8 +161,8 @@ fn trig_critical_indices(
     return (first, last)
   }
   let work = Int32::max(
-    trig_initial_work(value.lo_, value.precision_),
-    trig_initial_work(value.hi_, value.precision_),
+    trig_initial_work(value.lo_, value.precision()),
+    trig_initial_work(value.hi_, value.precision()),
   )
   let pi = certified_pi_interval(work + 48)
   let first = match lo {
@@ -221,7 +229,8 @@ fn trig_work_limit_exceeded(value : Interval) -> Bool {
     return false
   }
   let adjusted = magnitude.ilogb().unwrap().to_int64()
-  Int64::max(0L, adjusted) + value.precision_.to_int64() + 96L > trig_work_limit
+  Int64::max(0L, adjusted) + value.precision().to_int64() + 96L >
+  trig_work_limit
 }
 
 ///|
@@ -239,7 +248,7 @@ fn unit_interval(precision : Int32) -> Interval {
 pub fn Interval::sin(self : Interval) -> Interval {
   match self.try_sin() {
     Ok(result) => result
-    Err(_) => unit_interval(self.precision_)
+    Err(_) => unit_interval(self.precision())
   }
 }
 
@@ -249,7 +258,7 @@ pub fn Interval::sin(self : Interval) -> Interval {
 pub fn Interval::cos(self : Interval) -> Interval {
   match self.try_cos() {
     Ok(result) => result
-    Err(_) => unit_interval(self.precision_)
+    Err(_) => unit_interval(self.precision())
   }
 }
 
@@ -259,13 +268,13 @@ pub fn Interval::cos(self : Interval) -> Interval {
 pub fn Interval::tan(self : Interval) -> Interval {
   match self.try_tan() {
     Ok(result) => result
-    Err(_) => whole_real(self.precision_)
+    Err(_) => whole_real(self.precision())
   }
 }
 
 ///|
 pub fn Interval::pow(self : Interval, exponent : Interval) -> Interval {
-  let precision = Int32::max(self.precision_, exponent.precision_)
+  let precision = Int32::max(self.precision(), exponent.precision())
   match self.try_pow(exponent) {
     Ok(result) => result
     Err(_) =>

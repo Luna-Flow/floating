@@ -8,6 +8,10 @@ notes live in this file.
 
 ### Performance
 
+- Store the two interval endpoints together and derive precision and
+  emptiness from the lower bound. For eligible narrow intervals, one
+  guarded calculation can determine both outward bounds of a product,
+  quotient or square root.
 - Align wide binary sums directly on the rounding grid. Reuse the
   central Karatsuba product and bound the omitted terms of short
   products. Extend square root prefixes with a half remainder.

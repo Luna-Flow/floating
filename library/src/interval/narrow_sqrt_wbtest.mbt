@@ -31,8 +31,8 @@ fn check_sqrt_bounds(
 test "sqrt of adjacent endpoints distinguishes the exact upper square from the next step" {
   for
     p in [
-      60, 61, 62, 63, 64, 65, 66, 125, 126, 127, 128, 129, 130, 191, 192, 193, 255,
-      256, 257, 511, 512, 513, 2048,
+      4, 24, 52, 53, 54, 60, 61, 62, 63, 64, 65, 66, 125, 126, 127, 128, 129, 130,
+      191, 192, 193, 255, 256, 257, 511, 512, 513, 2048,
     ] {
     let one = @binary_kernel.Coeff::one()
     let m = one.shift_left(p - 1)
@@ -62,7 +62,7 @@ test "sqrt of adjacent endpoints distinguishes the exact upper square from the n
 //   against integer square inequalities here and against independent
 //   rounded answers in binary/arith_rows_wbtest.mbt.
 test "sqrt agrees with the directed endpoints across exponent and spacing changes" {
-  for p in [61, 64, 65, 128, 129, 192, 257, 512] {
+  for p in [4, 24, 53, 60, 61, 64, 65, 128, 129, 192, 257, 512] {
     let one = @binary_kernel.Coeff::one()
     let m = one.shift_left(p - 1)
     let two = @binary_kernel.Coeff::from_uint64(2UL)
@@ -85,8 +85,18 @@ test "sqrt agrees with the directed endpoints across exponent and spacing change
         check_sqrt_bounds(
           lo,
           hi,
-          directed_sqrt(lo, p, false),
-          directed_sqrt(hi, p, true),
+          lo.sqrt_ctx(
+            @binary.BinaryContext::new(
+              precision=p,
+              rounding=RoundTowardNegative,
+            ),
+          ).0,
+          hi.sqrt_ctx(
+            @binary.BinaryContext::new(
+              precision=p,
+              rounding=RoundTowardPositive,
+            ),
+          ).0,
         )
       }
     }

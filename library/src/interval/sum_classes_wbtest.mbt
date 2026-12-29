@@ -241,7 +241,7 @@ test "interval sums agree with checked construction including stored signs and p
   ]
   for a in operands {
     for b in operands {
-      let precision = Int32::max(a.precision_, b.precision_)
+      let precision = Int32::max(a.precision(), b.precision())
       let (sum, difference) = if a.is_empty() || b.is_empty() {
         let e = Interval::empty(precision~)
         (e, e)
@@ -273,6 +273,52 @@ test "interval sums agree with checked construction including stored signs and p
         assert_eq(got.precision(), precision)
         assert_true(got.lo_.identical(expected.lo_))
         assert_true(got.hi_.identical(expected.hi_))
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: For A = [-inf,1] and B = [1,+inf], A+B is entire,
+// A-B = [-inf,0] and B-A = [0,+inf]. The same differences hold
+// with the minuend replaced by [1,1], where only the subtrahend
+// can supply the infinite bound. The directed cancellations
+// yield positive zero above and negative zero below. Every stored
+// endpoint, including a copied infinity, must have the larger precision.
+// shares: Binary constructors and Interval::from_bounds build the inputs.
+// Binary::identical compares the stored endpoint signs and labels.
+test "interval sums preserve labels on copied infinities and cancellations" {
+  for p in [53, 128, 512, 8192] {
+    for q in [53, 128, 512, 8192] {
+      let a = Interval::from_bounds(
+        @binary.Binary::inf(negative=true, precision=p),
+        @binary.Binary::one(precision=p),
+      )
+      let b = Interval::from_bounds(
+        @binary.Binary::one(precision=q),
+        @binary.Binary::inf(precision=q),
+      )
+      let precision = Int32::max(p, q)
+      let lower = @binary.Binary::inf(negative=true, precision~)
+      let upper = @binary.Binary::inf(precision~)
+      let down = @binary.Binary::negative_zero(precision~)
+      let up = @binary.Binary::zero(precision~)
+      let pa = Interval::exact(@binary.Binary::one(precision=p))
+      let pb = Interval::exact(@binary.Binary::one(precision=q))
+      for
+        (actual, lo, hi) in [
+          (a.add(b), lower, upper),
+          (b.add(a), lower, upper),
+          (a.sub(b), lower, up),
+          (b.sub(a), down, upper),
+          (pa.sub(b), lower, up),
+          (pb.sub(a), down, upper),
+        ] {
+        assert_false(actual.is_empty())
+        assert_eq(actual.precision(), precision)
+        assert_true(actual.lo_.identical(lo))
+        assert_true(actual.hi_.identical(hi))
       }
     }
   }

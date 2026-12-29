@@ -375,7 +375,7 @@ pub fn Interval::midpoint_ctx(
   }
   // the centre is rounded once to the precision of the context: the sum of the
   // bounds keeps every bit down to it (and to the precision of the interval)
-  let exact = interval_center(self, Int32::max(ctx.precision, self.precision_))
+  let exact = interval_center(self, Int32::max(ctx.precision, self.precision()))
   if exact.is_zero() {
     return (@binary.Binary::zero(precision=ctx.precision), IntervalFlags::new())
   }

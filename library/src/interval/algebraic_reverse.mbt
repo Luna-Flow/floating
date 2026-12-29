@@ -98,8 +98,8 @@ fn rev_symmetric_pieces(
 ///|
 fn rev_prior_precision(c : Interval, x : Interval?) -> (Int32, Interval) {
   match x {
-    Some(prior) => (Int32::max(c.precision_, prior.precision_), prior)
-    None => (c.precision_, Interval::entire(precision=c.precision_))
+    Some(prior) => (Int32::max(c.precision(), prior.precision()), prior)
+    None => (c.precision(), Interval::entire(precision=c.precision()))
   }
 }
 
@@ -240,7 +240,7 @@ pub fn Interval::pown_rev(
 /// NaI as for an ordinary reverse result, including an optional prior.
 fn rev_nai(precision : Int32, x : DecoratedInterval?) -> DecoratedInterval {
   let precision = match x {
-    Some(prior) => Int32::max(precision, prior.interval_.precision_)
+    Some(prior) => Int32::max(precision, prior.interval_.precision())
     None => precision
   }
   DecoratedInterval::nai(precision~)
@@ -256,7 +256,7 @@ fn DecoratedInterval::rev_decorated_unary(
   bare : (Interval, Interval?) -> Interval,
 ) -> DecoratedInterval {
   if self.is_nai() || (x is Some(prior) && prior.is_nai()) {
-    return rev_nai(self.interval_.precision_, x)
+    return rev_nai(self.interval_.precision(), x)
   }
   let prior = match x {
     Some(p) => Some(p.interval_)
@@ -276,7 +276,7 @@ fn DecoratedInterval::rev_decorated_binary(
 ) -> DecoratedInterval {
   if self.is_nai() || c.is_nai() || (x is Some(prior) && prior.is_nai()) {
     return rev_nai(
-      Int32::max(self.interval_.precision_, c.interval_.precision_),
+      Int32::max(self.interval_.precision(), c.interval_.precision()),
       x,
     )
   }
