@@ -18,6 +18,9 @@ notes live in this file.
 
 ### Performance
 
+- Check the nearest 53-bit binary square root using the input exponent.
+  When the hardware result passes this check, it needs no further
+  rounding correction.
 - Reuse the output buffer during two balanced Karatsuba levels of a
   short binary product on native x86-64 builds with grouped rows.
 - Store a GDA decimal in two words on 64-bit native targets. Keep
