@@ -1203,8 +1203,18 @@ MOONBIT_FFI_EXPORT uint64_t luna_window_combine_asm(uint64_t *words, int32_t cou
 }
 
 #if defined(LUNA_PAIR_SHIFT)
+/* The lane shift instructions use the full low 64-bit count and
+ * return zero for 64. No out-of-range vector shift in C. */
+typedef long long luna_s64x2 __attribute__((vector_size(16)));
+LUNA_FORCE_INLINE luna_u64x2 luna_psll(luna_u64x2 x, int bits) {
+  return (luna_u64x2)__builtin_ia32_psllq128((luna_s64x2)x, (luna_s64x2){bits, 0});
+}
+LUNA_FORCE_INLINE luna_u64x2 luna_psrl(luna_u64x2 x, int bits) {
+  return (luna_u64x2)__builtin_ia32_psrlq128((luna_s64x2)x, (luna_s64x2){bits, 0});
+}
+
 /* Two aligned words, including either edge of the equal-length sources.
- * The complementary shift is split to allow a displacement of zero.
+ * The complementary lane shift accepts a count of 64.
  * memcpy accepts sources that are only eight-byte aligned. */
 LUNA_FORCE_INLINE luna_u64x2
 luna_edge_pair(const uint64_t *p, int i, int n, int left, int bits) {
@@ -1213,34 +1223,72 @@ luna_edge_pair(const uint64_t *p, int i, int n, int left, int bits) {
   if (left) {
     if (i == 0) other = (luna_u64x2){0, v[0]};
     else __builtin_memcpy(&other, p + i - 1, sizeof other);
-    return (v << bits) | ((other >> 1) >> (63 - bits));
+    return (v << bits) | luna_psrl(other, 64 - bits);
   }
   if (i + 2 == n) other = (luna_u64x2){v[1], 0};
   else __builtin_memcpy(&other, p + i + 1, sizeof other);
-  return (v >> bits) | ((other << 1) << (63 - bits));
+  return (v >> bits) | luna_psll(other, 64 - bits);
 }
 
-/* The bit at q of a + b + carry is the xor of the input bits and
- * the carry into q. Start there, then align both rows only once.
- * Each call has a constant number of four-word groups, including
- * the two edges. No leading or trailing scalar iteration is needed. */
+/* The first and last four words of a normalized sum use zero
+ * extension at the ends. Both source words exist for each interior
+ * shift. Rows can have identical input arrays and a fresh output. */
+LUNA_FORCE_INLINE void
+luna_window_four(uint64_t *r, const uint64_t *x, const uint64_t *y,
+                 int i, int n, int dx, int q, uint64_t mask, uint64_t *carry) {
+  luna_u64x2 flip = {mask, mask};
+  int left = dx >= 0, bits = left ? dx : -dx;
+  luna_u64x2 u = luna_edge_pair(x, i, n, left, bits);
+  luna_u64x2 v = luna_edge_pair(y, i, n, 0, q) ^ flip;
+  luna_u64x2 w = luna_edge_pair(x, i + 2, n, left, bits);
+  luna_u64x2 z = luna_edge_pair(y, i + 2, n, 0, q) ^ flip;
+  r[i] = luna_row_adc(u[0], v[0], carry);
+  r[i + 1] = luna_row_adc(u[1], v[1], carry);
+  r[i + 2] = luna_row_adc(w[0], z[0], carry);
+  r[i + 3] = luna_row_adc(w[1], z[1], carry);
+}
+
+/* In a window of four or at least eight words the two blocks
+ * coincide or are disjoint. Process the middle only when it exists. */
 LUNA_FORCE_INLINE void
 luna_window_groups(uint64_t *r, const uint64_t *x, const uint64_t *y,
                    int n, int d, int q, uint64_t mask, uint64_t carry) {
+  /* When the two shifts cancel, X already lies on the output grid.
+   * For subtraction the discarded Y bits decide the incoming borrow. */
+  if (d == q && n <= 8) {
+    carry &= (y[0] & (((uint64_t)1 << q) - 1)) == 0;
+    luna_u64x2 flip = {mask, mask};
+    for (int i = 0; i < n; i += 4) {
+      luna_u64x2 v = luna_edge_pair(y, i, n, 0, q) ^ flip;
+      luna_u64x2 z = luna_edge_pair(y, i + 2, n, 0, q) ^ flip;
+      r[i] = luna_row_adc(x[i], v[0], &carry);
+      r[i + 1] = luna_row_adc(x[i + 1], v[1], &carry);
+      r[i + 2] = luna_row_adc(x[i + 2], z[0], &carry);
+      r[i + 3] = luna_row_adc(x[i + 3], z[1], &carry);
+    }
+    return;
+  }
+  /* At q the two input bits xor the result bit give the carry in. */
   uint64_t a = x[0] << d, b = y[0] ^ mask;
   carry = ((a ^ b ^ (a + b + carry)) >> q) & 1;
-  luna_u64x2 flip = {mask, mask};
-  int left = d >= q, bits = left ? d - q : q - d;
-  for (int i = 0; i < n; i += 4) {
-    luna_u64x2 u = luna_edge_pair(x, i, n, left, bits);
-    luna_u64x2 v = luna_edge_pair(y, i, n, 0, q) ^ flip;
-    luna_u64x2 w = luna_edge_pair(x, i + 2, n, left, bits);
-    luna_u64x2 z = luna_edge_pair(y, i + 2, n, 0, q) ^ flip;
-    r[i] = luna_row_adc(u[0], v[0], &carry);
-    r[i + 1] = luna_row_adc(u[1], v[1], &carry);
-    r[i + 2] = luna_row_adc(w[0], z[0], &carry);
-    r[i + 3] = luna_row_adc(w[1], z[1], &carry);
+  int dx = d - q;
+  luna_window_four(r, x, y, 0, n, dx, q, mask, &carry);
+  if (n == 4) return;
+  if (n > 8) {
+    /* Constant shift flags avoid rechecking either alignment per word. */
+    if (q == 0 && d == 0) {
+      luna_win_interior(r, 4, n - 4, x, 0, 0, 0, y, 0, 0, 0, 1, mask, &carry);
+    } else if (q == 0) {
+      luna_win_interior(r, 4, n - 4, x, 0, 1, d, y, 0, 0, 0, 1, mask, &carry);
+    } else if (dx == 0) {
+      luna_win_interior(r, 4, n - 4, x, 0, 0, 0, y, -1, 1, 64 - q, 1, mask, &carry);
+    } else {
+      int right = dx < 0, shift = right ? 64 + dx : dx;
+      luna_win_interior(r, 4, n - 4, x, -right, 1, shift,
+                        y, -1, 1, 64 - q, 1, mask, &carry);
+    }
   }
+  luna_window_four(r, x, y, n - 4, n, dx, q, mask, &carry);
 }
 #endif
 
@@ -1255,15 +1303,18 @@ MOONBIT_FFI_EXPORT uint64_t *luna_window_sum(const uint64_t *x, const uint64_t *
   uint64_t *words = (uint64_t *)moonbit_make_int64_array_raw(n);
   uint64_t carry = (uint64_t)subtract, mask = (uint64_t)0 - carry;
 #if defined(LUNA_PAIR_SHIFT)
-#define LUNA_WINDOW_GROUPS(w) case w: \
-    luna_window_groups(words, x, y, w, d, q, mask, carry); return words
-  switch (n) {
-    LUNA_WINDOW_GROUPS(4);
-    LUNA_WINDOW_GROUPS(8);
-    LUNA_WINDOW_GROUPS(12);
-    LUNA_WINDOW_GROUPS(16);
+  if (n == 8) {
+    luna_window_groups(words, x, y, 8, d, q, mask, carry);
+    return words;
   }
-#undef LUNA_WINDOW_GROUPS
+  if (n == 4) {
+    luna_window_groups(words, x, y, 4, d, q, mask, carry);
+    return words;
+  }
+  if (n > 8) {
+    luna_window_groups(words, x, y, n, d, q, mask, carry);
+    return words;
+  }
 #endif
   if (q >= d && q != 0 && n >= 5) {
     /* Both rows shift right. All but the final output limb have both

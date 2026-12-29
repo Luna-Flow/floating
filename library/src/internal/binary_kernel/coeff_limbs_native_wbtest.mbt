@@ -721,7 +721,7 @@ test "oracle: window rows, C body and assembly body called directly, equal x + (
 // primitives: core BigInt shifts and arithmetic. The conversion from
 // words has a level A oracle in "bin_limbs_big reads the limbs least significant first".
 test "equal window rows preserve every alignment, spill and borrow" {
-  for n in [1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 24, 32, 33, 128] {
+  for n in [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 24, 32, 33, 128] {
     let x = bin_limbs_pattern(n + 1, 13UL)
     let other = bin_limbs_pattern(n + 2, 21UL)
     // The row also accepts even inputs. Subtracting an aligned
