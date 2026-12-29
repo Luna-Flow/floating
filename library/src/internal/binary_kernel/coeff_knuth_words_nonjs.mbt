@@ -81,62 +81,23 @@ fn bin_coeff_div_rem_knuth_words(
 }
 
 ///|
-/// Knuth's digit estimate when `high == divisor_top`. Start at B - 1 and
-/// correct using the next words. Full division always has a digit below B.
-/// Short division first checks `next < divisor_next` to ensure the same.
-fn bin_knuth_digit_top(
-  next : UInt64,
-  after : UInt64,
-  divisor_top : UInt64,
-  divisor_next : UInt64,
-) -> UInt64 {
-  let mut trial = 0xFFFF_FFFF_FFFF_FFFFUL
-  let mut trial_remainder = next + divisor_top
-  // the remainder estimate leaves 64 bits once it overflows: stop correcting
-  let mut remainder_overflow = trial_remainder < next
-  while !remainder_overflow {
-    let product_high = bin_coeff_mul_high(trial, divisor_next)
-    let product_low = trial * divisor_next
-    if product_high > trial_remainder ||
-      (product_high == trial_remainder && product_low > after) {
-      trial -= 1UL
-      trial_remainder += divisor_top
-      remainder_overflow = trial_remainder < divisor_top
-    } else {
-      break
-    }
-  }
-  trial
-}
-
-///|
 /// The reciprocal of the two-word divisor `<d1, d0>` (`d1 >= 2^63`) for
 /// `bin_knuth_digit_3by2`: `v = floor((B^3 - 1) / <d1, d0>) - B`, `B = 2^64`.
-/// Möller and Granlund, "Improved division by invariant integers", IEEE
-/// Transactions on Computers 60(2), 2011, Algorithm 6 (RECIPROCAL_WORD_3BY2), whose line 1 starts from a
-/// single-word reciprocal `v` of `d1` with `B^2 - d1 <= (B + v) d1 < B^2`. Here
-/// that `v` is the exact `floor((B^2 - 1) / d1) - B`, one division of
-/// `<B - 1 - d1, B - 1>` by `d1` (the high word is below `d1` because
-/// `d1 >= B / 2`), which satisfies it: `(B + v) d1` is the largest multiple of
-/// `d1` not above `B^2 - 1`. Lines 2 to 9 add `d0` to `(B + v) d1` (a carry out
-/// of the word is cancelled by subtracting `d1` once or twice from the
-/// reciprocal, the test `p >= d1` on the wrapped low word `p` being the excess
-/// over `B^2`), lines 10 to 15 add the product `v d0` to the result.
+/// Adapted from Möller and Granlund, "Improved division by invariant
+/// integers", IEEE Transactions on Computers 60(2), 2011, Algorithm 6.
+/// Include d0 in the initial wide division. With D = d1 B + d0,
+///
+///   M = B + v = floor((B²-1-d0)/d1),  M D = (M d1 + d0) B + v d0.
+///
+/// The high dividend word B-1-d1 is below d1. By construction
+/// B <= M < 2B, and B²-d1 <= M d1 + d0 < B². Increasing M by
+/// one would therefore reach B³ even before the last product.
+/// Adding v d0 crosses B³ exactly when its high half carries out
+/// of p, the low word of M d1 + d0. The excess is then < B² <= 2D,
+/// so one or two decrements give the exact reciprocal.
 fn bin_knuth_reciprocal_3by2(d1 : UInt64, d0 : UInt64) -> UInt64 {
-  let mut v = binary_fast_div_wide(
-    0xFFFF_FFFF_FFFF_FFFFUL - d1,
-    0xFFFF_FFFF_FFFF_FFFFUL,
-    d1,
-  )
+  let mut v = binary_fast_div_wide(d1.lnot(), d0.lnot(), d1)
   let mut p = d1 * v + d0
-  if p < d0 {
-    v -= 1UL
-    if p >= d1 {
-      v -= 1UL
-      p -= d1
-    }
-    p -= d1
-  }
   let t_low = v * d0
   let t_high = bin_coeff_mul_high(v, d0)
   p += t_high
@@ -161,7 +122,12 @@ fn bin_knuth_reciprocal_3by2(d1 : UInt64, d0 : UInt64) -> UInt64 {
 /// too large (`re` is negative, modulo `B^2` it is above `c`), and if `re >= D`
 /// (rarely) it is one too small. The two adjustments are written without
 /// branches on the unpredictable one.
+/// Place the two words of the remainder in the dividend. The caller can
+/// subtract the other divisor words without repeating either product.
+#inline
 fn bin_knuth_digit_3by2(
+  words : FixedArray[UInt64],
+  start : Int32,
   u2 : UInt64,
   u1 : UInt64,
   u0 : UInt64,
@@ -193,41 +159,125 @@ fn bin_knuth_digit_3by2(
   // lines 10 to 12: the unlikely second adjustment
   if r1 > d1 || (r1 == d1 && r0 >= d0) {
     q += 1UL
+    r1 = r1 - d1 - (if r0 < d0 { 1UL } else { 0UL })
+    r0 -= d0
   }
+  words.unsafe_set(start, r0)
+  words.unsafe_set(start + 1, r1)
   q
 }
 
 ///|
-/// One multiply-subtract row of the quotient loop: `dividend[offset + skip ..<
-/// offset + n] -= trial * divisor[skip ..< n]` and the limb above it, where `n`
-/// is `denominator_len`. Returns whether the row borrowed out of the limb
-/// above (the digit estimate was one too large). `bin_limbs_submul_1` returns
-/// the carry and the borrow folded into one limb, which is subtracted from the
-/// limb above the row; the row borrows out exactly when that subtraction does.
-fn bin_knuth_row(
+/// Restore a negative residual by adding back precisely the words used
+/// in the trial. The high carry cancels the borrow out of this window.
+fn bin_knuth_add_back(
   dividend : FixedArray[UInt64],
   offset : Int32,
   divisor : FixedArray[UInt64],
   skip : Int32,
-  denominator_len : Int32,
-  trial : UInt64,
+  n : Int32,
+) -> Unit {
+  let mut carry = 0UL
+  for i in skip..<n {
+    let v = dividend.unsafe_get(offset + i)
+    let sum = v + divisor.unsafe_get(i)
+    let total = sum + carry
+    carry = if sum < v || total < sum { 1UL } else { 0UL }
+    dividend.unsafe_set(offset + i, total)
+  }
+}
+
+///|
+fn bin_knuth_complement(
+  w : FixedArray[UInt64],
+  first : Int32,
+  limit : Int32,
+) -> Unit {
+  for i in first..<limit {
+    w.unsafe_set(i, w.unsafe_get(i).lnot())
+  }
+}
+
+///|
+/// A full step uses n words. A short step uses only the leading
+/// min(n, k+1) words, with two for the last digit. The top two have
+/// already been subtracted by DIV3BY2. If f is the carry plus borrow
+/// from the remaining row, the two-word residual becomes r - f.
+/// Underflow is possible only when its high word was zero.
+///
+/// Complement active words below the initial high pair once. On a
+/// row of m words, (B^m-1-W)+qD is the complement of W-qD modulo B^m,
+/// and its carry is precisely the outgoing subtraction borrow. Each
+/// following high pair is stored in ordinary form by DIV3BY2. Short
+/// rows begin at or above n-1 and only the last trial touches n-2.
+/// The root kernel can already supply all words below the initial
+/// leading pair complemented when it halves the previous remainder.
+#inline
+fn bin_knuth_digits(
+  w : FixedArray[UInt64],
+  d : FixedArray[UInt64],
+  n : Int32,
+  quotient : FixedArray[UInt64],
+  count : Int32,
+  reciprocal : UInt64,
+  short : Bool,
+  complemented : Bool,
 ) -> Bool {
-  let length = denominator_len - skip
-  // measured: the C row wins from a length of one limb (thresholds of 1, 3 and
-  // 6 limbs on `div` and `sqrt` at 512 to 8,192 bits differ by under 2 percent,
-  // 1 the best), so every row goes through the primitive
-  let folded = bin_limbs_submul_1(
-    dividend,
-    offset + skip,
-    divisor,
-    skip,
-    length,
-    trial,
-  )
-  let high_index = offset + denominator_len
-  let current = dividend.unsafe_get(high_index)
-  dividend.unsafe_set(high_index, current - folded)
-  current < folded
+  let d1 = d.unsafe_get(n - 1)
+  let d0 = d.unsafe_get(n - 2)
+  if !complemented {
+    bin_knuth_complement(w, if short { n - 2 } else { 0 }, n + count - 2)
+  }
+  for k = count - 1; k >= 0; k = k - 1 {
+    let top = k + n
+    let start = top - 2
+    let u2 = w.unsafe_get(top)
+    let u1 = w.unsafe_get(top - 1)
+    let u0 = w.unsafe_get(start).lnot()
+    if u2 == 0UL && u1 < d1 {
+      w.unsafe_set(start, u0)
+      quotient.unsafe_set(k, 0UL)
+      continue
+    }
+    if u2 > d1 || (u2 == d1 && u1 >= d0) {
+      if short {
+        return false
+      }
+      // The previous full remainder is below D. Hence the top pair
+      // must equal the leading pair of D. In this case W >= B*T,
+      // D-T < B^(n-2), and B*(D-T) < D, so floor(W/D) = B-1.
+      let digit = 0xffff_ffff_ffff_ffffUL
+      w.unsafe_set(top - 1, u1.lnot())
+      ignore(bin_limbs_addmul_1(w, k, d, 0, n, digit))
+      bin_knuth_complement(w, start, top)
+      quotient.unsafe_set(k, digit)
+      continue
+    }
+    let mut digit = bin_knuth_digit_3by2(
+      w, start, u2, u1, u0, d1, d0, reciprocal,
+    )
+    let skip = if short { Int32::max(0, n - 1 - k) } else { 0 }
+    if skip < n - 2 {
+      let folded = bin_limbs_addmul_1(w, k + skip, d, skip, n - 2 - skip, digit)
+      let low = w.unsafe_get(start)
+      w.unsafe_set(start, low - folded)
+      if low < folded {
+        let high = w.unsafe_get(start + 1)
+        w.unsafe_set(start + 1, high - 1UL)
+        if high == 0UL {
+          digit -= 1UL
+          bin_knuth_complement(w, k + skip, start)
+          bin_knuth_add_back(w, k, d, skip, n)
+          bin_knuth_complement(w, k + skip, start)
+        }
+      }
+    }
+    quotient.unsafe_set(k, digit)
+  }
+  if !short {
+    bin_knuth_complement(w, 0, n - 2)
+  }
+  true
 }
 
 ///|
@@ -235,7 +285,7 @@ fn bin_knuth_row(
 /// `denominator_len >= 2` limbs with the top bit set; `dividend` has
 /// `quotient_len + denominator_len` limbs (normalised by the same shift, the top
 /// limb holding the bits shifted out). The quotient limbs go to `quotient`
-/// (first `quotient_len` limbs, zero on entry). The remainder is left in
+/// (first `quotient_len` limbs). The remainder is left in
 /// `dividend[0 ..< denominator_len]`.
 fn bin_coeff_knuth_words_core(
   dividend : FixedArray[UInt64],
@@ -270,50 +320,16 @@ fn bin_knuth_with_reciprocal(
   quotient_len : Int32,
   reciprocal : UInt64,
 ) -> Unit {
-  let divisor_top = divisor.unsafe_get(denominator_len - 1)
-  let divisor_next = divisor.unsafe_get(denominator_len - 2)
-  let mut offset = quotient_len - 1
-  while offset >= 0 {
-    let high = dividend.unsafe_get(offset + denominator_len)
-    let next = dividend.unsafe_get(offset + denominator_len - 1)
-    // The top divisor limb alone exceeds the window. The digit is
-    // already zero in the fresh quotient, including in a truncated row.
-    if high == 0UL && next < divisor_top {
-      offset -= 1
-      continue
-    }
-    let after = dividend.unsafe_get(offset + denominator_len - 2)
-    let mut trial = 0UL
-    if high < divisor_top {
-      // the quotient of the top three limbs by the top two of the divisor
-      trial = bin_knuth_digit_3by2(
-        high, next, after, divisor_top, divisor_next, reciprocal,
-      )
-    } else {
-      trial = bin_knuth_digit_top(next, after, divisor_top, divisor_next)
-    }
-    // dividend[offset ..= offset + n] -= trial * divisor, one row
-    let high_index = offset + denominator_len
-    if bin_knuth_row(dividend, offset, divisor, 0, denominator_len, trial) {
-      // the estimate was one too large: add the divisor back
-      trial -= 1UL
-      let mut add_carry = 0UL
-      for index in 0..<denominator_len {
-        let value = dividend.unsafe_get(offset + index)
-        let sum = value + divisor.unsafe_get(index)
-        let carry_one = if sum < value { 1UL } else { 0UL }
-        let total = sum + add_carry
-        let carry_two = if total < sum { 1UL } else { 0UL }
-        dividend.unsafe_set(offset + index, total)
-        add_carry = carry_one + carry_two
-      }
-      dividend.unsafe_set(
-        high_index,
-        dividend.unsafe_get(high_index) + add_carry,
-      )
-    }
-    quotient.unsafe_set(offset, trial)
-    offset -= 1
+  ignore(
+    bin_knuth_digits(
+      dividend, divisor, denominator_len, quotient, quotient_len, reciprocal, false,
+      false,
+    ),
+  )
+  // The fused rows leave the consumed high words as scratch. Right
+  // shifting the remainder reads exactly one word above its end.
+  if quotient_len > 0 {
+    dividend.unsafe_set(denominator_len, 0UL)
   }
 }
 
@@ -470,61 +486,303 @@ fn bin_coeff_knuth_short_core(
   quotient : FixedArray[UInt64],
   quotient_len : Int32,
 ) -> Bool {
-  let divisor_top = divisor.unsafe_get(denominator_len - 1)
-  let divisor_next = divisor.unsafe_get(denominator_len - 2)
-  let reciprocal = bin_knuth_reciprocal_3by2(divisor_top, divisor_next)
-  let mut offset = quotient_len - 1
-  while offset >= 0 {
-    let high = dividend.unsafe_get(offset + denominator_len)
-    let next = dividend.unsafe_get(offset + denominator_len - 1)
-    // The top divisor limb alone exceeds the window. The digit is
-    // already zero in the fresh quotient, including in a truncated row.
-    if high == 0UL && next < divisor_top {
-      offset -= 1
-      continue
-    }
-    let after = dividend.unsafe_get(offset + denominator_len - 2)
-    let mut trial = 0UL
-    if high < divisor_top {
-      // the quotient of the top three limbs by the top two of the divisor
-      trial = bin_knuth_digit_3by2(
-        high, next, after, divisor_top, divisor_next, reciprocal,
-      )
-    } else {
-      // Truncating the divisor can leave a remainder large enough
-      // to overflow the next trial digit.
-      guard high == divisor_top && next < divisor_next else { return false }
-      trial = bin_knuth_digit_top(next, after, divisor_top, divisor_next)
-    }
-    // Use the final trial directly. Its two-word divisor leaves a
-    // remainder below D, which no subsequent digit needs.
-    if offset == 0 {
-      quotient.unsafe_set(0, trial)
-      return true
-    }
-    // dividend[offset + skip ..= offset + n] -= trial * divisor[skip ..< n], one row
-    let skip = Int32::max(0, denominator_len - 1 - offset)
-    let high_index = offset + denominator_len
-    if bin_knuth_row(dividend, offset, divisor, skip, denominator_len, trial) {
-      trial -= 1UL
-      let mut add_carry = 0UL
-      for index in skip..<denominator_len {
-        let value = dividend.unsafe_get(offset + index)
-        let sum = value + divisor.unsafe_get(index)
-        let carry_one = if sum < value { 1UL } else { 0UL }
-        let total = sum + add_carry
-        let carry_two = if total < sum { 1UL } else { 0UL }
-        dividend.unsafe_set(offset + index, total)
-        add_carry = carry_one + carry_two
-      }
-      dividend.unsafe_set(
-        high_index,
-        dividend.unsafe_get(high_index) + add_carry,
-      )
-    }
-    quotient.unsafe_set(offset, trial)
-    offset -= 1
+  let reciprocal = bin_knuth_divisor_reciprocal(divisor, denominator_len)
+  bin_knuth_digits(
+    dividend, divisor, denominator_len, quotient, quotient_len, reciprocal, true,
+    false,
+  )
+}
+
+///|
+/// One limb of a complemented row. With digit, factor, carry and
+/// input word below B, the sum is at most (B-1)^2 + 2(B-1) = B²-1.
+#inline
+fn bin_knuth_fold_word(
+  w : FixedArray[UInt64],
+  i : Int32,
+  factor : UInt64,
+  digit : UInt64,
+  carry : UInt64,
+) -> UInt64 {
+  let low = factor * digit
+  let high = bin_coeff_mul_high(factor, digit)
+  let sum = low + w.unsafe_get(i)
+  let total = sum + carry
+  w.unsafe_set(i, total)
+  high +
+  (if sum < low { 1UL } else { 0UL }) +
+  (if total < sum { 1UL } else { 0UL })
+}
+
+///|
+/// Write T = d1 B + d0, M = B + v, R = B³ - M T, so 1 <= R <= T.
+/// The middle word of M T, complemented, is r = floor((R-1)/B).
+/// Then e = floor(r M/B) fits a word because r B < T. Moreover
+///
+///   0 <= B R/T - e = B (R-r B)/T + r R/(B T) + frac(r M/B) < 4.
+fn bin_knuth_next_inverse(d1 : UInt64, d0 : UInt64, v : UInt64) -> UInt64 {
+  let r = (v * d1 + d0 + bin_coeff_mul_high(v, d0)).lnot()
+  r + bin_coeff_mul_high(r, v)
+}
+
+///|
+/// For U = u2 B² + u1 B + u0 and x = U/T < B, expand
+/// B x = (u2 + u1/B + u0/B²) (M + R/T). The integer
+///
+///   A = u2 M + u1 + high(u1 v) + high(u2 e)
+///
+/// is low by less than 9. The two floors each lose < 1, using e
+/// loses < 4, and the terms from u1 R/(B T) and u0 B/T are < 1
+/// and < 2 respectively. Hence the high word is the exact digit,
+/// except possibly when adding 8 would carry. Use DIV3BY2 there.
+#inline
+fn bin_knuth_short_digit(
+  w : FixedArray[UInt64],
+  offset : Int32,
+  u2 : UInt64,
+  u1 : UInt64,
+  u0 : UInt64,
+  d1 : UInt64,
+  d0 : UInt64,
+  v : UInt64,
+  e : UInt64,
+) -> UInt64 {
+  let a = v * u2
+  let b = bin_coeff_mul_high(v, u1)
+  let c = bin_coeff_mul_high(e, u2)
+  let x = a + u1
+  let y = b + c
+  let low = x + y
+  if low > 0xffff_ffff_ffff_fff7UL {
+    return bin_knuth_digit_3by2(w, offset, u2, u1, u0, d1, d0, v)
   }
+  let q = u2 +
+    bin_coeff_mul_high(v, u2) +
+    (if x < a { 1UL } else { 0UL }) +
+    (if y < b { 1UL } else { 0UL }) +
+    (if low < x { 1UL } else { 0UL })
+  let t = q * d0
+  let high = u1 -
+    q * d1 -
+    bin_coeff_mul_high(q, d0) -
+    (if u0 < t { 1UL } else { 0UL })
+  w.unsafe_set(offset, u0 - t)
+  w.unsafe_set(offset + 1, high)
+  q
+}
+
+///|
+/// Add rows of lengths n, n+1, n+2 to the same n-word input
+/// starting at r[1]. Their carry words extend that input. This
+/// implementation also selects the assembly rows on Apple arm64.
+fn bin_knuth_three_rows(
+  r : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  skip : Int32,
+  n : Int32,
+  q0 : UInt64,
+  q1 : UInt64,
+  q2 : UInt64,
+) -> Unit {
+  let c0 = bin_limbs_addmul_1(r, 1, a, skip + 2, n, q0)
+  r.unsafe_set(n + 1, c0)
+  let c1 = bin_limbs_addmul_1(r, 1, a, skip + 1, n + 1, q1)
+  r.unsafe_set(n + 2, c1)
+  let c2 = bin_limbs_addmul_1(r, 1, a, skip, n + 2, q2)
+  r.unsafe_set(n + 3, c2)
+}
+
+///|
+/// The input w is the complement of the count+2 active numerator
+/// words, formed during normalization. A successful return replaces
+/// it by an ordinary quotient and two zero scratch words.
+/// In the short loop all active rows start at or above n-1. Only
+/// DIV3BY2 reads word n-2. Remove these n-2 unused low words from
+/// the work array and carry the leading pair separately. At digit k
+/// the last input to DIV3BY2 is w[k]. The remaining row ends just
+/// before k, so that slot is free for the quotient as soon as the
+/// digit is computed. Two high scratch words hold the trial remainder.
+/// Check the leading pair against t = d1 B + d0 once. DIV3BY2
+/// returns a remainder below t. The folded product only reduces it,
+/// and we decline on underflow, so all later trials fit as well.
+///
+/// In the long triangular part, group three consecutive digits.
+/// First subtract their rows using just four leading divisor words.
+/// This makes a provisional remainder below the four-word prefix.
+/// The rest of all three rows starts at w[1]. Subtract that part
+/// together, declining on a negative result. A nonnegative result
+/// is still below the prefix. Every digit then contributes exactly
+/// its original D_k product, so the bound on the omitted sum S
+/// holds without requiring the same digits at intermediate steps.
+///
+/// The last trial is floor((u2 B² + x) / t) with 0 <= x < B².
+/// Since B+v = floor((B³-1)/t), u2 (B+v)/B is low by at most
+/// u2/B + x/t < 3. Rounding down and adding 3 overestimates the
+/// trial by at most 3. For n >= 3 the omitted term at k=0 costs
+/// less than B^(n-1), so S/D + 3 < 2(n-2+1/B) + 3 < 2n.
+/// For n=2 keep the exact last trial, as no terms are omitted.
+fn bin_knuth_short_in_place(
+  w : FixedArray[UInt64],
+  count : Int32,
+  d : FixedArray[UInt64],
+  n : Int32,
+  reciprocal : UInt64,
+) -> Bool {
+  if n >= 64 && count >= 25 {
+    return bin_knuth_short_groups(w, count, d, n, reciprocal)
+  }
+  let d1 = d.unsafe_get(n - 1)
+  let d0 = d.unsafe_get(n - 2)
+  let mut u2 = w.unsafe_get(count + 1).lnot()
+  let mut u1 = w.unsafe_get(count).lnot()
+  guard u2 < d1 || (u2 == d1 && u1 < d0) else { return false }
+  for k = count - 1; k > 0; k = k - 1 {
+    let u0 = w.unsafe_get(k).lnot()
+    let digit = bin_knuth_digit_3by2(w, count, u2, u1, u0, d1, d0, reciprocal)
+    u2 = w.unsafe_get(count + 1)
+    u1 = w.unsafe_get(count)
+    let len = Int32::min(k - 1, n - 2)
+    if len > 0 {
+      let folded = bin_knuth_short_fold(w, k, d, n, len, digit)
+      let borrow = if u1 < folded { 1UL } else { 0UL }
+      guard u2 >= borrow else { return false }
+      u2 -= borrow
+      u1 -= folded
+    }
+    w.unsafe_set(k, digit)
+  }
+  bin_knuth_short_last(w, count, n, u2, u1, d1, d0, reciprocal)
+}
+
+///|
+/// The extended reciprocal is only useful with the long grouped
+/// loop. The shorter path keeps its original DIV3BY2 trial.
+fn bin_knuth_short_groups(
+  w : FixedArray[UInt64],
+  count : Int32,
+  d : FixedArray[UInt64],
+  n : Int32,
+  reciprocal : UInt64,
+) -> Bool {
+  let d1 = d.unsafe_get(n - 1)
+  let d0 = d.unsafe_get(n - 2)
+  let mut u2 = w.unsafe_get(count + 1).lnot()
+  let mut u1 = w.unsafe_get(count).lnot()
+  guard u2 < d1 || (u2 == d1 && u1 < d0) else { return false }
+  let extension = bin_knuth_next_inverse(d1, d0, reciprocal)
+  let mut group = 0
+  for k = count - 1; k > 0; k = k - 1 {
+    let u0 = w.unsafe_get(k).lnot()
+    let digit = bin_knuth_short_digit(
+      w, count, u2, u1, u0, d1, d0, reciprocal, extension,
+    )
+    u2 = w.unsafe_get(count + 1)
+    u1 = w.unsafe_get(count)
+    if k >= 24 && k < n && group == 0 {
+      group = 3
+    }
+    let len = if group > 0 { 2 } else { Int32::min(k - 1, n - 2) }
+    if len > 0 {
+      let folded = bin_knuth_short_fold(w, k, d, n, len, digit)
+      let borrow = if u1 < folded { 1UL } else { 0UL }
+      guard u2 >= borrow else { return false }
+      u2 -= borrow
+      u1 -= folded
+    }
+    if group > 0 {
+      group -= 1
+      if group == 0 {
+        // At the last digit k the three pending rows have lengths
+        // k-3, k-2, k-1. Save the prefix's two low words before
+        // receiving the three carry words in w[k-2..=k].
+        let a = w.unsafe_get(k - 2)
+        let b = w.unsafe_get(k - 1)
+        bin_limbs_short_three(
+          w,
+          d,
+          n - k - 3,
+          k - 3,
+          digit,
+          w.unsafe_get(k + 1),
+          w.unsafe_get(k + 2),
+        )
+        let low = a + w.unsafe_get(k - 2)
+        let sum = b + w.unsafe_get(k - 1)
+        let high = sum + (if low < a { 1UL } else { 0UL })
+        w.unsafe_set(k - 2, low)
+        w.unsafe_set(k - 1, high)
+        let carry = (if sum < b { 1UL } else { 0UL }) +
+          (if high < sum { 1UL } else { 0UL })
+        // Subtract separately. The carry plus the third word can be B.
+        let rest = u1 - w.unsafe_get(k)
+        let borrow = (if rest > u1 { 1UL } else { 0UL }) +
+          (if rest < carry { 1UL } else { 0UL })
+        guard u2 >= borrow else { return false }
+        u2 -= borrow
+        u1 = rest - carry
+      }
+    }
+    w.unsafe_set(k, digit)
+  }
+  bin_knuth_short_last(w, count, n, u2, u1, d1, d0, reciprocal)
+}
+
+///|
+#inline
+fn bin_knuth_short_fold(
+  w : FixedArray[UInt64],
+  k : Int32,
+  d : FixedArray[UInt64],
+  n : Int32,
+  len : Int32,
+  digit : UInt64,
+) -> UInt64 {
+  if len <= 3 {
+    // The last three short rows each end just below the trial
+    // pair. Their offsets are fixed relative to k and n.
+    let mut carry = 0UL
+    if len == 3 {
+      carry = bin_knuth_fold_word(w, k - 3, d.unsafe_get(n - 5), digit, 0UL)
+    }
+    if len >= 2 {
+      carry = bin_knuth_fold_word(w, k - 2, d.unsafe_get(n - 4), digit, carry)
+    }
+    bin_knuth_fold_word(w, k - 1, d.unsafe_get(n - 3), digit, carry)
+  } else {
+    bin_limbs_addmul_1(w, k - len, d, n - 2 - len, len, digit)
+  }
+}
+
+///|
+#inline
+fn bin_knuth_short_last(
+  w : FixedArray[UInt64],
+  count : Int32,
+  n : Int32,
+  u2 : UInt64,
+  u1 : UInt64,
+  d1 : UInt64,
+  d0 : UInt64,
+  reciprocal : UInt64,
+) -> Bool {
+  let lower = u2 + bin_coeff_mul_high(u2, reciprocal)
+  let last = if n > 2 && lower <= 0xffff_ffff_ffff_fffcUL {
+    lower + 3UL
+  } else {
+    bin_knuth_digit_3by2(
+      w,
+      count,
+      u2,
+      u1,
+      w.unsafe_get(0).lnot(),
+      d1,
+      d0,
+      reciprocal,
+    )
+  }
+  w.unsafe_set(0, last)
+  w.unsafe_set(count, 0UL)
+  w.unsafe_set(count + 1, 0UL)
   true
 }
 
@@ -536,8 +794,9 @@ fn bin_coeff_knuth_short_core(
 /// `bin_decline_words` array so the caller can divide exactly.
 ///
 /// Normalize N and D by the same power of two. The short loop gives
-/// N = Q*D + R - S with 0 <= R < T <= D and 0 <= S < (n - 1)*B^n.
-/// Since D >= B^n/2, we have Q - 2n < N/D < Q + 1.
+/// N = (Q-e)*D + R - S with 0 <= R < T <= D and 0 <= e+S/D < 2n
+/// even with the last-digit estimate of bin_knuth_short_in_place.
+/// Consequently Q - 2n < N/D < Q + 1.
 ///
 /// Let m = bit_length(Q) - precision - 1. Representable values and
 /// midpoints in this binade lie on the grid of multiples of 2^m.
@@ -553,29 +812,75 @@ pub fn bin_words_div_short_quotient(
   precision : Int32,
 ) -> FixedArray[UInt64] {
   let denominator_len = bin_coeff_word_len(divisor)
-  let numerator_bits = dividend.bit_length() + scale
-  let numerator_len = (numerator_bits + 63) / 64
+  let gap = dividend.bit_length() + scale - divisor.bit_length()
+  guard gap >= 0 && precision > 0 else { return bin_decline_words }
   let normalization_shift = 64 -
     bin_coeff_u64_bits(bin_coeff_word(divisor, denominator_len - 1))
-  let work = bin_coeff_words_shifted(
-    dividend,
-    scale + normalization_shift,
-    numerator_len + 1,
-  )
+  // The normalized numerator has 64n+gap bits. Taking c=floor(gap/64)+1
+  // gives N < B^(n+c)/2 <= D B^c, so a higher trial would be zero.
+  // The triangular product can deliver the same short quotient bound
+  // directly for a normalized equal-width pair with one extra output word.
+  if denominator_len >= 4 &&
+    denominator_len <= bin_compact_quotient_max &&
+    gap / 64 == denominator_len {
+    let margin = gap - precision - 1
+    if margin >= bin_coeff_short_division_guard_bits && margin < 64 {
+      let w = bin_guarded_quotient(
+        dividend, divisor, normalization_shift, scale,
+      )
+      if w.length() != 0 &&
+        (w.unsafe_get(0) & ((1UL << margin) - 1UL)) >
+        (2 * denominator_len).to_uint64() {
+        return w
+      }
+    }
+  }
+  let quotient_len = gap / 64 + 1
   let normalized = bin_knuth_normalized_divisor(divisor, normalization_shift)
-  let quotient_len = numerator_len - denominator_len + 1
-  let quotient = FixedArray::make(quotient_len, 0UL)
-  guard bin_coeff_knuth_short_core(
-    work, normalized, denominator_len, quotient, quotient_len,
-  ) else {
-    return bin_decline_words
+  let compact_shift = scale + normalization_shift - 64 * (denominator_len - 2)
+  let quotient = if compact_shift >= 0 {
+    let work = bin_coeff_shifted_xor(
+      dividend,
+      compact_shift,
+      quotient_len + 2,
+      0xffff_ffff_ffff_ffffUL,
+    )
+    let reciprocal = bin_knuth_divisor_reciprocal(normalized, denominator_len)
+    guard bin_knuth_short_in_place(
+      work, quotient_len, normalized, denominator_len, reciprocal,
+    ) else {
+      return bin_decline_words
+    }
+    work
+  } else {
+    let work = bin_coeff_words_shifted(
+      dividend,
+      scale + normalization_shift,
+      denominator_len + quotient_len,
+    )
+    let q = FixedArray::make(quotient_len, 0UL)
+    guard bin_coeff_knuth_short_core(
+      work, normalized, denominator_len, q, quotient_len,
+    ) else {
+      return bin_decline_words
+    }
+    q
+  }
+  // N/D > 2^(gap-1) and Q > N/D - 1, so bit_length(Q) >= gap.
+  // A certificate on the finer grid covers both possible binades.
+  let margin = gap - precision - 1
+  if margin >= bin_coeff_short_division_guard_bits &&
+    margin < 64 &&
+    (quotient.unsafe_get(0) & ((1UL << margin) - 1UL)) >
+    (2 * denominator_len).to_uint64() {
+    return quotient
   }
   // the quotient limbs, trimmed
   let mut used = quotient_len
   while used > 0 && quotient.unsafe_get(used - 1) == 0UL {
     used -= 1
   }
-  if used == 0 || precision <= 0 {
+  if used == 0 {
     return bin_decline_words
   }
   let bits = (used - 1) * 64 + bin_coeff_u64_bits(quotient.unsafe_get(used - 1))

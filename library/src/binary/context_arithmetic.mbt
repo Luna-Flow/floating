@@ -971,6 +971,20 @@ pub fn Binary::add_endpoint(
     binary_fast_endpoint(self, other, subtract, precision, mode) is Some(value) {
     return value
   }
+  binary_sum_endpoint_fallback(self, other, precision, mode, subtract)
+}
+
+///|
+/// Keep creation of a full context and flags out of the value-only
+/// path. The context also handles a copied or negated infinity.
+#inline(never)
+fn binary_sum_endpoint_fallback(
+  self : Binary,
+  other : Binary,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+  subtract : Bool,
+) -> Binary {
   let context = BinaryContext::new(precision~, rounding=mode)
   if subtract {
     self.sub_ctx(other, context).0
@@ -1012,6 +1026,21 @@ pub fn Binary::div_endpoint(
     return value
   }
   self.div_ctx(other, BinaryContext::new(precision~, rounding=mode)).0
+}
+
+///|
+/// The square root rounded once in the default exponent range. Special
+/// values and out-of-range inputs follow the contextual operation.
+#internal(internal, "directed endpoint arithmetic for the interval package")
+pub fn Binary::sqrt_endpoint(
+  self : Binary,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> Binary {
+  if binary_fast_sqrt_endpoint(self, precision, mode) is Some(value) {
+    return value
+  }
+  self.sqrt_ctx(BinaryContext::new(precision~, rounding=mode)).0
 }
 
 ///|

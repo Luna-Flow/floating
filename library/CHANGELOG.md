@@ -8,6 +8,12 @@ notes live in this file.
 
 ### Performance
 
+- Align wide binary sums directly on the rounding grid. Reuse the
+  central Karatsuba product and bound the omitted terms of short
+  products. Extend square root prefixes with a half remainder.
+- Compute short binary quotients using a checked reciprocal and
+  group three rows during long division. Ambiguous rounding cases
+  retain the exact fallback.
 - Store up to 36 decimal digits in two words. Round compact sums,
   products, quotients and square roots using integer remainders, with
   exact fallbacks at uncertain boundaries. Rounded schoolbook products

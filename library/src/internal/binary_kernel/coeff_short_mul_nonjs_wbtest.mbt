@@ -96,7 +96,7 @@ test "short product rounds like the exact product on random operands" {
 // shares: bin_coeff_sqrt_test_value (input generation), bin_coeff_test_from_bigint and Coeff::to_string (conversion)
 // primitives: core BigInt multiplication and shifts, Coeff::to_string checked in coeff_radix_nonjs_wbtest.mbt
 test "short product aligns the retained diagonals across limb boundaries" {
-  // At 2048 bits the shifts after the guard limb include 0, 1 and 63.
+  // At 2048 bits the guard alignments include 63, 64 and 65.
   // At 1985 bits trimming one operand can also remove an entire limb.
   for precision in [1985, 2048, 2049] {
     for (x, y) in [(0, 0), (0, 1), (0, 63), (1, 63), (63, 63)] {
@@ -106,6 +106,26 @@ test "short product aligns the retained diagonals across limb boundaries" {
       assert_true(short_mul_check(right, left, precision))
     }
   }
+}
+
+///|
+// oracle: A, B
+// source: For B = 2^64, scale = 417, d = 6. The two large powers
+// times either operand lie on the rounding grid. The small product
+// (B^3 - 1)(B^4 - 1) lies entirely below diagonal 6. Its only term
+// on diagonal 5 contributes floor((B-1)^2/B) = B-2 after repair.
+// shares: bin_coeff_test_from_bigint constructs the two inputs.
+// primitives: short_mul_check compares every rounding decision to core BigInt.
+test "short product repairs a missing diagonal at a rounding grid point" {
+  let x = (1N << 511) + (1N << 192) - 1N
+  let y = (1N << 480) + (1N << 256) - 1N
+  let a = bin_coeff_test_from_bigint(x)
+  let b = bin_coeff_test_from_bigint(y)
+  let raw = bin_short_diagonals(a, b, 512, 417)
+  assert_eq(raw.length(), 10)
+  assert_eq(raw[0], 0xffff_ffff_ffff_fffeUL)
+  assert_true(short_mul_check(x, y, 512))
+  assert_true(short_mul_check(y, x, 512))
 }
 
 ///|
@@ -325,6 +345,9 @@ test "short product declines a split with a missing low part" {
     let x = bin_coeff_test_from_bigint((1N << bits) - 1N)
     let y = bin_coeff_test_from_bigint((1N << p) - (1N << (bits - 2)) - 1N)
     assert_false(bin_coeff_mul_short_ok(x, y, p))
+    let scale = bits + p - 64 * bin_coeff_short_product_limbs(p)
+    assert_eq(bin_short_diagonals(x, y, p, scale).length(), 0)
+    assert_eq(bin_short_diagonals(y, x, p, scale).length(), 0)
     assert_eq(bin_words_mul_short(x, y, p).length(), 0)
     assert_eq(bin_words_mul_short(y, x, p).length(), 0)
   }
@@ -369,4 +392,107 @@ test "panic short corner rejects a missing carry word" {
 test "panic short corner rejects overlap with the multiplier" {
   let r : FixedArray[UInt64] = [0UL, 1UL]
   bin_limbs_check_short(r, [1UL, 2UL, 3UL], 3, r, 1, 2)
+}
+
+///|
+// oracle: B
+// source: Exact BigInt multiplication bounds the overlapping-square
+//   result from above. Explicitly deleting every term below the desired
+//   diagonal bounds it from below. After repair the residual must be
+//   less than twice the number of terms on the missing diagonal.
+// shares: The production split and repair are under test.
+// primitives: bin_limbs_big has its own level A limb order test.
+//   The products, masks and shifts use core BigInt.
+test "overlapping short product keeps its lower bound through diagonal repair" {
+  let cutoff = 4 * bin_coeff_words_karatsuba_cutoff
+  let random = { words_state: 0x4711_f510_beef_1ac7UL, }
+  let mask = 0xffff_ffff_ffff_ffffUL
+  for w in [cutoff, cutoff + 1, cutoff + 2, cutoff + 5, cutoff + 35] {
+    let k = 4 * ((4 * w + 12) / 25)
+    let overlap = 2 * k - w
+    for m in [0, 1, 2] {
+      let an = w - 2
+      let bn = w - 3
+      let drop = an + bn - w
+      let a = FixedArray::makei(an, _ => {
+        if m == 0 {
+          mask
+        } else {
+          random.next()
+        }
+      })
+      let b = if m == 1 {
+        a
+      } else {
+        FixedArray::makei(bn, _ => if m == 0 { mask } else { random.next() })
+      }
+      let triangle = short_mul_retained(a, an, b, bn, drop)
+      let exact = bin_limbs_big(a, 0, an) * bin_limbs_big(b, 0, bn)
+      let r = FixedArray::make(w + 1, mask)
+      bin_limbs_short_split(r, a, an, b, bn, drop, overlap~)
+      let got = bin_limbs_big(r, 0, w)
+      assert_true(got >= triangle)
+      assert_true(got << (64 * drop) <= exact)
+      bin_short_restore_diagonal(r, a, b, drop, an - k, overlap)
+      let repaired = bin_limbs_big(r, 0, w)
+      assert_true(repaired >= got)
+      let residual = exact - (repaired << (64 * drop))
+      assert_true(
+        residual >= 0N && residual < BigInt::from_int(2 * drop) << (64 * drop),
+      )
+      assert_eq(r[w], mask)
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: Multiply with core BigInt. Compare both magnitude directions
+//   and nearest at each cut, including all-ones, point products, source
+//   aliasing and declines. Reconstruct the result from its odd integer
+//   and total shift, without calling the floating-point finisher.
+// shares: bin_coeff_test_from_bigint makes the input arrays and
+//   Coeff::to_string converts the output integer for comparison.
+test "compact short product agrees with full integers on all three magnitude modes" {
+  for n = 4; n <= bin_compact_product_max; n = n + 1 {
+    let mut hits = 0
+    for q in 0..<64 {
+      let p = 64 * n - q
+      let point = 1N << (p - 1)
+      let ones = (point << 1) - 1N
+      let x = bin_coeff_sqrt_test_value(p, (p * 17 + 7).to_uint64()) | 1N
+      let y = bin_coeff_sqrt_test_value(p, (p * 23 + 19).to_uint64()) | 1N
+      for pair in [(x, y), (x, x), (ones, ones), (point, x), (point + 1N, ones)] {
+        let a = bin_coeff_test_from_bigint(pair.0)
+        let b = if pair.0 == pair.1 {
+          a
+        } else {
+          bin_coeff_test_from_bigint(pair.1)
+        }
+        let exact = pair.0 * pair.1
+        let cut = exact.bit_length() - p
+        let kept = exact >> cut
+        let tail = exact - (kept << cut)
+        let half = 1N << (cut - 1)
+        for mode in 0..<3 {
+          let dst = FixedArray::make(n, 0xa5a5UL)
+          let shift = bin_compact_product(dst, a.words, b.words, p, mode)
+          if shift < 0 {
+            for w in dst {
+              assert_eq(w, 0xa5a5UL)
+            }
+            continue
+          }
+          hits += 1
+          assert_true(tail != 0N && tail != half)
+          let bump = mode == 2 || (mode == 1 && tail > half)
+          let want = (if bump { kept + 1N } else { kept }) << cut
+          assert_true(dst[n - 1] != 0UL && (dst[0] & 1UL) == 1UL)
+          let got = @string.parse_bigint(bin_coeff_view(dst, n).to_string())
+          assert_true(got << shift == want)
+        }
+      }
+    }
+    assert_true(hits > 0)
+  }
 }

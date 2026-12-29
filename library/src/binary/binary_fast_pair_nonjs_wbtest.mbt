@@ -451,13 +451,17 @@ fn binary_pair_add_reference(left : Binary, right : Binary) -> Binary? {
 
 ///|
 // oracle: B, E
-// source: add_ctx general route (B), and binary_pair_add_reference, the pair add before the two-word alignment kept in the test (E)
+// source: add_ctx_general (B) bypasses the word and pair routes.
+// The previous pair kernel (E) additionally declined a top-bit gap
+// greater than p + 3. Check every newly admitted case against the
+// general sum, its gap, and the width at the common exponent.
 // shares: Coeff arithmetic and binary_round_dyadic; the reference shares the word helpers of the production pair add (binary_pair_shl_word is not used by the new code)
 // primitives: Coeff::add, binary_round_dyadic: level A on add at these widths in arith_rows_wbtest.mbt
 // underneath: the previous pair add equals the general route in the same test (B); both are checked against exact arithmetic on the same widths by arith_rows_wbtest.mbt (A)
 test "pair add with the two-word alignment equals the previous pair add and the general path" {
   let random = { coeff_state: 0x2D1F00DUL, }
   let mut compared = 0
+  let mut added = 0
   for _ in 0..<400000 {
     let around = random.below(300) - 150
     let precision = fast_pair_precision(random)
@@ -476,7 +480,7 @@ test "pair add with the two-word alignment equals the previous pair add and the 
       128,
       precision - random.below(3) + 1,
     )
-    let general = left.add_ctx(
+    let general = left.add_ctx_general(
         right,
         BinaryContext::new(precision=max_precision(left, right)),
       ).0
@@ -488,17 +492,27 @@ test "pair add with the two-word alignment equals the previous pair add and the 
         assert_true(fast_test_same(new, old))
         assert_true(fast_test_same(new, general))
       }
+      (None, Some(new)) => {
+        added += 1
+        let p = max_precision(left, right)
+        let bottom = Int32::min(left.exponent2_(), right.exponent2_())
+        let top = Int32::max(left.exact_top(), right.exact_top())
+        assert_true((left.exact_top() - right.exact_top()).abs() > p + 3)
+        assert_true(top - bottom + 1 <= 191)
+        assert_true(fast_test_same(new, general))
+      }
       (None, None) => ()
-      _ => abort("pair add declines differently from the previous pair add")
+      (Some(_), None) => abort("pair add lost a previously covered case")
     }
     let subtracted = left.sub(right)
-    let general_sub = left.add_ctx(
+    let general_sub = left.add_ctx_general(
         right.neg(),
         BinaryContext::new(precision=max_precision(left, right)),
       ).0
     assert_true(fast_test_same(subtracted, general_sub))
   }
   assert_true(compared > 200000)
+  assert_true(added > 0)
 }
 
 ///|
@@ -574,6 +588,43 @@ fn pair_check_integer_rounding(
   assert_eq(flags.inexact(), r != 0N)
   assert_false(flags.overflow() || flags.underflow() || flags.not_computed())
   assert_false(flags.division_by_zero() || flags.invalid_operation())
+}
+
+///|
+// oracle: B
+// source: products (2^127+1)(2^(65+j)+1) have 193+j bits for
+//   j = 0..62. The square of 2^128-1 has 256. These products put
+//   the round bit at every position of the second word at p=128.
+// shares: sites_coeff constructs the input. pair_check_integer_rounding
+//   reads the direct and tracked values, the signs and all flags.
+// primitives: independent core BigInt multiplication and divmod.
+test "pair multiplication at every guard position in the second word" {
+  let max_word = (1N << 128) - 1N
+  for j in 0..<64 {
+    let x = if j == 63 { max_word } else { (1N << 127) + 1N }
+    let y = if j == 63 { max_word } else { (1N << (65 + j)) + 1N }
+    let product = x * y
+    assert_eq(product.bit_length(), 193 + j)
+    let right = Binary::make_coeff(sites_coeff(y), 0, 128)
+    let value = Binary::make_coeff(sites_coeff(x), 0, 128)
+    for negative in [false, true] {
+      let left = if negative { value.neg() } else { value }
+      for p in [65, 113, 127, 128] {
+        for mode in finish_test_modes {
+          let direct : Binary? = binary_pair_mul_with(left, right, p, mode)
+          let ctx = BinaryContext::new(precision=p, rounding=mode)
+          pair_check_integer_rounding(
+            product,
+            p,
+            negative,
+            mode,
+            direct.unwrap(),
+            left.mul_ctx(right, ctx),
+          )
+        }
+      }
+    }
+  }
 }
 
 ///|
@@ -668,4 +719,194 @@ test "pair rounding on both sides of every whole-word shift" {
       }
     }
   }
+}
+
+///|
+/// Compare on the target ulp grid, using integer squares of the rounded
+/// value and both adjacent midpoints. The grid includes the upper binade.
+fn check_pair_root_grid(input : Binary, p : Int32) -> Unit raise {
+  let a = (BigInt::from_uint64(input.pair_high()) << 64) +
+    BigInt::from_uint64(input.pair_low())
+  let e = ((a.bit_length() - 1 + input.exponent2()) >> 1) - p + 1
+  let shift = input.exponent2() - 2 * e
+  let num = a << Int32::max(0, shift)
+  let den = 1N << Int32::max(0, -shift)
+  for mode in cc_modes {
+    let ctx = BinaryContext::new(precision=p, rounding=mode)
+    let (result, flags) = input.sqrt_ctx(ctx)
+    assert_true(
+      result.is_pair() && !result.negative() && result.precision_() == p,
+    )
+    let placed = result.exponent2() - e
+    assert_true(placed >= 0 && placed <= p)
+    let q = (
+        (BigInt::from_uint64(result.pair_high()) << 64) +
+        BigInt::from_uint64(result.pair_low())
+      ) <<
+      placed
+    assert_true(q >= 1N << (p - 1) && q <= 1N << p)
+    let sq = q * q * den
+    match mode {
+      RoundTowardNegative | RoundTowardZero =>
+        assert_true(sq <= num && (q + 1N) * (q + 1N) * den > num)
+      RoundTowardPositive =>
+        assert_true(sq >= num && (q - 1N) * (q - 1N) * den < num)
+      RoundTiesToAway | RoundTiesToEven => {
+        let down = 2N * q - 1N
+        let up = 2N * q + 1N
+        let l = down * down * den
+        let u = up * up * den
+        let value = 4N * num
+        let odd = (q & 1N) == 1N
+        assert_true(l <= value && value <= u)
+        if mode == RoundTiesToEven && odd {
+          assert_true(l < value && value < u)
+        }
+        if mode == RoundTiesToAway {
+          assert_true(value < u)
+        }
+      }
+    }
+    let expected_flags = if sq == num {
+      BinaryFlags::new()
+    } else {
+      BinaryFlags::from_bits(binary_flag_inexact)
+    }
+    assert_true(flags == expected_flags)
+    if p == input.precision_() && mode == RoundTiesToEven {
+      assert_true(fast_test_same(input.sqrt(), result))
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: exact integer inequalities for the bounding squares and the squares of both adjacent midpoints on the target grid, using core BigInt. Exactness is equality of squares.
+// shares: Binary::make_coeff and fast_coeff_value generate inputs. The word accessors read the stored inputs and results. cc_modes lists the modes. The flags constructor encodes the expected inexact bit.
+test "two-word roots obey the exact directed and midpoint inequalities" {
+  let rng = { coeff_state: 0x94db4a15b71e229fUL, }
+  for bits in [1, 2, 31, 53, 61, 63, 64, 65, 66, 98, 126, 127, 128] {
+    for e in [-81, -2, 1, 40] {
+      let last = Coeff::one()
+        .shift_left(bits)
+        .sub_checked(Coeff::one())
+        .unwrap()
+      for a in [last, fast_coeff_value(rng, bits)] {
+        let x = Binary::make_coeff(a, e, 128)
+        for p in [2, 32, 60, 61, 64, 65, 89, 113, 127, 128] {
+          check_pair_root_grid(x, p)
+        }
+      }
+    }
+  }
+  for _ in 0..<640 {
+    let p = 61 + rng.below(68)
+    let b = fast_coeff_value(rng, p)
+    check_pair_root_grid(Binary::make_coeff(b, rng.below(301) - 150, p), p)
+  }
+}
+
+///|
+// oracle: B
+// source: exact rational division on a p-bit grid using core BigInt. The
+//   normalized numerator and denominator each have 128 bits. Neighbours
+//   of B²/2 and B² exercise leading equality and saturated trial digits.
+// shares: series_big reads the result. finish_test_modes lists directions.
+// primitives: core BigInt shifts, quotient, remainder and comparison.
+test "pair division corrects saturated trial digits and rounds the last bit" {
+  let b = 1N << 64
+  let top = b * b
+  let middle = top >> 1
+  let operands = [
+    middle,
+    middle + 1N,
+    middle + b - 1N,
+    middle + b + 1N,
+    top - b - 1N,
+    top - b,
+    top - 3N,
+    top - 1N,
+  ]
+  for x in operands {
+    for y in operands {
+      let right = Binary::make_coeff(sites_coeff(y), 0, 128)
+      for negative in [false, true] {
+        let left = Binary::make_coeff(sites_coeff(x), 0, 128, negative~)
+        for p in [1, 53, 64, 65, 113, 127, 128] {
+          let shift = if x < y { p } else { p - 1 }
+          let q = (x << shift) / y
+          let r = (x << shift) % y
+          for mode in finish_test_modes {
+            let round_up = match mode {
+              RoundTiesToEven => 2N * r > y || (2N * r == y && q % 2N == 1N)
+              RoundTiesToAway => 2N * r >= y
+              RoundTowardZero => false
+              RoundTowardPositive => !negative && r != 0N
+              RoundTowardNegative => negative && r != 0N
+            }
+            let expected = if round_up { q + 1N } else { q }
+            let direct : Binary? = binary_pair_div_with(left, right, p, mode)
+            let ctx = BinaryContext::new(precision=p, rounding=mode)
+            let (value, flags) = left.div_ctx(right, ctx)
+            assert_true(direct.unwrap().identical(value))
+            assert_eq(value.is_sign_minus(), negative)
+            assert_eq(value.precision(), p)
+            let offset = value.exponent2() + shift
+            assert_true(offset >= 0 && offset <= p)
+            assert_true(series_big(value.coefficient_()) << offset == expected)
+            assert_eq(flags.inexact(), r != 0N)
+            assert_false(
+              flags.overflow() || flags.underflow() || flags.not_computed(),
+            )
+            assert_false(flags.division_by_zero() || flags.invalid_operation())
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: With B=2^64 and x=9B+3, the two offsets 1 and B^2-1
+// leave the middle word at 9 when added or subtracted. The latter
+// propagates the low carry or borrow through the entire middle word.
+// The sums and differences are exact at 128 bits since each is even.
+// A raw second operand B tests subtraction with an empty low word.
+// shares: endpoint_integer constructs exact dyadics and Binary::identical
+// checks the representation. The raw pair bypasses normalization.
+test "pair carry and borrow when the middle word returns to its input" {
+  let b = 1N << 64
+  let x = endpoint_integer(9N * b + 3N, 0, 128)
+  for t in [1N, b * b - 1N] {
+    let y = endpoint_integer(t, 0, 128)
+    let sum = endpoint_integer(9N * b + 3N + t, 0, 128)
+    let diff = if t == 1N {
+      endpoint_integer(9N * b + 2N, 0, 128)
+    } else {
+      endpoint_integer(b * b - 9N * b - 4N, 0, 128).neg()
+    }
+    for mode in cc_modes {
+      for sub in [false, true] {
+        let expected = if sub { diff } else { sum }
+        let result : (Binary, BinaryFlags)? = binary_pair_add_signed_with(
+          x, y, sub, 128, mode,
+        )
+        let (got, flags) = result.unwrap()
+        assert_true(got.identical(expected))
+        assert_false(flags.inexact())
+      }
+    }
+  }
+  let raw = Binary(
+    @binary_kernel.BinRepr::Fin128(
+      negative=false,
+      high=1UL,
+      low=0UL,
+      exponent2=0,
+      precision=128,
+    ),
+  )
+  let expected = endpoint_integer(8N * b + 3N, 0, 128)
+  assert_true(x.sub(raw).identical(expected))
 }

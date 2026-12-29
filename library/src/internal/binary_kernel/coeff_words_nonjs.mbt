@@ -82,132 +82,108 @@ fn bin_coeff_words_add_into(
 }
 
 ///|
-/// `target[target_offset ..< target_offset + target_len] -=
-/// source[source_offset ..< source_offset + source_len]` (the result is not
-/// negative).
-fn bin_coeff_words_sub_in_place(
-  target : FixedArray[UInt64],
-  target_offset : Int32,
-  target_len : Int32,
-  source : FixedArray[UInt64],
-  source_offset : Int32,
-  source_len : Int32,
+/// Complete one Karatsuba node without a middle array. Write R = 2^(64m).
+/// With lo*lo = A+RB, hi*hi = C+RD and difference product P+RQ,
+/// the middle digits before carrying are (B+C)+A+/-P and (B+C)+D+/-Q.
+/// Read B+C once before writing either digit. Pad a short D with zeros.
+/// Two independent carry chains meet in a final correction. Subtraction
+/// complements the two halves and removes the extra R^2 at the end.
+fn bin_coeff_words_join_portable(
+  r : FixedArray[UInt64],
+  ro : Int32,
+  len : Int32,
+  m : Int32,
+  q : FixedArray[UInt64],
+  qo : Int32,
+  sub : Bool,
 ) -> Unit {
-  let mut borrow = 0UL
-  for index in 0..<target_len {
-    let minuend = target.unsafe_get(target_offset + index)
-    let subtrahend = if index < source_len {
-      source.unsafe_get(source_offset + index)
-    } else {
-      0UL
-    }
-    let difference = minuend - subtrahend
-    let borrow_one = if minuend < subtrahend { 1UL } else { 0UL }
-    let value = difference - borrow
-    let borrow_two = if difference < borrow { 1UL } else { 0UL }
-    target.unsafe_set(target_offset + index, value)
-    borrow = borrow_one + borrow_two
+  let b = ro + m
+  let c = b + m
+  let top = c + m
+  let end = ro + len
+  let invert = if sub { 1UL } else { 0UL }
+  let mask = 0UL - invert
+  let mut low = invert
+  let mut high = 0UL
+  for i in 0..<m {
+    let v = r.unsafe_get(b + i)
+    let common = v + r.unsafe_get(c + i)
+    let carry = if common < v { 1UL } else { 0UL }
+    let lower = common + r.unsafe_get(ro + i)
+    let x = lower + (q.unsafe_get(qo + i) ^ mask)
+    let s = x + low
+    low = carry +
+      (if lower < common { 1UL } else { 0UL }) +
+      (if x < lower { 1UL } else { 0UL }) +
+      (if s < x { 1UL } else { 0UL })
+    let d = if top + i < end { r.unsafe_get(top + i) } else { 0UL }
+    let upper = common + d
+    let y = upper + (q.unsafe_get(qo + m + i) ^ mask)
+    let t = y + high
+    high = carry +
+      (if upper < common { 1UL } else { 0UL }) +
+      (if y < upper { 1UL } else { 0UL }) +
+      (if t < y { 1UL } else { 0UL })
+    r.unsafe_set(b + i, s)
+    r.unsafe_set(c + i, t)
   }
-  guard borrow == 0UL else { abort("Coeff word subtraction went negative") }
+  let mut j = c
+  while low != 0UL && j < top {
+    let sum = r.unsafe_get(j) + low
+    r.unsafe_set(j, sum)
+    low = if sum < low { 1UL } else { 0UL }
+    j += 1
+  }
+  // The true cross term is nonnegative and the full product fits.
+  high = high + low - invert
+  j = top
+  while high != 0UL && j < end {
+    let sum = r.unsafe_get(j) + high
+    r.unsafe_set(j, sum)
+    high = if sum < high { 1UL } else { 0UL }
+    j += 1
+  }
+  guard high == 0UL else { abort("Coeff product recombination overflowed") }
 }
 
 ///|
-/// Compares `first[first_offset ..< first_offset + first_len]` with
-/// `second[second_offset ..< second_offset + second_len]` as numbers of `len`
-/// limbs (zero above the given lengths, which are at most `len`).
-fn bin_coeff_words_compare_padded(
-  first : FixedArray[UInt64],
-  first_offset : Int32,
-  first_len : Int32,
-  second : FixedArray[UInt64],
-  second_offset : Int32,
-  second_len : Int32,
-  len : Int32,
-) -> Int32 {
-  let mut index = len - 1
-  while index >= 0 {
-    let left = if index < first_len {
-      first.unsafe_get(first_offset + index)
-    } else {
-      0UL
-    }
-    let right = if index < second_len {
-      second.unsafe_get(second_offset + index)
-    } else {
-      0UL
-    }
-    if left != right {
-      return if left < right { -1 } else { 1 }
-    }
-    index -= 1
-  }
-  0
-}
-
-///|
-/// `result[result_offset ..< result_offset + len] = larger - smaller` for
-/// `larger >= smaller` as padded ranges of length `len`.
-fn bin_coeff_words_sub_padded(
-  result : FixedArray[UInt64],
-  result_offset : Int32,
-  larger : FixedArray[UInt64],
-  larger_offset : Int32,
-  larger_len : Int32,
-  smaller : FixedArray[UInt64],
-  smaller_offset : Int32,
-  smaller_len : Int32,
-  len : Int32,
-) -> Unit {
-  let mut borrow = 0UL
-  for index in 0..<len {
-    let minuend = if index < larger_len {
-      larger.unsafe_get(larger_offset + index)
-    } else {
-      0UL
-    }
-    let subtrahend = if index < smaller_len {
-      smaller.unsafe_get(smaller_offset + index)
-    } else {
-      0UL
-    }
-    let difference = minuend - subtrahend
-    let borrow_one = if minuend < subtrahend { 1UL } else { 0UL }
-    let value = difference - borrow
-    let borrow_two = if difference < borrow { 1UL } else { 0UL }
-    result.unsafe_set(result_offset + index, value)
-    borrow = borrow_one + borrow_two
-  }
-}
-
-///|
-/// `|first - second|` of two ranges of `len` limbs (the shorter one zero
-/// padded) into `result[result_offset ..< result_offset + len]`; true when
-/// `first < second`.
-fn bin_coeff_words_abs_difference(
-  result : FixedArray[UInt64],
-  result_offset : Int32,
-  first : FixedArray[UInt64],
-  first_offset : Int32,
-  first_len : Int32,
-  second : FixedArray[UInt64],
-  second_offset : Int32,
-  second_len : Int32,
-  len : Int32,
+/// Write the absolute difference of two consecutive blocks. The
+/// low block has m words. The high block has at most m words.
+/// Return true precisely when the high block is larger.
+fn bin_split_difference_portable(
+  r : FixedArray[UInt64],
+  ro : Int32,
+  s : FixedArray[UInt64],
+  so : Int32,
+  m : Int32,
+  high : Int32,
 ) -> Bool {
-  let negative = bin_coeff_words_compare_padded(
-      first, first_offset, first_len, second, second_offset, second_len, len,
-    ) <
-    0
-  if negative {
-    bin_coeff_words_sub_padded(
-      result, result_offset, second, second_offset, second_len, first, first_offset,
-      first_len, len,
-    )
-  } else {
-    bin_coeff_words_sub_padded(
-      result, result_offset, first, first_offset, first_len, second, second_offset,
-      second_len, len,
-    )
+  let top = so + m
+  let mut negative = false
+  for j = m - 1; j >= 0; j = j - 1 {
+    let a = s.unsafe_get(so + j)
+    let b = if j < high { s.unsafe_get(top + j) } else { 0UL }
+    if a != b {
+      negative = a < b
+      break
+    }
+  }
+  let left = if negative { top } else { so }
+  let right = if negative { so } else { top }
+  let mut borrow = 0UL
+  for j in 0..<high {
+    let x = s.unsafe_get(left + j)
+    let y = s.unsafe_get(right + j)
+    let diff = x - y
+    r.unsafe_set(ro + j, diff - borrow)
+    borrow = if x < y || diff < borrow { 1UL } else { 0UL }
+  }
+  // If the high block won, the unmatched words of the low block
+  // are zero and the subtraction of the shared prefix was exact.
+  for j in high..<m {
+    let x = s.unsafe_get(so + j)
+    r.unsafe_set(ro + j, x - borrow)
+    borrow = if x < borrow { 1UL } else { 0UL }
   }
   negative
 }
@@ -215,7 +191,7 @@ fn bin_coeff_words_abs_difference(
 ///|
 /// Limbs of scratch space that `bin_coeff_words_mul_scratch` and
 /// `bin_coeff_words_sqr_scratch` need for operands of at most `longest` limbs:
-/// the temporaries of one node (at most `6 * half + 2` limbs) plus those of
+/// the temporaries of one node (at most `4 * half` limbs) plus those of
 /// the largest node below it, since the children run one after another.
 fn bin_coeff_words_scratch_len(longest : Int32) -> Int32 {
   let mut total = 0
@@ -225,7 +201,7 @@ fn bin_coeff_words_scratch_len(longest : Int32) -> Int32 {
           bin_coeff_words_karatsuba_cutoff, bin_coeff_words_square_cutoff,
         ) {
     let half = (size + 1) / 2
-    total += 6 * half + 2
+    total += 4 * half
     size = half
   }
   total
@@ -234,8 +210,8 @@ fn bin_coeff_words_scratch_len(longest : Int32) -> Int32 {
 ///|
 /// `result[result_offset ..< result_offset + left_len + right_len] =
 /// left * right`, Karatsuba on a shared scratch array: `scratch[scratch_offset
-/// ..]` holds the two absolute differences, their product and the middle term
-/// of a node, so a call allocates nothing.
+/// ..]` holds the two absolute differences of a node and their product.
+/// The call allocates nothing.
 fn bin_coeff_words_mul_scratch(
   result : FixedArray[UInt64],
   result_offset : Int32,
@@ -284,33 +260,15 @@ fn bin_coeff_words_mul_scratch(
     scratch,
     scratch_offset,
   )
-  // node temporaries: |a0 - a1|, |b0 - b1|, their product, the middle term
+  // node temporaries: |a0 - a1|, |b0 - b1|, their product
   let left_difference = scratch_offset
   let right_difference = scratch_offset + half
   let product = scratch_offset + 2 * half
-  let middle = scratch_offset + 4 * half
-  let middle_len = 2 * half + 1
-  let left_negative = bin_coeff_words_abs_difference(
-    scratch,
-    left_difference,
-    left,
-    left_offset,
-    half,
-    left,
-    left_offset + half,
-    left_high_len,
-    half,
+  let left_negative = bin_split_difference(
+    scratch, left_difference, left, left_offset, half, left_high_len,
   )
-  let right_negative = bin_coeff_words_abs_difference(
-    scratch,
-    right_difference,
-    right,
-    right_offset,
-    half,
-    right,
-    right_offset + half,
-    right_high_len,
-    half,
+  let right_negative = bin_split_difference(
+    scratch, right_difference, right, right_offset, half, right_high_len,
   )
   bin_coeff_words_mul_scratch(
     scratch,
@@ -322,53 +280,16 @@ fn bin_coeff_words_mul_scratch(
     right_difference,
     half,
     scratch,
-    scratch_offset + 6 * half + 2,
+    scratch_offset + 4 * half,
   )
-  // middle = z0 + z2 -+ |a0 - a1| * |b0 - b1| (minus when the signs agree)
-  for index in 0..<middle_len {
-    scratch.unsafe_set(middle + index, 0UL)
-  }
-  for index in 0..<(2 * half) {
-    scratch.unsafe_set(middle + index, result.unsafe_get(result_offset + index))
-  }
-  bin_coeff_words_add_into(
-    scratch,
-    middle,
-    middle + middle_len,
+  bin_limbs_join(
     result,
-    result_offset + 2 * half,
-    left_high_len + right_high_len,
-  )
-  if left_negative == right_negative {
-    bin_coeff_words_sub_in_place(
-      scratch,
-      middle,
-      middle_len,
-      scratch,
-      product,
-      2 * half,
-    )
-  } else {
-    bin_coeff_words_add_into(
-      scratch,
-      middle,
-      middle + middle_len,
-      scratch,
-      product,
-      2 * half,
-    )
-  }
-  let mut used = middle_len
-  while used > 0 && scratch.unsafe_get(middle + used - 1) == 0UL {
-    used -= 1
-  }
-  bin_coeff_words_add_into(
-    result,
-    result_offset + half,
-    result_offset + left_len + right_len,
+    result_offset,
+    left_len + right_len,
+    half,
     scratch,
-    middle,
-    used,
+    product,
+    left_negative == right_negative,
   )
 }
 
@@ -554,19 +475,9 @@ fn bin_coeff_words_sqr_scratch(
   )
   let difference = scratch_offset
   let product = scratch_offset + half
-  let middle = scratch_offset + 3 * half
-  let middle_len = 2 * half + 1
   ignore(
-    bin_coeff_words_abs_difference(
-      scratch,
-      difference,
-      source,
-      source_offset,
-      half,
-      source,
-      source_offset + half,
-      high_len,
-      half,
+    bin_split_difference(
+      scratch, difference, source, source_offset, half, high_len,
     ),
   )
   bin_coeff_words_sqr_scratch(
@@ -576,42 +487,9 @@ fn bin_coeff_words_sqr_scratch(
     difference,
     half,
     scratch,
-    scratch_offset + 6 * half + 2,
+    scratch_offset + 3 * half,
   )
-  for index in 0..<middle_len {
-    scratch.unsafe_set(middle + index, 0UL)
-  }
-  for index in 0..<(2 * half) {
-    scratch.unsafe_set(middle + index, result.unsafe_get(result_offset + index))
-  }
-  bin_coeff_words_add_into(
-    scratch,
-    middle,
-    middle + middle_len,
-    result,
-    result_offset + 2 * half,
-    2 * high_len,
-  )
-  bin_coeff_words_sub_in_place(
-    scratch,
-    middle,
-    middle_len,
-    scratch,
-    product,
-    2 * half,
-  )
-  let mut used = middle_len
-  while used > 0 && scratch.unsafe_get(middle + used - 1) == 0UL {
-    used -= 1
-  }
-  bin_coeff_words_add_into(
-    result,
-    result_offset + half,
-    result_offset + 2 * len,
-    scratch,
-    middle,
-    used,
-  )
+  bin_limbs_join(result, result_offset, 2 * len, half, scratch, product, true)
 }
 
 ///|

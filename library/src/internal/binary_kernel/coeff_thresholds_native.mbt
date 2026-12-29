@@ -130,20 +130,16 @@ let bin_coeff_radix_parse_dc_chunks = 4608
 let bin_coeff_ntt_limb32_conversion = false
 
 ///|
-/// Shortest short product, in limbs of the extended precision: below it the
-/// setup (two shifted operands, the product array, the rounding window) costs
-/// more than the rows save. Per row implementation, from the short product over
-/// the schoolbook and Karatsuba product (instructions per `mul`, two-count
-/// method). Assembly rows: 1.23 at 17 limbs, 1.05 at 25, 1.00 at 27, 1.03 at
-/// 29, 0.93 at 31, 0.81 at 33, 0.71 at 65, 0.83 at 257, 0.92 at 321, 0.98 at
-/// 385, 1.01 at 513; the limits are 31 and 384. C rows: 1.03 at 17, 1.00 at
-/// 21, 0.90 at 25, 0.78 at 33, 0.84 at 129, 0.93 at 193, 1.01 at 257, 1.09 at
-/// 321; the limits stay 20 and 192. With `LUNA_FLOATING_PORTABLE` set the rows
-/// are the portable loops and the portable limits (13 and 64 limbs) apply.
+/// Shortest short product in limbs of the extended precision. The
+/// native C rows use the natural alignment of both inputs, keep at
+/// least 32 guard bits and avoid a second pass over the product.
+/// Use the short path from eight extended limbs through 192. The
+/// assembly and portable crossovers retain their separately tuned
+/// limits of 31..384 and 13..64 respectively.
 let bin_coeff_short_product_min_limbs : Int32 = if bin_limbs_mode == 2 {
   31
 } else if bin_limbs_mode == 1 {
-  20
+  8
 } else {
   13
 }

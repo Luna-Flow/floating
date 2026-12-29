@@ -2,7 +2,7 @@
 /// The addition without the sign flip of the subtraction (the production name
 /// carries the flag).
 fn binary_coeff_fast_add(left : Binary, right : Binary) -> Binary? {
-  binary_coeff_fast_add_signed(left, right, false)
+  binary_coeff_fast_add_signed(left, right, false, max_precision(left, right))
 }
 
 ///|
@@ -609,7 +609,7 @@ test "the coefficient route rounds a signed power-of-two divisor only once" {
 test "short sum rows retain the top spill and carry through both shifts" {
   let one = BigInt::from_int(1)
   let base = one << 64
-  for count in [3, 8, 13] {
+  for count in [3, 8, 13, 14, 32, 128] {
     let width = 64 * count
     for (delta, position) in [(1, 1), (1, 63), (31, 17), (63, 1), (63, 63)] {
       // Centre X << delta on 2^(width + min(delta, position) - 1).
@@ -633,9 +633,9 @@ test "short sum rows retain the top spill and carry through both shifts" {
         for subtract in [false, true] {
           let exact = if subtract { (x << delta) - y } else { (x << delta) + y }
           let expected = exact >> position
-          let low = (exact % base).to_uint64()
-          let words = FixedArray::make(count, 0x5555_5555_5555_5555UL)
-          binary_sum_short_words(words, xs, ys, delta, position, subtract, low)
+          let words = @binary_kernel.bin_limbs_window_sum(
+            xs, ys, count, delta, position, subtract,
+          )
           for i in 0..<count {
             let offset = 64 * i
             assert_eq(words[i], ((expected >> offset) % base).to_uint64())

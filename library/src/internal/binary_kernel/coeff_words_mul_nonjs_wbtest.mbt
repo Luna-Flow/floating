@@ -367,3 +367,137 @@ test "Coeff square at the NTT square cutoff equals the Karatsuba square and prod
     }
   }
 }
+
+///|
+// oracle: A
+// source: Let B = 2^64 and n >= s. The product (B^n-1)(B^s-1)
+//   is B^(n+s)-B^n-B^s+1. Replacing the second factor with B^(s-1)
+//   shifts the run of n all-one words. At n=2m-1 and s=m+1 the fourth
+//   block of the recombination is empty. Other lengths extend it up to m.
+// shares: FixedArray constructs and observes the buffers. The scratch
+//   sizing function and the word multiplication are both under test.
+test "Karatsuba recombination fits a missing or partial final block" {
+  let cut = bin_coeff_words_karatsuba_cutoff
+  let ones = 0xffff_ffff_ffff_ffffUL
+  for m in [cut, cut + 1, 2 * cut, 3 * cut - 1] {
+    for n in [2 * m - 1, 2 * m] {
+      for s in [m + 1, m + 2, n - 1, n] {
+        let len = n + s
+        let a = FixedArray::make(n, ones)
+        let b = FixedArray::make(s, ones)
+        let size = bin_coeff_words_scratch_len(n)
+        let words = FixedArray::make(len + size + 3, 0x1234UL)
+        for shift in [false, true] {
+          if shift {
+            b.fill(0UL)
+            b[s - 1] = 1UL
+          }
+          bin_coeff_words_mul_scratch(
+            words,
+            1,
+            a,
+            0,
+            n,
+            b,
+            0,
+            s,
+            words,
+            len + 2,
+          )
+          assert_eq(words[0], 0x1234UL)
+          assert_eq(words[len + 1], 0x1234UL)
+          assert_eq(words[len + size + 2], 0x1234UL)
+          for j in 0..<len {
+            let expected = if shift {
+              if j >= s - 1 && j < len - 1 {
+                ones
+              } else {
+                0UL
+              }
+            } else if j == 0 {
+              1UL
+            } else if j < s {
+              0UL
+            } else if j == n {
+              ones - 1UL
+            } else {
+              ones
+            }
+            assert_eq(words[j + 1], expected)
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: With B = 2^64, subtracting 1 from B^j produces exactly j
+//   low words of ones. Reversing the blocks changes only the sign.
+//   Equal blocks and an empty high block require no padding reads.
+// shares: FixedArray indexing initializes and checks the buffers.
+//   The split difference and its portable fallback are under test.
+test "Karatsuba split difference carries a borrow through the padded tail" {
+  let ones = 0xffff_ffff_ffff_ffffUL
+  for m in [2, 3, 16, 17, 64] {
+    for high in [0, 1, m - 1, m] {
+      let ro = 2 + m + high
+      let a = FixedArray::make(ro + m + 1, 0UL)
+      a[0] = 17UL
+      a[ro - 1] = 23UL
+      a[ro + m] = 31UL
+      for direction in [0, 1, -1] {
+        if direction < 0 && high < 2 {
+          continue
+        }
+        for i in 1..<(ro - 1) {
+          a[i] = 0UL
+        }
+        let j = if direction < 0 { high - 1 } else { m - 1 }
+        if direction > 0 {
+          a[1 + j] = 1UL
+          if high != 0 {
+            a[1 + m] = 1UL
+          }
+        } else if direction < 0 {
+          a[1] = 1UL
+          a[1 + m + j] = 1UL
+        } else if high > 0 {
+          a[high] = ones
+          a[m + high] = ones
+        }
+        for portable in [false, true] {
+          for i in 0..<m {
+            a[ro + i] = 43UL
+          }
+          let neg = if portable {
+            bin_split_difference_portable(a, ro, a, 1, m, high)
+          } else {
+            bin_split_difference(a, ro, a, 1, m, high)
+          }
+          assert_eq(neg, direction < 0)
+          for i in 0..<m {
+            let expected = if direction == 0 {
+              0UL
+            } else if high == 0 {
+              if i == j {
+                1UL
+              } else {
+                0UL
+              }
+            } else if i < j {
+              ones
+            } else {
+              0UL
+            }
+            assert_eq(a[ro + i], expected)
+          }
+          assert_eq(a[0], 17UL)
+          assert_eq(a[ro - 1], 23UL)
+          assert_eq(a[ro + m], 31UL)
+        }
+      }
+    }
+  }
+}

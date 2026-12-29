@@ -1,4 +1,59 @@
 ///|
+// oracle: B
+// source: N = h² + r, 0 <= r <= 2h determines h and r. The upper
+// quotient requires the exact halved remainder and the reciprocal
+// floor((B³-1)/top)-B. The q=3 case with r=2B-9 forces x=0, e=2.
+// shares: bin_coeff_test_from_bigint and bin_limbs_big convert words.
+// primitives: core BigInt multiplication, division, shifts and addition.
+test "the digit root prefix carries an exact half remainder and a parity bit" {
+  let b = 1N << 64
+  for n in [2, 3, 4, 5, 8, 15, 16, 17, 31, 32] {
+    let h = if n == 3 {
+      (1N << 191) + 3N
+    } else {
+      bin_coeff_sqrt_test_value(n * 64, (309 + n).to_uint64())
+    }
+    let top = h >> (64 * (n - 2))
+    let inverse = ((1N << 192) - 1N) / top - b
+    for r in [0N, 1N, 2N * b - 9N, h - 1N] {
+      for offset in [2, 3] {
+        let source = bin_coeff_test_from_bigint(((h * h + r) << 64) + 19N).words
+        let root = FixedArray::make(n + 1, 11UL)
+        let work = FixedArray::make(n + offset + 1, 17UL)
+        assert_true(
+          bin_coeff_sqrt_half_prefix(source, 1, n, root, work, offset),
+        )
+        assert_eq(source[0], 19UL)
+        assert_eq(root[n], 11UL)
+        assert_eq(work[n + offset], 17UL)
+        assert_eq(bin_limbs_big(root, 0, n), h)
+        assert_eq(BigInt::from_uint64(work[0]), inverse)
+        assert_eq(BigInt::from_uint64(work[1]), r & 1N)
+        assert_eq(
+          bin_limbs_big(work, offset, n),
+          (1N << (64 * n)) - 1N - (r >> 1),
+        )
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: the high pair rooted at B²/2 with r=B chooses q=1,
+// yielding a negative residual of -1. The pair B^4-1 instead has
+// r=2h, so the trial quotient is B and cannot fit a single digit.
+// shares: bin_coeff_test_from_bigint builds the input words.
+test "the digit root prefix declines a negative remainder and a wide trial" {
+  for high in [(1N << 254) + (1N << 64), (1N << 256) - 1N] {
+    let source = bin_coeff_test_from_bigint(high << 128).words
+    let root = FixedArray::make(3, 0UL)
+    let work = FixedArray::make(5, 0UL)
+    assert_false(bin_coeff_sqrt_half_prefix(source, 0, 3, root, work, 2))
+  }
+}
+
+///|
 /// Deterministic pseudo-random value of exactly `bits` bits (top bit set).
 fn bin_coeff_sqrt_test_value(bits : Int32, seed : UInt64) -> BigInt {
   let mut state = seed * 6364136223846793005UL + 1442695040888963407UL
@@ -11,6 +66,188 @@ fn bin_coeff_sqrt_test_value(bits : Int32, seed : UInt64) -> BigInt {
   }
   let trimmed = value >> (produced - bits)
   trimmed | (1N << (bits - 1))
+}
+
+///|
+// oracle: B
+// source: for nonnegative integers s and r the identity N = s^2 + r with r <= 2s determines both uniquely. Include the largest upper remainder 2h (capped digit), negative partial remainders and both possible top bits.
+// shares: bin_coeff_test_from_bigint and bin_coeff_sqrt_big convert operands and results at the boundaries only.
+// primitives: core BigInt addition, shifts, multiplication and comparison.
+test "normalized root base handles both word lengths and capped digits" {
+  let b = 1N << 64
+  for h in [b >> 1, (b >> 1) + 1N, 3N * (b >> 2), b - 1N] {
+    for r in [0N, 1N, h - 1N, h, 2N * h - 1N, 2N * h] {
+      let top = h * h + r
+      let s = FixedArray::make(1, 0UL)
+      let t = FixedArray::make(2, 0UL)
+      bin_coeff_sqrt_base(bin_coeff_test_from_bigint(top).words, 0, 2, s, t)
+      bin_coeff_test_assert_matches(bin_coeff_from_words(s, 1), h)
+      bin_coeff_test_assert_matches(bin_coeff_from_words(t, 2), r)
+      for a1 in [0N, 1N, b >> 1, b - 1N] {
+        for a0 in [0N, 1N, b - 1N] {
+          let x = (top << 128) + (a1 << 64) + a0
+          let source = bin_coeff_test_from_bigint((x << 64) + 17N)
+          let root = FixedArray::make(2, 0UL)
+          let rem = FixedArray::make(3, 0UL)
+          bin_coeff_sqrt_base(source.words, 1, 4, root, rem)
+          bin_coeff_sqrt_assert_pair(
+            x,
+            bin_coeff_sqrt_big(bin_coeff_from_words(root, 2)),
+            bin_coeff_sqrt_big(bin_coeff_from_words(rem, 3)),
+          )
+        }
+      }
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: N = (s+1)²-1 has exact root s and remainder 2s. With low
+// block X-1 the trial is capped at X-1. With X/2-1 and at least two
+// low words the trial X/2 needs a borrow across all its zero words.
+// Check the returned reciprocal as floor((B³-1)/leading_pair)-B.
+// shares: conversions to and from kernel words, scratch length.
+// primitives: core BigInt multiplication, shifts and Euclidean division.
+test "recursive root keeps the leading divisor pair through caps and borrows" {
+  let b = 1N << 64
+  for w in [3, 4, 5, 7, 8, 13, 16, 32, 64] {
+    let k = w / 2
+    let x = 1N << (64 * k)
+    let y = 1N << (64 * (w - k))
+    for h in [y >> 1, 5N * (y >> 3) + 11N, y - 1N] {
+      let pair = h >> (64 * (w - k - 2))
+      let inverse = ((1N << 192) - 1N) / pair - b
+      for q in [0N, (x >> 1) - 1N, x - 1N] {
+        let s = h * x + q
+        let nat = s * s + 2N * s
+        let source = bin_coeff_test_from_bigint(nat).words
+        let root = FixedArray::make(w, 0UL)
+        let rem = FixedArray::make(w + 1, 0UL)
+        let work = FixedArray::make(w + bin_coeff_words_scratch_len(k), 0UL)
+        assert_false(
+          bin_coeff_sqrt_into(source, 0, 2 * w, root, rem, work, false),
+        )
+        assert_eq(BigInt::from_uint64(work[0]), inverse)
+        bin_coeff_test_assert_matches(bin_coeff_from_words(root, w), s)
+        bin_coeff_test_assert_matches(bin_coeff_from_words(rem, w + 1), 2N * s)
+        let rounded = bin_words_sqrt_scaled_rounded(
+          bin_coeff_test_from_bigint(nat),
+          0,
+          64 * w,
+        )
+        bin_coeff_test_assert_matches(
+          bin_coeff_from_words(rounded, rounded.length()),
+          s + 1N,
+        )
+      }
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: evaluate ((2r+bit) X + a0 - q²) mod B^(w+1) as an
+// integer. Include a borrow across the entire upper block, an odd
+// width with a full extra word, and shared source and remainder.
+// shares: bin_coeff_test_from_bigint and bin_limbs_big convert words.
+// primitives: core BigInt addition, subtraction, shifts and products.
+test "fused square root residual preserves the upper words through borrows" {
+  for w in [3, 4, 5, 6, 8, 9, 17, 32, 64] {
+    let k = w / 2
+    let x = 1N << (64 * k)
+    let y = 1N << (64 * (w - k))
+    let modulus = 1N << (64 * (w + 1))
+    for r in [0N, 1N, y >> 1, y - 1N] {
+      for a0 in [0N, 1N, x - 1N] {
+        for q in [1N, (x >> 1) + 1N, x - 1N] {
+          let sq = q * q
+          let scratch = bin_coeff_test_from_bigint(x * x + sq).words
+          for bit in [0UL, 1UL] {
+            let input = (a0 + x) * modulus + r
+            let buf = bin_coeff_test_from_bigint(input).words.copy()
+            let high = r * 2N + BigInt::from_uint64(bit)
+            let want = modulus + high * x + a0 - sq
+            bin_coeff_sqrt_difference(buf, w + 1, buf, scratch, w, k, bit)
+            assert_eq(bin_limbs_big(buf, 0, w + 1), want % modulus)
+            assert_eq(bin_limbs_big(buf, w + 1, k + 1), x + a0)
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
+// oracle: B, S
+// source: Construct N=s²+r with 0 <= r <= 2s so the lower floor is s. The nearest result increments iff r > s. The upper ceiling increments twice iff r + delta > 2s + 1. S requires ambiguous midpoint and square prefixes to decline and both exact decisions to be reached.
+// shares: bin_coeff_test_from_bigint and bin_coeff_test_assert_matches convert integers. The expected endpoints use no division or root kernel.
+// primitives: core BigInt products, shifts, comparisons and additions.
+test "guarded short root projections at integer and midpoint boundaries" {
+  let mut nearest = 0
+  let mut gap1 = 0
+  let mut gap2 = 0
+  for p in [192, 256, 320, 512, 1024, 2048, 8192] {
+    let unit = 1N << p
+    let crossing = 5N * (unit >> 3) + (1N << 64) - 1N
+    for s in [5N * (unit >> 3) + 17N, 7N * (unit >> 3) - 3N, crossing] {
+      let square = s * s
+      let delta = 1N << (square.bit_length() / 2)
+      let edge = 2N * s + 1N - delta
+      for
+        r in [
+          0N,
+          s >> 1,
+          s,
+          s + 1N,
+          3N * (s >> 1),
+          2N * s,
+          edge - 1N,
+          edge,
+          edge + 1N,
+        ] {
+        let x = bin_coeff_test_from_bigint(square + r)
+        let source = bin_coeff_words_shifted(x, 0, p / 32)
+        let words = FixedArray::make(p / 64, 0UL)
+        let close = bin_coeff_sqrt_project(source, words, -1L)
+        if r == s || r == s + 1N {
+          assert_eq(close, -1)
+        }
+        if close == 0 {
+          nearest += 1
+          bin_coeff_test_assert_matches(
+            bin_coeff_from_words(words, words.length()),
+            if r > s {
+              s + 1N
+            } else {
+              s
+            },
+          )
+        }
+        let bounds = bin_coeff_sqrt_adjacent(x, 0)
+        if s == crossing && r == 3N * (s >> 1) {
+          assert_true(bounds is Some(_))
+        }
+        if r == 0N || r == edge || r == edge + 1N || r == edge - 1N {
+          assert_true(bounds is None)
+        }
+        if bounds is Some((low, high)) {
+          bin_coeff_test_assert_matches(low, s)
+          if r > edge {
+            gap2 += 1
+            bin_coeff_test_assert_matches(high, s + 2N)
+          } else {
+            gap1 += 1
+            bin_coeff_test_assert_matches(high, s + 1N)
+          }
+        }
+      }
+    }
+  }
+  assert_true(nearest > 0 && gap1 > 0 && gap2 > 0)
+  for scale in [-1, 255, 256, 65536, 2147483647] {
+    assert_true(bin_coeff_sqrt_adjacent(Coeff::one(), scale) is None)
+  }
 }
 
 ///|

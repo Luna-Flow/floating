@@ -336,3 +336,197 @@ test "short division declines nonpositive precision" {
     assert_eq(bin_words_div_short_quotient(a, 0, d, p).length(), 0)
   }
 }
+
+///|
+// oracle: B
+// source: The shortened dividend omits n-2 words. Each endpoint
+// of the interval of possible full dividends obeys the original
+// quotient bounds. The two scratch words must be zero on return.
+// shares: words_test_array generates limbs, bin_limbs_big reads them.
+// primitives: core BigInt multiplication and comparison.
+test "in-place short quotient bounds cover all missing low words" {
+  let random = { words_state: 0x5966_3128_909b_a40dUL, }
+  for n in [2, 3, 4, 5, 6, 7, 8, 31, 32, 63, 129, 256, 64] {
+    // Exercise the first grouped width, each scalar tail length and
+    // the transition to a second group at the smallest divisor size.
+    let counts = if n == 64 {
+      [24, 25, 26, 27, 28, n - 1, n, n + 1, n + 2]
+    } else {
+      [1, 2, n - 1, n, n + 1, n + 2, 2 * n + 1]
+    }
+    for count in counts {
+      for pattern in 0..<5 {
+        let d = words_test_array(random, n, pattern)
+        let w = words_test_array(random, count + 2, 0)
+        w[count + 1] = w[count + 1] >> 1
+        let prefix = bin_limbs_big(w, 0, count + 2)
+        let den = bin_limbs_big(d, 0, n)
+        for i in 0..<w.length() {
+          w[i] = w[i].lnot()
+        }
+        let reciprocal = bin_knuth_divisor_reciprocal(d, n)
+        let ok = bin_knuth_short_in_place(w, count, d, n, reciprocal)
+        assert_eq(bin_limbs_big(d, 0, n), den)
+        if ok {
+          assert_eq(w[count], 0UL)
+          assert_eq(w[count + 1], 0UL)
+          let q = bin_limbs_big(w, 0, count)
+          let unit = 1N << (64 * (n - 2))
+          assert_true((q - BigInt::from_int(2 * n)) * den < prefix * unit)
+          assert_true((prefix + 1N) * unit <= (q + 1N) * den)
+        } else {
+          assert_true(pattern != 0)
+        }
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: At an initial pair equal to t, the quotient is B. With an
+// initial numerator t B-1 the quotient is B-1. Dividing an exact copy
+// of t by t leaves zero, so a nonzero folded product must underflow.
+// shares: bin_knuth_divisor_reciprocal supplies the reciprocal under test.
+// bin_knuth_complement encodes the active numerator words.
+test "in-place division catches an oversized digit and a negative folded row" {
+  for top in [1UL << 63, 0xffff_ffff_ffff_ffffUL] {
+    let d : FixedArray[UInt64] = [1UL, 0UL, 7UL, top]
+    let reciprocal = bin_knuth_divisor_reciprocal(d, 4)
+    let large : FixedArray[UInt64] = [0UL, 7UL, top]
+    bin_knuth_complement(large, 0, 3)
+    assert_false(bin_knuth_short_in_place(large, 1, d, 4, reciprocal))
+    let near : FixedArray[UInt64] = [0xffff_ffff_ffff_ffffUL, 6UL, top]
+    bin_knuth_complement(near, 0, 3)
+    assert_true(bin_knuth_short_in_place(near, 1, d, 4, reciprocal))
+    assert_eq(near[0], 0xffff_ffff_ffff_ffffUL)
+    let negative : FixedArray[UInt64] = [0UL, 0UL, 0UL, 7UL, top, 0UL]
+    bin_knuth_complement(negative, 0, 6)
+    assert_false(bin_knuth_short_in_place(negative, 4, d, 4, reciprocal))
+  }
+}
+
+///|
+// oracle: B, E
+// source: B: the sum of three nested suffixes times independent
+// digits and the initial n-word row, including all three carries.
+// E: three consecutive addmul rows. Inputs are disjoint, including
+// disjoint ranges of a single array, with sentinels on either side.
+// shares: words_test_array and bin_limbs_big construct and read words.
+// primitives: core BigInt multiplication and addition.
+// underneath: the level B total checks the grouped and separate rows.
+test "the three triangular rows accumulate every carry in the same window" {
+  let random = { words_state: 0x08ac_d431_58bb_a7a3UL, }
+  for n in [1, 2, 3, 7, 19, 20, 31, 63, 64, 127, 249] {
+    for skip in [0, 1, 5, n + 4] {
+      for pattern in 0..<5 {
+        let buf = words_test_array(random, 2 * n + 12, pattern)
+        let d = if skip == n + 4 {
+          buf
+        } else {
+          words_test_array(random, skip + n + 3, pattern)
+        }
+        let before = buf.copy()
+        let divisor = d.copy()
+        let q = words_test_array(random, 3, pattern)
+        let mut expected = bin_limbs_big(buf, 1, n)
+        for i in 0..<3 {
+          expected += bin_limbs_big(d, skip + 2 - i, n + i) *
+            BigInt::from_uint64(q[i])
+        }
+        bin_limbs_short_three(buf, d, skip, n, q[0], q[1], q[2])
+        assert_eq(bin_limbs_big(buf, 1, n + 3), expected)
+        assert_eq(buf[0], before[0])
+        for i in (n + 4)..<buf.length() {
+          assert_eq(buf[i], before[i])
+        }
+        assert_eq(
+          bin_limbs_big(d, skip, n + 2),
+          bin_limbs_big(divisor, skip, n + 2),
+        )
+        bin_knuth_three_rows(before, divisor, skip, n, q[0], q[1], q[2])
+        assert_eq(bin_limbs_big(before, 1, n + 3), expected)
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: the first trial sees exactly the four-word prefix, so
+// it chooses one, leaving zero. The pending low product is positive
+// and propagates a borrow through all of that zero prefix.
+// shares: bin_knuth_divisor_reciprocal supplies the trial reciprocal.
+test "a negative residual after grouped short rows requests exact division" {
+  for n in [63, 64, 65, 66, 128, 256] {
+    let d = FixedArray::make(n, 0UL)
+    d[n - 1] = 1UL << 63
+    d[0] = 1UL
+    let w = FixedArray::make(n + 2, 0xffff_ffff_ffff_ffffUL)
+    w[n] = d[n - 1].lnot()
+    let inverse = bin_knuth_divisor_reciprocal(d, n)
+    assert_false(bin_knuth_short_in_place(w, n, d, n, inverse))
+  }
+}
+
+///|
+// oracle: A
+// source: Core BigInt signed-free long division and exact subtraction
+//   determine every rounding boundary and the normalized output width.
+// shares: bin_coeff_test_from_bigint constructs words, Coeff::to_string
+//   recovers an integer, bin_coeff_sqrt_test_value generates inputs.
+test "compact quotient preserves the exact division grid or leaves output alone" {
+  for n = 4; n <= bin_compact_quotient_max; n = n + 1 {
+    let mut hits = 0
+    let width = 64 * n
+    let max = (1N << width) - 1N
+    let half = 1N << (width - 1)
+    let overflow = half + (2N << (width - 128))
+    let bad_d = (((1N << 128) - (1N << 64) + 1N) << (width - 128)) - 1N
+    for q in 0..<64 {
+      let p = width - q
+      let x = bin_coeff_sqrt_test_value(p, (p * 29 + 7).to_uint64()) | 1N
+      let y = bin_coeff_sqrt_test_value(p, (p * 37 + 19).to_uint64()) | 1N
+      for
+        (num, den) in [
+          (x, y),
+          (x, x),
+          (max, y),
+          (x, max),
+          (overflow, half),
+          (max, bad_d),
+          (max - 1N, max),
+        ] {
+        let a = bin_coeff_test_from_bigint(num)
+        let b = if num == den { a } else { bin_coeff_test_from_bigint(den) }
+        let tentative = p + den.bit_length() - num.bit_length()
+        let scale = if num << tentative >= den << p {
+          tentative - 1
+        } else {
+          tentative
+        }
+        let scaled = num << scale
+        let kept = scaled / den
+        let rem = scaled - kept * den
+        for mode in 0..<3 {
+          let dst = FixedArray::make(n, 0xa5a5UL)
+          let shift = bin_compact_quotient(dst, a.words, b.words, p, mode)
+          if shift < 0 {
+            for w in dst {
+              assert_eq(w, 0xa5a5UL)
+            }
+            continue
+          }
+          hits += 1
+          assert_true(rem != 0N && rem << 1 != den)
+          let bump = mode == 2 || (mode == 1 && rem << 1 > den)
+          let want = if bump { kept + 1N } else { kept }
+          assert_true(dst[n - 1] != 0UL && (dst[0] & 1UL) == 1UL)
+          let got = @string.parse_bigint(bin_coeff_view(dst, n).to_string())
+          assert_true(got << scale == want << shift)
+        }
+      }
+    }
+    assert_true(hits > 0)
+  }
+}

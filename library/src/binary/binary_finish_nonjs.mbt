@@ -33,6 +33,62 @@ fn bin_finish_round_up(
 }
 
 ///|
+/// Specialize plain sums to nearest-even. The zero-state Unit policy
+/// keeps their mode constant, while a context or interval passes its
+/// actual direction. Both instances use the same arithmetic.
+priv trait BinarySumRounding {
+  fn sum_rounding(Self) -> BinaryRoundingMode
+}
+
+///|
+impl BinarySumRounding for Unit with fn sum_rounding(_) {
+  RoundTiesToEven
+}
+
+///|
+impl BinarySumRounding for BinaryRoundingMode with fn sum_rounding(mode) {
+  mode
+}
+
+///|
+/// With unit U = mask + 1, rounding down needs no bias and rounding
+/// up needs U - 1. For nearest-even, add floor((U - 1 + odd)/2)
+/// before clearing the low bits, where odd is the retained parity.
+/// Both biases vanish at U = 1. The rounded low word is computed modulo
+/// 2^64, so a carry out or no retained one correctly returns 64.
+#inline
+fn[M : BinarySumRounding] binary_sum_position(
+  low : UInt64,
+  mask : UInt64,
+  policy : M,
+  negative : Bool,
+) -> Int32 {
+  let mode = policy.sum_rounding()
+  let unit = mask + 1UL
+  let bias = if mode == RoundTiesToEven {
+    let odd = if (low & unit) == 0UL { 0UL } else { 1UL }
+    (mask + odd) >> 1
+  } else if mode == RoundTiesToAway {
+    unit >> 1
+  } else {
+    // Exactly one directed mode increases the magnitude. Comparing
+    // with this mode lets both interval endpoints share one path.
+    let outward : BinaryRoundingMode = if negative {
+      RoundTowardNegative
+    } else {
+      RoundTowardPositive
+    }
+    if mode == outward {
+      mask
+    } else {
+      0UL
+    }
+  }
+  let kept = (low + bias) & mask.lnot()
+  kept.reinterpret_as_int64().ctz()
+}
+
+///|
 /// What a finisher returns: the rounded value, with the rounding evidence for
 /// the contextual route. The plain operations take `Binary`, which drops the
 /// evidence (`track` is false: the evidence is not computed); the contextual
@@ -95,6 +151,7 @@ impl BinaryFinishResult for (Binary, BinaryFlags) with fn make(value, inexact) {
 /// the lowest zero bit at or above the rounding position and the coefficient
 /// is `(magnitude >> q) | 1` (all kept bits set: `q` is the bit length and
 /// the coefficient is 1).
+#owned(words)
 fn[R : BinaryFinishResult] bin_finish_words(
   negative : Bool,
   words : FixedArray[UInt64],
@@ -142,29 +199,20 @@ fn[R : BinaryFinishResult] bin_finish_words(
       (round_bit || below || bin_finish_low_nonzero(words, round_index))
     let mut index = shift / 64
     let offset = shift % 64
-    if increment {
-      // lowest zero bit at or above `shift`
-      let mut zeros = words.unsafe_get(index).lnot() >> offset << offset
-      while zeros == 0UL {
-        index += 1
-        if index == count {
-          // every bit up to the top of the array is set
-          break
-        }
-        zeros = words.unsafe_get(index).lnot()
-      }
-      position = if zeros == 0UL {
-        64 * count
-      } else {
-        64 * index + zeros.reinterpret_as_int64().ctz()
-      }
+    // A carry seeks the first zero, truncation the first one.
+    // Complementing the source merges both scans. Only a carry can
+    // reach the end of the array, where the next bit is implicitly zero.
+    let flip = if increment { 0xffff_ffff_ffff_ffffUL } else { 0UL }
+    let mut candidates = (words.unsafe_get(index) ^ flip) &
+      (0xffff_ffff_ffff_ffffUL << offset)
+    while candidates == 0UL && index + 1 < count {
+      index += 1
+      candidates = words.unsafe_get(index) ^ flip
+    }
+    position = if candidates == 0UL {
+      64 * count
     } else {
-      let mut ones = words.unsafe_get(index) >> offset << offset
-      while ones == 0UL {
-        index += 1
-        ones = words.unsafe_get(index)
-      }
-      position = 64 * index + ones.reinterpret_as_int64().ctz()
+      64 * index + candidates.reinterpret_as_int64().ctz()
     }
   }
   // the shifted magnitude, in place
@@ -207,18 +255,16 @@ fn[R : BinaryFinishResult] bin_finish_words(
       )
     }
   }
-  if length < count {
-    for index in length..<count {
-      words.unsafe_set(index, 0UL)
-    }
-  }
   if increment {
     words.unsafe_set(0, words.unsafe_get(0) | 1UL)
   }
   R::make(
     finite_normalized(
       negative,
-      bin_coeff_from_words(words, length),
+      // The highest bit survives unless the carry passed it. In
+      // that case length is one and the increment installed bit zero.
+      // The unused suffix is scratch outside the significant prefix.
+      @binary_kernel.bin_coeff_view(words, length),
       exponent + position,
       precision,
     ),
