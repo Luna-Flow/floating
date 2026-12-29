@@ -1045,6 +1045,14 @@ test "53-bit root midpoint corrections include the finer lower binade" {
   for mode in cc_modes {
     let want = if mode == RoundTowardPositive { up } else { down }
     assert_true(x.sqrt_endpoint(53, mode).identical(want))
+    for candidate in [low, high] {
+      let root = candidate.reinterpret_as_double()
+      let result = binary_sqrt53_finish(last << 1, root, 0, mode)
+      assert_true(
+        result.identical(want),
+        msg="sqrt(2^54-2) candidate=\{candidate} expected=\{want} got=\{result}",
+      )
+    }
   }
 }
 
@@ -1158,7 +1166,9 @@ test "53-bit roots accept raw even words with odd and even exponents" {
 //   by binary search on full integer squares. Compare four times the
 //   scaled radicand with the square of the odd midpoint numerator.
 //   For the upper neighbour of sqrt(2^54-2) the hardware significand
-//   wraps to 2^52, so the input-scale test must reject it.
+//   wraps to 2^52, so the input-scale test must reject it. Encoding
+//   the neighbours separately exercises the same final rounding as
+//   the public operation even when the host always rounds to nearest.
 // shares: BigInt supplies exact products. bin_repr_word builds the
 //   input and endpoint_integer constructs the expected rounded value.
 //   Binary::identical checks value, sign and precision.
@@ -1199,6 +1209,21 @@ test "53-bit nearest root checks both neighbours across all input binades" {
         top / 2 - 52,
         53,
       )
+      let biased = (top / 2 + 1023).to_int64().reinterpret_as_uint64()
+      let bits = (biased << 52) + (lo - h)
+      for candidate in [bits, bits + 1UL] {
+        if candidate != bits && l * l == n {
+          continue
+        }
+        let root = candidate.reinterpret_as_double()
+        for mode in [BinaryRoundingMode::RoundTiesToEven, RoundTiesToAway] {
+          let result = binary_sqrt53_finish(a, root, 0, mode)
+          assert_true(
+            result.identical(expected),
+            msg="a=\{a} candidate=\{candidate} expected=\{expected} got=\{result}",
+          )
+        }
+      }
       assert_true(x.sqrt().identical(expected))
       assert_true(x.sqrt_endpoint(53, RoundTiesToAway).identical(expected))
     }

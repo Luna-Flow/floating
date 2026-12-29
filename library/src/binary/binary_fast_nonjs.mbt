@@ -626,11 +626,24 @@ fn binary_sqrt53(
 ) -> Binary {
   let a = word << (exponent & 1)
   let root = a.reinterpret_as_int64().to_double().sqrt()
+  binary_sqrt53_finish(a, root, exponent >> 1, mode)
+}
+
+///|
+/// Round either hardware neighbour of sqrt(a), then restore the
+/// separate power of two. The candidate need not be the nearest.
+#inline
+fn binary_sqrt53_finish(
+  a : UInt64,
+  root : Double,
+  exponent : Int32,
+  mode : BinaryRoundingMode,
+) -> Binary {
   let bits = root.reinterpret_as_uint64()
   let m = (bits & 0xf_ffff_ffff_ffffUL) | (1UL << 52)
   if mode == RoundTiesToEven || mode == RoundTiesToAway {
     if binary_sqrt53_is_nearest(a, m) {
-      return binary_fast_from_double(false, root, exponent >> 1)
+      return binary_fast_from_double(false, root, exponent)
     }
   }
   let scale = 2 * (1075 - (bits >> 52).to_int())
@@ -642,10 +655,10 @@ fn binary_sqrt53(
     return binary_fast_from_double(
       false,
       adjusted.reinterpret_as_double(),
-      exponent >> 1,
+      exponent,
     )
   }
-  binary_directed53(false, bits, residual, exponent >> 1, mode)
+  binary_directed53(false, bits, residual, exponent, mode)
 }
 
 ///|
