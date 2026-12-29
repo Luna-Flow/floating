@@ -941,10 +941,10 @@ but tied to one precision); Ziv's strategy of evaluating with an a priori
 error bound and retrying at a higher precision when the rounding is
 ambiguous;[^ziv] or interval evaluation.
 
-**Choice.** A Ziv loop whose error bound is not estimated but computed: every
-elementary function evaluates an enclosure $[L, U] \ni f(x)$ in which every
-internal operation is rounded downward for $L$ and upward for $U$ at a
-working precision $w$. If
+**Choice.** The general path uses a Ziv loop. At working
+precision $w$, directed rounding gives an enclosure $[L,U]$ of $f(x)$.
+A fixed-point kernel can instead bound the distance from an integer
+center, including its reduction, truncation and arithmetic errors. If
 
 $$
 \circ(L) = \circ(U) \quad\text{and}\quad \operatorname{flags}(L) = \operatorname{flags}(U),
@@ -1750,6 +1750,59 @@ unchanged, a first estimate (not measured) is 0.6 to 0.8 ms at 8192 bits and
 60 to 80 µs at 2048 bits, which is about 3 to 4 times the MPFR reference
 (213 µs and 17 µs). The remaining gap would be allocation and the small-integer
 steps of the fixed-point stages.
+
+#### Native fixed-point certificates
+
+For an eligible first attempt on the native C backend, the kernel can
+certify a result from an integer center $M$, exponent $e$ and absolute
+error radius $r$ in units of $2^e$. Let $b$ be the bit length of $M$.
+At precision $p$ every representable value and midpoint in the binade
+lies on the grid of spacing $2^{b-p-1}$ in these units, including the
+binade boundaries. If $b\ge p+65$, the kernel reads the 64 bits below
+the grid position. It requires room for the entire error radius on both
+sides, with two extra units for discarded bits. A separate exponent
+check keeps the result in the normal range even after a rounding carry.
+All values in this open cell have the same rounded result for a given
+mode and are inexact. A failed check leaves the ordinary enclosure and
+refinement paths available.
+
+For `exp` and `ln` the short attempt needs at least $p+94$ fractional
+bits. It uses 192 or 256 bits when the input, exponent and refinement
+budget allow it. The same center can supply both directed endpoints.
+
+**Reducing the exponential and logarithm.** Both kernels can use the
+same logarithm table. After the three dyadic factors described below,
+additional factors $1+2^{-k}$ for $10\le k\le32$ can further reduce
+the residual. For `ln`, choose a product $D$ below the normalized
+argument $v$. Evaluate the residual as $2\operatorname{atanh}((v-D)/(v+D))$.
+For `exp`, start with the reduced argument $R$. With $U=2^F$, let $T$
+be the sum of the selected floors of $U\ln d$ for the factors $d$ of
+$D$. The leading-word selection rounds the costs up. The full-width
+subtraction checks $x=R-T/U\ge0$. At most 26 table entries give
+$0\le\ln D-T/U<26/U$. The reconstructed $D\exp(x)$ overestimates
+$\exp(R)$ by less than $104/U$ since both factors are below two.
+The final bound also includes the series and scaling errors.
+
+**Reducing a trigonometric argument.** After quadrant reduction the
+nonnegative angle is below one radian. Up to 1,024 fractional bits
+the kernel can use a nearby multiple of $1/64$. At higher precision
+it selects angles $2\arctan(2^{-k})$ for $2\le k\le31$ whose sum fits
+the residual. Let $A+iC$ be the product of the selected $2^k+i$.
+The rotation is exact apart from the bounded error of the tabulated
+angles. Its cosine and sine are
+
+$$
+\frac{A^2-C^2}{A^2+C^2},\qquad \frac{2AC}{A^2+C^2}.
+$$
+
+One rational linear combination recovers the requested component.
+Each selected table floor costs less than one unit of angle error,
+which also bounds its contribution to the sine or cosine error.
+The series evaluator groups terms in blocks and shortens the low
+precision blocks only when the omitted words fit its error budget.
+The scripts `tools/generate_ln_words.py` and
+`tools/generate_rotation_words.py` generate the tables. Their companion
+`_test.py` files independently check the bounds.
 
 **`exp`, by tables and rectangular splitting (medium precision).** Below
 a per-target working precision (1536 to 3072 bits, see below) the enclosure of

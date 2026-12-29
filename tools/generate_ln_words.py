@@ -36,8 +36,8 @@ def render() -> str:
         "/// floor(2^8320 ln(1 + j/2^k)) in 130 limbs, least significant first.",
         "let binary_ln_table_words : FixedArray[UInt64] = [",
     ]
-    for k in (3, 6, 9):
-        for j in range(1, 8):
+    for k in (3, 6, 9, *range(10, 33)):
+        for j in range(1, 8 if k <= 9 else 2):
             row = log_floor(j, k)
             lines.append(f"  // k = {k}, j = {j}")
             words = [f"0x{(row >> i) & ((1 << 64) - 1):016x}UL," for i in range(0, BITS, 64)]

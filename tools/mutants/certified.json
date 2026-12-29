@@ -377,8 +377,8 @@
    "id": "certified-C01",
    "family": "certified: precision growth",
    "file": "library/src/binary/elementary_certified.mbt",
-   "site": "self.precision() + 16),",
-   "replacement": "self.precision() + 15),",
+   "site": "to_int(), self.precision() + 16)",
+   "replacement": "to_int(), self.precision() + 15)",
    "obligation": "default first working precision is precision + 64 (callers: their own start)",
    "obligation_kind": "project-defined contract",
    "expected_tests": [

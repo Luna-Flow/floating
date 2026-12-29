@@ -458,7 +458,7 @@ fn rect_factorial_terms(k : Int32, f : Int32) -> Int32 {
   let mut log_factorial = 0
   while k * n + log_factorial < f + 1 {
     n += 1
-    log_factorial += bit_length_int(n) - 1
+    log_factorial += 31 - n.clz()
   }
   n
 }

@@ -8,3 +8,13 @@ fn burst_trig_prefix(
 ) -> BurstRotation? {
   None
 }
+
+///|
+#inline
+fn binary_trig_tapered_bounds(
+  _value : Binary,
+  _cosine : Bool,
+  _work_precision : Int32,
+) -> (Binary, Binary)? {
+  None
+}

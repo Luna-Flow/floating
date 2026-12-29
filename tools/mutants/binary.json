@@ -300,8 +300,8 @@
    "id": "binary-R21",
    "family": "rounding: directed pair",
    "file": "library/src/binary/elementary_certified.mbt",
-   "site": "    binary_directed_pair_from_bounds(downward, upward, fn(work) {",
-   "replacement": "    binary_directed_pair_from_bounds(upward, downward, fn(work) {",
+   "site": "    if binary_directed_pair_from_bounds(downward, upward, fn(work) {",
+   "replacement": "    if binary_directed_pair_from_bounds(upward, downward, fn(work) {",
    "obligation": "The first end is rounded under the downward context and the second under the upward one.",
    "obligation_kind": "rounding",
    "expected_tests": [
@@ -676,8 +676,8 @@
    "id": "binary-B102a",
    "family": "exponent and precision: tiny argument",
    "file": "library/src/binary/elementary_certified.mbt",
-   "site": "guard coefficient.bit_length() <= context.precision + 1 else {\n    return endpoint\n  }",
-   "replacement": "guard coefficient.bit_length() <= 0 else {\n    return endpoint\n  }",
+   "site": "guard endpoint.coefficient_bits() <= context.precision + 1 else {\n    return endpoint\n  }",
+   "replacement": "guard endpoint.coefficient_bits() <= 0 else {\n    return endpoint\n  }",
    "obligation": "an enclosure endpoint that may be a rounding breakpoint is moved strictly inside the enclosure when the exact result is known to differ from it",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [

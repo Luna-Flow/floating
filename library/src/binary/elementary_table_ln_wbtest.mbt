@@ -4,7 +4,7 @@
 // shares: Coeff arithmetic and fixed_scaled_floor. The reference uses binary_ln_artanh_loop, independent of the integer generator.
 // primitives: binary_ln_unit_fixed_bounds is the original untabled enclosure.
 test "ln table windows agree with the series" {
-  assert_eq(binary_ln_table_words.length(), 21 * 130)
+  assert_eq(binary_ln_table_words.length(), 44 * 130)
   for level in 0..<3 {
     let k = 3 * (level + 1)
     let zero = FixedArray::make(130, 0UL)

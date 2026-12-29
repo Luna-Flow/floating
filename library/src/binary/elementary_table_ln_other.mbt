@@ -7,3 +7,12 @@ fn binary_ln_unit_table_bounds(
 ) -> (Binary, Binary)? {
   None
 }
+
+///|
+#inline
+fn binary_exp_dyadic_bounds(
+  _value : Binary,
+  _work_precision : Int32,
+) -> (Binary, Binary)? {
+  None
+}
