@@ -33,25 +33,30 @@ The full TestFloat matrix is finite and deterministic:
 - formats: binary16, binary32, binary64, binary128;
 - operations: add, subtract, multiply, divide, square root, mulAdd, rem,
   roundToInt, to_i32, to_i64, to_ui32, to_ui64, eq, le, lt, eq_signaling,
-  le_quiet, lt_quiet;
+  le_quiet, lt_quiet and conversions between distinct binary formats;
 - rounding: nearest-even, nearest-away, toward-zero, toward-negative,
-  toward-positive, except for rem and the comparisons, which ignore it and run
-  once;
+  toward-positive, except for rem, the comparisons and exact conversions to a
+  wider format, which run once;
 - tininess detection: before and after rounding for the arithmetic operations
-  and mulAdd, after rounding elsewhere;
+  and mulAdd, as well as for narrowing conversions. The other tasks run once
+  per rounding and exactness setting with tininess detected after rounding.
 - exactness: both `-notexact` and `-exact` for roundToInt and the integer
   conversions;
 - TestFloat level: 1, seed: 1.
 
-Its 468 tasks contain 254,227,872 vectors: 7,461,360 for the five arithmetic
-operations and 246,766,512 for the IEEE operations (245,329,920 of them
-mulAdd). Invalid integer conversions are compared by flags only, because
-SoftFloat returns platform-specific sentinels where the API returns `None`. The MPFR part executes every one of
-the 1,055 executable rows in the pinned `tests/data/sqrt` file, 3,699
-hash-pinned `mpfr_strtofr` cases and 2,688 hash-pinned `mpfr_get_str` cases
-(see Decimal Character Conversion below) plus 1,740
-hash-pinned cases covering 29 elementary operations, binary32/64/128
-precisions, and all five `BinaryRoundingMode` values. The runner
+The 534 tasks cover 254,280,504 vectors. The five arithmetic operations
+account for 7,461,360 vectors. Conversions between formats add 52,632 vectors
+in 66 tasks. The remaining operations account for 246,766,512 vectors,
+including 245,329,920 for mulAdd. The runner compares only the flags for
+invalid integer conversions because SoftFloat returns platform-specific
+sentinels where the API returns `None`.
+
+The MPFR part runs 12,222 cases. These include 1,055 executable rows from
+`tests/data/sqrt`, 1,740 cases covering 29 elementary operations at
+binary32/64/128 precision under all five `BinaryRoundingMode` values, and
+3,040 logarithm cases at precisions from 320 to 1,152 bits. The decimal
+character conversions contribute 3,699 `mpfr_strtofr` cases and 2,688
+`mpfr_get_str` cases (see Decimal Character Conversion below). The runner
 requires exact encoded results and exception bits for non-NaN results. For a
 NaN result it requires a quiet NaN class and the exact exception bits, because
 IEEE 754 permits implementation choices for a generated NaN payload.

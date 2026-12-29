@@ -4,7 +4,21 @@ All notable repository-release changes are tracked here. The main
 [README.md](./README.md) describes the current baseline; historical release
 notes live in this file.
 
-## Unreleased
+## 0.12.3 - 2026-12-29
+
+### Highlights
+
+This release fixes 53-bit binary rounding when the host uses a different
+rounding direction. It also preserves the requested precision on tiny
+decimal quotients and prevents exponent wraparound in decimal arithmetic.
+
+Short binary products can skip low words when an error bound certifies
+the rounding. Division reuses a checked reciprocal. Narrow interval
+operations can share work between endpoints. Both decimal packages
+use a more compact representation.
+
+The supported arithmetic signatures are unchanged.
+**Rebuild native callers after upgrading.**
 
 ### Fixed
 
@@ -12,7 +26,9 @@ notes live in this file.
   the bottom of the stored range. Retain any excess factors when their
   count reaches the limit of a signed 32-bit integer.
 - Preserve the requested precision on subnormal quotients by powers of
-  ten. Cancel the common zeros before rounding once on the final grid.
+  ten. For example, with precision 2, `Emax = 6` and ties to even,
+  `125E-8 / 1` rounds to `1E-6`. The result now reports precision 2
+  instead of 3. Division now cancels common zeros before rounding once.
   Internal exact division now retains all representable digits and
   respects the lower storage bound. Exact zero quotients keep their
   sign and the closest representable exponent.
@@ -22,7 +38,8 @@ notes live in this file.
 - Correct 53-bit binary quotients and square roots with exact integer
   residuals. Plain operations and endpoints rounded to nearest could
   return the wrong neighbour when the caller changed the hardware
-  rounding direction.
+  rounding direction. Hardware division and square root can still set
+  the host inexact flag.
 - Round 53-bit binary word sums and differences with integer arithmetic.
   Plain operations and nearest-even endpoints could return the wrong
   neighbour when the caller changed the hardware rounding direction.
@@ -32,9 +49,6 @@ notes live in this file.
 - Account for existing dividend digits when scaling a repeating decimal
   quotient. A single guard digit retains the side of each rounding boundary.
 - Avoid building the preferred cohort of a power of one twice.
-- Store ordinary decimal values in two words on 64-bit native targets.
-  The arithmetic interface and logical debug fields are unchanged.
-  Rebuild native dependents. Object identity can change across builds.
 - Reuse the integer square root kernel for full-width ordinary decimals
   when an exact square is ruled out. In both decimal packages, propagate
   carries through two columns at a time for eligible short shifts on
@@ -47,11 +61,9 @@ notes live in this file.
   rounding correction.
 - Reuse the output buffer during two balanced Karatsuba levels of a
   short binary product on native x86-64 builds with grouped rows.
-- Store a GDA decimal in two words on 64-bit native targets. Keep
-  normalized decimal coefficients larger than 36 digits in fixed
-  buffers in both decimal packages. The public arithmetic
-  interface and logical debug fields are unchanged. Rebuild native
-  dependents. Object identity can change across builds.
+- Store ordinary and GDA decimal values in two words on 64-bit native
+  targets. Both decimal packages keep normalized coefficients larger
+  than 36 digits in fixed buffers.
 - Store the two interval endpoints together and derive precision and
   emptiness from the lower bound. For eligible narrow intervals, one
   guarded calculation can determine both outward bounds of a product,
@@ -74,14 +86,15 @@ notes live in this file.
 
 ### Native representation
 
-Rebuild native callers after updating. The compiler can now store
-`decimal.Decimal` and `decimal_gda.GdaContext` inline. Numeric operations
-and context observers keep their public signatures. Identity tests such
-as `physical_equal` are backend dependent and can differ for copies of
-an inline value. Use numeric comparison for decimals and the context
-observers for arithmetic settings, status and traps. Debug snapshots
+The compiler can now store `decimal.Decimal`, `decimal_gda.Decimal` and
+`decimal_gda.GdaContext` inline. An `interval.Interval` now stores only
+its two endpoints. Recompile native dependents to use the new layouts.
+
+Object identity tests such as `physical_equal` depend on the backend and
+can differ for copies of an inline value. Compare decimals numerically
+and use context observers for settings, status and traps. Debug snapshots
 of either decimal type can show a different coefficient representation.
-Formatted numbers keep the same spelling.
+Formatting the same number keeps its previous spelling.
 
 ## 0.12.2 - 2026-12-28
 

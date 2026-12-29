@@ -25,8 +25,8 @@ just pr 8
 ```
 
 To use the tools outside the workspace, run
-`moon add Luna-Flow/floating-tools@0.12.2`. This version imports
-`Luna-Flow/floating@0.12.2`. Use the current stable MoonBit toolchain.
+`moon add Luna-Flow/floating-tools@0.12.3`. This version imports
+`Luna-Flow/floating@0.12.3`. Use the current stable MoonBit toolchain.
 The release checks use `moon 0.1.20261218` and `moonc 1.0.0-rc3`.
 The CLI and differential harness use `exit` from `moonbitlang/core/env`.
 The other dependencies are `Luna-Flow/arithmetic`, `Luna-Flow/luna-generic`, `Luna-Flow/mare_mark`,

@@ -19,7 +19,7 @@ operations, rounding modes, targets and fixture revisions. This page states what
   eq_signaling, le_quiet and lt_quiet. It runs five rounding directions
   where the operation uses one, both tininess modes for the arithmetic
   operations, mulAdd and the narrowing format conversions, and both exact and inexact variants for roundToInt and
-  the conversions. Invalid integer conversions are compared by flags only,
+  the integer conversions. Invalid integer conversions are compared by flags only,
   because SoftFloat returns platform-specific sentinel values where the API
   returns `None`. The gate judges the operation, not the operation followed by a rounding
   of the harness: the result is packed into the bit fields of its format by the
@@ -27,7 +27,8 @@ operations, rounding modes, targets and fixture revisions. This page states what
   vector; the flags compared are the operation's own. The MPFR part adds the 1,055 executable rows of the pinned
   square-root data, 1,740 hash-pinned witnesses covering 29 elementary
   operations at binary32/64/128 precision under the five `BinaryRoundingMode`
-  values, and the decimal character conversions of IEEE 754-2019 5.12:
+  values, 3,040 additional logarithm witnesses at precisions from 320 to
+  1,152 bits, and the decimal character conversions of IEEE 754-2019 5.12:
   3,699 `mpfr_strtofr` witnesses (decimal text to binary at 11 to 200 bits,
   including exact halfway points and the exponent limits) and 2,688
   `mpfr_get_str` witnesses (fixed digit counts, exact ties and the shortest

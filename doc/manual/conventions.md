@@ -1,7 +1,7 @@
 # Repository conventions
 
 These rules supplement the Luna-Flow documentation standard for `floating`.
-The manual covers **`0.12.2`**, the version shared by `library/moon.mod` and
+The manual covers **`0.12.3`**, the version shared by `library/moon.mod` and
 `tooling/moon.mod`.
 
 ## Chapters and guides

@@ -14,7 +14,7 @@ enclosures are explicit values in every API rather than hidden global state.
 ## Install
 
 ```bash
-moon add Luna-Flow/floating@0.12.2
+moon add Luna-Flow/floating@0.12.3
 ```
 
 Use the current stable MoonBit toolchain. The release checks use
@@ -90,10 +90,9 @@ repository infrastructure.
 
 ### Experimental Chebyshev bounds and binary division
 
-For `UInt64` inputs, replace `Luna-Flow/floating/experimental/rh` with
+For unconditional bounds on `UInt64` inputs, import
 [`Luna-Flow/floating/experimental/non_rh`](https://github.com/Luna-Flow/floating/blob/main/doc/manual/floating/api/experimental/non_rh.md)
-and change `@rh` to `@non_rh`. The functions `chebyshev_theta` and
-`chebyshev_psi` keep their signatures and give unconditional bounds.
+and call `@non_rh.chebyshev_theta` or `@non_rh.chebyshev_psi`.
 
 For mixed-precision division, `@non_rh.div_ctx(x, y, context)` can
 round a quotient using only the leading words of two wide coefficients.
@@ -123,10 +122,15 @@ Chinese and Japanese; its English source is in
 
 Conformance evidence is finite and pinned: the GDA `official` corpus passes
 64,986/64,986 legal executable rows, the binary TestFloat level-1 matrix
-254,227,872 vectors, and the strict ITF1788 aggregate 6,632/6,632 cases. Read
+254,280,504 vectors, and the strict ITF1788 aggregate 6,632/6,632 cases. Read
 the conformance pages before turning a result into a compatibility claim.
 
 ## Stability
+
+Rebuild native callers when upgrading to 0.12.3. The decimal types,
+GDA context and interval bounds have new storage layouts. Use numeric
+comparisons and context observers in place of object identity. The
+[release notes](./CHANGELOG.md) describe the rounding fixes and layout changes.
 
 The public API of every package follows the changelog of each release. `Floating` in
 `def` is implemented by the types of this library only; implementing it for a

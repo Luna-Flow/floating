@@ -8,12 +8,13 @@ arithmetic for MoonBit, with explicit numeric semantics. This repository is a
 `moon.work` workspace of two modules, the manual that covers both, the pinned
 conformance corpora and the scripts of the gates.
 
-[Version 0.12.2](./library/CHANGELOG.md) speeds up high-precision arithmetic
-and fixes a binary division error that could also affect interval bounds.
-The experimental Chebyshev packages now offer separate
-[unconditional and RH estimates](./doc/manual/index.md#experimental-packages).
-Use `moon add Luna-Flow/floating@0.12.2` for the library or
-`moon add Luna-Flow/floating-tools@0.12.2` for the developer tools.
+[Version 0.12.3](./library/CHANGELOG.md) fixes 53-bit binary rounding when
+the host changes its rounding mode and preserves the requested precision
+on tiny decimal quotients. It also reduces work in high-precision products,
+division and interval arithmetic. Rebuild native callers after upgrading.
+
+Use `moon add Luna-Flow/floating@0.12.3` for the library or
+`moon add Luna-Flow/floating-tools@0.12.3` for the developer tools.
 
 | Directory | What it holds |
 | --- | --- |

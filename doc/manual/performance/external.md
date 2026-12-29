@@ -1,8 +1,17 @@
 <!-- historical-performance-baseline: 0.11.0 -->
 <!-- historical-performance-baseline: 0.12.1 -->
+<!-- historical-performance-baseline: 0.12.2 -->
 # External reference benchmarks
 
-## Native comparison for 0.12.2
+## Native benchmarks in 0.12.3
+
+The native suite uses 118 distinct workloads. Comparing each of the 24
+GDA workloads with both libmpdec and decNumber gives 142 comparisons.
+Keep each reference library fixed when comparing versions. Report the
+net times alongside the raw times for short operations, where the cost
+of the empty loop matters.
+
+## Historical comparison for 0.12.2
 
 The [release benchmarks](https://github.com/Luna-Flow/floating/releases/tag/v0.12.2)
 compare the arithmetic at `8db07e20` with version 0.12.1. Both builds use

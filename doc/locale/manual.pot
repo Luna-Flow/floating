@@ -434,7 +434,7 @@ msgid "binary conformance"
 msgstr ""
 
 #: manual/conformance/binary.md:3
-msgid "This page describes binary floating-point semantics in 0.12.2. The results apply to the named corpora, inputs and contexts. Each section states what the tests cover and what remains untested."
+msgid "This page describes binary floating-point semantics in 0.12.3. The results apply to the named corpora, inputs and contexts. Each section states what the tests cover and what remains untested."
 msgstr ""
 
 #: manual/conformance/binary.md:7
@@ -518,7 +518,7 @@ msgstr ""
 
 #: manual/conformance/binary.md:77
 #: manual/conformance/decimal.md:68
-#: manual/conformance/index.md:207
+#: manual/conformance/index.md:208
 #: manual/conformance/interval.md:20
 #: manual/floating/design/binary_checked.md:178
 msgid "Clause"
@@ -1079,22 +1079,22 @@ msgid "Declared corpus and results"
 msgstr ""
 
 #: manual/conformance/binary.md:173
-msgid "The full pinned gate is defined in [`testdata/binary/README.md`](../../../testdata/binary/README.md). The table records each source, its scope, and the passed rows."
+msgid "The full pinned gate is defined in [`testdata/binary/README.md`](../../../testdata/binary/README.md). The table records each source, its scope, and the passed rows. The full gate runs 254,280,504 TestFloat vectors and 12,222 MPFR cases. The 96 `pow_si` cases belong to the smoke suite and are counted only there."
 msgstr ""
 
-#: manual/conformance/binary.md:177
+#: manual/conformance/binary.md:179
 #: manual/conformance/decimal.md:41
 #: manual/floating/design/interval_checked.md:71
 msgid "Source"
 msgstr ""
 
-#: manual/conformance/binary.md:177
+#: manual/conformance/binary.md:179
 #: manual/conformance/decimal.md:41
 #: manual/conformance/decimal_gda.md:10
 msgid "Scope"
 msgstr ""
 
-#: manual/conformance/binary.md:177
+#: manual/conformance/binary.md:179
 #: manual/conformance/decimal.md:41
 #: manual/conformance/decimal_gda.md:10
 #: manual/floating/api/binary.md:45
@@ -1130,206 +1130,219 @@ msgstr ""
 msgid "Result"
 msgstr ""
 
-#: manual/conformance/binary.md:179
-#: manual/conformance/binary.md:180
+#: manual/conformance/binary.md:181
+#: manual/conformance/binary.md:182
+#: manual/conformance/binary.md:183
 msgid "TestFloat 3e level 1, seed 1"
 msgstr ""
 
-#: manual/conformance/binary.md:179
+#: manual/conformance/binary.md:181
 msgid "4 formats × 5 arithmetic operations × 5 rounding directions × 2 tininess modes"
 msgstr ""
 
-#: manual/conformance/binary.md:180
+#: manual/conformance/binary.md:182
 msgid "4 formats × mulAdd (5 directions × 2 tininess modes), rem, roundToInt and four integer conversions (5 directions × exact/inexact variants), six comparison predicates"
 msgstr ""
 
-#: manual/conformance/binary.md:181
+#: manual/conformance/binary.md:183
+msgid "6 widening format conversions and 6 narrowing conversions (5 directions × 2 tininess modes for each narrowing pair)"
+msgstr ""
+
+#: manual/conformance/binary.md:184
 msgid "MPFR 4.2.2 `tests/data/sqrt`"
 msgstr ""
 
-#: manual/conformance/binary.md:181
+#: manual/conformance/binary.md:184
 msgid "all executable hexadecimal sqrt rows"
 msgstr ""
 
-#: manual/conformance/binary.md:182
+#: manual/conformance/binary.md:185
 msgid "MPFR 4.2.2 `pow_si` fixture"
 msgstr ""
 
-#: manual/conformance/binary.md:182
+#: manual/conformance/binary.md:185
 msgid "4 precisions × 4 supported roundings × 6 inputs"
 msgstr ""
 
-#: manual/conformance/binary.md:183
+#: manual/conformance/binary.md:186
 msgid "MPFR 4.2.2 elementary fixture"
 msgstr ""
 
-#: manual/conformance/binary.md:183
+#: manual/conformance/binary.md:186
 msgid "29 operations × 3 precisions × 5 roundings × 4 fixed-seed inputs"
 msgstr ""
 
-#: manual/conformance/binary.md:184
+#: manual/conformance/binary.md:187
+msgid "MPFR 4.2.2 wide logarithm fixture"
+msgstr ""
+
+#: manual/conformance/binary.md:187
+msgid "`ln`, `log2`, `log10` and `log1p` at precisions from 320 to 1,152 bits"
+msgstr ""
+
+#: manual/conformance/binary.md:188
 msgid "MPFR 4.2.2 `mpfr_strtofr` fixture"
 msgstr ""
 
-#: manual/conformance/binary.md:184
+#: manual/conformance/binary.md:188
 msgid "decimal text to binary: 5 precisions (11 to 200 bits) × 5 roundings × random, long-mantissa, huge-exponent, exact-halfway and one-unit-off-halfway literals, plus range limits and signed zeros"
 msgstr ""
 
-#: manual/conformance/binary.md:185
+#: manual/conformance/binary.md:189
 msgid "MPFR 4.2.2 `mpfr_get_str` fixture"
 msgstr ""
 
-#: manual/conformance/binary.md:185
+#: manual/conformance/binary.md:189
 msgid "binary to decimal: 2,448 fixed-digit rows (5 precisions × 5 roundings × 10 digit counts × up to 12 fixed-seed values per cell, exponents up to ±20,000) and 240 shortest round-trip digit-count rows"
 msgstr ""
 
-#: manual/conformance/binary.md:186
+#: manual/conformance/binary.md:190
 msgid "Optional MPFR elementary stress, seed 20260715"
 msgstr ""
 
-#: manual/conformance/binary.md:186
+#: manual/conformance/binary.md:190
 msgid "at least 100,000 cases per three-operation-or-larger family"
 msgstr ""
 
-#: manual/conformance/binary.md:187
+#: manual/conformance/binary.md:191
 msgid "Seeded random elementary (`elem`), seeds 20261118 and 20261201"
 msgstr ""
 
-#: manual/conformance/binary.md:187
+#: manual/conformance/binary.md:191
 msgid "29 functions, contexts given by the precision alone, precisions 2 to 700, all rounding directions"
 msgstr ""
 
-#: manual/conformance/binary.md:188
+#: manual/conformance/binary.md:192
 msgid "Range-boundary sweep (`tools/range_boundary_rows.py`)"
 msgstr ""
 
-#: manual/conformance/binary.md:188
+#: manual/conformance/binary.md:192
 msgid "`exp`, `exp2`, `exp10`, `expm1`, `pow`, `pown`, `rootn` on the underflow and overflow thresholds, precisions 2 to 300, six contexts, both tininess rules"
 msgstr ""
 
-#: manual/conformance/binary.md:189
+#: manual/conformance/binary.md:193
 msgid "Seeded random elementary (`elem2`: `exp2m1`, `exp10m1`, `log2p1`, `log10p1`), seed 20261118"
 msgstr ""
 
-#: manual/conformance/binary.md:189
-#: manual/conformance/binary.md:191
 #: manual/conformance/binary.md:193
+#: manual/conformance/binary.md:195
+#: manual/conformance/binary.md:197
 msgid "contexts given by the precision alone, precisions 2 to 700, all rounding directions; 1,000,000 cases on native, 100,000 on Wasm, JavaScript and Wasm-GC"
 msgstr ""
 
-#: manual/conformance/binary.md:190
+#: manual/conformance/binary.md:194
 msgid "Range-boundary sweep of `exp2m1`, `exp10m1`, `log2p1`, and `log10p1`"
 msgstr ""
 
-#: manual/conformance/binary.md:190
+#: manual/conformance/binary.md:194
 msgid "precisions 2 to 300, six contexts, overflow, saturation and tiny-result thresholds"
 msgstr ""
 
-#: manual/conformance/binary.md:191
+#: manual/conformance/binary.md:195
 msgid "Seeded random elementary (`elem3`: `rsqrt`, `compound`, `powr`), seed 20261118"
 msgstr ""
 
-#: manual/conformance/binary.md:192
+#: manual/conformance/binary.md:196
 msgid "Range-boundary sweep of `rsqrt`, `compound`, and `powr`"
 msgstr ""
 
-#: manual/conformance/binary.md:192
+#: manual/conformance/binary.md:196
 msgid "precisions 2 to 300, six contexts, overflow and tiny-result thresholds; the `compound` rows use the exact rational in place of `mpfr_compound_si` (see the oracle defect in `doc/manual/floating-tools/verification.md`)"
 msgstr ""
 
-#: manual/conformance/binary.md:193
+#: manual/conformance/binary.md:197
 msgid "Seeded random elementary (`elem4`: `asinpi`, `acospi`, `atanpi`, `atan2pi`), seed 20261118"
 msgstr ""
 
-#: manual/conformance/binary.md:194
+#: manual/conformance/binary.md:198
 msgid "Range-boundary sweep of `asinpi`, `acospi`, `atanpi`, and `atan2pi`"
 msgstr ""
 
-#: manual/conformance/binary.md:194
+#: manual/conformance/binary.md:198
 msgid "precisions 2 to 300, six contexts; see mathematical-function evidence"
 msgstr ""
 
-#: manual/conformance/binary.md:195
+#: manual/conformance/binary.md:199
 msgid "Committed smoke"
 msgstr ""
 
-#: manual/conformance/binary.md:195
+#: manual/conformance/binary.md:199
 msgid "TestFloat, sqrt, `pow_si`, elementary, `strtofr` and decimal output witnesses"
 msgstr ""
 
-#: manual/conformance/binary.md:196
+#: manual/conformance/binary.md:200
 msgid "TestFloat 3e level 2"
 msgstr ""
 
-#: manual/conformance/binary.md:196
+#: manual/conformance/binary.md:200
 msgid "binary16, all declared operations/directions/tininess modes"
 msgstr ""
 
-#: manual/conformance/binary.md:198
+#: manual/conformance/binary.md:202
 msgid "Two table rows are optional and are not included in the result claim of this page:"
 msgstr ""
 
-#: manual/conformance/binary.md:200
+#: manual/conformance/binary.md:204
 msgid "The TestFloat level-2 result is for binary16. It is additional streaming stress evidence, not a claim for the much larger binary32, binary64, and binary128 level-2 suites. The runner streams level 2 in verified bounded chunks, and level 2 is an optional stress suite."
 msgstr ""
 
-#: manual/conformance/binary.md:204
+#: manual/conformance/binary.md:208
 msgid "The 966,744-row MPFR run is optional generated stress evidence; the 1,740-row hash-pinned fixture remains the reproducible release boundary."
 msgstr ""
 
-#: manual/conformance/binary.md:206
+#: manual/conformance/binary.md:210
 msgid "The archives, files, and digests are pinned in [`testdata/binary/corpora.json`](../../../testdata/binary/corpora.json)."
 msgstr ""
 
-#: manual/conformance/binary.md:209
+#: manual/conformance/binary.md:213
 msgid "Scope of the claim"
 msgstr ""
 
-#: manual/conformance/binary.md:211
+#: manual/conformance/binary.md:215
 msgid "The finite claim covers these contextual operations and inputs:"
 msgstr ""
 
-#: manual/conformance/binary.md:213
+#: manual/conformance/binary.md:217
 msgid "add, subtract, multiply, divide, square root, fused multiply-add, remainder, and roundToIntegral (plain and exact);"
 msgstr ""
 
-#: manual/conformance/binary.md:215
+#: manual/conformance/binary.md:219
 msgid "signed and unsigned 32- and 64-bit convertToInteger (plain and exact);"
 msgstr ""
 
-#: manual/conformance/binary.md:216
+#: manual/conformance/binary.md:220
 msgid "convertFormat among the four interchange formats, as specified by IEEE 754-2019 5.4.2;"
 msgstr ""
 
-#: manual/conformance/binary.md:218
+#: manual/conformance/binary.md:222
 msgid "quiet and signaling equal, less, and less-or-equal predicates for the four interchange formats and the stated rounding directions and tininess rules;"
 msgstr ""
 
-#: manual/conformance/binary.md:220
+#: manual/conformance/binary.md:224
 msgid "the 29 operations in the MPFR elementary fixture (28 functions from IEEE 754-2019 9.2 and `sqrt`) at 24, 53, and 113 bits under all five rounding directions; and"
 msgstr ""
 
-#: manual/conformance/binary.md:222
+#: manual/conformance/binary.md:226
 msgid "the other 11 functions in the 9.2 row, through the seeded random and range-boundary rows above."
 msgstr ""
 
-#: manual/conformance/binary.md:225
+#: manual/conformance/binary.md:229
 msgid "Invalid integer conversions are compared by flags only: SoftFloat returns platform-specific sentinels where the API returns `None`. The page makes no TestFloat conformance claim for min/max (not implemented as the operations of IEEE 754-2019 9.6), total ordering, nextUp/nextDown, or scaleB/logB (covered by package tests), nor for decimal character conversion (TestFloat has none: `convertFromDecimalCharacter` and `convertToDecimalCharacter` are checked against the MPFR `mpfr_strtofr` and `mpfr_get_str` fixtures, 3,699 and 2,688 rows, and by package tests), nor for every IEEE 754 operation or every real input."
 msgstr ""
 
-#: manual/conformance/binary.md:233
+#: manual/conformance/binary.md:237
 msgid "The elementary generator implements nearest-away through MPFR's required `mpfr_round_nearest_away_begin/end` protocol. It never passes the explicitly forbidden `MPFR_RNDNA` value to a general elementary function."
 msgstr ""
 
-#: manual/conformance/binary.md:237
+#: manual/conformance/binary.md:241
 msgid "The fixed-seed elementary inputs are dyadic multiples of $2^{-8}$ with magnitude at most 16 and lie inside each function's domain. `pow` takes a positive base and an exponent in $[-3, 3]$; `rootn` takes an odd degree from 3 to 7; `atan2` never takes two zeros; and `tanpi` takes no integral or half-integral argument. A zero input is $+0$. The 1,740-row fixture therefore does not exercise tiny or huge arguments, $-0$, infinities, NaNs, negative bases of `pow`, negative degrees of `rootn`, or the poles and signed zeros of the IEEE special-case tables. Exact results such as $4^{3/2}$ occur only by chance. The package's unit tests cover those special-value cases against the special-value tables in the [API reference](../floating/api/binary.md#elementary-functions); they are outside this finite claim. The seeded random and range-boundary rows above do exercise tiny and huge arguments and the overflow and underflow thresholds."
 msgstr ""
 
-#: manual/conformance/binary.md:249
+#: manual/conformance/binary.md:253
 msgid "Stability of the evidence"
 msgstr ""
 
-#: manual/conformance/binary.md:251
+#: manual/conformance/binary.md:255
 msgid "The pinned matrix is the release evidence boundary. Adding a new operation requires a new corpus contract and an independent oracle. Run `just conformance smoke binary` for the checked-in gate and `just gate binary` for the full pinned gate."
 msgstr ""
 
@@ -2362,728 +2375,728 @@ msgid "**GDA.** All 64,986 legal executable scalar rows of the 144-file `officia
 msgstr ""
 
 #: manual/conformance/index.md:13
-msgid "**Binary.** The TestFloat level-1 matrix (seed 1) has 254,280,504 vectors in 534 tasks over binary16/32/64/128: 7,461,360 for add, subtract, multiply, divide and square root, 52,632 for the format conversions (each of the four formats to each of the other three, 66 tasks), and 246,766,512 for the IEEE operations mulAdd (245,329,920 of them), rem, roundToInt, the conversions to 32- and 64-bit signed and unsigned integers, and the comparisons eq, le, lt, eq_signaling, le_quiet and lt_quiet. It runs five rounding directions where the operation uses one, both tininess modes for the arithmetic operations, mulAdd and the narrowing format conversions, and both exact and inexact variants for roundToInt and the conversions. Invalid integer conversions are compared by flags only, because SoftFloat returns platform-specific sentinel values where the API returns `None`. The gate judges the operation, not the operation followed by a rounding of the harness: the result is packed into the bit fields of its format by the front end itself and a result that is not a number of the format fails the vector; the flags compared are the operation's own. The MPFR part adds the 1,055 executable rows of the pinned square-root data, 1,740 hash-pinned witnesses covering 29 elementary operations at binary32/64/128 precision under the five `BinaryRoundingMode` values, and the decimal character conversions of IEEE 754-2019 5.12: 3,699 `mpfr_strtofr` witnesses (decimal text to binary at 11 to 200 bits, including exact halfway points and the exponent limits) and 2,688 `mpfr_get_str` witnesses (fixed digit counts, exact ties and the shortest round-trip digit count)."
+msgid "**Binary.** The TestFloat level-1 matrix (seed 1) has 254,280,504 vectors in 534 tasks over binary16/32/64/128: 7,461,360 for add, subtract, multiply, divide and square root, 52,632 for the format conversions (each of the four formats to each of the other three, 66 tasks), and 246,766,512 for the IEEE operations mulAdd (245,329,920 of them), rem, roundToInt, the conversions to 32- and 64-bit signed and unsigned integers, and the comparisons eq, le, lt, eq_signaling, le_quiet and lt_quiet. It runs five rounding directions where the operation uses one, both tininess modes for the arithmetic operations, mulAdd and the narrowing format conversions, and both exact and inexact variants for roundToInt and the integer conversions. Invalid integer conversions are compared by flags only, because SoftFloat returns platform-specific sentinel values where the API returns `None`. The gate judges the operation, not the operation followed by a rounding of the harness: the result is packed into the bit fields of its format by the front end itself and a result that is not a number of the format fails the vector; the flags compared are the operation's own. The MPFR part adds the 1,055 executable rows of the pinned square-root data, 1,740 hash-pinned witnesses covering 29 elementary operations at binary32/64/128 precision under the five `BinaryRoundingMode` values, 3,040 additional logarithm witnesses at precisions from 320 to 1,152 bits, and the decimal character conversions of IEEE 754-2019 5.12: 3,699 `mpfr_strtofr` witnesses (decimal text to binary at 11 to 200 bits, including exact halfway points and the exponent limits) and 2,688 `mpfr_get_str` witnesses (fixed digit counts, exact ties and the shortest round-trip digit count)."
 msgstr ""
 
-#: manual/conformance/index.md:35
+#: manual/conformance/index.md:36
 msgid "**IEEE decimal.** Committed decimal32/64/128 DPD and BID fixtures cover encoding, special values, flags, core arithmetic and all 1,024 DPD declets on native, Wasm, Wasm-GC and JavaScript; LLVM is outside this gate. A committed elementary oracle adds 3,060 rows computed from 768-bit MPFR enclosures under the five IEEE decimal rounding-direction attributes."
 msgstr ""
 
-#: manual/conformance/index.md:40
+#: manual/conformance/index.md:41
 msgid "**Interval.** The strict ITF1788 phases pass 6,632/6,632 selected cases: sets, relations, numeric observations, cancellation, arithmetic, elementary-core, exponentials and logarithms, general power, trigonometric, hyperbolic, inverse trigonometric, `atan2`, FMA, integer power, extrema, the integer functions, reverse multiplication and the algebraic and trigonometric reverse functions, `powRev1` and `powRev2`. `atan2Rev1` and `atan2Rev2` have no ITF1788 cases; the gate runs 16,260 generated cases of ours (`testdata/interval/generated`, written and validated by `tools/itl_atan2_reverse_oracle.py`) as the separate `atan2-reverse` phase."
 msgstr ""
 
-#: manual/conformance/index.md:47
+#: manual/conformance/index.md:48
 msgid "The committed smoke fixtures that `just pr` runs are subsets of these: the binary smoke, for example, has 8,514 rows (288 TestFloat vectors, 3 square-root witnesses, 96 integer-power witnesses, 1,740 elementary witnesses, 3,699 `strtofr` witnesses and 2,688 decimal output witnesses). These counts are read from the manifests (`testdata/binary/corpora.json` and `testdata/binary/smoke/manifest.json`) by `tools/check_manual_counts.py`, which runs with the unit tests of `just pr` and fails when a page and a manifest disagree."
 msgstr ""
 
-#: manual/conformance/index.md:56
+#: manual/conformance/index.md:57
 msgid "These are finite claims. They do not imply every IEEE 754 or IEEE 1788 operation, arbitrary resource sizes, every NaN payload policy, or future corpus revisions. The per-package [binary](./binary.md), [IEEE decimal](./decimal.md), [GDA](./decimal_gda.md) and [interval](./interval.md) conformance pages state the exact matrix and its exclusions."
 msgstr ""
 
-#: manual/conformance/index.md:63
+#: manual/conformance/index.md:64
 msgid "Conformance checklist"
 msgstr ""
 
-#: manual/conformance/index.md:65
+#: manual/conformance/index.md:66
 msgid "One line per row of the clause traceability tables of the conformance pages ([binary](./binary.md#clause-traceability), [IEEE decimal](./decimal.md#clause-traceability), [GDA](./decimal_gda.md#clause-traceability), [interval](./interval.md#clause-traceability)). A checked box is a `conforming` row; an unchecked box names its state (`partial`, `not implemented`, `not applicable`) and carries the clause level in brackets: `required` (the standard says \"shall\"), `recommended` (\"should\") or `optional`. The counts separate gaps in required clauses from gaps in recommended or optional ones. The block is generated by `tools/conformance_checklist.py` and `just docs` fails when it is stale."
 msgstr ""
 
-#: manual/conformance/index.md:78
-#: manual/conformance/index.md:231
+#: manual/conformance/index.md:79
+#: manual/conformance/index.md:232
 msgid "Standard"
 msgstr ""
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Rows"
 msgstr ""
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Conforming"
 msgstr ""
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Partial"
 msgstr ""
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Not implemented"
 msgstr ""
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Not applicable"
 msgstr ""
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Required gaps"
 msgstr ""
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Recommended or optional gaps"
 msgstr ""
 
-#: manual/conformance/index.md:80
+#: manual/conformance/index.md:81
 msgid "IEEE 754-2019: binary"
 msgstr ""
 
-#: manual/conformance/index.md:81
+#: manual/conformance/index.md:82
 msgid "IEEE 754-2019: decimal"
 msgstr ""
 
-#: manual/conformance/index.md:82
+#: manual/conformance/index.md:83
 msgid "General Decimal Arithmetic 1.70: decimal_gda"
 msgstr ""
 
-#: manual/conformance/index.md:83
+#: manual/conformance/index.md:84
 msgid "IEEE 1788-2015: interval"
 msgstr ""
 
-#: manual/conformance/index.md:85
+#: manual/conformance/index.md:86
 msgid "**IEEE 754-2019: binary**"
 msgstr ""
 
-#: manual/conformance/index.md:87
-msgid "3.3 to 3.6 binary16/32/64/128 interchange formats [required]"
-msgstr ""
-
 #: manual/conformance/index.md:88
-#: manual/conformance/index.md:119
-msgid "3.7 extendable precisions [recommended]"
+msgid "3.3 to 3.6 binary16/32/64/128 interchange formats [required]"
 msgstr ""
 
 #: manual/conformance/index.md:89
 #: manual/conformance/index.md:120
-msgid "4.3 rounding-direction attributes [required]"
+msgid "3.7 extendable precisions [recommended]"
 msgstr ""
 
 #: manual/conformance/index.md:90
-#: manual/conformance/index.md:122
-msgid "5.3.1 addition, subtraction, multiplication, division, squareRoot [required]"
+#: manual/conformance/index.md:121
+msgid "4.3 rounding-direction attributes [required]"
 msgstr ""
 
 #: manual/conformance/index.md:91
 #: manual/conformance/index.md:123
-msgid "5.3.1 fusedMultiplyAdd [required]"
+msgid "5.3.1 addition, subtraction, multiplication, division, squareRoot [required]"
 msgstr ""
 
 #: manual/conformance/index.md:92
 #: manual/conformance/index.md:124
-msgid "5.3.1 remainder [required]"
+msgid "5.3.1 fusedMultiplyAdd [required]"
 msgstr ""
 
 #: manual/conformance/index.md:93
-msgid "5.3.1, 5.9 roundToIntegral (five directions, exact) [required]"
+#: manual/conformance/index.md:125
+msgid "5.3.1 remainder [required]"
 msgstr ""
 
 #: manual/conformance/index.md:94
-#: manual/conformance/index.md:126
-msgid "5.3.1 nextUp, nextDown [required]"
+msgid "5.3.1, 5.9 roundToIntegral (five directions, exact) [required]"
 msgstr ""
 
 #: manual/conformance/index.md:95
 #: manual/conformance/index.md:127
-msgid "5.3.1 scaleB, logB [required]"
+msgid "5.3.1 nextUp, nextDown [required]"
 msgstr ""
 
 #: manual/conformance/index.md:96
-#: manual/conformance/index.md:131
-msgid "5.4.1 convertFromInt [required]"
+#: manual/conformance/index.md:128
+msgid "5.3.1 scaleB, logB [required]"
 msgstr ""
 
 #: manual/conformance/index.md:97
 #: manual/conformance/index.md:132
-msgid "5.4.1, 5.8 convertToInteger (exact and inexact) [required]"
+msgid "5.4.1 convertFromInt [required]"
 msgstr ""
 
 #: manual/conformance/index.md:98
 #: manual/conformance/index.md:133
-msgid "5.4.2 convertFormat [required]"
+msgid "5.4.1, 5.8 convertToInteger (exact and inexact) [required]"
 msgstr ""
 
 #: manual/conformance/index.md:99
 #: manual/conformance/index.md:134
-msgid "5.5 copy, negate, abs, copySign [required]"
+msgid "5.4.2 convertFormat [required]"
 msgstr ""
 
 #: manual/conformance/index.md:100
-msgid "5.6, 5.11 comparison predicates, quiet and signaling [required]"
+#: manual/conformance/index.md:135
+msgid "5.5 copy, negate, abs, copySign [required]"
 msgstr ""
 
 #: manual/conformance/index.md:101
-msgid "5.7 class and sign predicates [required]"
+msgid "5.6, 5.11 comparison predicates, quiet and signaling [required]"
 msgstr ""
 
 #: manual/conformance/index.md:102
-#: manual/conformance/index.md:137
-msgid "5.10 totalOrder, totalOrderMag [required]"
+msgid "5.7 class and sign predicates [required]"
 msgstr ""
 
 #: manual/conformance/index.md:103
-msgid "5.12 decimal character conversion, both directions [required]"
+#: manual/conformance/index.md:138
+msgid "5.10 totalOrder, totalOrderMag [required]"
 msgstr ""
 
 #: manual/conformance/index.md:104
-msgid "5.12 hexadecimal character conversion [required]"
+msgid "5.12 decimal character conversion, both directions [required]"
 msgstr ""
 
 #: manual/conformance/index.md:105
-#: manual/conformance/index.md:139
-msgid "6.1 to 6.3 infinities, NaNs, sign bit [required]"
+msgid "5.12 hexadecimal character conversion [required]"
 msgstr ""
 
 #: manual/conformance/index.md:106
-msgid "7.2 to 7.6 exceptions and default handling [required]"
+#: manual/conformance/index.md:140
+msgid "6.1 to 6.3 infinities, NaNs, sign bit [required]"
 msgstr ""
 
 #: manual/conformance/index.md:107
-msgid "7.5 tininess detection [required]"
+msgid "7.2 to 7.6 exceptions and default handling [required]"
 msgstr ""
 
 #: manual/conformance/index.md:108
-#: manual/conformance/index.md:142
-msgid "8 alternate exception handling [recommended] (not implemented)"
+msgid "7.5 tininess detection [required]"
 msgstr ""
 
 #: manual/conformance/index.md:109
 #: manual/conformance/index.md:143
-msgid "9.2 recommended mathematical functions [recommended]"
+msgid "8 alternate exception handling [recommended] (not implemented)"
 msgstr ""
 
 #: manual/conformance/index.md:110
-#: manual/conformance/index.md:145
-msgid "9.3 dynamic mode operations [recommended] (not implemented)"
+#: manual/conformance/index.md:144
+msgid "9.2 recommended mathematical functions [recommended]"
 msgstr ""
 
 #: manual/conformance/index.md:111
 #: manual/conformance/index.md:146
-msgid "9.4 reduction operations [recommended] (not implemented)"
+msgid "9.3 dynamic mode operations [recommended] (not implemented)"
 msgstr ""
 
 #: manual/conformance/index.md:112
-msgid "9.5 augmented arithmetic [recommended] (not implemented)"
+#: manual/conformance/index.md:147
+msgid "9.4 reduction operations [recommended] (not implemented)"
 msgstr ""
 
 #: manual/conformance/index.md:113
-msgid "9.6 minimum, maximum and magnitude variants [recommended] (not implemented)"
+msgid "9.5 augmented arithmetic [recommended] (not implemented)"
 msgstr ""
 
 #: manual/conformance/index.md:114
+msgid "9.6 minimum, maximum and magnitude variants [recommended] (not implemented)"
+msgstr ""
+
+#: manual/conformance/index.md:115
 msgid "9.7 NaN payload operations [recommended] (partial)"
 msgstr ""
 
-#: manual/conformance/index.md:116
+#: manual/conformance/index.md:117
 msgid "**IEEE 754-2019: decimal**"
 msgstr ""
 
-#: manual/conformance/index.md:118
+#: manual/conformance/index.md:119
 msgid "3.5 decimal32/64/128 interchange, DPD and BID [required]"
 msgstr ""
 
-#: manual/conformance/index.md:121
+#: manual/conformance/index.md:122
 msgid "5.2 preferred exponents [required]"
 msgstr ""
 
-#: manual/conformance/index.md:125
+#: manual/conformance/index.md:126
 msgid "5.3.1 roundToIntegral (all five, exact) [required]"
 msgstr ""
 
-#: manual/conformance/index.md:128
+#: manual/conformance/index.md:129
 msgid "5.3.2 quantize [required]"
 msgstr ""
 
-#: manual/conformance/index.md:129
+#: manual/conformance/index.md:130
 msgid "5.3.2 quantum [recommended]"
 msgstr ""
 
-#: manual/conformance/index.md:130
+#: manual/conformance/index.md:131
 msgid "5.7.3 sameQuantum [required]"
 msgstr ""
 
-#: manual/conformance/index.md:135
+#: manual/conformance/index.md:136
 msgid "5.6, 5.11 comparison, quiet and signaling [required]"
 msgstr ""
 
-#: manual/conformance/index.md:136
+#: manual/conformance/index.md:137
 msgid "5.7 class, isCanonical, radix [required]"
 msgstr ""
 
-#: manual/conformance/index.md:138
+#: manual/conformance/index.md:139
 msgid "5.12 decimal character conversion (decimal to decimal) [required]"
 msgstr ""
 
-#: manual/conformance/index.md:140
+#: manual/conformance/index.md:141
 msgid "7.2 to 7.4, 7.6 invalid operation, division by zero, overflow, inexact [required]"
 msgstr ""
 
-#: manual/conformance/index.md:141
+#: manual/conformance/index.md:142
 msgid "7.5 underflow and tininess [required]"
 msgstr ""
 
-#: manual/conformance/index.md:144
+#: manual/conformance/index.md:145
 msgid "9.2.2 preferred exponents of pow and pown [recommended]"
 msgstr ""
 
-#: manual/conformance/index.md:147
+#: manual/conformance/index.md:148
 msgid "9.5 augmented arithmetic [recommended] (not applicable)"
 msgstr ""
 
-#: manual/conformance/index.md:148
+#: manual/conformance/index.md:149
 msgid "9.6 minimum and maximum, eight variants [recommended]"
 msgstr ""
 
-#: manual/conformance/index.md:149
+#: manual/conformance/index.md:150
 msgid "9.7 NaN payload operations [recommended]"
 msgstr ""
 
-#: manual/conformance/index.md:151
+#: manual/conformance/index.md:152
 msgid "**General Decimal Arithmetic 1.70: decimal_gda**"
 msgstr ""
 
-#: manual/conformance/index.md:153
+#: manual/conformance/index.md:154
 msgid "abs, minus, plus [required]"
 msgstr ""
 
-#: manual/conformance/index.md:154
+#: manual/conformance/index.md:155
 msgid "add, subtract, multiply [required]"
 msgstr ""
 
-#: manual/conformance/index.md:155
+#: manual/conformance/index.md:156
 msgid "divide, divide-integer, remainder, remainder-near [required]"
 msgstr ""
 
-#: manual/conformance/index.md:156
+#: manual/conformance/index.md:157
 msgid "fused-multiply-add [required]"
 msgstr ""
 
-#: manual/conformance/index.md:157
+#: manual/conformance/index.md:158
 msgid "square-root [required]"
 msgstr ""
 
-#: manual/conformance/index.md:158
+#: manual/conformance/index.md:159
 msgid "power [required]"
 msgstr ""
 
-#: manual/conformance/index.md:159
+#: manual/conformance/index.md:160
 msgid "exp, ln, log10 [required]"
 msgstr ""
 
-#: manual/conformance/index.md:160
+#: manual/conformance/index.md:161
 msgid "compare, compare-signal, compare-total, compare-total-mag [required]"
 msgstr ""
 
-#: manual/conformance/index.md:161
+#: manual/conformance/index.md:162
 msgid "max, max-magnitude, min, min-magnitude [required]"
 msgstr ""
 
-#: manual/conformance/index.md:162
+#: manual/conformance/index.md:163
 msgid "next-minus, next-plus, next-toward [required]"
 msgstr ""
 
-#: manual/conformance/index.md:163
+#: manual/conformance/index.md:164
 msgid "quantize, rescale, same-quantum, reduce, trim [required]"
 msgstr ""
 
-#: manual/conformance/index.md:164
+#: manual/conformance/index.md:165
 msgid "round-to-integral-exact, round-to-integral-value [required]"
 msgstr ""
 
-#: manual/conformance/index.md:165
+#: manual/conformance/index.md:166
 msgid "scaleb, logb, rotate, shift [required]"
 msgstr ""
 
-#: manual/conformance/index.md:166
+#: manual/conformance/index.md:167
 msgid "and, or, xor, invert [required]"
 msgstr ""
 
-#: manual/conformance/index.md:167
+#: manual/conformance/index.md:168
 msgid "class, copy, copy-abs, copy-negate, copy-sign [required]"
 msgstr ""
 
-#: manual/conformance/index.md:168
+#: manual/conformance/index.md:169
 msgid "to-number, to-scientific-string, to-engineering-string [required]"
 msgstr ""
 
-#: manual/conformance/index.md:169
+#: manual/conformance/index.md:170
 msgid "canonical [required]"
 msgstr ""
 
-#: manual/conformance/index.md:170
+#: manual/conformance/index.md:171
 msgid "context: precision, rounding, clamp, exponent limits [required]"
 msgstr ""
 
-#: manual/conformance/index.md:171
+#: manual/conformance/index.md:172
 msgid "status flags and traps (Appendix and Exceptional conditions) [required]"
 msgstr ""
 
-#: manual/conformance/index.md:172
+#: manual/conformance/index.md:173
 msgid "subset arithmetic (Appendix A) [required]"
 msgstr ""
 
-#: manual/conformance/index.md:174
+#: manual/conformance/index.md:175
 msgid "**IEEE 1788-2015: interval**"
 msgstr ""
 
-#: manual/conformance/index.md:176
+#: manual/conformance/index.md:177
 msgid "4.2 set-based interval arithmetic flavor [required]"
 msgstr ""
 
-#: manual/conformance/index.md:177
+#: manual/conformance/index.md:178
 msgid "4.2.2 compressed decorated interval arithmetic [optional] (not implemented)"
 msgstr ""
 
-#: manual/conformance/index.md:178
+#: manual/conformance/index.md:179
 msgid "9.1, 10.5.3 forward-mode arithmetic and elementary functions [required]"
 msgstr ""
 
-#: manual/conformance/index.md:179
+#: manual/conformance/index.md:180
 msgid "10.5.4 reverse-mode elementary functions [required]"
 msgstr ""
 
-#: manual/conformance/index.md:180
+#: manual/conformance/index.md:181
 msgid "10.5.5, 12.12.3 two-output division [required]"
 msgstr ""
 
-#: manual/conformance/index.md:181
+#: manual/conformance/index.md:182
 msgid "9.2, 10.5.6 cancellative addition and subtraction [required]"
 msgstr ""
 
-#: manual/conformance/index.md:182
+#: manual/conformance/index.md:183
 msgid "9.3, 10.5.7 set operations [required]"
 msgstr ""
 
-#: manual/conformance/index.md:183
+#: manual/conformance/index.md:184
 msgid "9.8, 10.5.8 constructors [required]"
 msgstr ""
 
-#: manual/conformance/index.md:184
+#: manual/conformance/index.md:185
 msgid "9.4, 10.5.9 numeric functions of intervals [required]"
 msgstr ""
 
-#: manual/conformance/index.md:185
+#: manual/conformance/index.md:186
 msgid "9.5, 10.5.10 boolean functions of intervals [required]"
 msgstr ""
 
-#: manual/conformance/index.md:186
+#: manual/conformance/index.md:187
 msgid "10.6.2 slope functions [recommended] (not implemented)"
 msgstr ""
 
-#: manual/conformance/index.md:187
+#: manual/conformance/index.md:188
 msgid "10.6.4 extended interval comparisons [recommended] (partial)"
 msgstr ""
 
-#: manual/conformance/index.md:188
+#: manual/conformance/index.md:189
 msgid "9.6, 11 decoration system [required]"
 msgstr ""
 
-#: manual/conformance/index.md:189
+#: manual/conformance/index.md:190
 msgid "9.7, 12.11, 12.12.7, 13.2 interval and number literals, text input [required]"
 msgstr ""
 
-#: manual/conformance/index.md:190
+#: manual/conformance/index.md:191
 msgid "13.3 interval text output (`intervalToText`) [required]"
 msgstr ""
 
-#: manual/conformance/index.md:191
+#: manual/conformance/index.md:192
 msgid "13.4 exact text (`intervalToExact`, `exactToInterval`) [required]"
 msgstr ""
 
-#: manual/conformance/index.md:192
+#: manual/conformance/index.md:193
 msgid "12.10 accuracy of operations [required]"
 msgstr ""
 
-#: manual/conformance/index.md:193
+#: manual/conformance/index.md:194
 msgid "12.6 754-conformance of the interval types [required] (not implemented)"
 msgstr ""
 
-#: manual/conformance/index.md:196
+#: manual/conformance/index.md:197
 msgid "Implementation-defined choices"
 msgstr ""
 
-#: manual/conformance/index.md:198
+#: manual/conformance/index.md:199
 msgid "IEEE 754-2019 and IEEE 1788-2015 leave these points to the implementation, and IEEE 754 asks for them to be documented. Each entry names the clause that leaves it open and the choice made. The clause tables of the [binary](./binary.md#clause-traceability), [IEEE decimal](./decimal.md#clause-traceability), [GDA](./decimal_gda.md#clause-traceability) and [interval](./interval.md#clause-traceability) conformance pages cite them."
 msgstr ""
 
-#: manual/conformance/index.md:207
+#: manual/conformance/index.md:208
 msgid "Choice left open"
 msgstr ""
 
-#: manual/conformance/index.md:207
+#: manual/conformance/index.md:208
 msgid "Choice made"
 msgstr ""
 
-#: manual/conformance/index.md:209
+#: manual/conformance/index.md:210
 msgid "IEEE 754 7.5"
 msgstr ""
 
-#: manual/conformance/index.md:209
+#: manual/conformance/index.md:210
 msgid "Tininess detection for binary formats"
 msgstr ""
 
-#: manual/conformance/index.md:209
+#: manual/conformance/index.md:210
 msgid "`BinaryContext` defaults to after rounding; before rounding is selectable and the TestFloat gate runs both. For decimal the standard requires before rounding and `decimal` always detects tininess before rounding; `DecimalContext` has no tininess option."
 msgstr ""
 
-#: manual/conformance/index.md:210
+#: manual/conformance/index.md:211
 msgid "IEEE 754 6.2"
 msgstr ""
 
-#: manual/conformance/index.md:210
+#: manual/conformance/index.md:211
 msgid "Which NaN payload a NaN result carries"
 msgstr ""
 
-#: manual/conformance/index.md:210
+#: manual/conformance/index.md:211
 msgid "`binary`: the sign of the selected NaN operand is kept, its payload keeps the low `p - 2` bits under a context, and a signaling NaN is quieted. `decimal`: the first NaN operand's sign and payload, cut to its low `p - 1` digits (the width of the interchange payload field; a `DecimalContext` is always clamped)."
 msgstr ""
 
-#: manual/conformance/index.md:211
+#: manual/conformance/index.md:212
 msgid "IEEE 754 9.7"
 msgstr ""
 
-#: manual/conformance/index.md:211
+#: manual/conformance/index.md:212
 msgid "Admissible payloads of `setPayload`"
 msgstr ""
 
-#: manual/conformance/index.md:211
+#: manual/conformance/index.md:212
 msgid "`decimal`: non-negative integers of at most `precision - 1` digits of the receiver; anything else gives `+0`. `binary` has no setPayload."
 msgstr ""
 
-#: manual/conformance/index.md:212
+#: manual/conformance/index.md:213
 msgid "IEEE 754 3.7"
 msgstr ""
 
-#: manual/conformance/index.md:212
+#: manual/conformance/index.md:213
 msgid "Exponent range and precision of an extendable format"
 msgstr ""
 
-#: manual/conformance/index.md:212
+#: manual/conformance/index.md:213
 msgid "`binary`: the exponent $e$ in `[2 - 2^30, 2^30 - 1]` (`e_min = 1 - e_max`), precision at most `2^28` bits. `decimal`: `e_min` and `e_max` within ±999,999,999, precision within `1..999,999,999`."
 msgstr ""
 
-#: manual/conformance/index.md:213
+#: manual/conformance/index.md:214
 msgid "IEEE 754 4.3"
 msgstr ""
 
-#: manual/conformance/index.md:213
+#: manual/conformance/index.md:214
 msgid "Rounding directions beyond the five required"
 msgstr ""
 
-#: manual/conformance/index.md:213
+#: manual/conformance/index.md:214
 msgid "none in `binary` and `decimal` (the GDA modes `HalfDown`, `Up`, `ZeroFiveUp` are in `decimal_gda`)."
 msgstr ""
 
-#: manual/conformance/index.md:214
+#: manual/conformance/index.md:215
 msgid "IEEE 754 4.1, 9.3"
 msgstr ""
 
-#: manual/conformance/index.md:214
+#: manual/conformance/index.md:215
 msgid "How attributes are specified"
 msgstr ""
 
-#: manual/conformance/index.md:214
+#: manual/conformance/index.md:215
 msgid "Static: a context value passed to each operation; there are no dynamic modes and no global state."
 msgstr ""
 
-#: manual/conformance/index.md:215
+#: manual/conformance/index.md:216
 msgid "IEEE 754 7"
 msgstr ""
 
-#: manual/conformance/index.md:215
+#: manual/conformance/index.md:216
 msgid "How flags are exposed"
 msgstr ""
 
-#: manual/conformance/index.md:215
+#: manual/conformance/index.md:216
 msgid "Returned per operation (`BinaryFlags`, `DecimalFlags`) and combined by the caller; no sticky ambient flags in the IEEE packages."
 msgstr ""
 
-#: manual/conformance/index.md:216
+#: manual/conformance/index.md:217
 msgid "IEEE 754 9.2"
 msgstr ""
 
-#: manual/conformance/index.md:216
+#: manual/conformance/index.md:217
 msgid "Accuracy of recommended functions"
 msgstr ""
 
-#: manual/conformance/index.md:216
+#: manual/conformance/index.md:217
 msgid "Correctly rounded in every rounding direction (certified enclosures refined until the rounding is unique). When the refinement limit is exhausted `try_*_ctx` returns `Err` and the plain form returns NaN; for decimal contexts with a precision above the elementary precision limit (999,999 by default) the functions return NaN with `not_computed` (the exponent range is not a limit in `decimal`; `decimal_gda` keeps the decNumber range limit). A certified loop also stops after the last working precision of at most 268,435,456 bits (2^28, `binary_precision_max`): `try_*_ctx` returns `Err` (`RefinementBudgetExhausted`, stage `EnclosurePropagation`) and the plain form returns NaN with `not_computed`; in `decimal_gda` the plain form returns a positive NaN with Invalid operation (GDA 1.70, page 52, Insufficient storage)."
 msgstr ""
 
-#: manual/conformance/index.md:217
+#: manual/conformance/index.md:218
 msgid "IEEE 754 9.2.2"
 msgstr ""
 
-#: manual/conformance/index.md:217
+#: manual/conformance/index.md:218
 msgid "Preferred exponent when undefined (infinite or NaN `y` in `pow`)"
 msgstr ""
 
-#: manual/conformance/index.md:217
+#: manual/conformance/index.md:218
 msgid "`decimal`: `pow(+1, y)` is the plain `1`."
 msgstr ""
 
-#: manual/conformance/index.md:218
+#: manual/conformance/index.md:219
 msgid "IEEE 754 5.12"
 msgstr ""
 
-#: manual/conformance/index.md:218
+#: manual/conformance/index.md:219
 msgid "Character sequences accepted and produced (`binary`)"
 msgstr ""
 
-#: manual/conformance/index.md:218
+#: manual/conformance/index.md:219
 msgid "Decimal: `[+-]digits[.digits][e[+-]digits]`, `inf`, `infinity`, `nan`, `snan` (case-insensitive); output `d.ddde±x`, shortest form formatted like ECMAScript `Number#toString` with `-0` kept. Hexadecimal: `0x<hex>p<exp>`."
 msgstr ""
 
-#: manual/conformance/index.md:219
+#: manual/conformance/index.md:220
 msgid "IEEE 754 6.3"
 msgstr ""
 
-#: manual/conformance/index.md:219
+#: manual/conformance/index.md:220
 msgid "Sign of a zero `remainder` result (`decimal`)"
 msgstr ""
 
-#: manual/conformance/index.md:219
+#: manual/conformance/index.md:220
 msgid "The sign of the dividend."
 msgstr ""
 
-#: manual/conformance/index.md:220
+#: manual/conformance/index.md:221
 msgid "IEEE 1788 7, 4.2"
 msgstr ""
 
-#: manual/conformance/index.md:220
+#: manual/conformance/index.md:221
 msgid "Flavor"
 msgstr ""
 
-#: manual/conformance/index.md:220
+#: manual/conformance/index.md:221
 msgid "Set-based."
 msgstr ""
 
-#: manual/conformance/index.md:221
+#: manual/conformance/index.md:222
 msgid "IEEE 1788 12.10"
 msgstr ""
 
-#: manual/conformance/index.md:221
+#: manual/conformance/index.md:222
 msgid "Accuracy of the elementary functions"
 msgstr ""
 
-#: manual/conformance/index.md:221
+#: manual/conformance/index.md:222
 msgid "Documented per operation in the [interval accuracy table](./interval.md#accuracy-of-operations): basic arithmetic, `abs`, `minimum`, `maximum` and `pown` are tightest; certified trigonometric, arctangent and power endpoints are tightest; the other elementary functions are valid and were tightest on every ITF1788 case. When range reduction cannot be certified, `sin` and `cos` return `[-1, 1]` and `tan` returns Entire."
 msgstr ""
 
-#: manual/conformance/index.md:222
+#: manual/conformance/index.md:223
 msgid "IEEE 1788 12.5"
 msgstr ""
 
-#: manual/conformance/index.md:222
+#: manual/conformance/index.md:223
 msgid "Interval types"
 msgstr ""
 
-#: manual/conformance/index.md:222
+#: manual/conformance/index.md:223
 msgid "Inf-sup intervals with `Binary` bounds of any precision (binary32 and binary64 named formats); no mid-rad type."
 msgstr ""
 
-#: manual/conformance/index.md:223
+#: manual/conformance/index.md:224
 msgid "General Decimal Arithmetic"
 msgstr ""
 
-#: manual/conformance/index.md:223
+#: manual/conformance/index.md:224
 msgid "Exponent limit"
 msgstr ""
 
-#: manual/conformance/index.md:223
+#: manual/conformance/index.md:224
 msgid "±999,999,999 and precision up to 999,999,999, the limits of decNumber; the specification itself only requires a limit above `5 × mlength`."
 msgstr ""
 
-#: manual/conformance/index.md:225
+#: manual/conformance/index.md:226
 msgid "Known gaps and deviations"
 msgstr ""
 
-#: manual/conformance/index.md:227
+#: manual/conformance/index.md:228
 msgid "A gap is listed here when the standard asks for something the package does not provide or provides differently. Each item links the issue that tracks it or the page that documents the decision."
 msgstr ""
 
-#: manual/conformance/index.md:231
+#: manual/conformance/index.md:232
 msgid "Gap"
 msgstr ""
 
-#: manual/conformance/index.md:231
+#: manual/conformance/index.md:232
 msgid "Tracking"
 msgstr ""
 
-#: manual/conformance/index.md:233
+#: manual/conformance/index.md:234
 msgid "IEEE 754-2019 8"
 msgstr ""
 
-#: manual/conformance/index.md:233
+#: manual/conformance/index.md:234
 msgid "No alternate exception handling"
 msgstr ""
 
-#: manual/conformance/index.md:233
+#: manual/conformance/index.md:234
 msgid "by design (flags are values)"
 msgstr ""
 
-#: manual/conformance/index.md:234
+#: manual/conformance/index.md:235
 msgid "IEEE 754-2019 9.3"
 msgstr ""
 
-#: manual/conformance/index.md:234
+#: manual/conformance/index.md:235
 msgid "No dynamic mode operations in the core packages (contexts are explicit values)"
 msgstr ""
 
-#: manual/conformance/index.md:234
+#: manual/conformance/index.md:235
 msgid "by design; optional wrapper package: [#247](https://github.com/Luna-Flow/floating/issues/247)"
 msgstr ""
 
-#: manual/conformance/index.md:235
+#: manual/conformance/index.md:236
 msgid "IEEE 754-2019 9.4, 9.6"
 msgstr ""
 
-#: manual/conformance/index.md:235
+#: manual/conformance/index.md:236
 msgid "No reduction operations; `binary` has no minimum/maximum family"
 msgstr ""
 
-#: manual/conformance/index.md:236
+#: manual/conformance/index.md:237
 msgid "IEEE 754-2019 9.5"
 msgstr ""
 
-#: manual/conformance/index.md:236
+#: manual/conformance/index.md:237
 msgid "No augmented arithmetic for `binary`"
 msgstr ""
 
-#: manual/conformance/index.md:237
+#: manual/conformance/index.md:238
 msgid "IEEE 754-2019 5.3.2"
 msgstr ""
 
-#: manual/conformance/index.md:237
+#: manual/conformance/index.md:238
 msgid "decNumber folds a zero `quantize` result above `e_max - p + 1` down; `decimal` does too (every result is a member of the format)"
 msgstr ""
 
-#: manual/conformance/index.md:238
+#: manual/conformance/index.md:239
 msgid "IEEE 754-2019 3.7"
 msgstr ""
 
-#: manual/conformance/index.md:238
+#: manual/conformance/index.md:239
 msgid "The implementation exponent range is one binade above MPFR's at both ends"
 msgstr ""
 
-#: manual/conformance/index.md:238
+#: manual/conformance/index.md:239
 msgid "documented in `testdata/binary/README.md`"
 msgstr ""
 
-#: manual/conformance/index.md:239
+#: manual/conformance/index.md:240
 msgid "IEEE 1788-2015 10.6.2"
 msgstr ""
 
-#: manual/conformance/index.md:239
+#: manual/conformance/index.md:240
 msgid "No slope functions"
 msgstr ""
 
-#: manual/conformance/index.md:240
+#: manual/conformance/index.md:241
 msgid "Public API"
 msgstr ""
 
-#: manual/conformance/index.md:240
+#: manual/conformance/index.md:241
 msgid "The clause to API mapping may change when the public API is narrowed"
 msgstr ""
 
-#: manual/conformance/index.md:240
+#: manual/conformance/index.md:241
 msgid "issue [#22](https://github.com/Luna-Flow/floating/issues/22); the whole roadmap is [#245](https://github.com/Luna-Flow/floating/issues/245)"
 msgstr ""
 
@@ -3633,7 +3646,7 @@ msgid "Repository conventions"
 msgstr ""
 
 #: manual/conventions.md:3
-msgid "These rules supplement the Luna-Flow documentation standard for `floating`. The manual covers **`0.12.2`**, the version shared by `library/moon.mod` and `tooling/moon.mod`."
+msgid "These rules supplement the Luna-Flow documentation standard for `floating`. The manual covers **`0.12.3`**, the version shared by `library/moon.mod` and `tooling/moon.mod`."
 msgstr ""
 
 #: manual/conventions.md:7
@@ -4250,7 +4263,7 @@ msgstr ""
 #: manual/floating-tools/design/bench/decimal.md:33
 #: manual/floating-tools/design/bench/decimal_gda.md:30
 #: manual/floating-tools/design/bench/interval.md:33
-#: manual/performance/external.md:132
+#: manual/performance/external.md:141
 msgid "Protocol"
 msgstr ""
 
@@ -9787,7 +9800,7 @@ msgid "Quick start"
 msgstr ""
 
 #: manual/floating-tools/tutorial/bench.md:19
-msgid "To use the reduction functions in your own module, import the package in `moon.pkg`. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.2`."
+msgid "To use the reduction functions in your own module, import the package in `moon.pkg`. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.3`."
 msgstr ""
 
 #: manual/floating-tools/tutorial/bench.md:28
@@ -10822,7 +10835,7 @@ msgid "From MoonBit code"
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/gda_expr_cli.md:47
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.2`. Import it and pass the argument vector, program name first:"
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.3`. Import it and pass the argument vector, program name first:"
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/gda_expr_cli.md:67
@@ -10940,7 +10953,7 @@ msgid "With no path the runner executes `testdata/interval/smoke.itl` and prints
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:33
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.2`. Import `\"Luna-Flow/floating-tools/cli/itl_expr_cli\"` in `moon.pkg` and call `run` with the argument vector, program name first:"
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.3`. Import `\"Luna-Flow/floating-tools/cli/itl_expr_cli\"` in `moon.pkg` and call `run` with the argument vector, program name first:"
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/itl_expr_cli.md:49
@@ -11033,7 +11046,7 @@ msgid "run all binary corpora"
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:34
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.2`. Import `\"Luna-Flow/floating-tools/cli/mpfr_expr_cli\"` in `moon.pkg` and call `run`:"
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.3`. Import `\"Luna-Flow/floating-tools/cli/mpfr_expr_cli\"` in `moon.pkg` and call `run`:"
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/mpfr_expr_cli.md:51
@@ -11122,7 +11135,7 @@ msgid "Generate vectors with TestFloat's `testfloat_gen` and run them. `just con
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:45
-msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.2`. Import `\"Luna-Flow/floating-tools/cli/testfloat_expr_cli\"` in `moon.pkg` and call `run` with the same arguments:"
+msgid "The runner is also a library. The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.3`. Import `\"Luna-Flow/floating-tools/cli/testfloat_expr_cli\"` in `moon.pkg` and call `run` with the same arguments:"
 msgstr ""
 
 #: manual/floating-tools/tutorial/cli/testfloat_expr_cli.md:64
@@ -11745,7 +11758,7 @@ msgstr ""
 #: manual/floating-tools/tutorial/frontend/testfloat_expr.md:23
 #: manual/floating-tools/tutorial/numeric_expr.md:21
 #: manual/floating-tools/tutorial/semantic.md:24
-msgid "The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.2`."
+msgid "The package belongs to the tools module `Luna-Flow/floating-tools` (directory `tooling/` of the repository, versioned with the library), not to the published library. Write your code as a package of this workspace or run `moon add Luna-Flow/floating-tools@0.12.3`."
 msgstr ""
 
 #: manual/floating-tools/tutorial/frontend/gda_expr.md:24
@@ -15836,7 +15849,7 @@ msgstr ""
 #: manual/floating/api/decimal_gda.md:284
 #: manual/floating/api/decimal_gda.md:324
 #: manual/floating/api/decimal_gda.md:1596
-#: manual/performance/external.md:61
+#: manual/performance/external.md:70
 msgid "Value"
 msgstr ""
 
@@ -30438,7 +30451,7 @@ msgid "Getting started"
 msgstr ""
 
 #: manual/getting_started.md:3
-msgid "This guide takes you from an empty MoonBit project to correct first results with `Luna-Flow/floating`: choosing a package, installing it, building values, choosing how precision and failures are reported, and reading the results. The examples use version 0.12.2."
+msgid "This guide takes you from an empty MoonBit project to correct first results with `Luna-Flow/floating`: choosing a package, installing it, building values, choosing how precision and failures are reported, and reading the results. The examples use version 0.12.3."
 msgstr ""
 
 #: manual/getting_started.md:8
@@ -30678,7 +30691,7 @@ msgid "Each package has a tutorial, an API reference and a design page; start wi
 msgstr ""
 
 #: manual/index.md:3
-msgid "This manual covers `Luna-Flow/floating` and `Luna-Flow/floating-tools` 0.12.2. This release fixes rounding in wide binary division, speeds up arithmetic and introduces separate experimental Chebyshev packages. The [release notes](https://github.com/Luna-Flow/floating/releases/tag/v0.12.2) include benchmarks and migration instructions."
+msgid "This manual covers `Luna-Flow/floating` and `Luna-Flow/floating-tools` 0.12.3. This release corrects 53-bit binary rounding and the precision of tiny decimal quotients. Rebuild native callers after upgrading. The [release notes](https://github.com/Luna-Flow/floating/releases/tag/v0.12.3) describe the arithmetic improvements and storage changes."
 msgstr ""
 
 #: manual/index.md:9
@@ -30932,7 +30945,7 @@ msgid "Experimental packages"
 msgstr ""
 
 #: manual/index.md:90
-msgid "The former `experimental/rh` import has been removed. For the same `UInt64` signatures and unconditional estimates, import `experimental/non_rh`. The same package offers `div_ctx` for mixed-precision binary division. Choose `experimental/assume_rh` for Chebyshev bounds that use the Riemann hypothesis and for sums at inputs wider than 64 bits. Both packages are opt-in."
+msgid "For unconditional Chebyshev bounds on `UInt64` inputs, import `experimental/non_rh`. The same package offers `div_ctx` for mixed-precision binary division. Choose `experimental/assume_rh` for Chebyshev bounds that use the Riemann hypothesis and for sums at inputs wider than 64 bits. Both packages are opt-in."
 msgstr ""
 
 #: manual/index.md:98
@@ -31620,34 +31633,34 @@ msgid "The pinned GDA `official` corpus passes **64,986/64,986 legal executable 
 msgstr ""
 
 #: manual/index.md:238
-msgid "The binary TestFloat level-1 matrix passes 254,227,872 vectors across binary16/32/64/128, including fused multiply-add, remainder, round to integral, integer conversions and the comparison predicates, plus pinned MPFR square-root and elementary-function witnesses."
-msgstr ""
-
-#: manual/index.md:242
-msgid "The strict ITF1788 aggregate passes 6,632/6,632 selected interval cases."
+msgid "The binary TestFloat level-1 matrix passes 254,280,504 vectors across binary16/32/64/128, including fused multiply-add, remainder, round to integral, format and integer conversions and the comparison predicates. The MPFR tests cover square roots, elementary functions and decimal text conversions."
 msgstr ""
 
 #: manual/index.md:243
+msgid "The strict ITF1788 aggregate passes 6,632/6,632 selected interval cases."
+msgstr ""
+
+#: manual/index.md:244
 msgid "The IEEE decimal gate covers decimal32/64/128 DPD and BID encodings, flags and arithmetic on four targets."
 msgstr ""
 
-#: manual/index.md:246
+#: manual/index.md:247
 msgid "These finite results do not imply support for every operation, every future corpus revision or every real input. Read the conformance page of a package before turning a result into a compatibility claim."
 msgstr ""
 
-#: manual/index.md:250
+#: manual/index.md:251
 msgid "Validation"
 msgstr ""
 
-#: manual/index.md:252
+#: manual/index.md:253
 msgid "Recommended checks before a release, from the repository root:"
 msgstr ""
 
-#: manual/index.md:262
+#: manual/index.md:263
 msgid "[Verification](floating-tools/verification.md) explains each gate and how to reproduce a published result."
 msgstr ""
 
-#: manual/index.md:265
+#: manual/index.md:266
 msgid "`pkg.generated.mbti` defines what is public, and source and tests define behaviour; if a page and the generated interface disagree, the interface wins."
 msgstr ""
 
@@ -32112,7 +32125,7 @@ msgid "binary performance"
 msgstr ""
 
 #: manual/performance/binary.md:6
-#: manual/performance/external.md:19
+#: manual/performance/external.md:28
 msgid "Contract"
 msgstr ""
 
@@ -32718,9 +32731,9 @@ msgstr ""
 #: manual/performance/binary.md:319
 #: manual/performance/binary.md:375
 #: manual/performance/binary.md:379
-#: manual/performance/external.md:233
-#: manual/performance/external.md:245
-#: manual/performance/external.md:257
+#: manual/performance/external.md:242
+#: manual/performance/external.md:254
+#: manual/performance/external.md:266
 msgid "512 bits"
 msgstr ""
 
@@ -32785,9 +32798,9 @@ msgstr ""
 #: manual/performance/binary.md:229
 #: manual/performance/binary.md:230
 #: manual/performance/binary.md:231
-#: manual/performance/external.md:233
-#: manual/performance/external.md:245
-#: manual/performance/external.md:257
+#: manual/performance/external.md:242
+#: manual/performance/external.md:254
+#: manual/performance/external.md:266
 msgid "53 bits"
 msgstr ""
 
@@ -32834,9 +32847,9 @@ msgstr ""
 #: manual/performance/binary.md:252
 #: manual/performance/binary.md:253
 #: manual/performance/binary.md:290
-#: manual/performance/external.md:233
-#: manual/performance/external.md:245
-#: manual/performance/external.md:257
+#: manual/performance/external.md:242
+#: manual/performance/external.md:254
+#: manual/performance/external.md:266
 msgid "128 bits"
 msgstr ""
 
@@ -33687,1012 +33700,1020 @@ msgstr ""
 msgid "The timing path is accepted only alongside the independent GDA state model and the pinned legal scalar corpus: 64,986/64,986 current rows and 16,124/16,124 legacy rows pass at 0.7.1, as the [semantic gate](index.md#semantic-gate) of the chapter requires. See [Conformance](../conformance/decimal_gda.md) and [Design](../floating/design/decimal_gda.md)."
 msgstr ""
 
-#: manual/performance/external.md:3
+#: manual/performance/external.md:4
 msgid "External reference benchmarks"
 msgstr ""
 
-#: manual/performance/external.md:5
-msgid "Native comparison for 0.12.2"
+#: manual/performance/external.md:6
+msgid "Native benchmarks in 0.12.3"
 msgstr ""
 
-#: manual/performance/external.md:7
+#: manual/performance/external.md:8
+msgid "The native suite uses 118 distinct workloads. Comparing each of the 24 GDA workloads with both libmpdec and decNumber gives 142 comparisons. Keep each reference library fixed when comparing versions. Report the net times alongside the raw times for short operations, where the cost of the empty loop matters."
+msgstr ""
+
+#: manual/performance/external.md:14
+msgid "Historical comparison for 0.12.2"
+msgstr ""
+
+#: manual/performance/external.md:16
 msgid "The [release benchmarks](https://github.com/Luna-Flow/floating/releases/tag/v0.12.2) compare the arithmetic at `8db07e20` with version 0.12.1. Both builds use the benchmark harness from `8db07e20` and seed `20261118`. The two versions alternate which runs first over seven rounds. The chart shows the ratio of median net times for each of 118 workloads. Each GDA workload appears once."
 msgstr ""
 
-#: manual/performance/external.md:13
+#: manual/performance/external.md:22
 msgid "The native release builds used GCC 13.3.0 on an Ubuntu 24.04 x86-64 guest with 10 virtual CPUs and 12 GiB of memory on a Ryzen 9 9950X Windows host. Runs were pinned to guest CPU 3. The comparison times two versions of `floating` with the same harness. The tables below retain the historical measurements on Apple M4."
 msgstr ""
 
-#: manual/performance/external.md:21
+#: manual/performance/external.md:30
 msgid "The current native benchmark compares `binary` with MPFR, `interval` with MPFI, `decimal` with libmpdec in its IEEE context, and `decimal_gda` with libmpdec and optionally decNumber. All five grids use the same protocol. The [case table](../floating-tools/api/bench/external.md#benchmark-cases) lists the operations, precisions and reference contexts. The historical two-grid results below cover only `binary` and `decimal_gda`. Each measurement applies to its machine, toolchain and input distribution."
 msgstr ""
 
-#: manual/performance/external.md:29
+#: manual/performance/external.md:38
 msgid "The ratio of a cell is the *net* time of `floating` divided by the net time of the reference library; above 1 means `floating` is slower. A net time is the time of the operation without the loop around it: every block of a case is paired with a block of its null (the same loop without the library call), and the net time is the median of the differences of the pairs. The bracketed interval is a 95% bootstrap interval over rounds and pairs, and the interval of the ratio resamples the two sides independently; the method, with its formulas and its fixed rules, is on the [design page](../floating-tools/design/bench/external.md). A case meets the target of the baseline, a ratio of at most 3, when the upper end of that interval is at most 3. A case whose reference net time cannot be told from zero, whose floating net time is not above zero, or whose interval is wider than a stated bound is reported as unresolved, is never counted as met, and is judged on the raw ratio (the median of the case blocks over the median of the case blocks, the number of 0.11.0), which is printed beside the net ratio. The measurements are native, release builds only."
 msgstr ""
 
-#: manual/performance/external.md:45
+#: manual/performance/external.md:54
 msgid "With all references enabled the five grids give 142 comparisons and 118 distinct workloads. The 24 GDA workloads have both a libmpdec and a decNumber reference. The internal reference set uses libmpdec for GDA and the external set uses decNumber. Each heatmap therefore contains 118 cells. A question mark preserves an unresolved result even when its point estimate looks favorable. The history comparison uses the time of `floating` itself and takes the GDA time from the libmpdec grid."
 msgstr ""
 
-#: manual/performance/external.md:47
+#: manual/performance/external.md:56
 msgid "When comparing revisions, keep the operands, compiler, reference builds and machine settings fixed. Retain the raw samples and machine records. A change in the reference time also changes the ratio to the reference. Report the time of `floating` on both revisions separately so this effect is visible. In a virtual machine, identify the host and the guest CPU settings and record how the host power state was observed."
 msgstr ""
 
-#: manual/performance/external.md:49
+#: manual/performance/external.md:58
 msgid "The method makes the number honest; it does not move the target. Computed from the 0.11.0 medians, with the floating floor then measured (9.21 ns per operation) and any reference floor between 0.4 and 1.1 ns, 43 of the 59 cases are above 3 on the raw ratio and 42 on the net ratio; only `decimal_gda` multiplication at 100 digits (3.03) changes side."
 msgstr ""
 
-#: manual/performance/external.md:55
+#: manual/performance/external.md:64
 msgid "Machine and toolchain"
 msgstr ""
 
-#: manual/performance/external.md:57
+#: manual/performance/external.md:66
 msgid "The table describes the run of 0.11.0. Each summary records its own machine and toolchain in `meta`. The operand and validation details in the next section describe that historical two-grid run."
 msgstr ""
 
-#: manual/performance/external.md:61
+#: manual/performance/external.md:70
 msgid "Item"
 msgstr ""
 
-#: manual/performance/external.md:63
+#: manual/performance/external.md:72
 msgid "CPU"
 msgstr ""
 
-#: manual/performance/external.md:63
+#: manual/performance/external.md:72
 msgid "Apple M4, 10 logical cores (4 performance, 6 efficiency), 16 GiB"
 msgstr ""
 
-#: manual/performance/external.md:64
+#: manual/performance/external.md:73
 msgid "OS"
 msgstr ""
 
-#: manual/performance/external.md:64
+#: manual/performance/external.md:73
 msgid "Darwin 27.2.1 (Darwin kernel 27.2.0)"
 msgstr ""
 
-#: manual/performance/external.md:65
+#: manual/performance/external.md:74
 msgid "Power"
 msgstr ""
 
-#: manual/performance/external.md:65
+#: manual/performance/external.md:74
 msgid "AC power at start and end of the run; no frequency pinning, no core pinning"
 msgstr ""
 
-#: manual/performance/external.md:66
+#: manual/performance/external.md:75
 msgid "Other load"
 msgstr ""
 
-#: manual/performance/external.md:66
+#: manual/performance/external.md:75
 msgid "the runner waits for the other processes to use under 150% CPU (1.5 cores) before each timed side; at the start of each side they used 8% to 34% (122% once, before the floating side of one round)"
 msgstr ""
 
-#: manual/performance/external.md:67
+#: manual/performance/external.md:76
 msgid "MoonBit"
 msgstr ""
 
-#: manual/performance/external.md:67
+#: manual/performance/external.md:76
 msgid "moon 0.1.20261119 (738607b 2026-11-19), v0.10.22+124d61d05 (2026-11-19)"
 msgstr ""
 
-#: manual/performance/external.md:68
+#: manual/performance/external.md:77
 msgid "`floating` build"
 msgstr ""
 
-#: manual/performance/external.md:68
+#: manual/performance/external.md:77
 msgid "`moon test --release --target native`; moon compiles the generated C with `/usr/bin/cc -fwrapv -fno-strict-aliasing -ffp-contract=off -Wno-unused-value -O2 -DMOONBIT_ALLOCATOR=MOONBIT_ALLOCATOR_MIMALLOC` (reference-counted memory management, mimalloc allocator)"
 msgstr ""
 
-#: manual/performance/external.md:69
+#: manual/performance/external.md:78
 msgid "C compiler of the harness"
 msgstr ""
 
-#: manual/performance/external.md:69
+#: manual/performance/external.md:78
 msgid "Apple clang 21.0.0 (Xcode command line tools), flags `-O2`"
 msgstr ""
 
-#: manual/performance/external.md:70
+#: manual/performance/external.md:79
 msgid "MPFR"
 msgstr ""
 
-#: manual/performance/external.md:70
+#: manual/performance/external.md:79
 msgid "4.2.2 (Homebrew bottle, thread-local storage on, no shared cache)"
 msgstr ""
 
-#: manual/performance/external.md:71
+#: manual/performance/external.md:80
 msgid "GMP"
 msgstr ""
 
-#: manual/performance/external.md:71
+#: manual/performance/external.md:80
 msgid "6.3.0 (Homebrew bottle, built with `clang -O2 -pedantic -march=armv8-a`)"
 msgstr ""
 
-#: manual/performance/external.md:72
+#: manual/performance/external.md:81
 msgid "mpdecimal"
 msgstr ""
 
-#: manual/performance/external.md:72
+#: manual/performance/external.md:81
 msgid "4.0.1 (Homebrew bottle)"
 msgstr ""
 
-#: manual/performance/external.md:73
+#: manual/performance/external.md:82
 msgid "Library revision"
 msgstr ""
 
-#: manual/performance/external.md:73
+#: manual/performance/external.md:82
 msgid "`4a052ed42f18`, clean working tree"
 msgstr ""
 
-#: manual/performance/external.md:74
+#: manual/performance/external.md:83
 msgid "Run"
 msgstr ""
 
-#: manual/performance/external.md:74
+#: manual/performance/external.md:83
 msgid "2026-11-20T07:43:31Z, `just bench external run` with the `standard` preset"
 msgstr ""
 
-#: manual/performance/external.md:75
+#: manual/performance/external.md:84
 msgid "Operand and reference files"
 msgstr ""
 
-#: manual/performance/external.md:75
+#: manual/performance/external.md:84
 msgid "SHA-256 `e05e3284482dab5f` and `7ee258b310849477` (seed 20261118)"
 msgstr ""
 
-#: manual/performance/external.md:77
+#: manual/performance/external.md:86
 msgid "What is timed"
 msgstr ""
 
-#: manual/performance/external.md:79
+#: manual/performance/external.md:88
 msgid "Each case is one operation at one precision with eight different operand sets read from the same file by both sides (`inputs.txt`, written by one seeded generator; checksums are in `machine.json`). One timed iteration is one pass over the eight sets, so a time per operation is the batch time divided by the iterations and by eight."
 msgstr ""
 
-#: manual/performance/external.md:85
+#: manual/performance/external.md:94
 msgid "**Binary.** Operands and results have the case precision in bits. MPFR: `mpfr_add`, `mpfr_mul`, `mpfr_div`, `mpfr_sqrt`, `mpfr_exp`, `mpfr_log`, `mpfr_sin` with `MPFR_RNDN`. `floating`: the `Binary` methods `add`, `mul`, `div`, `sqrt`, `exp`, `ln`, `sin` on operands of that precision (round to nearest even, unbounded exponent range)."
 msgstr ""
 
-#: manual/performance/external.md:90
+#: manual/performance/external.md:99
 msgid "**`decimal_gda`.** Operands and results have the case digit count, rounding half even, exponent range ±999999. libmpdec: `mpd_qadd`, `mpd_qmul`, `mpd_qdiv`, `mpd_qsqrt`, `mpd_qexp`, `mpd_qln` with `allcr = 1`. `floating`: `decimal_gda` `add`, `multiply`, `divide`, `sqrt`, `exp`, `ln` in a context of that precision. libmpdec has no `sin`, so `decimal_gda` has six operations."
 msgstr ""
 
-#: manual/performance/external.md:95
+#: manual/performance/external.md:104
 msgid "**Included in the time.** The library call itself, with whatever temporary storage it allocates internally. For `floating` this includes constructing the immutable result value. The loop around the call, and for `floating` Maremark's per-iteration bookkeeping, are in the raw time and are removed in the net time by the null of the case (see the [design page](../floating-tools/design/bench/external.md#the-null-of-a-case-the-same-loop-without-the-library-call) for what the null contains and what it cannot remove)."
 msgstr ""
 
-#: manual/performance/external.md:102
+#: manual/performance/external.md:111
 msgid "**Excluded.** Parsing operands, creating contexts, `mpfr_t` and `mpd_t` initialisation and result buffers (MPFR and libmpdec write into results allocated before timing), reading files, and printing. Process start-up and the first warm-up passes are outside the measured blocks."
 msgstr ""
 
-#: manual/performance/external.md:106
+#: manual/performance/external.md:115
 msgid "**Correctness.** Before it is timed, every `floating` output is compared with the MPFR or libmpdec result for the same operand, as canonical text: the reference text (`%Ra` of MPFR, `mpd_to_sci` of libmpdec) and the text the library prints are each reduced by one small parser of the benchmark package (binary: sign, odd integer significand and exponent, or `0`, `-0`, `inf`, `nan`; decimal: sign, coefficient with its trailing zeros, exponent), so the sign of zero, the decimal cohort, infinities and NaN are compared and no reader of the library stands between the reference and the verdict. A case checks its 8 distinct operand sets; the rounds and blocks repeat the same check, so the published run (59 cases, 7 rounds) makes 8 checks per case, not one per round (an earlier version of this page counted 427 comparisons that way). A run without a reference file (`quick`) is not validated and says so (`EXTBENCH_NOT_VALIDATED`, never `EXTBENCH_FAILED=0`). Both libraries round every result correctly (MPFR always; libmpdec with `allcr = 1`; `floating` by certified refinement), so at equal precision the results are identical and the ratio compares equal work. The reference side is another implementation (level A); the benchmark specs of the other `bench` packages compare the library with itself or with its own sibling and are timing harness checks, not validation."
 msgstr ""
 
-#: manual/performance/external.md:125
+#: manual/performance/external.md:134
 msgid "**Not trivially cached.** The operands are 8 distinct random sets per case, every result is overwritten on the next pass, and neither library keeps a result cache. Both keep internal caches of constants such as $\\pi$ and $\\ln 2$ per precision; these are warm during timing on both sides (the warm-up passes fill them), so the numbers are steady-state rates, not cold-start costs."
 msgstr ""
 
-#: manual/performance/external.md:134
+#: manual/performance/external.md:143
 msgid "Both sides run the Maremark protocol with the same numbers: 3 warm-up passes and at least 5 ms of warm-up, batches calibrated to about 20 ms (at least one pass of eight operations), 3 exploratory pairs that are discarded and 12 confirmatory pairs. A pair is a block of the case and a block of its null, each with its own calibrated batch, back to back, the order alternating. The two sides alternate over 7 rounds in seeded AB/BA order, each round with its own shuffled case order, so every cell has 84 confirmatory pairs per side from 7 separate processes. The rules of the verdict (84 pairs, the width bound of 1.25 on the ratio interval, the 5% drift and order thresholds, the target of 3) are fixed in the method and written into the `protocol` block of every summary. Before each side starts, the runner waits until other processes use under 150% CPU. The slowest cells (elementary functions at 8192 bits and 1000 digits) take seconds per pass, so their batch is a single pass."
 msgstr ""
 
-#: manual/performance/external.md:148
+#: manual/performance/external.md:157
 msgid "Configurations and results"
 msgstr ""
 
-#: manual/performance/external.md:150
+#: manual/performance/external.md:159
 msgid "The floating side is measured in two configurations of the native build, each published as its own summary and shown in its own section: `native`, with the native limb primitives where the build has them, and `native-portable`, with the portable path forced. The target has to be reached by the portable path too. It is also measured on two other runtimes, `wasm` and `js`, which are judged on the same net ratio to the native reference with two bounds: a case meets the target when the upper end of the interval is at most 5, is tolerated up to 10 and is not met above 10 (the native configurations have the one bound 3). The ratio of a runtime to `native-portable` is a diagnostic and has no verdict. Each runtime section counts its cases met, tolerated and not met. The configuration is chosen when the run starts (`--target`, `--configuration NAME`, `--moon-env KEY=VALUE`) and recorded in the summary. The tables of a configuration are generated by `just bench external publish` between the marker comments below and copied without editing."
 msgstr ""
 
-#: manual/performance/external.md:165
+#: manual/performance/external.md:174
 msgid "Configuration `native`"
 msgstr ""
 
-#: manual/performance/external.md:169
+#: manual/performance/external.md:178
 msgid "Not measured yet with the net-ratio method. The first measurement with it is published with the next release; until then the results below are those of 0.11.0, measured with the raw method."
 msgstr ""
 
-#: manual/performance/external.md:175
+#: manual/performance/external.md:184
 msgid "Configuration `native-portable`"
 msgstr ""
 
-#: manual/performance/external.md:179
+#: manual/performance/external.md:188
 msgid "Not measured yet with the net-ratio method."
 msgstr ""
 
-#: manual/performance/external.md:183
+#: manual/performance/external.md:192
 msgid "Runtime `wasm`"
 msgstr ""
 
-#: manual/performance/external.md:185
+#: manual/performance/external.md:194
 msgid "`wasm` is expected within 5 times the native reference and may not exceed 10 times: a case meets the target when the upper end of the 95% interval of the net ratio of this library on `wasm` (under `moonrun`) to the native MPFR and libmpdec of the same run is at most 5, is tolerated when it is above 5 and at most 10, and is not met above 10, with the unresolved and borderline rules of the native sections applied to both bounds. That ratio mixes the library and the runtime, so the section also shows the ratio to the same case in `native-portable`, a diagnostic of the cost of the runtime with its interval and no verdict."
 msgstr ""
 
-#: manual/performance/external.md:196
-#: manual/performance/external.md:207
+#: manual/performance/external.md:205
+#: manual/performance/external.md:216
 msgid "Not measured yet."
 msgstr ""
 
-#: manual/performance/external.md:200
+#: manual/performance/external.md:209
 msgid "Runtime `js`"
 msgstr ""
 
-#: manual/performance/external.md:202
+#: manual/performance/external.md:211
 msgid "As for `wasm`: the same two bounds (5 and 10), and the ratio to `native-portable` as a diagnostic. The runtime is node; its versions are in the summary."
 msgstr ""
 
-#: manual/performance/external.md:213
+#: manual/performance/external.md:222
 msgid "Not measured, and not measurable at present: the benchmark driver uses `moonbitlang/async`, which has no wasm-gc runtime (its module initialiser casts between two struct types and the runtime rejects the module at validation; a reduced reproduction with that package alone shows it, and nothing is filed). See the [design page](../floating-tools/design/bench/external.md#runtimes-other-than-native)."
 msgstr ""
 
-#: manual/performance/external.md:219
+#: manual/performance/external.md:228
 msgid "Results of 0.11.0 (raw method)"
 msgstr ""
 
-#: manual/performance/external.md:221
+#: manual/performance/external.md:230
 msgid "These are the tables of the release 0.11.0, measured before the net-ratio method existed: the ratio is the median of the case blocks of `floating` over that of the reference, without a null, and the single floor known then was the 9.21 ns of the floating loop. They are kept as the record of that release (`testdata/external_baseline/summary-0.11.0.json`, schema v1) and are replaced by the sections above as the new measurements are published. The tables are the output of `just bench external publish` for that run, copied without editing."
 msgstr ""
 
-#: manual/performance/external.md:229
+#: manual/performance/external.md:238
 msgid "Binary: floating `binary` against MPFR"
 msgstr ""
 
-#: manual/performance/external.md:231
+#: manual/performance/external.md:240
 msgid "Ratio floating / MPFR (median time, 95% bootstrap interval; above 1 means floating is slower)"
 msgstr ""
 
-#: manual/performance/external.md:233
-#: manual/performance/external.md:245
-#: manual/performance/external.md:257
-#: manual/performance/external.md:271
-#: manual/performance/external.md:282
-#: manual/performance/external.md:293
+#: manual/performance/external.md:242
+#: manual/performance/external.md:254
+#: manual/performance/external.md:266
+#: manual/performance/external.md:280
+#: manual/performance/external.md:291
+#: manual/performance/external.md:302
 msgid "op"
 msgstr ""
 
-#: manual/performance/external.md:233
-#: manual/performance/external.md:245
-#: manual/performance/external.md:257
+#: manual/performance/external.md:242
+#: manual/performance/external.md:254
+#: manual/performance/external.md:266
 msgid "2048 bits"
 msgstr ""
 
-#: manual/performance/external.md:233
-#: manual/performance/external.md:245
-#: manual/performance/external.md:257
+#: manual/performance/external.md:242
+#: manual/performance/external.md:254
+#: manual/performance/external.md:266
 msgid "8192 bits"
 msgstr ""
 
-#: manual/performance/external.md:235
-#: manual/performance/external.md:247
-#: manual/performance/external.md:259
-#: manual/performance/external.md:273
-#: manual/performance/external.md:284
-#: manual/performance/external.md:295
+#: manual/performance/external.md:244
+#: manual/performance/external.md:256
+#: manual/performance/external.md:268
+#: manual/performance/external.md:282
+#: manual/performance/external.md:293
+#: manual/performance/external.md:304
 msgid "add"
 msgstr ""
 
-#: manual/performance/external.md:236
-#: manual/performance/external.md:248
-#: manual/performance/external.md:260
-#: manual/performance/external.md:274
-#: manual/performance/external.md:285
-#: manual/performance/external.md:296
+#: manual/performance/external.md:245
+#: manual/performance/external.md:257
+#: manual/performance/external.md:269
+#: manual/performance/external.md:283
+#: manual/performance/external.md:294
+#: manual/performance/external.md:305
 msgid "mul"
 msgstr ""
 
-#: manual/performance/external.md:237
-#: manual/performance/external.md:249
-#: manual/performance/external.md:261
-#: manual/performance/external.md:275
-#: manual/performance/external.md:286
-#: manual/performance/external.md:297
+#: manual/performance/external.md:246
+#: manual/performance/external.md:258
+#: manual/performance/external.md:270
+#: manual/performance/external.md:284
+#: manual/performance/external.md:295
+#: manual/performance/external.md:306
 msgid "div"
 msgstr ""
 
-#: manual/performance/external.md:238
-#: manual/performance/external.md:250
-#: manual/performance/external.md:262
-#: manual/performance/external.md:276
-#: manual/performance/external.md:287
-#: manual/performance/external.md:298
+#: manual/performance/external.md:247
+#: manual/performance/external.md:259
+#: manual/performance/external.md:271
+#: manual/performance/external.md:285
+#: manual/performance/external.md:296
+#: manual/performance/external.md:307
 msgid "sqrt"
 msgstr ""
 
-#: manual/performance/external.md:239
-#: manual/performance/external.md:251
-#: manual/performance/external.md:263
-#: manual/performance/external.md:277
-#: manual/performance/external.md:288
-#: manual/performance/external.md:299
+#: manual/performance/external.md:248
+#: manual/performance/external.md:260
+#: manual/performance/external.md:272
+#: manual/performance/external.md:286
+#: manual/performance/external.md:297
+#: manual/performance/external.md:308
 msgid "exp"
 msgstr ""
 
-#: manual/performance/external.md:240
-#: manual/performance/external.md:252
-#: manual/performance/external.md:264
-#: manual/performance/external.md:278
-#: manual/performance/external.md:289
-#: manual/performance/external.md:300
+#: manual/performance/external.md:249
+#: manual/performance/external.md:261
+#: manual/performance/external.md:273
+#: manual/performance/external.md:287
+#: manual/performance/external.md:298
+#: manual/performance/external.md:309
 msgid "ln"
 msgstr ""
 
-#: manual/performance/external.md:241
-#: manual/performance/external.md:253
-#: manual/performance/external.md:265
+#: manual/performance/external.md:250
+#: manual/performance/external.md:262
+#: manual/performance/external.md:274
 msgid "sin"
 msgstr ""
 
-#: manual/performance/external.md:243
+#: manual/performance/external.md:252
 msgid "Median ns per operation, MPFR"
 msgstr ""
 
-#: manual/performance/external.md:247
+#: manual/performance/external.md:256
 msgid "4.59 ns"
 msgstr ""
 
-#: manual/performance/external.md:247
+#: manual/performance/external.md:256
 msgid "6 ns"
 msgstr ""
 
-#: manual/performance/external.md:247
+#: manual/performance/external.md:256
 msgid "12.4 ns"
 msgstr ""
 
-#: manual/performance/external.md:247
+#: manual/performance/external.md:256
 msgid "21.7 ns"
 msgstr ""
 
-#: manual/performance/external.md:247
+#: manual/performance/external.md:256
 msgid "85.6 ns"
 msgstr ""
 
-#: manual/performance/external.md:248
+#: manual/performance/external.md:257
 msgid "5 ns"
 msgstr ""
 
-#: manual/performance/external.md:248
+#: manual/performance/external.md:257
 msgid "10.1 ns"
 msgstr ""
 
-#: manual/performance/external.md:248
+#: manual/performance/external.md:257
 msgid "32 ns"
 msgstr ""
 
-#: manual/performance/external.md:248
+#: manual/performance/external.md:257
 msgid "231 ns"
 msgstr ""
 
-#: manual/performance/external.md:248
-#: manual/performance/external.md:263
+#: manual/performance/external.md:257
+#: manual/performance/external.md:272
 msgid "2.13 us"
 msgstr ""
 
-#: manual/performance/external.md:249
+#: manual/performance/external.md:258
 msgid "5.38 ns"
 msgstr ""
 
-#: manual/performance/external.md:249
+#: manual/performance/external.md:258
 msgid "26.3 ns"
 msgstr ""
 
-#: manual/performance/external.md:249
+#: manual/performance/external.md:258
 msgid "106 ns"
 msgstr ""
 
-#: manual/performance/external.md:249
+#: manual/performance/external.md:258
 msgid "498 ns"
 msgstr ""
 
-#: manual/performance/external.md:249
+#: manual/performance/external.md:258
 msgid "4 us"
 msgstr ""
 
-#: manual/performance/external.md:250
+#: manual/performance/external.md:259
 msgid "5.64 ns"
 msgstr ""
 
-#: manual/performance/external.md:250
+#: manual/performance/external.md:259
 msgid "62.3 ns"
 msgstr ""
 
-#: manual/performance/external.md:250
+#: manual/performance/external.md:259
 msgid "162 ns"
 msgstr ""
 
-#: manual/performance/external.md:250
+#: manual/performance/external.md:259
 msgid "509 ns"
 msgstr ""
 
-#: manual/performance/external.md:250
+#: manual/performance/external.md:259
 msgid "2.83 us"
 msgstr ""
 
-#: manual/performance/external.md:251
+#: manual/performance/external.md:260
 msgid "557 ns"
 msgstr ""
 
-#: manual/performance/external.md:251
+#: manual/performance/external.md:260
 msgid "846 ns"
 msgstr ""
 
-#: manual/performance/external.md:251
+#: manual/performance/external.md:260
 msgid "2.35 us"
 msgstr ""
 
-#: manual/performance/external.md:251
+#: manual/performance/external.md:260
 msgid "16.8 us"
 msgstr ""
 
-#: manual/performance/external.md:251
+#: manual/performance/external.md:260
 msgid "208 us"
 msgstr ""
 
-#: manual/performance/external.md:252
+#: manual/performance/external.md:261
 msgid "388 ns"
 msgstr ""
 
-#: manual/performance/external.md:252
+#: manual/performance/external.md:261
 msgid "1.09 us"
 msgstr ""
 
-#: manual/performance/external.md:252
+#: manual/performance/external.md:261
 msgid "3.41 us"
 msgstr ""
 
-#: manual/performance/external.md:252
+#: manual/performance/external.md:261
 msgid "14.9 us"
 msgstr ""
 
-#: manual/performance/external.md:252
+#: manual/performance/external.md:261
 msgid "116 us"
 msgstr ""
 
-#: manual/performance/external.md:253
+#: manual/performance/external.md:262
 msgid "496 ns"
 msgstr ""
 
-#: manual/performance/external.md:253
+#: manual/performance/external.md:262
 msgid "792 ns"
 msgstr ""
 
-#: manual/performance/external.md:253
+#: manual/performance/external.md:262
 msgid "2.22 us"
 msgstr ""
 
-#: manual/performance/external.md:253
+#: manual/performance/external.md:262
 msgid "14.1 us"
 msgstr ""
 
-#: manual/performance/external.md:253
+#: manual/performance/external.md:262
 msgid "197 us"
 msgstr ""
 
-#: manual/performance/external.md:255
-#: manual/performance/external.md:291
+#: manual/performance/external.md:264
+#: manual/performance/external.md:300
 msgid "Median ns per operation, floating"
 msgstr ""
 
-#: manual/performance/external.md:259
+#: manual/performance/external.md:268
 msgid "40.1 ns"
 msgstr ""
 
-#: manual/performance/external.md:259
+#: manual/performance/external.md:268
 msgid "38.5 ns"
 msgstr ""
 
-#: manual/performance/external.md:259
+#: manual/performance/external.md:268
 msgid "86.2 ns"
 msgstr ""
 
-#: manual/performance/external.md:259
+#: manual/performance/external.md:268
 msgid "138 ns"
 msgstr ""
 
-#: manual/performance/external.md:259
+#: manual/performance/external.md:268
 msgid "441 ns"
 msgstr ""
 
-#: manual/performance/external.md:260
+#: manual/performance/external.md:269
 msgid "37.9 ns"
 msgstr ""
 
-#: manual/performance/external.md:260
+#: manual/performance/external.md:269
 msgid "40 ns"
 msgstr ""
 
-#: manual/performance/external.md:260
+#: manual/performance/external.md:269
 msgid "121 ns"
 msgstr ""
 
-#: manual/performance/external.md:260
+#: manual/performance/external.md:269
 msgid "910 ns"
 msgstr ""
 
-#: manual/performance/external.md:260
+#: manual/performance/external.md:269
 msgid "8.34 us"
 msgstr ""
 
-#: manual/performance/external.md:261
+#: manual/performance/external.md:270
 msgid "42.8 ns"
 msgstr ""
 
-#: manual/performance/external.md:261
+#: manual/performance/external.md:270
 msgid "154 ns"
 msgstr ""
 
-#: manual/performance/external.md:261
+#: manual/performance/external.md:270
 msgid "340 ns"
 msgstr ""
 
-#: manual/performance/external.md:261
+#: manual/performance/external.md:270
 msgid "1.84 us"
 msgstr ""
 
-#: manual/performance/external.md:261
+#: manual/performance/external.md:270
 msgid "19 us"
 msgstr ""
 
-#: manual/performance/external.md:262
+#: manual/performance/external.md:271
 msgid "57.1 ns"
 msgstr ""
 
-#: manual/performance/external.md:262
+#: manual/performance/external.md:271
 msgid "119 ns"
 msgstr ""
 
-#: manual/performance/external.md:262
+#: manual/performance/external.md:271
 msgid "745 ns"
 msgstr ""
 
-#: manual/performance/external.md:262
+#: manual/performance/external.md:271
 msgid "2.1 us"
 msgstr ""
 
-#: manual/performance/external.md:262
+#: manual/performance/external.md:271
 msgid "12.1 us"
 msgstr ""
 
-#: manual/performance/external.md:263
+#: manual/performance/external.md:272
 msgid "1.72 us"
 msgstr ""
 
-#: manual/performance/external.md:263
+#: manual/performance/external.md:272
 msgid "5.89 us"
 msgstr ""
 
-#: manual/performance/external.md:263
+#: manual/performance/external.md:272
 msgid "87.7 us"
 msgstr ""
 
-#: manual/performance/external.md:263
+#: manual/performance/external.md:272
 msgid "619 us"
 msgstr ""
 
-#: manual/performance/external.md:264
+#: manual/performance/external.md:273
 msgid "2.69 us"
 msgstr ""
 
-#: manual/performance/external.md:264
+#: manual/performance/external.md:273
 msgid "4.99 us"
 msgstr ""
 
-#: manual/performance/external.md:264
+#: manual/performance/external.md:273
 msgid "21.2 us"
 msgstr ""
 
-#: manual/performance/external.md:264
+#: manual/performance/external.md:273
 msgid "162 us"
 msgstr ""
 
-#: manual/performance/external.md:264
+#: manual/performance/external.md:273
 msgid "1.11 ms"
 msgstr ""
 
-#: manual/performance/external.md:265
+#: manual/performance/external.md:274
 msgid "4.38 us"
 msgstr ""
 
-#: manual/performance/external.md:265
+#: manual/performance/external.md:274
 msgid "6.1 us"
 msgstr ""
 
-#: manual/performance/external.md:265
+#: manual/performance/external.md:274
 msgid "16.1 us"
 msgstr ""
 
-#: manual/performance/external.md:265
+#: manual/performance/external.md:274
 msgid "143 us"
 msgstr ""
 
-#: manual/performance/external.md:265
+#: manual/performance/external.md:274
 msgid "1.03 ms"
 msgstr ""
 
-#: manual/performance/external.md:267
+#: manual/performance/external.md:276
 msgid "Decimal GDA: floating `decimal_gda` against libmpdec"
 msgstr ""
 
-#: manual/performance/external.md:269
+#: manual/performance/external.md:278
 msgid "Ratio floating / libmpdec (median time, 95% bootstrap interval; above 1 means floating is slower)"
 msgstr ""
 
-#: manual/performance/external.md:271
-#: manual/performance/external.md:282
-#: manual/performance/external.md:293
+#: manual/performance/external.md:280
+#: manual/performance/external.md:291
+#: manual/performance/external.md:302
 msgid "16 digits"
 msgstr ""
 
-#: manual/performance/external.md:271
-#: manual/performance/external.md:282
-#: manual/performance/external.md:293
+#: manual/performance/external.md:280
+#: manual/performance/external.md:291
+#: manual/performance/external.md:302
 msgid "34 digits"
 msgstr ""
 
-#: manual/performance/external.md:271
-#: manual/performance/external.md:282
-#: manual/performance/external.md:293
+#: manual/performance/external.md:280
+#: manual/performance/external.md:291
+#: manual/performance/external.md:302
 msgid "100 digits"
 msgstr ""
 
-#: manual/performance/external.md:271
-#: manual/performance/external.md:282
-#: manual/performance/external.md:293
+#: manual/performance/external.md:280
+#: manual/performance/external.md:291
+#: manual/performance/external.md:302
 msgid "1000 digits"
 msgstr ""
 
-#: manual/performance/external.md:280
+#: manual/performance/external.md:289
 msgid "Median ns per operation, libmpdec"
 msgstr ""
 
-#: manual/performance/external.md:284
+#: manual/performance/external.md:293
 msgid "20 ns"
 msgstr ""
 
-#: manual/performance/external.md:284
+#: manual/performance/external.md:293
 msgid "21.9 ns"
 msgstr ""
 
-#: manual/performance/external.md:284
+#: manual/performance/external.md:293
 msgid "35.1 ns"
 msgstr ""
 
-#: manual/performance/external.md:284
+#: manual/performance/external.md:293
 msgid "171 ns"
 msgstr ""
 
-#: manual/performance/external.md:285
+#: manual/performance/external.md:294
 msgid "19.4 ns"
 msgstr ""
 
-#: manual/performance/external.md:285
+#: manual/performance/external.md:294
 msgid "48.7 ns"
 msgstr ""
 
-#: manual/performance/external.md:285
+#: manual/performance/external.md:294
 msgid "136 ns"
 msgstr ""
 
-#: manual/performance/external.md:285
+#: manual/performance/external.md:294
 msgid "9.05 us"
 msgstr ""
 
-#: manual/performance/external.md:286
+#: manual/performance/external.md:295
 msgid "31.6 ns"
 msgstr ""
 
-#: manual/performance/external.md:286
+#: manual/performance/external.md:295
 msgid "122 ns"
 msgstr ""
 
-#: manual/performance/external.md:286
+#: manual/performance/external.md:295
 msgid "328 ns"
 msgstr ""
 
-#: manual/performance/external.md:286
+#: manual/performance/external.md:295
 msgid "14.5 us"
 msgstr ""
 
-#: manual/performance/external.md:287
+#: manual/performance/external.md:296
 msgid "307 ns"
 msgstr ""
 
-#: manual/performance/external.md:287
+#: manual/performance/external.md:296
 msgid "1.07 us"
 msgstr ""
 
-#: manual/performance/external.md:287
+#: manual/performance/external.md:296
 msgid "4.03 us"
 msgstr ""
 
-#: manual/performance/external.md:287
+#: manual/performance/external.md:296
 msgid "213 us"
 msgstr ""
 
-#: manual/performance/external.md:288
+#: manual/performance/external.md:297
 msgid "2.97 us"
 msgstr ""
 
-#: manual/performance/external.md:288
+#: manual/performance/external.md:297
 msgid "7.97 us"
 msgstr ""
 
-#: manual/performance/external.md:288
+#: manual/performance/external.md:297
 msgid "17.5 us"
 msgstr ""
 
-#: manual/performance/external.md:288
+#: manual/performance/external.md:297
 msgid "4.69 ms"
 msgstr ""
 
-#: manual/performance/external.md:289
+#: manual/performance/external.md:298
 msgid "9.94 us"
 msgstr ""
 
-#: manual/performance/external.md:289
+#: manual/performance/external.md:298
 msgid "18 us"
 msgstr ""
 
-#: manual/performance/external.md:289
+#: manual/performance/external.md:298
 msgid "43.2 us"
 msgstr ""
 
-#: manual/performance/external.md:289
+#: manual/performance/external.md:298
 msgid "5.24 ms"
 msgstr ""
 
-#: manual/performance/external.md:295
+#: manual/performance/external.md:304
 msgid "72.5 ns"
 msgstr ""
 
-#: manual/performance/external.md:295
+#: manual/performance/external.md:304
 msgid "249 ns"
 msgstr ""
 
-#: manual/performance/external.md:295
+#: manual/performance/external.md:304
 msgid "306 ns"
 msgstr ""
 
-#: manual/performance/external.md:295
+#: manual/performance/external.md:304
 msgid "1.03 us"
 msgstr ""
 
-#: manual/performance/external.md:296
+#: manual/performance/external.md:305
 msgid "82.6 ns"
 msgstr ""
 
-#: manual/performance/external.md:296
+#: manual/performance/external.md:305
 msgid "264 ns"
 msgstr ""
 
-#: manual/performance/external.md:296
+#: manual/performance/external.md:305
 msgid "413 ns"
 msgstr ""
 
-#: manual/performance/external.md:296
+#: manual/performance/external.md:305
 msgid "15.7 us"
 msgstr ""
 
-#: manual/performance/external.md:297
+#: manual/performance/external.md:306
 msgid "93.3 ns"
 msgstr ""
 
-#: manual/performance/external.md:297
+#: manual/performance/external.md:306
 msgid "750 ns"
 msgstr ""
 
-#: manual/performance/external.md:297
+#: manual/performance/external.md:306
 msgid "1.42 us"
 msgstr ""
 
-#: manual/performance/external.md:297
+#: manual/performance/external.md:306
 msgid "44.8 us"
 msgstr ""
 
-#: manual/performance/external.md:298
+#: manual/performance/external.md:307
 msgid "1.63 us"
 msgstr ""
 
-#: manual/performance/external.md:298
+#: manual/performance/external.md:307
 msgid "4.55 us"
 msgstr ""
 
-#: manual/performance/external.md:298
+#: manual/performance/external.md:307
 msgid "11.2 us"
 msgstr ""
 
-#: manual/performance/external.md:298
+#: manual/performance/external.md:307
 msgid "451 us"
 msgstr ""
 
-#: manual/performance/external.md:299
+#: manual/performance/external.md:308
 msgid "8.67 us"
 msgstr ""
 
-#: manual/performance/external.md:299
+#: manual/performance/external.md:308
 msgid "12.2 us"
 msgstr ""
 
-#: manual/performance/external.md:299
+#: manual/performance/external.md:308
 msgid "24.3 us"
 msgstr ""
 
-#: manual/performance/external.md:299
+#: manual/performance/external.md:308
 msgid "523 us"
 msgstr ""
 
-#: manual/performance/external.md:300
+#: manual/performance/external.md:309
 msgid "12.7 us"
 msgstr ""
 
-#: manual/performance/external.md:300
+#: manual/performance/external.md:309
 msgid "17.4 us"
 msgstr ""
 
-#: manual/performance/external.md:300
+#: manual/performance/external.md:309
 msgid "50.4 us"
 msgstr ""
 
-#: manual/performance/external.md:300
+#: manual/performance/external.md:309
 msgid "1.45 ms"
 msgstr ""
 
-#: manual/performance/external.md:302
+#: manual/performance/external.md:311
 msgid "Harness overhead of the floating side"
 msgstr ""
 
-#: manual/performance/external.md:304
+#: manual/performance/external.md:313
 msgid "case"
 msgstr ""
 
-#: manual/performance/external.md:304
+#: manual/performance/external.md:313
 msgid "ns per operation (loop and result store only)"
 msgstr ""
 
-#: manual/performance/external.md:306
+#: manual/performance/external.md:315
 msgid "9.21 ns [9.15 ns, 9.26 ns]"
 msgstr ""
 
-#: manual/performance/external.md:307
+#: manual/performance/external.md:316
 msgid "9.21 ns [9.14 ns, 9.32 ns]"
 msgstr ""
 
-#: manual/performance/external.md:309
+#: manual/performance/external.md:318
 msgid "Cells marked with an asterisk exceeded a dispersion threshold (CI half-width over 5% of the median, or round medians spread by over 10%): `binary/mul/512`."
 msgstr ""
 
-#: manual/performance/external.md:311
+#: manual/performance/external.md:320
 msgid "What the numbers say"
 msgstr ""
 
-#: manual/performance/external.md:313
+#: manual/performance/external.md:322
 msgid "Everything below is read from the tables above; ratios are rounded and the intervals are in the tables."
 msgstr ""
 
-#: manual/performance/external.md:316
+#: manual/performance/external.md:325
 msgid "**`floating` is slower than the reference in 56 of the 59 cells and faster in three, all `decimal_gda`.** Excluding those, the smallest ratio is 1.28 (`decimal_gda` `ln` at 16 digits) and the largest 11.4 (`decimal_gda` addition at 34 digits). Four cells are above 10: binary `sqrt` at 53 bits (10.1), binary `ln` and `sin` at 2048 bits (10.9 and 10.1), and `decimal_gda` addition at 34 digits (11.4). Where `floating` is faster, it is `exp` at 1000 digits (0.11, that is 9 times faster: 523 us against 4.69 ms), `ln` at 1000 digits (0.28, 3.6 times faster: 1.45 ms against 5.24 ms) and `ln` at 34 digits (0.96, a difference of 4%, with the interval [0.96, 0.98] below 1)."
 msgstr ""
 
-#: manual/performance/external.md:326
+#: manual/performance/external.md:335
 msgid "**Basic binary arithmetic: roughly 3 to 9 times slower.** Addition costs 5.2 to 8.7 times MPFR's time at every precision, multiplication 3.8 to 7.6, division 3.2 to 7.9. The gap is widest at 53 bits, where MPFR needs 4.6 ns for an addition and `floating` 40.1 ns; about 9.2 ns of that is the harness (see the `null` row), the rest is allocation and normalisation of an immutable result. At 128 bits and above multiplication stays at 3.8 to 4.0 times (8192 bits: 8.34 us against 2.13 us)."
 msgstr ""
 
-#: manual/performance/external.md:334
+#: manual/performance/external.md:343
 msgid "**Square root is not smooth in precision.** The ratio is 10.1 at 53 bits, 1.9 at 128 bits, 4.6 at 512 bits and 4.1 to 4.3 at 2048 and 8192 bits. From 128 to 512 bits, 4 times the width, the time of `floating` grows from 119 ns to 745 ns (6.3 times) and MPFR's from 62.3 ns to 162 ns (2.6 times)."
 msgstr ""
 
-#: manual/performance/external.md:339
+#: manual/performance/external.md:348
 msgid "**Elementary functions: 2.5 to 11 times slower than MPFR in binary.** `exp` is 2.5 to 5.2 times slower at every precision (3.1 at 53 bits, 5.2 at 2048 bits, 3.0 at 8192 bits), `ln` 4.6 to 10.9 times and `sin` 5.2 to 10.1 times. These three have their largest ratios at 2048 bits (5.2, 10.9, 10.1), not at 8192 bits (3.0, 9.5, 5.2); the cost is not a smooth function of the precision. Both libraries are correctly rounded, so the work is equal in specification but not in method. The slowest binary operations measured are `ln` and `sin` at 8192 bits (1.11 ms and 1.03 ms against 116 us and 197 us in MPFR)."
 msgstr ""
 
-#: manual/performance/external.md:348
+#: manual/performance/external.md:357
 msgid "**`decimal_gda`: slower for the four basic operations, at par or faster for `exp` and `ln` from about 34 digits.** Against libmpdec, addition is 3.6 to 11.4 times slower, multiplication 1.7 to 5.4, division 3.0 to 6.2 and square root 2.1 to 5.3. Multiplication, division and square root narrow towards the large size: at 1000 digits they are 1.7, 3.1 and 2.1 times libmpdec. `exp` is 2.9, 1.5 and 1.4 times slower at 16, 34 and 100 digits and 0.11 at 1000 digits; `ln` is 1.28, 0.96, 1.17 and 0.28. This comes from libmpdec's side: from 100 to 1000 digits its `exp` time grows 268 times (17.5 us to 4.69 ms) and its `ln` time 121 times (43.2 us to 5.24 ms), against 21.5 times (24.3 us to 523 us) and 29 times (50.4 us to 1.45 ms) for `floating`. These are the measured times; the cause in libmpdec was not investigated here. For scale, against MPFR at binary sizes near 1000 decimal digits (2048 and 8192 bits), the binary `floating` `exp` is 5.2 and 3.0 times slower and `ln` 10.9 and 9.5 times slower, so the `floating` advantage over libmpdec at 1000 digits is not an advantage over a binary library of the same size class."
 msgstr ""
 
-#: manual/performance/external.md:364
+#: manual/performance/external.md:373
 msgid "**Harness overhead.** The `null` rows show that the timed loop of the `floating` side costs 9.2 ns per operation with the arithmetic removed. That is 23% of the 40.1 ns of a 53-bit addition and 16% of the 57.1 ns of a 53-bit square root, about 1% of 1 us and less above it; it is not subtracted in these tables. The loop of the C side was not measured in that run."
 msgstr ""
 
-#: manual/performance/external.md:370
+#: manual/performance/external.md:379
 msgid "**Dispersion.** Within a process the 20 ms batches vary by under 3.1% (largest median absolute deviation 1.5% for `floating` and 3.1% for the references). Between the seven rounds the medians of one cell spread by at most 6.0% for `floating` and 25.3% for the references (the reference side of `binary/mul/512`, the one cell marked in the table); the bootstrap intervals therefore cover whole-process variation, and the half-widths of the medians are at most 1.7% for `floating` and 3.1% for the references, and at most 3.3% for a ratio."
 msgstr ""
 
-#: manual/performance/external.md:378
+#: manual/performance/external.md:387
 msgid "**Repeatability.** The run was repeated once on the same commit `4a052ed` with a different round-order seed. The run published here is the first one, with the quieter machine: the other processes used 8% to 34% of the CPU before the timed sides (once 122%), against 26% to 110% in the second run. Over the 59 cases the medians of `floating` moved by 0.43% in the median and 2.1% at most, and the ratios by 0.72% in the median. Two ratios moved by more than 3%: `binary/mul/8192` (3.92 to 3.41, entirely on the MPFR side, which was 15% slower in the second run) and `decimal_gda/mul/34` (5.41 to 5.59). Neither run had a validation failure. The second run is not published."
 msgstr ""
 
-#: manual/performance/external.md:388
+#: manual/performance/external.md:397
 msgid "Follow-ups (not fixed here)"
 msgstr ""
 
-#: manual/performance/external.md:390
+#: manual/performance/external.md:399
 msgid "No profile was taken for this run, so the list is read from the ratios only and names where the largest gaps are, not their cause."
 msgstr ""
 
-#: manual/performance/external.md:393
+#: manual/performance/external.md:402
 msgid "**Small binary cases.** At 53 bits `floating` takes 38 to 57 ns for add, mul, div and `sqrt`, 7.6 to 10.1 times MPFR, with 9.2 ns of the harness included; `sqrt` at 53 bits (10.1) stands out against 1.9 at 128 bits."
 msgstr ""
 
-#: manual/performance/external.md:396
+#: manual/performance/external.md:405
 msgid "**`ln` and `sin` at 2048 bits and 8192 bits.** Ratios of 10.9 and 10.1 at 2048 bits and 9.5 at 8192 bits for `ln`, the largest elementary ratios; `exp` is at 2.5 to 5.2 at all sizes."
 msgstr ""
 
-#: manual/performance/external.md:399
+#: manual/performance/external.md:408
 msgid "**`sqrt` at 512 bits.** 4.6 times MPFR against 1.9 at 128 bits."
 msgstr ""
 
-#: manual/performance/external.md:400
+#: manual/performance/external.md:409
 msgid "**`decimal_gda` addition at 34 and 100 digits.** 11.4 and 8.7 times, against 3.6 at 16 digits; the largest basic-operation ratios of the decimal side."
 msgstr ""
 
-#: manual/performance/external.md:403
+#: manual/performance/external.md:412
 msgid "What is not measured"
 msgstr ""
 
-#: manual/performance/external.md:405
+#: manual/performance/external.md:414
 msgid "These exclusions apply to the historical 0.11.0 run. The current native benchmark also measures interval arithmetic against MPFI."
 msgstr ""
 
-#: manual/performance/external.md:408
+#: manual/performance/external.md:417
 msgid "**Other targets.** JavaScript, WebAssembly and LLVM builds are not measured; the C libraries have no counterpart there."
 msgstr ""
 
-#: manual/performance/external.md:410
+#: manual/performance/external.md:419
 msgid "**Other machines and compilers.** One Apple M4 laptop on AC power, with no frequency or core pinning and some background desktop load; absolute times will differ on other hardware, and ratios shift with the memory system and the CPU's multiplier and SIMD units."
 msgstr ""
 
-#: manual/performance/external.md:414
+#: manual/performance/external.md:423
 msgid "**Tuned library builds.** The MPFR and GMP in use are Homebrew bottles built with `-O2 -march=armv8-a`; a GMP configured for the exact CPU, or a libmpdec with other build options, can be faster."
 msgstr ""
 
-#: manual/performance/external.md:417
+#: manual/performance/external.md:426
 msgid "**Large and special arguments.** Elementary functions are timed on well-conditioned arguments of modest magnitude; argument reduction of huge arguments, arguments near zeros and singularities, subnormal results, overflow, and exceptional values are not timed."
 msgstr ""
 
-#: manual/performance/external.md:421
+#: manual/performance/external.md:430
 msgid "**Cold start.** Warm caches only; the cost of the first call at a precision is excluded."
 msgstr ""
 
-#: manual/performance/external.md:423
+#: manual/performance/external.md:432
 msgid "**Other operations.** `fma`, `pow`, `hypot`, `cos`, `tan`, the hyperbolic and inverse functions, remainders, conversions, and parsing and printing are not compared. Interval (`interval`) arithmetic has no counterpart in MPFR and is not compared (MPFI is not part of this baseline)."
 msgstr ""
 
-#: manual/performance/external.md:427
+#: manual/performance/external.md:436
 msgid "**Memory and threads.** Peak memory and multi-threaded behaviour are not measured."
 msgstr ""
 
-#: manual/performance/external.md:429
+#: manual/performance/external.md:438
 msgid "**Other rounding modes.** Only round to nearest even."
 msgstr ""
 
-#: manual/performance/external.md:431
+#: manual/performance/external.md:440
 #: manual/performance/index.md:68
 msgid "Reproduce"
 msgstr ""
 
-#: manual/performance/external.md:438
+#: manual/performance/external.md:447
 msgid "The native runner records the planned compiler arguments for each of `external.blackbox_test.c` and `luna_limbs.c` in `machine.json`. Check both entries under `moon_native_build` when comparing builds. On Linux with Moon 0.1.20261218 and GCC 13.3, `moon test --release` used `-O2` for generated C and `-Og` for the limb kernel. Adding `--strip` selected `-O2` for both. Other toolchains can choose different flags."
 msgstr ""
 
-#: manual/performance/external.md:445
+#: manual/performance/external.md:454
 msgid "Keep the same build mode on both sides of a version comparison. The [configuration guide](../floating-tools/tutorial/bench/external.md#choose-a-configuration) explains how to measure a stripped build separately."
 msgstr ""
 
-#: manual/performance/external.md:449
+#: manual/performance/external.md:458
 msgid "`run` writes the inputs, the reference results, the raw rounds, the summary and the samples under `.tmp/external`; `publish` copies the compact summary to `testdata/external_baseline/summary-VERSION-CONFIGURATION.json`, the samples (the pairs of every case) to `samples-VERSION-CONFIGURATION.json.gz`, the tables to `summary-CONFIGURATION.md`, and regenerates the tables of that configuration on this page. The raw JSONL (about 12 MB) is not committed; its checksums and the checksums of the operand and reference files are in the published summary. `just bench external recompute SUMMARY SAMPLES` recomputes a summary from its samples; `just bench external compare OLD NEW` compares two summaries (net ratios when both are resolved, raw ratios otherwise) and `just bench external table OLD NEW...` writes the table of a run beside a release, as Markdown and CSV, one section per configuration; see the [tutorial](../floating-tools/tutorial/bench/external.md) for the commands and the [API page](../floating-tools/api/bench/external.md) for the benchmark cases."
 msgstr ""
 
-#: manual/performance/external.md:464
+#: manual/performance/external.md:473
 msgid "Checking for SMT contention in a Windows VM benchmark"
 msgstr ""
 
-#: manual/performance/external.md:466
+#: manual/performance/external.md:475
 msgid "Pinning the benchmark inside a virtual machine selects a virtual CPU. On a 64-bit Windows host, another task can still use the other hardware thread of the same physical core. For a paired comparison, pin both builds to the same virtual CPU. Identify the corresponding host thread in the hypervisor and check the mapping again after a restart."
 msgstr ""
 
-#: manual/performance/external.md:472
+#: manual/performance/external.md:481
 msgid "On the host, run `python tools/benchmark_smt.py --pid PID --thread TID --cpu CPU --log audit.jsonl --attempts 8 -- COMMAND`. Supply the VM process ID, the host thread ID, a logical processor number and a new log path. Use a repeatable command that runs both builds in the guest in a fixed order and writes results only to standard output. Each retry repeats the whole pair. Check the exit status before using the output."
 msgstr ""
 
-#: manual/performance/external.md:479
+#: manual/performance/external.md:488
 msgid "The host tool requires one processor group, two hardware threads per selected core and Hyper-V performance counters. It checks for a change in the sibling’s run time, context switches, user time and processor utility across each pair. An unconfirmed idle interval also invalidates the pair. The tool restores the thread affinity on exit. This check detects observed contention and cannot reserve a core or guarantee the absence of interrupts."
 msgstr ""
 

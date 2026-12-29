@@ -3,7 +3,7 @@
 This guide takes you from an empty MoonBit project to correct first results
 with `Luna-Flow/floating`: choosing a package, installing it, building values,
 choosing how precision and failures are reported, and reading the results.
-The examples use version 0.12.2.
+The examples use version 0.12.3.
 
 ## Choose a numeric domain
 
@@ -37,7 +37,7 @@ Use the current stable MoonBit toolchain. The release checks use
 its rounding modes or contexts directly, `Luna-Flow/arithmetic`.
 
 ```bash
-moon add Luna-Flow/floating@0.12.2
+moon add Luna-Flow/floating@0.12.3
 moon add Luna-Flow/arithmetic
 ```
 
