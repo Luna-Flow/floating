@@ -393,3 +393,16 @@ test "a subset-context power whose reciprocal overflows returns the overflow res
   ]
   issue283_check(rows, extended=false)
 }
+
+///|
+// oracle: A
+// source: 1/(-0.1) = -10. At Emax=0 the reciprocal must overflow
+//   even when the denominator was retained exactly at working precision.
+// shares: Decimal::from_string reads the operand
+test "a bounded subset power handles an overflowing final division" {
+  let ctx = DecimalContext::new(precision=3, e_min=-1, e_max=0, extended=false)
+  let base = Decimal::from_string("-0.1").unwrap()
+  let (value, flags) = decimal_power_integer_bounded_result(base, -1, ctx)
+  assert_true(value.is_infinite() && value.is_signed())
+  assert_true(flags.overflow && flags.inexact && flags.rounded)
+}

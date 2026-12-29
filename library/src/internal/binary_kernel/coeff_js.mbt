@@ -138,6 +138,13 @@ extern "js" fn bin_coeff_fits_uint64(value : Coeff) -> Bool =
 fn bin_coeff_as_uint64(value : Coeff) -> UInt64 = "%identity"
 
 ///|
+/// The low 64 bits after a nonnegative right shift, zero beyond the top.
+pub fn bin_coeff_window(value : Coeff, shift : Int32) -> UInt64 {
+  let mask = Coeff::from_uint64(0xffff_ffff_ffff_ffffUL)
+  bin_coeff_as_uint64(value.shift_right(shift).bit_and(mask))
+}
+
+///|
 pub fn Coeff::to_uint64(self : Coeff) -> UInt64? {
   if bin_coeff_fits_uint64(self) {
     Some(bin_coeff_as_uint64(self))

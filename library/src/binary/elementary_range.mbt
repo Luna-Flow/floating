@@ -72,29 +72,33 @@ fn binary_integer_result(
 }
 
 ///|
-/// The result of `x -> -1 + d` with `0 < d < 2^-(p + 3)`: the rounding
-/// direction alone decides between `-1` and the value below it in magnitude,
-/// `-(1 - 2^-p)`. Used where the function saturates towards -1 (`exp2m1` and
-/// `exp10m1` of a large negative argument); always inexact, never underflow.
-fn binary_saturated_minus_one(context : BinaryContext) -> (Binary, BinaryFlags) {
-  let toward_zero = match context.rounding {
-    RoundTowardZero | RoundTowardPositive => true
-    RoundTiesToEven | RoundTiesToAway | RoundTowardNegative => false
+/// For magnitude 1 - d with 0 < d < 2^-(p+1), both nearest modes
+/// give 1. A directed mode can instead give its predecessor in the
+/// target grid. With e_min = 0 that predecessor is 1 - 2^(1-p),
+/// possibly zero. Tininess after rounding uses the unbounded p-bit
+/// grid, whose predecessor is always 1 - 2^-p.
+fn binary_saturated_unit(
+  negative : Bool,
+  context : BinaryContext,
+) -> (Binary, BinaryFlags) {
+  let inward = match context.rounding {
+    RoundTowardZero => true
+    RoundTowardPositive => negative
+    RoundTowardNegative => !negative
+    RoundTiesToEven | RoundTiesToAway => false
   }
-  let result = if toward_zero {
-    finite_from_parts(
-      true,
-      Coeff::one()
-      .shift_left(context.precision)
-      .sub_checked(Coeff::one())
-      .unwrap(),
-      -context.precision,
-      context.precision,
-    )
-  } else {
-    Binary::one_raw(precision=context.precision).neg()
-  }
-  (result, binary_inexact_flags(false))
+  let one = Binary::one_raw(precision=context.precision)
+  let magnitude = if inward { one.next_down_ctx(context).0 } else { one }
+  let tiny = context.range_e_min() == 0 &&
+    (inward || context.tininess == BeforeRounding)
+  (
+    if negative {
+      magnitude.neg()
+    } else {
+      magnitude
+    },
+    binary_inexact_flags(tiny),
+  )
 }
 
 ///|

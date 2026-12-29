@@ -9,17 +9,23 @@ module goes here (see `CONTRIBUTING.md`, "Release Checklist").
 
 ## Unreleased
 
+## 0.12.2 - 2026-12-28
+
+### Highlights
+
+This version imports `Luna-Flow/floating@0.12.2`. The consistency suite
+covers both experimental Chebyshev packages. The native benchmark checks
+its computed result before timing and records the compiler settings.
+
+### Changes
+
+- The opt-in `NON_RH_DIV_BENCH` benchmark compares ordinary binary division with `@non_rh.div_ctx` on wide inputs rounded to 53 bits. It checks the results and flags before timing and includes explicit fallback cases.
 - The external benchmark now preserves the computed result during dataset validation. Previously the null loop could overwrite it with the expected value before comparison. The separate reference probe and the timed loops are unchanged.
-
 - Native external benchmarks now record the library version, both C compilation plans, kernel settings and the test executable digest. Use `--strip` to measure a separate `native-strip` build. Resuming checks the original build and samples. Publication checks the raw rounds, samples and result tables before copying them. The default measurement protocol is unchanged.
-
-- The consistency suite checks both ends of all 880 short-range Chebyshev enclosures. The opt-in native benchmark compares `non_rh` with `asm_rh` at the same word inputs and exercises wide coefficients separately. Use `CHEBYSHEV_BENCH=probe` to print the bounds or `CHEBYSHEV_BENCH=run` to include timings.
+- The consistency suite checks both ends of all 880 short-range Chebyshev enclosures. The opt-in native benchmark compares `non_rh` with `assume_rh` at the same word inputs and exercises wide coefficients separately. Use `CHEBYSHEV_BENCH=probe` to print the bounds or `CHEBYSHEV_BENCH=run` to include timings.
 - The consistency suite checks a 25-bit rounding decision for both Chebyshev sums at `25 * 2^59`. The RH enclosure determines a single rounded value where each unconditional enclosure spans three possible results.
-
 - The numeric expression frontend now uses `Luna-Flow/type_theory` 0.4.2. The syntax API and the dependencies of the floating-point library are unchanged.
-
 - Nightly conformance jobs cache the raw reference inputs by suite and verify each file before use. Oracle table checks reuse a working MPFR installation or a matching, verified header when available.
-
 - The MPFR random test generator draws operands in a fixed order. GCC and Clang now reproduce the same seeded inputs for fused multiply-add, powers and compound interest. The recorded fixtures and their checksums are unchanged.
 
 ## 0.12.1 - 2026-12-27

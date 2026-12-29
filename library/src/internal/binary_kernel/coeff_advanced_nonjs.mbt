@@ -102,16 +102,7 @@ fn bin_coeff_word_slice(value : Coeff, start : Int32, length : Int32) -> Coeff {
   }
   let len = Int32::min(length, source_len - start)
   let words = FixedArray::make(len, 0UL)
-  match value.0 {
-    Heap(source, _) =>
-      for index in 0..<len {
-        words.unsafe_set(index, source.unsafe_get(start + index))
-      }
-    _ =>
-      for index in 0..<len {
-        words.unsafe_set(index, bin_coeff_word(value, start + index))
-      }
-  }
+  FixedArray::unsafe_blit(words, 0, value.words, start, len)
   bin_coeff_from_words(words, len)
 }
 
@@ -204,7 +195,7 @@ fn bin_coeff_mul_toom3(left : Coeff, right : Coeff) -> Coeff {
 }
 
 ///|
-/// Product of two heap values of at least `bin_coeff_words_karatsuba_cutoff`
+/// Product of two wide values of at least `bin_coeff_words_karatsuba_cutoff`
 /// limbs: the two-prime NTT (or its overlap-add for a short operand against a
 /// long one) from `bin_coeff_ntt_mul_min_words`, Toom-3 where the transform
 /// does not fit, otherwise the word Karatsuba, which cuts an unbalanced
@@ -240,7 +231,7 @@ fn bin_coeff_mul_large_dispatch(left : Coeff, right : Coeff) -> Coeff {
 }
 
 ///|
-/// Square of a heap value of at least 16 limbs: the two-prime NTT from
+/// Square of a wide value of at least 16 limbs: the two-prime NTT from
 /// `bin_coeff_ntt_square_min_words`, the word Karatsuba square where it is
 /// enabled, otherwise (Wasm) the schoolbook or 32-bit-limb square below
 /// `bin_coeff_square_recursive_min_words`, the general product below

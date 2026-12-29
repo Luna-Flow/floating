@@ -1,9 +1,10 @@
 # floating
 
-This manual covers `Luna-Flow/floating` and `Luna-Flow/floating-tools` 0.12.1.
-This patch speeds up high-precision arithmetic and fixes rounding, status
-flags and interval bounds. The [release notes](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1)
-include benchmark comparisons.
+This manual covers `Luna-Flow/floating` and `Luna-Flow/floating-tools` 0.12.2.
+This release fixes rounding in wide binary division, speeds up arithmetic
+and introduces separate experimental Chebyshev packages. The
+[release notes](https://github.com/Luna-Flow/floating/releases/tag/v0.12.2)
+include benchmarks and migration instructions.
 
 ## Overview
 
@@ -28,7 +29,7 @@ The library is built around three contracts:
 ## Install
 
 ```bash
-moon add Luna-Flow/floating@0.12.1
+moon add Luna-Flow/floating@0.12.2
 ```
 
 Then import the packages you need in your `moon.pkg`:
@@ -88,13 +89,14 @@ verified, and how) and a performance page (measurements and their method).
 
 The former `experimental/rh` import has been removed. For the same `UInt64`
 signatures and unconditional estimates, import `experimental/non_rh`.
-Choose `experimental/asm_rh` for bounds that use the Riemann hypothesis
-and for inputs wider than 64 bits. Both packages are opt-in.
+The same package offers `div_ctx` for mixed-precision binary division.
+Choose `experimental/assume_rh` for Chebyshev bounds that use the Riemann
+hypothesis and for sums at inputs wider than 64 bits. Both packages are opt-in.
 
 | Part | Tutorial | API | Design |
 | --- | --- | --- | --- |
-| `experimental/non_rh` encloses Chebyshev sums on the full `UInt64` range | [tutorial](floating/tutorial/experimental/non_rh.md) | [API](floating/api/experimental/non_rh.md) | [design](floating/design/experimental/non_rh.md) |
-| `experimental/asm_rh` encloses Chebyshev sums for `UInt64` and `BinCoeff` inputs | [tutorial](floating/tutorial/experimental/asm_rh.md) | [API](floating/api/experimental/asm_rh.md) | [design](floating/design/experimental/asm_rh.md) |
+| `experimental/non_rh` encloses Chebyshev sums on `UInt64` and divides wide binary values | [tutorial](floating/tutorial/experimental/non_rh.md) | [API](floating/api/experimental/non_rh.md) | [design](floating/design/experimental/non_rh.md) |
+| `experimental/assume_rh` encloses Chebyshev sums for `UInt64` and `BinCoeff` inputs | [tutorial](floating/tutorial/experimental/assume_rh.md) | [API](floating/api/experimental/assume_rh.md) | [design](floating/design/experimental/assume_rh.md) |
 
 ### Library infrastructure
 

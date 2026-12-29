@@ -446,3 +446,35 @@ test "interval add, sub, radius and width equal the exact reference rounded outw
   assert_true(cases == 2500)
   assert_true(compared > 1000)
 }
+
+///|
+// oracle: A
+// source: h = 2^505. All bounds fit exactly at 512 bits. Adding
+// [8h+8,8h+24] to [h+1,h+3] gives [9h+9,9h+27]. The inputs
+// and sum stay live while later operations read the same words.
+// shares: BigInt, BinCoeff::parse, Binary::make and Interval::from_bounds
+// construct the exact values. Interval::identical checks both bounds.
+test "a wide endpoint sum can be reused by other interval operations" {
+  let h = 1N << 505
+  fn bounds(lo : BigInt, hi : BigInt, exp : Int32) -> Interval {
+    fn bound(n : BigInt) -> @binary.Binary {
+      @binary.Binary::make(
+        @binary.BinCoeff::parse(n.to_string()).unwrap(),
+        exp,
+        512,
+      )
+    }
+    Interval::from_bounds(bound(lo), bound(hi), precision=512)
+  }
+  let a = bounds(8N * h + 8N, 8N * h + 24N, 0)
+  let b = bounds(h + 1N, h + 3N, 0)
+  let sum = a.add(b)
+  assert_true(sum.add(b).identical(bounds(10N * h + 10N, 10N * h + 30N, 0)))
+  let triple = sum.mul(Interval::from_int(3, precision=512))
+  assert_true(triple.identical(bounds(27N * h + 27N, 27N * h + 81N, 0)))
+  let half = sum.div(Interval::from_int(2, precision=512))
+  assert_true(half.identical(bounds(9N * h + 9N, 9N * h + 27N, -1)))
+  assert_true(sum.identical(bounds(9N * h + 9N, 9N * h + 27N, 0)))
+  assert_true(a.identical(bounds(8N * h + 8N, 8N * h + 24N, 0)))
+  assert_true(b.identical(bounds(h + 1N, h + 3N, 0)))
+}

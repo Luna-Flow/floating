@@ -115,11 +115,11 @@ it, compare it or build one. Neither its constructor nor its field is visible
 outside `binary`. Other packages in the library
 use the two functions to pass the kernel value to or from `BinCoeff`.
 
-The coefficient is exact. On native, LLVM and Wasm targets, it uses an inline
-64-bit or 128-bit word or an array of 64-bit limbs; on JavaScript, it uses a host
-`bigint`. Callers cannot observe the representation. The [design page](../design/binary.md#the-coefficient-kernel)
-describes the algorithm selection: schoolbook, Karatsuba, Toom-3,
-number-theoretic transform and staged division. `Debug` prints the integer.
+The coefficient is exact. Native, LLVM, Wasm and Wasm-GC store an array of
+64-bit words and its effective length. JavaScript uses a host `bigint`.
+The public API hides this choice. The [design page](../design/binary.md#the-coefficient-kernel)
+describes schoolbook multiplication, Karatsuba, Toom-3, the number-theoretic
+transform and staged division. `Debug` prints the integer.
 
 ### `BinCoeff::to_kernel`, `BinCoeff::from_kernel` (internal bridge)
 
@@ -237,8 +237,8 @@ test "BinCoeff converts and compares exact natural numbers" {
 `Binary` represents a finite dyadic number, a signed infinity or a NaN, and
 carries a working precision. Its representation, `@binary_kernel.BinRepr`, is
 internal, carries no compatibility promise and is read only inside the package.
-Like `BinCoeff`, the representation uses an internal kernel type. A value is
-one heap object.
+Like `BinCoeff`, the representation uses an internal kernel type. The newtype
+adds no wrapper object.
 
 ```mbti
 #derive(@debug.Debug)
@@ -1796,11 +1796,16 @@ pub fn Binary::expm1_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::try_expm1_ctx(Self, BinaryContext) -> Result[(Self, BinaryFlags), @arithmetic.ArithmeticError]
 ```
 
-$\operatorname{expm1}(\pm 0) = \pm 0$, $\operatorname{expm1}(-\infty) = -1$
-and $\operatorname{expm1}(+\infty) = +\infty$. For
-$x \le -(p+3)\ln 2$ the value lies within $2^{-(p+3)}$ above $-1$, and the
-result is decided from the rounding direction alone: $-1$, or
-$-(1 - 2^{-p})$ when rounding toward zero or $+\infty$, always inexact.
+$\operatorname{expm1}(\pm 0) = \pm 0$, $\operatorname{expm1}(-\infty) = -1$ and
+$\operatorname{expm1}(+\infty) = +\infty$. For finite $x \le -(p+3)\ln 2$, the
+result rounds to $-1$ except toward zero or $+\infty$, when it rounds to the
+negative of the target format's predecessor of $1$.
+
+In this range the result is always inexact. The predecessor of $1$ is
+$1-2^{-p}$ for $e_{\min}<0$ and $1-2^{1-p}$ for $e_{\min}=0$. In the latter
+case, rounding inward gives $-0$ at $p=1$. Only $e_{\min}=0$ allows underflow
+here. In that format tininess detection before rounding signals underflow in
+all modes. Detection after rounding signals it only when rounding inward.
 
 ### `Binary::exp2m1`, `Binary::exp2m1_ctx`, `Binary::try_exp2m1_ctx`
 
@@ -1812,15 +1817,14 @@ pub fn Binary::exp2m1_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::try_exp2m1_ctx(Self, BinaryContext) -> Result[(Self, BinaryFlags), @arithmetic.ArithmeticError]
 ```
 
-IEEE 754-2019 9.2: $\operatorname{exp2m1}(\pm 0) = \pm 0$,
-$\operatorname{exp2m1}(-\infty) = -1$ and $\operatorname{exp2m1}(+\infty) = +\infty$,
-with no exception. An integral $x$ gives the exact integer $2^x - 1$ (or
-$-(1 - 2^{x})$ for $x < 0$), rounded as a dyadic: exact or a rounding tie while
-it has at most $p + 1$ bits, and otherwise the neighbour of $2^x$ chosen by the
-rounding direction without forming $2^x - 1$. For $x \le -(p + 3)$ the value
-lies within $2^{-(p+3)}$ above $-1$ and the rounding direction alone decides
-(as for `expm1`). A result certainly beyond the exponent range is decided before
-the main loop, so $x$ near $e_{\max} + 1$ overflows with the correct flags.
+IEEE 754-2019 9.2 gives $\operatorname{exp2m1}(\pm 0) = \pm 0$,
+$\operatorname{exp2m1}(-\infty) = -1$ and
+$\operatorname{exp2m1}(+\infty) = +\infty$ without exception. For integer $x$,
+round the dyadic $2^x-1$ in the target format. At $x=-p$ and $e_{\min}=0$ it is
+a midpoint. Rounding the tie away from zero gives $-1$. Both tininess rules
+signal underflow because the exact $p$-bit result with unrestricted exponents
+is tiny. Finite $x \le -(p+3)$ follows the saturation rule of `expm1`. Certain
+overflow is decided before the main loop.
 
 ### `Binary::exp10m1`, `Binary::exp10m1_ctx`, `Binary::try_exp10m1_ctx`
 
@@ -1832,11 +1836,11 @@ pub fn Binary::exp10m1_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::try_exp10m1_ctx(Self, BinaryContext) -> Result[(Self, BinaryFlags), @arithmetic.ArithmeticError]
 ```
 
-IEEE 754-2019 9.2: the special values of `exp2m1`. A positive integer
-$x \le \max(4096, p)$ gives the exact integer $10^x - 1$, rounded as a dyadic.
-Saturation towards $-1$ starts at $x \le -\lceil (p + 3)/3 \rceil$ (since
-$10^{-1/3} < 1/2$), and the overflow decision follows `exp2m1`, with
-$\log_2 10$ in place of 1.
+The special values follow `exp2m1` (IEEE 754-2019 9.2). For a positive integer
+$x \le \max(4096,p)$ the exact integer $10^x-1$ is rounded as a dyadic. Finite
+$x \le -\lceil (p+3)/3 \rceil$ follows the saturation rule of `expm1` since
+$10^{-1/3}<1/2$. The overflow test uses $\log_2 10$ in place of $1$ in the test
+for `exp2m1`.
 
 ### `Binary::exp2`, `Binary::exp2_ctx`, `Binary::try_exp2_ctx`
 
@@ -1896,7 +1900,7 @@ pub fn Binary::try_ln_directed_pair(Self, Int32) -> Result[(Self, Self), @arithm
 
 ### `Binary::log1p`, `Binary::log1p_ctx`, `Binary::try_log1p_ctx`
 
-$\ln(1 + x)$ without the rounding of `1 + x`.
+$\ln(1 + x)$ without first rounding `1 + x` to the target format.
 
 ```mbti
 pub fn Binary::log1p(Self) -> Self
@@ -1911,7 +1915,7 @@ $x < -1$ and $-\infty$ are a domain case, a quiet NaN with
 
 ### `Binary::log2p1`, `Binary::log2p1_ctx`, `Binary::try_log2p1_ctx`
 
-$\log_2(1 + x)$ without the rounding of `1 + x`.
+$\log_2(1 + x)$ without first rounding `1 + x` to the target format.
 
 ```mbti
 pub fn Binary::log2p1(Self) -> Self
@@ -1920,14 +1924,15 @@ pub fn Binary::try_log2p1_ctx(Self, BinaryContext) -> Result[(Self, BinaryFlags)
 ```
 
 The domain is $x \ge -1$ (Table 9.1). $\operatorname{log2p1}(\pm 0) = \pm 0$,
-$\operatorname{log2p1}(+\infty) = +\infty$, $\operatorname{log2p1}(-1) = -\infty$
-with `division_by_zero`, a finite $x < -1$ and $-\infty$ are a domain case, a
-quiet NaN with `invalid_operation`. $x = 2^k - 1$ (and
-$x = -(1 - 2^{-k})$) gives the exact integer $k$ (and $-k$).
+$\operatorname{log2p1}(+\infty) = +\infty$,
+$\operatorname{log2p1}(-1) = -\infty$ with `division_by_zero`, a finite
+$x < -1$ and $-\infty$ are a domain case, a quiet NaN with `invalid_operation`.
+For $x=2^k-1$ or $x=-(1-2^{-k})$ the context rounds the exact integer $k$ or
+$-k$, respectively.
 
 ### `Binary::log10p1`, `Binary::log10p1_ctx`, `Binary::try_log10p1_ctx`
 
-$\log_{10}(1 + x)$ without the rounding of `1 + x`.
+$\log_{10}(1 + x)$ without first rounding `1 + x` to the target format.
 
 ```mbti
 pub fn Binary::log10p1(Self) -> Self
@@ -1935,8 +1940,8 @@ pub fn Binary::log10p1_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::try_log10p1_ctx(Self, BinaryContext) -> Result[(Self, BinaryFlags), @arithmetic.ArithmeticError]
 ```
 
-The special values of `log2p1`. $x = 10^k - 1$ for an integer $k \ge 1$ gives
-the exact integer $k$.
+The special values follow `log2p1`. For $x = 10^k - 1$ with integer $k \ge 1$,
+the context rounds the exact integer $k$.
 
 ### `Binary::log2`, `Binary::log2_ctx`, `Binary::try_log2_ctx`
 
@@ -2081,8 +2086,8 @@ the range is decided without forming the root.
 
 ### `Binary::compound`, `Binary::compound_ctx`, `Binary::try_compound_ctx`
 
-The compound factor $(1 + x)^n$ for an integer $n$, with the exact sum $1 + x$
-(interest and growth rates, without the rounding of `1 + x`).
+For interest and growth calculations, compute $(1+x)^n$ for integer $n$ without
+first rounding $1+x$ to the target format.
 
 ```mbti
 pub fn Binary::compound(Self, Int32) -> Self
@@ -2101,13 +2106,12 @@ them:
 | $\pm 0$ | $1$ | $1$ | $1$ |
 | $+\infty$ | $+0$ | $1$ | $+\infty$ |
 
-Otherwise $1 + x$ is formed exactly (for any operand up to $2^{26}$ bits) and
-the result is `pown_ctx(1 + x, n)`, so the exact cases, the range decision and
-the rounding are those of `pown`. When $|n x|$ is below
-$2^{-(p + 9)}$ the result is the neighbour of $1$ (or $1$) that the rounding
-direction chooses, always inexact and never an underflow. A wider operand
-(beyond $2^{26}$ bits) is not representable in the context and is certified
-from $n \cdot \operatorname{log1p}(x)$.
+For nonzero $nx$ with $|nx|<2^{-(p+9)}$, the result rounds inexactly to $1$ or
+an adjacent value. If $nx<0$ and $e_{\min}=0$, the tininess rule can also
+signal underflow. When the exact sum $1+x$ fits the working size limit of
+$2^{26}$ bits, the general case uses `pown_ctx(1 + x, n)`. Beyond that limit,
+$n=1$ uses addition and unresolved cases use bounds on
+$n\cdot\operatorname{log1p}(x)$.
 
 ### `Binary::powr`, `Binary::powr_ctx`, `Binary::try_powr_ctx`
 
@@ -2219,11 +2223,12 @@ pub fn Binary::sinpi_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::try_sinpi_ctx(Self, BinaryContext) -> Result[(Self, BinaryFlags), @arithmetic.ArithmeticError]
 ```
 
-The period is reduced exactly on the binary representation, so huge
-arguments cost nothing extra. For integral $n$, $\operatorname{sinpi}(n)$ is
-$\pm 0$ with the sign of $n$; at $n + \frac12$ it is $\pm 1$. An infinite
-argument is a domain case. By Niven's theorem these are the only dyadic
-arguments with a dyadic result.
+The argument is reduced exactly to $x=n/2+r$ with $|r|\le 1/4$. The work
+depends on the input width. There is no need to compute extra digits of $\pi$
+for each leading bit of the argument. For integral $n$,
+$\operatorname{sinpi}(n)$ is $\pm 0$ with the sign of $n$. At $n + \frac12$ it
+is $\pm 1$. An infinite argument is a domain error. By Niven's theorem these
+are the only dyadic arguments with a dyadic result.
 
 ### `Binary::cospi`, `Binary::cospi_ctx`, `Binary::try_cospi_ctx`
 
@@ -2460,7 +2465,10 @@ pub fn Binary::tanh_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
 pub fn Binary::try_tanh_ctx(Self, BinaryContext) -> Result[(Self, BinaryFlags), @arithmetic.ArithmeticError]
 ```
 
-$\tanh(\pm 0) = \pm 0$ and $\tanh(\pm\infty) = \pm 1$ exactly.
+$\tanh(\pm 0) = \pm 0$ and $\tanh(\pm\infty) = \pm 1$ exactly. For finite
+$|x|>(p+4)\ln 2/2$, the magnitude rounds to $1$ or its predecessor in the
+target format. The same inexact and underflow rules as for `expm1` saturation
+apply, with inward rounding determined by the sign of $x$.
 
 ### `Binary::asinh`, `Binary::asinh_ctx`, `Binary::try_asinh_ctx`
 

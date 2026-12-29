@@ -1,4 +1,4 @@
-# experimental/asm_rh design
+# experimental/assume_rh design
 
 ## Mathematical basis
 
@@ -87,30 +87,42 @@ Together with $aK<5\times2^{55}$ this gives $H<(5/8)2^w$.
 For $t\le2^{28}$, $BD<(16t)^2\le2^{64}$, so the product fits in
 one word. Larger inputs use coefficient multiplication.
 
-Write $g=t-p$. At $g\ge w+2$, the spacing $U=2^g$ satisfies
-$H<5U/32$. The original integer construction has
-$0\le n-C2^e<2^e$ and $Q2^e\le H+2^e$. Thus the lower endpoint is at
-least $n-H-2^{e+1}$ and the upper endpoint, including its extra unit,
-is at most $n+H+2^{e+1}$. Because $g\ge44$ and $e=\max(0,g-64)$,
-we have $H+2^{e+1}<3U/16$.
+Write $g=t-p$. When $g\ge w+2$ and $p\le62$, take the leading word
+$A=\lfloor n/U\rfloor$ in units of $U=2^{t-64}$. Set
+$d=\max(0,w-t+64)$ and $M=\lceil5\cdot2^d/8\rceil$.
+Since $d\le62-p\le61$, the numerator plus seven fits in 64 bits.
+We have $H<MU$ and $2^e$ divides $U$, so even the extra unit in
+$1+\lfloor H/2^e\rfloor$ leaves $Q2^e\le MU$.
 
-When $g\ge w+2$ and $p\le60$, inspect the four bits after the first
-$p$ bits in the leading 64-bit word. If they encode 3 through 12, both
-endpoints lie strictly between the same adjacent multiples of $U$.
-Return those two multiples directly.
+Let $L=2^{64-p}$ and $r=A\bmod L$. The truncated center is at least
+$AU$, and the center with any upper correction is at most $(A+1)U$.
+If $M\le r\le L-1-M$, both unrounded endpoints stay in the closed
+interval between $\lfloor A/L\rfloor 2^g$ and the next multiple of
+$2^g$. They straddle the center strictly, so directed rounding returns
+exactly those two multiples. Equality on either margin is safe.
 
-Otherwise, if $e\ge w$, then $H<2^e$ gives $Q=1$. For $p>60$ this
-also skips extracting the leading word. A full radius calculation
-reuses that word if the prefix test ran, taking only the first 61 bits
-for odd $t$ or 62 for even $t$. Both shortcuts
-preserve the directed endpoints, including overflow at the exponent limit.
+If $e\ge w$, then $H<2^e$ gives $Q=1$. For $p\le62$, a second word
+resolves any uncertainty left by the first. Write $C=F2^{64}+v$, with
+$0\le v<2^{64}$. The lower value $C-1$ crosses the left boundary only
+at $v=0$. The upper value $C+2$ crosses the right boundary only at
+$v=2^{64}-1$.
+
+In units of $2^{g-1}$, start at $2F$ and $2F+2$. Subtract one at
+the left crossing and add one at the right crossing. Moving half a
+spacing outwards gives the same directed neighbor as the actual tiny
+crossing, even where the spacing halves below a power of two or
+doubles above it. The larger coefficient is at most $2^{63}+1$.
+
+For $p>62$, a unit radius needs no leading word. A full radius
+calculation reuses the word if available. The shortcuts preserve the
+directed endpoints, including overflow at the exponent limit.
 
 ## Boundaries
 
 A `BinCoeff` fitting in `UInt64` uses the word algorithm. A coefficient
 wider than `@binary.binary_value_e_max + 1` bits returns `Err`. At the
 largest supported exponent, upward rounding can give positive infinity.
-The [API](../../api/experimental/asm_rh.md) guarantees enclosure. The
+The [API](../../api/experimental/assume_rh.md) guarantees enclosure. The
 analytic radius and the leading-bit estimates both contribute to the width.
 
 The width check uses `Coeff::bit_length_within` before extracting the prefix. A coefficient whose bit count would wrap a 32-bit integer must still return `Err`. On JavaScript, counting the digits of a valid input reads the whole integer even though the radius uses only a prefix.

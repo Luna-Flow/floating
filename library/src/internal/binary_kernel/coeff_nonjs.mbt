@@ -1,15 +1,29 @@
 ///|
+/// A magnitude reads only words[0..<used], in little-endian order.
+/// Zero has one zero word. Otherwise the last used word is nonzero.
+/// A producer may retain scratch above used. Consumers borrow the array
+/// read-only unless the producer explicitly transfers ownership.
 #derive(Debug)
-pub enum CoeffRepr {
-  Inline64(UInt64)
-  Inline128(UInt64, UInt64)
-  // little-endian 64-bit limbs, `len` of them used (len >= 3, top limb nonzero)
-  Heap(FixedArray[UInt64], Int32)
+#valtype
+pub struct Coeff {
+  words : FixedArray[UInt64]
+  used : Int32
 }
 
 ///|
-#derive(Debug)
-pub struct Coeff(CoeffRepr)
+/// Borrow the significant prefix without trimming it. The caller supplies
+/// 1 <= used <= words.length() and a nonzero final word if used > 1.
+/// The backing words must stay immutable while any reader holds the view.
+#inline
+pub fn bin_coeff_view(words : FixedArray[UInt64], used : Int32) -> Coeff {
+  { words, used, }
+}
+
+///|
+let bin_coeff_zero : Coeff = bin_coeff_view([0UL], 1)
+
+///|
+let bin_coeff_one : Coeff = bin_coeff_view([1UL], 1)
 
 ///|
 let bin_coeff_limb_bits = 32
@@ -37,45 +51,50 @@ fn bin_coeff_u64_bits(value : UInt64) -> Int32 {
 ///|
 pub fn bin_coeff_inline(high : UInt64, low : UInt64) -> Coeff {
   if high == 0UL {
-    Coeff(Inline64(low))
+    Coeff::from_uint64(low)
   } else {
-    Coeff(Inline128(high, low))
+    bin_coeff_view([low, high], 2)
   }
 }
 
 ///|
 /// Number of 64-bit limbs (1 for zero).
+#inline
 fn bin_coeff_word_len(value : Coeff) -> Int32 {
-  match value.0 {
-    Inline64(_) => 1
-    Inline128(_, _) => 2
-    Heap(_, len) => len
-  }
+  value.used
 }
 
 ///|
 /// The `index`-th 64-bit limb, zero beyond the top.
+#inline
 pub fn bin_coeff_word(value : Coeff, index : Int32) -> UInt64 {
-  match value.0 {
-    Inline64(low) => if index == 0 { low } else { 0UL }
-    Inline128(high, low) =>
-      match index {
-        0 => low
-        1 => high
-        _ => 0UL
-      }
-    Heap(words, len) =>
-      if index >= 0 && index < len {
-        words.unsafe_get(index)
-      } else {
-        0UL
-      }
+  if index >= 0 && index < value.used {
+    value.words.unsafe_get(index)
+  } else {
+    0UL
   }
 }
 
 ///|
-/// Builds a value from little-endian 64-bit limbs; the array is kept by a
-/// heap value, so the caller must not modify it afterwards.
+/// The low 64 bits after a nonnegative right shift, zero beyond the top.
+/// At most two adjacent words contribute, even for an unaligned shift.
+#inline
+pub fn bin_coeff_window(value : Coeff, shift : Int32) -> UInt64 {
+  let index = shift / 64
+  let offset = shift % 64
+  let low = bin_coeff_word(value, index)
+  if offset == 0 {
+    low
+  } else {
+    let high = bin_coeff_word(value, index + 1)
+    (low >> offset) | (high << (64 - offset))
+  }
+}
+
+///|
+/// Read at most maximum_len little-endian words. Small magnitudes
+/// copy their words. Wider ones retain the array, which the caller
+/// must not modify after handing it off.
 pub fn bin_coeff_from_words(
   words : FixedArray[UInt64],
   maximum_len : Int32,
@@ -88,12 +107,12 @@ pub fn bin_coeff_from_words(
     return Coeff::zero()
   }
   if len == 1 {
-    return Coeff(Inline64(words.unsafe_get(0)))
+    return Coeff::from_uint64(words.unsafe_get(0))
   }
   if len == 2 {
     return bin_coeff_inline(words.unsafe_get(1), words.unsafe_get(0))
   }
-  Coeff(Heap(words, len))
+  bin_coeff_view(words, len)
 }
 
 ///|
@@ -105,44 +124,38 @@ fn bin_coeff_mul_high(left : UInt64, right : UInt64) -> UInt64 {
 
 ///|
 pub fn Coeff::zero() -> Coeff {
-  Coeff(Inline64(0UL))
+  bin_coeff_zero
 }
 
 ///|
 pub fn Coeff::one() -> Coeff {
-  Coeff(Inline64(1UL))
+  bin_coeff_one
 }
 
 ///|
 pub fn Coeff::from_uint64(value : UInt64) -> Coeff {
-  Coeff(Inline64(value))
+  bin_coeff_view([value], 1)
 }
 
 ///|
 pub fn Coeff::is_zero(self : Coeff) -> Bool {
-  match self.0 {
-    Inline64(value) => value == 0UL
-    Inline128(_, _) | Heap(_, _) => false
-  }
+  self.used == 1 && self.words.unsafe_get(0) == 0UL
 }
 
 ///|
 pub fn Coeff::is_odd(self : Coeff) -> Bool {
-  (bin_coeff_word(self, 0) & 1UL) != 0UL
+  (self.words.unsafe_get(0) & 1UL) != 0UL
 }
 
 ///|
+#inline
 pub fn Coeff::bit_length(self : Coeff) -> Int32 {
-  match self.0 {
-    Inline64(value) => bin_coeff_u64_bits(value)
-    Inline128(high, _) => 64 + bin_coeff_u64_bits(high)
-    Heap(words, len) =>
-      (len - 1) * 64 + bin_coeff_u64_bits(words.unsafe_get(len - 1))
-  }
+  let top = self.used - 1
+  top * 64 + bin_coeff_u64_bits(self.words.unsafe_get(top))
 }
 
 ///|
-/// Accumulate the width before narrowing. A large heap can contain
+/// Accumulate the width before narrowing. A large array can contain
 /// more than 2^32 bits even though its word count fits in Int32.
 fn bin_coeff_bounded_bits(len : Int32, high : UInt64, limit : Int32) -> Int32? {
   let bits = (len.to_int64() - 1L) * 64L + bin_coeff_u64_bits(high).to_int64()
@@ -156,44 +169,26 @@ fn bin_coeff_bounded_bits(len : Int32, high : UInt64, limit : Int32) -> Int32? {
 ///|
 /// Return the bit length only when it lies within the inclusive limit.
 pub fn Coeff::bit_length_within(self : Coeff, limit : Int32) -> Int32? {
-  let len = bin_coeff_word_len(self)
-  bin_coeff_bounded_bits(len, bin_coeff_word(self, len - 1), limit)
+  bin_coeff_bounded_bits(self.used, self.words.unsafe_get(self.used - 1), limit)
 }
 
 ///|
 pub fn Coeff::ctz(self : Coeff) -> Int32 {
-  match self.0 {
-    Inline64(value) =>
-      if value == 0UL {
-        0
-      } else {
-        value.reinterpret_as_int64().ctz()
-      }
-    Inline128(high, low) =>
-      if low != 0UL {
-        low.reinterpret_as_int64().ctz()
-      } else {
-        64 + high.reinterpret_as_int64().ctz()
-      }
-    Heap(words, len) => {
-      let mut index = 0
-      while index < len && words.unsafe_get(index) == 0UL {
-        index += 1
-      }
-      if index == len {
-        0
-      } else {
-        index * 64 + words.unsafe_get(index).reinterpret_as_int64().ctz()
-      }
+  for index in 0..<self.used {
+    let word = self.words.unsafe_get(index)
+    if word != 0UL {
+      return index * 64 + word.reinterpret_as_int64().ctz()
     }
   }
+  0
 }
 
 ///|
 pub fn Coeff::to_uint64(self : Coeff) -> UInt64? {
-  match self.0 {
-    Inline64(value) => Some(value)
-    Inline128(_, _) | Heap(_, _) => None
+  if self.used == 1 {
+    Some(self.words.unsafe_get(0))
+  } else {
+    None
   }
 }
 
@@ -212,117 +207,58 @@ pub fn Coeff::compare(self : Coeff, other : Coeff) -> Int32 {
   if self_len != other_len {
     return if self_len < other_len { -1 } else { 1 }
   }
-  match (self.0, other.0) {
-    (Heap(left_words, _), Heap(right_words, _)) => {
-      let mut index = self_len - 1
-      while true {
-        let left = left_words.unsafe_get(index)
-        let right = right_words.unsafe_get(index)
-        if left != right {
-          return if left < right { -1 } else { 1 }
-        }
-        if index == 0 {
-          break
-        }
-        index -= 1
-      }
-      0
+  let mut index = self_len - 1
+  while true {
+    let left = self.words.unsafe_get(index)
+    let right = other.words.unsafe_get(index)
+    if left != right {
+      return if left < right { -1 } else { 1 }
     }
-    _ => {
-      let mut index = self_len - 1
-      while true {
-        let left = bin_coeff_word(self, index)
-        let right = bin_coeff_word(other, index)
-        if left != right {
-          return if left < right { -1 } else { 1 }
-        }
-        if index == 0 {
-          break
-        }
-        index -= 1
-      }
-      0
+    if index == 0 {
+      break
     }
+    index -= 1
   }
+  0
 }
 
 ///|
-fn bin_coeff_add_heap(left : Coeff, right : Coeff) -> Coeff {
-  let left_len = bin_coeff_word_len(left)
-  let right_len = bin_coeff_word_len(right)
-  let len = Int32::max(left_len, right_len)
+fn bin_coeff_add_words(left : Coeff, right : Coeff) -> FixedArray[UInt64] {
+  let len = Int32::max(left.used, right.used)
   let words = FixedArray::make(len + 1, 0UL)
   let mut carry = 0UL
-  match (left.0, right.0) {
-    (Heap(left_words, _), Heap(right_words, _)) =>
-      for index in 0..<len {
-        let left_value = if index < left_len {
-          left_words.unsafe_get(index)
-        } else {
-          0UL
-        }
-        let right_value = if index < right_len {
-          right_words.unsafe_get(index)
-        } else {
-          0UL
-        }
-        let sum = left_value + right_value
-        let carry_one = if sum < left_value { 1UL } else { 0UL }
-        let total = sum + carry
-        let carry_two = if total < sum { 1UL } else { 0UL }
-        words.unsafe_set(index, total)
-        carry = carry_one + carry_two
-      }
-    _ =>
-      for index in 0..<len {
-        let left_value = bin_coeff_word(left, index)
-        let sum = left_value + bin_coeff_word(right, index)
-        let carry_one = if sum < left_value { 1UL } else { 0UL }
-        let total = sum + carry
-        let carry_two = if total < sum { 1UL } else { 0UL }
-        words.unsafe_set(index, total)
-        carry = carry_one + carry_two
-      }
+  for index in 0..<len {
+    let left_value = bin_coeff_word(left, index)
+    let sum = left_value + bin_coeff_word(right, index)
+    let carry_one = if sum < left_value { 1UL } else { 0UL }
+    let total = sum + carry
+    let carry_two = if total < sum { 1UL } else { 0UL }
+    words.unsafe_set(index, total)
+    carry = carry_one + carry_two
   }
   words.unsafe_set(len, carry)
-  bin_coeff_from_words(words, len + 1)
+  words
 }
 
 ///|
 pub fn Coeff::add(self : Coeff, other : Coeff) -> Coeff {
-  match (self.0, other.0) {
-    (Inline64(left), Inline64(right)) => {
-      let low = left + right
-      if low >= left {
-        Coeff(Inline64(low))
-      } else {
-        Coeff(Inline128(1UL, low))
-      }
+  if self.used <= 2 && other.used <= 2 {
+    let left = self.words.unsafe_get(0)
+    let low = left + other.words.unsafe_get(0)
+    let carry = if low < left { 1UL } else { 0UL }
+    if self.used == 1 && other.used == 1 {
+      return bin_coeff_inline(carry, low)
     }
-    (Inline128(high, low), Inline64(value))
-    | (Inline64(value), Inline128(high, low)) => {
-      let result_low = low + value
-      let carry = if result_low < low { 1UL } else { 0UL }
-      let result_high = high + carry
-      if result_high >= high {
-        bin_coeff_inline(result_high, result_low)
-      } else {
-        bin_coeff_add_heap(self, other)
-      }
+    let left_high = bin_coeff_word(self, 1)
+    let partial = left_high + bin_coeff_word(other, 1)
+    let high = partial + carry
+    if partial >= left_high && high >= partial {
+      return bin_coeff_inline(high, low)
     }
-    (Inline128(left_high, left_low), Inline128(right_high, right_low)) => {
-      let low = left_low + right_low
-      let carry = if low < left_low { 1UL } else { 0UL }
-      let partial_high = left_high + right_high
-      let high = partial_high + carry
-      if partial_high >= left_high && high >= partial_high {
-        bin_coeff_inline(high, low)
-      } else {
-        bin_coeff_add_heap(self, other)
-      }
-    }
-    _ => bin_coeff_add_heap(self, other)
+    return bin_coeff_view([low, high, 1UL], 3)
   }
+  let words = bin_coeff_add_words(self, other)
+  bin_coeff_from_words(words, words.length())
 }
 
 ///|
@@ -330,33 +266,9 @@ pub fn bin_coeff_add_normalized_odd(
   left : Coeff,
   right : Coeff,
 ) -> (Coeff, Int32) {
-  match (left.0, right.0) {
-    (Heap(left_words, left_len), Heap(right_words, right_len)) => {
-      let len = Int32::max(left_len, right_len)
-      let words = FixedArray::make(len + 1, 0UL)
-      let mut carry = 0UL
-      for index in 0..<len {
-        let left_value = if index < left_len {
-          left_words.unsafe_get(index)
-        } else {
-          0UL
-        }
-        let right_value = if index < right_len {
-          right_words.unsafe_get(index)
-        } else {
-          0UL
-        }
-        let sum = left_value + right_value
-        let carry_one = if sum < left_value { 1UL } else { 0UL }
-        let total = sum + carry
-        let carry_two = if total < sum { 1UL } else { 0UL }
-        words.unsafe_set(index, total)
-        carry = carry_one + carry_two
-      }
-      words.unsafe_set(len, carry)
-      return bin_coeff_normalize_odd_words(words, len + 1)
-    }
-    _ => ()
+  if left.used >= 3 && right.used >= 3 {
+    let words = bin_coeff_add_words(left, right)
+    return bin_coeff_normalize_odd_words(words, words.length())
   }
   let sum = left.add(right)
   let normalization_shift = sum.ctz()
@@ -364,16 +276,17 @@ pub fn bin_coeff_add_normalized_odd(
 }
 
 ///|
-/// Strips the trailing zero bits of the nonzero words `words[0..len)` in
-/// place and returns the value with the number of bits removed.
+/// Strip trailing zero bits from the significant prefix in place.
+/// Exact cancellation has no normalization shift.
 fn bin_coeff_normalize_odd_words(
   words : FixedArray[UInt64],
   len : Int32,
 ) -> (Coeff, Int32) {
   let mut first_nonzero = 0
-  while words.unsafe_get(first_nonzero) == 0UL {
+  while first_nonzero < len && words.unsafe_get(first_nonzero) == 0UL {
     first_nonzero += 1
   }
+  guard first_nonzero < len else { return (Coeff::zero(), 0) }
   let bit_shift = words.unsafe_get(first_nonzero).reinterpret_as_int64().ctz()
   let normalization_shift = first_nonzero * 64 + bit_shift
   if normalization_shift == 0 {
@@ -393,20 +306,17 @@ fn bin_coeff_normalize_odd_words(
 
 ///|
 fn bin_coeff_sub_unchecked(left : Coeff, right : Coeff) -> Coeff {
-  match (left.0, right.0) {
-    (Inline64(left), Inline64(right)) => return Coeff(Inline64(left - right))
-    (Inline128(high, low), Inline64(value)) => {
-      let borrow = if low < value { 1UL } else { 0UL }
-      return bin_coeff_inline(high - borrow, low - value)
+  if left.used <= 2 {
+    let a = left.words.unsafe_get(0)
+    let b = right.words.unsafe_get(0)
+    if left.used == 1 {
+      return Coeff::from_uint64(a - b)
     }
-    (Inline128(left_high, left_low), Inline128(right_high, right_low)) => {
-      let borrow = if left_low < right_low { 1UL } else { 0UL }
-      return bin_coeff_inline(
-        left_high - right_high - borrow,
-        left_low - right_low,
-      )
-    }
-    _ => ()
+    let borrow = if a < b { 1UL } else { 0UL }
+    return bin_coeff_inline(
+      left.words.unsafe_get(1) - bin_coeff_word(right, 1) - borrow,
+      a - b,
+    )
   }
   let left_len = bin_coeff_word_len(left)
   let right_len = bin_coeff_word_len(right)
@@ -425,48 +335,34 @@ fn bin_coeff_sub_words(
   right_len : Int32,
 ) -> Unit {
   let mut borrow = 0UL
-  match (left.0, right.0) {
-    (Heap(left_words, _), Heap(right_words, _)) =>
-      for index in 0..<left_len {
-        let minuend = left_words.unsafe_get(index)
-        let subtrahend = if index < right_len {
-          right_words.unsafe_get(index)
-        } else {
-          0UL
-        }
-        let difference = minuend - subtrahend
-        let borrow_one = if minuend < subtrahend { 1UL } else { 0UL }
-        let result = difference - borrow
-        let borrow_two = if difference < borrow { 1UL } else { 0UL }
-        words.unsafe_set(index, result)
-        borrow = borrow_one + borrow_two
-      }
-    _ =>
-      for index in 0..<left_len {
-        let minuend = bin_coeff_word(left, index)
-        let subtrahend = bin_coeff_word(right, index)
-        let difference = minuend - subtrahend
-        let borrow_one = if minuend < subtrahend { 1UL } else { 0UL }
-        let result = difference - borrow
-        let borrow_two = if difference < borrow { 1UL } else { 0UL }
-        words.unsafe_set(index, result)
-        borrow = borrow_one + borrow_two
-      }
+  let left_words = left.words
+  let right_words = right.words
+  for index in 0..<left_len {
+    let minuend = left_words.unsafe_get(index)
+    let subtrahend = if index < right_len {
+      right_words.unsafe_get(index)
+    } else {
+      0UL
+    }
+    let difference = minuend - subtrahend
+    let borrow_one = if minuend < subtrahend { 1UL } else { 0UL }
+    let result = difference - borrow
+    let borrow_two = if difference < borrow { 1UL } else { 0UL }
+    words.unsafe_set(index, result)
+    borrow = borrow_one + borrow_two
   }
 }
 
 ///|
+/// Subtract right from left (left >= right) and strip low zero bits.
 pub fn bin_coeff_sub_normalized_odd(
   left : Coeff,
   right : Coeff,
 ) -> (Coeff, Int32) {
-  match (left.0, right.0) {
-    (Heap(_, left_len), Heap(_, right_len)) => {
-      let words = FixedArray::make(left_len, 0UL)
-      bin_coeff_sub_words(left, right, words, left_len, right_len)
-      return bin_coeff_normalize_odd_words(words, left_len)
-    }
-    _ => ()
+  if left.used >= 3 && right.used >= 3 {
+    let words = FixedArray::make(left.used, 0UL)
+    bin_coeff_sub_words(left, right, words, left.used, right.used)
+    return bin_coeff_normalize_odd_words(words, left.used)
   }
   let difference = bin_coeff_sub_unchecked(left, right)
   let normalization_shift = difference.ctz()
@@ -558,72 +454,46 @@ fn bin_coeff_mul_schoolbook(left : Coeff, right : Coeff) -> Coeff {
   let left_len = bin_coeff_word_len(left)
   let right_len = bin_coeff_word_len(right)
   let words = FixedArray::make(left_len + right_len, 0UL)
-  match (left.0, right.0) {
-    (Heap(left_words, _), Heap(right_words, _)) =>
-      bin_limbs_school(
-        words, 0, left_words, 0, left_len, right_words, 0, right_len,
-      )
-    _ =>
-      for left_index in 0..<left_len {
-        let left_word = bin_coeff_word(left, left_index)
-        let mut carry = 0UL
-        for right_index in 0..<right_len {
-          let index = left_index + right_index
-          let right_word = bin_coeff_word(right, right_index)
-          let low = left_word * right_word
-          let product_high = left_word.mul_hi(right_word)
-          let partial = low + carry
-          let carry_one = if partial < low { 1UL } else { 0UL }
-          let total = partial + words.unsafe_get(index)
-          let carry_two = if total < partial { 1UL } else { 0UL }
-          words.unsafe_set(index, total)
-          carry = product_high + carry_one + carry_two
-        }
-        words.unsafe_set(left_index + right_len, carry)
-      }
-  }
+  bin_limbs_school(words, 0, left.words, 0, left_len, right.words, 0, right_len)
   bin_coeff_from_words(words, left_len + right_len)
 }
 
 ///|
-/// The number of nonzero limbs of a heap value, or `None` when there are more
+/// The number of nonzero limbs of a wide value, or `None` when there are more
 /// than `limit` (the sparse-multiplication policy counts 64-bit limbs).
 fn bin_coeff_nonzero_word_count_limited(value : Coeff, limit : Int32) -> Int32? {
-  match value.0 {
-    Heap(words, len) => {
-      let mut count = 0
-      for index in 0..<len {
-        if words.unsafe_get(index) != 0UL {
-          count += 1
-          if count > limit {
-            return None
-          }
-        }
-      }
-      Some(count)
-    }
-    Inline64(_) | Inline128(_, _) => None
+  if value.used < 3 {
+    return None
   }
+  let words = value.words
+  let len = value.used
+  let mut count = 0
+  for index in 0..<len {
+    if words.unsafe_get(index) != 0UL {
+      count += 1
+      if count > limit {
+        return None
+      }
+    }
+  }
+  Some(count)
 }
 
 ///|
-/// The indices of the `count` nonzero limbs of a heap value.
+/// The indices of the `count` nonzero limbs of a wide value.
 fn bin_coeff_sparse_positions(
   value : Coeff,
   count : Int32,
 ) -> FixedArray[Int32] {
   let positions = FixedArray::make(count, 0)
-  match value.0 {
-    Heap(words, len) => {
-      let mut position_index = 0
-      for index in 0..<len {
-        if words.unsafe_get(index) != 0UL {
-          positions.unsafe_set(position_index, index)
-          position_index += 1
-        }
-      }
+  let words = value.words
+  let len = value.used
+  let mut position_index = 0
+  for index in 0..<len {
+    if words.unsafe_get(index) != 0UL {
+      positions.unsafe_set(position_index, index)
+      position_index += 1
     }
-    Inline64(_) | Inline128(_, _) => ()
   }
   positions
 }
@@ -688,9 +558,10 @@ fn bin_coeff_add_product_at(
 
 ///|
 fn bin_coeff_square_schoolbook(value : Coeff) -> Coeff {
-  let (source, source_len) = match value.0 {
-    Heap(source, source_len) => (source, source_len)
-    Inline64(_) | Inline128(_, _) => return value.mul(value)
+  let source = value.words
+  let source_len = value.used
+  if source_len < 3 {
+    return value.mul(value)
   }
   let output_len = source_len * 2
   let words = FixedArray::make(output_len, 0UL)
@@ -699,30 +570,25 @@ fn bin_coeff_square_schoolbook(value : Coeff) -> Coeff {
 }
 
 ///|
-/// The product. A zero operand returns the shared `Coeff::zero()`; for two
-/// nonzero operands (also `x * x`) the result follows the ownership rule:
-///
-/// If the result is `Heap(words, len)`, `words` is an array
-/// that no operand and no other value refers to (its length may exceed `len`),
-/// which the caller may keep, hand on or modify. Results of up to 128 bits are
-/// `Inline64` or `Inline128` and carry no array; `Coeff::zero()` is a shared
-/// constant, recognised by `is_zero()`.
-/// The operands are never modified.
+/// A zero operand returns the shared zero. A nonzero product, including
+/// a square, owns its words. No operand is modified. The array may be
+/// longer than the significant part of the result.
 pub fn Coeff::mul(self : Coeff, other : Coeff) -> Coeff {
   if self.is_zero() || other.is_zero() {
     return Coeff::zero()
   }
-  match (self.0, other.0) {
-    (Inline64(left), Inline64(right)) => return bin_coeff_mul_u64(left, right)
-    (Inline128(left_high, left_low), Inline64(right)) =>
-      return bin_coeff_mul_inline_128(left_high, left_low, 0UL, right)
-    (Inline64(left), Inline128(right_high, right_low)) =>
-      return bin_coeff_mul_inline_128(0UL, left, right_high, right_low)
-    (Inline128(left_high, left_low), Inline128(right_high, right_low)) =>
-      return bin_coeff_mul_inline_128(
-        left_high, left_low, right_high, right_low,
-      )
-    _ => ()
+  if self.used <= 2 && other.used <= 2 {
+    let a = self.words.unsafe_get(0)
+    let b = other.words.unsafe_get(0)
+    if self.used == 1 && other.used == 1 {
+      return bin_coeff_mul_u64(a, b)
+    }
+    return bin_coeff_mul_inline_128(
+      bin_coeff_word(self, 1),
+      a,
+      bin_coeff_word(other, 1),
+      b,
+    )
   }
   let self_len = bin_coeff_word_len(self)
   let other_len = bin_coeff_word_len(other)
@@ -744,103 +610,40 @@ pub fn Coeff::mul(self : Coeff, other : Coeff) -> Coeff {
       None => ()
     }
   }
-  if Int32::min(bin_coeff_word_len(self), bin_coeff_word_len(other)) >=
-    bin_coeff_words_karatsuba_cutoff {
+  // Put the shorter operand first for schoolbook products. Its length
+  // determines the number of rows.
+  if Int32::min(self_len, other_len) >= bin_coeff_words_karatsuba_cutoff {
     bin_coeff_mul_large_dispatch(self, other)
-  } else {
+  } else if self_len <= other_len {
     bin_coeff_mul_schoolbook(self, other)
+  } else {
+    bin_coeff_mul_schoolbook(other, self)
   }
 }
 
 ///|
-/// The limbs of a coefficient as an array that the caller owns, **every limb of
-/// which beyond the value is zero**: a heap value's own array (the kernel's
-/// heap results own their arrays) with the limbs from `len` to its end cleared,
-/// because a heap coefficient promises nothing about them (`bin_coeff_from_words`
-/// keeps the array whatever lies above `maximum_len`, and `bin_coeff_mul_short`
-/// builds such a value: `H` in the first limbs, scratch above); a fresh array of
-/// exactly the value's limbs for an inline coefficient. The fallback of the
-/// array forms, whose callers take `words.length()` as the limb count.
+/// Transfer an owned wide result to a consumer that reads the entire
+/// physical array. The unused suffix may still contain scratch words.
+/// Small values can share constants, so give the caller a fresh copy.
 fn bin_coeff_owned_words(value : Coeff) -> FixedArray[UInt64] {
-  match value.0 {
-    Heap(words, len) => {
-      for index in len..<words.length() {
-        words.unsafe_set(index, 0UL)
-      }
-      words
-    }
-    Inline64(word) => [word]
-    Inline128(high, low) => [low, high]
+  let words = value.words
+  if value.used == 1 {
+    return [words.unsafe_get(0)]
   }
+  if value.used == 2 {
+    return [words.unsafe_get(0), words.unsafe_get(1)]
+  }
+  for index in value.used..<words.length() {
+    words.unsafe_set(index, 0UL)
+  }
+  words
 }
 
 ///|
-/// Whether `Coeff::mul` multiplies two heap values of these lengths (both at
-/// least `bin_coeff_sparse_min_words`) by the sparse route: the same test as
-/// in `Coeff::mul` (at most `max(2, len / 8)` nonzero limbs each and `4 *
-/// left_count * right_count < left_len * right_len`).
-fn bin_coeff_sparse_product_applies(
-  left : Coeff,
-  left_len : Int32,
-  right : Coeff,
-  right_len : Int32,
-) -> Bool {
-  match
-    bin_coeff_nonzero_word_count_limited(left, Int32::max(2, left_len / 8)) {
-    Some(left_count) =>
-      match
-        bin_coeff_nonzero_word_count_limited(
-          right,
-          Int32::max(2, right_len / 8),
-        ) {
-        Some(right_count) =>
-          left_count.to_int64() * right_count.to_int64() * 4L <
-          left_len.to_int64() * right_len.to_int64()
-        None => false
-      }
-    None => false
-  }
-}
-
-///|
-/// The product of two nonzero coefficients as a fresh array, without the
-/// coefficient box between the product and its caller: `left_len + right_len`
-/// limbs for two heap values on the schoolbook and Karatsuba routes (the top
-/// limb may be zero), otherwise the array of `Coeff::mul` (the NTT, Toom-3,
-/// 32-bit-limb and sparse routes and operands that are not both heap values
-/// keep their `Coeff` result and give up its array, so the box is built there
-/// as before). The value is `left * right` exactly as `Coeff::mul` computes it:
-/// this function only chooses the same route and stops before the box.
+/// A fresh array of the product. The coefficient returned by mul is
+/// a value, so both entry points can share the same dispatch.
 pub fn bin_words_mul(left : Coeff, right : Coeff) -> FixedArray[UInt64] {
-  match (left.0, right.0) {
-    (Heap(left_words, left_len), Heap(right_words, right_len)) => {
-      let shorter = Int32::min(left_len, right_len)
-      if left_len >= bin_coeff_sparse_min_words &&
-        right_len >= bin_coeff_sparse_min_words &&
-        bin_coeff_sparse_product_applies(left, left_len, right, right_len) {
-        // the sparse route (`Coeff::mul`) keeps its `Coeff` result
-        return bin_coeff_owned_words(left.mul(right))
-      }
-      if shorter >= bin_coeff_words_karatsuba_cutoff {
-        if shorter >= bin_coeff_ntt_mul_min_words ||
-          shorter >= bin_coeff_toom3_min_words ||
-          shorter >= bin_coeff_limb32_min_words {
-          return bin_coeff_owned_words(left.mul(right))
-        }
-        let result = FixedArray::make(left_len + right_len, 0UL)
-        bin_coeff_words_mul(
-          result, 0, left_words, 0, left_len, right_words, 0, right_len,
-        )
-        return result
-      }
-      let result = FixedArray::make(left_len + right_len, 0UL)
-      bin_limbs_school(
-        result, 0, left_words, 0, left_len, right_words, 0, right_len,
-      )
-      result
-    }
-    _ => bin_coeff_owned_words(left.mul(right))
-  }
+  bin_coeff_owned_words(left.mul(right))
 }
 
 ///|
@@ -865,55 +668,33 @@ pub fn Coeff::shift_left(self : Coeff, shift : Int32) -> Coeff {
   if shift == 0 || self.is_zero() {
     return self
   }
-  if self.bit_length() + shift <= 128 {
-    match self.0 {
-      Inline64(value) =>
-        if shift < 64 {
-          return bin_coeff_inline(value >> (64 - shift), value << shift)
-        } else {
-          return bin_coeff_inline(value << (shift - 64), 0UL)
-        }
-      Inline128(high, low) =>
-        return bin_coeff_inline(
-          (high << shift) | (low >> (64 - shift)),
-          low << shift,
-        )
-      Heap(_, _) => ()
+  if self.used <= 2 && shift < 128 && self.bit_length() + shift <= 128 {
+    let low = self.words.unsafe_get(0)
+    if shift >= 64 {
+      return bin_coeff_inline(low << (shift - 64), 0UL)
     }
+    return bin_coeff_inline(
+      (bin_coeff_word(self, 1) << shift) | (low >> (64 - shift)),
+      low << shift,
+    )
   }
   let source_len = bin_coeff_word_len(self)
   let word_shift = shift / 64
   let bit_shift = shift % 64
   let words = FixedArray::make(source_len + word_shift + 1, 0UL)
-  match self.0 {
-    Heap(source, _) =>
-      if bit_shift == 0 {
-        for index in 0..<source_len {
-          words.unsafe_set(index + word_shift, source.unsafe_get(index))
-        }
-      } else {
-        let mut carry = 0UL
-        for index in 0..<source_len {
-          let word = source.unsafe_get(index)
-          words.unsafe_set(index + word_shift, (word << bit_shift) | carry)
-          carry = word >> (64 - bit_shift)
-        }
-        words.unsafe_set(source_len + word_shift, carry)
-      }
-    _ =>
-      if bit_shift == 0 {
-        for index in 0..<source_len {
-          words.unsafe_set(index + word_shift, bin_coeff_word(self, index))
-        }
-      } else {
-        let mut carry = 0UL
-        for index in 0..<source_len {
-          let word = bin_coeff_word(self, index)
-          words.unsafe_set(index + word_shift, (word << bit_shift) | carry)
-          carry = word >> (64 - bit_shift)
-        }
-        words.unsafe_set(source_len + word_shift, carry)
-      }
+  let source = self.words
+  if bit_shift == 0 {
+    for index in 0..<source_len {
+      words.unsafe_set(index + word_shift, source.unsafe_get(index))
+    }
+  } else {
+    let mut carry = 0UL
+    for index in 0..<source_len {
+      let word = source.unsafe_get(index)
+      words.unsafe_set(index + word_shift, (word << bit_shift) | carry)
+      carry = word >> (64 - bit_shift)
+    }
+    words.unsafe_set(source_len + word_shift, carry)
   }
   bin_coeff_from_words(words, source_len + word_shift + 1)
 }
@@ -977,9 +758,8 @@ pub fn Coeff::add_shifted_left(
 }
 
 ///|
-/// A shift of zero, or a zero value, returns the receiver itself (the same
-/// array, not a copy); a shift of at least the bit length returns the shared
-/// `Coeff::zero()`; every other result is a new value as in `Coeff::mul`.
+/// A zero shift or zero operand returns the receiver. A zero result may
+/// share storage. Every other result owns its words.
 pub fn Coeff::shift_right(self : Coeff, shift : Int32) -> Coeff {
   if shift < 0 {
     abort("Coeff shift count must be non-negative")
@@ -987,22 +767,25 @@ pub fn Coeff::shift_right(self : Coeff, shift : Int32) -> Coeff {
   if shift == 0 || self.is_zero() {
     return self
   }
-  match self.0 {
-    Inline64(value) =>
-      return Coeff(Inline64(if shift >= 64 { 0UL } else { value >> shift }))
-    Inline128(high, low) => {
-      if shift >= 128 {
-        return Coeff::zero()
-      }
-      if shift >= 64 {
-        return Coeff(Inline64(high >> (shift - 64)))
-      }
-      return bin_coeff_inline(
-        high >> shift,
-        (low >> shift) | (high << (64 - shift)),
-      )
+  if self.used == 1 {
+    if shift >= 64 {
+      return Coeff::zero()
     }
-    Heap(_, _) => ()
+    return Coeff::from_uint64(self.words.unsafe_get(0) >> shift)
+  }
+  if self.used == 2 {
+    if shift >= 128 {
+      return Coeff::zero()
+    }
+    let high = self.words.unsafe_get(1)
+    if shift >= 64 {
+      return Coeff::from_uint64(high >> (shift - 64))
+    }
+    let low = self.words.unsafe_get(0)
+    return bin_coeff_inline(
+      high >> shift,
+      (low >> shift) | (high << (64 - shift)),
+    )
   }
   if shift >= self.bit_length() {
     return Coeff::zero()
@@ -1012,28 +795,24 @@ pub fn Coeff::shift_right(self : Coeff, shift : Int32) -> Coeff {
   let bit_shift = shift % 64
   let output_len = source_len - word_shift
   let words = FixedArray::make(output_len, 0UL)
-  match self.0 {
-    Heap(source, _) =>
-      for output_index in 0..<output_len {
-        let source_index = output_index + word_shift
-        let mut word = source.unsafe_get(source_index) >> bit_shift
-        if bit_shift > 0 && source_index + 1 < source_len {
-          word = word |
-            (source.unsafe_get(source_index + 1) << (64 - bit_shift))
-        }
-        words.unsafe_set(output_index, word)
-      }
-    _ => ()
+  let source = self.words
+  for output_index in 0..<output_len {
+    let source_index = output_index + word_shift
+    let mut word = source.unsafe_get(source_index) >> bit_shift
+    if bit_shift > 0 && source_index + 1 < source_len {
+      word = word | (source.unsafe_get(source_index + 1) << (64 - bit_shift))
+    }
+    words.unsafe_set(output_index, word)
   }
   bin_coeff_from_words(words, output_len)
 }
 
 ///|
 fn bin_coeff_inline_words(value : Coeff) -> (UInt64, UInt64)? {
-  match value.0 {
-    Inline64(low) => Some((0UL, low))
-    Inline128(high, low) => Some((high, low))
-    Heap(_, _) => None
+  if value.used <= 2 {
+    Some((bin_coeff_word(value, 1), value.words.unsafe_get(0)))
+  } else {
+    None
   }
 }
 
@@ -1135,22 +914,22 @@ pub fn Coeff::div_rem_checked(
   if self.compare(denominator) < 0 {
     return Ok((Coeff::zero(), self))
   }
-  match (self.0, denominator.0) {
-    (Inline64(numerator), Inline64(denominator)) =>
+  if denominator.used == 1 {
+    let divisor = denominator.words.unsafe_get(0)
+    if self.used == 1 {
+      let numerator = self.words.unsafe_get(0)
       return Ok(
         (
-          Coeff::from_uint64(numerator / denominator),
-          Coeff::from_uint64(numerator % denominator),
+          Coeff::from_uint64(numerator / divisor),
+          Coeff::from_uint64(numerator % divisor),
         ),
       )
-    _ => ()
+    }
+    if divisor <= 0xffff_ffffUL {
+      return Ok(bin_coeff_div_rem_word(self, divisor.to_uint()))
+    }
   }
-  if bin_coeff_word_len(denominator) == 1 &&
-    denominator.0 is Inline64(divisor) &&
-    divisor <= 0xffff_ffffUL {
-    Ok(bin_coeff_div_rem_word(self, divisor.to_uint()))
-  } else if bin_coeff_word_len(denominator) >=
-    bin_coeff_newton_division_min_words {
+  if denominator.used >= bin_coeff_newton_division_min_words {
     Ok(bin_coeff_div_rem_newton(self, denominator))
   } else if bin_coeff_word_len(denominator) >= bin_coeff_bz_division_min_words {
     Ok(bin_coeff_div_rem_burnikel_ziegler(self, denominator))
@@ -1167,19 +946,17 @@ pub fn bin_coeff_short_div_rem(
   if numerator.compare(denominator) < 0 {
     return (Coeff::zero(), numerator)
   }
-  match (numerator.0, denominator.0) {
-    (Inline64(numerator), Inline64(denominator)) =>
-      return (
-        Coeff::from_uint64(numerator / denominator),
-        Coeff::from_uint64(numerator % denominator),
-      )
-    _ => ()
+  if denominator.used == 1 {
+    let divisor = denominator.words.unsafe_get(0)
+    if numerator.used == 1 {
+      let n = numerator.words.unsafe_get(0)
+      return (Coeff::from_uint64(n / divisor), Coeff::from_uint64(n % divisor))
+    }
+    if divisor <= 0xffff_ffffUL {
+      return bin_coeff_div_rem_word(numerator, divisor.to_uint())
+    }
   }
-  if bin_coeff_word_len(denominator) == 1 &&
-    denominator.0 is Inline64(divisor) &&
-    divisor <= 0xffff_ffffUL {
-    bin_coeff_div_rem_word(numerator, divisor.to_uint())
-  } else if denominator.bit_length() > 96 {
+  if denominator.bit_length() > 96 {
     match bin_coeff_short_div_high_product(numerator, denominator) {
       Some(result) => result
       None => bin_coeff_div_rem_long(numerator, denominator)
@@ -1276,9 +1053,8 @@ fn bin_coeff_mul_small(value : Coeff, multiplier : UInt32) -> Coeff {
   if multiplier == 1U {
     return value
   }
-  match value.0 {
-    Inline64(value) => return bin_coeff_mul_u64(value, multiplier.to_uint64())
-    _ => ()
+  if value.used == 1 {
+    return bin_coeff_mul_u64(value.words.unsafe_get(0), multiplier.to_uint64())
   }
   let len = bin_coeff_word_len(value)
   let words = FixedArray::make(len + 1, 0UL)

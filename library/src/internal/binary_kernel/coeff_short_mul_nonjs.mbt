@@ -71,10 +71,8 @@ pub let bin_decline_words : FixedArray[UInt64] = FixedArray::make(0, 0UL)
 /// may keep, hand on or modify it. (`bin_coeff_mul_short` below returns the
 /// same as a coefficient.)
 ///
-/// Ownership of the result: if it is `Heap(words, len)`, `words` is an array
-/// that no operand and no other value refers to (its length may exceed `len`),
-/// which the caller may keep, hand on or modify. `Coeff::zero()` is the shared
-/// constant that answers "declined"; recognise it with `is_zero()`.
+/// Only the first m words are significant. Any higher words are
+/// scratch, even when they are nonzero.
 pub fn bin_words_mul_short(
   left : Coeff,
   right : Coeff,
@@ -82,9 +80,11 @@ pub fn bin_words_mul_short(
 ) -> FixedArray[UInt64] {
   let limbs = bin_coeff_short_product_limbs(precision)
   let scale = left.bit_length() + right.bit_length() - 64 * limbs
-  guard scale >= 64 && left.0 is Heap(a, an) && right.0 is Heap(b, bn) else {
-    return bin_decline_words
-  }
+  let an = left.used
+  let bn = right.used
+  guard scale >= 64 && an >= 3 && bn >= 3 else { return bin_decline_words }
+  let a = left.words
+  let b = right.words
   let drop = scale / 64 - 1
   guard drop < an && drop < bn else { return bin_decline_words }
   let width = an - drop + bn

@@ -1,15 +1,14 @@
 <!-- historical-performance-baseline: 0.11.0 -->
+<!-- historical-performance-baseline: 0.12.1 -->
 # External reference benchmarks
 
-## Native comparison for 0.12.1
+## Native comparison for 0.12.2
 
-The [release benchmarks](https://github.com/Luna-Flow/floating/releases/tag/v0.12.1)
-compare the arithmetic implementation at `970b4202` with the preceding
-release. In seven alternating rounds on the same machine,
-the geometric mean of the new-to-old time ratios was 0.648 over 116 workloads
-shared with the preceding release. That release could not compute IEEE decimal
-`exp` or `ln` at 1,000 digits in the default context. Both now pass validation.
-Neither contributes to the speed comparison.
+The [release benchmarks](https://github.com/Luna-Flow/floating/releases/tag/v0.12.2)
+compare the arithmetic at `8db07e20` with version 0.12.1. Both builds use
+the benchmark harness from `8db07e20` and seed `20261118`. The two versions
+alternate which runs first over seven rounds. The chart shows the ratio of
+median net times for each of 118 workloads. Each GDA workload appears once.
 
 The native release builds used GCC 13.3.0 on an Ubuntu 24.04 x86-64 guest
 with 10 virtual CPUs and 12 GiB of memory on a Ryzen 9 9950X Windows host.
@@ -461,3 +460,25 @@ writes the table of a run beside a release, as Markdown and CSV, one section per
 configuration; see the
 [tutorial](../floating-tools/tutorial/bench/external.md) for the commands and the
 [API page](../floating-tools/api/bench/external.md) for the benchmark cases.
+
+### Checking for SMT contention in a Windows VM benchmark
+
+Pinning the benchmark inside a virtual machine selects a virtual CPU. On a
+64-bit Windows host, another task can still use the other hardware thread of the
+same physical core. For a paired comparison, pin both builds to the same virtual
+CPU. Identify the corresponding host thread in the hypervisor and check the
+mapping again after a restart.
+
+On the host, run
+`python tools/benchmark_smt.py --pid PID --thread TID --cpu CPU --log audit.jsonl --attempts 8 -- COMMAND`.
+Supply the VM process ID, the host thread ID, a logical processor number and a
+new log path. Use a repeatable command that runs both builds in the guest in a
+fixed order and writes results only to standard output. Each retry repeats the
+whole pair. Check the exit status before using the output.
+
+The host tool requires one processor group, two hardware threads per selected
+core and Hyper-V performance counters. It checks for a change in the sibling’s
+run time, context switches, user time and processor utility across each pair. An
+unconfirmed idle interval also invalidates the pair. The tool restores the
+thread affinity on exit. This check detects observed contention and cannot
+reserve a core or guarantee the absence of interrupts.

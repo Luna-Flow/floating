@@ -83,4 +83,35 @@ Round the exact dyadic endpoints down on the left and up on the right.
 At fixed precision both maps preserve containment. Computing a full prime
 product for large inputs would require a sieve growing with $n$. The
 finite estimates avoid that cost but retain analytic uncertainty at every
-precision. For wider inputs use [`asm_rh`](asm_rh.md).
+precision. For wider inputs use [`assume_rh`](assume_rh.md).
+
+## Mixed-precision division
+
+`div_ctx` and the wide Chebyshev bounds in `assume_rh` share the 64-bit
+window reader in `internal/binary_kernel`. On word-based targets it
+reads at most two adjacent words without
+allocating a shifted coefficient. Division uses the following integer
+argument independently of RH.
+
+Write the positive coefficients as $(a+u)2^{m-64}$ and $(b+v)2^{n-64}$,
+where $m,n$ are their bit lengths, $2^{63}\le a,b<2^{64}$ and
+$0\le u,v<1$. Set $M=2^{63}$, $X=M(a+u)/(b+v)$, $y=Ma/b$ and
+$q=\lfloor y\rfloor$. Since $X-y<M/b\le1$ and $y-X<Ma/b^2<2$,
+the exact scaled quotient satisfies $q-2<X<q+2$.
+
+For target precision $p\le53$, set $h=\lfloor\log_2 q\rfloor$,
+which is 62 or 63, and $g=2^{h-p}$. Within $[2^h,2^{h+1}]$ the
+representable values and midpoints alternate at multiples of $g$,
+including both powers of two. If $2\le q\bmod g\le g-2$, then $X$
+and $q$ are strictly between the same two multiples. Neither can be
+exact or a tie.
+
+For input coefficient exponents $e_L,e_R$, let $E=e_L-e_R+m-n$.
+The exact magnitude is $X2^{E-63}$, with leading exponent $E-1$ or $E$.
+The kernel requires $e_{\min}<E<e_{\max}$ so both are normal and a
+rounding carry fits. Starting from $\lfloor q/(2g)\rfloor$, both
+nearest modes increment the magnitude if the bit of weight $g$ is set.
+Directed modes increment only when rounding away from zero for the
+given sign. The result uses the scale $2g\cdot2^{E-63}$ and only
+the inexact flag. If a check fails, ordinary division receives the
+original operands.

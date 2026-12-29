@@ -4,58 +4,42 @@
 let decimal_format_exact_bits : Int64 = 1L << 20
 
 ///|
-fn bin_coeff_pow10(exponent : Int32) -> Coeff {
-  Coeff::from_uint64(10UL).pow_nat(exponent.reinterpret_as_uint())
+/// Compare a positive finite value to 10^n. At precision w, let U be
+/// the upward rounding of that power. Then prev(U) < 10^n <= U.
+/// A value strictly between those neighbors requires more bits. The
+/// input's own precision is always enough, including for subnormals.
+fn binary_at_least_power10(magnitude : Binary, ten : Binary, n : Int32) -> Bool {
+  let mut work = 64
+  while true {
+    let up = binary_working_context(work, rounding=RoundTowardPositive)
+    let (upper, flags) = ten.pown_ctx(n, up)
+    if magnitude.compare(upper) >= 0 {
+      return true
+    }
+    if work >= magnitude.precision() ||
+      !flags.inexact() ||
+      magnitude.compare(upper.next_down_ctx(up).0) <= 0 {
+      break
+    }
+    work += Int32::min(work, magnitude.precision() - work)
+  }
+  false
 }
 
 ///|
-/// Decimal exponent of the leading digit, `floor(log10 |value|)`, for a finite
-/// nonzero value. Starts from a binary estimate and corrects it exactly or with
-/// directed bounds.
+/// Decimal exponent of the leading digit for a finite nonzero value.
+/// The binary estimate is within one of floor(log10 |value|).
 fn binary_decimal_exponent(value : Binary) -> Int32 {
   let top = value.exact_top()
-  // log10(2) = 0.30102999566...; the estimate is within one of the answer.
   let estimate = (top.to_double() * 0.30102999566398120).floor().to_int()
   let magnitude = value.abs()
   let ten = Binary::from_int_raw(10, precision=64)
   let mut exponent = estimate - 1
   for _ in 0..<4 {
-    // Is |value| >= 10^(exponent + 1)? Decide with directed bounds of the power.
-    let next = exponent + 1
-    let work = 64
-    let down = binary_working_context(work, rounding=RoundTowardNegative)
-    let up = binary_working_context(work, rounding=RoundTowardPositive)
-    let power_low = ten.pown_ctx(next, down).0
-    let power_high = ten.pown_ctx(next, up).0
-    if magnitude.compare(power_low) < 0 {
+    if !binary_at_least_power10(magnitude, ten, exponent + 1) {
       return exponent
     }
-    if magnitude.compare(power_high) >= 0 {
-      exponent = next
-      continue
-    }
-    // |value| lies within one rounding of 10^next: compare exactly. Here
-    // |value| is close to 10^next, so both sides stay small.
-    let scale = if next >= 0 { next } else { -next }
-    let power = bin_coeff_pow10(scale)
-    let (left, right) = if next >= 0 {
-      if magnitude.exponent2_() >= 0 {
-        (magnitude.coefficient_().shift_left(magnitude.exponent2_()), power)
-      } else {
-        (magnitude.coefficient_(), power.shift_left(-magnitude.exponent2_()))
-      }
-    } else {
-      let scaled = magnitude.coefficient_().mul(power)
-      if magnitude.exponent2_() >= 0 {
-        (scaled.shift_left(magnitude.exponent2_()), Coeff::one())
-      } else {
-        (scaled, Coeff::one().shift_left(-magnitude.exponent2_()))
-      }
-    }
-    if left.compare(right) < 0 {
-      return exponent
-    }
-    exponent = next
+    exponent += 1
   }
   exponent
 }

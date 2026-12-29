@@ -137,3 +137,30 @@ test "mul, div and sqrt round the kernel arrays in place without touching the op
   }
   assert_true(covered > 8000)
 }
+
+///|
+// oracle: A, S
+// source: both coefficients are 5*2^128 + 7. Sign, exponent and
+// precision are separate fields. Only the magnitude is shared.
+// shares: internal finite construction, sign and exponent setters
+test "wide binary values share words while keeping datum identity" {
+  let source : FixedArray[UInt64] = [7UL, 0UL, 5UL, 99UL]
+  let c = bin_coeff_from_words(source, 3)
+  let exact = bin_coeff_from_words([7UL, 0UL, 5UL], 3)
+  let x = bin_repr_finite(false, c, 4, 192)
+  let opposite = x.neg()
+  let moved = x.with_exponent2_(5)
+  let alternate = bin_repr_finite(false, exact, 4, 192)
+  assert_true(x.identical(alternate))
+  assert_false(x.identical(opposite))
+  assert_false(x.identical(moved))
+  assert_false(x.identical(bin_repr_finite(false, exact, 4, 191)))
+  assert_true(x.identical(opposite.neg()))
+  assert_true(x.identical(moved.with_exponent2_(4)))
+  assert_true(physical_equal(c.words, x.coefficient_().words))
+  assert_true(physical_equal(c.words, opposite.coefficient_().words))
+  assert_true(physical_equal(c.words, moved.coefficient_().words))
+  assert_eq(x.coefficient_(), exact)
+  assert_eq(x.exponent2_(), 4)
+  assert_false(x.negative())
+}

@@ -355,15 +355,13 @@ quantum of the source: for conversions between decimal formats, IEEE 754-2019
 and keeps the cohort member. Conversion to a narrower format rounds and can
 overflow or underflow; a large exponent is folded down.
 
-`from_binary_ctx(x, ctx)` rounds the exact value of a binary float once under
-the decimal context (precision, exponent range, direction) with the flags of
-the rounding. For an exact conversion, the preferred exponent is 0, the
-exponent closest to 0 that holds the digits: `0.5` is `5E-1`, and `96` is `96`.
-An inexact conversion has
-`precision` digits because the preferred exponent is the least possible. A
-value beyond the exponent range, or far below it, overflows or underflows
-without its digits being formed. An in-range value is correctly rounded at any
-binary exponent, at a cost that does not grow with the exponent.
+`from_binary_ctx(x, ctx)` rounds the exact binary value once in the decimal
+context and returns the rounding flags. Exact conversions use the exponent
+closest to the preferred exponent $0$ that holds the digits. For example, `0.5`
+becomes `5E-1` and `96` remains `96`. An inexact normal result has `precision`
+digits. A subnormal result may have fewer. With finite precision, even a large
+binary exponent does not require expanding the entire value into decimal
+digits.
 
 `to_binary_ctx(ctx)` rounds the exact decimal value once under a
 `BinaryContext`. The destination may be binary16 through binary128, or a
@@ -1619,28 +1617,24 @@ when both bounds round to the same `Decimal` with the same flags. The
 the method. Since rounding is monotone, an accepted result is the rounding of
 $f(x)$ in every `DecimalRoundingMode`.
 
-The implementation decides exact cases before the enclosure loop. For example,
-$\log_{10} 1000 = 3$, $e^0 = 1$, $\sin 0 = 0$, $\operatorname{cospi}(1) = -1$,
-$\operatorname{tanpi}(0.25) = 1$, $\operatorname{acos}(1) = 0$, $x^{0.5}$,
-exact roots such as `rootn_ctx(0.008, 3)` $= 0.2$, and exact norms such as
-`hypot_ctx(0.3, 0.4)` $= 0.5$ return without `inexact`. An exact binary result
-such as `pow_ctx(4, 1.5)` $= 8$ is returned exactly by the enclosure itself.
-Integer powers are not certified. [`pow_ctx`](#decimalpow_ctx-pown_ctx-rootn_ctx-hypot_ctx-try_pow_ctx-try_pown_ctx-try_rootn_ctx-try_hypot_ctx)
-rounds them once from the exact power or from refined directed bounds.
+The implementation handles many exact cases before refining an enclosure. For
+example, `rootn_ctx(0.008, 3)`, `hypot_ctx(0.3, 0.4)` and `pow_ctx(4, 1.5)`
+return `0.2`, `0.5` and `8` in decimal64 without `inexact`. For integer
+exponents,
+[`pow_ctx`](#decimalpow_ctx-pown_ctx-rootn_ctx-hypot_ctx-try_pow_ctx-try_pown_ctx-try_rootn_ctx-try_hypot_ctx)
+uses exact arithmetic or refines directed bounds. If refinement runs out of
+working range or attempts, it retains the result computed at bounded precision.
 
 > [!NOTE]
-> **Exact non-integral powers.** A power whose exact result is representable
-> decimal but not a binary fraction is decided in decimal before the loop, so
-> in decimal64 `pow_ctx(0.0016, 0.25)` is `0.2`, `pow_ctx(32, 0.2)` is `2`
-> and `pow_ctx(0.04, 1.5)` is `0.008`, all without `inexact` and in every
-> rounding direction. The exponent is reduced to $p/q$ in lowest terms — a decimal
-> exponent is $c \cdot 10^{-k}$, so $q$ keeps only the twos and fives the
-> coefficient cannot cancel — and the power is exact exactly when $x$ itself
-> is a perfect $q$-th power. The root is taken first and then raised to $p$,
-> so the test never handles a number longer than the result. It finds every
-> exact result of at most `precision + 1` digits, the only ones that sit on a
-> rounding boundary; a longer exact result lies inside its rounding cell and the
-> enclosure rounds it like any other.
+> **Exact non-integral powers.** Write the exponent as $p/q$ in lowest terms
+> with $q>0$. For a positive finite decimal base, the result has a terminating
+> decimal expansion only if the $q$-th root does. If $p<0$, the reciprocal of
+> that root must also terminate. For example, $9^{-1/2}=1/3$, even though the
+> square root of 9 is exact. The implementation tests the root before raising
+> it or its reciprocal to $|p|$. In decimal64, `pow_ctx(0.0016, 0.25)`,
+> `pow_ctx(32, 0.2)` and `pow_ctx(0.04, 1.5)` give `0.2`, `2` and `0.008` in
+> every rounding direction without `inexact`. The test also considers results
+> with `precision + 1` significant digits because they can be midpoints.
 
 These operations return NaN with `not_computed`; the `try_` forms return `Err`
 of the certification-failure kind when $p$ is above the elementary precision

@@ -11,12 +11,13 @@
 /// terms `T(k) = floor(P(k) / (2k + 1))`. Every one is at most its exact
 /// counterpart (all are nonnegative, every operation rounds down and `Z <=
 /// z 2^F`), so `sum T` is a lower bound. For the error `d(k)` of `P(k)`,
-/// `Q >= Z^2 / 2^F - 1 >= z^2 2^F - 2 z - 1 > z^2 2^F - 5/3`, so
+/// `Q >= Z^2 / 2^F - 1 > z^2 2^F - 2 z - 1 >= z^2 2^F - 5/3`, so
 /// `d(k) <= d(k-1) / 9 + (5/3) / 3 + 1 < d(k-1) / 9 + 1.56`, `d(0) < 1`, hence
-/// `d(k) < 2` and each term is short by less than `2 / (2k + 1) + 1 < 2`.
-/// When `P(n) < 2^6` the omitted terms sum to at most `P(n) / (2n + 1) / (1 -
-/// z^2)`, below the exact `P(n) < 2^6 + 2` (`2n + 1 >= 3`, `1 - z^2 >= 8/9`),
-/// so `sum T + 2n + 2^6 + 6` bounds the sum from above.
+/// `d(k) < 2`. The first term is short by less than one, each subsequent
+/// term by less than `2 / (2k + 1) + 1 < 2`. When `P(n) < 2^6` the omitted
+/// exact terms in these units sum to at most
+/// `(P(n) + 2) / ((2n + 1) (1 - z^2))`. Since `n >= 1` and `1 - z^2 >= 8/9`,
+/// `sum T + 2n + 2^6 + 6` bounds the sum from above.
 fn binary_ln_unit_fixed_bounds(
   value : Binary,
   work_precision : Int32,
@@ -46,6 +47,17 @@ fn binary_ln_unit_fixed_bounds(
   let unit = Coeff::one().shift_left(unit_shift)
   let numerator = scaled_value.sub_checked(unit).unwrap()
   let denominator = scaled_value.add(unit)
+  binary_ln_ratio_fixed_bounds(numerator, denominator, work_precision)
+}
+
+///|
+/// Both callers supply a positive exact ratio at most 1/3. The same
+/// power error and tail bound apply to log1p without adding one to x.
+fn binary_ln_ratio_fixed_bounds(
+  numerator : Coeff,
+  denominator : Coeff,
+  work_precision : Int32,
+) -> (Binary, Binary)? {
   // z = numerator / denominator lies in (0, 1/3] and 2^-lz <= 2z.
   let lz = denominator.bit_length() - numerator.bit_length() + 1
   guard lz <= 4 * work_precision + 64 else { return None }
@@ -69,4 +81,30 @@ fn binary_ln_unit_fixed_bounds(
     mode=BinaryRoundingMode::RoundTowardPositive,
   )
   Some((lower, upper))
+}
+
+///|
+/// For a nonzero dyadic x = +/- c * 2^e in [-1/2,1/2],
+/// abs(log1p(x)) = 2 atanh(c / (2^(1-e) +/- c)). Form this
+/// ratio exactly even when 1 + x would round to one. Restrict the
+/// shift before allocating. A much smaller x keeps the scalar fallback.
+fn binary_log1p_fixed_bounds(
+  point : Binary,
+  work_precision : Int32,
+) -> (Binary, Binary)? {
+  let e = point.exponent2()
+  guard !point.is_zero() && e < 0 && e >= -2 * work_precision - 64 else {
+    return None
+  }
+  let c = point.coefficient_()
+  let two = Coeff::one().shift_left(1 - e)
+  if point.is_sign_minus() {
+    let d = two.sub_checked(c).unwrap()
+    guard binary_ln_ratio_fixed_bounds(c, d, work_precision) is Some((lo, hi)) else {
+      return None
+    }
+    Some((hi.neg(), lo.neg()))
+  } else {
+    binary_ln_ratio_fixed_bounds(c, two.add(c), work_precision)
+  }
 }

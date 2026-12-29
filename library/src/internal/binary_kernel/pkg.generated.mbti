@@ -38,6 +38,10 @@ pub fn bin_coeff_sqrt_scaled_rounded(Coeff, Int32, Int32) -> Coeff
 
 pub fn bin_coeff_sub_normalized_odd(Coeff, Coeff) -> (Coeff, Int32)
 
+pub fn bin_coeff_view(FixedArray[UInt64], Int32) -> Coeff
+
+pub fn bin_coeff_window(Coeff, Int32) -> UInt64
+
 pub fn bin_coeff_word(Coeff, Int32) -> UInt64
 
 pub fn bin_coeff_words_div_small(FixedArray[UInt64], FixedArray[UInt64], Int32, UInt64) -> UInt64
@@ -87,7 +91,10 @@ pub(all) enum BinRepr {
 }
 
 #derive(@debug.Debug)
-pub struct Coeff(CoeffRepr)
+pub struct Coeff {
+  words : FixedArray[UInt64]
+  used : Int32
+}
 pub fn Coeff::add(Self, Self) -> Self
 pub fn Coeff::add_shifted_left(Self, Int32, Self) -> Self
 pub fn Coeff::bit_and(Self, Self) -> Self
@@ -134,13 +141,6 @@ pub impl Mul for Coeff
 pub impl Shl for Coeff
 pub impl Show for Coeff
 pub impl Shr for Coeff
-
-#derive(@debug.Debug)
-pub enum CoeffRepr {
-  Inline64(UInt64)
-  Inline128(UInt64, UInt64)
-  Heap(FixedArray[UInt64], Int32)
-}
 
 // Type aliases
 

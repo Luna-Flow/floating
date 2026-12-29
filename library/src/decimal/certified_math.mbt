@@ -396,9 +396,11 @@ fn decimal_certified_target(
 }
 
 ///|
-/// Rounds a proven one-sided enclosure around an exact decimal anchor. Both
-/// rounded endpoints lie strictly on the known side of the anchor, which
-/// matters for directed rounding at the anchor itself.
+/// The exact result is strictly on the indicated side of the anchor
+/// and its distance is strictly below 10^error_exponent. All p-digit
+/// breakpoints (including the previous decade's half steps), range
+/// limits and the anchor are multiples of 10^sticky_limit locally.
+/// A single digit inside that open cell rounds with the same flags.
 fn decimal_tiny_argument_result(
   anchor : Decimal,
   above : Bool,
@@ -410,55 +412,29 @@ fn decimal_tiny_argument_result(
     !anchor.coefficient.is_zero() else {
     return None
   }
-  let anchor_adjusted = adjusted_exponent(anchor).to_int64()
-  let precision = ctx.precision.to_int64()
-  guard error_exponent < anchor_adjusted - precision - 3L else { return None }
-  let endpoint_exponent = Int64::max(
-    error_exponent,
-    anchor_adjusted - precision - 8L,
+  let quantum = anchor.exponent10.to_int64()
+  let sticky_limit = Int64::min(
+    quantum,
+    adjusted_exponent64(anchor) - ctx.precision.to_int64() - 1L,
   )
-  guard endpoint_exponent >= -2147483647L && endpoint_exponent <= 2147483647L else {
-    return None
-  }
-  let offset = finite_with_exponent_repr(
-    false,
-    dec_coeff_from_int(1),
-    endpoint_exponent.to_int(),
-    1,
+  guard error_exponent <= sticky_limit else { return None }
+  let sticky_exponent = sticky_limit - 1L
+  guard sticky_exponent >= -2147483647L else { return None }
+  let (negative, magnitude) = dec_coeff_signed_step_unit_repr(
+    anchor.negative,
+    dec_coeff_shift_power10_repr(
+      anchor.coefficient,
+      (quantum - sticky_exponent).to_int(),
+    ),
+    above,
   )
-  let inner_exponent = endpoint_exponent - 4L
-  guard inner_exponent >= -2147483647L else { return None }
-  let inner_offset = finite_with_exponent_repr(
-    false,
-    dec_coeff_from_int(1),
-    inner_exponent.to_int(),
-    1,
+  let sticky_result = normalize_decimal_parts_math_ctx_repr(
+    negative,
+    magnitude,
+    sticky_exponent.to_int(),
+    ctx,
   )
-  let (lower, upper) = if above {
-    (
-      anchor.add_ctx(inner_offset, decimal_exact_work_context()).0,
-      anchor.add_ctx(offset, decimal_exact_work_context()).0,
-    )
-  } else {
-    (
-      anchor.sub_ctx(offset, decimal_exact_work_context()).0,
-      anchor.sub_ctx(inner_offset, decimal_exact_work_context()).0,
-    )
-  }
-  guard lower.class == FpClass::Finite && upper.class == FpClass::Finite else {
-    return None
-  }
-  let target_ctx = decimal_math_result_ctx(ctx)
-  let lower_result = decimal_apply_finite_ctx(lower, target_ctx)
-  let upper_result = decimal_apply_finite_ctx(upper, target_ctx)
-  guard lower_result.0.total_order_compare(upper_result.0) == 0 else {
-    return None
-  }
-  let lower_status = { ..lower_result.1, inexact: false, }
-  let upper_status = { ..upper_result.1, inexact: false, }
-  guard lower_status == upper_status else { return None }
-  let selected = if above { upper_result } else { lower_result }
-  Some((selected.0, { ..selected.1, inexact: true, }))
+  Some(sticky_result)
 }
 
 ///|
@@ -689,7 +665,7 @@ fn decimal_exponential_coarse_extreme_result(
 /// `|x| < 10^-1` (`ln b < 2.31`, `e^0.231 < 1.3`, `2.31 * 1.3 < 10`), so the result is `1` plus or minus
 /// less than `10^(top + 1)`, one-sided next to the representable 1. The
 /// one-sided rounding of `decimal_tiny_argument_result` applies once
-/// `top + 1` is below `-(p + 3)`; otherwise `None` and the loop decides.
+/// `top + 1 <= -p - 1`. Otherwise the refinement loop decides.
 fn decimal_exp_tiny_result(
   value : Decimal,
   ctx : DecimalContext,
@@ -845,9 +821,9 @@ fn decimal_certified_power_result(
     Some(result) => return Ok(result)
     None => ()
   }
-  // The enclosure decides an exact power only when the value is representable
-  // in binary, so `4^1.5` is returned exactly but `32^0.2` is not. Deciding it
-  // in decimal first covers the rest.
+  // Check rational powers in decimal first. The composed enclosure
+  // can keep straddling an exact result even if it is a binary fraction,
+  // as in `4^1.5` and `32^0.2`.
   match decimal_power_exact_rational_result(base, exponent, ctx) {
     Some(result) => return Ok(result)
     None => ()

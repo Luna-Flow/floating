@@ -190,7 +190,7 @@ test "word compare with signs and zeros equals the general path" {
 ///|
 // oracle: A
 // source: by integer arithmetic, L * 2^s is strictly between L * 2^s - 1 and L * 2^s + 1, and equal to L * 2^s even when its low words are zero. A common scale 2^-2000 preserves each order. Adding 2^(bits-2) - 1 increases the value even when the lowest differing word suggests the opposite order.
-// shares: Coeff::one, shift_left, add and sub_checked construct the integers. binary_compare_shifted scans words directly when both coefficients have more than 128 bits.
+// shares: Coeff::one, shift_left, add and sub_checked construct the integers. binary_compare_shifted scans the significant words directly.
 test "aligned wide comparison: equal, adjacent and high-word differences" {
   let one = Coeff::one()
   for bits in [129, 191, 192, 193, 255, 256, 257, 511, 512, 513] {
@@ -220,4 +220,18 @@ test "aligned wide comparison: equal, adjacent and high-word differences" {
       }
     }
   }
+}
+
+///|
+// oracle: A
+// source: for B = 2^64 and X = 5*B^2+7, B*X is one unit below B*X+1.
+// shares: nothing. The unused words are excluded by the specified lengths.
+test "aligned comparison ignores spare words at both widths" {
+  let x = bin_coeff_from_words([7UL, 0UL, 5UL, 99UL], 3)
+  let y = bin_coeff_from_words([0UL, 7UL, 0UL, 5UL, 123UL], 4)
+  let larger = bin_coeff_from_words([1UL, 7UL, 0UL, 5UL, 17UL], 4)
+  assert_eq(binary_compare_shifted(x, 64, y, 0), 0)
+  assert_eq(binary_compare_shifted(x, 64, larger, 0), -1)
+  assert_eq(binary_compare_shifted(larger, 0, x, 64), 1)
+  assert_eq(binary_compare_shifted(bin_coeff_inline(5UL, 0UL), 128, y, 0), -1)
 }

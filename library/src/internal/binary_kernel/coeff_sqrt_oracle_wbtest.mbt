@@ -13,8 +13,8 @@
 /// and `2 s`.
 ///
 /// Routes, and how it is known that a row takes one: `bin_coeff_sqrt_rem_kernel`
-/// takes a radicand of up to 64 bits (`Inline64`), up to 128 bits (`Inline128`), up to
-/// 256 bits the fixed-width word kernels and above that the recursion
+/// uses fixed-width kernels for radicands of up to one word, two words
+/// and four words. Wider radicands enter the recursion
 /// `bin_coeff_sqrt_rem_words_recursive` (`coeff_sqrt_nonjs.mbt:137`); the sizes are
 /// the bit lengths of the radicand, one either side of each limit and of
 /// `64 n` for the limb counts `n` of the recursion levels (4, 6, 8, 12, ... 1,024).

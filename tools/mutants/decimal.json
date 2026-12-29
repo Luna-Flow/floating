@@ -1122,8 +1122,8 @@
    "id": "decimal-B105a",
    "family": "flags and errors: exact rootn",
    "file": "library/src/decimal/elementary_extensions.mbt",
-   "site": "if degree > 0 {\n    Some(apply_finite_ctx(exact, ctx))",
-   "replacement": "if degree != 0 {\n    Some(apply_finite_ctx(exact, ctx))",
+   "site": "  if degree > 0 {\n    let preferred = if ctx.precision == 0 {",
+   "replacement": "  if degree != 0 {\n    let preferred = if ctx.precision == 0 {",
    "obligation": "an exactly representable root of a negative degree is the correctly rounded reciprocal, flagged exact",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
@@ -1136,8 +1136,8 @@
    "id": "decimal-B105b",
    "family": "flags and errors: exact hypot",
    "file": "library/src/decimal/elementary_extensions.mbt",
-   "site": "guard abs_int(gap) <= target_precision + 2 else { return None }",
-   "replacement": "guard abs_int(gap) < 0 else { return None }",
+   "site": "    return Some(square.sqrt_ctx(ctx))",
+   "replacement": "    return None",
    "obligation": "an exactly representable hypot (3-4-5 triples) is returned exact, with no inexact flag (IEEE 754-2019 7.6)",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
@@ -1628,14 +1628,15 @@
    "family": "regression",
    "file": "library/src/decimal/math_helpers.mbt",
    "site": "    if adjusted_exponent64(lower) > ctx.e_max.to_int64() {\n      return Some(decimal_overflow_result(negative, ctx))",
-   "replacement": "    if adjusted_exponent64(lower) > ctx.e_max.to_int64() + 4294967296L {\n      return Some(decimal_overflow_result(negative, ctx))",
+   "replacement": "    if adjusted_exponent64(lower) > ctx.e_max.to_int64() {\n      return Some(decimal_overflow_result(negative, { ..ctx, decimal_rounding: lower_ctx.decimal_rounding, }))",
    "obligation": "If the lower directed bound of a power enclosure is above e_max the exact power overflows, resolved before the endpoints are normalized separately (IEEE 754-2019 7.4).",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
-    "library/src/decimal/power_negative_exponent_issue193_wbtest.mbt"
+    "library/src/decimal/power_negative_exponent_issue193_wbtest.mbt",
+    "library/src/decimal/power_boundary_wbtest.mbt::decimal power selects the target rounding mode on overflow"
    ],
-   "validity": "A fractional base with a large negative exponent under a directed mode has one endpoint rounding to infinity and the other to the largest finite value.",
-   "source": "bug #193, fix PR #198 reversed"
+   "validity": "(-0.5)^(-65) in a one-digit context with e_max 18 overflows to negative infinity under Floor. Leaking the lower bound's Down mode returns -9E+18 instead.",
+   "source": "bug #193, fix PR #198. A directed working mode selects the wrong overflow result."
   },
   {
    "id": "decimal-B332",

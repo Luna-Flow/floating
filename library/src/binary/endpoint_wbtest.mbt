@@ -351,3 +351,27 @@ test "short division brackets values near grid points and midpoints" {
     }
   }
 }
+
+///|
+// oracle: A
+// source: (2^255 + 1) - 2^255 = 1 exactly. The sum 2^256 + 1
+// is between 2^256 and 2^256 + 2^128 at 129 bits. At 300 bits
+// both answers are exact and must carry the requested precision.
+// shares: endpoint_integer builds exact inputs and answers.
+// Binary::identical checks the value and precision together.
+test "endpoint addition checks the actual widths at the requested precision" {
+  let x = endpoint_integer((1N << 255) + 1N, 0, 256)
+  let y = endpoint_integer(1N, 255, 256)
+  for mode in [BinaryRoundingMode::RoundTowardNegative, RoundTowardPositive] {
+    for p in [129, 300] {
+      let diff = x.add_endpoint(y, p, mode, subtract=true)
+      assert_true(diff.identical(endpoint_integer(1N, 0, p)))
+    }
+    let wide = x.add_endpoint(y, 300, mode, subtract=false)
+    assert_true(wide.identical(endpoint_integer((1N << 256) + 1N, 0, 300)))
+  }
+  let lo = x.add_endpoint(y, 129, RoundTowardNegative, subtract=false)
+  let hi = x.add_endpoint(y, 129, RoundTowardPositive, subtract=false)
+  assert_true(lo.identical(endpoint_integer(1N, 256, 129)))
+  assert_true(hi.identical(endpoint_integer((1N << 128) + 1N, 128, 129)))
+}

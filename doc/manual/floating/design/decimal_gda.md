@@ -833,19 +833,26 @@ squares and near squares ([conformance](../../conformance/decimal_gda.md)).
 
 ### Integer powers
 
-For a base $x$ and an integer exponent $n$, the result follows GDA 1.70, page 35
-(power). If the exact power fits in $p$ digits, it is returned exactly with
-exponent $n q$, where $q$ is the exponent of $x$. Otherwise binary powering runs
-at working precision $w = p + d(|n|) + 2$ digits, one digit fewer in subset
-contexts, where $d(|n|)$ is the number of digits of $|n|$. Every product is
-rounded with `HalfEven`, and the final product is rounded to the context.
+For an integer exponent $n$, `power` first checks the range and tries an exact
+calculation. Otherwise it uses binary powering at $w=p+d(|n|)+2$ digits in
+extended contexts and $w=p+d(|n|)+1$ digits in subset contexts, where $d$
+counts decimal digits. It rounds intermediate products with `HalfEven` and the
+final result with the context rounding mode.
 
-A negative $n$ starts from a rounded $1/x$ in extended contexts; in subset
-contexts the reciprocal is taken at the end. If that reciprocal already
-overflows the working context, the power overflows. The sign of the overflowed
-result is the sign of $x^n$ (negative only for a negative $x$ and an odd $n$),
-not the sign of $x$: $(-0.07)^{-8}$ overflows to $+\infty$ and $(-0.07)^{-7}$ to
-$-\infty$.
+For $n<0$, extended arithmetic starts from a rounded reciprocal. Subset
+arithmetic computes the denominator $D=x^{|n|}$ from the prepared base first.
+If $p$ and $|n|$ times the coefficient digit count are both at most 1,024 and
+the denominator exponent fits in `Int32`, one division by the exact
+denominator rounds the result. For example, $0.5^{-6}=1/0.015625=64$ is exact
+at precision two.
+
+For larger subset powers the accumulator must retain every denominator that
+could yield a normal reciprocal. Its magnitude can satisfy
+$10^{-E_{\max}-1}<|D|\le 10^{-E_{\min}}$. Only the final division uses the
+result range. With $p=2$, $E_{\min}=-1$ and $E_{\max}=2$, $0.3^{-2}$ gives
+`11` with `Inexact` and `Rounded` even though $0.09$ lies below the normal
+range. The sign of an overflow follows $x^n$, so $(-0.07)^{-8}$ overflows to
+$+\infty$ in `HalfEven` at $E_{\max}=0$.
 
 The reciprocal keeps the cohort of the division ($1 / 5 \times 10^{-2}$ is
 $2 \times 10^{1}$, not $20$). The reason is that the exponent of an exact power
@@ -872,59 +879,38 @@ result inexact. The final rounding to the context folds down an exponent above
 $E_{\mathrm{top}}$ and raises `Clamped` when it does. An exact result such as
 $(-0.5)^{-2} = 4$ at precision 1 and $E_{\max} = 0$ raises neither.
 
-*Error of binary powering.* Write $\mathbf u_w = \frac12 10^{1-w}$, the unit
-roundoff of precision $w$ for the half-way algorithms
-([Rounding to precision](#rounding-to-precision)), and let $\delta$, with
-$|\delta| \le \mathbf u_w$, be the relative error of one rounding. Let the
-accumulator hold $x^\ell(1 + \theta_\ell)$, where $\ell$ is the power of $x$ it has
-reached and $\theta_\ell$ its relative error. A squaring gives
-$x^{2\ell}(1+\theta_\ell)^2(1+\delta)$ and a multiplication by $x$ gives
-$x^{\ell+1}(1+\theta_\ell)(1+\delta)$, so
-$1 + |\theta_{2\ell}| \le (1+|\theta_\ell|)^2(1+\mathbf u_w)$ and
-$1 + |\theta_{\ell+1}| \le (1+|\theta_\ell|)(1+\mathbf u_w)$. By induction on
-the binary expansion, $1 + |\theta_\ell| \le (1+\mathbf u_w)^{\ell-1}$ for every
-$\ell \ge 1$: the error of binary powering is that of $\ell - 1$ successive
-roundings, although only about $2\log_2 \ell$ products are formed.[^higham]
-Starting from a rounded reciprocal adds the factor
-$(1+\mathbf u_w)^{|n|}$, because its error is raised to the power $|n|$.
-Let $m$ be the exponent of the factor $1 + \mathbf u_w$ in the whole bound:
-$m = |n| - 1$ for $n > 0$ and $m = 2|n| - 1$ for $n < 0$. With
-$m \mathbf u_w \le 10^{-p}$,
+*Error of binary powering.* Let $y$ be the exact power of the prepared operand
+and $z$ the working result before final rounding. Assume all working products
+and divisions stay normal and finite. Put $k=|n|>0$ and $u=\tfrac12 10^{1-w}$.
+Squaring doubles the contribution of each earlier rounding error.[^higham]
 
-$$
-|\theta| \le (1 + \mathbf u_w)^{m} - 1 \le m\,\mathbf u_w\,(1 + m\,\mathbf u_w),
-\qquad
-|n|\,\mathbf u_w < 10^{d(|n|)} \cdot \tfrac12\,10^{1 - p - d(|n|) - 2}
-= \tfrac12\,10^{-1-p}.
-$$
+An exact first factor gives $k-1$ rounding factors. In extended arithmetic the
+first product $1\times x$ can round a wide input, or a negative exponent can
+start from a rounded reciprocal. Either initial error occurs at most $k$
+times, giving $m\le 2k-1$ factors. Subset arithmetic starts from a prepared
+base of at most $p$ digits and takes at most one final reciprocal, so $m\le
+k$.
 
-*Error in units in the last place.* The exact result $y$ satisfies
-$|y| < 10^{p}\,u$ for the unit $u$ in the last place of the rounded result, so a
-relative error $\theta$ is at most $|\theta|\,10^p$ units. This gives the working
-error of the second column of the table below, in units in the last place.
-Adding the final rounding gives the bound for an inexact integer power in the
-other two columns.
+Each factor and its inverse lie in $[1-u,1/(1-u)]$. Bernoulli's inequality
+gives $|y-z|/|z|\le (1-u)^{-m}-1\le mu/(1-mu)$. For a normal final result
+without saturation, let $U$ be its spacing at precision $p$. Since $|z|<10^p
+U$, the working error is below $(10/99)U$ in extended arithmetic and
+$(10/19)U$ in subset arithmetic. Final rounding adds at most $U/2$ for a
+nearest mode and less than $U$ for a directed mode. These bounds do not
+guarantee correct rounding of every integer power.
 
-| Exponent | Working error, at most (units) | Final result, half-way algorithms, within (units) | Final result, directed algorithms, within (units) |
-| --- | --- | --- | --- |
-| $n > 0$ | $0.05$ | $0.55$ | $1.05$ |
-| $n < 0$ | $0.1$ | $0.6$ | $1.1$ |
+*Exponents that overflow or underflow.* Let $a$ be the adjusted exponent of
+the base. The adjusted exponent of the exact power lies in $[na,n(a+1)-1]$ for
+$n>0$ and $[n(a+1),na]$ for $n<0$. The library evaluates both bounds and the
+exponent of an exact power in `Int64`. For example, the denominator of
+`power(2E+2147483646, -2)` has exponent 4,294,967,292. At precision four with
+$E_{\min}=-9$ and $E_{\max}=9$, `HalfEven` returns `0E-12` with `Underflow`.
 
-In subset contexts $w$ is one digit smaller, so the working error grows tenfold
-and the bound for the half-way algorithms becomes about $1$ unit. None of this
-is correct rounding: a power whose exact result lies within $0.1$ units of a
-rounding boundary can round the wrong way. The specification does not require more
-for integer powers (GDA 1.70, page 35 (power)).
-
-*Exponents that overflow or underflow.* Exponents so large that the result must
-overflow or underflow are detected beforehand from the bounds
-$n(\hat q + 1) - 1$ and $n \hat q$ on the adjusted exponent of the result,
-where $\hat q$ is the adjusted exponent of $x$. The underflow shortcut is taken
-only when the upper bound is at most $E_{\mathrm{tiny}} - 2$, so the exact power
-is below $\tfrac12 10^{E_{\mathrm{tiny}}}$. The result is then that value rounded
-by the rounding algorithm of the context: zero for the half-way algorithms and
-`Down`, and $\pm 10^{E_{\mathrm{tiny}}}$ when the rounding algorithm rounds away
-from zero for the result's sign.
+The early overflow test requires a lower bound above $E_{\max}$. The early
+underflow test requires an upper bound at most $E_{\mathrm{tiny}}-2$. At
+$E_{\mathrm{tiny}}-1$ a power may still reach half the smallest positive
+value, so the algorithm continues. A subset underflow produces positive zero
+with exponent zero.
 
 *Digits of an inexact result.* An inexact result is delivered with a
 coefficient of $p$ digits. The working arithmetic drops the trailing zeros of

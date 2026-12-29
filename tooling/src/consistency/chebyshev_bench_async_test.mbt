@@ -82,7 +82,7 @@ async fn[Input] measure(
 // oracle: S
 // source: this test times both functions at fixed inputs, checking only
 //   repeatability. The independent endpoint tests live in experimental/non_rh
-//   and experimental/asm_rh.
+//   and experimental/assume_rh.
 // shares: the reference and the timed callbacks use the same operations.
 async test "Chebyshev word bounds" {
   guard timing_requested() is Some(timed) else { return }
@@ -100,7 +100,7 @@ async test "Chebyshev word bounds" {
       n => n.to_string(),
       [
         ("non_rh", n => @non_rh.chebyshev_theta(n, precision~).unwrap()),
-        ("asm_rh", n => @asm_rh.chebyshev_theta(n, precision~).unwrap()),
+        ("assume_rh", n => @assume_rh.chebyshev_theta(n, precision~).unwrap()),
       ],
       timed~,
     )
@@ -111,7 +111,7 @@ async test "Chebyshev word bounds" {
       n => n.to_string(),
       [
         ("non_rh", n => @non_rh.chebyshev_psi(n, precision~).unwrap()),
-        ("asm_rh", n => @asm_rh.chebyshev_psi(n, precision~).unwrap()),
+        ("assume_rh", n => @assume_rh.chebyshev_psi(n, precision~).unwrap()),
       ],
       timed~,
     )
@@ -125,7 +125,7 @@ async test "Chebyshev word bounds" {
 #skip("performance benchmark")
 // oracle: S
 // source: timing and repeatability only. Independent decimal references
-//   and rounding witnesses are in experimental/asm_rh.
+//   and rounding witnesses are in experimental/assume_rh.
 // shares: the reference and the timed callback use the same operation.
 async test "Chebyshev wide bounds" {
   guard timing_requested() is Some(timed) else { return }
@@ -137,10 +137,12 @@ async test "Chebyshev wide bounds" {
     inputs,
     n => n.bit_length().to_string(),
     [
-      ("asm_rh/p53", n => @asm_rh.chebyshev_psi_coeff(n).unwrap()),
+      ("assume_rh/p53", n => @assume_rh.chebyshev_psi_coeff(n).unwrap()),
       (
-        "asm_rh/full",
-        n => @asm_rh.chebyshev_psi_coeff(n, precision=n.bit_length()).unwrap(),
+        "assume_rh/full",
+        n => {
+          @assume_rh.chebyshev_psi_coeff(n, precision=n.bit_length()).unwrap()
+        },
       ),
     ],
     timed~,

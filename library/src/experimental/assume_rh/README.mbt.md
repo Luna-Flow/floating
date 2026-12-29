@@ -1,7 +1,10 @@
-# experimental/asm_rh
+# experimental/assume_rh
 
-Import `Luna-Flow/floating/experimental/asm_rh` for Chebyshev enclosures
-using the Riemann hypothesis. The stable packages do not import this package.
+Import `Luna-Flow/floating/experimental/assume_rh` for Chebyshev enclosures
+using the Riemann hypothesis above `10^19`.
+The stable packages do not import this package.
+
+## Chebyshev enclosures
 
 - `chebyshev_theta(n)` encloses the natural logarithm of the product of
   primes at most `n`.

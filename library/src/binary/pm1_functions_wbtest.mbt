@@ -292,3 +292,36 @@ test "exp10m1 of a small integer is the correctly rounded 10^n - 1" {
 test "the four functions decide underflow and overflow like the reference" {
   assert_true(fbr_check_group("pm1_underflow", 810, 0) > 0)
 }
+
+///|
+// oracle: A
+// source: k decimal nines denote 10^k - 1, so log10p1 is exactly k.
+//   At k = 21475 the input has 71339 bits (Python (10**21475 - 1).bit_length())
+//   and the old 71338 * 30103 overflows Int32. The result fits in 15 bits.
+// shares: from_string_ctx reads the integer, from_int builds the exact
+//   expected value, identical and BinaryFlags equality check the result.
+test "log10p1 returns a wide exact power's exponent without flags" {
+  let (x, parsed) = Binary::from_string_ctx(
+    "9".repeat(21_475),
+    BinaryContext::new(precision=71_339),
+  ).unwrap()
+  assert_eq(parsed, BinaryFlags::new())
+  assert_eq(x.exponent2(), 0)
+  let ctx = BinaryContext::new(precision=15).with_refinement_limit(Some(1))
+  let (y, flags) = x.try_log10p1_ctx(ctx).unwrap()
+  assert_true(y.identical(Binary::from_int(21_475, precision=15)))
+  assert_eq(flags, BinaryFlags::new())
+}
+
+///|
+// oracle: A
+// source: 14 and 10 have the same bit length and trailing zero count,
+//   but 10 < 14 and 14^2 < 10^3. Rounding log10(14) up to two bits gives 1.5.
+// shares: from_int and from_double construct exact values, identical and
+//   inexact read the result.
+test "log10p1 checks the odd part after counting trailing zeros" {
+  let ctx = BinaryContext::new(precision=2, rounding=RoundTowardPositive)
+  let (y, flags) = Binary::from_int(13).try_log10p1_ctx(ctx).unwrap()
+  assert_true(y.identical(Binary::from_double(1.5, precision=2)))
+  assert_true(flags.inexact())
+}

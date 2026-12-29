@@ -135,28 +135,33 @@ fn bin_coeff_sqrt_rem_u256(value : Coeff) -> (Coeff, Coeff) {
 
 ///|
 pub fn bin_coeff_sqrt_rem_kernel(value : Coeff) -> (Coeff, Coeff) {
-  match value.0 {
-    Inline64(value) =>
+  match value.used {
+    1 => {
+      let word = value.words.unsafe_get(0)
       if bin_coeff_sqrt_words_enabled {
         // The corrected root is at most 2^32 - 1, so its square fits.
-        let root = bin_coeff_isqrt64(value)
-        (Coeff::from_uint64(root), Coeff::from_uint64(value - root * root))
+        let root = bin_coeff_isqrt64(word)
+        (Coeff::from_uint64(root), Coeff::from_uint64(word - root * root))
       } else {
-        let (root, remainder) = bin_coeff_sqrt_rem_u64(value)
+        let (root, remainder) = bin_coeff_sqrt_rem_u64(word)
         (Coeff::from_uint64(root), Coeff::from_uint64(remainder))
       }
-    Inline128(high, low) =>
+    }
+    2 => {
+      let low = value.words.unsafe_get(0)
+      let high = value.words.unsafe_get(1)
       if bin_coeff_sqrt_words_enabled {
         bin_coeff_sqrt_rem_u128_words(high, low)
       } else {
         bin_coeff_sqrt_rem_u128(high, low)
       }
-    Heap(_, _) if value.bit_length() <= 256 =>
+    }
+    _ if value.bit_length() <= 256 =>
       if bin_coeff_sqrt_words_enabled {
         bin_coeff_sqrt_rem_u256_words(value)
       } else {
         bin_coeff_sqrt_rem_u256(value)
       }
-    Heap(_, _) => bin_coeff_sqrt_rem_words_recursive(value)
+    _ => bin_coeff_sqrt_rem_words_recursive(value)
   }
 }

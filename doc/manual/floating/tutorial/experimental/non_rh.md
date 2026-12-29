@@ -8,7 +8,8 @@ so the comparison can avoid constructing a large integer.
 | --- | --- |
 | Count each prime once | `@non_rh.chebyshev_theta` |
 | Count each power of a prime | `@non_rh.chebyshev_psi` |
-| Supply an integer wider than 64 bits | [`asm_rh`](asm_rh.md) |
+| Supply an integer wider than 64 bits | [`assume_rh`](assume_rh.md) |
+| Divide wide values at lower precision | `@non_rh.div_ctx` |
 
 ## Quick start
 
@@ -40,6 +41,27 @@ test "read the width of an estimate" {
   assert_eq(bounds.precision(), 113)
   assert_true(bounds.is_member(@binary.Binary::from_int(1000000)))
   assert_true(bounds.width() == @binary.Binary::from_int(1880))
+}
+```
+
+## Divide wide values at lower precision
+
+Let $D = 2^{128}+3$. The two wide coefficients $5D$ and $3D$ give the
+quotient $5/3$. At 53 bits it rounds upward to the nearest representable
+value and raises `inexact`. The experimental kernel needs only the top
+words for this example. Its rounding test works independently of RH.
+
+```moonbit
+///|
+test "round a wide quotient to 53 bits" {
+  let a = @binary.BinCoeff::parse("5" + "0".repeat(31) + "f", radix=16).unwrap()
+  let b = @binary.BinCoeff::parse("3" + "0".repeat(31) + "9", radix=16).unwrap()
+  let x = @binary.Binary::from_coefficient(a, precision=131)
+  let y = @binary.Binary::from_coefficient(b, precision=130)
+  let ctx = @binary.BinaryContext::new(precision=53)
+  let (result, flags) = @non_rh.div_ctx(x, y, ctx)
+  assert_eq(result.to_hex(), "0x1aaaaaaaaaaaabp-52")
+  assert_true(flags.inexact())
 }
 ```
 

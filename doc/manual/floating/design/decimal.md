@@ -750,34 +750,41 @@ result is not a decimal), and a negative value that rounds to zero converts to
 
 `convert_format`, `from_binary_ctx` and `to_binary_ctx` (IEEE 754-2019 5.4.2)
 each round the exact source value once in the destination's context and return
-the flags of that rounding.
-Decimal to decimal is `apply_ctx` of the format's context, so the preferred
-exponent $Q(\text{source})$ is the one the normalization keeps when the value
-fits. Binary to decimal does not form the expansion $c\,2^e$, whose cost grows
-with $|e|$: it takes the first $p + 1$ significant digits of $|x|$, truncated, from
-the correctly rounded digit string of `Binary::to_decimal_string_ctx`, appends a
-sticky digit $1$ when digits were dropped, and rounds that decimal once with
-`apply_ctx`. A rounding of a decimal depends on the digits beyond the kept ones
-only as zero, below half, a tie or above half, and the surrogate (the digits and
-the sticky digit) lies strictly inside the unit after the truncated digits as $x$
-does, so for every kept length up to $p$ (fewer digits for a subnormal result, so
-nothing is rounded twice) the result and its flags are those of $x$, and the
-tininess of the unrounded value is the one of $x$ (same leading digit). An exact
-value has no sticky digit; its trailing zeros are dropped and an integer takes
-exponent 0, the preferred exponent, or, when it has more than $p$ digits, the
-member closest to it (IEEE 754-2019 5.2): zeros are appended up to $p + 1$ digits,
-and the zero that `apply_ctx` rounds away leaves the $p$-digit member with the
-exponent closest to 0 (`1E+20` in decimal64 is `1000000000000000E+5`). The digits are not
-formed for a value whose estimate
-$\lfloor 0.30103\,(\operatorname{bits} + e)\rfloor$ lies more than two beyond
-$e_{\max}$ or three below $E_{\text{tiny}}$, which stands for every such value in
-the rounding (overflow, or a result of zero or the least subnormal). Decimal to binary is the exact decimal text rounded by
+the flags of that rounding. Decimal to decimal is `apply_ctx` of the format's
+context, so the preferred exponent $Q(\text{source})$ is the one the
+normalization keeps when the value fits.
+
+For a finite target precision $p$, `Binary::to_decimal_string_ctx` supplies the
+first $p+1$ significant digits of $|x|$ by truncation. If it drops a nonzero
+digit, append a sticky $1$. For any retained length up to $p$, this preserves
+whether the discarded part is zero, below half, exactly half or above half. The
+leading digit and its exponent also preserve tininess before rounding. Thus
+`apply_ctx` gives the same value and flags in one rounding, even for a
+subnormal result.
+
+An exact conversion uses the exponent closest to zero that holds the digits
+(IEEE 754-2019 5.2). For an integer that needs more than $p$ digits at exponent
+zero, padding to $p+1$ digits lets `apply_ctx` discard a trailing zero and
+retain $p$ digits. For example, `1E+20` in decimal64 becomes
+`1000000000000000E+5`.
+
+For $|x|=c\,2^e>0$ let $b=\operatorname{bits}(c)+e$, so $2^{b-1}\le |x|<2^b$.
+The estimate $D=\lfloor1292913986\,b/2^{32}\rfloor$ uses a signed 64-bit
+product and an arithmetic right shift. The multiplier is
+$\lfloor2^{32}\log_{10}2\rfloor$. Since $|b|<2^{31}$, its truncation costs less
+than $1/2$ before flooring. The significand contributes at most $\log_{10}2$,
+so $D$ differs from $\lfloor\log_{10}|x|\rfloor$ by at most one. Only if
+$D>e_{\max}+2$ or $D<E_{\text{tiny}}-3$ does this test replace the magnitude by
+a range marker for the final rounding.
+
+Decimal to binary is the exact decimal text rounded by
 `Binary::from_string_ctx`, which is correctly rounded for any exponent and is
-checked against MPFR; the corpus runs both directions through the MPFR rows of
+checked against MPFR. The corpus runs both directions through the MPFR rows of
 `mpfr_strtofr` and `mpfr_get_str` and through exact rows for every pair of
-decimal32/64/128 and binary16/32/64/128 (`tools/generate_decimal_conversion_rows.py`).
-A NaN keeps its sign and the payload it can hold ($p - 1$ digits, $p - 2$ bits),
-and a signaling NaN is quieted with the invalid operation exception.
+decimal32/64/128 and binary16/32/64/128
+(`tools/generate_decimal_conversion_rows.py`). A NaN keeps its sign and the
+payload it can hold ($p - 1$ digits, $p - 2$ bits), and a signaling NaN is
+quieted with the invalid operation exception.
 
 ### Interchange encodings
 
@@ -910,71 +917,56 @@ information; range-limit results can be decided by representatives; and
 non-integral powers use one composed enclosure.
 
 
-If $f(x)$ is a representable decimal and the enclosure
-  is not a point, $L < f(x) < U$ round to different neighbours in a directed
-  direction, forever. In a nearest direction both bounds round to $f(x)$ itself, but
-  with `inexact`, so the agreement test would *accept* the right value with
-  wrong flags and with all $p$ digits instead of the preferred exponent: the
-  soundness argument above assumed that $f(x)$ is not representable. The
-  code therefore detects exact cases before the loop (`exp(0)`, `ln(1)`,
-  $\log_{10} 10^{k}$, integer and half-integer arguments of
-  `sinpi`/`cospi`/`tanpi`, odd quarter-integers of `tanpi`, `acos(1)`,
-  integer arguments of `exp2`/`exp10`, $x^{1/2}$, integer powers, …). For
-  the algebraic functions this is a finite integer computation: `rootn`
-  strips the trailing zeros of the coefficient, aligns the exponent to a
-  multiple of the degree $n$ and tests the integer $n$-th root (Newton's
-  iteration from above) of the result, so $\sqrt[3]{0.008} = 0.2$; `hypot`
-  forms $x^2 + y^2$ exactly when the adjusted exponents of the operands differ
-  by at most $p + 2$ (beyond that, $\sqrt{x^2+y^2} - |x| \approx y^2/(2|x|)$
-  is below the last digit the result could have) and tests it with the exact
-  square root, so $\operatorname{hypot}(0.3, 0.4) = 0.5$; a zero operand
-  gives the other operand's magnitude. `interval` returns point intervals
-  for exact binary results such as $\log_2 8 = 3$, $\log_2 0.125 = -3$ and
-  $4^{1.5} = 8$. A power whose exact result is representable in decimal but not
-  in binary is decided in decimal instead: the exponent is reduced to $p/q$ in
-  lowest terms — a decimal exponent is $c \cdot 10^{-k}$, so $q$ keeps only the
-  twos and fives the coefficient cannot cancel — and the result is exact
-  exactly when $x^{p/q}$ is a decimal. By Bézout there are integers $a, b$
-  with $ap + bq = 1$, so $x^{1/q} = (x^{p/q})^{a} x^{b}$ is rational whenever
-  $x^{p/q}$ is, and a rational $q$-th root of a decimal is again a decimal
-  (its denominator divides a power of ten). The test therefore writes
-  $x = r \cdot 10^{qe}$ with $r$ an integer keeping fewer than $q$ trailing
-  zeros, decides whether $r$ is a perfect $q$-th power by a bisection over
-  the root's digit count, and only then raises the root to $p$ (the
-  reciprocal of the root, for a negative exponent). Every intermediate is
-  then no longer than the result, so $0.0016^{0.25} = 0.2$, $32^{0.2} = 2$ and
-  $(2^{1200} \cdot 10^{-1200})^{1.5} = 2^{1800} \cdot 10^{-1800}$ at
-  precision 1000 are all decided at once, although $x^{3}$ in the last one has
-  1084 digits. Only a value of at most $p + 1$ significant digits can sit on a
-  rounding boundary — a representable value in the directed directions, a
-  midpoint in the nearest directions — so the search covers exactly those and leaves
-  a longer exact result, which lies strictly inside its rounding cell, to the
-  enclosure.
+If $f(x)$ is representable and $L<f(x)<U$, rounding the two bounds in a
+directed mode can keep giving different values. Nearest rounding can give the
+right value with a spurious `inexact` flag and extra digits. A midpoint also
+separates the nearest results. The elementary functions first check algebraic
+identities, including `exp(0)`, `ln(1)`, powers of ten for `log10`, and the
+integers, half-integers and odd quarter-integers handled by the scaled
+trigonometric functions. Exact results use the available exponent closest to
+the preferred one, even for subnormals.
 
-Integer powers are not certified; they are rounded once from exact
-  integer information. `pow_ctx` with an integral exponent $n$ that does
-  not fit in $p$ digits first runs the General Decimal Arithmetic
-  square-and-multiply with $p + \operatorname{digits}(n) + 2$ working
-  digits. That scheme only ever discards zero digits of an exact power, so
-  it reports `inexact` exactly when the true power is inexact, and it gives
-  exact powers their GDA cohort and flags. An inexact
-  result is then replaced by the correctly rounded one. With $c$ the
-  coefficient stripped of trailing zeros, if $|n| \cdot
-  \operatorname{digits}(c) \le \max(4p, 64)$ the exact power $c^{|n|}$ is
-  formed and rounded once (a negative $n$ divides once, correctly rounded).
-  Otherwise $c^{|n|}$ has more than $p + 1$ significant digits and no
-  trailing zero, so it is never a $p$-digit number or midpoint; lower and
-  upper bounds from square-and-multiply in `Down` and `Up` at a working
-  precision of $p + \operatorname{digits}(n) + 8$ digits, doubled on each
-  attempt, are refined until they round to the same representation. So
-  $3.339434^3 = 37.240765000\ldots$ is `37.24077` in decimal32. If the
-  bounds leave the working exponent range, the GDA result is kept; its error is below one unit in the last
-  place. A power that the exponent bounds place below
-  $10^{E_{\text{tiny}}-2}$ (including an exact power of ten below
-  $10^{E_{\text{tiny}}}$) is not evaluated: it rounds like any non-zero value
-  below $\tfrac12 10^{E_{\text{tiny}}}$, to zero in the nearest directions and to
-  $\pm 10^{E_{\text{tiny}}}$ when the rounding direction is away from zero
-  for its sign (IEEE 754-2019 7.5).
+For `rootn`, strip decimal trailing zeros and write $|x|=c\,10^e$. A finite
+decimal root of degree $n>1$ requires $n\mid e$ and a perfect integer $n$-th
+power $c$. The kernel takes exact square roots first for even degrees and then
+uses integer Newton steps. A midpoint can need $p+1$ digits. For a negative
+degree, a terminating reciprocal has a stripped divisor of the form $1$, $2^k$
+or $5^k$. Keeping up to $3(p+1)$ digits before inversion suffices because
+$5^k<(2^k)^3$ for $k>0$. Thus `rootn(625, -2)` is exactly $0.04$ at one digit.
+
+For `hypot` with magnitudes $x\ge y>0$, the correction satisfies
+$0<\sqrt{x^2+y^2}-x<y^2/(2x)$. The one-sided test below uses the full input
+quantum of $x$. When that test cannot decide, the ordinary bounded-precision
+path forms $x^2+y^2$ exactly and calls the decimal square root. Its preferred
+exponent is $\min(Q(x),Q(y))$. At two digits, `hypot(0.63, 0.84)` is exactly
+halfway between $1.0$ and $1.1$, so ties to even returns $1.0$ with `inexact`.
+
+For a positive base and a reduced fractional exponent $a/b$, Bézout's identity
+shows that a rational $x^{a/b}$ implies a rational $x^{1/b}$. For a decimal
+base the reduced denominator of that root divides a power of ten. Testing the
+root before raising it to $|a|$ avoids large intermediates, as in
+$0.0016^{0.25}=0.2$ and $32^{0.2}=2$. The test includes coefficients down to
+exponent $E_{\text{tiny}}-1$ because a midpoint may require that last digit.
+
+For integral exponents `pow_ctx` checks range bounds and exact powers before
+requesting any extra working digits. For the remaining cases it first computes
+a bounded square-and-multiply result at $p+\operatorname{digits}(|n|)+2$
+digits. An exact power keeps its cohort and flags. If the power is inexact and
+the stripped coefficient $c$ satisfies
+$|n|\operatorname{digits}(c)\le\max(4p,64)$, the kernel rounds $c^{|n|}$ with
+its exponent, or divides once for negative $n$. Otherwise it evaluates lower
+and upper bounds at $p+\operatorname{digits}(|n|)+8$ digits, doubling the
+precision on each retry.
+
+The bounds must agree in representation and overflow status, and must determine
+tininess before rounding. For example, rounding toward zero at $p=1$ and
+$e_{\max}=1$ gives 90 for both 99.99 and 100, but only 100 overflows. After
+excluding powers of ten, an upper bound equal to $10^k$ at a range boundary is
+strict. The adjacent open interval rounds like $10^k-10^{k-p-1}$. If refinement
+runs out of working range or attempts, the bounded result is retained. A
+nonzero magnitude below $10^{E_{\text{tiny}}-2}$ is already below half the
+smallest subnormal, so its sign and the rounding direction decide between zero
+and the smallest subnormal.
 
 An enclosure such as $[0, \text{tiny}]$ has
   bounds that round with different flags. Any value $\ge 10^{e_{\max}+2}$
@@ -1256,28 +1248,21 @@ operands' exponents while preserving correctly rounded results.
   attempt and never a result. On 16,536 rows (exp, exp2, exp10, expm1, the
   inverse functions of $\pi$ and atan2Pi, five formats) the number of operand
   conversions was 14,489 before and 14,490 after.
-- *Tiny arguments of exp, exp2, exp10, expm1 and log1p.* For $|x| < 10^{t}$,
-  $t \le -1$: $|b^x - 1| \le |x|\ln b\,e^{|x| \ln b} < 10^{t+1}$ for
-  $b \in \{e, 2, 10\}$ ($\ln b < 2.31$, $e^{0.231} < 1.3$) with the sign of $x$, so
-  the result is $1$ plus or minus less than $10^{t+1}$, one-sided next to the
-  representable 1 and decided by a one-sided bound once
-  $t + 1 < -(p + 3)$; and $\operatorname{expm1}(x) - x = x^2/2 + \dots > 0$,
-  $x - \operatorname{log1p}(x) = x^2/2 - \dots > 0$, both below $x^2$ for
-  $0 < |x| < 1/2$, so expm1 lies above $x$ and log1p below it, within
-  $10^{2t}$. Rows on both sides of the thresholds, both signs, three formats and
-  all eight directions have independently computed expected values; flipping a
-  side makes rows fail.
-- *Exact tests before the loop.* An exact $n$-th root of a decimal needs
-  $\text{exponent} \bmod n = 0$ once trailing zeros are removed ($c\,10^{\text{shift}}$
-  with $0 < \text{shift} < n$ and $\min(v_2(c), v_5(c)) = 0$ has $v_2$ or $v_5$
-  equal to the shift, not a multiple of $n$), and the root comes from the kernel
-  (square roots first for even degrees, Newton from the root of the leading
-  digits); `atan2` forms the exact ratio only when $2D < -(p + 4)$ with
-  $D = \operatorname{adj}(y) - \operatorname{adj}(x)$, the necessary condition of the
-  tiny-argument decision; `compound` does not form $1 + x$ when $x$ is an
-  integer multiple of 10 with $\operatorname{adj}(x) \ge p + 2$ (the sum ends in 1:
-  no power of 2, 5 or 10) or for $n > 0$ when $\operatorname{adj}(x) < -(p + 2)$
-  (more than $p + 2$ digits); `sqrt` reuses the remainder of the integer root.
+- *One-sided corrections.* Let the nonzero decimal anchor be $a$ and set
+  $s=\min(Q(a),\operatorname{adj}(a)-p-1)$. The anchor, nearby grid points,
+  midpoints and range boundaries are multiples of $10^s$, including in the
+  decade immediately below. For $0<\delta<10^s$, the result $a\pm\delta$ rounds
+  with the same flags as $a\pm10^{s-1}$. For $0<|x|<10^t$ with $t\le-1$,
+  $|b^x-1|<10^{t+1}$ for $b\in\{2,e,10\}$, and both $\operatorname{expm1}(x)-x$
+  and $x-\operatorname{log1p}(x)$ are positive and below $10^{2t}$. If the
+  bound reaches across a rounding threshold, the enclosure decides.
+- *Exact tests before refinement.* For `atan2`, let
+  $D=\operatorname{adj}(y)-\operatorname{adj}(x)$. The cubic bound can satisfy
+  the one-sided test only if $2D\le-p-2$, so only then can forming the exact
+  ratio pay off. For a multiple of ten with $\operatorname{adj}(x)\ge p+2$,
+  $1+x$ ends in 1 and cannot be a power of 2, 5 or 10. The `compound` kernel
+  avoids forming it in that case and also for $n>0$ with
+  $\operatorname{adj}(x)<-(p+2)$. The square root reuses the integer remainder.
 - *Negative integer power.* For $n = |{\rm count}|$, $|b|^n \in [10^{n\,lb},
   10^{n\,ub})$ with $lb = \operatorname{adj}(b)$, $ub = lb + 1$, hence
   $1/|b|^n \in (10^{-n\,ub}, 10^{-n\,lb}]$: it overflows when $-n\,ub > e_{\max}$ and

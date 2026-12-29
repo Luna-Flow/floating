@@ -189,7 +189,7 @@ test "a negative radius shift retains the extra unit after exact division" {
 //   is between 2/16 and 3/16 of a 53-bit spacing. Above 2^128 the spacing
 //   doubles. Use the outer end of each of the sixteen subintervals.
 // shares: Coeff arithmetic and the BinCoeff bridge construct the inputs.
-test "four discarded bits decide when both endpoints stay in one spacing" {
+test "outer ends of the sixteen subintervals at a power of two" {
   let power = Coeff::one().shift_left(128)
   for tail in 0..<16 {
     let distance = if tail < 8 { 16 - tail } else { 15 - tail }
@@ -215,6 +215,90 @@ test "four discarded bits decide when both endpoints stay in one spacing" {
     "0x1fffffffffffffp75",
     "0x1p128",
   )
+}
+
+///|
+// oracle: A
+// source: full Python integer radius and outward rounding. At t=128
+//   the radius is between 300 and 301 leading-word units, with margin
+//   320. At t=148 and 150 the margins are 2 and 1, respectively.
+// shares: Coeff arithmetic and the BinCoeff bridge construct inputs.
+test "both adaptive margins and the first positions across a boundary" {
+  for
+    (bits, p, delta, lo, hi, crossed_lo, crossed_hi) in [
+      (
+        128, 53, 300UL, "0x1fffffffffffffp75", "0x1p128", "0xfffffffffffffp76", "0x10000000000001p76",
+      ),
+      (
+        128, 53, 320UL, "0x1fffffffffffffp75", "0x1p128", "0x1fffffffffffffp75",
+        "0x1p128",
+      ),
+      (
+        148, 61, 2UL, "0x1fffffffffffffffp87", "0x1p148", "0x1fffffffffffffffp87",
+        "0x1p148",
+      ),
+      (
+        150, 62, 1UL, "0x3fffffffffffffffp88", "0x1p150", "0x3fffffffffffffffp88",
+        "0x1p150",
+      ),
+      (
+        150, 62, 0UL, "0x3fffffffffffffffp88", "0x1p150", "0x1fffffffffffffffp89",
+        "0x2000000000000001p89",
+      ),
+    ] {
+    let one = Coeff::one()
+    let power = one.shift_left(bits)
+    let offset = Coeff::from_uint64(delta).shift_left(bits - 64)
+    let left = power.sub_checked(one.shift_left(bits - p)).unwrap().add(offset)
+    let right = power.sub_checked(offset.add(one)).unwrap()
+    check_endpoints(
+      chebyshev_theta_coeff(BinCoeff::from_kernel(left), precision=p),
+      p,
+      crossed_lo,
+      hi,
+    )
+    check_endpoints(
+      chebyshev_psi_coeff(BinCoeff::from_kernel(right), precision=p),
+      p,
+      lo,
+      crossed_hi,
+    )
+  }
+}
+
+///|
+// oracle: A
+// source: at p=62, e=t-126 and Q=1. On either side of each cut the
+//   leading words match. Round the full (C-1, C+2)*2^e across a
+//   change in spacing. The second window starts at bit 152 or 192.
+// shares: Coeff arithmetic and the BinCoeff bridge construct inputs.
+test "a single retained bit changes the unit-radius endpoint" {
+  let one = Coeff::one()
+  for bits in [278, 318] {
+    let gap = bits - 62
+    let unit = one.shift_left(gap - 64)
+    let low = one.shift_left(bits - 1).add(unit)
+    let high = one.shift_left(bits).sub_checked(unit).unwrap()
+    for
+      (n, lo, hi) in [
+        (
+          low.sub_checked(one).unwrap(),
+          "0x3fffffffffffffffp\{gap - 1}",
+          "0x2000000000000001p\{gap}",
+        ),
+        (low, "0x1p\{bits - 1}", "0x2000000000000001p\{gap}"),
+        (
+          high.sub_checked(one).unwrap(),
+          "0x3fffffffffffffffp\{gap}",
+          "0x1p\{bits}",
+        ),
+        (high, "0x3fffffffffffffffp\{gap}", "0x2000000000000001p\{gap + 1}"),
+      ] {
+      let x = BinCoeff::from_kernel(n)
+      check_endpoints(chebyshev_theta_coeff(x, precision=62), 62, lo, hi)
+      check_endpoints(chebyshev_psi_coeff(x, precision=62), 62, lo, hi)
+    }
+  }
 }
 
 ///|
@@ -332,7 +416,7 @@ test "precision limits on every route" {
 //   At t=276 and p=61, e=w=151 and Q=1. The interval crosses 2^276,
 //   so the spacing above that power is twice the spacing below it.
 // shares: BinCoeff::parse builds the input.
-test "unit radius without a leading word at 61 bits" {
+test "unit radius after an inconclusive prefix at 61 bits" {
   let n = BinCoeff::parse("f".repeat(69), radix=16).unwrap()
   for
     result in [

@@ -27,33 +27,27 @@ fn bin_repr_finite(
   exponent2 : Int32,
   precision : Int32,
 ) -> Binary {
-  match coefficient.0 {
-    Inline64(word) =>
+  match coefficient.used {
+    1 => {
+      let word = coefficient.words.unsafe_get(0)
       Binary(
         @binary_kernel.BinRepr::Fin64(negative~, word~, exponent2~, precision~),
       )
-    Inline128(high, low) =>
-      if high == 0UL {
-        Binary(
-          @binary_kernel.BinRepr::Fin64(
-            negative~,
-            word=low,
-            exponent2~,
-            precision~,
-          ),
-        )
-      } else {
-        Binary(
-          @binary_kernel.BinRepr::Fin128(
-            negative~,
-            high~,
-            low~,
-            exponent2~,
-            precision~,
-          ),
-        )
-      }
-    Heap(_, _) =>
+    }
+    2 => {
+      let low = coefficient.words.unsafe_get(0)
+      let high = coefficient.words.unsafe_get(1)
+      Binary(
+        @binary_kernel.BinRepr::Fin128(
+          negative~,
+          high~,
+          low~,
+          exponent2~,
+          precision~,
+        ),
+      )
+    }
+    _ =>
       Binary(
         @binary_kernel.BinRepr::FinBig(
           negative~,

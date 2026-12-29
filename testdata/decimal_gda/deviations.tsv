@@ -1,14 +1,11 @@
 # Recorded deviations of the pinned decTest corpora: rows whose result token differs
-# from the value this library returns. There are two kinds of row.
+# from the value this library returns. There are three kinds of row.
 #
-# The first kind (one row, `ln116`): both values are inside the tolerance of the
-# specification (GDA 1.70 allows the mathematical functions a result up to one unit in
-# the last place from the correctly rounded one). The corpus value is decNumber's and is
-# not wrong; the held value is the correctly rounded one, which the library returns. The
-# row is recorded only because the two texts differ. The stage judges such a row against
-# the held value, reports it as the verdict kind `deviation`, and fails it if the result
-# token of the row no longer is the corpus value recorded here. Nothing is reported
-# upstream.
+# The first kind (two rows, `ln116` and `rpow327`) records rounding differences
+# allowed by GDA 1.70 for ln and subset power. decNumber returns the corpus value.
+# This library returns the correctly rounded value in these two cases. The runner
+# requires that value, all original flags and the unchanged corpus token. It
+# reports the verdict as `deviation`. Nothing is reported upstream.
 #
 # The second kind (64 rows) is a subset row (official0, extended: 0) of `reduce`,
 # `tointegral` or `squareroot` whose result keeps a positive exponent. GDA 1.70, page 55
@@ -40,6 +37,7 @@
 # 14ec2cf30b58758493a7661b78b80abfb281652b61a425b85cda83173518fe25, ICU licence) was
 # built with DECSUBSET=1 and run on the row; it is the source of the decNumber value.
 official0	ln0.decTest	ln116	-8.9999999999999879E-8	-8.9999999999999878E-8	-8.9999999999999879E-8	GDA 1.70 page 30 (ln): "rounded using the round-half-even algorithm" and "should be correctly rounded, but may be up to 1 ulp ... in error"; the exact value is -8.99999999999998784999918E-8 (CPython decimal, 50 digits), so the correctly rounded 17-digit result is ...878; the corpus value is decNumber's, one unit in the last place above and inside the tolerance (decNumber also returns it in the extended arithmetic, where the extended row lnx116 lists the correctly rounded value)
+official0	randoms0.decTest	rpow327	2.50762349E-26	2.50762348E-26	2.50762349E-26	GDA 1.70 Appendix A, power note 1 permits an alternative algorithm within one ulp. In units of 1E-34 the exact result is 10^38 / 25129533^4, strictly between 250762348 and 250762348.5. HalfUp at precision 9 gives 2.50762348E-26. decNumber 3.68 returns the adjacent upper value in subset arithmetic with the same Inexact and Rounded flags.
 official0	reduce0.decTest	red060	1E+1	10	1E+1	GDA 1.70 page 55 (Appendix A, The X3.274 subset): rule P, a positive exponent is reduced to 0 when the coefficient then has at most precision digits (precision 9); decision of the maintainer of 2026-11-22
 official0	reduce0.decTest	red061	1E+1	10	1E+1	GDA 1.70 page 55 (Appendix A, The X3.274 subset): rule P, a positive exponent is reduced to 0 when the coefficient then has at most precision digits (precision 9); decision of the maintainer of 2026-11-22
 official0	reduce0.decTest	red062	1E+2	100	1E+2	GDA 1.70 page 55 (Appendix A, The X3.274 subset): rule P, a positive exponent is reduced to 0 when the coefficient then has at most precision digits (precision 9); decision of the maintainer of 2026-11-22

@@ -1,6 +1,6 @@
 # Contribution Guidelines
 
-This guide covers the repository workflow and documentation for **`0.12.1`**.
+This guide covers the repository workflow and documentation for **`0.12.2`**.
 
 ## To Contributors
 
@@ -30,7 +30,7 @@ trait design, and test coverage are especially valuable.
 - Run `moon fmt` before committing to keep the repository consistent. It formats both
   modules of the workspace (see [Two modules](#two-modules)).
 - CI installs the latest stable MoonBit toolchain on every run and builds with
-  `--deny-warn`. The 0.12.1 release checks use `moon 0.1.20261218` and
+  `--deny-warn`. The 0.12.2 release checks use `moon 0.1.20261218` and
   `moonc 1.0.0-rc3`. The CLI and differential harness need `moonbitlang/core/env`
   with `exit`. Promote a trait-implementation method to
   dot syntax explicitly with `pub extend`; implicit promotion is deprecated.

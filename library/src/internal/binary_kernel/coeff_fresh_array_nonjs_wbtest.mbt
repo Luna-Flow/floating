@@ -1,20 +1,21 @@
 ///|
 /// The ownership rule of the producers (`Coeff::mul` for nonzero operands,
 /// `bin_coeff_div_scaled_quotient`, `bin_coeff_div_short_quotient`,
-/// `bin_coeff_sqrt_scaled_rounded`): a returned `Heap` coefficient owns an array
+/// `bin_coeff_sqrt_scaled_rounded`): a returned wide coefficient owns an array
 /// that no operand and no other value refers to. MoonBit's `physical_equal` on
 /// `FixedArray` is the test (a write-and-observe test was not needed).
 
 ///|
 fn fresh_array_of(value : Coeff) -> FixedArray[UInt64]? {
-  match value.0 {
-    Heap(words, _) => Some(words)
-    _ => None
+  if value.used >= 3 {
+    Some(value.words)
+  } else {
+    None
   }
 }
 
 ///|
-/// Asserts that the heap array of `result` (if any) is none of `others`.
+/// Asserts that the wide array of `result` (if any) is none of `others`.
 fn fresh_check(result : Coeff, others : Array[Coeff]) -> Unit raise {
   match fresh_array_of(result) {
     None => ()
@@ -48,7 +49,7 @@ fn fresh_value(limbs : Int32, seed : UInt64, padding : Int32) -> Coeff {
 
 ///|
 // oracle: S
-// source: physical_equal on the returned FixedArray against the arrays of the operands (an identity, not a value): a returned heap coefficient owns an array that no operand refers to; the numeric values of these producers are checked in the product, quotient and root blocks (level B)
+// source: physical_equal on the returned FixedArray against the arrays of the operands (an identity, not a value): a returned wide coefficient owns an array that no operand refers to; the numeric values of these producers are checked in the product, quotient and root blocks (level B)
 // shares: the producer under test (Coeff::mul) and the helpers that build operands from limbs
 test "mul returns an array that no operand refers to" {
   let mut heap_results = 0
@@ -76,7 +77,7 @@ test "mul returns an array that no operand refers to" {
     }
   }
   assert_true(heap_results > 1000)
-  // a zero operand returns the shared zero, with no array
+  // A zero operand returns a small zero.
   let value = fresh_value(40, 3UL, 0)
   assert_true(value.mul(Coeff::zero()).is_zero())
   assert_true(fresh_array_of(Coeff::zero().mul(value)) is None)
@@ -84,7 +85,7 @@ test "mul returns an array that no operand refers to" {
 
 ///|
 // oracle: S
-// source: physical_equal on the returned FixedArray against the arrays of the operands (an identity, not a value): a returned heap coefficient owns an array that no operand refers to; the numeric values of these producers are checked in the product, quotient and root blocks (level B)
+// source: physical_equal on the returned FixedArray against the arrays of the operands (an identity, not a value): a returned wide coefficient owns an array that no operand refers to; the numeric values of these producers are checked in the product, quotient and root blocks (level B)
 // shares: the producer under test (Coeff::shift_left and Coeff::shift_right) and the helpers that build operands from limbs
 test "shifts by zero return the receiver, other shifts a new array" {
   for limbs in [3, 8, 40] {
@@ -106,7 +107,7 @@ test "shifts by zero return the receiver, other shifts a new array" {
 
 ///|
 // oracle: S
-// source: physical_equal on the returned FixedArray against the arrays of the operands (an identity, not a value): a returned heap coefficient owns an array that no operand refers to; the numeric values of these producers are checked in the product, quotient and root blocks (level B)
+// source: physical_equal on the returned FixedArray against the arrays of the operands (an identity, not a value): a returned wide coefficient owns an array that no operand refers to; the numeric values of these producers are checked in the product, quotient and root blocks (level B)
 // shares: the producer under test (bin_coeff_div_scaled_quotient and bin_coeff_div_short_quotient) and the helpers that build operands from limbs
 test "scaled and short quotients return arrays that no operand refers to" {
   let mut exact_results = 0
@@ -158,7 +159,7 @@ test "scaled and short quotients return arrays that no operand refers to" {
 
 ///|
 // oracle: S
-// source: physical_equal on the returned FixedArray against the arrays of the operands (an identity, not a value): a returned heap coefficient owns an array that no operand refers to; the numeric values of these producers are checked in the product, quotient and root blocks (level B)
+// source: physical_equal on the returned FixedArray against the arrays of the operands (an identity, not a value): a returned wide coefficient owns an array that no operand refers to; the numeric values of these producers are checked in the product, quotient and root blocks (level B)
 // shares: the producer under test (bin_coeff_sqrt_scaled_rounded) and the helpers that build operands from limbs
 test "scaled root returns an array that the radicand does not refer to" {
   let mut heap_results = 0
@@ -195,7 +196,7 @@ test "scaled root returns an array that the radicand does not refer to" {
 
 ///|
 // oracle: S
-// source: physical_equal on the returned FixedArray against the arrays of the operands (an identity, not a value): a returned heap coefficient owns an array that no operand refers to; the numeric values of these producers are checked in the product, quotient and root blocks (level B)
+// source: physical_equal on the returned FixedArray against the arrays of the operands (an identity, not a value): a returned wide coefficient owns an array that no operand refers to; the numeric values of these producers are checked in the product, quotient and root blocks (level B)
 // shares: the producer under test (bin_coeff_mul_short) and the helpers that build operands from limbs
 test "short product returns an array that no operand refers to" {
   let mut heap_results = 0

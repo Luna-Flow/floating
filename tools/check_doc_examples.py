@@ -74,7 +74,7 @@ def alias_map() -> dict[str, str]:
         "luna": "Luna-Flow/luna-generic",
         "lf_alg": "Luna-Flow/luna-generic",
         "non_rh": "Luna-Flow/floating/experimental/non_rh",
-        "asm_rh": "Luna-Flow/floating/experimental/asm_rh",
+        "assume_rh": "Luna-Flow/floating/experimental/assume_rh",
         "bigint": "moonbitlang/core/bigint",
         "debug": "moonbitlang/core/debug",
         "env": "moonbitlang/core/env",

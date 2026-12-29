@@ -182,11 +182,12 @@ fn binary_compare_signed_words(
 
 ///|
 /// Compare left shifted by a positive number of bits with right. Their
-/// aligned bit lengths agree. Heap inputs borrow their used limbs once.
+/// aligned bit lengths agree. Borrow just the significant words.
 fn binary_compare_aligned(left : Coeff, shift : Int32, right : Coeff) -> Int32 {
-  guard left.0 is Heap(a, an) && right.0 is Heap(b, bn) else {
-    return left.shift_left(shift).compare(right)
-  }
+  let a = left.words
+  let an = left.used
+  let b = right.words
+  let bn = right.used
   let words = shift / 64
   let bits = shift % 64
   // Equal leading bits imply bn - words is an, or an + 1 when

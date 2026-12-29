@@ -142,28 +142,34 @@ fn wide_bounds(n : Coeff, p : Int32) -> Result[Interval, @def.ArithmeticError] {
   let w = s + 28 + 2 * j
   let gap = bits - p
   let e = Int32::max(0, gap - 64)
-  let check_prefix = p <= 60 && gap >= w + 2
-  // Reuse the leading word if the four-bit check cannot decide.
+  let check_prefix = p <= 62 && gap >= w + 2
+  // Reuse the leading word when the prefix check cannot decide.
   // A unit radius with no prefix check needs no leading word.
   let head = if check_prefix || e < w {
-    n.shift_right(bits - 64).to_uint64().unwrap()
+    @binary_kernel.bin_coeff_window(n, bits - 64)
   } else {
     0UL
   }
-  // Both unrounded bounds lie within 3/16 of a p-bit spacing from n,
-  // including center and radius truncation. Four more bits can certify
-  // that they lie between the same two adjacent values.
   if check_prefix {
-    let prefix = head >> (60 - p)
-    let tail = prefix & 15UL
-    if tail >= 3UL && tail <= 12UL {
-      let floor = prefix >> 4
+    // U = 2^(bits-64) is one unit of head. The rounded radius is at
+    // most margin * U, since H is strictly smaller and 2^e divides U.
+    // d <= 62-p <= 61, so the numerator fits in one word.
+    let d = Int32::max(0, w - (bits - 64))
+    let margin = ((5UL << d) + 7UL) >> 3
+    let mask = (1UL << (64 - p)) - 1UL
+    let tail = head & mask
+    let floor = head >> (64 - p)
+    // The center and any upper correction fit in [head, head+1] * U.
+    if tail >= margin && mask - tail >= margin {
       return directed_bounds(
         Coeff::from_uint64(floor),
         Coeff::from_uint64(floor + 1UL),
         gap,
         p,
       )
+    }
+    if e >= w {
+      return unit_bounds(floor, @binary_kernel.bin_coeff_window(n, e), gap, p)
     }
   }
   // Keep at most p+64 bits in the center. If any bits were omitted,
@@ -180,6 +186,23 @@ fn wide_bounds(n : Coeff, p : Int32) -> Result[Interval, @def.ArithmeticError] {
   let upper = center.add(radius)
   let high = if e == 0 { upper } else { upper.add(Coeff::one()) }
   directed_bounds(low, high, e, p)
+}
+
+///|
+/// Q = 1 and C = floor * 2^64 + tail. Only tail = 0 can put C-1
+/// below this spacing, and only an all-ones tail can put C+2 above it.
+/// Half a spacing selects the same outward neighbors, even at powers
+/// of two. With p <= 62, the largest coefficient is at most 2^63 + 1.
+fn unit_bounds(
+  floor : UInt64,
+  tail : UInt64,
+  gap : Int32,
+  p : Int32,
+) -> Result[Interval, @def.ArithmeticError] {
+  let low = 2UL * floor - (if tail == 0UL { 1UL } else { 0UL })
+  let high = 2UL * (floor + 1UL) +
+    (if tail == 0xffff_ffff_ffff_ffffUL { 1UL } else { 0UL })
+  directed_bounds(Coeff::from_uint64(low), Coeff::from_uint64(high), gap - 1, p)
 }
 
 ///|
