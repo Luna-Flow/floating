@@ -2222,22 +2222,21 @@ fn dec_coeff_mul_columns(
 /// below 19 limbs. The inner loop is the counting loop `for i in a..<=b` over
 /// the two arrays, the form that the compiler leaves scalar here.
 ///
-/// For a high product, start at column `drop-1` with zero incoming carry.
-/// This one guard column contributes its carry only. Store the higher
-/// columns starting at index zero. For `drop=0` compute every column.
+/// Write columns in [first, end) with zero incoming carry. These
+/// positions must be unwritten. Add the outgoing carry to the suffix,
+/// which may already contain the independently computed high columns.
 fn dec_coeff_mul_columns_short(
   lhs : Array[UInt32],
-  lhs_len : Int32,
   rhs : Array[UInt32],
-  rhs_len : Int32,
   result : Array[UInt32],
-  drop : Int32,
+  first : Int32,
+  end : Int32,
 ) -> Unit {
   let base = dec_coeff_wide_base
-  let columns = lhs_len + rhs_len - 1
-  let first = if drop > 0 { drop - 1 } else { 0 }
+  let lhs_len = lhs.length()
+  let rhs_len = rhs.length()
   let mut carry = 0UL
-  for column in first..<columns {
+  for column in first..<end {
     let lhs_start = Int32::max(0, column - (rhs_len - 1))
     let lhs_end = Int32::min(lhs_len - 1, column)
     let mut current = carry
@@ -2246,14 +2245,19 @@ fn dec_coeff_mul_columns_short(
         rhs.unsafe_get(column - lhs_index).to_uint64()
     }
     carry = current / base
-    if column >= drop {
-      result.unsafe_set(column - drop, (current - carry * base).to_uint())
-    }
+    result.unsafe_set(column, (current - carry * base).to_uint())
   }
-  // The retained partial product is bounded by the full product, below
-  // B^(lhs_len+rhs_len). Thus its final carry fits one limb. Writing it
-  // even when zero completes every slot of the short output buffer.
-  result.unsafe_set(columns - drop, carry.to_uint())
+  // The first merge is below 20B, subsequent ones below B+20.
+  // The sum of the disjoint column ranges never exceeds the full
+  // product, which fits in lhs_len + rhs_len limbs.
+  let mut column = end
+  while carry != 0UL {
+    let total = carry + result.unsafe_get(column).to_uint64()
+    let quotient = total / base
+    result.unsafe_set(column, (total - quotient * base).to_uint())
+    carry = quotient
+    column += 1
+  }
 }
 
 ///|
@@ -2262,15 +2266,47 @@ fn dec_coeff_mul_columns_short(
 let dec_coeff_column_fold : Int32 = 16
 
 ///|
-/// Fresh, untrimmed product of nonzero operands.
-fn dec_coeff_schoolbook_units(lhs : DecCoeff, rhs : DecCoeff) -> Array[UInt32] {
+/// Let B=10^9 and k=first+1. In each row i of the shorter operand, columns
+/// i+j < first contribute at most x[i]*B^first < B^k. If W is the
+/// high part above the guard column, the true product divided by B^k
+/// lies in [W,W+rows+1), including less than one from the guard.
+///
+/// At least four more digits will be cut. Every possible leading power
+/// of ten, whole step or half step is therefore a multiple of 5000.
+/// One open cell certifies the exact width, nonzero remainder, quotient
+/// and side of half for both the partial and the full product. Since
+/// 5000 divides B, only the limb immediately above the guard is needed.
+#inline
+fn dec_coeff_high_product_safe(low : UInt32, rows : Int32) -> Bool {
+  let residue = low.reinterpret_as_int() % 5000
+  residue > 0 && residue <= 4999 - rows
+}
+
+///|
+/// Compute the exact product by default. A positive `first` permits
+/// unused low columns to stay zero if rounding cannot observe them.
+fn dec_coeff_schoolbook_units(
+  lhs : DecCoeff,
+  rhs : DecCoeff,
+  first~ : Int32 = 0,
+) -> Array[UInt32] {
   let lhs_len = dec_coeff_unit_len(lhs)
   let rhs_len = dec_coeff_unit_len(rhs)
   let result = Array::make(lhs_len + rhs_len + 1, 0U)
   let lhs_view = dec_coeff_limb_view(lhs)
   let rhs_view = dec_coeff_limb_view(rhs)
-  if Int32::min(lhs_len, rhs_len) <= 18 {
-    dec_coeff_mul_columns_short(lhs_view, lhs_len, rhs_view, rhs_len, result, 0)
+  let shorter = Int32::min(lhs_len, rhs_len)
+  if shorter <= 18 {
+    let end = lhs_len + rhs_len - 1
+    dec_coeff_mul_columns_short(lhs_view, rhs_view, result, first, end)
+    if first > 0 &&
+      !dec_coeff_high_product_safe(
+        result[first + 1],
+        Int32::min(first, shorter),
+      ) {
+      // Complete just the missing triangle, in the same result buffer.
+      dec_coeff_mul_columns_short(lhs_view, rhs_view, result, 0, first)
+    }
   } else {
     dec_coeff_mul_columns(lhs_view, lhs_len, rhs_view, rhs_len, result)
   }

@@ -5,7 +5,7 @@
 //   No carry recurrence is shared with the implementation.
 // shares: dec_coeff_from_bigint_repr converts the inputs only.
 // primitives: core BigInt arithmetic.
-test "short high columns omit exactly the low triangle and one guard digit" {
+test "disjoint column ranges restore the full product with a carry merge" {
   let b = 1000000000N
   for size in [(5, 5), (5, 26), (12, 12), (18, 18), (18, 21)] {
     let (m, n) = size
@@ -24,19 +24,30 @@ test "short high columns omit exactly the low triangle and one guard digit" {
         omitted += row * place * (y % (scale / (place * b)))
         place *= b
       }
-      // Start with a nonzero sentinel, including the final carry slot.
-      let units = Array::make(m + n - k, 1000000000U)
-      dec_coeff_mul_columns_short(a, m, c, n, units, k)
-      let mut w = 0N
-      for i in 0..<units.length() {
-        let u = units[units.length() - 1 - i]
-        assert_true(u < 1000000000U)
-        w = w * b + BigInt::from_int(u.reinterpret_as_int())
+      let units = Array::make(m + n, 0U)
+      let first = Int32::max(0, k - 1)
+      dec_coeff_mul_columns_short(a, c, units, first, m + n - 1)
+      let read = () => {
+        let mut value = 0N
+        for i in 0..<units.length() {
+          let u = units[units.length() - 1 - i]
+          value = value * b + BigInt::from_int(u.reinterpret_as_int())
+        }
+        value
       }
-      assert_eq(w, (x * y - omitted) / scale)
-      let rows = Int32::max(0, Int32::min(m, k - 1))
+      let partial = read()
+      assert_eq(partial, x * y - omitted)
+      let w = partial / scale
+      let rows = Int32::min(m, first)
       assert_true(w * scale <= x * y)
       assert_true(x * y < (w + BigInt::from_int(rows + 1)) * scale)
+      if first > 0 {
+        dec_coeff_mul_columns_short(a, c, units, 0, first)
+      }
+      assert_eq(read(), x * y)
+      for limb in units {
+        assert_true(limb < 1000000000U)
+      }
     }
   }
 }
@@ -101,5 +112,54 @@ test "rounded products retain full digits across column and sparse routes" {
     }
     check_decimal_word_product(x, x, a)
     check_decimal_word_product(0N, y, b)
+  }
+}
+
+///|
+// oracle: B
+// source: (10^50 - 1)(10^50 - 3) has 100 digits. Appending 50
+//   zeros to each input therefore produces an exactly representable
+//   100-digit product after discarding exactly 100 zeros.
+// shares: input and output conversion only in check_decimal_word_product.
+// primitives: core BigInt arithmetic and decimal rendering.
+test "dense operands with trailing zeros preserve exact product flags" {
+  let p = aligned_sum_power10(50)
+  let x = (p - 1N) * p
+  let y = (p - 3N) * p
+  check_decimal_word_product(x, y, 100)
+  check_decimal_word_product(x, y + 1N, 100)
+  check_decimal_word_product(x + 1N, y, 100)
+}
+
+///|
+// oracle: A
+// source: (B^(n+1)-1)(B^n-1) = B^(2n+1)-B^(n+1)-B^n+1.
+//   Without column zero, subtract (B-1)^2. Limb 1 is then 2
+//   followed by n-2 limbs of B-1. Restoring the carry B-2 must
+//   clear all n-1 positions, then increment the next one.
+// shares: nothing.
+test "restoring one omitted column propagates through a long run of nines" {
+  for n in [5, 12, 17, 18] {
+    let a = Array::make(n + 1, 999999999U)
+    let b = Array::make(n, 999999999U)
+    let units = Array::make(2 * n + 1, 0U)
+    dec_coeff_mul_columns_short(a, b, units, 1, 2 * n)
+    assert_eq(units[0], 0U)
+    assert_eq(units[1], 2U)
+    for i in 2..<n {
+      assert_eq(units[i], 999999999U)
+    }
+    assert_eq(units[n], 999999998U)
+    assert_false(dec_coeff_high_product_safe(units[2], 1))
+    dec_coeff_mul_columns_short(a, b, units, 0, 1)
+    assert_eq(units[0], 1U)
+    for i in 1..<n {
+      assert_eq(units[i], 0U)
+    }
+    assert_eq(units[n], 999999999U)
+    assert_eq(units[n + 1], 999999998U)
+    for i in (n + 2)..<units.length() {
+      assert_eq(units[i], 999999999U)
+    }
   }
 }

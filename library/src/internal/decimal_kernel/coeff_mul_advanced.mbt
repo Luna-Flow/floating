@@ -841,25 +841,6 @@ fn dec_coeff_round_small_product(
 }
 
 ///|
-/// Let B=10^9 and W be the computed high product after dropping k limbs.
-/// For each row i of the shorter operand, the terms at i+j < k-1 sum
-/// to less than x[i]*B^(k-1), hence contribute less than one after
-/// division by B^k. The discarded guard column contributes less than
-/// one more. Thus W <= XY/B^k < W + rows + 1.
-///
-/// At least four digits still have to be cut. Every whole or half
-/// rounding step, and every possible leading power of ten, is a
-/// multiple of 5000. Keep only an open cell containing both values.
-/// This certifies the digit count, a nonzero remainder, the truncated
-/// quotient (also for ZeroFiveUp) and the strict side of every half.
-/// Since 5000 divides B, only the lowest stored limb is needed.
-#inline
-fn dec_coeff_high_product_safe(low : UInt32, rows : Int32) -> Bool {
-  let residue = low.reinterpret_as_int() % 5000
-  residue > 0 && residue <= 4999 - rows
-}
-
-///|
 /// Product at a positive precision. Keep the original digit count separate
 /// from a carry so the context can test the exponent before rounding.
 pub fn dec_coeff_product_rounded(
@@ -890,35 +871,20 @@ pub fn dec_coeff_product_rounded(
     dec_coeff_product_pair_fits(b, d, precision) {
     // At least one and at most two full decimal words are discarded.
     return dec_coeff_product_pair(a, b, c, d, precision, negative, mode)
-  } else if lhs is Limbs(a, da) &&
-    rhs is Limbs(b, db) &&
+  } else if lhs is Limbs(_, da) &&
+    rhs is Limbs(_, db) &&
     dec_coeff_compare_repr(lhs, rhs) != 0 {
     let algorithm = dec_coeff_mul_algorithm(lhs, rhs)
     if algorithm is Schoolbook {
-      let m = a.length()
-      let n = b.length()
-      let shorter = Int32::min(m, n)
-      // The exact product has at least da+db-1 digits. Reserve four
-      // decimal places below the final cut for the open-cell proof.
-      let k = if da <= 2147483647 - db {
-        (da + db - 1 - precision - 4) / dec_coeff_dpun
+      // At least da+db-1 digits. Leave four decimal places below
+      // the final cut, plus one complete guard column. The full
+      // buffer preserves the original scale even on a partial product.
+      let first = if da <= 2147483647 - db {
+        Int32::max(0, (da + db - 1 - precision - 4) / dec_coeff_dpun - 1)
       } else {
         0
       }
-      let mut omitted = 0
-      let units = if shorter <= 18 && k >= 2 {
-        // 0 < k <= m+n-1. The column loop writes every output limb.
-        let high : Array[UInt32] = Array::unsafe_make_uninit(m + n - k)
-        dec_coeff_mul_columns_short(a, m, b, n, high, k)
-        if dec_coeff_high_product_safe(high[0], Int32::min(shorter, k - 1)) {
-          omitted = k * dec_coeff_dpun
-          high
-        } else {
-          dec_coeff_schoolbook_units(lhs, rhs)
-        }
-      } else {
-        dec_coeff_schoolbook_units(lhs, rhs)
-      }
+      let units = dec_coeff_schoolbook_units(lhs, rhs, first~)
       let len = dec_coeff_trim_units(units, units.length())
       let digits = (len - 1) * dec_coeff_dpun +
         dec_coeff_small_digits(units[len - 1].to_uint64())
@@ -926,18 +892,13 @@ pub fn dec_coeff_product_rounded(
       if digits <= precision {
         return { magnitude: Limbs(units, digits), digits, inexact: false, }
       }
-      let rounded = dec_coeff_round_nontrivial_owned(
+      return dec_coeff_round_nontrivial_owned(
         units,
         digits,
         digits - precision,
         negative,
         mode,
       )
-      return {
-        magnitude: rounded.magnitude,
-        digits: digits + omitted,
-        inexact: rounded.inexact,
-      }
     }
     dec_coeff_multiply_forced(algorithm, lhs, rhs)
   } else {
