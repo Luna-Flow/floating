@@ -868,22 +868,22 @@ when an internal value carries a precision label smaller than its width.
 For $p+d\le62$, take the sign relative to the left operand. Negate the
 right coefficient for unlike signs, then shift whichever operand has
 the larger exponent by $d$. Both aligned magnitudes are below $2^{62}$,
-so the exact signed sum fits in a 64-bit integer. At $p=53$ under
-nearest-even, a single conversion of that integer to binary64 gives the
-rounded significand. Every nonzero result is normal in binary64 before
-restoring the scale. Other precisions and directions round the integer
-directly. Exact cancellation uses the contextual zero-sign rule.
+so the exact signed sum fits in a 64-bit integer. Round its magnitude
+with the requested policy. The rounded magnitude is at most $2^{63}$,
+which fits in the unsigned word used to remove trailing zeros. Exact
+cancellation uses the contextual zero-sign rule, including negative
+zero under rounding toward negative infinity.
 
 For larger alignments with $d\le62$, factor out the sign of the operand
-with the larger exponent. Write $X=x2^d$ and $Y=\pm y$ for the two
-aligned integers. At $p=53$, nearest-even and directed interval bounds
-can use binary64. Both inputs are exact and every nonzero intermediate
-has magnitude between $1$ and $2^{116}$. Let $S$ be the nearest-even
-sum. Since $\operatorname{ulp}(Y)\le1$, $X$ is a multiple of that
-spacing. Thus $S-X$ is exact even when $X<|Y|$, by
-[Rump, Ogita and Oishi, Lemma 2.6](https://www.tuhh.de/ti3/paper/rump/RuOgOi07I.pdf#page=9).
-Comparing $S-X$ with $Y$ tells which side of the exact sum $S$ lies on.
-Move by one adjacent binary64 value when the direction requires it.
+with the larger exponent. Compute $x2^d \pm y$ in two words. If the
+difference is negative, its magnitude is at most $y$ and fits in the
+low word. Both paths use integer rounding even at $p=53$. A conversion
+to binary64 or a hardware addition can follow a different rounding
+direction selected by the calling thread. For example, $2^{53}+3$
+rounds to $2^{53}+4$ under nearest-even and to $2^{53}+2$ under
+rounding toward zero. Rewriting the sum as $(2^{53}+2)+1$ changes
+the gap between the stored exponents from 53 to one. Both alignments
+must give the same answer under each rounding direction.
 
 The extended integer path drops at most $d+1\le63$ bits, all in the
 low word. For a cut of $s$ bits, put $U=2^s$. The guard mask is
