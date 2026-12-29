@@ -904,7 +904,7 @@
    "file": "library/src/internal/decimal_kernel/coeff_kernel.mbt",
    "site": "    if value == 0UL || multiplier <= (dec_coeff_small_limit - 1UL) / value {",
    "replacement": "    if value == 0UL || multiplier <= dec_coeff_small_limit / value {",
-   "obligation": "a Small coefficient is strictly below 10^18; a product reaching 10^18 is a Limbs value",
+   "obligation": "a Small coefficient is strictly below 10^18 and a product of exactly 10^18 is a Pair",
    "obligation_kind": "representation invariant",
    "expected_tests": [
     "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",

@@ -10,7 +10,8 @@ notes live in this file.
 
 - Store up to 36 decimal digits in two words. Round compact sums,
   products, quotients and square roots using integer remainders, with
-  exact fallbacks at uncertain boundaries. For short inputs, a bounded
+  exact fallbacks at uncertain boundaries. Rounded schoolbook products
+  can skip low columns and fill them in if needed. For short inputs, a bounded
   fixed-point evaluation can certify the decimal exponential.
 - Shorten binary exponential and logarithm series with shared reductions
   on the native C backend. Rational rotations reduce trigonometric
@@ -24,7 +25,9 @@ Rebuild native callers after updating. The compiler can now store
 and context observers keep their public signatures. Identity tests such
 as `physical_equal` are backend dependent and can differ for copies of
 an inline value. Use numeric comparison for decimals and the context
-observers for arithmetic settings, status and traps.
+observers for arithmetic settings, status and traps. Debug snapshots
+of either decimal type can show a different coefficient representation.
+Formatted numbers keep the same spelling.
 
 ## 0.12.2 - 2026-12-28
 

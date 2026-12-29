@@ -411,6 +411,25 @@ uses a scalar counting loop. In earlier measurements on 4, 12, 16, 17 and
 of 16 to 18 terms. Both loops read the operands in place. Copying them to
 `FixedArray` gave no speedup in those measurements.
 
+A rounded schoolbook product can skip low columns when the shorter
+operand has at most 18 limbs. Write $a,b$ for the input digit counts
+and $p$ for the requested precision. If
+$k=\lfloor(a+b-1-p-4)/9\rfloor\ge 2$, start at column $k-1$ with zero
+carry. The full buffer keeps the original scale. Write $W$ for the
+integer above this guard column and $r$ for the smaller of $k-1$ and
+the shorter length. In each of at most $r$ rows the omitted terms sum
+to less than $B^k$. Discarding the guard column costs less than one
+more unit, so $W\le XY/B^k<W+r+1$ for coefficients $X,Y$.
+
+At least four more decimal places will be discarded. Every possible
+rounding boundary, including a midpoint or a change of digit count,
+is a multiple of $5000$ on this scale. Since $5000$ divides $B$, the
+lowest limb of $W$ suffices to test $0<W\bmod 5000\le4999-r$. On
+success the two products have the same leading digits, a nonzero
+tail and the same relation to the midpoint. Otherwise the kernel
+computes the omitted columns and adds their carry to the stored
+suffix. Each limb product is formed at most once.
+
 The square sums the cross terms $a_i a_{c-i}$, $i < c - i$, once, in the same
 groups (starting at 0, so sixteen of them are below $1.6\cdot 10^{19}$), folds,
 and doubles the two parts afterwards: the column value is

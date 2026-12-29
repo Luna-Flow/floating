@@ -6990,7 +6990,7 @@ msgstr ""
 #: manual/floating/design/decimal_gda_checked.md:205
 #: manual/floating/design/def.md:182
 #: manual/floating/design/internal.md:139
-#: manual/floating/design/internal/decimal_kernel.md:475
+#: manual/floating/design/internal/decimal_kernel.md:494
 #: manual/floating/design/interval.md:1208
 #: manual/floating/design/interval_checked.md:144
 msgid "Correctness and invariants"
@@ -26559,58 +26559,66 @@ msgid "For up to 18 limbs in the shorter operand, `dec_coeff_mul_columns_short` 
 msgstr ""
 
 #: manual/floating/design/internal/decimal_kernel.md:414
+msgid "A rounded schoolbook product can skip low columns when the shorter operand has at most 18 limbs. Write $a,b$ for the input digit counts and $p$ for the requested precision. If $k=\\lfloor(a+b-1-p-4)/9\\rfloor\\ge 2$, start at column $k-1$ with zero carry. The full buffer keeps the original scale. Write $W$ for the integer above this guard column and $r$ for the smaller of $k-1$ and the shorter length. In each of at most $r$ rows the omitted terms sum to less than $B^k$. Discarding the guard column costs less than one more unit, so $W\\le XY/B^k<W+r+1$ for coefficients $X,Y$."
+msgstr ""
+
+#: manual/floating/design/internal/decimal_kernel.md:424
+msgid "At least four more decimal places will be discarded. Every possible rounding boundary, including a midpoint or a change of digit count, is a multiple of $5000$ on this scale. Since $5000$ divides $B$, the lowest limb of $W$ suffices to test $0<W\\bmod 5000\\le4999-r$. On success the two products have the same leading digits, a nonzero tail and the same relation to the midpoint. Otherwise the kernel computes the omitted columns and adds their carry to the stored suffix. Each limb product is formed at most once."
+msgstr ""
+
+#: manual/floating/design/internal/decimal_kernel.md:433
 msgid "The square sums the cross terms $a_i a_{c-i}$, $i < c - i$, once, in the same groups (starting at 0, so sixteen of them are below $1.6\\cdot 10^{19}$), folds, and doubles the two parts afterwards: the column value is $\\text{carry} + a_{c/2}^2 + 2s$ (below $\\text{carry} + 10^{18} + 2\\cdot 10^{9}$) and the carry out is $\\lfloor \\text{value}/B \\rfloor + 2q_{\\text{total}}$. A doubled term would be below $2\\cdot 10^{18}$ and only 9 of them would fit a word; doubling after the sum keeps 16 per fold. With at most $\\ell/2 < 2^{29}$ cross terms per column $2q_{\\text{total}} < 2^{30} B$ and the carry stays below $1.08\\cdot 10^{18}$ as for the product."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:423
+#: manual/floating/design/internal/decimal_kernel.md:442
 msgid "The following native instruction counts predate independent reduction of product groups. They explain the existing Karatsuba thresholds. This change does not retune them."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:427
+#: manual/floating/design/internal/decimal_kernel.md:446
 msgid "With the faster loops the Karatsuba thresholds of the native build were measured again (instructions per call, one level against the schoolbook product at the same size, repetition counts large enough that two runs agree to 0.2 percent): the product costs 232,302 (schoolbook) against 241,489 at 160 limbs, 332,354 against 326,978 at 192 and 450,385 against 425,681 at 224, so it crosses near 180 limbs; the square costs 458,323 against 470,582 at 320 limbs, 552,045 against 551,981 at 352 and 654,450 against 639,024 at 384, so it crosses at 352. The thresholds are now 192 and 352 (they were 96 and 48). The other targets keep theirs, which were measured against the former loops and are stale; each of their threshold files says so and they are not measured again here. The repetition counts matter: an instruction count per call is the difference of two counts divided by the difference, and a difference of only 15 million instructions (about 100 calls of a 128-limb product) varied by 18 percent between two runs from the one-time costs of the allocator (page faults counted as instructions); with a difference of at least 800 million two runs agree to 0.2 percent."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:444
+#: manual/floating/design/internal/decimal_kernel.md:463
 msgid "`has_finite_decimal_expansion_repr(numerator, denominator)` answers whether $N/D$ has a finite decimal expansion without a gcd. Let $D = 2^{a}5^{b}u$ with $u$ prime to 10. In lowest terms the quotient has the denominator $D/\\gcd(N, D)$, and that has no prime other than 2 and 5 exactly when the gcd takes every prime of $u$ out, i.e. when $u \\mid N$ ($u$ is coprime to the factors 2 and 5 of $D$). So the quotient is finite iff $u \\mid N$. The valuations of 2 and 5 are those of the lowest limb when both are below 9 ($10^{9}$ is divisible by $2^{9}$ and $5^{9}$); then $u = D/2^{a}5^{b}$ is one division by a unit, and for $D$ prime to 10 the test is $D \\mid N$. Otherwise the factors are removed by division. `dec_coeff_div_scaled_inexact` uses the same unit for the remainder of its division. The white-box test compares the decision with the previous implementation and with the decision of the gcd route on divisors with factors 2 and 5 of valuation up to 37 and 25 (the lowest limb zero), multiples and non-multiples of $u$, and 1 to 120 limbs."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:459
+#: manual/floating/design/internal/decimal_kernel.md:478
 msgid "Conversion between `BigInt` and units"
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:461
+#: manual/floating/design/internal/decimal_kernel.md:480
 msgid "`dec_coeff_from_bigint_repr` and `dec_coeff_to_bigint_repr` run on a quotient tree over the powers $P_k = 10^{9\\cdot 2^k}$ (formed by squaring, only as far as the operand needs). A value $x < P_{k+1}$ is split as $x = q\\,P_k + r$ with $q, r < P_k$, and the two halves recurse on blocks of $2^k$ units; the opposite direction joins two blocks of $2^k$ units as $\\mathrm{high}\\,P_k + \\mathrm{low}$. The cost is $O(M(n)\\log n)$ in the cost $M$ of the core `BigInt` product and division; dividing by $10^9$ once per unit (and multiplying by $10^9$ once per unit in the other direction) would be $O(n^2)$. A block of 64 units or fewer is converted by the `BigInt` decimal text; the leaf size is within 0.3 % of the cheapest of 16, 32, 64 and 128 units on 100 to $10^5$ digits (table in the pull request that introduced the tree). The white-box test keeps the quadratic version as the reference and compares both directions on every digit count up to 400, at the block boundaries and at 20,000 digits."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:477
+#: manual/floating/design/internal/decimal_kernel.md:496
 msgid "**Canonical form.** A `Limbs` value has no leading zero limb and is at least $10^{36}$. A `Pair` has two base-$10^{18}$ words and a nonzero high word. A smaller value is `Small`. Equal integers therefore have equal representations, and `DecCoeff::to_string` is the plain decimal string."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:481
+#: manual/floating/design/internal/decimal_kernel.md:500
 msgid "**Persistence.** No operation mutates the limbs of an operand."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:482
+#: manual/floating/design/internal/decimal_kernel.md:501
 msgid "**Totality inside the contract.** A violated precondition aborts; it is never mapped to a value."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:484
+#: manual/floating/design/internal/decimal_kernel.md:503
 msgid "**Exactness.** All results equal the `BigInt` result. The white-box tests compare with `BigInt` at limb boundaries, at the threshold of every target and for forced algorithms on nines, powers of ten and sparse operands."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:488
+#: manual/floating/design/internal/decimal_kernel.md:507
 msgid "Trade-offs and limitations"
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:490
+#: manual/floating/design/internal/decimal_kernel.md:509
 msgid "Sharing means a performance change hits both standards; every change is measured on both. The kernel is not a general bignum: it has no negative numbers except `SignedDecCoeff` for intermediate values, and no radix other than $10^{9}$."
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:495
+#: manual/floating/design/internal/decimal_kernel.md:514
 msgid "References"
 msgstr ""
 
-#: manual/floating/design/internal/decimal_kernel.md:497
+#: manual/floating/design/internal/decimal_kernel.md:516
 msgid "D. E. Knuth, *The Art of Computer Programming*, vol. 2, 3rd ed., §4.3.1; C. Burnikel and J. Ziegler, \"Fast recursive division\", MPI-I-98-1-022, 1998; R. Brent and P. Zimmermann, *Modern Computer Arithmetic*, Cambridge 2010, §1.3–1.4 and §2.4."
 msgstr ""
 

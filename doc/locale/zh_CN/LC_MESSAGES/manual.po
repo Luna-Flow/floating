@@ -6996,7 +6996,7 @@ msgstr "`environment` 在每次运行中记录目标、配置文件和数据类�
 #: manual/floating/design/decimal_gda_checked.md:205
 #: manual/floating/design/def.md:182
 #: manual/floating/design/internal.md:139
-#: manual/floating/design/internal/decimal_kernel.md:475
+#: manual/floating/design/internal/decimal_kernel.md:494
 #: manual/floating/design/interval.md:1208
 #: manual/floating/design/interval_checked.md:144
 msgid "Correctness and invariants"
@@ -26676,58 +26676,66 @@ msgid "For up to 18 limbs in the shorter operand, `dec_coeff_mul_columns_short` 
 msgstr "当较短的操作数至多有 18 个字时，`dec_coeff_mul_columns_short` 采用标量计数循环。此前对 4、12、16、17 和 18 个字的测量表明，对于包含 16 至 18 项的列，向量化循环的启动开销使耗时增加了 4% 到 11%。两种循环都原地读取操作数。在这些测量中，将它们复制到 `FixedArray` 并未提速。"
 
 #: manual/floating/design/internal/decimal_kernel.md:414
+msgid "A rounded schoolbook product can skip low columns when the shorter operand has at most 18 limbs. Write $a,b$ for the input digit counts and $p$ for the requested precision. If $k=\\lfloor(a+b-1-p-4)/9\\rfloor\\ge 2$, start at column $k-1$ with zero carry. The full buffer keeps the original scale. Write $W$ for the integer above this guard column and $r$ for the smaller of $k-1$ and the shorter length. In each of at most $r$ rows the omitted terms sum to less than $B^k$. Discarding the guard column costs less than one more unit, so $W\\le XY/B^k<W+r+1$ for coefficients $X,Y$."
+msgstr "当较短的操作数至多有 18 个字时，需舍入的竖式乘法可以跳过低位列。记输入的十进制位数为 $a,b$，目标精度为 $p$。若 $k=\\lfloor(a+b-1-p-4)/9\\rfloor\\ge 2$，则以零进位从第 $k-1$ 列开始计算。缓冲区保留全长，因而各列的位权不变。用 $W$ 表示保护列以上的整数，用 $r$ 表示 $k-1$ 与较短操作数字长的较小值。至多有 $r$ 行包含省略的项，每行中这些项的和小于 $B^k$。舍去保护列的损失还不到一个单位，因此对输入系数 $X,Y$ 有 $W\\le XY/B^k<W+r+1$。"
+
+#: manual/floating/design/internal/decimal_kernel.md:424
+msgid "At least four more decimal places will be discarded. Every possible rounding boundary, including a midpoint or a change of digit count, is a multiple of $5000$ on this scale. Since $5000$ divides $B$, the lowest limb of $W$ suffices to test $0<W\\bmod 5000\\le4999-r$. On success the two products have the same leading digits, a nonzero tail and the same relation to the midpoint. Otherwise the kernel computes the omitted columns and adds their carry to the stored suffix. Each limb product is formed at most once."
+msgstr "还需要舍去至少四个十进制位。在这个尺度上，所有可能的舍入边界，包括中点和位数变化点，都是 $5000$ 的倍数。由于 $5000$ 整除 $B$，只需检查 $W$ 的最低字即可判断 $0<W\\bmod 5000\\le4999-r$ 是否成立。若成立，部分积与完整积的高位数字相同、尾数均非零，且位于中点同侧。否则，内核补算省略的列，并把进位加到已经保存的高位部分。每对字至多相乘一次。"
+
+#: manual/floating/design/internal/decimal_kernel.md:433
 msgid "The square sums the cross terms $a_i a_{c-i}$, $i < c - i$, once, in the same groups (starting at 0, so sixteen of them are below $1.6\\cdot 10^{19}$), folds, and doubles the two parts afterwards: the column value is $\\text{carry} + a_{c/2}^2 + 2s$ (below $\\text{carry} + 10^{18} + 2\\cdot 10^{9}$) and the carry out is $\\lfloor \\text{value}/B \\rfloor + 2q_{\\text{total}}$. A doubled term would be below $2\\cdot 10^{18}$ and only 9 of them would fit a word; doubling after the sum keeps 16 per fold. With at most $\\ell/2 < 2^{29}$ cross terms per column $2q_{\\text{total}} < 2^{30} B$ and the carry stays below $1.08\\cdot 10^{18}$ as for the product."
 msgstr "平方对交叉项 $a_i a_{c-i}$（$i < c - i$）只求一次和，分组方式相同（从 0 开始，所以 16 项之和小于 $1.6\\cdot 10^{19}$），折叠之后再把两部分加倍：这一列的值是 $\\text{carry} + a_{c/2}^2 + 2s$（小于 $\\text{carry} + 10^{18} + 2\\cdot 10^{9}$），进位为 $\\lfloor \\text{value}/B \\rfloor + 2q_{\\text{total}}$。加倍后的项会小于 $2\\cdot 10^{18}$，一个字里只放得下 9 项；先求和再加倍则每次折叠仍可容纳 16 项。每列至多有 $\\ell/2 < 2^{29}$ 个交叉项，$2q_{\\text{total}} < 2^{30} B$，进位与乘积一样保持在 $1.08\\cdot 10^{18}$ 以下。"
 
-#: manual/floating/design/internal/decimal_kernel.md:423
+#: manual/floating/design/internal/decimal_kernel.md:442
 msgid "The following native instruction counts predate independent reduction of product groups. They explain the existing Karatsuba thresholds. This change does not retune them."
 msgstr "下列原生指令计数来自引入乘积组独立归约之前的测量，用于说明现有的 Karatsuba 阈值。本次改动保留这些阈值。"
 
-#: manual/floating/design/internal/decimal_kernel.md:427
+#: manual/floating/design/internal/decimal_kernel.md:446
 msgid "With the faster loops the Karatsuba thresholds of the native build were measured again (instructions per call, one level against the schoolbook product at the same size, repetition counts large enough that two runs agree to 0.2 percent): the product costs 232,302 (schoolbook) against 241,489 at 160 limbs, 332,354 against 326,978 at 192 and 450,385 against 425,681 at 224, so it crosses near 180 limbs; the square costs 458,323 against 470,582 at 320 limbs, 552,045 against 551,981 at 352 and 654,450 against 639,024 at 384, so it crosses at 352. The thresholds are now 192 and 352 (they were 96 and 48). The other targets keep theirs, which were measured against the former loops and are stale; each of their threshold files says so and they are not measured again here. The repetition counts matter: an instruction count per call is the difference of two counts divided by the difference, and a difference of only 15 million instructions (about 100 calls of a 128-limb product) varied by 18 percent between two runs from the one-time costs of the allocator (page faults counted as instructions); with a difference of at least 800 million two runs agree to 0.2 percent."
 msgstr "有了更快的循环，原生构建的 Karatsuba 阈值被重新测量（每次调用的指令数，同样大小下一层 Karatsuba 对比竖式乘法，重复次数足够大，两次运行相差在 0.2% 以内）：乘积在 160 个 limb 时竖式乘法为 232,302、Karatsuba 为 241,489，192 个 limb 时为 332,354 对 326,978，224 个 limb 时为 450,385 对 425,681，所以交点在 180 个 limb 附近；平方在 320 个 limb 时为 458,323 对 470,582，352 个 limb 时为 552,045 对 551,981，384 个 limb 时为 654,450 对 639,024，所以交点在 352。阈值现在是 192 和 352（原来是 96 和 48）。其他目标平台保持原值，这些值是针对原来的循环测得的，已经过时；它们的阈值文件都这样说明，这里没有重新测量。重复次数很重要：每次调用的指令数是两次计数之差除以次数之差，而只有 1500 万条指令的差（大约 100 次 128 个 limb 的乘积）在两次运行之间相差 18%，原因是分配器的一次性开销（缺页被计为指令）；差至少为 8 亿时，两次运行相差在 0.2% 以内。"
 
-#: manual/floating/design/internal/decimal_kernel.md:444
+#: manual/floating/design/internal/decimal_kernel.md:463
 msgid "`has_finite_decimal_expansion_repr(numerator, denominator)` answers whether $N/D$ has a finite decimal expansion without a gcd. Let $D = 2^{a}5^{b}u$ with $u$ prime to 10. In lowest terms the quotient has the denominator $D/\\gcd(N, D)$, and that has no prime other than 2 and 5 exactly when the gcd takes every prime of $u$ out, i.e. when $u \\mid N$ ($u$ is coprime to the factors 2 and 5 of $D$). So the quotient is finite iff $u \\mid N$. The valuations of 2 and 5 are those of the lowest limb when both are below 9 ($10^{9}$ is divisible by $2^{9}$ and $5^{9}$); then $u = D/2^{a}5^{b}$ is one division by a unit, and for $D$ prime to 10 the test is $D \\mid N$. Otherwise the factors are removed by division. `dec_coeff_div_scaled_inexact` uses the same unit for the remainder of its division. The white-box test compares the decision with the previous implementation and with the decision of the gcd route on divisors with factors 2 and 5 of valuation up to 37 and 25 (the lowest limb zero), multiples and non-multiples of $u$, and 1 to 120 limbs."
 msgstr "`has_finite_decimal_expansion_repr(numerator, denominator)` 不用 gcd 就回答 $N/D$ 是否有有限十进制展开。设 $D = 2^{a}5^{b}u$，$u$ 与 10 互素。最简形式下商的分母是 $D/\\gcd(N, D)$，它不含 2 和 5 以外的素数，恰好是 gcd 把 $u$ 的每个素因子都取走，即 $u \\mid N$（$u$ 与 $D$ 中的因子 2 和 5 互素）。所以商有限当且仅当 $u \\mid N$。当两个赋值都小于 9 时，2 和 5 的赋值就是最低 limb 的赋值（$10^{9}$ 能被 $2^{9}$ 和 $5^{9}$ 整除）；此时 $u = D/2^{a}5^{b}$ 是一次除以单个 limb 的除法，对与 10 互素的 $D$，检验就是 $D \\mid N$。否则用除法去掉这些因子。`dec_coeff_div_scaled_inexact` 对其除法的余数使用同一个单位。白盒测试把这个判定与旧实现以及 gcd 路径的判定比较，覆盖 2 和 5 的赋值最高到 37 和 25（最低 limb 为零）的除数、$u$ 的倍数与非倍数、以及 1 到 120 个 limb。"
 
-#: manual/floating/design/internal/decimal_kernel.md:459
+#: manual/floating/design/internal/decimal_kernel.md:478
 msgid "Conversion between `BigInt` and units"
 msgstr "`BigInt` 与单元之间的转换"
 
-#: manual/floating/design/internal/decimal_kernel.md:461
+#: manual/floating/design/internal/decimal_kernel.md:480
 msgid "`dec_coeff_from_bigint_repr` and `dec_coeff_to_bigint_repr` run on a quotient tree over the powers $P_k = 10^{9\\cdot 2^k}$ (formed by squaring, only as far as the operand needs). A value $x < P_{k+1}$ is split as $x = q\\,P_k + r$ with $q, r < P_k$, and the two halves recurse on blocks of $2^k$ units; the opposite direction joins two blocks of $2^k$ units as $\\mathrm{high}\\,P_k + \\mathrm{low}$. The cost is $O(M(n)\\log n)$ in the cost $M$ of the core `BigInt` product and division; dividing by $10^9$ once per unit (and multiplying by $10^9$ once per unit in the other direction) would be $O(n^2)$. A block of 64 units or fewer is converted by the `BigInt` decimal text; the leaf size is within 0.3 % of the cheapest of 16, 32, 64 and 128 units on 100 to $10^5$ digits (table in the pull request that introduced the tree). The white-box test keeps the quadratic version as the reference and compares both directions on every digit count up to 400, at the block boundaries and at 20,000 digits."
 msgstr "`dec_coeff_from_bigint_repr` 和 `dec_coeff_to_bigint_repr` 在幂 $P_k = 10^{9\\cdot 2^k}$ 上的商树上运行（通过平方形成，只做到操作数需要的程度）。值 $x < P_{k+1}$ 被拆为 $x = q\\,P_k + r$（$q, r < P_k$），两半对 $2^k$ 个单元的块递归；反方向把两个 $2^k$ 单元的块合并为 $\\mathrm{high}\\,P_k + \\mathrm{low}$。代价是 $O(M(n)\\log n)$，其中 $M$ 为核心 `BigInt` 乘法和除法的代价；若每个单元除以一次 $10^9$（反方向每个单元乘以一次 $10^9$），则是 $O(n^2)$。不超过 64 个单元的块用 `BigInt` 的十进制文本转换；在 100 到 $10^5$ 位上，叶子大小与 16、32、64、128 个单元中代价最小者相差不超过 0.3 %（表见引入该树的拉取请求）。白盒测试把二次版本保留为参照，在每个不超过 400 的位数、块边界和 20,000 位上比较两个方向。"
 
-#: manual/floating/design/internal/decimal_kernel.md:477
+#: manual/floating/design/internal/decimal_kernel.md:496
 msgid "**Canonical form.** A `Limbs` value has no leading zero limb and is at least $10^{36}$. A `Pair` has two base-$10^{18}$ words and a nonzero high word. A smaller value is `Small`. Equal integers therefore have equal representations, and `DecCoeff::to_string` is the plain decimal string."
 msgstr "**规范形式。** `Limbs` 的最高 limb 非零，且数值至少为 $10^{36}$。`Pair` 由两个以 $10^{18}$ 为基数的字组成，高字非零。更小的值用 `Small` 表示。因此，相等的整数有相同的表示，`DecCoeff::to_string` 给出普通十进制字符串。"
 
-#: manual/floating/design/internal/decimal_kernel.md:481
+#: manual/floating/design/internal/decimal_kernel.md:500
 msgid "**Persistence.** No operation mutates the limbs of an operand."
 msgstr "**持久性。** 没有任何运算会修改操作数的 limb。"
 
-#: manual/floating/design/internal/decimal_kernel.md:482
+#: manual/floating/design/internal/decimal_kernel.md:501
 msgid "**Totality inside the contract.** A violated precondition aborts; it is never mapped to a value."
 msgstr "**契约内的全函数性。** 违反前置条件会中止；它绝不会被映射为某个值。"
 
-#: manual/floating/design/internal/decimal_kernel.md:484
+#: manual/floating/design/internal/decimal_kernel.md:503
 msgid "**Exactness.** All results equal the `BigInt` result. The white-box tests compare with `BigInt` at limb boundaries, at the threshold of every target and for forced algorithms on nines, powers of ten and sparse operands."
 msgstr "**精确性。** 所有结果都等于 `BigInt` 的结果。白盒测试在 limb 边界、每个目标平台的阈值处，以及对全 9、十的幂和稀疏操作数的强制算法，与 `BigInt` 进行比较。"
 
-#: manual/floating/design/internal/decimal_kernel.md:488
+#: manual/floating/design/internal/decimal_kernel.md:507
 msgid "Trade-offs and limitations"
 msgstr "取舍与局限"
 
-#: manual/floating/design/internal/decimal_kernel.md:490
+#: manual/floating/design/internal/decimal_kernel.md:509
 msgid "Sharing means a performance change hits both standards; every change is measured on both. The kernel is not a general bignum: it has no negative numbers except `SignedDecCoeff` for intermediate values, and no radix other than $10^{9}$."
 msgstr "共享意味着一次性能改动会同时影响两个标准；每次改动都在两者上测量。内核不是通用的大整数库：除了用于中间值的 `SignedDecCoeff` 外它没有负数，也没有 $10^{9}$ 以外的基数。"
 
-#: manual/floating/design/internal/decimal_kernel.md:495
+#: manual/floating/design/internal/decimal_kernel.md:514
 msgid "References"
 msgstr "参考文献"
 
-#: manual/floating/design/internal/decimal_kernel.md:497
+#: manual/floating/design/internal/decimal_kernel.md:516
 msgid "D. E. Knuth, *The Art of Computer Programming*, vol. 2, 3rd ed., §4.3.1; C. Burnikel and J. Ziegler, \"Fast recursive division\", MPI-I-98-1-022, 1998; R. Brent and P. Zimmermann, *Modern Computer Arithmetic*, Cambridge 2010, §1.3–1.4 and §2.4."
 msgstr "D. E. Knuth, *The Art of Computer Programming*, vol. 2, 3rd ed., §4.3.1；C. Burnikel and J. Ziegler, \"Fast recursive division\", MPI-I-98-1-022, 1998；R. Brent and P. Zimmermann, *Modern Computer Arithmetic*, Cambridge 2010, §1.3–1.4 and §2.4。"
 
