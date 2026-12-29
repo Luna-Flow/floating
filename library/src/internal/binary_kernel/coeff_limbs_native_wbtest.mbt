@@ -918,7 +918,7 @@ test "short block reuses the destination without changing either input" {
         let actual = expected.copy()
         bin_limbs_short_split(expected, x, an, y, bn, drop, overlap=k - side)
         let hit = bin_limbs_short_block(actual, x, an, y, bn, drop, k)
-        assert_eq(hit, bin_native_div_wide)
+        assert_eq(hit, bin_native_short_block)
         if hit {
           assert_eq(actual, expected)
         }
@@ -943,6 +943,11 @@ test "short block rejects overlap with either input and invalid sizes" {
   let saved = r.copy()
   assert_false(bin_limbs_short_block(r, r, 128, b, 128, 126, 84))
   assert_false(bin_limbs_short_block(r, a, 128, r, 128, 126, 84))
+  let short = bin_limbs_pattern(127, 13UL)
+  assert_false(bin_limbs_short_block(r, short, 128, b, 128, 126, 84))
+  assert_false(bin_limbs_short_block(r, a, 128, short, 128, 126, 84))
+  assert_false(bin_limbs_short_block(short, a, 128, b, 128, 126, 84))
+  assert_false(bin_limbs_short_block(r, a, 128, b, 128, -1, 84))
   assert_false(bin_limbs_short_block(r, a, 128, b, 128, 126, 83))
   assert_false(bin_limbs_short_block(r, a, 128, b, 128, 126, 64))
   assert_false(bin_limbs_short_block(r, a, 128, b, 128, 126, 132))

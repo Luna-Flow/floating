@@ -1408,6 +1408,15 @@ static int luna_short_child(uint64_t *r, const uint64_t *a,
 }
 #endif
 
+/* Wide scalar division can exist without the grouped x86-64 rows. */
+MOONBIT_FFI_EXPORT int32_t luna_has_short_block(void) {
+#if defined(LUNA_X64_WIDE)
+  return 1;
+#else
+  return 0;
+#endif
+}
+
 /* Produce exactly the same words as bin_limbs_short_split for a
  * k-by-k central product and positive overlap.  No rounding decisions
  * move here.  On failure the caller rewrites the whole output.

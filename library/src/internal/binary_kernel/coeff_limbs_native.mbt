@@ -713,6 +713,13 @@ fn bin_limbs_short(
 }
 
 ///|
+extern "C" fn luna_has_short_block() -> Int32 = "luna_has_short_block"
+
+///|
+let bin_native_short_block : Bool = bin_limbs_mode != 0 &&
+  luna_has_short_block() == 1
+
+///|
 #borrow(r, a, b)
 extern "C" fn luna_short_block(
   r : FixedArray[UInt64],
@@ -737,7 +744,7 @@ fn bin_limbs_short_block(
   drop : Int32,
   k : Int32,
 ) -> Bool {
-  guard bin_native_div_wide &&
+  guard bin_native_short_block &&
     k > 0 &&
     k <= 128 &&
     k % 4 == 0 &&
