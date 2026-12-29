@@ -92,6 +92,30 @@ test "ambiguous high products fall back before crossing a decimal half" {
 
 ///|
 // oracle: B
+// source: exact integer products and remainders. For k=2 the first
+//   pair has a zero guard with a nonzero omitted term. At p=52 only
+//   three decimal guard places would remain after dropping two limbs,
+//   so j=500 and 1000 straddle the half and whole cut at that scale.
+//   For k=3 the final two-row example is below the next whole cut by
+//   about 1.669 scaled units before restoration, and above it by 0.038
+//   afterwards. Counting only one omitted row would accept it.
+// shares: dec_coeff_from_bigint_repr and to_bigint for conversion only.
+// primitives: core BigInt arithmetic and decimal rendering.
+test "a vanishing guard, a short cut and two hidden rows require full rounding" {
+  let b = 1000000000N
+  let t = b * b * b * b
+  check_decimal_word_product(t + 1N, t + 2N, 51)
+  for j in [500N, 1000N] {
+    check_decimal_word_product(t + b - 1N, t + j * b + b - 1N, 52)
+  }
+  let x = 1000000000000000000955930087992566814N
+  let y = 1000000000314310860881937561870291676N
+  check_decimal_word_product(x, y, 42)
+  check_decimal_word_product(y, x, 42)
+}
+
+///|
+// oracle: B
 // source: complete BigInt products, division and exact remainder in
 //   all modes and signs. Include sparse products, equal operands, zero,
 //   different lengths, both ends of the short-column range and k=1/2.
