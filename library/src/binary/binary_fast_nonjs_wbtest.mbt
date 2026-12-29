@@ -991,3 +991,59 @@ test "53-bit midpoint sums agree across both word alignments" {
     }
   }
 }
+
+///|
+// oracle: A
+// source: 2^54 div 3 leaves 1, 2^55 div 5 leaves 3. For d=2^53-1,
+// 2^105 = d*2^52 + 2^52. At the upper candidate subtract d from the
+// remainder. Exercise both candidate encodings without changing the host.
+// shares: Calls the nearest correction directly with integer constants.
+test "53-bit division corrects either adjacent hardware quotient" {
+  let h = 1UL << 52
+  let last = (1UL << 53) - 1UL
+  for
+    (lo, d, r, delta) in [
+      (0x3fd5_5555_5555_5555UL, 3UL, 1UL, 0UL),
+      (0x3fc9_9999_9999_9999UL, 5UL, 3UL, 1UL),
+      (0x3ca0_0000_0000_0000UL, last, h, 1UL),
+    ] {
+    let want = lo + delta
+    assert_eq(binary_div53_nearest_bits(lo, d, r), want)
+    assert_eq(binary_div53_nearest_bits(lo + 1UL, d, r - d), want)
+  }
+  let one = 0x3ff0_0000_0000_0000UL
+  assert_eq(binary_div53_nearest_bits(one, 1UL, 0UL), one)
+}
+
+///|
+// oracle: A
+// source: The exact square at each regular midpoint has fractional
+// part 1/4. At a power of two the lower midpoint square has fractional
+// part 1/16. Test the two integers bracketing each cut. For a=2^54-2,
+// residuals below and at 2^27 are 2^53-1 and -2^51 respectively.
+// shares: Calls the nearest correction on synthetic encodings and
+// uses endpoint_integer for exact input and adjacent output values.
+test "53-bit root midpoint corrections include the finer lower binade" {
+  let b = 0x3ff6_a09e_667f_3bcdUL
+  let m = 6369051672525773UL
+  assert_eq(binary_sqrt53_nearest_bits(b, m, m), b)
+  assert_eq(binary_sqrt53_nearest_bits(b, m, m + 1UL), b + 1UL)
+  assert_eq(binary_sqrt53_nearest_bits(b, m, 1UL - m), b)
+  assert_eq(binary_sqrt53_nearest_bits(b, m, 0UL - m), b - 1UL)
+  let h = 1UL << 52
+  let high = 0x41a0_0000_0000_0000UL
+  let low = high - 1UL
+  let last = (1UL << 53) - 1UL
+  assert_eq(binary_sqrt53_nearest_bits(high, h, 0UL), high)
+  assert_eq(binary_sqrt53_nearest_bits(high, h, 1UL - (h >> 1)), high)
+  assert_eq(binary_sqrt53_nearest_bits(high, h, 0UL - (h >> 1)), low)
+  assert_eq(binary_sqrt53_nearest_bits(low, last, last), low)
+  let x = endpoint_integer((1N << 53) - 1N, 1, 53)
+  let down = endpoint_integer((1N << 53) - 1N, -26, 53)
+  let up = endpoint_integer(1N, 27, 53)
+  assert_true(x.sqrt().identical(down))
+  for mode in cc_modes {
+    let want = if mode == RoundTowardPositive { up } else { down }
+    assert_true(x.sqrt_endpoint(53, mode).identical(want))
+  }
+}
