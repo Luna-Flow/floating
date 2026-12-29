@@ -10,6 +10,9 @@
 #derive(Debug)
 pub(all) enum DecCoeff {
   Small(UInt64)
+  /// High and low base-10^18 words. The high word is nonzero.
+  Pair(UInt64, UInt64)
+  /// Little-endian base-10^9 units and their digit count, at least 37.
   Limbs(Array[UInt32], Int32)
 }
 
@@ -184,6 +187,7 @@ pub fn dec_coeff_power10_repr(shift : Int32) -> DecCoeff {
 pub fn dec_coeff_unit_len(coeff : DecCoeff) -> Int32 {
   match coeff {
     Small(value) => if value < dec_coeff_wide_base { 1 } else { 2 }
+    Pair(hi, _) => if hi < dec_coeff_wide_base { 3 } else { 4 }
     Limbs(units, _) => units.length()
   }
 }
@@ -198,6 +202,14 @@ pub fn dec_coeff_limb_at(coeff : DecCoeff, index : Int32) -> UInt32 {
         (value / dec_coeff_wide_base).to_uint()
       } else {
         0U
+      }
+    Pair(hi, lo) =>
+      match index {
+        0 => (lo % dec_coeff_wide_base).to_uint()
+        1 => (lo / dec_coeff_wide_base).to_uint()
+        2 => (hi % dec_coeff_wide_base).to_uint()
+        3 => (hi / dec_coeff_wide_base).to_uint()
+        _ => 0U
       }
     Limbs(units, _) => if index < units.length() { units[index] } else { 0U }
   }
@@ -215,6 +227,19 @@ pub fn dec_coeff_copy_limbs(coeff : DecCoeff) -> Array[UInt32] {
           (value / dec_coeff_wide_base).to_uint(),
         ]
       }
+    Pair(hi, lo) => {
+      let base = dec_coeff_wide_base
+      if hi < base {
+        [(lo % base).to_uint(), (lo / base).to_uint(), hi.to_uint()]
+      } else {
+        [
+          (lo % base).to_uint(),
+          (lo / base).to_uint(),
+          (hi % base).to_uint(),
+          (hi / base).to_uint(),
+        ]
+      }
+    }
     Limbs(units, _) => units.copy()
   }
 }
@@ -223,6 +248,7 @@ pub fn dec_coeff_copy_limbs(coeff : DecCoeff) -> Array[UInt32] {
 fn dec_coeff_digits_cached(coeff : DecCoeff) -> Int32 {
   match coeff {
     Small(value) => dec_coeff_small_digits(value)
+    Pair(hi, _) => 18 + dec_coeff_small_digits(hi)
     Limbs(_, digits) => digits
   }
 }
@@ -231,7 +257,7 @@ fn dec_coeff_digits_cached(coeff : DecCoeff) -> Int32 {
 fn dec_coeff_is_zero(coeff : DecCoeff) -> Bool {
   match coeff {
     Small(value) => value == 0UL
-    Limbs(_, _) => false
+    Pair(_, _) | Limbs(_, _) => false
   }
 }
 
@@ -239,7 +265,7 @@ fn dec_coeff_is_zero(coeff : DecCoeff) -> Bool {
 pub fn dec_coeff_small_value(coeff : DecCoeff) -> UInt64? {
   match coeff {
     DecCoeff::Small(value) => Some(value)
-    DecCoeff::Limbs(_, _) => None
+    DecCoeff::Pair(_, _) | DecCoeff::Limbs(_, _) => None
   }
 }
 
@@ -270,6 +296,22 @@ pub fn DecCoeff::to_bigint(self : DecCoeff) -> BigInt {
 ///|
 pub fn DecCoeff::digits10(self : DecCoeff) -> Int32 {
   dec_coeff_digits_cached(self)
+}
+
+///|
+/// Test a width limit directly. Rounding can carry into 10^precision,
+/// including across the Small / Pair and Pair / Limbs boundaries.
+#inline
+pub fn DecCoeff::exceeds_width(self : DecCoeff, precision : Int32) -> Bool {
+  match self {
+    Small(x) =>
+      precision < 1 ||
+      (precision < 18 && x >= dec_coeff_word_powers10[precision])
+    Pair(high, _) =>
+      precision <= 18 ||
+      (precision < 36 && high >= dec_coeff_word_powers10[precision - 18])
+    Limbs(_, digits) => digits > precision
+  }
 }
 
 ///|
@@ -454,6 +496,8 @@ pub fn dec_coeff_from_bigint_repr(magnitude : BigInt) -> DecCoeff {
 pub fn dec_coeff_to_bigint_repr(coeff : DecCoeff) -> BigInt {
   match coeff {
     Small(value) => BigInt::from_uint64(value)
+    Pair(hi, lo) =>
+      BigInt::from_uint64(hi) * 1000000000000000000N + BigInt::from_uint64(lo)
     Limbs(units, _) => dec_coeff_to_bigint(units)
   }
 }
@@ -968,6 +1012,9 @@ pub fn dec_coeff_shift_power10_repr(
 
 ///|
 pub fn dec_coeff_compare_repr(lhs : DecCoeff, rhs : DecCoeff) -> Int32 {
+  if lhs is Pair(a, b) && rhs is Pair(c, d) {
+    return if a != c { a.compare(c) } else { b.compare(d) }
+  }
   let lhs_len = dec_coeff_unit_len(lhs)
   let rhs_len = dec_coeff_unit_len(rhs)
   if lhs_len > rhs_len {
@@ -1367,12 +1414,9 @@ pub fn dec_coeff_from_unit_accumulator(
     } else {
       0UL
     }
-    let value = units[0].to_uint64() + high
-    if value < dec_coeff_small_limit {
-      Small(value)
-    } else {
-      Limbs(units, dec_coeff_get_digits(units, unit_len))
-    }
+    Small(units[0].to_uint64() + high)
+  } else if unit_len <= 4 {
+    Pair(dec_coeff_pair_high(units), dec_coeff_pair_low(units))
   } else {
     Limbs(units, dec_coeff_get_digits(units, unit_len))
   }
@@ -1862,7 +1906,7 @@ pub fn dec_coeff_div_rem_knuth_repr(
   dec_coeff_knuth_load(denominator, normalization, normalized_denominator)
   dec_coeff_knuth_load(numerator, normalization, normalized_numerator)
   let quotient = Array::make(numerator_len - denominator_len + 1, 0U)
-  dec_coeff_knuth_core(
+  dec_coeff_knuth_divide(
     normalized_numerator, numerator_len, normalized_denominator, denominator_len,
     quotient,
   )
@@ -2080,17 +2124,19 @@ pub fn dec_coeff_div_rem_repr(
 
 ///|
 /// The limbs of a coefficient as an array, read in place for a `Limbs` value
-/// (a `Small` has two at most).
+/// (a `Small` or `Pair` needs at most four).
 fn dec_coeff_limb_view(coeff : DecCoeff) -> Array[UInt32] {
   match coeff {
     Limbs(units, _) => units
-    Small(_) => dec_coeff_copy_limbs(coeff)
+    Small(_) | Pair(_, _) => dec_coeff_copy_limbs(coeff)
   }
 }
 
 ///|
-/// The product of two limb arrays in column order, into `result` (zeroed, at
-/// least `lhs_len + rhs_len` long).
+/// Accumulate columns [first, end) in ascending order into `result`.
+/// The selected range is fresh. A previous range can start at end.
+/// Carry into first is zero, and carry out merges into that suffix.
+/// The buffer fits the full product of the two arrays.
 ///
 /// Column `c` is the sum of the products `lhs[i] * rhs[c - i]`. A product is
 /// less than B^2, B = 10^9. For every complete group except the last,
@@ -2114,15 +2160,19 @@ fn dec_coeff_limb_view(coeff : DecCoeff) -> Array[UInt32] {
 /// `dec_coeff_mul_columns_short` is faster. Each column ends with one reduction.
 fn dec_coeff_mul_columns(
   lhs : Array[UInt32],
-  lhs_len : Int32,
   rhs : Array[UInt32],
-  rhs_len : Int32,
   result : Array[UInt32],
+  first : Int32,
+  end : Int32,
 ) -> Unit {
+  let lhs_len = lhs.length()
+  let rhs_len = rhs.length()
+  if Int32::min(lhs_len, rhs_len) <= 18 {
+    return dec_coeff_mul_columns_short(lhs, rhs, result, first, end)
+  }
   let base = dec_coeff_wide_base
-  let columns = lhs_len + rhs_len - 1
   let mut carry = 0UL
-  for column in 0..<columns {
+  for column in first..<end {
     let start = Int32::max(0, column - (rhs_len - 1))
     let stop = Int32::min(lhs_len - 1, column)
     let mut acc = carry
@@ -2151,13 +2201,7 @@ fn dec_coeff_mul_columns(
     result.unsafe_set(column, (acc - quotient * base).to_uint())
     carry = folded + quotient
   }
-  let mut column = columns
-  while carry != 0UL {
-    let quotient = carry / base
-    result.unsafe_set(column, (carry - quotient * base).to_uint())
-    carry = quotient
-    column += 1
-  }
+  dec_coeff_merge_column_carry(result, end, carry)
 }
 
 ///|
@@ -2177,17 +2221,22 @@ fn dec_coeff_mul_columns(
 /// on every short size), and a loop that cannot be vectorized is the fastest
 /// below 19 limbs. The inner loop is the counting loop `for i in a..<=b` over
 /// the two arrays, the form that the compiler leaves scalar here.
+///
+/// Write columns in [first, end) with zero incoming carry. These
+/// positions must be unwritten. Add the outgoing carry to the suffix,
+/// which may already contain the independently computed high columns.
 fn dec_coeff_mul_columns_short(
   lhs : Array[UInt32],
-  lhs_len : Int32,
   rhs : Array[UInt32],
-  rhs_len : Int32,
   result : Array[UInt32],
+  first : Int32,
+  end : Int32,
 ) -> Unit {
   let base = dec_coeff_wide_base
-  let columns = lhs_len + rhs_len - 1
+  let lhs_len = lhs.length()
+  let rhs_len = rhs.length()
   let mut carry = 0UL
-  for column in 0..<columns {
+  for column in first..<end {
     let lhs_start = Int32::max(0, column - (rhs_len - 1))
     let lhs_end = Int32::min(lhs_len - 1, column)
     let mut current = carry
@@ -2198,10 +2247,26 @@ fn dec_coeff_mul_columns_short(
     carry = current / base
     result.unsafe_set(column, (current - carry * base).to_uint())
   }
-  let mut column = columns
+  dec_coeff_merge_column_carry(result, end, carry)
+}
+
+///|
+/// Both column loops leave carry below 1.08 * 10^18. Adding one
+/// base-10^9 digit still fits in UInt64, even for a two-limb carry.
+/// The disjoint ranges sum to at most the full product, so no
+/// carry can escape a buffer of lhs.length() + rhs.length() limbs.
+fn dec_coeff_merge_column_carry(
+  result : Array[UInt32],
+  end : Int32,
+  outgoing : UInt64,
+) -> Unit {
+  let base = dec_coeff_wide_base
+  let mut carry = outgoing
+  let mut column = end
   while carry != 0UL {
-    let quotient = carry / base
-    result.unsafe_set(column, (carry - quotient * base).to_uint())
+    let total = carry + result.unsafe_get(column).to_uint64()
+    let quotient = total / base
+    result.unsafe_set(column, (total - quotient * base).to_uint())
     carry = quotient
     column += 1
   }
@@ -2213,17 +2278,41 @@ fn dec_coeff_mul_columns_short(
 let dec_coeff_column_fold : Int32 = 16
 
 ///|
-/// Fresh, untrimmed product of nonzero operands.
-fn dec_coeff_schoolbook_units(lhs : DecCoeff, rhs : DecCoeff) -> Array[UInt32] {
-  let lhs_len = dec_coeff_unit_len(lhs)
-  let rhs_len = dec_coeff_unit_len(rhs)
-  let result = Array::make(lhs_len + rhs_len + 1, 0U)
-  let lhs_view = dec_coeff_limb_view(lhs)
-  let rhs_view = dec_coeff_limb_view(rhs)
-  if Int32::min(lhs_len, rhs_len) <= 18 {
-    dec_coeff_mul_columns_short(lhs_view, lhs_len, rhs_view, rhs_len, result)
-  } else {
-    dec_coeff_mul_columns(lhs_view, lhs_len, rhs_view, rhs_len, result)
+/// Let B=10^9 and k=first+1. In each row i of the shorter operand, columns
+/// i+j < first contribute at most x[i]*B^first < B^k. If W is the
+/// high part above the guard column, the true product divided by B^k
+/// lies in [W,W+rows+1), including less than one from the guard.
+///
+/// At least four more digits will be cut. Every possible leading power
+/// of ten, whole step or half step is therefore a multiple of 5000.
+/// One open cell certifies the exact width, nonzero remainder, quotient
+/// and side of half for both the partial and the full product. Since
+/// 5000 divides B, only the limb immediately above the guard is needed.
+#inline
+fn dec_coeff_high_product_safe(low : UInt32, rows : Int32) -> Bool {
+  let residue = low.reinterpret_as_int() % 5000
+  residue > 0 && residue <= 4999 - rows
+}
+
+///|
+/// Compute the exact product by default. A positive `first` permits
+/// unused low columns to stay zero if rounding cannot observe them.
+fn dec_coeff_schoolbook_units(
+  lhs : DecCoeff,
+  rhs : DecCoeff,
+  first~ : Int32 = 0,
+) -> Array[UInt32] {
+  let x = dec_coeff_limb_view(lhs)
+  let y = dec_coeff_limb_view(rhs)
+  let end = x.length() + y.length() - 1
+  let result = Array::make(end + 2, 0U)
+  dec_coeff_mul_columns(x, y, result, first, end)
+  if first > 0 {
+    let rows = Int32::min(first, Int32::min(x.length(), y.length()))
+    if !dec_coeff_high_product_safe(result[first + 1], rows) {
+      // Complete just the missing triangle, in the same result buffer.
+      dec_coeff_mul_columns(x, y, result, 0, first)
+    }
   }
   result
 }

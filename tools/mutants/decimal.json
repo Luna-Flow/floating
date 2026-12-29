@@ -432,12 +432,13 @@
   {
    "id": "decimal-S08",
    "family": "rounding: square root midpoint",
-   "file": "library/src/decimal/arithmetic_ctx.mbt",
-   "site": "      } else if dec_coeff_compare_repr(remainder, root) > 0 {",
-   "replacement": "      } else if dec_coeff_compare_repr(remainder, root) >= 0 {",
+   "file": "library/src/internal/decimal_kernel/coeff_sqrt_karatsuba.mbt",
+   "site": "  if remainder_vs_root > 0 {",
+   "replacement": "  if remainder_vs_root >= 0 {",
    "obligation": "the rounding position of a root is decided by the sign of 4 n - (2 s + 1)^2 = 4 (remainder - s) - 1, that is remainder > s, the exact midpoint test",
    "obligation_kind": "rounding",
    "expected_tests": [
+    "library/src/decimal/sqrt_midpoint_wbtest.mbt",
     "library/src/decimal/ieee_ops_rows_exec_wbtest.mbt",
     "library/src/decimal/sqrt_route_wbtest.mbt"
    ],
@@ -903,7 +904,7 @@
    "file": "library/src/internal/decimal_kernel/coeff_kernel.mbt",
    "site": "    if value == 0UL || multiplier <= (dec_coeff_small_limit - 1UL) / value {",
    "replacement": "    if value == 0UL || multiplier <= dec_coeff_small_limit / value {",
-   "obligation": "a Small coefficient is strictly below 10^18; a product reaching 10^18 is a Limbs value",
+   "obligation": "a Small coefficient is strictly below 10^18 and a product of exactly 10^18 is a Pair",
    "obligation_kind": "representation invariant",
    "expected_tests": [
     "library/src/internal/decimal_kernel/coeff_oracle_wbtest.mbt",

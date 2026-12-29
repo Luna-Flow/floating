@@ -515,22 +515,35 @@ pub(all) enum DecSqrtRemainder {
 }
 
 ///|
+#valtype
+priv struct DecSqrtRun {
+  root : FixedArray[UInt64]
+  rem : FixedArray[UInt64]
+  root_len : Int32
+}
+
+///|
 /// The limbs of `n` in a `FixedArray`, its root and remainder by `dec_sqrt_rec`:
 /// `(root, remainder, root_len)`; `n` has at least three limbs.
-fn dec_sqrt_run(
-  n : DecCoeff,
-  stats? : DecSqrtStats,
-) -> (FixedArray[UInt64], FixedArray[UInt64], Int32) {
+fn dec_sqrt_run(n : DecCoeff, stats? : DecSqrtStats) -> DecSqrtRun {
   let length = dec_coeff_unit_len(n)
   let source : FixedArray[UInt64] = FixedArray::make(length, 0UL)
-  for index in 0..<length {
-    source.unsafe_set(index, dec_coeff_limb_at(n, index).to_uint64())
+  // For a limb coefficient the length above is exactly units.length().
+  // Select the representation once before widening the source.
+  if n is Limbs(units, _) {
+    for index in 0..<length {
+      source.unsafe_set(index, units.unsafe_get(index).to_uint64())
+    }
+  } else {
+    for index in 0..<length {
+      source.unsafe_set(index, dec_coeff_limb_at(n, index).to_uint64())
+    }
   }
   let root_len = (length + 1) / 2
   let root : FixedArray[UInt64] = FixedArray::make(root_len, 0UL)
   let rem : FixedArray[UInt64] = FixedArray::make(root_len + 1, 0UL)
   dec_sqrt_rec(source, 0, length, root, rem, stats?)
-  (root, rem, root_len)
+  { root, rem, root_len, }
 }
 
 ///|
@@ -542,11 +555,21 @@ fn dec_sqrt_to_coeff(limbs : FixedArray[UInt64], count : Int32) -> DecCoeff {
   if length == 0 {
     return dec_coeff_zero()
   }
-  let units : Array[UInt32] = Array::make(length, 0U)
-  for index in 0..<length {
-    units[index] = limbs.unsafe_get(index).to_uint()
-  }
+  let units = Array::makei(length, i => limbs.unsafe_get(i).to_uint())
   dec_coeff_from_unit_accumulator(units, length)
+}
+
+///|
+/// A nonzero remainder equal to the root is still below the midpoint:
+/// 4 n - (2 s + 1)^2 = 4 (rem - s) - 1. Apply the same strict test
+/// to compact and multi-limb remainders.
+#inline
+fn dec_sqrt_nonzero_state(remainder_vs_root : Int32) -> DecSqrtRemainder {
+  if remainder_vs_root > 0 {
+    AboveRoot
+  } else {
+    UpToRoot
+  }
 }
 
 ///|
@@ -559,14 +582,12 @@ pub fn dec_coeff_sqrt_rounding(n : DecCoeff) -> (DecCoeff, DecSqrtRemainder) {
       root,
       if remainder.is_zero() {
         Zero
-      } else if dec_coeff_compare_repr(remainder, root) > 0 {
-        AboveRoot
       } else {
-        UpToRoot
+        dec_sqrt_nonzero_state(dec_coeff_compare_repr(remainder, root))
       },
     )
   }
-  let (root, rem, root_len) = dec_sqrt_run(n)
+  let { root, rem, root_len, } = dec_sqrt_run(n)
   let mut zero = true
   for index in 0..<(root_len + 1) {
     if rem.unsafe_get(index) != 0UL {
@@ -576,10 +597,8 @@ pub fn dec_coeff_sqrt_rounding(n : DecCoeff) -> (DecCoeff, DecSqrtRemainder) {
   }
   let state = if zero {
     Zero
-  } else if dec_sqrt_compare(rem, root_len + 1, root, root_len) > 0 {
-    AboveRoot
   } else {
-    UpToRoot
+    dec_sqrt_nonzero_state(dec_sqrt_compare(rem, root_len + 1, root, root_len))
   }
   (dec_sqrt_to_coeff(root, root_len), state)
 }
@@ -590,6 +609,6 @@ fn dec_coeff_sqrt_rem_karatsuba(
   n : DecCoeff,
   stats? : DecSqrtStats,
 ) -> (DecCoeff, DecCoeff) {
-  let (root, rem, root_len) = dec_sqrt_run(n, stats?)
+  let { root, rem, root_len, } = dec_sqrt_run(n, stats?)
   (dec_sqrt_to_coeff(root, root_len), dec_sqrt_to_coeff(rem, root_len + 1))
 }

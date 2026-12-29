@@ -25,10 +25,11 @@
 
 ///|
 fn gda_plain_context_ok(ctx : GdaContext, subset~ : Bool = false) -> Bool {
-  (ctx.extended_ || subset) && ctx.precision_ >= 1 && !ctx.clamp_
+  (ctx.extended() || subset) && ctx.precision() >= 1 && !ctx.clamp()
 }
 
 ///|
+#owned(magnitude)
 fn gda_plain_finish(
   negative : Bool,
   magnitude : DecCoeff,
@@ -37,10 +38,10 @@ fn gda_plain_finish(
   inexact : Bool,
   ctx : GdaContext,
 ) -> GdaOutcome[Decimal] {
-  let precision = ctx.precision_
+  let precision = ctx.precision()
   let mut magnitude = magnitude
   let mut exponent = exponent
-  if magnitude.digits10() > precision {
+  if magnitude.exceeds_width(precision) {
     // the rounding carried into 10^precision
     exponent += 1
     magnitude = match exact_divide_by_power_of_ten_repr(magnitude, 1) {
@@ -72,17 +73,17 @@ fn gda_mul_plain(
   guard exponent64 >= -2147483648L && exponent64 <= 2147483647L else {
     return None
   }
-  let precision = ctx.precision_
+  let precision = ctx.precision()
   let negative = lhs.negative != rhs.negative
   let { magnitude, digits, inexact, } = dec_coeff_product_rounded(
     lhs.coefficient,
     rhs.coefficient,
     precision,
     negative,
-    ctx.decimal_.decimal_rounding.kernel(),
+    ctx.decimal_context().decimal_rounding.kernel(),
   )
   let adjusted = exponent64 + digits.to_int64() - 1L
-  guard adjusted >= ctx.e_min_.to_int64() && adjusted < ctx.e_max_.to_int64() else {
+  guard adjusted >= ctx.e_min().to_int64() && adjusted < ctx.e_max().to_int64() else {
     return None
   }
   let discard = Int32::max(0, digits - precision)
@@ -108,7 +109,7 @@ fn gda_short_exact_quotient(
   rhs : Decimal,
   ctx : GdaContext,
 ) -> GdaOutcome[Decimal]? {
-  guard ctx.extended_ &&
+  guard ctx.extended() &&
     lhs.class == FpClass::Finite &&
     rhs.class == FpClass::Finite &&
     !lhs.coefficient.is_zero() &&
@@ -116,7 +117,7 @@ fn gda_short_exact_quotient(
     return None
   }
   let digits = rhs.coefficient.digits10()
-  guard digits <= (ctx.precision_ / 4 - lhs.coefficient.digits10()) / 4 else {
+  guard digits <= (ctx.precision() / 4 - lhs.coefficient.digits10()) / 4 else {
     return None
   }
   // Reject a repeating expansion by a small divisor without allocating
@@ -164,13 +165,13 @@ fn gda_div_plain(
   guard difference > -1000000000L && difference < 1000000000L else {
     return None
   }
-  let precision = ctx.precision_
+  let precision = ctx.precision()
   let lhs_digits = lhs.coefficient.digits10()
   let rhs_digits = rhs.coefficient.digits10()
   // The adjusted exponent is upper or upper - 1. The plain path only
   // takes normal results strictly below Emax, so decline before padding.
   let upper = difference + (lhs_digits - rhs_digits).to_int64()
-  guard upper >= ctx.e_min_.to_int64() && upper <= ctx.e_max_.to_int64() else {
+  guard upper >= ctx.e_min().to_int64() && upper <= ctx.e_max().to_int64() else {
     return None
   }
   let extra = Int32::max(0, precision + 2 + rhs_digits - lhs_digits)
@@ -182,14 +183,14 @@ fn gda_div_plain(
     rhs.coefficient,
     precision,
     negative,
-    ctx.decimal_.decimal_rounding.kernel(),
+    ctx.decimal_context().decimal_rounding.kernel(),
   )
   if magnitude.is_zero() {
     return None
   }
   let exponent64 = difference - extra.to_int64()
   let adjusted = exponent64 + digits.to_int64() - 1L
-  guard adjusted >= ctx.e_min_.to_int64() && adjusted < ctx.e_max_.to_int64() else {
+  guard adjusted >= ctx.e_min().to_int64() && adjusted < ctx.e_max().to_int64() else {
     return None
   }
   let discard = digits - precision

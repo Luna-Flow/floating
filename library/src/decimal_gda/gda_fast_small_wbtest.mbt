@@ -296,3 +296,225 @@ test "fast paths decline what they do not cover" {
   let zero_five = GdaContext::new(precision=16, rounding=ZeroFiveUp)
   assert_true(gda_fast_sum(one, one, zero_five, false) is None)
 }
+
+///|
+// oracle: A
+// source: the division identity n = q * d + r, with q prescribed and
+// 0 <= r < d. Core BigInt constructs the input pair independently.
+// shares: nothing
+test "decimal power division recovers every prescribed quotient at word boundaries" {
+  let max = 0xffff_ffff_ffff_ffffUL
+  let random = { fast_state: 0x48639152AD5842BCUL, }
+  let mut d = 1N
+  for k in 1..<=19 {
+    d = d * 10N
+    for i in 0..<128 {
+      let q = match i {
+        0 => 0UL
+        1 => 1UL
+        2 => 0xffff_ffffUL
+        3 => 0x1_0000_0000UL
+        4 => 0x7fff_ffff_ffff_ffffUL
+        5 => 0x8000_0000_0000_0000UL
+        6 => max - 1UL
+        7 => max
+        _ => (random.next() << 11) | (random.next() & 2047UL)
+      }
+      for r in [0N, 1N, d / 2N - 1N, d / 2N, d / 2N + 1N, d - 1N] {
+        let n = BigInt::from_uint64(q) * d + r
+        let high = (n >> 64).to_uint64()
+        let low = n.to_uint64()
+        assert_eq(gda_fast_div_power(high, low, k), q)
+        let small = match i {
+          0 => 0UL
+          1 => 1UL
+          2 => 999999999999999999UL
+          3 => 999999999999999998UL
+          _ => q % 1000000000000000000UL
+        }
+        let x = BigInt::from_uint64(small) * d + r
+        assert_eq(
+          gda_fast_div_compact((x >> 64).to_uint64(), x.to_uint64(), k),
+          small,
+        )
+      }
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: the unrounded integer is prescribed just inside or
+//   outside each p+1 digit boundary. One more binary high word
+//   tests that the low word alone cannot trigger the shortcut.
+// shares: only output accessors and GdaContext construction.
+// primitives: core BigInt arithmetic and decimal rendering.
+test "compact sum carry recognizes exactly one excess digit" {
+  let mut limit = 1N
+  for p in 1..<=18 {
+    limit = limit * 10N
+    let ctx = GdaContext::new(precision=p, rounding=HalfEven)
+    for
+      x in [
+        limit - 1N,
+        limit,
+        limit + 5N,
+        limit + 15N,
+        10N * limit - 5N,
+        10N * limit - 1N,
+        10N * limit,
+        (1N << 64) + limit + 5N,
+      ] {
+      let digits = x.to_string().length()
+      let mut d = 1N
+      for _ in 0..<(digits - p) {
+        d = d * 10N
+      }
+      let q = x / d
+      let r = x % d
+      let up = 2N * r > d || (2N * r == d && q % 2N == 1N)
+      let rounded = q + (if up { 1N } else { 0N })
+      let high = (x >> 64).to_uint64()
+      let low = x.to_uint64()
+      guard gda_fast_finish(false, high, low, -3, ctx, min_digits=digits)
+        is Some(result) else {
+        fail("declined a full-width result")
+      }
+      let carry = rounded == limit
+      assert_eq(
+        result.value().coefficient.to_bigint(),
+        if carry {
+          rounded / 10N
+        } else {
+          rounded
+        },
+      )
+      assert_eq(
+        result.value().exponent10,
+        -3 + digits - p + (if carry { 1 } else { 0 }),
+      )
+      assert_eq(result.raised().inexact(), r != 0N)
+      assert_eq(result.raised().rounded(), digits > p)
+      assert_true(
+        gda_fast_finish(false, high, low, -3, ctx, min_digits=digits + 1)
+        is None,
+      )
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: 184467440737095516 * 100 + 16 = 2^64. Adding 51 instead
+//   rounds to the next hundred. Subtracting 100 from that next hundred
+//   borrows across the binary high word. 10-11 and 11-10 check both signs.
+// shares: add_plain_operand parses exact inputs. The requested decimal
+//   coefficients, exponents, signs and flags are literal expectations.
+test "signed aligned compact addition carries and borrows across a binary word" {
+  let ctx = GdaContext::new(precision=18)
+  for
+    (a, shift, b, subtract, coeff, exponent, negative, inexact) in [
+      (
+        "184467440737095516", 2, "16", false, 184467440737095516N, 2, false, true,
+      ),
+      (
+        "184467440737095516", 2, "51", false, 184467440737095517N, 2, false, true,
+      ),
+      (
+        "184467440737095517", 2, "100", true, 184467440737095516N, 2, false, false,
+      ),
+      ("1", 1, "11", true, 1N, 0, true, false),
+      ("11", 0, "10", true, 1N, 0, false, false),
+    ] {
+    let left = add_plain_operand(a, shift, false)
+    let right = add_plain_operand(b, 0, subtract)
+    for result in [add(left, right, ctx), add(right, left, ctx)] {
+      let value = result.value()
+      assert_eq(value.coefficient.to_bigint(), coeff)
+      assert_eq(value.exponent10, exponent)
+      assert_eq(value.negative, negative)
+      assert_eq(result.raised().inexact(), inexact)
+      assert_eq(result.raised().rounded(), exponent == 2)
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: 1/8 = 0.125 and 3/8 = 0.375 are exact ties at two
+//   digits. 1/6 and 2/3 have repeating sixes. 28/18 is 1.555...,
+//   strictly above the one-digit midpoint. 39/4 rounds to 10.
+// shares: add_plain_operand reads the exact integer inputs. Expected
+//   coefficients, exponents and conditions are literal.
+test "compact quotient distinguishes ties from a nonzero tail at five" {
+  let rows : Array[(String, String, Int32, GdaRoundingMode, BigInt, Int32)] = [
+    ("1", "8", 2, HalfEven, 12N, -2),
+    ("1", "8", 2, HalfUp, 13N, -2),
+    ("3", "8", 2, HalfEven, 38N, -2),
+    ("3", "8", 2, HalfDown, 37N, -2),
+    ("1", "6", 2, HalfEven, 17N, -2),
+    ("28", "18", 1, HalfDown, 2N, 0),
+    ("39", "4", 1, HalfEven, 1N, 1),
+    ("2", "3", 18, HalfEven, 666666666666666667N, -18),
+  ]
+  for (a, b, precision, rounding, coefficient, exponent) in rows {
+    let ctx = GdaContext::new(precision~, rounding~).trap(Inexact)
+    for negative in [false, true] {
+      let lhs = add_plain_operand(a, 0, negative)
+      let rhs = add_plain_operand(b, 0, false)
+      guard gda_fast_quotient(lhs, rhs, ctx)
+        is Some(Trapped(Inexact, value, next, raised)) else {
+        fail("expected a trapped compact quotient")
+      }
+      assert_eq(value.coefficient.to_bigint(), coefficient)
+      assert_eq(value.exponent10, exponent)
+      assert_eq(value.negative, negative)
+      assert_true(raised.rounded() && raised.inexact())
+      assert_true(next.flags() == raised)
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: (5 * 10^15) * (2 * 10^15 + n) / 10^16 = 10^15 + n/2.
+//   Odd n gives the two midpoint parities. Even n drops only zeros.
+//   The fifth product is (10^16 - 1/2) * 10^16 and carries a digit.
+//   With d = 10^9 and t = -1, 0, 1, 102 the last four products are
+//   (1000d + t)(1405d - t) = (1405000d + 405t)d - t^2.
+//   The signed trials give d-1, d, -1 and -10404. The last quotient
+//   is even, so a naive unsigned midpoint comparison fails there.
+// shares: add_plain_operand reads exact integer inputs. The expected
+//   condition, exponent and coefficient are literal.
+test "compact products preserve tie parity and Inexact trap priority" {
+  let context = GdaContext::new(precision=16, rounding=HalfEven)
+    .trap(Rounded)
+    .trap(Inexact)
+  for
+    (a, b, expected, e, inexact) in [
+      ("5000000000000000", "2000000000000000", 1000000000000000N, 16, false),
+      ("5000000000000000", "2000000000000001", 1000000000000000N, 16, true),
+      ("5000000000000000", "2000000000000002", 1000000000000001N, 16, false),
+      ("5000000000000000", "2000000000000003", 1000000000000002N, 16, true),
+      ("99999999999999995", "1000000000000000", 1000000000000000N, 17, true),
+      ("999999999999", "1405000000001", 1404999999999595N, 9, true),
+      ("1000000000000", "1405000000000", 1405000000000000N, 9, false),
+      ("1000000000001", "1404999999999", 1405000000000405N, 9, true),
+      ("1000000000102", "1404999999898", 1405000000041310N, 9, true),
+    ] {
+    for negative in [false, true] {
+      let lhs = add_plain_operand(a, -7, negative)
+      let rhs = add_plain_operand(b, 2, false)
+      guard multiply(lhs, rhs, context) is Trapped(signal, value, next, raised) else {
+        fail("expected a trap on every rounded product")
+      }
+      assert_true(signal == (if inexact { Inexact } else { Rounded }))
+      assert_eq(value.coefficient.to_bigint(), expected)
+      assert_eq(value.exponent10, e - 5)
+      assert_eq(value.negative, negative)
+      assert_true(raised.rounded() && next.flags().rounded())
+      assert_eq(raised.inexact(), inexact)
+      assert_eq(next.flags().inexact(), inexact)
+    }
+  }
+}

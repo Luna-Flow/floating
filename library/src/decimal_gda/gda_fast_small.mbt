@@ -1,8 +1,8 @@
 ///|
 /// Fast paths for `add`, `subtract`, `multiply` and `divide` on operands whose
 /// coefficients are single-limb values (`DecCoeff::Small`, below 10^18) in an
-/// extended context of at most 18 digits (17 for the quotient). The exact sum,
-/// product or guarded quotient is computed on `UInt64` pairs, rounded once to
+/// extended context of at most 18 digits. The exact sum, product or scaled
+/// quotient is computed on `UInt64` pairs, rounded once to
 /// the precision with the context's rounding mode, and the result is built
 /// directly, instead of going through the operand preparation, the
 /// normalization chain, the finalizer and their flag records. Each function
@@ -36,7 +36,7 @@ fn gda_fast_build_pow10(high : Bool) -> FixedArray[UInt64] {
   let mut current_low = 1UL
   for index in 0..<39 {
     table.unsafe_set(index, if high { current_high } else { current_low })
-    let carry = gda_fast_mul_high(current_low, 10UL)
+    let carry = current_low.mul_hi(10UL)
     current_high = current_high * 10UL + carry
     current_low = current_low * 10UL
   }
@@ -49,33 +49,12 @@ fn gda_fast_build_pow10(high : Bool) -> FixedArray[UInt64] {
 let gda_fast_exponent_limit : Int32 = 536870912
 
 ///|
-/// High word of the 128-bit product of two words.
-fn gda_fast_mul_high(left : UInt64, right : UInt64) -> UInt64 {
-  let mask = 0xffff_ffffUL
-  let left_low = left & mask
-  let left_high = left >> 32
-  let right_low = right & mask
-  let right_high = right >> 32
-  let low_low = left_low * right_low
-  let high_low = left_high * right_low
-  let low_high = left_low * right_high
-  let high_high = left_high * right_high
-  let middle = (low_low >> 32) + (high_low & mask) + (low_high & mask)
-  high_high + (high_low >> 32) + (low_high >> 32) + (middle >> 32)
-}
-
-///|
-fn gda_fast_bits(value : UInt64) -> Int32 {
-  64 - value.reinterpret_as_int64().clz()
-}
-
-///|
 /// Number of decimal digits of the nonzero `high * 2^64 + low`.
 fn gda_fast_digits128(high : UInt64, low : UInt64) -> Int32 {
   if high == 0UL {
     return dec_coeff_small_digits(low)
   }
-  let estimate = ((64 + gda_fast_bits(high)) * 1233) >> 12
+  let estimate = ((128 - high.clz()) * 1233) >> 12
   let power_high = gda_fast_pow10_high.unsafe_get(estimate)
   if high > power_high ||
     (high == power_high && low >= gda_fast_pow10_low.unsafe_get(estimate)) {
@@ -91,7 +70,7 @@ fn gda_fast_digits128(high : UInt64, low : UInt64) -> Int32 {
 fn gda_fast_div_wide(high : UInt64, low : UInt64, divisor : UInt64) -> UInt64 {
   let mask = 0xffff_ffffUL
   let base = 0x1_0000_0000UL
-  let shift = gda_fast_leading_zeros(divisor)
+  let shift = divisor.clz()
   let normalized = divisor << shift
   let high_part = if shift == 0 {
     high
@@ -128,8 +107,77 @@ fn gda_fast_div_wide(high : UInt64, low : UInt64, divisor : UInt64) -> UInt64 {
 }
 
 ///|
-fn gda_fast_leading_zeros(value : UInt64) -> Int32 {
-  value.reinterpret_as_int64().clz()
+/// For B = 2^64, store floor((B^2-1)/D) - B for each normalized
+/// D = 10^k << clz(10^k). The dividend of div_wide has high word
+/// B-1-D < D since D >= B/2.
+#cfg(target="native")
+let gda_power_reciprocals : FixedArray[UInt64] = FixedArray::makei(20, k => {
+  let word = gda_fast_pow10.unsafe_get(k)
+  let d = word << word.clz()
+  let max = 0xffff_ffff_ffff_ffffUL
+  gda_fast_div_wide(max - d, max, d)
+})
+
+///|
+/// Divide the pair by 10^k, 1 <= k <= 19 and high < 10^k. This is
+/// Möller and Granlund's Algorithm 4 for 2-by-1 division. The low word
+/// of the reciprocal product distinguishes a negative trial remainder
+/// from a positive one even when the trial quotient wraps to zero.
+#cfg(target="native")
+#inline
+fn gda_fast_div_power(high : UInt64, low : UInt64, k : Int32) -> UInt64 {
+  let divisor = gda_fast_pow10.unsafe_get(k)
+  let shift = divisor.clz()
+  let d = divisor << shift
+  let h = if shift == 0 {
+    high
+  } else {
+    (high << shift) | (low >> (64 - shift))
+  }
+  let l = low << shift
+  let inverse = gda_power_reciprocals.unsafe_get(k)
+  let fraction = h * inverse + l
+  let mut q = h.mul_hi(inverse) +
+    h +
+    1UL +
+    (if fraction < l { 1UL } else { 0UL })
+  let mut r = l - q * d
+  if r > fraction {
+    q -= 1UL
+    r += d
+  }
+  if r >= d {
+    q + 1UL
+  } else {
+    q
+  }
+}
+
+///|
+#cfg(not(target="native"))
+#inline
+fn gda_fast_div_power(high : UInt64, low : UInt64, k : Int32) -> UInt64 {
+  gda_fast_div_wide(high, low, gda_fast_pow10.unsafe_get(k))
+}
+
+///|
+/// The compact result is below 10^18, so the same short reciprocal
+/// as the decimal product kernel suffices.
+#cfg(target="native")
+#inline
+fn gda_fast_div_compact(high : UInt64, low : UInt64, k : Int32) -> UInt64 {
+  @decimal_kernel.dec_coeff_binary_quotient(high, low, k)
+}
+
+///|
+#cfg(not(target="native"))
+#inline
+fn gda_fast_div_compact(high : UInt64, low : UInt64, k : Int32) -> UInt64 {
+  if high == 0UL {
+    low / gda_fast_pow10.unsafe_get(k)
+  } else {
+    gda_fast_div_power(high, low, k)
+  }
 }
 
 ///|
@@ -156,10 +204,10 @@ fn gda_fast_context_ok(
   limit : Int32,
   subset~ : Bool = false,
 ) -> Bool {
-  (ctx.extended_ || subset) &&
-  ctx.precision_ >= 1 &&
-  ctx.precision_ <= limit &&
-  ctx.rounding_ != GdaRoundingMode::ZeroFiveUp
+  (ctx.extended() || subset) &&
+  ctx.precision() >= 1 &&
+  ctx.precision() <= limit &&
+  ctx.rounding() != GdaRoundingMode::ZeroFiveUp
 }
 
 ///|
@@ -185,76 +233,36 @@ fn gda_fast_increment(
     GdaRoundingMode::HalfDown =>
       remainder > half || (remainder == half && sticky)
     GdaRoundingMode::HalfEven =>
-      remainder > half || (remainder == half && (sticky || (kept & 1UL) == 1UL))
+      // The bias changes only equality. Every remainder is below 10^19.
+      remainder + (if sticky { 1UL } else { kept & 1UL }) > half
     GdaRoundingMode::ZeroFiveUp => false
   }
 }
 
 ///|
-/// Rounds the positive `high * 2^64 + low` times `10^exponent`, plus a tiny
-/// positive amount when `sticky`, to the precision of `ctx`, and completes the
-/// operation. `None` if the result needs more than the plain case: more than
-/// 19 digits discarded, a sticky amount on a value that already fits, or an
-/// exponent that is clamped, subnormal or beyond the range of the context.
-fn gda_fast_finish(
+/// Finish a compact magnitude at the target exponent, applying the
+/// possible rounding increment after testing tininess.
+#inline
+fn gda_fast_result(
   negative : Bool,
-  high : UInt64,
-  low : UInt64,
+  kept : UInt64,
   exponent : Int32,
-  sticky : Bool,
+  digits : Int32,
   ctx : GdaContext,
-  min_digits~ : Int32 = 0,
+  rounded~ : Bool,
+  inexact~ : Bool,
+  increment~ : Bool,
 ) -> GdaOutcome[Decimal]? {
-  let precision = ctx.precision_
-  let digits = gda_fast_digits128(high, low)
-  // a subset sum that lost leading digits is rounded from the virtual digit
-  // (GDA 1.70 Appendix A): left to the general route
-  guard digits >= min_digits else { return None }
-  let mut coefficient = low
+  guard exponent + digits - 1 >= ctx.e_min() else { return None }
+  let precision = ctx.precision()
+  let mut coefficient = kept + (if increment { 1UL } else { 0UL })
   let mut result_exponent = exponent
-  let mut rounded = false
-  let mut inexact = false
-  if digits > precision {
-    let drop = digits - precision
-    guard drop <= 19 else { return None }
-    let divisor = gda_fast_pow10.unsafe_get(drop)
-    let kept = if high == 0UL {
-      low / divisor
-    } else {
-      gda_fast_div_wide(high, low, divisor)
-    }
-    let remainder = low - kept * divisor
-    let half = divisor >> 1
-    rounded = true
-    inexact = remainder != 0UL || sticky
-    coefficient = if gda_fast_increment(
-        ctx.rounding_,
-        negative,
-        kept,
-        remainder,
-        half,
-        sticky,
-      ) {
-      kept + 1UL
-    } else {
-      kept
-    }
-    result_exponent += drop
-    if coefficient == gda_fast_pow10.unsafe_get(precision) {
-      // the increment carried into 10^precision
-      coefficient = gda_fast_pow10.unsafe_get(precision - 1)
-      result_exponent += 1
-    }
-  } else if sticky {
-    return None
+  if coefficient == gda_fast_pow10.unsafe_get(precision) {
+    coefficient = gda_fast_pow10.unsafe_get(precision - 1)
+    result_exponent += 1
   }
-  // tininess is judged before rounding: the unrounded value must be normal
-  let result_digits = if rounded { precision } else { digits }
-  let adjusted = result_exponent + result_digits - 1
-  guard exponent + digits - 1 >= ctx.e_min_ && adjusted <= ctx.e_max_ else {
-    return None
-  }
-  guard !ctx.clamp_ || result_exponent <= ctx.e_max_ - precision + 1 else {
+  guard result_exponent + digits - 1 <= ctx.e_max() else { return None }
+  guard !ctx.clamp() || result_exponent <= ctx.e_max() - precision + 1 else {
     return None
   }
   let value = finite_with_exponent_repr(
@@ -264,6 +272,86 @@ fn gda_fast_finish(
     precision,
   )
   Some(gda_complete_plain(value, ctx, rounded, inexact))
+}
+
+///|
+/// Round the exact magnitude `high * 2^64 + low` of a compact sum
+/// or product. Wider cuts and subset cancellations use the general path.
+fn gda_fast_finish(
+  negative : Bool,
+  high : UInt64,
+  low : UInt64,
+  exponent : Int32,
+  ctx : GdaContext,
+  min_digits~ : Int32 = 0,
+) -> GdaOutcome[Decimal]? {
+  let precision = ctx.precision()
+  // A single leading carry needs only a division by ten. For
+  // L = 10^p, 10 L <= 10^19 < 2^64, so the modular difference
+  // low - L is below 9 L exactly when L <= low < 10 L.
+  if high == 0UL {
+    let limit = gda_fast_pow10.unsafe_get(precision)
+    if low - limit < 9UL * limit {
+      guard precision + 1 >= min_digits else { return None }
+      let kept = low / 10UL
+      let remainder = low % 10UL
+      let increment = gda_fast_increment(
+        ctx.rounding(),
+        negative,
+        kept,
+        remainder,
+        5UL,
+        false,
+      )
+      return gda_fast_result(
+        negative,
+        kept,
+        exponent + 1,
+        precision,
+        ctx,
+        rounded=true,
+        inexact=remainder != 0UL,
+        increment~,
+      )
+    }
+  }
+  let digits = gda_fast_digits128(high, low)
+  guard digits >= min_digits else { return None }
+  if digits <= precision {
+    return gda_fast_result(
+      negative,
+      low,
+      exponent,
+      digits,
+      ctx,
+      rounded=false,
+      inexact=false,
+      increment=false,
+    )
+  }
+  let drop = digits - precision
+  guard drop <= 19 else { return None }
+  let divisor = gda_fast_pow10.unsafe_get(drop)
+  let kept = gda_fast_div_compact(high, low, drop)
+  let remainder = low - kept * divisor
+  let increment = gda_fast_increment(
+    ctx.rounding(),
+    negative,
+    kept,
+    remainder,
+    divisor >> 1,
+    false,
+  )
+  gda_fast_result(
+    negative,
+    kept,
+    exponent + drop,
+    precision,
+    ctx,
+    rounded=true,
+    inexact=remainder != 0UL,
+    increment~,
+  )
 }
 
 ///|
@@ -284,54 +372,39 @@ fn gda_fast_sum(
   let left_exponent = lhs.exponent10
   let right_exponent = rhs.exponent10
   let target = Int32::min(left_exponent, right_exponent)
-  let left_shift = left_exponent - target
-  let right_shift = right_exponent - target
-  guard left_shift <= 19 && right_shift <= 19 else { return None }
-  let left_power = gda_fast_pow10.unsafe_get(left_shift)
-  let right_power = gda_fast_pow10.unsafe_get(right_shift)
-  let left_high = gda_fast_mul_high(left, left_power)
-  let left_low = left * left_power
-  let right_high = gda_fast_mul_high(right, right_power)
-  let right_low = right * right_power
-  if lhs.negative == right_negative {
-    let low = left_low + right_low
-    let carry = if low < left_low { 1UL } else { 0UL }
-    gda_fast_finish(
-      lhs.negative,
-      left_high + right_high + carry,
-      low,
-      target,
-      false,
-      ctx,
-      min_digits~,
-    )
-  } else if left_high > right_high ||
-    (left_high == right_high && left_low > right_low) {
-    let borrow = if left_low < right_low { 1UL } else { 0UL }
-    gda_fast_finish(
-      lhs.negative,
-      left_high - right_high - borrow,
-      left_low - right_low,
-      target,
-      false,
-      ctx,
-      min_digits~,
-    )
-  } else if left_high == right_high && left_low == right_low {
-    None
-  } else {
-    let borrow = if right_low < left_low { 1UL } else { 0UL }
-    gda_fast_finish(
-      right_negative,
-      right_high - left_high - borrow,
-      right_low - left_low,
-      target,
-      false,
-      ctx,
-      min_digits~,
-    )
+  let shift = Int32::max(left_exponent, right_exponent) - target
+  guard shift <= 19 else { return None }
+  // Only one operand needs scaling. The unscaled term fits a signed
+  // word. Sign-extend it before adding it to the full 128-bit product.
+  let left_above = left_exponent > right_exponent
+  let x = if left_above { left } else { right }
+  let y = if left_above { right } else { left }
+  let mut negative = if left_above { lhs.negative } else { right_negative }
+  let power = gda_fast_pow10.unsafe_get(shift)
+  let subtract = lhs.negative != right_negative
+  let term = if subtract { 0UL - y } else { y }
+  let mut low = x * power + term
+  let carry = if low < term { 1UL } else { 0UL }
+  let mut high = x.mul_hi(power) + carry - (if subtract { 1UL } else { 0UL })
+  // A negative difference is at least -y, so only the low word
+  // contributes to its magnitude. A zero needs the context sign rule.
+  if high == 0xffff_ffff_ffff_ffffUL {
+    high = 0UL
+    low = 0UL - low
+    negative = !negative
+  } else if high == 0UL && low == 0UL {
+    return None
   }
+  gda_fast_finish(negative, high, low, target, ctx, min_digits~)
 }
+
+///|
+#cfg(target="native")
+const GDA_WORD_PRODUCT = true
+
+///|
+#cfg(not(target="native"))
+const GDA_WORD_PRODUCT = false
 
 ///|
 fn gda_fast_product(
@@ -340,56 +413,101 @@ fn gda_fast_product(
   ctx : GdaContext,
   subset~ : Bool = false,
 ) -> GdaOutcome[Decimal]? {
+  guard gda_fast_context_ok(ctx, 18, subset~) else { return None }
   let left = gda_fast_operand(lhs)
   let right = gda_fast_operand(rhs)
-  guard gda_fast_context_ok(ctx, 18, subset~) && left != 0UL && right != 0UL else {
-    return None
+  guard left != 0UL && right != 0UL else { return None }
+  if GDA_WORD_PRODUCT && ctx.rounding() is HalfEven {
+    let precision = ctx.precision()
+    let product = @decimal_kernel.dec_coeff_product_nearest(
+      left, right, precision,
+    )
+    if product.digits > 0 {
+      let exponent = lhs.exponent10 + rhs.exponent10
+      let adjusted = exponent + product.digits - 1
+      guard adjusted >= ctx.e_min() && adjusted <= ctx.e_max() else {
+        return None
+      }
+      let drop = Int32::max(0, product.digits - precision)
+      guard !ctx.clamp() || exponent + drop <= ctx.e_max() - precision + 1 else {
+        return None
+      }
+      let value = finite_with_exponent_repr(
+        lhs.negative != rhs.negative,
+        DecCoeff::Small(product.coefficient),
+        exponent + drop,
+        precision,
+      )
+      return Some(gda_complete_plain(value, ctx, drop > 0, product.inexact))
+    }
   }
   gda_fast_finish(
     lhs.negative != rhs.negative,
-    gda_fast_mul_high(left, right),
+    left.mul_hi(right),
     left * right,
     lhs.exponent10 + rhs.exponent10,
-    false,
     ctx,
   )
 }
 
 ///|
-/// The quotient of the coefficients scaled to carry at least `precision + 1`
-/// digits, with a sticky bit from the remainder. An exact quotient (zero
-/// remainder) is left to the general path, which also settles the preferred
-/// exponent of an exact result.
+/// Scale to p or p+1 digits. For p <= 18 this quotient is below
+/// 10^19 and therefore fits a binary word. A nonzero remainder
+/// proves the result is inexact. Otherwise the general path settles
+/// the preferred exponent.
 fn gda_fast_quotient(
   lhs : Decimal,
   rhs : Decimal,
   ctx : GdaContext,
 ) -> GdaOutcome[Decimal]? {
+  guard gda_fast_context_ok(ctx, 18) else { return None }
   let dividend = gda_fast_operand(lhs)
   let divisor = gda_fast_operand(rhs)
-  guard gda_fast_context_ok(ctx, 17) && dividend != 0UL && divisor != 0UL else {
-    return None
-  }
-  let precision = ctx.precision_
-  let dividend_digits = dec_coeff_small_digits(dividend)
-  let divisor_digits = dec_coeff_small_digits(divisor)
-  let scale = Int32::max(0, precision + 1 + divisor_digits - dividend_digits)
-  guard scale <= 19 else { return None }
+  guard dividend != 0UL && divisor != 0UL else { return None }
+  let precision = ctx.precision()
+  let scale = precision +
+    dec_coeff_small_digits(divisor) -
+    dec_coeff_small_digits(dividend)
+  guard scale >= 0 && scale <= 19 else { return None }
   let power = gda_fast_pow10.unsafe_get(scale)
-  let high = gda_fast_mul_high(dividend, power)
+  let high = dividend.mul_hi(power)
   let low = dividend * power
-  guard high < divisor else { return None }
   let quotient = gda_fast_div_wide(high, low, divisor)
   let remainder = low - quotient * divisor
-  guard remainder != 0UL && quotient >= gda_fast_pow10.unsafe_get(precision) else {
-    return None
-  }
-  gda_fast_finish(
-    lhs.negative != rhs.negative,
-    0UL,
-    quotient,
-    lhs.exponent10 - rhs.exponent10 - scale,
-    true,
+  guard remainder != 0UL else { return None }
+  // With a discarded digit, a 5 is strictly above half. Without
+  // one, compare 2r directly with d to distinguish exact midpoints.
+  let drop = quotient >= gda_fast_pow10.unsafe_get(precision)
+  let kept = if drop { quotient / 10UL } else { quotient }
+  let negative = lhs.negative != rhs.negative
+  let increment = gda_fast_increment(
+    ctx.rounding(),
+    negative,
+    kept,
+    if drop {
+      quotient % 10UL
+    } else {
+      2UL * remainder
+    },
+    if drop {
+      5UL
+    } else {
+      divisor
+    },
+    drop,
+  )
+  let exponent = lhs.exponent10 -
+    rhs.exponent10 -
+    scale +
+    (if drop { 1 } else { 0 })
+  gda_fast_result(
+    negative,
+    kept,
+    exponent,
+    precision,
     ctx,
+    rounded=true,
+    inexact=true,
+    increment~,
   )
 }

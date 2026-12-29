@@ -147,7 +147,7 @@ fn dec_coeff_sqrt_rem_newton(n : DecCoeff) -> (DecCoeff, DecCoeff) {
       let excess = dec_coeff_magnitude_sub_repr(quotient, approximation)
       let units = match excess {
         DecCoeff::Small(value) => value.to_int()
-        DecCoeff::Limbs(_, _) =>
+        DecCoeff::Pair(_, _) | DecCoeff::Limbs(_, _) =>
           abort("square-root quotient exceeds its root by more than two")
       }
       let tail = if units == 0 {
@@ -212,7 +212,7 @@ pub fn dec_coeff_mod_unit(coeff : DecCoeff, divisor : Int32) -> Int32 {
   let wide_divisor = divisor.to_uint64()
   match coeff {
     DecCoeff::Small(value) => (value % wide_divisor).to_int()
-    DecCoeff::Limbs(_, _) => {
+    DecCoeff::Pair(_, _) | DecCoeff::Limbs(_, _) => {
       let mut remainder = 0UL
       let mut index = dec_coeff_unit_len(coeff) - 1
       while index >= 0 {
@@ -611,6 +611,25 @@ pub fn dec_coeff_quotient_rounded(
       return dec_coeff_quotient_words(n, shift, d, precision, negative, mode)
     }
   }
+  // With at least eight places of scaling and v2(d), v5(d) below
+  // nine, a terminating quotient has zero remainder at full precision.
+  // W is divisible by both 2^9 and 5^9, so the low word suffices.
+  if DEC_COEFF_WIDE_PRODUCTS &&
+    precision >= 19 &&
+    precision <= 36 &&
+    shift >= 11 &&
+    numerator is Pair(nh, nl) &&
+    denominator is Pair(dh, dl) &&
+    dl % 512UL != 0UL &&
+    dl % 1953125UL != 0UL {
+    let n_pad = 18 - dec_coeff_small_digits(nh)
+    let d_pad = 18 - dec_coeff_small_digits(dh)
+    if shift == precision + 2 + n_pad - d_pad {
+      return dec_coeff_quotient_pair(
+        nh, nl, n_pad, dh, dl, d_pad, precision, negative, mode,
+      )
+    }
+  }
   dec_coeff_div_scaled_finish(
     numerator, shift, denominator, precision, negative, mode,
   )
@@ -785,7 +804,7 @@ fn dec_coeff_div_scaled_finish(
     normalized_numerator.unsafe_set(numerator_len, carry)
   }
   let quotient = Array::make(numerator_len - denominator_len + 1, 0U)
-  dec_coeff_knuth_core(
+  dec_coeff_knuth_divide(
     normalized_numerator, numerator_len, normalized_denominator, denominator_len,
     quotient,
   )

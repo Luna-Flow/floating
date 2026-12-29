@@ -422,7 +422,7 @@ fn decimal_power10_bounds(
 fn decimal_coeff_to_bin_coeff(coeff : DecCoeff) -> @binary.BinCoeff {
   match coeff {
     Small(value) => @binary.BinCoeff::from_uint64(value)
-    Limbs(_, _) =>
+    Pair(_, _) | Limbs(_, _) =>
       @binary.BinCoeff::from_bytes_be(decimal_coeff_to_be_bytes(coeff))
   }
 }

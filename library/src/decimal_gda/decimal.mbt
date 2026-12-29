@@ -278,13 +278,15 @@ fn decimal_exact_aligned_sum_result(
     (rhs, lhs)
   }
   let low_units = match low.coefficient {
-    DecCoeff::Small(_) => dec_coeff_copy_limbs(low.coefficient)
+    DecCoeff::Small(_) | DecCoeff::Pair(_, _) =>
+      dec_coeff_copy_limbs(low.coefficient)
     DecCoeff::Limbs(units, _) => units
   }
   let low_unit_len = dec_coeff_unit_len(low.coefficient)
 
   let high_units = match high.coefficient {
-    DecCoeff::Small(_) => dec_coeff_copy_limbs(high.coefficient)
+    DecCoeff::Small(_) | DecCoeff::Pair(_, _) =>
+      dec_coeff_copy_limbs(high.coefficient)
     DecCoeff::Limbs(units, _) => units
   }
   let high_unit_len = dec_coeff_unit_len(high.coefficient)

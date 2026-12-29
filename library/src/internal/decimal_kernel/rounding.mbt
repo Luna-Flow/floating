@@ -240,6 +240,83 @@ fn dec_coeff_limb_div_pow10(limb : UInt32, cut : Int32) -> Int32 {
 }
 
 ///|
+#valtype
+priv struct DecCoeffShiftedLimb {
+  quotient : Int32
+  spill : Int32
+}
+
+///|
+/// Split a base-B limb x shifted by 1 <= cut <= 8 places. For
+/// M = ceil(2^64/d), d = 10^cut, the upper product word is the
+/// quotient. Multiplying the fractional part of x*M/2^64 by B
+/// gives (x % d)*(B/d) plus an error in [0,B^2/2^64). Since d
+/// divides B and B^2 < 2^64, the integer spill is exact as well.
+#cfg(target="native")
+#inline
+fn dec_coeff_shift_limb(limb : UInt32, cut : Int32) -> DecCoeffShiftedLimb {
+  let m = dec_coeff_inverse_power.unsafe_get(cut)
+  let x = limb.to_uint64()
+  {
+    quotient: x.mul_hi(m).to_int(),
+    spill: (x * m).mul_hi(dec_coeff_wide_base).to_int(),
+  }
+}
+
+///|
+#cfg(not(target="native"))
+#inline
+fn dec_coeff_shift_limb(limb : UInt32, cut : Int32) -> DecCoeffShiftedLimb {
+  let x = limb.reinterpret_as_int()
+  let d = dec_coeff_powers[cut]
+  let quotient = x / d
+  {
+    quotient,
+    spill: (x - quotient * d) * dec_coeff_powers[dec_coeff_dpun - cut],
+  }
+}
+
+///|
+/// For d = 10^cut and 1 <= cut <= 19, store ceil(2^(64+s)/d)
+/// where s = floor(log2(d)). For x < 10^18 the upward error after
+/// scaling back is less than x/2^(64+s) < 1/2^(s+1) < 1/d. It cannot
+/// move a quotient across an integer boundary.
+let dec_coeff_word_reciprocal : FixedArray[UInt64] = [
+  0UL, 14757395258967641293UL, 11805916207174113035UL, 9444732965739290428UL, 15111572745182864684UL,
+  12089258196146291748UL, 9671406556917033398UL, 15474250491067253437UL, 12379400392853802749UL,
+  9903520314283042200UL, 15845632502852867519UL, 12676506002282294015UL, 10141204801825835212UL,
+  16225927682921336340UL, 12980742146337069072UL, 10384593717069655258UL, 16615349947311448412UL,
+  13292279957849158730UL, 10633823966279326984UL, 17014118346046923174UL,
+]
+
+///|
+/// For every 0 <= k <= 19, b = floor(213 k / 64) satisfies
+/// 2^b <= 10^k < 2^(b+1). The finite table is checked with BigInt.
+/// Computing the shift from k makes it independent of the power load.
+#inline
+fn dec_coeff_power10_log2(k : Int32) -> Int32 {
+  (k * 213) >> 6
+}
+
+///|
+#cfg(target="native")
+#inline
+fn dec_coeff_div_word_pow10(x : UInt64, cut : Int32) -> UInt64 {
+  if cut == 0 {
+    return x
+  }
+  let s = dec_coeff_power10_log2(cut)
+  x.mul_hi(dec_coeff_word_reciprocal[cut]) >> s
+}
+
+///|
+#cfg(not(target="native"))
+#inline
+fn dec_coeff_div_word_pow10(x : UInt64, cut : Int32) -> UInt64 {
+  x / dec_coeff_word_powers10[cut]
+}
+
+///|
 /// Shift a trimmed coefficient right by 0 < shift < digits decimal
 /// places. The first quotient word also gives the discarded remainder.
 /// The destination can be the source because each limb is read before
@@ -266,7 +343,6 @@ fn dec_coeff_shift_right_info(
     return info
   }
   let divisor = dec_coeff_powers[cut]
-  let multiplier = dec_coeff_powers[dec_coeff_dpun - cut]
   let first = src[whole]
   let mut current = dec_coeff_limb_div_pow10(first, cut)
   let info = dec_coeff_round_info_bits(
@@ -280,10 +356,9 @@ fn dec_coeff_shift_right_info(
   let pairs = src_len - whole - 1
   for index in 0..<pairs {
     let limb = src[whole + index + 1]
-    let quotient = dec_coeff_limb_div_pow10(limb, cut)
-    let rest = limb.reinterpret_as_int() - quotient * divisor
-    dst[index] = (current + rest * multiplier).reinterpret_as_uint()
-    current = quotient
+    let shifted = dec_coeff_shift_limb(limb, cut)
+    dst[index] = (current + shifted.spill).reinterpret_as_uint()
+    current = shifted.quotient
   }
   // Only a nonzero quotient of the top limb contributes another limb.
   if current != 0 {
@@ -338,6 +413,9 @@ fn dec_coeff_finish_owned_units(
       0UL
     }
     return Small(units[0].to_uint64() + high)
+  }
+  if len <= 4 {
+    return Pair(dec_coeff_pair_high(units), dec_coeff_pair_low(units))
   }
   Limbs(units, digits)
 }
@@ -594,7 +672,6 @@ fn dec_coeff_round_words(
   negative : Bool,
   mode : DecCoeffRounding,
 ) -> DecCoeffRounded {
-  let base = dec_coeff_wide_base
   let digits = if high == 0UL {
     dec_coeff_small_digits(low)
   } else {
@@ -610,28 +687,67 @@ fn dec_coeff_round_words(
   let shift = if beyond { drop - 18 } else { drop }
   let word = if beyond { high } else { low }
   let divisor = dec_coeff_word_powers10[shift]
-  let quotient = word / divisor
+  let quotient = dec_coeff_div_word_pow10(word, shift)
   let rem = word - quotient * divisor
-  let mut kept = if beyond {
+  let kept = if beyond {
     quotient
   } else {
     high * dec_coeff_word_powers10[18 - shift] + quotient
   }
   let sticky = beyond && low != 0UL
-  let inexact = rem != 0UL || sticky
-  if inexact {
-    let half = divisor >> 1
-    let cmp = if rem < half { -1 } else if rem > half || sticky { 1 } else { 0 }
-    if dec_coeff_pow10_round_increment(
-        (kept % base).to_uint(),
-        cmp,
-        negative,
-        mode,
-      ) {
-      kept += 1UL
+  dec_coeff_round_word_remainder(
+    kept, rem, divisor, sticky, digits, negative, mode,
+  )
+}
+
+///|
+/// For an inexact word cut, an odd retained unit or a nonzero tail
+/// turns equality into an increment for ties to even. Since rem is
+/// integral, adding that bit cannot change either strict comparison.
+/// The largest decimal divisor is 10^19, so rem + 1 fits a word.
+#inline
+fn dec_coeff_word_increment(
+  kept : UInt64,
+  rem : UInt64,
+  half : UInt64,
+  sticky : Bool,
+  negative : Bool,
+  mode : DecCoeffRounding,
+) -> Bool {
+  match mode {
+    HalfEven => rem + (if sticky { 1UL } else { kept & 1UL }) > half
+    ZeroFiveUp => kept % 5UL == 0UL
+    _ => {
+      let cmp = if rem < half {
+        -1
+      } else if rem > half || sticky {
+        1
+      } else {
+        0
+      }
+      dec_coeff_pow10_round_increment(kept.to_uint(), cmp, negative, mode)
     }
   }
-  // A carry to 10^18 needs a third limb until the caller shifts it by one.
+}
+
+///|
+/// Given the truncated coefficient, the exact remainder at the cut
+/// and any nonzero tail beyond it, apply the rounding rule once.
+#inline
+fn dec_coeff_round_word_remainder(
+  kept : UInt64,
+  rem : UInt64,
+  divisor : UInt64,
+  sticky : Bool,
+  digits : Int32,
+  negative : Bool,
+  mode : DecCoeffRounding,
+) -> DecCoeffRounded {
+  let inexact = rem != 0UL || sticky
+  let increment = inexact &&
+    dec_coeff_word_increment(kept, rem, divisor >> 1, sticky, negative, mode)
+  let kept = kept + (if increment { 1UL } else { 0UL })
+  // A carry to 10^18 needs a pair until the caller shifts it by one.
   let magnitude : DecCoeff = if kept == dec_coeff_small_limit {
     dec_coeff_power10_repr(18)
   } else {
@@ -716,19 +832,57 @@ fn dec_coeff_alignment_keeps_width(
   let width = precision - last * dec_coeff_dpun
   let h = high[last].reinterpret_as_int()
   let z = dec_coeff_limb_div_pow10(low[last], padding)
-  if subtract {
-    h - z > dec_coeff_powers[width - 1]
+  let margin = if subtract {
+    h - z - dec_coeff_powers[width - 1]
   } else {
-    h + z + 1 < dec_coeff_powers[width]
+    dec_coeff_powers[width] - h - z - 1
   }
+  if margin != 0 {
+    return margin > 0
+  }
+  // The leading limb alone is inconclusive. Test the same inequality
+  // one limb lower, retaining the spill from the previous division.
+  let spill = low[last].reinterpret_as_int() - z * dec_coeff_powers[padding]
+  let next = spill * dec_coeff_powers[dec_coeff_dpun - padding] +
+    dec_coeff_limb_div_pow10(low[last - 1], padding)
+  let second = high[last - 1].reinterpret_as_int()
+  if subtract {
+    second > next
+  } else {
+    second + next + 1 < dec_coeff_base
+  }
+}
+
+///|
+/// Store a limb of a full-width sum. The two inputs are below B and
+/// the incoming carry is 0 or 1, so total - B lies in [-B, B-1].
+/// Its sign decides whether to restore B and whether to carry.
+/// Both arrays have n elements and the caller supplies 0 <= i < n.
+#inline
+fn dec_coeff_store_sum_limb(
+  high : Array[UInt32],
+  units : Array[UInt32],
+  i : Int32,
+  shifted : Int32,
+  subtract : Bool,
+  carry : Int32,
+) -> Int32 {
+  let term = if subtract { dec_coeff_base - 1 - shifted } else { shifted }
+  let excess = high.unsafe_get(i).reinterpret_as_int() +
+    term +
+    carry -
+    dec_coeff_base
+  let mask = excess >> 31
+  units.unsafe_set(i, (excess + (mask & dec_coeff_base)).reinterpret_as_uint())
+  mask + 1
 }
 
 ///|
 /// Divide the lower-exponent magnitude by f = 10^padding while
 /// accumulating the signed result at the higher exponent. If L = Q f + r,
 /// subtraction with r > 0 keeps H - Q - 1 and discards f - r.
-/// In base B, complementing Q gives B^n - 1 - Q. Add the initial
-/// unit only for exact subtraction, and ignore the final carry.
+/// In base B, complementing Q gives B^n - 1 - Q. The initial unit
+/// accounts for exact subtraction or for rounding upward in magnitude.
 fn dec_coeff_sum_at_high_exponent(
   low : Array[UInt32],
   high : Array[UInt32],
@@ -740,38 +894,96 @@ fn dec_coeff_sum_at_high_exponent(
 ) -> DecCoeffSum {
   let n = high.length()
   let divisor = dec_coeff_powers[padding]
-  let multiplier = dec_coeff_powers[dec_coeff_dpun - padding]
   let mut current = dec_coeff_limb_div_pow10(low[0], padding)
   let tail = low[0].reinterpret_as_int() - current * divisor
   let inexact = tail != 0
   let remainder = if subtract && inexact { divisor - tail } else { tail }
-  let mut carry = if subtract && !inexact { 1 } else { 0 }
-  let units = Array::make(n, 0U)
-  let last = n - 1
-  for i in 0..<last {
-    let limb = low[i + 1]
-    let next = dec_coeff_limb_div_pow10(limb, padding)
-    let rest = limb.reinterpret_as_int() - next * divisor
-    let shifted = current + rest * multiplier
-    current = next
-    let term = if subtract { dec_coeff_base - 1 - shifted } else { shifted }
-    // Both addends are below B, so even 2B - 1 fits in Int32.
-    let total = high[i].reinterpret_as_int() + term + carry
-    carry = if total >= dec_coeff_base { 1 } else { 0 }
-    units[i] = (total - carry * dec_coeff_base).reinterpret_as_uint()
-  }
-  // The leading-word bounds keep the result at exactly this width.
-  let top = high[last].reinterpret_as_int() + carry
-  units[last] = (if subtract { top - current - 1 } else { top + current }).reinterpret_as_uint()
+  // The spill from the next limb is a multiple of ten. Thus the
+  // low quotient digit is known before the loop, including for
+  // ZeroFiveUp and ties to even. Fold the increment into the carry.
+  let floor_digit = high[0].reinterpret_as_int() +
+    (if subtract { dec_coeff_base - 1 - current } else { current })
   let increment = inexact &&
     dec_coeff_pow10_round_increment(
-      units[0],
+      floor_digit.reinterpret_as_uint(),
       2 * remainder - divisor,
       negative,
       mode,
     )
+  let mut carry = if (subtract && !inexact) || increment { 1 } else { 0 }
+  // The loop initializes [0,last), then the top store initializes
+  // last. Neither the loop nor the top store reads the output.
+  let units : Array[UInt32] = Array::unsafe_make_uninit(n)
+  let last = n - 1
+  for i in 0..<last {
+    let limb = dec_coeff_shift_limb(low.unsafe_get(i + 1), padding)
+    let shifted = current + limb.spill
+    current = limb.quotient
+    carry = dec_coeff_store_sum_limb(high, units, i, shifted, subtract, carry)
+  }
+  // The leading-word bounds keep the rounded result at this width.
+  let top = high[last].reinterpret_as_int() + carry
+  units[last] = (if subtract { top - current - 1 } else { top + current }).reinterpret_as_uint()
+  {
+    magnitude: Limbs(units, precision),
+    negative,
+    digits: precision + padding,
+    inexact,
+  }
+}
+
+///|
+/// Equal exponents and two p-digit limb arrays. When subtracting,
+/// `high` is the larger magnitude. The result is exact except for a
+/// possible extra digit on addition. In that case divide by ten in
+/// place, starting with the carry rather than appending another limb.
+fn dec_coeff_sum_same_width(
+  high : Array[UInt32],
+  low : Array[UInt32],
+  precision : Int32,
+  subtract : Bool,
+  negative : Bool,
+  mode : DecCoeffRounding,
+) -> DecCoeffSum {
+  let n = high.length()
+  let last = n - 1
+  // Exactly one store per limb before the first read of the result.
+  let units : Array[UInt32] = Array::unsafe_make_uninit(n)
+  let mut carry = if subtract { 1 } else { 0 }
+  for i in 0..<n {
+    let x = low.unsafe_get(i).reinterpret_as_int()
+    carry = dec_coeff_store_sum_limb(high, units, i, x, subtract, carry)
+  }
+  if subtract {
+    let len = dec_coeff_trim_units(units, n)
+    let digits = (len - 1) * dec_coeff_dpun +
+      dec_coeff_small_digits(units[len - 1].to_uint64())
+    let magnitude = dec_coeff_finish_owned_units(units, len, digits, false)
+    return { magnitude, negative, digits, inexact: false, }
+  }
+  let width = precision - last * dec_coeff_dpun
+  if carry == 0 && units[last].reinterpret_as_int() < dec_coeff_powers[width] {
+    return {
+      magnitude: Limbs(units, precision),
+      negative,
+      digits: precision,
+      inexact: false,
+    }
+  }
+  let mut rest = carry
+  let mut i = n
+  while i > 0 {
+    i -= 1
+    let x = units.unsafe_get(i).reinterpret_as_int()
+    let q = x / 10
+    units.unsafe_set(i, (rest * 100000000 + q).reinterpret_as_uint())
+    rest = x - 10 * q
+  }
+  let inexact = rest != 0
+  let increment = inexact &&
+    dec_coeff_pow10_round_increment(units[0], rest - 5, negative, mode)
   let magnitude = dec_coeff_finish_owned_units(units, n, precision, increment)
-  { magnitude, negative, digits: precision + padding, inexact, }
+  { magnitude, negative, digits: precision + 1, inexact, }
 }
 
 ///|
@@ -792,20 +1004,41 @@ fn dec_coeff_aligned_sum(
       x, low_negative, y, high_negative, padding, precision, mode,
     )
   }
+  if precision > 18 &&
+    precision <= 36 &&
+    padding < 18 &&
+    low is Pair(x1, x0) &&
+    high is Pair(y1, y0) &&
+    x1 < dec_coeff_word_powers10[precision - 18] &&
+    y1 < dec_coeff_word_powers10[precision - 18] {
+    return dec_coeff_sum_pair(
+      x1, x0, low_negative, y1, y0, high_negative, padding, precision, mode,
+    )
+  }
   let subtract = low_negative != high_negative
-  if padding > 0 &&
-    padding < dec_coeff_dpun &&
-    precision > 18 &&
+  if padding < dec_coeff_dpun &&
     low is Limbs(low_units, low_digits) &&
     high is Limbs(high_units, high_digits) &&
     low_digits == precision &&
     high_digits == precision &&
-    dec_coeff_alignment_keeps_width(
-      low_units, high_units, padding, precision, subtract,
-    ) {
-    return dec_coeff_sum_at_high_exponent(
-      low_units, high_units, padding, precision, subtract, high_negative, mode,
-    )
+    low_units.length() == high_units.length() {
+    if padding == 0 {
+      if subtract && dec_coeff_compare_repr(low, high) >= 0 {
+        return dec_coeff_sum_same_width(
+          low_units, high_units, precision, true, low_negative, mode,
+        )
+      }
+      return dec_coeff_sum_same_width(
+        high_units, low_units, precision, subtract, high_negative, mode,
+      )
+    }
+    if dec_coeff_alignment_keeps_width(
+        low_units, high_units, padding, precision, subtract,
+      ) {
+      return dec_coeff_sum_at_high_exponent(
+        low_units, high_units, padding, precision, subtract, high_negative, mode,
+      )
+    }
   }
   let a = dec_coeff_limb_view(low)
   let b = dec_coeff_limb_view(high)
@@ -858,9 +1091,47 @@ fn dec_coeff_aligned_sum(
 }
 
 ///|
+/// For words below W = 10^18 and 0 <= padding <= 18, the aligned
+/// magnitude is bounded by (W-1)(W+1) < W^2. A borrow out of the
+/// upper word implies y*scale < x, so its magnitude fits one word.
+#cfg(target="native")
+fn dec_coeff_sum_words(
+  x : UInt64,
+  x_negative : Bool,
+  y : UInt64,
+  y_negative : Bool,
+  padding : Int32,
+  precision : Int32,
+  mode : DecCoeffRounding,
+) -> DecCoeffSum {
+  let scale = dec_coeff_word_powers10[padding]
+  let mut high = y.mul_hi(scale)
+  let mut low = y * scale
+  let mut negative = y_negative
+  if x_negative == y_negative {
+    low += x
+    if low < x {
+      high += 1UL
+    }
+  } else if high == 0UL && low <= x {
+    low = x - low
+    negative = x_negative
+  } else {
+    if low < x {
+      high -= 1UL
+    }
+    low -= x
+  }
+  dec_coeff_round_binary_words(high, low, precision, negative, mode).as_sum(
+    negative,
+  )
+}
+
+///|
 /// Write y * 10^padding in base B = 10^18 without forming that product.
 /// Since x,y < B and 10^padding <= B, even their sum is at most
 /// (B - 1)(B + 1) = B^2 - 1. One carry or borrow suffices.
+#cfg(not(target="native"))
 fn dec_coeff_sum_words(
   x : UInt64,
   x_negative : Bool,
@@ -871,7 +1142,7 @@ fn dec_coeff_sum_words(
   mode : DecCoeffRounding,
 ) -> DecCoeffSum {
   let split = dec_coeff_word_powers10[18 - padding]
-  let mut high = y / split
+  let mut high = dec_coeff_div_word_pow10(y, 18 - padding)
   let mut low = (y - high * split) * dec_coeff_word_powers10[padding]
   let high_larger = high != 0UL || low > x
   let negative = dec_coeff_sum_negative(x_negative, y_negative, high_larger)
@@ -902,6 +1173,12 @@ pub fn dec_coeff_discards_nonzero(coeff : DecCoeff, shift : Int32) -> Bool {
   }
   match coeff {
     Small(value) => value % dec_coeff_small_powers10[shift] != 0UL
+    Pair(hi, lo) =>
+      if shift <= 18 {
+        lo % dec_coeff_small_powers10[shift] != 0UL
+      } else {
+        lo != 0UL || hi % dec_coeff_small_powers10[shift - 18] != 0UL
+      }
     Limbs(units, _) => {
       let whole = shift / dec_coeff_dpun
       let cut = shift - whole * dec_coeff_dpun
@@ -926,6 +1203,7 @@ pub fn dec_coeff_round_pow10_coeff(
     abort("dec_coeff_round_pow10_coeff expects 0 < shift < digits")
   }
   match numerator {
+    Pair(_, _) => dec_coeff_round_div_pow10(numerator, shift, negative, mode).0
     Limbs(units, digits) => {
       let kept = digits - shift
       let out_len = dec_coeff_d2u(kept)

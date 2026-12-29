@@ -73,9 +73,9 @@ test "the limits are the range of the working context of the plain operators" {
   for row in rows {
     let (precision, e_min) = row
     let context = gda_plain_working_context(precision)
-    assert_eq(context.e_max_, 2147483646)
-    assert_eq(etiny(context.decimal_), -2147483645)
-    assert_eq(context.e_min_, e_min)
+    assert_eq(context.e_max(), 2147483646)
+    assert_eq(etiny(context.decimal_context()), -2147483645)
+    assert_eq(context.e_min(), e_min)
   }
   assert_eq(gda_value_e_max, 2147483646)
   assert_eq(gda_value_e_tiny, -2147483645)

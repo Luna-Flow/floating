@@ -307,8 +307,8 @@ test "word quotients carry into the next decade" {
 // source: Euclidean division at each edge of the first and last
 // complete intervals of length d in [0,10^9). The last quotient is
 // 10^(9-cut)-1 because all divisors are powers of ten.
-// shares: only the function being checked. The expected quotients use
-// ordinary integer division and a divisor built by multiplication.
+// shares: only the functions being checked. The expected quotient and spill
+// use integer division and remainder, with a divisor built by multiplication.
 test "decimal limb quotients at every cut agree with integer division" {
   let mut d = 1
   for cut in 1..<=8 {
@@ -316,6 +316,9 @@ test "decimal limb quotients at every cut agree with integer division" {
     let last = 1000000000 - d
     for x in [0, 1, d - 1, d, d + 1, last - 1, last, last + 1, 999999999] {
       assert_eq(dec_coeff_limb_div_pow10(x.reinterpret_as_uint(), cut), x / d)
+      let shifted = dec_coeff_shift_limb(x.reinterpret_as_uint(), cut)
+      assert_eq(shifted.quotient, x / d)
+      assert_eq(shifted.spill, x % d * (1000000000 / d))
     }
   }
 }
@@ -461,6 +464,242 @@ test "scaled quotients round across normalization and carry boundaries" {
         assert_true(result.inexact)
         assert_eq(n.to_bigint(), x)
         assert_eq(d.to_bigint(), y)
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: 10^18 and 10^36 are the first two powers of the word radix.
+// Both sides of the boundaries and the middle zero limbs are written out.
+// shares: nothing
+test "decimal word pairs preserve the radix boundaries and zero limbs" {
+  let a = dec_coeff_from_decimal_digits_repr("1000000000000000000").unwrap()
+  let z = dec_coeff_from_decimal_digits_repr(
+    "999999999999999999999999999999999999",
+  ).unwrap()
+  let top = dec_coeff_from_decimal_digits_repr(
+    "1000000000000000000000000000000000000",
+  ).unwrap()
+  assert_true(a is Pair(1UL, 0UL))
+  assert_true(z is Pair(999999999999999999UL, 999999999999999999UL))
+  assert_true(top is Limbs(_, 37))
+  assert_eq(dec_coeff_copy_limbs(a), [0U, 0U, 1U])
+  assert_eq(dec_coeff_copy_limbs(z), [
+    999999999U, 999999999U, 999999999U, 999999999U,
+  ])
+  assert_eq(dec_coeff_copy_limbs(top), [0U, 0U, 0U, 0U, 1U])
+  assert_eq(a.to_bigint(), 1000000000000000000N)
+  assert_eq(z.to_bigint(), 999999999999999999999999999999999999N)
+  assert_eq(top.to_bigint(), 1000000000000000000000000000000000000N)
+}
+
+///|
+// oracle: B
+// source: direct signed BigInt alignment using check_aligned_sum, including
+// cancellation, two borrows, all shifts to the fallback and both signs.
+// shares: dec_coeff_from_bigint_repr and to_bigint for conversion only.
+// primitives: core BigInt arithmetic and decimal rendering.
+test "signed word pairs preserve exact width and the discarded suffix" {
+  for p in [19, 27, 28, 34, 36] {
+    let unit = aligned_sum_power10(p - 1)
+    let max = 10N * unit - 1N
+    for gap in 0..<=18 {
+      let f = aligned_sum_power10(gap)
+      check_aligned_sum(max, max, gap, p)
+      check_aligned_sum(unit, max, gap, p)
+      check_aligned_sum(2N * unit + 1N, 3N * unit + f / 2N, gap, p)
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: integer division at both ends of the compact word and on
+//   both sides of multiples of every decimal divisor through 10^18.
+// shares: nothing
+test "compact division by powers of ten has no quotient correction error" {
+  let w = 1000000000000000000UL
+  let mut d = 1UL
+  for k in 0..<=18 {
+    for q in [0UL, 1UL, w / d / 3UL, w / d - 1UL] {
+      for r in [0UL, 1UL, d / 2UL, d - 1UL] {
+        let x = q * d + r
+        if x < w {
+          assert_eq(dec_coeff_div_word_pow10(x, k), x / d)
+        }
+      }
+    }
+    d *= 10UL
+  }
+}
+
+///|
+// oracle: A
+// source: 10^k and 10^k+1 have k+1 digits. 10^k-1 has k digits
+//   for k >= 1. Zero occupies one digit.
+// shares: pow10 builds BigInt powers. dec_coeff_from_bigint_repr and
+//   dec_coeff_zero construct the inputs.
+test "coefficient width limits include carries across both compact forms" {
+  assert_true(dec_coeff_zero().exceeds_width(0))
+  assert_false(dec_coeff_zero().exceeds_width(1))
+  for k in 1..<=54 {
+    let power = pow10(k)
+    for (x, width) in [(power - 1N, k), (power, k + 1), (power + 1N, k + 1)] {
+      let coefficient = dec_coeff_from_bigint_repr(x)
+      for
+        precision in [0, 1, 17, 18, 19, 35, 36, 37, width - 1, width, width + 1] {
+        assert_eq(coefficient.exceeds_width(precision), width > precision)
+      }
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: exact signed BigInt sums at equal exponents and at both
+//   boundaries of a p-digit result. The second limb decides on either
+//   side of each boundary. Include a full carry and exact cancellation.
+// shares: dec_coeff_from_bigint_repr and to_bigint convert inputs and outputs.
+// primitives: core BigInt arithmetic and decimal rendering in check_aligned_sum.
+test "full width sums handle equal exponents and ambiguous leading limbs" {
+  for p in [37, 38, 44, 45, 46, 100, 117] {
+    let a = aligned_sum_power10(p - 1)
+    let b = 10N * a - 1N
+    check_aligned_sum(a, a, 0, p)
+    check_aligned_sum(a, b, 0, p)
+    check_aligned_sum(b, b - 3N, 0, p)
+    check_aligned_sum(4N * a, 6N * a + 5N, 0, p)
+    for d in [1, 2, 5, 8] {
+      let f = aligned_sum_power10(d)
+      let offset = 7N * a / f
+      let step = aligned_sum_power10(p - 10)
+      for delta in [-step, 0N, step] {
+        check_aligned_sum(a + offset + delta, 7N * a + f / 2N, d, p)
+        check_aligned_sum(10N * a - offset + delta, 7N * a + 1N, d, p)
+      }
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: exact signed BigInt alignment of dense limbs. Each partial
+//   shift includes products above 2^32, and zero or equal shifts cover
+//   the boundaries of the carry mask.
+// shares: dec_coeff_from_bigint_repr and to_bigint convert inputs and outputs.
+// primitives: BigInt arithmetic and decimal rendering in check_aligned_sum.
+test "dense full width sums keep all spill bits for partial limb shifts" {
+  let mut a = 5N
+  let mut b = 7N
+  for i in 0..<11 {
+    a = a * 1000000000N + (if i % 2 == 0 { 999999999N } else { 314159265N })
+    b = b * 1000000000N + (if i % 2 == 0 { 987654321N } else { 999999999N })
+  }
+  for shift in 0..<=8 {
+    check_aligned_sum(a, b, shift, 100)
+    check_aligned_sum(b, a, shift, 100)
+  }
+}
+
+///|
+// oracle: B
+// source: exact signed sums at 2^64, on either side of a binary carry
+//   or borrow, and at the maximum decimal alignment. Each precision
+//   uses the guard remainder from integer division in check_aligned_sum.
+// shares: coefficient conversion reads inputs and outputs only.
+// primitives: core BigInt arithmetic and decimal rendering.
+test "aligned compact sums cross binary word and decimal cut boundaries" {
+  let top = (1N << 64) / 100N
+  let tail = (1N << 64) % 100N
+  let max = 999999999999999999N
+  for p in [1, 15, 16, 17, 18] {
+    for delta in [-1N, 0N, 1N] {
+      check_aligned_sum(top, tail + delta, 2, p)
+      check_aligned_sum(top + 1N, 100N - tail + delta, 2, p)
+      check_aligned_sum(9N, 900000000000000000N + delta, 17, p)
+    }
+    for d in 0..<=18 {
+      check_aligned_sum(max, max - 1N, d, p)
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: align signed integers directly and divide by the target
+//   power of ten. Long cancellations exercise restoration of the
+//   fractional word, including zero and either side of one unit.
+// shares: input/output conversion only in check_aligned_sum.
+// primitives: core BigInt arithmetic and decimal rendering.
+test "paired sums restore fractional places after cancellation" {
+  let w = aligned_sum_power10(18)
+  for p in [19, 20, 26, 34, 35, 36] {
+    let limit = aligned_sum_power10(p)
+    for d in 0..<=17 {
+      let factor = aligned_sum_power10(d)
+      check_aligned_sum(limit - 1N, limit - 3N, d, p)
+      check_aligned_sum(w + 9N, limit - 1N, d, p)
+      if (w + 9N) * factor + 1N < limit {
+        for delta in [-1N, 0N, 1N] {
+          check_aligned_sum(w + 9N, (w + 9N) * factor + delta, d, p)
+        }
+      }
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: with F = 10^padding and H = 10^p - A, add L =
+//   (A + t) F + delta. The exact sum is (10^p + t) F + delta,
+//   straddling even and odd ties for t = 5, 15. At p = 36
+//   the leading column also crosses the word radix.
+// shares: input/output conversion only in check_aligned_sum.
+// primitives: core BigInt arithmetic and decimal rendering.
+test "paired addition carries across a decimal word and preserves sticky tails" {
+  let w = aligned_sum_power10(18)
+  for p in [19, 20, 26, 34, 35, 36] {
+    let limit = aligned_sum_power10(p)
+    for padding in [0, 1, 8, 9, 16, 17] {
+      let f = aligned_sum_power10(padding)
+      let a = w / f + 1N
+      for t in [5N, 15N] {
+        for delta in [-1N, 0N, 1N] {
+          check_aligned_sum(limit - a, (a + t) * f + delta, padding, p)
+        }
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: an exact tie increments only for odd q. A nonzero digit
+//   below the cut breaks a tie upward. Include d=10^19, whose largest
+//   remainders overflow a word when doubled.
+// shares: aligned_sum_power10 uses integer multiplication only.
+test "nearest-even word cut retains the strict sides of half" {
+  for cut in 1..<=19 {
+    let d = aligned_sum_power10(cut)
+    let half = d / 2N
+    for r in [0N, half - 1N, half, half + 1N, d - 1N] {
+      for sticky in [false, true] {
+        for q in [0UL, 1UL, 999999999999999998UL, 999999999999999999UL] {
+          let up = 2N * r > d || (2N * r == d && (sticky || q % 2UL != 0UL))
+          assert_eq(
+            dec_coeff_word_increment(
+              q,
+              r.to_uint64(),
+              half.to_uint64(),
+              sticky,
+              false,
+              HalfEven,
+            ),
+            up,
+          )
+        }
       }
     }
   }

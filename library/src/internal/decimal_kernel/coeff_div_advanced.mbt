@@ -217,7 +217,7 @@ fn dec_coeff_div_rem_bz_try(
     if output is Some(units) {
       match quotient_block {
         Limbs(source, _) => source.blit_to(units, dst_offset=offset)
-        Small(_) =>
+        Small(_) | Pair(_, _) =>
           for i in 0..<len {
             units[offset + i] = dec_coeff_limb_at(quotient_block, i)
           }

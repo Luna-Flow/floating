@@ -13,7 +13,8 @@ from integers to integers.
 A coefficient $c \ge 0$ is stored in base $B = 10^{9}$, the largest power of
 ten below $2^{30}$, so a limb product is below $B^{2} = 10^{18} < 2^{60}$ and
 fits a `UInt64` together with carries. Values below $10^{18}$ (two limbs) are
-kept as one `UInt64`. Digit counts, trailing zeros, the half-unit comparison
+kept as one `UInt64`. A value of 19 to 36 digits stores two such words
+in base $10^{18}$. Larger coefficients retain an array of limbs. Digit counts, trailing zeros, the half-unit comparison
 and the last-digit test of `ZeroFiveUp` are then limb operations; no
 binary-to-decimal conversion exists.
 
@@ -135,6 +136,33 @@ invertible modulo $u$ that is equivalent to $u$ dividing the remainder of
 $n\,10^k$ by $d$, so the one division that produces the quotient also decides
 it.
 
+### Nearest-even rounding of a compact product
+
+For a positive product $X$ of two coefficients below $W=10^{18}$, a
+cut of $k$ digits leaves $X/d<W$ with $d=10^k$. For $1\le k\le19$ set
+$B=2^{64}$, $h=\lfloor\log_2 d\rfloor$, $P=2^{h-2}$ and $a=P/d$.
+Then $1/8<a\le1/4$. The existing reciprocal table holds
+$M=\lceil4Ba\rceil$, so $m=\lfloor M/4\rfloor$ satisfies
+$-1/4<Ba-m\le3/4$.
+
+The word $t=\lfloor X/P\rfloor$ is less than $W/a<B/(16a)$. Therefore
+
+$$
+-\frac18 < \frac{X}{d}-\frac{tm}{B}
+= \frac{X-tP}{d}+\frac{t(Ba-m)}{B}
+< a+\frac{3}{64a}\le\frac12.
+$$
+
+The final inequality follows from $(a-1/8)(a-3/8)\le0$.
+For $q=\lfloor tm/B\rfloor$, the trial remainder $r=X-qd$ lies in
+$(-d/8,3d/2)$. The nearest even quotient is $q+1$ exactly when
+$r+(q\bmod 2)>d/2$. Subtracting $d/2+1$ from the left side gives
+an integer in $(-3d/4,d)$. Its low word is below $d$ exactly when the
+integer is nonnegative because $7d/4<B$. This comparison also handles
+negative trial remainders. Exactness means $r=0$ or $r=d$. The caller
+handles zero, an unsupported cut and a carry to $10^p$ through the
+general product path.
+
 ### Integer square root
 
 `dec_coeff_integer_sqrt_rem_repr` returns the floor root $s$ of $n$ and the
@@ -186,6 +214,10 @@ word of a product. For $d=10^c$ and $M=\lceil 2^{64}/d\rceil$, write
 $Md=2^{64}+e$ with $0\le e<d$. Each limb $x$ satisfies
 $xe<10^9\cdot10^8<2^{64}$. The excess of $xM/2^{64}$ over $x/d$ is
 therefore less than $1/d$, the smallest distance to the next integer.
+When aligning two adjacent limbs, the low word of $xM$ supplies the
+spill into the preceding limb. Indeed, for $B=10^9$, multiplying the
+fractional part by $B$ gives $(x\bmod d)(B/d)$ plus an error in
+$[0,B^2/2^{64})$. Its floor is exact because $d$ divides $B$.
 The other backends divide the limb directly.
 
 `dec_coeff_sum_rounded` returns the sign, rounded magnitude, exact digit
@@ -194,7 +226,18 @@ discarded digits once and writes the rounded result into that array.
 With precision and exponent gap at most 18 and both coefficients below
 $W=10^{18}$, the aligned magnitude is at most $(W-1)(W+1)=W^2-1$.
 Two base-$W$ words therefore suffice for the sum or difference.
-`dec_coeff_round_words` rounds these words for sums and products alike.
+On native targets the aligned product, carry or borrow and rounding
+use two binary words as in the compact product below. Other backends
+apply `dec_coeff_round_words` to the two base-$W$ words.
+
+For two `Pair` operands of at most $p$ digits, $19\le p\le36$, and
+exponent gap $0\le d<18$, the kernel computes $|YW\pm X10^{18-d}|$.
+At the higher exponent the low word is an exact fraction in units
+of $1/W$. If the integer part has $p$ digits, this word decides rounding
+directly. An extra digit needs one right shift. After cancellation the
+kernel restores up to $d$ places from the fractional word before rounding.
+Since that word is divisible by $10^{18-d}$, restoring all $d$ places
+is exact.
 
 For a coefficient that the caller does not own (a product or a quotient that
 may be shared), `dec_coeff_round_pow10_coeff` is the same one-pass rounding into
@@ -226,6 +269,23 @@ differs from the true quotient digit by at most one. Since
 $-d<rS-td<2d<2^{61}$, the signed low word of the difference is exact
 even when both products wrap. One correction restores $0\le r<d$.
 
+For a native decimal word $0\le x<10^{18}$, division by $d=10^k$,
+$1\le k\le18$, uses $s=\lfloor\log_2 d\rfloor$ and the precomputed
+$M=\lceil2^{64+s}/d\rceil$. The upward error in $xM/2^{64+s}$
+is below $2^{-s-1}<1/d$, the smallest possible distance to the next
+integer. Its floor therefore gives the quotient without correction.
+
+An unrounded product $X$ of two native words can stay in binary
+until rounding when at most 19 digits are discarded. For $d=10^k$,
+$1\le k\le19$, suppose that $X/d<W=10^{18}$. With
+$s=\lfloor\log_2 d\rfloor-1$ the same table supplies
+$M=\lceil2^{65+s}/d\rceil$ and $I=\lfloor(M-1)/2\rfloor
+=\lfloor2^{64+s}/d\rfloor$. Put $t=\lfloor X/2^s\rfloor$.
+Then $t<4W$ and $0\le X/d-tI/2^{64}<1/2+4W/2^{64}<3/4$.
+The trial remainder fits one word because $7d/4<2^{64}$.
+One comparison corrects the trial before rounding. Longer cuts
+use the two base-$10^{18}$ words.
+
 Knuth's algorithm D normalizes both operands into `FixedArray[UInt64]`
 buffers and updates the numerator in place. The quotient limbs go straight
 into the result array. `dec_coeff_div_scaled_inexact` skips the known zero
@@ -243,6 +303,35 @@ product and applying any add-back, the final remainder is still scaled
 by the normalization factor. Removing it is exact. A check for zero can
 read the buffer directly without constructing a remainder.
 
+For longer divisions the native kernel pairs consecutive limbs in the
+two scratch buffers. If the divisor has odd length, multiplying both
+operands by $B$ preserves the quotient and makes the leading divisor
+word $d$ at least $W/2$ for $W=B^2$. The square-root kernel borrows
+its divisor from a partial root and therefore keeps the single-limb
+loop. The paired loop computes $M=\lfloor 2^{122}/d\rfloor$ once
+by appending two groups of 30 bits to $\lfloor2^{62}/d\rfloor$.
+The 32-bit truncation argument above applies to both groups.
+
+For the two leading numerator words $X<W^2$, put $t=\lfloor X/2^{58}\rfloor$.
+Then $0\le X/d-tM/2^{64}<2^{58}/(W/2)+W^2/2^{122}<1$.
+A single remainder check gives the exact leading quotient before the
+usual cap at $W-1$ and the second divisor word correction. The product,
+subtraction and add-back follow the same algorithm in radix $W$.
+Unpacking the remainder from high to low removes the optional zero
+limb without overwriting a word that is still needed.
+
+For two coefficients and a precision $p$ each in the range 19 to 36 digits,
+the native kernel can use two radix-$W$ steps without scratch arrays.
+Pad each operand to 36 digits, obtaining $A$ and $D$. The integer part of
+$A\cdot10^{p-[A\ge D]}/D$ has exactly $p$ digits. The exponent here is at
+least 18, so the last word of the scaled numerator is zero. The divisor has
+only two words, so the second-word correction already gives the exact
+quotient digit. The final scaled remainder decides rounding. This route
+requires $a,b<9$ and a shift of at least 11 in the original guarded
+quotient. Even after dropping three guard places the original numerator
+then gains at least eight decimal places. A zero remainder requests the
+exact route, while a nonzero remainder proves nontermination as above.
+
 Burnikel–Ziegler division pads the divisor to $w$ limbs. Write $D$ for
 the padded divisor and $R=B^w$ for the block radix. If the remainder is
 $0\le r<D$ and the next block is $0\le x<R$, then $rR+x<DR$.
@@ -253,7 +342,57 @@ still removes the padding exactly and checks $n=qd+r$ with $0\le r<d$
 on the original operands. If a bound or check fails, it retries with
 Knuth's algorithm.
 
+### A fixed-point enclosure for the exponential
+
+On the native backend `dec_coeff_exp_compact` accepts a nonzero coefficient
+below $10^{18}$, a decimal exponent of at least $-28$, $|x|<10^4$ and a
+target of 1 to 18 digits. Use units $u=10^{-28}$ and two base-$B$ words
+with $B=10^{14}$. The input is exact in these units. The test bounds
+$\ln 10=6\operatorname{atanh}(1/3)+2\operatorname{atanh}(1/9)$ by integer
+series to verify $L=u\lfloor(\ln 10)/u\rfloor$.
+
+For $x>0$, divide by $L$ to get $x=kL+r$ with $0\le r<L$. For $x<0$
+use the division of the magnitude and reflect its remainder about $L$,
+so $0<r\le L$. Dropping the low word of both operands to estimate the
+integer quotient can overshoot by at most one, since the quotient is
+below 5000 and the divisor's high word exceeds $10^{14}$. Subtracting the
+full product checks the estimate. Since $|k|\le5001$, replacing $L$ by
+$\ln10$ moves the residual by less than $5001u$. The exponential has
+derivative below 11 on this enlarged range.
+
+Multiplying two values $aB+b$ and $cB+d$ in fixed-point units keeps
+$ac+\lfloor(ad+bc)/B\rfloor$. Both the omitted $bd/B^2$ and the loss
+from flooring are below one unit. For $t=r/16<3/20$, Horner's rule
+applies $P\gets1+Pt/j$ from $j=16$ down to 1. All exact partial values
+are below $6/5$. Each factor $t/j$ rounds down by less than $u$, so an
+error of $E$ units grows to less than $E/6+6/5+2$, remaining below 4.
+The Taylor tail is at most $(6/5)(3/20)^{17}/17!<u$. Four squarings
+restore $e^r$. Before each square the true magnitude is below 4, so
+$E\gets 8E+2$ gives a final error below $21651u$.
+
+The radius $10^5u$ covers both errors because $21651+11\cdot5001<10^5$.
+The entire interval must stay within one decade, between successive
+representable values and on one side of their midpoint. Only then does
+the kernel round in the requested direction. A range edge, a wider input
+or an undecided cell returns control to the original refinement loop.
+
 ### The schoolbook product and square in column order
+
+The native rounded product can pair adjacent limbs into words with
+radix $W=10^{18}$. For a word product, or the sum $X$ of two cross
+products and a carry, $0\le X<2W^2$. Let $t=\lfloor X/2^{58}\rfloor$
+and $M=\lfloor2^{122}/W\rfloor$. Since $t<2^{63}$,
+$0\le X/W - tM/2^{64}<2^{58}/W+1/2<1$. The high word of $tM$ is
+therefore the carry or one less. The trial remainder is below $2W$,
+so its low word suffices for the correction.
+
+For two operands of 19 to 36 digits, the kernel uses the paired product
+when $19\le p\le36$ and the operand digit counts sum to a value in
+$[p+19,p+36]$. The product then discards 18 to 36 places. The low
+word gives the whole rounding remainder at a drop of 18 places. For
+longer drops it distinguishes an exact zero or tie in the next word
+from a nonzero tail. The retained words form a `Pair` unless rounding
+carries to $10^{36}$, which needs a fifth limb.
 
 Column $c$ sums $a_i b_{c-i}$ in base $B=10^9$. If the shorter operand
 has at most 18 limbs, each sum fits with the incoming carry in one
@@ -271,6 +410,25 @@ uses a scalar counting loop. In earlier measurements on 4, 12, 16, 17 and
 18 limbs, setting up a vectorized loop added 4 to 11 percent on columns
 of 16 to 18 terms. Both loops read the operands in place. Copying them to
 `FixedArray` gave no speedup in those measurements.
+
+Both schoolbook loops can skip low columns in a rounded product.
+Folding a column preserves its exact sum. Write $a,b$ for the input
+digit counts and $p$ for the requested precision. If
+$k=\lfloor(a+b-1-p-4)/9\rfloor\ge 2$, start at column $k-1$ with zero
+carry. The full buffer keeps the original scale. Write $W$ for the
+integer above this guard column and $r$ for the smaller of $k-1$ and
+the shorter length. In each of at most $r$ rows the omitted terms sum
+to less than $B^k$. Discarding the guard column costs less than one
+more unit, so $W\le XY/B^k<W+r+1$ for coefficients $X,Y$.
+
+At least four more decimal places will be discarded. Every possible
+rounding boundary, including a midpoint or a change of digit count,
+is a multiple of $5000$ on this scale. Since $5000$ divides $B$, the
+lowest limb of $W$ suffices to test $0<W\bmod 5000\le4999-r$. On
+success the two products have the same leading digits, a nonzero
+tail and the same relation to the midpoint. Otherwise the kernel
+computes the omitted columns and adds their carry to the stored
+suffix. Each limb product is formed at most once.
 
 The square sums the cross terms $a_i a_{c-i}$, $i < c - i$, once, in the same
 groups (starting at 0, so sixteen of them are below $1.6\cdot 10^{19}$), folds,
@@ -336,7 +494,8 @@ every digit count up to 400, at the block boundaries and at 20,000 digits.
 ## Correctness and invariants
 
 - **Canonical form.** A `Limbs` value has no leading zero limb and is at least
-  $10^{18}$; a smaller value is `Small`. Equal integers therefore have equal
+  $10^{36}$. A `Pair` has two base-$10^{18}$ words and a nonzero high word.
+  A smaller value is `Small`. Equal integers therefore have equal
   representations, and `DecCoeff::to_string` is the plain decimal string.
 - **Persistence.** No operation mutates the limbs of an operand.
 - **Totality inside the contract.** A violated precondition aborts; it is never

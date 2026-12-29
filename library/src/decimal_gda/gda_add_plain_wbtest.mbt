@@ -66,6 +66,7 @@ fn add_plain_operand(
 fn add_plain_same_coefficient(a : DecCoeff, b : DecCoeff) -> Bool {
   match (a, b) {
     (Small(x), Small(y)) => x == y
+    (Pair(a, b), Pair(c, d)) => a == c && b == d
     (Limbs(x, dx), Limbs(y, dy)) => dx == dy && x == y
     _ => false
   }
@@ -107,12 +108,12 @@ fn add_plain_check(
   let expected_sub = complete_decimal_gda(value, ctx, flags)
   if !add_plain_same_outcome(add(lhs, rhs, ctx), expected_add) {
     fail(
-      "add differs: \{lhs.to_sci_string()} + \{rhs.to_sci_string()} precision \{ctx.precision_}",
+      "add differs: \{lhs.to_sci_string()} + \{rhs.to_sci_string()} precision \{ctx.precision()}",
     )
   }
   if !add_plain_same_outcome(subtract(lhs, rhs, ctx), expected_sub) {
     fail(
-      "subtract differs: \{lhs.to_sci_string()} - \{rhs.to_sci_string()} precision \{ctx.precision_}",
+      "subtract differs: \{lhs.to_sci_string()} - \{rhs.to_sci_string()} precision \{ctx.precision()}",
     )
   }
 }
@@ -397,5 +398,43 @@ test "decimal sum alignment distinguishes a discarded zero from an inexact tail"
       assert_true(raised == flags)
       assert_true(next.flags_ == flags)
     }
+  }
+}
+
+///|
+// oracle: B
+// source: (2 * 10^36 +/- (10^18 + t)) / 1000 has an even integral
+//   part before applying +/- t/1000. The tie keeps it unchanged.
+//   Adding 0E-2 at 40 digits preserves both zero places exactly.
+// shares: add_plain_operand constructs the operands and to_bigint
+//   exports the result. No floating arithmetic supplies expectations.
+// primitives: core BigInt arithmetic and decimal rendering.
+test "wide addition routes mixed coefficients and preserves the zero cohort" {
+  let ctx = GdaContext::new(precision=34, rounding=HalfEven)
+  let high = 2000000000000000000000000000000000000N
+  let base = 1000000000000000000N
+  let a = add_plain_operand(high.to_string(), 0, false)
+  for t in [0N, 499N, 500N, 501N] {
+    for minus in [false, true] {
+      let direction = if minus { -1N } else { 1N }
+      let expected = (high + direction * base) / 1000N +
+        (if t > 500N { direction } else { 0N })
+      let b = add_plain_operand((base + t).to_string(), 0, minus)
+      let c = add_plain_operand((base + t).to_string(), 0, !minus)
+      for result in [add(a, b, ctx), add(b, a, ctx), subtract(a, c, ctx)] {
+        assert_eq(result.value().coefficient.to_bigint(), expected)
+        assert_eq(result.value().exponent10, 3)
+        assert_true(!result.value().negative && result.raised().rounded())
+        assert_eq(result.raised().inexact(), t != 0N)
+      }
+    }
+  }
+  let wide = GdaContext::new(precision=40)
+  let zero = add_plain_operand("0", -2, true)
+  for
+    result in [add(a, zero, wide), add(zero, a, wide), subtract(a, zero, wide)] {
+    assert_eq(result.value().coefficient.to_bigint(), high * 100N)
+    assert_eq(result.value().exponent10, -2)
+    assert_true(result.raised() == GdaFlags::new())
   }
 }

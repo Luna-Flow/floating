@@ -14,6 +14,7 @@
 /// private; read them with the observers. Operations that take a
 /// `DecimalContext` return the rounded result and its `DecimalFlags`.
 #derive(Debug)
+#valtype
 struct Decimal {
   class : FpClass
   negative : Bool

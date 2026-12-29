@@ -301,3 +301,74 @@ test "plain paths at e_max 2147483646 with the larger operand at e_max (issue 80
   let (_, bad) = plain_rows_check(plain_carry_top_rows())
   inspect(bad, content="mismatches: 0\n")
 }
+
+///|
+// oracle: A
+// source: at one digit the neighbors of 10^18 are 9 * 10^17 and
+//   2 * 10^18. Subtracting or adding one falls strictly between them
+//   and 10^18. Both operations discard nonzero digits.
+// shares: Decimal::from_string_ctx reads the exact operands. Expected
+//   coefficients, exponents and flags follow from those neighbors.
+test "bounded alignment rounds an absorbed unit on either side of a decade" {
+  let wide = plain_wide()
+  let high = Decimal::from_string_ctx("1E+18", wide).0
+  let one = Decimal::from_string_ctx("1", wide).0
+  let rows : Array[(DecimalRound, BigInt, Int32, BigInt, Int32)] = [
+    (Floor, 9N, 17, 1N, 18),
+    (Ceiling, 1N, 18, 2N, 18),
+    (HalfEven, 1N, 18, 1N, 18),
+  ]
+  for (round, below, e_below, above, e_above) in rows {
+    let ctx = DecimalContext::raw(1, -50, 50, round~)
+    for
+      (subtract, expected, exponent) in [
+        (true, below, e_below),
+        (false, above, e_above),
+      ] {
+      guard decimal_add_plain(high, one, ctx, subtract) is Some((value, flags)) else {
+        fail("bounded exact alignment declined")
+      }
+      assert_eq(value.coefficient.to_bigint(), expected)
+      assert_eq(value.exponent10, exponent)
+      assert_true(flags.inexact)
+      assert_false(flags.underflow || flags.overflow)
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: the factor 5 * 10^15 turns even 16-digit multipliers
+//   into exact results and odd multipliers into ties at a cut of
+//   10^16. The fifth product carries past 16 digits on an odd tie.
+//   With d = 10^9 and t = -1, 0, 1, 102 the last four products are
+//   (1000d + t)(1405d - t) = (1405000d + 405t)d - t^2.
+//   The signed trials give d-1, d, -1 and -10404. The last quotient
+//   is even, so a naive unsigned midpoint comparison fails there.
+// shares: DecimalContext::raw and Decimal::from_string_ctx prepare
+//   exact inputs. Expected signs, cohorts and flags are literal.
+test "compact 16-digit products preserve exactness at a full-word cut" {
+  let context = DecimalContext::raw(16, -100, 100, round=HalfEven)
+  let wide = plain_wide()
+  for
+    (a, b, expected, e, inexact) in [
+      ("5000000000000000", "2000000000000000", "1000000000000000", 16, false),
+      ("5000000000000000", "2000000000000001", "1000000000000000", 16, true),
+      ("5000000000000000", "2000000000000002", "1000000000000001", 16, false),
+      ("5000000000000000", "2000000000000003", "1000000000000002", 16, true),
+      ("99999999999999995", "1000000000000000", "1000000000000000", 17, true),
+      ("999999999999", "1405000000001", "1404999999999595", 9, true),
+      ("1000000000000", "1405000000000", "1405000000000000", 9, false),
+      ("1000000000001", "1404999999999", "1405000000000405", 9, true),
+      ("1000000000102", "1404999999898", "1405000000041310", 9, true),
+    ] {
+    let lhs = Decimal::from_string_ctx("-" + a, wide).0
+    let rhs = Decimal::from_string_ctx(b, wide).0
+    let (value, flags) = lhs.mul_ctx(rhs, context)
+    assert_eq(value.coefficient.to_string(), expected)
+    assert_eq(value.exponent10, e)
+    assert_true(value.negative)
+    assert_eq(flags.inexact, inexact)
+    assert_true(!flags.underflow && !flags.overflow)
+  }
+}

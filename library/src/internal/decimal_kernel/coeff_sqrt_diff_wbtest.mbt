@@ -76,6 +76,7 @@ fn sqrt_diff_random_limbs(state : Ref[UInt64], length : Int32) -> DecCoeff {
 fn sqrt_diff_same(a : DecCoeff, b : DecCoeff) -> Bool {
   match (a, b) {
     (Small(x), Small(y)) => x == y
+    (Pair(a, b), Pair(c, d)) => a == c && b == d
     (Limbs(x, dx), Limbs(y, dy)) => dx == dy && x == y
     _ => false
   }

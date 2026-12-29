@@ -3,9 +3,8 @@
 /// (at most 36 digits) in an extended context of at most 36 digits, the size
 /// between `gda_fast_sum` (one limb) and `gda_add_plain` (any size): the
 /// operands are read into 128-bit binary words, aligned, summed and rounded
-/// once there, and the result is written to its limbs in one array, instead of
-/// the limb accumulators, their rounding in place and the copies of
-/// `gda_add_plain`. Each function returns `None` outside its range (an
+/// once there. The result fits one or two base-10^18 words.
+/// Each function returns `None` outside its range (an
 /// aligned sum of 2^128 or more, a shift above 19 places, more than 19 digits
 /// discarded, an exact zero sum, a result whose exponent would be clamped,
 /// subnormal or beyond the range, the modes and contexts that `gda_fast_sum`
@@ -13,22 +12,17 @@
 /// next context are those of the general route.
 
 ///|
-/// The coefficient of a finite, nonzero operand of at most four limbs whose
-/// exponent is within the limit: its limb count, or 0 for any other operand.
-fn gda_fast_wide_limbs(value : Decimal) -> Int32 {
+/// Only finite, nonzero one- and two-word coefficients with bounded exponents.
+fn gda_fast_wide_operand(value : Decimal) -> Bool {
   if value.class != FpClass::Finite ||
     value.exponent10 > gda_fast_exponent_limit ||
     value.exponent10 < -gda_fast_exponent_limit {
-    return 0
+    return false
   }
   match value.coefficient {
-    DecCoeff::Small(small) => if small == 0UL { 0 } else { 2 }
-    DecCoeff::Limbs(units, _) =>
-      if units.length() <= 4 {
-        units.length()
-      } else {
-        0
-      }
+    DecCoeff::Small(small) => small != 0UL
+    DecCoeff::Pair(_, _) => true
+    DecCoeff::Limbs(_, _) => false
   }
 }
 
@@ -43,22 +37,17 @@ priv struct GdaWideWords {
 /// Each half has at most two base-10^9 limbs. The entire coefficient
 /// is below 10^36, so the carry from the low word fits the upper word.
 #inline
-fn gda_fast_wide_words(coeff : DecCoeff, len : Int32) -> GdaWideWords {
-  if coeff is DecCoeff::Small(word) {
-    return { high: 0UL, low: word, }
+fn gda_fast_wide_words(coeff : DecCoeff) -> GdaWideWords {
+  match coeff {
+    DecCoeff::Small(word) => { high: 0UL, low: word, }
+    DecCoeff::Pair(top, bottom) => {
+      let low = top * dec_coeff_small_limit + bottom
+      let high = top.mul_hi(dec_coeff_small_limit) +
+        (if low < bottom { 1UL } else { 0UL })
+      { high, low, }
+    }
+    DecCoeff::Limbs(_, _) => abort("wide sum expects at most 36 digits")
   }
-  let bottom = dec_coeff_limb_at(coeff, 0).to_uint64() +
-    dec_coeff_limb_at(coeff, 1).to_uint64() * 1000000000UL
-  let top = dec_coeff_limb_at(coeff, 2).to_uint64() +
-    (if len == 4 {
-      dec_coeff_limb_at(coeff, 3).to_uint64() * 1000000000UL
-    } else {
-      0UL
-    })
-  let low = top * dec_coeff_small_limit + bottom
-  let high = top.mul_hi(dec_coeff_small_limit) +
-    (if low < bottom { 1UL } else { 0UL })
-  { high, low, }
 }
 
 ///|
@@ -72,23 +61,23 @@ fn gda_fast_wide_sum(
   min_digits~ : Int32 = 0,
 ) -> GdaOutcome[Decimal]? {
   guard gda_fast_context_ok(ctx, 36, subset~) else { return None }
-  let left_limbs = gda_fast_wide_limbs(lhs)
-  let right_limbs = gda_fast_wide_limbs(rhs)
-  guard left_limbs != 0 && right_limbs != 0 else { return None }
+  guard gda_fast_wide_operand(lhs) && gda_fast_wide_operand(rhs) else {
+    return None
+  }
   let right_negative = rhs.negative != subtract_rhs
   let target = Int32::min(lhs.exponent10, rhs.exponent10)
   let left_shift = lhs.exponent10 - target
   let right_shift = rhs.exponent10 - target
   guard left_shift <= 19 && right_shift <= 19 else { return None }
-  let left = gda_fast_wide_words(lhs.coefficient, left_limbs)
-  let right = gda_fast_wide_words(rhs.coefficient, right_limbs)
+  let left = gda_fast_wide_words(lhs.coefficient)
+  let right = gda_fast_wide_words(rhs.coefficient)
   let mut left_high = left.high
   let mut left_low = left.low
   let mut right_high = right.high
   let mut right_low = right.low
   // Width 2, the alignment: the operand with the larger exponent is multiplied
   // by 10^shift (shift at most 19, so the power is one word), and the product
-  // must stay below 2^128 = 3.40e38: `gda_fast_mul_high(high, power) == 0` and
+  // must stay below 2^128 = 3.40e38: `high.mul_hi(power) == 0` and
   // no carry out of `high * power + carry` say so before any other arithmetic.
   // What fits: a 36-digit operand (below 10^36) always fits at the exponent gap
   // 2 (below 10^38); at the gap 3 it fits only below 3.40e35 (10^35 times 10^3
@@ -98,8 +87,8 @@ fn gda_fast_wide_sum(
   // Everything else returns `None` here, with nothing computed on the sum.
   if left_shift > 0 {
     let power = gda_fast_pow10.unsafe_get(left_shift)
-    guard gda_fast_mul_high(left_high, power) == 0UL else { return None }
-    let carry = gda_fast_mul_high(left_low, power)
+    guard left_high.mul_hi(power) == 0UL else { return None }
+    let carry = left_low.mul_hi(power)
     let high = left_high * power + carry
     guard high >= carry else { return None }
     left_high = high
@@ -107,8 +96,8 @@ fn gda_fast_wide_sum(
   }
   if right_shift > 0 {
     let power = gda_fast_pow10.unsafe_get(right_shift)
-    guard gda_fast_mul_high(right_high, power) == 0UL else { return None }
-    let carry = gda_fast_mul_high(right_low, power)
+    guard right_high.mul_hi(power) == 0UL else { return None }
+    let carry = right_low.mul_hi(power)
     let high = right_high * power + carry
     guard high >= carry else { return None }
     right_high = high
@@ -164,7 +153,7 @@ fn gda_fast_wide_finish(
   ctx : GdaContext,
   min_digits~ : Int32 = 0,
 ) -> GdaOutcome[Decimal]? {
-  let precision = ctx.precision_
+  let precision = ctx.precision()
   let digits = gda_fast_digits128(high, low)
   guard digits >= min_digits else { return None }
   let mut kept_high = high
@@ -177,8 +166,8 @@ fn gda_fast_wide_finish(
     guard drop <= 19 else { return None }
     let divisor = gda_fast_pow10.unsafe_get(drop)
     // Width 4, the division by 10^drop (a word, drop at most 19): the quotient
-    // is two words, and `gda_fast_div_wide(high, low, divisor)` returns one
-    // word for `high < divisor` (Hacker's Delight `divlu`). It is used within
+    // is two words, and `gda_fast_div_power(high, low, drop)` returns one
+    // word for `high < divisor`. It is used within
     // that contract: the high quotient word is `high / divisor` and the
     // remainder of that division is below `divisor`, so it is the `high`
     // argument of the call that gives the low quotient word; the remainder of
@@ -186,14 +175,14 @@ fn gda_fast_wide_finish(
     // (it is below `divisor`, a word).
     let quotient_high = high / divisor
     let carry_in = high - quotient_high * divisor
-    let quotient_low = gda_fast_div_wide(carry_in, low, divisor)
+    let quotient_low = gda_fast_div_power(carry_in, low, drop)
     let remainder = low - quotient_low * divisor
     rounded = true
     inexact = remainder != 0UL
     kept_high = quotient_high
     kept_low = quotient_low
     if gda_fast_increment(
-        ctx.rounding_,
+        ctx.rounding(),
         negative,
         quotient_low,
         remainder,
@@ -217,34 +206,19 @@ fn gda_fast_wide_finish(
   // tininess is judged before rounding: the unrounded value must be normal
   let result_digits = if rounded { precision } else { digits }
   let adjusted = result_exponent + result_digits - 1
-  guard exponent + digits - 1 >= ctx.e_min_ && adjusted <= ctx.e_max_ else {
+  guard exponent + digits - 1 >= ctx.e_min() && adjusted <= ctx.e_max() else {
     return None
   }
-  guard !ctx.clamp_ || result_exponent <= ctx.e_max_ - precision + 1 else {
+  guard !ctx.clamp() || result_exponent <= ctx.e_max() - precision + 1 else {
     return None
   }
   let coefficient = if result_digits <= 18 {
     DecCoeff::Small(kept_low)
   } else {
-    // Width 5, the write-out: the rounded value has at most `precision` <= 36
-    // digits, so it is below 10^36 and its quotient by 10^18 is below 10^18, a
-    // word: `quotient_high` is 0 and `carry_in = kept_high` is below 10^18, the
-    // `high` of the contract above. The two halves (below 10^18 each) go into
-    // limbs by one word division by 10^9; the digit count is known, so the
-    // coefficient is built without scanning the limbs.
-    let limb_count = (result_digits + 8) / 9
-    let units : Array[UInt32] = Array::make(limb_count, 0U)
-    let quotient_high = kept_high / 1000000000000000000UL
-    let carry_in = kept_high - quotient_high * 1000000000000000000UL
-    let top = gda_fast_div_wide(carry_in, kept_low, 1000000000000000000UL)
-    let bottom = kept_low - top * 1000000000000000000UL
-    units[0] = (bottom % 1000000000UL).to_uint()
-    units[1] = (bottom / 1000000000UL).to_uint()
-    units[2] = (top % 1000000000UL).to_uint()
-    if limb_count == 4 {
-      units[3] = (top / 1000000000UL).to_uint()
-    }
-    DecCoeff::Limbs(units, result_digits)
+    // A value below 10^36 has two base-10^18 words. The quotient
+    // by 10^18 is itself below 10^18.
+    let top = gda_fast_div_compact(kept_high, kept_low, 18)
+    DecCoeff::Pair(top, kept_low - top * dec_coeff_small_limit)
   }
   let value = finite_with_exponent_repr(
     negative, coefficient, result_exponent, precision,

@@ -932,20 +932,16 @@ fn decimal_sqrt_fixed_result(
   let scale = operand.exponent10 - root_exponent * 2
   let (quotient0, inexact, midpoint_cmp) = if scale >= 0 {
     let radicand = dec_coeff_shift_power10_repr(operand.coefficient, scale)
-    let (root, remainder) = dec_coeff_integer_sqrt_rem_repr(radicand)
-    let inexact = !remainder.is_zero()
-    // radicand = root^2 + remainder, so 4 radicand - (2 root + 1)^2 =
-    // 4 (remainder - root) - 1: positive exactly when remainder > root, never
-    // zero (the root is never a midpoint of the radicand's square root).
+    // The remainder comparison is sufficient for both exactness
+    // and rounding. No remainder coefficient needs to escape.
+    let (root, state) = dec_coeff_sqrt_rounding(radicand)
     (
       root,
-      inexact,
-      if !inexact {
-        0
-      } else if dec_coeff_compare_repr(remainder, root) > 0 {
-        1
-      } else {
-        -1
+      state != DecSqrtRemainder::Zero,
+      match state {
+        DecSqrtRemainder::Zero => 0
+        DecSqrtRemainder::AboveRoot => 1
+        DecSqrtRemainder::UpToRoot => -1
       },
     )
   } else {
@@ -956,16 +952,14 @@ fn decimal_sqrt_fixed_result(
     } else {
       operand.coefficient
     }
-    let (root, root_remainder) = dec_coeff_integer_sqrt_rem_repr(
-      normalized_radicand,
-    )
+    let (root, state) = dec_coeff_sqrt_rounding(normalized_radicand)
     let parity_adjustment = if odd_scale { 1 } else { 0 }
     let root_divisor = dec_coeff_power10_repr(
       (denominator_digits + parity_adjustment) / 2,
     )
     let (quotient, discarded) = dec_coeff_div_rem_repr(root, root_divisor)
     let denominator = dec_coeff_power10_repr(denominator_digits)
-    let inexact = !root_remainder.is_zero() || !discarded.is_zero()
+    let inexact = state != DecSqrtRemainder::Zero || !discarded.is_zero()
     let midpoint = dec_coeff_magnitude_add_unit(
       dec_coeff_multiply_by_unit_repr(quotient, 2),
       1,

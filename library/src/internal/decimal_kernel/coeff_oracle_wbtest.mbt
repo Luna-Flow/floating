@@ -129,6 +129,7 @@ let oracle_modes : Array[DecCoeffRounding] = [
 fn oracle_same(a : DecCoeff, b : DecCoeff) -> Bool {
   match (a, b) {
     (Small(x), Small(y)) => x == y
+    (Pair(a, b), Pair(c, d)) => a == c && b == d
     (Limbs(x, dx), Limbs(y, dy)) => dx == dy && x == y
     _ => false
   }
@@ -154,13 +155,11 @@ fn oracle_round_add(
       )
       digest.add_coeff(actual)
       digest.add_flag(inexact)
-      if value is Limbs(units, digits) {
+      if !(value is Small(_)) {
+        let units = dec_coeff_copy_limbs(value)
+        let digits = value.digits10()
         let (owned, owned_inexact) = dec_coeff_round_div_pow10_owned(
-          units.copy(),
-          digits,
-          shift,
-          negative,
-          mode,
+          units, digits, shift, negative, mode,
         )
         if !oracle_same(actual, owned) || inexact != owned_inexact {
           fail(

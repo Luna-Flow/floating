@@ -119,7 +119,28 @@ fn Decimal::try_exp_ctx(
       )
     FpClass::Finite if value.coefficient.is_zero() =>
       Ok((Decimal::one_raw(precision~), DecimalFlags::new()))
-    FpClass::Finite => decimal_certified_exp_result(value, ctx)
+    FpClass::Finite =>
+      if ctx.extended &&
+        ctx.decimal_rounding == HalfEven &&
+        @decimal_kernel.dec_coeff_exp_compact(
+          value.coefficient,
+          value.exponent10,
+          value.negative,
+          ctx.precision,
+          HalfEven,
+          ctx.e_min,
+          ctx.e_max,
+        )
+        is Some((magnitude, exponent)) {
+        Ok(
+          (
+            finite_with_exponent_repr(false, magnitude, exponent, ctx.precision),
+            gda_flags_engine_rounded_inexact,
+          ),
+        )
+      } else {
+        decimal_certified_exp_result(value, ctx)
+      }
   }
   result.map(fn(value) { (value.0, operand_flags.combine(value.1)) })
 }
