@@ -518,7 +518,7 @@ msgstr ""
 
 #: manual/conformance/binary.md:77
 #: manual/conformance/decimal.md:68
-#: manual/conformance/index.md:207
+#: manual/conformance/index.md:208
 #: manual/conformance/interval.md:20
 #: manual/floating/design/binary_checked.md:178
 msgid "Clause"
@@ -1079,22 +1079,22 @@ msgid "Declared corpus and results"
 msgstr ""
 
 #: manual/conformance/binary.md:173
-msgid "The full pinned gate is defined in [`testdata/binary/README.md`](../../../testdata/binary/README.md). The table records each source, its scope, and the passed rows."
+msgid "The full pinned gate is defined in [`testdata/binary/README.md`](../../../testdata/binary/README.md). The table records each source, its scope, and the passed rows. The full gate runs 254,280,504 TestFloat vectors and 12,222 MPFR cases. The 96 `pow_si` cases belong to the smoke suite and are counted only there."
 msgstr ""
 
-#: manual/conformance/binary.md:177
+#: manual/conformance/binary.md:179
 #: manual/conformance/decimal.md:41
 #: manual/floating/design/interval_checked.md:71
 msgid "Source"
 msgstr ""
 
-#: manual/conformance/binary.md:177
+#: manual/conformance/binary.md:179
 #: manual/conformance/decimal.md:41
 #: manual/conformance/decimal_gda.md:10
 msgid "Scope"
 msgstr ""
 
-#: manual/conformance/binary.md:177
+#: manual/conformance/binary.md:179
 #: manual/conformance/decimal.md:41
 #: manual/conformance/decimal_gda.md:10
 #: manual/floating/api/binary.md:45
@@ -1130,206 +1130,219 @@ msgstr ""
 msgid "Result"
 msgstr ""
 
-#: manual/conformance/binary.md:179
-#: manual/conformance/binary.md:180
+#: manual/conformance/binary.md:181
+#: manual/conformance/binary.md:182
+#: manual/conformance/binary.md:183
 msgid "TestFloat 3e level 1, seed 1"
 msgstr ""
 
-#: manual/conformance/binary.md:179
+#: manual/conformance/binary.md:181
 msgid "4 formats × 5 arithmetic operations × 5 rounding directions × 2 tininess modes"
 msgstr ""
 
-#: manual/conformance/binary.md:180
+#: manual/conformance/binary.md:182
 msgid "4 formats × mulAdd (5 directions × 2 tininess modes), rem, roundToInt and four integer conversions (5 directions × exact/inexact variants), six comparison predicates"
 msgstr ""
 
-#: manual/conformance/binary.md:181
+#: manual/conformance/binary.md:183
+msgid "6 widening format conversions and 6 narrowing conversions (5 directions × 2 tininess modes for each narrowing pair)"
+msgstr ""
+
+#: manual/conformance/binary.md:184
 msgid "MPFR 4.2.2 `tests/data/sqrt`"
 msgstr ""
 
-#: manual/conformance/binary.md:181
+#: manual/conformance/binary.md:184
 msgid "all executable hexadecimal sqrt rows"
 msgstr ""
 
-#: manual/conformance/binary.md:182
+#: manual/conformance/binary.md:185
 msgid "MPFR 4.2.2 `pow_si` fixture"
 msgstr ""
 
-#: manual/conformance/binary.md:182
+#: manual/conformance/binary.md:185
 msgid "4 precisions × 4 supported roundings × 6 inputs"
 msgstr ""
 
-#: manual/conformance/binary.md:183
+#: manual/conformance/binary.md:186
 msgid "MPFR 4.2.2 elementary fixture"
 msgstr ""
 
-#: manual/conformance/binary.md:183
+#: manual/conformance/binary.md:186
 msgid "29 operations × 3 precisions × 5 roundings × 4 fixed-seed inputs"
 msgstr ""
 
-#: manual/conformance/binary.md:184
+#: manual/conformance/binary.md:187
+msgid "MPFR 4.2.2 wide logarithm fixture"
+msgstr ""
+
+#: manual/conformance/binary.md:187
+msgid "`ln`, `log2`, `log10` and `log1p` at precisions from 320 to 1,152 bits"
+msgstr ""
+
+#: manual/conformance/binary.md:188
 msgid "MPFR 4.2.2 `mpfr_strtofr` fixture"
 msgstr ""
 
-#: manual/conformance/binary.md:184
+#: manual/conformance/binary.md:188
 msgid "decimal text to binary: 5 precisions (11 to 200 bits) × 5 roundings × random, long-mantissa, huge-exponent, exact-halfway and one-unit-off-halfway literals, plus range limits and signed zeros"
 msgstr ""
 
-#: manual/conformance/binary.md:185
+#: manual/conformance/binary.md:189
 msgid "MPFR 4.2.2 `mpfr_get_str` fixture"
 msgstr ""
 
-#: manual/conformance/binary.md:185
+#: manual/conformance/binary.md:189
 msgid "binary to decimal: 2,448 fixed-digit rows (5 precisions × 5 roundings × 10 digit counts × up to 12 fixed-seed values per cell, exponents up to ±20,000) and 240 shortest round-trip digit-count rows"
 msgstr ""
 
-#: manual/conformance/binary.md:186
+#: manual/conformance/binary.md:190
 msgid "Optional MPFR elementary stress, seed 20260715"
 msgstr ""
 
-#: manual/conformance/binary.md:186
+#: manual/conformance/binary.md:190
 msgid "at least 100,000 cases per three-operation-or-larger family"
 msgstr ""
 
-#: manual/conformance/binary.md:187
+#: manual/conformance/binary.md:191
 msgid "Seeded random elementary (`elem`), seeds 20261118 and 20261201"
 msgstr ""
 
-#: manual/conformance/binary.md:187
+#: manual/conformance/binary.md:191
 msgid "29 functions, contexts given by the precision alone, precisions 2 to 700, all rounding directions"
 msgstr ""
 
-#: manual/conformance/binary.md:188
+#: manual/conformance/binary.md:192
 msgid "Range-boundary sweep (`tools/range_boundary_rows.py`)"
 msgstr ""
 
-#: manual/conformance/binary.md:188
+#: manual/conformance/binary.md:192
 msgid "`exp`, `exp2`, `exp10`, `expm1`, `pow`, `pown`, `rootn` on the underflow and overflow thresholds, precisions 2 to 300, six contexts, both tininess rules"
 msgstr ""
 
-#: manual/conformance/binary.md:189
+#: manual/conformance/binary.md:193
 msgid "Seeded random elementary (`elem2`: `exp2m1`, `exp10m1`, `log2p1`, `log10p1`), seed 20261118"
 msgstr ""
 
-#: manual/conformance/binary.md:189
-#: manual/conformance/binary.md:191
 #: manual/conformance/binary.md:193
+#: manual/conformance/binary.md:195
+#: manual/conformance/binary.md:197
 msgid "contexts given by the precision alone, precisions 2 to 700, all rounding directions; 1,000,000 cases on native, 100,000 on Wasm, JavaScript and Wasm-GC"
 msgstr ""
 
-#: manual/conformance/binary.md:190
+#: manual/conformance/binary.md:194
 msgid "Range-boundary sweep of `exp2m1`, `exp10m1`, `log2p1`, and `log10p1`"
 msgstr ""
 
-#: manual/conformance/binary.md:190
+#: manual/conformance/binary.md:194
 msgid "precisions 2 to 300, six contexts, overflow, saturation and tiny-result thresholds"
 msgstr ""
 
-#: manual/conformance/binary.md:191
+#: manual/conformance/binary.md:195
 msgid "Seeded random elementary (`elem3`: `rsqrt`, `compound`, `powr`), seed 20261118"
 msgstr ""
 
-#: manual/conformance/binary.md:192
+#: manual/conformance/binary.md:196
 msgid "Range-boundary sweep of `rsqrt`, `compound`, and `powr`"
 msgstr ""
 
-#: manual/conformance/binary.md:192
+#: manual/conformance/binary.md:196
 msgid "precisions 2 to 300, six contexts, overflow and tiny-result thresholds; the `compound` rows use the exact rational in place of `mpfr_compound_si` (see the oracle defect in `doc/manual/floating-tools/verification.md`)"
 msgstr ""
 
-#: manual/conformance/binary.md:193
+#: manual/conformance/binary.md:197
 msgid "Seeded random elementary (`elem4`: `asinpi`, `acospi`, `atanpi`, `atan2pi`), seed 20261118"
 msgstr ""
 
-#: manual/conformance/binary.md:194
+#: manual/conformance/binary.md:198
 msgid "Range-boundary sweep of `asinpi`, `acospi`, `atanpi`, and `atan2pi`"
 msgstr ""
 
-#: manual/conformance/binary.md:194
+#: manual/conformance/binary.md:198
 msgid "precisions 2 to 300, six contexts; see mathematical-function evidence"
 msgstr ""
 
-#: manual/conformance/binary.md:195
+#: manual/conformance/binary.md:199
 msgid "Committed smoke"
 msgstr ""
 
-#: manual/conformance/binary.md:195
+#: manual/conformance/binary.md:199
 msgid "TestFloat, sqrt, `pow_si`, elementary, `strtofr` and decimal output witnesses"
 msgstr ""
 
-#: manual/conformance/binary.md:196
+#: manual/conformance/binary.md:200
 msgid "TestFloat 3e level 2"
 msgstr ""
 
-#: manual/conformance/binary.md:196
+#: manual/conformance/binary.md:200
 msgid "binary16, all declared operations/directions/tininess modes"
 msgstr ""
 
-#: manual/conformance/binary.md:198
+#: manual/conformance/binary.md:202
 msgid "Two table rows are optional and are not included in the result claim of this page:"
 msgstr ""
 
-#: manual/conformance/binary.md:200
+#: manual/conformance/binary.md:204
 msgid "The TestFloat level-2 result is for binary16. It is additional streaming stress evidence, not a claim for the much larger binary32, binary64, and binary128 level-2 suites. The runner streams level 2 in verified bounded chunks, and level 2 is an optional stress suite."
 msgstr ""
 
-#: manual/conformance/binary.md:204
+#: manual/conformance/binary.md:208
 msgid "The 966,744-row MPFR run is optional generated stress evidence; the 1,740-row hash-pinned fixture remains the reproducible release boundary."
 msgstr ""
 
-#: manual/conformance/binary.md:206
+#: manual/conformance/binary.md:210
 msgid "The archives, files, and digests are pinned in [`testdata/binary/corpora.json`](../../../testdata/binary/corpora.json)."
 msgstr ""
 
-#: manual/conformance/binary.md:209
+#: manual/conformance/binary.md:213
 msgid "Scope of the claim"
 msgstr ""
 
-#: manual/conformance/binary.md:211
+#: manual/conformance/binary.md:215
 msgid "The finite claim covers these contextual operations and inputs:"
 msgstr ""
 
-#: manual/conformance/binary.md:213
+#: manual/conformance/binary.md:217
 msgid "add, subtract, multiply, divide, square root, fused multiply-add, remainder, and roundToIntegral (plain and exact);"
 msgstr ""
 
-#: manual/conformance/binary.md:215
+#: manual/conformance/binary.md:219
 msgid "signed and unsigned 32- and 64-bit convertToInteger (plain and exact);"
 msgstr ""
 
-#: manual/conformance/binary.md:216
+#: manual/conformance/binary.md:220
 msgid "convertFormat among the four interchange formats, as specified by IEEE 754-2019 5.4.2;"
 msgstr ""
 
-#: manual/conformance/binary.md:218
+#: manual/conformance/binary.md:222
 msgid "quiet and signaling equal, less, and less-or-equal predicates for the four interchange formats and the stated rounding directions and tininess rules;"
 msgstr ""
 
-#: manual/conformance/binary.md:220
+#: manual/conformance/binary.md:224
 msgid "the 29 operations in the MPFR elementary fixture (28 functions from IEEE 754-2019 9.2 and `sqrt`) at 24, 53, and 113 bits under all five rounding directions; and"
 msgstr ""
 
-#: manual/conformance/binary.md:222
+#: manual/conformance/binary.md:226
 msgid "the other 11 functions in the 9.2 row, through the seeded random and range-boundary rows above."
 msgstr ""
 
-#: manual/conformance/binary.md:225
+#: manual/conformance/binary.md:229
 msgid "Invalid integer conversions are compared by flags only: SoftFloat returns platform-specific sentinels where the API returns `None`. The page makes no TestFloat conformance claim for min/max (not implemented as the operations of IEEE 754-2019 9.6), total ordering, nextUp/nextDown, or scaleB/logB (covered by package tests), nor for decimal character conversion (TestFloat has none: `convertFromDecimalCharacter` and `convertToDecimalCharacter` are checked against the MPFR `mpfr_strtofr` and `mpfr_get_str` fixtures, 3,699 and 2,688 rows, and by package tests), nor for every IEEE 754 operation or every real input."
 msgstr ""
 
-#: manual/conformance/binary.md:233
+#: manual/conformance/binary.md:237
 msgid "The elementary generator implements nearest-away through MPFR's required `mpfr_round_nearest_away_begin/end` protocol. It never passes the explicitly forbidden `MPFR_RNDNA` value to a general elementary function."
 msgstr ""
 
-#: manual/conformance/binary.md:237
+#: manual/conformance/binary.md:241
 msgid "The fixed-seed elementary inputs are dyadic multiples of $2^{-8}$ with magnitude at most 16 and lie inside each function's domain. `pow` takes a positive base and an exponent in $[-3, 3]$; `rootn` takes an odd degree from 3 to 7; `atan2` never takes two zeros; and `tanpi` takes no integral or half-integral argument. A zero input is $+0$. The 1,740-row fixture therefore does not exercise tiny or huge arguments, $-0$, infinities, NaNs, negative bases of `pow`, negative degrees of `rootn`, or the poles and signed zeros of the IEEE special-case tables. Exact results such as $4^{3/2}$ occur only by chance. The package's unit tests cover those special-value cases against the special-value tables in the [API reference](../floating/api/binary.md#elementary-functions); they are outside this finite claim. The seeded random and range-boundary rows above do exercise tiny and huge arguments and the overflow and underflow thresholds."
 msgstr ""
 
-#: manual/conformance/binary.md:249
+#: manual/conformance/binary.md:253
 msgid "Stability of the evidence"
 msgstr ""
 
-#: manual/conformance/binary.md:251
+#: manual/conformance/binary.md:255
 msgid "The pinned matrix is the release evidence boundary. Adding a new operation requires a new corpus contract and an independent oracle. Run `just conformance smoke binary` for the checked-in gate and `just gate binary` for the full pinned gate."
 msgstr ""
 
@@ -2362,728 +2375,728 @@ msgid "**GDA.** All 64,986 legal executable scalar rows of the 144-file `officia
 msgstr ""
 
 #: manual/conformance/index.md:13
-msgid "**Binary.** The TestFloat level-1 matrix (seed 1) has 254,280,504 vectors in 534 tasks over binary16/32/64/128: 7,461,360 for add, subtract, multiply, divide and square root, 52,632 for the format conversions (each of the four formats to each of the other three, 66 tasks), and 246,766,512 for the IEEE operations mulAdd (245,329,920 of them), rem, roundToInt, the conversions to 32- and 64-bit signed and unsigned integers, and the comparisons eq, le, lt, eq_signaling, le_quiet and lt_quiet. It runs five rounding directions where the operation uses one, both tininess modes for the arithmetic operations, mulAdd and the narrowing format conversions, and both exact and inexact variants for roundToInt and the conversions. Invalid integer conversions are compared by flags only, because SoftFloat returns platform-specific sentinel values where the API returns `None`. The gate judges the operation, not the operation followed by a rounding of the harness: the result is packed into the bit fields of its format by the front end itself and a result that is not a number of the format fails the vector; the flags compared are the operation's own. The MPFR part adds the 1,055 executable rows of the pinned square-root data, 1,740 hash-pinned witnesses covering 29 elementary operations at binary32/64/128 precision under the five `BinaryRoundingMode` values, and the decimal character conversions of IEEE 754-2019 5.12: 3,699 `mpfr_strtofr` witnesses (decimal text to binary at 11 to 200 bits, including exact halfway points and the exponent limits) and 2,688 `mpfr_get_str` witnesses (fixed digit counts, exact ties and the shortest round-trip digit count)."
+msgid "**Binary.** The TestFloat level-1 matrix (seed 1) has 254,280,504 vectors in 534 tasks over binary16/32/64/128: 7,461,360 for add, subtract, multiply, divide and square root, 52,632 for the format conversions (each of the four formats to each of the other three, 66 tasks), and 246,766,512 for the IEEE operations mulAdd (245,329,920 of them), rem, roundToInt, the conversions to 32- and 64-bit signed and unsigned integers, and the comparisons eq, le, lt, eq_signaling, le_quiet and lt_quiet. It runs five rounding directions where the operation uses one, both tininess modes for the arithmetic operations, mulAdd and the narrowing format conversions, and both exact and inexact variants for roundToInt and the integer conversions. Invalid integer conversions are compared by flags only, because SoftFloat returns platform-specific sentinel values where the API returns `None`. The gate judges the operation, not the operation followed by a rounding of the harness: the result is packed into the bit fields of its format by the front end itself and a result that is not a number of the format fails the vector; the flags compared are the operation's own. The MPFR part adds the 1,055 executable rows of the pinned square-root data, 1,740 hash-pinned witnesses covering 29 elementary operations at binary32/64/128 precision under the five `BinaryRoundingMode` values, 3,040 additional logarithm witnesses at precisions from 320 to 1,152 bits, and the decimal character conversions of IEEE 754-2019 5.12: 3,699 `mpfr_strtofr` witnesses (decimal text to binary at 11 to 200 bits, including exact halfway points and the exponent limits) and 2,688 `mpfr_get_str` witnesses (fixed digit counts, exact ties and the shortest round-trip digit count)."
 msgstr ""
 
-#: manual/conformance/index.md:35
+#: manual/conformance/index.md:36
 msgid "**IEEE decimal.** Committed decimal32/64/128 DPD and BID fixtures cover encoding, special values, flags, core arithmetic and all 1,024 DPD declets on native, Wasm, Wasm-GC and JavaScript; LLVM is outside this gate. A committed elementary oracle adds 3,060 rows computed from 768-bit MPFR enclosures under the five IEEE decimal rounding-direction attributes."
 msgstr ""
 
-#: manual/conformance/index.md:40
+#: manual/conformance/index.md:41
 msgid "**Interval.** The strict ITF1788 phases pass 6,632/6,632 selected cases: sets, relations, numeric observations, cancellation, arithmetic, elementary-core, exponentials and logarithms, general power, trigonometric, hyperbolic, inverse trigonometric, `atan2`, FMA, integer power, extrema, the integer functions, reverse multiplication and the algebraic and trigonometric reverse functions, `powRev1` and `powRev2`. `atan2Rev1` and `atan2Rev2` have no ITF1788 cases; the gate runs 16,260 generated cases of ours (`testdata/interval/generated`, written and validated by `tools/itl_atan2_reverse_oracle.py`) as the separate `atan2-reverse` phase."
 msgstr ""
 
-#: manual/conformance/index.md:47
+#: manual/conformance/index.md:48
 msgid "The committed smoke fixtures that `just pr` runs are subsets of these: the binary smoke, for example, has 8,514 rows (288 TestFloat vectors, 3 square-root witnesses, 96 integer-power witnesses, 1,740 elementary witnesses, 3,699 `strtofr` witnesses and 2,688 decimal output witnesses). These counts are read from the manifests (`testdata/binary/corpora.json` and `testdata/binary/smoke/manifest.json`) by `tools/check_manual_counts.py`, which runs with the unit tests of `just pr` and fails when a page and a manifest disagree."
 msgstr ""
 
-#: manual/conformance/index.md:56
+#: manual/conformance/index.md:57
 msgid "These are finite claims. They do not imply every IEEE 754 or IEEE 1788 operation, arbitrary resource sizes, every NaN payload policy, or future corpus revisions. The per-package [binary](./binary.md), [IEEE decimal](./decimal.md), [GDA](./decimal_gda.md) and [interval](./interval.md) conformance pages state the exact matrix and its exclusions."
 msgstr ""
 
-#: manual/conformance/index.md:63
+#: manual/conformance/index.md:64
 msgid "Conformance checklist"
 msgstr ""
 
-#: manual/conformance/index.md:65
+#: manual/conformance/index.md:66
 msgid "One line per row of the clause traceability tables of the conformance pages ([binary](./binary.md#clause-traceability), [IEEE decimal](./decimal.md#clause-traceability), [GDA](./decimal_gda.md#clause-traceability), [interval](./interval.md#clause-traceability)). A checked box is a `conforming` row; an unchecked box names its state (`partial`, `not implemented`, `not applicable`) and carries the clause level in brackets: `required` (the standard says \"shall\"), `recommended` (\"should\") or `optional`. The counts separate gaps in required clauses from gaps in recommended or optional ones. The block is generated by `tools/conformance_checklist.py` and `just docs` fails when it is stale."
 msgstr ""
 
-#: manual/conformance/index.md:78
-#: manual/conformance/index.md:231
+#: manual/conformance/index.md:79
+#: manual/conformance/index.md:232
 msgid "Standard"
 msgstr ""
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Rows"
 msgstr ""
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Conforming"
 msgstr ""
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Partial"
 msgstr ""
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Not implemented"
 msgstr ""
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Not applicable"
 msgstr ""
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Required gaps"
 msgstr ""
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Recommended or optional gaps"
 msgstr ""
 
-#: manual/conformance/index.md:80
+#: manual/conformance/index.md:81
 msgid "IEEE 754-2019: binary"
 msgstr ""
 
-#: manual/conformance/index.md:81
+#: manual/conformance/index.md:82
 msgid "IEEE 754-2019: decimal"
 msgstr ""
 
-#: manual/conformance/index.md:82
+#: manual/conformance/index.md:83
 msgid "General Decimal Arithmetic 1.70: decimal_gda"
 msgstr ""
 
-#: manual/conformance/index.md:83
+#: manual/conformance/index.md:84
 msgid "IEEE 1788-2015: interval"
 msgstr ""
 
-#: manual/conformance/index.md:85
+#: manual/conformance/index.md:86
 msgid "**IEEE 754-2019: binary**"
 msgstr ""
 
-#: manual/conformance/index.md:87
-msgid "3.3 to 3.6 binary16/32/64/128 interchange formats [required]"
-msgstr ""
-
 #: manual/conformance/index.md:88
-#: manual/conformance/index.md:119
-msgid "3.7 extendable precisions [recommended]"
+msgid "3.3 to 3.6 binary16/32/64/128 interchange formats [required]"
 msgstr ""
 
 #: manual/conformance/index.md:89
 #: manual/conformance/index.md:120
-msgid "4.3 rounding-direction attributes [required]"
+msgid "3.7 extendable precisions [recommended]"
 msgstr ""
 
 #: manual/conformance/index.md:90
-#: manual/conformance/index.md:122
-msgid "5.3.1 addition, subtraction, multiplication, division, squareRoot [required]"
+#: manual/conformance/index.md:121
+msgid "4.3 rounding-direction attributes [required]"
 msgstr ""
 
 #: manual/conformance/index.md:91
 #: manual/conformance/index.md:123
-msgid "5.3.1 fusedMultiplyAdd [required]"
+msgid "5.3.1 addition, subtraction, multiplication, division, squareRoot [required]"
 msgstr ""
 
 #: manual/conformance/index.md:92
 #: manual/conformance/index.md:124
-msgid "5.3.1 remainder [required]"
+msgid "5.3.1 fusedMultiplyAdd [required]"
 msgstr ""
 
 #: manual/conformance/index.md:93
-msgid "5.3.1, 5.9 roundToIntegral (five directions, exact) [required]"
+#: manual/conformance/index.md:125
+msgid "5.3.1 remainder [required]"
 msgstr ""
 
 #: manual/conformance/index.md:94
-#: manual/conformance/index.md:126
-msgid "5.3.1 nextUp, nextDown [required]"
+msgid "5.3.1, 5.9 roundToIntegral (five directions, exact) [required]"
 msgstr ""
 
 #: manual/conformance/index.md:95
 #: manual/conformance/index.md:127
-msgid "5.3.1 scaleB, logB [required]"
+msgid "5.3.1 nextUp, nextDown [required]"
 msgstr ""
 
 #: manual/conformance/index.md:96
-#: manual/conformance/index.md:131
-msgid "5.4.1 convertFromInt [required]"
+#: manual/conformance/index.md:128
+msgid "5.3.1 scaleB, logB [required]"
 msgstr ""
 
 #: manual/conformance/index.md:97
 #: manual/conformance/index.md:132
-msgid "5.4.1, 5.8 convertToInteger (exact and inexact) [required]"
+msgid "5.4.1 convertFromInt [required]"
 msgstr ""
 
 #: manual/conformance/index.md:98
 #: manual/conformance/index.md:133
-msgid "5.4.2 convertFormat [required]"
+msgid "5.4.1, 5.8 convertToInteger (exact and inexact) [required]"
 msgstr ""
 
 #: manual/conformance/index.md:99
 #: manual/conformance/index.md:134
-msgid "5.5 copy, negate, abs, copySign [required]"
+msgid "5.4.2 convertFormat [required]"
 msgstr ""
 
 #: manual/conformance/index.md:100
-msgid "5.6, 5.11 comparison predicates, quiet and signaling [required]"
+#: manual/conformance/index.md:135
+msgid "5.5 copy, negate, abs, copySign [required]"
 msgstr ""
 
 #: manual/conformance/index.md:101
-msgid "5.7 class and sign predicates [required]"
+msgid "5.6, 5.11 comparison predicates, quiet and signaling [required]"
 msgstr ""
 
 #: manual/conformance/index.md:102
-#: manual/conformance/index.md:137
-msgid "5.10 totalOrder, totalOrderMag [required]"
+msgid "5.7 class and sign predicates [required]"
 msgstr ""
 
 #: manual/conformance/index.md:103
-msgid "5.12 decimal character conversion, both directions [required]"
+#: manual/conformance/index.md:138
+msgid "5.10 totalOrder, totalOrderMag [required]"
 msgstr ""
 
 #: manual/conformance/index.md:104
-msgid "5.12 hexadecimal character conversion [required]"
+msgid "5.12 decimal character conversion, both directions [required]"
 msgstr ""
 
 #: manual/conformance/index.md:105
-#: manual/conformance/index.md:139
-msgid "6.1 to 6.3 infinities, NaNs, sign bit [required]"
+msgid "5.12 hexadecimal character conversion [required]"
 msgstr ""
 
 #: manual/conformance/index.md:106
-msgid "7.2 to 7.6 exceptions and default handling [required]"
+#: manual/conformance/index.md:140
+msgid "6.1 to 6.3 infinities, NaNs, sign bit [required]"
 msgstr ""
 
 #: manual/conformance/index.md:107
-msgid "7.5 tininess detection [required]"
+msgid "7.2 to 7.6 exceptions and default handling [required]"
 msgstr ""
 
 #: manual/conformance/index.md:108
-#: manual/conformance/index.md:142
-msgid "8 alternate exception handling [recommended] (not implemented)"
+msgid "7.5 tininess detection [required]"
 msgstr ""
 
 #: manual/conformance/index.md:109
 #: manual/conformance/index.md:143
-msgid "9.2 recommended mathematical functions [recommended]"
+msgid "8 alternate exception handling [recommended] (not implemented)"
 msgstr ""
 
 #: manual/conformance/index.md:110
-#: manual/conformance/index.md:145
-msgid "9.3 dynamic mode operations [recommended] (not implemented)"
+#: manual/conformance/index.md:144
+msgid "9.2 recommended mathematical functions [recommended]"
 msgstr ""
 
 #: manual/conformance/index.md:111
 #: manual/conformance/index.md:146
-msgid "9.4 reduction operations [recommended] (not implemented)"
+msgid "9.3 dynamic mode operations [recommended] (not implemented)"
 msgstr ""
 
 #: manual/conformance/index.md:112
-msgid "9.5 augmented arithmetic [recommended] (not implemented)"
+#: manual/conformance/index.md:147
+msgid "9.4 reduction operations [recommended] (not implemented)"
 msgstr ""
 
 #: manual/conformance/index.md:113
-msgid "9.6 minimum, maximum and magnitude variants [recommended] (not implemented)"
+msgid "9.5 augmented arithmetic [recommended] (not implemented)"
 msgstr ""
 
 #: manual/conformance/index.md:114
+msgid "9.6 minimum, maximum and magnitude variants [recommended] (not implemented)"
+msgstr ""
+
+#: manual/conformance/index.md:115
 msgid "9.7 NaN payload operations [recommended] (partial)"
 msgstr ""
 
-#: manual/conformance/index.md:116
+#: manual/conformance/index.md:117
 msgid "**IEEE 754-2019: decimal**"
 msgstr ""
 
-#: manual/conformance/index.md:118
+#: manual/conformance/index.md:119
 msgid "3.5 decimal32/64/128 interchange, DPD and BID [required]"
 msgstr ""
 
-#: manual/conformance/index.md:121
+#: manual/conformance/index.md:122
 msgid "5.2 preferred exponents [required]"
 msgstr ""
 
-#: manual/conformance/index.md:125
+#: manual/conformance/index.md:126
 msgid "5.3.1 roundToIntegral (all five, exact) [required]"
 msgstr ""
 
-#: manual/conformance/index.md:128
+#: manual/conformance/index.md:129
 msgid "5.3.2 quantize [required]"
 msgstr ""
 
-#: manual/conformance/index.md:129
+#: manual/conformance/index.md:130
 msgid "5.3.2 quantum [recommended]"
 msgstr ""
 
-#: manual/conformance/index.md:130
+#: manual/conformance/index.md:131
 msgid "5.7.3 sameQuantum [required]"
 msgstr ""
 
-#: manual/conformance/index.md:135
+#: manual/conformance/index.md:136
 msgid "5.6, 5.11 comparison, quiet and signaling [required]"
 msgstr ""
 
-#: manual/conformance/index.md:136
+#: manual/conformance/index.md:137
 msgid "5.7 class, isCanonical, radix [required]"
 msgstr ""
 
-#: manual/conformance/index.md:138
+#: manual/conformance/index.md:139
 msgid "5.12 decimal character conversion (decimal to decimal) [required]"
 msgstr ""
 
-#: manual/conformance/index.md:140
+#: manual/conformance/index.md:141
 msgid "7.2 to 7.4, 7.6 invalid operation, division by zero, overflow, inexact [required]"
 msgstr ""
 
-#: manual/conformance/index.md:141
+#: manual/conformance/index.md:142
 msgid "7.5 underflow and tininess [required]"
 msgstr ""
 
-#: manual/conformance/index.md:144
+#: manual/conformance/index.md:145
 msgid "9.2.2 preferred exponents of pow and pown [recommended]"
 msgstr ""
 
-#: manual/conformance/index.md:147
+#: manual/conformance/index.md:148
 msgid "9.5 augmented arithmetic [recommended] (not applicable)"
 msgstr ""
 
-#: manual/conformance/index.md:148
+#: manual/conformance/index.md:149
 msgid "9.6 minimum and maximum, eight variants [recommended]"
 msgstr ""
 
-#: manual/conformance/index.md:149
+#: manual/conformance/index.md:150
 msgid "9.7 NaN payload operations [recommended]"
 msgstr ""
 
-#: manual/conformance/index.md:151
+#: manual/conformance/index.md:152
 msgid "**General Decimal Arithmetic 1.70: decimal_gda**"
 msgstr ""
 
-#: manual/conformance/index.md:153
+#: manual/conformance/index.md:154
 msgid "abs, minus, plus [required]"
 msgstr ""
 
-#: manual/conformance/index.md:154
+#: manual/conformance/index.md:155
 msgid "add, subtract, multiply [required]"
 msgstr ""
 
-#: manual/conformance/index.md:155
+#: manual/conformance/index.md:156
 msgid "divide, divide-integer, remainder, remainder-near [required]"
 msgstr ""
 
-#: manual/conformance/index.md:156
+#: manual/conformance/index.md:157
 msgid "fused-multiply-add [required]"
 msgstr ""
 
-#: manual/conformance/index.md:157
+#: manual/conformance/index.md:158
 msgid "square-root [required]"
 msgstr ""
 
-#: manual/conformance/index.md:158
+#: manual/conformance/index.md:159
 msgid "power [required]"
 msgstr ""
 
-#: manual/conformance/index.md:159
+#: manual/conformance/index.md:160
 msgid "exp, ln, log10 [required]"
 msgstr ""
 
-#: manual/conformance/index.md:160
+#: manual/conformance/index.md:161
 msgid "compare, compare-signal, compare-total, compare-total-mag [required]"
 msgstr ""
 
-#: manual/conformance/index.md:161
+#: manual/conformance/index.md:162
 msgid "max, max-magnitude, min, min-magnitude [required]"
 msgstr ""
 
-#: manual/conformance/index.md:162
+#: manual/conformance/index.md:163
 msgid "next-minus, next-plus, next-toward [required]"
 msgstr ""
 
-#: manual/conformance/index.md:163
+#: manual/conformance/index.md:164
 msgid "quantize, rescale, same-quantum, reduce, trim [required]"
 msgstr ""
 
-#: manual/conformance/index.md:164
+#: manual/conformance/index.md:165
 msgid "round-to-integral-exact, round-to-integral-value [required]"
 msgstr ""
 
-#: manual/conformance/index.md:165
+#: manual/conformance/index.md:166
 msgid "scaleb, logb, rotate, shift [required]"
 msgstr ""
 
-#: manual/conformance/index.md:166
+#: manual/conformance/index.md:167
 msgid "and, or, xor, invert [required]"
 msgstr ""
 
-#: manual/conformance/index.md:167
+#: manual/conformance/index.md:168
 msgid "class, copy, copy-abs, copy-negate, copy-sign [required]"
 msgstr ""
 
-#: manual/conformance/index.md:168
+#: manual/conformance/index.md:169
 msgid "to-number, to-scientific-string, to-engineering-string [required]"
 msgstr ""
 
-#: manual/conformance/index.md:169
+#: manual/conformance/index.md:170
 msgid "canonical [required]"
 msgstr ""
 
-#: manual/conformance/index.md:170
+#: manual/conformance/index.md:171
 msgid "context: precision, rounding, clamp, exponent limits [required]"
 msgstr ""
 
-#: manual/conformance/index.md:171
+#: manual/conformance/index.md:172
 msgid "status flags and traps (Appendix and Exceptional conditions) [required]"
 msgstr ""
 
-#: manual/conformance/index.md:172
+#: manual/conformance/index.md:173
 msgid "subset arithmetic (Appendix A) [required]"
 msgstr ""
 
-#: manual/conformance/index.md:174
+#: manual/conformance/index.md:175
 msgid "**IEEE 1788-2015: interval**"
 msgstr ""
 
-#: manual/conformance/index.md:176
+#: manual/conformance/index.md:177
 msgid "4.2 set-based interval arithmetic flavor [required]"
 msgstr ""
 
-#: manual/conformance/index.md:177
+#: manual/conformance/index.md:178
 msgid "4.2.2 compressed decorated interval arithmetic [optional] (not implemented)"
 msgstr ""
 
-#: manual/conformance/index.md:178
+#: manual/conformance/index.md:179
 msgid "9.1, 10.5.3 forward-mode arithmetic and elementary functions [required]"
 msgstr ""
 
-#: manual/conformance/index.md:179
+#: manual/conformance/index.md:180
 msgid "10.5.4 reverse-mode elementary functions [required]"
 msgstr ""
 
-#: manual/conformance/index.md:180
+#: manual/conformance/index.md:181
 msgid "10.5.5, 12.12.3 two-output division [required]"
 msgstr ""
 
-#: manual/conformance/index.md:181
+#: manual/conformance/index.md:182
 msgid "9.2, 10.5.6 cancellative addition and subtraction [required]"
 msgstr ""
 
-#: manual/conformance/index.md:182
+#: manual/conformance/index.md:183
 msgid "9.3, 10.5.7 set operations [required]"
 msgstr ""
 
-#: manual/conformance/index.md:183
+#: manual/conformance/index.md:184
 msgid "9.8, 10.5.8 constructors [required]"
 msgstr ""
 
-#: manual/conformance/index.md:184
+#: manual/conformance/index.md:185
 msgid "9.4, 10.5.9 numeric functions of intervals [required]"
 msgstr ""
 
-#: manual/conformance/index.md:185
+#: manual/conformance/index.md:186
 msgid "9.5, 10.5.10 boolean functions of intervals [required]"
 msgstr ""
 
-#: manual/conformance/index.md:186
+#: manual/conformance/index.md:187
 msgid "10.6.2 slope functions [recommended] (not implemented)"
 msgstr ""
 
-#: manual/conformance/index.md:187
+#: manual/conformance/index.md:188
 msgid "10.6.4 extended interval comparisons [recommended] (partial)"
 msgstr ""
 
-#: manual/conformance/index.md:188
+#: manual/conformance/index.md:189
 msgid "9.6, 11 decoration system [required]"
 msgstr ""
 
-#: manual/conformance/index.md:189
+#: manual/conformance/index.md:190
 msgid "9.7, 12.11, 12.12.7, 13.2 interval and number literals, text input [required]"
 msgstr ""
 
-#: manual/conformance/index.md:190
+#: manual/conformance/index.md:191
 msgid "13.3 interval text output (`intervalToText`) [required]"
 msgstr ""
 
-#: manual/conformance/index.md:191
+#: manual/conformance/index.md:192
 msgid "13.4 exact text (`intervalToExact`, `exactToInterval`) [required]"
 msgstr ""
 
-#: manual/conformance/index.md:192
+#: manual/conformance/index.md:193
 msgid "12.10 accuracy of operations [required]"
 msgstr ""
 
-#: manual/conformance/index.md:193
+#: manual/conformance/index.md:194
 msgid "12.6 754-conformance of the interval types [required] (not implemented)"
 msgstr ""
 
-#: manual/conformance/index.md:196
+#: manual/conformance/index.md:197
 msgid "Implementation-defined choices"
 msgstr ""
 
-#: manual/conformance/index.md:198
+#: manual/conformance/index.md:199
 msgid "IEEE 754-2019 and IEEE 1788-2015 leave these points to the implementation, and IEEE 754 asks for them to be documented. Each entry names the clause that leaves it open and the choice made. The clause tables of the [binary](./binary.md#clause-traceability), [IEEE decimal](./decimal.md#clause-traceability), [GDA](./decimal_gda.md#clause-traceability) and [interval](./interval.md#clause-traceability) conformance pages cite them."
 msgstr ""
 
-#: manual/conformance/index.md:207
+#: manual/conformance/index.md:208
 msgid "Choice left open"
 msgstr ""
 
-#: manual/conformance/index.md:207
+#: manual/conformance/index.md:208
 msgid "Choice made"
 msgstr ""
 
-#: manual/conformance/index.md:209
+#: manual/conformance/index.md:210
 msgid "IEEE 754 7.5"
 msgstr ""
 
-#: manual/conformance/index.md:209
+#: manual/conformance/index.md:210
 msgid "Tininess detection for binary formats"
 msgstr ""
 
-#: manual/conformance/index.md:209
+#: manual/conformance/index.md:210
 msgid "`BinaryContext` defaults to after rounding; before rounding is selectable and the TestFloat gate runs both. For decimal the standard requires before rounding and `decimal` always detects tininess before rounding; `DecimalContext` has no tininess option."
 msgstr ""
 
-#: manual/conformance/index.md:210
+#: manual/conformance/index.md:211
 msgid "IEEE 754 6.2"
 msgstr ""
 
-#: manual/conformance/index.md:210
+#: manual/conformance/index.md:211
 msgid "Which NaN payload a NaN result carries"
 msgstr ""
 
-#: manual/conformance/index.md:210
+#: manual/conformance/index.md:211
 msgid "`binary`: the sign of the selected NaN operand is kept, its payload keeps the low `p - 2` bits under a context, and a signaling NaN is quieted. `decimal`: the first NaN operand's sign and payload, cut to its low `p - 1` digits (the width of the interchange payload field; a `DecimalContext` is always clamped)."
 msgstr ""
 
-#: manual/conformance/index.md:211
+#: manual/conformance/index.md:212
 msgid "IEEE 754 9.7"
 msgstr ""
 
-#: manual/conformance/index.md:211
+#: manual/conformance/index.md:212
 msgid "Admissible payloads of `setPayload`"
 msgstr ""
 
-#: manual/conformance/index.md:211
+#: manual/conformance/index.md:212
 msgid "`decimal`: non-negative integers of at most `precision - 1` digits of the receiver; anything else gives `+0`. `binary` has no setPayload."
 msgstr ""
 
-#: manual/conformance/index.md:212
+#: manual/conformance/index.md:213
 msgid "IEEE 754 3.7"
 msgstr ""
 
-#: manual/conformance/index.md:212
+#: manual/conformance/index.md:213
 msgid "Exponent range and precision of an extendable format"
 msgstr ""
 
-#: manual/conformance/index.md:212
+#: manual/conformance/index.md:213
 msgid "`binary`: the exponent $e$ in `[2 - 2^30, 2^30 - 1]` (`e_min = 1 - e_max`), precision at most `2^28` bits. `decimal`: `e_min` and `e_max` within ±999,999,999, precision within `1..999,999,999`."
 msgstr ""
 
-#: manual/conformance/index.md:213
+#: manual/conformance/index.md:214
 msgid "IEEE 754 4.3"
 msgstr ""
 
-#: manual/conformance/index.md:213
+#: manual/conformance/index.md:214
 msgid "Rounding directions beyond the five required"
 msgstr ""
 
-#: manual/conformance/index.md:213
+#: manual/conformance/index.md:214
 msgid "none in `binary` and `decimal` (the GDA modes `HalfDown`, `Up`, `ZeroFiveUp` are in `decimal_gda`)."
 msgstr ""
 
-#: manual/conformance/index.md:214
+#: manual/conformance/index.md:215
 msgid "IEEE 754 4.1, 9.3"
 msgstr ""
 
-#: manual/conformance/index.md:214
+#: manual/conformance/index.md:215
 msgid "How attributes are specified"
 msgstr ""
 
-#: manual/conformance/index.md:214
+#: manual/conformance/index.md:215
 msgid "Static: a context value passed to each operation; there are no dynamic modes and no global state."
 msgstr ""
 
-#: manual/conformance/index.md:215
+#: manual/conformance/index.md:216
 msgid "IEEE 754 7"
 msgstr ""
 
-#: manual/conformance/index.md:215
+#: manual/conformance/index.md:216
 msgid "How flags are exposed"
 msgstr ""
 
-#: manual/conformance/index.md:215
+#: manual/conformance/index.md:216
 msgid "Returned per operation (`BinaryFlags`, `DecimalFlags`) and combined by the caller; no sticky ambient flags in the IEEE packages."
 msgstr ""
 
-#: manual/conformance/index.md:216
+#: manual/conformance/index.md:217
 msgid "IEEE 754 9.2"
 msgstr ""
 
-#: manual/conformance/index.md:216
+#: manual/conformance/index.md:217
 msgid "Accuracy of recommended functions"
 msgstr ""
 
-#: manual/conformance/index.md:216
+#: manual/conformance/index.md:217
 msgid "Correctly rounded in every rounding direction (certified enclosures refined until the rounding is unique). When the refinement limit is exhausted `try_*_ctx` returns `Err` and the plain form returns NaN; for decimal contexts with a precision above the elementary precision limit (999,999 by default) the functions return NaN with `not_computed` (the exponent range is not a limit in `decimal`; `decimal_gda` keeps the decNumber range limit). A certified loop also stops after the last working precision of at most 268,435,456 bits (2^28, `binary_precision_max`): `try_*_ctx` returns `Err` (`RefinementBudgetExhausted`, stage `EnclosurePropagation`) and the plain form returns NaN with `not_computed`; in `decimal_gda` the plain form returns a positive NaN with Invalid operation (GDA 1.70, page 52, Insufficient storage)."
 msgstr ""
 
-#: manual/conformance/index.md:217
+#: manual/conformance/index.md:218
 msgid "IEEE 754 9.2.2"
 msgstr ""
 
-#: manual/conformance/index.md:217
+#: manual/conformance/index.md:218
 msgid "Preferred exponent when undefined (infinite or NaN `y` in `pow`)"
 msgstr ""
 
-#: manual/conformance/index.md:217
+#: manual/conformance/index.md:218
 msgid "`decimal`: `pow(+1, y)` is the plain `1`."
 msgstr ""
 
-#: manual/conformance/index.md:218
+#: manual/conformance/index.md:219
 msgid "IEEE 754 5.12"
 msgstr ""
 
-#: manual/conformance/index.md:218
+#: manual/conformance/index.md:219
 msgid "Character sequences accepted and produced (`binary`)"
 msgstr ""
 
-#: manual/conformance/index.md:218
+#: manual/conformance/index.md:219
 msgid "Decimal: `[+-]digits[.digits][e[+-]digits]`, `inf`, `infinity`, `nan`, `snan` (case-insensitive); output `d.ddde±x`, shortest form formatted like ECMAScript `Number#toString` with `-0` kept. Hexadecimal: `0x<hex>p<exp>`."
 msgstr ""
 
-#: manual/conformance/index.md:219
+#: manual/conformance/index.md:220
 msgid "IEEE 754 6.3"
 msgstr ""
 
-#: manual/conformance/index.md:219
+#: manual/conformance/index.md:220
 msgid "Sign of a zero `remainder` result (`decimal`)"
 msgstr ""
 
-#: manual/conformance/index.md:219
+#: manual/conformance/index.md:220
 msgid "The sign of the dividend."
 msgstr ""
 
-#: manual/conformance/index.md:220
+#: manual/conformance/index.md:221
 msgid "IEEE 1788 7, 4.2"
 msgstr ""
 
-#: manual/conformance/index.md:220
+#: manual/conformance/index.md:221
 msgid "Flavor"
 msgstr ""
 
-#: manual/conformance/index.md:220
+#: manual/conformance/index.md:221
 msgid "Set-based."
 msgstr ""
 
-#: manual/conformance/index.md:221
+#: manual/conformance/index.md:222
 msgid "IEEE 1788 12.10"
 msgstr ""
 
-#: manual/conformance/index.md:221
+#: manual/conformance/index.md:222
 msgid "Accuracy of the elementary functions"
 msgstr ""
 
-#: manual/conformance/index.md:221
+#: manual/conformance/index.md:222
 msgid "Documented per operation in the [interval accuracy table](./interval.md#accuracy-of-operations): basic arithmetic, `abs`, `minimum`, `maximum` and `pown` are tightest; certified trigonometric, arctangent and power endpoints are tightest; the other elementary functions are valid and were tightest on every ITF1788 case. When range reduction cannot be certified, `sin` and `cos` return `[-1, 1]` and `tan` returns Entire."
 msgstr ""
 
-#: manual/conformance/index.md:222
+#: manual/conformance/index.md:223
 msgid "IEEE 1788 12.5"
 msgstr ""
 
-#: manual/conformance/index.md:222
+#: manual/conformance/index.md:223
 msgid "Interval types"
 msgstr ""
 
-#: manual/conformance/index.md:222
+#: manual/conformance/index.md:223
 msgid "Inf-sup intervals with `Binary` bounds of any precision (binary32 and binary64 named formats); no mid-rad type."
 msgstr ""
 
-#: manual/conformance/index.md:223
+#: manual/conformance/index.md:224
 msgid "General Decimal Arithmetic"
 msgstr ""
 
-#: manual/conformance/index.md:223
+#: manual/conformance/index.md:224
 msgid "Exponent limit"
 msgstr ""
 
-#: manual/conformance/index.md:223
+#: manual/conformance/index.md:224
 msgid "±999,999,999 and precision up to 999,999,999, the limits of decNumber; the specification itself only requires a limit above `5 × mlength`."
 msgstr ""
 
-#: manual/conformance/index.md:225
+#: manual/conformance/index.md:226
 msgid "Known gaps and deviations"
 msgstr ""
 
-#: manual/conformance/index.md:227
+#: manual/conformance/index.md:228
 msgid "A gap is listed here when the standard asks for something the package does not provide or provides differently. Each item links the issue that tracks it or the page that documents the decision."
 msgstr ""
 
-#: manual/conformance/index.md:231
+#: manual/conformance/index.md:232
 msgid "Gap"
 msgstr ""
 
-#: manual/conformance/index.md:231
+#: manual/conformance/index.md:232
 msgid "Tracking"
 msgstr ""
 
-#: manual/conformance/index.md:233
+#: manual/conformance/index.md:234
 msgid "IEEE 754-2019 8"
 msgstr ""
 
-#: manual/conformance/index.md:233
+#: manual/conformance/index.md:234
 msgid "No alternate exception handling"
 msgstr ""
 
-#: manual/conformance/index.md:233
+#: manual/conformance/index.md:234
 msgid "by design (flags are values)"
 msgstr ""
 
-#: manual/conformance/index.md:234
+#: manual/conformance/index.md:235
 msgid "IEEE 754-2019 9.3"
 msgstr ""
 
-#: manual/conformance/index.md:234
+#: manual/conformance/index.md:235
 msgid "No dynamic mode operations in the core packages (contexts are explicit values)"
 msgstr ""
 
-#: manual/conformance/index.md:234
+#: manual/conformance/index.md:235
 msgid "by design; optional wrapper package: [#247](https://github.com/Luna-Flow/floating/issues/247)"
 msgstr ""
 
-#: manual/conformance/index.md:235
+#: manual/conformance/index.md:236
 msgid "IEEE 754-2019 9.4, 9.6"
 msgstr ""
 
-#: manual/conformance/index.md:235
+#: manual/conformance/index.md:236
 msgid "No reduction operations; `binary` has no minimum/maximum family"
 msgstr ""
 
-#: manual/conformance/index.md:236
+#: manual/conformance/index.md:237
 msgid "IEEE 754-2019 9.5"
 msgstr ""
 
-#: manual/conformance/index.md:236
+#: manual/conformance/index.md:237
 msgid "No augmented arithmetic for `binary`"
 msgstr ""
 
-#: manual/conformance/index.md:237
+#: manual/conformance/index.md:238
 msgid "IEEE 754-2019 5.3.2"
 msgstr ""
 
-#: manual/conformance/index.md:237
+#: manual/conformance/index.md:238
 msgid "decNumber folds a zero `quantize` result above `e_max - p + 1` down; `decimal` does too (every result is a member of the format)"
 msgstr ""
 
-#: manual/conformance/index.md:238
+#: manual/conformance/index.md:239
 msgid "IEEE 754-2019 3.7"
 msgstr ""
 
-#: manual/conformance/index.md:238
+#: manual/conformance/index.md:239
 msgid "The implementation exponent range is one binade above MPFR's at both ends"
 msgstr ""
 
-#: manual/conformance/index.md:238
+#: manual/conformance/index.md:239
 msgid "documented in `testdata/binary/README.md`"
 msgstr ""
 
-#: manual/conformance/index.md:239
+#: manual/conformance/index.md:240
 msgid "IEEE 1788-2015 10.6.2"
 msgstr ""
 
-#: manual/conformance/index.md:239
+#: manual/conformance/index.md:240
 msgid "No slope functions"
 msgstr ""
 
-#: manual/conformance/index.md:240
+#: manual/conformance/index.md:241
 msgid "Public API"
 msgstr ""
 
-#: manual/conformance/index.md:240
+#: manual/conformance/index.md:241
 msgid "The clause to API mapping may change when the public API is narrowed"
 msgstr ""
 
-#: manual/conformance/index.md:240
+#: manual/conformance/index.md:241
 msgid "issue [#22](https://github.com/Luna-Flow/floating/issues/22); the whole roadmap is [#245](https://github.com/Luna-Flow/floating/issues/245)"
 msgstr ""
 
@@ -31620,34 +31633,34 @@ msgid "The pinned GDA `official` corpus passes **64,986/64,986 legal executable 
 msgstr ""
 
 #: manual/index.md:238
-msgid "The binary TestFloat level-1 matrix passes 254,227,872 vectors across binary16/32/64/128, including fused multiply-add, remainder, round to integral, integer conversions and the comparison predicates, plus pinned MPFR square-root and elementary-function witnesses."
-msgstr ""
-
-#: manual/index.md:242
-msgid "The strict ITF1788 aggregate passes 6,632/6,632 selected interval cases."
+msgid "The binary TestFloat level-1 matrix passes 254,280,504 vectors across binary16/32/64/128, including fused multiply-add, remainder, round to integral, format and integer conversions and the comparison predicates. The MPFR tests cover square roots, elementary functions and decimal text conversions."
 msgstr ""
 
 #: manual/index.md:243
+msgid "The strict ITF1788 aggregate passes 6,632/6,632 selected interval cases."
+msgstr ""
+
+#: manual/index.md:244
 msgid "The IEEE decimal gate covers decimal32/64/128 DPD and BID encodings, flags and arithmetic on four targets."
 msgstr ""
 
-#: manual/index.md:246
+#: manual/index.md:247
 msgid "These finite results do not imply support for every operation, every future corpus revision or every real input. Read the conformance page of a package before turning a result into a compatibility claim."
 msgstr ""
 
-#: manual/index.md:250
+#: manual/index.md:251
 msgid "Validation"
 msgstr ""
 
-#: manual/index.md:252
+#: manual/index.md:253
 msgid "Recommended checks before a release, from the repository root:"
 msgstr ""
 
-#: manual/index.md:262
+#: manual/index.md:263
 msgid "[Verification](floating-tools/verification.md) explains each gate and how to reproduce a published result."
 msgstr ""
 
-#: manual/index.md:265
+#: manual/index.md:266
 msgid "`pkg.generated.mbti` defines what is public, and source and tests define behaviour; if a page and the generated interface disagree, the interface wins."
 msgstr ""
 

@@ -122,7 +122,7 @@ Chinese and Japanese; its English source is in
 
 Conformance evidence is finite and pinned: the GDA `official` corpus passes
 64,986/64,986 legal executable rows, the binary TestFloat level-1 matrix
-254,227,872 vectors, and the strict ITF1788 aggregate 6,632/6,632 cases. Read
+254,280,504 vectors, and the strict ITF1788 aggregate 6,632/6,632 cases. Read
 the conformance pages before turning a result into a compatibility claim.
 
 ## Stability

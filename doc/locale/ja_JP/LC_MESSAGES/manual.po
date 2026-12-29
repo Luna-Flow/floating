@@ -518,7 +518,7 @@ msgstr "この表は、IEEE 754-2019 の条項（条項番号で引用）を `bi
 
 #: manual/conformance/binary.md:77
 #: manual/conformance/decimal.md:68
-#: manual/conformance/index.md:207
+#: manual/conformance/index.md:208
 #: manual/conformance/interval.md:20
 #: manual/floating/design/binary_checked.md:178
 msgid "Clause"
@@ -1079,22 +1079,22 @@ msgid "Declared corpus and results"
 msgstr "宣言されたコーパスと結果"
 
 #: manual/conformance/binary.md:173
-msgid "The full pinned gate is defined in [`testdata/binary/README.md`](../../../testdata/binary/README.md). The table records each source, its scope, and the passed rows."
-msgstr "固定された完全なゲートの定義は [`testdata/binary/README.md`](../../../testdata/binary/README.md) にあります。表は、各ソース、その範囲、通過した行数を記録します。"
+msgid "The full pinned gate is defined in [`testdata/binary/README.md`](../../../testdata/binary/README.md). The table records each source, its scope, and the passed rows. The full gate runs 254,280,504 TestFloat vectors and 12,222 MPFR cases. The 96 `pow_si` cases belong to the smoke suite and are counted only there."
+msgstr "固定された完全なゲートの定義は [`testdata/binary/README.md`](../../../testdata/binary/README.md) にあります。表は、各ソース、その範囲、通過した行数を記録します。完全なゲートでは、TestFloat の 254,280,504 ベクトルと MPFR の 12,222 件を実行します。`pow_si` の 96 件はスモークテストにのみ含めます。"
 
-#: manual/conformance/binary.md:177
+#: manual/conformance/binary.md:179
 #: manual/conformance/decimal.md:41
 #: manual/floating/design/interval_checked.md:71
 msgid "Source"
 msgstr "ソース"
 
-#: manual/conformance/binary.md:177
+#: manual/conformance/binary.md:179
 #: manual/conformance/decimal.md:41
 #: manual/conformance/decimal_gda.md:10
 msgid "Scope"
 msgstr "範囲"
 
-#: manual/conformance/binary.md:177
+#: manual/conformance/binary.md:179
 #: manual/conformance/decimal.md:41
 #: manual/conformance/decimal_gda.md:10
 #: manual/floating/api/binary.md:45
@@ -1130,206 +1130,219 @@ msgstr "範囲"
 msgid "Result"
 msgstr "結果"
 
-#: manual/conformance/binary.md:179
-#: manual/conformance/binary.md:180
+#: manual/conformance/binary.md:181
+#: manual/conformance/binary.md:182
+#: manual/conformance/binary.md:183
 msgid "TestFloat 3e level 1, seed 1"
 msgstr "TestFloat 3e level 1、seed 1"
 
-#: manual/conformance/binary.md:179
+#: manual/conformance/binary.md:181
 msgid "4 formats × 5 arithmetic operations × 5 rounding directions × 2 tininess modes"
 msgstr "4 format × 5 arithmetic operation × 5 rounding × 2 tininess"
 
-#: manual/conformance/binary.md:180
+#: manual/conformance/binary.md:182
 msgid "4 formats × mulAdd (5 directions × 2 tininess modes), rem, roundToInt and four integer conversions (5 directions × exact/inexact variants), six comparison predicates"
 msgstr "4 format × mulAdd（5 rounding × 2 tininess）、rem、roundToInt と四つの integer conversion（5 rounding × exact/非 exact）、六つの comparison predicate"
 
-#: manual/conformance/binary.md:181
+#: manual/conformance/binary.md:183
+msgid "6 widening format conversions and 6 narrowing conversions (5 directions × 2 tininess modes for each narrowing pair)"
+msgstr "拡大変換 6 通りと縮小変換 6 通り（縮小変換ごとに丸め方向 5 種類 × 極小性の検出方式 2 種類）"
+
+#: manual/conformance/binary.md:184
 msgid "MPFR 4.2.2 `tests/data/sqrt`"
 msgstr "MPFR 4.2.2 `tests/data/sqrt`"
 
-#: manual/conformance/binary.md:181
+#: manual/conformance/binary.md:184
 msgid "all executable hexadecimal sqrt rows"
 msgstr "実行可能な 16 進 sqrt 行すべて"
 
-#: manual/conformance/binary.md:182
+#: manual/conformance/binary.md:185
 msgid "MPFR 4.2.2 `pow_si` fixture"
 msgstr "MPFR 4.2.2 `pow_si` フィクスチャ"
 
-#: manual/conformance/binary.md:182
+#: manual/conformance/binary.md:185
 msgid "4 precisions × 4 supported roundings × 6 inputs"
 msgstr "4 precision × 4 supported rounding × 6 input"
 
-#: manual/conformance/binary.md:183
+#: manual/conformance/binary.md:186
 msgid "MPFR 4.2.2 elementary fixture"
 msgstr "MPFR 4.2.2 初等関数フィクスチャ"
 
-#: manual/conformance/binary.md:183
+#: manual/conformance/binary.md:186
 msgid "29 operations × 3 precisions × 5 roundings × 4 fixed-seed inputs"
 msgstr "29 operation × 3 precision × 5 rounding × 4 fixed-seed input"
 
-#: manual/conformance/binary.md:184
+#: manual/conformance/binary.md:187
+msgid "MPFR 4.2.2 wide logarithm fixture"
+msgstr "MPFR 4.2.2 高精度対数の固定データ"
+
+#: manual/conformance/binary.md:187
+msgid "`ln`, `log2`, `log10` and `log1p` at precisions from 320 to 1,152 bits"
+msgstr "320〜1,152 ビット精度の `ln`、`log2`、`log10`、`log1p`"
+
+#: manual/conformance/binary.md:188
 msgid "MPFR 4.2.2 `mpfr_strtofr` fixture"
 msgstr "MPFR 4.2.2 `mpfr_strtofr` フィクスチャ"
 
-#: manual/conformance/binary.md:184
+#: manual/conformance/binary.md:188
 msgid "decimal text to binary: 5 precisions (11 to 200 bits) × 5 roundings × random, long-mantissa, huge-exponent, exact-halfway and one-unit-off-halfway literals, plus range limits and signed zeros"
 msgstr "十進テキストから二進へ：5 種類の精度（11〜200 ビット）× 5 種類の丸め ×（ランダム、長い仮数、巨大な指数、ちょうど中点、中点から 1 単位ずれたリテラル）に加え、範囲の限界と符号付きゼロ"
 
-#: manual/conformance/binary.md:185
+#: manual/conformance/binary.md:189
 msgid "MPFR 4.2.2 `mpfr_get_str` fixture"
 msgstr "MPFR 4.2.2 `mpfr_get_str` フィクスチャ"
 
-#: manual/conformance/binary.md:185
+#: manual/conformance/binary.md:189
 msgid "binary to decimal: 2,448 fixed-digit rows (5 precisions × 5 roundings × 10 digit counts × up to 12 fixed-seed values per cell, exponents up to ±20,000) and 240 shortest round-trip digit-count rows"
 msgstr "二進から十進へ：2,448 行の固定桁（5 種類の精度 × 5 種類の丸め × 10 種類の桁数 × 1 セルあたり最大 12 個の固定シードの値、指数は ±20,000 まで）と、240 行の最短往復桁数"
 
-#: manual/conformance/binary.md:186
+#: manual/conformance/binary.md:190
 msgid "Optional MPFR elementary stress, seed 20260715"
 msgstr "optional MPFR elementary stress、seed 20260715"
 
-#: manual/conformance/binary.md:186
+#: manual/conformance/binary.md:190
 msgid "at least 100,000 cases per three-operation-or-larger family"
 msgstr "three-operation 以上の各 family で 100,000 case 以上"
 
-#: manual/conformance/binary.md:187
+#: manual/conformance/binary.md:191
 msgid "Seeded random elementary (`elem`), seeds 20261118 and 20261201"
 msgstr "シード付きランダム初等関数（`elem`）、シード 20261118 と 20261201"
 
-#: manual/conformance/binary.md:187
+#: manual/conformance/binary.md:191
 msgid "29 functions, contexts given by the precision alone, precisions 2 to 700, all rounding directions"
 msgstr "29 個の関数、精度だけで決まるコンテキスト、精度 2 から 700、すべての丸め方向"
 
-#: manual/conformance/binary.md:188
+#: manual/conformance/binary.md:192
 msgid "Range-boundary sweep (`tools/range_boundary_rows.py`)"
 msgstr "範囲境界の掃引（`tools/range_boundary_rows.py`）"
 
-#: manual/conformance/binary.md:188
+#: manual/conformance/binary.md:192
 msgid "`exp`, `exp2`, `exp10`, `expm1`, `pow`, `pown`, `rootn` on the underflow and overflow thresholds, precisions 2 to 300, six contexts, both tininess rules"
 msgstr "`exp`、`exp2`、`exp10`、`expm1`、`pow`、`pown`、`rootn` をアンダーフローとオーバーフローの閾値上で、精度 2 から 300、六つのコンテキスト、両方の tininess 規則"
 
-#: manual/conformance/binary.md:189
+#: manual/conformance/binary.md:193
 msgid "Seeded random elementary (`elem2`: `exp2m1`, `exp10m1`, `log2p1`, `log10p1`), seed 20261118"
 msgstr "シード付きランダム初等関数（`elem2`: `exp2m1`、`exp10m1`、`log2p1`、`log10p1`）、シード 20261118"
 
-#: manual/conformance/binary.md:189
-#: manual/conformance/binary.md:191
 #: manual/conformance/binary.md:193
+#: manual/conformance/binary.md:195
+#: manual/conformance/binary.md:197
 msgid "contexts given by the precision alone, precisions 2 to 700, all rounding directions; 1,000,000 cases on native, 100,000 on Wasm, JavaScript and Wasm-GC"
 msgstr "精度だけで決まるコンテキスト、精度 2 から 700、すべての丸め方向。native で 1,000,000 件、Wasm、JavaScript、Wasm-GC でそれぞれ 100,000 件"
 
-#: manual/conformance/binary.md:190
+#: manual/conformance/binary.md:194
 msgid "Range-boundary sweep of `exp2m1`, `exp10m1`, `log2p1`, and `log10p1`"
 msgstr "`exp2m1`、`exp10m1`、`log2p1`、`log10p1` の範囲境界の掃引"
 
-#: manual/conformance/binary.md:190
+#: manual/conformance/binary.md:194
 msgid "precisions 2 to 300, six contexts, overflow, saturation and tiny-result thresholds"
 msgstr "精度 2 から 300、6 つのコンテキスト、オーバーフロー、飽和、微小な結果の閾値"
 
-#: manual/conformance/binary.md:191
+#: manual/conformance/binary.md:195
 msgid "Seeded random elementary (`elem3`: `rsqrt`, `compound`, `powr`), seed 20261118"
 msgstr "シード付きランダム初等関数（`elem3`: `rsqrt`、`compound`、`powr`）、シード 20261118"
 
-#: manual/conformance/binary.md:192
+#: manual/conformance/binary.md:196
 msgid "Range-boundary sweep of `rsqrt`, `compound`, and `powr`"
 msgstr "`rsqrt`、`compound`、`powr` の範囲境界の掃引"
 
-#: manual/conformance/binary.md:192
+#: manual/conformance/binary.md:196
 msgid "precisions 2 to 300, six contexts, overflow and tiny-result thresholds; the `compound` rows use the exact rational in place of `mpfr_compound_si` (see the oracle defect in `doc/manual/floating-tools/verification.md`)"
 msgstr "精度 2 から 300、六つのコンテキスト、オーバーフローと微小結果のしきい値。`compound` の行は `mpfr_compound_si` の代わりに厳密な有理数を使います（`doc/manual/floating-tools/verification.md` のオラクルの欠陥を参照）"
 
-#: manual/conformance/binary.md:193
+#: manual/conformance/binary.md:197
 msgid "Seeded random elementary (`elem4`: `asinpi`, `acospi`, `atanpi`, `atan2pi`), seed 20261118"
 msgstr "シード付きランダム初等関数（`elem4`: `asinpi`、`acospi`、`atanpi`、`atan2pi`）、シード 20261118"
 
-#: manual/conformance/binary.md:194
+#: manual/conformance/binary.md:198
 msgid "Range-boundary sweep of `asinpi`, `acospi`, `atanpi`, and `atan2pi`"
 msgstr "`asinpi`、`acospi`、`atanpi`、`atan2pi` の範囲境界の掃引"
 
-#: manual/conformance/binary.md:194
+#: manual/conformance/binary.md:198
 msgid "precisions 2 to 300, six contexts; see mathematical-function evidence"
 msgstr "精度 2 から 300、6 つのコンテキスト。数学関数のエビデンスを参照"
 
-#: manual/conformance/binary.md:195
+#: manual/conformance/binary.md:199
 msgid "Committed smoke"
 msgstr "コミット済み smoke"
 
-#: manual/conformance/binary.md:195
+#: manual/conformance/binary.md:199
 msgid "TestFloat, sqrt, `pow_si`, elementary, `strtofr` and decimal output witnesses"
 msgstr "TestFloat、sqrt、`pow_si`、elementary、`strtofr`、十進出力の証人"
 
-#: manual/conformance/binary.md:196
+#: manual/conformance/binary.md:200
 msgid "TestFloat 3e level 2"
 msgstr "TestFloat 3e レベル 2"
 
-#: manual/conformance/binary.md:196
+#: manual/conformance/binary.md:200
 msgid "binary16, all declared operations/directions/tininess modes"
 msgstr "binary16 の全 declared operation/direction/tininess"
 
-#: manual/conformance/binary.md:198
+#: manual/conformance/binary.md:202
 msgid "Two table rows are optional and are not included in the result claim of this page:"
 msgstr "表の 2 行は任意であり、このページの結果の主張には含まれません。"
 
-#: manual/conformance/binary.md:200
+#: manual/conformance/binary.md:204
 msgid "The TestFloat level-2 result is for binary16. It is additional streaming stress evidence, not a claim for the much larger binary32, binary64, and binary128 level-2 suites. The runner streams level 2 in verified bounded chunks, and level 2 is an optional stress suite."
 msgstr "TestFloat level 2 の結果は binary16 のものです。これは追加のストリーミング負荷のエビデンスであり、はるかに大きい binary32、binary64、binary128 の level 2 スイートに対する主張ではありません。ランナーは level 2 を検証済みの有界なチャンクでストリーミングし、level 2 は任意の負荷スイートです。"
 
-#: manual/conformance/binary.md:204
+#: manual/conformance/binary.md:208
 msgid "The 966,744-row MPFR run is optional generated stress evidence; the 1,740-row hash-pinned fixture remains the reproducible release boundary."
 msgstr "966,744 行の MPFR の実行は、任意の生成された負荷のエビデンスです。ハッシュで固定された 1,740 行のフィクスチャが、再現可能なリリースの境界であることに変わりはありません。"
 
-#: manual/conformance/binary.md:206
+#: manual/conformance/binary.md:210
 msgid "The archives, files, and digests are pinned in [`testdata/binary/corpora.json`](../../../testdata/binary/corpora.json)."
 msgstr "アーカイブ、ファイル、ダイジェストは [`testdata/binary/corpora.json`](../../../testdata/binary/corpora.json) に固定されています。"
 
-#: manual/conformance/binary.md:209
+#: manual/conformance/binary.md:213
 msgid "Scope of the claim"
 msgstr "主張の範囲"
 
-#: manual/conformance/binary.md:211
+#: manual/conformance/binary.md:215
 msgid "The finite claim covers these contextual operations and inputs:"
 msgstr "有限の主張は、次のコンテキスト付き演算と入力を対象とします。"
 
-#: manual/conformance/binary.md:213
+#: manual/conformance/binary.md:217
 msgid "add, subtract, multiply, divide, square root, fused multiply-add, remainder, and roundToIntegral (plain and exact);"
 msgstr "加算、減算、乗算、除算、平方根、融合積和、remainder、roundToIntegral（通常と exact）。"
 
-#: manual/conformance/binary.md:215
+#: manual/conformance/binary.md:219
 msgid "signed and unsigned 32- and 64-bit convertToInteger (plain and exact);"
 msgstr "符号付きと符号なしの 32 ビットと 64 ビットの convertToInteger（通常と exact）。"
 
-#: manual/conformance/binary.md:216
+#: manual/conformance/binary.md:220
 msgid "convertFormat among the four interchange formats, as specified by IEEE 754-2019 5.4.2;"
 msgstr "4 つの交換形式の間の convertFormat（IEEE 754-2019 5.4.2 に従う）。"
 
-#: manual/conformance/binary.md:218
+#: manual/conformance/binary.md:222
 msgid "quiet and signaling equal, less, and less-or-equal predicates for the four interchange formats and the stated rounding directions and tininess rules;"
 msgstr "4 つの交換形式での quiet と signaling の equal、less、less-or-equal の述語と、記載した丸め方向および tininess 規則。"
 
-#: manual/conformance/binary.md:220
+#: manual/conformance/binary.md:224
 msgid "the 29 operations in the MPFR elementary fixture (28 functions from IEEE 754-2019 9.2 and `sqrt`) at 24, 53, and 113 bits under all five rounding directions; and"
 msgstr "MPFR の初等関数フィクスチャにある 29 個の演算（IEEE 754-2019 9.2 の 28 個の関数と `sqrt`）を、24、53、113 ビットで 5 つの丸め方向すべてについて。"
 
-#: manual/conformance/binary.md:222
+#: manual/conformance/binary.md:226
 msgid "the other 11 functions in the 9.2 row, through the seeded random and range-boundary rows above."
 msgstr "9.2 の行の残り 11 個の関数。上の表のシード付きランダムの行と範囲境界の行で扱います。"
 
-#: manual/conformance/binary.md:225
+#: manual/conformance/binary.md:229
 msgid "Invalid integer conversions are compared by flags only: SoftFloat returns platform-specific sentinels where the API returns `None`. The page makes no TestFloat conformance claim for min/max (not implemented as the operations of IEEE 754-2019 9.6), total ordering, nextUp/nextDown, or scaleB/logB (covered by package tests), nor for decimal character conversion (TestFloat has none: `convertFromDecimalCharacter` and `convertToDecimalCharacter` are checked against the MPFR `mpfr_strtofr` and `mpfr_get_str` fixtures, 3,699 and 2,688 rows, and by package tests), nor for every IEEE 754 operation or every real input."
 msgstr "無効な整数変換はフラグだけで比較します。SoftFloat はプラットフォーム依存の番兵値を返しますが、API は `None` を返すためです。このページは、min/max（IEEE 754-2019 9.6 の演算としては実装されていません）、全順序、nextUp/nextDown、scaleB/logB（パッケージテストが扱います）について、また十進文字列の変換（TestFloat にはコーパスがなく、`convertFromDecimalCharacter` と `convertToDecimalCharacter` は MPFR の `mpfr_strtofr` と `mpfr_get_str` のフィクスチャ、3,699 行と 2,688 行、およびパッケージテストで検査します）について、さらに IEEE 754 のすべての演算やすべての実数入力について、TestFloat 適合の主張をしません。"
 
-#: manual/conformance/binary.md:233
+#: manual/conformance/binary.md:237
 msgid "The elementary generator implements nearest-away through MPFR's required `mpfr_round_nearest_away_begin/end` protocol. It never passes the explicitly forbidden `MPFR_RNDNA` value to a general elementary function."
 msgstr "初等関数のジェネレータは、MPFR が求める `mpfr_round_nearest_away_begin/end` のプロトコルによって最近接（ゼロから遠い方）の丸めを実装します。明示的に禁止された `MPFR_RNDNA` の値を一般の初等関数に渡すことはありません。"
 
-#: manual/conformance/binary.md:237
+#: manual/conformance/binary.md:241
 msgid "The fixed-seed elementary inputs are dyadic multiples of $2^{-8}$ with magnitude at most 16 and lie inside each function's domain. `pow` takes a positive base and an exponent in $[-3, 3]$; `rootn` takes an odd degree from 3 to 7; `atan2` never takes two zeros; and `tanpi` takes no integral or half-integral argument. A zero input is $+0$. The 1,740-row fixture therefore does not exercise tiny or huge arguments, $-0$, infinities, NaNs, negative bases of `pow`, negative degrees of `rootn`, or the poles and signed zeros of the IEEE special-case tables. Exact results such as $4^{3/2}$ occur only by chance. The package's unit tests cover those special-value cases against the special-value tables in the [API reference](../floating/api/binary.md#elementary-functions); they are outside this finite claim. The seeded random and range-boundary rows above do exercise tiny and huge arguments and the overflow and underflow thresholds."
 msgstr "固定シードの初等関数の入力は、$2^{-8}$ の二進有理数倍で、絶対値は 16 以下であり、各関数の定義域の内側にあります。`pow` は正の底と $[-3, 3]$ の指数をとり、`rootn` は 3 から 7 の奇数の次数をとり、`atan2` は両方ゼロの入力をとらず、`tanpi` は整数や半整数の引数をとりません。ゼロの入力は $+0$ です。したがって 1,740 行のフィクスチャは、微小または巨大な引数、$-0$、無限大、NaN、`pow` の負の底、`rootn` の負の次数、IEEE の特殊ケース表の極と符号付きゼロを扱いません。$4^{3/2}$ のような厳密な結果は偶然にしか現れません。パッケージの単体テストは、[API リファレンス](../floating/api/binary.md#elementary-functions)の特殊値の表に対してこれらの特殊値のケースを扱います。それらはこの有限の主張の外にあります。上の表のシード付きランダムの行と範囲境界の行は、微小および巨大な引数と、オーバーフローおよびアンダーフローの閾値を扱います。"
 
-#: manual/conformance/binary.md:249
+#: manual/conformance/binary.md:253
 msgid "Stability of the evidence"
 msgstr "エビデンスの安定性"
 
-#: manual/conformance/binary.md:251
+#: manual/conformance/binary.md:255
 msgid "The pinned matrix is the release evidence boundary. Adding a new operation requires a new corpus contract and an independent oracle. Run `just conformance smoke binary` for the checked-in gate and `just gate binary` for the full pinned gate."
 msgstr "固定されたマトリクスがリリースのエビデンスの境界です。新しい演算を加えるには、新しいコーパスの契約と独立したオラクルが必要です。`just conformance smoke binary` はチェックイン済みのゲートを、`just gate binary` は固定された完全なゲートを実行します。"
 
@@ -2362,728 +2375,728 @@ msgid "**GDA.** All 64,986 legal executable scalar rows of the 144-file `officia
 msgstr "**GDA。** 144 ファイルからなる `official` コーパスの実行可能で正当なスカラー行 64,986 件すべてと、`official0` の正当な行 16,124 件すべてが合格します。141 件の `#` プレースホルダ行または非スカラー行は診断上の除外であり、サポートされていない正当な挙動ではありません。"
 
 #: manual/conformance/index.md:13
-msgid "**Binary.** The TestFloat level-1 matrix (seed 1) has 254,280,504 vectors in 534 tasks over binary16/32/64/128: 7,461,360 for add, subtract, multiply, divide and square root, 52,632 for the format conversions (each of the four formats to each of the other three, 66 tasks), and 246,766,512 for the IEEE operations mulAdd (245,329,920 of them), rem, roundToInt, the conversions to 32- and 64-bit signed and unsigned integers, and the comparisons eq, le, lt, eq_signaling, le_quiet and lt_quiet. It runs five rounding directions where the operation uses one, both tininess modes for the arithmetic operations, mulAdd and the narrowing format conversions, and both exact and inexact variants for roundToInt and the conversions. Invalid integer conversions are compared by flags only, because SoftFloat returns platform-specific sentinel values where the API returns `None`. The gate judges the operation, not the operation followed by a rounding of the harness: the result is packed into the bit fields of its format by the front end itself and a result that is not a number of the format fails the vector; the flags compared are the operation's own. The MPFR part adds the 1,055 executable rows of the pinned square-root data, 1,740 hash-pinned witnesses covering 29 elementary operations at binary32/64/128 precision under the five `BinaryRoundingMode` values, and the decimal character conversions of IEEE 754-2019 5.12: 3,699 `mpfr_strtofr` witnesses (decimal text to binary at 11 to 200 bits, including exact halfway points and the exponent limits) and 2,688 `mpfr_get_str` witnesses (fixed digit counts, exact ties and the shortest round-trip digit count)."
-msgstr "**二進。** TestFloat レベル 1 マトリクス（シード 1）は、binary16/32/64/128 にわたる 534 タスクで 254,280,504 個のベクタを持ちます。内訳は、加算、減算、乗算、除算、平方根で 7,461,360 個、形式変換（4 つの形式のそれぞれから他の 3 つへ、66 タスク）で 52,632 個、IEEE 演算の mulAdd（うち 245,329,920 個）、rem、roundToInt、32 ビットおよび 64 ビットの符号付き・符号なし整数への変換、比較 eq、le、lt、eq_signaling、le_quiet、lt_quiet で 246,766,512 個です。演算が丸め方向を用いる場合は 5 つの丸め方向で、算術演算、mulAdd、狭める形式変換では両方の極小性モードで、roundToInt と変換では exact と inexact の両方の変種で実行します。無効な整数変換はフラグのみで比較します。API が `None` を返す箇所で SoftFloat はプラットフォーム固有の番兵値を返すためです。このゲートは演算そのものを判定し、演算の後にハーネスの丸めを通した結果は判定しません。結果はフロントエンド自身がその形式のビットフィールドに詰め、その形式の数でない結果はベクタを失敗させます。比較するフラグは演算自身のものです。MPFR の部分は、固定された平方根データの実行可能な 1,055 行と、5 つの `BinaryRoundingMode` 値すべての下で binary32/64/128 精度の 29 個の初等演算を網羅する、ハッシュで固定された 1,740 個の証拠値に加え、IEEE 754-2019 5.12 の十進文字変換を追加します。3,699 件の `mpfr_strtofr` の証人（11〜200 ビットの十進テキストから二進へ。厳密な中点と指数の限界を含む）と、2,688 件の `mpfr_get_str` の証人（固定桁数、厳密なタイ、最短往復桁数）です。 "
+msgid "**Binary.** The TestFloat level-1 matrix (seed 1) has 254,280,504 vectors in 534 tasks over binary16/32/64/128: 7,461,360 for add, subtract, multiply, divide and square root, 52,632 for the format conversions (each of the four formats to each of the other three, 66 tasks), and 246,766,512 for the IEEE operations mulAdd (245,329,920 of them), rem, roundToInt, the conversions to 32- and 64-bit signed and unsigned integers, and the comparisons eq, le, lt, eq_signaling, le_quiet and lt_quiet. It runs five rounding directions where the operation uses one, both tininess modes for the arithmetic operations, mulAdd and the narrowing format conversions, and both exact and inexact variants for roundToInt and the integer conversions. Invalid integer conversions are compared by flags only, because SoftFloat returns platform-specific sentinel values where the API returns `None`. The gate judges the operation, not the operation followed by a rounding of the harness: the result is packed into the bit fields of its format by the front end itself and a result that is not a number of the format fails the vector; the flags compared are the operation's own. The MPFR part adds the 1,055 executable rows of the pinned square-root data, 1,740 hash-pinned witnesses covering 29 elementary operations at binary32/64/128 precision under the five `BinaryRoundingMode` values, 3,040 additional logarithm witnesses at precisions from 320 to 1,152 bits, and the decimal character conversions of IEEE 754-2019 5.12: 3,699 `mpfr_strtofr` witnesses (decimal text to binary at 11 to 200 bits, including exact halfway points and the exponent limits) and 2,688 `mpfr_get_str` witnesses (fixed digit counts, exact ties and the shortest round-trip digit count)."
+msgstr "**二進。** TestFloat レベル 1 マトリクス（シード 1）は、binary16/32/64/128 にわたる 534 タスクで 254,280,504 個のベクタを持ちます。内訳は、加算、減算、乗算、除算、平方根で 7,461,360 個、形式変換（4 つの形式のそれぞれから他の 3 つへ、66 タスク）で 52,632 個、IEEE 演算の mulAdd（うち 245,329,920 個）、rem、roundToInt、32 ビットおよび 64 ビットの符号付き・符号なし整数への変換、比較 eq、le、lt、eq_signaling、le_quiet、lt_quiet で 246,766,512 個です。演算が丸め方向を用いる場合は 5 つの丸め方向で、算術演算、mulAdd、狭める形式変換では両方の極小性モードで、roundToInt と整数変換では exact と inexact の両方の変種で実行します。無効な整数変換はフラグのみで比較します。API が `None` を返す箇所で SoftFloat はプラットフォーム固有の番兵値を返すためです。このゲートは演算そのものを判定し、演算の後にハーネスの丸めを通した結果は判定しません。結果はフロントエンド自身がその形式のビットフィールドに詰め、その形式の数でない結果はベクタを失敗させます。比較するフラグは演算自身のものです。MPFR の部分は、固定された平方根データの実行可能な 1,055 行と、5 つの `BinaryRoundingMode` 値すべての下で binary32/64/128 精度の 29 個の初等演算を網羅する、ハッシュで固定された 1,740 個の証拠値に加え、320〜1,152 ビット精度の対数の検証データ 3,040 件と、IEEE 754-2019 5.12 の十進文字変換を追加します。3,699 件の `mpfr_strtofr` の証人（11〜200 ビットの十進テキストから二進へ。厳密な中点と指数の限界を含む）と、2,688 件の `mpfr_get_str` の証人（固定桁数、厳密なタイ、最短往復桁数）です。"
 
-#: manual/conformance/index.md:35
+#: manual/conformance/index.md:36
 msgid "**IEEE decimal.** Committed decimal32/64/128 DPD and BID fixtures cover encoding, special values, flags, core arithmetic and all 1,024 DPD declets on native, Wasm, Wasm-GC and JavaScript; LLVM is outside this gate. A committed elementary oracle adds 3,060 rows computed from 768-bit MPFR enclosures under the five IEEE decimal rounding-direction attributes."
 msgstr "**IEEE 十進。** コミット済みの decimal32/64/128 DPD および BID フィクスチャは、ネイティブ、Wasm、Wasm-GC、JavaScript 上で、エンコーディング、特殊値、フラグ、コア算術、および 1,024 個すべての DPD declet を網羅します。LLVM はこのゲートの対象外です。コミット済みの初等関数オラクルは、IEEE の 5 つの十進丸め方向属性の下で 768 ビットの MPFR 包含区間から計算された 3,060 行を追加します。"
 
-#: manual/conformance/index.md:40
+#: manual/conformance/index.md:41
 msgid "**Interval.** The strict ITF1788 phases pass 6,632/6,632 selected cases: sets, relations, numeric observations, cancellation, arithmetic, elementary-core, exponentials and logarithms, general power, trigonometric, hyperbolic, inverse trigonometric, `atan2`, FMA, integer power, extrema, the integer functions, reverse multiplication and the algebraic and trigonometric reverse functions, `powRev1` and `powRev2`. `atan2Rev1` and `atan2Rev2` have no ITF1788 cases; the gate runs 16,260 generated cases of ours (`testdata/interval/generated`, written and validated by `tools/itl_atan2_reverse_oracle.py`) as the separate `atan2-reverse` phase."
 msgstr "**区間。** strict ITF1788 の各フェーズは、選択された 6,632/6,632 件のケースに合格します：集合、関係、数値の観測、相殺、算術、初等関数コア、指数と対数、一般のべき乗、三角関数、双曲線関数、逆三角関数、`atan2`、FMA、整数べき、極値、整数関数、逆乗算、代数的および三角関数の逆関数、`powRev1`、`powRev2`。`atan2Rev1` と `atan2Rev2` には ITF1788 のケースがありません。ゲートは私たち自身が生成した 16,260 ケース（`testdata/interval/generated`、`tools/itl_atan2_reverse_oracle.py` が書き出して検証）を、別の `atan2-reverse` フェーズとして実行します。"
 
-#: manual/conformance/index.md:47
+#: manual/conformance/index.md:48
 msgid "The committed smoke fixtures that `just pr` runs are subsets of these: the binary smoke, for example, has 8,514 rows (288 TestFloat vectors, 3 square-root witnesses, 96 integer-power witnesses, 1,740 elementary witnesses, 3,699 `strtofr` witnesses and 2,688 decimal output witnesses). These counts are read from the manifests (`testdata/binary/corpora.json` and `testdata/binary/smoke/manifest.json`) by `tools/check_manual_counts.py`, which runs with the unit tests of `just pr` and fails when a page and a manifest disagree."
 msgstr "`just pr` が実行するコミット済みのスモークフィクスチャは、これらの部分集合です。たとえば二進のスモークは 8,514 行（TestFloat ベクタ 288 個、平方根の証拠値 3 個、整数冪の証拠値 96 個、初等関数の証拠値 1,740 個、`strtofr` の証拠値 3,699 個、十進出力の証拠値 2,688 個）です。これらの数は `tools/check_manual_counts.py` がマニフェスト（`testdata/binary/corpora.json` と `testdata/binary/smoke/manifest.json`）から読み取り、`just pr` の単体テストで実行され、ページとマニフェストが食い違えば失敗します。"
 
-#: manual/conformance/index.md:56
+#: manual/conformance/index.md:57
 msgid "These are finite claims. They do not imply every IEEE 754 or IEEE 1788 operation, arbitrary resource sizes, every NaN payload policy, or future corpus revisions. The per-package [binary](./binary.md), [IEEE decimal](./decimal.md), [GDA](./decimal_gda.md) and [interval](./interval.md) conformance pages state the exact matrix and its exclusions."
 msgstr "これらは有限の主張です。すべての IEEE 754 や IEEE 1788 の演算、任意のリソースサイズ、あらゆる NaN ペイロードのポリシー、将来のコーパスのリビジョンを含意するものではありません。パッケージごとの[二進](./binary.md)、[IEEE 十進](./decimal.md)、[GDA](./decimal_gda.md)、[区間](./interval.md)の適合性ページに、正確なマトリクスとその除外事項が記載されています。"
 
-#: manual/conformance/index.md:63
+#: manual/conformance/index.md:64
 msgid "Conformance checklist"
 msgstr "適合性チェックリスト"
 
-#: manual/conformance/index.md:65
+#: manual/conformance/index.md:66
 msgid "One line per row of the clause traceability tables of the conformance pages ([binary](./binary.md#clause-traceability), [IEEE decimal](./decimal.md#clause-traceability), [GDA](./decimal_gda.md#clause-traceability), [interval](./interval.md#clause-traceability)). A checked box is a `conforming` row; an unchecked box names its state (`partial`, `not implemented`, `not applicable`) and carries the clause level in brackets: `required` (the standard says \"shall\"), `recommended` (\"should\") or `optional`. The counts separate gaps in required clauses from gaps in recommended or optional ones. The block is generated by `tools/conformance_checklist.py` and `just docs` fails when it is stale."
 msgstr "各適合性ページの条項トレーサビリティ表の 1 行につき 1 行です。チェック済みのボックスは `conforming` の行で、未チェックのボックスにはその状態（`partial`、`not implemented`、`not applicable`）と、角括弧で条項レベル（`required`＝標準が “shall”、`recommended`＝“should”、`optional`）を書きます。件数では必須条項の不足と、推奨または任意条項の不足を分けています。このブロックは `tools/conformance_checklist.py` が生成し、古くなると `just docs` が失敗します。 ([binary](./binary.md#clause-traceability), [IEEE decimal](./decimal.md#clause-traceability), [GDA](./decimal_gda.md#clause-traceability), [interval](./interval.md#clause-traceability))"
 
-#: manual/conformance/index.md:78
-#: manual/conformance/index.md:231
+#: manual/conformance/index.md:79
+#: manual/conformance/index.md:232
 msgid "Standard"
 msgstr "規格"
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Rows"
 msgstr "行数"
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Conforming"
 msgstr "準拠"
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Partial"
 msgstr "部分準拠"
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Not implemented"
 msgstr "未実装"
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Not applicable"
 msgstr "適用外"
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Required gaps"
 msgstr "必須条項の不足"
 
-#: manual/conformance/index.md:78
+#: manual/conformance/index.md:79
 msgid "Recommended or optional gaps"
 msgstr "推奨または任意条項の不足"
 
-#: manual/conformance/index.md:80
+#: manual/conformance/index.md:81
 msgid "IEEE 754-2019: binary"
 msgstr "IEEE 754-2019: binary"
 
-#: manual/conformance/index.md:81
+#: manual/conformance/index.md:82
 msgid "IEEE 754-2019: decimal"
 msgstr "IEEE 754-2019: decimal"
 
-#: manual/conformance/index.md:82
+#: manual/conformance/index.md:83
 msgid "General Decimal Arithmetic 1.70: decimal_gda"
 msgstr "General Decimal Arithmetic 1.70: decimal_gda"
 
-#: manual/conformance/index.md:83
+#: manual/conformance/index.md:84
 msgid "IEEE 1788-2015: interval"
 msgstr "IEEE 1788-2015: interval"
 
-#: manual/conformance/index.md:85
+#: manual/conformance/index.md:86
 msgid "**IEEE 754-2019: binary**"
 msgstr "**IEEE 754-2019: binary**"
 
-#: manual/conformance/index.md:87
+#: manual/conformance/index.md:88
 msgid "3.3 to 3.6 binary16/32/64/128 interchange formats [required]"
 msgstr "3.3 から 3.6 binary16/32/64/128 交換形式 [必須]"
 
-#: manual/conformance/index.md:88
-#: manual/conformance/index.md:119
+#: manual/conformance/index.md:89
+#: manual/conformance/index.md:120
 msgid "3.7 extendable precisions [recommended]"
 msgstr "3.7 拡張可能な精度 [必須]"
 
-#: manual/conformance/index.md:89
-#: manual/conformance/index.md:120
+#: manual/conformance/index.md:90
+#: manual/conformance/index.md:121
 msgid "4.3 rounding-direction attributes [required]"
 msgstr "4.3 丸め方向属性 [必須]"
 
-#: manual/conformance/index.md:90
-#: manual/conformance/index.md:122
+#: manual/conformance/index.md:91
+#: manual/conformance/index.md:123
 msgid "5.3.1 addition, subtraction, multiplication, division, squareRoot [required]"
 msgstr "5.3.1 加算、減算、乗算、除算、squareRoot [必須]"
 
-#: manual/conformance/index.md:91
-#: manual/conformance/index.md:123
+#: manual/conformance/index.md:92
+#: manual/conformance/index.md:124
 msgid "5.3.1 fusedMultiplyAdd [required]"
 msgstr "5.3.1 fusedMultiplyAdd [必須]"
 
-#: manual/conformance/index.md:92
-#: manual/conformance/index.md:124
+#: manual/conformance/index.md:93
+#: manual/conformance/index.md:125
 msgid "5.3.1 remainder [required]"
 msgstr "5.3.1 remainder [必須]"
 
-#: manual/conformance/index.md:93
+#: manual/conformance/index.md:94
 msgid "5.3.1, 5.9 roundToIntegral (five directions, exact) [required]"
 msgstr "5.3.1、5.9 roundToIntegral（5 方向、exact 版） [必須]"
 
-#: manual/conformance/index.md:94
-#: manual/conformance/index.md:126
+#: manual/conformance/index.md:95
+#: manual/conformance/index.md:127
 msgid "5.3.1 nextUp, nextDown [required]"
 msgstr "5.3.1 nextUp、nextDown [必須]"
 
-#: manual/conformance/index.md:95
-#: manual/conformance/index.md:127
+#: manual/conformance/index.md:96
+#: manual/conformance/index.md:128
 msgid "5.3.1 scaleB, logB [required]"
 msgstr "5.3.1 scaleB、logB [必須]"
 
-#: manual/conformance/index.md:96
-#: manual/conformance/index.md:131
+#: manual/conformance/index.md:97
+#: manual/conformance/index.md:132
 msgid "5.4.1 convertFromInt [required]"
 msgstr "5.4.1 convertFromInt [必須]"
 
-#: manual/conformance/index.md:97
-#: manual/conformance/index.md:132
+#: manual/conformance/index.md:98
+#: manual/conformance/index.md:133
 msgid "5.4.1, 5.8 convertToInteger (exact and inexact) [required]"
 msgstr "5.4.1、5.8 convertToInteger（exact と inexact） [必須]"
 
-#: manual/conformance/index.md:98
-#: manual/conformance/index.md:133
+#: manual/conformance/index.md:99
+#: manual/conformance/index.md:134
 msgid "5.4.2 convertFormat [required]"
 msgstr "5.4.2 convertFormat [必須]"
 
-#: manual/conformance/index.md:99
-#: manual/conformance/index.md:134
+#: manual/conformance/index.md:100
+#: manual/conformance/index.md:135
 msgid "5.5 copy, negate, abs, copySign [required]"
 msgstr "5.5 copy、negate、abs、copySign [必須]"
 
-#: manual/conformance/index.md:100
+#: manual/conformance/index.md:101
 msgid "5.6, 5.11 comparison predicates, quiet and signaling [required]"
 msgstr "5.6、5.11 比較述語、quiet と signaling [必須]"
 
-#: manual/conformance/index.md:101
+#: manual/conformance/index.md:102
 msgid "5.7 class and sign predicates [required]"
 msgstr "5.7 class と符号の述語 [必須]"
 
-#: manual/conformance/index.md:102
-#: manual/conformance/index.md:137
+#: manual/conformance/index.md:103
+#: manual/conformance/index.md:138
 msgid "5.10 totalOrder, totalOrderMag [required]"
 msgstr "5.10 totalOrder、totalOrderMag [必須]"
 
-#: manual/conformance/index.md:103
+#: manual/conformance/index.md:104
 msgid "5.12 decimal character conversion, both directions [required]"
 msgstr "5.12 十進文字列の変換（双方向） [必須]"
 
-#: manual/conformance/index.md:104
+#: manual/conformance/index.md:105
 msgid "5.12 hexadecimal character conversion [required]"
 msgstr "5.12 十六進文字列の変換 [必須]"
 
-#: manual/conformance/index.md:105
-#: manual/conformance/index.md:139
+#: manual/conformance/index.md:106
+#: manual/conformance/index.md:140
 msgid "6.1 to 6.3 infinities, NaNs, sign bit [required]"
 msgstr "6.1 から 6.3 無限大、NaN、符号ビット [必須]"
 
-#: manual/conformance/index.md:106
+#: manual/conformance/index.md:107
 msgid "7.2 to 7.6 exceptions and default handling [required]"
 msgstr "7.2 から 7.6 例外とデフォルト処理 [必須]"
 
-#: manual/conformance/index.md:107
+#: manual/conformance/index.md:108
 msgid "7.5 tininess detection [required]"
 msgstr "7.5 tininess の検出 [必須]"
 
-#: manual/conformance/index.md:108
-#: manual/conformance/index.md:142
+#: manual/conformance/index.md:109
+#: manual/conformance/index.md:143
 msgid "8 alternate exception handling [recommended] (not implemented)"
 msgstr "8 代替の例外処理 [推奨] （未実装）"
 
-#: manual/conformance/index.md:109
-#: manual/conformance/index.md:143
+#: manual/conformance/index.md:110
+#: manual/conformance/index.md:144
 msgid "9.2 recommended mathematical functions [recommended]"
 msgstr "9.2 推奨される数学関数 [推奨]"
 
-#: manual/conformance/index.md:110
-#: manual/conformance/index.md:145
+#: manual/conformance/index.md:111
+#: manual/conformance/index.md:146
 msgid "9.3 dynamic mode operations [recommended] (not implemented)"
 msgstr "9.3 動的モードの演算 [推奨] （未実装）"
 
-#: manual/conformance/index.md:111
-#: manual/conformance/index.md:146
+#: manual/conformance/index.md:112
+#: manual/conformance/index.md:147
 msgid "9.4 reduction operations [recommended] (not implemented)"
 msgstr "9.4 縮約演算 [推奨] （未実装）"
 
-#: manual/conformance/index.md:112
+#: manual/conformance/index.md:113
 msgid "9.5 augmented arithmetic [recommended] (not implemented)"
 msgstr "9.5 拡張算術 [推奨] （未実装）"
 
-#: manual/conformance/index.md:113
+#: manual/conformance/index.md:114
 msgid "9.6 minimum, maximum and magnitude variants [recommended] (not implemented)"
 msgstr "9.6 minimum、maximum と絶対値の変種 [推奨] （未実装）"
 
-#: manual/conformance/index.md:114
+#: manual/conformance/index.md:115
 msgid "9.7 NaN payload operations [recommended] (partial)"
 msgstr "9.7 NaN ペイロード演算 [推奨] （部分準拠）"
 
-#: manual/conformance/index.md:116
+#: manual/conformance/index.md:117
 msgid "**IEEE 754-2019: decimal**"
 msgstr "**IEEE 754-2019: decimal**"
 
-#: manual/conformance/index.md:118
+#: manual/conformance/index.md:119
 msgid "3.5 decimal32/64/128 interchange, DPD and BID [required]"
 msgstr "3.5 decimal32/64/128 交換形式、DPD と BID [必須]"
 
-#: manual/conformance/index.md:121
+#: manual/conformance/index.md:122
 msgid "5.2 preferred exponents [required]"
 msgstr "5.2 優先指数 [必須]"
 
-#: manual/conformance/index.md:125
+#: manual/conformance/index.md:126
 msgid "5.3.1 roundToIntegral (all five, exact) [required]"
 msgstr "5.3.1 roundToIntegral（5 種すべて、厳密版を含む） [必須]"
 
-#: manual/conformance/index.md:128
+#: manual/conformance/index.md:129
 msgid "5.3.2 quantize [required]"
 msgstr "5.3.2 quantize [必須]"
 
-#: manual/conformance/index.md:129
+#: manual/conformance/index.md:130
 msgid "5.3.2 quantum [recommended]"
 msgstr "5.3.2 quantum [推奨]"
 
-#: manual/conformance/index.md:130
+#: manual/conformance/index.md:131
 msgid "5.7.3 sameQuantum [required]"
 msgstr "5.7.3 sameQuantum [必須]"
 
-#: manual/conformance/index.md:135
+#: manual/conformance/index.md:136
 msgid "5.6, 5.11 comparison, quiet and signaling [required]"
 msgstr "5.6, 5.11 比較（quiet と signaling） [必須]"
 
-#: manual/conformance/index.md:136
+#: manual/conformance/index.md:137
 msgid "5.7 class, isCanonical, radix [required]"
 msgstr "5.7 class、isCanonical、radix [必須]"
 
-#: manual/conformance/index.md:138
+#: manual/conformance/index.md:139
 msgid "5.12 decimal character conversion (decimal to decimal) [required]"
 msgstr "5.12 十進文字変換（十進から十進） [必須]"
 
-#: manual/conformance/index.md:140
+#: manual/conformance/index.md:141
 msgid "7.2 to 7.4, 7.6 invalid operation, division by zero, overflow, inexact [required]"
 msgstr "7.2 から 7.4, 7.6 無効演算、ゼロ除算、オーバーフロー、inexact [必須]"
 
-#: manual/conformance/index.md:141
+#: manual/conformance/index.md:142
 msgid "7.5 underflow and tininess [required]"
 msgstr "7.5 アンダーフローと極小性 [必須]"
 
-#: manual/conformance/index.md:144
+#: manual/conformance/index.md:145
 msgid "9.2.2 preferred exponents of pow and pown [recommended]"
 msgstr "9.2.2 pow と pown の優先指数 [推奨]"
 
-#: manual/conformance/index.md:147
+#: manual/conformance/index.md:148
 msgid "9.5 augmented arithmetic [recommended] (not applicable)"
 msgstr "9.5 拡張算術 [推奨] （適用外）"
 
-#: manual/conformance/index.md:148
+#: manual/conformance/index.md:149
 msgid "9.6 minimum and maximum, eight variants [recommended]"
 msgstr "9.6 最小値と最大値（8 種の変種） [推奨]"
 
-#: manual/conformance/index.md:149
+#: manual/conformance/index.md:150
 msgid "9.7 NaN payload operations [recommended]"
 msgstr "9.7 NaN ペイロード演算 [推奨]"
 
-#: manual/conformance/index.md:151
+#: manual/conformance/index.md:152
 msgid "**General Decimal Arithmetic 1.70: decimal_gda**"
 msgstr "**General Decimal Arithmetic 1.70: decimal_gda**"
 
-#: manual/conformance/index.md:153
+#: manual/conformance/index.md:154
 msgid "abs, minus, plus [required]"
 msgstr "abs, minus, plus [必須]"
 
-#: manual/conformance/index.md:154
+#: manual/conformance/index.md:155
 msgid "add, subtract, multiply [required]"
 msgstr "add, subtract, multiply [必須]"
 
-#: manual/conformance/index.md:155
+#: manual/conformance/index.md:156
 msgid "divide, divide-integer, remainder, remainder-near [required]"
 msgstr "divide, divide-integer, remainder, remainder-near [必須]"
 
-#: manual/conformance/index.md:156
+#: manual/conformance/index.md:157
 msgid "fused-multiply-add [required]"
 msgstr "fused-multiply-add [必須]"
 
-#: manual/conformance/index.md:157
+#: manual/conformance/index.md:158
 msgid "square-root [required]"
 msgstr "square-root [必須]"
 
-#: manual/conformance/index.md:158
+#: manual/conformance/index.md:159
 msgid "power [required]"
 msgstr "power [必須]"
 
-#: manual/conformance/index.md:159
+#: manual/conformance/index.md:160
 msgid "exp, ln, log10 [required]"
 msgstr "exp, ln, log10 [必須]"
 
-#: manual/conformance/index.md:160
+#: manual/conformance/index.md:161
 msgid "compare, compare-signal, compare-total, compare-total-mag [required]"
 msgstr "compare, compare-signal, compare-total, compare-total-mag [必須]"
 
-#: manual/conformance/index.md:161
+#: manual/conformance/index.md:162
 msgid "max, max-magnitude, min, min-magnitude [required]"
 msgstr "max, max-magnitude, min, min-magnitude [必須]"
 
-#: manual/conformance/index.md:162
+#: manual/conformance/index.md:163
 msgid "next-minus, next-plus, next-toward [required]"
 msgstr "next-minus, next-plus, next-toward [必須]"
 
-#: manual/conformance/index.md:163
+#: manual/conformance/index.md:164
 msgid "quantize, rescale, same-quantum, reduce, trim [required]"
 msgstr "quantize, rescale, same-quantum, reduce, trim [必須]"
 
-#: manual/conformance/index.md:164
+#: manual/conformance/index.md:165
 msgid "round-to-integral-exact, round-to-integral-value [required]"
 msgstr "round-to-integral-exact, round-to-integral-value [必須]"
 
-#: manual/conformance/index.md:165
+#: manual/conformance/index.md:166
 msgid "scaleb, logb, rotate, shift [required]"
 msgstr "scaleb, logb, rotate, shift [必須]"
 
-#: manual/conformance/index.md:166
+#: manual/conformance/index.md:167
 msgid "and, or, xor, invert [required]"
 msgstr "and, or, xor, invert [必須]"
 
-#: manual/conformance/index.md:167
+#: manual/conformance/index.md:168
 msgid "class, copy, copy-abs, copy-negate, copy-sign [required]"
 msgstr "class, copy, copy-abs, copy-negate, copy-sign [必須]"
 
-#: manual/conformance/index.md:168
+#: manual/conformance/index.md:169
 msgid "to-number, to-scientific-string, to-engineering-string [required]"
 msgstr "to-number, to-scientific-string, to-engineering-string [必須]"
 
-#: manual/conformance/index.md:169
+#: manual/conformance/index.md:170
 msgid "canonical [required]"
 msgstr "canonical [必須]"
 
-#: manual/conformance/index.md:170
+#: manual/conformance/index.md:171
 msgid "context: precision, rounding, clamp, exponent limits [required]"
 msgstr "コンテキスト：精度、丸め、clamp、指数の限界 [必須]"
 
-#: manual/conformance/index.md:171
+#: manual/conformance/index.md:172
 msgid "status flags and traps (Appendix and Exceptional conditions) [required]"
 msgstr "ステータスフラグとトラップ（付録と例外条件） [必須]"
 
-#: manual/conformance/index.md:172
+#: manual/conformance/index.md:173
 msgid "subset arithmetic (Appendix A) [required]"
 msgstr "サブセット算術（付録 A） [必須]"
 
-#: manual/conformance/index.md:174
+#: manual/conformance/index.md:175
 msgid "**IEEE 1788-2015: interval**"
 msgstr "**IEEE 1788-2015: interval**"
 
-#: manual/conformance/index.md:176
+#: manual/conformance/index.md:177
 msgid "4.2 set-based interval arithmetic flavor [required]"
 msgstr "4.2 集合ベースの区間算術 flavor [必須] "
 
-#: manual/conformance/index.md:177
+#: manual/conformance/index.md:178
 msgid "4.2.2 compressed decorated interval arithmetic [optional] (not implemented)"
 msgstr "4.2.2 圧縮された装飾付き区間算術 [任意] （未実装）"
 
-#: manual/conformance/index.md:178
+#: manual/conformance/index.md:179
 msgid "9.1, 10.5.3 forward-mode arithmetic and elementary functions [required]"
 msgstr "9.1、10.5.3 前進モードの算術と初等関数 [必須]"
 
-#: manual/conformance/index.md:179
+#: manual/conformance/index.md:180
 msgid "10.5.4 reverse-mode elementary functions [required]"
 msgstr "10.5.4 逆方向モードの初等関数 [必須]"
 
-#: manual/conformance/index.md:180
+#: manual/conformance/index.md:181
 msgid "10.5.5, 12.12.3 two-output division [required]"
 msgstr "10.5.5、12.12.3 2 出力除算 [必須]"
 
-#: manual/conformance/index.md:181
+#: manual/conformance/index.md:182
 msgid "9.2, 10.5.6 cancellative addition and subtraction [required]"
 msgstr "9.2, 10.5.6 相殺的な加算と減算 [必須]"
 
-#: manual/conformance/index.md:182
+#: manual/conformance/index.md:183
 msgid "9.3, 10.5.7 set operations [required]"
 msgstr "9.3, 10.5.7 集合演算 [必須]"
 
-#: manual/conformance/index.md:183
+#: manual/conformance/index.md:184
 msgid "9.8, 10.5.8 constructors [required]"
 msgstr "9.8、10.5.8 コンストラクタ [必須]"
 
-#: manual/conformance/index.md:184
+#: manual/conformance/index.md:185
 msgid "9.4, 10.5.9 numeric functions of intervals [required]"
 msgstr "9.4, 10.5.9 区間の数値関数 [必須]"
 
-#: manual/conformance/index.md:185
+#: manual/conformance/index.md:186
 msgid "9.5, 10.5.10 boolean functions of intervals [required]"
 msgstr "9.5, 10.5.10 区間の真偽値関数 [必須]"
 
-#: manual/conformance/index.md:186
+#: manual/conformance/index.md:187
 msgid "10.6.2 slope functions [recommended] (not implemented)"
 msgstr "10.6.2 傾き関数 [推奨] （未実装）"
 
-#: manual/conformance/index.md:187
+#: manual/conformance/index.md:188
 msgid "10.6.4 extended interval comparisons [recommended] (partial)"
 msgstr "10.6.4 拡張された区間比較 [推奨] （部分準拠）"
 
-#: manual/conformance/index.md:188
+#: manual/conformance/index.md:189
 msgid "9.6, 11 decoration system [required]"
 msgstr "9.6, 11 デコレーションシステム [必須]"
 
-#: manual/conformance/index.md:189
+#: manual/conformance/index.md:190
 msgid "9.7, 12.11, 12.12.7, 13.2 interval and number literals, text input [required]"
 msgstr "9.7、12.11、12.12.7、13.2 区間と数のリテラル、テキスト入力 [必須]"
 
-#: manual/conformance/index.md:190
+#: manual/conformance/index.md:191
 msgid "13.3 interval text output (`intervalToText`) [required]"
 msgstr "13.3 区間のテキスト出力（`intervalToText`）[必須]"
 
-#: manual/conformance/index.md:191
+#: manual/conformance/index.md:192
 msgid "13.4 exact text (`intervalToExact`, `exactToInterval`) [required]"
 msgstr "13.4 厳密テキスト（`intervalToExact`、`exactToInterval`）[必須]"
 
-#: manual/conformance/index.md:192
+#: manual/conformance/index.md:193
 msgid "12.10 accuracy of operations [required]"
 msgstr "12.10 演算の精度 [必須]"
 
-#: manual/conformance/index.md:193
+#: manual/conformance/index.md:194
 msgid "12.6 754-conformance of the interval types [required] (not implemented)"
 msgstr "12.6 区間型の 754 準拠 [必須] （未実装）"
 
-#: manual/conformance/index.md:196
+#: manual/conformance/index.md:197
 msgid "Implementation-defined choices"
 msgstr "実装定義の選択"
 
-#: manual/conformance/index.md:198
+#: manual/conformance/index.md:199
 msgid "IEEE 754-2019 and IEEE 1788-2015 leave these points to the implementation, and IEEE 754 asks for them to be documented. Each entry names the clause that leaves it open and the choice made. The clause tables of the [binary](./binary.md#clause-traceability), [IEEE decimal](./decimal.md#clause-traceability), [GDA](./decimal_gda.md#clause-traceability) and [interval](./interval.md#clause-traceability) conformance pages cite them."
 msgstr "IEEE 754-2019 と IEEE 1788-2015 は、次の点を実装に委ねており、IEEE 754 はそれを文書化するよう求めています。各項目に、選択の余地を残す条項と採用した選択を書きます。 [binary](./binary.md#clause-traceability), [IEEE decimal](./decimal.md#clause-traceability), [GDA](./decimal_gda.md#clause-traceability)、[interval](./interval.md#clause-traceability) 適合性ページの条項表がこれらを引用します。"
 
-#: manual/conformance/index.md:207
+#: manual/conformance/index.md:208
 msgid "Choice left open"
 msgstr "実装に委ねられた事項"
 
-#: manual/conformance/index.md:207
+#: manual/conformance/index.md:208
 msgid "Choice made"
 msgstr "採用した選択"
 
-#: manual/conformance/index.md:209
+#: manual/conformance/index.md:210
 msgid "IEEE 754 7.5"
 msgstr "IEEE 754 7.5"
 
-#: manual/conformance/index.md:209
+#: manual/conformance/index.md:210
 msgid "Tininess detection for binary formats"
 msgstr "二進形式の tininess 検出"
 
-#: manual/conformance/index.md:209
+#: manual/conformance/index.md:210
 msgid "`BinaryContext` defaults to after rounding; before rounding is selectable and the TestFloat gate runs both. For decimal the standard requires before rounding and `decimal` always detects tininess before rounding; `DecimalContext` has no tininess option."
 msgstr "`BinaryContext` の既定は丸め後の検出です。丸め前も選択でき、TestFloat ゲートは両方を実行します。十進では規格が丸め前を要求し、`decimal` は常に丸め前に検出し、`DecimalContext` に tininess のオプションはありません。"
 
-#: manual/conformance/index.md:210
+#: manual/conformance/index.md:211
 msgid "IEEE 754 6.2"
 msgstr "IEEE 754 6.2"
 
-#: manual/conformance/index.md:210
+#: manual/conformance/index.md:211
 msgid "Which NaN payload a NaN result carries"
 msgstr "NaN の結果がどの NaN ペイロードを持つか"
 
-#: manual/conformance/index.md:210
+#: manual/conformance/index.md:211
 msgid "`binary`: the sign of the selected NaN operand is kept, its payload keeps the low `p - 2` bits under a context, and a signaling NaN is quieted. `decimal`: the first NaN operand's sign and payload, cut to its low `p - 1` digits (the width of the interchange payload field; a `DecimalContext` is always clamped)."
 msgstr "`binary`：選ばれた NaN オペランドの符号を保ち、そのペイロードはコンテキストの下で下位 `p - 2` ビットを保ち、signaling NaN は quiet にします。`decimal`：最初の NaN オペランドの符号とペイロードを、下位 `p - 1` 桁（交換形式のペイロード欄の幅。`DecimalContext` は常にクランプされます）に切り詰めます。"
 
-#: manual/conformance/index.md:211
+#: manual/conformance/index.md:212
 msgid "IEEE 754 9.7"
 msgstr "IEEE 754 9.7"
 
-#: manual/conformance/index.md:211
+#: manual/conformance/index.md:212
 msgid "Admissible payloads of `setPayload`"
 msgstr "`setPayload` が受け付けるペイロード"
 
-#: manual/conformance/index.md:211
+#: manual/conformance/index.md:212
 msgid "`decimal`: non-negative integers of at most `precision - 1` digits of the receiver; anything else gives `+0`. `binary` has no setPayload."
 msgstr "`decimal`：レシーバーの `precision - 1` 桁以下の非負整数。それ以外は `+0` になります。`binary` に setPayload はありません。"
 
-#: manual/conformance/index.md:212
+#: manual/conformance/index.md:213
 msgid "IEEE 754 3.7"
 msgstr "IEEE 754 3.7"
 
-#: manual/conformance/index.md:212
+#: manual/conformance/index.md:213
 msgid "Exponent range and precision of an extendable format"
 msgstr "拡張可能な形式の指数範囲と精度"
 
-#: manual/conformance/index.md:212
+#: manual/conformance/index.md:213
 msgid "`binary`: the exponent $e$ in `[2 - 2^30, 2^30 - 1]` (`e_min = 1 - e_max`), precision at most `2^28` bits. `decimal`: `e_min` and `e_max` within ±999,999,999, precision within `1..999,999,999`."
 msgstr "`binary`：指数 $e$ は `[2 - 2^30, 2^30 - 1]`（`e_min = 1 - e_max`）、精度は最大 `2^28` ビット。`decimal`：`e_min` と `e_max` は ±999,999,999 以内、精度は `1..999,999,999`。 "
 
-#: manual/conformance/index.md:213
+#: manual/conformance/index.md:214
 msgid "IEEE 754 4.3"
 msgstr "IEEE 754 4.3"
 
-#: manual/conformance/index.md:213
+#: manual/conformance/index.md:214
 msgid "Rounding directions beyond the five required"
 msgstr "必須の 5 つ以外の丸め方向"
 
-#: manual/conformance/index.md:213
+#: manual/conformance/index.md:214
 msgid "none in `binary` and `decimal` (the GDA modes `HalfDown`, `Up`, `ZeroFiveUp` are in `decimal_gda`)."
 msgstr "`binary` と `decimal` にはありません（GDA のモード `HalfDown`、`Up`、`ZeroFiveUp` は `decimal_gda` にあります）。"
 
-#: manual/conformance/index.md:214
+#: manual/conformance/index.md:215
 msgid "IEEE 754 4.1, 9.3"
 msgstr "IEEE 754 4.1, 9.3"
 
-#: manual/conformance/index.md:214
+#: manual/conformance/index.md:215
 msgid "How attributes are specified"
 msgstr "属性の指定方法"
 
-#: manual/conformance/index.md:214
+#: manual/conformance/index.md:215
 msgid "Static: a context value passed to each operation; there are no dynamic modes and no global state."
 msgstr "静的：各演算にコンテキスト値を渡します。動的モードもグローバル状態もありません。"
 
-#: manual/conformance/index.md:215
+#: manual/conformance/index.md:216
 msgid "IEEE 754 7"
 msgstr "IEEE 754 7"
 
-#: manual/conformance/index.md:215
+#: manual/conformance/index.md:216
 msgid "How flags are exposed"
 msgstr "フラグの公開方法"
 
-#: manual/conformance/index.md:215
+#: manual/conformance/index.md:216
 msgid "Returned per operation (`BinaryFlags`, `DecimalFlags`) and combined by the caller; no sticky ambient flags in the IEEE packages."
 msgstr "演算ごとに返され（`BinaryFlags`、`DecimalFlags`）、呼び出し側が合成します。IEEE のパッケージに環境のスティッキーフラグはありません。"
 
-#: manual/conformance/index.md:216
+#: manual/conformance/index.md:217
 msgid "IEEE 754 9.2"
 msgstr "IEEE 754 9.2"
 
-#: manual/conformance/index.md:216
+#: manual/conformance/index.md:217
 msgid "Accuracy of recommended functions"
 msgstr "推奨関数の精度"
 
-#: manual/conformance/index.md:216
+#: manual/conformance/index.md:217
 msgid "Correctly rounded in every rounding direction (certified enclosures refined until the rounding is unique). When the refinement limit is exhausted `try_*_ctx` returns `Err` and the plain form returns NaN; for decimal contexts with a precision above the elementary precision limit (999,999 by default) the functions return NaN with `not_computed` (the exponent range is not a limit in `decimal`; `decimal_gda` keeps the decNumber range limit). A certified loop also stops after the last working precision of at most 268,435,456 bits (2^28, `binary_precision_max`): `try_*_ctx` returns `Err` (`RefinementBudgetExhausted`, stage `EnclosurePropagation`) and the plain form returns NaN with `not_computed`; in `decimal_gda` the plain form returns a positive NaN with Invalid operation (GDA 1.70, page 52, Insufficient storage)."
 msgstr "すべての丸め方向で正しく丸められます（丸めが一意に定まるまで認証済みの包含区間を細分化します）。細分化の上限を使い切ると `try_*_ctx` は `Err` を返し、通常の形式は NaN を返します。精度が初等関数の精度上限（既定は 999,999）を超える十進コンテキストでは、これらの関数は `not_computed` 付きの NaN を返します（`decimal` では指数範囲は制限ではなく、`decimal_gda` は decNumber の範囲制限を保ちます）。認証ループは、268,435,456 ビット（2^28、`binary_precision_max`）以下の最後の作業精度のあとにも停止します。`try_*_ctx` は `Err`（`RefinementBudgetExhausted`、段階 `EnclosurePropagation`）を返し、通常の形式は `not_computed` 付きの NaN を返します。`decimal_gda` では通常の形式が Invalid operation 付きの正の NaN を返します（GDA 1.70、52 ページ、Insufficient storage）。"
 
-#: manual/conformance/index.md:217
+#: manual/conformance/index.md:218
 msgid "IEEE 754 9.2.2"
 msgstr "IEEE 754 9.2.2"
 
-#: manual/conformance/index.md:217
+#: manual/conformance/index.md:218
 msgid "Preferred exponent when undefined (infinite or NaN `y` in `pow`)"
 msgstr "優先指数が未定義のとき（`pow` の `y` が無限大または NaN）"
 
-#: manual/conformance/index.md:217
+#: manual/conformance/index.md:218
 msgid "`decimal`: `pow(+1, y)` is the plain `1`."
 msgstr "`decimal`：`pow(+1, y)` は素の `1` です。"
 
-#: manual/conformance/index.md:218
+#: manual/conformance/index.md:219
 msgid "IEEE 754 5.12"
 msgstr "IEEE 754 5.12"
 
-#: manual/conformance/index.md:218
+#: manual/conformance/index.md:219
 msgid "Character sequences accepted and produced (`binary`)"
 msgstr "受理および生成する文字列（`binary`）"
 
-#: manual/conformance/index.md:218
+#: manual/conformance/index.md:219
 msgid "Decimal: `[+-]digits[.digits][e[+-]digits]`, `inf`, `infinity`, `nan`, `snan` (case-insensitive); output `d.ddde±x`, shortest form formatted like ECMAScript `Number#toString` with `-0` kept. Hexadecimal: `0x<hex>p<exp>`."
 msgstr "十進：`[+-]digits[.digits][e[+-]digits]`、`inf`、`infinity`、`nan`、`snan`（大文字小文字を区別しない）。出力は `d.ddde±x`、最短形式は ECMAScript の `Number#toString` と同じ書式で `-0` を保ちます。十六進：`0x<hex>p<exp>`。"
 
-#: manual/conformance/index.md:219
+#: manual/conformance/index.md:220
 msgid "IEEE 754 6.3"
 msgstr "IEEE 754 6.3"
 
-#: manual/conformance/index.md:219
+#: manual/conformance/index.md:220
 msgid "Sign of a zero `remainder` result (`decimal`)"
 msgstr "`remainder` の結果がゼロのときの符号（`decimal`）"
 
-#: manual/conformance/index.md:219
+#: manual/conformance/index.md:220
 msgid "The sign of the dividend."
 msgstr "被除数の符号。"
 
-#: manual/conformance/index.md:220
+#: manual/conformance/index.md:221
 msgid "IEEE 1788 7, 4.2"
 msgstr "IEEE 1788 7, 4.2"
 
-#: manual/conformance/index.md:220
+#: manual/conformance/index.md:221
 msgid "Flavor"
 msgstr "Flavor"
 
-#: manual/conformance/index.md:220
+#: manual/conformance/index.md:221
 msgid "Set-based."
 msgstr "集合ベース。"
 
-#: manual/conformance/index.md:221
+#: manual/conformance/index.md:222
 msgid "IEEE 1788 12.10"
 msgstr "IEEE 1788 12.10"
 
-#: manual/conformance/index.md:221
+#: manual/conformance/index.md:222
 msgid "Accuracy of the elementary functions"
 msgstr "初等関数の精度"
 
-#: manual/conformance/index.md:221
+#: manual/conformance/index.md:222
 msgid "Documented per operation in the [interval accuracy table](./interval.md#accuracy-of-operations): basic arithmetic, `abs`, `minimum`, `maximum` and `pown` are tightest; certified trigonometric, arctangent and power endpoints are tightest; the other elementary functions are valid and were tightest on every ITF1788 case. When range reduction cannot be certified, `sin` and `cos` return `[-1, 1]` and `tan` returns Entire."
 msgstr "[区間の精度表](./interval.md#accuracy-of-operations)で演算ごとに文書化しています。基本算術、`abs`、`minimum`、`maximum`、`pown` は最緊です。認証された三角関数、逆正接、べき乗の端点は最緊です。その他の初等関数は有効で、ITF1788 のすべてのケースで最緊でした。引数還元を認証できないとき、`sin` と `cos` は `[-1, 1]`、`tan` は Entire を返します。"
 
-#: manual/conformance/index.md:222
+#: manual/conformance/index.md:223
 msgid "IEEE 1788 12.5"
 msgstr "IEEE 1788 12.5"
 
-#: manual/conformance/index.md:222
+#: manual/conformance/index.md:223
 msgid "Interval types"
 msgstr "区間型"
 
-#: manual/conformance/index.md:222
+#: manual/conformance/index.md:223
 msgid "Inf-sup intervals with `Binary` bounds of any precision (binary32 and binary64 named formats); no mid-rad type."
 msgstr "任意精度の `Binary` を下端と上端とする inf-sup 区間（binary32 と binary64 の名前付き形式あり）。mid-rad 型はありません。"
 
-#: manual/conformance/index.md:223
+#: manual/conformance/index.md:224
 msgid "General Decimal Arithmetic"
 msgstr "General Decimal Arithmetic"
 
-#: manual/conformance/index.md:223
+#: manual/conformance/index.md:224
 msgid "Exponent limit"
 msgstr "指数の限界"
 
-#: manual/conformance/index.md:223
+#: manual/conformance/index.md:224
 msgid "±999,999,999 and precision up to 999,999,999, the limits of decNumber; the specification itself only requires a limit above `5 × mlength`."
 msgstr "±999,999,999 と最大 999,999,999 の精度で、decNumber の限界です。仕様自体は `5 × mlength` を超える限界だけを要求します。"
 
-#: manual/conformance/index.md:225
+#: manual/conformance/index.md:226
 msgid "Known gaps and deviations"
 msgstr "既知のギャップと逸脱"
 
-#: manual/conformance/index.md:227
+#: manual/conformance/index.md:228
 msgid "A gap is listed here when the standard asks for something the package does not provide or provides differently. Each item links the issue that tracks it or the page that documents the decision."
 msgstr "規格が求めていることをこのパッケージが提供していない、または異なる形で提供している場合に、ここに載せます。各項目は、それを追跡する issue か、判断を記録したページにリンクします。"
 
-#: manual/conformance/index.md:231
+#: manual/conformance/index.md:232
 msgid "Gap"
 msgstr "ギャップ"
 
-#: manual/conformance/index.md:231
+#: manual/conformance/index.md:232
 msgid "Tracking"
 msgstr "追跡"
 
-#: manual/conformance/index.md:233
+#: manual/conformance/index.md:234
 msgid "IEEE 754-2019 8"
 msgstr "IEEE 754-2019 8"
 
-#: manual/conformance/index.md:233
+#: manual/conformance/index.md:234
 msgid "No alternate exception handling"
 msgstr "代替例外処理はない"
 
-#: manual/conformance/index.md:233
+#: manual/conformance/index.md:234
 msgid "by design (flags are values)"
 msgstr "設計どおり（フラグは値）"
 
-#: manual/conformance/index.md:234
+#: manual/conformance/index.md:235
 msgid "IEEE 754-2019 9.3"
 msgstr "IEEE 754-2019 9.3"
 
-#: manual/conformance/index.md:234
+#: manual/conformance/index.md:235
 msgid "No dynamic mode operations in the core packages (contexts are explicit values)"
 msgstr "コアパッケージには動的モード演算がない（context は明示的な値）"
 
-#: manual/conformance/index.md:234
+#: manual/conformance/index.md:235
 msgid "by design; optional wrapper package: [#247](https://github.com/Luna-Flow/floating/issues/247)"
 msgstr "設計どおり。任意のラッパーパッケージ：[#247](https://github.com/Luna-Flow/floating/issues/247)"
 
-#: manual/conformance/index.md:235
+#: manual/conformance/index.md:236
 msgid "IEEE 754-2019 9.4, 9.6"
 msgstr "IEEE 754-2019 9.4, 9.6"
 
-#: manual/conformance/index.md:235
+#: manual/conformance/index.md:236
 msgid "No reduction operations; `binary` has no minimum/maximum family"
 msgstr "リダクション演算はない。`binary` に minimum/maximum 系はない"
 
-#: manual/conformance/index.md:236
+#: manual/conformance/index.md:237
 msgid "IEEE 754-2019 9.5"
 msgstr "IEEE 754-2019 9.5"
 
-#: manual/conformance/index.md:236
+#: manual/conformance/index.md:237
 msgid "No augmented arithmetic for `binary`"
 msgstr "`binary` に拡張算術はない"
 
-#: manual/conformance/index.md:237
+#: manual/conformance/index.md:238
 msgid "IEEE 754-2019 5.3.2"
 msgstr "IEEE 754-2019 5.3.2"
 
-#: manual/conformance/index.md:237
+#: manual/conformance/index.md:238
 msgid "decNumber folds a zero `quantize` result above `e_max - p + 1` down; `decimal` does too (every result is a member of the format)"
 msgstr "decNumber は `e_max - p + 1` より上のゼロの `quantize` 結果を折り畳みます。`decimal` も同様です（すべての結果はその形式のメンバーです）"
 
-#: manual/conformance/index.md:238
+#: manual/conformance/index.md:239
 msgid "IEEE 754-2019 3.7"
 msgstr "IEEE 754-2019 3.7"
 
-#: manual/conformance/index.md:238
+#: manual/conformance/index.md:239
 msgid "The implementation exponent range is one binade above MPFR's at both ends"
 msgstr "実装の指数範囲は両端とも MPFR より 1 binade 上"
 
-#: manual/conformance/index.md:238
+#: manual/conformance/index.md:239
 msgid "documented in `testdata/binary/README.md`"
 msgstr "`testdata/binary/README.md` に記載"
 
-#: manual/conformance/index.md:239
+#: manual/conformance/index.md:240
 msgid "IEEE 1788-2015 10.6.2"
 msgstr "IEEE 1788-2015 10.6.2"
 
-#: manual/conformance/index.md:239
+#: manual/conformance/index.md:240
 msgid "No slope functions"
 msgstr "傾き関数はありません"
 
-#: manual/conformance/index.md:240
+#: manual/conformance/index.md:241
 msgid "Public API"
 msgstr "公開 API"
 
-#: manual/conformance/index.md:240
+#: manual/conformance/index.md:241
 msgid "The clause to API mapping may change when the public API is narrowed"
 msgstr "公開 API を絞ると、条項から API への対応が変わることがある"
 
-#: manual/conformance/index.md:240
+#: manual/conformance/index.md:241
 msgid "issue [#22](https://github.com/Luna-Flow/floating/issues/22); the whole roadmap is [#245](https://github.com/Luna-Flow/floating/issues/245)"
 msgstr "issue [#22](https://github.com/Luna-Flow/floating/issues/22)。全体のロードマップは [#245](https://github.com/Luna-Flow/floating/issues/245)"
 
@@ -31771,34 +31784,34 @@ msgid "The pinned GDA `official` corpus passes **64,986/64,986 legal executable 
 msgstr "固定された GDA の `official` コーパスは **64,986/64,986 件の正当な実行可能スカラー行** をパスし、`official0` は 16,124/16,124 件をパスします。残る 141 件の `#` プレースホルダ行または非スカラー行は診断上の除外対象です。"
 
 #: manual/index.md:238
-msgid "The binary TestFloat level-1 matrix passes 254,227,872 vectors across binary16/32/64/128, including fused multiply-add, remainder, round to integral, integer conversions and the comparison predicates, plus pinned MPFR square-root and elementary-function witnesses."
-msgstr "二進の TestFloat レベル 1 マトリクスは、binary16/32/64/128 にわたる 254,227,872 個のベクタをパスします。これには融合積和、剰余、整数値への丸め、整数変換、比較述語が含まれ、さらに固定された MPFR の平方根および初等関数の証拠データもパスします。"
+msgid "The binary TestFloat level-1 matrix passes 254,280,504 vectors across binary16/32/64/128, including fused multiply-add, remainder, round to integral, format and integer conversions and the comparison predicates. The MPFR tests cover square roots, elementary functions and decimal text conversions."
+msgstr "二進の TestFloat レベル 1 では、binary16/32/64/128 の 254,280,504 個のベクトルがすべて合格しました。融合積和、剰余、整数値への丸め、形式変換、整数変換、比較述語を含みます。MPFR のテストは平方根、初等関数、十進テキスト変換を対象とします。"
 
-#: manual/index.md:242
+#: manual/index.md:243
 msgid "The strict ITF1788 aggregate passes 6,632/6,632 selected interval cases."
 msgstr "strict ITF1788 の集計は、選択された区間ケース 6,632/6,632 件に合格します。"
 
-#: manual/index.md:243
+#: manual/index.md:244
 msgid "The IEEE decimal gate covers decimal32/64/128 DPD and BID encodings, flags and arithmetic on four targets."
 msgstr "IEEE 十進のゲートは、四つのターゲット上で decimal32/64/128 の DPD および BID エンコーディング、フラグ、算術をカバーします。"
 
-#: manual/index.md:246
+#: manual/index.md:247
 msgid "These finite results do not imply support for every operation, every future corpus revision or every real input. Read the conformance page of a package before turning a result into a compatibility claim."
 msgstr "これらの有限の結果は、あらゆる演算、将来のあらゆるコーパス改訂、あらゆる実数入力に対するサポートを意味するものではありません。結果を互換性の主張とする前に、そのパッケージの適合性ページを読んでください。"
 
-#: manual/index.md:250
+#: manual/index.md:251
 msgid "Validation"
 msgstr "検証"
 
-#: manual/index.md:252
+#: manual/index.md:253
 msgid "Recommended checks before a release, from the repository root:"
 msgstr "リリース前に、リポジトリのルートから実行することを推奨するチェック："
 
-#: manual/index.md:262
+#: manual/index.md:263
 msgid "[Verification](floating-tools/verification.md) explains each gate and how to reproduce a published result."
 msgstr "[検証](floating-tools/verification.md)では、各ゲートと、公開された結果を再現する方法を説明しています。"
 
-#: manual/index.md:265
+#: manual/index.md:266
 msgid "`pkg.generated.mbti` defines what is public, and source and tests define behaviour; if a page and the generated interface disagree, the interface wins."
 msgstr "何が公開されているかは `pkg.generated.mbti` が定義し、振る舞いはソースとテストが定義します。ページと生成されたインターフェースが食い違う場合は、インターフェースが優先されます。"
 

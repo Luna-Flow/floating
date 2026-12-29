@@ -172,15 +172,19 @@ table.
 
 The full pinned gate is defined in
 [`testdata/binary/README.md`](../../../testdata/binary/README.md). The table records each
-source, its scope, and the passed rows.
+source, its scope, and the passed rows. The full gate runs 254,280,504
+TestFloat vectors and 12,222 MPFR cases. The 96 `pow_si` cases belong to
+the smoke suite and are counted only there.
 
 | Source | Scope | Result |
 | --- | --- | --- |
 | TestFloat 3e level 1, seed 1 | 4 formats × 5 arithmetic operations × 5 rounding directions × 2 tininess modes | 7,461,360 / 7,461,360 |
 | TestFloat 3e level 1, seed 1 | 4 formats × mulAdd (5 directions × 2 tininess modes), rem, roundToInt and four integer conversions (5 directions × exact/inexact variants), six comparison predicates | 246,766,512 / 246,766,512 |
+| TestFloat 3e level 1, seed 1 | 6 widening format conversions and 6 narrowing conversions (5 directions × 2 tininess modes for each narrowing pair) | 52,632 / 52,632 |
 | MPFR 4.2.2 `tests/data/sqrt` | all executable hexadecimal sqrt rows | 1,055 / 1,055 |
 | MPFR 4.2.2 `pow_si` fixture | 4 precisions × 4 supported roundings × 6 inputs | 96 / 96 |
 | MPFR 4.2.2 elementary fixture | 29 operations × 3 precisions × 5 roundings × 4 fixed-seed inputs | 1,740 / 1,740 |
+| MPFR 4.2.2 wide logarithm fixture | `ln`, `log2`, `log10` and `log1p` at precisions from 320 to 1,152 bits | 3,040 / 3,040 |
 | MPFR 4.2.2 `mpfr_strtofr` fixture | decimal text to binary: 5 precisions (11 to 200 bits) × 5 roundings × random, long-mantissa, huge-exponent, exact-halfway and one-unit-off-halfway literals, plus range limits and signed zeros | 3,699 / 3,699 |
 | MPFR 4.2.2 `mpfr_get_str` fixture | binary to decimal: 2,448 fixed-digit rows (5 precisions × 5 roundings × 10 digit counts × up to 12 fixed-seed values per cell, exponents up to ±20,000) and 240 shortest round-trip digit-count rows | 2,688 / 2,688 |
 | Optional MPFR elementary stress, seed 20260715 | at least 100,000 cases per three-operation-or-larger family | 966,744 / 966,744 |

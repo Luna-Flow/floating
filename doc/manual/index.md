@@ -235,10 +235,11 @@ and their design pages state narrower stability promises.
 - The pinned GDA `official` corpus passes **64,986/64,986 legal executable
   scalar rows**, and `official0` passes 16,124/16,124. The 141 `#` placeholder
   or non-scalar rows are diagnostic exclusions.
-- The binary TestFloat level-1 matrix passes 254,227,872 vectors across
+- The binary TestFloat level-1 matrix passes 254,280,504 vectors across
   binary16/32/64/128, including fused multiply-add, remainder, round to
-  integral, integer conversions and the comparison predicates, plus pinned
-  MPFR square-root and elementary-function witnesses.
+  integral, format and integer conversions and the comparison predicates.
+  The MPFR tests cover square roots, elementary functions and decimal text
+  conversions.
 - The strict ITF1788 aggregate passes 6,632/6,632 selected interval cases.
 - The IEEE decimal gate covers decimal32/64/128 DPD and BID encodings, flags
   and arithmetic on four targets.
