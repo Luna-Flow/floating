@@ -8,6 +8,10 @@ notes live in this file.
 
 ### Fixed
 
+- Correct 53-bit binary quotients and square roots with exact integer
+  residuals. Plain operations and endpoints rounded to nearest could
+  return the wrong neighbour when the caller changed the hardware
+  rounding direction.
 - Round 53-bit binary word sums and differences with integer arithmetic.
   Plain operations and nearest-even endpoints could return the wrong
   neighbour when the caller changed the hardware rounding direction.

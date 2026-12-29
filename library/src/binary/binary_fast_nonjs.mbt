@@ -582,9 +582,26 @@ fn binary_fast_sqrt_endpoint(
 }
 
 ///|
-/// sqrt(word * 2^exponent) uses an exact binary64 radicand, since
-/// doubling the word for an odd exponent does not add a significant
-/// bit. The scaled radicand is integral, so it cannot equal (m+1/2)^2.
+/// With m in [2^52, 2^53), the scaled radicand m² + residual
+/// is integral. It exceeds (m+1/2)² iff residual > m and is below
+/// (m-1/2)² iff residual <= -m. At a power of two the previous
+/// spacing is half as large, so the lower midpoint is m-1/4.
+/// Neither midpoint can tie. Both signed differences fit in 64 bits.
+#inline
+fn binary_sqrt53_nearest_bits(
+  bits : UInt64,
+  m : UInt64,
+  residual : UInt64,
+) -> UInt64 {
+  let threshold = if m == 1UL << 52 { m >> 1 } else { m }
+  let higher = (m - residual) >> 63
+  let lower = (residual + threshold - 1UL) >> 63
+  bits + higher - lower
+}
+
+///|
+/// Doubling the word for an odd exponent adds no significant bits.
+/// Any IEEE rounding direction gives the exact root or a neighbour.
 #inline
 fn binary_sqrt53(
   word : UInt64,
@@ -593,15 +610,20 @@ fn binary_sqrt53(
 ) -> Binary {
   let a = word << (exponent & 1)
   let root = a.reinterpret_as_int64().to_double().sqrt()
-  if mode == RoundTiesToEven || mode == RoundTiesToAway {
-    return binary_fast_from_double(false, root, exponent >> 1)
-  }
   let bits = root.reinterpret_as_uint64()
   let m = (bits & 0xf_ffff_ffff_ffffUL) | (1UL << 52)
   let scale = 2 * (1075 - (bits >> 52).to_int())
-  // sqrt(a)*2^(scale/2) = m + e, |e| <= 1/2. Thus the integer
-  // a*2^scale - m² = 2me+e² has magnitude at most m + 1/4.
+  // The scaled root is m+e with |e| < 1 even for directed hardware
+  // rounding. The signed integer 2me+e² has magnitude at most 2m.
   let residual = (if scale >= 64 { 0UL } else { a << scale }) - m * m
+  if mode == RoundTiesToEven || mode == RoundTiesToAway {
+    let adjusted = binary_sqrt53_nearest_bits(bits, m, residual)
+    return binary_fast_from_double(
+      false,
+      adjusted.reinterpret_as_double(),
+      exponent >> 1,
+    )
+  }
   binary_directed53(false, bits, residual, exponent >> 1, mode)
 }
 
@@ -669,9 +691,27 @@ fn binary_div53_ok(left : Binary, right : Binary) -> Bool {
 }
 
 ///|
-/// At 53 bits both integer inputs are exact in binary64. With a hardware
-/// quotient m*2^-s, nearest-even implies |x*2^s - y*m| <= y/2. Only the
-/// low word of this integer is needed to direct the rounding.
+/// A power of two P > x/y satisfies P*y >= x+1 for P >= 1, or
+/// x/P <= y-1 for P < 1. Since x,y < 2^53, x/y <= P*(1-2^-53)
+/// in both cases. Thus rounding up stops at or below the predecessor
+/// of P. The candidate's own spacing gives the half step y/2.
+/// A dyadic quotient is exact at 53 bits, so a midpoint is impossible.
+#inline
+fn binary_div53_nearest_bits(
+  bits : UInt64,
+  y : UInt64,
+  residual : UInt64,
+) -> UInt64 {
+  let half = y >> 1
+  let higher = (half - residual) >> 63
+  let lower = (half + residual) >> 63
+  bits + higher - lower
+}
+
+///|
+/// At 53 bits both integer inputs are exact in binary64. For the
+/// quotient m*2^-s in any IEEE rounding direction, |x*2^s - y*m| < y.
+/// The low word recovers the full signed residual.
 #inline
 fn binary_div53(
   left : Binary,
@@ -684,13 +724,18 @@ fn binary_div53(
     y.reinterpret_as_int64().to_double()
   let exponent = left.exponent2_() - right.exponent2_()
   let negative = left.negative() != right.negative()
-  if mode == RoundTiesToEven {
-    return binary_fast_from_double(negative, quotient, exponent)
-  }
   let bits = quotient.reinterpret_as_uint64()
   let m = (bits & 0xf_ffff_ffff_ffffUL) | (1UL << 52)
   let shift = 1075 - (bits >> 52).to_int()
   let residual = (if shift >= 64 { 0UL } else { x << shift }) - y * m
+  if mode == RoundTiesToEven {
+    let adjusted = binary_div53_nearest_bits(bits, y, residual)
+    return binary_fast_from_double(
+      negative,
+      adjusted.reinterpret_as_double(),
+      exponent,
+    )
+  }
   binary_directed53(negative, bits, residual, exponent, mode)
 }
 
@@ -705,9 +750,8 @@ fn binary_fast_div(left : Binary, right : Binary) -> Binary? {
 }
 
 ///|
-/// At precision 53 the square root of a coefficient of at most 53 bits, times
-/// 2 for an odd exponent, is one binary64 square root (correctly rounded to
-/// nearest even by IEEE 754): the same reasoning as for the division.
+/// At precision 53, correct the binary64 root with its exact integer
+/// residual, independently of the host rounding direction.
 fn binary_fast_sqrt(value : Binary) -> Binary? {
   if value.0 is Fin64(negative=false, word~, exponent2~, precision=53) &&
     word != 0UL &&

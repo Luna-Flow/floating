@@ -11,6 +11,10 @@ module goes here (see `CONTRIBUTING.md`, "Release Checklist").
 
 ### Tests
 
+- Check 53-bit division and square root against integer remainders and
+  squared midpoints, including the smaller step below a power of two.
+  Cover plain results, all five context rounding modes, the returned
+  flags and outward interval bounds.
 - Check that two decompositions of a 53-bit midpoint give the same
   nearest-even sum, inexact status and outward interval bounds.
 - Check outward interval addition, subtraction, multiplication, division

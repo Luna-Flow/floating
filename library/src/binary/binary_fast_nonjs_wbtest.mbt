@@ -991,3 +991,163 @@ test "53-bit midpoint sums agree across both word alignments" {
     }
   }
 }
+
+///|
+// oracle: A
+// source: 2^54 div 3 leaves 1, 2^55 div 5 leaves 3. For d=2^53-1,
+// 2^105 = d*2^52 + 2^52. At the upper candidate subtract d from the
+// remainder. Exercise both candidate encodings without changing the host.
+// shares: Calls the nearest correction directly with integer constants.
+test "53-bit division corrects either adjacent hardware quotient" {
+  let h = 1UL << 52
+  let last = (1UL << 53) - 1UL
+  for
+    (lo, d, r, delta) in [
+      (0x3fd5_5555_5555_5555UL, 3UL, 1UL, 0UL),
+      (0x3fc9_9999_9999_9999UL, 5UL, 3UL, 1UL),
+      (0x3ca0_0000_0000_0000UL, last, h, 1UL),
+    ] {
+    let want = lo + delta
+    assert_eq(binary_div53_nearest_bits(lo, d, r), want)
+    assert_eq(binary_div53_nearest_bits(lo + 1UL, d, r - d), want)
+  }
+  let one = 0x3ff0_0000_0000_0000UL
+  assert_eq(binary_div53_nearest_bits(one, 1UL, 0UL), one)
+}
+
+///|
+// oracle: A
+// source: The exact square at each regular midpoint has fractional
+// part 1/4. At a power of two the lower midpoint square has fractional
+// part 1/16. Test the two integers bracketing each cut. For a=2^54-2,
+// residuals below and at 2^27 are 2^53-1 and -2^51 respectively.
+// shares: Calls the nearest correction on synthetic encodings and
+// uses endpoint_integer for exact input and adjacent output values.
+test "53-bit root midpoint corrections include the finer lower binade" {
+  let b = 0x3ff6_a09e_667f_3bcdUL
+  let m = 6369051672525773UL
+  assert_eq(binary_sqrt53_nearest_bits(b, m, m), b)
+  assert_eq(binary_sqrt53_nearest_bits(b, m, m + 1UL), b + 1UL)
+  assert_eq(binary_sqrt53_nearest_bits(b, m, 1UL - m), b)
+  assert_eq(binary_sqrt53_nearest_bits(b, m, 0UL - m), b - 1UL)
+  let h = 1UL << 52
+  let high = 0x41a0_0000_0000_0000UL
+  let low = high - 1UL
+  let last = (1UL << 53) - 1UL
+  assert_eq(binary_sqrt53_nearest_bits(high, h, 0UL), high)
+  assert_eq(binary_sqrt53_nearest_bits(high, h, 1UL - (h >> 1)), high)
+  assert_eq(binary_sqrt53_nearest_bits(high, h, 0UL - (h >> 1)), low)
+  assert_eq(binary_sqrt53_nearest_bits(low, last, last), low)
+  let x = endpoint_integer((1N << 53) - 1N, 1, 53)
+  let down = endpoint_integer((1N << 53) - 1N, -26, 53)
+  let up = endpoint_integer(1N, 27, 53)
+  assert_true(x.sqrt().identical(down))
+  for mode in cc_modes {
+    let want = if mode == RoundTowardPositive { up } else { down }
+    assert_true(x.sqrt_endpoint(53, mode).identical(want))
+  }
+}
+
+///|
+// oracle: A
+// source: Multiplying both operands of 1/3 and 1/5 by two doubles
+//   their low remainders to 2 and 6. With H=2^52 and d=2H-2,
+//   2^105 = d*(H+1)+2. At the step 2^-54 below 1/2, the quotient
+//   (H-2)/d is 2+4/d steps below 1/2. At the step 2^-53 below 1,
+//   d/(d+1) is 1+1/(d+1) steps below 1. Finally (2H-1)/2 is
+//   exactly the predecessor of H.
+// shares: bin_repr_word preserves raw even words. Binary::from_double
+//   decodes known encodings. Binary::neg and identical compare signs,
+//   precision and exact dyadic values.
+test "53-bit division accepts raw even coefficients on either side" {
+  let h = 1UL << 52
+  let d = (h << 1) - 2UL
+  for
+    (x, y, bits, r, up) in [
+      (2UL, 6UL, 0x3fd5_5555_5555_5555UL, 2UL, false),
+      (2UL, 10UL, 0x3fc9_9999_9999_9999UL, 6UL, true),
+      (1UL, d, 0x3ca0_0000_0000_0001UL, 2UL, false),
+      (h - 2UL, d, 0x3fdf_ffff_ffff_fffdUL, d - 4UL, true),
+      (d, d + 1UL, 0x3fef_ffff_ffff_fffeUL, d, true),
+    ] {
+    let high = bits + 1UL
+    let want = if up { high } else { bits }
+    assert_eq(binary_div53_nearest_bits(bits, y, r), want)
+    assert_eq(binary_div53_nearest_bits(high, y, r - y), want)
+    let lo = Binary::from_double(bits.reinterpret_as_double())
+    let hi = Binary::from_double(high.reinterpret_as_double())
+    let nearest = if up { hi } else { lo }
+    let right = bin_repr_word(false, y, 0, 53)
+    assert_eq(right.word_(), y)
+    for negative in [false, true] {
+      let left = bin_repr_word(negative, x, 0, 53)
+      assert_eq(left.word_(), x)
+      assert_true(binary_div53_ok(left, right))
+      let even = if negative { nearest.neg() } else { nearest }
+      assert_true(left.div(right).identical(even))
+      for mode in cc_modes {
+        let expected = match mode {
+          RoundTiesToEven | RoundTiesToAway => even
+          RoundTowardPositive => if negative { lo.neg() } else { hi }
+          RoundTowardNegative => if negative { hi.neg() } else { lo }
+          RoundTowardZero => if negative { lo.neg() } else { lo }
+        }
+        assert_true(left.div_endpoint(right, 53, mode).identical(expected))
+      }
+    }
+  }
+  let last = bin_repr_word(false, d + 1UL, 0, 53)
+  let two = bin_repr_word(false, 2UL, 0, 53)
+  let previous = endpoint_integer((1N << 53) - 1N, -1, 53)
+  assert_true(binary_div53_ok(last, two))
+  assert_true(last.div(two).identical(previous))
+  for mode in cc_modes {
+    assert_true(last.div_endpoint(two, 53, mode).identical(previous))
+  }
+  let wide = bin_repr_word(false, 1UL << 53, 0, 53)
+  assert_false(binary_div53_ok(wide, two))
+  assert_false(binary_div53_ok(two, wide))
+}
+
+///|
+// oracle: A
+// source: For k=6369051672525772, (2k+1)^2 < 2^107 < (2k+2)^2.
+//   Thus sqrt(2) rounds up. The radicand (2^53-2)*2, scaled by 2^52,
+//   is (2^53-1)^2-1, just below the square of the predecessor of
+//   2^27. The two lower remainders are 2^105-k^2 and 2*(2^53-2).
+//   Also sqrt(2*2^-1) is exactly 1.
+// shares: bin_repr_word bypasses normalization. Binary::from_double
+//   decodes exact adjacent values. Binary::identical compares them.
+test "53-bit roots accept raw even words with odd and even exponents" {
+  let d = (1UL << 53) - 2UL
+  let k = 6369051672525772UL
+  for
+    (word, exponent, bits, m, r) in [
+      (2UL, 0, 0x3ff6_a09e_667f_3bccUL, k, 0UL - k * k),
+      (d, 1, 0x419f_ffff_ffff_fffeUL, d, d << 1),
+    ] {
+    let high = bits + 1UL
+    let next = m + 1UL
+    let remainder = r - (m << 1) - 1UL
+    assert_eq(binary_sqrt53_nearest_bits(bits, m, r), high)
+    assert_eq(binary_sqrt53_nearest_bits(high, next, remainder), high)
+    let lo = Binary::from_double(bits.reinterpret_as_double())
+    let hi = Binary::from_double(high.reinterpret_as_double())
+    let x = bin_repr_word(false, word, exponent, 53)
+    assert_eq(x.word_(), word)
+    assert_true(x.sqrt().identical(hi))
+    for mode in cc_modes {
+      let expected = match mode {
+        RoundTowardNegative | RoundTowardZero => lo
+        _ => hi
+      }
+      assert_true(x.sqrt_endpoint(53, mode).identical(expected))
+    }
+  }
+  let unit = bin_repr_word(false, 2UL, -1, 53)
+  let one = Binary::from_int(1)
+  assert_true(unit.sqrt().identical(one))
+  for mode in cc_modes {
+    assert_true(unit.sqrt_endpoint(53, mode).identical(one))
+  }
+}
