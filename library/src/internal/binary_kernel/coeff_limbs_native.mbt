@@ -861,6 +861,59 @@ pub fn bin_compact_quotient(
 }
 
 ///|
+#borrow(lo, hi, a, b)
+extern "C" fn luna_narrow_quotient(
+  lo : FixedArray[UInt64],
+  hi : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  b : FixedArray[UInt64],
+  n : Int32,
+  precision : Int32,
+  alpha : Int32,
+  beta : Int32,
+) -> Int32 = "luna_narrow_quotient"
+
+///|
+/// Left-align a and b on p-bit grids as A and D+beta. Write both
+/// normalized quotient endpoints and return down + 64*up, the trailing
+/// zeros removed from the two fine-grid integers. Leave both outputs
+/// untouched and return -1 if either rounding is uncertain.
+#inline
+pub fn bin_compact_quotient_bounds(
+  lo : FixedArray[UInt64],
+  hi : FixedArray[UInt64],
+  a : Coeff,
+  b : Coeff,
+  precision : Int32,
+  alpha : Int32,
+  beta : Int32,
+) -> Int32 {
+  let n = lo.length()
+  guard bin_native_short_block &&
+    n >= 4 &&
+    n <= bin_compact_quotient_max &&
+    hi.length() == n &&
+    a.used == n &&
+    b.used == n &&
+    n <= a.words.length() &&
+    n <= b.words.length() &&
+    precision > 64 * (n - 1) &&
+    precision <= 64 * n &&
+    alpha >= 0 &&
+    alpha <= 1 &&
+    beta >= 0 &&
+    beta <= 1 &&
+    !physical_equal(lo, hi) &&
+    !physical_equal(lo, a.words) &&
+    !physical_equal(lo, b.words) &&
+    !physical_equal(hi, a.words) &&
+    !physical_equal(hi, b.words) else {
+    return -1
+  }
+  luna_narrow_quotient(lo, hi, a.words, b.words, n, precision, alpha, beta)
+}
+
+///|
 #borrow(out, a, b)
 extern "C" fn luna_guarded_quotient(
   out : FixedArray[UInt64],

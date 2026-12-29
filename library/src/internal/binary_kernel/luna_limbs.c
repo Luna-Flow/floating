@@ -665,11 +665,12 @@ static inline uint64_t luna_reciprocal(uint64_t d1, uint64_t d0) {
  * incoming words is bounded by (B-1)^2 + 2(B-1) = B^2-1. */
 static inline __attribute__((always_inline)) int
 luna_quotient_grid(uint64_t *w, const uint64_t *a, const uint64_t *b,
-                   unsigned n, unsigned s) {
+                   unsigned n, unsigned s, uint64_t *inverse) {
   uint64_t r[16];
   uint64_t d1 = (b[n - 1] << s) | ((b[n - 2] >> 1) >> (63 - s));
   uint64_t d0 = (b[n - 2] << s) | ((b[n - 3] >> 1) >> (63 - s));
   uint64_t v = luna_reciprocal(d1, d0);
+  if (inverse) *inverse = v;
   uint64_t pd = 0, cd = 0, prev = 0, carry = 0, hi_a = 0, hi_b = 0;
   for (unsigned i = 0; i < n; ++i) {
     uint64_t d = (b[i] << s) | hi_b;
@@ -737,7 +738,7 @@ MOONBIT_FFI_EXPORT int32_t luna_compact_quotient(uint64_t *out,
   uint64_t w[18];
   if (!b[n - 1]) return -1;
   unsigned s = (unsigned)__builtin_clzll(b[n - 1]);
-  if (!luna_quotient_grid(w, a, b, (unsigned)n, s)) return -1;
+  if (!luna_quotient_grid(w, a, b, (unsigned)n, s, NULL)) return -1;
   int32_t pos = luna_round_grid(out, w, n, precision, rounding, (uint32_t)n + 2);
   return pos < 0 ? -1 : 64 * n + 63 - (int32_t)s - pos;
 #else
@@ -757,7 +758,7 @@ __attribute__((optimize("O3")))
 MOONBIT_FFI_EXPORT int32_t luna_guarded_quotient(uint64_t *w,
     const uint64_t *a, const uint64_t *b, int32_t n, int32_t s, int32_t off) {
 #if defined(LUNA_X64_WIDE)
-  if (!luna_quotient_grid(w, a, b, (unsigned)n, (unsigned)s)) return 0;
+  if (!luna_quotient_grid(w, a, b, (unsigned)n, (unsigned)s, NULL)) return 0;
   w[0] += (uint32_t)n + 2;
   if (w[0] < (uint32_t)n + 2) return 0;
   if (off) {
@@ -1473,5 +1474,100 @@ MOONBIT_FFI_EXPORT int32_t luna_short_block(uint64_t *r,
 #else
   (void)r; (void)a; (void)an; (void)b; (void)bn; (void)drop; (void)k;
   return 0;
+#endif
+}
+
+#if defined(LUNA_X64_WIDE)
+/* W is an upper approximation to 2^g Y with error below 32, g >= 40.
+ * Put T=2^28 and u=floor(W/2^g). A positive f=floor(T frac(W/2^g))
+ * leaves at least 2^(g-28) >= 4096 to subtract the error without a
+ * borrow from u. Thus u=floor(Y), |f-T(Y-u)| < 1. The prefix
+ * t=floor(T W/2^(p+g)) selects the grid spacing. Decline the last
+ * prefix below either binade boundary. The width is less than six
+ * fine steps and p >= 193. The error in f+span is below 1+4 units
+ * on the T-scaled grid. Keep the 16-unit margin at both ends. */
+static inline __attribute__((always_inline)) int32_t
+luna_narrow_project(uint64_t *lo, uint64_t *hi, uint64_t *w, unsigned n,
+    unsigned p, unsigned g, uint64_t t, uint64_t span) {
+  const uint64_t T = UINT64_C(1) << 28;
+  if (t < T/2 || t == T-1 || t >= 2*T-1) return -1;
+  uint64_t f = (w[0] >> (g-28)) & (T-1);
+  uint64_t sum = f + span, tail = sum & (T-1);
+  if (!f || tail <= 16 || tail >= T-16) return -1;
+  uint64_t steps = (sum >> 28) + 1;
+  /* At 2^p the grid spacing doubles. A carry out of the low word
+   * or a shorter normalized coefficient uses the usual interval path. */
+  unsigned coarse = t >= T;
+  uint64_t word = (w[0] >> g) | (w[1] << (64-g));
+  uint64_t lower = word & ~(uint64_t)coarse;
+  uint64_t upper = (word + steps + coarse) & ~(uint64_t)coarse;
+  if (!lower || upper <= word) return -1;
+  unsigned down = (unsigned)__builtin_ctzll(lower);
+  unsigned up = (unsigned)__builtin_ctzll(upper);
+  unsigned keep = p + coarse - 64*(n-1);
+  if (down >= keep || up >= keep) return -1;
+  /* Shifts lie in 40..126. Only the bottom source word after g
+   * changes. Removing trailing zeros discards the lower adjustment.
+   * The upper adjustment stays inside the first destination word. */
+  w[n+1] = 0;
+  unsigned dl = g + down, du = g + up;
+  const uint64_t *x = w + (dl >> 6), *y = w + (du >> 6);
+  for (unsigned i = 0; i < n; ++i) {
+    lo[i] = (uint64_t)((((luna_u128)x[i+1] << 64) | x[i]) >> (dl & 63));
+    hi[i] = (uint64_t)((((luna_u128)y[i+1] << 64) | y[i]) >> (du & 63));
+  }
+  hi[0] ^= (word ^ upper) >> up;
+  return (int32_t)(down + 64*up);
+}
+
+/* The top two words contain this entire prefix since
+ * 1 <= p-64*(n-1) <= 64 and 40 <= g <= 63. */
+static inline uint64_t luna_narrow_prefix(const uint64_t *w, unsigned n,
+    unsigned p, unsigned g) {
+  luna_u128 pair = ((luna_u128)w[n] << 64) | w[n-1];
+  return (uint64_t)(pair >> (p - 64*(n-1) + g - 28));
+}
+#endif
+
+/* A=x*2^xs and D+beta=b*2^ds are normalized p-bit integers.
+ * The extremes are L=A/(D+beta) and L+(alpha+beta*L)/D.
+ * With s=64n-p+ds, the monic grid directly estimates 2^g Y for
+ * Y=2^p L and g=63-xs. Bias its lower estimate by n+2. The carry
+ * and trial checks of luna_quotient_grid remain mandatory.
+ *
+ * Its reciprocal M=B+v satisfies M*(D+beta)*U/2^p=BU-R,
+ * with B=2^64, U=B^n and 0<R<=U. Thus M/B underestimates
+ * 2^p/(D+beta) by at most 2/B. Replacing D+beta by D costs at
+ * most 4/2^p since D>=2^(p-1). For T=2^28, |t-TL|<1, so
+ * floor((alpha*T+beta*t)*M/B) differs from T times the width
+ * on the Y grid by < 2 + 3T*(2/B+4/2^p) + 1 < 4. */
+#if defined(LUNA_X64_WIDE) && defined(__GNUC__) && !defined(__clang__)
+__attribute__((optimize("O3")))
+#endif
+MOONBIT_FFI_EXPORT int32_t luna_narrow_quotient(uint64_t *lo, uint64_t *hi,
+    const uint64_t *x, const uint64_t *b, int32_t length, int32_t precision,
+    int32_t rise, int32_t fall) {
+#if defined(LUNA_X64_WIDE)
+  unsigned n = (unsigned)length, p = (unsigned)precision;
+  unsigned alpha = (unsigned)rise, beta = (unsigned)fall;
+  if (n < 4 || n > 16 || p <= 64*(n-1) || p > 64*n ||
+      alpha > 1 || beta > 1 || !x[n-1] || !b[n-1] || !(b[0] & 1u)) return -1;
+  unsigned pad = 64*n - p;
+  unsigned sx = (unsigned)__builtin_clzll(x[n-1]);
+  unsigned s = (unsigned)__builtin_clzll(b[n-1]);
+  if (sx < pad || s < pad || sx - pad > 23) return -1;
+  unsigned g = 63 - (sx - pad);
+  uint64_t w[18], v;
+  if (!luna_quotient_grid(w, x, b, n, s, &v)) return -1;
+  w[0] += n + 2;
+  if (w[0] < n + 2) return -1;
+  uint64_t t = luna_narrow_prefix(w, n, p, g);
+  uint64_t a = ((uint64_t)alpha << 28) + (beta ? t : 0);
+  uint64_t span = a + (uint64_t)(((luna_u128)a * v) >> 64);
+  return luna_narrow_project(lo, hi, w, n, p, g, t, span);
+#else
+  (void)lo; (void)hi; (void)x; (void)b; (void)length; (void)precision;
+  (void)rise; (void)fall;
+  return -1;
 #endif
 }

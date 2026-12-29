@@ -234,6 +234,20 @@ pub fn bin_compact_quotient(
 
 ///|
 #inline
+pub fn bin_compact_quotient_bounds(
+  _lo : FixedArray[UInt64],
+  _hi : FixedArray[UInt64],
+  _a : Coeff,
+  _b : Coeff,
+  _precision : Int32,
+  _alpha : Int32,
+  _beta : Int32,
+) -> Int32 {
+  -1
+}
+
+///|
+#inline
 fn bin_guarded_quotient(
   _a : Coeff,
   _b : Coeff,

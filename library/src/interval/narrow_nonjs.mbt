@@ -88,7 +88,9 @@ fn narrow_step(
 ///
 ///   L = A/(D+beta),   (A+alpha)/D = L + (alpha+beta L)/D.
 ///
-/// Evaluate just L with 40 guard bits. Put Y=2^p L, T=2^28 and
+/// The compact kernel uses the full monic quotient and its reciprocal
+/// for both endpoints. Otherwise evaluate just L with 40 guard bits.
+/// Put Y=2^p L, T=2^28 and
 /// Q=2^40 u+r, 0 <= r < 2^40. Short division ensures
 /// Q-512 < 2^40 Y < Q+1. Thus f=floor(r/2^12) is within 1 of
 /// T(Y-u) and t=floor(Q/2^(p+12)) is within 1 of TL.
@@ -151,6 +153,31 @@ fn try_narrow_div(
   let ds = d_next.exponent2() - dy
   let beta = narrow_step(y, ys, den, ds, p)
   guard beta >= 0 else { return None }
+  let n = x.used
+  if n >= 4 &&
+    n <= @binary_kernel.bin_compact_quotient_max &&
+    n == den.used &&
+    (p - 1) >> 6 == n - 1 &&
+    xs <= 23 &&
+    den.bit_length() + ds == p {
+    let lo = FixedArray::make(n, 0UL)
+    let hi = FixedArray::make(n, 0UL)
+    let shifts = @binary_kernel.bin_compact_quotient_bounds(
+      lo, hi, x, den, p, alpha, beta,
+    )
+    if shifts >= 0 {
+      return Some(
+        narrow_store(
+          @binary_kernel.bin_coeff_view(lo, n),
+          top - p + (shifts & 63),
+          @binary_kernel.bin_coeff_view(hi, n),
+          top - p + (shifts >> 6),
+          p,
+          neg_a != neg_d,
+        ),
+      )
+    }
+  }
   let scale = p + 40 + xs - ds
   guard @binary_kernel.bin_coeff_div_short_ok(x, scale, den) else {
     return None
