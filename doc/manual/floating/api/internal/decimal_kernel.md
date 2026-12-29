@@ -45,9 +45,10 @@ examples are marked `nocheck`.
 A non-negative integer below $10^{18}$ uses `Small(UInt64)`. A coefficient
 of 19 to 36 digits uses `Pair(high, low)` in radix $10^{18}$. Larger values
 use `Limbs(units, digits)` with little-endian base-$10^9$ limbs, a nonzero
-top limb and a cached digit count. The value is persistent. No function mutates
-the limbs of an operand. The constructors are public because the two decimal
-packages pattern-match on them in a few fast paths; prefer the functions below.
+top limb and a cached digit count. The fixed buffer holds exactly the
+significant limbs. Operations leave their inputs unchanged. To work on a
+mutable copy, call `dec_coeff_copy_limbs`. The two decimal packages also
+match on the constructors in fast paths.
 
 ### `DecCoeffRounding`
 
@@ -307,7 +308,7 @@ pub fn dec_coeff_to_bounded_int(DecCoeff, Int32) -> Int32?
 
 pub let dec_coeff_toom3_threshold : Int32
 
-pub fn dec_coeff_unit_add_sub(Array[UInt32], Int32, Array[UInt32], Int32, Int32, Array[UInt32], Int32) -> Int32
+pub fn dec_coeff_unit_add_sub(ArrayView[UInt32], Int32, ArrayView[UInt32], Int32, Int32, Array[UInt32], Int32) -> Int32
 
 pub fn dec_coeff_unit_len(DecCoeff) -> Int32
 
@@ -344,17 +345,17 @@ pub fn trim_trailing_decimal_zeros_repr(DecCoeff, Int32, max_drop? : Int32) -> (
 // Errors
 
 // Types and methods
-#derive(@debug.Debug)
 pub(all) enum DecCoeff {
   Small(UInt64)
   Pair(UInt64, UInt64)
-  Limbs(Array[UInt32], Int32)
+  Limbs(FixedArray[UInt32], Int32)
 }
 pub fn DecCoeff::digits10(Self) -> Int32
 pub fn DecCoeff::exceeds_width(Self, Int32) -> Bool
 pub fn DecCoeff::is_zero(Self) -> Bool
 pub fn DecCoeff::to_bigint(Self) -> @bigint.BigInt
 pub fn DecCoeff::to_string(Self) -> String
+pub impl @debug.Debug for DecCoeff
 
 pub struct DecCoeffNearestProduct {
   coefficient : UInt64

@@ -342,7 +342,7 @@ pub impl @lf_arith.PowIntChecked for Decimal with fn pow_int_checked(
   exponent,
   ctx,
 ) {
-  if exponent < 0 && self.classify() == FpClass::Finite && self.is_zero() {
+  if exponent < 0 && self.is_finite() && self.is_zero() {
     return Err(
       @def.ArithmeticError::division_by_zero(
         "negative exponent requires a non-zero base",
@@ -389,10 +389,11 @@ pub impl FromInteger for Decimal with fn from_integer(value : BigInt) -> Decimal
 
 ///|
 pub impl Eq for Decimal with fn equal(self, other) {
-  match (self.class, other.class) {
+  match (self.classify(), other.classify()) {
     (FpClass::NaN, FpClass::NaN) => true
     (FpClass::NaN, _) | (_, FpClass::NaN) => false
-    (FpClass::Infinity, FpClass::Infinity) => self.negative == other.negative
+    (FpClass::Infinity, FpClass::Infinity) =>
+      self.is_signed() == other.is_signed()
     (FpClass::Infinity, _) | (_, FpClass::Infinity) => false
     (FpClass::Finite, FpClass::Finite) => compare_finite(self, other) == 0
   }

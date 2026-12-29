@@ -7,13 +7,32 @@
 // storage.
 
 ///|
-#derive(Debug)
 pub(all) enum DecCoeff {
   Small(UInt64)
   /// High and low base-10^18 words. The high word is nonzero.
   Pair(UInt64, UInt64)
   /// Little-endian base-10^9 units and their digit count, at least 37.
-  Limbs(Array[UInt32], Int32)
+  /// The fixed buffer length is the normalized limb count. The
+  /// producer relinquishes write access when publishing the coefficient.
+  Limbs(FixedArray[UInt32], Int32)
+}
+
+///|
+/// Keep the original array representation in Decimal debug output.
+pub impl Debug for DecCoeff with fn to_repr(self) {
+  match self {
+    Small(x) => @debug.Repr::ctor("Small", [(None, @debug.Repr(x))])
+    Pair(hi, lo) =>
+      @debug.Repr::ctor("Pair", [
+        (None, @debug.Repr(hi)),
+        (None, @debug.Repr(lo)),
+      ])
+    Limbs(units, digits) =>
+      @debug.Repr::ctor("Limbs", [
+        (None, @debug.Repr::array(units[:].map(x => @debug.Repr(x)))),
+        (None, @debug.Repr(digits)),
+      ])
+  }
 }
 
 ///|
@@ -240,7 +259,7 @@ pub fn dec_coeff_copy_limbs(coeff : DecCoeff) -> Array[UInt32] {
         ]
       }
     }
-    Limbs(units, _) => units.copy()
+    Limbs(units, _) => Array::from_fixed_array(units)
   }
 }
 
@@ -436,7 +455,7 @@ fn dec_coeff_from_bigint(magnitude : BigInt) -> (Array[UInt32], Int32) {
 /// units joined with `10^(9 2^k)`; blocks of at most 8 units by Horner steps
 /// of two units (`10^18` fits an `Int64`).
 fn dec_coeff_radix_join(
-  units : Array[UInt32],
+  units : ArrayView[UInt32],
   low : Int32,
   count : Int32,
   table : Array[BigInt],
@@ -477,7 +496,7 @@ fn dec_coeff_radix_join(
 
 ///|
 fn dec_coeff_to_bigint(
-  units : Array[UInt32],
+  units : ArrayView[UInt32],
   unit_len~ : Int32 = units.length(),
 ) -> BigInt {
   guard unit_len >= 1 else {
@@ -503,7 +522,7 @@ pub fn dec_coeff_to_bigint_repr(coeff : DecCoeff) -> BigInt {
 }
 
 ///|
-fn dec_coeff_get_digits(units : Array[UInt32], unit_len : Int32) -> Int32 {
+fn dec_coeff_get_digits(units : ArrayView[UInt32], unit_len : Int32) -> Int32 {
   guard unit_len >= 1 else {
     abort("dec_coeff_get_digits expects unit_len >= 1")
   }
@@ -533,74 +552,6 @@ fn dec_coeff_get_digits(units : Array[UInt32], unit_len : Int32) -> Int32 {
     index -= 1
   }
   digits
-}
-
-///|
-fn dec_coeff_shift_to_most(
-  units : Array[UInt32],
-  digits : Int32,
-  shift : Int32,
-) -> Int32 {
-  guard digits >= 1 else {
-    abort("dec_coeff_shift_to_most expects digits >= 1")
-  }
-  guard shift >= 0 else { abort("dec_coeff_shift_to_most expects shift >= 0") }
-  if shift == 0 {
-    return digits
-  }
-  if digits + shift <= dec_coeff_dpun {
-    units[0] = (units[0].reinterpret_as_int() * dec_coeff_powers[shift]).reinterpret_as_uint()
-    return digits + shift
-  }
-
-  let source_units = dec_coeff_d2u(digits)
-  let target_units = dec_coeff_d2u(digits + shift)
-  dec_coeff_ensure_length(units, target_units)
-
-  let mut next = 0
-  let mut source = source_units - 1
-  let mut target = source + dec_coeff_d2u(shift)
-  let cut = dec_coeff_dpun - dec_coeff_msu_digits(shift)
-  if cut == 0 {
-    while true {
-      units[target] = units[source]
-      if source == 0 {
-        break
-      }
-      source -= 1
-      target -= 1
-    }
-    if target > 0 {
-      target -= 1
-    } else {
-      target = -1
-    }
-  } else {
-    let first = target_units - 1
-    while true {
-      let quot = units[source].reinterpret_as_int() / dec_coeff_powers[cut]
-      let rem = units[source].reinterpret_as_int() -
-        quot * dec_coeff_powers[cut]
-      next += quot
-      if target <= first {
-        units[target] = next.reinterpret_as_uint()
-      }
-      next = rem * dec_coeff_powers[dec_coeff_dpun - cut]
-      if source == 0 {
-        break
-      }
-      source -= 1
-      target -= 1
-    }
-    target -= 1
-  }
-
-  while target >= 0 {
-    units[target] = next.reinterpret_as_uint()
-    next = 0
-    target -= 1
-  }
-  digits + shift
 }
 
 ///|
@@ -850,9 +801,9 @@ fn dec_coeff_uses_branch_free(m : Int32, max_c : Int32) -> Bool {
 
 ///|
 pub fn dec_coeff_unit_add_sub(
-  a : Array[UInt32],
+  a : ArrayView[UInt32],
   alength : Int32,
-  b : Array[UInt32],
+  b : ArrayView[UInt32],
   blength : Int32,
   bshift : Int32,
   c : Array[UInt32],
@@ -1005,9 +956,40 @@ pub fn dec_coeff_shift_power10_repr(
       return DecCoeff::Small(value * multiplier)
     }
   }
-  let units = dec_coeff_copy_limbs(coeff)
-  let shifted_digits = dec_coeff_shift_to_most(units, coeff.digits10(), shift)
-  dec_coeff_from_unit_accumulator(units, dec_coeff_d2u(shifted_digits))
+  let width = coeff.digits10()
+  guard shift <= 2147483647 - width else {
+    abort("dec_coeff_shift_power10_repr digit count exceeds Int32")
+  }
+  let digits = width + shift
+  let units = dec_coeff_limb_view(coeff)
+  let whole = shift / dec_coeff_dpun
+  let part = shift - whole * dec_coeff_dpun
+  let n = units.length()
+  if part == 0 {
+    let result = FixedArray::make_and_blit(
+      units,
+      allocate_len=n + whole,
+      init=0U,
+      len=n,
+      dst_offset=whole,
+    )
+    return dec_coeff_fixed_units(result, digits)
+  }
+  // For B = 10^9 and f = 10^part, write x = q*(B/f) + r.
+  // Then x*f = q*B + r*f, precisely the two fields of a right
+  // shift by 9-part. The incoming q is below f, so r*f + q < B.
+  // The exact decimal width determines the final length before writing.
+  let result = FixedArray::make((digits - 1) / dec_coeff_dpun + 1, 0U)
+  let mut carry = 0
+  for i in 0..<n {
+    let split = dec_coeff_shift_limb(units.unsafe_get(i), dec_coeff_dpun - part)
+    result[whole + i] = (split.spill + carry).reinterpret_as_uint()
+    carry = split.quotient
+  }
+  if carry != 0 {
+    result[whole + n] = carry.reinterpret_as_uint()
+  }
+  dec_coeff_fixed_units(result, digits)
 }
 
 ///|
@@ -1072,7 +1054,7 @@ pub fn dec_coeff_compare_half_power10(coeff : DecCoeff) -> Int32 {
 }
 
 ///|
-fn dec_coeff_trim_units(units : Array[UInt32], unit_len : Int32) -> Int32 {
+fn dec_coeff_trim_units(units : ArrayView[UInt32], unit_len : Int32) -> Int32 {
   let mut len = unit_len
   while len > 1 && units[len - 1] == 0U {
     len -= 1
@@ -1418,7 +1400,8 @@ pub fn dec_coeff_from_unit_accumulator(
   } else if unit_len <= 4 {
     Pair(dec_coeff_pair_high(units), dec_coeff_pair_low(units))
   } else {
-    Limbs(units, dec_coeff_get_digits(units, unit_len))
+    let digits = dec_coeff_get_digits(units, unit_len)
+    Limbs(FixedArray::from_array(units), digits)
   }
 }
 
@@ -1780,7 +1763,7 @@ fn dec_coeff_knuth_core(
   numerator_len : Int32,
   denominator : FixedArray[UInt64],
   denominator_len : Int32,
-  quotient : Array[UInt32],
+  quotient : FixedArray[UInt32],
 ) -> Unit {
   let base = dec_coeff_wide_base
   let top = denominator.unsafe_get(denominator_len - 1)
@@ -1853,8 +1836,8 @@ fn dec_coeff_knuth_denormalize(
   numerator : FixedArray[UInt64],
   denominator_len : Int32,
   normalization : UInt64,
-) -> Array[UInt32] {
-  let result = Array::make(denominator_len, 0U)
+) -> FixedArray[UInt32] {
+  let result = FixedArray::make(denominator_len, 0U)
   if normalization == 1UL {
     for index in 0..<denominator_len {
       result[index] = numerator.unsafe_get(index).to_uint()
@@ -1905,7 +1888,7 @@ pub fn dec_coeff_div_rem_knuth_repr(
   )
   dec_coeff_knuth_load(denominator, normalization, normalized_denominator)
   dec_coeff_knuth_load(numerator, normalization, normalized_numerator)
-  let quotient = Array::make(numerator_len - denominator_len + 1, 0U)
+  let quotient = FixedArray::make(numerator_len - denominator_len + 1, 0U)
   dec_coeff_knuth_divide(
     normalized_numerator, numerator_len, normalized_denominator, denominator_len,
     quotient,
@@ -1914,8 +1897,8 @@ pub fn dec_coeff_div_rem_knuth_repr(
     normalized_numerator, denominator_len, normalization,
   )
   (
-    dec_coeff_from_unit_accumulator(quotient, quotient.length()),
-    dec_coeff_from_unit_accumulator(remainder, remainder.length()),
+    dec_coeff_fixed_accumulator(quotient),
+    dec_coeff_fixed_accumulator(remainder),
   )
 }
 
@@ -2125,10 +2108,10 @@ pub fn dec_coeff_div_rem_repr(
 ///|
 /// The limbs of a coefficient as an array, read in place for a `Limbs` value
 /// (a `Small` or `Pair` needs at most four).
-fn dec_coeff_limb_view(coeff : DecCoeff) -> Array[UInt32] {
+fn dec_coeff_limb_view(coeff : DecCoeff) -> FixedArray[UInt32] {
   match coeff {
     Limbs(units, _) => units
-    Small(_) | Pair(_, _) => dec_coeff_copy_limbs(coeff)
+    Small(_) | Pair(_, _) => FixedArray::from_array(dec_coeff_copy_limbs(coeff))
   }
 }
 
@@ -2159,9 +2142,9 @@ fn dec_coeff_limb_view(coeff : DecCoeff) -> Array[UInt32] {
 /// Used when the shorter operand has more than 18 limbs; for at most 18 limbs
 /// `dec_coeff_mul_columns_short` is faster. Each column ends with one reduction.
 fn dec_coeff_mul_columns(
-  lhs : Array[UInt32],
-  rhs : Array[UInt32],
-  result : Array[UInt32],
+  lhs : FixedArray[UInt32],
+  rhs : FixedArray[UInt32],
+  result : FixedArray[UInt32],
   first : Int32,
   end : Int32,
 ) -> Unit {
@@ -2226,9 +2209,9 @@ fn dec_coeff_mul_columns(
 /// positions must be unwritten. Add the outgoing carry to the suffix,
 /// which may already contain the independently computed high columns.
 fn dec_coeff_mul_columns_short(
-  lhs : Array[UInt32],
-  rhs : Array[UInt32],
-  result : Array[UInt32],
+  lhs : FixedArray[UInt32],
+  rhs : FixedArray[UInt32],
+  result : FixedArray[UInt32],
   first : Int32,
   end : Int32,
 ) -> Unit {
@@ -2256,7 +2239,7 @@ fn dec_coeff_mul_columns_short(
 /// The disjoint ranges sum to at most the full product, so no
 /// carry can escape a buffer of lhs.length() + rhs.length() limbs.
 fn dec_coeff_merge_column_carry(
-  result : Array[UInt32],
+  result : FixedArray[UInt32],
   end : Int32,
   outgoing : UInt64,
 ) -> Unit {
@@ -2301,11 +2284,11 @@ fn dec_coeff_schoolbook_units(
   lhs : DecCoeff,
   rhs : DecCoeff,
   first~ : Int32 = 0,
-) -> Array[UInt32] {
+) -> FixedArray[UInt32] {
   let x = dec_coeff_limb_view(lhs)
   let y = dec_coeff_limb_view(rhs)
   let end = x.length() + y.length() - 1
-  let result = Array::make(end + 2, 0U)
+  let result = FixedArray::make(end + 2, 0U)
   dec_coeff_mul_columns(x, y, result, first, end)
   if first > 0 {
     let rows = Int32::min(first, Int32::min(x.length(), y.length()))
@@ -2323,7 +2306,8 @@ fn dec_coeff_mul_schoolbook(lhs : DecCoeff, rhs : DecCoeff) -> DecCoeff {
     return dec_coeff_zero()
   }
   let result = dec_coeff_schoolbook_units(lhs, rhs)
-  dec_coeff_from_unit_accumulator(result, result.length())
+  let len = dec_coeff_trim_units(result, result.length())
+  dec_coeff_stored_units(result[:len], dec_coeff_get_digits(result, len))
 }
 
 ///|

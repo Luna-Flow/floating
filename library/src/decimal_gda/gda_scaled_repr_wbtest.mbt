@@ -14,7 +14,7 @@ test "scaled representation of a tiny value is zero without a power of ten" {
   let (negative, magnitude) = decimal_finite_to_scaled_repr(tiny, 10)
   assert_true(!negative && magnitude.is_zero())
   let (negative, magnitude) = decimal_finite_to_scaled_repr(
-    { ..tiny, negative: true, },
+    tiny.with_sign_bit(true),
     10,
   )
   assert_true(!negative && magnitude.is_zero())

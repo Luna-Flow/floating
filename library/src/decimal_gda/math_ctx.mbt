@@ -31,8 +31,8 @@ fn Decimal::try_log10_ctx(
 ) -> Result[(Decimal, DecimalFlags), @def.ArithmeticError] {
   if !ctx.extended &&
     ctx.precision <= 99_999_999 &&
-    self.class == FpClass::Finite &&
-    self.coefficient.is_zero() {
+    self.is_finite() &&
+    self.coefficient_repr().is_zero() {
     return Ok(
       (
         Decimal::nan_raw(
@@ -47,11 +47,11 @@ fn Decimal::try_log10_ctx(
   }
   let (value, operand_flags) = prepare_operand_for_context(self, ctx)
   let precision = finite_precision_for_coeff(dec_coeff_zero(), ctx)
-  let result = match value.class {
+  let result = match value.classify() {
     FpClass::NaN => Ok(quiet_nan_operand(value, ctx))
     FpClass::Infinity =>
       Ok(
-        if value.negative {
+        if value.is_signed() {
           (Decimal::nan_raw(precision~), invalid_flags())
         } else {
           (
@@ -60,7 +60,7 @@ fn Decimal::try_log10_ctx(
           )
         },
       )
-    FpClass::Finite if value.coefficient.is_zero() =>
+    FpClass::Finite if value.coefficient_repr().is_zero() =>
       Ok(
         if ctx.extended {
           (
@@ -71,10 +71,10 @@ fn Decimal::try_log10_ctx(
           (Decimal::nan_raw(precision~), invalid_flags())
         },
       )
-    FpClass::Finite if value.negative =>
+    FpClass::Finite if value.is_signed() =>
       Ok((Decimal::nan_raw(precision~), invalid_flags()))
     FpClass::Finite if dec_coeff_compare_repr(
-        remove_factor10_repr(value.coefficient, 0).0,
+        remove_factor10_repr(value.coefficient_repr(), 0).0,
         dec_coeff_from_int(1),
       ) ==
       0 => Ok(logb_finite_result_ctx(adjusted_exponent(value), ctx))
@@ -104,11 +104,11 @@ fn Decimal::try_exp_ctx(
   }
   let (value, operand_flags) = prepare_operand_for_context(self, ctx)
   let precision = finite_precision_for_coeff(dec_coeff_zero(), ctx)
-  let result = match value.class {
+  let result = match value.classify() {
     FpClass::NaN => Ok(quiet_nan_operand(value, ctx))
     FpClass::Infinity =>
       Ok(
-        if value.negative {
+        if value.is_signed() {
           (Decimal::zero_raw(precision~), DecimalFlags::new())
         } else {
           (
@@ -117,15 +117,15 @@ fn Decimal::try_exp_ctx(
           )
         },
       )
-    FpClass::Finite if value.coefficient.is_zero() =>
+    FpClass::Finite if value.coefficient_repr().is_zero() =>
       Ok((Decimal::one_raw(precision~), DecimalFlags::new()))
     FpClass::Finite =>
       if ctx.extended &&
         ctx.decimal_rounding == HalfEven &&
         @decimal_kernel.dec_coeff_exp_compact(
-          value.coefficient,
-          value.exponent10,
-          value.negative,
+          value.coefficient_repr(),
+          value.exponent10(),
+          value.is_signed(),
           ctx.precision,
           HalfEven,
           ctx.e_min,
@@ -163,8 +163,8 @@ fn Decimal::try_ln_ctx(
 ) -> Result[(Decimal, DecimalFlags), @def.ArithmeticError] {
   if !ctx.extended &&
     ctx.precision <= 99_999_999 &&
-    self.class == FpClass::Finite &&
-    self.coefficient.is_zero() {
+    self.is_finite() &&
+    self.coefficient_repr().is_zero() {
     return Ok(
       (
         Decimal::nan_raw(
@@ -179,11 +179,11 @@ fn Decimal::try_ln_ctx(
   }
   let (value, operand_flags) = prepare_operand_for_context(self, ctx)
   let precision = finite_precision_for_coeff(dec_coeff_zero(), ctx)
-  let result = match value.class {
+  let result = match value.classify() {
     FpClass::NaN => Ok(quiet_nan_operand(value, ctx))
     FpClass::Infinity =>
       Ok(
-        if value.negative {
+        if value.is_signed() {
           (Decimal::nan_raw(precision~), invalid_flags())
         } else {
           (
@@ -192,7 +192,7 @@ fn Decimal::try_ln_ctx(
           )
         },
       )
-    FpClass::Finite if value.coefficient.is_zero() =>
+    FpClass::Finite if value.coefficient_repr().is_zero() =>
       Ok(
         if ctx.extended {
           (
@@ -203,7 +203,7 @@ fn Decimal::try_ln_ctx(
           (Decimal::nan_raw(precision~), invalid_flags())
         },
       )
-    FpClass::Finite if value.negative =>
+    FpClass::Finite if value.is_signed() =>
       Ok((Decimal::nan_raw(precision~), invalid_flags()))
     FpClass::Finite if is_finite_decimal_one(value) =>
       Ok((Decimal::zero_raw(precision~), DecimalFlags::new()))
@@ -249,11 +249,11 @@ fn Decimal::try_power_ctx(
     reduce_positive_exponent_for_subset(prepared_exponent, ctx)
   }
   let half = finite_with_exponent_repr(false, dec_coeff_from_int(5), -1, 1)
-  if base.class == FpClass::Finite &&
-    !base.negative &&
-    rounded_exponent.class == FpClass::Finite &&
+  if base.is_finite() &&
+    !base.is_signed() &&
+    rounded_exponent.is_finite() &&
     rounded_exponent.compare(half) == 0 {
-    if base.coefficient.is_zero() {
+    if base.coefficient_repr().is_zero() {
       return Ok(
         (
           finite_with_exponent_repr(
@@ -272,10 +272,10 @@ fn Decimal::try_power_ctx(
     )
     return Ok((square_root.0, operand_flags.combine(square_root.1)))
   }
-  let is_positive_noninteger = base.class == FpClass::Finite &&
-    !base.negative &&
-    !base.coefficient.is_zero() &&
-    rounded_exponent.class == FpClass::Finite &&
+  let is_positive_noninteger = base.is_finite() &&
+    !base.is_signed() &&
+    !base.coefficient_repr().is_zero() &&
+    rounded_exponent.is_finite() &&
     decimal_power_gda_integer_count(rounded_exponent) is None
   if is_positive_noninteger {
     let handled_before_certification = decimal_power_simple_ten_result(
@@ -360,10 +360,10 @@ fn Decimal::power_ctx_impl(
   // decimal128) that the exponent 0 of `1` never reaches. A context in which
   // the exponent 0 would be folded (`e_max < precision - 1` with `clamp`) has
   // no IEEE format (issue 405).
-  if self.class == FpClass::Finite &&
-    !self.coefficient.is_zero() &&
-    exponent.class == FpClass::Finite &&
-    exponent.coefficient.is_zero() {
+  if self.is_finite() &&
+    !self.coefficient_repr().is_zero() &&
+    exponent.is_finite() &&
+    exponent.coefficient_repr().is_zero() {
     let precision = finite_precision_for_coeff(dec_coeff_from_int(1), ctx)
     return (Decimal::one_raw(precision~), DecimalFlags::new())
   }
@@ -428,10 +428,10 @@ fn Decimal::power_ctx_impl(
         // exponent is `n * q` (clipped to the precision) and the sign follows
         // the parity of `n`.
         return match
-          decimal_power_preferred_exponent(self.exponent10, exponent) {
+          decimal_power_preferred_exponent(self.exponent10(), exponent) {
           Some(preferred) =>
             decimal_power_ten_cohort_result(
-              self.negative && odd,
+              self.is_signed() && odd,
               0,
               preferred,
               ctx,
@@ -445,7 +445,7 @@ fn Decimal::power_ctx_impl(
     Some(value) => value
     None => return (Decimal::nan_raw(precision~), invalid_flags())
   }
-  match self.class {
+  match self.classify() {
     FpClass::NaN =>
       // Covered by quiet_nan_pair; keep the match total if the enum grows.
       (Decimal::nan_raw(precision~), invalid_flags())
@@ -453,12 +453,12 @@ fn Decimal::power_ctx_impl(
       if count == 0 {
         (Decimal::one_raw(precision~), DecimalFlags::new())
       } else if count < 0 {
-        let negative = self.negative && (-count & 1) == 1
+        let negative = self.is_signed() && (-count & 1) == 1
         (
           finite_with_exponent_repr(negative, dec_coeff_zero(), 0, precision),
           DecimalFlags::new(),
         )
-      } else if self.negative && (count & 1) == 1 {
+      } else if self.is_signed() && (count & 1) == 1 {
         (
           Decimal::inf_with_sign(Sign::Negative, precision~),
           DecimalFlags::new(),
@@ -470,14 +470,14 @@ fn Decimal::power_ctx_impl(
         )
       }
     FpClass::Finite =>
-      if self.coefficient.is_zero() {
+      if self.coefficient_repr().is_zero() {
         if count == 0 {
           if !ctx.extended {
             return (Decimal::one_raw(precision~), DecimalFlags::new())
           }
           return (Decimal::nan_raw(precision~), invalid_flags())
         }
-        let negative = self.negative && (abs_int(count) & 1) == 1
+        let negative = self.is_signed() && (abs_int(count) & 1) == 1
         if count < 0 {
           if !ctx.extended {
             return (Decimal::nan_raw(precision~), invalid_flags())

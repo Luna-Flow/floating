@@ -8,7 +8,7 @@ fn dec_coeff_knuth_divide(
   numerator_len : Int32,
   denominator : FixedArray[UInt64],
   denominator_len : Int32,
-  quotient : Array[UInt32],
+  quotient : FixedArray[UInt32],
 ) -> Unit {
   if DEC_COEFF_WIDE_PRODUCTS &&
     denominator_len >= 8 &&
@@ -233,7 +233,7 @@ fn dec_coeff_knuth_words(
   numerator_len : Int32,
   denominator : FixedArray[UInt64],
   denominator_len : Int32,
-  quotient : Array[UInt32],
+  quotient : FixedArray[UInt32],
 ) -> Unit {
   let w = dec_coeff_small_limit
   let b = dec_coeff_wide_base

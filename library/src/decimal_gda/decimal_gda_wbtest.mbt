@@ -77,13 +77,13 @@ test "Decimal GDA checked parsing uses the arithmetic context" {
     "1E+200", decimal32,
   )
   let overflow = overflow.unwrap()
-  assert_true(overflow.class == FpClass::Infinity)
+  assert_true(overflow.is_infinite())
   let (overflow_value, overflow_flags) = Decimal::from_string_ctx(
     "1E+200",
     DecimalContext::from_arithmetic_context(decimal32).unwrap(),
   )
   assert_true(overflow_flags.overflow)
-  assert_true(overflow_value.class == FpClass::Infinity)
+  assert_true(overflow_value.is_infinite())
 
   let invalid : Result[Decimal, @lf_arith.ArithmeticError] = @lf_arith.ParseChecked::parse_checked(
     "not-a-decimal", context,

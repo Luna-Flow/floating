@@ -14,15 +14,15 @@
 ///|
 /// Only finite, nonzero one- and two-word coefficients with bounded exponents.
 fn gda_fast_wide_operand(value : Decimal) -> Bool {
-  if value.class != FpClass::Finite ||
-    value.exponent10 > gda_fast_exponent_limit ||
-    value.exponent10 < -gda_fast_exponent_limit {
+  if !value.is_finite() ||
+    value.exponent10() > gda_fast_exponent_limit ||
+    value.exponent10() < -gda_fast_exponent_limit {
     return false
   }
-  match value.coefficient {
-    DecCoeff::Small(small) => small != 0UL
-    DecCoeff::Pair(_, _) => true
-    DecCoeff::Limbs(_, _) => false
+  match value.payload {
+    Some(DecCoeff::Small(small)) => small != 0UL
+    Some(DecCoeff::Pair(_, _)) => true
+    _ => false
   }
 }
 
@@ -64,13 +64,14 @@ fn gda_fast_wide_sum(
   guard gda_fast_wide_operand(lhs) && gda_fast_wide_operand(rhs) else {
     return None
   }
-  let right_negative = rhs.negative != subtract_rhs
-  let target = Int32::min(lhs.exponent10, rhs.exponent10)
-  let left_shift = lhs.exponent10 - target
-  let right_shift = rhs.exponent10 - target
+  let right_negative = rhs.is_signed() != subtract_rhs
+  let target = Int32::min(lhs.exponent10(), rhs.exponent10())
+  let left_shift = lhs.exponent10() - target
+  let right_shift = rhs.exponent10() - target
   guard left_shift <= 19 && right_shift <= 19 else { return None }
-  let left = gda_fast_wide_words(lhs.coefficient)
-  let right = gda_fast_wide_words(rhs.coefficient)
+  guard lhs.payload is Some(a) && rhs.payload is Some(b) else { return None }
+  let left = gda_fast_wide_words(a)
+  let right = gda_fast_wide_words(b)
   let mut left_high = left.high
   let mut left_low = left.low
   let mut right_high = right.high
@@ -103,7 +104,7 @@ fn gda_fast_wide_sum(
     right_high = high
     right_low = right_low * power
   }
-  if lhs.negative == right_negative {
+  if lhs.is_signed() == right_negative {
     let low = left_low + right_low
     let carry = if low < left_low { 1UL } else { 0UL }
     let partial = left_high + right_high
@@ -113,12 +114,12 @@ fn gda_fast_wide_sum(
     // word (either addition) declines. The difference of two words never wraps:
     // the smaller is subtracted from the larger by the branches below.
     guard partial >= left_high && high >= partial else { return None }
-    gda_fast_wide_finish(lhs.negative, high, low, target, ctx, min_digits~)
+    gda_fast_wide_finish(lhs.is_signed(), high, low, target, ctx, min_digits~)
   } else if left_high > right_high ||
     (left_high == right_high && left_low > right_low) {
     let borrow = if left_low < right_low { 1UL } else { 0UL }
     gda_fast_wide_finish(
-      lhs.negative,
+      lhs.is_signed(),
       left_high - right_high - borrow,
       left_low - right_low,
       target,

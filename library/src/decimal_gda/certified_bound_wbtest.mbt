@@ -190,7 +190,7 @@ test "decimal_gda plain forms map the bound stop to NaN with invalid_operation" 
   assert_true(decimal_certified_exp_result(value, ctx) is Err(_))
   let (result, flags) = decimal_certification_invalid(ctx)
   assert_true(result.is_nan())
-  assert_true(!result.negative)
+  assert_true(!result.is_signed())
   assert_true(flags.invalid_operation)
 }
 

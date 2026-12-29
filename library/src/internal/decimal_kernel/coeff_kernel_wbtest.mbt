@@ -1367,8 +1367,8 @@ test "a nonzero remainder below one cannot produce the finite sentinel" {
 // shares: nothing
 test "full columns and tails of maximal limbs retain every carry" {
   for n in [19, 31, 32, 33, 47, 48, 49, 112] {
-    let digits = Array::make(n, 999999999U)
-    let result = Array::make(2 * n + 1, 0U)
+    let digits = FixedArray::make(n, 999999999U)
+    let result = FixedArray::make(2 * n + 1, 0U)
     dec_coeff_mul_columns(digits, digits, result, 0, 2 * n - 1)
     assert_eq(result[0], 1U)
     for i in 1..<n {

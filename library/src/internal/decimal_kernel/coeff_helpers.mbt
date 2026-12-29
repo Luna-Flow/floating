@@ -803,7 +803,7 @@ fn dec_coeff_div_scaled_finish(
     }
     normalized_numerator.unsafe_set(numerator_len, carry)
   }
-  let quotient = Array::make(numerator_len - denominator_len + 1, 0U)
+  let quotient = FixedArray::make(numerator_len - denominator_len + 1, 0U)
   dec_coeff_knuth_divide(
     normalized_numerator, numerator_len, normalized_denominator, denominator_len,
     quotient,
@@ -831,7 +831,7 @@ fn dec_coeff_div_scaled_finish(
     )
     finite = dec_coeff_has_finite_expansion_after(
       denominator,
-      dec_coeff_from_unit_accumulator(remainder, remainder.length()),
+      dec_coeff_fixed_accumulator(remainder),
     )
   } else if unit > 1 && shift < dec_coeff_dpun - 1 {
     // Here unit = 2^a * 5^b with a,b < dec_coeff_dpun. At larger
@@ -842,10 +842,7 @@ fn dec_coeff_div_scaled_finish(
     let remainder_units = dec_coeff_knuth_denormalize(
       normalized_numerator, denominator_len, normalization,
     )
-    let remainder = dec_coeff_from_unit_accumulator(
-      remainder_units,
-      remainder_units.length(),
-    )
+    let remainder = dec_coeff_fixed_accumulator(remainder_units)
     finite = dec_coeff_compare_repr(remainder, part) >= 0 &&
       dec_coeff_div_rem_repr(remainder, part).1.is_zero()
   }
@@ -857,23 +854,20 @@ fn dec_coeff_div_scaled_finish(
   if last == 0 || last == 5 {
     quotient[0] = quotient[0] + 1U
   }
+  if precision == 0 {
+    let magnitude = dec_coeff_fixed_accumulator(quotient)
+    return { magnitude, digits: magnitude.digits10(), inexact: true, }
+  }
   let len = dec_coeff_trim_units(quotient, quotient.length())
   let digits = (len - 1) * dec_coeff_dpun +
     dec_coeff_small_digits(quotient[len - 1].to_uint64())
-  if precision == 0 {
-    let magnitude = dec_coeff_finish_owned_units(quotient, len, digits, false)
-    return { magnitude, digits, inexact: true, }
-  }
   if digits <= precision {
     return { magnitude: dec_coeff_zero(), digits, inexact: false, }
   }
   // The quotient is fresh. ZeroFiveUp leaves its last digit nonzero,
   // so dropping at least one digit is inexact in every rounding mode.
-  if len < quotient.length() {
-    quotient.truncate(len)
-  }
   dec_coeff_round_nontrivial_owned(
-    quotient,
+    quotient.mut_view(end=len),
     digits,
     digits - precision,
     negative,

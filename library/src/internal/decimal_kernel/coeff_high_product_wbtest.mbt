@@ -34,7 +34,7 @@ test "disjoint column ranges restore the full product with a carry merge" {
         omitted += row * place * (y % (scale / (place * b)))
         place *= b
       }
-      let units = Array::make(m + n, 0U)
+      let units = FixedArray::make(m + n, 0U)
       let first = Int32::max(0, k - 1)
       dec_coeff_mul_columns(a, c, units, first, m + n - 1)
       let read = () => {
@@ -174,9 +174,9 @@ test "dense operands with trailing zeros preserve exact product flags" {
 // shares: nothing.
 test "restoring one omitted column propagates through a long run of nines" {
   for n in [5, 12, 17, 18, 19, 112] {
-    let a = Array::make(n + 1, 999999999U)
-    let b = Array::make(n, 999999999U)
-    let units = Array::make(2 * n + 1, 0U)
+    let a = FixedArray::make(n + 1, 999999999U)
+    let b = FixedArray::make(n, 999999999U)
+    let units = FixedArray::make(2 * n + 1, 0U)
     dec_coeff_mul_columns(a, b, units, 1, 2 * n)
     assert_eq(units[0], 0U)
     assert_eq(units[1], 2U)
@@ -208,10 +208,10 @@ test "restoring one omitted column propagates through a long run of nines" {
 // shares: nothing.
 test "a folded low triangle sends both carry limbs through the high product" {
   for n in [19, 31, 32, 33, 48, 112, 191] {
-    let a = Array::make(n + 1, 999999999U)
-    let b = Array::make(n, 999999999U)
+    let a = FixedArray::make(n + 1, 999999999U)
+    let b = FixedArray::make(n, 999999999U)
     for f in [2, 15, 16, n - 2] {
-      let units = Array::make(2 * n + 1, 0U)
+      let units = FixedArray::make(2 * n + 1, 0U)
       dec_coeff_mul_columns(a, b, units, f, 2 * n)
       assert_eq(units[f], (f + 1).reinterpret_as_uint())
       assert_eq(units[f + 1], (1000000000 - f).reinterpret_as_uint())

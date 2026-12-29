@@ -76,3 +76,51 @@ test "GDA sqrt at short precisions checks exactness and the ideal exponent" {
     }
   }
 }
+
+///|
+// oracle: A
+// source: 0.135^2 < 0.02 < 0.145^2 and 9.95^2 < 99.1 < 10^2.
+//   At p=2, Emin=-1 and Emax=1 the roots are normal at both ends,
+//   even after the carry to 10. Both are inexact. The exact root of
+//   4.00 keeps the ideal exponent -1 and triggers no trap.
+// shares: decimal parsing, formatting and context setup only.
+test "normal square roots keep status and trap priority across a carry" {
+  for clamp in [false, true] {
+    for
+      traps in [
+        GdaTrapSet::new(),
+        GdaTrapSet::new().with_signal(Rounded),
+        GdaTrapSet::new().with_signal(Inexact),
+        GdaTrapSet::new().with_signal(Rounded).with_signal(Inexact),
+      ] {
+      let ctx = GdaContext::new(
+        precision=2,
+        rounding=GdaRoundingMode::Up,
+        e_min=-1,
+        e_max=1,
+        clamp~,
+        traps~,
+      )
+      let old = { ..GdaFlags::new(), clamped: true, }
+      let active = gda_context_with_flags(ctx, old)
+      for (literal, want) in [("0.02", "0.14"), ("99.1", "10"), ("4.00", "2.0")] {
+        let result = sqrt(Decimal::from_string(literal).unwrap(), active)
+        assert_eq(result.value().to_string(), want)
+        let inexact = literal != "4.00"
+        let flags = { ..GdaFlags::new(), rounded: inexact, inexact, }
+        assert_true(result.raised() == flags)
+        assert_true(
+          result.next_context().flags() == { ..flags, clamped: true, },
+        )
+        assert_true(active.flags() == old)
+        if inexact && traps.contains(Inexact) {
+          assert_true(result is Trapped(Inexact, _, _, _))
+        } else if inexact && traps.contains(Rounded) {
+          assert_true(result is Trapped(Rounded, _, _, _))
+        } else {
+          assert_true(result is Completed(_, _, _))
+        }
+      }
+    }
+  }
+}

@@ -185,13 +185,13 @@ fn gda_fast_div_compact(high : UInt64, low : UInt64, k : Int32) -> UInt64 {
 /// is within the limit, or 0 for any other operand (a word, not an `Option`:
 /// an `Option[UInt64]` is a heap object).
 fn gda_fast_operand(value : Decimal) -> UInt64 {
-  if value.class != FpClass::Finite ||
-    value.exponent10 > gda_fast_exponent_limit ||
-    value.exponent10 < -gda_fast_exponent_limit {
+  if !value.is_finite() ||
+    value.exponent10() > gda_fast_exponent_limit ||
+    value.exponent10() < -gda_fast_exponent_limit {
     return 0UL
   }
-  match value.coefficient {
-    DecCoeff::Small(small) => small
+  match value.payload {
+    Some(DecCoeff::Small(small)) => small
     _ => 0UL
   }
 }
@@ -368,9 +368,9 @@ fn gda_fast_sum(
   let left = gda_fast_operand(lhs)
   let right = gda_fast_operand(rhs)
   guard left != 0UL && right != 0UL else { return None }
-  let right_negative = rhs.negative != subtract_rhs
-  let left_exponent = lhs.exponent10
-  let right_exponent = rhs.exponent10
+  let right_negative = rhs.is_signed() != subtract_rhs
+  let left_exponent = lhs.exponent10()
+  let right_exponent = rhs.exponent10()
   let target = Int32::min(left_exponent, right_exponent)
   let shift = Int32::max(left_exponent, right_exponent) - target
   guard shift <= 19 else { return None }
@@ -379,9 +379,9 @@ fn gda_fast_sum(
   let left_above = left_exponent > right_exponent
   let x = if left_above { left } else { right }
   let y = if left_above { right } else { left }
-  let mut negative = if left_above { lhs.negative } else { right_negative }
+  let mut negative = if left_above { lhs.is_signed() } else { right_negative }
   let power = gda_fast_pow10.unsafe_get(shift)
-  let subtract = lhs.negative != right_negative
+  let subtract = lhs.is_signed() != right_negative
   let term = if subtract { 0UL - y } else { y }
   let mut low = x * power + term
   let carry = if low < term { 1UL } else { 0UL }
@@ -423,7 +423,7 @@ fn gda_fast_product(
       left, right, precision,
     )
     if product.digits > 0 {
-      let exponent = lhs.exponent10 + rhs.exponent10
+      let exponent = lhs.exponent10() + rhs.exponent10()
       let adjusted = exponent + product.digits - 1
       guard adjusted >= ctx.e_min() && adjusted <= ctx.e_max() else {
         return None
@@ -433,7 +433,7 @@ fn gda_fast_product(
         return None
       }
       let value = finite_with_exponent_repr(
-        lhs.negative != rhs.negative,
+        lhs.is_signed() != rhs.is_signed(),
         DecCoeff::Small(product.coefficient),
         exponent + drop,
         precision,
@@ -442,10 +442,10 @@ fn gda_fast_product(
     }
   }
   gda_fast_finish(
-    lhs.negative != rhs.negative,
+    lhs.is_signed() != rhs.is_signed(),
     left.mul_hi(right),
     left * right,
-    lhs.exponent10 + rhs.exponent10,
+    lhs.exponent10() + rhs.exponent10(),
     ctx,
   )
 }
@@ -479,7 +479,7 @@ fn gda_fast_quotient(
   // one, compare 2r directly with d to distinguish exact midpoints.
   let drop = quotient >= gda_fast_pow10.unsafe_get(precision)
   let kept = if drop { quotient / 10UL } else { quotient }
-  let negative = lhs.negative != rhs.negative
+  let negative = lhs.is_signed() != rhs.is_signed()
   let increment = gda_fast_increment(
     ctx.rounding(),
     negative,
@@ -496,8 +496,8 @@ fn gda_fast_quotient(
     },
     drop,
   )
-  let exponent = lhs.exponent10 -
-    rhs.exponent10 -
+  let exponent = lhs.exponent10() -
+    rhs.exponent10() -
     scale +
     (if drop { 1 } else { 0 })
   gda_fast_result(

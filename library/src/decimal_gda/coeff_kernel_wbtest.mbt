@@ -415,15 +415,15 @@ test "decimal plain add normalizes the GDA unit accumulator directly" {
     .unwrap()
     .add(Decimal::from_string("0.001", precision=7).unwrap())
   // the sum is exact at the least exponent: 1000.000, not the reduced 1E+3
-  assert_eq(sum.coefficient.to_bigint(), 1000000N)
-  assert_eq(sum.exponent10, -3)
-  assert_false(sum.negative)
+  assert_eq(sum.coefficient_repr().to_bigint(), 1000000N)
+  assert_eq(sum.exponent10(), -3)
+  assert_false(sum.is_signed())
 
   let cancellation = Decimal::from_string("1.20", precision=7)
     .unwrap()
     .add(Decimal::from_string("-1.20", precision=7).unwrap())
-  assert_true(cancellation.coefficient.is_zero())
-  assert_false(cancellation.negative)
+  assert_true(cancellation.coefficient_repr().is_zero())
+  assert_false(cancellation.is_signed())
 }
 
 ///|
@@ -435,14 +435,14 @@ test "decimal plain add avoids expanding absorbed extreme exponents" {
   let tiny = Decimal::from_string("1E-1000000000", precision=7).unwrap()
   let sum = high.add(tiny)
   // inexact: seven digits at the least exponent, not reduced
-  assert_eq(sum.coefficient.to_bigint(), 1000000N)
-  assert_eq(sum.exponent10, 999999994)
-  assert_eq(sum.precision_, 7)
+  assert_eq(sum.coefficient_repr().to_bigint(), 1000000N)
+  assert_eq(sum.exponent10(), 999999994)
+  assert_eq(sum.precision(), 7)
 
   let zero = Decimal::from_string("0E-1000000000", precision=7).unwrap()
   let zero_sum = high.add(zero)
-  assert_eq(zero_sum.coefficient.to_bigint(), 1000000N)
-  assert_eq(zero_sum.exponent10, 999999994)
+  assert_eq(zero_sum.coefficient_repr().to_bigint(), 1000000N)
+  assert_eq(zero_sum.exponent10(), 999999994)
 }
 
 ///|
@@ -861,16 +861,16 @@ test "decimal plain division keeps GDA quotient units through normalization" {
   let exact = Decimal::from_int(1, precision=16).div(
     Decimal::from_int(8, precision=16),
   )
-  assert_eq(exact.coefficient.to_bigint(), 125N)
-  assert_eq(exact.exponent10, -3)
-  assert_false(exact.negative)
+  assert_eq(exact.coefficient_repr().to_bigint(), 125N)
+  assert_eq(exact.exponent10(), -3)
+  assert_false(exact.is_signed())
 
   let rounded = Decimal::from_int(-2, precision=3).div(
     Decimal::from_int(3, precision=3),
   )
-  assert_eq(rounded.coefficient.to_bigint(), 667N)
-  assert_eq(rounded.exponent10, -3)
-  assert_true(rounded.negative)
+  assert_eq(rounded.coefficient_repr().to_bigint(), 667N)
+  assert_eq(rounded.exponent10(), -3)
+  assert_true(rounded.is_signed())
 }
 
 ///|
@@ -920,8 +920,8 @@ test "decimal subset operand rounding stays coefficient-native" {
     Decimal::from_string("1234500", precision=16).unwrap(),
     ctx,
   )
-  assert_eq(exact.coefficient.to_bigint(), 12345N)
-  assert_eq(exact.exponent10, 2)
+  assert_eq(exact.coefficient_repr().to_bigint(), 12345N)
+  assert_eq(exact.exponent10(), 2)
   assert_true(exact_flags.rounded)
   assert_false(exact_flags.inexact)
 
@@ -929,8 +929,8 @@ test "decimal subset operand rounding stays coefficient-native" {
     Decimal::from_string("1234567", precision=16).unwrap(),
     ctx,
   )
-  assert_eq(inexact.coefficient.to_bigint(), 12346N)
-  assert_eq(inexact.exponent10, 2)
+  assert_eq(inexact.coefficient_repr().to_bigint(), 12346N)
+  assert_eq(inexact.exponent10(), 2)
   assert_true(inexact_flags.rounded)
   assert_true(inexact_flags.inexact)
 }
@@ -943,8 +943,8 @@ test "decimal unary finalize and zero compare stay coefficient-native" {
   let ctx = DecimalContext::new(precision=3)
   let value = Decimal::from_string("1234", precision=16).unwrap()
   let (applied, flags) = value.apply_ctx(ctx)
-  assert_eq(applied.coefficient.to_bigint(), 123N)
-  assert_eq(applied.exponent10, 1)
+  assert_eq(applied.coefficient_repr().to_bigint(), 123N)
+  assert_eq(applied.exponent10(), 1)
   assert_true(flags.rounded)
   assert_true(flags.inexact)
 
@@ -1080,19 +1080,19 @@ test "decimal exact integer power and reciprocal keep coefficient units" {
   let (positive, positive_flags) = decimal_power_integer_exact_result(
     base, 3, exact_ctx,
   ).unwrap()
-  assert_eq(positive.coefficient.to_bigint(), 64N)
-  assert_eq(positive.exponent10, 3)
+  assert_eq(positive.coefficient_repr().to_bigint(), 64N)
+  assert_eq(positive.exponent10(), 3)
   assert_false(positive_flags.rounded)
   assert_false(positive_flags.inexact)
 
   let (reciprocal, reciprocal_flags) = exact_decimal_reciprocal(
-    base.negative,
-    base.coefficient,
-    base.exponent10.to_int64(),
+    base.is_signed(),
+    base.coefficient_repr(),
+    base.exponent10().to_int64(),
     exact_ctx,
   ).unwrap()
-  assert_eq(reciprocal.coefficient.to_bigint(), 25N)
-  assert_eq(reciprocal.exponent10, -3)
+  assert_eq(reciprocal.coefficient_repr().to_bigint(), 25N)
+  assert_eq(reciprocal.exponent10(), -3)
   assert_false(reciprocal_flags.rounded)
   assert_false(reciprocal_flags.inexact)
 }
@@ -1105,16 +1105,16 @@ test "decimal exact square root uses GDA Newton unit operations" {
   let ctx = DecimalContext::new(precision=32)
   let perfect = Decimal::from_string("15241578750190521", precision=32).unwrap()
   let (exact, exact_flags) = perfect.sqrt_ctx(ctx)
-  assert_eq(exact.coefficient.to_bigint(), 123456789N)
-  assert_eq(exact.exponent10, 0)
+  assert_eq(exact.coefficient_repr().to_bigint(), 123456789N)
+  assert_eq(exact.exponent10(), 0)
   assert_false(exact_flags.inexact)
 
   let scaled = Decimal::from_string("1.4400", precision=16).unwrap()
   let (scaled_exact, scaled_flags) = scaled.sqrt_ctx(
     DecimalContext::new(precision=16),
   )
-  assert_eq(scaled_exact.coefficient.to_bigint(), 120N)
-  assert_eq(scaled_exact.exponent10, -2)
+  assert_eq(scaled_exact.coefficient_repr().to_bigint(), 120N)
+  assert_eq(scaled_exact.exponent10(), -2)
   assert_false(scaled_flags.inexact)
 
   let (_, two_flags) = Decimal::from_string("2", precision=16)
@@ -1233,8 +1233,8 @@ test "decimal extreme tiny parsing preserves directed rounding flags" {
   let (half_even, half_even_flags) = Decimal::from_string_ctx(
     "1E-1000000008", half_even_ctx,
   )
-  assert_true(half_even.coefficient.is_zero())
-  assert_eq(half_even.exponent10, -1007)
+  assert_true(half_even.coefficient_repr().is_zero())
+  assert_eq(half_even.exponent10(), -1007)
   assert_true(half_even_flags.underflow)
   assert_true(half_even_flags.subnormal)
   assert_true(half_even_flags.clamped)
@@ -1248,9 +1248,9 @@ test "decimal extreme tiny parsing preserves directed rounding flags" {
   let (upward, upward_flags) = Decimal::from_string_ctx(
     "-1E-1000000008", upward_ctx,
   )
-  assert_eq(upward.coefficient.to_bigint(), 1N)
-  assert_true(upward.negative)
-  assert_eq(upward.exponent10, -1007)
+  assert_eq(upward.coefficient_repr().to_bigint(), 1N)
+  assert_true(upward.is_signed())
+  assert_eq(upward.exponent10(), -1007)
   assert_true(upward_flags.underflow)
   assert_true(upward_flags.subnormal)
 }
@@ -1685,9 +1685,9 @@ test "repr normalization gives the libmpdec result and flags on finite values" {
     let (text, result, flags) = row
     let value = Decimal::from_string(text, precision=16).unwrap()
     let actual = normalize_decimal_parts_ctx_repr(
-      value.negative,
-      value.coefficient,
-      value.exponent10,
+      value.is_signed(),
+      value.coefficient_repr(),
+      value.exponent10(),
       ctx,
     )
     assert_eq(
@@ -1720,9 +1720,9 @@ test "repr gda normalization rounds to the precision and reduces, as libmpdec" {
     let (text, result) = row
     let value = Decimal::from_string(text, precision=16).unwrap()
     let actual = normalize_decimal_parts_gda_repr(
-      value.negative,
-      value.coefficient,
-      value.exponent10,
+      value.is_signed(),
+      value.coefficient_repr(),
+      value.exponent10(),
       5,
       DecimalRoundingMode::HalfEven,
     )

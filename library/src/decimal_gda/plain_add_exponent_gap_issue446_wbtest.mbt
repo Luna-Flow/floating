@@ -30,7 +30,7 @@ test "issue 446: plain add and sub with an exponent gap above 2^31 - 1 do not pa
   inspect(reversed == a, content="true")
   inspect(difference == a, content="true")
   inspect(negated == a, content="true")
-  inspect(sum.coefficient.digits10() <= 34, content="true")
+  inspect(sum.coefficient_repr().digits10() <= 34, content="true")
   // The negative operand large: -a + b is -a.
   inspect(a.neg() + b == a.neg(), content="true")
   inspect(b - a == a.neg(), content="true")
@@ -85,7 +85,7 @@ test "issue 446: a gap below 2^31 - 1 costs nothing and rounds like add_ctx" {
 
 ///|
 fn exact_plain_sum(a : Decimal, b : Decimal, precision : Int32) -> Decimal {
-  let target = Int32::min(a.exponent10, b.exponent10)
+  let target = Int32::min(a.exponent10(), b.exponent10())
   let (negative, magnitude) = decimal_exact_aligned_sum_result(a, b, target)
   normalize_decimal_parts_gda_repr(
     negative,

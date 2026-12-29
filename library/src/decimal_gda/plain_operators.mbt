@@ -84,5 +84,5 @@ pub fn Decimal::div(self : Decimal, other : Decimal) -> Decimal {
 /// The square root in the working context at the precision of the value: NaN
 /// outside the domain, as GDA defines it.
 pub fn Decimal::sqrt(self : Decimal) -> Decimal {
-  sqrt(self, gda_plain_working_context(self.precision_)).value()
+  sqrt(self, gda_plain_working_context(self.precision())).value()
 }

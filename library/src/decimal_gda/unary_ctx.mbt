@@ -6,7 +6,7 @@ fn Decimal::plus_ctx(
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
   let (operand, operand_flags) = prepare_operand_for_context(self, ctx)
-  let result = match operand.class {
+  let result = match operand.classify() {
     FpClass::NaN => quiet_nan_operand(operand, ctx)
     FpClass::Infinity =>
       (
@@ -17,7 +17,7 @@ fn Decimal::plus_ctx(
         DecimalFlags::new(),
       )
     FpClass::Finite =>
-      if operand.coefficient.is_zero() {
+      if operand.coefficient_repr().is_zero() {
         if !ctx.extended {
           (
             Decimal::zero_raw(precision=finite_precision_for_default(ctx)),
@@ -27,17 +27,17 @@ fn Decimal::plus_ctx(
           // plus(x) is add(0, x) with the zero taking x's exponent, so
           // plus(-0) adds zeros of opposite signs: -0 under Floor, else +0.
           normalize_decimal_parts_ctx_repr(
-            operand.negative && ctx.rounding == TowardNegative,
-            operand.coefficient,
-            operand.exponent10,
+            operand.is_signed() && ctx.rounding == TowardNegative,
+            operand.coefficient_repr(),
+            operand.exponent10(),
             ctx,
           )
         }
       } else {
         let (value, flags) = normalize_decimal_parts_ctx_repr(
-          operand.negative,
-          operand.coefficient,
-          operand.exponent10,
+          operand.is_signed(),
+          operand.coefficient_repr(),
+          operand.exponent10(),
           ctx,
         )
         finish_context_result(value, flags, ctx, false)
@@ -51,7 +51,7 @@ fn Decimal::apply_ctx(
   self : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  match self.class {
+  match self.classify() {
     FpClass::NaN => quiet_nan_operand(self, ctx)
     FpClass::Infinity =>
       (
@@ -59,7 +59,7 @@ fn Decimal::apply_ctx(
         DecimalFlags::new(),
       )
     FpClass::Finite => {
-      if self.coefficient.is_zero() {
+      if self.coefficient_repr().is_zero() {
         if !ctx.extended {
           return (
             Decimal::zero_raw(precision=finite_precision_for_default(ctx)),
@@ -67,16 +67,16 @@ fn Decimal::apply_ctx(
           )
         }
         return normalize_decimal_parts_ctx_repr(
-          self.negative,
-          self.coefficient,
-          self.exponent10,
+          self.is_signed(),
+          self.coefficient_repr(),
+          self.exponent10(),
           ctx,
         )
       }
       let (value, flags) = normalize_decimal_parts_ctx_repr(
-        self.negative,
-        self.coefficient,
-        self.exponent10,
+        self.is_signed(),
+        self.coefficient_repr(),
+        self.exponent10(),
         ctx,
       )
       (value, flags)
@@ -90,9 +90,9 @@ fn Decimal::minus_ctx(
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
   let (operand, operand_flags) = prepare_operand_for_context(self, ctx)
-  let result = match operand.class {
+  let result = match operand.classify() {
     FpClass::NaN => quiet_nan_operand(operand, ctx)
-    FpClass::Finite if operand.coefficient.is_zero() =>
+    FpClass::Finite if operand.coefficient_repr().is_zero() =>
       if !ctx.extended {
         (
           Decimal::zero_raw(precision=finite_precision_for_default(ctx)),
@@ -103,9 +103,9 @@ fn Decimal::minus_ctx(
         // minus(+0) subtracts zeros of the same sign: -0 under Floor, else
         // +0; minus(-0) is 0 + 0 = +0.
         normalize_decimal_parts_ctx_repr(
-          !operand.negative && ctx.rounding == TowardNegative,
-          operand.coefficient,
-          operand.exponent10,
+          !operand.is_signed() && ctx.rounding == TowardNegative,
+          operand.coefficient_repr(),
+          operand.exponent10(),
           ctx,
         )
       }
@@ -120,7 +120,7 @@ fn Decimal::abs_ctx(
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
   let (operand, operand_flags) = prepare_operand_for_context(self, ctx)
-  let result = match operand.class {
+  let result = match operand.classify() {
     FpClass::NaN => quiet_nan_operand(operand, ctx)
     _ => operand.copy_abs().plus_ctx(ctx)
   }

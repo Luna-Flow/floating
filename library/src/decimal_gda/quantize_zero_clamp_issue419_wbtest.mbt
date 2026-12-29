@@ -84,7 +84,7 @@ test "quantize and rescale of a zero fold down under clamp and raise Clamped (is
       (label + " adapter", clamped),
     )
     if !value.is_nan() {
-      let exponent = Decimal::from_int(q.exponent10)
+      let exponent = Decimal::from_int(q.exponent10())
       let (by_rescale, rescale_flags) = x.rescale(exponent, ctx)
       assert_eq(
         (label + " rescale", issue419_text(by_rescale)),

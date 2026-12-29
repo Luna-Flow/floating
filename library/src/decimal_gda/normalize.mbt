@@ -82,21 +82,21 @@ fn expand_exact_cohort_toward_preferred_exponent(
   preferred_exponent : Int32,
   ctx : DecimalContext,
 ) -> Decimal {
-  guard value.class == FpClass::Finite else { return value }
+  guard value.is_finite() else { return value }
   guard ctx.precision > 0 &&
-    !value.coefficient.is_zero() &&
-    preferred_exponent < value.exponent10 else {
+    !value.coefficient_repr().is_zero() &&
+    preferred_exponent < value.exponent10() else {
     return value
   }
-  let shift = value.exponent10 - preferred_exponent
-  let digits = value.coefficient.digits10()
-  let precision = finite_precision_for_coeff(value.coefficient, ctx)
+  let shift = value.exponent10() - preferred_exponent
+  let digits = value.coefficient_repr().digits10()
+  let precision = finite_precision_for_coeff(value.coefficient_repr(), ctx)
   if digits + shift <= precision {
     finite_with_exponent_repr(
-      value.negative,
-      dec_coeff_shift_power10_repr(value.coefficient, shift),
+      value.is_signed(),
+      dec_coeff_shift_power10_repr(value.coefficient_repr(), shift),
       preferred_exponent,
-      value.precision_,
+      value.precision(),
     )
   } else {
     value
@@ -110,14 +110,12 @@ fn finite_with_exponent(
   exponent10 : Int32,
   precision : Int32,
 ) -> Decimal {
-  {
-    class: FpClass::Finite,
+  finite_with_exponent_repr(
     negative,
-    coefficient: coeff_from_bigint(magnitude),
+    coeff_from_bigint(magnitude),
     exponent10,
-    precision_: Int32::max(1, precision),
-    signaling_nan: false,
-  }
+    precision,
+  )
 }
 
 ///|
@@ -129,12 +127,9 @@ fn finite_with_exponent_repr(
   precision : Int32,
 ) -> Decimal {
   {
-    class: FpClass::Finite,
-    negative,
-    coefficient: magnitude,
-    exponent10,
-    precision_: Int32::max(1, precision),
-    signaling_nan: false,
+    sign_precision: decimal_sign_precision(negative, Int32::max(1, precision)),
+    detail: exponent10,
+    payload: Some(magnitude),
   }
 }
 
@@ -183,10 +178,10 @@ fn etop(ctx : DecimalContext, precision : Int32) -> Int32 {
 
 ///|
 fn adjusted_exponent64(x : Decimal) -> Int64 {
-  if x.class != FpClass::Finite || x.coefficient.is_zero() {
-    x.exponent10.to_int64()
+  if !x.is_finite() || x.coefficient_repr().is_zero() {
+    x.exponent10().to_int64()
   } else {
-    x.exponent10.to_int64() + x.coefficient.digits10().to_int64() - 1L
+    x.exponent10().to_int64() + x.coefficient_repr().digits10().to_int64() - 1L
   }
 }
 
@@ -215,8 +210,8 @@ fn decimal_round_coeff_to_digits_repr(
 
 ///|
 fn adjusted_exponent(x : Decimal) -> Int32 {
-  if x.class != FpClass::Finite || x.coefficient.is_zero() {
-    x.exponent10
+  if !x.is_finite() || x.coefficient_repr().is_zero() {
+    x.exponent10()
   } else {
     decimal_int_from_int64_clamped(adjusted_exponent64(x))
   }
@@ -228,29 +223,29 @@ fn finalize_finite_ctx(
   flags : DecimalFlags,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  guard value.class == FpClass::Finite else { return (value, flags) }
-  if value.coefficient.is_zero() {
+  guard value.is_finite() else { return (value, flags) }
+  if value.coefficient_repr().is_zero() {
     if ctx.precision > 0 {
       let lower = etiny(ctx)
       let upper = if ctx.clamp {
-        etop(ctx, value.precision_)
+        etop(ctx, value.precision())
       } else {
         ctx.e_max
       }
-      let clamped_exponent = if value.exponent10 < lower {
+      let clamped_exponent = if value.exponent10() < lower {
         lower
-      } else if value.exponent10 > upper {
+      } else if value.exponent10() > upper {
         upper
       } else {
-        value.exponent10
+        value.exponent10()
       }
-      if clamped_exponent != value.exponent10 {
+      if clamped_exponent != value.exponent10() {
         return (
           finite_with_exponent_repr(
-            value.negative,
+            value.is_signed(),
             dec_coeff_zero(),
             clamped_exponent,
-            value.precision_,
+            value.precision(),
           ),
           { ..flags, clamped: true, },
         )
@@ -261,7 +256,7 @@ fn finalize_finite_ctx(
   let unrounded_adjusted = adjusted_exponent64(value)
   if !ctx.extended && unrounded_adjusted < ctx.e_min.to_int64() {
     return (
-      finite_with_exponent_repr(false, dec_coeff_zero(), 0, value.precision_),
+      finite_with_exponent_repr(false, dec_coeff_zero(), 0, value.precision()),
       {
         ..flags,
         underflow: true,
@@ -274,7 +269,7 @@ fn finalize_finite_ctx(
   }
   if unrounded_adjusted > ctx.e_max.to_int64() {
     let (overflowed, overflow_flags) = decimal_overflow_result(
-      value.negative,
+      value.is_signed(),
       ctx,
     )
     return (overflowed, flags.combine(overflow_flags))
@@ -282,16 +277,16 @@ fn finalize_finite_ctx(
   let mut value = value
   let mut flags = flags
   let tiny_limit = etiny(ctx)
-  if ctx.precision > 0 && value.exponent10 < tiny_limit {
+  if ctx.precision > 0 && value.exponent10() < tiny_limit {
     let shift = decimal_int_from_int64_clamped(
-      tiny_limit.to_int64() - value.exponent10.to_int64(),
+      tiny_limit.to_int64() - value.exponent10().to_int64(),
     )
-    let target_digits = value.coefficient.digits10() - shift
+    let target_digits = value.coefficient_repr().digits10() - shift
     let (magnitude, next_exponent, _, inexact) = decimal_round_coeff_to_digits_repr(
-      value.coefficient,
-      value.exponent10,
+      value.coefficient_repr(),
+      value.exponent10(),
       target_digits,
-      value.negative,
+      value.is_signed(),
       ctx.decimal_rounding,
     )
     flags = { ..flags, rounded: true, }
@@ -306,12 +301,12 @@ fn finalize_finite_ctx(
       }
     }
     value = finite_with_exponent_repr(
-      value.negative,
+      value.is_signed(),
       magnitude,
       next_exponent,
-      value.precision_,
+      value.precision(),
     )
-    if value.coefficient.is_zero() {
+    if value.coefficient_repr().is_zero() {
       return (value, { ..flags, clamped: true, rounded: true, })
     }
   }
@@ -326,15 +321,15 @@ fn finalize_finite_ctx(
   }
   if ctx.clamp && ctx.precision > 0 {
     let e_top = etop(ctx, ctx.precision)
-    if value.exponent10 > e_top {
+    if value.exponent10() > e_top {
       let shift = decimal_int_from_int64_clamped(
-        value.exponent10.to_int64() - e_top.to_int64(),
+        value.exponent10().to_int64() - e_top.to_int64(),
       )
       value = finite_with_exponent_repr(
-        value.negative,
-        dec_coeff_shift_power10_repr(value.coefficient, shift),
+        value.is_signed(),
+        dec_coeff_shift_power10_repr(value.coefficient_repr(), shift),
         e_top,
-        value.precision_,
+        value.precision(),
       )
       flags = { ..flags, clamped: true, }
     }
@@ -551,9 +546,7 @@ fn with_underflow_for_inexact_subnormal(
   flags : DecimalFlags,
   ctx : DecimalContext,
 ) -> DecimalFlags {
-  if flags.inexact &&
-    value.class == FpClass::Finite &&
-    adjusted_exponent(value) < ctx.e_min {
+  if flags.inexact && value.is_finite() && adjusted_exponent(value) < ctx.e_min {
     { ..flags, subnormal: true, underflow: true, }
   } else {
     flags
@@ -566,21 +559,21 @@ fn expand_finite_cohort_toward_target_exponent(
   target : Int32,
   ctx : DecimalContext,
 ) -> Decimal {
-  guard value.class == FpClass::Finite &&
+  guard value.is_finite() &&
     ctx.precision > 0 &&
-    !value.coefficient.is_zero() &&
-    target < value.exponent10 else {
+    !value.coefficient_repr().is_zero() &&
+    target < value.exponent10() else {
     return value
   }
-  let shift = value.exponent10 - target
-  let digits = value.coefficient.digits10()
-  let precision = finite_precision_for_coeff(value.coefficient, ctx)
+  let shift = value.exponent10() - target
+  let digits = value.coefficient_repr().digits10()
+  let precision = finite_precision_for_coeff(value.coefficient_repr(), ctx)
   if digits + shift <= precision {
     finite_with_exponent_repr(
-      value.negative,
-      dec_coeff_shift_power10_repr(value.coefficient, shift),
+      value.is_signed(),
+      dec_coeff_shift_power10_repr(value.coefficient_repr(), shift),
       target,
-      value.precision_,
+      value.precision(),
     )
   } else {
     value
@@ -593,22 +586,22 @@ fn expand_rounded_exact_cohort_toward_preferred_exponent(
   preferred_exponent : Int32,
   ctx : DecimalContext,
 ) -> Decimal {
-  guard value.class == FpClass::Finite &&
+  guard value.is_finite() &&
     ctx.precision > 0 &&
-    !value.coefficient.is_zero() &&
-    preferred_exponent < value.exponent10 else {
+    !value.coefficient_repr().is_zero() &&
+    preferred_exponent < value.exponent10() else {
     return value
   }
-  let digits = value.coefficient.digits10()
+  let digits = value.coefficient_repr().digits10()
   let available_shift = Int32::max(0, ctx.precision - digits)
-  let wanted_shift = value.exponent10 - preferred_exponent
+  let wanted_shift = value.exponent10() - preferred_exponent
   let shift = Int32::min(wanted_shift, available_shift)
   if shift > 0 {
     finite_with_exponent_repr(
-      value.negative,
-      dec_coeff_shift_power10_repr(value.coefficient, shift),
-      value.exponent10 - shift,
-      value.precision_,
+      value.is_signed(),
+      dec_coeff_shift_power10_repr(value.coefficient_repr(), shift),
+      value.exponent10() - shift,
+      value.precision(),
     )
   } else {
     value
@@ -621,22 +614,22 @@ fn expand_inexact_division_cohort(
   ctx : DecimalContext,
   pad_precision~ : Bool = false,
 ) -> Decimal {
-  guard value.class == FpClass::Finite &&
+  guard value.is_finite() &&
     ctx.precision > 0 &&
-    !value.coefficient.is_zero() else {
+    !value.coefficient_repr().is_zero() else {
     return value
   }
   let target = etiny(ctx)
-  let digits = value.coefficient.digits10()
-  let precision = finite_precision_for_coeff(value.coefficient, ctx)
-  let shift = value.exponent10.to_int64() - target.to_int64()
+  let digits = value.coefficient_repr().digits10()
+  let precision = finite_precision_for_coeff(value.coefficient_repr(), ctx)
+  let shift = value.exponent10().to_int64() - target.to_int64()
   if shift > 0L {
     if digits.to_int64() + shift <= precision.to_int64() {
       return finite_with_exponent_repr(
-        value.negative,
-        dec_coeff_shift_power10_repr(value.coefficient, shift.to_int()),
+        value.is_signed(),
+        dec_coeff_shift_power10_repr(value.coefficient_repr(), shift.to_int()),
         target,
-        value.precision_,
+        value.precision(),
       )
     }
   }
@@ -646,10 +639,10 @@ fn expand_inexact_division_cohort(
   let shift = precision - digits
   if shift > 0 {
     finite_with_exponent_repr(
-      value.negative,
-      dec_coeff_shift_power10_repr(value.coefficient, shift),
-      value.exponent10 - shift,
-      value.precision_,
+      value.is_signed(),
+      dec_coeff_shift_power10_repr(value.coefficient_repr(), shift),
+      value.exponent10() - shift,
+      value.precision(),
     )
   } else {
     value
@@ -661,26 +654,26 @@ fn apply_finite_ctx(
   value : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  guard value.class == FpClass::Finite else {
+  guard value.is_finite() else {
     abort("apply_finite_ctx expects a finite operand")
   }
   normalize_decimal_parts_ctx_repr(
-    value.negative,
-    value.coefficient,
-    value.exponent10,
+    value.is_signed(),
+    value.coefficient_repr(),
+    value.exponent10(),
     ctx,
   )
 }
 
 ///|
 pub fn Decimal::normalized(self : Decimal) -> Decimal {
-  match self.class {
+  match self.classify() {
     FpClass::Finite =>
       normalize_decimal_parts_gda_repr(
-        self.negative,
-        self.coefficient,
-        self.exponent10,
-        self.precision_,
+        self.is_signed(),
+        self.coefficient_repr(),
+        self.exponent10(),
+        self.precision(),
         DecimalRoundingMode::HalfEven,
       )
     _ => self
@@ -694,32 +687,32 @@ pub fn Decimal::trim(self : Decimal) -> Decimal {
 
 ///|
 fn trim_finite_fractional_zeros(value : Decimal) -> Decimal {
-  guard value.class == FpClass::Finite else { return value }
-  if value.coefficient.is_zero() {
+  guard value.is_finite() else { return value }
+  if value.coefficient_repr().is_zero() {
     return finite_with_exponent_repr(
-      value.negative,
-      value.coefficient,
+      value.is_signed(),
+      value.coefficient_repr(),
       0,
-      value.precision_,
+      value.precision(),
     )
   }
-  let max_drop = if value.exponent10 > 0 {
-    value.coefficient.digits10() - 1
-  } else if value.exponent10 < 0 {
-    -value.exponent10
+  let max_drop = if value.exponent10() > 0 {
+    value.coefficient_repr().digits10() - 1
+  } else if value.exponent10() < 0 {
+    -value.exponent10()
   } else {
     0
   }
   let (coefficient, exponent10, _) = trim_trailing_decimal_zeros_repr(
-    value.coefficient,
-    value.exponent10,
+    value.coefficient_repr(),
+    value.exponent10(),
     max_drop~,
   )
   finite_with_exponent_repr(
-    value.negative,
+    value.is_signed(),
     coefficient,
     exponent10,
-    value.precision_,
+    value.precision(),
   )
 }
 
@@ -729,22 +722,22 @@ fn finish_subset_finite_result(
   ctx : DecimalContext,
   trim_fractional : Bool,
 ) -> Decimal {
-  guard !ctx.extended && value.class == FpClass::Finite else { return value }
-  if value.coefficient.is_zero() {
+  guard !ctx.extended && value.is_finite() else { return value }
+  if value.coefficient_repr().is_zero() {
     return finite_with_exponent_repr(
       false,
-      value.coefficient,
+      value.coefficient_repr(),
       0,
-      value.precision_,
+      value.precision(),
     )
   }
-  let value = if value.exponent10 >= 0 &&
-    ctx.precision >= value.exponent10 + value.coefficient.digits10() {
+  let value = if value.exponent10() >= 0 &&
+    ctx.precision >= value.exponent10() + value.coefficient_repr().digits10() {
     finite_with_exponent_repr(
-      value.negative,
-      dec_coeff_shift_power10_repr(value.coefficient, value.exponent10),
+      value.is_signed(),
+      dec_coeff_shift_power10_repr(value.coefficient_repr(), value.exponent10()),
       0,
-      value.precision_,
+      value.precision(),
     )
   } else {
     value
@@ -779,28 +772,28 @@ fn finish_context_result(
 
 ///|
 fn reduce_finite_cohort_ctx(value : Decimal, ctx : DecimalContext) -> Decimal {
-  guard value.class == FpClass::Finite else { return value }
-  guard !value.coefficient.is_zero() else { return value.normalized() }
+  guard value.is_finite() else { return value }
+  guard !value.coefficient_repr().is_zero() else { return value.normalized() }
   let upper = if ctx.clamp && ctx.precision > 0 {
     etop(ctx, finite_precision_for_default(ctx))
   } else {
     ctx.e_max
   }
-  let max_drop = if value.exponent10 < upper {
-    upper - value.exponent10
+  let max_drop = if value.exponent10() < upper {
+    upper - value.exponent10()
   } else {
     0
   }
   let (coefficient0, exponent10, _) = trim_trailing_decimal_zeros_repr(
-    value.coefficient,
-    value.exponent10,
+    value.coefficient_repr(),
+    value.exponent10(),
     max_drop~,
   )
   finite_with_exponent_repr(
-    value.negative,
+    value.is_signed(),
     coefficient0,
     exponent10,
-    value.precision_,
+    value.precision(),
   )
 }
 
@@ -809,20 +802,20 @@ fn Decimal::reduce_ctx(
   self : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  if self.class == FpClass::Finite && self.coefficient.is_zero() {
+  if self.is_finite() && self.coefficient_repr().is_zero() {
     let (rounded, flags) = apply_finite_ctx(self, ctx)
-    let negative = ctx.extended && self.negative
+    let negative = ctx.extended && self.is_signed()
     return (
-      finite_with_exponent(negative, bigint_zero(), 0, rounded.precision_),
+      finite_with_exponent(negative, bigint_zero(), 0, rounded.precision()),
       flags,
     )
   }
-  let (rounded, flags) = if self.class == FpClass::Finite {
+  let (rounded, flags) = if self.is_finite() {
     apply_finite_ctx(self, ctx)
   } else {
     self.plus_ctx(ctx)
   }
-  match rounded.class {
+  match rounded.classify() {
     FpClass::Finite => (reduce_finite_cohort_ctx(rounded, ctx), flags)
     FpClass::NaN | FpClass::Infinity => (rounded, flags)
   }
@@ -846,16 +839,16 @@ fn Decimal::with_precision_decimal_mode(
   precision : Int32,
   mode : DecimalRoundingMode,
 ) -> Decimal {
-  match self.class {
+  match self.classify() {
     FpClass::Finite =>
       normalize_decimal_parts_gda_repr(
-        self.negative,
-        self.coefficient,
-        self.exponent10,
+        self.is_signed(),
+        self.coefficient_repr(),
+        self.exponent10(),
         precision,
         mode,
       )
-    FpClass::Infinity => { ..self, precision_: Int32::max(1, precision), }
-    FpClass::NaN => { ..self, precision_: Int32::max(1, precision), }
+    FpClass::Infinity => self.with_stored_precision(Int32::max(1, precision))
+    FpClass::NaN => self.with_stored_precision(Int32::max(1, precision))
   }
 }

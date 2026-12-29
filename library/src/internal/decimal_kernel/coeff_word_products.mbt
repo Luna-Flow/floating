@@ -134,13 +134,13 @@ pub fn dec_coeff_binary_quotient(
 
 ///|
 #inline
-fn dec_coeff_pair_low(units : Array[UInt32]) -> UInt64 {
+fn dec_coeff_pair_low(units : ArrayView[UInt32]) -> UInt64 {
   units[0].to_uint64() + units[1].to_uint64() * dec_coeff_wide_base
 }
 
 ///|
 #inline
-fn dec_coeff_pair_high(units : Array[UInt32]) -> UInt64 {
+fn dec_coeff_pair_high(units : ArrayView[UInt32]) -> UInt64 {
   let top = if units.length() == 4 { units[3].to_uint64() } else { 0UL }
   units[2].to_uint64() + top * dec_coeff_wide_base
 }

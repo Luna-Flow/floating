@@ -13,19 +13,19 @@ fn to_binary_reference(
   precision : Int32,
   mode : @binary.BinaryRoundingMode,
 ) -> @binary.Binary {
-  if x.exponent10 >= 0 {
-    let magnitude = coeff_bigint(x.coefficient) * pow5(x.exponent10)
+  if x.exponent10() >= 0 {
+    let magnitude = coeff_bigint(x.coefficient_repr()) * pow5(x.exponent10())
     return @binary.Binary::make(
       @binary.BinCoeff::from_bytes_be(magnitude.to_octets()),
-      x.exponent10,
+      x.exponent10(),
       precision,
-      negative=x.negative,
+      negative=x.is_signed(),
       mode~,
     )
   }
-  let scale = -x.exponent10
+  let scale = -x.exponent10()
   let binary_shift = precision + scale * 4 + 2
-  let numerator = abs_bigint(coeff_bigint(x.coefficient)) << binary_shift
+  let numerator = abs_bigint(coeff_bigint(x.coefficient_repr())) << binary_shift
   let denominator = pow10(scale)
   let truncated = numerator / denominator
   let q = if (numerator % denominator).is_zero() {

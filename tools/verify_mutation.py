@@ -140,8 +140,8 @@ MUTATIONS: list[Mutation] = [
     Mutation(
         "decimal-gda", "library/src/decimal_gda/classify.mbt",
         "Decimal::is_finite (package decimal_gda)", r"decimal__gda\d+Decimal\d+is__finite$",
-        "pub fn Decimal::is_finite(self : Decimal) -> Bool {\n  self.class == FpClass::Finite\n}",
-        "pub fn Decimal::is_finite(self : Decimal) -> Bool {\n  self.class != FpClass::Finite\n}", "key-only",
+        "pub fn Decimal::is_finite(self : Decimal) -> Bool {\n  (self.sign_precision & 0x7fff_ffffU) != 0U\n}",
+        "pub fn Decimal::is_finite(self : Decimal) -> Bool {\n  (self.sign_precision & 0x7fff_ffffU) == 0U\n}", "key-only",
     ),
     Mutation(
         "comment-only", "library/src/binary/binary_finish_nonjs.mbt",

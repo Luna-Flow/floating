@@ -167,9 +167,9 @@ test "fast sum of near-equal and cancelling values" {
     let context = gda_fast_context(random)
     let lhs = gda_fast_operand_value(random, random.below(10) - 5)
     let delta = finite_with_exponent_repr(
-      lhs.negative,
+      lhs.is_signed(),
       DecCoeff::Small(1UL + random.next() % 1000UL),
-      lhs.exponent10 + random.below(5) - 2,
+      lhs.exponent10() + random.below(5) - 2,
       4,
     )
     let rhs = if random.below(3) == 0 {
@@ -243,9 +243,9 @@ test "fast quotient equals the general path" {
         }
       }
       finite_with_exponent_repr(
-        rhs.negative,
+        rhs.is_signed(),
         DecCoeff::Small(power),
-        rhs.exponent10,
+        rhs.exponent10(),
         1,
       )
     } else {
@@ -382,7 +382,7 @@ test "compact sum carry recognizes exactly one excess digit" {
       }
       let carry = rounded == limit
       assert_eq(
-        result.value().coefficient.to_bigint(),
+        result.value().coefficient(),
         if carry {
           rounded / 10N
         } else {
@@ -390,7 +390,7 @@ test "compact sum carry recognizes exactly one excess digit" {
         },
       )
       assert_eq(
-        result.value().exponent10,
+        result.value().exponent10(),
         -3 + digits - p + (if carry { 1 } else { 0 }),
       )
       assert_eq(result.raised().inexact(), r != 0N)
@@ -430,9 +430,9 @@ test "signed aligned compact addition carries and borrows across a binary word" 
     let right = add_plain_operand(b, 0, subtract)
     for result in [add(left, right, ctx), add(right, left, ctx)] {
       let value = result.value()
-      assert_eq(value.coefficient.to_bigint(), coeff)
-      assert_eq(value.exponent10, exponent)
-      assert_eq(value.negative, negative)
+      assert_eq(value.coefficient_repr().to_bigint(), coeff)
+      assert_eq(value.exponent10(), exponent)
+      assert_eq(value.is_signed(), negative)
       assert_eq(result.raised().inexact(), inexact)
       assert_eq(result.raised().rounded(), exponent == 2)
     }
@@ -466,9 +466,9 @@ test "compact quotient distinguishes ties from a nonzero tail at five" {
         is Some(Trapped(Inexact, value, next, raised)) else {
         fail("expected a trapped compact quotient")
       }
-      assert_eq(value.coefficient.to_bigint(), coefficient)
-      assert_eq(value.exponent10, exponent)
-      assert_eq(value.negative, negative)
+      assert_eq(value.coefficient_repr().to_bigint(), coefficient)
+      assert_eq(value.exponent10(), exponent)
+      assert_eq(value.is_signed(), negative)
       assert_true(raised.rounded() && raised.inexact())
       assert_true(next.flags() == raised)
     }
@@ -509,12 +509,96 @@ test "compact products preserve tie parity and Inexact trap priority" {
         fail("expected a trap on every rounded product")
       }
       assert_true(signal == (if inexact { Inexact } else { Rounded }))
-      assert_eq(value.coefficient.to_bigint(), expected)
-      assert_eq(value.exponent10, e - 5)
-      assert_eq(value.negative, negative)
+      assert_eq(value.coefficient(), expected)
+      assert_eq(value.exponent10(), e - 5)
+      assert_eq(value.is_signed(), negative)
       assert_true(raised.rounded() && next.flags().rounded())
       assert_eq(raised.inexact(), inexact)
       assert_eq(next.flags().inexact(), inexact)
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: With U = 10^36 and V = 10^27, the two sums are
+//   10^38 - 10V - 5 and 10^38 - 5. Ties to even carries through
+//   three base-10^9 limbs in the first and over Emax in the second.
+//   The difference 10^37 - 5 already has exactly 37 digits.
+// shares: add_plain_operand constructs operands in a wider context.
+test "aligned half-even tails cross several limbs and the upper decade" {
+  let ctx = GdaContext::new(
+    precision=37,
+    rounding=HalfEven,
+    e_min=-36,
+    e_max=37,
+  )
+  let u = 1000000000000000000000000000000000000N
+  let v = 1000000000000000000000000000N
+  let top = 92N * (u / 10N)
+  for negative in [false, true] {
+    let operand = (x : BigInt, e : Int32) => {
+      add_plain_operand(x.to_string(), e, negative)
+    }
+    let low = operand(8N * u + 5N, 0)
+    let sum = add(operand(top - v - 1N, 1), low, ctx)
+    assert_eq(sum.value().coefficient(), 10N * u - v)
+    assert_eq(sum.value().exponent10(), 1)
+    assert_eq(sum.value().is_signed(), negative)
+    assert_true(sum.raised().rounded() && sum.raised().inexact())
+    assert_false(sum.raised().overflow())
+    let overflow = add(low, operand(top - 1N, 1), ctx)
+    assert_true(overflow.value().is_infinite())
+    assert_eq(overflow.value().is_signed(), negative)
+    assert_true(
+      overflow.raised().overflow() &&
+      overflow.raised().rounded() &&
+      overflow.raised().inexact(),
+    )
+    let diff = subtract(operand(18N * (u / 10N), 1), low, ctx)
+    assert_eq(diff.value().coefficient(), 10N * u - 5N)
+    assert_eq(diff.value().exponent10(), 0)
+    assert_eq(diff.value().is_signed(), negative)
+    assert_true(diff.raised() == GdaFlags::new())
+  }
+}
+
+///|
+// oracle: A
+// source: All these exact sums and products have high word 5.
+//   (10^18 - 1) * 100 + x = 10^20 + (x - 100).
+//   5 * 10^9 * (2 * 10^10 + t) = 10^20 + 5 * 10^9 * t.
+//   At ten digits t = -1 is a tie with the previous decade.
+//   All results drop digits. Only the central cases drop zeros alone.
+// shares: add_plain_operand constructs operands in a wider context.
+test "a shared high word still distinguishes both sides of 10^20" {
+  let p18 = GdaContext::new(precision=18, rounding=HalfEven)
+  let p10 = GdaContext::new(precision=10, rounding=HalfEven)
+  for negative in [false, true] {
+    for
+      (x, y, inexact) in [
+        ("99", "19999999999", true),
+        ("100", "20000000000", false),
+        ("101", "20000000001", true),
+      ] {
+      let a = add_plain_operand("999999999999999999", 2, negative)
+      let b = add_plain_operand(x, 0, negative)
+      let c = add_plain_operand("5000000000", 0, negative)
+      let d = add_plain_operand(y, 0, false)
+      for result in [add(a, b, p18), add(b, a, p18)] {
+        assert_eq(result.value().coefficient(), 100000000000000000N)
+        assert_eq(result.value().exponent10(), 3)
+        assert_eq(result.value().is_signed(), negative)
+        assert_true(result.raised().rounded())
+        assert_eq(result.raised().inexact(), inexact)
+      }
+      for result in [multiply(c, d, p10), multiply(d, c, p10)] {
+        assert_eq(result.value().coefficient(), 1000000000N)
+        assert_eq(result.value().exponent10(), 11)
+        assert_eq(result.value().is_signed(), negative)
+        assert_true(result.raised().rounded())
+        assert_eq(result.raised().inexact(), inexact)
+      }
     }
   }
 }
