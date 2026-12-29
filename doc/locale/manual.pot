@@ -373,7 +373,7 @@ msgid "`internal` and `internal/*`, `cli` and `cli/*`, `bench` and `bench/*`, `c
 msgstr ""
 
 #: manual/architecture.md:276
-#: manual/floating/design/internal/binary_kernel.md:282
+#: manual/floating/design/internal/binary_kernel.md:297
 msgid "Invariants"
 msgstr ""
 
@@ -26453,86 +26453,94 @@ msgid "The first term counts nine square leaves. The second estimates two triang
 msgstr ""
 
 #: manual/floating/design/internal/binary_kernel.md:174
+msgid "When the central product has two balanced Karatsuba levels, the native x86-64 kernel can reuse the first $k$ words of the unpublished result as scratch space. This requires grouped rows and a positive overlap. The three local blocks of at most 128 words hold two differences and their product. Once the differences have been multiplied, their storage is available for the low and high products. The two inputs may coincide. The output must be separate from both."
+msgstr ""
+
+#: manual/floating/design/internal/binary_kernel.md:182
+msgid "The retained central product and the two corners have a combined carry of at most two because $3(B-1)+2<3B$. After combining the sides, only the carry needs to propagate through the remaining central words. The rounding certificate and diagonal repair are unchanged. If the block does not fit or the native kernel declines, the general split overwrites the entire result."
+msgstr ""
+
+#: manual/floating/design/internal/binary_kernel.md:189
 msgid "Combining Karatsuba blocks"
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:176
+#: manual/floating/design/internal/binary_kernel.md:191
 msgid "For an $m$-word block let $R=B^m$. Write the low and high products as $A+RC$ and $D+RE$ and the absolute difference product as $P+RQ$. The signed cross term is the sum of the two outer products plus or minus the difference product. Before carrying, the two middle blocks of the result are"
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:186
+#: manual/floating/design/internal/binary_kernel.md:201
 msgid "Read $C+D$ once before replacing either middle block. Two carry chains can proceed together and meet at the end. A shorter high block is zero-extended. Computing the absolute differences directly from consecutive input blocks leaves two $m$-word differences and their $2m$-word product in the local scratch area. Squaring needs one difference and its square."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:193
+#: manual/floating/design/internal/binary_kernel.md:208
 msgid "Compact native products"
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:195
+#: manual/floating/design/internal/binary_kernel.md:210
 msgid "On x86-64 with an unsigned 128-bit integer type, `bin_compact_product` can round products of two equally long coefficients with $4\\le n\\le10$ words and a requested precision in $64(n-1)+1$ through $64n$. Here the cutoff is $d=n-1$. Each growing row starts with the high half of the preceding product on diagonal $d-1$. In units of $B^d$ the omitted low halves sum to less than $d$. The lower parts of the rows also sum to less than $d$. If the retained integer is $W$, the scaled exact result lies in $[W,W+2d)$."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:204
+#: manual/floating/design/internal/binary_kernel.md:219
 msgid "For a rounding cut from 17 to 64 bits, every half-ulp boundary lies on the grid of spacing $2^{16}$. A nonzero low residue with room for the error interval proves inexactness and determines the guard bit. The kernel combines rounding and removal of trailing zeros into one shift. If the grid, extent or low-word checks fail, the caller tries the ordinary short product and then exact multiplication. The output buffer remains untouched on a miss."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:212
+#: manual/floating/design/internal/binary_kernel.md:227
 msgid "Larger native C rows can group three multiplier words and update a column before storing it. Each step fits an unsigned double word since $(B-1)^2+2(B-1)=B^2-1$. A full product initializes its first strip without reading old result words. In a truncated triangle any leftover scalar rows come first, where the rows are shortest. The portable rows retain the same integer sums."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:219
+#: manual/floating/design/internal/binary_kernel.md:234
 msgid "In a compact product, a group of three rows starts with two or three high halves from the preceding diagonal. When the group ends at the operand boundary, its last row has no preceding product. That carry starts at zero. Two scalar rows initialize the first three words. Each group then extends the initialized prefix by three words."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:225
+#: manual/floating/design/internal/binary_kernel.md:240
 msgid "Short division in groups of three"
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:227
+#: manual/floating/design/internal/binary_kernel.md:242
 msgid "The long triangular division loop can predict three quotient words from the leading four words of the divisor. It subtracts the remaining parts of the three rows together. If this produces a borrow past the window, the kernel declines the trial. Otherwise the corrected remainder is still below the same prefix. The grouped rows subtract exactly the same truncated divisor multiples as the individual rows for these digits. The error estimate depends on the omitted low terms, so it continues to hold even when a trial digit changes."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:236
+#: manual/floating/design/internal/binary_kernel.md:251
 msgid "A quotient on a single rounding grid"
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:238
+#: manual/floating/design/internal/binary_kernel.md:253
 msgid "For two $n$-word coefficients $a,b$ with $4\\le n\\le16$, put $B=2^{64}$, $U=B^n$, $A=a2^{63}$ and $D=b2^s$. Choose $s$ so that $U/2\\le D<U$. Use the leading two words $T$ of $D$ to form the usual reciprocal $M=\\lfloor(B^3-1)/T\\rfloor$. Compute $AM$ and $MD$ together. Require word $n$ of $MD$ to be $B-1$. The final sum is at most $2B-2$, so it cannot wrap to $B-1$. Thus $R=BU-MD$ lies in $[1,U]$, and the complement of the low $n$ words gives $R-1$."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:246
+#: manual/floating/design/internal/binary_kernel.md:261
 msgid "Set $t=R/U$. The target $AU/D$ equals $AM/(B-t)$. Start with residual $C=AM$. At step $j=n,\\ldots,1$, take the $j$ leading words of $R-1$ as $P_j$. This gives $0<tB^j-P_j\\le1$. Predict the carry from the leading product and form a one-word digit $q_j$. Check that the digit fits and that the actual carry agrees with the prediction. The update"
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:256
+#: manual/floating/design/internal/binary_kernel.md:271
 msgid "then leaves $0\\le C<B^{j+1}$. A failed check discards the trial. Writing the final residual as $hB+l$ and setting $Q=h+\\sum_{j=1}^n q_jB^j$ gives"
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:264
+#: manual/floating/design/internal/binary_kernel.md:279
 msgid "Every term is between zero and $B-1$. Because $B-t\\ge B-1$, the exact scaled quotient is in $[Q,Q+n+2]$. The compact path accepts only an interval strictly inside one open cell of width $2^{16}$ with a cut of 17 through 64 bits. It uses the same final shift as the product. For directed endpoints a coarser grid can instead use $q=\\lfloor(Q+n+2)/2^u\\rfloor$ for a nonnegative shift $u$. Since $n+2<2n$, this recovers the bound $q-2n<AU/(D2^u)<q+1$ needed by the short quotient test. Any unresolved case retains the ordinary division path."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:274
+#: manual/floating/design/internal/binary_kernel.md:289
 msgid "Thresholds"
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:276
+#: manual/floating/design/internal/binary_kernel.md:291
 msgid "The cutoffs are named `*_min_words` or `*_words` (64-bit limbs) and chosen per target in `coeff_thresholds_<target>.mbt`. They are policy, not semantics: the dispatch tests cross every one of them and compare with the schoolbook result. The cutoffs of the elementary functions are not kernel policy and stay in `binary`."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:284
+#: manual/floating/design/internal/binary_kernel.md:299
 msgid "On non-JS targets, `1 <= used <= words.length()`. Readers ignore all words beyond `used`, even when those words are nonzero."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:286
+#: manual/floating/design/internal/binary_kernel.md:301
 msgid "Treat every operand array as read-only. `Coeff::zero()` and `Coeff::one()` share their respective arrays across calls. A shift by zero can return its input. Copying a `Coeff` copies the array reference and length."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:287
+#: manual/floating/design/internal/binary_kernel.md:302
 msgid "`bin_words_mul` returns a writable array. It copies one or two words and reuses a wider product's exclusive array after clearing its unused tail."
 msgstr ""
 
-#: manual/floating/design/internal/binary_kernel.md:289
+#: manual/floating/design/internal/binary_kernel.md:304
 msgid "No function aborts except on a violated precondition (a negative shift, a radix of `to_radix_string` outside `2..=36`)."
 msgstr ""
 

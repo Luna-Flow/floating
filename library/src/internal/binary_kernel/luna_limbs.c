@@ -1392,3 +1392,86 @@ MOONBIT_FFI_EXPORT void luna_short_three(uint64_t *r, const uint64_t *a,
   r[n + 2] = luna_row_addmul_1(r, a,     n + 2, q2);
 #endif
 }
+
+#if defined(LUNA_X64_WIDE)
+/* One balanced Karatsuba level on 2m-word inputs.  Both r and work
+ * have 4m words.  They are disjoint from each other and the operands.
+ * The read-only operands may be identical. */
+static int luna_short_child(uint64_t *r, const uint64_t *a,
+    const uint64_t *b, int32_t m, uint64_t *work) {
+  int sa = luna_split_difference(work, 0, a, 0, m, m);
+  int sb = luna_split_difference(work, m, b, 0, m, m);
+  luna_school_groups(work + 2*m, work, m, work + m, m);
+  luna_school_groups(r, a, m, b, m);
+  luna_school_groups(r + 2*m, a + m, m, b + m, m);
+  return luna_join(r, 0, 4*m, m, work, 2*m, sa == sb);
+}
+#endif
+
+/* Wide scalar division can exist without the grouped x86-64 rows. */
+MOONBIT_FFI_EXPORT int32_t luna_has_short_block(void) {
+#if defined(LUNA_X64_WIDE)
+  return 1;
+#else
+  return 0;
+#endif
+}
+
+/* Produce exactly the same words as bin_limbs_short_split for a
+ * k-by-k central product and positive overlap.  No rounding decisions
+ * move here.  On failure the caller rewrites the whole output.
+ *
+ * Write w = an + bn - drop.  Both corners have length s = w-k, and
+ * 0 < s < k since k < min(an,bn) and max(an,bn) < w < 2k.  A single
+ * pass adds both to the retained w words of the centre.  Carry <= 2
+ * since 3(B-1)+2 < 3B.  The total is bounded by the full product
+ * divided by B^drop, strictly below B^w.
+ *
+ * Compute the difference product first.  Its inputs are dead when
+ * the low and high products take their place.  Each child uses the
+ * first k words of the unpublished output as scratch.  After the
+ * join the difference product and this scratch hold the two corners.
+ * No recursion or variable-length stack allocation. */
+#if defined(LUNA_X64_WIDE) && defined(__GNUC__) && !defined(__clang__)
+__attribute__((optimize("O3")))
+#endif
+MOONBIT_FFI_EXPORT int32_t luna_short_block(uint64_t *r,
+    const uint64_t *a, int32_t an, const uint64_t *b, int32_t bn,
+    int32_t drop, int32_t k) {
+#if defined(LUNA_X64_WIDE)
+  if (k < 48 || k > 128 || k % 4 || an <= k || bn <= k ||
+      drop < 0 || drop >= an || drop >= bn || an - drop >= 2*k - bn ||
+      r == a || r == b) return 0;
+  uint64_t w[3 * 128], *diff = w + 2*k;
+  const uint64_t *x = a + (an - k), *y = b + (bn - k);
+  int32_t m = k/4;
+  int sa = luna_split_difference(w, 0, x, 0, 2*m, 2*m);
+  int sb = luna_split_difference(w, 2*m, y, 0, 2*m, 2*m);
+  if (luna_short_child(diff, w, w + 2*m, m, r) ||
+      luna_short_child(w, x, y, m, r) ||
+      luna_short_child(w + k, x + 2*m, y + 2*m, m, r) ||
+      luna_join(w, 0, 2*k, 2*m, diff, 0, sa == sb)) return 0;
+  for (int32_t i = 0; i < an - drop; ++i) r[i] = 0;
+  for (int32_t i = 0; i < bn - drop; ++i) diff[i] = 0;
+  luna_short_groups(r, a, an, b, bn - k, drop);
+  luna_short_groups(diff, b, bn, a, an - k, drop);
+  int32_t width = an - drop + bn, side = width - k;
+  const uint64_t *centre = w + (k - side);
+  uint64_t carry = 0;
+  int32_t i = 0;
+  for (; i < side; ++i) {
+    luna_u128 sum = (luna_u128)centre[i] + r[i] + diff[i] + carry;
+    r[i] = (uint64_t)sum;
+    carry = (uint64_t)(sum >> 64);
+  }
+  for (; carry && i < width; ++i) {
+    r[i] = centre[i] + carry;
+    carry = r[i] < carry;
+  }
+  for (; i < width; ++i) r[i] = centre[i];
+  return carry == 0;
+#else
+  (void)r; (void)a; (void)an; (void)b; (void)bn; (void)drop; (void)k;
+  return 0;
+#endif
+}

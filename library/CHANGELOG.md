@@ -8,6 +8,8 @@ notes live in this file.
 
 ### Performance
 
+- Reuse the output buffer during two balanced Karatsuba levels of a
+  short binary product on native x86-64 builds with grouped rows.
 - Store a GDA decimal in two words on 64-bit native targets. Keep
   normalized decimal coefficients larger than 36 digits in fixed
   buffers in both decimal packages. The public arithmetic

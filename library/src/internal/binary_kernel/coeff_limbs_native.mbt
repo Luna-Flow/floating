@@ -713,6 +713,60 @@ fn bin_limbs_short(
 }
 
 ///|
+extern "C" fn luna_has_short_block() -> Int32 = "luna_has_short_block"
+
+///|
+let bin_native_short_block : Bool = bin_limbs_mode != 0 &&
+  luna_has_short_block() == 1
+
+///|
+#borrow(r, a, b)
+extern "C" fn luna_short_block(
+  r : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  an : Int32,
+  b : FixedArray[UInt64],
+  bn : Int32,
+  drop : Int32,
+  k : Int32,
+) -> Int32 = "luna_short_block"
+
+///|
+/// Match two complete Karatsuba levels, with k/4-word leaves. The C
+/// workspace holds three blocks of at most 128 words each. A decline
+/// leaves the caller free to overwrite the entire result with the split.
+fn bin_limbs_short_block(
+  r : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  an : Int32,
+  b : FixedArray[UInt64],
+  bn : Int32,
+  drop : Int32,
+  k : Int32,
+) -> Bool {
+  guard bin_native_short_block &&
+    k > 0 &&
+    k <= 128 &&
+    k % 4 == 0 &&
+    k / 4 < bin_coeff_words_karatsuba_cutoff &&
+    k / 2 >= bin_coeff_words_karatsuba_cutoff &&
+    an > k &&
+    bn > k &&
+    drop >= 0 &&
+    drop < an &&
+    drop < bn &&
+    an - drop < 2 * k - bn &&
+    an <= a.length() &&
+    bn <= b.length() &&
+    an - drop <= r.length() - bn &&
+    !physical_equal(r, a) &&
+    !physical_equal(r, b) else {
+    return false
+  }
+  luna_short_block(r, a, an, b, bn, drop, k) == 1
+}
+
+///|
 /// Largest compact product width in native words. Zero disables the path.
 pub let bin_compact_product_max : Int32 = if bin_native_div_wide {
   10

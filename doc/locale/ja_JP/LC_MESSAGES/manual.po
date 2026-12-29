@@ -373,7 +373,7 @@ msgid "`internal` and `internal/*`, `cli` and `cli/*`, `bench` and `bench/*`, `c
 msgstr "`internal` と `internal/*`、`cli` と `cli/*`、`bench` と `bench/*`、`consistency`、`doc_examples` は実装および検証のための基盤です。シンボルが `pkg.generated.mbti` に現れていても、長期的なアプリケーション契約になるとは限りません。依存する前にそのパッケージの設計ページを読んでください。"
 
 #: manual/architecture.md:276
-#: manual/floating/design/internal/binary_kernel.md:282
+#: manual/floating/design/internal/binary_kernel.md:297
 msgid "Invariants"
 msgstr "Invariant"
 
@@ -19692,7 +19692,6 @@ msgid "`internal/decimal_kernel` implements integer arithmetic on decimal coeffi
 msgstr "`internal/decimal_kernel` は `decimal`（IEEE 754）と `decimal_gda`（一般十進算術）が使う十進係数の整数演算を実装します。永続的な係数型、加減算、比較、10 のべきによるシフト、桁数の計算、末尾のゼロの除去、1 リムによる除算を提供します。乗除算ではターゲットに応じてアルゴリズムを選びます。丸めの補助関数は丸め方向を明示的に受け取ります。コンテキストの規則を適用してフラグを立てるのは各十進パッケージです。このパッケージをインポートできるのは `Luna-Flow/floating` 内部のコードだけです。どちらの十進パッケージもこのパッケージの型を公開しません。[チュートリアル](../../tutorial/internal/decimal_kernel.md)と[設計](../../design/internal/decimal_kernel.md)を参照してください。"
 
 #: manual/floating/api/internal/decimal_kernel.md:45
-#| msgid "A non-negative integer below $10^{18}$ uses `Small(UInt64)`. A coefficient of 19 to 36 digits uses `Pair(high, low)` in radix $10^{18}$. Larger values use `Limbs(units, digits)` with little-endian base-$10^9$ limbs, a nonzero top limb and a cached digit count. The value is persistent. No function mutates the limbs of an operand. The constructors are public because the two decimal packages pattern-match on them in a few fast paths; prefer the functions below."
 msgid "A non-negative integer below $10^{18}$ uses `Small(UInt64)`. A coefficient of 19 to 36 digits uses `Pair(high, low)` in radix $10^{18}$. Larger values use `Limbs(units, digits)` with little-endian base-$10^9$ limbs, a nonzero top limb and a cached digit count. The fixed buffer holds exactly the significant limbs. Operations leave their inputs unchanged. To work on a mutable copy, call `dec_coeff_copy_limbs`. The two decimal packages also match on the constructors in fast paths."
 msgstr "$10^{18}$ 未満の非負整数は `Small(UInt64)` で表します。19 桁から 36 桁の係数は基数 $10^{18}$ の `Pair(high, low)` で表します。より大きな値には `Limbs(units, digits)` を使います。基数 $10^9$ のリムを下位から順に並べ、最上位リムは非ゼロとし、桁数をキャッシュします。固定長バッファには有効なリムだけを格納します。演算は入力を変更しません。変更可能なコピーが必要なときは `dec_coeff_copy_limbs` を呼び出します。両方の十進パッケージの高速経路でもコンストラクタをパターン照合します。"
 
@@ -26569,86 +26568,94 @@ msgid "The first term counts nine square leaves. The second estimates two triang
 msgstr "第 1 項は正方形の葉ブロック 9 個での乗算回数です。第 2 項は両隅の三角領域での乗算回数を見積もり、幅の 1 次の項を省いています。最小値を取るのは $k=16w/25$ のときです。両段で均等に分割できるよう、ブロック長を 4 の倍数に丸めます。これで一方のオペランドを使い切ってしまう場合は、長さの和が $w$ で差が 1 ワード以内になるように上位ブロックを 2 つ取ります。このモデルで分割を選びます。実際のコストには桁上がりの処理、コピー、行カーネルの実行も含まれます。"
 
 #: manual/floating/design/internal/binary_kernel.md:174
+msgid "When the central product has two balanced Karatsuba levels, the native x86-64 kernel can reuse the first $k$ words of the unpublished result as scratch space. This requires grouped rows and a positive overlap. The three local blocks of at most 128 words hold two differences and their product. Once the differences have been multiplied, their storage is available for the low and high products. The two inputs may coincide. The output must be separate from both."
+msgstr "中央の積を均等に 2 段の Karatsuba 法で計算する場合、ネイティブ x86-64 カーネルは、返却前の出力バッファの先頭 $k$ 語を作業領域に使えます。この経路には行をまとめて処理する機能が必要で、重なり幅は正でなければなりません。各ブロックが最大 128 語の 3 個のローカルブロックに 2 個の差とその積を格納します。差の積を計算した後は、差を格納していた領域を下位半分と上位半分の積に再利用できます。両入力は同一でもかまいません。出力はどちらの入力とも別の領域に格納します。"
+
+#: manual/floating/design/internal/binary_kernel.md:182
+msgid "The retained central product and the two corners have a combined carry of at most two because $3(B-1)+2<3B$. After combining the sides, only the carry needs to propagate through the remaining central words. The rounding certificate and diagonal repair are unchanged. If the block does not fit or the native kernel declines, the general split overwrites the entire result."
+msgstr "$3(B-1)+2<3B$ なので、中央の積の保持部分と両隅の和から生じる桁上がりは最大 2 です。両側を加算した後、中央の残りの語では桁上がりを伝播するだけです。丸めの判定条件と対角線の補正は変わりません。ブロックが収まらない場合やネイティブカーネルが処理を見送った場合は、汎用の分割計算で結果全体を上書きします。"
+
+#: manual/floating/design/internal/binary_kernel.md:189
 msgid "Combining Karatsuba blocks"
 msgstr "Karatsuba ブロックの結合"
 
-#: manual/floating/design/internal/binary_kernel.md:176
+#: manual/floating/design/internal/binary_kernel.md:191
 msgid "For an $m$-word block let $R=B^m$. Write the low and high products as $A+RC$ and $D+RE$ and the absolute difference product as $P+RQ$. The signed cross term is the sum of the two outer products plus or minus the difference product. Before carrying, the two middle blocks of the result are"
 msgstr "$m$ ワードのブロックに対して $R=B^m$ とおきます。下位ブロック同士の積を $A+RC$、上位ブロック同士の積を $D+RE$、それぞれの差の絶対値同士の積を $P+RQ$ と書きます。両端の積の和に差の積を加えるか、そこから差の積を引くと、符号付きの交差項が得られます。桁上がりを処理する前の結果の中央 2 ブロックは次のとおりです。"
 
-#: manual/floating/design/internal/binary_kernel.md:186
+#: manual/floating/design/internal/binary_kernel.md:201
 msgid "Read $C+D$ once before replacing either middle block. Two carry chains can proceed together and meet at the end. A shorter high block is zero-extended. Computing the absolute differences directly from consecutive input blocks leaves two $m$-word differences and their $2m$-word product in the local scratch area. Squaring needs one difference and its square."
 msgstr "中央の 2 ブロックのいずれかを上書きする前に、$C+D$ を一度だけ読み取ります。2 本のキャリー連鎖を並行して進め、最後に合流させることができます。上位ブロックの方が短い場合はゼロ拡張します。隣接する入力ブロックから差の絶対値を直接求めると、ローカルな作業領域に置くのは各 $m$ ワードの差が 2 つと、その $2m$ ワードの積です。平方の計算では、差を 1 つとその平方だけ用意します。"
 
-#: manual/floating/design/internal/binary_kernel.md:193
+#: manual/floating/design/internal/binary_kernel.md:208
 msgid "Compact native products"
 msgstr "ネイティブターゲットでのコンパクトな積"
 
-#: manual/floating/design/internal/binary_kernel.md:195
+#: manual/floating/design/internal/binary_kernel.md:210
 msgid "On x86-64 with an unsigned 128-bit integer type, `bin_compact_product` can round products of two equally long coefficients with $4\\le n\\le10$ words and a requested precision in $64(n-1)+1$ through $64n$. Here the cutoff is $d=n-1$. Each growing row starts with the high half of the preceding product on diagonal $d-1$. In units of $B^d$ the omitted low halves sum to less than $d$. The lower parts of the rows also sum to less than $d$. If the retained integer is $W$, the scaled exact result lies in $[W,W+2d)$."
 msgstr "符号なし 128 ビット整数を扱える x86-64 では、等長の 2 つの係数がそれぞれ $4\\le n\\le10$ 語で、要求精度が $64(n-1)+1$ から $64n$ までのとき、`bin_compact_product` で積を丸められます。打ち切り位置は $d=n-1$ です。長さが順に増える各行では、対角線 $d-1$ にある直前の積の上位半分を初期桁上がりに使います。$B^d$ を単位とすると、省いた下位半分の和は $d$ 未満で、各行のさらに下位の部分の和も $d$ 未満です。保持した整数を $W$ とすると、スケーリング後の厳密な値は $[W,W+2d)$ に入ります。"
 
-#: manual/floating/design/internal/binary_kernel.md:204
+#: manual/floating/design/internal/binary_kernel.md:219
 msgid "For a rounding cut from 17 to 64 bits, every half-ulp boundary lies on the grid of spacing $2^{16}$. A nonzero low residue with room for the error interval proves inexactness and determines the guard bit. The kernel combines rounding and removal of trailing zeros into one shift. If the grid, extent or low-word checks fail, the caller tries the ordinary short product and then exact multiplication. The output buffer remains untouched on a miss."
 msgstr "丸めで 17 から 64 ビットを捨てる場合、すべての半 ulp 境界は間隔 $2^{16}$ の格子上にあります。下位の剰余がゼロでなく、誤差区間全体が同じ格子の開区間に収まれば、結果が不正確であることが分かり、ガードビットも確定します。カーネルは丸めと末尾のゼロの除去を 1 回のシフトで行います。格子、長さ、下位語のいずれかの検査に失敗すると、呼び出し側は通常の短縮乗算、続いて厳密な乗算を試します。判定できなかった場合は出力バッファを変更しません。"
 
-#: manual/floating/design/internal/binary_kernel.md:212
+#: manual/floating/design/internal/binary_kernel.md:227
 msgid "Larger native C rows can group three multiplier words and update a column before storing it. Each step fits an unsigned double word since $(B-1)^2+2(B-1)=B^2-1$. A full product initializes its first strip without reading old result words. In a truncated triangle any leftover scalar rows come first, where the rows are shortest. The portable rows retain the same integer sums."
 msgstr "ネイティブ C の長い乗算行では、乗数の 3 語をまとめ、各列を更新してから書き戻せます。$(B-1)^2+2(B-1)=B^2-1$ なので、各段階の値は符号なし倍長語に収まります。積全体を計算するときは、既存の結果を読まずに最初の行群を初期化します。打ち切った三角形では、組に収まらない行を、行が最も短い側で先にスカラー処理します。移植可能な実装でも同じ整数和が得られます。"
 
-#: manual/floating/design/internal/binary_kernel.md:219
+#: manual/floating/design/internal/binary_kernel.md:234
 msgid "In a compact product, a group of three rows starts with two or three high halves from the preceding diagonal. When the group ends at the operand boundary, its last row has no preceding product. That carry starts at zero. Two scalar rows initialize the first three words. Each group then extends the initialized prefix by three words."
 msgstr "コンパクトな乗算では、直前の対角線上の 2 個または 3 個の上位半分を 3 行の初期桁上がりに使います。組の末尾がオペランドの境界に一致すると、最後の行に直前の積がないため、その初期桁上がりをゼロにします。まずスカラーの 2 行で先頭 3 語を初期化し、その後は組ごとに初期化済みの範囲を 3 語ずつ延ばします。"
 
-#: manual/floating/design/internal/binary_kernel.md:225
+#: manual/floating/design/internal/binary_kernel.md:240
 msgid "Short division in groups of three"
 msgstr "3 行ずつ処理する短縮除算"
 
-#: manual/floating/design/internal/binary_kernel.md:227
+#: manual/floating/design/internal/binary_kernel.md:242
 msgid "The long triangular division loop can predict three quotient words from the leading four words of the divisor. It subtracts the remaining parts of the three rows together. If this produces a borrow past the window, the kernel declines the trial. Otherwise the corrected remainder is still below the same prefix. The grouped rows subtract exactly the same truncated divisor multiples as the individual rows for these digits. The error estimate depends on the omitted low terms, so it continues to hold even when a trial digit changes."
 msgstr "三角形をなす長い除算ループでは、除数の上位 4 語から商の 3 語を予測し、3 行の残りの部分をまとめて引きます。借りがウィンドウを越えた場合、カーネルは試行を打ち切ります。それ以外の場合、補正後の余りは引き続き同じ接頭部より小さくなります。商の各桁が決まれば、打ち切った除数の倍数として引く量は、まとめても 1 行ずつでも同じです。誤差評価は省いた下位項に依存するため、商の試行値が変わっても成立します。"
 
-#: manual/floating/design/internal/binary_kernel.md:236
+#: manual/floating/design/internal/binary_kernel.md:251
 msgid "A quotient on a single rounding grid"
 msgstr "単一の丸め格子上で商を求める"
 
-#: manual/floating/design/internal/binary_kernel.md:238
+#: manual/floating/design/internal/binary_kernel.md:253
 msgid "For two $n$-word coefficients $a,b$ with $4\\le n\\le16$, put $B=2^{64}$, $U=B^n$, $A=a2^{63}$ and $D=b2^s$. Choose $s$ so that $U/2\\le D<U$. Use the leading two words $T$ of $D$ to form the usual reciprocal $M=\\lfloor(B^3-1)/T\\rfloor$. Compute $AM$ and $MD$ together. Require word $n$ of $MD$ to be $B-1$. The final sum is at most $2B-2$, so it cannot wrap to $B-1$. Thus $R=BU-MD$ lies in $[1,U]$, and the complement of the low $n$ words gives $R-1$."
 msgstr "$4\\le n\\le16$ とし、それぞれ $n$ 語の係数 $a,b$ に対して $B=2^{64}$、$U=B^n$、$A=a2^{63}$、$D=b2^s$ と置きます。$U/2\\le D<U$ となるように $s$ を選びます。$D$ の上位 2 語 $T$ から通常の逆数 $M=\\lfloor(B^3-1)/T\\rfloor$ を求めます。$AM$ と $MD$ を同時に計算し、$MD$ の添字 $n$ の語が $B-1$ であることを確認します。最後の和は最大でも $2B-2$ で、桁あふれによって $B-1$ になることはありません。したがって $R=BU-MD$ は $[1,U]$ に入り、下位 $n$ 語のビットを反転すると $R-1$ が得られます。"
 
-#: manual/floating/design/internal/binary_kernel.md:246
+#: manual/floating/design/internal/binary_kernel.md:261
 msgid "Set $t=R/U$. The target $AU/D$ equals $AM/(B-t)$. Start with residual $C=AM$. At step $j=n,\\ldots,1$, take the $j$ leading words of $R-1$ as $P_j$. This gives $0<tB^j-P_j\\le1$. Predict the carry from the leading product and form a one-word digit $q_j$. Check that the digit fits and that the actual carry agrees with the prediction. The update"
 msgstr "$t=R/U$ と置きます。求める $AU/D$ は $AM/(B-t)$ に等しくなります。初期残差を $C=AM$ とします。各段階 $j=n,\\ldots,1$ で $R-1$ の上位 $j$ 語を $P_j$ とすると、$0<tB^j-P_j\\le1$ です。上位語の積から桁上がりを予測して商の 1 桁 $q_j$ を求め、1 語に収まることと、実際の桁上がりが予測に一致することを確認します。次の更新を行うと"
 
-#: manual/floating/design/internal/binary_kernel.md:256
+#: manual/floating/design/internal/binary_kernel.md:271
 msgid "then leaves $0\\le C<B^{j+1}$. A failed check discards the trial. Writing the final residual as $hB+l$ and setting $Q=h+\\sum_{j=1}^n q_jB^j$ gives"
 msgstr "$0\\le C<B^{j+1}$ が成り立ちます。検査に失敗した場合は試行結果を破棄します。最後の残差を $hB+l$ と書き、$Q=h+\\sum_{j=1}^n q_jB^j$ と置くと、次式が得られます。"
 
-#: manual/floating/design/internal/binary_kernel.md:264
+#: manual/floating/design/internal/binary_kernel.md:279
 msgid "Every term is between zero and $B-1$. Because $B-t\\ge B-1$, the exact scaled quotient is in $[Q,Q+n+2]$. The compact path accepts only an interval strictly inside one open cell of width $2^{16}$ with a cut of 17 through 64 bits. It uses the same final shift as the product. For directed endpoints a coarser grid can instead use $q=\\lfloor(Q+n+2)/2^u\\rfloor$ for a nonnegative shift $u$. Since $n+2<2n$, this recovers the bound $q-2n<AU/(D2^u)<q+1$ needed by the short quotient test. Any unresolved case retains the ordinary division path."
 msgstr "各項はゼロ以上 $B-1$ 以下です。$B-t\\ge B-1$ なので、スケーリング後の厳密な商は $[Q,Q+n+2]$ に入ります。コンパクトな経路では、区間全体が幅 $2^{16}$ の格子の 1 つの開区間に収まり、捨てるビット数が 17 から 64 までの場合だけ結果を採用します。最後のシフトは乗算と同じです。方向を指定して丸める端点には、非負のシフト量 $u$ に対して、より粗い格子上で $q=\\lfloor(Q+n+2)/2^u\\rfloor$ を使えます。$n+2<2n$ より、短縮商の判定に必要な境界 $q-2n<AU/(D2^u)<q+1$ が得られます。判定できない場合は通常の除算を使います。"
 
-#: manual/floating/design/internal/binary_kernel.md:274
+#: manual/floating/design/internal/binary_kernel.md:289
 msgid "Thresholds"
 msgstr "しきい値"
 
-#: manual/floating/design/internal/binary_kernel.md:276
+#: manual/floating/design/internal/binary_kernel.md:291
 msgid "The cutoffs are named `*_min_words` or `*_words` (64-bit limbs) and chosen per target in `coeff_thresholds_<target>.mbt`. They are policy, not semantics: the dispatch tests cross every one of them and compare with the schoolbook result. The cutoffs of the elementary functions are not kernel policy and stay in `binary`."
 msgstr "切り替え点は `*_min_words` または `*_words`（64 ビットリム）と名付けられ、ターゲットごとに `coeff_thresholds_<target>.mbt` で選ばれます。これらは意味論ではなく方針です。振り分けテストはすべての切り替え点をちょうど跨ぎ、教科書的乗算の結果と比較します。初等関数の切り替え点はカーネルの方針ではなく、`binary` に残ります。"
 
-#: manual/floating/design/internal/binary_kernel.md:284
+#: manual/floating/design/internal/binary_kernel.md:299
 msgid "On non-JS targets, `1 <= used <= words.length()`. Readers ignore all words beyond `used`, even when those words are nonzero."
 msgstr "JS 以外のターゲットでは `1 <= used <= words.length()` が成り立ちます。読み取り時には `used` を超えた領域のワードを、非ゼロでも無視します。"
 
-#: manual/floating/design/internal/binary_kernel.md:286
+#: manual/floating/design/internal/binary_kernel.md:301
 msgid "Treat every operand array as read-only. `Coeff::zero()` and `Coeff::one()` share their respective arrays across calls. A shift by zero can return its input. Copying a `Coeff` copies the array reference and length."
 msgstr "オペランドの配列はすべて読み取り専用として扱います。`Coeff::zero()` と `Coeff::one()` はそれぞれ呼び出し間で同じ配列を共有します。シフト量がゼロなら入力自体を返すことがあります。`Coeff` をコピーすると配列の参照と長さがコピーされます。"
 
-#: manual/floating/design/internal/binary_kernel.md:287
+#: manual/floating/design/internal/binary_kernel.md:302
 msgid "`bin_words_mul` returns a writable array. It copies one or two words and reuses a wider product's exclusive array after clearing its unused tail."
 msgstr "`bin_words_mul` は書き込み可能な配列を返します。結果が 1 または 2 ワードならコピーします。それより長い積では、未使用の末尾をゼロで埋めてから積が専有する配列を再利用します。"
 
-#: manual/floating/design/internal/binary_kernel.md:289
+#: manual/floating/design/internal/binary_kernel.md:304
 msgid "No function aborts except on a violated precondition (a negative shift, a radix of `to_radix_string` outside `2..=36`)."
 msgstr "前提条件の違反（負のシフト、`to_radix_string` の基数が `2..=36` の範囲外）を除き、abort する関数はありません。"
 
@@ -26661,7 +26668,6 @@ msgid "`decimal` and `decimal_gda` implement two different standards on top of t
 msgstr "`decimal` と `decimal_gda` は、10 進の桁で表した非負整数という同じ演算の上に、2 つの異なる標準を実装しています。整数の部分は 1 つだけ存在すべきで、そうすれば修正や測定が両方の役に立ち、しかもどちらの標準の内容もそこに入り込みません。そのためこのパッケージには、整数から整数への関数だけを置きます。"
 
 #: manual/floating/design/internal/decimal_kernel.md:13
-#| msgid "A coefficient $c \\ge 0$ is stored in base $B = 10^{9}$, the largest power of ten below $2^{30}$, so a limb product is below $B^{2} = 10^{18} < 2^{60}$ and fits a `UInt64` together with carries. Values below $10^{18}$ (two limbs) are kept as one `UInt64`. A value of 19 to 36 digits stores two such words in base $10^{18}$. Larger coefficients retain an array of limbs. Digit counts, trailing zeros, the half-unit comparison and the last-digit test of `ZeroFiveUp` are then limb operations; no binary-to-decimal conversion exists."
 msgid "A coefficient $c \\ge 0$ is stored in base $B = 10^{9}$, the largest power of ten below $2^{30}$, so a limb product is below $B^{2} = 10^{18} < 2^{60}$ and fits a `UInt64` together with carries. Values below $10^{18}$ (two limbs) are kept as one `UInt64`. A value of 19 to 36 digits stores two such words in base $10^{18}$. Larger coefficients use a `FixedArray[UInt32]` of significant limbs. A full, normalized result can keep its buffer. A shorter result with more than four limbs copies only the significant prefix. This keeps scratch space out of the stored coefficient. Counting digits and trailing zeros, comparing with half a unit and testing the last digit for `ZeroFiveUp` operate directly on the limbs."
 msgstr "係数 $c \\ge 0$ の基数 $B = 10^{9}$ は、$2^{30}$ 未満で最大の 10 のべきです。そのためリムの積は $B^{2} = 10^{18} < 2^{60}$ 未満で、桁上がりを含めても `UInt64` に収まります。$10^{18}$ 未満の値（2 リム）は 1 個の `UInt64` に格納します。19 桁から 36 桁の値は基数 $10^{18}$ でこの語を 2 個使います。さらに大きい係数では有効なリムを `FixedArray[UInt32]` に格納します。正規化後の結果がバッファ全体を占める場合は、そのまま保持できます。結果が短くなっても 4 リムを超える場合は、先頭から有効な部分だけをコピーします。これにより係数に作業領域が残りません。桁数と末尾のゼロの個数の計算、半単位との比較、`ZeroFiveUp` の末尾桁の検査はリムに対して直接行います。"
 

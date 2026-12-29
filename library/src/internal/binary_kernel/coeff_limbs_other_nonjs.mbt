@@ -187,6 +187,20 @@ fn bin_limbs_short(
 }
 
 ///|
+#inline
+fn bin_limbs_short_block(
+  _r : FixedArray[UInt64],
+  _a : FixedArray[UInt64],
+  _an : Int32,
+  _b : FixedArray[UInt64],
+  _bn : Int32,
+  _drop : Int32,
+  _k : Int32,
+) -> Bool {
+  false
+}
+
+///|
 /// Other targets use the usual short product and exact fallback.
 pub let bin_compact_product_max : Int32 = 0
 
