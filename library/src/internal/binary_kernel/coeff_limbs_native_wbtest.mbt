@@ -888,6 +888,70 @@ test "short corner with fewer rows than the drop in all row modes" {
 }
 
 ///|
+// oracle: S
+// source: Compare the fused workspace with the recursive split, including
+//   all carries and the discarded overlap. Test both orders, shared inputs,
+//   equal halves, a single row on either side and the full run of word sizes.
+// shares: The schoolbook, difference and join primitives are shared. The
+//   recursive split has a separate output and two independent corner sums.
+//   The BigInt triangle and diagonal-repair checks cover the split itself.
+test "short block reuses the destination without changing either input" {
+  let mask = 0xffff_ffff_ffff_ffffUL
+  for k = 64; k < 128; k = k + 4 {
+    for side in [2, k / 2, k - 1] {
+      let width = k + side
+      let n = width - 1
+      let a = bin_limbs_pattern(width + 2, k.to_uint64())
+      let b = bin_limbs_pattern(width + 2, side.to_uint64())
+      let ones = FixedArray::make(width + 2, mask)
+      for
+        (x, y, an, bn) in [
+          (a, b, n, k + 1),
+          (b, a, k + 1, n),
+          (a, a, n, n),
+          (ones, ones, n, n),
+        ] {
+        let x0 = x.copy()
+        let y0 = y.copy()
+        let drop = an + bn - width
+        let expected = FixedArray::make(width + 1, mask)
+        let actual = expected.copy()
+        bin_limbs_short_split(expected, x, an, y, bn, drop, overlap=k - side)
+        let hit = bin_limbs_short_block(actual, x, an, y, bn, drop, k)
+        assert_eq(hit, bin_native_div_wide)
+        if hit {
+          assert_eq(actual, expected)
+        }
+        assert_eq(actual[width], mask)
+        assert_eq(x, x0)
+        assert_eq(y, y0)
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: Width 130 and k=84 require distinct output storage of at least
+//   130 words, 84 high words per input and a positive overlap. Reject
+//   unaligned or oversized blocks before using the workspace.
+// shares: bin_limbs_pattern supplies arbitrary initial values.
+test "short block rejects overlap with either input and invalid sizes" {
+  let r = bin_limbs_pattern(136, 5UL)
+  let a = bin_limbs_pattern(136, 7UL)
+  let b = bin_limbs_pattern(136, 11UL)
+  let saved = r.copy()
+  assert_false(bin_limbs_short_block(r, r, 128, b, 128, 126, 84))
+  assert_false(bin_limbs_short_block(r, a, 128, r, 128, 126, 84))
+  assert_false(bin_limbs_short_block(r, a, 128, b, 128, 126, 83))
+  assert_false(bin_limbs_short_block(r, a, 128, b, 128, 126, 64))
+  assert_false(bin_limbs_short_block(r, a, 128, b, 128, 126, 132))
+  assert_false(bin_limbs_short_block(r, a, 128, b, 128, 119, 84))
+  assert_false(bin_limbs_short_block(r, a, 128, b, 128, 128, 84))
+  assert_eq(r, saved)
+}
+
+///|
 // oracle: A
 // source: Euclidean inequalities q*d <= high*2^64+low < (q+1)*d in core BigInt arithmetic. The high word d-1 with a maximal low word includes quotient 2^64-1, for every divisor size.
 // shares: BigInt constructors and bin_limbs_pattern supply data. The inequalities use no division.

@@ -133,7 +133,9 @@ fn bin_short_diagonals(
     if k < an && k < bn {
       overlap = 2 * k - width
     }
-    bin_limbs_short_split(product, a, an, b, bn, drop, overlap~)
+    if overlap == 0 || !bin_limbs_short_block(product, a, an, b, bn, drop, k) {
+      bin_limbs_short_split(product, a, an, b, bn, drop, overlap~)
+    }
   } else {
     bin_limbs_short(product, a, an, b, bn, drop)
   }
