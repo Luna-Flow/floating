@@ -23616,8 +23616,8 @@ msgid "*Terminating quotient.* Reduce $c_a / c_b$ by $g = \\gcd(c_a, c_b)$ to $c
 msgstr "*商が有限小数になる場合。* $c_a / c_b$ を $g = \\gcd(c_a, c_b)$ で約分して $c_a'/c_b'$ とします。商が有限小数になるための必要十分条件は $c_b' = 2^{i}5^{j}$ です。$k = \\max(i, j)$ とおくと、"
 
 #: manual/floating/design/decimal.md:402
-msgid "so the exact coefficient is $c_a' 2^{k-i}5^{k-j}$ at $q_a-q_b-k$. Both exact paths round directly to the final grid. To skip the gcd for repeating quotients, write $c_b=2^r5^v u$ with $\\gcd(u,10)=1$. All factors of $u$ must cancel, so it suffices to test $u\\mid c_a$. When $r,v<9$ the lowest limb gives both valuations."
-msgstr "したがって厳密な商の係数は $c_a' 2^{k-i}5^{k-j}$、指数は $q_a-q_b-k$ です。どちらの経路でも厳密な商を最終的なグリッドに直接丸めます。循環小数の場合に最大公約数の計算を省くため、$c_b=2^r5^v u$、$\\gcd(u,10)=1$ とおきます。有限小数になるには $u$ の因数がすべて約分で消える必要があるので、$u\\mid c_a$ を調べるだけで判定できます。$r,v<9$ なら両方の付値を最下位のリムから求められます。"
+msgid "so the exact coefficient is $c_a' 2^{k-i}5^{k-j}$ at $q_a-q_b-k$. Both exact paths round directly to the final grid. To skip the gcd for repeating quotients, write $c_b=2^r5^v u$ with $\\gcd(u,10)=1$. All factors of $u$ must cancel, so it suffices to test $u\\mid c_a$. When $r,v<9$ the lowest limb gives both valuations. The kernel caps each factor count at $2^{31}-1$ and leaves excess factors in the cofactor. If $k$ exceeds this limit, division returns NaN with `not_computed`."
+msgstr "したがって厳密な商の係数は $c_a' 2^{k-i}5^{k-j}$、指数は $q_a-q_b-k$ です。どちらの経路でも厳密な商を最終的なグリッドに直接丸めます。循環小数の場合に最大公約数の計算を省くため、$c_b=2^r5^v u$、$\\gcd(u,10)=1$ とおきます。有限小数になるには $u$ の因数がすべて約分で消える必要があるので、$u\\mid c_a$ を調べるだけで判定できます。$r,v<9$ なら両方の付値を最下位のリムから求められます。カーネルは各因子を最大 $2^{31}-1$ 個まで数え、超過分は残りの係数に保持します。$k$ がこの上限を超えると、除算は NaN を返し、`not_computed` を立てます。"
 
 #: manual/floating/design/decimal.md:407
 msgid "*Repeating quotient.* For $p>0$ in the normal range, let $a_c=\\operatorname{adj}(c_a/c_b)$. Multiplying the ratio by $10^{p-1-a_c}$ gives an integer part of exactly $p$ digits. For $N=QD+R$, the remainder determines rounding. Comparing $2R$ with $D$ locates the quotient relative to the midpoint."

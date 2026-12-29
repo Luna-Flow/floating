@@ -399,11 +399,11 @@ The operator `/` uses the same dispatch at the larger operand precision.
    $$
    \frac{c_a'}{2^{i}5^{j}} = \frac{c_a'\,2^{k-i}\,5^{k-j}}{10^{k}},
    $$
-   so the exact coefficient is $c_a' 2^{k-i}5^{k-j}$ at $q_a-q_b-k$.
-   Both exact paths round directly to the final grid. To skip the gcd
-   for repeating quotients, write $c_b=2^r5^v u$ with $\gcd(u,10)=1$.
-   All factors of $u$ must cancel, so it suffices to test $u\mid c_a$.
-   When $r,v<9$ the lowest limb gives both valuations.
+   so the exact coefficient is $c_a' 2^{k-i}5^{k-j}$ at $q_a-q_b-k$. Both exact paths round directly to
+   the final grid. To skip the gcd for repeating quotients, write $c_b=2^r5^v u$ with $\gcd(u,10)=1$.
+   All factors of $u$ must cancel, so it suffices to test $u\mid c_a$. When $r,v<9$ the lowest limb
+   gives both valuations. The kernel caps each factor count at $2^{31}-1$ and leaves excess factors in
+   the cofactor. If $k$ exceeds this limit, division returns NaN with `not_computed`.
 3. *Repeating quotient.* For $p>0$ in the normal range, let
    $a_c=\operatorname{adj}(c_a/c_b)$. Multiplying the ratio by
    $10^{p-1-a_c}$ gives an integer part of exactly $p$ digits. For

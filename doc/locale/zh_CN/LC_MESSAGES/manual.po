@@ -23616,8 +23616,8 @@ msgid "*Terminating quotient.* Reduce $c_a / c_b$ by $g = \\gcd(c_a, c_b)$ to $c
 msgstr "*商为有限小数。* 将 $c_a / c_b$ 的分子、分母同除以 $g = \\gcd(c_a, c_b)$，约分为 $c_a'/c_b'$。商有有限十进制展开当且仅当 $c_b' = 2^{i}5^{j}$。取 $k = \\max(i, j)$，则有"
 
 #: manual/floating/design/decimal.md:402
-msgid "so the exact coefficient is $c_a' 2^{k-i}5^{k-j}$ at $q_a-q_b-k$. Both exact paths round directly to the final grid. To skip the gcd for repeating quotients, write $c_b=2^r5^v u$ with $\\gcd(u,10)=1$. All factors of $u$ must cancel, so it suffices to test $u\\mid c_a$. When $r,v<9$ the lowest limb gives both valuations."
-msgstr "因此精确商的系数为 $c_a' 2^{k-i}5^{k-j}$，指数为 $q_a-q_b-k$。这两条精确路径都直接舍入到最终网格。为避免对循环小数计算最大公约数，写成 $c_b=2^r5^v u$，其中 $\\gcd(u,10)=1$。由于 $u$ 的所有因子都必须约去，只需检查 $u\\mid c_a$。当 $r,v<9$ 时，从最低 limb 即可求出这两个指数。"
+msgid "so the exact coefficient is $c_a' 2^{k-i}5^{k-j}$ at $q_a-q_b-k$. Both exact paths round directly to the final grid. To skip the gcd for repeating quotients, write $c_b=2^r5^v u$ with $\\gcd(u,10)=1$. All factors of $u$ must cancel, so it suffices to test $u\\mid c_a$. When $r,v<9$ the lowest limb gives both valuations. The kernel caps each factor count at $2^{31}-1$ and leaves excess factors in the cofactor. If $k$ exceeds this limit, division returns NaN with `not_computed`."
+msgstr "因此精确商的系数为 $c_a' 2^{k-i}5^{k-j}$，指数为 $q_a-q_b-k$。这两条精确路径都直接舍入到最终网格。为避免对循环小数计算最大公约数，写成 $c_b=2^r5^v u$，其中 $\\gcd(u,10)=1$。由于 $u$ 的所有因子都必须约去，只需检查 $u\\mid c_a$。当 $r,v<9$ 时，从最低 limb 即可求出这两个指数。内核对每种因子最多计数 $2^{31}-1$ 次，多余的因子保留在剩余系数中。若 $k$ 超过该上限，除法返回 NaN 并置位 `not_computed`。"
 
 #: manual/floating/design/decimal.md:407
 msgid "*Repeating quotient.* For $p>0$ in the normal range, let $a_c=\\operatorname{adj}(c_a/c_b)$. Multiplying the ratio by $10^{p-1-a_c}$ gives an integer part of exactly $p$ digits. For $N=QD+R$, the remainder determines rounding. Comparing $2R$ with $D$ locates the quotient relative to the midpoint."

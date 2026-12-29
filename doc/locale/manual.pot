@@ -23526,7 +23526,7 @@ msgid "*Terminating quotient.* Reduce $c_a / c_b$ by $g = \\gcd(c_a, c_b)$ to $c
 msgstr ""
 
 #: manual/floating/design/decimal.md:402
-msgid "so the exact coefficient is $c_a' 2^{k-i}5^{k-j}$ at $q_a-q_b-k$. Both exact paths round directly to the final grid. To skip the gcd for repeating quotients, write $c_b=2^r5^v u$ with $\\gcd(u,10)=1$. All factors of $u$ must cancel, so it suffices to test $u\\mid c_a$. When $r,v<9$ the lowest limb gives both valuations."
+msgid "so the exact coefficient is $c_a' 2^{k-i}5^{k-j}$ at $q_a-q_b-k$. Both exact paths round directly to the final grid. To skip the gcd for repeating quotients, write $c_b=2^r5^v u$ with $\\gcd(u,10)=1$. All factors of $u$ must cancel, so it suffices to test $u\\mid c_a$. When $r,v<9$ the lowest limb gives both valuations. The kernel caps each factor count at $2^{31}-1$ and leaves excess factors in the cofactor. If $k$ exceeds this limit, division returns NaN with `not_computed`."
 msgstr ""
 
 #: manual/floating/design/decimal.md:407
