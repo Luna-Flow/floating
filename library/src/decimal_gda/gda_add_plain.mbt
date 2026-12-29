@@ -60,13 +60,15 @@ fn gda_add_plain(
   subset~ : Bool,
   min_digits~ : Int32,
 ) -> GdaOutcome[Decimal]? {
-  let lhs_coefficient = lhs.coefficient
-  let rhs_coefficient = rhs.coefficient
+  guard lhs.payload is Some(lhs_coefficient) &&
+    rhs.payload is Some(rhs_coefficient) else {
+    return None
+  }
   let precision = ctx.precision()
   // A gap of at most one decimal word adds at most two limbs.
   // Exact alignment is cheap even if the smaller operand is absorbed.
   // Wider gaps still use the adjusted exponents to limit storage.
-  let gap = lhs.exponent10.to_int64() - rhs.exponent10.to_int64()
+  let gap = lhs.exponent10().to_int64() - rhs.exponent10().to_int64()
   if subset || gap < -18L || gap > 18L {
     let adjusted_gap = gap +
       lhs_coefficient.digits10().to_int64() -
@@ -77,12 +79,12 @@ fn gda_add_plain(
       return None
     }
   }
-  let target = Int32::min(lhs.exponent10, rhs.exponent10)
+  let target = Int32::min(lhs.exponent10(), rhs.exponent10())
   let { magnitude, negative, digits: exact_digits, inexact, } = dec_coeff_sum_rounded(
     lhs_coefficient,
-    lhs.negative,
+    lhs.is_signed(),
     rhs_coefficient,
-    rhs.negative != subtract_rhs,
+    rhs.is_signed() != subtract_rhs,
     gap.to_int(),
     precision,
     ctx.decimal_context().decimal_rounding.kernel(),

@@ -1152,6 +1152,16 @@ unit in the last place larger in magnitude and is a recorded deviation of the co
 
 ### Coefficient representation and kernels
 
+The native 64-bit backend stores a decimal in two machine words, with two
+32-bit fields and a reference to the coefficient. The high bit of the first
+field holds the sign. A finite value stores its positive precision in the
+remaining 31 bits and uses the full second field for the signed exponent.
+The reserved precision code zero identifies a special value. Its second
+field holds the precision, negated for a signalling NaN. Infinity has no
+coefficient, while every NaN contains a diagnostic, including zero. This
+encoding leaves the full range of positive working precisions available to
+intermediate calculations. Debug output retains the six logical fields.
+
 The kernel lives in `internal/decimal_kernel` and is shared with `decimal`
 ([why](#a-gda-package-independent-of-decimal)). A coefficient below
 $10^{18}$ uses `Small(UInt64)`. From 19 to 36 digits it uses two

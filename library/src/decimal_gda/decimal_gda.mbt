@@ -84,10 +84,10 @@ fn gda_subset_result(
   context : GdaContext,
   keep_exponent : Bool,
 ) -> (Decimal, DecimalFlags) {
-  guard value.class == FpClass::Finite else { return (value, flags) }
-  if !value.coefficient.is_zero() &&
+  guard value.is_finite() else { return (value, flags) }
+  if !value.coefficient_repr().is_zero() &&
     adjusted_exponent64(value) < context.e_min().to_int64() {
-    let zero = Decimal::zero_raw(precision=value.precision_)
+    let zero = Decimal::zero_raw(precision=value.precision())
     let underflow = {
       ..flags,
       underflow: true,
@@ -99,13 +99,13 @@ fn gda_subset_result(
     return (zero, underflow)
   }
   if keep_exponent {
-    if value.coefficient.is_zero() && value.negative {
+    if value.coefficient_repr().is_zero() && value.is_signed() {
       (
         finite_with_exponent_repr(
           false,
-          value.coefficient,
-          value.exponent10,
-          value.precision_,
+          value.coefficient_repr(),
+          value.exponent10(),
+          value.precision(),
         ),
         flags,
       )
@@ -165,17 +165,17 @@ fn gda_exact_small_sum(
   subtract_rhs : Bool,
   subset~ : Bool = false,
 ) -> Decimal? {
-  guard lhs.coefficient is DecCoeff::Small(left) &&
-    rhs.coefficient is DecCoeff::Small(right) else {
+  guard lhs.payload is Some(DecCoeff::Small(left)) &&
+    rhs.payload is Some(DecCoeff::Small(right)) else {
     return None
   }
-  let rhs_negative = rhs.negative != subtract_rhs
-  if lhs.negative == rhs_negative {
+  let rhs_negative = rhs.is_signed() != subtract_rhs
+  if lhs.is_signed() == rhs_negative {
     let sum = left + right
     guard sum >= left else { return None }
-    gda_exact_small_result(lhs.negative, sum, ctx, subset~)
+    gda_exact_small_result(lhs.is_signed(), sum, ctx, subset~)
   } else if left > right {
-    gda_exact_small_result(lhs.negative, left - right, ctx, subset~)
+    gda_exact_small_result(lhs.is_signed(), left - right, ctx, subset~)
   } else if right > left {
     gda_exact_small_result(rhs_negative, right - left, ctx, subset~)
   } else {
@@ -191,15 +191,15 @@ fn gda_exact_small_product(
   ctx : GdaContext,
   subset~ : Bool = false,
 ) -> Decimal? {
-  guard lhs.coefficient is DecCoeff::Small(left) &&
-    rhs.coefficient is DecCoeff::Small(right) &&
+  guard lhs.payload is Some(DecCoeff::Small(left)) &&
+    rhs.payload is Some(DecCoeff::Small(right)) &&
     left > 0UL &&
     right > 0UL &&
     left <= (dec_coeff_small_limit - 1UL) / right else {
     return None
   }
   gda_exact_small_result(
-    lhs.negative != rhs.negative,
+    lhs.is_signed() != rhs.is_signed(),
     left * right,
     ctx,
     subset~,
@@ -213,30 +213,30 @@ fn gda_exact_small_fma(
   addend : Decimal,
   ctx : GdaContext,
 ) -> Decimal? {
-  guard lhs.class == FpClass::Finite &&
-    rhs.class == FpClass::Finite &&
-    addend.class == FpClass::Finite &&
-    lhs.exponent10 == 0 &&
-    rhs.exponent10 == 0 &&
-    addend.exponent10 == 0 &&
-    lhs.coefficient is DecCoeff::Small(left) &&
-    rhs.coefficient is DecCoeff::Small(right) &&
-    addend.coefficient is DecCoeff::Small(extra) &&
+  guard lhs.is_finite() &&
+    rhs.is_finite() &&
+    addend.is_finite() &&
+    lhs.exponent10() == 0 &&
+    rhs.exponent10() == 0 &&
+    addend.exponent10() == 0 &&
+    lhs.payload is Some(DecCoeff::Small(left)) &&
+    rhs.payload is Some(DecCoeff::Small(right)) &&
+    addend.payload is Some(DecCoeff::Small(extra)) &&
     left > 0UL &&
     right > 0UL &&
     left <= (dec_coeff_small_limit - 1UL) / right else {
     return None
   }
   let product = left * right
-  let product_negative = lhs.negative != rhs.negative
-  if product_negative == addend.negative {
+  let product_negative = lhs.is_signed() != rhs.is_signed()
+  if product_negative == addend.is_signed() {
     let sum = product + extra
     guard sum >= product else { return None }
     gda_exact_small_result(product_negative, sum, ctx)
   } else if product > extra {
     gda_exact_small_result(product_negative, product - extra, ctx)
   } else if extra > product {
-    gda_exact_small_result(addend.negative, extra - product, ctx)
+    gda_exact_small_result(addend.is_signed(), extra - product, ctx)
   } else {
     None
   }
@@ -296,7 +296,7 @@ fn gda_add_core(
   ctx : GdaContext,
   subtract_rhs : Bool,
 ) -> GdaOutcome[Decimal] {
-  if lhs.class == FpClass::Finite && rhs.class == FpClass::Finite {
+  if lhs.is_finite() && rhs.is_finite() {
     let subset = !ctx.extended()
     let min_digits = if subset {
       gda_subset_sum_lane(lhs, rhs, ctx, subtract_rhs)
@@ -313,11 +313,11 @@ fn gda_add_core(
       // Only a Small coefficient can be zero. When both are larger,
       // neither the exact integer path nor (above 18 digits and
       // without clamping) the binary wide path can be selected.
-      let has_small = lhs.coefficient is DecCoeff::Small(_) ||
-        rhs.coefficient is DecCoeff::Small(_)
+      let has_small = lhs.payload is Some(DecCoeff::Small(_)) ||
+        rhs.payload is Some(DecCoeff::Small(_))
       if has_small &&
-        lhs.exponent10 == 0 &&
-        rhs.exponent10 == 0 &&
+        lhs.exponent10() == 0 &&
+        rhs.exponent10() == 0 &&
         gda_exact_small_sum(lhs, rhs, ctx, subtract_rhs, subset~) is Some(value) {
         return gda_completed_exact(value, ctx)
       }
@@ -332,7 +332,10 @@ fn gda_add_core(
         !clamped &&
         (
           !has_small ||
-          (!lhs.coefficient.is_zero() && !rhs.coefficient.is_zero())
+          (
+            !(lhs.payload is Some(DecCoeff::Small(0UL))) &&
+            !(rhs.payload is Some(DecCoeff::Small(0UL)))
+          )
         ) &&
         gda_add_plain(lhs, rhs, ctx, subtract_rhs, subset~, min_digits~)
         is Some(outcome) {
@@ -375,7 +378,7 @@ fn gda_subset_convert(
 ) -> GdaOutcome[Decimal] {
   match outcome {
     Completed(value, context, raised) =>
-      if value.exponent10 >= 0 {
+      if value.exponent10() >= 0 {
         Completed(
           finish_subset_finite_result(value, ctx.decimal_context(), false),
           context,
@@ -385,7 +388,7 @@ fn gda_subset_convert(
         outcome
       }
     Trapped(signal, value, context, raised) =>
-      if value.exponent10 >= 0 {
+      if value.exponent10() >= 0 {
         Trapped(
           signal,
           finish_subset_finite_result(value, ctx.decimal_context(), false),
@@ -414,21 +417,23 @@ fn gda_subset_sum_lane(
   ctx : GdaContext,
   subtract_rhs : Bool,
 ) -> Int32 {
-  guard !lhs.coefficient.is_zero() && !rhs.coefficient.is_zero() else {
+  guard !lhs.coefficient_repr().is_zero() && !rhs.coefficient_repr().is_zero() else {
     return -1
   }
   let precision = ctx.precision()
-  let left_digits = lhs.coefficient.digits10()
-  let right_digits = rhs.coefficient.digits10()
+  let left_digits = lhs.coefficient_repr().digits10()
+  let right_digits = rhs.coefficient_repr().digits10()
   guard left_digits <= precision && right_digits <= precision else { return -1 }
-  if lhs.negative == (rhs.negative != subtract_rhs) {
+  if lhs.is_signed() == (rhs.is_signed() != subtract_rhs) {
     return 0
   }
-  let left_adjusted = lhs.exponent10.to_int64() + left_digits.to_int64() - 1L
-  let right_adjusted = rhs.exponent10.to_int64() + right_digits.to_int64() - 1L
+  let left_adjusted = lhs.exponent10().to_int64() + left_digits.to_int64() - 1L
+  let right_adjusted = rhs.exponent10().to_int64() +
+    right_digits.to_int64() -
+    1L
   let span = Int64::max(left_adjusted, right_adjusted) +
     1L -
-    Int32::min(lhs.exponent10, rhs.exponent10).to_int64()
+    Int32::min(lhs.exponent10(), rhs.exponent10()).to_int64()
   if span > precision.to_int64() {
     Int64::min(span, 2147483647L).to_int()
   } else {
@@ -474,7 +479,7 @@ fn gda_mul_core(
   rhs : Decimal,
   ctx : GdaContext,
 ) -> GdaOutcome[Decimal] {
-  if lhs.class == FpClass::Finite && rhs.class == FpClass::Finite {
+  if lhs.is_finite() && rhs.is_finite() {
     let subset = !ctx.extended()
     if !subset || gda_subset_product_lane(lhs, rhs, ctx) {
       if ctx.precision() <= 18 &&
@@ -489,8 +494,8 @@ fn gda_mul_core(
           None => ()
         }
       }
-      if lhs.exponent10 == 0 &&
-        rhs.exponent10 == 0 &&
+      if lhs.exponent10() == 0 &&
+        rhs.exponent10() == 0 &&
         gda_exact_small_product(lhs, rhs, ctx, subset~) is Some(value) {
         return gda_completed_exact(value, ctx)
       }
@@ -521,17 +526,17 @@ fn gda_mul_out_of_range(
   rhs : Decimal,
   ctx : GdaContext,
 ) -> GdaOutcome[Decimal]? {
-  let exponent = lhs.exponent10.to_int64() + rhs.exponent10.to_int64()
+  let exponent = lhs.exponent10().to_int64() + rhs.exponent10().to_int64()
   let top = ctx.e_max().to_int64()
   let bottom = etiny(ctx.decimal_context()).to_int64()
   guard exponent >= top - 1L || exponent <= bottom - 3L else { return None }
-  guard !lhs.coefficient.is_zero() && !rhs.coefficient.is_zero() else {
+  guard !lhs.coefficient_repr().is_zero() && !rhs.coefficient_repr().is_zero() else {
     return None
   }
-  let negative = lhs.negative != rhs.negative
+  let negative = lhs.is_signed() != rhs.is_signed()
   let low = exponent +
-    lhs.coefficient.digits10().to_int64() +
-    rhs.coefficient.digits10().to_int64() -
+    lhs.coefficient_repr().digits10().to_int64() +
+    rhs.coefficient_repr().digits10().to_int64() -
     2L
   if low > top {
     let (value, flags) = decimal_overflow_result(
@@ -558,10 +563,10 @@ fn gda_subset_product_lane(
   rhs : Decimal,
   ctx : GdaContext,
 ) -> Bool {
-  !lhs.coefficient.is_zero() &&
-  !rhs.coefficient.is_zero() &&
-  lhs.coefficient.digits10() <= ctx.precision() &&
-  rhs.coefficient.digits10() <= ctx.precision()
+  !lhs.coefficient_repr().is_zero() &&
+  !rhs.coefficient_repr().is_zero() &&
+  lhs.coefficient_repr().digits10() <= ctx.precision() &&
+  rhs.coefficient_repr().digits10() <= ctx.precision()
 }
 
 ///|

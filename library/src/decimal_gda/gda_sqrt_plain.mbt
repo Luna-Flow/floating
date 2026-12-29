@@ -113,12 +113,12 @@ fn decimal_sqrt_short_exact(
   operand : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  let ideal = operand.exponent10 >> 1
+  let ideal = operand.exponent10() >> 1
   guard ideal >= etiny(ctx) else { return None }
-  let radicand = if (operand.exponent10 & 1) == 0 {
-    operand.coefficient
+  let radicand = if (operand.exponent10() & 1) == 0 {
+    operand.coefficient_repr()
   } else {
-    dec_coeff_multiply_by_unit_repr(operand.coefficient, 10)
+    dec_coeff_multiply_by_unit_repr(operand.coefficient_repr(), 10)
   }
   let (root, state) = dec_coeff_sqrt_rounding(radicand)
   guard state == DecSqrtRemainder::Zero else { return None }
@@ -132,25 +132,26 @@ fn decimal_sqrt_plain(
   precision : Int32,
 ) -> (Decimal, DecimalFlags)? {
   guard ctx.precision >= 1 &&
-    operand.class == FpClass::Finite &&
-    !operand.negative &&
-    !operand.coefficient.is_zero() else {
+    operand.is_finite() &&
+    !operand.is_signed() &&
+    operand.payload is Some(magnitude) &&
+    !magnitude.is_zero() else {
     return None
   }
-  let root_adjusted = adjusted_exponent(operand) >> 1
-  guard root_adjusted >= ctx.e_min && root_adjusted < ctx.e_max else {
+  // Keep the coefficient borrowed while computing the adjusted
+  // exponent once. Use Int64 until the context bounds prove it fits.
+  let q = operand.exponent10()
+  let root_adjusted = (q.to_int64() + magnitude.digits10().to_int64() - 1L) >> 1
+  guard root_adjusted >= ctx.e_min.to_int64() &&
+    root_adjusted < ctx.e_max.to_int64() else {
     return None
   }
-  let root_exponent = root_adjusted - precision + 1
-  let scale = operand.exponent10.to_int64() - 2L * root_exponent.to_int64()
-  guard scale >= 0L else { return None }
-  guard gda_sqrt_certainly_not_square(operand.coefficient, operand.exponent10) else {
+  let root_exponent = root_adjusted.to_int() - precision + 1
+  let scale = q.to_int64() - 2L * root_exponent.to_int64()
+  guard scale >= 0L && gda_sqrt_certainly_not_square(magnitude, q) else {
     return None
   }
-  let radicand = dec_coeff_shift_power10_repr(
-    operand.coefficient,
-    scale.to_int(),
-  )
+  let radicand = dec_coeff_shift_power10_repr(magnitude, scale.to_int())
   let (root, state) = dec_coeff_sqrt_rounding(radicand)
   guard state != DecSqrtRemainder::Zero else { return None }
   let round_up = decimal_sqrt_should_increment(

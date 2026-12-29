@@ -10,19 +10,21 @@ fn old_to_binary(
   precision : Int32,
   mode : RoundingMode,
 ) -> @binary.Binary {
-  if value.exponent10 >= 0 {
-    let magnitude = coeff_bigint(value.coefficient) * pow5(value.exponent10)
+  if value.exponent10() >= 0 {
+    let magnitude = coeff_bigint(value.coefficient_repr()) *
+      pow5(value.exponent10())
     return @binary.Binary::make(
       @binary.BinCoeff::from_bytes_be(magnitude.to_octets()),
-      value.exponent10,
+      value.exponent10(),
       precision,
-      negative=value.negative,
-      mode=bin_mode(mode, value.negative),
+      negative=value.is_signed(),
+      mode=bin_mode(mode, value.is_signed()),
     )
   }
-  let scale = -value.exponent10
+  let scale = -value.exponent10()
   let binary_shift = precision + scale * 4 + 2
-  let numerator = abs_bigint(coeff_bigint(value.coefficient)) << binary_shift
+  let numerator = abs_bigint(coeff_bigint(value.coefficient_repr())) <<
+    binary_shift
   let denominator = pow10(scale)
   let truncated = numerator / denominator
   let q = if (numerator % denominator).is_zero() {
@@ -92,7 +94,7 @@ test "issue 468: the parser path gives the result of the expansion in every mode
       for precision in [1, 2, 24, 53, 113, 300] {
         inspect(
           same_binary(
-            value.to_binary(precision~, mode=bin_mode(mode, value.negative)),
+            value.to_binary(precision~, mode=bin_mode(mode, value.is_signed())),
             old_to_binary(value, precision, mode),
           ),
           content="true",

@@ -122,18 +122,18 @@ fn gda_wide_run(seed : UInt64, near : Bool) -> Array[Int32] raise {
     let lhs = gda_wide_operand(random, around)
     let rhs = if near && random.below(3) == 0 {
       // the opposite of the first operand with its last digits changed: cancellation
-      let units = match lhs.coefficient {
-        DecCoeff::Pair(_, _) => dec_coeff_copy_limbs(lhs.coefficient)
+      let units = match lhs.coefficient_repr() {
+        DecCoeff::Pair(_, _) => dec_coeff_copy_limbs(lhs.coefficient_repr())
         DecCoeff::Limbs(units, _) => units.copy()
         DecCoeff::Small(small) =>
           [(small % 1000000000UL).to_uint(), (small / 1000000000UL).to_uint()]
       }
       units[0] = (units[0] + 1U + (random.next() % 5UL).to_uint()) % 1000000000U
       finite_with_exponent_repr(
-        !lhs.negative,
+        !lhs.is_signed(),
         dec_coeff_from_unit_accumulator(units, units.length()),
-        lhs.exponent10,
-        lhs.precision_,
+        lhs.exponent10(),
+        lhs.precision(),
       )
     } else {
       gda_wide_operand(random, around + random.below(7) - 3)
@@ -254,10 +254,10 @@ fn gda_wide_decimal(text : String, exponent : Int32) -> Decimal {
   let wide = GdaContext::new(precision=400)
   let value = to_number(text, wide).value()
   finite_with_exponent_repr(
-    value.negative,
-    value.coefficient,
+    value.is_signed(),
+    value.coefficient_repr(),
     exponent,
-    value.coefficient.digits10(),
+    value.coefficient_repr().digits10(),
   )
 }
 
@@ -280,7 +280,7 @@ test "wide sum at the edges of its 128-bit arithmetic" {
   let below = gda_wide_decimal("33000000000000000000", 19)
   gda_wide_check_both(below, nines, GdaContext::new(precision=36), true)
   // kept = 10^34 - 2^64 (low word of 10^34), plus 3 below the last digit
-  let two64 = gda_wide_decimal("18446744073709551616", 0).coefficient
+  let two64 = gda_wide_decimal("18446744073709551616", 0).coefficient_repr()
   let kept = dec_coeff_magnitude_sub_repr(dec_coeff_power10_repr(34), two64)
   let lhs = finite_with_exponent_repr(
     false,
@@ -415,7 +415,7 @@ test "wide sum: cancellation down to one digit, and to zero (declined)" {
   // x - (x - 10^k) for every k: a result of k + 1 digits
   for k in 1..<36 {
     let below = dec_coeff_magnitude_sub_repr(
-      x.coefficient,
+      x.coefficient_repr(),
       dec_coeff_power10_repr(k),
     )
     let other = finite_with_exponent_repr(true, below, 0, 36)

@@ -2,11 +2,11 @@
 // Public logical digit and shift/rotate context operations.
 
 fn is_logical_operand(x : Decimal) -> Bool {
-  guard x.class == FpClass::Finite && !x.negative && x.exponent10 == 0 else {
+  guard x.is_finite() && !x.is_signed() && x.exponent10() == 0 else {
     return false
   }
-  for limb_index in 0..<dec_coeff_unit_len(x.coefficient) {
-    let mut limb = dec_coeff_limb_at(x.coefficient, limb_index)
+  for limb_index in 0..<dec_coeff_unit_len(x.coefficient_repr()) {
+    let mut limb = dec_coeff_limb_at(x.coefficient_repr(), limb_index)
     for _ in 0..<dec_coeff_dpun {
       let digit = limb % 10U
       if digit != 0U && digit != 1U {
@@ -37,12 +37,12 @@ fn logical_invert_digits_repr(
 
 ///|
 fn decimal_shift_count(rhs : Decimal, ctx : DecimalContext) -> Int32? {
-  guard rhs.class == FpClass::Finite && rhs.exponent10 == 0 else { return None }
+  guard rhs.is_finite() && rhs.exponent10() == 0 else { return None }
   let limit = if ctx.precision != 0 { ctx.precision } else { 999_999_999 }
-  match dec_coeff_to_bounded_int(rhs.coefficient, limit) {
+  match dec_coeff_to_bounded_int(rhs.coefficient_repr(), limit) {
     Some(value) =>
       Some(
-        if rhs.negative && !rhs.coefficient.is_zero() {
+        if rhs.is_signed() && !rhs.coefficient_repr().is_zero() {
           -value
         } else {
           value
@@ -65,7 +65,7 @@ fn decimal_shift_rotate(
       match decimal_shift_count(rhs, ctx) {
         None => logical_invalid_result(ctx)
         Some(count) =>
-          match lhs.class {
+          match lhs.classify() {
             FpClass::Infinity =>
               (
                 lhs.with_precision_raw(
@@ -78,18 +78,22 @@ fn decimal_shift_rotate(
               let precision = finite_precision_for_default(ctx)
               let shifted = if rotate {
                 coefficient_rotate_digits_repr(
-                  lhs.coefficient,
+                  lhs.coefficient_repr(),
                   count,
                   precision,
                 )
               } else {
-                coefficient_shift_digits_repr(lhs.coefficient, count, precision)
+                coefficient_shift_digits_repr(
+                  lhs.coefficient_repr(),
+                  count,
+                  precision,
+                )
               }
               (
                 finite_with_exponent_repr(
-                  lhs.negative,
+                  lhs.is_signed(),
                   shifted,
-                  lhs.exponent10,
+                  lhs.exponent10(),
                   precision,
                 ),
                 DecimalFlags::new(),
@@ -115,8 +119,8 @@ fn Decimal::logical_and(
     finite_with_exponent_repr(
       false,
       logical_binary_digits_repr(
-        self.coefficient,
-        other.coefficient,
+        self.coefficient_repr(),
+        other.coefficient_repr(),
         precision,
         fn(a, b) { a && b },
       ),
@@ -141,8 +145,8 @@ fn Decimal::logical_or(
     finite_with_exponent_repr(
       false,
       logical_binary_digits_repr(
-        self.coefficient,
-        other.coefficient,
+        self.coefficient_repr(),
+        other.coefficient_repr(),
         precision,
         fn(a, b) { a || b },
       ),
@@ -167,8 +171,8 @@ fn Decimal::logical_xor(
     finite_with_exponent_repr(
       false,
       logical_binary_digits_repr(
-        self.coefficient,
-        other.coefficient,
+        self.coefficient_repr(),
+        other.coefficient_repr(),
         precision,
         fn(a, b) { a != b },
       ),
@@ -188,7 +192,7 @@ fn Decimal::logical_invert(
   (
     finite_with_exponent_repr(
       false,
-      logical_invert_digits_repr(self.coefficient, ctx),
+      logical_invert_digits_repr(self.coefficient_repr(), ctx),
       0,
       finite_precision_for_default(ctx),
     ),

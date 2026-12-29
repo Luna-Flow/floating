@@ -11,14 +11,73 @@
 /// `same_quantum` and printing. Each value also stores a precision (default 34),
 /// the one of the context or constructor that made it; the GDA operations
 /// ignore it and use the precision of the context they receive.
-#derive(Debug)
+#valtype
 struct Decimal {
-  class : FpClass
-  negative : Bool
-  coefficient : DecCoeff
-  exponent10 : Int32
-  precision_ : Int32
-  signaling_nan : Bool
+  sign_precision : UInt32
+  detail : Int32
+  payload : DecCoeff?
+}
+
+///|
+// The top bit always carries the sign. The remaining 31 bits encode
+// any positive finite precision. Zero is the special-value tag.
+// Finite   p > 0, detail = exponent,           payload = Some(coefficient)
+// Infinity p = 0, detail = precision,          payload = None
+// qNaN     p = 0, detail = precision,          payload = Some(diagnostic)
+// sNaN     p = 0, detail = -precision,         payload = Some(diagnostic)
+// The tag is disjoint even for temporary values with an arbitrary
+// Int32 exponent or precision beyond the public context maximum.
+#inline
+fn decimal_sign_precision(negative : Bool, precision : Int32) -> UInt32 {
+  precision.reinterpret_as_uint() | (if negative { 0x8000_0000U } else { 0U })
+}
+
+///|
+#inline
+fn Decimal::coefficient_repr(self : Decimal) -> DecCoeff {
+  match self.payload {
+    Some(c) => c
+    None => dec_coeff_zero()
+  }
+}
+
+///|
+#inline
+fn Decimal::with_sign_bit(self : Decimal, negative : Bool) -> Decimal {
+  let p = (self.sign_precision & 0x7fff_ffffU).reinterpret_as_int()
+  { ..self, sign_precision: decimal_sign_precision(negative, p), }
+}
+
+///|
+fn Decimal::shift_finite_exponent(self : Decimal, delta : Int32) -> Decimal {
+  guard self.is_finite() else { return self }
+  { ..self, detail: self.detail + delta, }
+}
+
+///|
+fn Decimal::with_stored_precision(self : Decimal, p : Int32) -> Decimal {
+  let precision = Int32::max(1, p)
+  if self.is_finite() {
+    {
+      ..self,
+      sign_precision: decimal_sign_precision(self.is_signed(), precision),
+    }
+  } else {
+    { ..self, detail: if self.detail < 0 { -precision } else { precision }, }
+  }
+}
+
+///|
+/// The logical record retains the original public Debug representation.
+pub impl @debug.Debug for Decimal with fn to_repr(self) {
+  @debug.Repr::record({
+    "class": @debug.Debug::to_repr(self.classify()),
+    "negative": @debug.Debug::to_repr(self.is_signed()),
+    "coefficient": @debug.Debug::to_repr(self.coefficient_repr()),
+    "exponent10": @debug.Debug::to_repr(self.exponent10()),
+    "precision_": @debug.Debug::to_repr(self.precision()),
+    "signaling_nan": @debug.Debug::to_repr(self.is_snan()),
+  })
 }
 
 ///|

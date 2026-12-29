@@ -2948,24 +2948,24 @@ let i754_ops : Array[String] = [
 ///|
 /// The three rules on a delivered value; returns the rule it breaks, or "".
 fn i754_rule_broken(op : String, value : Decimal, ctx : GdaContext) -> String {
-  guard value.class == FpClass::Finite else { return "" }
+  guard value.is_finite() else { return "" }
   let keeps_exponent = op == "quantize" || op == "rescale"
-  if value.coefficient.is_zero() {
-    if value.negative {
+  if value.coefficient_repr().is_zero() {
+    if value.is_signed() {
       return "Z: a zero of sign 1"
     }
-    if value.exponent10 != 0 && !keeps_exponent {
+    if value.exponent10() != 0 && !keeps_exponent {
       return "Z: a zero with a non-zero exponent"
     }
     return ""
   }
-  let digits = value.coefficient.digits10()
-  if value.exponent10 + digits - 1 < ctx.e_min() {
+  let digits = value.coefficient_repr().digits10()
+  if value.exponent10() + digits - 1 < ctx.e_min() {
     return "S: a subnormal result"
   }
   if !keeps_exponent &&
-    value.exponent10 > 0 &&
-    digits + value.exponent10 <= ctx.precision() {
+    value.exponent10() > 0 &&
+    digits + value.exponent10() <= ctx.precision() {
     return "P: a positive exponent that fits"
   }
   ""

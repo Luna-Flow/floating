@@ -63,21 +63,23 @@ fn gda_mul_plain(
   subset~ : Bool = false,
 ) -> GdaOutcome[Decimal]? {
   guard gda_plain_context_ok(ctx, subset~) &&
-    lhs.class == FpClass::Finite &&
-    rhs.class == FpClass::Finite &&
-    !lhs.coefficient.is_zero() &&
-    !rhs.coefficient.is_zero() else {
+    lhs.is_finite() &&
+    rhs.is_finite() &&
+    lhs.payload is Some(a) &&
+    rhs.payload is Some(b) &&
+    !a.is_zero() &&
+    !b.is_zero() else {
     return None
   }
-  let exponent64 = lhs.exponent10.to_int64() + rhs.exponent10.to_int64()
+  let exponent64 = lhs.exponent10().to_int64() + rhs.exponent10().to_int64()
   guard exponent64 >= -2147483648L && exponent64 <= 2147483647L else {
     return None
   }
   let precision = ctx.precision()
-  let negative = lhs.negative != rhs.negative
+  let negative = lhs.is_signed() != rhs.is_signed()
   let { magnitude, digits, inexact, } = dec_coeff_product_rounded(
-    lhs.coefficient,
-    rhs.coefficient,
+    a,
+    b,
     precision,
     negative,
     ctx.decimal_context().decimal_rounding.kernel(),
@@ -110,26 +112,29 @@ fn gda_short_exact_quotient(
   ctx : GdaContext,
 ) -> GdaOutcome[Decimal]? {
   guard ctx.extended() &&
-    lhs.class == FpClass::Finite &&
-    rhs.class == FpClass::Finite &&
-    !lhs.coefficient.is_zero() &&
-    !rhs.coefficient.is_zero() else {
+    lhs.is_finite() &&
+    rhs.is_finite() &&
+    !lhs.coefficient_repr().is_zero() &&
+    !rhs.coefficient_repr().is_zero() else {
     return None
   }
-  let digits = rhs.coefficient.digits10()
-  guard digits <= (ctx.precision() / 4 - lhs.coefficient.digits10()) / 4 else {
+  let digits = rhs.coefficient_repr().digits10()
+  guard digits <= (ctx.precision() / 4 - lhs.coefficient_repr().digits10()) / 4 else {
     return None
   }
   // Reject a repeating expansion by a small divisor without allocating
   // a scaled numerator (for example, 1 / 3).
-  if rhs.coefficient is DecCoeff::Small(_) &&
-    !has_finite_decimal_expansion_repr(lhs.coefficient, rhs.coefficient) {
+  if rhs.coefficient_repr() is DecCoeff::Small(_) &&
+    !has_finite_decimal_expansion_repr(
+      lhs.coefficient_repr(),
+      rhs.coefficient_repr(),
+    ) {
     return None
   }
   let shift = 4 * digits
   let (quotient, remainder) = dec_coeff_div_rem_repr(
-    dec_coeff_shift_power10_repr(lhs.coefficient, shift),
-    rhs.coefficient,
+    dec_coeff_shift_power10_repr(lhs.coefficient_repr(), shift),
+    rhs.coefficient_repr(),
   )
   guard remainder.is_zero() else { return None }
   // Remove only guard zeros. Zeros already at the ideal exponent belong
@@ -140,9 +145,11 @@ fn gda_short_exact_quotient(
     max_drop=shift,
   )
   let (value, flags) = normalize_decimal_parts_ctx_wide_repr(
-    lhs.negative != rhs.negative,
+    lhs.is_signed() != rhs.is_signed(),
     coefficient,
-    lhs.exponent10.to_int64() - rhs.exponent10.to_int64() + exponent.to_int64(),
+    lhs.exponent10().to_int64() -
+    rhs.exponent10().to_int64() +
+    exponent.to_int64(),
     ctx.decimal_context(),
   )
   Some(complete_decimal_gda(value, ctx, flags))
@@ -155,19 +162,21 @@ fn gda_div_plain(
   ctx : GdaContext,
 ) -> GdaOutcome[Decimal]? {
   guard gda_plain_context_ok(ctx) &&
-    lhs.class == FpClass::Finite &&
-    rhs.class == FpClass::Finite &&
-    !lhs.coefficient.is_zero() &&
-    !rhs.coefficient.is_zero() else {
+    lhs.is_finite() &&
+    rhs.is_finite() &&
+    lhs.payload is Some(a) &&
+    rhs.payload is Some(b) &&
+    !a.is_zero() &&
+    !b.is_zero() else {
     return None
   }
-  let difference = lhs.exponent10.to_int64() - rhs.exponent10.to_int64()
+  let difference = lhs.exponent10().to_int64() - rhs.exponent10().to_int64()
   guard difference > -1000000000L && difference < 1000000000L else {
     return None
   }
   let precision = ctx.precision()
-  let lhs_digits = lhs.coefficient.digits10()
-  let rhs_digits = rhs.coefficient.digits10()
+  let lhs_digits = a.digits10()
+  let rhs_digits = b.digits10()
   // The adjusted exponent is upper or upper - 1. The plain path only
   // takes normal results strictly below Emax, so decline before padding.
   let upper = difference + (lhs_digits - rhs_digits).to_int64()
@@ -175,12 +184,12 @@ fn gda_div_plain(
     return None
   }
   let extra = Int32::max(0, precision + 2 + rhs_digits - lhs_digits)
-  let negative = lhs.negative != rhs.negative
+  let negative = lhs.is_signed() != rhs.is_signed()
   // zero stands for a quotient with a finite decimal expansion
   let { magnitude, digits, .. } = dec_coeff_quotient_rounded(
-    lhs.coefficient,
+    a,
     extra,
-    rhs.coefficient,
+    b,
     precision,
     negative,
     ctx.decimal_context().decimal_rounding.kernel(),

@@ -167,9 +167,9 @@ test "fast sum of near-equal and cancelling values" {
     let context = gda_fast_context(random)
     let lhs = gda_fast_operand_value(random, random.below(10) - 5)
     let delta = finite_with_exponent_repr(
-      lhs.negative,
+      lhs.is_signed(),
       DecCoeff::Small(1UL + random.next() % 1000UL),
-      lhs.exponent10 + random.below(5) - 2,
+      lhs.exponent10() + random.below(5) - 2,
       4,
     )
     let rhs = if random.below(3) == 0 {
@@ -243,9 +243,9 @@ test "fast quotient equals the general path" {
         }
       }
       finite_with_exponent_repr(
-        rhs.negative,
+        rhs.is_signed(),
         DecCoeff::Small(power),
-        rhs.exponent10,
+        rhs.exponent10(),
         1,
       )
     } else {
@@ -382,7 +382,7 @@ test "compact sum carry recognizes exactly one excess digit" {
       }
       let carry = rounded == limit
       assert_eq(
-        result.value().coefficient.to_bigint(),
+        result.value().coefficient(),
         if carry {
           rounded / 10N
         } else {
@@ -390,7 +390,7 @@ test "compact sum carry recognizes exactly one excess digit" {
         },
       )
       assert_eq(
-        result.value().exponent10,
+        result.value().exponent10(),
         -3 + digits - p + (if carry { 1 } else { 0 }),
       )
       assert_eq(result.raised().inexact(), r != 0N)
@@ -430,9 +430,9 @@ test "signed aligned compact addition carries and borrows across a binary word" 
     let right = add_plain_operand(b, 0, subtract)
     for result in [add(left, right, ctx), add(right, left, ctx)] {
       let value = result.value()
-      assert_eq(value.coefficient.to_bigint(), coeff)
-      assert_eq(value.exponent10, exponent)
-      assert_eq(value.negative, negative)
+      assert_eq(value.coefficient_repr().to_bigint(), coeff)
+      assert_eq(value.exponent10(), exponent)
+      assert_eq(value.is_signed(), negative)
       assert_eq(result.raised().inexact(), inexact)
       assert_eq(result.raised().rounded(), exponent == 2)
     }
@@ -466,9 +466,9 @@ test "compact quotient distinguishes ties from a nonzero tail at five" {
         is Some(Trapped(Inexact, value, next, raised)) else {
         fail("expected a trapped compact quotient")
       }
-      assert_eq(value.coefficient.to_bigint(), coefficient)
-      assert_eq(value.exponent10, exponent)
-      assert_eq(value.negative, negative)
+      assert_eq(value.coefficient_repr().to_bigint(), coefficient)
+      assert_eq(value.exponent10(), exponent)
+      assert_eq(value.is_signed(), negative)
       assert_true(raised.rounded() && raised.inexact())
       assert_true(next.flags() == raised)
     }
@@ -509,9 +509,9 @@ test "compact products preserve tie parity and Inexact trap priority" {
         fail("expected a trap on every rounded product")
       }
       assert_true(signal == (if inexact { Inexact } else { Rounded }))
-      assert_eq(value.coefficient.to_bigint(), expected)
-      assert_eq(value.exponent10, e - 5)
-      assert_eq(value.negative, negative)
+      assert_eq(value.coefficient(), expected)
+      assert_eq(value.exponent10(), e - 5)
+      assert_eq(value.is_signed(), negative)
       assert_true(raised.rounded() && next.flags().rounded())
       assert_eq(raised.inexact(), inexact)
       assert_eq(next.flags().inexact(), inexact)

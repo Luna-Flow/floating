@@ -45,7 +45,7 @@ test "the exact power path rounds wide exponents without relying on a shortcut" 
   let base = Decimal::from_string("2E+999999999").unwrap()
   let (small, under) = decimal_power_integer_exact_result(base, -3, ctx).unwrap()
   assert_true(small.is_zero())
-  assert_eq(small.exponent10, -999999999)
+  assert_eq(small.exponent10(), -999999999)
   assert_true(under.inexact && under.rounded && under.underflow)
   assert_true(under.subnormal && under.clamped && !under.overflow)
   let (large, over) = decimal_power_integer_exact_result(base, 3, ctx).unwrap()
@@ -200,7 +200,7 @@ test "the negative power shortcut also finishes a subset zero" {
     let (value, flags) = base.power_ctx(n, ctx.decimal_context())
     assert_false(value.is_signed())
     assert_eq(value.to_string(), "0")
-    assert_eq(value.exponent10, 0)
+    assert_eq(value.exponent10(), 0)
     assert_true(
       flags.underflow && flags.subnormal && flags.inexact && flags.rounded,
     )

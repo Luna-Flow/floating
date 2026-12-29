@@ -6,12 +6,12 @@ fn decimal_selected_extrema_result(
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
   if ctx.extended &&
-    selected.class == FpClass::Finite &&
-    selected.coefficient.is_zero() {
+    selected.is_finite() &&
+    selected.coefficient_repr().is_zero() {
     return normalize_decimal_parts_ctx_repr(
-      selected.negative,
-      selected.coefficient,
-      selected.exponent10,
+      selected.is_signed(),
+      selected.coefficient_repr(),
+      selected.exponent10(),
       ctx,
     )
   }

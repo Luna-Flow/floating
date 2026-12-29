@@ -3,15 +3,15 @@ fn decimal_certified_work_precision(
   value : Decimal,
   ctx : DecimalContext,
 ) -> Int32 {
-  let digits = if value.class == FpClass::Finite {
-    value.coefficient.digits10()
+  let digits = if value.is_finite() {
+    value.coefficient_repr().digits10()
   } else {
     1
   }
   let target = decimal_math_target_precision(ctx)
   let decimal_digits = Int32::max(digits, target)
-  if value.class == FpClass::Finite &&
-    !value.negative &&
+  if value.is_finite() &&
+    !value.is_signed() &&
     adjusted_exponent(value) == 0 &&
     ctx.extended &&
     !ctx.clamp &&
@@ -38,15 +38,15 @@ fn decimal_certified_exp_work_precision(
   value : Decimal,
   ctx : DecimalContext,
 ) -> Int32 {
-  if value.class == FpClass::Finite &&
-    !value.coefficient.is_zero() &&
+  if value.is_finite() &&
+    !value.coefficient_repr().is_zero() &&
     ctx.extended &&
     !ctx.clamp &&
     ctx.e_min <= -999_999 &&
     ctx.e_max >= 999_999 &&
     adjusted_exponent(value) <= 2 {
     let decimal_digits = Int32::max(
-      value.coefficient.digits10(),
+      value.coefficient_repr().digits10(),
       decimal_math_target_precision(ctx),
     )
     Int32::max(
@@ -65,8 +65,8 @@ fn decimal_certified_conservative_work_precision(
   value : Decimal,
   ctx : DecimalContext,
 ) -> Int32 {
-  let digits = if value.class == FpClass::Finite {
-    value.coefficient.digits10()
+  let digits = if value.is_finite() {
+    value.coefficient_repr().digits10()
   } else {
     1
   }
@@ -83,8 +83,8 @@ fn decimal_candidate_work_precision(
   ctx : DecimalContext,
   refinements : Int32,
 ) -> Int32 {
-  let digits = if value.class == FpClass::Finite {
-    value.coefficient.digits10()
+  let digits = if value.is_finite() {
+    value.coefficient_repr().digits10()
   } else {
     1
   }
@@ -122,10 +122,10 @@ fn decimal_try_certified_ball(
   }
   let down = @binary.BinaryRoundingMode::RoundTowardNegative
   let up = @binary.BinaryRoundingMode::RoundTowardPositive
-  let (lower, upper) = if value.class == FpClass::Finite &&
-    !value.coefficient.is_zero() &&
-    value.exponent10 > -decimal_parser_conversion_exponent &&
-    value.exponent10 < decimal_parser_conversion_exponent &&
+  let (lower, upper) = if value.is_finite() &&
+    !value.coefficient_repr().is_zero() &&
+    value.exponent10() > -decimal_parser_conversion_exponent &&
+    value.exponent10() < decimal_parser_conversion_exponent &&
     decimal_to_binary_out_of_range(value, precision, down) is None {
     // Range classification is independent of the rounding direction.
     let (coefficient, exponent) = decimal_binary_parts(value, precision)
@@ -134,14 +134,14 @@ fn decimal_try_certified_ball(
         coefficient,
         exponent,
         precision,
-        negative=value.negative,
+        negative=value.is_signed(),
         mode=down,
       ),
       @binary.Binary::make(
         coefficient,
         exponent,
         precision,
-        negative=value.negative,
+        negative=value.is_signed(),
         mode=up,
       ),
     )
@@ -231,7 +231,7 @@ fn decimal_exact_dyadic_endpoint(
   // Rounding is monotone, so an infinite endpoint can stand for any value
   // beyond the range: the enclosure certifies only if the finite endpoint
   // overflows in the same direction.
-  if value.classify() == FpClass::Infinity {
+  if value.is_infinite() {
     return Some(
       finite_with_exponent(
         value.is_sign_minus(),
@@ -241,7 +241,7 @@ fn decimal_exact_dyadic_endpoint(
       ),
     )
   }
-  guard value.classify() == FpClass::Finite else { return None }
+  guard value.is_finite() else { return None }
   match decimal_out_of_range_endpoint(value, ctx) {
     Some(representative) => return Some(representative)
     None => ()
@@ -487,12 +487,12 @@ fn decimal_bounded_binary_interval(
   value : Decimal,
   precision : Int32,
 ) -> (@binary.Binary, @binary.Binary)? {
-  guard value.class == FpClass::Finite else { return None }
-  if value.coefficient.is_zero() {
+  guard value.is_finite() else { return None }
+  if value.coefficient_repr().is_zero() {
     let zero = @binary.Binary::zero(precision~)
     return Some((zero, zero))
   }
-  let coefficient = decimal_coeff_to_bin_coeff(value.coefficient)
+  let coefficient = decimal_coeff_to_bin_coeff(value.coefficient_repr())
   let binary_precision = Int32::max(precision, coefficient.bit_length() + 8)
   let downward = @binary.BinaryContext::new(
     precision=binary_precision,
@@ -505,11 +505,11 @@ fn decimal_bounded_binary_interval(
   let coefficient_value = @binary.Binary::make(coefficient, 0, binary_precision)
   let (power_lower, power_upper) = decimal_power10_bounds(
     binary_precision,
-    value.exponent10,
+    value.exponent10(),
   )
   let positive_lower = coefficient_value.mul_ctx(power_lower, downward).0
   let positive_upper = coefficient_value.mul_ctx(power_upper, upward).0
-  if value.negative {
+  if value.is_signed() {
     Some((positive_upper.neg(), positive_lower.neg()))
   } else {
     Some((positive_lower, positive_upper))
@@ -518,19 +518,13 @@ fn decimal_bounded_binary_interval(
 
 ///|
 fn decimal_exact_midpoint(left : Decimal, right : Decimal) -> Decimal? {
-  guard left.class == FpClass::Finite && right.class == FpClass::Finite else {
-    return None
-  }
+  guard left.is_finite() && right.is_finite() else { return None }
   let exact_ctx = decimal_exact_work_context()
   let (sum, sum_flags) = left.add_ctx(right, exact_ctx)
-  guard !sum_flags.has_error() && sum.class == FpClass::Finite else {
-    return None
-  }
+  guard !sum_flags.has_error() && sum.is_finite() else { return None }
   let half = finite_with_exponent_repr(false, dec_coeff_from_int(5), -1, 1)
   let (midpoint, midpoint_flags) = sum.mul_ctx(half, exact_ctx)
-  guard !midpoint_flags.has_error() && midpoint.class == FpClass::Finite else {
-    return None
-  }
+  guard !midpoint_flags.has_error() && midpoint.is_finite() else { return None }
   Some(midpoint)
 }
 
@@ -544,7 +538,7 @@ fn decimal_certified_half_even_candidate(
 ) -> (Decimal, DecimalFlags)? {
   let target_ctx = ctx
   let boundary_precision = Int32::max(work_precision + 24, 104)
-  if candidate.class == FpClass::Infinity {
+  if candidate.is_infinite() {
     let overflow_boundary = decimal_bounded_binary_interval(
       decimal_power_overflow_boundary(target_ctx),
       boundary_precision,
@@ -555,11 +549,11 @@ fn decimal_certified_half_even_candidate(
     }
     return Some(decimal_overflow_result(false, target_ctx))
   }
-  guard candidate.class == FpClass::Finite else { return None }
+  guard candidate.is_finite() else { return None }
   let (rounded, rounded_flags0) = decimal_apply_finite_ctx(
     candidate, target_ctx,
   )
-  if rounded.class == FpClass::Infinity || rounded_flags0.overflow {
+  if rounded.is_infinite() || rounded_flags0.overflow {
     let overflow_boundary = decimal_bounded_binary_interval(
       decimal_power_overflow_boundary(target_ctx),
       boundary_precision,
@@ -570,8 +564,8 @@ fn decimal_certified_half_even_candidate(
     }
     return Some(decimal_overflow_result(false, target_ctx))
   }
-  guard rounded.class == FpClass::Finite else { return None }
-  if rounded.coefficient.is_zero() {
+  guard rounded.is_finite() else { return None }
+  if rounded.coefficient_repr().is_zero() {
     let zero_boundary_value = decimal_power_zero_boundary(target_ctx)
     guard zero_boundary_value is Some(zero_boundary_value) else { return None }
     let zero_boundary = decimal_bounded_binary_interval(
@@ -656,25 +650,25 @@ fn decimal_exp_ball_candidate(
   // than the series up to |x| = 500 and still faster at 1000 (-7% for
   // negative x), but slower at -2000 (+10%), 7000 (+4%) and 10^4 (+24%),
   // and 5 times slower at -10^4, so the series takes |x| >= 10^3.
-  if value.coefficient.digits10() + value.exponent10 > 3 {
+  if value.coefficient_repr().digits10() + value.exponent10() > 3 {
     return decimal_exp_series_candidate(value, wanted)
   }
   let candidate = Decimal::from_binary_raw(
     interval.midpoint(),
     precision=wanted,
   )
-  guard candidate.class == FpClass::Finite && !candidate.coefficient.is_zero() else {
+  guard candidate.is_finite() && !candidate.coefficient_repr().is_zero() else {
     return candidate
   }
-  let shift = wanted - candidate.coefficient.digits10()
+  let shift = wanted - candidate.coefficient_repr().digits10()
   if shift <= 0 {
     candidate
   } else {
     finite_with_exponent_repr(
-      candidate.negative,
-      dec_coeff_shift_power10_repr(candidate.coefficient, shift),
-      candidate.exponent10 - shift,
-      candidate.precision_,
+      candidate.is_signed(),
+      dec_coeff_shift_power10_repr(candidate.coefficient_repr(), shift),
+      candidate.exponent10() - shift,
+      candidate.precision(),
     )
   }
 }
@@ -725,11 +719,9 @@ fn decimal_certified_finite_candidate(
   ctx : DecimalContext,
   work_precision : Int32,
 ) -> (Decimal, DecimalFlags)? {
-  guard candidate.class == FpClass::Finite else { return None }
+  guard candidate.is_finite() else { return None }
   let (rounded, rounded_flags) = decimal_apply_finite_ctx(candidate, ctx)
-  guard rounded.class == FpClass::Finite && !rounded_flags.overflow else {
-    return None
-  }
+  guard rounded.is_finite() && !rounded_flags.overflow else { return None }
   let rounding_cell = decimal_power_rounding_cell(candidate, rounded, ctx)
   guard rounding_cell is Some((lower_value, upper_value)) else { return None }
   let boundary_precision = Int32::max(work_precision + 24, 104)
@@ -765,9 +757,9 @@ fn decimal_power_candidate(
   let (log_base, _) = _decimal_ln_positive_finite_work_result_with_ln10(
     base, work_ctx, ln10_scaled,
   )
-  guard log_base.class == FpClass::Finite else { return log_base }
+  guard log_base.is_finite() else { return log_base }
   let (scaled, _) = decimal_mul_finite_work(log_base, exponent, work_ctx)
-  guard scaled.class == FpClass::Finite else { return scaled }
+  guard scaled.is_finite() else { return scaled }
   _decimal_exp_finite_work_result_with_ln10(scaled, work_ctx, ln10_scaled).0
 }
 
@@ -842,6 +834,47 @@ fn decimal_power_rounding_cell(
   rounded : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, Decimal)? {
+  // All nearest modes use the same open cell. A full-precision
+  // normal c * 10^q strictly below the top decade has finite
+  // neighbors spaced 10^q apart, except at a power of ten where
+  // the spacing toward zero may be finer. In this uniform case
+  // the midpoints are exactly (10c +/- 5) * 10^(q - 1), even if
+  // the upper neighbor in magnitude carries into the next decade.
+  // Both magnitudes have p+1 digits. Negation reverses their order.
+  let nearest = match ctx.decimal_rounding {
+    HalfEven | HalfUp | HalfDown => true
+    _ => false
+  }
+  let p = ctx.precision
+  if nearest &&
+    ctx.extended &&
+    p > 0 &&
+    rounded.is_finite() &&
+    rounded.payload is Some(c) &&
+    !c.is_zero() &&
+    c.digits10() == p &&
+    !(c is DecCoeff::Small(1UL)) &&
+    !is_power_of_ten_coeff(c) {
+    let q = rounded.exponent10()
+    let adjusted = q.to_int64() + p.to_int64() - 1L
+    if adjusted >= ctx.e_min.to_int64() && adjusted < ctx.e_max.to_int64() {
+      let ten_c = dec_coeff_multiply_by_unit_repr(c, 10)
+      let negative = rounded.is_signed()
+      let inner = finite_with_exponent_repr(
+        negative,
+        dec_coeff_magnitude_sub_unit(ten_c, 5),
+        q - 1,
+        p + 1,
+      )
+      let outer = finite_with_exponent_repr(
+        negative,
+        dec_coeff_magnitude_add_unit(ten_c, 5),
+        q - 1,
+        p + 1,
+      )
+      return if negative { Some((outer, inner)) } else { Some((inner, outer)) }
+    }
+  }
   let previous = decimal_next(rounded, ctx, false).0
   let following = decimal_next(rounded, ctx, true).0
   match ctx.decimal_rounding {
@@ -854,13 +887,13 @@ fn decimal_power_rounding_cell(
     Floor => Some((rounded, following))
     Ceiling => Some((previous, rounded))
     Down =>
-      if rounded.negative {
+      if rounded.is_signed() {
         Some((previous, rounded))
       } else {
         Some((rounded, following))
       }
     Up =>
-      if rounded.negative {
+      if rounded.is_signed() {
         Some((rounded, following))
       } else {
         Some((previous, rounded))
@@ -895,7 +928,7 @@ fn decimal_certified_power_log_candidate(
   }
   let log_power = log_base.mul(exponent_ball)
   guard !log_power.is_empty() else { return Ok(None) }
-  if candidate.class == FpClass::Infinity {
+  if candidate.is_infinite() {
     let boundary = decimal_bounded_ball(
       decimal_power_overflow_boundary(target_ctx),
       boundary_precision,
@@ -910,11 +943,11 @@ fn decimal_certified_power_log_candidate(
     }
     return Ok(None)
   }
-  guard candidate.class == FpClass::Finite else { return Ok(None) }
+  guard candidate.is_finite() else { return Ok(None) }
   let (rounded, rounded_flags0) = decimal_apply_finite_ctx(
     candidate, target_ctx,
   )
-  if rounded.class == FpClass::Infinity {
+  if rounded.is_infinite() {
     let boundary = decimal_bounded_ball(
       decimal_power_overflow_boundary(target_ctx),
       boundary_precision,
@@ -929,7 +962,7 @@ fn decimal_certified_power_log_candidate(
     }
     return Ok(None)
   }
-  guard rounded.class == FpClass::Finite else { return Ok(None) }
+  guard rounded.is_finite() else { return Ok(None) }
   if rounded_flags0.overflow {
     let boundary = decimal_bounded_ball(
       decimal_power_overflow_boundary(target_ctx),
@@ -945,7 +978,7 @@ fn decimal_certified_power_log_candidate(
     }
     return Ok(None)
   }
-  if rounded.coefficient.is_zero() {
+  if rounded.coefficient_repr().is_zero() {
     let zero_boundary = decimal_power_zero_boundary(target_ctx)
     guard zero_boundary is Some(zero_boundary) else { return Ok(None) }
     let boundary = decimal_bounded_ball(zero_boundary, boundary_precision)
@@ -963,8 +996,8 @@ fn decimal_certified_power_log_candidate(
     candidate, rounded, target_ctx,
   )
   guard rounding_cell is Some((lower_boundary, upper_boundary)) &&
-    !lower_boundary.negative &&
-    !lower_boundary.coefficient.is_zero() else {
+    !lower_boundary.is_signed() &&
+    !lower_boundary.coefficient_repr().is_zero() else {
     return Ok(None)
   }
   let lower_ball = decimal_bounded_ball(lower_boundary, boundary_precision)
@@ -1049,10 +1082,10 @@ fn decimal_certified_exp_coarse_extreme_result(
   value : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard value.class == FpClass::Finite && !value.coefficient.is_zero() else {
+  guard value.is_finite() && !value.coefficient_repr().is_zero() else {
     return None
   }
-  if value.negative && etiny(ctx) <= 0 {
+  if value.is_signed() && etiny(ctx) <= 0 {
     let guard_coefficient = dec_coeff_multiply_repr(
       dec_coeff_from_nonnegative_int(abs_int(etiny(ctx) - 1)),
       dec_coeff_from_int(3),
@@ -1071,7 +1104,7 @@ fn decimal_certified_exp_coarse_extreme_result(
       return Some(decimal_exp_underflow_zero_result(ctx, clamped))
     }
   }
-  if !value.negative && ctx.e_max >= 0 {
+  if !value.is_signed() && ctx.e_max >= 0 {
     let guard_coefficient = dec_coeff_multiply_repr(
       dec_coeff_from_nonnegative_int(ctx.e_max + 1),
       dec_coeff_from_int(3),

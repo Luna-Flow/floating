@@ -5,16 +5,16 @@
 fn scaleb_count(rhs : Decimal, ctx : DecimalContext) -> Int64? {
   // The limit can reach 3,999,999,996. Every legal magnitude therefore
   // has the Small representation (below 10^18), but may exceed Int32.
-  guard rhs.class == FpClass::Finite &&
-    rhs.exponent10 == 0 &&
-    rhs.coefficient is DecCoeff::Small(magnitude) else {
+  guard rhs.is_finite() &&
+    rhs.exponent10() == 0 &&
+    rhs.coefficient_repr() is DecCoeff::Small(magnitude) else {
     return None
   }
   let limit = 2L *
     (ctx.e_max.to_int64() + finite_precision_for_default(ctx).to_int64())
   let value = magnitude.reinterpret_as_int64()
   guard value <= limit else { return None }
-  Some(if rhs.negative { -value } else { value })
+  Some(if rhs.is_signed() { -value } else { value })
 }
 
 ///|
@@ -43,9 +43,9 @@ fn scaleb_finite_result_ctx(
   count : Int64,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  let precision = finite_precision_for_coeff(value.coefficient, ctx)
-  let target_exponent64 = value.exponent10.to_int64() + count
-  if value.coefficient.is_zero() {
+  let precision = finite_precision_for_coeff(value.coefficient_repr(), ctx)
+  let target_exponent64 = value.exponent10().to_int64() + count
+  if value.coefficient_repr().is_zero() {
     // A zero keeps its sign; its exponent is clamped into the range the
     // context can represent, as for every other finalized zero.
     let (lower64, upper64) = if ctx.precision > 0 {
@@ -65,7 +65,7 @@ fn scaleb_finite_result_ctx(
     }
     return (
       finite_with_exponent_repr(
-        value.negative,
+        value.is_signed(),
         dec_coeff_zero(),
         scaleb_int64_to_int(exponent64),
         precision,
@@ -77,39 +77,39 @@ fn scaleb_finite_result_ctx(
     )
   }
   let adjusted64 = target_exponent64 +
-    (value.coefficient.digits10() - 1).to_int64()
+    (value.coefficient_repr().digits10() - 1).to_int64()
   if adjusted64 > ctx.e_max.to_int64() {
     // Overflow honours the rounding direction (IEEE 754-2019 7.4).
-    return decimal_overflow_result(value.negative, ctx)
+    return decimal_overflow_result(value.is_signed(), ctx)
   }
   let tiny = etiny(ctx)
   let tiny64 = tiny.to_int64()
   if target_exponent64 < tiny64 {
     let shift64 = tiny64 - target_exponent64
-    if shift64 > (value.coefficient.digits10() + 2).to_int64() {
+    if shift64 > (value.coefficient_repr().digits10() + 2).to_int64() {
       let magnitude = huge_shift_rounded_unit_repr(
-        value.coefficient,
-        value.negative,
+        value.coefficient_repr(),
+        value.is_signed(),
         ctx.decimal_rounding,
       )
       let flags = {
         ..DecimalFlags::new(),
         rounded: true,
-        inexact: !value.coefficient.is_zero(),
-        underflow: !value.coefficient.is_zero(),
+        inexact: !value.coefficient_repr().is_zero(),
+        underflow: !value.coefficient_repr().is_zero(),
         subnormal: true,
         clamped: magnitude.is_zero(),
       }
       return (
-        finite_with_exponent_repr(value.negative, magnitude, tiny, precision),
+        finite_with_exponent_repr(value.is_signed(), magnitude, tiny, precision),
         flags,
       )
     }
   }
   // Etiny - digits - 2 can still be below Int32 for a large coefficient.
   normalize_decimal_parts_ctx_wide_repr(
-    value.negative,
-    value.coefficient,
+    value.is_signed(),
+    value.coefficient_repr(),
     target_exponent64,
     ctx,
   )
@@ -128,7 +128,7 @@ fn Decimal::scaleb_ctx(
   guard scaleb_count(other, ctx) is Some(count) else {
     return (Decimal::nan_raw(precision~), invalid_flags())
   }
-  if self.class == FpClass::Infinity {
+  if self.is_infinite() {
     (self.with_precision_raw(precision, ctx.rounding), DecimalFlags::new())
   } else {
     scaleb_finite_result_ctx(self, count, ctx)

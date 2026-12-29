@@ -59,7 +59,22 @@ pub fn sqrt(value : Decimal, ctx : GdaContext) -> GdaOutcome[Decimal] {
   if !ctx.extended() && gda_operand_is_long(value, ctx) {
     return sqrt_subset(value, ctx)
   }
-  let (result, flags) = value.sqrt_ctx(ctx.mathematical_decimal_context())
+  let math_ctx = ctx.mathematical_decimal_context()
+  let extended = ctx.extended()
+  if extended {
+    // A nonsquare accepted here stays normal and unclamped even after
+    // a carry. Its only conditions are Rounded and Inexact. Extended
+    // arithmetic prepares no operand flags to combine with these.
+    if decimal_sqrt_plain(value, math_ctx, math_ctx.precision)
+      is Some((root, _)) {
+      return gda_complete_plain(root, ctx, true, true)
+    }
+  }
+  let (result, flags) = value.sqrt_ctx_impl(
+    math_ctx,
+    plain=true,
+    normal_checked=extended,
+  )
   complete_decimal_gda(result, ctx, flags)
 }
 
@@ -653,7 +668,7 @@ fn rotate_subset(
 /// Whether a finite operand has more digits than the precision, so that a subset
 /// context rounds it before use (GDA 1.70, page 56).
 fn gda_operand_is_long(value : Decimal, ctx : GdaContext) -> Bool {
-  value.class == FpClass::Finite &&
+  value.is_finite() &&
   ctx.precision() > 0 &&
-  value.coefficient.digits10() > ctx.precision()
+  value.coefficient_repr().digits10() > ctx.precision()
 }

@@ -19,9 +19,9 @@ test "compact exponential honors mathematical rounding and both traps" {
     guard exp(one, ctx) is Trapped(Inexact, value, next, raised) else {
       fail("expected Inexact before Rounded")
     }
-    assert_eq(value.coefficient.to_bigint(), 2718281828459045N)
-    assert_eq(value.exponent10, -15)
-    assert_eq(value.precision_, 16)
+    assert_eq(value.coefficient_repr().to_bigint(), 2718281828459045N)
+    assert_eq(value.exponent10(), -15)
+    assert_eq(value.precision(), 16)
     assert_true(raised.rounded() && raised.inexact())
     assert_false(
       raised.lost_digits() ||

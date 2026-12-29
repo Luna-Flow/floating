@@ -74,12 +74,12 @@ fn add_plain_same_coefficient(a : DecCoeff, b : DecCoeff) -> Bool {
 
 ///|
 fn add_plain_same_decimal(a : Decimal, b : Decimal) -> Bool {
-  a.class == b.class &&
-  a.negative == b.negative &&
-  a.exponent10 == b.exponent10 &&
-  a.precision_ == b.precision_ &&
-  a.signaling_nan == b.signaling_nan &&
-  add_plain_same_coefficient(a.coefficient, b.coefficient)
+  a.classify() == b.classify() &&
+  a.is_signed() == b.is_signed() &&
+  a.exponent10() == b.exponent10() &&
+  a.precision() == b.precision() &&
+  a.is_snan() == b.is_snan() &&
+  add_plain_same_coefficient(a.coefficient_repr(), b.coefficient_repr())
 }
 
 ///|
@@ -388,11 +388,11 @@ test "decimal sum alignment distinguishes a discarded zero from an inexact tail"
       guard result is Completed(value, next, raised) else {
         fail("unexpected decimal trap")
       }
-      assert_true(value.class == FpClass::Finite && !value.negative)
-      assert_eq(value.exponent10, 0)
-      assert_eq(value.precision_, 38)
+      assert_true(value.is_finite() && !value.is_signed())
+      assert_eq(value.exponent10(), 0)
+      assert_eq(value.precision(), 38)
       assert_eq(
-        value.coefficient.to_bigint(),
+        value.coefficient_repr().to_bigint(),
         51000000000000000000000000000000000000N,
       )
       assert_true(raised == flags)
@@ -422,9 +422,9 @@ test "wide addition routes mixed coefficients and preserves the zero cohort" {
       let b = add_plain_operand((base + t).to_string(), 0, minus)
       let c = add_plain_operand((base + t).to_string(), 0, !minus)
       for result in [add(a, b, ctx), add(b, a, ctx), subtract(a, c, ctx)] {
-        assert_eq(result.value().coefficient.to_bigint(), expected)
-        assert_eq(result.value().exponent10, 3)
-        assert_true(!result.value().negative && result.raised().rounded())
+        assert_eq(result.value().coefficient(), expected)
+        assert_eq(result.value().exponent10(), 3)
+        assert_true(!result.value().is_signed() && result.raised().rounded())
         assert_eq(result.raised().inexact(), t != 0N)
       }
     }
@@ -433,8 +433,8 @@ test "wide addition routes mixed coefficients and preserves the zero cohort" {
   let zero = add_plain_operand("0", -2, true)
   for
     result in [add(a, zero, wide), add(zero, a, wide), subtract(a, zero, wide)] {
-    assert_eq(result.value().coefficient.to_bigint(), high * 100N)
-    assert_eq(result.value().exponent10, -2)
+    assert_eq(result.value().coefficient(), high * 100N)
+    assert_eq(result.value().exponent10(), -2)
     assert_true(result.raised() == GdaFlags::new())
   }
 }

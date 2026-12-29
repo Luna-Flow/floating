@@ -2,8 +2,9 @@
 // Public quantum, remainder, and integral context operations.
 
 pub fn Decimal::same_quantum(self : Decimal, other : Decimal) -> Bool {
-  match (self.class, other.class) {
-    (FpClass::Finite, FpClass::Finite) => self.exponent10 == other.exponent10
+  match (self.classify(), other.classify()) {
+    (FpClass::Finite, FpClass::Finite) =>
+      self.exponent10() == other.exponent10()
     (FpClass::Infinity, FpClass::Infinity) => true
     (FpClass::NaN, FpClass::NaN) => true
     _ => false
@@ -33,11 +34,11 @@ fn Decimal::divide_integer_impl(
   match quiet_nan_pair(self, other, ctx) {
     Some(result) => result
     None =>
-      match (self.class, other.class) {
+      match (self.classify(), other.classify()) {
         (FpClass::Infinity, FpClass::Finite) if other.is_zero() =>
           (
             Decimal::inf_with_sign(
-              if self.negative != other.negative {
+              if self.is_signed() != other.is_signed() {
                 Sign::Negative
               } else {
                 Sign::Positive
@@ -52,7 +53,7 @@ fn Decimal::divide_integer_impl(
           } else {
             (
               Decimal::inf_with_sign(
-                if self.negative != other.negative {
+                if self.is_signed() != other.is_signed() {
                   Sign::Negative
                 } else {
                   Sign::Positive
@@ -65,7 +66,7 @@ fn Decimal::divide_integer_impl(
         (FpClass::Infinity, FpClass::Finite) =>
           (
             Decimal::inf_with_sign(
-              if self.negative != other.negative {
+              if self.is_signed() != other.is_signed() {
                 Sign::Negative
               } else {
                 Sign::Positive
@@ -76,7 +77,7 @@ fn Decimal::divide_integer_impl(
           )
         (FpClass::Finite, FpClass::Infinity) => {
           let zero = finite_with_exponent_repr(
-            self.negative != other.negative,
+            self.is_signed() != other.is_signed(),
             dec_coeff_zero(),
             0,
             precision,
@@ -108,7 +109,7 @@ fn remainder_special(
   if quiet_nan_pair(lhs, rhs, ctx) is Some(result) {
     return Some(result)
   }
-  if lhs.class == FpClass::Infinity {
+  if lhs.is_infinite() {
     return Some(
       (
         Decimal::nan_raw(precision=finite_precision_for_default(ctx)),
@@ -116,7 +117,7 @@ fn remainder_special(
       ),
     )
   }
-  if rhs.class == FpClass::Infinity {
+  if rhs.is_infinite() {
     return Some(apply_finite_ctx(lhs, ctx))
   }
   if rhs.is_zero() {
@@ -151,7 +152,7 @@ fn finish_remainder(
   }
   normalize_decimal_parts_ctx_repr(
     if zero {
-      lhs.negative
+      lhs.is_signed()
     } else {
       negative
     },
@@ -180,7 +181,7 @@ fn Decimal::remainder(
     clamp_zero=false,
   )
   let quotient_flags = operand_flags.combine(quotient_flags0)
-  if quotient.class == FpClass::NaN || quotient_flags.has_error() {
+  if quotient.is_nan() || quotient_flags.has_error() {
     return (quotient, quotient_flags)
   }
   if quotient.is_zero() {
@@ -198,9 +199,9 @@ fn Decimal::remainder(
   // lhs - q * rhs with q of sign lhs.negative != rhs.negative, so the
   // subtracted term has the sign of -lhs.
   let (exact_negative, exact_magnitude) = dec_coeff_signed_add_repr(
-    lhs.negative,
+    lhs.is_signed(),
     lhs_units,
-    !lhs.negative,
+    !lhs.is_signed(),
     product,
   )
   let (value, flags) = finish_remainder(
@@ -229,7 +230,7 @@ fn Decimal::remainder_near(
     lhs, rhs, ctx, true,
   )
   let quotient_error_flags = operand_flags.combine(quotient_flags0)
-  if quotient.class == FpClass::NaN || quotient_error_flags.has_error() {
+  if quotient.is_nan() || quotient_error_flags.has_error() {
     return (quotient, quotient_error_flags)
   }
   let quotient_flags = operand_flags.combine(
@@ -267,11 +268,11 @@ fn Decimal::quantize_impl(
   quantum : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  let precision = finite_precision_for_coeff(self.coefficient, ctx)
+  let precision = finite_precision_for_coeff(self.coefficient_repr(), ctx)
   match quiet_nan_pair(self, quantum, ctx) {
     Some(result) => result
     None =>
-      match (self.class, quantum.class) {
+      match (self.classify(), quantum.classify()) {
         (FpClass::Infinity, FpClass::Infinity) =>
           (
             self.with_precision_raw(precision, ctx.rounding),
@@ -281,12 +282,12 @@ fn Decimal::quantize_impl(
           (Decimal::nan_raw(precision~), invalid_flags())
         (FpClass::Finite, FpClass::Finite) => {
           let target = if !ctx.extended &&
-            quantum.class == FpClass::Finite &&
-            !quantum.coefficient.is_zero() &&
-            quantum.exponent10 < -999_999_999 {
+            quantum.is_finite() &&
+            !quantum.coefficient_repr().is_zero() &&
+            quantum.exponent10() < -999_999_999 {
             0
           } else {
-            quantum.exponent10
+            quantum.exponent10()
           }
           quantize_finite_to_exponent(self, target, precision, ctx)
         }
@@ -303,15 +304,15 @@ fn quantize_finite_to_exponent(
   precision : Int32,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  guard value.class == FpClass::Finite else {
+  guard value.is_finite() else {
     abort("quantize_finite_to_exponent expects a finite operand")
   }
   let lower = if ctx.extended { etiny(ctx) } else { ctx.e_min }
   guard target >= lower && target <= ctx.e_max else {
     return (Decimal::nan_raw(precision~), invalid_flags())
   }
-  let negative = value.negative
-  if value.coefficient.is_zero() {
+  let negative = value.is_signed()
+  if value.coefficient_repr().is_zero() {
     // A zero takes the exponent asked for (at most `e_max`, the bound of
     // `decQuantizeOp` for a one-digit zero), and then the finishing step of
     // decNumber (`decFinalize`) folds an exponent above `e_max - precision + 1`
@@ -342,10 +343,10 @@ fn quantize_finite_to_exponent(
     )
   }
   let mut flags = DecimalFlags::new()
-  let exponent_delta = target.to_int64() - value.exponent10.to_int64()
+  let exponent_delta = target.to_int64() - value.exponent10().to_int64()
   let coeff = if exponent_delta > 0L {
     let (rounded, inexact) = if exponent_delta >
-      value.coefficient.digits10().to_int64() {
+      value.coefficient_repr().digits10().to_int64() {
       let increment = match ctx.decimal_rounding {
         Down | HalfEven | HalfUp | HalfDown => false
         Ceiling => !negative
@@ -356,7 +357,7 @@ fn quantize_finite_to_exponent(
       (if increment { dec_coeff_from_int(1) } else { dec_coeff_zero() }, true)
     } else {
       round_positive_decimal_div_pow10_repr(
-        value.coefficient,
+        value.coefficient_repr(),
         exponent_delta.to_int(),
         negative,
         ctx.decimal_rounding,
@@ -367,13 +368,13 @@ fn quantize_finite_to_exponent(
   } else if exponent_delta < 0L {
     let shift64 = -exponent_delta
     if ctx.precision > 0 &&
-      shift64 > (ctx.precision - value.coefficient.digits10()).to_int64() {
+      shift64 > (ctx.precision - value.coefficient_repr().digits10()).to_int64() {
       return (Decimal::nan_raw(precision~), invalid_flags())
     }
     let shift = shift64.to_int()
-    dec_coeff_shift_power10_repr(value.coefficient, shift)
+    dec_coeff_shift_power10_repr(value.coefficient_repr(), shift)
   } else {
-    value.coefficient
+    value.coefficient_repr()
   }
   if ctx.precision > 0 && coeff.digits10() > ctx.precision {
     return (Decimal::nan_raw(precision~), invalid_flags())
@@ -387,7 +388,7 @@ fn quantize_finite_to_exponent(
     ctx,
   )
   let final_flags = { ..final_flags, underflow: false, }
-  if !ctx.extended && result.coefficient.is_zero() {
+  if !ctx.extended && result.coefficient_repr().is_zero() {
     (
       finite_with_exponent_repr(false, dec_coeff_zero(), target, precision),
       final_flags,
@@ -416,11 +417,11 @@ fn Decimal::rescale_impl(
   quantum : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  let precision = finite_precision_for_coeff(self.coefficient, ctx)
+  let precision = finite_precision_for_coeff(self.coefficient_repr(), ctx)
   match quiet_nan_pair(self, quantum, ctx) {
     Some(result) => result
     None =>
-      match (self.class, quantum.class) {
+      match (self.classify(), quantum.classify()) {
         (FpClass::Infinity, FpClass::Infinity) =>
           (
             self.with_precision_raw(precision, ctx.rounding),
@@ -445,7 +446,7 @@ fn Decimal::to_integral_exact(
   self : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  match self.class {
+  match self.classify() {
     FpClass::NaN => quiet_nan_operand(self, ctx)
     FpClass::Infinity =>
       (
@@ -453,12 +454,12 @@ fn Decimal::to_integral_exact(
         DecimalFlags::new(),
       )
     FpClass::Finite =>
-      if !ctx.extended && self.coefficient.is_zero() {
+      if !ctx.extended && self.coefficient_repr().is_zero() {
         (
           Decimal::zero_raw(precision=finite_precision_for_default(ctx)),
           DecimalFlags::new(),
         )
-      } else if !ctx.extended && self.exponent10 >= 0 {
+      } else if !ctx.extended && self.exponent10() >= 0 {
         self.apply_ctx(ctx)
       } else {
         to_integral_finite(self, ctx)
@@ -478,19 +479,22 @@ fn to_integral_finite(
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
   let (operand, operand_flags) = prepare_operand_for_context(value, ctx)
-  if operand.class != FpClass::Finite {
+  if !operand.is_finite() {
     return (operand, operand_flags)
   }
-  if operand.exponent10 >= 0 {
+  if operand.exponent10() >= 0 {
     // An integer is unchanged (GDA 1.70 p.39). Apply the interchange
     // fold only where it preserves the value. An integer outside the
     // exponent range must not overflow just because it has few digits.
     if !ctx.extended ||
       (
         ctx.clamp &&
-        (ctx.precision <= 0 || operand.coefficient.digits10() <= ctx.precision) &&
         (
-          operand.coefficient.is_zero() ||
+          ctx.precision <= 0 ||
+          operand.coefficient_repr().digits10() <= ctx.precision
+        ) &&
+        (
+          operand.coefficient_repr().is_zero() ||
           adjusted_exponent64(operand) <= ctx.e_max.to_int64()
         )
       ) {
@@ -498,10 +502,9 @@ fn to_integral_finite(
       return (result, operand_flags.combine(flags))
     }
     return (
-      {
-        ..operand,
-        precision_: finite_precision_for_coeff(operand.coefficient, ctx),
-      },
+      operand.with_stored_precision(
+        finite_precision_for_coeff(operand.coefficient_repr(), ctx),
+      ),
       operand_flags,
     )
   }
@@ -510,7 +513,10 @@ fn to_integral_finite(
   // working precision so quantize neither rejects the integer nor appends
   // fractional zeros just because the precision was widened.
   let work_ctx = if ctx.extended && ctx.precision > 0 {
-    let precision = Int32::max(ctx.precision, operand.coefficient.digits10())
+    let precision = Int32::max(
+      ctx.precision,
+      operand.coefficient_repr().digits10(),
+    )
     { ..ctx, precision, e_max: Int32::max(ctx.e_max, precision - 1), }
   } else {
     ctx
@@ -524,9 +530,9 @@ fn to_integral_finite(
   if ctx.extended &&
     ctx.clamp &&
     ctx.precision - 1 > ctx.e_max &&
-    result.coefficient.digits10() - 1 <= ctx.e_max {
+    result.coefficient_repr().digits10() - 1 <= ctx.e_max {
     return finalize_finite_ctx(
-      { ..result, precision_: ctx.precision, },
+      result.with_stored_precision(ctx.precision),
       operand_flags.combine(flags),
       ctx,
     )
@@ -539,7 +545,7 @@ fn Decimal::to_integral_value(
   self : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  match self.class {
+  match self.classify() {
     FpClass::NaN => quiet_nan_operand(self, ctx)
     FpClass::Infinity =>
       (
@@ -547,12 +553,12 @@ fn Decimal::to_integral_value(
         DecimalFlags::new(),
       )
     FpClass::Finite =>
-      if !ctx.extended && self.coefficient.is_zero() {
+      if !ctx.extended && self.coefficient_repr().is_zero() {
         (
           Decimal::zero_raw(precision=finite_precision_for_default(ctx)),
           DecimalFlags::new(),
         )
-      } else if !ctx.extended && self.exponent10 >= 0 {
+      } else if !ctx.extended && self.exponent10() >= 0 {
         self.apply_ctx(ctx)
       } else {
         let (value, flags) = to_integral_finite(self, ctx)
@@ -578,10 +584,10 @@ fn Decimal::to_integral_value(
 /// attribute of their operands: `identical(x, y)` implies the same result of every
 /// function.
 pub fn Decimal::identical(self : Decimal, other : Decimal) -> Bool {
-  self.class == other.class &&
-  self.negative == other.negative &&
-  self.signaling_nan == other.signaling_nan &&
-  self.exponent10 == other.exponent10 &&
-  self.precision_ == other.precision_ &&
-  dec_coeff_compare_repr(self.coefficient, other.coefficient) == 0
+  self.classify() == other.classify() &&
+  self.is_signed() == other.is_signed() &&
+  self.is_snan() == other.is_snan() &&
+  self.exponent10() == other.exponent10() &&
+  self.precision() == other.precision() &&
+  dec_coeff_compare_repr(self.coefficient_repr(), other.coefficient_repr()) == 0
 }

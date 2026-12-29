@@ -116,7 +116,6 @@ pub fn try_power(Decimal, Decimal, GdaContext) -> Result[GdaOutcome[Decimal], @a
 // Errors
 
 // Types and methods
-#derive(@debug.Debug)
 type Decimal
 pub fn Decimal::abs(Self) -> Self
 pub fn Decimal::abs_contextual(Self, @arithmetic.ArithmeticContext) -> Result[@arithmetic.ArithmeticOutcome[Self], @arithmetic.ArithmeticError]
@@ -231,6 +230,7 @@ pub impl Mul for Decimal
 pub impl Neg for Decimal
 pub impl Show for Decimal
 pub impl Sub for Decimal
+pub impl @debug.Debug for Decimal
 
 type GdaContext
 pub fn GdaContext::basic_default() -> Self

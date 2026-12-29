@@ -67,9 +67,9 @@ test "from_binary_raw equals the table of CPython decimal roundings" {
       mode=from_binary_mode(mode),
     )
     if actual.to_string() != text ||
-      actual.exponent10 != exponent10 ||
+      actual.exponent10() != exponent10 ||
       actual.precision() != precision ||
-      actual.negative != negative {
+      actual.is_signed() != negative {
       bad += 1
       if bad <= 10 {
         println(
@@ -94,15 +94,15 @@ test "from_binary_raw of zero, infinity and nan" {
     )
     assert_eq(zero.to_string(), "0")
     assert_eq(zero.precision(), precision)
-    assert_false(zero.negative)
-    assert_eq(zero.exponent10, 0)
+    assert_false(zero.is_signed())
+    assert_eq(zero.exponent10(), 0)
   }
   let infinity = Decimal::from_binary_raw(
     @binary.Binary::inf(negative=true, precision=53),
     precision=16,
   )
   assert_true(infinity.is_infinite())
-  assert_true(infinity.negative)
+  assert_true(infinity.is_signed())
   assert_true(
     Decimal::from_binary_raw(@binary.Binary::nan(precision=53), precision=16).is_nan(),
   )
@@ -137,7 +137,7 @@ test "from_binary_raw keeps the exponent at 0, 1 and -1 by name" {
           negative~,
         )
         let actual = Decimal::from_binary_raw(x, precision=34, mode~)
-        assert_eq(actual.exponent10, exponent)
+        assert_eq(actual.exponent10(), exponent)
         assert_eq(actual.to_string(), (if negative { "-" } else { "" }) + text)
       }
     }

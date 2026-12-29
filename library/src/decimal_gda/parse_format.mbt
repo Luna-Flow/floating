@@ -48,15 +48,20 @@ fn signed_exponent10_64(exponent : Int64) -> String {
 
 ///|
 fn format_special_gda(value : Decimal) -> String {
-  match value.class {
-    FpClass::Infinity => if value.negative { "-Infinity" } else { "Infinity" }
+  match value.classify() {
+    FpClass::Infinity =>
+      if value.is_signed() {
+        "-Infinity"
+      } else {
+        "Infinity"
+      }
     FpClass::NaN => {
-      let prefix = if value.negative { "-" } else { "" }
-      let kind = if value.signaling_nan { "sNaN" } else { "NaN" }
-      if value.coefficient.is_zero() {
+      let prefix = if value.is_signed() { "-" } else { "" }
+      let kind = if value.is_snan() { "sNaN" } else { "NaN" }
+      if value.coefficient_repr().is_zero() {
         prefix + kind
       } else {
-        prefix + kind + value.coefficient.to_string()
+        prefix + kind + value.coefficient_repr().to_string()
       }
     }
     FpClass::Finite => abort("format_special_gda expects a special value")
@@ -66,25 +71,25 @@ fn format_special_gda(value : Decimal) -> String {
 ///|
 fn format_plain_finite(value : Decimal) -> String {
   let builder = StringBuilder()
-  if value.negative {
+  if value.is_signed() {
     builder.write_char('-')
   }
-  if value.coefficient.is_zero() {
-    if value.exponent10 < 0 {
+  if value.coefficient_repr().is_zero() {
+    if value.exponent10() < 0 {
       builder.write_string("0.")
-      write_zeros(builder, -value.exponent10)
+      write_zeros(builder, -value.exponent10())
     } else {
       builder.write_char('0')
-      write_zeros(builder, value.exponent10)
+      write_zeros(builder, value.exponent10())
     }
     return builder.to_string()
   }
-  let digits = value.coefficient.to_string()
-  if value.exponent10 >= 0 {
+  let digits = value.coefficient_repr().to_string()
+  if value.exponent10() >= 0 {
     builder.write_string(digits)
-    write_zeros(builder, value.exponent10)
+    write_zeros(builder, value.exponent10())
   } else {
-    let split = digits.length() + value.exponent10
+    let split = digits.length() + value.exponent10()
     if split > 0 {
       write_chars_range(builder, digits, 0, split)
       builder.write_char('.')
@@ -100,25 +105,25 @@ fn format_plain_finite(value : Decimal) -> String {
 
 ///|
 fn format_sci_finite(value : Decimal) -> String {
-  if value.coefficient.is_zero() {
-    if value.exponent10 <= 0 && value.exponent10 >= -6 {
+  if value.coefficient_repr().is_zero() {
+    if value.exponent10() <= 0 && value.exponent10() >= -6 {
       return format_plain_finite(value)
     }
     let builder = StringBuilder()
-    if value.negative {
+    if value.is_signed() {
       builder.write_char('-')
     }
     builder.write_char('0')
-    write_signed_exponent10(builder, value.exponent10)
+    write_signed_exponent10(builder, value.exponent10())
     return builder.to_string()
   }
   let adjusted = adjusted_exponent(value)
-  if value.exponent10 <= 0 && adjusted >= -6 {
+  if value.exponent10() <= 0 && adjusted >= -6 {
     return format_plain_finite(value)
   }
-  let digits = value.coefficient.to_string()
+  let digits = value.coefficient_repr().to_string()
   let builder = StringBuilder()
-  if value.negative {
+  if value.is_signed() {
     builder.write_char('-')
   }
   builder.write_char(Int32::unsafe_to_char(digits[0].to_int()))
@@ -151,15 +156,15 @@ fn ceil_multiple3_64(n : Int64) -> Int64 {
 
 ///|
 fn format_eng_finite(value : Decimal) -> String {
-  if value.coefficient.is_zero() {
-    let exponent10 = value.exponent10.to_int64()
+  if value.coefficient_repr().is_zero() {
+    let exponent10 = value.exponent10().to_int64()
     if exponent10 <= 0L && exponent10 >= -6L {
       return format_plain_finite(value)
     }
     let eng_exp = ceil_multiple3_64(exponent10)
     let zero_count = (eng_exp - exponent10).to_int()
     let builder = StringBuilder()
-    if value.negative {
+    if value.is_signed() {
       builder.write_char('-')
     }
     builder.write_char('0')
@@ -172,13 +177,13 @@ fn format_eng_finite(value : Decimal) -> String {
   } else {
     let adjusted = adjusted_exponent64(value)
     let eng_exp = floor_multiple3_64(adjusted)
-    if adjusted >= -6L && (value.exponent10 <= 0 || eng_exp == 0L) {
+    if adjusted >= -6L && (value.exponent10() <= 0 || eng_exp == 0L) {
       return format_plain_finite(value)
     }
     let int_digits = (adjusted - eng_exp + 1L).to_int()
-    let digits = value.coefficient.to_string()
+    let digits = value.coefficient_repr().to_string()
     let builder = StringBuilder()
-    if value.negative {
+    if value.is_signed() {
       builder.write_char('-')
     }
     if int_digits >= digits.length() {
@@ -200,7 +205,7 @@ fn format_eng_finite(value : Decimal) -> String {
 
 ///|
 fn format_sci_gda(value : Decimal) -> String {
-  match value.class {
+  match value.classify() {
     FpClass::Finite => format_sci_finite(value)
     _ => format_special_gda(value)
   }
@@ -208,7 +213,7 @@ fn format_sci_gda(value : Decimal) -> String {
 
 ///|
 fn format_eng_gda(value : Decimal) -> String {
-  match value.class {
+  match value.classify() {
     FpClass::Finite => format_eng_finite(value)
     _ => format_special_gda(value)
   }
@@ -529,7 +534,7 @@ fn parse_decimal_string_ctx(
           } else {
             (value, flags)
           }
-          if !ctx.extended && value.class == FpClass::Finite && value.is_zero() {
+          if !ctx.extended && value.is_finite() && value.is_zero() {
             finish_context_result(value, flags, ctx, false)
           } else {
             (value, flags)
@@ -568,13 +573,13 @@ pub fn Decimal::from_string(
           @def.ArithmeticError::parse_error("invalid decimal literal: " + src),
         )
       }
-      if value.class == FpClass::NaN &&
-        !value.coefficient.is_zero() &&
-        value.coefficient.digits10() > precision - 1 {
+      if value.is_nan() &&
+        !value.coefficient_repr().is_zero() &&
+        value.coefficient_repr().digits10() > precision - 1 {
         return Err(
           @def.ArithmeticError::parse_error(
             "NaN payload of " +
-            value.coefficient.digits10().to_string() +
+            value.coefficient_repr().digits10().to_string() +
             " digits does not fit precision " +
             precision.to_string() +
             " (at most precision - 1 digits, GDA 1.70 page 11): " +
@@ -667,14 +672,14 @@ fn Decimal::from_string_ctx(
 
 ///|
 pub impl Show for Decimal with fn to_string(self) {
-  match self.class {
+  match self.classify() {
     FpClass::NaN => {
-      let prefix = if self.negative { "-" } else { "" }
-      let kind = if self.signaling_nan { "snan" } else { "nan" }
-      if self.coefficient.is_zero() {
+      let prefix = if self.is_signed() { "-" } else { "" }
+      let kind = if self.is_snan() { "snan" } else { "nan" }
+      if self.coefficient_repr().is_zero() {
         prefix + kind
       } else {
-        prefix + kind + self.coefficient.to_string()
+        prefix + kind + self.coefficient_repr().to_string()
       }
     }
     FpClass::Infinity =>
@@ -684,8 +689,8 @@ pub impl Show for Decimal with fn to_string(self) {
         "inf"
       }
     FpClass::Finite => {
-      let pre = self.coefficient.digits10() + self.exponent10
-      if self.exponent10 > 0 || pre < -5 {
+      let pre = self.coefficient_repr().digits10() + self.exponent10()
+      if self.exponent10() > 0 || pre < -5 {
         format_sci_finite(self)
       } else {
         format_plain_finite(self)

@@ -553,7 +553,7 @@ fn decimal_to_binary_out_of_range(
   let e_min = @binary.binary_value_e_min.to_int64()
   let above = (e_max + 2L) * 30103L / 100000L + 2L
   let below = (e_min - precision.to_int64() - 4L) * 30103L / 100000L - 3L
-  let negative = value.negative
+  let negative = value.is_signed()
   if adjusted > above {
     Some(
       @binary.Binary::make(
@@ -598,10 +598,10 @@ fn decimal_to_binary_through_parser(
   guard precision > 0 && precision <= @binary.binary_precision_max else {
     return None
   }
-  let text = (if value.negative { "-" } else { "" }) +
-    coeff_bigint(value.coefficient).to_string() +
+  let text = (if value.is_signed() { "-" } else { "" }) +
+    coeff_bigint(value.coefficient_repr()).to_string() +
     "E" +
-    value.exponent10.to_string()
+    value.exponent10().to_string()
   match
     @binary.Binary::from_string_ctx(
       text,
@@ -654,15 +654,15 @@ fn decimal_binary_parts(
   value : Decimal,
   precision : Int32,
 ) -> (@binary.BinCoeff, Int32) {
-  let magnitude = abs_bigint(coeff_bigint(value.coefficient))
-  if value.exponent10 >= 0 {
-    let product = magnitude * pow5(value.exponent10)
+  let magnitude = abs_bigint(coeff_bigint(value.coefficient_repr()))
+  if value.exponent10() >= 0 {
+    let product = magnitude * pow5(value.exponent10())
     return (
       @binary.BinCoeff::from_bytes_be(product.to_octets()),
-      value.exponent10,
+      value.exponent10(),
     )
   }
-  let scale = -value.exponent10
+  let scale = -value.exponent10()
   // If a and b are the bit lengths of c and 5^k, c/5^k > 2^(a-b-1).
   // This shift leaves at least precision+3 bits in the quotient. Marking
   // its low bit on a nonzero remainder preserves the midpoint and sticky
@@ -675,7 +675,8 @@ fn decimal_binary_parts(
   let numerator = magnitude << shift
   let truncated = numerator / divisor
   // 5^k divides c*2^shift exactly when it divides c.
-  let exact = match decimal_coeff_pow5_divisibility(value.coefficient, scale) {
+  let exact = match
+    decimal_coeff_pow5_divisibility(value.coefficient_repr(), scale) {
     1 => true
     0 => false
     _ => truncated * divisor == numerator
@@ -687,23 +688,23 @@ fn decimal_binary_parts(
 ///|
 fn Decimal::to_binary_raw(
   self : Decimal,
-  precision~ : Int32 = self.precision_,
+  precision~ : Int32 = self.precision(),
   mode~ : @binary.BinaryRoundingMode = @binary.BinaryRoundingMode::RoundTiesToEven,
 ) -> @binary.Binary {
-  match self.class {
+  match self.classify() {
     FpClass::NaN => @binary.Binary::nan(precision~)
     FpClass::Infinity =>
       @binary.Binary::inf(negative=self.is_signed(), precision~)
     FpClass::Finite => {
-      if self.coefficient.is_zero() {
+      if self.coefficient_repr().is_zero() {
         return @binary.Binary::zero(precision~)
       }
       match decimal_to_binary_out_of_range(self, precision, mode) {
         Some(result) => return result
         None => ()
       }
-      if self.exponent10 >= decimal_parser_conversion_exponent ||
-        self.exponent10 <= -decimal_parser_conversion_exponent {
+      if self.exponent10() >= decimal_parser_conversion_exponent ||
+        self.exponent10() <= -decimal_parser_conversion_exponent {
         match decimal_to_binary_through_parser(self, precision, mode) {
           Some(result) => return result
           None => ()
@@ -714,7 +715,7 @@ fn Decimal::to_binary_raw(
         coefficient,
         exponent,
         precision,
-        negative=self.negative,
+        negative=self.is_signed(),
         mode~,
       )
     }
