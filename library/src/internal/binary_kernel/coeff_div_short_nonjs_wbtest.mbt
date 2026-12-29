@@ -346,8 +346,15 @@ test "short division declines nonpositive precision" {
 // primitives: core BigInt multiplication and comparison.
 test "in-place short quotient bounds cover all missing low words" {
   let random = { words_state: 0x5966_3128_909b_a40dUL, }
-  for n in [2, 3, 4, 5, 6, 7, 8, 31, 32, 63, 129, 256] {
-    for count in [1, 2, n - 1, n, n + 1, n + 2, 2 * n + 1] {
+  for n in [2, 3, 4, 5, 6, 7, 8, 31, 32, 63, 129, 256, 64] {
+    // Exercise the first grouped width, each scalar tail length and
+    // the transition to a second group at the smallest divisor size.
+    let counts = if n == 64 {
+      [24, 25, 26, 27, 28, n - 1, n, n + 1, n + 2]
+    } else {
+      [1, 2, n - 1, n, n + 1, n + 2, 2 * n + 1]
+    }
+    for count in counts {
       for pattern in 0..<5 {
         let d = words_test_array(random, n, pattern)
         let w = words_test_array(random, count + 2, 0)
@@ -396,5 +403,68 @@ test "in-place division catches an oversized digit and a negative folded row" {
     let negative : FixedArray[UInt64] = [0UL, 0UL, 0UL, 7UL, top, 0UL]
     bin_knuth_complement(negative, 0, 6)
     assert_false(bin_knuth_short_in_place(negative, 4, d, 4, reciprocal))
+  }
+}
+
+///|
+// oracle: B, E
+// source: B: the sum of three nested suffixes times independent
+// digits and the initial n-word row, including all three carries.
+// E: three consecutive addmul rows. Inputs are disjoint, including
+// disjoint ranges of a single array, with sentinels on either side.
+// shares: words_test_array and bin_limbs_big construct and read words.
+// primitives: core BigInt multiplication and addition.
+// underneath: the level B total checks the grouped and separate rows.
+test "the three triangular rows accumulate every carry in the same window" {
+  let random = { words_state: 0x08ac_d431_58bb_a7a3UL, }
+  for n in [1, 2, 3, 7, 19, 20, 31, 63, 64, 127, 249] {
+    for skip in [0, 1, 5, n + 4] {
+      for pattern in 0..<5 {
+        let buf = words_test_array(random, 2 * n + 12, pattern)
+        let d = if skip == n + 4 {
+          buf
+        } else {
+          words_test_array(random, skip + n + 3, pattern)
+        }
+        let before = buf.copy()
+        let divisor = d.copy()
+        let q = words_test_array(random, 3, pattern)
+        let mut expected = bin_limbs_big(buf, 1, n)
+        for i in 0..<3 {
+          expected += bin_limbs_big(d, skip + 2 - i, n + i) *
+            BigInt::from_uint64(q[i])
+        }
+        bin_limbs_short_three(buf, d, skip, n, q[0], q[1], q[2])
+        assert_eq(bin_limbs_big(buf, 1, n + 3), expected)
+        assert_eq(buf[0], before[0])
+        for i in (n + 4)..<buf.length() {
+          assert_eq(buf[i], before[i])
+        }
+        assert_eq(
+          bin_limbs_big(d, skip, n + 2),
+          bin_limbs_big(divisor, skip, n + 2),
+        )
+        bin_knuth_three_rows(before, divisor, skip, n, q[0], q[1], q[2])
+        assert_eq(bin_limbs_big(before, 1, n + 3), expected)
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: the first trial sees exactly the four-word prefix, so
+// it chooses one, leaving zero. The pending low product is positive
+// and propagates a borrow through all of that zero prefix.
+// shares: bin_knuth_divisor_reciprocal supplies the trial reciprocal.
+test "a negative residual after grouped short rows requests exact division" {
+  for n in [63, 64, 65, 66, 128, 256] {
+    let d = FixedArray::make(n, 0UL)
+    d[n - 1] = 1UL << 63
+    d[0] = 1UL
+    let w = FixedArray::make(n + 2, 0xffff_ffff_ffff_ffffUL)
+    w[n] = d[n - 1].lnot()
+    let inverse = bin_knuth_divisor_reciprocal(d, n)
+    assert_false(bin_knuth_short_in_place(w, n, d, n, inverse))
   }
 }

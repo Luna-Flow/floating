@@ -201,3 +201,16 @@ pub fn bin_compact_product(
 ) -> Int32 {
   -1
 }
+
+///|
+fn bin_limbs_short_three(
+  r : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  skip : Int32,
+  n : Int32,
+  q0 : UInt64,
+  q1 : UInt64,
+  q2 : UInt64,
+) -> Unit {
+  bin_knuth_three_rows(r, a, skip, n, q0, q1, q2)
+}

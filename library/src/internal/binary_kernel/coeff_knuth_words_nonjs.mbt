@@ -515,6 +515,84 @@ fn bin_knuth_fold_word(
 }
 
 ///|
+/// Write T = d1 B + d0, M = B + v, R = B³ - M T, so 1 <= R <= T.
+/// The middle word of M T, complemented, is r = floor((R-1)/B).
+/// Then e = floor(r M/B) fits a word because r B < T. Moreover
+///
+///   0 <= B R/T - e = B (R-r B)/T + r R/(B T) + frac(r M/B) < 4.
+fn bin_knuth_next_inverse(d1 : UInt64, d0 : UInt64, v : UInt64) -> UInt64 {
+  let r = (v * d1 + d0 + bin_coeff_mul_high(v, d0)).lnot()
+  r + bin_coeff_mul_high(r, v)
+}
+
+///|
+/// For U = u2 B² + u1 B + u0 and x = U/T < B, expand
+/// B x = (u2 + u1/B + u0/B²) (M + R/T). The integer
+///
+///   A = u2 M + u1 + high(u1 v) + high(u2 e)
+///
+/// is low by less than 9. The two floors each lose < 1, using e
+/// loses < 4, and the terms from u1 R/(B T) and u0 B/T are < 1
+/// and < 2 respectively. Hence the high word is the exact digit,
+/// except possibly when adding 8 would carry. Use DIV3BY2 there.
+#inline
+fn bin_knuth_short_digit(
+  w : FixedArray[UInt64],
+  offset : Int32,
+  u2 : UInt64,
+  u1 : UInt64,
+  u0 : UInt64,
+  d1 : UInt64,
+  d0 : UInt64,
+  v : UInt64,
+  e : UInt64,
+) -> UInt64 {
+  let a = v * u2
+  let b = bin_coeff_mul_high(v, u1)
+  let c = bin_coeff_mul_high(e, u2)
+  let x = a + u1
+  let y = b + c
+  let low = x + y
+  if low > 0xffff_ffff_ffff_fff7UL {
+    return bin_knuth_digit_3by2(w, offset, u2, u1, u0, d1, d0, v)
+  }
+  let q = u2 +
+    bin_coeff_mul_high(v, u2) +
+    (if x < a { 1UL } else { 0UL }) +
+    (if y < b { 1UL } else { 0UL }) +
+    (if low < x { 1UL } else { 0UL })
+  let t = q * d0
+  let high = u1 -
+    q * d1 -
+    bin_coeff_mul_high(q, d0) -
+    (if u0 < t { 1UL } else { 0UL })
+  w.unsafe_set(offset, u0 - t)
+  w.unsafe_set(offset + 1, high)
+  q
+}
+
+///|
+/// Add rows of lengths n, n+1, n+2 to the same n-word input
+/// starting at r[1]. Their carry words extend that input. This
+/// implementation also selects the assembly rows on Apple arm64.
+fn bin_knuth_three_rows(
+  r : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  skip : Int32,
+  n : Int32,
+  q0 : UInt64,
+  q1 : UInt64,
+  q2 : UInt64,
+) -> Unit {
+  let c0 = bin_limbs_addmul_1(r, 1, a, skip + 2, n, q0)
+  r.unsafe_set(n + 1, c0)
+  let c1 = bin_limbs_addmul_1(r, 1, a, skip + 1, n + 1, q1)
+  r.unsafe_set(n + 2, c1)
+  let c2 = bin_limbs_addmul_1(r, 1, a, skip, n + 2, q2)
+  r.unsafe_set(n + 3, c2)
+}
+
+///|
 /// The input w is the complement of the count+2 active numerator
 /// words, formed during normalization. A successful return replaces
 /// it by an ordinary quotient and two zero scratch words.
@@ -527,6 +605,15 @@ fn bin_knuth_fold_word(
 /// Check the leading pair against t = d1 B + d0 once. DIV3BY2
 /// returns a remainder below t. The folded product only reduces it,
 /// and we decline on underflow, so all later trials fit as well.
+///
+/// In the long triangular part, group three consecutive digits.
+/// First subtract their rows using just four leading divisor words.
+/// This makes a provisional remainder below the four-word prefix.
+/// The rest of all three rows starts at w[1]. Subtract that part
+/// together, declining on a negative result. A nonnegative result
+/// is still below the prefix. Every digit then contributes exactly
+/// its original D_k product, so the bound on the omitted sum S
+/// holds without requiring the same digits at intermediate steps.
 ///
 /// The last trial is floor((u2 B² + x) / t) with 0 <= x < B².
 /// Since B+v = floor((B³-1)/t), u2 (B+v)/B is low by at most
@@ -541,6 +628,9 @@ fn bin_knuth_short_in_place(
   n : Int32,
   reciprocal : UInt64,
 ) -> Bool {
+  if n >= 64 && count >= 25 {
+    return bin_knuth_short_groups(w, count, d, n, reciprocal)
+  }
   let d1 = d.unsafe_get(n - 1)
   let d0 = d.unsafe_get(n - 2)
   let mut u2 = w.unsafe_get(count + 1).lnot()
@@ -553,26 +643,7 @@ fn bin_knuth_short_in_place(
     u1 = w.unsafe_get(count)
     let len = Int32::min(k - 1, n - 2)
     if len > 0 {
-      let folded = if len <= 3 {
-        // The last three short rows each end just below the trial
-        // pair. Their offsets are fixed relative to k and n.
-        let mut carry = 0UL
-        if len == 3 {
-          carry = bin_knuth_fold_word(w, k - 3, d.unsafe_get(n - 5), digit, 0UL)
-        }
-        if len >= 2 {
-          carry = bin_knuth_fold_word(
-            w,
-            k - 2,
-            d.unsafe_get(n - 4),
-            digit,
-            carry,
-          )
-        }
-        bin_knuth_fold_word(w, k - 1, d.unsafe_get(n - 3), digit, carry)
-      } else {
-        bin_limbs_addmul_1(w, k - len, d, n - 2 - len, len, digit)
-      }
+      let folded = bin_knuth_short_fold(w, k, d, n, len, digit)
       let borrow = if u1 < folded { 1UL } else { 0UL }
       guard u2 >= borrow else { return false }
       u2 -= borrow
@@ -580,6 +651,120 @@ fn bin_knuth_short_in_place(
     }
     w.unsafe_set(k, digit)
   }
+  bin_knuth_short_last(w, count, n, u2, u1, d1, d0, reciprocal)
+}
+
+///|
+/// The extended reciprocal is only useful with the long grouped
+/// loop. The shorter path keeps its original DIV3BY2 trial.
+fn bin_knuth_short_groups(
+  w : FixedArray[UInt64],
+  count : Int32,
+  d : FixedArray[UInt64],
+  n : Int32,
+  reciprocal : UInt64,
+) -> Bool {
+  let d1 = d.unsafe_get(n - 1)
+  let d0 = d.unsafe_get(n - 2)
+  let mut u2 = w.unsafe_get(count + 1).lnot()
+  let mut u1 = w.unsafe_get(count).lnot()
+  guard u2 < d1 || (u2 == d1 && u1 < d0) else { return false }
+  let extension = bin_knuth_next_inverse(d1, d0, reciprocal)
+  let mut group = 0
+  for k = count - 1; k > 0; k = k - 1 {
+    let u0 = w.unsafe_get(k).lnot()
+    let digit = bin_knuth_short_digit(
+      w, count, u2, u1, u0, d1, d0, reciprocal, extension,
+    )
+    u2 = w.unsafe_get(count + 1)
+    u1 = w.unsafe_get(count)
+    if k >= 24 && k < n && group == 0 {
+      group = 3
+    }
+    let len = if group > 0 { 2 } else { Int32::min(k - 1, n - 2) }
+    if len > 0 {
+      let folded = bin_knuth_short_fold(w, k, d, n, len, digit)
+      let borrow = if u1 < folded { 1UL } else { 0UL }
+      guard u2 >= borrow else { return false }
+      u2 -= borrow
+      u1 -= folded
+    }
+    if group > 0 {
+      group -= 1
+      if group == 0 {
+        // At the last digit k the three pending rows have lengths
+        // k-3, k-2, k-1. Save the prefix's two low words before
+        // receiving the three carry words in w[k-2..=k].
+        let a = w.unsafe_get(k - 2)
+        let b = w.unsafe_get(k - 1)
+        bin_limbs_short_three(
+          w,
+          d,
+          n - k - 3,
+          k - 3,
+          digit,
+          w.unsafe_get(k + 1),
+          w.unsafe_get(k + 2),
+        )
+        let low = a + w.unsafe_get(k - 2)
+        let sum = b + w.unsafe_get(k - 1)
+        let high = sum + (if low < a { 1UL } else { 0UL })
+        w.unsafe_set(k - 2, low)
+        w.unsafe_set(k - 1, high)
+        let carry = (if sum < b { 1UL } else { 0UL }) +
+          (if high < sum { 1UL } else { 0UL })
+        // Subtract separately. The carry plus the third word can be B.
+        let rest = u1 - w.unsafe_get(k)
+        let borrow = (if rest > u1 { 1UL } else { 0UL }) +
+          (if rest < carry { 1UL } else { 0UL })
+        guard u2 >= borrow else { return false }
+        u2 -= borrow
+        u1 = rest - carry
+      }
+    }
+    w.unsafe_set(k, digit)
+  }
+  bin_knuth_short_last(w, count, n, u2, u1, d1, d0, reciprocal)
+}
+
+///|
+#inline
+fn bin_knuth_short_fold(
+  w : FixedArray[UInt64],
+  k : Int32,
+  d : FixedArray[UInt64],
+  n : Int32,
+  len : Int32,
+  digit : UInt64,
+) -> UInt64 {
+  if len <= 3 {
+    // The last three short rows each end just below the trial
+    // pair. Their offsets are fixed relative to k and n.
+    let mut carry = 0UL
+    if len == 3 {
+      carry = bin_knuth_fold_word(w, k - 3, d.unsafe_get(n - 5), digit, 0UL)
+    }
+    if len >= 2 {
+      carry = bin_knuth_fold_word(w, k - 2, d.unsafe_get(n - 4), digit, carry)
+    }
+    bin_knuth_fold_word(w, k - 1, d.unsafe_get(n - 3), digit, carry)
+  } else {
+    bin_limbs_addmul_1(w, k - len, d, n - 2 - len, len, digit)
+  }
+}
+
+///|
+#inline
+fn bin_knuth_short_last(
+  w : FixedArray[UInt64],
+  count : Int32,
+  n : Int32,
+  u2 : UInt64,
+  u1 : UInt64,
+  d1 : UInt64,
+  d0 : UInt64,
+  reciprocal : UInt64,
+) -> Bool {
   let lower = u2 + bin_coeff_mul_high(u2, reciprocal)
   let last = if n > 2 && lower <= 0xffff_ffff_ffff_fffcUL {
     lower + 3UL

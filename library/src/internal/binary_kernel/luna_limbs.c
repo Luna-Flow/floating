@@ -1166,3 +1166,24 @@ MOONBIT_FFI_EXPORT uint64_t *luna_window_sum(const uint64_t *x, const uint64_t *
   }
   return words;
 }
+
+/* Add the three low parts of consecutive short-division rows.
+ * The first n words at r + 1 are live. The three words above
+ * them are scratch, filled by the three successive carry-outs.
+ * a[skip..skip+n+2) and r[1..n+4) must be disjoint, n >= 1. */
+#if defined(LUNA_X64_WIDE) && defined(__GNUC__) && !defined(__clang__)
+__attribute__((optimize("O3", "unroll-loops")))
+#endif
+MOONBIT_FFI_EXPORT void luna_short_three(uint64_t *r, const uint64_t *a,
+    int32_t skip, int32_t n, uint64_t q0, uint64_t q1, uint64_t q2) {
+  ++r;
+  a += skip;
+#if defined(LUNA_X64_WIDE)
+  const uint64_t q[3] = {q0, q1, q2};
+  luna_product_strip(r, a + 2, n, q, 0, 0);
+#else
+  r[n]     = luna_row_addmul_1(r, a + 2, n,     q0);
+  r[n + 1] = luna_row_addmul_1(r, a + 1, n + 1, q1);
+  r[n + 2] = luna_row_addmul_1(r, a,     n + 2, q2);
+#endif
+}

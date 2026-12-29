@@ -758,3 +758,37 @@ pub fn bin_compact_product(
   }
   luna_compact_product(out, a, b, n, precision, rounding)
 }
+
+///|
+#borrow(r, a)
+extern "C" fn luna_short_three(
+  r : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  skip : Int32,
+  n : Int32,
+  q0 : UInt64,
+  q1 : UInt64,
+  q2 : UInt64,
+) -> Unit = "luna_short_three"
+
+///|
+fn bin_limbs_short_three(
+  r : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  skip : Int32,
+  n : Int32,
+  q0 : UInt64,
+  q1 : UInt64,
+  q2 : UInt64,
+) -> Unit {
+  if bin_limbs_mode == 1 {
+    guard n > 0 && n <= r.length() - 4 else {
+      abort("binary_kernel short strip out of range")
+    }
+    bin_limbs_check_range(a, skip, n + 2)
+    bin_limbs_check_disjoint(r, 1, n + 3, a, skip, n + 2)
+    luna_short_three(r, a, skip, n, q0, q1, q2)
+  } else {
+    bin_knuth_three_rows(r, a, skip, n, q0, q1, q2)
+  }
+}

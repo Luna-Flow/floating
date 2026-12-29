@@ -39,7 +39,12 @@ fn knuth_check_reciprocal(d1 : UInt64, d0 : UInt64) -> Unit raise {
   let divisor = knuth_two_words(d1, d0)
   let base_cubed = 1N << 192
   // v = floor((B^3 - 1) / D) - B
-  assert_eq(BigInt::from_uint64(v) + (1N << 64), (base_cubed - 1N) / divisor)
+  let m = BigInt::from_uint64(v) + (1N << 64)
+  assert_eq(m, (base_cubed - 1N) / divisor)
+  let e = BigInt::from_uint64(bin_knuth_next_inverse(d1, d0, v))
+  let scaled = (base_cubed - m * divisor) << 64
+  assert_true(e * divisor <= scaled)
+  assert_true(scaled < (e + 4N) * divisor)
 }
 
 ///|
@@ -59,8 +64,16 @@ fn knuth_check_digit(
   }
   // and against the exact quotient of the three limbs by the two
   let dividend = (knuth_two_words(u2, u1) << 64) + BigInt::from_uint64(u0)
-  assert_eq(BigInt::from_uint64(digit), dividend / knuth_two_words(d1, d0))
-  assert_eq(knuth_two_words(w[1], w[0]), dividend % knuth_two_words(d1, d0))
+  let q = dividend / knuth_two_words(d1, d0)
+  let r = dividend % knuth_two_words(d1, d0)
+  assert_eq(BigInt::from_uint64(digit), q)
+  assert_eq(knuth_two_words(w[1], w[0]), r)
+  let e = bin_knuth_next_inverse(d1, d0, v)
+  w[0] = w[0].lnot()
+  w[1] = w[1].lnot()
+  let short = bin_knuth_short_digit(w, 0, u2, u1, u0, d1, d0, v, e)
+  assert_eq(BigInt::from_uint64(short), q)
+  assert_eq(knuth_two_words(w[1], w[0]), r)
 }
 
 ///|
@@ -102,7 +115,7 @@ test "the 3 by 2 reciprocal of Algorithm 6 is floor((B^3 - 1) / D) - B at the ed
 
 ///|
 // oracle: B, E
-// source: B: the exact quotient of the three-word dividend by the two-word divisor from core BigInt division (floor, with u2 < d1 so the digit fits a word); E: the previous estimate knuth_digit_reference; inputs are edge words, random words and dividends that are an exact multiple of the divisor and one below
+// source: B: the exact quotient and remainder of the three-word dividend by the two-word divisor from core BigInt division, for both reciprocal estimates when <u2,u1> < <d1,d0>; E: the previous estimate knuth_digit_reference when u2 < d1; inputs are edge words, random words and dividends that are an exact multiple of the divisor and one below
 // shares: the reciprocal bin_knuth_reciprocal_3by2 (checked in the sibling block against floor((B^3 - 1) / D) - B)
 // primitives: bin_knuth_reciprocal_3by2 has its own level B test against core BigInt in this file
 // underneath: the digit is level B against core BigInt division
@@ -112,6 +125,9 @@ test "the 3 by 2 digit of Algorithm 5 equals the old estimate and the exact quot
     if d1 >= 0x8000_0000_0000_0000UL {
       for d0 in words {
         let v = bin_knuth_reciprocal_3by2(d1, d0)
+        if d0 != 0UL {
+          knuth_check_digit(d1, d0 - 1UL, 0xffff_ffff_ffff_ffffUL, d1, d0, v)
+        }
         // the top limb below the divisor's: edges of u2, plus d1 - 1, d1 - 2
         let top = [0UL, 1UL, d1 - 1UL, d1 - 2UL, d1 / 2UL]
         for u2 in top {
