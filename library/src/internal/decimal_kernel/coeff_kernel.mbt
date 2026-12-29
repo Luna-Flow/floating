@@ -2221,17 +2221,23 @@ fn dec_coeff_mul_columns(
 /// on every short size), and a loop that cannot be vectorized is the fastest
 /// below 19 limbs. The inner loop is the counting loop `for i in a..<=b` over
 /// the two arrays, the form that the compiler leaves scalar here.
+///
+/// For a high product, start at column `drop-1` with zero incoming carry.
+/// This one guard column contributes its carry only. Store the higher
+/// columns starting at index zero. For `drop=0` compute every column.
 fn dec_coeff_mul_columns_short(
   lhs : Array[UInt32],
   lhs_len : Int32,
   rhs : Array[UInt32],
   rhs_len : Int32,
   result : Array[UInt32],
+  drop : Int32,
 ) -> Unit {
   let base = dec_coeff_wide_base
   let columns = lhs_len + rhs_len - 1
+  let first = if drop > 0 { drop - 1 } else { 0 }
   let mut carry = 0UL
-  for column in 0..<columns {
+  for column in first..<columns {
     let lhs_start = Int32::max(0, column - (rhs_len - 1))
     let lhs_end = Int32::min(lhs_len - 1, column)
     let mut current = carry
@@ -2240,15 +2246,14 @@ fn dec_coeff_mul_columns_short(
         rhs.unsafe_get(column - lhs_index).to_uint64()
     }
     carry = current / base
-    result.unsafe_set(column, (current - carry * base).to_uint())
+    if column >= drop {
+      result.unsafe_set(column - drop, (current - carry * base).to_uint())
+    }
   }
-  let mut column = columns
-  while carry != 0UL {
-    let quotient = carry / base
-    result.unsafe_set(column, (carry - quotient * base).to_uint())
-    carry = quotient
-    column += 1
-  }
+  // The retained partial product is bounded by the full product, below
+  // B^(lhs_len+rhs_len). Thus its final carry fits one limb. Writing it
+  // even when zero completes every slot of the short output buffer.
+  result.unsafe_set(columns - drop, carry.to_uint())
 }
 
 ///|
@@ -2265,7 +2270,7 @@ fn dec_coeff_schoolbook_units(lhs : DecCoeff, rhs : DecCoeff) -> Array[UInt32] {
   let lhs_view = dec_coeff_limb_view(lhs)
   let rhs_view = dec_coeff_limb_view(rhs)
   if Int32::min(lhs_len, rhs_len) <= 18 {
-    dec_coeff_mul_columns_short(lhs_view, lhs_len, rhs_view, rhs_len, result)
+    dec_coeff_mul_columns_short(lhs_view, lhs_len, rhs_view, rhs_len, result, 0)
   } else {
     dec_coeff_mul_columns(lhs_view, lhs_len, rhs_view, rhs_len, result)
   }
