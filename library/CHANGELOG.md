@@ -8,6 +8,11 @@ notes live in this file.
 
 ### Performance
 
+- Store a GDA decimal in two words on 64-bit native targets. Keep
+  normalized decimal coefficients larger than 36 digits in fixed
+  buffers in both decimal packages. The public arithmetic
+  interface and logical debug fields are unchanged. Rebuild native
+  dependents. Object identity can change across builds.
 - Store the two interval endpoints together and derive precision and
   emptiness from the lower bound. For eligible narrow intervals, one
   guarded calculation can determine both outward bounds of a product,

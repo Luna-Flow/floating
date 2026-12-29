@@ -1705,7 +1705,7 @@ msgstr "`just gate decimal` 运行 native、Wasm、Wasm-GC 与 JavaScript。LLVM
 #: manual/floating/design/binary_checked.md:333
 #: manual/floating/design/decimal.md:1525
 #: manual/floating/design/decimal_checked.md:297
-#: manual/floating/design/decimal_gda.md:1229
+#: manual/floating/design/decimal_gda.md:1239
 #: manual/floating/design/decimal_gda_checked.md:262
 #: manual/floating/design/def.md:318
 #: manual/floating/design/experimental/assume_rh.md:120
@@ -4172,7 +4172,7 @@ msgstr "对每个候选，它取该用例和数据集的有效确认性观测，
 #: manual/floating/api/experimental/non_rh.md:73
 #: manual/floating/api/internal.md:540
 #: manual/floating/api/internal/binary_kernel.md:89
-#: manual/floating/api/internal/decimal_kernel.md:93
+#: manual/floating/api/internal/decimal_kernel.md:94
 #: manual/floating/api/interval.md:2325
 #: manual/floating/api/interval_checked.md:532
 msgid "Complete public interface"
@@ -5428,7 +5428,7 @@ msgstr "`equal` 比较分片、严格标志、过滤器文本和偏差；`to_rep
 #: manual/floating/api/decimal_gda.md:2014
 #: manual/floating/api/internal.md:542
 #: manual/floating/api/internal/binary_kernel.md:91
-#: manual/floating/api/internal/decimal_kernel.md:95
+#: manual/floating/api/internal/decimal_kernel.md:96
 #: manual/floating/api/interval.md:2327
 msgid "This snapshot is the generated `pkg.generated.mbti` of the package. It is the authority when prose and interface disagree."
 msgstr "此快照是该包生成的 `pkg.generated.mbti`。当正文与接口不一致时，以接口为准。"
@@ -6909,7 +6909,7 @@ msgstr "中位数减速必须具有实际意义，*并且*中位数配对差的 
 #: manual/floating/design/decimal_gda_checked.md:114
 #: manual/floating/design/def.md:62
 #: manual/floating/design/internal.md:55
-#: manual/floating/design/internal/decimal_kernel.md:52
+#: manual/floating/design/internal/decimal_kernel.md:55
 #: manual/floating/design/interval.md:1092
 #: manual/floating/design/interval_checked.md:60
 msgid "Design decisions"
@@ -6992,11 +6992,11 @@ msgstr "`environment` 在每次运行中记录目标、配置文件和数据类�
 #: manual/floating/design/binary_checked.md:201
 #: manual/floating/design/decimal.md:1457
 #: manual/floating/design/decimal_checked.md:207
-#: manual/floating/design/decimal_gda.md:1176
+#: manual/floating/design/decimal_gda.md:1186
 #: manual/floating/design/decimal_gda_checked.md:205
 #: manual/floating/design/def.md:182
 #: manual/floating/design/internal.md:139
-#: manual/floating/design/internal/decimal_kernel.md:494
+#: manual/floating/design/internal/decimal_kernel.md:496
 #: manual/floating/design/interval.md:1256
 #: manual/floating/design/interval_checked.md:144
 msgid "Correctness and invariants"
@@ -7047,7 +7047,7 @@ msgstr "**尺度不变性。** 将所有样本乘以常数 $\\lambda > 0$ 会使
 #: manual/floating/design/binary_checked.md:320
 #: manual/floating/design/decimal.md:1504
 #: manual/floating/design/decimal_checked.md:285
-#: manual/floating/design/decimal_gda.md:1212
+#: manual/floating/design/decimal_gda.md:1222
 #: manual/floating/design/decimal_gda_checked.md:253
 #: manual/floating/design/def.md:306
 #: manual/floating/design/internal.md:200
@@ -13050,7 +13050,7 @@ msgstr "**MPFR（二进制）**"
 #: manual/floating-tools/verification.md:204
 #: manual/floating-tools/verification.md:247
 #: manual/floating/design/decimal.md:1445
-#: manual/floating/design/decimal_gda.md:1168
+#: manual/floating/design/decimal_gda.md:1178
 msgid "native"
 msgstr "native"
 
@@ -19627,27 +19627,27 @@ msgid "On non-JS targets, `bin_coeff_from_words(words, maximum_len)` trims high 
 msgstr "在非 JS 目标上，`bin_coeff_from_words(words, maximum_len)` 去掉前 `maximum_len` 个字中的高位零，其中 `0 <= maximum_len <= words.length()`。空前缀表示零。只有超过两个字的结果才保留该数组。`bin_coeff_view(words, used)` 始终共享数组，不去掉高位零。调用者须保证 `1 <= used <= words.length()`，且最高有效字非零，唯一例外是用一个字表示的零。只要任一结果仍引用该数组，调用者就不得修改它。"
 
 #: manual/floating/api/internal/binary_kernel.md:68
-#: manual/floating/api/internal/decimal_kernel.md:68
+#: manual/floating/api/internal/decimal_kernel.md:69
 msgid "Function families"
 msgstr "函数族"
 
 #: manual/floating/api/internal/binary_kernel.md:70
-#: manual/floating/api/internal/decimal_kernel.md:73
+#: manual/floating/api/internal/decimal_kernel.md:74
 msgid "Family"
 msgstr "族"
 
 #: manual/floating/api/internal/binary_kernel.md:70
-#: manual/floating/api/internal/decimal_kernel.md:73
+#: manual/floating/api/internal/decimal_kernel.md:74
 msgid "Functions"
 msgstr "函数"
 
 #: manual/floating/api/internal/binary_kernel.md:72
-#: manual/floating/api/internal/decimal_kernel.md:75
+#: manual/floating/api/internal/decimal_kernel.md:76
 msgid "build and convert"
 msgstr "构造与转换"
 
 #: manual/floating/api/internal/binary_kernel.md:73
-#: manual/floating/api/internal/decimal_kernel.md:76
+#: manual/floating/api/internal/decimal_kernel.md:77
 msgid "shape"
 msgstr "形态查询"
 
@@ -19692,74 +19692,75 @@ msgid "`internal/decimal_kernel` implements integer arithmetic on decimal coeffi
 msgstr "`internal/decimal_kernel` 为 `decimal`（IEEE 754）和 `decimal_gda`（通用十进制算术）实现十进制系数的整数运算。它提供持久化的系数类型、加减、比较、按十的幂移位、位数统计、移除尾零和单肢除法。乘法和除法根据编译目标选择算法。舍入辅助函数显式接收舍入方向。两个十进制包各自应用上下文规则并设置标志。只有 `Luna-Flow/floating` 内部的代码可以导入此包。两个十进制包都不对外公开该包的类型。请参阅[教程](../../tutorial/internal/decimal_kernel.md)和[设计说明](../../design/internal/decimal_kernel.md)。"
 
 #: manual/floating/api/internal/decimal_kernel.md:45
-msgid "A non-negative integer below $10^{18}$ uses `Small(UInt64)`. A coefficient of 19 to 36 digits uses `Pair(high, low)` in radix $10^{18}$. Larger values use `Limbs(units, digits)` with little-endian base-$10^9$ limbs, a nonzero top limb and a cached digit count. The value is persistent. No function mutates the limbs of an operand. The constructors are public because the two decimal packages pattern-match on them in a few fast paths; prefer the functions below."
-msgstr "小于 $10^{18}$ 的非负整数用 `Small(UInt64)` 表示。19 至 36 位的系数用以 $10^{18}$ 为基数的 `Pair(high, low)` 表示。更大的值用 `Limbs(units, digits)` 表示，其中以 $10^9$ 为基数的 limb 按小端序排列，最高 limb 非零，并缓存十进制位数。该值具有持久性，任何函数都不会修改操作数的 limb。两个十进制包在少数快速路径中需要对构造器做模式匹配，因此构造器是公开的。请优先使用下面的函数。"
+#| msgid "A non-negative integer below $10^{18}$ uses `Small(UInt64)`. A coefficient of 19 to 36 digits uses `Pair(high, low)` in radix $10^{18}$. Larger values use `Limbs(units, digits)` with little-endian base-$10^9$ limbs, a nonzero top limb and a cached digit count. The value is persistent. No function mutates the limbs of an operand. The constructors are public because the two decimal packages pattern-match on them in a few fast paths; prefer the functions below."
+msgid "A non-negative integer below $10^{18}$ uses `Small(UInt64)`. A coefficient of 19 to 36 digits uses `Pair(high, low)` in radix $10^{18}$. Larger values use `Limbs(units, digits)` with little-endian base-$10^9$ limbs, a nonzero top limb and a cached digit count. The fixed buffer holds exactly the significant limbs. Operations leave their inputs unchanged. To work on a mutable copy, call `dec_coeff_copy_limbs`. The two decimal packages also match on the constructors in fast paths."
+msgstr "小于 $10^{18}$ 的非负整数用 `Small(UInt64)` 表示。19 到 36 位的系数用以 $10^{18}$ 为基数的 `Pair(high, low)` 表示。更大的值用 `Limbs(units, digits)` 表示，按低位在前的次序存放基数为 $10^9$ 的分块，最高分块非零，并缓存十进制位数。定长缓冲区只存放有效分块。运算保持输入不变。需要可修改的副本时，调用 `dec_coeff_copy_limbs`。两个十进制包在快速路径中也会对构造器做模式匹配。"
 
-#: manual/floating/api/internal/decimal_kernel.md:54
+#: manual/floating/api/internal/decimal_kernel.md:55
 msgid "Each decimal package maps its rounding modes to this enum with eight directions (`HalfEven`, `HalfUp`, `HalfDown`, `Down`, `Ceiling`, `Floor`, `Up`, `ZeroFiveUp`)."
 msgstr "两个十进制包分别将各自的舍入模式映射到这个枚举的八个方向（`HalfEven`、`HalfUp`、`HalfDown`、`Down`、`Ceiling`、`Floor`、`Up`、`ZeroFiveUp`）。"
 
-#: manual/floating/api/internal/decimal_kernel.md:57
+#: manual/floating/api/internal/decimal_kernel.md:58
 msgid "For positive precision, `dec_coeff_product_rounded` returns a `DecCoeffRounded` with the rounded magnitude, the digit count before rounding and a bit that records whether any discarded digit was nonzero. A carry can leave one extra digit for the caller to shift into the result exponent."
 msgstr "精度为正时，`dec_coeff_product_rounded` 返回一个 `DecCoeffRounded`，其中包含舍入后的绝对值、舍入前的位数，以及表示被舍弃的数字中是否有非零数字的标志位。舍入进位可能多出一位，由调用方移位并调整结果指数。"
 
-#: manual/floating/api/internal/decimal_kernel.md:64
+#: manual/floating/api/internal/decimal_kernel.md:65
 msgid "A sign and a `DecCoeff` magnitude, for algorithms whose intermediate values can be negative (Toom-3, the Newton reciprocal). Zero is never negative. The type is `pub`: its fields can be read, but a value is built only by this package."
 msgstr "符号加一个 `DecCoeff` 绝对值，用于中间值可能为负的算法（Toom-3、Newton 倒数）。零永远不是负的。该类型是 `pub`：字段可以读取，但值只能由本包构造。"
 
-#: manual/floating/api/internal/decimal_kernel.md:70
+#: manual/floating/api/internal/decimal_kernel.md:71
 msgid "Most functions are named `dec_coeff_*`; the table gives the others by their full names."
 msgstr "大多数函数以 `dec_coeff_*` 命名；表中给出其余函数的完整名称。"
 
-#: manual/floating/api/internal/decimal_kernel.md:77
+#: manual/floating/api/internal/decimal_kernel.md:78
 msgid "add, subtract, compare"
 msgstr "加、减、比较"
 
-#: manual/floating/api/internal/decimal_kernel.md:78
+#: manual/floating/api/internal/decimal_kernel.md:79
 msgid "powers of ten and trimming"
 msgstr "十的幂与去零"
 
-#: manual/floating/api/internal/decimal_kernel.md:79
+#: manual/floating/api/internal/decimal_kernel.md:80
 msgid "multiply"
 msgstr "乘法"
 
-#: manual/floating/api/internal/decimal_kernel.md:80
+#: manual/floating/api/internal/decimal_kernel.md:81
 msgid "divide"
 msgstr "除法"
 
-#: manual/floating/api/internal/decimal_kernel.md:81
+#: manual/floating/api/internal/decimal_kernel.md:82
 msgid "number theory"
 msgstr "数论"
 
-#: manual/floating/api/internal/decimal_kernel.md:82
+#: manual/floating/api/internal/decimal_kernel.md:83
 msgid "rounding decisions"
 msgstr "舍入决策"
 
-#: manual/floating/api/internal/decimal_kernel.md:83
+#: manual/floating/api/internal/decimal_kernel.md:84
 msgid "certified exponential"
 msgstr "带舍入判定的指数函数"
 
-#: manual/floating/api/internal/decimal_kernel.md:84
+#: manual/floating/api/internal/decimal_kernel.md:85
 msgid "exact helpers"
 msgstr "精确辅助函数"
 
-#: manual/floating/api/internal/decimal_kernel.md:85
+#: manual/floating/api/internal/decimal_kernel.md:86
 msgid "digit-wise logic"
 msgstr "逐位逻辑运算"
 
-#: manual/floating/api/internal/decimal_kernel.md:86
+#: manual/floating/api/internal/decimal_kernel.md:87
 msgid "signed values"
 msgstr "带符号值"
 
-#: manual/floating/api/internal/decimal_kernel.md:87
+#: manual/floating/api/internal/decimal_kernel.md:88
 msgid "thresholds and constants"
 msgstr "阈值与常量"
 
-#: manual/floating/api/internal/decimal_kernel.md:87
+#: manual/floating/api/internal/decimal_kernel.md:88
 msgid "`dec_coeff_base`, `dec_coeff_burnikel_ziegler_threshold`, `dec_coeff_burnikel_ziegler_threshold_16k`, `dec_coeff_burnikel_ziegler_threshold_8k`, `dec_coeff_burnikel_ziegler_threshold_large`, `dec_coeff_dpun`, `dec_coeff_karatsuba_square_threshold`, `dec_coeff_karatsuba_threshold`, `dec_coeff_newton_enabled`, `dec_coeff_newton_threshold`, `dec_coeff_ntt_mul_threshold`, `dec_coeff_ntt_mul_threshold_16k`, `dec_coeff_ntt_mul_threshold_32k`, `dec_coeff_ntt_mul_threshold_64k`, `dec_coeff_ntt_mul_threshold_large`, `dec_coeff_ntt_square_threshold`, `dec_coeff_ntt_square_threshold_16k`, `dec_coeff_ntt_square_threshold_32k`, `dec_coeff_ntt_square_threshold_64k`, `dec_coeff_ntt_square_threshold_8k`, `dec_coeff_ntt_square_threshold_large`, `dec_coeff_ntt_square_toom3_threshold`, `dec_coeff_ntt_square_toom3_threshold_16k`, `dec_coeff_ntt_square_toom3_threshold_32k`, `dec_coeff_ntt_square_toom3_threshold_64k`, `dec_coeff_ntt_square_toom3_threshold_8k`, `dec_coeff_ntt_square_toom3_threshold_large`, `dec_coeff_small_limit`, `dec_coeff_small_powers10`, `dec_coeff_toom3_threshold`, chosen per target in `coeff_thresholds_<target>.mbt` where they differ"
 msgstr "`dec_coeff_base`, `dec_coeff_burnikel_ziegler_threshold`, `dec_coeff_burnikel_ziegler_threshold_16k`, `dec_coeff_burnikel_ziegler_threshold_8k`, `dec_coeff_burnikel_ziegler_threshold_large`, `dec_coeff_dpun`, `dec_coeff_karatsuba_square_threshold`, `dec_coeff_karatsuba_threshold`, `dec_coeff_newton_enabled`, `dec_coeff_newton_threshold`, `dec_coeff_ntt_mul_threshold`, `dec_coeff_ntt_mul_threshold_16k`, `dec_coeff_ntt_mul_threshold_32k`, `dec_coeff_ntt_mul_threshold_64k`, `dec_coeff_ntt_mul_threshold_large`, `dec_coeff_ntt_square_threshold`, `dec_coeff_ntt_square_threshold_16k`, `dec_coeff_ntt_square_threshold_32k`, `dec_coeff_ntt_square_threshold_64k`, `dec_coeff_ntt_square_threshold_8k`, `dec_coeff_ntt_square_threshold_large`, `dec_coeff_ntt_square_toom3_threshold`, `dec_coeff_ntt_square_toom3_threshold_16k`, `dec_coeff_ntt_square_toom3_threshold_32k`, `dec_coeff_ntt_square_toom3_threshold_64k`, `dec_coeff_ntt_square_toom3_threshold_8k`, `dec_coeff_ntt_square_toom3_threshold_large`, `dec_coeff_small_limit`, `dec_coeff_small_powers10`, `dec_coeff_toom3_threshold`，在各目标之间不同的值按目标选取，见 `coeff_thresholds_<target>.mbt`"
 
-#: manual/floating/api/internal/decimal_kernel.md:89
+#: manual/floating/api/internal/decimal_kernel.md:90
 msgid "Preconditions are checked with `abort` (a negative shift, a zero divisor, a subtraction that would go below zero, a unit divisor outside $[1, 10^9)$): they are programmer errors of the caller, never conditions of an operation."
 msgstr "前置条件用 `abort` 检查（负的移位量、零除数、会降到零以下的减法、超出 $[1, 10^9)$ 的单 limb 除数）：它们是调用者的编程错误，绝不是某个运算的条件。"
 
@@ -22852,7 +22853,7 @@ msgid "Karatsuba square from"
 msgstr "Karatsuba 平方，从"
 
 #: manual/floating/design/binary.md:2516
-#: manual/floating/design/decimal_gda.md:1168
+#: manual/floating/design/decimal_gda.md:1178
 msgid "off"
 msgstr "关闭"
 
@@ -24145,7 +24146,7 @@ msgstr "达到 Toom-3 阈值起"
 
 #: manual/floating/design/decimal.md:1350
 #: manual/floating/design/decimal.md:1443
-#: manual/floating/design/decimal_gda.md:1166
+#: manual/floating/design/decimal_gda.md:1176
 msgid "Toom-3"
 msgstr "Toom-3"
 
@@ -24198,7 +24199,7 @@ msgid "The crossovers are measured per target and stored in target-specific file
 msgstr "各交叉点按目标平台测量，并存放在目标平台专属的文件中："
 
 #: manual/floating/design/decimal.md:1443
-#: manual/floating/design/decimal_gda.md:1166
+#: manual/floating/design/decimal_gda.md:1176
 #: manual/performance/binary.md:31
 #: manual/performance/binary.md:177
 #: manual/performance/binary.md:226
@@ -24216,17 +24217,17 @@ msgid "Target"
 msgstr "目标平台"
 
 #: manual/floating/design/decimal.md:1443
-#: manual/floating/design/decimal_gda.md:1166
+#: manual/floating/design/decimal_gda.md:1176
 msgid "Karatsuba mul / square"
 msgstr "Karatsuba mul/square"
 
 #: manual/floating/design/decimal.md:1443
-#: manual/floating/design/decimal_gda.md:1166
+#: manual/floating/design/decimal_gda.md:1176
 msgid "first NTT mul / square"
 msgstr "首个 NTT mul/square"
 
 #: manual/floating/design/decimal.md:1443
-#: manual/floating/design/decimal_gda.md:1166
+#: manual/floating/design/decimal_gda.md:1176
 #: manual/performance/binary.md:263
 msgid "Burnikel–Ziegler"
 msgstr "Burnikel–Ziegler"
@@ -24236,7 +24237,7 @@ msgid "Newton"
 msgstr "Newton"
 
 #: manual/floating/design/decimal.md:1445
-#: manual/floating/design/decimal_gda.md:1168
+#: manual/floating/design/decimal_gda.md:1178
 msgid "from 2,816"
 msgstr "从 2,816 起"
 
@@ -24245,7 +24246,7 @@ msgid "disabled"
 msgstr "已禁用"
 
 #: manual/floating/design/decimal.md:1446
-#: manual/floating/design/decimal_gda.md:1169
+#: manual/floating/design/decimal_gda.md:1179
 msgid "LLVM"
 msgstr "LLVM"
 
@@ -25460,98 +25461,102 @@ msgid "Coefficient representation and kernels"
 msgstr "系数表示与内核"
 
 #: manual/floating/design/decimal_gda.md:1155
+msgid "The native 64-bit backend stores a decimal in two machine words, with two 32-bit fields and a reference to the coefficient. The high bit of the first field holds the sign. A finite value stores its positive precision in the remaining 31 bits and uses the full second field for the signed exponent. The reserved precision code zero identifies a special value. Its second field holds the precision, negated for a signalling NaN. Infinity has no coefficient, while every NaN contains a diagnostic, including zero. This encoding leaves the full range of positive working precisions available to intermediate calculations. Debug output retains the six logical fields."
+msgstr "64 位原生后端用两个机器字存储一个十进制数，其中包括两个 32 位字段和一个指向系数的引用。第一个字段的最高位存放符号。有限数用剩余 31 位存放正的精度值，用整个第二个字段存放有符号指数。保留的精度编码零表示特殊值。此时第二个字段存放精度，遇到信号 NaN 则存放精度的相反数。无穷大没有系数，每个 NaN 都带诊断信息，诊断值可以为零。这种编码允许中间计算使用整个正工作精度范围。调试输出保留六个逻辑字段。"
+
+#: manual/floating/design/decimal_gda.md:1165
 msgid "The kernel lives in `internal/decimal_kernel` and is shared with `decimal` ([why](#a-gda-package-independent-of-decimal)). A coefficient below $10^{18}$ uses `Small(UInt64)`. From 19 to 36 digits it uses two base-$10^{18}$ words. Larger coefficients use base-$10^9$ limbs with a cached digit count. Operations never mutate operand limbs. Decimal limbs make digit counts, trailing-zero removal, the half-unit comparison and the `ZeroFiveUp` last-digit test constant-time or linear, without a binary-to-decimal conversion. Multiplication and division choose among schoolbook, Karatsuba, Toom-3, a dual-modulus NTT, Knuth's algorithm D, Burnikel–Ziegler and Newton reciprocal division by limb count, with thresholds per target:"
 msgstr "内核位于 `internal/decimal_kernel`，与 `decimal` 共用（参见[设计理由](#a-gda-package-independent-of-decimal)）。小于 $10^{18}$ 的系数用 `Small(UInt64)` 表示。19 至 36 位的系数用两个以 $10^{18}$ 为基数的字表示。更大的系数用以 $10^9$ 为基数的 limb 表示，并缓存位数。任何运算都不会修改操作数的 limb。使用十进制 limb 后，计算位数、去除末尾零、与半个单位比较以及 `ZeroFiveUp` 的末位检验均只需常数或线性时间，无需将二进制转换为十进制。乘除法根据 limb 数量，在竖式算法、Karatsuba、Toom-3、双模数 NTT、Knuth 算法 D、Burnikel–Ziegler 和牛顿倒数除法之间选择。各编译目标分别设置切换阈值。"
 
-#: manual/floating/design/decimal_gda.md:1166
+#: manual/floating/design/decimal_gda.md:1176
 msgid "Newton division"
 msgstr "Newton"
 
-#: manual/floating/design/decimal_gda.md:1170
+#: manual/floating/design/decimal_gda.md:1180
 msgid "Wasm, Wasm-GC, JS"
 msgstr "Wasm, Wasm-GC, JS"
 
-#: manual/floating/design/decimal_gda.md:1172
+#: manual/floating/design/decimal_gda.md:1182
 msgid "The thresholds are measured performance policy, not semantics: every kernel returns the exact product or quotient, so the choice cannot change a result or a flag. See [performance](../../performance/decimal_gda.md) for the measurements."
 msgstr "阈值是经测量的性能策略，而非语义：每个内核都返回精确的积或商，因此这种选择不可能改变结果或标志。测量数据参见[性能](../../performance/decimal_gda.md)。"
 
-#: manual/floating/design/decimal_gda.md:1178
+#: manual/floating/design/decimal_gda.md:1188
 msgid "**Correct rounding.** Every finite result other than integer `power`, the [division case](#division) and the to-integral operations on integers longer than $p$ digits is correctly rounded: it is the exact result $x$ rounded once, to the returned result $\\hat x$. Let $u$ be the unit in the last place of $\\hat x$. Then $|\\hat x - x| \\le \\frac12 u$ in the half-way algorithms and $< u$ in the directed algorithms and `ZeroFiveUp`, and $|\\hat x - x|/|x| \\le \\frac12 10^{1-p}$ outside the subnormal range."
 msgstr "**正确舍入。** 除整数 `power`、[除法情形](#division)以及对长于 $p$ 位的整数进行的取整运算外，每个有限结果都是正确舍入的：它是精确结果 $x$ 只舍入一次得到的返回结果 $\\hat x$。设 $u$ 为 $\\hat x$ 的末位单位。则在中点型舍入算法下 $|\\hat x - x| \\le \\frac12 u$，在定向舍入算法和 `ZeroFiveUp` 下 $< u$，并且在次正规范围之外 $|\\hat x - x|/|x| \\le \\frac12 10^{1-p}$。"
 
-#: manual/floating/design/decimal_gda.md:1185
+#: manual/floating/design/decimal_gda.md:1195
 msgid "**Ideal cohort.** An exact result is returned at the representable exponent nearest to its ideal exponent, so operations on exact data keep their exponent (`2.50 × 3 = 7.50`)."
 msgstr "**理想同值类成员。** 精确结果以最接近其理想指数的可表示指数返回，因此对精确数据的运算会保持其指数（`2.50 × 3 = 7.50`）。"
 
-#: manual/floating/design/decimal_gda.md:1188
+#: manual/floating/design/decimal_gda.md:1198
 msgid "**Independence of the flags.** The result $F(\\vec x, C)$ of an operation on $\\vec x$ in the context $C$ depends on $C$ only through its policy $\\pi(C)$ (see [Conditions, signals and traps](#conditions-signals-and-traps)): results never depend on the flags of the context or on the traps."
 msgstr "**标志的独立性。** 在上下文 $C$ 中对 $\\vec x$ 进行运算的结果 $F(\\vec x, C)$ 只通过其策略 $\\pi(C)$ 依赖于 $C$（参见[条件、信号与陷阱](#conditions-signals-and-traps)）：结果从不依赖于上下文的标志或陷阱。"
 
-#: manual/floating/design/decimal_gda.md:1192
+#: manual/floating/design/decimal_gda.md:1202
 msgid "**Flags algebra.** The flags of a context only grow, and after a threaded sequence of operations they are the union of the sets of conditions the operations raise."
 msgstr "**标志代数。** 上下文的标志只会增长，在串联执行一系列运算之后，它们是这些运算所引发条件的集合之并。"
 
-#: manual/floating/design/decimal_gda.md:1195
+#: manual/floating/design/decimal_gda.md:1205
 msgid "**Trap determinism.** At most one trap fires per operation, selected by a fixed total order; `Trapped` carries the same value as `Completed` would."
 msgstr "**陷阱确定性。** 每个运算至多触发一个陷阱，按固定的全序选出；`Trapped` 携带的值与 `Completed` 所给出的相同。"
 
-#: manual/floating/design/decimal_gda.md:1197
+#: manual/floating/design/decimal_gda.md:1207
 msgid "**Proof before return.** A finite inexact result of `exp`, `ln`, `log10` or non-integer `power` is returned only together with a proof (Lemma 3 or 4 of the [rounding proofs](../../../attachments/design_decimal_gda_rounding.typ)) that it is the correctly rounded result; a failure to prove it yields NaN and `InvalidOperation`."
 msgstr "**先证明后返回。** `exp`、`ln`、`log10` 或非整数 `power` 的有限不精确结果，只会连同其为正确舍入结果的证明（[舍入证明](../../../attachments/design_decimal_gda_rounding.typ)中的引理 3 或 4）一起返回；若无法证明，则得到 NaN 和 `InvalidOperation`。"
 
-#: manual/floating/design/decimal_gda.md:1202
+#: manual/floating/design/decimal_gda.md:1212
 msgid "**Total order.** `compare_total` is a total order on triples (sign, then class, then value, then exponent, then payload), and `Decimal::compare` is a total preorder in which NaNs form one class above all other values."
 msgstr "**全序。** `compare_total` 是三元组（依次比较符号、类别、值、指数、载荷）上的全序，`Decimal::compare` 是全预序，其中所有 NaN 构成一个高于所有其他值的类。"
 
-#: manual/floating/design/decimal_gda.md:1205
+#: manual/floating/design/decimal_gda.md:1215
 msgid "**Checked results.** The pinned `official` test suite and the legacy `official0` suite pass all their legal executable rows ([conformance](../../conformance/decimal_gda.md)). These are finite sets of rows: no pinned row covers the tie in division in the half-way algorithms ([Division](#division)) or a to-integral operand longer than the precision."
 msgstr "**检验结果。** 固定版本的 `official` 测试套件和旧的 `official0` 套件通过其全部合法的可执行行（[符合性](../../conformance/decimal_gda.md)）。这些只是有限的行集：没有任何固定的行覆盖中点型舍入算法下除法中的平局（[除法](#division)），也没有行覆盖长于精度的取整操作数。"
 
-#: manual/floating/design/decimal_gda.md:1214
+#: manual/floating/design/decimal_gda.md:1224
 msgid "**A mutable or global current context.** Rejected because it makes results and flags depend on evaluation order and hidden state (see [the first design decision](#thread-status-through-gdaoutcome-not-global-state))."
 msgstr "**可变或全局的当前上下文。** 被否决，因为它使结果和标志依赖于求值顺序和隐藏状态（参见[第一条设计决策](#thread-status-through-gdaoutcome-not-global-state)）。"
 
-#: manual/floating/design/decimal_gda.md:1217
+#: manual/floating/design/decimal_gda.md:1227
 msgid "**Traps as errors.** Rejected because the GDA-defined result would be lost."
 msgstr "**把陷阱作为错误。** 被否决，因为 GDA 定义的结果会丢失。"
 
-#: manual/floating/design/decimal_gda.md:1218
+#: manual/floating/design/decimal_gda.md:1228
 msgid "**Sharing the engine with `decimal`.** Rejected because one standard's change could alter the other's results. A measured duplication is cheaper than an accidental semantic coupling."
 msgstr "**与 `decimal` 共享引擎。** 被否决，因为一个标准的改动可能改变另一个标准的结果。经测量的重复比意外的语义耦合更划算。"
 
-#: manual/floating/design/decimal_gda.md:1221
+#: manual/floating/design/decimal_gda.md:1231
 msgid "**Binary floating point for elementary functions with a fixed number of guard digits.** Rejected because no fixed number of guard digits guarantees correct rounding (the table-maker's dilemma); a proof with refinement does, and fails visibly when it cannot be completed."
 msgstr "**用固定数量保护位的二进制浮点计算初等函数。** 被否决，因为没有任何固定数量的保护位能保证正确舍入（制表者困境）；带细化的证明则能保证，并在无法完成证明时显式失败。"
 
-#: manual/floating/design/decimal_gda.md:1225
+#: manual/floating/design/decimal_gda.md:1235
 msgid "**Reducing every result.** Rejected because the exponent, and with it the quantum $10^q$, is part of a finite number in GDA. `reduce` removes the trailing zeros when the caller asks for it."
 msgstr "**对每个结果都去掉尾随零。** 被否决，因为在 GDA 中，指数以及由它决定的量子 $10^q$ 是有限数的一部分。`reduce` 在调用者要求时去掉尾随零。"
 
-#: manual/floating/design/decimal_gda.md:1231
+#: manual/floating/design/decimal_gda.md:1241
 msgid "The package implements the GDA operations and nothing else: no trigonometric, hyperbolic or other functions outside the specification, and no IEEE 754 operations."
 msgstr "本包只实现 GDA 运算：没有三角函数、双曲函数或规范以外的其他函数，也没有 IEEE 754 运算。"
 
-#: manual/floating/design/decimal_gda.md:1234
+#: manual/floating/design/decimal_gda.md:1244
 msgid "It does not parse `.decTest` files, run test suites or read files; that is [`frontend/gda_expr`](../../floating-tools/api/frontend/gda_expr.md) and the repository tools."
 msgstr "它不解析 `.decTest` 文件、不运行测试套件，也不读取文件；这些由 [`frontend/gda_expr`](../../floating-tools/api/frontend/gda_expr.md) 和仓库工具负责。"
 
-#: manual/floating/design/decimal_gda.md:1236
+#: manual/floating/design/decimal_gda.md:1246
 msgid "It provides DPD interchange and no BID interchange."
 msgstr "它提供 DPD 交换，不提供 BID 交换。"
 
-#: manual/floating/design/decimal_gda.md:1237
+#: manual/floating/design/decimal_gda.md:1247
 msgid "It gives no correct rounding for integer powers beyond the GDA requirement."
 msgstr "对整数次幂，它不提供超出 GDA 要求的正确舍入。"
 
-#: manual/floating/design/decimal_gda.md:1239
+#: manual/floating/design/decimal_gda.md:1249
 msgid "It provides no mutable or global context, and contexts carry no identity: two contexts with the same fields are interchangeable."
 msgstr "它不提供可变或全局的上下文，上下文也没有身份：字段相同的两个上下文可以互换。"
 
-#: manual/floating/design/decimal_gda.md:1241
+#: manual/floating/design/decimal_gda.md:1251
 msgid "`ParseChecked` is a value-only adapter over the GDA to-number conversion. It maps `ArithmeticContext` to the engine context, so the precision, the rounding, the exponent limits and the clamp apply. The returned `Result` cannot carry the flags or traps of GDA; a caller that needs them uses [`to_number`](../api/decimal_gda.md#to_number) with a `GdaContext`."
 msgstr "`ParseChecked` 是 GDA to-number 转换之上仅传递值的适配器。它把 `ArithmeticContext` 映射到引擎上下文，因此精度、舍入、指数限制和钳制都会生效。返回的 `Result` 不能携带 GDA 的标志或陷阱；需要它们的调用者应使用带 `GdaContext` 的 [`to_number`](../api/decimal_gda.md#to_number)。"
 
-#: manual/floating/design/decimal_gda.md:1246
+#: manual/floating/design/decimal_gda.md:1256
 msgid "It stores no exponent beyond the [implementation limit on the exponents of a stored value](../api/decimal_gda.md#gda_value_e_max-gda_value_e_tiny): a finite number needs an exponent of at least $-2^{31}+3$ and an adjusted exponent of at most $2^{31}-2$, the range of the working context of the plain operators. The constructors reject a value outside it (they never replace it silently), context operations overflow or underflow against the context range, decided from the exact exponent, and the operations without a context overflow or underflow at the implementation limit."
 msgstr "它不存储超出[所存储值的指数的实现限制](../api/decimal_gda.md#gda_value_e_max-gda_value_e_tiny)的指数：有限数的指数至少为 $-2^{31}+3$，调整后指数至多为 $2^{31}-2$，这就是普通运算符工作上下文的范围。构造函数拒绝范围之外的值（绝不悄悄替换），带上下文的运算依据精确指数对照上下文范围判定上溢或下溢，不带上下文的运算在该实现限制处上溢或下溢。"
 
@@ -26361,12 +26366,12 @@ msgid "On non-JS targets a coefficient $c \\ge 0$ has $n$ significant words, wit
 msgstr "在非 JS 目标上，系数 $c \\ge 0$ 有 $n$ 个有效字，满足 $c = \\sum_{i<n} w_i 2^{64 i}$ 和 $0 \\le w_i < 2^{64}$。除 $c = 0$ 用一个零字表示外，最高有效字非零。以下运算给出精确结果。"
 
 #: manual/floating/design/internal/binary_kernel.md:18
-#: manual/floating/design/internal/decimal_kernel.md:23
+#: manual/floating/design/internal/decimal_kernel.md:26
 msgid "$\\operatorname{add}(a,b) = a + b$, $\\operatorname{sub}(a,b) = a - b$ for $a \\ge b$, $\\operatorname{mul}(a,b) = ab$;"
 msgstr "$\\operatorname{add}(a,b) = a + b$，当 $a \\ge b$ 时 $\\operatorname{sub}(a,b) = a - b$，$\\operatorname{mul}(a,b) = ab$；"
 
 #: manual/floating/design/internal/binary_kernel.md:20
-#: manual/floating/design/internal/decimal_kernel.md:25
+#: manual/floating/design/internal/decimal_kernel.md:28
 msgid "$\\operatorname{divrem}(a,b) = (q,r)$ with $a = qb + r$ and $0 \\le r < b$;"
 msgstr "$\\operatorname{divrem}(a,b) = (q,r)$，其中 $a = qb + r$ 且 $0 \\le r < b$；"
 
@@ -26656,14 +26661,15 @@ msgid "`decimal` and `decimal_gda` implement two different standards on top of t
 msgstr "`decimal` 和 `decimal_gda` 在同一种运算之上实现两个不同的标准：用十进制数字表示的非负整数。整数部分应当只存在一份，这样一个修复或一次测量对两者都有益，同时任何一个标准的内容都不会渗入其中。因此本包只包含从整数到整数的函数。"
 
 #: manual/floating/design/internal/decimal_kernel.md:13
-msgid "A coefficient $c \\ge 0$ is stored in base $B = 10^{9}$, the largest power of ten below $2^{30}$, so a limb product is below $B^{2} = 10^{18} < 2^{60}$ and fits a `UInt64` together with carries. Values below $10^{18}$ (two limbs) are kept as one `UInt64`. A value of 19 to 36 digits stores two such words in base $10^{18}$. Larger coefficients retain an array of limbs. Digit counts, trailing zeros, the half-unit comparison and the last-digit test of `ZeroFiveUp` are then limb operations; no binary-to-decimal conversion exists."
-msgstr "系数 $c \\ge 0$ 采用基数 $B = 10^{9}$ 存储。这是小于 $2^{30}$ 的最大的 10 的整数次幂，因此两个 limb 的乘积小于 $B^{2} = 10^{18} < 2^{60}$，连同进位也能放入一个 `UInt64`。小于 $10^{18}$ 的值（两个 limb）用一个 `UInt64` 存储。19 至 36 位的值用两个这样的字存储，基数为 $10^{18}$。更大的系数仍使用 limb 数组。这样，计算位数、处理末尾零、与半个单位比较以及检验 `ZeroFiveUp` 的末位数字，都能直接对 limb 操作，无需进行二进制到十进制的转换。"
+#| msgid "A coefficient $c \\ge 0$ is stored in base $B = 10^{9}$, the largest power of ten below $2^{30}$, so a limb product is below $B^{2} = 10^{18} < 2^{60}$ and fits a `UInt64` together with carries. Values below $10^{18}$ (two limbs) are kept as one `UInt64`. A value of 19 to 36 digits stores two such words in base $10^{18}$. Larger coefficients retain an array of limbs. Digit counts, trailing zeros, the half-unit comparison and the last-digit test of `ZeroFiveUp` are then limb operations; no binary-to-decimal conversion exists."
+msgid "A coefficient $c \\ge 0$ is stored in base $B = 10^{9}$, the largest power of ten below $2^{30}$, so a limb product is below $B^{2} = 10^{18} < 2^{60}$ and fits a `UInt64` together with carries. Values below $10^{18}$ (two limbs) are kept as one `UInt64`. A value of 19 to 36 digits stores two such words in base $10^{18}$. Larger coefficients use a `FixedArray[UInt32]` of significant limbs. A full, normalized result can keep its buffer. A shorter result with more than four limbs copies only the significant prefix. This keeps scratch space out of the stored coefficient. Counting digits and trailing zeros, comparing with half a unit and testing the last digit for `ZeroFiveUp` operate directly on the limbs."
+msgstr "系数 $c \\ge 0$ 以 $B = 10^{9}$ 为基数存储。它是小于 $2^{30}$ 的最大的 10 的整数次幂，因此两个分块的乘积小于 $B^{2} = 10^{18} < 2^{60}$，连同进位一起也能放入一个 `UInt64`。小于 $10^{18}$ 的值（两个分块）用一个 `UInt64` 存储。19 到 36 位的值以 $10^{18}$ 为基数，用两个这样的字存储。更大的系数用 `FixedArray[UInt32]` 存储有效分块。规格化结果占满缓冲区时可直接保留该缓冲区。较短的结果若仍超过四个分块，就只复制有效前缀。这样可以避免把临时空间留在系数中。计算十进制位数和末尾零数、与半个单位比较以及对 `ZeroFiveUp` 检查末位，都直接在分块上进行。"
 
-#: manual/floating/design/internal/decimal_kernel.md:21
+#: manual/floating/design/internal/decimal_kernel.md:24
 msgid "Every operation computes an exact result:"
 msgstr "每个运算都计算精确的结果："
 
-#: manual/floating/design/internal/decimal_kernel.md:26
+#: manual/floating/design/internal/decimal_kernel.md:29
 msgid ""
 "$\\operatorname{shift}(a,k) = a\\cdot 10^{k}$ and $\\operatorname{divpow10}(a,k) = (\\lfloor a/10^{k}\\rfloor,\\; a \\bmod 10^{k} \\n"
 "e 0,\\; \\operatorname{sign}(2(a \\bmod 10^{k}) - 10^{k}))$, which is everything a rounding decision needs;"
@@ -26671,275 +26677,275 @@ msgstr ""
 "$\\operatorname{shift}(a,k) = a\\cdot 10^{k}$，以及 $\\operatorname{divpow10}(a,k) = (\\lfloor a/10^{k}\\rfloor,\\; a \\bmod 10^{k} \\n"
 "e 0,\\; \\operatorname{sign}(2(a \\bmod 10^{k}) - 10^{k}))$，这正是一次舍入决策所需要的全部信息；"
 
-#: manual/floating/design/internal/decimal_kernel.md:29
+#: manual/floating/design/internal/decimal_kernel.md:32
 msgid "$\\operatorname{gcd}$, the multiplicity of a unit factor and exact division by a unit."
 msgstr "$\\operatorname{gcd}$、单位因子的重数，以及按单位的精确除法。"
 
-#: manual/floating/design/internal/decimal_kernel.md:32
+#: manual/floating/design/internal/decimal_kernel.md:35
 msgid "Because each result is determined by the mathematical definition, the algorithm chosen by the dispatcher (schoolbook, Karatsuba, Toom-3, a two-prime NTT, Knuth's Algorithm D, Burnikel–Ziegler, Newton reciprocal division) cannot change a value. The dispatch is performance policy."
 msgstr "由于每个结果都由数学定义决定，分派器所选择的算法（教科书算法、Karatsuba、Toom-3、双素数 NTT、Knuth 的 Algorithm D、Burnikel–Ziegler、Newton 倒数除法）不可能改变任何值。分派只是性能策略。"
 
-#: manual/floating/design/internal/decimal_kernel.md:37
+#: manual/floating/design/internal/decimal_kernel.md:40
 msgid "The NTT bound"
 msgstr "NTT 的界"
 
-#: manual/floating/design/internal/decimal_kernel.md:39
+#: manual/floating/design/internal/decimal_kernel.md:42
 msgid "The NTT uses base-$10^5$ digits and the primes $p_1 = 998\\,244\\,353$ and $p_2 = 754\\,974\\,721$, so $p_1 p_2 = 753\\,649\\,251\\,896\\,000\\,513$. A convolution coefficient is a sum of at most $m = \\min(n_a, n_b)$ products of digits at most $99\\,999$, hence at most $m\\cdot 99\\,999^{2}$, and the Chinese remainder theorem recovers it exactly when that is below $p_1p_2$, that is for $m < 75\\,366\\,432$. Both primes have $2^{23}$-th roots of unity, so the transform length is at most $2^{23}$ and $m \\le 2^{22}$: $2^{22}\\cdot 99\\,999^{2} = 41\\,942\\,201\\,143\\,394\\,304 < p_1 p_2$. The bound holds for every length the transform accepts, and `dec_coeff_ntt_limits_fit` checks it before each use. (`decimal` used base-$10^4$ digits before the kernels were shared; the bound $2^{22}\\cdot 9\\,999^{2}$ was also satisfied, and the product is the same integer either way.)"
 msgstr "NTT 使用以 $10^5$ 为基数的数字和素数 $p_1 = 998\\,244\\,353$、$p_2 = 754\\,974\\,721$，所以 $p_1 p_2 = 753\\,649\\,251\\,896\\,000\\,513$。卷积系数是至多 $m = \\min(n_a, n_b)$ 个不超过 $99\\,999$ 的数字乘积之和，因此至多为 $m\\cdot 99\\,999^{2}$，当它小于 $p_1p_2$（即 $m < 75\\,366\\,432$）时，中国剩余定理可以精确恢复它。两个素数都有 $2^{23}$ 次单位根，所以变换长度至多为 $2^{23}$，从而 $m \\le 2^{22}$：$2^{22}\\cdot 99\\,999^{2} = 41\\,942\\,201\\,143\\,394\\,304 < p_1 p_2$。这个界对变换接受的每个长度都成立，并且 `dec_coeff_ntt_limits_fit` 在每次使用前都会检查它。（`decimal` 在内核共享之前使用以 $10^4$ 为基数的数字；界 $2^{22}\\cdot 9\\,999^{2}$ 同样成立，两种方式得到的乘积是同一个整数。）"
 
-#: manual/floating/design/internal/decimal_kernel.md:54
+#: manual/floating/design/internal/decimal_kernel.md:57
 msgid "One kernel, two representations merged"
 msgstr "一个内核，合并两种表示"
 
-#: manual/floating/design/internal/decimal_kernel.md:56
+#: manual/floating/design/internal/decimal_kernel.md:59
 msgid "The two packages had diverged. `decimal_gda` stored `Small(UInt64)` and had small-value fast paths, a numerator-aware division dispatch and an allocation-free scaled comparison; `decimal` stored an inline `UInt32`, had `gcd`, `mod`, `shift_power10_mod` and a whole-limb mode in `trim`. The shared kernel is the union, built on the `Small(UInt64)` representation, because the fast paths are pure integer facts. The functions that only one side had are kept (they are exact integer functions too). The `trim` whole-limb mode counts trailing zeros per limb instead of per digit and returns the same count as the digit loop; `dec_coeff_count_factor_unit_repr` returns early when the lowest limb is not divisible by 2 or 5 (the base is divisible by both, so the lowest limb decides), which is cheaper than the batched attempt for the common case."
 msgstr "这两个包已经出现分歧。`decimal_gda` 存储 `Small(UInt64)`，并有小值快速路径、感知被除数的除法分派和不分配内存的带缩放比较；`decimal` 存储内联的 `UInt32`，有 `gcd`、`mod`、`shift_power10_mod` 以及 `trim` 中按整个 limb 计数的模式。共享内核是两者的并集，建立在 `Small(UInt64)` 表示之上，因为这些快速路径都是纯整数事实。只有一方拥有的函数也被保留（它们同样是精确的整数函数）。`trim` 的整 limb 模式按 limb 而非按位数统计末尾零，返回的数量与逐位循环相同；`dec_coeff_count_factor_unit_repr` 在最低 limb 不能被 2 或 5 整除时提前返回（基数能被两者整除，所以由最低 limb 决定），这在常见情形下比分批尝试更便宜。"
 
-#: manual/floating/design/internal/decimal_kernel.md:68
+#: manual/floating/design/internal/decimal_kernel.md:71
 msgid "Rounding decisions as pure functions"
 msgstr "作为纯函数的舍入决策"
 
-#: manual/floating/design/internal/decimal_kernel.md:70
+#: manual/floating/design/internal/decimal_kernel.md:73
 msgid "A rounding decision is a function of a coefficient and the digits that were discarded: given $q$, the remainder $r$ with $0 \\le r < d$, the sign and the direction, the kept magnitude is incremented when"
 msgstr "舍入决策是系数和被丢弃数字的函数：给定 $q$、满足 $0 \\le r < d$ 的余数 $r$、符号和方向，保留的数值在下列情形下加一："
 
-#: manual/floating/design/internal/decimal_kernel.md:87
+#: manual/floating/design/internal/decimal_kernel.md:90
 msgid "The kernel computes this from `dec_coeff_div_pow10_round_info_repr` or a division, in a `DecCoeffRounding` enum that carries the direction only. What the direction is applied to (the precision, the exponent range, the tininess rule, the flags raised by the discarded digits) is decided by the finalizer of each package, which converts its own rounding direction with one total match. The kernel therefore needs neither package's mode, context nor flags type."
 msgstr "内核根据 `dec_coeff_div_pow10_round_info_repr` 或一次除法来计算它，使用的 `DecCoeffRounding` 枚举只携带方向。决策所作用的对象（精度、指数范围、tininess 规则、被丢弃数字引发的标志）由各个包的最终化例程决定，它们用一个全函数的 match 转换自己的舍入方向。因此内核既不需要任何一个包的模式类型，也不需要上下文或标志类型。"
 
-#: manual/floating/design/internal/decimal_kernel.md:94
+#: manual/floating/design/internal/decimal_kernel.md:97
 msgid "What stays out"
 msgstr "留在外面的内容"
 
-#: manual/floating/design/internal/decimal_kernel.md:96
+#: manual/floating/design/internal/decimal_kernel.md:99
 msgid "Nothing that depends on a standard moves here: rounding directions, precision, exponent range, the finalizer, flags, traps, the `Decimal` type, the DPD and BID codecs. The design page of `decimal_gda` explains why those must not be shared. A function belongs in the kernel only if it would be correct, with the same meaning, in either standard."
 msgstr "任何依赖于某个标准的内容都不会移到这里：舍入方向、精度、指数范围、最终化例程、标志、陷阱、`Decimal` 类型、DPD 和 BID 编解码器。`decimal_gda` 的设计页解释了为什么这些不能共享。一个函数只有在两个标准中都正确并具有相同含义时，才属于内核。"
 
-#: manual/floating/design/internal/decimal_kernel.md:102
+#: manual/floating/design/internal/decimal_kernel.md:105
 msgid "Public types, internal package"
 msgstr "公开类型，内部包"
 
-#: manual/floating/design/internal/decimal_kernel.md:104
+#: manual/floating/design/internal/decimal_kernel.md:107
 msgid "`DecCoeff` and `DecCoeffRounding` are `pub(all)` so that the two packages can pattern-match the `Small` case in their own fast paths without a call per access; `SignedDecCoeff` is `pub`, so its fields can be read but only this package builds one. The algorithm enums, the scratch types and the helpers that no other package uses are private: the package keeps public only what `decimal`, `decimal_gda` or their tests name. Visibility is also bounded by the package itself: `internal/` makes it unimportable outside `Luna-Flow/floating`, and no public signature of `decimal` or `decimal_gda` mentions the types."
 msgstr "`DecCoeff` 和 `DecCoeffRounding` 是 `pub(all)`，这样两个包就能在自己的快速路径中直接对 `Small` 情形做模式匹配，而无需每次访问都调用函数；`SignedDecCoeff` 是 `pub`，字段可以读取，但只有本包能构造它。算法枚举、暂存类型以及没有其他包使用的辅助函数都是私有的：本包只公开 `decimal`、`decimal_gda` 或它们的测试所用到的内容。可见性还由包本身限定：`internal/` 使它在 `Luna-Flow/floating` 之外无法导入，并且 `decimal` 和 `decimal_gda` 的任何公开签名都不提及这些类型。"
 
-#: manual/floating/design/internal/decimal_kernel.md:113
+#: manual/floating/design/internal/decimal_kernel.md:116
 msgid "Option-free hot paths"
 msgstr "热路径上不使用 Option"
 
-#: manual/floating/design/internal/decimal_kernel.md:115
+#: manual/floating/design/internal/decimal_kernel.md:118
 msgid "`dec_coeff_small_value` returns an `Option`, which allocates for a small value. Functions on the hot path of the `decimal` greatest-common-divisor loop (`dec_coeff_mod_repr`) match the constructors directly instead. A paired A/B of `decimal` division at 34 and 100 digits showed the allocation; matching removed it."
 msgstr "`dec_coeff_small_value` 返回一个 `Option`，对小值来说它会分配内存。`decimal` 的最大公约数循环热路径上的函数（`dec_coeff_mod_repr`）改为直接匹配构造器。对 34 位和 100 位的 `decimal` 除法所做的成对 A/B 测量显示出了这次分配；改用匹配后它消失了。"
 
-#: manual/floating/design/internal/decimal_kernel.md:121
+#: manual/floating/design/internal/decimal_kernel.md:124
 msgid "Digit counts, accumulators and exact quotients"
 msgstr "位数统计、累加器与精确商"
 
-#: manual/floating/design/internal/decimal_kernel.md:123
+#: manual/floating/design/internal/decimal_kernel.md:126
 msgid "`dec_coeff_small_digits` counts the digits of a one-word value with the leading-zero count (`floor(bits * 1233 / 4096)` is the digit count or one less) and one comparison with a power of ten; `value | 1` maps zero to one digit and never changes the count of another value. Both packages use it, as `digits10` of every `Small` coefficient. `dec_coeff_from_unit_accumulator` trims leading zero limbs and truncates the buffer in one step and does not scan the limbs for values at or above the base: every producer writes limbs below the base, which the white-box test \"unit accumulator producers write limbs below the base\" checks over shifts, sums, products and quotients. A division that must also say whether the exact quotient has a finite decimal expansion uses `dec_coeff_round_div_expansion`: with $d = 2^a 5^b u$, $u$ prime to 10, the expansion of $n/d$ is finite exactly when $u \\mid n$, and as 10 is invertible modulo $u$ that is equivalent to $u$ dividing the remainder of $n\\,10^k$ by $d$, so the one division that produces the quotient also decides it."
 msgstr "`dec_coeff_small_digits` 用前导零计数统计单字值的位数（`floor(bits * 1233 / 4096)` 等于位数或比位数小一），再与一个 10 的幂做一次比较；`value | 1` 把零映射为一位，并且不会改变其他值的位数。两个包都使用它，作为每个 `Small` 系数的 `digits10`。`dec_coeff_from_unit_accumulator` 去掉高位零肢并一次性截断缓冲区，不再对大于等于基数的值逐肢扫描：每个生产者写入的肢都小于基数，白盒测试 “unit accumulator producers write limbs below the base” 在移位、加法、乘法和除法上检查了这一点。需要同时判断精确商是否有有限十进制展开的除法使用 `dec_coeff_round_div_expansion`：设 $d = 2^a 5^b u$，$u$ 与 10 互素，则 $n/d$ 的展开有限当且仅当 $u \\mid n$；由于 10 在模 $u$ 下可逆，这等价于 $u$ 整除 $n\\,10^k$ 除以 $d$ 的余数，所以产生商的那一次除法同时也决定了结果。"
 
-#: manual/floating/design/internal/decimal_kernel.md:139
+#: manual/floating/design/internal/decimal_kernel.md:142
 msgid "Nearest-even rounding of a compact product"
 msgstr "紧凑乘积的最近偶数舍入"
 
-#: manual/floating/design/internal/decimal_kernel.md:141
+#: manual/floating/design/internal/decimal_kernel.md:144
 msgid "For a positive product $X$ of two coefficients below $W=10^{18}$, a cut of $k$ digits leaves $X/d<W$ with $d=10^k$. For $1\\le k\\le19$ set $B=2^{64}$, $h=\\lfloor\\log_2 d\\rfloor$, $P=2^{h-2}$ and $a=P/d$. Then $1/8<a\\le1/4$. The existing reciprocal table holds $M=\\lceil4Ba\\rceil$, so $m=\\lfloor M/4\\rfloor$ satisfies $-1/4<Ba-m\\le3/4$."
 msgstr "设两个小于 $W=10^{18}$ 的系数的乘积 $X$ 为正。舍去 $k$ 位，令 $d=10^k$，使 $X/d<W$。当 $1\\le k\\le19$ 时，令 $B=2^{64}$、$h=\\lfloor\\log_2 d\\rfloor$、$P=2^{h-2}$、$a=P/d$，则 $1/8<a\\le1/4$。已有的倒数表存有 $M=\\lceil4Ba\\rceil$，因此 $m=\\lfloor M/4\\rfloor$ 满足 $-1/4<Ba-m\\le3/4$。"
 
-#: manual/floating/design/internal/decimal_kernel.md:148
+#: manual/floating/design/internal/decimal_kernel.md:151
 msgid "The word $t=\\lfloor X/P\\rfloor$ is less than $W/a<B/(16a)$. Therefore"
 msgstr "单字整数 $t=\\lfloor X/P\\rfloor$ 小于 $W/a<B/(16a)$。因此有"
 
-#: manual/floating/design/internal/decimal_kernel.md:156
+#: manual/floating/design/internal/decimal_kernel.md:159
 msgid "The final inequality follows from $(a-1/8)(a-3/8)\\le0$. For $q=\\lfloor tm/B\\rfloor$, the trial remainder $r=X-qd$ lies in $(-d/8,3d/2)$. The nearest even quotient is $q+1$ exactly when $r+(q\\bmod 2)>d/2$. Subtracting $d/2+1$ from the left side gives an integer in $(-3d/4,d)$. Its low word is below $d$ exactly when the integer is nonnegative because $7d/4<B$. This comparison also handles negative trial remainders. Exactness means $r=0$ or $r=d$. The caller handles zero, an unsupported cut and a carry to $10^p$ through the general product path."
 msgstr "最后一个不等式由 $(a-1/8)(a-3/8)\\le0$ 推出。令 $q=\\lfloor tm/B\\rfloor$，则试算余数 $r=X-qd$ 落在 $(-d/8,3d/2)$ 内。按最近偶数规则舍入后，商为 $q+1$ 当且仅当 $r+(q\\bmod 2)>d/2$。从不等式左边减去 $d/2+1$，得到一个落在 $(-3d/4,d)$ 内的整数。由于 $7d/4<B$，该整数的低字小于 $d$ 当且仅当整数非负。这个比较也适用于试算余数为负的情况。结果精确等价于 $r=0$ 或 $r=d$。若乘积为零、舍去的位数不受支持或进位到 $10^p$，调用方就采用一般乘法路径。"
 
-#: manual/floating/design/internal/decimal_kernel.md:166
+#: manual/floating/design/internal/decimal_kernel.md:169
 msgid "Integer square root"
 msgstr "整数平方根"
 
-#: manual/floating/design/internal/decimal_kernel.md:168
+#: manual/floating/design/internal/decimal_kernel.md:171
 msgid "`dec_coeff_integer_sqrt_rem_repr` returns the floor root $s$ of $n$ and the remainder $n - s^2$. A value below $10^{18}$ takes the hardware root of the nearest double, which is within one of the answer, and two comparisons with exact word products settle it. A longer value of $D$ digits is split as $n = h\\,10^{2t} + l$ with $t \\approx D/4$ and $0 \\le l < 10^{2t}$. The root $s_h$ of $h$ comes from the same function one level down, and $x_0 = (s_h + 1)\\,10^{t}$ never lies below $s$: $n < (h+1)\\,10^{2t}$ and $h + 1 \\le (s_h+1)^2$. Newton's step $x \\mapsto \\lfloor (x + \\lfloor n/x \\rfloor)/2 \\rfloor$ started at or above $s$ decreases to $s$ and never falls below it, so the start needs no estimate and the working size doubles from the bottom of the recursion. The earlier version began at a power of ten and ran every step at full size, about $\\log_2 D + 2$ divisions of a $D$-digit number. The division of each step also ends the loop: for $x \\ge s$ the quotient $q = \\lfloor n/x \\rfloor$ reaches $x$ exactly when $x = s$, and then $n = xq + r$ gives the remainder $r + x(q - x)$ with $q - x \\in \\{0, 1, 2\\}$ (because $n < (x+1)^2$), so the squaring that the earlier version needed for the remainder is gone. The pair $(s, n - s^2)$ is unique, so no caller can observe the change; the white-box test compares it bit for bit with the previous implementation, kept in the test file, on random operands of 1 to 112 limbs, perfect squares and their neighbours, and powers of ten."
 msgstr "`dec_coeff_integer_sqrt_rem_repr` 返回 $n$ 的下取整平方根 $s$ 以及余数 $n - s^2$。小于 $10^{18}$ 的值取最近的 double 的硬件平方根，它与答案至多相差一，再用两次与精确字乘积的比较确定结果。更长的 $D$ 位值写成 $n = h\\,10^{2t} + l$，其中 $t \\approx D/4$，$0 \\le l < 10^{2t}$。$h$ 的平方根 $s_h$ 由同一函数在低一层递归求得，而 $x_0 = (s_h + 1)\\,10^{t}$ 永远不小于 $s$：因为 $n < (h+1)\\,10^{2t}$ 且 $h + 1 \\le (s_h+1)^2$。牛顿步 $x \\mapsto \\lfloor (x + \\lfloor n/x \\rfloor)/2 \\rfloor$ 从不小于 $s$ 的值出发，单调下降到 $s$ 且不会低于它，所以起点无需估计，工作规模从递归底层起逐层加倍。旧版本从 10 的幂出发，每一步都以全精度运行，约需 $\\log_2 D + 2$ 次 $D$ 位数的除法。每一步的除法同时决定循环何时结束：对 $x \\ge s$，商 $q = \\lfloor n/x \\rfloor$ 恰在 $x = s$ 时达到 $x$，此时由 $n = xq + r$ 得余数 $r + x(q - x)$，其中 $q - x \\in \\{0, 1, 2\\}$（因为 $n < (x+1)^2$），所以旧版本为求余数所做的平方不再需要。数对 $(s, n - s^2)$ 是唯一的，因此调用方无法察觉这一改动；白盒测试把它与保留在测试文件中的旧实现逐位比较，覆盖 1 到 112 个 limb 的随机操作数、完全平方数及其相邻数，以及十的幂。"
 
-#: manual/floating/design/internal/decimal_kernel.md:190
+#: manual/floating/design/internal/decimal_kernel.md:193
 msgid "Rounding a limb coefficient in one pass"
 msgstr "一趟完成 limb 系数的舍入"
 
-#: manual/floating/design/internal/decimal_kernel.md:192
+#: manual/floating/design/internal/decimal_kernel.md:195
 msgid "`dec_coeff_round_div_pow10` shifts a coefficient of $D$ digits right by $k$ digits and rounds. Write $k=9u+c$ with $0\\le c<9$. If $c>0$, the remainder of the first division by $10^c$ gives the leading discarded block. If $c=0$, that block is limb $u-1$. Only a zero block or an exact half needs a scan of the lower limbs. The scan stops at the first nonzero limb, before any write. Each pair of adjacent limbs supplies a quotient limb $\\lfloor a_{u+j}/10^c\\rfloor+(a_{u+j+1}\\bmod 10^c)10^{9-c}$ when $c>0$. The highest quotient word remains only if it is nonzero. For $c=0$, the remaining limbs are copied directly. The result uses $\\lceil(D-k)/9\\rceil$ limbs before rounding. The increment propagates in place and appends a limb only if every limb carries."
 msgstr "`dec_coeff_round_div_pow10` 把 $D$ 位系数右移 $k$ 位并舍入。设 $k=9u+c$，其中 $0\\le c<9$。若 $c>0$，第一次除以 $10^c$ 的余数就是舍弃部分的最高一组数字。若 $c=0$，这一组就是第 $u-1$ 个 limb。只有这一组为零或恰好等于一半时，才需扫描更低的 limb。扫描在遇到第一个非零 limb 时结束，且在写入之前完成。当 $c>0$ 时，每对相邻 limb 给出商的一个 limb $\\lfloor a_{u+j}/10^c\\rfloor+(a_{u+j+1}\\bmod 10^c)10^{9-c}$。商的最高字仅在非零时保留。当 $c=0$ 时直接复制其余 limb。舍入前结果占 $\\lceil(D-k)/9\\rceil$ 个 limb。进位原地传播，仅在所有 limb 都进位时追加一个 limb。"
 
-#: manual/floating/design/internal/decimal_kernel.md:204
-msgid "`dec_coeff_round_div_pow10_owned` is the same function for a caller that owns the limb array: the shift writes behind its own reads (limb $j$ of the result is stored after limb $j+1$ of the source was loaded, and $j \\le u + j$), so the array is rounded in place and truncated, and becomes the limbs of the result. Values of two limbs or fewer are always below $10^{18}$ and are `Small`. The white-box test compares both entries with the previous implementation, kept in the test file, bit for bit."
-msgstr "`dec_coeff_round_div_pow10_owned` 是为拥有 limb 数组的调用方提供的同一函数：移位总是在自己的读取之后写入（结果的第 $j$ 个 limb 在读取源的第 $j+1$ 个 limb 之后才写入，且 $j \\le u + j$），所以数组被原地舍入并截断，直接成为结果的 limb。两个 limb 及以下的值总是小于 $10^{18}$，因此是 `Small`。白盒测试把两个入口都与保留在测试文件中的旧实现逐位比较。"
+#: manual/floating/design/internal/decimal_kernel.md:207
+msgid "`dec_coeff_round_div_pow10_owned` rounds the caller's scratch array in place. The shift loads the next source limb before storing result limb $j$, and $j \\le u + j$. The normalized prefix becomes a `Small` for one or two limbs, a `Pair` for three or four, or a fixed buffer for larger results. The white-box test compares both entry points with the previous implementation bit for bit."
+msgstr "`dec_coeff_round_div_pow10_owned` 在调用方的临时数组中原地舍入。移位时会先读取源数组的下一个分块，再写入结果的第 $j$ 个分块，且 $j \\le u + j$。规格化后的有效前缀只有一两个分块时用 `Small` 表示，有三四个分块时用 `Pair` 表示，更大的结果用定长缓冲区存储。白盒测试将两个入口的结果与旧实现逐位比较。"
 
-#: manual/floating/design/internal/decimal_kernel.md:212
+#: manual/floating/design/internal/decimal_kernel.md:214
 msgid "On the native backend, a cut of $1\\le c\\le 8$ places uses the high word of a product. For $d=10^c$ and $M=\\lceil 2^{64}/d\\rceil$, write $Md=2^{64}+e$ with $0\\le e<d$. Each limb $x$ satisfies $xe<10^9\\cdot10^8<2^{64}$. The excess of $xM/2^{64}$ over $x/d$ is therefore less than $1/d$, the smallest distance to the next integer. When aligning two adjacent limbs, the low word of $xM$ supplies the spill into the preceding limb. Indeed, for $B=10^9$, multiplying the fractional part by $B$ gives $(x\\bmod d)(B/d)$ plus an error in $[0,B^2/2^{64})$. Its floor is exact because $d$ divides $B$. The other backends divide the limb directly."
 msgstr "原生后端在舍去 $1\\le c\\le 8$ 位时使用乘积的高字。令 $d=10^c$、$M=\\lceil 2^{64}/d\\rceil$，写成 $Md=2^{64}+e$，其中 $0\\le e<d$。每个 limb $x$ 都满足 $xe<10^9\\cdot10^8<2^{64}$，因此 $xM/2^{64}$ 超出 $x/d$ 的部分小于 $1/d$，即到下一个整数的最小距离。对齐相邻两个 limb 时，$xM$ 的低字给出移入前一个 limb 的部分。具体地，令 $B=10^9$，将小数部分乘以 $B$ 后，得到 $(x\\bmod d)(B/d)$ 加上一个位于 $[0,B^2/2^{64})$ 内的误差。因为 $d$ 整除 $B$，向下取整即可得到精确值。其他后端直接对 limb 做除法。"
 
-#: manual/floating/design/internal/decimal_kernel.md:223
+#: manual/floating/design/internal/decimal_kernel.md:225
 msgid "`dec_coeff_sum_rounded` returns the sign, rounded magnitude, exact digit count and inexact bit together. A sum in a fresh limb array reads the discarded digits once and writes the rounded result into that array. With precision and exponent gap at most 18 and both coefficients below $W=10^{18}$, the aligned magnitude is at most $(W-1)(W+1)=W^2-1$. Two base-$W$ words therefore suffice for the sum or difference. On native targets the aligned product, carry or borrow and rounding use two binary words as in the compact product below. Other backends apply `dec_coeff_round_words` to the two base-$W$ words."
 msgstr "`dec_coeff_sum_rounded` 一并返回符号、舍入后的绝对值、精确结果的位数和不精确标志位。若在新分配的 limb 数组中求和，内核只读取一次舍去的数字，再将舍入结果写回同一数组。当精度和指数差都不超过 18 且两个系数都小于 $W=10^{18}$ 时，对齐后结果的绝对值至多为 $(W-1)(W+1)=W^2-1$，因此用两个以 $W$ 为基数的字即可容纳和或差。原生目标与下文的紧凑乘法一样，用两个二进制字处理对齐时的乘积、进位或借位以及舍入。其他后端则对两个以 $W$ 为基数的字调用 `dec_coeff_round_words`。"
 
-#: manual/floating/design/internal/decimal_kernel.md:233
+#: manual/floating/design/internal/decimal_kernel.md:235
 msgid "For two `Pair` operands of at most $p$ digits, $19\\le p\\le36$, and exponent gap $0\\le d<18$, the kernel computes $|YW\\pm X10^{18-d}|$. At the higher exponent the low word is an exact fraction in units of $1/W$. If the integer part has $p$ digits, this word decides rounding directly. An extra digit needs one right shift. After cancellation the kernel restores up to $d$ places from the fractional word before rounding. Since that word is divisible by $10^{18-d}$, restoring all $d$ places is exact."
 msgstr "对于两个至多 $p$ 位的 `Pair` 操作数，若 $19\\le p\\le36$ 且指数差为 $0\\le d<18$，内核计算 $|YW\\pm X10^{18-d}|$。以较大的指数为准，低字精确表示以 $1/W$ 为单位的小数部分。若整数部分有 $p$ 位，直接由这个字决定舍入。若多出一位，则右移一个十进制位。发生抵消时，内核会在舍入前从表示小数部分的字中恢复至多 $d$ 位。由于该字能被 $10^{18-d}$ 整除，恢复全部 $d$ 位可得到精确值。"
 
-#: manual/floating/design/internal/decimal_kernel.md:242
+#: manual/floating/design/internal/decimal_kernel.md:244
 msgid "For a coefficient that the caller does not own (a product or a quotient that may be shared), `dec_coeff_round_pow10_coeff` is the same one-pass rounding into a new array and `dec_coeff_discards_nonzero` reads the discarded digits only; both return one scalar or coefficient and allocate no tuple."
 msgstr "对于调用方并不拥有的系数（可能被共享的乘积或商），`dec_coeff_round_pow10_coeff` 是同样的一趟舍入并写入新数组，`dec_coeff_discards_nonzero` 只读被舍去的数位；两者都只返回一个标量或系数，不分配元组。"
 
-#: manual/floating/design/internal/decimal_kernel.md:247
+#: manual/floating/design/internal/decimal_kernel.md:249
 msgid "Division and the product without scratch objects"
 msgstr "无临时对象的除法和乘积"
 
-#: manual/floating/design/internal/decimal_kernel.md:249
+#: manual/floating/design/internal/decimal_kernel.md:251
 msgid "For a one-limb divisor or two coefficients below $10^{18}$, the kernel tests for termination before scaling. Write $d=2^a5^b u$ with $u$ prime to 10. A right shift removes all factors of 2, then word divisions remove the factors of 5. The quotient terminates exactly when $u\\mid n$. If $u=1$ this is immediate. For a long numerator and a one-limb divisor, a scan computes $n\\bmod u$ without allocating a quotient."
 msgstr "若除数只有一个数位块，或两个系数都小于 $10^{18}$，内核就在缩放前判断商是否为有限小数。令 $d=2^a5^b u$，其中 $u$ 与 10 互素。一次右移去掉全部因子 2，再用机器字除法去掉因子 5。商是有限小数当且仅当 $u\\mid n$。若 $u=1$，可直接判定。对长分子和单块除数，扫描一次即可得到 $n\\bmod u$，无需分配商的存储空间。"
 
-#: manual/floating/design/internal/decimal_kernel.md:256
+#: manual/floating/design/internal/decimal_kernel.md:258
 msgid "`dec_coeff_quotient_rounded` can omit two guard places for coefficients $n,d<10^{18}$ when the precision $p\\le18$ and the scale includes both places. The integer quotient then has $p$ or $p+1$ digits, so it is below $10^{19}$. A terminating quotient returns to the general route. For a nonterminating quotient the remainder is nonzero and a midpoint is impossible. If an extra digit is dropped, a final 5 is strictly above half. Otherwise the comparison is between twice the remainder and $d$."
 msgstr "当系数 $n,d<10^{18}$、精度 $p\\le18$ 且缩放量包含两个保护位时，`dec_coeff_quotient_rounded` 可以省去这两个位置。此时整数商有 $p$ 或 $p+1$ 位，因此小于 $10^{19}$。有限小数商交回通用路径处理。若商为无限小数，余数非零，结果不可能恰在中点。若舍去多出的一位，末位为 5 时必定严格超过一半。否则比较余数的两倍和 $d$。"
 
-#: manual/floating/design/internal/decimal_kernel.md:264
+#: manual/floating/design/internal/decimal_kernel.md:266
 msgid "To append at most 9 digits, choose a scale $S\\le10^9$ and shift the remainder $r$ and divisor $d$ right equally until the divisor fits in 32 bits. Call the truncated values $a,b$. If any bits were removed then $b\\ge2^{31}>S$ and $|a/b-r/d|<1/b$. Thus $t=\\lfloor aS/b\\rfloor$ differs from the true quotient digit by at most one. Since $-d<rS-td<2d<2^{61}$, the signed low word of the difference is exact even when both products wrap. One correction restores $0\\le r<d$."
 msgstr "每次追加至多 9 位，选取缩放因子 $S\\le10^9$，将余数 $r$ 和除数 $d$ 同时右移相同位数，直到除数能用 32 位表示。记截断后的值为 $a,b$。若移除了任何位，则 $b\\ge2^{31}>S$ 且 $|a/b-r/d|<1/b$。因此 $t=\\lfloor aS/b\\rfloor$ 和真实商位至多相差一。由于 $-d<rS-td<2d<2^{61}$，即使两个乘积都发生回绕，差的有符号低字仍然精确。一次修正即可恢复 $0\\le r<d$。"
 
-#: manual/floating/design/internal/decimal_kernel.md:272
+#: manual/floating/design/internal/decimal_kernel.md:274
 msgid "For a native decimal word $0\\le x<10^{18}$, division by $d=10^k$, $1\\le k\\le18$, uses $s=\\lfloor\\log_2 d\\rfloor$ and the precomputed $M=\\lceil2^{64+s}/d\\rceil$. The upward error in $xM/2^{64+s}$ is below $2^{-s-1}<1/d$, the smallest possible distance to the next integer. Its floor therefore gives the quotient without correction."
 msgstr "在原生后端，将十进制字 $0\\le x<10^{18}$ 除以 $d=10^k$ 时，若 $1\\le k\\le18$，则使用 $s=\\lfloor\\log_2 d\\rfloor$ 以及预先计算的 $M=\\lceil2^{64+s}/d\\rceil$。$xM/2^{64+s}$ 的正向误差小于 $2^{-s-1}<1/d$，因而达不到与下一个整数之间可能的最小距离。直接向下取整即可得到商，无需修正。"
 
-#: manual/floating/design/internal/decimal_kernel.md:278
+#: manual/floating/design/internal/decimal_kernel.md:280
 msgid "An unrounded product $X$ of two native words can stay in binary until rounding when at most 19 digits are discarded. For $d=10^k$, $1\\le k\\le19$, suppose that $X/d<W=10^{18}$. With $s=\\lfloor\\log_2 d\\rfloor-1$ the same table supplies $M=\\lceil2^{65+s}/d\\rceil$ and $I=\\lfloor(M-1)/2\\rfloor =\\lfloor2^{64+s}/d\\rfloor$. Put $t=\\lfloor X/2^s\\rfloor$. Then $t<4W$ and $0\\le X/d-tI/2^{64}<1/2+4W/2^{64}<3/4$. The trial remainder fits one word because $7d/4<2^{64}$. One comparison corrects the trial before rounding. Longer cuts use the two base-$10^{18}$ words."
 msgstr "若舍去的位数不超过 19，两个原生字的未舍入乘积 $X$ 可以一直保留二进制形式，直到舍入。令 $d=10^k$、$1\\le k\\le19$，假设 $X/d<W=10^{18}$。取 $s=\\lfloor\\log_2 d\\rfloor-1$，从同一张表中可得 $M=\\lceil2^{65+s}/d\\rceil$ 和 $I=\\lfloor(M-1)/2\\rfloor =\\lfloor2^{64+s}/d\\rfloor$。令 $t=\\lfloor X/2^s\\rfloor$，则 $t<4W$ 且 $0\\le X/d-tI/2^{64}<1/2+4W/2^{64}<3/4$。由于 $7d/4<2^{64}$，试算余数能放入一个字。舍入前只需比较一次即可修正试商。若需舍去更多位，则改用两个以 $10^{18}$ 为基数的字。"
 
-#: manual/floating/design/internal/decimal_kernel.md:289
+#: manual/floating/design/internal/decimal_kernel.md:291
 msgid "Knuth's algorithm D normalizes both operands into `FixedArray[UInt64]` buffers and updates the numerator in place. The quotient limbs go straight into the result array. `dec_coeff_div_scaled_inexact` skips the known zero limbs at the bottom of the scaled numerator $N=c\\cdot10^s$ during normalization. Let $D=2^a5^b u$, with $u$ coprime to 10. A nonzero remainder $r$ gives a terminating quotient exactly when $u\\mid r$. If the low limb shows $a,b<9$ and $s\\ge 8$, then $2^a5^b$ divides both $N$ and $r$. Divisibility by $u$ would imply $D\\mid r$, contradicting $0<r<D$. This case needs no additional division. If either valuation is unknown, the full test still runs."
 msgstr "Knuth 算法 D 在 `FixedArray[UInt64]` 缓冲区中将两个操作数规格化，并原地更新被除数。商的各字直接写入结果数组。`dec_coeff_div_scaled_inexact` 在规格化缩放后的被除数 $N=c\\cdot10^s$ 时跳过已知为零的低位字。设 $D=2^a5^b u$，其中 $u$ 与 10 互素。余数 $r$ 非零时，商为有限小数当且仅当 $u\\mid r$。若最低位字表明 $a,b<9$，且 $s\\ge 8$，则 $2^a5^b$ 同时整除 $N$ 和 $r$。若 $u$ 也整除该余数，就会推出 $D\\mid r$，与 $0<r<D$ 矛盾。因此无需额外除法。若任一赋值未知，仍执行完整检查。"
 
-#: manual/floating/design/internal/decimal_kernel.md:299
+#: manual/floating/design/internal/decimal_kernel.md:301
 msgid "Normalization multiplies the operands by $\\lfloor B/(v_{n-1}+1)\\rfloor$. The top two numerator limbs and the leading divisor limb give the trial digit, which the next divisor limb can reduce. After subtracting the product and applying any add-back, the final remainder is still scaled by the normalization factor. Removing it is exact. A check for zero can read the buffer directly without constructing a remainder."
 msgstr "规格化时将两个操作数乘以 $\\lfloor B/(v_{n-1}+1)\\rfloor$。被除数的最高两个字和除数的最高字给出试商，除数的次高字可用于调低试商。减去乘积并按需加回后，最终余数仍带有规格化因子。除去该因子是精确运算。判断零余数时可以直接读取缓冲区，无需构造余数。"
 
-#: manual/floating/design/internal/decimal_kernel.md:306
+#: manual/floating/design/internal/decimal_kernel.md:308
 msgid "For longer divisions the native kernel pairs consecutive limbs in the two scratch buffers. If the divisor has odd length, multiplying both operands by $B$ preserves the quotient and makes the leading divisor word $d$ at least $W/2$ for $W=B^2$. The square-root kernel borrows its divisor from a partial root and therefore keeps the single-limb loop. The paired loop computes $M=\\lfloor 2^{122}/d\\rfloor$ once by appending two groups of 30 bits to $\\lfloor2^{62}/d\\rfloor$. The 32-bit truncation argument above applies to both groups."
 msgstr "对于更长的除法，原生内核将两个临时缓冲区中的相邻 limb 两两配对。若除数的 limb 数为奇数，将两个操作数同时乘以 $B$，商保持不变，且在 $W=B^2$ 时，除数的最高字 $d$ 至少为 $W/2$。平方根内核直接借用部分根作为除数，因此仍逐个 limb 循环。配对循环在 $\\lfloor2^{62}/d\\rfloor$ 后分两次各追加 30 位，只需计算一次 $M=\\lfloor 2^{122}/d\\rfloor$。上文对 32 位截断的论证适用于这两组位。"
 
-#: manual/floating/design/internal/decimal_kernel.md:315
+#: manual/floating/design/internal/decimal_kernel.md:317
 msgid "For the two leading numerator words $X<W^2$, put $t=\\lfloor X/2^{58}\\rfloor$. Then $0\\le X/d-tM/2^{64}<2^{58}/(W/2)+W^2/2^{122}<1$. A single remainder check gives the exact leading quotient before the usual cap at $W-1$ and the second divisor word correction. The product, subtraction and add-back follow the same algorithm in radix $W$. Unpacking the remainder from high to low removes the optional zero limb without overwriting a word that is still needed."
 msgstr "设分子的最高两个字组成 $X<W^2$，令 $t=\\lfloor X/2^{58}\\rfloor$，则 $0\\le X/d-tM/2^{64}<2^{58}/(W/2)+W^2/2^{122}<1$。只需检查一次余数即可得到精确的首位试商，随后照常将它限制在 $W-1$ 以内，并用除数的第二个字修正。乘法、减法和加回操作均采用同一算法，基数改为 $W$。从高到低拆分余数，既能去掉可能补入的零 limb，又不会覆盖后面仍需读取的字。"
 
-#: manual/floating/design/internal/decimal_kernel.md:323
+#: manual/floating/design/internal/decimal_kernel.md:325
 msgid "For two coefficients and a precision $p$ each in the range 19 to 36 digits, the native kernel can use two radix-$W$ steps without scratch arrays. Pad each operand to 36 digits, obtaining $A$ and $D$. The integer part of $A\\cdot10^{p-[A\\ge D]}/D$ has exactly $p$ digits. The exponent here is at least 18, so the last word of the scaled numerator is zero. The divisor has only two words, so the second-word correction already gives the exact quotient digit. The final scaled remainder decides rounding. This route requires $a,b<9$ and a shift of at least 11 in the original guarded quotient. Even after dropping three guard places the original numerator then gains at least eight decimal places. A zero remainder requests the exact route, while a nonzero remainder proves nontermination as above."
 msgstr "若两个系数的位数和精度 $p$ 均在 19 至 36 之间，原生内核可以按基数 $W$ 分两步完成除法，无需临时数组。将两个操作数分别补足到 36 位，得到 $A$ 和 $D$。$A\\cdot10^{p-[A\\ge D]}/D$ 的整数部分恰有 $p$ 位。这里十的幂的指数至少为 18，因此缩放后分子的最低字为零。除数只有两个字，利用第二个字修正后就能得到精确的商位。最终的缩放余数决定如何舍入。这条路径要求 $a,b<9$，且原来带保护位的商所需的移位量至少为 11。这样即使去掉三个保护位，原分子仍至少增加八个十进制位。若余数为零，则转入精确路径。若余数非零，则由上文的论证可知商的十进制展开不终止。"
 
-#: manual/floating/design/internal/decimal_kernel.md:335
+#: manual/floating/design/internal/decimal_kernel.md:337
 msgid "Burnikel–Ziegler division pads the divisor to $w$ limbs. Write $D$ for the padded divisor and $R=B^w$ for the block radix. If the remainder is $0\\le r<D$ and the next block is $0\\le x<R$, then $rR+x<DR$. Each quotient digit fits in $w$ limbs. The first nonzero digit determines the size of the output array, and a single digit needs no separate array. This makes quotient assembly linear in the output length. The kernel still removes the padding exactly and checks $n=qd+r$ with $0\\le r<d$ on the original operands. If a bound or check fails, it retries with Knuth's algorithm."
 msgstr "在 Burnikel–Ziegler 除法中，将除数补齐至 $w$ 个字。设补齐后的除数为 $D$，块的基数为 $R=B^w$。当 $0\\le r<D$ 且下一块满足 $0\\le x<R$ 时，有 $rR+x<DR$。每个商位都能容纳在 $w$ 个字内。首个非零商位决定输出数组的长度，只有一个商位时无需另建数组。因此组装商所需的时间与输出长度成正比。内核仍会精确去除填充，并用原始操作数检查 $n=qd+r$ 和 $0\\le r<d$。若越界或校验失败，则改用 Knuth 算法重算。"
 
-#: manual/floating/design/internal/decimal_kernel.md:345
+#: manual/floating/design/internal/decimal_kernel.md:347
 msgid "A fixed-point enclosure for the exponential"
 msgstr "指数函数的定点包围区间"
 
-#: manual/floating/design/internal/decimal_kernel.md:347
+#: manual/floating/design/internal/decimal_kernel.md:349
 msgid "On the native backend `dec_coeff_exp_compact` accepts a nonzero coefficient below $10^{18}$, a decimal exponent of at least $-28$, $|x|<10^4$ and a target of 1 to 18 digits. Use units $u=10^{-28}$ and two base-$B$ words with $B=10^{14}$. The input is exact in these units. The test bounds $\\ln 10=6\\operatorname{atanh}(1/3)+2\\operatorname{atanh}(1/9)$ by integer series to verify $L=u\\lfloor(\\ln 10)/u\\rfloor$."
 msgstr "在原生后端，`dec_coeff_exp_compact` 要求系数非零且小于 $10^{18}$，十进制指数至少为 $-28$，输入满足 $|x|<10^4$，目标精度为 1 至 18 位。以 $u=10^{-28}$ 为单位，用两个以 $B$ 为基数的字存储，其中 $B=10^{14}$。输入能以这个单位精确表示。测试用整数运算求级数的上下界，从而给出 $\\ln 10=6\\operatorname{atanh}(1/3)+2\\operatorname{atanh}(1/9)$ 的界，验证 $L=u\\lfloor(\\ln 10)/u\\rfloor$。"
 
-#: manual/floating/design/internal/decimal_kernel.md:354
+#: manual/floating/design/internal/decimal_kernel.md:356
 msgid "For $x>0$, divide by $L$ to get $x=kL+r$ with $0\\le r<L$. For $x<0$ use the division of the magnitude and reflect its remainder about $L$, so $0<r\\le L$. Dropping the low word of both operands to estimate the integer quotient can overshoot by at most one, since the quotient is below 5000 and the divisor's high word exceeds $10^{14}$. Subtracting the full product checks the estimate. Since $|k|\\le5001$, replacing $L$ by $\\ln10$ moves the residual by less than $5001u$. The exponential has derivative below 11 on this enlarged range."
 msgstr "若 $x>0$，则除以 $L$，得到 $x=kL+r$，其中 $0\\le r<L$。若 $x<0$，则对绝对值做除法，再用 $L$ 减去所得余数，使 $0<r\\le L$。舍去两个操作数的低字来估计整数商，至多会高估一，因为商小于 5000，而除数的高字大于 $10^{14}$。减去完整乘积即可检验试商。由于 $|k|\\le5001$，用 $\\ln10$ 代替 $L$ 所引起的余量变化小于 $5001u$。在这样扩大的范围内，指数函数的导数小于 11。"
 
-#: manual/floating/design/internal/decimal_kernel.md:363
+#: manual/floating/design/internal/decimal_kernel.md:365
 msgid "Multiplying two values $aB+b$ and $cB+d$ in fixed-point units keeps $ac+\\lfloor(ad+bc)/B\\rfloor$. Both the omitted $bd/B^2$ and the loss from flooring are below one unit. For $t=r/16<3/20$, Horner's rule applies $P\\gets1+Pt/j$ from $j=16$ down to 1. All exact partial values are below $6/5$. Each factor $t/j$ rounds down by less than $u$, so an error of $E$ units grows to less than $E/6+6/5+2$, remaining below 4. The Taylor tail is at most $(6/5)(3/20)^{17}/17!<u$. Four squarings restore $e^r$. Before each square the true magnitude is below 4, so $E\\gets 8E+2$ gives a final error below $21651u$."
 msgstr "将以定点单位表示的两个值 $aB+b$ 和 $cB+d$ 相乘时，保留 $ac+\\lfloor(ad+bc)/B\\rfloor$。省略的 $bd/B^2$ 和向下取整的损失都小于一个单位。对于 $t=r/16<3/20$，用霍纳法从 $j=16$ 递减到 1，逐步计算 $P\\gets1+Pt/j$。各步的精确值均小于 $6/5$。每个因子 $t/j$ 向下舍入的误差都小于 $u$，因此原来为 $E$ 个单位的误差在下一步小于 $E/6+6/5+2$ 个单位，始终小于 4 个单位。泰勒级数的尾项之和至多为 $(6/5)(3/20)^{17}/17!<u$。连续四次平方得到 $e^r$。每次平方前真值的绝对值均小于 4，故按 $E\\gets 8E+2$ 递推可得最终误差小于 $21651u$。"
 
-#: manual/floating/design/internal/decimal_kernel.md:373
+#: manual/floating/design/internal/decimal_kernel.md:375
 msgid "The radius $10^5u$ covers both errors because $21651+11\\cdot5001<10^5$. The entire interval must stay within one decade, between successive representable values and on one side of their midpoint. Only then does the kernel round in the requested direction. A range edge, a wider input or an undecided cell returns control to the original refinement loop."
 msgstr "由于 $21651+11\\cdot5001<10^5$，取半径 $10^5u$ 即可覆盖两项误差。整个区间必须位于同一对相邻的 10 的幂之间，落在两个相邻的可表示值之间，并且完全处在两者中点的同一侧。只有满足这些条件，内核才按指定方向舍入。若遇到数值范围边界、输入过宽或无法判定舍入结果，则转回原来的精化循环。"
 
-#: manual/floating/design/internal/decimal_kernel.md:379
+#: manual/floating/design/internal/decimal_kernel.md:381
 msgid "The schoolbook product and square in column order"
 msgstr "列顺序的竖式乘法和平方"
 
-#: manual/floating/design/internal/decimal_kernel.md:381
+#: manual/floating/design/internal/decimal_kernel.md:383
 msgid "The native rounded product can pair adjacent limbs into words with radix $W=10^{18}$. For a word product, or the sum $X$ of two cross products and a carry, $0\\le X<2W^2$. Let $t=\\lfloor X/2^{58}\\rfloor$ and $M=\\lfloor2^{122}/W\\rfloor$. Since $t<2^{63}$, $0\\le X/W - tM/2^{64}<2^{58}/W+1/2<1$. The high word of $tM$ is therefore the carry or one less. The trial remainder is below $2W$, so its low word suffices for the correction."
 msgstr "原生后端计算舍入乘积时，可以将相邻 limb 两两合并成以 $W=10^{18}$ 为基数的字。无论 $X$ 是两个字的乘积，还是两个交叉乘积再加上进位的和，都有 $0\\le X<2W^2$。令 $t=\\lfloor X/2^{58}\\rfloor$、$M=\\lfloor2^{122}/W\\rfloor$。由 $t<2^{63}$ 可知 $0\\le X/W - tM/2^{64}<2^{58}/W+1/2<1$。因此 $tM$ 的高字正好等于进位，或比进位小一。试算余数小于 $2W$，只用它的低字即可完成修正。"
 
-#: manual/floating/design/internal/decimal_kernel.md:389
+#: manual/floating/design/internal/decimal_kernel.md:391
 msgid "For two operands of 19 to 36 digits, the kernel uses the paired product when $19\\le p\\le36$ and the operand digit counts sum to a value in $[p+19,p+36]$. The product then discards 18 to 36 places. The low word gives the whole rounding remainder at a drop of 18 places. For longer drops it distinguishes an exact zero or tie in the next word from a nonzero tail. The retained words form a `Pair` unless rounding carries to $10^{36}$, which needs a fifth limb."
 msgstr "两个操作数各有 19 至 36 位时，若 $19\\le p\\le36$ 且两者的位数之和落在 $[p+19,p+36]$ 内，内核就采用配对乘法。此时要从乘积中舍去 18 至 36 位。恰好舍去 18 位时，低字给出了舍入所需的全部余数。舍去更多位时，低字可用来判断下一字所示的零或中点是否精确，还是其后仍有非零数字。保留的字构成一个 `Pair`，除非舍入进位到 $10^{36}$，这时需要第五个 limb。"
 
-#: manual/floating/design/internal/decimal_kernel.md:397
+#: manual/floating/design/internal/decimal_kernel.md:399
 msgid "Column $c$ sums $a_i b_{c-i}$ in base $B=10^9$. If the shorter operand has at most 18 limbs, each sum fits with the incoming carry in one `UInt64`. For longer operands, reserve the last 1 to 16 terms and split each preceding group of 16 independently as $qB+r$. The quotients go to the outgoing carry. The final reduction combines the remainders, incoming carry and reserved terms. A column has $n<2^{30}$ terms because the result array has fewer than $2^{31}$ limbs. The outgoing carry is below $\\mathrm{carry}/B+nB$, hence below $1.08\\cdot10^{18}$ by induction. Even with $2^{26}$ remainders, the final sum stays below $1.08\\cdot10^{18}+2^{26}B+16B^2<2^{64}$."
 msgstr "第 $c$ 列以 $B=10^9$ 为基数累加 $a_i b_{c-i}$。若较短的操作数至多含 18 个字，每列的和与进位可以放入一个 `UInt64`。对于更长的操作数，保留最后 1 至 16 项，之前的每 16 项独立求和并分解为 $qB+r$。各组的商直接计入输出进位。最后一步合并各组余数、传入的进位和保留项。由于结果数组少于 $2^{31}$ 个字，每列的项数为 $n<2^{30}$。输出进位小于 $\\mathrm{carry}/B+nB$，归纳可得它小于 $1.08\\cdot10^{18}$。即使有 $2^{26}$ 个余数，最终总和也小于 $1.08\\cdot10^{18}+2^{26}B+16B^2<2^{64}$。"
 
-#: manual/floating/design/internal/decimal_kernel.md:408
+#: manual/floating/design/internal/decimal_kernel.md:410
 msgid "For up to 18 limbs in the shorter operand, `dec_coeff_mul_columns_short` uses a scalar counting loop. In earlier measurements on 4, 12, 16, 17 and 18 limbs, setting up a vectorized loop added 4 to 11 percent on columns of 16 to 18 terms. Both loops read the operands in place. Copying them to `FixedArray` gave no speedup in those measurements."
 msgstr "当较短的操作数至多有 18 个字时，`dec_coeff_mul_columns_short` 采用标量计数循环。此前对 4、12、16、17 和 18 个字的测量表明，对于包含 16 至 18 项的列，向量化循环的启动开销使耗时增加了 4% 到 11%。两种循环都原地读取操作数。在这些测量中，将它们复制到 `FixedArray` 并未提速。"
 
-#: manual/floating/design/internal/decimal_kernel.md:414
+#: manual/floating/design/internal/decimal_kernel.md:416
 msgid "Both schoolbook loops can skip low columns in a rounded product. Folding a column preserves its exact sum. Write $a,b$ for the input digit counts and $p$ for the requested precision. If $k=\\lfloor(a+b-1-p-4)/9\\rfloor\\ge 2$, start at column $k-1$ with zero carry. The full buffer keeps the original scale. Write $W$ for the integer above this guard column and $r$ for the smaller of $k-1$ and the shorter length. In each of at most $r$ rows the omitted terms sum to less than $B^k$. Discarding the guard column costs less than one more unit, so $W\\le XY/B^k<W+r+1$ for coefficients $X,Y$."
 msgstr "两种竖式乘法的逐列循环都可以在乘积需要舍入时跳过低位列。列内分组归约保留该列的精确和。记输入的十进制位数为 $a,b$，目标精度为 $p$。若 $k=\\lfloor(a+b-1-p-4)/9\\rfloor\\ge 2$，则以零进位从第 $k-1$ 列开始计算。缓冲区保留全长，因而各列的位权不变。用 $W$ 表示保护列以上的整数，用 $r$ 表示 $k-1$ 与较短操作数的 limb 数的较小值。至多有 $r$ 行包含省略的项，每行中这些项的和小于 $B^k$。舍去保护列的损失还不到一个单位，因此对输入系数 $X,Y$ 有 $W\\le XY/B^k<W+r+1$。"
 
-#: manual/floating/design/internal/decimal_kernel.md:424
+#: manual/floating/design/internal/decimal_kernel.md:426
 msgid "At least four more decimal places will be discarded. Every possible rounding boundary, including a midpoint or a change of digit count, is a multiple of $5000$ on this scale. Since $5000$ divides $B$, the lowest limb of $W$ suffices to test $0<W\\bmod 5000\\le4999-r$. On success the two products have the same leading digits, a nonzero tail and the same relation to the midpoint. Otherwise the kernel computes the omitted columns and adds their carry to the stored suffix. Each limb product is formed at most once."
 msgstr "还需要舍去至少四个十进制位。在这个尺度上，所有可能的舍入边界，包括中点和位数变化点，都是 $5000$ 的倍数。由于 $5000$ 整除 $B$，只需检查 $W$ 的最低 limb即可判断 $0<W\\bmod 5000\\le4999-r$ 是否成立。若成立，部分积与完整积的高位数字相同、舍去的部分均含非零数字，且位于中点同侧。否则，内核补算省略的列，并把进位加到已经保存的高位部分。每对 limb至多相乘一次。"
 
-#: manual/floating/design/internal/decimal_kernel.md:433
+#: manual/floating/design/internal/decimal_kernel.md:435
 msgid "The square sums the cross terms $a_i a_{c-i}$, $i < c - i$, once, in the same groups (starting at 0, so sixteen of them are below $1.6\\cdot 10^{19}$), folds, and doubles the two parts afterwards: the column value is $\\text{carry} + a_{c/2}^2 + 2s$ (below $\\text{carry} + 10^{18} + 2\\cdot 10^{9}$) and the carry out is $\\lfloor \\text{value}/B \\rfloor + 2q_{\\text{total}}$. A doubled term would be below $2\\cdot 10^{18}$ and only 9 of them would fit a word; doubling after the sum keeps 16 per fold. With at most $\\ell/2 < 2^{29}$ cross terms per column $2q_{\\text{total}} < 2^{30} B$ and the carry stays below $1.08\\cdot 10^{18}$ as for the product."
 msgstr "平方对交叉项 $a_i a_{c-i}$（$i < c - i$）只求一次和，分组方式相同（从 0 开始，所以 16 项之和小于 $1.6\\cdot 10^{19}$），折叠之后再把两部分加倍：这一列的值是 $\\text{carry} + a_{c/2}^2 + 2s$（小于 $\\text{carry} + 10^{18} + 2\\cdot 10^{9}$），进位为 $\\lfloor \\text{value}/B \\rfloor + 2q_{\\text{total}}$。加倍后的项会小于 $2\\cdot 10^{18}$，一个字里只放得下 9 项；先求和再加倍则每次折叠仍可容纳 16 项。每列至多有 $\\ell/2 < 2^{29}$ 个交叉项，$2q_{\\text{total}} < 2^{30} B$，进位与乘积一样保持在 $1.08\\cdot 10^{18}$ 以下。"
 
-#: manual/floating/design/internal/decimal_kernel.md:442
+#: manual/floating/design/internal/decimal_kernel.md:444
 msgid "The following native instruction counts predate independent reduction of product groups. They explain the existing Karatsuba thresholds. This change does not retune them."
 msgstr "下列原生指令计数来自引入乘积组独立归约之前的测量，用于说明现有的 Karatsuba 阈值。本次改动保留这些阈值。"
 
-#: manual/floating/design/internal/decimal_kernel.md:446
+#: manual/floating/design/internal/decimal_kernel.md:448
 msgid "With the faster loops the Karatsuba thresholds of the native build were measured again (instructions per call, one level against the schoolbook product at the same size, repetition counts large enough that two runs agree to 0.2 percent): the product costs 232,302 (schoolbook) against 241,489 at 160 limbs, 332,354 against 326,978 at 192 and 450,385 against 425,681 at 224, so it crosses near 180 limbs; the square costs 458,323 against 470,582 at 320 limbs, 552,045 against 551,981 at 352 and 654,450 against 639,024 at 384, so it crosses at 352. The thresholds are now 192 and 352 (they were 96 and 48). The other targets keep theirs, which were measured against the former loops and are stale; each of their threshold files says so and they are not measured again here. The repetition counts matter: an instruction count per call is the difference of two counts divided by the difference, and a difference of only 15 million instructions (about 100 calls of a 128-limb product) varied by 18 percent between two runs from the one-time costs of the allocator (page faults counted as instructions); with a difference of at least 800 million two runs agree to 0.2 percent."
 msgstr "有了更快的循环，原生构建的 Karatsuba 阈值被重新测量（每次调用的指令数，同样大小下一层 Karatsuba 对比竖式乘法，重复次数足够大，两次运行相差在 0.2% 以内）：乘积在 160 个 limb 时竖式乘法为 232,302、Karatsuba 为 241,489，192 个 limb 时为 332,354 对 326,978，224 个 limb 时为 450,385 对 425,681，所以交点在 180 个 limb 附近；平方在 320 个 limb 时为 458,323 对 470,582，352 个 limb 时为 552,045 对 551,981，384 个 limb 时为 654,450 对 639,024，所以交点在 352。阈值现在是 192 和 352（原来是 96 和 48）。其他目标平台保持原值，这些值是针对原来的循环测得的，已经过时；它们的阈值文件都这样说明，这里没有重新测量。重复次数很重要：每次调用的指令数是两次计数之差除以次数之差，而只有 1500 万条指令的差（大约 100 次 128 个 limb 的乘积）在两次运行之间相差 18%，原因是分配器的一次性开销（缺页被计为指令）；差至少为 8 亿时，两次运行相差在 0.2% 以内。"
 
-#: manual/floating/design/internal/decimal_kernel.md:463
+#: manual/floating/design/internal/decimal_kernel.md:465
 msgid "`has_finite_decimal_expansion_repr(numerator, denominator)` answers whether $N/D$ has a finite decimal expansion without a gcd. Let $D = 2^{a}5^{b}u$ with $u$ prime to 10. In lowest terms the quotient has the denominator $D/\\gcd(N, D)$, and that has no prime other than 2 and 5 exactly when the gcd takes every prime of $u$ out, i.e. when $u \\mid N$ ($u$ is coprime to the factors 2 and 5 of $D$). So the quotient is finite iff $u \\mid N$. The valuations of 2 and 5 are those of the lowest limb when both are below 9 ($10^{9}$ is divisible by $2^{9}$ and $5^{9}$); then $u = D/2^{a}5^{b}$ is one division by a unit, and for $D$ prime to 10 the test is $D \\mid N$. Otherwise the factors are removed by division. `dec_coeff_div_scaled_inexact` uses the same unit for the remainder of its division. The white-box test compares the decision with the previous implementation and with the decision of the gcd route on divisors with factors 2 and 5 of valuation up to 37 and 25 (the lowest limb zero), multiples and non-multiples of $u$, and 1 to 120 limbs."
 msgstr "`has_finite_decimal_expansion_repr(numerator, denominator)` 不用 gcd 就回答 $N/D$ 是否有有限十进制展开。设 $D = 2^{a}5^{b}u$，$u$ 与 10 互素。最简形式下商的分母是 $D/\\gcd(N, D)$，它不含 2 和 5 以外的素数，恰好是 gcd 把 $u$ 的每个素因子都取走，即 $u \\mid N$（$u$ 与 $D$ 中的因子 2 和 5 互素）。所以商有限当且仅当 $u \\mid N$。当两个赋值都小于 9 时，2 和 5 的赋值就是最低 limb 的赋值（$10^{9}$ 能被 $2^{9}$ 和 $5^{9}$ 整除）；此时 $u = D/2^{a}5^{b}$ 是一次除以单个 limb 的除法，对与 10 互素的 $D$，检验就是 $D \\mid N$。否则用除法去掉这些因子。`dec_coeff_div_scaled_inexact` 对其除法的余数使用同一个单位。白盒测试把这个判定与旧实现以及 gcd 路径的判定比较，覆盖 2 和 5 的赋值最高到 37 和 25（最低 limb 为零）的除数、$u$ 的倍数与非倍数、以及 1 到 120 个 limb。"
 
-#: manual/floating/design/internal/decimal_kernel.md:478
+#: manual/floating/design/internal/decimal_kernel.md:480
 msgid "Conversion between `BigInt` and units"
 msgstr "`BigInt` 与单元之间的转换"
 
-#: manual/floating/design/internal/decimal_kernel.md:480
+#: manual/floating/design/internal/decimal_kernel.md:482
 msgid "`dec_coeff_from_bigint_repr` and `dec_coeff_to_bigint_repr` run on a quotient tree over the powers $P_k = 10^{9\\cdot 2^k}$ (formed by squaring, only as far as the operand needs). A value $x < P_{k+1}$ is split as $x = q\\,P_k + r$ with $q, r < P_k$, and the two halves recurse on blocks of $2^k$ units; the opposite direction joins two blocks of $2^k$ units as $\\mathrm{high}\\,P_k + \\mathrm{low}$. The cost is $O(M(n)\\log n)$ in the cost $M$ of the core `BigInt` product and division; dividing by $10^9$ once per unit (and multiplying by $10^9$ once per unit in the other direction) would be $O(n^2)$. A block of 64 units or fewer is converted by the `BigInt` decimal text; the leaf size is within 0.3 % of the cheapest of 16, 32, 64 and 128 units on 100 to $10^5$ digits (table in the pull request that introduced the tree). The white-box test keeps the quadratic version as the reference and compares both directions on every digit count up to 400, at the block boundaries and at 20,000 digits."
 msgstr "`dec_coeff_from_bigint_repr` 和 `dec_coeff_to_bigint_repr` 在幂 $P_k = 10^{9\\cdot 2^k}$ 上的商树上运行（通过平方形成，只做到操作数需要的程度）。值 $x < P_{k+1}$ 被拆为 $x = q\\,P_k + r$（$q, r < P_k$），两半对 $2^k$ 个单元的块递归；反方向把两个 $2^k$ 单元的块合并为 $\\mathrm{high}\\,P_k + \\mathrm{low}$。代价是 $O(M(n)\\log n)$，其中 $M$ 为核心 `BigInt` 乘法和除法的代价；若每个单元除以一次 $10^9$（反方向每个单元乘以一次 $10^9$），则是 $O(n^2)$。不超过 64 个单元的块用 `BigInt` 的十进制文本转换；在 100 到 $10^5$ 位上，叶子大小与 16、32、64、128 个单元中代价最小者相差不超过 0.3 %（表见引入该树的拉取请求）。白盒测试把二次版本保留为参照，在每个不超过 400 的位数、块边界和 20,000 位上比较两个方向。"
 
-#: manual/floating/design/internal/decimal_kernel.md:496
+#: manual/floating/design/internal/decimal_kernel.md:498
 msgid "**Canonical form.** A `Limbs` value has no leading zero limb and is at least $10^{36}$. A `Pair` has two base-$10^{18}$ words and a nonzero high word. A smaller value is `Small`. Equal integers therefore have equal representations, and `DecCoeff::to_string` is the plain decimal string."
 msgstr "**规范形式。** `Limbs` 的最高 limb 非零，且数值至少为 $10^{36}$。`Pair` 由两个以 $10^{18}$ 为基数的字组成，高字非零。更小的值用 `Small` 表示。因此，相等的整数有相同的表示，`DecCoeff::to_string` 给出普通十进制字符串。"
 
-#: manual/floating/design/internal/decimal_kernel.md:500
+#: manual/floating/design/internal/decimal_kernel.md:502
 msgid "**Persistence.** No operation mutates the limbs of an operand."
 msgstr "**持久性。** 没有任何运算会修改操作数的 limb。"
 
-#: manual/floating/design/internal/decimal_kernel.md:501
+#: manual/floating/design/internal/decimal_kernel.md:503
 msgid "**Totality inside the contract.** A violated precondition aborts; it is never mapped to a value."
 msgstr "**契约内的全函数性。** 违反前置条件会中止；它绝不会被映射为某个值。"
 
-#: manual/floating/design/internal/decimal_kernel.md:503
+#: manual/floating/design/internal/decimal_kernel.md:505
 msgid "**Exactness.** All results equal the `BigInt` result. The white-box tests compare with `BigInt` at limb boundaries, at the threshold of every target and for forced algorithms on nines, powers of ten and sparse operands."
 msgstr "**精确性。** 所有结果都等于 `BigInt` 的结果。白盒测试在 limb 边界、每个目标平台的阈值处，以及对全 9、十的幂和稀疏操作数的强制算法，与 `BigInt` 进行比较。"
 
-#: manual/floating/design/internal/decimal_kernel.md:507
+#: manual/floating/design/internal/decimal_kernel.md:509
 msgid "Trade-offs and limitations"
 msgstr "取舍与局限"
 
-#: manual/floating/design/internal/decimal_kernel.md:509
+#: manual/floating/design/internal/decimal_kernel.md:511
 msgid "Sharing means a performance change hits both standards; every change is measured on both. The kernel is not a general bignum: it has no negative numbers except `SignedDecCoeff` for intermediate values, and no radix other than $10^{9}$."
 msgstr "共享意味着一次性能改动会同时影响两个标准；每次改动都在两者上测量。内核不是通用的大整数库：除了用于中间值的 `SignedDecCoeff` 外它没有负数，也没有 $10^{9}$ 以外的基数。"
 
-#: manual/floating/design/internal/decimal_kernel.md:514
+#: manual/floating/design/internal/decimal_kernel.md:516
 msgid "References"
 msgstr "参考文献"
 
-#: manual/floating/design/internal/decimal_kernel.md:516
+#: manual/floating/design/internal/decimal_kernel.md:518
 msgid "D. E. Knuth, *The Art of Computer Programming*, vol. 2, 3rd ed., §4.3.1; C. Burnikel and J. Ziegler, \"Fast recursive division\", MPI-I-98-1-022, 1998; R. Brent and P. Zimmermann, *Modern Computer Arithmetic*, Cambridge 2010, §1.3–1.4 and §2.4."
 msgstr "D. E. Knuth, *The Art of Computer Programming*, vol. 2, 3rd ed., §4.3.1；C. Burnikel and J. Ziegler, \"Fast recursive division\", MPI-I-98-1-022, 1998；R. Brent and P. Zimmermann, *Modern Computer Arithmetic*, Cambridge 2010, §1.3–1.4 and §2.4。"
 
@@ -34980,6 +34986,9 @@ msgstr "现在，平方根的每个端点只需计算一次，并按指定方向
 #: manual/performance/interval.md:89
 msgid "Performance evidence is subordinate to enclosure correctness. The 0.7.1 interval gate passes 4,656/4,656 selected strict ITF1788 cases, including the integer-power regression boundary, as the [semantic gate](index.md#semantic-gate) of the chapter requires. See [Conformance](../conformance/interval.md) and [Design](../floating/design/interval.md)."
 msgstr "性能证据从属于 enclosure correctness。0.7.1 interval gate 通过 4,656/4,656 条固定的 strict ITF1788 case，其中包括 integer-power regression boundary，这是本章[语义门禁](index.md#semantic-gate)的要求。参见[一致性说明](../conformance/interval.md)和[设计](../floating/design/interval.md)。"
+
+#~ msgid "`dec_coeff_round_div_pow10_owned` is the same function for a caller that owns the limb array: the shift writes behind its own reads (limb $j$ of the result is stored after limb $j+1$ of the source was loaded, and $j \\le u + j$), so the array is rounded in place and truncated, and becomes the limbs of the result. Values of two limbs or fewer are always below $10^{18}$ and are `Small`. The white-box test compares both entries with the previous implementation, kept in the test file, bit for bit."
+#~ msgstr "`dec_coeff_round_div_pow10_owned` 是为拥有 limb 数组的调用方提供的同一函数：移位总是在自己的读取之后写入（结果的第 $j$ 个 limb 在读取源的第 $j+1$ 个 limb 之后才写入，且 $j \\le u + j$），所以数组被原地舍入并截断，直接成为结果的 limb。两个 limb 及以下的值总是小于 $10^{18}$，因此是 `Small`。白盒测试把两个入口都与保留在测试文件中的旧实现逐位比较。"
 
 #~ msgid "The native backend stores an `Interval` as a value containing both endpoint references, the precision and the empty flag. Copying this value shares the immutable endpoints. The construction checks and the rules for equality and identity are unchanged."
 #~ msgstr "原生后端按值存储 `Interval`，其中包含两个端点的引用、精度和空集标志。复制区间值时共享不可变的端点。构造时的检查、相等性和同一性规则保持不变。"

@@ -14,9 +14,12 @@ A coefficient $c \ge 0$ is stored in base $B = 10^{9}$, the largest power of
 ten below $2^{30}$, so a limb product is below $B^{2} = 10^{18} < 2^{60}$ and
 fits a `UInt64` together with carries. Values below $10^{18}$ (two limbs) are
 kept as one `UInt64`. A value of 19 to 36 digits stores two such words
-in base $10^{18}$. Larger coefficients retain an array of limbs. Digit counts, trailing zeros, the half-unit comparison
-and the last-digit test of `ZeroFiveUp` are then limb operations; no
-binary-to-decimal conversion exists.
+in base $10^{18}$. Larger coefficients use a `FixedArray[UInt32]` of significant limbs.
+A full, normalized result can keep its buffer. A shorter result with more
+than four limbs copies only the significant prefix. This keeps scratch
+space out of the stored coefficient. Counting digits and trailing zeros,
+comparing with half a unit and testing the last digit for `ZeroFiveUp`
+operate directly on the limbs.
 
 Every operation computes an exact result:
 
@@ -201,13 +204,12 @@ For $c=0$, the remaining limbs are copied directly. The result uses
 $\lceil(D-k)/9\rceil$ limbs before rounding. The increment propagates in
 place and appends a limb only if every limb carries.
 
-`dec_coeff_round_div_pow10_owned` is the same function for a caller that owns
-the limb array: the shift writes behind its own reads (limb $j$ of the result
-is stored after limb $j+1$ of the source was loaded, and $j \le u + j$), so the
-array is rounded in place and truncated, and becomes the limbs of the result.
-Values of two limbs or fewer are always below $10^{18}$ and are `Small`. The
-white-box test compares both entries with the previous implementation, kept
-in the test file, bit for bit.
+`dec_coeff_round_div_pow10_owned` rounds the caller's scratch array in
+place. The shift loads the next source limb before storing result limb $j$,
+and $j \le u + j$. The normalized prefix becomes a `Small` for one or two
+limbs, a `Pair` for three or four, or a fixed buffer for larger results.
+The white-box test compares both entry points with the previous
+implementation bit for bit.
 
 On the native backend, a cut of $1\le c\le 8$ places uses the high
 word of a product. For $d=10^c$ and $M=\lceil 2^{64}/d\rceil$, write

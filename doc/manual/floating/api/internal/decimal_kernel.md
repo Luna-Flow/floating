@@ -45,9 +45,10 @@ examples are marked `nocheck`.
 A non-negative integer below $10^{18}$ uses `Small(UInt64)`. A coefficient
 of 19 to 36 digits uses `Pair(high, low)` in radix $10^{18}$. Larger values
 use `Limbs(units, digits)` with little-endian base-$10^9$ limbs, a nonzero
-top limb and a cached digit count. The value is persistent. No function mutates
-the limbs of an operand. The constructors are public because the two decimal
-packages pattern-match on them in a few fast paths; prefer the functions below.
+top limb and a cached digit count. The fixed buffer holds exactly the
+significant limbs. Operations leave their inputs unchanged. To work on a
+mutable copy, call `dec_coeff_copy_limbs`. The two decimal packages also
+match on the constructors in fast paths.
 
 ### `DecCoeffRounding`
 
