@@ -7,7 +7,17 @@
 // primitives: core BigInt arithmetic.
 test "disjoint column ranges restore the full product with a carry merge" {
   let b = 1000000000N
-  for size in [(5, 5), (5, 26), (12, 12), (18, 18), (18, 21)] {
+  for
+    size in [
+      (5, 5),
+      (5, 26),
+      (12, 12),
+      (18, 18),
+      (18, 21),
+      (19, 19),
+      (19, 34),
+      (33, 49),
+    ] {
     let (m, n) = size
     let x = aligned_sum_power10(9 * m) - 17N
     let y = aligned_sum_power10(9 * n) - 23N
@@ -26,7 +36,7 @@ test "disjoint column ranges restore the full product with a carry merge" {
       }
       let units = Array::make(m + n, 0U)
       let first = Int32::max(0, k - 1)
-      dec_coeff_mul_columns_short(a, c, units, first, m + n - 1)
+      dec_coeff_mul_columns(a, c, units, first, m + n - 1)
       let read = () => {
         let mut value = 0N
         for i in 0..<units.length() {
@@ -42,7 +52,7 @@ test "disjoint column ranges restore the full product with a carry merge" {
       assert_true(w * scale <= x * y)
       assert_true(x * y < (w + BigInt::from_int(rows + 1)) * scale)
       if first > 0 {
-        dec_coeff_mul_columns_short(a, c, units, 0, first)
+        dec_coeff_mul_columns(a, c, units, 0, first)
       }
       assert_eq(read(), x * y)
       for limb in units {
@@ -163,11 +173,11 @@ test "dense operands with trailing zeros preserve exact product flags" {
 //   clear all n-1 positions, then increment the next one.
 // shares: nothing.
 test "restoring one omitted column propagates through a long run of nines" {
-  for n in [5, 12, 17, 18] {
+  for n in [5, 12, 17, 18, 19, 112] {
     let a = Array::make(n + 1, 999999999U)
     let b = Array::make(n, 999999999U)
     let units = Array::make(2 * n + 1, 0U)
-    dec_coeff_mul_columns_short(a, b, units, 1, 2 * n)
+    dec_coeff_mul_columns(a, b, units, 1, 2 * n)
     assert_eq(units[0], 0U)
     assert_eq(units[1], 2U)
     for i in 2..<n {
@@ -175,7 +185,7 @@ test "restoring one omitted column propagates through a long run of nines" {
     }
     assert_eq(units[n], 999999998U)
     assert_false(dec_coeff_high_product_safe(units[2], 1))
-    dec_coeff_mul_columns_short(a, b, units, 0, 1)
+    dec_coeff_mul_columns(a, b, units, 0, 1)
     assert_eq(units[0], 1U)
     for i in 1..<n {
       assert_eq(units[i], 0U)
@@ -185,5 +195,74 @@ test "restoring one omitted column propagates through a long run of nines" {
     for i in (n + 2)..<units.length() {
       assert_eq(units[i], 999999999U)
     }
+  }
+}
+
+///|
+// oracle: A
+// source: For f+1<n the sum below column f in the all-nines product
+//   (B^(n+1)-1)(B^n-1) is 1+(f*(B-1)-1)*B^f. Before the merge,
+//   limb f is f+1, the next is B-f. Its residue is exactly 5000-f,
+//   the first rejected endpoint. The two-limb carry f*B-f-1 must
+//   clear both limbs and every subsequent nine through column n-1.
+// shares: nothing.
+test "a folded low triangle sends both carry limbs through the high product" {
+  for n in [19, 31, 32, 33, 48, 112, 191] {
+    let a = Array::make(n + 1, 999999999U)
+    let b = Array::make(n, 999999999U)
+    for f in [2, 15, 16, n - 2] {
+      let units = Array::make(2 * n + 1, 0U)
+      dec_coeff_mul_columns(a, b, units, f, 2 * n)
+      assert_eq(units[f], (f + 1).reinterpret_as_uint())
+      assert_eq(units[f + 1], (1000000000 - f).reinterpret_as_uint())
+      assert_false(dec_coeff_high_product_safe(units[f + 1], f))
+      dec_coeff_mul_columns(a, b, units, 0, f)
+      assert_eq(units[0], 1U)
+      for i in 1..<n {
+        assert_eq(units[i], 0U)
+      }
+      assert_eq(units[n], 999999999U)
+      assert_eq(units[n + 1], 999999998U)
+      for i in (n + 2)..<units.length() {
+        assert_eq(units[i], 999999999U)
+      }
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: exact product divided by its decimal scale with all rounding modes.
+// shares: input and output conversion only.
+// primitives: core BigInt arithmetic in check_decimal_word_product.
+test "rounded folded columns retain exact flags across a half and a power of ten" {
+  for n in [19, 33, 112] {
+    let b = aligned_sum_power10(9 * n)
+    let x = b - 1N
+    let y = b / 2N
+    for rhs in [y - 1N, y, y + 1N, b - 17N] {
+      check_decimal_word_product(x, rhs, 9 * n)
+    }
+    check_decimal_word_product(x, b, 9 * n)
+  }
+}
+
+///|
+// oracle: B
+// source: For two dense n-limb coefficients of repeated threes and
+//   sixes, the true units digit is eight. A zero low limb proves a
+//   triangle was skipped. Compare all signs and roundings independently.
+// shares: input and output conversion only.
+// primitives: core BigInt arithmetic in check_decimal_word_product.
+test "folded columns can certify a rounded product with a nonzero tail" {
+  for n in [19, 33, 112, 191] {
+    let x = (aligned_sum_power10(9 * n) - 1N) / 3N
+    let y = x * 2N
+    let a = dec_coeff_from_bigint_repr(x)
+    let b = dec_coeff_from_bigint_repr(y)
+    let partial = dec_coeff_schoolbook_units(a, b, first=n - 2)
+    assert_eq(partial[0], 0U)
+    assert_true(dec_coeff_high_product_safe(partial[n - 1], n - 2))
+    check_decimal_word_product(x, y, 9 * n)
   }
 }

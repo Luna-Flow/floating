@@ -411,9 +411,9 @@ uses a scalar counting loop. In earlier measurements on 4, 12, 16, 17 and
 of 16 to 18 terms. Both loops read the operands in place. Copying them to
 `FixedArray` gave no speedup in those measurements.
 
-A rounded schoolbook product can skip low columns when the shorter
-operand has at most 18 limbs. Write $a,b$ for the input digit counts
-and $p$ for the requested precision. If
+Both schoolbook loops can skip low columns in a rounded product.
+Folding a column preserves its exact sum. Write $a,b$ for the input
+digit counts and $p$ for the requested precision. If
 $k=\lfloor(a+b-1-p-4)/9\rfloor\ge 2$, start at column $k-1$ with zero
 carry. The full buffer keeps the original scale. Write $W$ for the
 integer above this guard column and $r$ for the smaller of $k-1$ and

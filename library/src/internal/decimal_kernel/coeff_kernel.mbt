@@ -2133,8 +2133,10 @@ fn dec_coeff_limb_view(coeff : DecCoeff) -> Array[UInt32] {
 }
 
 ///|
-/// The product of two limb arrays in column order, into `result` (zeroed, at
-/// least `lhs_len + rhs_len` long).
+/// Accumulate columns [first, end) in ascending order into `result`.
+/// The selected range is fresh. A previous range can start at end.
+/// Carry into first is zero, and carry out merges into that suffix.
+/// The buffer fits the full product of the two arrays.
 ///
 /// Column `c` is the sum of the products `lhs[i] * rhs[c - i]`. A product is
 /// less than B^2, B = 10^9. For every complete group except the last,
@@ -2158,15 +2160,19 @@ fn dec_coeff_limb_view(coeff : DecCoeff) -> Array[UInt32] {
 /// `dec_coeff_mul_columns_short` is faster. Each column ends with one reduction.
 fn dec_coeff_mul_columns(
   lhs : Array[UInt32],
-  lhs_len : Int32,
   rhs : Array[UInt32],
-  rhs_len : Int32,
   result : Array[UInt32],
+  first : Int32,
+  end : Int32,
 ) -> Unit {
+  let lhs_len = lhs.length()
+  let rhs_len = rhs.length()
+  if Int32::min(lhs_len, rhs_len) <= 18 {
+    return dec_coeff_mul_columns_short(lhs, rhs, result, first, end)
+  }
   let base = dec_coeff_wide_base
-  let columns = lhs_len + rhs_len - 1
   let mut carry = 0UL
-  for column in 0..<columns {
+  for column in first..<end {
     let start = Int32::max(0, column - (rhs_len - 1))
     let stop = Int32::min(lhs_len - 1, column)
     let mut acc = carry
@@ -2195,13 +2201,7 @@ fn dec_coeff_mul_columns(
     result.unsafe_set(column, (acc - quotient * base).to_uint())
     carry = folded + quotient
   }
-  let mut column = columns
-  while carry != 0UL {
-    let quotient = carry / base
-    result.unsafe_set(column, (carry - quotient * base).to_uint())
-    carry = quotient
-    column += 1
-  }
+  dec_coeff_merge_column_carry(result, end, carry)
 }
 
 ///|
@@ -2247,9 +2247,21 @@ fn dec_coeff_mul_columns_short(
     carry = current / base
     result.unsafe_set(column, (current - carry * base).to_uint())
   }
-  // The first merge is below 20B, subsequent ones below B+20.
-  // The sum of the disjoint column ranges never exceeds the full
-  // product, which fits in lhs_len + rhs_len limbs.
+  dec_coeff_merge_column_carry(result, end, carry)
+}
+
+///|
+/// Both column loops leave carry below 1.08 * 10^18. Adding one
+/// base-10^9 digit still fits in UInt64, even for a two-limb carry.
+/// The disjoint ranges sum to at most the full product, so no
+/// carry can escape a buffer of lhs.length() + rhs.length() limbs.
+fn dec_coeff_merge_column_carry(
+  result : Array[UInt32],
+  end : Int32,
+  outgoing : UInt64,
+) -> Unit {
+  let base = dec_coeff_wide_base
+  let mut carry = outgoing
   let mut column = end
   while carry != 0UL {
     let total = carry + result.unsafe_get(column).to_uint64()
@@ -2290,25 +2302,17 @@ fn dec_coeff_schoolbook_units(
   rhs : DecCoeff,
   first~ : Int32 = 0,
 ) -> Array[UInt32] {
-  let lhs_len = dec_coeff_unit_len(lhs)
-  let rhs_len = dec_coeff_unit_len(rhs)
-  let result = Array::make(lhs_len + rhs_len + 1, 0U)
-  let lhs_view = dec_coeff_limb_view(lhs)
-  let rhs_view = dec_coeff_limb_view(rhs)
-  let shorter = Int32::min(lhs_len, rhs_len)
-  if shorter <= 18 {
-    let end = lhs_len + rhs_len - 1
-    dec_coeff_mul_columns_short(lhs_view, rhs_view, result, first, end)
-    if first > 0 &&
-      !dec_coeff_high_product_safe(
-        result[first + 1],
-        Int32::min(first, shorter),
-      ) {
+  let x = dec_coeff_limb_view(lhs)
+  let y = dec_coeff_limb_view(rhs)
+  let end = x.length() + y.length() - 1
+  let result = Array::make(end + 2, 0U)
+  dec_coeff_mul_columns(x, y, result, first, end)
+  if first > 0 {
+    let rows = Int32::min(first, Int32::min(x.length(), y.length()))
+    if !dec_coeff_high_product_safe(result[first + 1], rows) {
       // Complete just the missing triangle, in the same result buffer.
-      dec_coeff_mul_columns_short(lhs_view, rhs_view, result, 0, first)
+      dec_coeff_mul_columns(x, y, result, 0, first)
     }
-  } else {
-    dec_coeff_mul_columns(lhs_view, lhs_len, rhs_view, rhs_len, result)
   }
   result
 }

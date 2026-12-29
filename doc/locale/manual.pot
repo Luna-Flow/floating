@@ -26559,7 +26559,7 @@ msgid "For up to 18 limbs in the shorter operand, `dec_coeff_mul_columns_short` 
 msgstr ""
 
 #: manual/floating/design/internal/decimal_kernel.md:414
-msgid "A rounded schoolbook product can skip low columns when the shorter operand has at most 18 limbs. Write $a,b$ for the input digit counts and $p$ for the requested precision. If $k=\\lfloor(a+b-1-p-4)/9\\rfloor\\ge 2$, start at column $k-1$ with zero carry. The full buffer keeps the original scale. Write $W$ for the integer above this guard column and $r$ for the smaller of $k-1$ and the shorter length. In each of at most $r$ rows the omitted terms sum to less than $B^k$. Discarding the guard column costs less than one more unit, so $W\\le XY/B^k<W+r+1$ for coefficients $X,Y$."
+msgid "Both schoolbook loops can skip low columns in a rounded product. Folding a column preserves its exact sum. Write $a,b$ for the input digit counts and $p$ for the requested precision. If $k=\\lfloor(a+b-1-p-4)/9\\rfloor\\ge 2$, start at column $k-1$ with zero carry. The full buffer keeps the original scale. Write $W$ for the integer above this guard column and $r$ for the smaller of $k-1$ and the shorter length. In each of at most $r$ rows the omitted terms sum to less than $B^k$. Discarding the guard column costs less than one more unit, so $W\\le XY/B^k<W+r+1$ for coefficients $X,Y$."
 msgstr ""
 
 #: manual/floating/design/internal/decimal_kernel.md:424
