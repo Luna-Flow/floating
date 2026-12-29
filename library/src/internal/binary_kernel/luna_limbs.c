@@ -463,7 +463,10 @@ static void luna_short_small(uint64_t *r, const uint64_t *a, int32_t an,
 /* Group three rows only inside disjoint products. A full product starts
  * with a one-term and a two-term column. A growing triangle begins two
  * words into the same pattern. Each input word feeds three columns.
- * The three carry chains remain independent between columns. */
+ * The three carry chains remain independent between columns.
+ * A seeded strip starts at the first retained word of its first row.
+ * Exactly 'seeds' (2 or 3) preceding words are available for the
+ * high halves. A strip ending at the operand boundary has only two. */
 #if defined(__GNUC__) && !defined(__clang__)
 #define LUNA_UNROLL_PRODUCT __attribute__((optimize("O3", "unroll-loops")))
 #else
@@ -471,9 +474,14 @@ static void luna_short_small(uint64_t *r, const uint64_t *a, int32_t an,
 #endif
 static inline __attribute__((always_inline)) void
 luna_product_strip(uint64_t *r, const uint64_t *a, int32_t n,
-                   const uint64_t *b, int full, int initial) {
+                   const uint64_t *b, int full, int initial, int seeds) {
   uint64_t b0 = b[0], b1 = b[1], b2 = b[2];
   uint64_t c0 = 0, c1 = 0, c2 = 0;
+  if (seeds) {
+    c0 = (uint64_t)(((luna_u128)a[-1] * b0) >> 64);
+    c1 = (uint64_t)(((luna_u128)a[-2] * b1) >> 64);
+    if (seeds == 3) c2 = (uint64_t)(((luna_u128)a[-3] * b2) >> 64);
+  }
   if (full) {
     uint64_t first = initial ? 0 : r[0];
     c0 = luna_step_addmul(&first, a[0], b0, c0);
@@ -511,7 +519,7 @@ luna_short_groups(uint64_t *r, const uint64_t *a, int32_t an,
   for (int32_t i = 0; i < prefix; ++i, --drop, ++b)
     r[an - drop] = luna_row_addmul_1(r, a + drop, an - drop, *b);
   for (int32_t i = prefix; i < length; i += 3, drop -= 3, b += 3)
-    luna_product_strip(r, a + drop, an - drop, b, 0, 0);
+    luna_product_strip(r, a + drop, an - drop, b, 0, 0, 0);
   if (bn > length)
     luna_short_with(luna_row_addmul_1, r, a, an, b, bn - length, 0);
 }
@@ -523,14 +531,14 @@ luna_school_groups(uint64_t *r, const uint64_t *a, int32_t an,
    * Its input area in r is uninitialized. */
   int32_t i = an % 3;
   if (!i) {
-    luna_product_strip(r, b, bn, a, 1, 1);
+    luna_product_strip(r, b, bn, a, 1, 1, 0);
     i = 3;
   } else {
     r[bn] = luna_row_mul_1(r, b, bn, a[0]);
     if (i == 2) r[bn + 1] = luna_row_addmul_1(r + 1, b, bn, a[1]);
   }
   for (; i < an; i += 3)
-    luna_product_strip(r + i, b, bn, a + i, 1, 0);
+    luna_product_strip(r + i, b, bn, a + i, 1, 0, 0);
 }
 #undef LUNA_UNROLL_PRODUCT
 #endif
@@ -568,9 +576,17 @@ luna_seeded_triangle(uint64_t *w, const uint64_t *a, const uint64_t *b, int n) {
     return; \
   } \
 } while (0)
-  LUNA_SEEDED(1); LUNA_SEEDED(2); LUNA_SEEDED(3);
-  LUNA_SEEDED(4); LUNA_SEEDED(5); LUNA_SEEDED(6);
-  LUNA_SEEDED(7); LUNA_SEEDED(8); LUNA_SEEDED(9);
+  LUNA_SEEDED(1); LUNA_SEEDED(2);
+  /* After two rows w[0..2] is initialized. Each strip consumes that
+   * initialized prefix and extends it by three words. No uninitialized
+   * suffix or word preceding a[0] is read on the short final strip. */
+  if (n < 5) { LUNA_SEEDED(3); LUNA_SEEDED(4); return; }
+  luna_product_strip(w, a + n - 3, 3, b + 2, 0, 0, n == 5 ? 2 : 3);
+  if (n == 5) return;
+  if (n < 8) { LUNA_SEEDED(6); LUNA_SEEDED(7); return; }
+  luna_product_strip(w, a + n - 6, 6, b + 5, 0, 0, n == 8 ? 2 : 3);
+  if (n == 8) return;
+  LUNA_SEEDED(9);
 #undef LUNA_SEEDED
   w[10] = luna_short_row(w, a, 10, b[9], 0);
 }
@@ -1369,7 +1385,7 @@ MOONBIT_FFI_EXPORT void luna_short_three(uint64_t *r, const uint64_t *a,
   a += skip;
 #if defined(LUNA_X64_WIDE)
   const uint64_t q[3] = {q0, q1, q2};
-  luna_product_strip(r, a + 2, n, q, 0, 0);
+  luna_product_strip(r, a + 2, n, q, 0, 0, 0);
 #else
   r[n]     = luna_row_addmul_1(r, a + 2, n,     q0);
   r[n + 1] = luna_row_addmul_1(r, a + 1, n + 1, q1);
