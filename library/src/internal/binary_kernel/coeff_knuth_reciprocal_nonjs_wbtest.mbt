@@ -51,12 +51,16 @@ fn knuth_check_digit(
   d0 : UInt64,
   v : UInt64,
 ) -> Unit raise {
-  let digit = bin_knuth_digit_3by2(u2, u1, u0, d1, d0, v)
+  let w = FixedArray::make(2, 0UL)
+  let digit = bin_knuth_digit_3by2(w, 0, u2, u1, u0, d1, d0, v)
   // against the old estimate
-  assert_eq(digit, knuth_digit_reference(u2, u1, u0, d1, d0))
+  if u2 < d1 {
+    assert_eq(digit, knuth_digit_reference(u2, u1, u0, d1, d0))
+  }
   // and against the exact quotient of the three limbs by the two
   let dividend = (knuth_two_words(u2, u1) << 64) + BigInt::from_uint64(u0)
   assert_eq(BigInt::from_uint64(digit), dividend / knuth_two_words(d1, d0))
+  assert_eq(knuth_two_words(w[1], w[0]), dividend % knuth_two_words(d1, d0))
 }
 
 ///|
@@ -244,4 +248,32 @@ test "the 3 by 2 reciprocal handles the carry with p equal to d1 on 64-bit words
     }
   }
   assert_true(checked > 0)
+}
+
+///|
+// oracle: B
+// source: divide the exact three-word numerator by the two-word divisor
+//   with core BigInt and compare both quotient and remainder. The high
+//   input words are equal and the middle word is below the low divisor.
+// shares: knuth_two_words converts words and the kernel supplies its reciprocal.
+// primitives: core BigInt exact quotient and remainder.
+test "the 3 by 2 digit reuses the remainder at equal high words" {
+  let words = knuth_edge_words()
+  for d1 in words {
+    if d1 < 1UL << 63 {
+      continue
+    }
+    for d0 in words {
+      let v = bin_knuth_reciprocal_3by2(d1, d0)
+      for u1 in words {
+        if u1 >= d0 {
+          continue
+        }
+        for u0 in words {
+          knuth_check_digit(d1, u1, u0, d1, d0, v)
+          knuth_check_digit(d1, d0 - 1UL, u0, d1, d0, v)
+        }
+      }
+    }
+  }
 }

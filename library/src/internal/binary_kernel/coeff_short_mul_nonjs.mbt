@@ -17,7 +17,7 @@ pub fn bin_coeff_short_product_limbs(precision : Int32) -> Int32 {
 /// Whether `bin_coeff_mul_short` handles the product of `left` and `right` at
 /// `precision` bits: a short product of `bin_coeff_short_product_min_limbs` to
 /// `bin_coeff_short_product_max_limbs` limbs (the two limits of the target:
-/// 31 and 384 on native with the assembly rows, 20 and 192 with the C rows, 13
+/// 31 and 384 on native with the assembly rows, 8 and 192 with the C rows, 13
 /// and 64 with the portable rows),
 /// both operands within 64
 /// bits of the precision (a narrower operand makes most of the rows zero, and
@@ -27,13 +27,32 @@ pub fn bin_coeff_mul_short_ok(
   right : Coeff,
   precision : Int32,
 ) -> Bool {
+  bin_short_product_scale(left, right, precision) >= 64
+}
+
+///|
+/// A nonnegative scale carries the operand bit lengths through the
+/// width checks. Out-of-range operands ask for a full multiplication.
+#inline
+fn bin_short_product_scale(
+  left : Coeff,
+  right : Coeff,
+  precision : Int32,
+) -> Int32 {
   let limbs = bin_coeff_short_product_limbs(precision)
-  limbs >= bin_coeff_short_product_min_limbs &&
-  limbs <= bin_coeff_short_product_max_limbs &&
-  left.bit_length() + 64 > precision &&
-  right.bit_length() + 64 > precision &&
-  left.bit_length() <= precision &&
-  right.bit_length() <= precision
+  guard limbs >= bin_coeff_short_product_min_limbs &&
+    limbs <= bin_coeff_short_product_max_limbs else {
+    return -1
+  }
+  let lb = left.bit_length()
+  let rb = right.bit_length()
+  guard lb <= precision &&
+    rb <= precision &&
+    lb > precision - 64 &&
+    rb > precision - 64 else {
+    return -1
+  }
+  lb + rb - 64 * limbs
 }
 
 ///|
@@ -43,152 +62,221 @@ pub fn bin_coeff_mul_short_ok(
 pub let bin_decline_words : FixedArray[UInt64] = FixedArray::make(0, 0UL)
 
 ///|
-/// An approximation `H` of the product `left * right` such that
-/// `left * right = H * 2^(bits(left) + bits(right) - 64 m)` up to the bound
-/// below, if its rounding to `precision` bits is certain; else
-/// `Coeff::zero()` (the caller then multiplies exactly). Requires
-/// `bin_coeff_mul_short_ok`; `m = bin_coeff_short_product_limbs(precision)`.
+/// Return the retained diagonals at their natural alignment, with
+/// `drop = left.used + right.used - result.length()` implicit. The
+/// product is approximated by `result * B^drop` for B = 2^64. The array
+/// is fresh and the caller rounds it in place. An empty result asks for
+/// an exact product. Reject ineligible operand widths before allocation.
+/// Let m = bin_coeff_short_product_limbs(precision).
 ///
 /// Error bound. Write B = 2^64 and scale = bits(left) + bits(right) - 64 m.
-/// Keep just the terms a_j b_i B^(i+j) where i + j >= d,
-/// for d = floor(scale/64) - 1. In the supported window scale >= 64.
-/// Both bit lengths are at most 64(m-1), so d <= m-3.
-/// Each omitted diagonal s has s+1 terms smaller than B^(s+2).
-/// Their sum is below (d+1) B^(d+1), at most (d+1) 2^scale.
-/// The retained sum divided by 2^scale and rounded down therefore
-/// gives H <= left * right / 2^scale < H + d + 2 <= H + m + 1.
+/// Keep terms a_j b_i B^(i+j) for i + j >= d, choosing d so
+/// 32 <= alignment = scale - 64 d < 96. This leaves at least half a
+/// guard word below the working precision without rounding both operands.
+/// The omitted sum is less than (d+1) B^(d+1): row i < d discards
+/// (a mod B^(d-i)) b_i B^i < B^(d+1). Thus H = floor(retained/2^scale)
+/// underestimates the scaled product by less than
+///   1 + (d+1) * 2^max(64-alignment, 0).
+/// This bound fits a word even at the largest supported precision.
+/// If the shorter window cannot decide, restore the high halves of
+/// just the next diagonal. The resulting bound is 2 (see below).
 ///
-/// Rounding. Let `bits` be the bit length of `H` (`64 m` or one less) and
-/// `s = bits - precision - 1 >= 62`. A grid point (a multiple of `2^s`: the
-/// halfway and the representable points, the power of two at the top among
-/// them) lies in `[H, H + m + 1]` unless `r = H mod 2^s` satisfies `r > 0` and
-/// `2^s - 1 - r >= m + 1`. When it does not, the true product is strictly
-/// between two grid points, the result is inexact, and its rounding in every
-/// mode is that of `H`.
+/// Rounding. Let bits be the expected bit length of H (64 m or one
+/// less) and spacing = bits - precision - 1 >= 62. Test both sides
+/// of the cell between successive multiples of 2^spacing. These grid
+/// points include halfway points, representable numbers and binade
+/// boundaries. If H and H + error lie strictly inside the same cell,
+/// the product is inexact and all modes round it as they round H.
 ///
-/// Array form: return H in the first m limbs, or bin_decline_words. The
-/// array is fresh: no operand and no other value refers to it, and the caller
-/// may keep, hand on or modify it. (`bin_coeff_mul_short` below returns the
-/// same as a coefficient.)
 ///
-/// Only the first m words are significant. Any higher words are
-/// scratch, even when they are nonzero.
+/// Read at most two low words of H and the leading bit for this test.
+/// The rounding pass is then the only pass that realigns the product.
 pub fn bin_words_mul_short(
   left : Coeff,
   right : Coeff,
   precision : Int32,
 ) -> FixedArray[UInt64] {
+  let scale = bin_short_product_scale(left, right, precision)
+  bin_short_diagonals(left, right, precision, scale)
+}
+
+///|
+/// The coefficient oracle can exercise this primitive outside the
+/// tuned dispatch window. Check the array bounds here in either case.
+fn bin_short_diagonals(
+  left : Coeff,
+  right : Coeff,
+  precision : Int32,
+  scale : Int32,
+) -> FixedArray[UInt64] {
   let limbs = bin_coeff_short_product_limbs(precision)
-  let scale = left.bit_length() + right.bit_length() - 64 * limbs
   let an = left.used
   let bn = right.used
   guard scale >= 64 && an >= 3 && bn >= 3 else { return bin_decline_words }
   let a = left.words
   let b = right.words
-  let drop = scale / 64 - 1
+  let drop = (scale - 32) / 64
   guard drop < an && drop < bn else { return bin_decline_words }
   let width = an - drop + bn
   let product = FixedArray::make(width, 0UL)
+  let mut overlap = 0
   if width >= 4 * bin_coeff_words_karatsuba_cutoff {
     // A caller that bypassed the operand width check might have
     // no low part on one side. Decline before computing offsets.
     guard an > width / 2 && bn > width - width / 2 else {
       return bin_decline_words
     }
-    bin_limbs_short_split(product, a, an, b, bn, drop)
+    // For two Karatsuba levels the leading product count is
+    // 9k^2/16 + (width-k)^2, minimized at k = 16 width/25.
+    // Keep both halving steps balanced by rounding to four words.
+    let k = 4 * ((4 * width + 12) / 25)
+    if k < an && k < bn {
+      overlap = 2 * k - width
+    }
+    bin_limbs_short_split(product, a, an, b, bn, drop, overlap~)
   } else {
     bin_limbs_short(product, a, an, b, bn, drop)
   }
-  // The rows already removed 64 * drop bits. Discard one guard limb and
-  // scale % 64 more bits. Because 64 * (an + bn) >= 64 * limbs + scale,
-  // the array has at least limbs + 1 words, or limbs + 2 when shift != 0.
-  let shift = scale % 64
-  if shift == 0 {
-    for index in 0..<limbs {
-      product.unsafe_set(index, product.unsafe_get(index + 1))
-    }
-  } else {
-    let back = 64 - shift
-    for index in 0..<limbs {
-      let low = product.unsafe_get(index + 1) >> shift
-      let high = product.unsafe_get(index + 2) << back
-      product.unsafe_set(index, low | high)
-    }
+  let alignment = scale - 64 * drop
+  // In raw product units every rounding boundary is a multiple
+  // of 2^(alignment + 62). Inspect a finer grid of just 30 bits
+  // above max(alignment, 64). Its cell is no larger, even at
+  // alignment = 32. Flooring to this unit loses less than one
+  // unit, and the omitted triangle contributes less than drop+1.
+  // A nonzero residue this far below the next finer point thus
+  // certifies both the raw product and its scaled form H.
+  let residue = (product.unsafe_get(1) >> Int32::max(0, alignment - 64)) &
+    0x3fff_ffffUL
+  if residue - 1UL < 0x3fff_ffffUL - (drop + 1).to_uint64() {
+    return product
   }
-  let top = product.unsafe_get(limbs - 1)
-  // The high limb of H is nonzero.
-  guard top != 0UL else { return bin_decline_words }
-  let bits = (limbs - 1) * 64 + bin_coeff_u64_bits(top)
-  let spacing_bits = bits - precision - 1
-  if spacing_bits < 62 {
-    return bin_decline_words
+  // A hit on the finer grid need not be near a true boundary.
+  let error = 1UL + ((drop + 1).to_uint64() << Int32::max(0, 64 - alignment))
+  if bin_short_product_certain(product, limbs, precision, alignment, error) {
+    return product
   }
-  // r = H mod 2^spacing_bits must be nonzero and its complement at least
-  // `limbs + 1`. H starts at `product[0]`.
-  let words = spacing_bits / 64 + (if spacing_bits % 64 == 0 { 0 } else { 1 })
-  let top_bits = spacing_bits - (words - 1) * 64
-  let top_mask = if top_bits == 64 {
-    0xFFFF_FFFF_FFFF_FFFFUL
-  } else {
-    (1UL << top_bits) - 1UL
-  }
-  let mut remainder_nonzero = false
-  let mut complement_large = false
-  for index in 0..<words {
-    let raw = product.unsafe_get(index)
-    let word = if index == words - 1 { raw & top_mask } else { raw }
-    let full = if index == words - 1 {
-      top_mask
-    } else {
-      0xFFFF_FFFF_FFFF_FFFFUL
-    }
-    if word != 0UL {
-      remainder_nonzero = true
-    }
-    let complement = full - word
-    if index == 0 {
-      if complement >= (limbs + 1).to_uint64() {
-        complement_large = true
-      }
-    } else if complement != 0UL {
-      complement_large = true
+  if alignment < 64 {
+    bin_short_restore_diagonal(
+      product,
+      a,
+      b,
+      drop,
+      an - (width + overlap) / 2,
+      overlap,
+    )
+    if bin_short_product_certain(product, limbs, precision, alignment, 2UL) {
+      return product
     }
   }
-  if !remainder_nonzero || !complement_large {
-    return bin_decline_words
-  }
-  product
+  bin_decline_words
 }
 
 ///|
-/// `bin_words_mul_short` as a coefficient: `Coeff::zero()` when it declines,
-/// else `H` of the first `bin_coeff_short_product_limbs(precision)` limbs of
-/// the array, with the ownership of `bin_words_mul_short`.
+fn bin_short_product_certain(
+  product : FixedArray[UInt64],
+  limbs : Int32,
+  precision : Int32,
+  alignment : Int32,
+  error : UInt64,
+) -> Bool {
+  let first = alignment >> 6
+  let shift = alignment & 63
+  let top = limbs + ((alignment - 1) >> 6)
+  let leading = (alignment - 1) & 63
+  let bits = 64 * limbs -
+    1 +
+    ((product.unsafe_get(top) >> leading) & 1UL).to_int()
+  let spacing = bits - precision - 1
+  guard spacing >= 62 && spacing < 128 else { return false }
+  let low = bin_short_guard_word(product, first, shift)
+  if spacing > 64 {
+    let mask = (1UL << (spacing - 64)) - 1UL
+    let high = bin_short_guard_word(product, first + 1, shift) & mask
+    (low | high) != 0UL && (high != mask || low.lnot() >= error)
+  } else {
+    let mask = 0xffff_ffff_ffff_ffffUL >> (64 - spacing)
+    let r = low & mask
+    r > 0UL && mask - r >= error
+  }
+}
+
+///|
+/// The d high halves at i+j=d-1 contribute directly to word zero.
+/// Their low halves and all lower diagonals together are smaller
+/// than 2d B^d, less than 2^scale since 2d < 2^32. Flooring the
+/// scaled approximation therefore leaves an error strictly below 2.
+/// Every addend is nonnegative and the exact product fits the window.
+fn bin_short_restore_diagonal(
+  product : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  b : FixedArray[UInt64],
+  drop : Int32,
+  start : Int32,
+  overlap : Int32,
+) -> Unit {
+  let mut word = product[0]
+  let mut carry = 0UL
+  // The central square has already contributed the high halves
+  // for start <= i < start + overlap. Never add them a second time.
+  for j in 0..<(drop - overlap) {
+    let i = if j < start { j } else { j + overlap }
+    let high = bin_coeff_mul_high(a.unsafe_get(i), b.unsafe_get(drop - 1 - i))
+    word += high
+    if word < high {
+      carry += 1UL
+    }
+  }
+  product[0] = word
+  let mut i = 1
+  while carry != 0UL {
+    let next = product[i] + carry
+    product[i] = next
+    carry = if next < carry { 1UL } else { 0UL }
+    i += 1
+  }
+}
+
+///|
+#inline
+fn bin_short_guard_word(
+  product : FixedArray[UInt64],
+  index : Int32,
+  shift : Int32,
+) -> UInt64 {
+  let word = product.unsafe_get(index)
+  if shift == 0 {
+    word
+  } else {
+    (word >> shift) | (product.unsafe_get(index + 1) << (64 - shift))
+  }
+}
+
+///|
+/// Materialize the scaled approximation H for coefficient callers.
 pub fn bin_coeff_mul_short(
   left : Coeff,
   right : Coeff,
   precision : Int32,
 ) -> Coeff {
-  let words = bin_words_mul_short(left, right, precision)
+  let scale = left.bit_length() +
+    right.bit_length() -
+    64 * bin_coeff_short_product_limbs(precision)
+  let words = bin_short_diagonals(left, right, precision, scale)
   if words.length() == 0 {
     Coeff::zero()
   } else {
-    bin_coeff_from_words(words, bin_coeff_short_product_limbs(precision))
+    let drop = left.used + right.used - words.length()
+    bin_coeff_from_words(words, words.length()).shift_right(scale - 64 * drop)
   }
 }
 
 ///|
-/// If the retained window is wide enough for two Karatsuba levels,
-/// split its width as evenly as possible between two high parts. The low
-/// lengths then sum to drop. All high-high terms are kept and all low-low
-/// terms are discarded. The two remaining triangles use the original
-/// diagonal cutoff and can only add to this exact central product.
-///
-/// With m extended limbs, an and bn are m-2 or m-1 and the window width
-/// is m+1 to m+3. At the crossover both low parts are nonempty. The
-/// high lengths differ by at most one at every recursive split, so the
-/// product needs only the balanced scratch budget. The first level alone
-/// supplies more than the larger high length, enough for either triangle.
+/// A central rectangle of width ah + bh = width + overlap
+/// contains every required central term. Floor its product after
+/// dropping overlap words. The added low terms are nonnegative,
+/// so the result is between the pure triangle and the exact product.
+/// The two outside corners still use the original cutoff. Their
+/// first rows each need just a few zeroed words of the scratch.
 fn bin_limbs_short_split(
   r : FixedArray[UInt64],
   a : FixedArray[UInt64],
@@ -196,23 +284,28 @@ fn bin_limbs_short_split(
   b : FixedArray[UInt64],
   bn : Int32,
   drop : Int32,
+  overlap~ : Int32 = 0,
 ) -> Unit {
   let width = an - drop + bn
-  let ah = width / 2
-  let bh = width - ah
+  let full = width + overlap
+  let ah = full / 2
+  let bh = full - ah
   let al = an - ah
   let bl = bn - bh
-  let work = FixedArray::make(bin_coeff_words_scratch_len(bh), 0UL)
-  bin_coeff_words_mul_scratch(r, 0, a, al, ah, b, bl, bh, work, 0)
-  // The first row reads only an-drop words. Every later row reads
-  // through the carry just written by its predecessor. A corner ends
-  // at an-drop+bl = ah, but its addition can carry through all of r.
+  let extra = if overlap == 0 { 0 } else { full }
+  let work = FixedArray::make(extra + bin_coeff_words_scratch_len(bh), 0UL)
+  if overlap == 0 {
+    bin_coeff_words_mul_scratch(r, 0, a, al, ah, b, bl, bh, work, 0)
+  } else {
+    bin_coeff_words_mul_scratch(work, 0, a, al, ah, b, bl, bh, work, full)
+    FixedArray::unsafe_blit(r, 0, work, overlap, width)
+  }
   work.fill(0UL, end=an - drop)
   bin_limbs_short(work, a, an, b, bl, drop)
-  bin_coeff_words_add_into(r, 0, width, work, 0, ah)
+  bin_coeff_words_add_into(r, 0, width, work, 0, width - bh)
   work.fill(0UL, end=bn - drop)
   bin_limbs_short(work, b, bn, a, al, drop)
-  bin_coeff_words_add_into(r, 0, width, work, 0, bh)
+  bin_coeff_words_add_into(r, 0, width, work, 0, width - ah)
 }
 
 ///|

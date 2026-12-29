@@ -49,10 +49,12 @@ fn binary_fast_div_endpoint(
 }
 
 ///|
-fn binary_fast_add_signed(
+fn binary_word_add_with(
   _left : Binary,
   _right : Binary,
   _flip : Bool,
+  _precision : Int32,
+  _mode : Unit,
 ) -> Binary? {
   None
 }
@@ -90,6 +92,7 @@ fn binary_coeff_fast_add_signed(
   _left : Binary,
   _right : Binary,
   _flip : Bool,
+  _precision : Int32,
 ) -> Binary? {
   None
 }
@@ -247,5 +250,14 @@ fn binary_ctx_div_coeff(
   _right : Binary,
   _context : BinaryContext,
 ) -> (Binary, BinaryFlags)? {
+  None
+}
+
+///|
+fn binary_fast_sqrt_endpoint(
+  _value : Binary,
+  _precision : Int32,
+  _mode : BinaryRoundingMode,
+) -> Binary? {
   None
 }

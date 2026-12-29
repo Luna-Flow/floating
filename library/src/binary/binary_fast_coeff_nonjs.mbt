@@ -26,8 +26,6 @@ using @binary_kernel {
   bin_words_div_scaled_quotient,
   bin_words_mul,
   bin_words_mul_short,
-  bin_coeff_mul_short_ok,
-  bin_coeff_short_product_limbs,
 }
 
 ///|
@@ -93,6 +91,8 @@ fn[R : BinaryFinishResult] binary_coeff_fast_finish(
 /// Round the first count limbs of a fresh kernel result in place.
 /// The top limbs may be zero. Array producers transfer ownership
 /// to this finisher.
+#inline
+#owned(words)
 fn[R : BinaryFinishResult] binary_coeff_fast_finish_array(
   negative : Bool,
   words : FixedArray[UInt64],
@@ -103,20 +103,6 @@ fn[R : BinaryFinishResult] binary_coeff_fast_finish_array(
   mode~ : BinaryRoundingMode = BinaryRoundingMode::RoundTiesToEven,
 ) -> R {
   bin_finish_words(negative, words, count, exponent, precision, inexact, mode)
-}
-
-///|
-/// The bit length of the value in the first `count` limbs of `words` (not all
-/// zero).
-fn binary_coeff_fast_words_bits(
-  words : FixedArray[UInt64],
-  count : Int32,
-) -> Int32 {
-  let mut top = count - 1
-  while words.unsafe_get(top) == 0UL {
-    top -= 1
-  }
-  64 * top + binary_fast_bits(words.unsafe_get(top))
 }
 
 ///|
@@ -146,14 +132,14 @@ fn bin_window_negate(words : FixedArray[UInt64], count : Int32) -> Unit {
 }
 
 ///|
-/// Sum of two finite non-zero operands, rounded to nearest even at the
-/// larger precision, for coefficients wider than one word. The operand `x`
+/// Sum of two finite non-zero operands, rounded at the given precision
+/// in the requested direction. In the general window the operand `x`
 /// with the larger top bit is placed in a window of `count` limbs whose bit 0
 /// has weight `2^base`. The window is sized for at most `p + 3` bits and
 /// a carry, then aligned to the lower exponent if both operands fit in
 /// those limbs. We read `y` in the same pass. When it reaches below the
-/// window its dropped part is non-zero (its coefficient is odd) and becomes
-/// the sticky bit; when it lies entirely below, none of its limbs is read.
+/// window, a nonzero dropped part contributes the sticky bit. When it
+/// lies entirely below, none of its limbs is read.
 /// If the high and low words prove the normalization shift, the window
 /// starts at the last kept bit. Otherwise the window holds the exact sum
 /// or at least `p + 2` bits and a sticky bit. `bin_finish_words` rounds it in place
@@ -164,62 +150,126 @@ fn[R : BinaryFinishResult] binary_coeff_fast_add_signed(
   left : Binary,
   right : Binary,
   flip : Bool,
-  result_precision~ : Int32 = 0,
+  precision : Int32,
   mode~ : BinaryRoundingMode = BinaryRoundingMode::RoundTiesToEven,
 ) -> R? {
-  // `right` with its sign flipped when `flip` (a subtraction), without a new value.
-  // Two wide operands are read by one match; any other pair through the
-  // accessors (a small operand builds its coefficient once).
-  match (left.0, right.0) {
-    (
-      FinBig(
-        negative=left_negative,
-        coefficient=left_coefficient,
-        exponent2=left_exponent,
-        precision=left_precision,
-      ),
-      FinBig(
-        negative=right_negative,
-        coefficient=right_coefficient,
-        exponent2=right_exponent,
-        precision=right_precision,
-      ),
-    ) =>
-      binary_coeff_fast_add_parts(
-        left_negative,
-        left_coefficient,
-        left_exponent,
-        right_negative != flip,
-        right_coefficient,
-        right_exponent,
-        binary_coeff_result_precision(
-          result_precision, left_precision, right_precision,
-        ),
-        mode,
-      )
-    _ => {
-      guard left.class() == FpClass::Finite && right.class() == FpClass::Finite else {
-        return None
-      }
-      guard !left.coefficient_is_zero() && !right.coefficient_is_zero() else {
-        return None
-      }
-      binary_coeff_fast_add_parts(
-        left.negative(),
-        left.coefficient_(),
-        left.exponent2_(),
-        right.negative() != flip,
-        right.coefficient_(),
-        right.exponent2_(),
-        binary_coeff_result_precision(
-          result_precision,
-          left.precision_(),
-          right.precision_(),
-        ),
-        mode,
-      )
-    }
+  // The dispatcher already chose the result precision. Read each wide
+  // operand once. The uncommon mixed case materializes small coefficients.
+  guard left.0
+    is FinBig(
+      negative=left_negative,
+      coefficient=left_coefficient,
+      exponent2=left_exponent,
+      ..
+    ) &&
+    right.0
+    is FinBig(
+      negative~,
+      coefficient=right_coefficient,
+      exponent2=right_exponent,
+      ..
+    ) else {
+    return binary_sum_unaligned(left, right, flip, precision, mode)
   }
+  guard binary_coeff_fast_scalars_ok(precision, left_exponent, right_exponent) else {
+    return None
+  }
+  let count = left_coefficient.used
+  let delta = left_exponent - right_exponent
+  let d = delta.abs()
+  guard count == right_coefficient.used &&
+    count >= 3 &&
+    count <= binary_coeff_fast_bits_limit / 64 &&
+    d <= 62 else {
+    return binary_sum_unaligned(left, right, flip, precision, mode)
+  }
+  // Keep the arrays borrowed in their original order. Select only
+  // scalars until the row call, so a fallback needs no saved views.
+  let xs = left_coefficient.words
+  let ys = right_coefficient.words
+  let swap = delta < 0
+  let right_negative = negative != flip
+  let subtract = left_negative != right_negative
+  let negative = if swap { right_negative } else { left_negative }
+  let xh = xs.unsafe_get(count - 1)
+  let yh = ys.unsafe_get(count - 1)
+  // In units of 2^(64*(n-1) + d + 1), the shifted and unshifted
+  // operands have integer parts u and v. The exact prefix is h or
+  // h-1, giving a common width unless h is zero or a power of two.
+  let u = (if swap { yh } else { xh }) >> 1
+  let v = (if swap { xh } else { yh }) >> (d + 1)
+  let h = if subtract { u - v } else { u + v + 1UL }
+  guard !(subtract && u < v) && (h & (h - 1UL)) != 0UL else {
+    return binary_sum_unaligned(left, right, flip, precision, mode)
+  }
+  let bits = 64 * (count - 1) + d + 1 + binary_fast_bits(h)
+  let discard = Int32::max(0, bits - precision)
+  guard discard < 64 else {
+    return binary_sum_unaligned(left, right, flip, precision, mode)
+  }
+  let xl = xs.unsafe_get(0)
+  let yl = ys.unsafe_get(0)
+  let a = (if swap { yl } else { xl }) << d
+  let b = if swap { xl } else { yl }
+  let low = if subtract { a - b } else { a + b }
+  let mask = (1UL << discard) - 1UL
+  let position = binary_sum_position(low, mask, mode, negative)
+  // The last word must stay significant after normalization.
+  guard position < 64 && (bits - position - 1) >> 6 == count - 1 else {
+    return binary_sum_unaligned(left, right, flip, precision, mode)
+  }
+  let exponent = Int32::min(left_exponent, right_exponent)
+  let words = if swap {
+    @binary_kernel.bin_limbs_window_sum(ys, xs, count, d, position, subtract)
+  } else {
+    @binary_kernel.bin_limbs_window_sum(xs, ys, count, d, position, subtract)
+  }
+  words.unsafe_set(0, words.unsafe_get(0) | 1UL)
+  Some(
+    R::make(
+      Binary(
+        @binary_kernel.BinRepr::FinBig(
+          negative~,
+          coefficient=@binary_kernel.bin_coeff_view(words, count),
+          exponent2=exponent + position,
+          precision~,
+        ),
+      ),
+      (low & mask) != 0UL,
+    ),
+  )
+}
+
+///|
+/// Resolve mixed widths and uncertain prefixes from the original
+/// operands. No partially constructed output reaches this path.
+#inline(never)
+fn[R : BinaryFinishResult] binary_sum_unaligned(
+  left : Binary,
+  right : Binary,
+  flip : Bool,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> R? {
+  guard left.class() == FpClass::Finite &&
+    right.class() == FpClass::Finite &&
+    !left.coefficient_is_zero() &&
+    !right.coefficient_is_zero() else {
+    return None
+  }
+  let le = left.exponent2_()
+  let re = right.exponent2_()
+  guard binary_coeff_fast_scalars_ok(precision, le, re) else { return None }
+  binary_coeff_fast_add_parts(
+    left.negative(),
+    left.coefficient_(),
+    le,
+    right.negative() != flip,
+    right.coefficient_(),
+    re,
+    precision,
+    mode,
+  )
 }
 
 ///|
@@ -251,58 +301,6 @@ fn binary_sum_refined_bits(
   } else {
     top + binary_fast_bits(high) - width
   }
-}
-
-///|
-/// Larger rows keep the existing native or portable dispatch. At the
-/// current crossover, the C row starts at 14 limbs.
-let binary_sum_short_max_limbs : Int32 = 13
-
-///|
-/// Write the low count words of ((X << delta) +/- Y) >> position.
-/// Both sources have count words, the destination is fresh, both shifts
-/// are in 1..=63 and low is word zero of the unshifted result. Combine
-/// one pair per step and splice the new sum word into the previous one.
-fn binary_sum_short_words(
-  words : FixedArray[UInt64],
-  xs : FixedArray[UInt64],
-  ys : FixedArray[UInt64],
-  delta : Int32,
-  position : Int32,
-  subtract : Bool,
-  low : UInt64,
-) -> Unit {
-  let count = words.length()
-  let down = 64 - delta
-  let up = 64 - position
-  let mask = if subtract { 0xffff_ffff_ffff_ffffUL } else { 0UL }
-  let mut previous_x = xs.unsafe_get(0)
-  let first = previous_x << delta
-  // Addition carries iff low < first. Subtraction uses X + ~Y + 1,
-  // whose carry is one iff there was no borrow, i.e. low <= first.
-  let mut carry = if low < first || (subtract && low == first) {
-    1UL
-  } else {
-    0UL
-  }
-  let mut previous = low
-  for i in 1..<count {
-    let current_x = xs.unsafe_get(i)
-    let a = (current_x << delta) | (previous_x >> down)
-    let b = ys.unsafe_get(i) ^ mask
-    let partial = a + b
-    let sum = partial + carry
-    let c1 = if partial < a { 1UL } else { 0UL }
-    let c2 = if sum < partial { 1UL } else { 0UL }
-    carry = c1 | c2
-    words.unsafe_set(i - 1, (previous >> position) | (sum << up))
-    previous_x = current_x
-    previous = sum
-  }
-  // At word count, X contributes its spill and Y contributes zero.
-  // For subtraction mask + carry is minus the incoming borrow.
-  let spill = (previous_x >> down) + mask + carry
-  words.unsafe_set(count - 1, (previous >> position) | (spill << up))
 }
 
 ///|
@@ -356,49 +354,30 @@ fn[R : BinaryFinishResult] binary_sum_normalized_window(
   let b = ys.unsafe_get(0)
   let low = if subtract { a - b } else { a + b }
   let mask = (1UL << discard) - 1UL
-  let lost = low & mask
-  let increment = bin_finish_round_up(
-    mode,
-    negative,
-    lost > mask >> 1,
-    (lost & (mask >> 1)) != 0UL,
-    ((low >> discard) & 1UL) != 0UL,
-  )
-  // An increment carries to the first zero. Otherwise keep the first
-  // one. In both cases the lowest output bit is one.
-  let kept = (if increment { low.lnot() } else { low }) & mask.lnot()
-  guard kept != 0UL else { return None }
-  let position = kept.reinterpret_as_int64().ctz()
+  let position = binary_sum_position(low, mask, mode, negative)
+  guard position < 64 else { return None }
   let count = (bits - position + 63) / 64
   let words = FixedArray::make(count, 0UL)
-  if count <= binary_sum_short_max_limbs &&
-    nx == count &&
-    ny == count &&
-    delta > 0 &&
-    position > 0 {
-    binary_sum_short_words(words, xs, ys, delta, position, subtract, low)
-  } else {
-    // At any bit the sum or difference is the xor of its two input
-    // bits and the incoming carry or borrow. Recover that bit from low.
-    let carry = ((a ^ b ^ low) >> position) & 1UL
-    let x_shift = delta - position
-    ignore(
-      bin_limbs_window_combine(
-        words,
-        count,
-        xs,
-        nx,
-        x_shift >> 6,
-        x_shift & 63,
-        ys,
-        ny,
-        -position >> 6,
-        -position & 63,
-        subtract,
-        carry,
-      ),
-    )
-  }
+  // At any bit the sum or difference is the xor of its two input
+  // bits and the incoming carry or borrow. Recover that bit from low.
+  let carry = ((a ^ b ^ low) >> position) & 1UL
+  let x_shift = delta - position
+  ignore(
+    bin_limbs_window_combine(
+      words,
+      count,
+      xs,
+      nx,
+      x_shift >> 6,
+      x_shift & 63,
+      ys,
+      ny,
+      -position >> 6,
+      -position & 63,
+      subtract,
+      carry,
+    ),
+  )
   words.unsafe_set(0, words.unsafe_get(0) | 1UL)
   Some(
     R::make(
@@ -410,13 +389,16 @@ fn[R : BinaryFinishResult] binary_sum_normalized_window(
         exponent + position,
         precision,
       ),
-      lost != 0UL,
+      (low & mask) != 0UL,
     ),
   )
 }
 
 ///|
 /// The sum of two finite non-zero operands given by their parts.
+/// Scalar and exponent guards have already passed. Keep the full
+/// fallback frame off the equal-width path.
+#inline(never)
 fn[R : BinaryFinishResult] binary_coeff_fast_add_parts(
   left_negative : Bool,
   left_coefficient : Coeff,
@@ -427,15 +409,12 @@ fn[R : BinaryFinishResult] binary_coeff_fast_add_parts(
   precision : Int32,
   mode : BinaryRoundingMode,
 ) -> R? {
-  guard binary_coeff_fast_scalars_ok(precision, left_exponent, right_exponent) else {
-    return None
-  }
   let left_bits = left_coefficient.bit_length()
   let right_bits = right_coefficient.bit_length()
-  guard left_bits <= binary_coeff_fast_bits_limit &&
-    right_bits <= binary_coeff_fast_bits_limit else {
-    return None
-  }
+  // The caller has already bounded precision. Both actual widths
+  // must fit it for this window to keep the leading operand whole
+  // and to exclude cancellation through a discarded tail.
+  guard left_bits <= precision && right_bits <= precision else { return None }
   let left_top = left_exponent + left_bits
   let right_top = right_exponent + right_bits
   let left_is_x = left_top >= right_top
@@ -479,7 +458,12 @@ fn[R : BinaryFinishResult] binary_coeff_fast_add_parts(
   let base = if top - common < 64 * count { common } else { lower }
   let x_shift = x_exponent - base
   let y_shift = y_exponent - base
-  let sticky = y_shift < 0
+  // A wholly dropped nonzero operand is sticky. For a partial
+  // drop the cut is strictly below y's bit length, so the scan
+  // stays within the used words. An odd coefficient stops it at
+  // the first word. Raw even coefficients may lose only zeros.
+  let sticky = y_shift < 0 &&
+    (y_top <= base || bin_finish_low_nonzero(y_coefficient.words, -y_shift))
   let y_word_shift = if y_shift >= 0 {
     y_shift / 64
   } else {
@@ -607,35 +591,66 @@ fn[R : BinaryFinishResult] binary_coeff_fast_mul_parts(
   guard binary_coeff_fast_scalars_ok(precision, left_exponent, right_exponent) else {
     return None
   }
-  let left_bits = left_coefficient.bit_length()
-  let right_bits = right_coefficient.bit_length()
-  guard left_bits <= binary_coeff_fast_bits_limit &&
-    right_bits <= binary_coeff_fast_bits_limit else {
-    return None
-  }
   let exponent = left_exponent + right_exponent
-  // short product: the high limbs only, used when its rounding is certain
-  if bin_coeff_mul_short_ok(left_coefficient, right_coefficient, precision) {
-    let approximate = bin_words_mul_short(
-      left_coefficient, right_coefficient, precision,
+  let n = left_coefficient.used
+  if n >= 4 &&
+    n <= @binary_kernel.bin_compact_product_max &&
+    n == right_coefficient.used &&
+    (precision - 1) >> 6 == n - 1 {
+    let words = FixedArray::make(n, 0UL)
+    let rounding = match mode {
+      RoundTiesToEven | RoundTiesToAway => 1
+      RoundTowardZero => 0
+      RoundTowardPositive => if negative { 0 } else { 2 }
+      RoundTowardNegative => if negative { 2 } else { 0 }
+    }
+    let shift = @binary_kernel.bin_compact_product(
+      words,
+      left_coefficient.words,
+      right_coefficient.words,
+      precision,
+      rounding,
     )
-    if approximate.length() > 0 {
-      // a fresh array (`bin_words_mul_short`), rounded in place
+    if shift >= 0 {
       return Some(
-        binary_coeff_fast_finish_array(
-          negative,
-          approximate,
-          bin_coeff_short_product_limbs(precision),
-          exponent +
-          left_bits +
-          right_bits -
-          64 * bin_coeff_short_product_limbs(precision),
-          precision,
-          false,
-          mode~,
+        R::make(
+          Binary(
+            @binary_kernel.BinRepr::FinBig(
+              negative~,
+              coefficient=@binary_kernel.bin_coeff_view(words, n),
+              exponent2=exponent + shift,
+              precision~,
+            ),
+          ),
+          true,
         ),
       )
     }
+  }
+  // A certified short product also proves both operands fit the
+  // result precision and hence the scalar fast path's width limit.
+  let approximate = bin_words_mul_short(
+    left_coefficient, right_coefficient, precision,
+  )
+  if approximate.length() > 0 {
+    let drop = left_coefficient.used +
+      right_coefficient.used -
+      approximate.length()
+    return Some(
+      binary_coeff_fast_finish_array(
+        negative,
+        approximate,
+        approximate.length(),
+        exponent + 64 * drop,
+        precision,
+        true,
+        mode~,
+      ),
+    )
+  }
+  guard left_coefficient.bit_length() <= binary_coeff_fast_bits_limit &&
+    right_coefficient.bit_length() <= binary_coeff_fast_bits_limit else {
+    return None
   }
   let product = bin_words_mul(left_coefficient, right_coefficient)
   Some(
@@ -928,20 +943,31 @@ fn[R : BinaryFinishResult] binary_coeff_fast_div_parts(
   }
   // short division: an approximate quotient with guard bits, used only when
   // its rounding is certain (the exact division handles every other case)
-  let short_scale = scale + bin_coeff_short_division_guard_bits
+  let minimum = scale + bin_coeff_short_division_guard_bits
+  // Normalize the shifted numerator by a whole number of words whenever
+  // the extra guard bits fit in the same quotient length. The divisor's
+  // normalization shift is -divisor_bits modulo 64.
+  let extra = (divisor_bits - minimum) & 63
+  let short_gap = dividend_bits + minimum - divisor_bits
+  let room = 63 - (short_gap & 63)
+  let short_scale = if extra <= room { minimum + extra } else { minimum }
   if bin_coeff_div_short_ok(dividend, short_scale, divisor) {
     let approximate = bin_words_div_short_quotient(
       dividend, short_scale, divisor, precision,
     )
     if approximate.length() > 0 {
+      // Alignment leaves the digit count unchanged. Ignore any
+      // scratch above it. The certificate strictly separates both
+      // quotients from all representable and halfway grid points,
+      // so the bits below the rounding bit are known to be nonzero.
       return Some(
         binary_coeff_fast_finish_array(
           negative,
           approximate,
-          approximate.length(),
+          short_gap / 64 + 1,
           exponent - short_scale,
           precision,
-          false,
+          true,
           mode~,
         ),
       )
@@ -1013,8 +1039,9 @@ fn binary_coeff_fast_sqrt(value : Binary) -> Binary? {
   }
   let bits = value.coefficient_bits()
   guard bits <= binary_coeff_fast_bits_limit else { return None }
-  // radicand coefficient * 2^scale with an even exponent and at least
-  // 2 * precision - 1 bits, so that the root has at least precision bits
+  // The integer root has ceil((bits + scale)/2) bits. With exactly p
+  // bits the kernel returns the rounded root, including a possible
+  // carry to 2^p. A longer root carries two extra rounding bits.
   let mut scale = Int32::max(0, 2 * precision - 1 - bits)
   if (exponent - scale) % 2 != 0 {
     scale += 1
@@ -1024,14 +1051,7 @@ fn binary_coeff_fast_sqrt(value : Binary) -> Binary? {
     scale,
     precision,
   )
-  // a root of exactly `precision` bits comes back rounded, at its own
-  // exponent; a longer one carries its round and sticky bits two below it
-  let adjust = if binary_coeff_fast_words_bits(packed, packed.length()) <=
-    precision + 1 {
-    0
-  } else {
-    -2
-  }
+  let adjust = if bits + scale <= 2 * precision { 0 } else { -2 }
   Some(
     binary_coeff_fast_finish_array(
       false,

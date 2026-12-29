@@ -646,12 +646,12 @@ test "bin_words_mul equals Coeff::mul: every route, sparse and dense operands, a
 ///|
 // oracle: E
 // source: the coefficient forms bin_coeff_mul_short, bin_coeff_div_short_quotient, bin_coeff_div_scaled_quotient and the root form on the same operands
-// shares: the operand builders and array_form_coeff
+// shares: the operand builders, bin_limbs_big, bin_coeff_sqrt_big and array_form_coeff
 // underneath: the short product table coeff_short_oracle_wbtest.mbt, the division table coeff_div_oracle_wbtest.mbt (routes shortq and scaled) and the square root table coeff_sqrt_oracle_wbtest.mbt, all level A (CPython integers, tools/kernel_oracle.py)
 test "the array forms of the short product, the short and the exact scaled division and the root equal their coefficient forms" {
   let random = { words_state: 0x2F6A_1C9E_B3D5_8407UL, }
   // short product
-  for precision in [700, 1000, 1500, 2048, 3000] {
+  for precision in [448, 511, 512, 513, 700, 1000, 1500, 2048, 3000] {
     for trim in [0, 1, 17, 63] {
       for pattern in [0, 1, 4] {
         let left_len = (precision - trim + 63) / 64
@@ -663,8 +663,15 @@ test "the array forms of the short product, the short and the exact scaled divis
           if words.length() == 0 {
             assert_true(coefficient.is_zero())
           } else {
-            let limbs = bin_coeff_short_product_limbs(precision)
-            assert_eq(array_form_coeff(words, limbs), coefficient)
+            // Recover the scale from array width alone, as the caller does.
+            let drop = left.used + right.used - words.length()
+            let scale = left.bit_length() +
+              right.bit_length() -
+              64 * bin_coeff_short_product_limbs(precision)
+            let alignment = scale - 64 * drop
+            assert_true(alignment >= 32 && alignment < 96)
+            let raw = bin_limbs_big(words, 0, words.length())
+            assert_true(raw >> alignment == bin_coeff_sqrt_big(coefficient))
           }
         }
       }

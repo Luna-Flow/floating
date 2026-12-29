@@ -357,3 +357,49 @@ test "word quotient keeps bounded contexts on the general route" {
   let direct = x.div_endpoint(y, 2, RoundTowardNegative)
   assert_true(direct.identical(endpoint_integer(3N, 2, 2)))
 }
+
+///|
+// oracle: B
+// source: directed mul_ctx and div_ctx use integer product and quotient
+//   kernels with guard bits. sqrt_ctx uses the bracketed integer square
+//   root. Inputs include neighbours of powers of two and shifts above 64.
+// shares: bin_repr_word constructs the operands and identical checks the result.
+// primitives: the integer routes of mul_ctx, div_ctx and sqrt_ctx have exact
+//   independent answers in arith_rows_check_wbtest.mbt.
+test "53-bit endpoint residuals agree with integer rounding in both directions" {
+  let state = Ref(0x172907f13b5d8e23UL)
+  let cap = 1UL << 53
+  let edge = [
+    1UL,
+    3UL,
+    5UL,
+    (cap >> 1) - 1UL,
+    (cap >> 1) + 1UL,
+    cap - 3UL,
+    cap - 1UL,
+  ]
+  for i in 0..<10000 {
+    let a = if i < 49 {
+      edge[i / 7]
+    } else {
+      ((wf_next(state) & (cap - 1UL)) >> (i % 53)) | 1UL
+    }
+    let b = if i < 49 {
+      edge[i % 7]
+    } else {
+      (wf_next(state) & (cap - 1UL)) | 1UL
+    }
+    let x = bin_repr_word(false, a, i % 31 - 15, 53)
+    let y = bin_repr_word((i & 1) != 0, b, i % 19 - 9, 53)
+    for mode in finish_test_modes {
+      let ctx = BinaryContext::new(precision=53, rounding=mode)
+      assert_true(x.sqrt_endpoint(53, mode).identical(x.sqrt_ctx(ctx).0))
+      assert_true(x.div_endpoint(y, 53, mode).identical(x.div_ctx(y, ctx).0))
+      assert_true(x.mul_endpoint(y, 53, mode).identical(x.mul_ctx(y, ctx).0))
+      if mode == RoundTiesToEven {
+        assert_true(x.mul(y).identical(x.mul_ctx(y, ctx).0))
+        assert_true(x.div(y).identical(x.div_ctx(y, ctx).0))
+      }
+    }
+  }
+}

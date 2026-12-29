@@ -336,3 +336,65 @@ test "short division declines nonpositive precision" {
     assert_eq(bin_words_div_short_quotient(a, 0, d, p).length(), 0)
   }
 }
+
+///|
+// oracle: B
+// source: The shortened dividend omits n-2 words. Each endpoint
+// of the interval of possible full dividends obeys the original
+// quotient bounds. The two scratch words must be zero on return.
+// shares: words_test_array generates limbs, bin_limbs_big reads them.
+// primitives: core BigInt multiplication and comparison.
+test "in-place short quotient bounds cover all missing low words" {
+  let random = { words_state: 0x5966_3128_909b_a40dUL, }
+  for n in [2, 3, 4, 5, 6, 7, 8, 31, 32, 63, 129, 256] {
+    for count in [1, 2, n - 1, n, n + 1, n + 2, 2 * n + 1] {
+      for pattern in 0..<5 {
+        let d = words_test_array(random, n, pattern)
+        let w = words_test_array(random, count + 2, 0)
+        w[count + 1] = w[count + 1] >> 1
+        let prefix = bin_limbs_big(w, 0, count + 2)
+        let den = bin_limbs_big(d, 0, n)
+        for i in 0..<w.length() {
+          w[i] = w[i].lnot()
+        }
+        let reciprocal = bin_knuth_divisor_reciprocal(d, n)
+        let ok = bin_knuth_short_in_place(w, count, d, n, reciprocal)
+        assert_eq(bin_limbs_big(d, 0, n), den)
+        if ok {
+          assert_eq(w[count], 0UL)
+          assert_eq(w[count + 1], 0UL)
+          let q = bin_limbs_big(w, 0, count)
+          let unit = 1N << (64 * (n - 2))
+          assert_true((q - BigInt::from_int(2 * n)) * den < prefix * unit)
+          assert_true((prefix + 1N) * unit <= (q + 1N) * den)
+        } else {
+          assert_true(pattern != 0)
+        }
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: At an initial pair equal to t, the quotient is B. With an
+// initial numerator t B-1 the quotient is B-1. Dividing an exact copy
+// of t by t leaves zero, so a nonzero folded product must underflow.
+// shares: bin_knuth_divisor_reciprocal supplies the reciprocal under test.
+// bin_knuth_complement encodes the active numerator words.
+test "in-place division catches an oversized digit and a negative folded row" {
+  for top in [1UL << 63, 0xffff_ffff_ffff_ffffUL] {
+    let d : FixedArray[UInt64] = [1UL, 0UL, 7UL, top]
+    let reciprocal = bin_knuth_divisor_reciprocal(d, 4)
+    let large : FixedArray[UInt64] = [0UL, 7UL, top]
+    bin_knuth_complement(large, 0, 3)
+    assert_false(bin_knuth_short_in_place(large, 1, d, 4, reciprocal))
+    let near : FixedArray[UInt64] = [0xffff_ffff_ffff_ffffUL, 6UL, top]
+    bin_knuth_complement(near, 0, 3)
+    assert_true(bin_knuth_short_in_place(near, 1, d, 4, reciprocal))
+    assert_eq(near[0], 0xffff_ffff_ffff_ffffUL)
+    let negative : FixedArray[UInt64] = [0UL, 0UL, 0UL, 7UL, top, 0UL]
+    bin_knuth_complement(negative, 0, 6)
+    assert_false(bin_knuth_short_in_place(negative, 4, d, 4, reciprocal))
+  }
+}

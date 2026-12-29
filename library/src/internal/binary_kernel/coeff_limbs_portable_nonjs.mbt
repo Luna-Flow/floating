@@ -109,6 +109,77 @@ fn bin_limbs_submul_1_portable(
 }
 
 ///|
+/// Low count words of ((X << delta) +/- Y) >> position. Both sources
+/// have at least count words and may coincide. The result owns a fresh
+/// array. Split the complementary shifts so neither reaches 64.
+#inline
+pub fn bin_limbs_window_sum(
+  x : FixedArray[UInt64],
+  y : FixedArray[UInt64],
+  count : Int32,
+  delta : Int32,
+  position : Int32,
+  subtract : Bool,
+) -> FixedArray[UInt64] {
+  if count <= 0 ||
+    count > bin_limbs_window_max ||
+    count > x.length() ||
+    count > y.length() ||
+    delta < 0 ||
+    delta > 63 ||
+    position < 0 ||
+    position > 63 {
+    abort("binary_kernel equal window row contract violated")
+  }
+  bin_limbs_window_sum_checked(x, y, count, delta, position, subtract)
+}
+
+///|
+fn bin_limbs_window_sum_portable(
+  x : FixedArray[UInt64],
+  y : FixedArray[UInt64],
+  count : Int32,
+  delta : Int32,
+  position : Int32,
+  subtract : Bool,
+) -> FixedArray[UInt64] {
+  let words = FixedArray::make(count, 0UL)
+  let down = 63 - delta
+  let up = 63 - position
+  let mask = if subtract { 0xffff_ffff_ffff_ffffUL } else { 0UL }
+  let mut previous_x = x.unsafe_get(0)
+  let first = previous_x << delta
+  let previous_y = y.unsafe_get(0)
+  let mut previous = if subtract {
+    first - previous_y
+  } else {
+    first + previous_y
+  }
+  // Subtraction uses X + ~Y + 1. Its carry means no borrow.
+  let mut carry = if previous < first || (subtract && previous == first) {
+    1UL
+  } else {
+    0UL
+  }
+  for i in 1..<count {
+    let current_x = x.unsafe_get(i)
+    let a = (current_x << delta) | (previous_x >> 1 >> down)
+    let b = y.unsafe_get(i) ^ mask
+    let partial = a + b
+    let sum = partial + carry
+    let c1 = if partial < a { 1UL } else { 0UL }
+    let c2 = if sum < partial { 1UL } else { 0UL }
+    carry = c1 | c2
+    words.unsafe_set(i - 1, (previous >> position) | (sum << 1 << up))
+    previous_x = current_x
+    previous = sum
+  }
+  let spill = (previous_x >> 1 >> down) + mask + carry
+  words.unsafe_set(count - 1, (previous >> position) | (spill << 1 << up))
+  words
+}
+
+///|
 /// The largest magnitude of the word shifts, and the largest length (`count`,
 /// `x_len`, `y_len`), that `bin_limbs_window_combine` accepts: 2^28 limbs. The
 /// callers (`binary_coeff_fast_add_parts`) give lengths of at most 2^14 limbs

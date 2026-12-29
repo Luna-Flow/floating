@@ -43,6 +43,34 @@ pub extern "C" fn luna_limbs_override_set() -> Int32 = "luna_limbs_override_set"
 let bin_limbs_mode : Int32 = luna_limbs_mode()
 
 ///|
+extern "C" fn luna_div_wide(
+  high : UInt64,
+  low : UInt64,
+  divisor : UInt64,
+) -> UInt64 = "luna_div_wide"
+
+///|
+/// On x86-64 the quotient fits the hardware's wide division when high
+/// is below the divisor. Other targets use the half-word decomposition.
+let bin_native_div_wide : Bool = bin_limbs_mode != 0 &&
+  luna_limbs_arch_id() == 1 &&
+  luna_limbs_has_int128() == 1
+
+///|
+/// floor((high * 2^64 + low) / divisor). Requires high < divisor.
+pub fn binary_fast_div_wide(
+  high : UInt64,
+  low : UInt64,
+  divisor : UInt64,
+) -> UInt64 {
+  if bin_native_div_wide && high < divisor {
+    luna_div_wide(high, low, divisor)
+  } else {
+    bin_div_wide_portable(high, low, divisor)
+  }
+}
+
+///|
 #borrow(r, a)
 extern "C" fn luna_mul_1(
   r : FixedArray[UInt64],
@@ -321,6 +349,83 @@ pub fn bin_limbs_product(
 }
 
 ///|
+#borrow(r, s)
+extern "C" fn luna_split_difference(
+  r : FixedArray[UInt64],
+  ro : Int32,
+  s : FixedArray[UInt64],
+  so : Int32,
+  m : Int32,
+  high : Int32,
+) -> Int32 = "luna_split_difference"
+
+///|
+#inline
+fn bin_split_difference(
+  r : FixedArray[UInt64],
+  ro : Int32,
+  s : FixedArray[UInt64],
+  so : Int32,
+  m : Int32,
+  high : Int32,
+) -> Bool {
+  if bin_limbs_mode == 0 {
+    bin_split_difference_portable(r, ro, s, so, m, high)
+  } else {
+    guard high >= 0 && high <= m && m <= s.length() - high else {
+      abort("binary_kernel difference size")
+    }
+    bin_limbs_check_range(r, ro, m)
+    bin_limbs_check_range(s, so, m + high)
+    bin_limbs_check_disjoint(r, ro, m, s, so, m + high)
+    luna_split_difference(r, ro, s, so, m, high) != 0
+  }
+}
+
+///|
+#borrow(r, q)
+extern "C" fn luna_join(
+  r : FixedArray[UInt64],
+  ro : Int32,
+  len : Int32,
+  half : Int32,
+  q : FixedArray[UInt64],
+  qo : Int32,
+  subtract : Int32,
+) -> Int32 = "luna_join"
+
+///|
+#inline
+fn bin_limbs_join(
+  r : FixedArray[UInt64],
+  ro : Int32,
+  len : Int32,
+  half : Int32,
+  q : FixedArray[UInt64],
+  qo : Int32,
+  subtract : Bool,
+) -> Unit {
+  if bin_native_join {
+    // For a balanced node, longer >= 2h-1 and shorter >= h+1,
+    // hence the third block is complete. Only the fourth may be short.
+    guard half > 0 && half <= len / 3 && len - 3 * half <= half else {
+      abort("binary_kernel product recombination size")
+    }
+    bin_limbs_check_range(r, ro, len)
+    bin_limbs_check_range(q, qo, 2 * half)
+    bin_limbs_check_disjoint(r, ro, len, q, qo, 2 * half)
+    guard luna_join(r, ro, len, half, q, qo, if subtract { 1 } else { 0 }) == 0 else {
+      abort("Coeff product recombination overflowed")
+    }
+  } else {
+    bin_coeff_words_join_portable(r, ro, len, half, q, qo, subtract)
+  }
+}
+
+///|
+let bin_native_join : Bool = bin_limbs_mode != 0 && luna_limbs_has_int128() == 1
+
+///|
 /// `r[ro ..< ro + 2 len] = s[so ..< so + len]^2`, `r` not overlapping `s`.
 fn bin_limbs_sqr_school(
   r : FixedArray[UInt64],
@@ -340,6 +445,79 @@ fn bin_limbs_sqr_school(
     }
   } else {
     bin_coeff_words_sqr_school(r, ro, s, so, len)
+  }
+}
+
+///|
+#borrow(x, y)
+extern "C" fn luna_window_sum(
+  x : FixedArray[UInt64],
+  y : FixedArray[UInt64],
+  count : Int32,
+  delta : Int32,
+  position : Int32,
+  subtract : Int32,
+) -> FixedArray[UInt64] = "luna_window_sum"
+
+///|
+#inline
+fn bin_limbs_window_sum_checked(
+  x : FixedArray[UInt64],
+  y : FixedArray[UInt64],
+  count : Int32,
+  delta : Int32,
+  position : Int32,
+  subtract : Bool,
+) -> FixedArray[UInt64] {
+  if bin_limbs_mode == 0 ||
+    (bin_limbs_mode == 2 && count >= bin_limbs_window_asm_min_count) {
+    bin_limbs_window_sum_other_tier(x, y, count, delta, position, subtract)
+  } else {
+    luna_window_sum(x, y, count, delta, position, if subtract { 1 } else { 0 })
+  }
+}
+
+///|
+/// The portable loop and arm64 assembly need more temporaries than
+/// the direct native call. Keep their stack frame off the C path.
+/// The caller has already checked the ranges for every tier.
+#inline(never)
+fn bin_limbs_window_sum_other_tier(
+  x : FixedArray[UInt64],
+  y : FixedArray[UInt64],
+  count : Int32,
+  delta : Int32,
+  position : Int32,
+  subtract : Bool,
+) -> FixedArray[UInt64] {
+  if bin_limbs_mode == 0 {
+    bin_limbs_window_sum_portable(x, y, count, delta, position, subtract)
+  } else {
+    // Keep the established arm64 carry chain for long windows. XOR
+    // of both inputs and their sum recovers the carry or borrow at q.
+    let a = x.unsafe_get(0) << delta
+    let b = y.unsafe_get(0)
+    let low = if subtract { a - b } else { a + b }
+    let carry = ((a ^ b ^ low) >> position) & 1UL
+    let shift = delta - position
+    let words = FixedArray::make(count, 0UL)
+    ignore(
+      bin_limbs_window_combine(
+        words,
+        count,
+        x,
+        count,
+        shift >> 6,
+        shift & 63,
+        y,
+        count,
+        -position >> 6,
+        -position & 63,
+        subtract,
+        carry,
+      ),
+    )
+    words
   }
 }
 
@@ -532,4 +710,51 @@ fn bin_limbs_short(
   } else {
     bin_limbs_short_portable(r, a, an, b, bn, drop)
   }
+}
+
+///|
+/// Largest compact product width in native words. Zero disables the path.
+pub let bin_compact_product_max : Int32 = if bin_native_div_wide {
+  10
+} else {
+  0
+}
+
+///|
+#borrow(out, a, b)
+extern "C" fn luna_compact_product(
+  out : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  b : FixedArray[UInt64],
+  n : Int32,
+  precision : Int32,
+  rounding : Int32,
+) -> Int32 = "luna_compact_product"
+
+///|
+/// On success, write a normalized, inexact product and return its shift.
+/// The output is fresh. On failure return -1 with the output untouched.
+/// Magnitude modes are truncation (0), nearest (1) and upward (2).
+#inline
+pub fn bin_compact_product(
+  out : FixedArray[UInt64],
+  a : FixedArray[UInt64],
+  b : FixedArray[UInt64],
+  precision : Int32,
+  rounding : Int32,
+) -> Int32 {
+  let n = out.length()
+  guard n >= 4 &&
+    n <= bin_compact_product_max &&
+    n <= a.length() &&
+    n <= b.length() &&
+    precision > 64 * (n - 1) &&
+    precision <= 64 * n &&
+    rounding >= 0 &&
+    rounding <= 2 &&
+    !physical_equal(out, a) &&
+    !physical_equal(out, b) else {
+    return -1
+  }
+  luna_compact_product(out, a, b, n, precision, rounding)
 }

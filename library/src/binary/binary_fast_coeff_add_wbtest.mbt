@@ -678,12 +678,14 @@ test "directed addition can cross the two-word boundary on a carry" {
     x,
     y,
     false,
+    130,
     mode=RoundTowardNegative,
   )
   let up : Binary? = binary_coeff_fast_add_signed(
     x,
     y,
     false,
+    130,
     mode=RoundTowardPositive,
   )
   assert_true(
@@ -692,4 +694,254 @@ test "directed addition can cross the two-word boundary on a carry" {
   assert_true(
     up.unwrap().identical(add_window_operand((11N << 124) + 1N, 5, 130)),
   )
+}
+
+///|
+// oracle: B
+// source: Core BigInt computes exact signed sums at a common exponent.
+// LegacyBigIntBinary::make divides the magnitude by the destination
+// spacing and compares twice the remainder with the divisor. Exact
+// integer length and divisibility determine the inexact flag.
+// shares: add_window_operand builds exact inputs. legacy_shadow_assert_equal
+// reads the sign, coefficient, precision and exponent. cc_modes lists the modes.
+// primitives: Core BigInt shifts, integer arithmetic and division are independent
+// of the word and pair kernels. arith_rows_wbtest.mbt checks the rounding
+// directions and ties against Python fractions (level A).
+test "aligned short sums match exact integers at word and sign boundaries" {
+  for p in [2, 24, 53, 62, 63, 64, 65, 71, 113, 127, 128] {
+    let h = 1N << (p - 1)
+    let full = 2N * h - 1N
+    let low = h + 1N
+    let edged = if p > 65 { h + (1N << 64) - 1N } else { full }
+    for (a, b) in [(low, full), (full, full), (edged, low)] {
+      for d in [0, 1, 2, 3, 9, 10, 11, 61, 62, 63, 64, 65, 126, 127] {
+        let left = add_window_operand(a, d, p)
+        let right = add_window_operand(b, 0, p)
+        for subtract in [false, true] {
+          let exact = if subtract { (a << d) - b } else { (a << d) + b }
+          let magnitude = if exact < 0N { -exact } else { exact }
+          let inexact = !magnitude.is_zero() &&
+            magnitude.bit_length() - magnitude.ctz() > p
+          for mode in cc_modes {
+            let ctx = BinaryContext::new(precision=p, rounding=mode)
+            let expected = LegacyBigIntBinary::make(
+              exact,
+              0,
+              p,
+              mode~,
+              negative_zero=mode == RoundTowardNegative,
+            )
+            let (actual, flags) = if subtract {
+              left.sub_ctx(right, ctx)
+            } else {
+              left.add_ctx(right, ctx)
+            }
+            legacy_shadow_assert_equal(actual, expected)
+            assert_eq(flags.inexact(), inexact)
+            let endpoint = left.add_endpoint(right, p, mode, subtract~)
+            legacy_shadow_assert_equal(endpoint, expected)
+            let other = if subtract { right.neg() } else { right }
+            legacy_shadow_assert_equal(
+              other.add_endpoint(left, p, mode, subtract=false),
+              expected,
+            )
+            if mode == RoundTiesToEven {
+              legacy_shadow_assert_equal(other.add(left), expected)
+              legacy_shadow_assert_equal(
+                if subtract {
+                  left.sub(right)
+                } else {
+                  left.add(right)
+                },
+                expected,
+              )
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: Divide the low word by a power of two as an exact integer.
+// Compare twice the remainder with the divisor, then count factors of two
+// in the rounded quotient. A zero quotient or a carry out of the word
+// leaves the position unknown to a one-word observer.
+// shares: cc_modes enumerates the five modes. low and mask are the inputs.
+// primitives: Core BigInt division, remainder, ctz and comparisons are
+// independent of the UInt64 mask. arith_rows_wbtest.mbt supplies level A
+// signed and directed rounding cases from exact rational arithmetic.
+test "a sum's last retained bit matches integer rounding at every low cut" {
+  for d in 0..<64 {
+    let unit = 1N << d
+    let bit = 1UL << d
+    let mask = bit - 1UL
+    let half = bit >> 1
+    for high in [0UL, bit, bit << 1, mask.lnot()] {
+      for low in [0UL, (half - 1UL) & mask, half, (half + 1UL) & mask, mask] {
+        let word = high | low
+        let v = BigInt::from_uint64(word)
+        let kept = v / unit
+        let rem = v % unit
+        for mode in cc_modes {
+          for negative in [false, true] {
+            let up = match mode {
+              RoundTiesToEven =>
+                2N * rem > unit || (2N * rem == unit && kept % 2N == 1N)
+              RoundTiesToAway => 2N * rem >= unit
+              RoundTowardZero => false
+              RoundTowardPositive => !negative && rem > 0N
+              RoundTowardNegative => negative && rem > 0N
+            }
+            let rounded = if up { kept + 1N } else { kept }
+            let expected = if rounded.is_zero() {
+              64
+            } else {
+              Int32::min(64, d + rounded.ctz())
+            }
+            assert_eq(binary_sum_position(word, mask, mode, negative), expected)
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: An odd coefficient of width a is shifted to width n, then
+// one is added or subtracted. Every magnitude is odd and exceeds
+// 128 bits. Core BigInt computes it exactly. The shadow rounds by
+// integer division and a comparison of twice the remainder.
+// shares: add_window_operand builds the two exact inputs, cc_modes
+// enumerates directions, and legacy_shadow_assert_equal reads the datum.
+// primitives: Core BigInt arithmetic and division are independent of
+// the three-word shift. arith_rows_wbtest.mbt checks directions against
+// exact fractions at level A.
+test "the pair alignment limit depends on the shifted operand alone" {
+  let one = add_window_operand(1N, 0, 128)
+  for width in [1, 63, 64, 65, 127, 128] {
+    let a = (1N << width) - 1N
+    for n in [190, 191, 192] {
+      let d = n - width
+      let x = add_window_operand(a, d, 128)
+      for (left, s) in [(x, 1N), (x.neg(), -1N)] {
+        for flip in [false, true] {
+          let exact = s * (a << d) + (if flip { -1N } else { 1N })
+          for p in [1, 53, 64, 65, 127, 128] {
+            for mode in cc_modes {
+              let result : (Binary, BinaryFlags)? = binary_pair_add_signed_with(
+                left, one, flip, p, mode,
+              )
+              if n == 192 {
+                assert_true(result is None)
+                continue
+              }
+              let expected = LegacyBigIntBinary::make(exact, 0, p, mode~)
+              let (value, flags) = result.unwrap()
+              legacy_shadow_assert_equal(value, expected)
+              assert_true(flags.inexact())
+              if p == 128 {
+                let endpoint = left.add_endpoint(one, p, mode, subtract=flip)
+                legacy_shadow_assert_equal(endpoint, expected)
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: Let H=2^128 and m=3H/2+3. In m*2^d +/- H the spacing
+// is 2^d. For d<=128 the exact change on the grid is H/2^d.
+// At d=132 or 320 the change is less than half a step. Only a
+// directed mode that points away from m changes that endpoint.
+// shares: The raw FinBig stores H as three limbs, skipping
+// normalization. endpoint_integer constructs exact grid values,
+// cc_modes enumerates modes and identical checks the representation.
+test "wide sums distinguish an empty discarded tail from a wholly dropped operand" {
+  let h = 1N << 128
+  let m = h + (h >> 1) + 3N
+  let y = Binary(
+    @binary_kernel.BinRepr::FinBig(
+      negative=false,
+      coefficient=@binary_kernel.bin_coeff_view([0UL, 0UL, 1UL], 3),
+      exponent2=0,
+      precision=129,
+    ),
+  )
+  for d in [64, 67, 68, 128, 132, 320] {
+    let x = endpoint_integer(m, d, 129)
+    for sub in [false, true] {
+      for mode in cc_modes {
+        let step = if d <= 128 {
+          h >> d
+        } else if sub {
+          if mode == RoundTowardNegative || mode == RoundTowardZero {
+            1N
+          } else {
+            0N
+          }
+        } else if mode == RoundTowardPositive {
+          1N
+        } else {
+          0N
+        }
+        let q = if sub { m - step } else { m + step }
+        let expected = endpoint_integer(q, d, 129)
+        let answer : (Binary, BinaryFlags)? = binary_coeff_fast_add_signed(
+          x,
+          y,
+          sub,
+          129,
+          mode~,
+        )
+        let (got, flags) = answer.unwrap()
+        assert_true(
+          x.add_endpoint(y, 129, mode, subtract=sub).identical(expected),
+        )
+        assert_true(got.identical(expected))
+        assert_eq(flags.inexact(), d > 128)
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: The raw coefficient 2^194+1 has 195 bits despite its
+// 129-bit label. The unaligned window must decline before cutting
+// the leading operand. At precision 129, x-1 is exact and x+1 is
+// 2 above 2^194 on a grid spaced by 2^66.
+// shares: The raw FinBig bypasses normalization. endpoint_integer
+// builds exact operands and grid neighbors. Binary::identical checks
+// the full representation after fallback.
+test "an over-wide internal coefficient cannot cut the main window operand" {
+  let x = Binary(
+    @binary_kernel.BinRepr::FinBig(
+      negative=false,
+      coefficient=@binary_kernel.bin_coeff_view([1UL, 0UL, 0UL, 4UL], 4),
+      exponent2=0,
+      precision=129,
+    ),
+  )
+  let one = endpoint_integer(1N, 0, 129)
+  let lo = endpoint_integer(1N, 194, 129)
+  let hi = endpoint_integer((1N << 128) + 1N, 66, 129)
+  let direct : Binary? = binary_coeff_fast_add_signed(x, one, false, 129)
+  assert_true(direct is None)
+  assert_true(x.add(one).identical(lo))
+  assert_true(x.sub(one).identical(lo))
+  for mode in cc_modes {
+    let expected = if mode == RoundTowardPositive { hi } else { lo }
+    assert_true(
+      one.add_endpoint(x, 129, mode, subtract=false).identical(expected),
+    )
+    assert_true(x.add_endpoint(one, 129, mode, subtract=true).identical(lo))
+  }
 }

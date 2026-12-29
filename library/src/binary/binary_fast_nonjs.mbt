@@ -27,10 +27,12 @@ fn binary_fast_endpoint(
   precision : Int32,
   mode : BinaryRoundingMode,
 ) -> Binary? {
-  if precision <= binary_pair_precision_limit {
+  if precision <= binary_word_precision_limit {
+    binary_word_add_with(left, right, flip, precision, mode)
+  } else if precision <= binary_pair_precision_limit {
     binary_pair_add_signed_with(left, right, flip, precision, mode)
   } else {
-    binary_coeff_fast_add_signed(left, right, flip, mode~)
+    binary_coeff_fast_add_signed(left, right, flip, precision, mode~)
   }
 }
 
@@ -54,8 +56,7 @@ fn binary_fast_mul_endpoint(
 }
 
 ///|
-/// Use the directed division kernels. The plain 53-bit division uses
-/// nearest-even hardware rounding, which cannot supply a directed bound.
+/// The 53-bit path corrects the hardware quotient by its exact residual.
 #inline
 fn binary_fast_div_endpoint(
   left : Binary,
@@ -64,6 +65,11 @@ fn binary_fast_div_endpoint(
   mode : BinaryRoundingMode,
 ) -> Binary? {
   if precision <= 60 {
+    if precision == 53 &&
+      mode != RoundTiesToAway &&
+      binary_div53_ok(left, right) {
+      return Some(binary_div53(left, right, mode))
+    }
     binary_word_div_with(left, right, precision, mode)
   } else if precision <= binary_pair_precision_limit {
     binary_pair_div_with(left, right, precision, mode)
@@ -144,90 +150,165 @@ fn binary_fast_round(
 }
 
 ///|
-fn binary_fast_add_signed(
-  left : Binary,
-  right : Binary,
-  flip : Bool,
+/// The integers X = x * 2^d and Y = +/- y are exactly representable.
+/// Every nonzero intermediate has magnitude between 1 and 2^116.
+/// Let S = RN(X+Y). Even if |X| < |Y|, S-X is exact:
+/// X is a multiple of ulp(Y) since ulp(Y) <= 1. See Rump, Ogita and
+/// Oishi, Accurate Floating-Point Summation I, Lemma 2.6. Comparing
+/// S-X with Y decides whether directed rounding needs the adjacent
+/// binary64 value. The sign of X was factored out of both operands.
+fn binary_sum_double(
+  x : UInt64,
+  y : UInt64,
+  d : Int32,
+  base : Int32,
+  x_negative : Bool,
+  subtract : Bool,
+  mode : BinaryRoundingMode,
 ) -> Binary? {
-  // `right` with its sign flipped when `flip` (a subtraction), without a new value
-  let right_negative = right.negative() != flip
-  let precision = Int32::max(left.precision_(), right.precision_())
-  guard precision <= 62 else { return None }
-  guard binary_fast_is_word(left) && binary_fast_is_word(right) else {
-    return None
+  let scale = d.to_uint64() << 52
+  let major = (x.reinterpret_as_int64().to_double().reinterpret_as_uint64() +
+  scale).reinterpret_as_double()
+  let signed_y = if subtract { 0UL - y } else { y }
+  let minor = signed_y.reinterpret_as_int64().to_double()
+  let sum = major + minor
+  guard sum != 0.0 else { return None }
+  let reversed = sum < 0.0
+  let negative = x_negative != reversed
+  let magnitude = sum.abs()
+  if mode == RoundTiesToEven {
+    return Some(binary_fast_from_double(negative, magnitude, base))
   }
-  let left_word = binary_fast_word_of(left)
-  let right_word = binary_fast_word_of(right)
-  let left_exponent = left.exponent2_()
-  let right_exponent = right.exponent2_()
-  guard left_exponent <= binary_fast_exponent_limit &&
-    left_exponent >= -binary_fast_exponent_limit &&
-    right_exponent <= binary_fast_exponent_limit &&
-    right_exponent >= -binary_fast_exponent_limit else {
-    return None
-  }
-  let left_bits = binary_fast_bits(left_word)
-  let right_bits = binary_fast_bits(right_word)
-  let gap = (left_exponent + left_bits - right_exponent - right_bits).to_int64()
-  let far = (precision + 3).to_int64()
-  guard gap <= far && gap >= -far else { return None }
-  let target = Int32::min(left_exponent, right_exponent)
-  let left_shift = left_exponent - target
-  let right_shift = right_exponent - target
-  guard left_bits + left_shift <= 126 && right_bits + right_shift <= 126 else {
-    return None
-  }
-  let left_high = binary_fast_shl_high(left_word, left_shift)
-  let left_low = binary_fast_shl_low(left_word, left_shift)
-  let right_high = binary_fast_shl_high(right_word, right_shift)
-  let right_low = binary_fast_shl_low(right_word, right_shift)
-  if left.negative() == right_negative {
-    let low = left_low + right_low
-    let carry = if low < left_low { 1UL } else { 0UL }
-    binary_fast_round_some(
-      left.negative(),
-      left_high + right_high + carry,
-      low,
-      target,
-      precision,
-    )
+  let up = (mode == RoundTowardPositive) != x_negative
+  let recovered = sum - major
+  let adjust = if up { recovered < minor } else { recovered > minor }
+  let corrected = if adjust {
+    let bits = magnitude.reinterpret_as_uint64()
+    (if up != reversed { bits + 1UL } else { bits - 1UL }).reinterpret_as_double()
   } else {
-    let left_larger = left_high > right_high ||
-      (left_high == right_high && left_low > right_low)
-    if left_high == right_high && left_low == right_low {
-      return None
-    }
-    if left_larger {
-      let borrow = if left_low < right_low { 1UL } else { 0UL }
-      binary_fast_round_some(
-        left.negative(),
-        left_high - right_high - borrow,
-        left_low - right_low,
-        target,
-        precision,
-      )
-    } else {
-      let borrow = if right_low < left_low { 1UL } else { 0UL }
-      binary_fast_round_some(
-        right_negative,
-        right_high - left_high - borrow,
-        right_low - left_low,
-        target,
-        precision,
-      )
-    }
+    magnitude
   }
+  Some(binary_fast_from_double(negative, corrected, base))
 }
 
 ///|
-fn binary_fast_round_some(
-  negative : Bool,
-  high : UInt64,
-  low : UInt64,
-  exponent : Int32,
+/// Both operands fit the result precision p. Align only the operand
+/// with the larger stored exponent. For a distance d <= 62, the exact
+/// magnitude has at most p + d + 1 bits, so every discarded bit is in
+/// the low word. Larger distances use the wider kernels.
+fn[M : BinarySumRounding] binary_word_add_with(
+  left : Binary,
+  right : Binary,
+  flip : Bool,
   precision : Int32,
+  policy : M,
 ) -> Binary? {
-  Some(binary_fast_round(negative, high, low, exponent, precision))
+  let mode = policy.sum_rounding()
+  guard precision > 0 &&
+    precision <= binary_word_precision_limit &&
+    left.0 is Fin64(negative=ln, word=a, exponent2=le, ..) &&
+    right.0 is Fin64(negative=rn, word=b, exponent2=re, ..) &&
+    a != 0UL &&
+    b != 0UL &&
+    // Raw internal words can exceed their precision labels. Check the
+    // actual magnitudes before using p as a bound on the signed sum.
+    (a | b) >> precision == 0UL &&
+    le >= -binary_fast_exponent_limit &&
+    le <= binary_fast_exponent_limit &&
+    re >= -binary_fast_exponent_limit &&
+    re <= binary_fast_exponent_limit else {
+    return None
+  }
+  let delta = le - re
+  let d = delta.abs()
+  let subtract = ln != (rn != flip)
+  // Keep the sign relative to the left operand, independent of
+  // which exponent is larger. Both aligned magnitudes are below
+  // 2^62 and their signed sum fits Int64.
+  if precision + d <= 62 {
+    let rhs = if subtract { 0UL - b } else { b }
+    let signed = if delta >= 0 { (a << d) + rhs } else { a + (rhs << d) }
+    guard signed != 0UL else { return None }
+    let reversed = signed >> 63 != 0UL
+    let negative = ln != reversed
+    let base = Int32::min(le, re)
+    if precision == 53 && mode == RoundTiesToEven {
+      // All nonzero results are normal in binary64. Converting the
+      // exact signed integer once performs the entire rounding.
+      let value = signed.reinterpret_as_int64().to_double().abs()
+      return Some(binary_fast_from_double(negative, value, base))
+    }
+    // The rounded magnitude is at most 2^63, so its low one exists.
+    let mag = if reversed { 0UL - signed } else { signed }
+    let cut = binary_fast_bits(mag) - precision
+    let pos = if cut <= 0 {
+      mag.reinterpret_as_int64().ctz()
+    } else {
+      binary_sum_position(mag, (1UL << cut) - 1UL, policy, negative)
+    }
+    return Some(
+      bin_repr_word(negative, (mag >> pos) | 1UL, base + pos, precision),
+    )
+  }
+  guard d <= 62 else { return None }
+  let x = if delta >= 0 { a } else { b }
+  let y = if delta >= 0 { b } else { a }
+  let x_negative = if delta >= 0 { ln } else { rn != flip }
+  if precision == 53 &&
+    (
+      mode == RoundTiesToEven ||
+      mode == RoundTowardPositive ||
+      mode == RoundTowardNegative
+    ) {
+    return binary_sum_double(
+      x,
+      y,
+      d,
+      Int32::min(le, re),
+      x_negative,
+      subtract,
+      mode,
+    )
+  }
+  let aligned = x << d
+  // Arithmetic modulo 2^128. A negated nonzero y has low word -y
+  // and high word -1. A negative result has magnitude <= y.
+  let sum = aligned + (if subtract { 0UL - y } else { y })
+  let carry = if sum < aligned { 1UL } else { 0UL }
+  let top = (x >> 1 >> (63 - d)) + carry - (if subtract { 1UL } else { 0UL })
+  let reversed = top == 0xffff_ffff_ffff_ffffUL
+  let negative = x_negative != reversed
+  let low = if reversed { 0UL - sum } else { sum }
+  let high = if reversed { 0UL } else { top }
+  guard (low | high) != 0UL else { return None }
+  let bits = if high == 0UL {
+    binary_fast_bits(low)
+  } else {
+    64 + binary_fast_bits(high)
+  }
+  let shift = Int32::max(0, bits - precision)
+  let retained = (low >> shift) | (high << 1 << (63 - shift))
+  // All discarded bits are in low. A raw internal operand can
+  // be even, so test the bits below the guard directly. Both
+  // masks are zero for an exact, unshifted result.
+  let unit = 1UL << shift
+  let increment = bin_finish_round_up(
+    mode,
+    negative,
+    (low & (unit >> 1)) != 0UL,
+    (low & ((unit - 1UL) >> 1)) != 0UL,
+    (retained & 1UL) != 0UL,
+  )
+  let rounded = retained + (if increment { 1UL } else { 0UL })
+  let zeros = rounded.reinterpret_as_int64().ctz()
+  Some(
+    bin_repr_word(
+      negative,
+      rounded >> zeros,
+      Int32::min(le, re) + shift + zeros,
+      precision,
+    ),
+  )
 }
 
 ///|
@@ -263,13 +344,13 @@ fn binary_fast_mul(left : Binary, right : Binary) -> Binary? {
     binary_fast_bits(low)
   }
   let shift = width - precision
-  // In plain multiplication both inputs fit the result precision p.
-  // Thus width <= 2p and shift <= p <= 62, including a product carry.
-  guard shift >= 2 else {
+  // For canonical words, shift <= p <= 62 and the product is odd.
+  // Check the actual low bit and guard position too. Raw even products
+  // and guards above the low word need the full rounding decision.
+  guard shift >= 2 && shift <= 64 && (low & 1UL) != 0UL else {
     return Some(binary_fast_round(negative, high, low, exponent, precision))
   }
-  // Both nonzero coefficients are odd. Dropping at least two bits leaves
-  // a nonzero bit below the guard, so the guard alone decides rounding.
+  // Bit zero is below the guard, so the guard alone decides rounding.
   // The retained bits plus the guard occupy at most 63 bits.
   let index = shift - 1
   let guarded = (low >> index) | (high << (64 - index))
@@ -351,12 +432,21 @@ fn binary_checked_small_root(high : UInt64, low : UInt64, q : UInt64) -> UInt64 
 }
 
 ///|
-/// `floor(sqrt(high * 2^64 + low))` of a positive value of at most 126 bits.
+/// `floor(sqrt(high * 2^64 + low))` of a positive value of at most 128 bits.
 /// If the estimate misses the checked bracket, refine it with a wide
 /// Newton step and exact square comparisons. Zero asks for the general path.
 fn binary_fast_isqrt(high : UInt64, low : UInt64) -> UInt64 {
   let estimate = (high.to_double() * 18446744073709551616.0 + low.to_double()).sqrt()
-  let mut root = estimate.to_uint64()
+  // The last high word always gives floor root B-1. Clamp an
+  // estimate rounded up to B before converting it to a machine word.
+  if high == 0xffff_ffff_ffff_ffffUL {
+    return high
+  }
+  let mut root = if estimate >= 18446744073709551616.0 {
+    0xffff_ffff_ffff_ffffUL
+  } else {
+    estimate.to_uint64()
+  }
   let checked = binary_checked_small_root(high, low, root)
   if checked != 0UL {
     return checked
@@ -376,6 +466,9 @@ fn binary_fast_isqrt(high : UInt64, low : UInt64) -> UInt64 {
     if square_high > high || (square_high == high && square_low > low) {
       root -= 1UL
       continue
+    }
+    if root == 0xffff_ffff_ffff_ffffUL {
+      return root
     }
     let next = root + 1UL
     let next_high = binary_fast_mul_high(next, next)
@@ -425,14 +518,14 @@ fn binary_fast_sqrt_words(value : Binary) -> Binary? {
 }
 
 ///|
-/// Whether `sqrt_ctx` of the finite positive `value` of one word can be done on
-/// words by `binary_sqrt_ctx_words`: a precision of at most 60 bits and a
+/// Whether `sqrt_ctx` of the finite positive `value` can use at most two
+/// words: a precision of at most 128 bits and a
 /// result in the normal range of the context. Its leading bit at `top` has
 /// `e_min <= top < e_max`, so rounding cannot overflow or underflow, even
 /// when rounding up carries into the next binade.
 fn binary_sqrt_ctx_words_ok(value : Binary, context : BinaryContext) -> Bool {
   let precision = context.precision
-  if precision > 60 || !binary_fast_is_word(value) {
+  if precision > binary_pair_precision_limit || !value.is_pair() {
     return false
   }
   let exponent = value.exponent2_()
@@ -440,7 +533,7 @@ fn binary_sqrt_ctx_words_ok(value : Binary, context : BinaryContext) -> Bool {
     exponent < -binary_fast_exponent_limit {
     return false
   }
-  let bits = binary_fast_bits(binary_fast_word_of(value))
+  let bits = value.coefficient_bits()
   let top = binary_floor_div2(exponent + bits - 1)
   top >= context.range_e_min() && top < context.range_e_max()
 }
@@ -453,7 +546,23 @@ fn binary_sqrt_ctx_words(
   value : Binary,
   context : BinaryContext,
 ) -> (Binary, BinaryFlags) {
-  let precision = context.precision
+  match binary_small_sqrt_with(value, context.precision, context.rounding) {
+    Some(result) => result
+    None => binary_round_sqrt(value.coefficient_(), value.exponent2_(), context)
+  }
+}
+
+///|
+/// At most two words, positive finite input, normal result. Both
+/// callers check the exponent and the result precision up front.
+fn[R : BinaryFinishResult] binary_small_sqrt_with(
+  value : Binary,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> R? {
+  if precision > 60 || !value.is_word() {
+    return binary_pair_sqrt_with(value, precision, mode)
+  }
   let word = binary_fast_word_of(value)
   let exponent = value.exponent2_()
   let bits = binary_fast_bits(word)
@@ -465,16 +574,14 @@ fn binary_sqrt_ctx_words(
   let high = binary_fast_shl_high(word, scale)
   let low = binary_fast_shl_low(word, scale)
   let root = binary_fast_isqrt(high, low)
-  guard root != 0UL else {
-    return binary_round_sqrt(Coeff::from_uint64(word), exponent, context)
-  }
+  guard root != 0UL else { return None }
   // 0 <= N - root^2 <= 2*root, so the low word alone is exact.
   let remainder = low - root * root
   let shift = (bits + scale + 1) / 2 - precision
   let retained = root >> shift
   let below = root & ((1UL << shift) - 1UL)
   let inexact = (below | remainder) != 0UL
-  let increment = match context.rounding {
+  let increment = match mode {
     RoundTiesToEven | RoundTiesToAway =>
       if shift == 0 {
         // (root + 1/2)^2 = root^2 + root + 1/4. An integer cannot tie.
@@ -488,7 +595,7 @@ fn binary_sqrt_ctx_words(
           below == half &&
           (
             remainder != 0UL ||
-            context.rounding == RoundTiesToAway ||
+            mode == RoundTiesToAway ||
             (retained & 1UL) == 1UL
           )
         )
@@ -498,19 +605,65 @@ fn binary_sqrt_ctx_words(
   }
   let coefficient = if increment { retained + 1UL } else { retained }
   let zeros = coefficient.reinterpret_as_int64().ctz()
-  (
-    bin_repr_word(
-      false,
-      coefficient >> zeros,
-      (exponent - scale) / 2 + shift + zeros,
-      precision,
+  Some(
+    R::make(
+      bin_repr_word(
+        false,
+        coefficient >> zeros,
+        (exponent - scale) / 2 + shift + zeros,
+        precision,
+      ),
+      inexact,
     ),
-    if inexact {
-      binary_inexact_flags(false)
-    } else {
-      BinaryFlags::new()
-    },
   )
+}
+
+///|
+/// Directed endpoints have no use for flags or result tuples.
+#inline
+fn binary_fast_sqrt_endpoint(
+  value : Binary,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> Binary? {
+  guard precision > 0 &&
+    precision <= binary_pair_precision_limit &&
+    !value.negative() &&
+    value.is_pair() &&
+    value.exponent2_() >= -binary_fast_exponent_limit &&
+    value.exponent2_() <= binary_fast_exponent_limit else {
+    return None
+  }
+  if precision == 53 &&
+    value.is_word() &&
+    value.word_() < binary_fast_double_limit {
+    return Some(binary_sqrt53(value.word_(), value.exponent2_(), mode))
+  }
+  binary_small_sqrt_with(value, precision, mode)
+}
+
+///|
+/// sqrt(word * 2^exponent) uses an exact binary64 radicand, since
+/// doubling the word for an odd exponent does not add a significant
+/// bit. The scaled radicand is integral, so it cannot equal (m+1/2)^2.
+#inline
+fn binary_sqrt53(
+  word : UInt64,
+  exponent : Int32,
+  mode : BinaryRoundingMode,
+) -> Binary {
+  let a = word << (exponent & 1)
+  let root = a.reinterpret_as_int64().to_double().sqrt()
+  if mode == RoundTiesToEven || mode == RoundTiesToAway {
+    return binary_fast_from_double(false, root, exponent >> 1)
+  }
+  let bits = root.reinterpret_as_uint64()
+  let m = (bits & 0xf_ffff_ffff_ffffUL) | (1UL << 52)
+  let scale = 2 * (1075 - (bits >> 52).to_int())
+  // sqrt(a)*2^(scale/2) = m + e, |e| <= 1/2. Thus the integer
+  // a*2^scale - m² = 2me+e² has magnitude at most m + 1/4.
+  let residual = (if scale >= 64 { 0UL } else { a << scale }) - m * m
+  binary_directed53(false, bits, residual, exponent >> 1, mode)
 }
 
 ///|
@@ -521,6 +674,7 @@ let binary_fast_double_limit : UInt64 = 0x20_0000_0000_0000UL
 /// The result `mantissa * 2^(exponent + e)` of a positive normal binary64 `value`
 /// (`mantissa * 2^e` its exact value) as a 53-bit `Binary` with an odd
 /// coefficient.
+#inline
 fn binary_fast_from_double(
   negative : Bool,
   value : Double,
@@ -539,31 +693,76 @@ fn binary_fast_from_double(
 }
 
 ///|
-/// At precision 53 the quotient of two coefficients of at most 53 bits is
-/// formed by one binary64 division: both operands are exact binary64 numbers,
-/// the IEEE 754 division returns the correctly rounded (to nearest even) 53-bit
-/// quotient, which is the result of the general path, and scaling by a power of
-/// two does not change a rounding decision without an exponent range.
+/// The inputs and positive result are normal binary64 numbers. The
+/// residual is the exact scaled difference modulo 2^64, with magnitude
+/// less than 2^63. Its sign decides which neighbour to take. Stepping the
+/// encoding also gets the finer spacing just below a power of two.
+#inline
+fn binary_directed53(
+  negative : Bool,
+  bits : UInt64,
+  residual : UInt64,
+  exponent : Int32,
+  mode : BinaryRoundingMode,
+) -> Binary {
+  let up = match mode {
+    RoundTowardPositive => !negative
+    RoundTowardNegative => negative
+    _ => false
+  }
+  // Both signs fit a signed word. The high bit of -residual is
+  // one exactly when the approximation is low, even at an exact root.
+  let adjusted = if up {
+    bits + ((0UL - residual) >> 63)
+  } else {
+    bits - (residual >> 63)
+  }
+  binary_fast_from_double(negative, adjusted.reinterpret_as_double(), exponent)
+}
+
+///|
+#inline
+fn binary_div53_ok(left : Binary, right : Binary) -> Bool {
+  left.is_word() &&
+  right.is_word() &&
+  (left.word_() | right.word_()) < binary_fast_double_limit &&
+  binary_coeff_fast_scalars_ok(53, left.exponent2_(), right.exponent2_())
+}
+
+///|
+/// At 53 bits both integer inputs are exact in binary64. With a hardware
+/// quotient m*2^-s, nearest-even implies |x*2^s - y*m| <= y/2. Only the
+/// low word of this integer is needed to direct the rounding.
+#inline
+fn binary_div53(
+  left : Binary,
+  right : Binary,
+  mode : BinaryRoundingMode,
+) -> Binary {
+  let x = left.word_()
+  let y = right.word_()
+  let quotient = x.reinterpret_as_int64().to_double() /
+    y.reinterpret_as_int64().to_double()
+  let exponent = left.exponent2_() - right.exponent2_()
+  let negative = left.negative() != right.negative()
+  if mode == RoundTiesToEven {
+    return binary_fast_from_double(negative, quotient, exponent)
+  }
+  let bits = quotient.reinterpret_as_uint64()
+  let m = (bits & 0xf_ffff_ffff_ffffUL) | (1UL << 52)
+  let shift = 1075 - (bits >> 52).to_int()
+  let residual = (if shift >= 64 { 0UL } else { x << shift }) - y * m
+  binary_directed53(negative, bits, residual, exponent, mode)
+}
+
+///|
 fn binary_fast_div(left : Binary, right : Binary) -> Binary? {
   if Int32::max(left.precision_(), right.precision_()) == 53 &&
-    binary_fast_is_word(left) &&
-    binary_fast_is_word(right) &&
-    binary_fast_word_of(left) <= binary_fast_double_limit &&
-    binary_fast_word_of(right) <= binary_fast_double_limit &&
-    left.exponent2_() <= binary_fast_exponent_limit &&
-    left.exponent2_() >= -binary_fast_exponent_limit &&
-    right.exponent2_() <= binary_fast_exponent_limit &&
-    right.exponent2_() >= -binary_fast_exponent_limit {
-    return Some(
-      binary_fast_from_double(
-        left.negative() != right.negative(),
-        binary_fast_word_of(left).to_double() /
-        binary_fast_word_of(right).to_double(),
-        left.exponent2_() - right.exponent2_(),
-      ),
-    )
+    binary_div53_ok(left, right) {
+    Some(binary_div53(left, right, RoundTiesToEven))
+  } else {
+    binary_fast_div_words(left, right)
   }
-  binary_fast_div_words(left, right)
 }
 
 ///|
@@ -571,22 +770,20 @@ fn binary_fast_div(left : Binary, right : Binary) -> Binary? {
 /// 2 for an odd exponent, is one binary64 square root (correctly rounded to
 /// nearest even by IEEE 754): the same reasoning as for the division.
 fn binary_fast_sqrt(value : Binary) -> Binary? {
-  if value.precision_() == 53 &&
+  if value.0 is Fin64(negative=false, word~, exponent2~, precision=53) &&
+    word != 0UL &&
+    word < binary_fast_double_limit &&
+    exponent2 <= binary_fast_exponent_limit &&
+    exponent2 >= -binary_fast_exponent_limit {
+    return Some(binary_sqrt53(word, exponent2, RoundTiesToEven))
+  }
+  if value.precision_() > 60 &&
+    value.precision_() <= binary_pair_precision_limit &&
     !value.negative() &&
-    binary_fast_is_word(value) &&
-    binary_fast_word_of(value) <= binary_fast_double_limit &&
+    value.is_pair() &&
     value.exponent2_() <= binary_fast_exponent_limit &&
     value.exponent2_() >= -binary_fast_exponent_limit {
-    let odd = value.exponent2_() & 1
-    let radicand = binary_fast_word_of(value).to_double() *
-      (if odd == 1 { 2.0 } else { 1.0 })
-    return Some(
-      binary_fast_from_double(
-        false,
-        radicand.sqrt(),
-        (value.exponent2_() - odd) / 2,
-      ),
-    )
+    return binary_pair_sqrt_with(value, value.precision_(), RoundTiesToEven)
   }
   binary_fast_sqrt_words(value)
 }

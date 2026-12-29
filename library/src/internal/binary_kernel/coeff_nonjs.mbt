@@ -11,10 +11,12 @@ pub struct Coeff {
 }
 
 ///|
-/// Borrow the significant prefix without trimming it. The caller supplies
+/// Wrap the significant prefix without trimming it. The caller supplies
 /// 1 <= used <= words.length() and a nonzero final word if used > 1.
 /// The backing words must stay immutable while any reader holds the view.
+/// Transfer one reference to the returned coefficient.
 #inline
+#owned(words)
 pub fn bin_coeff_view(words : FixedArray[UInt64], used : Int32) -> Coeff {
   { words, used, }
 }

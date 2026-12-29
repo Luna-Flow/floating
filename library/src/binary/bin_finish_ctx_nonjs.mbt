@@ -251,6 +251,41 @@ fn[R : BinaryFinishResult] binary_word_mul_with(
   let negative = ln != rn
   let high = binary_fast_mul_high(left_word, right_word)
   let low = left_word * right_word
+  // The product of two nonzero canonical words is odd. When
+  // directed rounding discards bits it must therefore be inexact,
+  // including a one-bit cut. A wider cut uses the general finisher.
+  if (low & 1UL) != 0UL &&
+    (mode == RoundTowardNegative || mode == RoundTowardPositive) {
+    let exponent = left_exponent + right_exponent
+    let width = if high != 0UL {
+      64 + binary_fast_bits(high)
+    } else {
+      binary_fast_bits(low)
+    }
+    let shift = width - precision
+    if shift <= 0 {
+      return Some(
+        R::make(bin_repr_word(negative, low, exponent, precision), false),
+      )
+    }
+    if shift < 64 {
+      let kept = (low >> shift) | (high << (64 - shift))
+      let up = (mode == RoundTowardPositive) != negative
+      let q = if up { kept + 1UL } else { kept }
+      let zeros = q.reinterpret_as_int64().ctz()
+      return Some(
+        R::make(
+          bin_repr_word(
+            negative,
+            q >> zeros,
+            exponent + shift + zeros,
+            precision,
+          ),
+          true,
+        ),
+      )
+    }
+  }
   let decision = binary_round_decision_words(
     negative, high, low, precision, mode,
   )

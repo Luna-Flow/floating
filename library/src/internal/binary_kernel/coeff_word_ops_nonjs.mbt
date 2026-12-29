@@ -35,7 +35,7 @@ pub fn binary_fast_mul_high(left : UInt64, right : UInt64) -> UInt64 {
 ///|
 /// `floor((high * 2^64 + low) / divisor)` for `high < divisor` (Hacker's
 /// Delight, `divlu`): the quotient fits one word.
-pub fn binary_fast_div_wide(
+fn bin_div_wide_portable(
   high : UInt64,
   low : UInt64,
   divisor : UInt64,

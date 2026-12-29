@@ -10,27 +10,73 @@
 /// for 65 to 128 bits, `FinBig` beyond; a non-zero coefficient is odd. Only
 /// `bin_repr_nonjs.mbt` of `binary` and the `_nonjs` fast paths match on it.
 /// The type is internal: it carries no compatibility promise.
-#derive(Eq, Debug)
+///
+/// Keep the sign and precision first in every constructor and the
+/// exponent next in each finite constructor. A native precision
+/// lookup can then read the same slot regardless of the tag.
+#derive(Eq)
 pub(all) enum BinRepr {
   Fin64(
     negative~ : Bool,
-    word~ : UInt64,
-    exponent2~ : Int32,
     precision~ : Int32,
+    exponent2~ : Int32,
+    word~ : UInt64,
   )
   Fin128(
     negative~ : Bool,
+    precision~ : Int32,
+    exponent2~ : Int32,
     high~ : UInt64,
     low~ : UInt64,
-    exponent2~ : Int32,
-    precision~ : Int32,
   )
   FinBig(
     negative~ : Bool,
-    coefficient~ : Coeff,
-    exponent2~ : Int32,
     precision~ : Int32,
+    exponent2~ : Int32,
+    coefficient~ : Coeff,
   )
   Inf(negative~ : Bool, precision~ : Int32)
-  NaN(negative~ : Bool, signaling~ : Bool, payload~ : Coeff, precision~ : Int32)
+  NaN(negative~ : Bool, precision~ : Int32, signaling~ : Bool, payload~ : Coeff)
+}
+
+///|
+/// Keep the public Binary debug representation in its original field
+/// order independently of the internal payload layout.
+pub impl Debug for BinRepr with fn to_repr(self) {
+  match self {
+    Fin64(negative~, word~, exponent2~, precision~) =>
+      @debug.Repr::ctor("Fin64", [
+        (Some("negative"), @debug.Repr(negative)),
+        (Some("word"), @debug.Repr(word)),
+        (Some("exponent2"), @debug.Repr(exponent2)),
+        (Some("precision"), @debug.Repr(precision)),
+      ])
+    Fin128(negative~, high~, low~, exponent2~, precision~) =>
+      @debug.Repr::ctor("Fin128", [
+        (Some("negative"), @debug.Repr(negative)),
+        (Some("high"), @debug.Repr(high)),
+        (Some("low"), @debug.Repr(low)),
+        (Some("exponent2"), @debug.Repr(exponent2)),
+        (Some("precision"), @debug.Repr(precision)),
+      ])
+    FinBig(negative~, coefficient~, exponent2~, precision~) =>
+      @debug.Repr::ctor("FinBig", [
+        (Some("negative"), @debug.Repr(negative)),
+        (Some("coefficient"), @debug.Repr(coefficient)),
+        (Some("exponent2"), @debug.Repr(exponent2)),
+        (Some("precision"), @debug.Repr(precision)),
+      ])
+    Inf(negative~, precision~) =>
+      @debug.Repr::ctor("Inf", [
+        (Some("negative"), @debug.Repr(negative)),
+        (Some("precision"), @debug.Repr(precision)),
+      ])
+    NaN(negative~, signaling~, payload~, precision~) =>
+      @debug.Repr::ctor("NaN", [
+        (Some("negative"), @debug.Repr(negative)),
+        (Some("signaling"), @debug.Repr(signaling)),
+        (Some("payload"), @debug.Repr(payload)),
+        (Some("precision"), @debug.Repr(precision)),
+      ])
+  }
 }

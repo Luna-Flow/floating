@@ -2,7 +2,7 @@
 /// The addition without the sign flip of the subtraction (the production name
 /// carries the flag).
 fn binary_fast_add(left : Binary, right : Binary) -> Binary? {
-  binary_fast_add_signed(left, right, false)
+  binary_word_add_with(left, right, false, max_precision(left, right), ())
 }
 
 ///|
@@ -639,4 +639,313 @@ test "one-word products straddle guard, carry and word boundaries" {
     assert_true(fast_test_same(right.mul(left), expected))
     assert_true(fast_test_same(left.mul(right.neg()), expected.neg()))
   }
+}
+
+///|
+// oracle: A
+// source: h = 2^53. The spacing above h is 2 and above 2h it is 4.
+// Thus h+1 lies halfway between h and h+2, 2h-1 halfway between
+// 2h-2 and 2h, and 2h+1 one unit above 2h. Both midpoints have
+// their even neighbor at a power of two. The first pair has the
+// smaller magnitude at the larger stored exponent.
+// shares: endpoint_integer constructs the exact dyadics. Binary::neg
+// sets the requested sign. Binary::identical compares the representations.
+test "scaled binary64 sums correct both sides of a binade boundary" {
+  let h = 1N << 53
+  for
+    (d, b, subtract, lo, near, hi) in [
+      (1, h - 1N, false, h, h, h + 2N),
+      (1, h - 1N, true, 3N - h, 3N - h, 3N - h),
+      (54, 1N, true, 2N * h - 2N, 2N * h, 2N * h),
+      (54, 1N, false, 2N * h, 2N * h, 2N * h + 4N),
+      (62, 1N, true, 512N * h - 512N, 512N * h, 512N * h),
+    ] {
+    for base in [-binary_fast_exponent_limit, 0, binary_fast_exponent_limit - d] {
+      let x = endpoint_integer(1N, base + d, 53)
+      let y = endpoint_integer(b, base, 53)
+      fn signed(v : BigInt) -> Binary {
+        if v < 0N {
+          endpoint_integer(-v, base, 53).neg()
+        } else {
+          endpoint_integer(v, base, 53)
+        }
+      }
+      let other = if subtract { y.neg() } else { y }
+      assert_true(x.add(other).identical(signed(near)))
+      assert_true(other.neg().sub(x).identical(signed(-near)))
+      let down = x.add_endpoint(y, 53, RoundTowardNegative, subtract~)
+      let up = x.add_endpoint(y, 53, RoundTowardPositive, subtract~)
+      assert_true(down.identical(signed(lo)))
+      assert_true(up.identical(signed(hi)))
+      let negative_down = other
+        .neg()
+        .add_endpoint(x, 53, RoundTowardNegative, subtract=true)
+      let negative_up = other
+        .neg()
+        .add_endpoint(x, 53, RoundTowardPositive, subtract=true)
+      assert_true(negative_down.identical(signed(-hi)))
+      assert_true(negative_up.identical(signed(-lo)))
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: The original non-JS Binary debug output in constructor field order
+// before common fields were moved to the front. Explicit coefficient words
+// keep these examples independent of any spare capacity of arithmetic.
+// shares: Binary constructors build each form and @debug.to_string renders it.
+test "non-JS Binary debug order is independent of the payload layout" {
+  assert_eq(
+    @debug.to_string(bin_repr_word(true, 3UL, -7, 53)),
+    "Binary(Fin64(negative=true, word=3, exponent2=-7, precision=53))",
+  )
+  assert_eq(
+    @debug.to_string(bin_repr_pair(false, 2UL, 17UL, -9, 97)),
+    "Binary(Fin128(negative=false, high=2, low=17, exponent2=-9, precision=97))",
+  )
+  let wide = Binary(
+    @binary_kernel.BinRepr::FinBig(
+      negative=false,
+      coefficient=@binary_kernel.bin_coeff_view([3UL, 0UL, 1UL], 3),
+      exponent2=5,
+      precision=256,
+    ),
+  )
+  assert_eq(
+    @debug.to_string(wide),
+    (
+      #|Binary(
+      #|  FinBig(
+      #|    negative=false,
+      #|    coefficient={ words: <FixedArray: [3, 0, 1]>, used: 3 },
+      #|    exponent2=5,
+      #|    precision=256,
+      #|  ),
+      #|)
+    ),
+  )
+  assert_eq(
+    @debug.to_string(Binary::inf(negative=true, precision=256)),
+    "Binary(Inf(negative=true, precision=256))",
+  )
+  assert_eq(
+    @debug.to_string(bin_repr_nan(true, true, Coeff::from_uint64(5UL), 80)),
+    (
+      #|Binary(
+      #|  NaN(
+      #|    negative=true,
+      #|    signaling=true,
+      #|    payload={ words: <FixedArray: [5]>, used: 1 },
+      #|    precision=80,
+      #|  ),
+      #|)
+    ),
+  )
+}
+
+///|
+// oracle: A
+// source: h=2^53. (h-1)*(2^d+1) is just below (2^d+1)*h
+// by 2^d+1, where the spacing is 2^(d+1). Likewise the difference
+// lies just below (2^d-1)*h by 2^d-1, at spacing 2^d. Both round
+// to the lower neighbor. For d=10 the sum exceeds Int64::max_value.
+// shares: endpoint_integer constructs exact dyadics. Binary::neg and
+// Binary::identical select a sign and check the full representation.
+test "53-bit endpoint sums cross the signed integer range" {
+  let h = 1N << 53
+  for d in [9, 10] {
+    let x = endpoint_integer(h - 1N, d, 53)
+    let y = endpoint_integer(h - 1N, 0, 53)
+    for subtract in [false, true] {
+      let power = 1N << d
+      let k = if subtract { power - 1N } else { power + 1N }
+      let step = if subtract { power } else { 2N * power }
+      let lo = endpoint_integer(k * h - step, 0, 53)
+      let hi = endpoint_integer(k * h, 0, 53)
+      let rhs = if subtract { y.neg() } else { y }
+      assert_true(x.add(rhs).identical(lo))
+      assert_true(rhs.add(x).identical(lo))
+      let down = x.add_endpoint(y, 53, RoundTowardNegative, subtract~)
+      let up = x.add_endpoint(y, 53, RoundTowardPositive, subtract~)
+      assert_true(down.identical(lo))
+      assert_true(up.identical(hi))
+      let reflected = x.neg()
+      let minus = y.neg()
+      let down = reflected.add_endpoint(
+        minus,
+        53,
+        RoundTowardNegative,
+        subtract~,
+      )
+      let up = reflected.add_endpoint(minus, 53, RoundTowardPositive, subtract~)
+      assert_true(down.identical(hi.neg()))
+      assert_true(up.identical(lo.neg()))
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: Both raw magnitudes are 2^63-1 with precision label 53.
+// Their sum is 2^64-2, strictly between 2^64-2048 and 2^64 and
+// closer to 2^64. Changing both signs reflects the directed bounds.
+// shares: bin_repr_word builds intentionally over-wide internal
+// inputs. endpoint_integer builds the exact neighboring powers and
+// Binary::identical checks all parts of the result.
+test "a word sum checks the actual width of internal operands" {
+  let x = bin_repr_word(false, (1UL << 63) - 1UL, 0, 53)
+  let lo = endpoint_integer((1N << 64) - 2048N, 0, 53)
+  let hi = endpoint_integer(1N << 64, 0, 53)
+  assert_true(binary_fast_add(x, x) is None)
+  assert_true(x.add(x).identical(hi))
+  assert_true(x.sub(x.neg()).identical(hi))
+  for mode in cc_modes {
+    let outward = mode == RoundTowardPositive
+    let inward = mode == RoundTowardNegative
+    let trunc = mode == RoundTowardZero
+    let positive = if inward || trunc { lo } else { hi }
+    let negative = if outward || trunc { lo.neg() } else { hi.neg() }
+    assert_true(x.add_endpoint(x, 53, mode, subtract=false).identical(positive))
+    assert_true(
+      x.neg().add_endpoint(x, 53, mode, subtract=true).identical(negative),
+    )
+  }
+}
+
+///|
+// oracle: A
+// source: Let m=2^52+5, odd. At 2m the spacing is two. Offsets
+// +/-1 and +/-3 are ties, both selecting the adjacent even m+/-1.
+// At 512m the spacing is 512. Offsets of 255 stay at m and offsets
+// of 257 move to the next neighbor. Reverse either subtraction to
+// exercise a negative result relative to the left operand.
+// shares: endpoint_integer creates exact dyadics. Binary::neg and
+// Binary::identical select signs and compare complete representations.
+test "one aligned signed sum rounds once on either side of the left operand" {
+  let m = (1N << 52) + 5N
+  for
+    (d, tail, step) in [(1, 1N, 1N), (1, 3N, 1N), (9, 255N, 0N), (9, 257N, 1N)] {
+    let x = endpoint_integer(m, d, 53)
+    let y = endpoint_integer(tail, 0, 53)
+    let sum = endpoint_integer(m + step, d, 53)
+    let diff = endpoint_integer(m - step, d, 53)
+    assert_true(x.add(y).identical(sum))
+    assert_true(y.add(x).identical(sum))
+    assert_true(y.neg().sub(x).identical(sum.neg()))
+    assert_true(x.sub(y).identical(diff))
+    assert_true(y.sub(x).identical(diff.neg()))
+    assert_true(x.neg().add(y).identical(diff.neg()))
+  }
+}
+
+///|
+// oracle: A
+// source: Put H=2^63. The exact sums (H+4)+t for t=4..7
+// are H+8 plus a remainder of 0, 1, 2 or 3 on the spacing-four
+// grid at precision 62. H+8 has even retained parity, so the
+// halfway case stays there. Reflect both signs for the other bound.
+// shares: endpoint_integer constructs exact grid values. The raw
+// Fin64 intentionally bypasses odd-coefficient normalization.
+// Binary::identical compares complete representations.
+test "word sum reads the actual sticky bits of an even internal word" {
+  let h = 1N << 61
+  let x = endpoint_integer(h + 1N, 2, 62)
+  let lo = endpoint_integer(h + 2N, 2, 62)
+  let hi = endpoint_integer(h + 3N, 2, 62)
+  for t in [4UL, 5UL, 6UL, 7UL] {
+    let y = Binary(
+      @binary_kernel.BinRepr::Fin64(
+        negative=false,
+        word=t,
+        exponent2=0,
+        precision=62,
+      ),
+    )
+    let nearest = if t == 7UL { hi } else { lo }
+    assert_true(x.add(y).identical(nearest))
+    assert_true(y.add(x).identical(nearest))
+    assert_true(x.neg().sub(y).identical(nearest.neg()))
+    for mode in cc_modes {
+      let near = (mode == RoundTiesToEven && t == 7UL) ||
+        (mode == RoundTiesToAway && t >= 6UL)
+      let positive = if near || (mode == RoundTowardPositive && t != 4UL) {
+        hi
+      } else {
+        lo
+      }
+      let negative = if near || (mode == RoundTowardNegative && t != 4UL) {
+        hi.neg()
+      } else {
+        lo.neg()
+      }
+      assert_true(
+        y.add_endpoint(x, 62, mode, subtract=false).identical(positive),
+      )
+      assert_true(
+        x.neg().add_endpoint(y, 62, mode, subtract=true).identical(negative),
+      )
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: On the three-bit grid 3*6=18 ties 16 and 20, choosing
+// the even 16. Likewise 5*6=30 ties 28 and 32, choosing 32.
+// The product 5*4=20 is exact. Reflecting signs exchanges directed
+// choices. All operands fit their precision even before normalization.
+// shares: The even Fin64 is constructed directly. endpoint_integer
+// makes exact operands and bracketing values. Binary::identical
+// compares the representations.
+test "word multiplication handles an even low word at both tie parities" {
+  for
+    (a, b, below, above, upper_even) in [
+      (3N, 6UL, 16N, 20N, false),
+      (5N, 6UL, 28N, 32N, true),
+      (5N, 4UL, 20N, 20N, false),
+    ] {
+    let x = endpoint_integer(a, 0, 3)
+    let y = Binary(
+      @binary_kernel.BinRepr::Fin64(
+        negative=false,
+        word=b,
+        exponent2=0,
+        precision=3,
+      ),
+    )
+    let lo = endpoint_integer(below, 0, 3)
+    let hi = endpoint_integer(above, 0, 3)
+    let nearest = if upper_even { hi } else { lo }
+    assert_true(binary_fast_mul(x, y).unwrap().identical(nearest))
+    assert_true(y.mul(x).identical(nearest))
+    assert_true(x.neg().mul(y).identical(nearest.neg()))
+    for mode in cc_modes {
+      let near = mode == RoundTiesToAway ||
+        (mode == RoundTiesToEven && upper_even)
+      let pos = if near || mode == RoundTowardPositive { hi } else { lo }
+      let neg = if near || mode == RoundTowardNegative {
+        hi.neg()
+      } else {
+        lo.neg()
+      }
+      assert_true(x.mul_endpoint(y, 3, mode).identical(pos))
+      assert_true(x.neg().mul_endpoint(y, 3, mode).identical(neg))
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: The raw product (2^63+1)*31 = 2^68-2^63+31 lies
+// between 7*2^65 and 2^68, strictly closer to 2^68. The guard
+// for this intentionally over-wide pair would be bit 64.
+// shares: bin_repr_word constructs raw words. endpoint_integer
+// builds an exact power of two and Binary::identical checks it.
+test "word multiplication handles a guard above the low word" {
+  let a = bin_repr_word(false, (1UL << 63) + 1UL, 0, 3)
+  let b = bin_repr_word(false, 31UL, 0, 3)
+  let expected = endpoint_integer(1N, 68, 3)
+  assert_true(binary_fast_mul(a, b).unwrap().identical(expected))
+  assert_true(b.mul(a).identical(expected))
 }

@@ -332,7 +332,8 @@ let binary_word_precision_limit : Int32 = 62
 fn add_signed_impl(a : Binary, b : Binary, flip : Bool) -> Binary {
   let precision = max_precision(a, b)
   if precision <= binary_word_precision_limit {
-    match binary_fast_add_signed(a, b, flip) {
+    // Unit selects the fixed nearest-even policy of plain addition.
+    match binary_word_add_with(a, b, flip, precision, ()) {
       Some(result) => return result
       None => ()
     }
@@ -358,7 +359,7 @@ fn add_signed_wide(
   flip : Bool,
   precision : Int32,
 ) -> Binary {
-  match binary_coeff_fast_add_signed(a, b, flip) {
+  match binary_coeff_fast_add_signed(a, b, flip, precision) {
     Some(result) => result
     None => {
       let addend = if flip { b.neg() } else { b }

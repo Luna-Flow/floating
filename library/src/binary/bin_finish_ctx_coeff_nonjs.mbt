@@ -80,7 +80,7 @@ fn binary_ctx_add_coeff(
     left,
     right,
     flip,
-    result_precision=context.precision,
+    context.precision,
     mode=context.rounding,
   )
 }

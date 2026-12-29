@@ -57,7 +57,7 @@ fn binary_pair_bits(
 }
 
 ///|
-/// Word `index` (0 to 3) of `high:low << shift`, `0 <= shift < 192`.
+/// Word `index` (0 to 3) of `high:low << shift`, `0 <= shift < 256`.
 fn binary_pair_shl_word(
   high : UInt64,
   low : UInt64,
@@ -227,149 +227,152 @@ fn[R : BinaryFinishResult] binary_pair_round_with(
 /// `left + right` (`right` negated when `flip`) of two finite nonzero operands of
 /// at most two words, rounded once to `precision` bits (at most 128) in the
 /// direction `mode`; `None` outside the range of the kernel (see the guards).
-fn[R : BinaryFinishResult] binary_pair_add_signed_with(
+fn[R : BinaryFinishResult, M : BinarySumRounding] binary_pair_add_signed_with(
   left : Binary,
   right : Binary,
   flip : Bool,
   precision : Int32,
-  mode : BinaryRoundingMode,
+  policy : M,
 ) -> R? {
-  // `right` with its sign flipped when `flip` (a subtraction), without a new value
-  let right_negative = right.negative() != flip
+  let mode = policy.sum_rounding()
   guard precision <= binary_pair_precision_limit else { return None }
-  guard binary_pair_is_words(left) && binary_pair_is_words(right) else {
+  // Match each coefficient once. Keep these as scalar locals: returning
+  // two limbs, sign and exponent as a record can require a stack buffer.
+  let mut a1 = 0UL
+  let mut a0 = 0UL
+  let mut le = 0
+  let mut ln = false
+  match left.0 {
+    Fin128(high~, low~, exponent2~, negative~, ..) => {
+      a1 = high
+      a0 = low
+      le = exponent2
+      ln = negative
+    }
+    Fin64(word~, exponent2~, negative~, ..) if word != 0UL => {
+      a0 = word
+      le = exponent2
+      ln = negative
+    }
+    _ => return None
+  }
+  let mut b1 = 0UL
+  let mut b0 = 0UL
+  let mut re = 0
+  let mut rn = false
+  match right.0 {
+    Fin128(high~, low~, exponent2~, negative~, ..) => {
+      b1 = high
+      b0 = low
+      re = exponent2
+      rn = negative
+    }
+    Fin64(word~, exponent2~, negative~, ..) if word != 0UL => {
+      b0 = word
+      re = exponent2
+      rn = negative
+    }
+    _ => return None
+  }
+  guard le >= -binary_fast_exponent_limit &&
+    le <= binary_fast_exponent_limit &&
+    re >= -binary_fast_exponent_limit &&
+    re <= binary_fast_exponent_limit else {
     return None
   }
-  let left_high = binary_pair_high_of(left)
-  let left_low = binary_pair_low_of(left)
-  let right_high = binary_pair_high_of(right)
-  let right_low = binary_pair_low_of(right)
-  let left_exponent = left.exponent2_()
-  let right_exponent = right.exponent2_()
-  guard left_exponent <= binary_fast_exponent_limit &&
-    left_exponent >= -binary_fast_exponent_limit &&
-    right_exponent <= binary_fast_exponent_limit &&
-    right_exponent >= -binary_fast_exponent_limit else {
-    return None
-  }
-  let left_bits = if left_high != 0UL {
-    64 + binary_fast_bits(left_high)
-  } else {
-    binary_fast_bits(left_low)
-  }
-  let right_bits = if right_high != 0UL {
-    64 + binary_fast_bits(right_high)
-  } else {
-    binary_fast_bits(right_low)
-  }
-  let gap = (left_exponent + left_bits - right_exponent - right_bits).to_int64()
-  let far = (precision + 3).to_int64()
-  guard gap <= far && gap >= -far else { return None }
-  let target = Int32::min(left_exponent, right_exponent)
-  let left_shift = left_exponent - target
-  let right_shift = right_exponent - target
-  // both aligned operands fit 191 bits, so the sum fits three words
-  guard left_bits + left_shift <= 191 && right_bits + right_shift <= 191 else {
-    return None
-  }
-  // The operand with the smaller exponent has shift 0 and is its two words;
-  // the other is shifted by the exponent difference. A shift below 64 (the
-  // common case: the operands overlap) is three shifts of two words; a
-  // larger one, three words from `binary_pair_shl_word`.
-  let mut left2 = 0UL
-  let mut left1 = left_high
-  let mut left0 = left_low
-  if left_shift != 0 {
-    if left_shift < 64 {
-      let back = 64 - left_shift
-      left2 = left_high >> back
-      left1 = (left_high << left_shift) | (left_low >> back)
-      left0 = left_low << left_shift
+  let delta = le - re
+  let d = delta.abs()
+  let x1 = if delta >= 0 { a1 } else { b1 }
+  let x0 = if delta >= 0 { a0 } else { b0 }
+  let y1 = if delta >= 0 { b1 } else { a1 }
+  let y0 = if delta >= 0 { b0 } else { a0 }
+  rn = rn != flip
+  let x_negative = if delta >= 0 { ln } else { rn }
+  let subtract = ln != rn
+  let mut spill = 0UL
+  let mut mid = x1
+  let mut low = x0
+  if d > 0 {
+    if d < 64 {
+      spill = x1 >> (64 - d)
+      mid = (x1 << d) | (x0 >> (64 - d))
+      low = x0 << d
     } else {
-      left2 = binary_pair_shl_word(left_high, left_low, left_shift, 2)
-      left1 = binary_pair_shl_word(left_high, left_low, left_shift, 1)
-      left0 = binary_pair_shl_word(left_high, left_low, left_shift, 0)
+      // The exact three-word sum needs only one size bound. For
+      // d < 64 the shifted operand already fits 191 bits. Otherwise
+      // count its bits here. The unshifted operand is at most 128
+      // bits, so a carry still fits, independent of the target precision.
+      let width = if x1 == 0UL {
+        binary_fast_bits(x0)
+      } else {
+        64 + binary_fast_bits(x1)
+      }
+      guard d + width <= 191 else { return None }
+      if d < 128 {
+        spill = (x1 << (d - 64)) | (x0 >> 1 >> (127 - d))
+        mid = x0 << (d - 64)
+      } else {
+        // d + width <= 191 implies x1 == 0.
+        spill = x0 << (d - 128)
+        mid = 0UL
+      }
+      low = 0UL
     }
   }
-  let mut right2 = 0UL
-  let mut right1 = right_high
-  let mut right0 = right_low
-  if right_shift != 0 {
-    if right_shift < 64 {
-      let back = 64 - right_shift
-      right2 = right_high >> back
-      right1 = (right_high << right_shift) | (right_low >> back)
-      right0 = right_low << right_shift
-    } else {
-      right2 = binary_pair_shl_word(right_high, right_low, right_shift, 2)
-      right1 = binary_pair_shl_word(right_high, right_low, right_shift, 1)
-      right0 = binary_pair_shl_word(right_high, right_low, right_shift, 0)
-    }
-  }
-  if left.negative() == right_negative {
-    let word0 = left0 + right0
-    let carry0 = if word0 < left0 { 1UL } else { 0UL }
-    let partial1 = left1 + right1
-    let carry1a = if partial1 < left1 { 1UL } else { 0UL }
-    let word1 = partial1 + carry0
-    let carry1b = if word1 < partial1 { 1UL } else { 0UL }
-    let word2 = left2 + right2 + carry1a + carry1b
-    Some(
-      binary_pair_round_with(
-        left.negative(),
-        0UL,
-        word2,
-        word1,
-        word0,
-        target,
-        precision,
-        mode,
-      ),
-    )
+  // Subtraction adds the complement of Y plus one. When a raw
+  // internal pair has a zero low word, -y0 is zero and the one
+  // carries into the middle word even without an unsigned wrap.
+  let mask = if subtract { 0xffff_ffff_ffff_ffffUL } else { 0UL }
+  let sum0 = low + (if subtract { 0UL - y0 } else { y0 })
+  let carry = if sum0 < low || (subtract && y0 == 0UL) { 1UL } else { 0UL }
+  let partial = mid + (y1 ^ mask)
+  let sum1 = partial + carry
+  let c1 = if partial < mid { 1UL } else { 0UL }
+  let c2 = if sum1 < partial { 1UL } else { 0UL }
+  let sum2 = spill + mask + (c1 | c2)
+  guard (sum0 | sum1 | sum2) != 0UL else { return None }
+  // A negative difference fits two words. The top word of every
+  // nonnegative result is at most 2^63, so all ones is unambiguous.
+  let reversed = sum2 == 0xffff_ffff_ffff_ffffUL
+  let negative = x_negative != reversed
+  let w0 = if reversed { 0UL - sum0 } else { sum0 }
+  let w1 = if reversed {
+    sum1.lnot() + (if sum0 == 0UL { 1UL } else { 0UL })
   } else {
-    let left_larger = left2 > right2 ||
-      (
-        left2 == right2 &&
-        (left1 > right1 || (left1 == right1 && left0 > right0))
-      )
-    if left2 == right2 && left1 == right1 && left0 == right0 {
-      return None
+    sum1
+  }
+  let w2 = if reversed { 0UL } else { sum2 }
+  let base = Int32::min(le, re)
+  // At full pair precision only the spill can force rounding. Its
+  // bit length is the exact cut, including the empty spill. A cut of
+  // zero needs just the normalization shift, in every rounding mode.
+  let discard = if precision == binary_pair_precision_limit {
+    binary_fast_bits(w2)
+  } else {
+    Int32::max(0, binary_pair_bits(0UL, w2, w1, w0) - precision)
+  }
+  if discard < 64 {
+    let mask = (1UL << discard) - 1UL
+    let position = if discard == 0 {
+      w0.reinterpret_as_int64().ctz()
+    } else {
+      binary_sum_position(w0, mask, policy, negative)
     }
-    if left_larger {
-      let word0 = left0 - right0
-      let borrow0 = if left0 < right0 { 1UL } else { 0UL }
-      let partial1 = left1 - right1
-      let borrow1a = if left1 < right1 { 1UL } else { 0UL }
-      let word1 = partial1 - borrow0
-      let borrow1b = if partial1 < borrow0 { 1UL } else { 0UL }
-      let word2 = left2 - right2 - borrow1a - borrow1b
-      Some(
-        binary_pair_round_with(
-          left.negative(),
-          0UL,
-          word2,
-          word1,
-          word0,
-          target,
-          precision,
-          mode,
+    if position < 64 {
+      // One shift both rounds and removes the trailing zeros. An
+      // increment changes only the bit at position and those below.
+      let back = 63 - position
+      let lo = (w0 >> position) | (w1 << 1 << back) | 1UL
+      let hi = (w1 >> position) | (w2 << 1 << back)
+      return Some(
+        R::make(
+          bin_repr_pair(negative, hi, lo, base + position, precision),
+          (w0 & mask) != 0UL,
         ),
       )
-    } else {
-      let word0 = right0 - left0
-      let borrow0 = if right0 < left0 { 1UL } else { 0UL }
-      let partial1 = right1 - left1
-      let borrow1a = if right1 < left1 { 1UL } else { 0UL }
-      let word1 = partial1 - borrow0
-      let borrow1b = if partial1 < borrow0 { 1UL } else { 0UL }
-      let word2 = right2 - left2 - borrow1a - borrow1b
-      Some(
-        binary_pair_round_with(
-          right_negative, 0UL, word2, word1, word0, target, precision, mode,
-        ),
-      )
     }
   }
+  Some(binary_pair_round_with(negative, 0UL, w2, w1, w0, base, precision, mode))
 }
 
 ///|
@@ -379,7 +382,7 @@ fn binary_pair_add_signed(
   flip : Bool,
   precision~ : Int32,
 ) -> Binary? {
-  binary_pair_add_signed_with(left, right, flip, precision, RoundTiesToEven)
+  binary_pair_add_signed_with(left, right, flip, precision, ())
 }
 
 ///|
@@ -435,6 +438,42 @@ fn[R : BinaryFinishResult] binary_pair_mul_with(
       word3 += high11 + (if word2 < low11 { 1UL } else { 0UL })
     }
   }
+  // At a cut in the second word the odd low word is wholly
+  // discarded. It supplies both sticky and inexact, so a tie is
+  // impossible and nearest rounding only needs the guard bit.
+  // Extract the two kept words with the same shift. A zero low
+  // result may carry into the upper half, handled below.
+  if word3 != 0UL && (word0 & 1UL) != 0UL {
+    let back = word3.reinterpret_as_int64().clz() - (128 - precision)
+    if back >= 0 {
+      let negative = left.negative() != right.negative()
+      let guarded = word1 >> (63 - back)
+      let increment = match mode {
+        RoundTiesToEven | RoundTiesToAway => guarded & 1UL
+        RoundTowardPositive => if negative { 0UL } else { 1UL }
+        RoundTowardNegative => if negative { 1UL } else { 0UL }
+        RoundTowardZero => 0UL
+      }
+      let low = ((word2 << back) | (guarded >> 1)) + increment
+      if low != 0UL {
+        let high = (word3 << back) | (word2 >> 1 >> (63 - back))
+        let zeros = low.reinterpret_as_int64().ctz()
+        let exponent = left_exponent + right_exponent + 128 - back + zeros
+        return Some(
+          R::make(
+            bin_repr_pair(
+              negative,
+              high >> zeros,
+              (low >> zeros) | (high << 1 << (63 - zeros)),
+              exponent,
+              precision,
+            ),
+            true,
+          ),
+        )
+      }
+    }
+  }
   Some(
     binary_pair_round_with(
       left.negative() != right.negative(),
@@ -460,49 +499,21 @@ fn binary_pair_mul(left : Binary, right : Binary) -> Binary? {
 }
 
 ///|
-/// Word `index` (0 to 4) of the 128-bit `high:low << shift`, `0 <= shift < 320`.
-fn binary_pair_shl_word5(
-  high : UInt64,
-  low : UInt64,
-  shift : Int32,
-  index : Int32,
-) -> UInt64 {
-  let source = index - shift / 64
-  let bit_shift = shift % 64
-  let part = if source == 0 { low } else if source == 1 { high } else { 0UL }
-  if bit_shift == 0 {
-    return part
-  }
-  let below = source - 1
-  let lower = if below == 0 { low } else if below == 1 { high } else { 0UL }
-  (part << bit_shift) | (lower >> (64 - bit_shift))
-}
-
-///|
-/// Division of two operands whose coefficients take at most two words, at a
-/// result precision of at most 128 bits, the range above the one-word division
-/// of `binary_fast_nonjs.mbt`. With `s = 128 - divisor_bits` and `scale`
-/// chosen so that the quotient has at least `precision + 2` bits, the
-/// dividend `<< (scale + s)` has at most 258 bits (five words) and the
-/// divisor `<< s` is a normalised two-word value, so the quotient has at most
-/// three words: Knuth's algorithm D with three steps, each dividing three words
-/// by two. The remainder is only tested against zero (one sticky bit under the
-/// quotient), as in `binary_fast_div`. Nothing is allocated but the result.
+/// Normalize both operands to [B²/2, B²), B=2^64. The integer part of
+/// their quotient is one bit. After subtracting it, two quotient digits
+/// give 128 or 129 significant bits. Their remainder suffices for every
+/// supported precision, including a midpoint at 128 bits.
 fn[R : BinaryFinishResult] binary_pair_div_with(
   left : Binary,
   right : Binary,
   precision : Int32,
   mode : BinaryRoundingMode,
 ) -> R? {
-  guard precision <= binary_pair_precision_limit else { return None }
-  guard left.class() == FpClass::Finite && right.class() == FpClass::Finite else {
+  guard precision <= binary_pair_precision_limit &&
+    left.is_pair() &&
+    right.is_pair() else {
     return None
   }
-  guard left.is_pair() && right.is_pair() else { return None }
-  let dividend_high = left.pair_high()
-  let dividend_low = left.pair_low()
-  let divisor_high = right.pair_high()
-  let divisor_low = right.pair_low()
   let left_exponent = left.exponent2_()
   let right_exponent = right.exponent2_()
   guard left_exponent <= binary_fast_exponent_limit &&
@@ -511,108 +522,78 @@ fn[R : BinaryFinishResult] binary_pair_div_with(
     right_exponent >= -binary_fast_exponent_limit else {
     return None
   }
-  let dividend_bits = if dividend_high != 0UL {
-    64 + binary_fast_bits(dividend_high)
-  } else {
-    binary_fast_bits(dividend_low)
+  let lx = 128 - left.coefficient_bits()
+  let ly = 128 - right.coefficient_bits()
+  let d1 = binary_pair_shl_word(right.pair_high(), right.pair_low(), ly, 1)
+  let d0 = binary_pair_shl_word(right.pair_high(), right.pair_low(), ly, 0)
+  let mut r1 = binary_pair_shl_word(left.pair_high(), left.pair_low(), lx, 1)
+  let mut r0 = binary_pair_shl_word(left.pair_high(), left.pair_low(), lx, 0)
+  let mut top = 0UL
+  if r1 > d1 || (r1 == d1 && r0 >= d0) {
+    top = 1UL
+    r1 = r1 - d1 - (if r0 < d0 { 1UL } else { 0UL })
+    r0 -= d0
   }
-  let divisor_bits = if divisor_high != 0UL {
-    64 + binary_fast_bits(divisor_high)
-  } else {
-    binary_fast_bits(divisor_low)
-  }
-  let scale = Int32::max(0, precision + 2 + divisor_bits - dividend_bits)
-  let normalization = 128 - divisor_bits
-  let shift = scale + normalization
-  // the shifted dividend has at most 258 bits: five words
-  guard dividend_bits + shift <= 258 else { return None }
-  let d1 = binary_pair_shl_word5(divisor_high, divisor_low, normalization, 1)
-  let d0 = binary_pair_shl_word5(divisor_high, divisor_low, normalization, 0)
-  let n4 = binary_pair_shl_word5(dividend_high, dividend_low, shift, 4)
-  let n3 = binary_pair_shl_word5(dividend_high, dividend_low, shift, 3)
-  let n2 = binary_pair_shl_word5(dividend_high, dividend_low, shift, 2)
-  let n1 = binary_pair_shl_word5(dividend_high, dividend_low, shift, 1)
-  let n0 = binary_pair_shl_word5(dividend_high, dividend_low, shift, 0)
-  // (n4, n3) < (d1, d0): the quotient has at most 131 bits
-  let mut r1 = n4
-  let mut r0 = n3
-  let mut q2 = 0UL
   let mut q1 = 0UL
   let mut q0 = 0UL
-  for step in 0..<3 {
-    let u2 = r1
-    let u1 = r0
-    let u0 = match step {
-      0 => n2
-      1 => n1
-      _ => n0
-    }
-    let mut trial = 0UL
-    let mut trial_remainder = 0UL
-    let mut remainder_overflow = false
-    if u2 >= d1 {
-      trial = 0xFFFF_FFFF_FFFF_FFFFUL
-      trial_remainder = u1 + d1
-      remainder_overflow = trial_remainder < u1
+  for _ in 0..<2 {
+    // R < D. The next digit of R*B/D is at most the estimate
+    // t = min(B-1, floor(R/d1)). Its uncorrected remainder is
+    // (R-t*d1)*B - t*d0. Only the second term needs a product
+    // spanning two words. A negative remainder exceeds -B² and
+    // needs at most two additions of D >= B²/2.
+    let digit = if r1 == d1 {
+      0xffff_ffff_ffff_ffffUL
     } else {
-      trial = binary_fast_div_wide(u2, u1, d1)
-      trial_remainder = u1 - trial * d1
+      binary_fast_div_wide(r1, r0, d1)
     }
-    while !remainder_overflow {
-      let product_high = binary_fast_mul_high(trial, d0)
-      let product_low = trial * d0
-      if product_high > trial_remainder ||
-        (product_high == trial_remainder && product_low > u0) {
-        trial -= 1UL
-        trial_remainder += d1
-        remainder_overflow = trial_remainder < d1
-      } else {
-        break
+    let partial = r0 - digit * d1
+    let overflow = r1 == d1 && partial < r0
+    let low = 0UL - digit * d0
+    let sub = binary_fast_mul_high(digit, d0) +
+      (if low != 0UL { 1UL } else { 0UL })
+    r1 = partial - sub
+    r0 = low
+    q1 = q0
+    q0 = digit
+    if !overflow && partial < sub {
+      while true {
+        q0 -= 1UL
+        let previous = r1
+        r0 += d0
+        r1 = r1 + d1 + (if r0 < d0 { 1UL } else { 0UL })
+        // d1 plus carry lies in [B/2,B], so <= detects the wrap
+        // even when the high word is unchanged.
+        if r1 <= previous {
+          break
+        }
       }
     }
-    // (u2, u1, u0) - trial * (d1, d0)
-    let m0 = trial * d0
-    let high0 = binary_fast_mul_high(trial, d0)
-    let low1 = trial * d1
-    let m1 = low1 + high0
-    let m2 = binary_fast_mul_high(trial, d1) +
-      (if m1 < low1 { 1UL } else { 0UL })
-    let difference0 = u0 - m0
-    let borrow0 = if u0 < m0 { 1UL } else { 0UL }
-    let partial1 = u1 - m1
-    let borrow1a = if u1 < m1 { 1UL } else { 0UL }
-    let difference1 = partial1 - borrow0
-    let borrow1b = if partial1 < borrow0 { 1UL } else { 0UL }
-    let partial2 = u2 - m2
-    let borrow2a = if u2 < m2 { 1UL } else { 0UL }
-    let borrow1 = borrow1a + borrow1b
-    let borrow2b = if partial2 < borrow1 { 1UL } else { 0UL }
-    r0 = difference0
-    r1 = difference1
-    if borrow2a + borrow2b != 0UL {
-      // the estimate was one too large: add the divisor back
-      trial -= 1UL
-      let sum0 = r0 + d0
-      let carry0 = if sum0 < r0 { 1UL } else { 0UL }
-      r0 = sum0
-      r1 = r1 + d1 + carry0
-    }
-    match step {
-      0 => q2 = trial
-      1 => q1 = trial
-      _ => q0 = trial
+  }
+  let tail = if (r1 | r0) == 0UL {
+    0UL
+  } else if top != 0UL || precision < 128 {
+    // At least one discarded quotient bit supplies the round bit.
+    1UL
+  } else {
+    let hi = (r1 << 1) | (r0 >> 63)
+    let lo = r0 << 1
+    if r1 >> 63 != 0UL || hi > d1 || (hi == d1 && lo > d0) {
+      3UL
+    } else if hi == d1 && lo == d0 {
+      2UL
+    } else {
+      1UL
     }
   }
-  let sticky = if r1 != 0UL || r0 != 0UL { 1UL } else { 0UL }
-  // one more low bit stands for "the remainder is not zero"
   Some(
     binary_pair_round_with(
       left.negative() != right.negative(),
-      q2 >> 63,
-      (q2 << 1) | (q1 >> 63),
-      (q1 << 1) | (q0 >> 63),
-      (q0 << 1) | sticky,
-      left_exponent - right_exponent - scale - 1,
+      0UL,
+      (top << 2) | (q1 >> 62),
+      (q1 << 2) | (q0 >> 62),
+      (q0 << 2) | tail,
+      left_exponent - right_exponent + ly - lx - 130,
       precision,
       mode,
     ),
@@ -626,5 +607,83 @@ fn binary_pair_div(left : Binary, right : Binary) -> Binary? {
     right,
     Int32::max(left.precision_(), right.precision_()),
     RoundTiesToEven,
+  )
+}
+
+///|
+/// Integer square root of a scaled one- or two-word coefficient. Scale
+/// to 255 or 256 bits, keeping the remaining exponent even. For B=2^64
+/// the radicand has the form U B^2 + V, with V either 0 or B^2/2.
+/// Writing U = h^2 + r gives B/2 <= h < B and 0 <= r <= 2h.
+///
+/// Divide (r B + V/B)/2 by h, obtaining q and remainder u. Division
+/// by two is exact. For s=hB+q the remaining error is
+///     D = U B^2 + V - s^2 = 2u B - q^2.
+/// When q < B we have -(2s-1) < D < 2s+1. Thus the floor is s or s-1.
+/// For floor t the round bit is [N-t^2 > t], since a squared midpoint
+/// is not integral. No 256-bit square or general coefficient is needed.
+fn[R : BinaryFinishResult] binary_pair_sqrt_with(
+  value : Binary,
+  precision : Int32,
+  mode : BinaryRoundingMode,
+) -> R? {
+  let bits = value.coefficient_bits()
+  let minimum = 255 - bits
+  let exponent = value.exponent2_()
+  let shift = minimum + ((exponent - minimum) & 1)
+  let high = value.pair_high()
+  let low = value.pair_low()
+  let a = binary_pair_shl_word(high, low, shift, 3)
+  let b = binary_pair_shl_word(high, low, shift, 2)
+  let h = binary_fast_isqrt(a, b)
+  guard h != 0UL else { return None }
+  let square = h * h
+  let r = b - square
+  let top = a -
+    binary_fast_mul_high(h, h) -
+    (if b < square { 1UL } else { 0UL })
+  let numerator = (top << 63) | (r >> 1)
+  // The only bit below U can be bit 127, from a 128-bit coefficient.
+  let half = shift == 127 && (low & 1UL) != 0UL
+  let mut q = 0UL
+  let mut tail = 0UL
+  if numerator == h {
+    // r = 2h, so the trial digit is B. The floor is (h+1)B-1,
+    // the remainder exceeds it iff (h+1)B + V > B^2.
+    q = 0xffff_ffff_ffff_ffffUL
+    tail = if half { 3UL } else { 1UL }
+  } else {
+    let bottom = (r << 63) | (if half { 1UL << 62 } else { 0UL })
+    q = binary_fast_div_wide(numerator, bottom, h)
+    let u = bottom - q * h
+    // Signed D uses at most 129 bits. The extra bit of 2u and the
+    // borrow from the high word determine its sign or overflow.
+    let dl = 0UL - q * q
+    let sub = binary_fast_mul_high(q, q) + (if dl != 0UL { 1UL } else { 0UL })
+    let dh = (u << 1) - sub
+    let borrow = u << 1 < sub
+    if u >> 63 == 0UL && borrow {
+      // D < 0 implies q > 0. The corrected root cannot be exact.
+      // D + 2s - 1 > s - 1 iff D > -s.
+      let above = dh > h.lnot() || (dh == h.lnot() && dl > 0UL - q)
+      q -= 1UL
+      tail = if above { 3UL } else { 1UL }
+    } else if (u >> 63 != 0UL && !borrow) || dh > h || (dh == h && dl > q) {
+      tail = 3UL
+    } else if (dh | dl) != 0UL {
+      tail = 1UL
+    }
+  }
+  Some(
+    binary_pair_round_with(
+      false,
+      0UL,
+      h >> 62,
+      (h << 2) | (q >> 62),
+      (q << 2) | tail,
+      (exponent - shift) / 2 - 2,
+      precision,
+      mode,
+    ),
   )
 }

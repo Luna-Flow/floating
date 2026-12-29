@@ -12,7 +12,7 @@
 // finishers (`bin_finish_round_up`). The only flag of the route is `inexact`:
 // the kernels decline the exponents outside `binary_fast_exponent_limit`, so the
 // result can neither overflow nor underflow. A decline (`None`: a zero or a wide
-// operand, a far gap, an aligned sum of more than 191 bits, an exact
+// operand, an aligned operand of more than 191 bits, an exact
 // cancellation, a quotient of too many words) leaves the call to the coefficient
 // route and then the general route, which answer as before.
 

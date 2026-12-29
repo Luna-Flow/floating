@@ -117,3 +117,26 @@ test "division of large operands inverts multiplication (Burnikel-Ziegler range)
     }
   }
 }
+
+///|
+// oracle: B
+// source: build D*q+r with core BigInt, 0 <= r < D. The top word of
+//   the normalized numerator does not belong to the unscaled remainder.
+// shares: bin_coeff_test_from_bigint converts both inputs and outputs.
+// primitives: core BigInt multiplication, shifts and addition.
+test "Knuth unscales the remainder without the consumed high word" {
+  let b = 1N << 64
+  for high in [1N, 3N, b >> 2, (b >> 1) - 1N] {
+    let d = high * b + 3N
+    for q in [b - 1N, b + 3N, b * b - 1N] {
+      for r in [0N, 1N, d - 1N] {
+        let (x, y) = bin_coeff_div_rem_knuth_words(
+          bin_coeff_test_from_bigint(d * q + r),
+          bin_coeff_test_from_bigint(d),
+        )
+        assert_eq(x, bin_coeff_test_from_bigint(q))
+        assert_eq(y, bin_coeff_test_from_bigint(r))
+      }
+    }
+  }
+}

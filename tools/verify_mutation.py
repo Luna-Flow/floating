@@ -91,9 +91,9 @@ class Mutation:
 MUTATIONS: list[Mutation] = [
     Mutation(
         "kernel-compare", "library/src/internal/binary_kernel/coeff_words_nonjs.mbt",
-        "bin_coeff_words_compare_padded", r"binary__kernel\d+bin__coeff__words__compare__padded$",
-        "      return if left < right { -1 } else { 1 }",
-        "      return if left < right { 1 } else { -1 }", "behavioural",
+        "bin_coeff_words_mul_scratch", r"binary__kernel\d+bin__coeff__words__mul__scratch$",
+        "    left_negative == right_negative,",
+        "    left_negative != right_negative,", "behavioural",
     ),
     Mutation(
         "binary-add", "library/src/binary/context_arithmetic.mbt",

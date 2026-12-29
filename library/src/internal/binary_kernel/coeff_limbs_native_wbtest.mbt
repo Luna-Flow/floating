@@ -712,6 +712,61 @@ test "oracle: window rows, C body and assembly body called directly, equal x + (
 }
 
 ///|
+// oracle: B
+// source: Core BigInt forms (X << d) +/- Y before dividing by 2^q.
+// Add 2^(64*n+q) before a right shift to make even a negative result
+// positive without changing its low n output words. Compare the C and
+// portable rows separately, including coincident inputs and unused limbs.
+// shares: bin_limbs_pattern builds inputs. bin_limbs_big reads arrays.
+// primitives: core BigInt shifts and arithmetic. The conversion from
+// words has a level A oracle in "bin_limbs_big reads the limbs least significant first".
+test "equal window rows preserve every alignment, spill and borrow" {
+  for n in [1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 24, 32, 33, 128] {
+    let x = bin_limbs_pattern(n + 1, 13UL)
+    let other = bin_limbs_pattern(n + 2, 21UL)
+    // The row also accepts even inputs. Subtracting an aligned
+    // second operand cannot borrow from its zero discarded tail.
+    let aligned = bin_limbs_pattern(n, 55UL)
+    aligned[0] = 0UL
+    let modulus = 1N << (64 * n)
+    for y in [other, x, aligned] {
+      let a = bin_limbs_big(x, 0, n)
+      let b = bin_limbs_big(y, 0, n)
+      for d in 0..<64 {
+        // Also cover unshifted Y, unshifted X and a maximal shift.
+        for q in [0, d, 63, (d * 53 + 7) & 63] {
+          for subtract in [false, true] {
+            let exact = if subtract { (a << d) - b } else { (a << d) + b }
+            let expected = ((exact + (modulus << q)) >> q) % modulus
+            let native = luna_window_sum(
+              x,
+              y,
+              n,
+              d,
+              q,
+              if subtract {
+                1
+              } else {
+                0
+              },
+            )
+            let portable = bin_limbs_window_sum_portable(
+              x, y, n, d, q, subtract,
+            )
+            for result in [native, portable] {
+              assert_eq(result.length(), n)
+              assert_eq(bin_limbs_big(result, 0, n), expected)
+            }
+          }
+        }
+      }
+      assert_eq(bin_limbs_big(x, 0, n), a)
+      assert_eq(bin_limbs_big(y, 0, n), b)
+    }
+  }
+}
+
+///|
 // oracle: A
 // source: Each source limb is one. With a predecessor present, shifting
 //   by 63 gives 2^63 and shifting by one gives 2. The incoming carry or
@@ -828,6 +883,34 @@ test "short corner with fewer rows than the drop in all row modes" {
       }
       bin_limbs_assert_row(r, 0, width, expected)
       assert_eq(r[width], 0xA55AUL)
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: Euclidean inequalities q*d <= high*2^64+low < (q+1)*d in core BigInt arithmetic. The high word d-1 with a maximal low word includes quotient 2^64-1, for every divisor size.
+// shares: BigInt constructors and bin_limbs_pattern supply data. The inequalities use no division.
+test "wide division bounds across the entire high word range" {
+  let words = bin_limbs_pattern(96, 0xe14cae32722abcd1UL)
+  let last = 0xffff_ffff_ffff_ffffUL
+  for bits in 0..<64 {
+    let top = 1UL << bits
+    for d in [top, top | (words[bits] & (top - 1UL)), top + (top - 1UL)] {
+      let divisor = BigInt::from_uint64(d)
+      for hi in [0UL, d >> 1, d - 1UL] {
+        for lo in [0UL, 1UL, words[bits + 1], last] {
+          let n = (BigInt::from_uint64(hi) << 64) + BigInt::from_uint64(lo)
+          for
+            q in [
+              binary_fast_div_wide(hi, lo, d),
+              bin_div_wide_portable(hi, lo, d),
+            ] {
+            let floor = BigInt::from_uint64(q) * divisor
+            assert_true(floor <= n && n < floor + divisor)
+          }
+        }
+      }
     }
   }
 }

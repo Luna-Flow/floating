@@ -229,6 +229,7 @@ pub fn Binary::sqrt(Self) -> Self
 pub fn Binary::sqrt_checked(Self, @arithmetic.ArithmeticContext) -> Result[Self, @arithmetic.ArithmeticError]
 pub fn Binary::sqrt_contextual(Self, @arithmetic.ArithmeticContext) -> Result[@arithmetic.ArithmeticOutcome[Self], @arithmetic.ArithmeticError]
 pub fn Binary::sqrt_ctx(Self, BinaryContext) -> (Self, BinaryFlags)
+pub fn Binary::sqrt_endpoint(Self, Int32, BinaryRoundingMode) -> Self
 pub fn Binary::sub(Self, Self) -> Self
 pub fn Binary::sub_contextual(Self, Self, @arithmetic.ArithmeticContext) -> Result[@arithmetic.ArithmeticOutcome[Self], @arithmetic.ArithmeticError]
 pub fn Binary::sub_ctx(Self, Self, BinaryContext) -> (Self, BinaryFlags)
