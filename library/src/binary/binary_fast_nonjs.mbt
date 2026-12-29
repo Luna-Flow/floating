@@ -600,6 +600,22 @@ fn binary_sqrt53_nearest_bits(
 }
 
 ///|
+/// For L=floor(log2(a)), the input binade gives N=a*2^(104-2*floor(L/2)).
+/// Split the shift at 42 so both counts are below 64. In this scale,
+/// -m < N-m² <= m is the nearest test. Its middle expression fits in
+/// a signed word for either adjacent candidate in the same binade.
+///
+/// The only possible crossing is from below a power of two P. It needs
+/// 0 < P²-a < P²/2^52, impossible for P <= 2^26. At P=2^27 the input
+/// is even, so a=2^54-2. Then m=2^52 and N-m² is -2m modulo 2^64.
+/// The unsigned test fails, leaving the finer lower step to the caller.
+#inline
+fn binary_sqrt53_is_nearest(a : UInt64, m : UInt64) -> Bool {
+  let n = a << 42 << (a.reinterpret_as_int64().clz() & 62)
+  n - 1UL - m * (m - 1UL) < m << 1
+}
+
+///|
 /// Doubling the word for an odd exponent adds no significant bits.
 /// Any IEEE rounding direction gives the exact root or a neighbour.
 #inline
@@ -610,8 +626,26 @@ fn binary_sqrt53(
 ) -> Binary {
   let a = word << (exponent & 1)
   let root = a.reinterpret_as_int64().to_double().sqrt()
+  binary_sqrt53_finish(a, root, exponent >> 1, mode)
+}
+
+///|
+/// Round either hardware neighbour of sqrt(a), then restore the
+/// separate power of two. The candidate need not be the nearest.
+#inline
+fn binary_sqrt53_finish(
+  a : UInt64,
+  root : Double,
+  exponent : Int32,
+  mode : BinaryRoundingMode,
+) -> Binary {
   let bits = root.reinterpret_as_uint64()
   let m = (bits & 0xf_ffff_ffff_ffffUL) | (1UL << 52)
+  if mode == RoundTiesToEven || mode == RoundTiesToAway {
+    if binary_sqrt53_is_nearest(a, m) {
+      return binary_fast_from_double(false, root, exponent)
+    }
+  }
   let scale = 2 * (1075 - (bits >> 52).to_int())
   // The scaled root is m+e with |e| < 1 even for directed hardware
   // rounding. The signed integer 2me+e² has magnitude at most 2m.
@@ -621,10 +655,10 @@ fn binary_sqrt53(
     return binary_fast_from_double(
       false,
       adjusted.reinterpret_as_double(),
-      exponent >> 1,
+      exponent,
     )
   }
-  binary_directed53(false, bits, residual, exponent >> 1, mode)
+  binary_directed53(false, bits, residual, exponent, mode)
 }
 
 ///|

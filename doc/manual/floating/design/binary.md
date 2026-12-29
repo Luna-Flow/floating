@@ -445,11 +445,11 @@ because an operand with more bits than the context precision can make
 $\sqrt{X}$ an exact midpoint (for example $\sqrt{9/4} = 3/2$ rounded to one
 bit).
 
-**Compact roots.** For eligible 53-bit roots and endpoints, let $m$ be the
-hardware significand and $N$ the scaled integer radicand. The signed residual
-$R=N-m^2$ satisfies $|R|\le 2m$. Its sign guides directed rounding. Squaring
-the midpoints gives the nearest rule. Step up for $R>m$ and down for $R\le -m$.
-At $m=2^{52}$ the lower spacing halves, so step down for $R\le -m/2$.
+**Compact roots.** For a 53-bit root, set $k=\lfloor(\log_2 a)/2\rfloor$ for the integer radicand $a$.
+For a hardware significand $m$, form $R=a2^{104-2k}-m^2$. The nearest test $-m<R\le m$ compares the low word of $R+m-1$ with $2m$.
+Only $a=2^{54}-2$ can round into the next binade. There $m=2^{52}$ and the low word of $R$ represents $-2m$, so the test fails.
+On failure or for directed rounding, use the candidate's scale, where $|R|\le 2m$. The sign of $R$ guides directed rounding.
+For nearest rounding, step up for $R>m$ and down for $R\le -m$. At $m=2^{52}$ the lower spacing halves, so step down for $R\le -m/2$.
 
 For a one- or two-word input, scale to 255 or 256 bits, making the
 remaining exponent even. In base $B=2^{64}$, write $N=UB^2+V$ with

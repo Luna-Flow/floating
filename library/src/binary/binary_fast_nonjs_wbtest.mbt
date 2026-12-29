@@ -1045,6 +1045,14 @@ test "53-bit root midpoint corrections include the finer lower binade" {
   for mode in cc_modes {
     let want = if mode == RoundTowardPositive { up } else { down }
     assert_true(x.sqrt_endpoint(53, mode).identical(want))
+    for candidate in [low, high] {
+      let root = candidate.reinterpret_as_double()
+      let result = binary_sqrt53_finish(last << 1, root, 0, mode)
+      assert_true(
+        result.identical(want),
+        msg="sqrt(2^54-2) candidate=\{candidate} expected=\{want} got=\{result}",
+      )
+    }
   }
 }
 
@@ -1149,5 +1157,75 @@ test "53-bit roots accept raw even words with odd and even exponents" {
   assert_true(unit.sqrt().identical(one))
   for mode in cc_modes {
     assert_true(unit.sqrt_endpoint(53, mode).identical(one))
+  }
+}
+
+///|
+// oracle: A
+// source: For every input binade find the two adjacent significands
+//   by binary search on full integer squares. Compare four times the
+//   scaled radicand with the square of the odd midpoint numerator.
+//   For the upper neighbour of sqrt(2^54-2) the hardware significand
+//   wraps to 2^52, so the input-scale test must reject it. Encoding
+//   the neighbours separately exercises the same final rounding as
+//   the public operation even when the host always rounds to nearest.
+// shares: BigInt supplies exact products. bin_repr_word builds the
+//   input and endpoint_integer constructs the expected rounded value.
+//   Binary::identical checks value, sign and precision.
+test "53-bit nearest root checks both neighbours across all input binades" {
+  let h = 1UL << 52
+  for top in 0..<54 {
+    let first = 1UL << top
+    let step = if top == 53 { 2UL } else { 1UL }
+    let last = (first << 1) - step
+    for a in [first, first + step, first + (first >> 1), last] {
+      if a > last {
+        continue
+      }
+      let n = BigInt::from_uint64(a) << (104 - 2 * (top / 2))
+      let mut lo = h
+      let mut hi = h << 1
+      while lo + 1UL < hi {
+        let mid = (lo + hi) >> 1
+        let b = BigInt::from_uint64(mid)
+        if b * b <= n {
+          lo = mid
+        } else {
+          hi = mid
+        }
+      }
+      let l = BigInt::from_uint64(lo)
+      let midpoint = (l << 1) + 1N
+      let up = n << 2 > midpoint * midpoint
+      assert_eq(binary_sqrt53_is_nearest(a, lo), !up)
+      if l * l != n {
+        let m = if hi == h << 1 { h } else { hi }
+        assert_eq(binary_sqrt53_is_nearest(a, m), up)
+      }
+      let odd = if top == 53 { 1 } else { 0 }
+      let x = bin_repr_word(false, a >> odd, odd, 53)
+      let expected = endpoint_integer(
+        BigInt::from_uint64(if up { hi } else { lo }),
+        top / 2 - 52,
+        53,
+      )
+      let biased = (top / 2 + 1023).to_int64().reinterpret_as_uint64()
+      let bits = (biased << 52) + (lo - h)
+      for candidate in [bits, bits + 1UL] {
+        if candidate != bits && l * l == n {
+          continue
+        }
+        let root = candidate.reinterpret_as_double()
+        for mode in [BinaryRoundingMode::RoundTiesToEven, RoundTiesToAway] {
+          let result = binary_sqrt53_finish(a, root, 0, mode)
+          assert_true(
+            result.identical(expected),
+            msg="a=\{a} candidate=\{candidate} expected=\{expected} got=\{result}",
+          )
+        }
+      }
+      assert_true(x.sqrt().identical(expected))
+      assert_true(x.sqrt_endpoint(53, RoundTiesToAway).identical(expected))
+    }
   }
 }
