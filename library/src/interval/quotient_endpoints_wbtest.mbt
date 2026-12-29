@@ -190,7 +190,7 @@ test "div encloses a point quotient just below a 256-bit endpoint" {
 // numbers. Interval::from_bounds, negation and Binary::identical.
 // primitives: independent core BigInt division, addition and shifts.
 test "narrow quotient bounds agree with exact fractions across signs and binades" {
-  for p in [129, 191, 192, 255, 256, 257, 511, 512, 513, 2048] {
+  for p in [129, 191, 192, 255, 256, 257, 511, 512, 513, 576, 1024, 2048] {
     let h = 1N << p
     let m = h >> 1
     let d = m + (h >> 3) + 9N
@@ -209,7 +209,10 @@ test "narrow quotient bounds agree with exact fractions across signs and binades
     for
       (a, b, alpha, beta) in [
         (m, d, 1N, 1N),
+        (d, d, 0N, 0N),
         (d, d, 1N, 1N),
+        (m + (h >> 2) + 13N, d - 1N, 1N, 1N),
+        (m + (h >> 4) + 13N, d - 1N, 1N, 1N),
         (d - 1N, d, 1N, 1N),
         (d + 1N, d, 1N, 1N),
         (d, h - 1N, 1N, 1N),

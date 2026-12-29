@@ -983,3 +983,114 @@ test "wide division bounds across the entire high word range" {
     }
   }
 }
+
+///|
+// oracle: B
+// source: Core BigInt division gives the floor of the lower fraction
+//   and the ceiling of the upper one on their respective p-bit grids.
+// shares: bin_coeff_sqrt_test_value supplies the inputs. The test uses
+//   bin_coeff_test_from_bigint to encode them for the kernel and
+//   bin_limbs_big to decode its results. The oracle uses the original inputs.
+// primitives: Core BigInt comparison, shifts, addition, subtraction,
+//   division and decimal conversion are independent of the kernel.
+//   Coeff::parse has level A CPython cases in coeff_radix_oracle_wbtest.mbt.
+//   The level A test in coeff_test_support_wbtest.mbt checks the word
+//   order of bin_limbs_big.
+test "compact quotient bounds follow exact fractions on each endpoint grid" {
+  for alpha in [0, 1] {
+    for beta in [0, 1] {
+      let mut hits = 0
+      for p in [193, 248, 256, 511, 512, 575, 576, 1024] {
+        let n = (p + 63) >> 6
+        for (xs, ds) in [(0, 0), (1, 0), (0, 1), (23, 3), (24, 0), (0, 63)] {
+          if Int32::max(xs, ds) >= p - 64 * (n - 1) {
+            continue
+          }
+          let x = bin_coeff_sqrt_test_value(p - xs, (p * 13 + ds).to_uint64()) |
+            1N
+          let b = bin_coeff_sqrt_test_value(p - ds, (p * 17 + xs).to_uint64()) |
+            1N
+          let a = x << xs
+          let den = b << ds
+          let d = den - BigInt::from_int(beta)
+          let next = a + BigInt::from_int(alpha)
+          let lo = FixedArray::make(n, 0xa5a5UL)
+          let hi = FixedArray::make(n, 0xb6b6UL)
+          let shifts = bin_compact_quotient_bounds(
+            lo,
+            hi,
+            bin_coeff_test_from_bigint(x),
+            bin_coeff_test_from_bigint(b),
+            p,
+            alpha,
+            beta,
+          )
+          if shifts < 0 {
+            for i in 0..<n {
+              assert_eq(lo[i], 0xa5a5UL)
+              assert_eq(hi[i], 0xb6b6UL)
+            }
+            continue
+          }
+          hits += 1
+          assert_true(xs <= 23)
+          let s = if a < den { p } else { p - 1 }
+          let t = if next < d { p } else { p - 1 }
+          let floor = (a << s) / den
+          let ceil = ((next << t) + d - 1N) / d
+          assert_true(lo[n - 1] != 0UL && (lo[0] & 1UL) == 1UL)
+          assert_true(hi[n - 1] != 0UL && (hi[0] & 1UL) == 1UL)
+          assert_eq(bin_limbs_big(lo, 0, n) << (shifts & 63), floor << (p - s))
+          assert_eq(bin_limbs_big(hi, 0, n) << (shifts >> 6), ceil << (p - t))
+        }
+      }
+      if bin_native_short_block && bin_compact_quotient_max >= 4 {
+        assert_true(hits > 0)
+      }
+    }
+  }
+}
+
+///|
+// oracle: A
+// source: For the same odd b, b/b and (b-1)/(b-1) are exact. With
+// A=D=b-1 and alpha=beta=1 the bounds straddle one. Neither case
+// is eligible for the open-cell projection. Also test an exact 3/2
+// away from a binade boundary and reject aliases.
+// shares: bin_coeff_test_from_bigint and bin_limbs_big convert values.
+test "compact quotient bounds decline equality and binade changes before writing" {
+  let p = 512
+  let n = 8
+  let den = (1N << 511) + (1N << 509) + 3N
+  let b = bin_coeff_test_from_bigint(den)
+  let lo = FixedArray::make(n, 0xa5a5UL)
+  let hi = FixedArray::make(n, 0xb6b6UL)
+  for
+    (x, alpha, beta) in [
+      (b, 0, 0),
+      (b, 1, 1),
+      (bin_coeff_test_from_bigint(den - 2N), 1, 1),
+      (bin_coeff_test_from_bigint((den - 1N) >> 1), 1, 1),
+    ] {
+    assert_eq(bin_compact_quotient_bounds(lo, hi, x, b, p, alpha, beta), -1)
+  }
+  let k = (1N << 510) + (1N << 507) + 1N
+  let three = bin_coeff_test_from_bigint(3N * k)
+  let two = bin_coeff_test_from_bigint(k)
+  assert_eq(bin_compact_quotient_bounds(lo, hi, three, two, p, 0, 0), -1)
+  let left = bin_coeff_test_from_bigint((3N * k - 1N) >> 1)
+  let right = bin_coeff_test_from_bigint(2N * k + 1N)
+  assert_eq(bin_compact_quotient_bounds(lo, hi, left, right, p, 1, 1), -1)
+  let a = bin_coeff_test_from_bigint(den + (1N << 507))
+  assert_eq(bin_compact_quotient_bounds(lo, lo, a, b, p, 1, 1), -1)
+  assert_eq(bin_compact_quotient_bounds(b.words, hi, a, b, p, 1, 1), -1)
+  assert_eq(bin_compact_quotient_bounds(lo, a.words, a, b, p, 1, 1), -1)
+  assert_eq(bin_compact_quotient_bounds(lo, hi, a, b, p + 1, 1, 1), -1)
+  assert_eq(bin_compact_quotient_bounds(lo, hi, a, b, p, 1, 2), -1)
+  assert_eq(bin_limbs_big(a.words, 0, n), den + (1N << 507))
+  assert_eq(bin_limbs_big(b.words, 0, n), den)
+  for i in 0..<n {
+    assert_eq(lo[i], 0xa5a5UL)
+    assert_eq(hi[i], 0xb6b6UL)
+  }
+}

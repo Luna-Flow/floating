@@ -448,7 +448,7 @@ $c^*$ is the minimiser has to be written down, once per case.
 
 | Operation | Directed evaluations |
 | --- | --- |
-| interval division | at most 2, one directed quotient per bound |
+| interval division | at most 2, with one shared quotient for eligible narrow intervals |
 | `sqrt` | at most 2, with one square root for eligible equal or adjacent bounds |
 | product, one factor straddling zero, the other sign-definite | 2 |
 | product with an unbounded factor | 4, of which the coefficient product of a finite pair is shared by both directions |
@@ -464,6 +464,18 @@ $c^*$ is the minimiser has to be written down, once per case.
 the corner argument above) rounded down, the upper bound one quotient rounded
 up. The square root needs $\sqrt{\underline{x}}$ rounded down and
 $\sqrt{\overline{x}}$ rounded up.
+
+**Sharing a quotient.** Let $p$ be the larger operand precision. For $128<p\le16384$, targets other than JavaScript can share one quotient for finite intervals that exclude zero and pass the exponent checks. On each operand's own $p$-bit grid, the endpoint magnitudes must be equal or adjacent. Write them as $[A,A+\alpha]$ and $[D,D+\beta]$, with $A,D$ both $p$ bits and $\alpha,\beta\in\{0,1\}$. After factoring out the ratio of the grid spacings, the smaller quotient magnitude is $L=A/(D+\beta)$. In fine grid units the lower magnitude is $Y=2^pL$ and the width is $\Delta=2^p(\alpha+\beta L)/D<6$.
+
+On native x86-64 with 128-bit integer arithmetic, the compact kernel requires $n=\lceil p/64\rceil$ in $[4,16]$. The odd parts of $A$ and $D+\beta$ must each occupy $n$ words, and $D+\beta$ must still have $p$ bits. Write $A=x2^s$ with $x$ odd and require $g=63-s\ge40$. With $B=2^{64}$, $U=B^n$ and $H=(D+\beta)U/2^p$, the [integer kernel](internal/binary_kernel.md#a-quotient-on-a-single-rounding-grid) forms the reciprocal $M=B+v$ from the two leading words of $H$ and requires $1\le R=BU-MH\le U$. It estimates the monic quotient $x2^{63}M/(B-R/U)=2^gY$. After checking each trial digit and carry, it gives $Q\le2^gY\le W=Q+n+2$.
+
+The same reciprocal gives $0\le2^p/D-M/B\le4/2^p+2/B$. The first term allows for replacing $D+\beta$ by $D$. Put $T=2^{28}$ and $t=\lfloor TW/2^{p+g}\rfloor$, so $|t-TL|<1$. For $a=\alpha T+\beta t$, one high product gives $h=a+\lfloor av/B\rfloor$. The width error satisfies $|h-T\Delta|<2+3T(4/2^p+2/B)+1<4$. This saves the division by a prefix of $D$.
+
+Put $u=\lfloor W/2^g\rfloor$ and $f=\lfloor T(W/2^g-u)\rfloor$. Require $f>0$. This leaves at least $2^{g-28}\ge4096$ units for the error $n+2\le18$, so $u=\lfloor Y\rfloor$ and $|f-T(Y-u)|<1$. The sum $z=f+h$ is within five units of $T(Y+\Delta-u)$. Require $16<(z\bmod T)<T-16$. The outward indices on the fine grid are then $u$ and $u+\lfloor z/T\rfloor+1$.
+
+Require $T/2\le t<2T-1$ and $t\ne T-1$. This excludes the last prefix before each binade boundary, leaving more than six fine steps. For $t\ge T$, round the two indices outwards to even integers. For a negative quotient, negate the bounds and exchange them.
+
+The compact kernel rejects overlapping output buffers, output aliases of either input, a carry out of the low word, a zero low word in the rounded lower magnitude or a coefficient that would shrink below $n$ words after normalization. All checks precede both writes. If the compact kernel declines, the caller tries a shared short quotient with 40 guard bits. If that trial is unavailable or inconclusive, it evaluates the two directed endpoints separately.
 
 **Sharing a square root.** For finite positive bounds at precision $p>128$, targets other than JavaScript can share one root. If the bounds coincide, `sqrt_ctx` rounds down once. The upper bound is the same value for an exact result and its successor for an inexact result.
 

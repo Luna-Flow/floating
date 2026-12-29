@@ -18,6 +18,9 @@ notes live in this file.
 
 ### Performance
 
+- For eligible narrow intervals on native x86-64, reuse the divisor
+  reciprocal and the guard bits of one quotient to round both bounds
+  outwards. This saves a division when estimating the interval width.
 - Reuse the output buffer during two balanced Karatsuba levels of a
   short binary product on native x86-64 builds with grouped rows.
 - Store a GDA decimal in two words on 64-bit native targets. Keep
