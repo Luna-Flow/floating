@@ -7,7 +7,13 @@ library of that version; the changelog of the library is
 [`library/CHANGELOG.md`](../library/CHANGELOG.md). An entry that changes only this
 module goes here (see `CONTRIBUTING.md`, "Release Checklist").
 
-## Unreleased
+## 0.12.3 - 2026-12-29
+
+### Highlights
+
+This version imports `Luna-Flow/floating@0.12.3`. The consistency suite
+now checks 53-bit rounding and outward interval bounds against exact
+integer calculations.
 
 ### Tests
 

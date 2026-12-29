@@ -1,6 +1,6 @@
 name = "Luna-Flow/floating"
 
-version = "0.12.2"
+version = "0.12.3"
 
 readme = "README.md"
 

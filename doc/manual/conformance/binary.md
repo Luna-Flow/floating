@@ -1,6 +1,6 @@
 # binary conformance
 
-This page describes binary floating-point semantics in 0.12.2. The results
+This page describes binary floating-point semantics in 0.12.3. The results
 apply to the named corpora, inputs and contexts. Each section states what
 the tests cover and what remains untested.
 

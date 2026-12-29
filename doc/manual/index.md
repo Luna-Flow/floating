@@ -1,10 +1,10 @@
 # floating
 
-This manual covers `Luna-Flow/floating` and `Luna-Flow/floating-tools` 0.12.2.
-This release fixes rounding in wide binary division, speeds up arithmetic
-and introduces separate experimental Chebyshev packages. The
-[release notes](https://github.com/Luna-Flow/floating/releases/tag/v0.12.2)
-include benchmarks and migration instructions.
+This manual covers `Luna-Flow/floating` and `Luna-Flow/floating-tools` 0.12.3.
+This release corrects 53-bit binary rounding and the precision of tiny
+decimal quotients. Rebuild native callers after upgrading. The
+[release notes](https://github.com/Luna-Flow/floating/releases/tag/v0.12.3)
+describe the arithmetic improvements and storage changes.
 
 ## Overview
 
@@ -29,7 +29,7 @@ The library is built around three contracts:
 ## Install
 
 ```bash
-moon add Luna-Flow/floating@0.12.2
+moon add Luna-Flow/floating@0.12.3
 ```
 
 Then import the packages you need in your `moon.pkg`:
@@ -87,8 +87,8 @@ verified, and how) and a performance page (measurements and their method).
 
 ### Experimental packages
 
-The former `experimental/rh` import has been removed. For the same `UInt64`
-signatures and unconditional estimates, import `experimental/non_rh`.
+For unconditional Chebyshev bounds on `UInt64` inputs, import
+`experimental/non_rh`.
 The same package offers `div_ctx` for mixed-precision binary division.
 Choose `experimental/assume_rh` for Chebyshev bounds that use the Riemann
 hypothesis and for sums at inputs wider than 64 bits. Both packages are opt-in.
