@@ -21532,8 +21532,8 @@ msgid "The one-word kernel `binary_word_div_with` retains at least $p+2$ quotien
 msgstr "1 ワードのカーネル `binary_word_div_with` は、商を少なくとも $p+2$ ビット保持し、余りが非ゼロかどうかを示すスティッキービットを付加します。`BinaryFinishResult` により、同じ丸め判定から端点だけを返すことも、`div_ctx` 用に値とフラグを返すこともできます。"
 
 #: manual/floating/design/binary.md:398
-msgid "For eligible 53-bit endpoints the hardware supplies the nearest binary64 significand $m$. If the exact scaled magnitude is $x2^s/y$, the signed residual $x2^s-ym$ has magnitude at most $y/2$. Its low 64 bits therefore give its exact sign, including equality. A directed result needs at most one representable step from the nearest estimate. The input sign and rounding direction select the side."
-msgstr "条件を満たす 53 ビットの端点では、ハードウェアが最近接の binary64 の仮数 $m$ を求めます。スケーリング後の厳密な絶対値が $x2^s/y$ なら、符号付き残差 $x2^s-ym$ の絶対値は高々 $y/2$ です。したがって下位 64 ビットだけで残差の正負とゼロを正確に判別できます。有向丸めの結果を得るには、最近接の近似値から必要に応じて隣の表現可能な値に 1 回移るだけで済みます。どちら側を選ぶかは入力の符号と丸め方向で決まります。"
+msgid "For eligible 53-bit divisions and endpoints, assume hardware returns $x/y$ or an adjacent binary64 value $m2^{-s}$. For any power of two $P>x/y$, either $Py\\ge x+1$ or $x/P\\le y-1$, so $x/y\\le P(1-2^{-53})$ and the estimate stays below $P$. The signed residual $R=x2^s-ym$ satisfies $|R|<y<2^{53}$. Its sign guides directed rounding. For nearest-even, step toward $x/y$ if $2|R|>y$. A dyadic quotient is exact here. Hardware division and square root can still set the host inexact flag."
+msgstr "条件を満たす 53 ビットの除算とその端点では、ハードウェアが厳密な $x/y$ またはそれに隣接する binary64 の値 $m2^{-s}$ を返すと仮定します。$x/y$ より大きい任意の 2 のべき乗 $P$ について $Py\\ge x+1$ または $x/P\\le y-1$ が成り立つので、$x/y\\le P(1-2^{-53})$ となり、近似値は $P$ 未満です。符号付き残差 $R=x2^s-ym$ は $|R|<y<2^{53}$ を満たします。有向丸めでは残差の符号を使います。最近接偶数丸めでは $2|R|>y$ のとき $x/y$ の側へ 1 段進みます。商が有限二進小数ならここでは厳密に表せます。ハードウェアの除算と平方根演算ではホストの不正確フラグが立つことがあります。"
 
 #: manual/floating/design/binary.md:405
 msgid "**Testing for an integer quotient.** On non-JavaScript targets, the coefficient path of `div_ctx` can test divisibility before scaling up $N$. For a bit-length gap $63 \\le k < 512$, set $m = \\lfloor (k+8)/64 \\rfloor$. The test applies when the packed division at scale zero is available and $D$ has at least three words and more than $m$ words. For a 512-bit divisor the largest eligible gap is 503. A gap of 504 would require nine divisor words, so the path uses long division in two stages."
@@ -21570,8 +21570,8 @@ msgstr ""
 "e (2s+1)^2]$ です。$X$ が整数のとき右辺は奇数で左辺は偶数なので、根がちょうど中点になることはありません。これは、$p$ ビットの数の $\\sqrt{x}$ が $(p+1)$ ビットの中点になることはないという古典的な事実です。[^muller-sqrt] それでも等号の分岐は残してあります。コンテキストの精度より多くのビットを持つオペランドでは、$\\sqrt{X}$ がちょうど中点になりうるからです（たとえば 1 ビットに丸める $\\sqrt{9/4} = 3/2$）。"
 
 #: manual/floating/design/binary.md:448
-msgid "**Compact roots.** On eligible 53-bit endpoints, let $m$ be the nearest hardware significand and $m+\\varepsilon$ the exact scaled root. The scaled radicand minus $m^2$ equals $2m\\varepsilon+\\varepsilon^2$. Its magnitude is at most $m+1/4$, so the low word gives the signed residual for directed rounding."
-msgstr "**コンパクトな平方根計算。** 条件を満たす 53 ビットの端点について、$m$ をハードウェアが最近接丸めで求めた仮数、$m+\\varepsilon$ をスケーリング後の厳密な平方根とします。スケーリングした被開平数から $m^2$ を引くと $2m\\varepsilon+\\varepsilon^2$ になります。その絶対値は高々 $m+1/4$ なので、最下位ワードだけで有向丸めに必要な符号付き残差が得られます。"
+msgid "**Compact roots.** For eligible 53-bit roots and endpoints, let $m$ be the hardware significand and $N$ the scaled integer radicand. The signed residual $R=N-m^2$ satisfies $|R|\\le 2m$. Its sign guides directed rounding. Squaring the midpoints gives the nearest rule. Step up for $R>m$ and down for $R\\le -m$. At $m=2^{52}$ the lower spacing halves, so step down for $R\\le -m/2$."
+msgstr "**コンパクトな平方根計算。** 条件を満たす 53 ビットの平方根とその端点について、ハードウェアが求めた仮数を $m$、スケーリング後の整数の被開平数を $N$ とします。符号付き残差 $R=N-m^2$ は $|R|\\le 2m$ を満たします。有向丸めでは残差の符号を使います。中点を二乗すると最近接丸めの規則が得られます。$R>m$ なら上へ、$R\\le -m$ なら下へ 1 段進みます。$m=2^{52}$ のときは下側の間隔が半分になるので、下へ 1 段進む条件は $R\\le -m/2$ になります。"
 
 #: manual/floating/design/binary.md:454
 msgid "For a one- or two-word input, scale to 255 or 256 bits, making the remaining exponent even. In base $B=2^{64}$, write $N=UB^2+V$ with $V$ either zero or $B^2/2$. Take the integer root $h$ of $U$ and write $U=h^2+r$. Divide $(rB+V/B)/2$ by $h$ to get a trial digit $q$ and a remainder $u$. The identity"

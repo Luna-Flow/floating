@@ -21532,8 +21532,8 @@ msgid "The one-word kernel `binary_word_div_with` retains at least $p+2$ quotien
 msgstr "单字内核 `binary_word_div_with` 至少保留商的 $p+2$ 位，并附加一个粘滞位来表示余数是否非零。通过 `BinaryFinishResult`，同一次舍入判定既可以只给出端点，也可以为 `div_ctx` 提供结果值和标志。"
 
 #: manual/floating/design/binary.md:398
-msgid "For eligible 53-bit endpoints the hardware supplies the nearest binary64 significand $m$. If the exact scaled magnitude is $x2^s/y$, the signed residual $x2^s-ym$ has magnitude at most $y/2$. Its low 64 bits therefore give its exact sign, including equality. A directed result needs at most one representable step from the nearest estimate. The input sign and rounding direction select the side."
-msgstr "对于符合条件的 53 位端点，硬件给出舍入到最近值的 binary64 有效数 $m$。若缩放后的精确幅值为 $x2^s/y$，则带符号残差 $x2^s-ym$ 的绝对值至多为 $y/2$。因此，仅凭低 64 位即可准确判断残差是正、负还是零。从最近值估计出发，至多移动到相邻的可表示数就能得到定向舍入结果。输入符号和舍入方向决定向哪一侧移动。"
+msgid "For eligible 53-bit divisions and endpoints, assume hardware returns $x/y$ or an adjacent binary64 value $m2^{-s}$. For any power of two $P>x/y$, either $Py\\ge x+1$ or $x/P\\le y-1$, so $x/y\\le P(1-2^{-53})$ and the estimate stays below $P$. The signed residual $R=x2^s-ym$ satisfies $|R|<y<2^{53}$. Its sign guides directed rounding. For nearest-even, step toward $x/y$ if $2|R|>y$. A dyadic quotient is exact here. Hardware division and square root can still set the host inexact flag."
+msgstr "对于符合条件的 53 位除法及其端点，假设硬件返回精确的 $x/y$，或与它相邻的一个 binary64 值 $m2^{-s}$。对任意大于 $x/y$ 的二次幂 $P$，有 $Py\\ge x+1$ 或 $x/P\\le y-1$，故 $x/y\\le P(1-2^{-53})$，近似值仍小于 $P$。带符号残差 $R=x2^s-ym$ 满足 $|R|<y<2^{53}$。其符号用于判断有向舍入的方向。就近舍入（偶数优先）时，若 $2|R|>y$，就向 $x/y$ 移动一格。商若为有限二进制小数，就能精确表示。硬件除法和平方根运算仍可能置位宿主的不精确标志。"
 
 #: manual/floating/design/binary.md:405
 msgid "**Testing for an integer quotient.** On non-JavaScript targets, the coefficient path of `div_ctx` can test divisibility before scaling up $N$. For a bit-length gap $63 \\le k < 512$, set $m = \\lfloor (k+8)/64 \\rfloor$. The test applies when the packed division at scale zero is available and $D$ has at least three words and more than $m$ words. For a 512-bit divisor the largest eligible gap is 503. A gap of 504 would require nine divisor words, so the path uses long division in two stages."
@@ -21570,8 +21570,8 @@ msgstr ""
 "e (2s+1)^2]$。当 $X$ 为整数时，右边为奇数而左边为偶数，因此平方根从不恰好是中点；这就是经典事实：$p$ 位数的 $\\sqrt{x}$ 从不是 $(p+1)$ 位中点。[^muller-sqrt] 相等分支仍然保留，因为位数多于上下文精度的操作数可能使 $\\sqrt{X}$ 恰好成为中点（例如 $\\sqrt{9/4} = 3/2$ 舍入到一位）。"
 
 #: manual/floating/design/binary.md:448
-msgid "**Compact roots.** On eligible 53-bit endpoints, let $m$ be the nearest hardware significand and $m+\\varepsilon$ the exact scaled root. The scaled radicand minus $m^2$ equals $2m\\varepsilon+\\varepsilon^2$. Its magnitude is at most $m+1/4$, so the low word gives the signed residual for directed rounding."
-msgstr "**紧凑平方根。** 对于符合条件的 53 位端点，设 $m$ 为硬件按最近值舍入得到的有效数，$m+\\varepsilon$ 为缩放后的精确平方根。缩放后的被开方数减去 $m^2$ 等于 $2m\\varepsilon+\\varepsilon^2$。其绝对值至多为 $m+1/4$，因此最低字就能给出定向舍入所需的带符号残差。"
+msgid "**Compact roots.** For eligible 53-bit roots and endpoints, let $m$ be the hardware significand and $N$ the scaled integer radicand. The signed residual $R=N-m^2$ satisfies $|R|\\le 2m$. Its sign guides directed rounding. Squaring the midpoints gives the nearest rule. Step up for $R>m$ and down for $R\\le -m$. At $m=2^{52}$ the lower spacing halves, so step down for $R\\le -m/2$."
+msgstr "**紧凑平方根。** 对于符合条件的 53 位平方根及其端点，设 $m$ 为硬件给出的有效数，$N$ 为缩放后的整数被开方数。带符号残差 $R=N-m^2$ 满足 $|R|\\le 2m$。其符号用于判断有向舍入的方向。将中点平方即可得到就近舍入规则。若 $R>m$，向上移动一格，若 $R\\le -m$，向下移动一格。当 $m=2^{52}$ 时，下方间距减半，向下移动一格的条件改为 $R\\le -m/2$。"
 
 #: manual/floating/design/binary.md:454
 msgid "For a one- or two-word input, scale to 255 or 256 bits, making the remaining exponent even. In base $B=2^{64}$, write $N=UB^2+V$ with $V$ either zero or $B^2/2$. Take the integer root $h$ of $U$ and write $U=h^2+r$. Divide $(rB+V/B)/2$ by $h$ to get a trial digit $q$ and a remainder $u$. The identity"

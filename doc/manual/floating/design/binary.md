@@ -395,12 +395,12 @@ bits and appends a sticky bit indicating whether the remainder is nonzero.
 `BinaryFinishResult` lets the same rounding decision supply either the
 endpoint alone or the value and flags for `div_ctx`.
 
-For eligible 53-bit endpoints the hardware supplies the nearest
-binary64 significand $m$. If the exact scaled magnitude is $x2^s/y$,
-the signed residual $x2^s-ym$ has magnitude at most $y/2$. Its low
-64 bits therefore give its exact sign, including equality. A directed
-result needs at most one representable step from the nearest estimate.
-The input sign and rounding direction select the side.
+For eligible 53-bit divisions and endpoints, assume hardware returns $x/y$ or an
+adjacent binary64 value $m2^{-s}$. For any power of two $P>x/y$, either $Py\ge x+1$
+or $x/P\le y-1$, so $x/y\le P(1-2^{-53})$ and the estimate stays below $P$.
+The signed residual $R=x2^s-ym$ satisfies $|R|<y<2^{53}$. Its sign guides directed
+rounding. For nearest-even, step toward $x/y$ if $2|R|>y$. A dyadic quotient is
+exact here. Hardware division and square root can still set the host inexact flag.
 
 **Testing for an integer quotient.** On non-JavaScript targets, the coefficient path of `div_ctx`
 can test divisibility before scaling up $N$. For a bit-length gap $63 \le k < 512$, set $m = \lfloor
@@ -445,11 +445,11 @@ because an operand with more bits than the context precision can make
 $\sqrt{X}$ an exact midpoint (for example $\sqrt{9/4} = 3/2$ rounded to one
 bit).
 
-**Compact roots.** On eligible 53-bit endpoints, let $m$ be the nearest
-hardware significand and $m+\varepsilon$ the exact scaled root.
-The scaled radicand minus $m^2$ equals $2m\varepsilon+\varepsilon^2$.
-Its magnitude is at most $m+1/4$, so the low word gives the signed
-residual for directed rounding.
+**Compact roots.** For eligible 53-bit roots and endpoints, let $m$ be the
+hardware significand and $N$ the scaled integer radicand. The signed residual
+$R=N-m^2$ satisfies $|R|\le 2m$. Its sign guides directed rounding. Squaring
+the midpoints gives the nearest rule. Step up for $R>m$ and down for $R\le -m$.
+At $m=2^{52}$ the lower spacing halves, so step down for $R\le -m/2$.
 
 For a one- or two-word input, scale to 255 or 256 bits, making the
 remaining exponent even. In base $B=2^{64}$, write $N=UB^2+V$ with

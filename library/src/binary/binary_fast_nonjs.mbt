@@ -593,7 +593,7 @@ fn binary_sqrt53_nearest_bits(
   m : UInt64,
   residual : UInt64,
 ) -> UInt64 {
-  let threshold = if m == (1UL << 52) { m >> 1 } else { m }
+  let threshold = if m == 1UL << 52 { m >> 1 } else { m }
   let higher = (m - residual) >> 63
   let lower = (residual + threshold - 1UL) >> 63
   bits + higher - lower
@@ -691,12 +691,11 @@ fn binary_div53_ok(left : Binary, right : Binary) -> Bool {
 }
 
 ///|
-/// A dyadic quotient of two positive integers below 2^53 is exact
-/// at this precision, so a midpoint is impossible. Rounding up cannot
-/// cross a power of two P from below: (P*y-x)/(P*y) >= 2^-53 by
-/// integrality for 1 <= P and P*y <= 2^53, by x < 2^53 for larger
-/// P*y, and by y-x/P >= 1 and y < 2^53 for P < 1. Thus on either
-/// side of the approximation the relevant half step is y/2.
+/// A power of two P > x/y satisfies P*y >= x+1 for P >= 1, or
+/// x/P <= y-1 for P < 1. Since x,y < 2^53, x/y <= P*(1-2^-53)
+/// in both cases. Thus rounding up stops at or below the predecessor
+/// of P. The candidate's own spacing gives the half step y/2.
+/// A dyadic quotient is exact at 53 bits, so a midpoint is impossible.
 #inline
 fn binary_div53_nearest_bits(
   bits : UInt64,
