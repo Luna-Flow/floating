@@ -4,7 +4,7 @@
 pub fn Interval::atan(self : Interval) -> Interval {
   match self.try_atan() {
     Ok(result) => result
-    Err(_) => half_pi_range(self.precision_)
+    Err(_) => half_pi_range(self.precision())
   }
 }
 
@@ -14,7 +14,7 @@ pub fn Interval::atan(self : Interval) -> Interval {
 pub fn Interval::asin(self : Interval) -> Interval {
   match self.try_asin() {
     Ok(result) => result
-    Err(_) => half_pi_range(self.precision_)
+    Err(_) => half_pi_range(self.precision())
   }
 }
 
@@ -24,7 +24,7 @@ pub fn Interval::asin(self : Interval) -> Interval {
 pub fn Interval::acos(self : Interval) -> Interval {
   match self.try_acos() {
     Ok(result) => result
-    Err(_) => pi_range(self.precision_)
+    Err(_) => pi_range(self.precision())
   }
 }
 
@@ -41,7 +41,7 @@ fn include_angle_hull(current : Interval, candidate : Interval) -> Interval {
 
 ///|
 pub fn Interval::atan2(self : Interval, abscissa : Interval) -> Interval {
-  let precision = Int32::max(self.precision_, abscissa.precision_)
+  let precision = Int32::max(self.precision(), abscissa.precision())
   match self.try_atan2(abscissa) {
     Ok(result) => result
     Err(_) => {

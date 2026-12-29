@@ -9,6 +9,13 @@ module goes here (see `CONTRIBUTING.md`, "Release Checklist").
 
 ## Unreleased
 
+### Tests
+
+- Check outward interval addition, subtraction, multiplication, division
+  and square root on adjacent dyadics from 53 to 8,192 bits. The expected
+  endpoints follow from exact grid spacings, including the step change
+  below a power of two.
+
 ## 0.12.2 - 2026-12-28
 
 ### Highlights

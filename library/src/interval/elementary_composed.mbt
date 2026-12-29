@@ -62,15 +62,15 @@ pub fn Interval::rootn(self : Interval, degree : Int32) -> Interval {
     Err(_) =>
       if degree == 0 {
         // degree 0 is outside the domain of Table 10.5 (q is a nonzero integer): no point, so the empty set
-        Interval::empty(precision=self.precision_)
+        Interval::empty(precision=self.precision())
       } else if degree % 2 == 0 {
         store_interval(
-          @binary.Binary::zero(precision=self.precision_),
-          pos_inf(self.precision_),
-          self.precision_,
+          @binary.Binary::zero(precision=self.precision()),
+          pos_inf(self.precision()),
+          self.precision(),
         )
       } else {
-        whole_real(self.precision_)
+        whole_real(self.precision())
       }
   }
 }
@@ -87,7 +87,7 @@ pub fn Interval::hypot(self : Interval, other : Interval) -> Interval {
 pub fn Interval::sinpi(self : Interval) -> Interval {
   match self.try_sinpi() {
     Ok(result) => result
-    Err(_) => unit_interval(self.precision_)
+    Err(_) => unit_interval(self.precision())
   }
 }
 
@@ -95,7 +95,7 @@ pub fn Interval::sinpi(self : Interval) -> Interval {
 pub fn Interval::cospi(self : Interval) -> Interval {
   match self.try_cospi() {
     Ok(result) => result
-    Err(_) => unit_interval(self.precision_)
+    Err(_) => unit_interval(self.precision())
   }
 }
 
@@ -103,7 +103,7 @@ pub fn Interval::cospi(self : Interval) -> Interval {
 pub fn Interval::tanpi(self : Interval) -> Interval {
   match self.try_tanpi() {
     Ok(result) => result
-    Err(_) => whole_real(self.precision_)
+    Err(_) => whole_real(self.precision())
   }
 }
 
@@ -132,12 +132,12 @@ pub fn Interval::try_log2(
   if self.is_empty() {
     return Ok(self)
   }
-  let zero = @binary.Binary::zero(precision=self.precision_)
+  let zero = @binary.Binary::zero(precision=self.precision())
   if self.hi_.compare(zero) <= 0 {
-    return Ok(empty_interval(self.precision_))
+    return Ok(empty_interval(self.precision()))
   }
   let restricted = self.intersection(
-    store_interval(zero, pos_inf(self.precision_), self.precision_),
+    store_interval(zero, pos_inf(self.precision()), self.precision()),
   )
   restricted.try_certified_monotone(true, fn(value, context) {
     value.try_log2_ctx(context)
@@ -151,12 +151,12 @@ pub fn Interval::try_log10(
   if self.is_empty() {
     return Ok(self)
   }
-  let zero = @binary.Binary::zero(precision=self.precision_)
+  let zero = @binary.Binary::zero(precision=self.precision())
   if self.hi_.compare(zero) <= 0 {
-    return Ok(empty_interval(self.precision_))
+    return Ok(empty_interval(self.precision()))
   }
   let restricted = self.intersection(
-    store_interval(zero, pos_inf(self.precision_), self.precision_),
+    store_interval(zero, pos_inf(self.precision()), self.precision()),
   )
   restricted.try_certified_monotone(true, fn(value, context) {
     value.try_log10_ctx(context)
@@ -184,17 +184,17 @@ pub fn Interval::try_rootn(
     }
   }
   let evaluate = fn(value : @binary.Binary, context : @binary.BinaryContext) {
-    canonical_interval_endpoint(value, self.precision_).try_rootn_ctx(
+    canonical_interval_endpoint(value, self.precision()).try_rootn_ctx(
       degree, context,
     )
   }
   if degree > 0 {
     if degree % 2 == 0 && self.lo_.signum() == Sign::Negative {
       if self.hi_.signum() == Sign::Negative {
-        return Ok(empty_interval(self.precision_))
+        return Ok(empty_interval(self.precision()))
       }
       // The clipped lower end is exactly zero.
-      let precision = self.precision_
+      let precision = self.precision()
       let up = @binary.BinaryContext::new(
         precision~,
         rounding=BinaryRoundingMode::RoundTowardPositive,
@@ -212,17 +212,17 @@ pub fn Interval::try_rootn(
   let negative = lo == Sign::Negative && degree % 2 != 0
   let positive = hi == Sign::Positive
   if negative && positive {
-    return Ok(whole_real(self.precision_))
+    return Ok(whole_real(self.precision()))
   }
   if !negative && !positive {
-    return Ok(empty_interval(self.precision_))
+    return Ok(empty_interval(self.precision()))
   }
   if lo == Sign::Positive || hi == Sign::Negative {
     return self.try_certified_monotone(false, evaluate)
   }
   // Exactly one side reaches the pole. Only the opposite end needs a
   // directed evaluation, including when an even root discards x < 0.
-  let precision = self.precision_
+  let precision = self.precision()
   let end = if negative { self.lo_ } else { self.hi_ }
   let rounding = if negative {
     BinaryRoundingMode::RoundTowardPositive
@@ -246,7 +246,7 @@ pub fn Interval::try_hypot(
   self : Interval,
   other : Interval,
 ) -> Result[Interval, @def.ArithmeticError] {
-  let precision = Int32::max(self.precision_, other.precision_)
+  let precision = Int32::max(self.precision(), other.precision())
   if self.is_empty() || other.is_empty() {
     return Ok(empty_interval(precision))
   }
@@ -337,7 +337,7 @@ pub fn Interval::try_pow(
   self : Interval,
   exponent : Interval,
 ) -> Result[Interval, @def.ArithmeticError] {
-  let precision = Int32::max(self.precision_, exponent.precision_)
+  let precision = Int32::max(self.precision(), exponent.precision())
   if self.is_empty() || exponent.is_empty() {
     return Ok(empty_interval(precision))
   }
@@ -393,7 +393,7 @@ pub fn Interval::try_sinpi(
     return Ok(self)
   }
   if !self.is_common_interval() {
-    return Ok(unit_interval(self.precision_))
+    return Ok(unit_interval(self.precision()))
   }
   self.try_sine_like_hull(pi_scaled_index_range(self), 0, fn(value, context) {
     value.try_sinpi_ctx(context)
@@ -408,7 +408,7 @@ pub fn Interval::try_cospi(
     return Ok(self)
   }
   if !self.is_common_interval() {
-    return Ok(unit_interval(self.precision_))
+    return Ok(unit_interval(self.precision()))
   }
   self.try_sine_like_hull(pi_scaled_index_range(self), 1, fn(value, context) {
     value.try_cospi_ctx(context)
@@ -423,17 +423,17 @@ pub fn Interval::try_tanpi(
     return Ok(self)
   }
   if !self.is_common_interval() {
-    return Ok(whole_real(self.precision_))
+    return Ok(whole_real(self.precision()))
   }
   let indices = pi_scaled_index_range(self)
   let first_pole = first_odd_index_at_or_above(indices.0)
   let has_pole = signed_coeff_compare(first_pole, indices.1) <= 0
   let downward = @binary.BinaryContext::new(
-    precision=self.precision_,
+    precision=self.precision(),
     rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
   )
   let upward = @binary.BinaryContext::new(
-    precision=self.precision_,
+    precision=self.precision(),
     rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
   )
   if !has_pole {
@@ -442,7 +442,7 @@ pub fn Interval::try_tanpi(
       .bind(fn(lower) {
         self.hi_
         .try_tanpi_ctx(upward)
-        .map(fn(upper) { store_interval(lower.0, upper.0, self.precision_) })
+        .map(fn(upper) { store_interval(lower.0, upper.0, self.precision()) })
       })
   }
   let lower_index = pi_scaled_endpoint_index(self.lo_)
@@ -456,24 +456,24 @@ pub fn Interval::try_tanpi(
     None => false
   }
   if pole_at_lower && pole_at_upper {
-    return Ok(empty_interval(self.precision_))
+    return Ok(empty_interval(self.precision()))
   }
   let next_pole = signed_coeff_add(first_pole, signed_coeff_from_int(2))
   if pole_at_lower && signed_coeff_compare(next_pole, indices.1) > 0 {
     return self.hi_
       .try_tanpi_ctx(upward)
       .map(fn(upper) {
-        store_interval(neg_inf(self.precision_), upper.0, self.precision_)
+        store_interval(neg_inf(self.precision()), upper.0, self.precision())
       })
   }
   if pole_at_upper {
     return self.lo_
       .try_tanpi_ctx(downward)
       .map(fn(lower) {
-        store_interval(lower.0, pos_inf(self.precision_), self.precision_)
+        store_interval(lower.0, pos_inf(self.precision()), self.precision())
       })
   }
-  Ok(whole_real(self.precision_))
+  Ok(whole_real(self.precision()))
 }
 
 ///|
@@ -482,7 +482,7 @@ pub fn Interval::try_tanpi(
 pub fn Interval::sinh(self : Interval) -> Interval {
   match self.try_sinh() {
     Ok(result) => result
-    Err(_) => whole_real(self.precision_)
+    Err(_) => whole_real(self.precision())
   }
 }
 
@@ -494,9 +494,9 @@ pub fn Interval::cosh(self : Interval) -> Interval {
     Ok(result) => result
     Err(_) =>
       store_interval(
-        @binary.Binary::one(precision=self.precision_),
-        pos_inf(self.precision_),
-        self.precision_,
+        @binary.Binary::one(precision=self.precision()),
+        pos_inf(self.precision()),
+        self.precision(),
       )
   }
 }
@@ -507,7 +507,7 @@ pub fn Interval::cosh(self : Interval) -> Interval {
 pub fn Interval::tanh(self : Interval) -> Interval {
   match self.try_tanh() {
     Ok(result) => result
-    Err(_) => unit_interval(self.precision_)
+    Err(_) => unit_interval(self.precision())
   }
 }
 
@@ -517,7 +517,7 @@ pub fn Interval::tanh(self : Interval) -> Interval {
 pub fn Interval::asinh(self : Interval) -> Interval {
   match self.try_asinh() {
     Ok(result) => result
-    Err(_) => whole_real(self.precision_)
+    Err(_) => whole_real(self.precision())
   }
 }
 
@@ -529,9 +529,9 @@ pub fn Interval::acosh(self : Interval) -> Interval {
     Ok(result) => result
     Err(_) =>
       store_interval(
-        @binary.Binary::zero(precision=self.precision_),
-        pos_inf(self.precision_),
-        self.precision_,
+        @binary.Binary::zero(precision=self.precision()),
+        pos_inf(self.precision()),
+        self.precision(),
       )
   }
 }
@@ -542,7 +542,7 @@ pub fn Interval::acosh(self : Interval) -> Interval {
 pub fn Interval::atanh(self : Interval) -> Interval {
   match self.try_atanh() {
     Ok(result) => result
-    Err(_) => whole_real(self.precision_)
+    Err(_) => whole_real(self.precision())
   }
 }
 

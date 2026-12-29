@@ -89,7 +89,7 @@ fn Interval::try_narrow_image(
     @def.ArithmeticError,
   ],
 ) -> NarrowImage? {
-  let p = self.precision_
+  let p = self.precision()
   guard p >= 32 &&
     p <= @binary.binary_precision_max - 80 &&
     self.is_common_interval() else {
@@ -162,7 +162,7 @@ fn Interval::narrow_upper(
   guard self.narrow_increase(kind, d, low, high, down, up) is Some((a, b)) else {
     return None
   }
-  let ceiling = up.with_precision(self.precision_)
+  let ceiling = up.with_precision(self.precision())
   let lower = low.add_ctx(a, ceiling).0
   let upper = high.add_ctx(b, ceiling).0
   guard lower.is_finite() && !lower.is_zero() && lower.identical(upper) else {

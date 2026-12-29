@@ -479,6 +479,90 @@
    "change": "obligation",
    "reason": "The upper bound on Small and the replacement are unchanged. The exact product 10^18 now uses the two-word Pair, so naming the old array representation would misstate the boundary case.",
    "original_obligation": "a Small coefficient is strictly below 10^18; a product reaching 10^18 is a Limbs value"
+  },
+  {
+   "id": "interval-M01",
+   "change": "replacement",
+   "reason": "Directed product helpers now feed the interval store directly. For nonnegative inputs, round the lower product upward by calling upper_product on both lower endpoints.",
+   "original_obligation": "Both operands nonnegative: the lower bound is the product of the lower ends rounded down."
+  },
+  {
+   "id": "interval-M02",
+   "change": "replacement",
+   "reason": "Directed product helpers now feed the interval store directly. For nonpositive inputs, substitute the two lower endpoints for the two upper ones in the downward product.",
+   "original_obligation": "Both operands nonpositive: the lower bound is the product of the upper ends."
+  },
+  {
+   "id": "interval-M03",
+   "change": "site",
+   "reason": "Directed product helpers now feed the interval store directly. For nonnegative A and nonpositive B, substitute the lower endpoint of A in the downward product.",
+   "original_obligation": "a >= 0, b <= 0: the lower bound is a.hi * b.lo."
+  },
+  {
+   "id": "interval-M04",
+   "change": "replacement",
+   "reason": "Directed product helpers now feed the interval store directly. For nonpositive A and nonnegative B, force the upper result downward by calling lower_product.",
+   "original_obligation": "a <= 0, b >= 0: the upper bound a.hi * b.lo is rounded up."
+  },
+  {
+   "id": "interval-M06",
+   "change": "site",
+   "reason": "Directed product helpers now feed the interval store directly. For A crossing zero and nonpositive B, replace the lower endpoint of A with the upper endpoint in the upward product.",
+   "original_obligation": "a straddles, b <= 0: the upper bound is a.lo * b.lo."
+  },
+  {
+   "id": "interval-M07",
+   "change": "site",
+   "reason": "Directed product helpers now feed the interval store directly. For B crossing zero and nonnegative A, substitute the lower endpoint of A in the downward product.",
+   "original_obligation": "b straddles, a >= 0: the lower bound is a.hi * b.lo."
+  },
+  {
+   "id": "interval-M08",
+   "change": "site",
+   "reason": "Directed product helpers now feed the interval store directly. For B crossing zero and nonpositive A, substitute the upper endpoint of B in the upward product.",
+   "original_obligation": "b straddles, a <= 0: the upper bound is a.lo * b.lo."
+  },
+  {
+   "id": "interval-M10",
+   "change": "replacement",
+   "reason": "Directed product helpers now feed the interval store directly. For two inputs crossing zero, round the upper-right candidate downward by calling lower_product.",
+   "original_obligation": "Both straddle: the corner a.hi*b.hi is rounded up for the upper bound."
+  },
+  {
+   "id": "interval-S02",
+   "change": "replacement",
+   "reason": "Square root reads the lower sign once. Accepting only Zero bypasses clipping of a negative lower endpoint, as did the old zero-only guard.",
+   "original_obligation": "Q2: the part of the interval below zero is clipped; the lower bound is 0."
+  },
+  {
+   "id": "interval-S03",
+   "change": "replacement",
+   "reason": "Square root reads the lower sign once. Accepting only Negative bypasses the explicit zero endpoint. The signed-zero test detects the resulting change in storage.",
+   "original_obligation": "Q2: a zero lower end gives the lower bound 0."
+  },
+  {
+   "id": "interval-N06",
+   "change": "replacement",
+   "reason": "The precision now comes from the endpoint. The logarithm mutation still substitutes zero for the negative infinity at the lower bound.",
+   "original_obligation": "N3: the lower bound of ln([l, h]) with l <= 0 < h is -inf."
+  },
+  {
+   "id": "interval-T01",
+   "change": "site",
+   "reason": "The unit interval now reads the precision through the accessor. The mutation still returns the unbounded input unchanged in the sine branch.",
+   "original_obligation": "T1: sin of an unbounded interval is [-1, 1]."
+  },
+  {
+   "id": "interval-T23",
+   "change": "replacement",
+   "reason": "The lower endpoint now supplies the precision through the accessor. Skip canonicalization of the lower zero only.",
+   "original_obligation": "A zero endpoint of an elementary result is +0 (set-based endpoints identify the signed zeros)."
+  },
+  {
+   "id": "interval-T24",
+   "change": "replacement",
+   "reason": "The upper canonicalization now calls the precision accessor. Bypass it on the upper zero only.",
+   "original_obligation": "A zero endpoint of an elementary result is +0."
   }
  ]
 }

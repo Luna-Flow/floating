@@ -16,12 +16,12 @@ fn Interval::try_certified_monotone(
   let lower = if narrow is Some(kind) &&
     self.try_narrow_image(kind, lower_source, evaluate) is Some(image) {
     if image.upper is Some(upper) {
-      return Ok(store_interval(image.lower, upper, self.precision_))
+      return Ok(store_interval(image.lower, upper, self.precision()))
     }
     image.lower
   } else {
     let downward = @binary.BinaryContext::new(
-      precision=self.precision_,
+      precision=self.precision(),
       rounding=@binary.BinaryRoundingMode::RoundTowardNegative,
     )
     match evaluate(lower_source, downward) {
@@ -30,18 +30,18 @@ fn Interval::try_certified_monotone(
     }
   }
   let upward = @binary.BinaryContext::new(
-    precision=self.precision_,
+    precision=self.precision(),
     rounding=@binary.BinaryRoundingMode::RoundTowardPositive,
   )
   evaluate(upper_source, upward).map(fn(upper) {
-    store_interval(lower, upper.0, self.precision_)
+    store_interval(lower, upper.0, self.precision())
   })
 }
 
 ///|
 fn Interval::unit_domain(self : Interval) -> Interval {
-  let one = @binary.Binary::one(precision=self.precision_)
-  self.intersection(store_interval(one.neg(), one, self.precision_))
+  let one = @binary.Binary::one(precision=self.precision())
+  self.intersection(store_interval(one.neg(), one, self.precision()))
 }
 
 ///|
@@ -135,7 +135,7 @@ fn atan2_extreme_corner(
   abscissa : Interval,
   upper : Bool,
 ) -> (@binary.Binary, @binary.Binary) {
-  let zero = @binary.Binary::zero(precision=ordinate.precision_)
+  let zero = @binary.Binary::zero(precision=ordinate.precision())
   let yl = ordinate.lo_
   let yh = ordinate.hi_
   let xl = abscissa.lo_
@@ -169,7 +169,7 @@ pub fn Interval::try_atan2(
   self : Interval,
   abscissa : Interval,
 ) -> Result[Interval, @def.ArithmeticError] {
-  let precision = Int32::max(self.precision_, abscissa.precision_)
+  let precision = Int32::max(self.precision(), abscissa.precision())
   if self.is_empty() || abscissa.is_empty() {
     return Ok(empty_interval(precision))
   }
@@ -266,12 +266,12 @@ pub fn Interval::try_acosh(
   if self.is_empty() {
     return Ok(self)
   }
-  let one = @binary.Binary::one(precision=self.precision_)
+  let one = @binary.Binary::one(precision=self.precision())
   if self.hi_.compare(one) < 0 {
-    return Ok(empty_interval(self.precision_))
+    return Ok(empty_interval(self.precision()))
   }
   let restricted = self.intersection(
-    store_interval(one, pos_inf(self.precision_), self.precision_),
+    store_interval(one, pos_inf(self.precision()), self.precision()),
   )
   restricted.try_certified_monotone(true, fn(value, context) {
     value.try_acosh_ctx(context)
@@ -285,19 +285,19 @@ pub fn Interval::try_atanh(
   if self.is_empty() {
     return Ok(self)
   }
-  let one = @binary.Binary::one(precision=self.precision_)
+  let one = @binary.Binary::one(precision=self.precision())
   let minus_one = one.neg()
   if self.hi_.compare(minus_one) < 0 || self.lo_.compare(one) > 0 {
-    return Ok(empty_interval(self.precision_))
+    return Ok(empty_interval(self.precision()))
   }
   let restricted = self.intersection(
-    store_interval(minus_one, one, self.precision_),
+    store_interval(minus_one, one, self.precision()),
   )
   // The domain is the open interval (-1, 1): the single point 1 or -1 (what is
   // left of [1, +inf) or (-inf, -1]) has no image.
   if restricted.is_singleton() &&
     (restricted.lo_.compare(one) == 0 || restricted.lo_.compare(minus_one) == 0) {
-    return Ok(empty_interval(self.precision_))
+    return Ok(empty_interval(self.precision()))
   }
   restricted.try_certified_monotone(true, fn(value, context) {
     value.try_atanh_ctx(context)
@@ -352,7 +352,7 @@ fn Interval::try_sine_like_hull(
   ],
   radian_slope~ : Bool = false,
 ) -> Result[Interval, @def.ArithmeticError] {
-  let precision = self.precision_
+  let precision = self.precision()
   let has_min = index_range_contains_residue(indices.0, indices.1, 3 - shift)
   let has_max = index_range_contains_residue(indices.0, indices.1, 1 - shift)
   if !has_min && !has_max {
@@ -399,8 +399,8 @@ fn Interval::try_sine_like_hull(
 /// endpoint identical to the previous result.
 fn Interval::with_canonical_zero_endpoints(self : Interval) -> Interval {
   store_interval(
-    canonical_interval_endpoint(self.lo_, self.precision_),
-    canonical_interval_endpoint(self.hi_, self.precision_),
-    self.precision_,
+    canonical_interval_endpoint(self.lo_, self.precision()),
+    canonical_interval_endpoint(self.hi_, self.precision()),
+    self.precision(),
   )
 }

@@ -1008,7 +1008,7 @@ fn Interval::pow_rev1_capped(
   cap : Int32,
 ) -> Interval {
   let (precision0, prior) = rev_prior_precision(c, x)
-  let precision = Int32::max(precision0, self.precision_)
+  let precision = Int32::max(precision0, self.precision())
   if self.is_empty() || c.is_empty() || prior.is_empty() {
     return empty_interval(precision)
   }

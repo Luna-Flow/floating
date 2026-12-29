@@ -120,7 +120,7 @@ $\operatorname{RD}_p(L)$ and $\operatorname{RU}_p(U)$. Property (iii) means
 it does not matter whether candidates are rounded before or after taking the
 minimum; the code rounds the extremal candidate once (`directed_add`, `directed_sub` and `directed_mul`).
 
-For sums and differences the interval package needs only the endpoint value. On non-JavaScript targets, when the target precision is the larger input precision, both coefficients fit. Up to 128 bits the two-word kernel attempts the operation. At higher precision the coefficient kernel does so. Both use the requested rounding direction and can return the value without a pair of value and flags. If the kernel declines, for example on exact cancellation, the contextual operation supplies the result and the sign of zero.
+For sums and differences the interval package needs only the endpoint value. On non-JavaScript targets, when the target precision is the larger input precision, both coefficients fit. For small words the sum can fit a signed machine word. The kernel checks the actual operand widths and exponent gap before shifting. The two-word kernel handles the other eligible sums up to 128 bits. At higher precision the coefficient kernel does so. Both use the requested rounding direction and can return the value without a pair of value and flags. If the kernel declines, for example on exact cancellation, the contextual operation supplies the result and the sign of zero.
 
 Multiplication also uses the requested direction when it returns only the endpoint value. At the larger input precision, the non-JavaScript backends use a single word per operand up to 62 bits, two words up to 128 bits and the coefficient kernel above that. If the kernel declines, contextual multiplication handles the range limits. The sign cases select the extreme products, and the other cases take the lower minimum and upper maximum. Since rounding is outward, finite results are already ordered. A nonfinite result still goes through endpoint validation.
 
@@ -128,10 +128,54 @@ For division, `extended_division_bound` returns $+0$ for a zero numerator
 or an infinite denominator. An infinite numerator over a finite nonzero
 denominator gives a signed infinity. For finite nonzero endpoints,
 `Binary::div_endpoint` rounds the lower quotient down and the upper quotient
-up at the larger operand precision. Outward rounding preserves order,
-so two finite results can go directly to
-`store_ordered_interval`. If either result is infinite, `store_interval`
-validates both bounds.
+up at the larger operand precision. Outward rounding preserves order.
+`store_extrema` validates the orientation of infinite results and passes both bounds to `store_rounded_interval`.
+
+**Sharing wide products and quotients.** A finite interval with one
+sign often consists of a point or two adjacent representable numbers.
+On non-JavaScript targets, the kernel first checks the complete
+coefficients on a common grid, allowing a carry across a binade.
+Remove the signs, put each magnitude pair in increasing order, and
+write the two pairs in their own units as $[A,A+u]$ and $[D,D+v]$.
+Here $A,D$ have $p$ bits, and $u,v$ are zero or one.
+
+For multiplication at $p\ge1024$, evaluate one certified short product.
+The lower magnitude on the finer output grid is $AD/2^{p-1}$. The
+distance to the other corner is
+
+$$
+\frac{vA+uD+uv}{2^{p-1}}.
+$$
+
+Use 24 fractional bits for the distance from the next grid line. In
+these units the missing triangle contributes less than
+$(d+1)/128<3$, since at least 95 low bits precede the grid line.
+Flooring the fractional part and the two prefixes and omitting $uv$
+costs less than four units in total. The implementation leaves an
+eight-unit margin at the upper edge and declines an exact grid hit.
+
+For division with a denominator away from zero, compute a short
+quotient for the lower magnitude $L=A/(D+v)$. Its other corner is
+
+$$
+\frac{A+u}{D}=L+\frac{u+vL}{D}.
+$$
+
+The quotient has 40 guard bits. Use $T=2^{28}$ and a prefix
+$d=\lfloor TD/2^p\rfloor\ge T/2$. Approximating $TL$ from the short
+quotient changes the scaled width by less than two units. Truncating
+the denominator contributes less than $3T^2/d^2\le12$, and the two
+remaining truncations contribute less than two together. A 16-unit
+margin suffices. Both quotients and products fall back to separate
+directed operations on uncertainty or a failed precondition.
+
+An integer floor and a small outward step count describe both results.
+On the coarser side of the binade boundary use even grid indices. If
+the adjustment stays within one word, the two shifts remove guard
+bits and trailing zeros together. A carry uses the general integer
+addition. Reflecting a negative result exchanges the endpoint order.
+Independent checks multiply or divide all four integer corners,
+including singleton inputs, non-neighbours and binade transitions.
 
 The width added by rounding is at most one unit in the last place per
 bound. For $2^{e} \le |a| < 2^{e+1}$ the $p$-bit numbers near $a$ are
@@ -421,11 +465,15 @@ the corner argument above) rounded down, the upper bound one quotient rounded
 up. The square root needs $\sqrt{\underline{x}}$ rounded down and
 $\sqrt{\overline{x}}$ rounded up.
 
-**Sharing a square root.** For finite positive bounds at precision $p>60$, targets other than JavaScript can share one root. If the bounds coincide, `sqrt_ctx` rounds down once. The upper bound is the same value for an exact result and its successor for an inexact result. JavaScript and smaller precisions keep the separate directed evaluations.
+**Sharing a square root.** For finite positive bounds at precision $p>128$, targets other than JavaScript can share one root. If the bounds coincide, `sqrt_ctx` rounds down once. The upper bound is the same value for an exact result and its successor for an inexact result.
 
 For adjacent normal bounds, write the lower bound as $L 2^{t-p+1}$ with $2^{p-1}\le L<2^p$. The upper bound must be $(L+1)2^{t-p+1}$, even across a power of two. The implementation checks this identity a word at a time. On the root grid of spacing $2^{\lfloor t/2\rfloor-p+1}$ the two radicands are $N=L 2^d$ and $N+2^d$, where $d=p-1+(t\bmod 2)$.
 
-One integer square root gives $N=q^2+r$ with $0\le r\le 2q$. In grid units the lower bound is $q$. Since $2^d\le 2^p\le 2q$, the test $r+2^d\le 2q+1$ selects $q+1$ as the upper bound and its failure selects $q+2$. Equality gives an exact upper square. Since $N+2^d\le 2^{2p}$, the upper bound cannot exceed $2^p$ in these units, so a carry into the next power of two is exact.
+For $64\mid p$ and $p\le32768$, the [wide root algorithm](binary.md#square-root-from-an-integer-root-and-a-midpoint-test) first uses the same exact high root and guarded short division as `Binary::sqrt`. It shares the private radicand, root and work arrays across the recursion and reuses the reciprocal of the leading two root words. Write $S$ for the estimated root and $D=N-S^2$. With $T=2^{30}$ and $U=2^p$, the algorithm bounds $TD/U$ between $z-8$ and $z+8$ using 30-bit prefixes. Adding $T2^d/U$, exactly $T/2$ or $T$, shifts this enclosure to the upper radicand.
+
+After proving $S-1<\sqrt N<S+1$, the sign of $D$ decides whether the lower bound is $S-1$ or $S$. Comparing $D+2^d$ with $0$ and $2S+1$ gives an upper bound of $S$, $S+1$ or $S+2$. These comparisons suffice because $2^d\le U\le2\sqrt N$ makes the increase of the real root less than one. The algorithm accepts only certified decisions. An uncertain comparison, a declined division or a lower correction crossing a word boundary falls back to the exact root and remainder.
+
+This exact route also covers adjacent inputs outside the short division range. One integer square root gives $N=q^2+r$ with $0\le r\le 2q$. In grid units the lower bound is $q$. Since $2^d\le 2^p\le 2q$, the test $r+2^d\le 2q+1$ selects $q+1$ as the upper bound and its failure selects $q+2$. Equality gives an exact upper square. Since $N+2^d\le 2^{2p}$, the upper bound cannot exceed $2^p$ in these units, so a carry into the next power of two is exact.
 
 **Roots at zero.** For $n < 0$, $f(t)=t^{1/n}$ decreases on each component
 of its real domain (IEEE 1788-2015, Table 10.5). The positive component
@@ -1211,15 +1259,26 @@ format must be imposed.
 
 A non-empty `Interval` has non-NaN bounds,
 $\underline{x} \le \overline{x}$, $\underline{x} \ne +\infty$,
-$\overline{x} \ne -\infty$ and precision $\ge 1$. The empty flag accompanies the pair $(+\infty,-\infty)$.
+$\overline{x} \ne -\infty$ and precision $\ge 1$.
+Both endpoints carry the interval precision, including infinite endpoints.
+The empty interval stores $(+\infty,-\infty)$ at that same precision.
+A positive infinite lower bound identifies the empty interval uniquely.
+The entire real line has the opposite pair $(-\infty,+\infty)$.
 
-The general constructor `store_interval` rejects invalid endpoint pairs. For non-empty sums and differences, monotonicity gives $a_l+b_l\le a_u+b_u$ and $a_l-b_u\le a_u-b_l$. Neither pair combines opposite infinities. Directed rounding preserves order, so these two operations can call `store_ordered_interval` directly.
+The general constructor `store_interval` rejects invalid endpoint pairs. For non-empty sums and differences, monotonicity gives $a_l+b_l\le a_u+b_u$ and $a_l-b_u\le a_u-b_l$. Neither pair combines opposite infinities. Directed rounding preserves order.
 
-`sqrt` can also call `store_ordered_interval` directly. After restriction to the nonnegative domain, the lower bound is finite and the square root is increasing. Outward rounding preserves the order, including an infinite upper bound.
+For equal input precisions, `Binary::add_endpoint` already returns both
+bounds at the requested precision, including signed zeros and infinities.
+`store_sum_interval` transfers the two references to the interval without
+checking their labels again. With mixed precisions a copied infinity may
+carry the smaller precision, so `store_ordered_interval` checks the labels
+and rounds outward as needed.
 
-The shared writer checks the precision and keeps bounds already at that precision. It uses `Binary::with_precision` to round other lower bounds down and upper bounds up, preserving the sign of each infinity.
+After restriction to the nonnegative domain, `sqrt` has a finite lower bound and is increasing. Outward rounding preserves the order, including an infinite upper bound. Both bounds have the input precision, so `store_rounded_interval` can store them directly.
 
-The native backend stores an `Interval` as a value containing both endpoint references, the precision and the empty flag. Copying this value shares the immutable endpoints. The construction checks and the rules for equality and identity are unchanged.
+`store_ordered_interval` checks the requested precision and keeps bounds already at that precision. It uses `Binary::with_precision` to round other lower bounds down and upper bounds up, preserving the sign of each infinity.
+
+An `Interval` stores two references to immutable endpoints. On 64-bit native targets this takes 16 bytes. Copying an interval shares both endpoints. The lower endpoint supplies the precision and the test for emptiness. The `Debug` representation still shows the bounds, precision and empty flag in their original order. Equality compares sets and `identical` also checks the precision.
 
 ### Inclusion
 

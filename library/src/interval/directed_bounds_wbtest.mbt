@@ -357,7 +357,7 @@ fn db_ref_sum(
 ///|
 /// The interval sum of the reference: the exact endpoint sums rounded outward once.
 fn db_ref_add(a : Interval, b : Interval) -> Interval {
-  let p = Int32::max(a.precision_, b.precision_)
+  let p = Int32::max(a.precision(), b.precision())
   store_interval(
     db_ref_sum(a.lo_, b.lo_, p, BinaryRoundingMode::RoundTowardNegative),
     db_ref_sum(a.hi_, b.hi_, p, BinaryRoundingMode::RoundTowardPositive),
@@ -367,7 +367,7 @@ fn db_ref_add(a : Interval, b : Interval) -> Interval {
 
 ///|
 fn db_ref_sub(a : Interval, b : Interval) -> Interval {
-  let p = Int32::max(a.precision_, b.precision_)
+  let p = Int32::max(a.precision(), b.precision())
   store_interval(
     db_ref_sum(a.lo_, b.hi_.neg(), p, BinaryRoundingMode::RoundTowardNegative),
     db_ref_sum(a.hi_, b.lo_.neg(), p, BinaryRoundingMode::RoundTowardPositive),
@@ -380,7 +380,7 @@ fn db_ref_width(x : Interval) -> @binary.Binary {
   exact_sum_rounded(
     x.hi_,
     x.lo_.neg(),
-    x.precision_,
+    x.precision(),
     BinaryRoundingMode::RoundTowardPositive,
   )
 }
@@ -390,8 +390,8 @@ fn db_ref_radius(x : Interval) -> @binary.Binary {
   let m = x.midpoint()
   let up = BinaryRoundingMode::RoundTowardPositive
   bin_max(
-    exact_sum_rounded(m, x.lo_.neg(), x.precision_, up),
-    exact_sum_rounded(x.hi_, m.neg(), x.precision_, up),
+    exact_sum_rounded(m, x.lo_.neg(), x.precision(), up),
+    exact_sum_rounded(x.hi_, m.neg(), x.precision(), up),
   )
 }
 
@@ -403,7 +403,8 @@ fn db_interval_check(
   new : Interval,
   reference : Interval,
 ) -> Unit {
-  if new.precision_ != reference.precision_ || new.empty_ != reference.empty_ {
+  if new.precision() != reference.precision() ||
+    new.is_empty() != reference.is_empty() {
     abort("\{label()}: precision or emptiness differs")
   }
   if !db_same(new.lo_, reference.lo_) || !db_same(new.hi_, reference.hi_) {
@@ -477,4 +478,29 @@ test "a wide endpoint sum can be reused by other interval operations" {
   assert_true(sum.identical(bounds(9N * h + 9N, 9N * h + 27N, 0)))
   assert_true(a.identical(bounds(8N * h + 8N, 8N * h + 24N, 0)))
   assert_true(b.identical(bounds(h + 1N, h + 3N, 0)))
+}
+
+///|
+// oracle: A
+// source: At precision two, the exact product (3/2)^2 = 9/4 lies strictly between consecutive values 2 and 3 in the normal range.
+// shares: Binary::from_double and Binary::from_int for exact inputs and outputs, Binary::identical and Interval::identical for comparison
+test "the two roundings of a finite corner differ without an exponent clamp" {
+  let x = @binary.Binary::from_double(1.5, precision=2)
+  let two = @binary.Binary::from_int(2, precision=2)
+  let three = @binary.Binary::from_int(3, precision=2)
+  let (lo, hi) = extended_mul_both(x, x, 2)
+  assert_true(lo.identical(two))
+  assert_true(hi.identical(three))
+  let inf = @binary.Binary::inf(precision=2)
+  let point = Interval::from_bounds(x, x, precision=2)
+  let right = Interval::from_bounds(x, inf, precision=2)
+  let left = Interval::from_bounds(inf.neg(), x, precision=2)
+  assert_true(
+    right.mul(point).identical(Interval::from_bounds(two, inf, precision=2)),
+  )
+  assert_true(
+    point
+    .mul(left)
+    .identical(Interval::from_bounds(inf.neg(), three, precision=2)),
+  )
 }

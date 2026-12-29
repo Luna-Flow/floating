@@ -61,9 +61,9 @@ fn Interval::integer_function(
     return self
   }
   store_interval(
-    integer_apply(kind, self.lo_, self.precision_),
-    integer_apply(kind, self.hi_, self.precision_),
-    self.precision_,
+    integer_apply(kind, self.lo_, self.precision()),
+    integer_apply(kind, self.hi_, self.precision()),
+    self.precision(),
   )
 }
 
@@ -137,7 +137,7 @@ fn integer_local_decoration(
   let k = y.lo_
   let a = x.lo_
   let b = x.hi_
-  let half = @binary.Binary::from_double(0.5, precision=x.precision_)
+  let half = @binary.Binary::from_double(0.5, precision=x.precision())
   let jump_inside = match kind {
     Sign => k.is_zero()
     Ceil => integer_equal(b, k)

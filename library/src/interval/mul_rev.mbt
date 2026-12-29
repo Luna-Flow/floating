@@ -156,7 +156,7 @@ pub fn Interval::mul_rev_to_pair(
   self : Interval,
   c : Interval,
 ) -> (Interval, Interval) {
-  let precision = Int32::max(self.precision_, c.precision_)
+  let precision = Int32::max(self.precision(), c.precision())
   let pieces = mul_rev_pieces(self, c, precision)
   match pieces.length() {
     0 => (empty_interval(precision), empty_interval(precision))
@@ -182,15 +182,15 @@ pub fn Interval::mul_rev(
 ) -> Interval {
   let precision = match x {
     Some(prior) =>
-      Int32::max(Int32::max(self.precision_, c.precision_), prior.precision_)
-    None => Int32::max(self.precision_, c.precision_)
+      Int32::max(Int32::max(self.precision(), c.precision()), prior.precision())
+    None => Int32::max(self.precision(), c.precision())
   }
   let prior = match x {
     Some(prior) => prior
     None => Interval::entire(precision~)
   }
   if prior.is_empty() {
-    return if prior.precision_ == precision {
+    return if prior.precision() == precision {
       prior
     } else {
       empty_interval(precision)
@@ -215,7 +215,10 @@ pub fn DecoratedInterval::mul_rev_to_pair(
   self : DecoratedInterval,
   c : DecoratedInterval,
 ) -> (DecoratedInterval, DecoratedInterval) {
-  let precision = Int32::max(self.interval_.precision_, c.interval_.precision_)
+  let precision = Int32::max(
+    self.interval_.precision(),
+    c.interval_.precision(),
+  )
   if self.is_nai() || c.is_nai() {
     return (
       DecoratedInterval::nai(precision~),

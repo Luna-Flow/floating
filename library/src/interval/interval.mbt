@@ -1,26 +1,38 @@
 ///|
-/// An interval of `precision_` bits: the closed interval `[lo_, hi_]` of two
-/// `Binary`s, or the empty set.
+/// A closed interval `[lo_, hi_]` or the empty set.
 ///
-/// The bounds. Every stored bound is a number of the format of `precision_` bits
-/// (at most `precision_` significant bits, on the grid of `precision_` bits, the
-/// band below the range floor included, in the exponent range of the library) or an
-/// infinity, and its `precision()` is `precision_`: the format of a bound is the
-/// format of the interval (the inf-sup type of IEEE 1788-2015 12.5.2). A constructor
-/// or an operation whose exact end is not such a number rounds it outward (the lower
-/// end down, the upper end up). `Binary`'s `==` agrees with `compare`; the `==` of
-/// `Interval` compares the bounds by value and `identical` compares the bounds by value
-/// and the precision of the interval.
-/// The sign of a stored zero is unspecified: the accessors decide.
-/// New bounds are stored by `store_ordered_interval` or `empty_interval`. A zero
-/// endpoint may also be copied with the sign required by an elementary function.
-#derive(Debug)
+/// Both bounds carry the same precision, including infinite bounds.
+/// The empty interval stores `(+infinity, -infinity)` at the requested
+/// precision. A positive infinite lower bound is impossible on a
+/// nonempty interval. The lower bound therefore determines both the
+/// precision and whether the interval is empty.
+///
+/// Finite bounds lie on the grid of the interval format, including
+/// the band below the normal range, as in IEEE 1788-2015 12.5.2.
+/// Constructors and arithmetic round outward when necessary, the
+/// lower bound down and the upper bound up. Equality compares the
+/// bounds by value. `identical` also compares the format precision.
+/// The accessors set the visible sign of zero independently of the
+/// stored sign.
+///
+/// New bounds are stored by `store_ordered_interval`, `store_rounded_interval` or
+/// `empty_interval`. A zero endpoint may also be copied with the sign required
+/// by an elementary function.
 #valtype
 struct Interval {
   lo_ : @binary.Binary
   hi_ : @binary.Binary
-  precision_ : Int32
-  empty_ : Bool
+}
+
+///|
+/// Preserve the original record fields and their order for Debug.
+pub impl Debug for Interval with fn to_repr(self) {
+  @debug.Repr::record({
+    "lo_": @debug.Debug::to_repr(self.lo_),
+    "hi_": @debug.Debug::to_repr(self.hi_),
+    "precision_": @debug.Debug::to_repr(self.precision()),
+    "empty_": @debug.Debug::to_repr(self.is_empty()),
+  })
 }
 
 ///|
@@ -357,20 +369,13 @@ fn store_ordered_interval(
   {
     lo_: lower_round_bound(lo, precision),
     hi_: upper_round_bound(hi, precision),
-    precision_: precision,
-    empty_: false,
   }
 }
 
 ///|
 fn empty_interval(precision : Int32) -> Interval {
   let precision = checked_precision(precision)
-  {
-    lo_: pos_inf(precision),
-    hi_: neg_inf(precision),
-    precision_: precision,
-    empty_: true,
-  }
+  { lo_: pos_inf(precision), hi_: neg_inf(precision), }
 }
 
 ///|
@@ -444,6 +449,11 @@ fn quotient_interval_nonzero_denominator(
   denominator : Interval,
   precision : Int32,
 ) -> Interval {
+  if precision > 128 &&
+    precision <= 16384 &&
+    try_narrow_div(numerator, denominator, precision) is Some(pair) {
+    return pair
+  }
   let positive = denominator.lo_.signum() == Sign::Positive
   let lower_x = if positive { numerator.lo_ } else { numerator.hi_ }
   let upper_x = if positive { numerator.hi_ } else { numerator.lo_ }
@@ -461,11 +471,7 @@ fn quotient_interval_nonzero_denominator(
   let upper = extended_division_bound(upper_x, upper_y, precision, true)
   // Outward rounding preserves the order of the exact extrema, including
   // the zero limit at an infinite denominator. Validate infinite results.
-  if lower.is_finite() && upper.is_finite() {
-    store_ordered_interval(lower, upper, precision)
-  } else {
-    store_interval(lower, upper, precision)
-  }
+  store_extrema(lower, upper, precision)
 }
 
 ///|
@@ -500,30 +506,83 @@ fn pow_nat(base : Interval, exponent : UInt32, precision : Int32) -> Interval {
 }
 
 ///|
+/// Transfer two ordered results already rounded to the requested format.
+/// The precision comes from a valid input interval. A mixed-format sum
+/// can copy an infinity, so it must first check the labels below.
+#inline
+#owned(lo, hi)
+fn store_rounded_interval(
+  lo : @binary.Binary,
+  hi : @binary.Binary,
+  _precision : Int32,
+) -> Interval {
+  { lo_: lo, hi_: hi, }
+}
+
+///|
+/// Products and quotients construct even their zero and infinite bounds
+/// at the output precision. Check the orientation of infinite results.
+#owned(lo, hi)
+fn store_extrema(
+  lo : @binary.Binary,
+  hi : @binary.Binary,
+  precision : Int32,
+) -> Interval {
+  if !lo.is_finite() || !hi.is_finite() {
+    validate_interval(lo, hi)
+  }
+  store_rounded_interval(lo, hi, precision)
+}
+
+///|
+/// Every finite endpoint operation returns the requested format, including
+/// an exact zero or an overflow. An infinite input may be copied verbatim.
+/// For equal input formats it too has the right label, so the two new
+/// values can go straight into the interval. With different formats use
+/// the normal store to relabel any copied infinity.
+#owned(lo, hi)
+fn store_sum_interval(
+  lo : @binary.Binary,
+  hi : @binary.Binary,
+  precision : Int32,
+  same_precision~ : Bool,
+) -> Interval {
+  if same_precision {
+    store_rounded_interval(lo, hi, precision)
+  } else {
+    store_ordered_interval(lo, hi, precision)
+  }
+}
+
+///|
 /// One route for every non-empty pair: an infinite end is the result of its sum, any other
 /// pair of ends is one directed `add_ctx` (`extended_directed_add`). A lower end is finite or
 /// `-inf` and an upper end finite or `+inf`, so no sum meets opposite infinities.
 /// The exact ends satisfy `a.lo + b.lo <= a.hi + b.hi`. Rounding outward
 /// preserves the inequality and allows only -inf below and +inf above.
 fn add_interval_impl(a : Interval, b : Interval) -> Interval {
-  let precision = Int32::max(a.precision_, b.precision_)
+  let precision = Int32::max(a.precision(), b.precision())
   if a.is_empty() || b.is_empty() {
     return empty_interval(precision)
   }
-  store_ordered_interval(
+  let same_precision = a.precision() == b.precision()
+  store_sum_interval(
     extended_directed_add(
       a.lo_,
       b.lo_,
       precision,
       BinaryRoundingMode::RoundTowardNegative,
+      same_precision~,
     ),
     extended_directed_add(
       a.hi_,
       b.hi_,
       precision,
       BinaryRoundingMode::RoundTowardPositive,
+      same_precision~,
     ),
     precision,
+    same_precision~,
   )
 }
 
@@ -532,24 +591,28 @@ fn add_interval_impl(a : Interval, b : Interval) -> Interval {
 /// Negating the second operand exchanges its ends and infinity signs,
 /// giving the same ordering guarantee for `a.lo - b.hi <= a.hi - b.lo`.
 fn sub_interval_impl(a : Interval, b : Interval) -> Interval {
-  let precision = Int32::max(a.precision_, b.precision_)
+  let precision = Int32::max(a.precision(), b.precision())
   if a.is_empty() || b.is_empty() {
     return empty_interval(precision)
   }
-  store_ordered_interval(
+  let same_precision = a.precision() == b.precision()
+  store_sum_interval(
     extended_directed_sub(
       a.lo_,
       b.hi_,
       precision,
       BinaryRoundingMode::RoundTowardNegative,
+      same_precision~,
     ),
     extended_directed_sub(
       a.hi_,
       b.lo_,
       precision,
       BinaryRoundingMode::RoundTowardPositive,
+      same_precision~,
     ),
     precision,
+    same_precision~,
   )
 }
 
@@ -654,13 +717,19 @@ fn extended_mul_both(
 
 ///|
 /// An interval endpoint sum rounded once to `precision` bits in `mode`: an infinite
-/// addend is the result.
+/// addend is the result. For equal labels let Binary handle special values
+/// if its finite kernels decline. Mixed labels can instead keep an infinite
+/// operand and let the general store relabel it once.
 fn extended_directed_add(
   a : @binary.Binary,
   b : @binary.Binary,
   precision : Int32,
   mode : BinaryRoundingMode,
+  same_precision~ : Bool,
 ) -> @binary.Binary {
+  if same_precision {
+    return directed_add(a, b, precision, mode)
+  }
   if a.classify() == FpClass::Infinity {
     return a
   }
@@ -677,7 +746,11 @@ fn extended_directed_sub(
   b : @binary.Binary,
   precision : Int32,
   mode : BinaryRoundingMode,
+  same_precision~ : Bool,
 ) -> @binary.Binary {
+  if same_precision {
+    return directed_sub(a, b, precision, mode)
+  }
   if a.classify() == FpClass::Infinity {
     return a
   }
@@ -688,180 +761,119 @@ fn extended_directed_sub(
 }
 
 ///|
+#inline
+fn lower_product(
+  a : @binary.Binary,
+  b : @binary.Binary,
+  p : Int32,
+) -> @binary.Binary {
+  extended_mul(a, b, p, BinaryRoundingMode::RoundTowardNegative)
+}
+
+///|
+#inline
+fn upper_product(
+  a : @binary.Binary,
+  b : @binary.Binary,
+  p : Int32,
+) -> @binary.Binary {
+  extended_mul(a, b, p, BinaryRoundingMode::RoundTowardPositive)
+}
+
+///|
 fn multiplication_bounds(
   a : Interval,
   b : Interval,
   precision : Int32,
-) -> (@binary.Binary, @binary.Binary) {
+) -> Interval {
   if a.is_common_interval() && b.is_common_interval() {
-    let a_nonnegative = a.lo_.is_zero() || a.lo_.signum() == Sign::Positive
-    let a_nonpositive = a.hi_.is_zero() || a.hi_.signum() == Sign::Negative
-    let b_nonnegative = b.lo_.is_zero() || b.lo_.signum() == Sign::Positive
-    let b_nonpositive = b.hi_.is_zero() || b.hi_.signum() == Sign::Negative
+    let a_nonnegative = a.lo_.signum() != Sign::Negative
+    let a_nonpositive = a.hi_.signum() != Sign::Positive
+    let b_nonnegative = b.lo_.signum() != Sign::Negative
+    let b_nonpositive = b.hi_.signum() != Sign::Positive
+    if precision >= 1024 &&
+      (a_nonnegative || a_nonpositive) &&
+      (b_nonnegative || b_nonpositive) {
+      if try_narrow_product(a, b, precision, a_nonpositive, b_nonpositive)
+        is Some(bounds) {
+        return bounds
+      }
+    }
     if a_nonnegative && b_nonnegative {
-      return (
-        extended_mul(
-          a.lo_,
-          b.lo_,
-          precision,
-          BinaryRoundingMode::RoundTowardNegative,
-        ),
-        extended_mul(
-          a.hi_,
-          b.hi_,
-          precision,
-          BinaryRoundingMode::RoundTowardPositive,
-        ),
+      return store_extrema(
+        lower_product(a.lo_, b.lo_, precision),
+        upper_product(a.hi_, b.hi_, precision),
+        precision,
       )
     }
     if a_nonpositive && b_nonpositive {
-      return (
-        extended_mul(
-          a.hi_,
-          b.hi_,
-          precision,
-          BinaryRoundingMode::RoundTowardNegative,
-        ),
-        extended_mul(
-          a.lo_,
-          b.lo_,
-          precision,
-          BinaryRoundingMode::RoundTowardPositive,
-        ),
+      return store_extrema(
+        lower_product(a.hi_, b.hi_, precision),
+        upper_product(a.lo_, b.lo_, precision),
+        precision,
       )
     }
     if a_nonnegative && b_nonpositive {
-      return (
-        extended_mul(
-          a.hi_,
-          b.lo_,
-          precision,
-          BinaryRoundingMode::RoundTowardNegative,
-        ),
-        extended_mul(
-          a.lo_,
-          b.hi_,
-          precision,
-          BinaryRoundingMode::RoundTowardPositive,
-        ),
+      return store_extrema(
+        lower_product(a.hi_, b.lo_, precision),
+        upper_product(a.lo_, b.hi_, precision),
+        precision,
       )
     }
     if a_nonpositive && b_nonnegative {
-      return (
-        extended_mul(
-          a.lo_,
-          b.hi_,
-          precision,
-          BinaryRoundingMode::RoundTowardNegative,
-        ),
-        extended_mul(
-          a.hi_,
-          b.lo_,
-          precision,
-          BinaryRoundingMode::RoundTowardPositive,
-        ),
+      return store_extrema(
+        lower_product(a.lo_, b.hi_, precision),
+        upper_product(a.hi_, b.lo_, precision),
+        precision,
       )
     }
     // One operand straddles zero, the other is sign-definite and not [0, 0]:
     // the extreme products are fixed by the signs, 2 products instead of 4.
     let a_straddles = !a_nonnegative && !a_nonpositive
     let b_straddles = !b_nonnegative && !b_nonpositive
-    let a_zero = a.lo_.is_zero() && a.hi_.is_zero()
-    let b_zero = b.lo_.is_zero() && b.hi_.is_zero()
+    let a_zero = a_nonnegative && a_nonpositive
+    let b_zero = b_nonnegative && b_nonpositive
     if a_straddles && b_nonnegative && !b_zero {
-      return (
-        extended_mul(
-          a.lo_,
-          b.hi_,
-          precision,
-          BinaryRoundingMode::RoundTowardNegative,
-        ),
-        extended_mul(
-          a.hi_,
-          b.hi_,
-          precision,
-          BinaryRoundingMode::RoundTowardPositive,
-        ),
+      return store_extrema(
+        lower_product(a.lo_, b.hi_, precision),
+        upper_product(a.hi_, b.hi_, precision),
+        precision,
       )
     }
     if a_straddles && b_nonpositive && !b_zero {
-      return (
-        extended_mul(
-          a.hi_,
-          b.lo_,
-          precision,
-          BinaryRoundingMode::RoundTowardNegative,
-        ),
-        extended_mul(
-          a.lo_,
-          b.lo_,
-          precision,
-          BinaryRoundingMode::RoundTowardPositive,
-        ),
+      return store_extrema(
+        lower_product(a.hi_, b.lo_, precision),
+        upper_product(a.lo_, b.lo_, precision),
+        precision,
       )
     }
     if b_straddles && a_nonnegative && !a_zero {
-      return (
-        extended_mul(
-          a.hi_,
-          b.lo_,
-          precision,
-          BinaryRoundingMode::RoundTowardNegative,
-        ),
-        extended_mul(
-          a.hi_,
-          b.hi_,
-          precision,
-          BinaryRoundingMode::RoundTowardPositive,
-        ),
+      return store_extrema(
+        lower_product(a.hi_, b.lo_, precision),
+        upper_product(a.hi_, b.hi_, precision),
+        precision,
       )
     }
     if b_straddles && a_nonpositive && !a_zero {
-      return (
-        extended_mul(
-          a.lo_,
-          b.hi_,
-          precision,
-          BinaryRoundingMode::RoundTowardNegative,
-        ),
-        extended_mul(
-          a.lo_,
-          b.lo_,
-          precision,
-          BinaryRoundingMode::RoundTowardPositive,
-        ),
+      return store_extrema(
+        lower_product(a.lo_, b.hi_, precision),
+        upper_product(a.lo_, b.lo_, precision),
+        precision,
       )
     }
-    let lower_left = extended_mul(
-      a.lo_,
-      b.hi_,
+    let lower_left = lower_product(a.lo_, b.hi_, precision)
+    let lower_right = lower_product(a.hi_, b.lo_, precision)
+    let upper_left = upper_product(a.lo_, b.lo_, precision)
+    let upper_right = upper_product(a.hi_, b.hi_, precision)
+    return store_extrema(
+      bin_min(lower_left, lower_right),
+      bin_max(upper_left, upper_right),
       precision,
-      BinaryRoundingMode::RoundTowardNegative,
     )
-    let lower_right = extended_mul(
-      a.hi_,
-      b.lo_,
-      precision,
-      BinaryRoundingMode::RoundTowardNegative,
-    )
-    let upper_left = extended_mul(
-      a.lo_,
-      b.lo_,
-      precision,
-      BinaryRoundingMode::RoundTowardPositive,
-    )
-    let upper_right = extended_mul(
-      a.hi_,
-      b.hi_,
-      precision,
-      BinaryRoundingMode::RoundTowardPositive,
-    )
-    return (bin_min(lower_left, lower_right), bin_max(upper_left, upper_right))
   }
-  // Unbounded operand: every corner is needed in both directions, but the
-  // coefficient product of a finite pair is shared between them (the
-  // direction only matters when the exponent clamps), so each corner costs
-  // one big-integer product instead of two.
+  // An unbounded operand requires both directions at every corner.
+  // Share the exact coefficient product of each finite pair and round
+  // it separately in each direction.
   let corners = [(a.lo_, b.lo_), (a.lo_, b.hi_), (a.hi_, b.lo_), (a.hi_, b.hi_)]
   let mut lower : @binary.Binary? = None
   let mut upper : @binary.Binary? = None
@@ -877,29 +889,21 @@ fn multiplication_bounds(
       Some(m) => Some(bin_max(m, u))
     }
   }
-  (lower.unwrap(), upper.unwrap())
+  store_extrema(lower.unwrap(), upper.unwrap(), precision)
 }
 
 ///|
 fn mul_interval_impl(a : Interval, b : Interval) -> Interval {
-  let precision = Int32::max(a.precision_, b.precision_)
+  let precision = Int32::max(a.precision(), b.precision())
   if a.is_empty() || b.is_empty() {
     return empty_interval(precision)
   }
-  let (lo, hi) = multiplication_bounds(a, b, precision)
-  // The sign cases select the extreme products. The other cases take
-  // the minimum below and maximum above, including zero times infinity
-  // as zero. Outward rounding cannot reverse that order.
-  if lo.classify() == FpClass::Finite && hi.classify() == FpClass::Finite {
-    store_ordered_interval(lo, hi, precision)
-  } else {
-    store_interval(lo, hi, precision)
-  }
+  multiplication_bounds(a, b, precision)
 }
 
 ///|
 fn div_interval_impl(a : Interval, b : Interval) -> Interval {
-  let precision = Int32::max(a.precision_, b.precision_)
+  let precision = Int32::max(a.precision(), b.precision())
   if a.is_empty() || b.is_empty() {
     return empty_interval(precision)
   }
@@ -1200,13 +1204,13 @@ pub fn Interval::upper_bound(self : Interval) -> @binary.Binary {
 ///|
 /// Whether the interval is the whole real line `[-inf, +inf]`.
 pub fn Interval::is_entire(self : Interval) -> Bool {
-  !self.empty_ && is_neg_inf(self.lo_) && is_pos_inf(self.hi_)
+  !self.is_empty() && is_neg_inf(self.lo_) && is_pos_inf(self.hi_)
 }
 
 ///|
 /// Whether the interval is the empty set.
 pub fn Interval::is_empty(self : Interval) -> Bool {
-  self.empty_
+  self.lo_.is_infinite() && !self.lo_.is_sign_minus()
 }
 
 ///|
@@ -1244,7 +1248,7 @@ fn observer_zero(x : @binary.Binary) -> @binary.Binary {
 /// IEEE 754; a midpoint of 0 is +0). The exact midpoint is formed without
 /// rounding, also below the normal range. `midpoint_ctx` takes the format.
 pub fn Interval::midpoint(self : Interval) -> @binary.Binary {
-  self.midpoint_ctx(observer_context(self.precision_)).0
+  self.midpoint_ctx(observer_context(self.precision())).0
 }
 
 ///|
@@ -1257,22 +1261,22 @@ pub fn Interval::midpoint(self : Interval) -> @binary.Binary {
 /// is rounded upward once to the precision, which is that smallest number.
 pub fn Interval::radius(self : Interval) -> @binary.Binary {
   if self.is_empty() {
-    return @binary.Binary::nan(precision=self.precision_)
+    return @binary.Binary::nan(precision=self.precision())
   }
   if !self.is_common_interval() {
-    return pos_inf(self.precision_)
+    return pos_inf(self.precision())
   }
   let m = self.midpoint()
   let below = directed_sub(
     m,
     self.lo_,
-    self.precision_,
+    self.precision(),
     BinaryRoundingMode::RoundTowardPositive,
   )
   let above = directed_sub(
     self.hi_,
     m,
-    self.precision_,
+    self.precision(),
     BinaryRoundingMode::RoundTowardPositive,
   )
   observer_zero(bin_max(below, above))
@@ -1285,16 +1289,16 @@ pub fn Interval::radius(self : Interval) -> @binary.Binary {
 /// smallest number of the format that is at least the width).
 pub fn Interval::width(self : Interval) -> @binary.Binary {
   if self.is_empty() {
-    return @binary.Binary::nan(precision=self.precision_)
+    return @binary.Binary::nan(precision=self.precision())
   }
   if !self.is_common_interval() {
-    return pos_inf(self.precision_)
+    return pos_inf(self.precision())
   }
   observer_zero(
     directed_sub(
       self.hi_,
       self.lo_,
-      self.precision_,
+      self.precision(),
       BinaryRoundingMode::RoundTowardPositive,
     ),
   )
@@ -1306,7 +1310,7 @@ pub fn Interval::width(self : Interval) -> @binary.Binary {
 /// unbounded one. A zero result is +0.
 pub fn Interval::magnitude(self : Interval) -> @binary.Binary {
   if self.is_empty() {
-    return @binary.Binary::nan(precision=self.precision_)
+    return @binary.Binary::nan(precision=self.precision())
   }
   observer_zero(bin_max(self.lo_.abs(), self.hi_.abs()))
 }
@@ -1317,10 +1321,10 @@ pub fn Interval::magnitude(self : Interval) -> @binary.Binary {
 /// +0.
 pub fn Interval::mignitude(self : Interval) -> @binary.Binary {
   if self.is_empty() {
-    return @binary.Binary::nan(precision=self.precision_)
+    return @binary.Binary::nan(precision=self.precision())
   }
   if self.contains_zero() {
-    return @binary.Binary::zero(precision=self.precision_)
+    return @binary.Binary::zero(precision=self.precision())
   }
   observer_zero(bin_min(self.lo_.abs(), self.hi_.abs()))
 }
@@ -1329,7 +1333,7 @@ pub fn Interval::mignitude(self : Interval) -> @binary.Binary {
 /// The precision in bits of the format of the interval: each finite
 /// bound is a number of that format.
 pub fn Interval::precision(self : Interval) -> Int32 {
-  self.precision_
+  self.lo_.precision()
 }
 
 ///|
@@ -1342,7 +1346,7 @@ pub fn Interval::normalized(self : Interval) -> Interval {
     store_interval(
       self.lo_.normalized(),
       self.hi_.normalized(),
-      self.precision_,
+      self.precision(),
     )
   }
 }
@@ -1370,7 +1374,7 @@ pub fn Interval::neg(self : Interval) -> Interval {
   if self.is_empty() {
     return self
   }
-  store_interval(self.hi_.neg(), self.lo_.neg(), self.precision_)
+  store_interval(self.hi_.neg(), self.lo_.neg(), self.precision())
 }
 
 ///|
@@ -1384,7 +1388,7 @@ pub fn Interval::abs(self : Interval) -> Interval {
     self.neg()
   } else {
     let upper = if is_pos_inf(self.hi_) || is_neg_inf(self.lo_) {
-      pos_inf(self.precision_)
+      pos_inf(self.precision())
     } else {
       let lo_abs = self.lo_.abs()
       let hi_abs = self.hi_.abs()
@@ -1395,16 +1399,16 @@ pub fn Interval::abs(self : Interval) -> Interval {
       }
     }
     store_interval(
-      @binary.Binary::zero(precision=self.precision_),
+      @binary.Binary::zero(precision=self.precision()),
       upper,
-      self.precision_,
+      self.precision(),
     )
   }
 }
 
 ///|
 pub fn Interval::recip(self : Interval) -> Interval {
-  Interval::from_int(1, precision=self.precision_) / self
+  Interval::from_int(1, precision=self.precision()) / self
 }
 
 ///|
@@ -1421,21 +1425,21 @@ pub fn Interval::sqr(self : Interval) -> Interval {
   let upper = extended_mul(
     upper_abs,
     upper_abs,
-    self.precision_,
+    self.precision(),
     BinaryRoundingMode::RoundTowardPositive,
   )
   let lower = if self.contains_zero() {
-    @binary.Binary::zero(precision=self.precision_)
+    @binary.Binary::zero(precision=self.precision())
   } else {
     let lower_abs = bin_min(lo_abs, hi_abs)
     extended_mul(
       lower_abs,
       lower_abs,
-      self.precision_,
+      self.precision(),
       BinaryRoundingMode::RoundTowardNegative,
     )
   }
-  store_interval(lower, upper, self.precision_)
+  store_interval(lower, upper, self.precision())
 }
 
 ///|
@@ -1609,7 +1613,7 @@ pub fn Interval::pown(self : Interval, exponent : Int32) -> Interval {
     return self
   }
   if exponent == 0 {
-    return Interval::from_int(1, precision=self.precision_)
+    return Interval::from_int(1, precision=self.precision())
   }
   let magnitude = if exponent < 0 {
     (-(exponent + 1)).reinterpret_as_uint() + 1U
@@ -1621,18 +1625,18 @@ pub fn Interval::pown(self : Interval, exponent : Int32) -> Interval {
     self.contains_zero() &&
     !self.lo_.is_zero() &&
     !self.hi_.is_zero() {
-    return whole_real(self.precision_)
+    return whole_real(self.precision())
   }
   if exponent > 0 {
-    pown_positive(self, exponent, self.precision_)
+    pown_positive(self, exponent, self.precision())
   } else {
-    pown_negative(self, exponent, self.precision_)
+    pown_negative(self, exponent, self.precision())
   }
 }
 
 ///|
 pub fn Interval::min(self : Interval, other : Interval) -> Interval {
-  let precision = Int32::max(self.precision_, other.precision_)
+  let precision = Int32::max(self.precision(), other.precision())
   if self.is_empty() || other.is_empty() {
     return empty_interval(precision)
   }
@@ -1645,7 +1649,7 @@ pub fn Interval::min(self : Interval, other : Interval) -> Interval {
 
 ///|
 pub fn Interval::max(self : Interval, other : Interval) -> Interval {
-  let precision = Int32::max(self.precision_, other.precision_)
+  let precision = Int32::max(self.precision(), other.precision())
   if self.is_empty() || other.is_empty() {
     return empty_interval(precision)
   }
@@ -1670,7 +1674,7 @@ fn directed_sqrt(
   } else {
     @binary.BinaryRoundingMode::RoundTowardNegative
   }
-  x.sqrt_ctx(@binary.BinaryContext::new(precision~, rounding~)).0
+  x.sqrt_endpoint(precision, rounding)
 }
 
 ///|
@@ -1683,25 +1687,29 @@ pub fn Interval::sqrt(self : Interval) -> Interval {
   if self.is_empty() {
     return self
   }
-  if self.hi_.signum() == Sign::Negative {
-    return empty_interval(self.precision_)
+  // Ordered endpoints put the whole interval below zero only
+  // when the lower bound is already negative. Both zero signs
+  // map to the canonical lower bound.
+  let sign = self.lo_.signum()
+  if sign == Sign::Negative && self.hi_.signum() == Sign::Negative {
+    return empty_interval(self.precision())
   }
-  let lower = if self.lo_.signum() == Sign::Negative || self.lo_.is_zero() {
-    @binary.Binary::zero(precision=self.precision_)
+  let lower = if sign != Sign::Positive {
+    @binary.Binary::zero(precision=self.precision())
   } else {
     if self.try_narrow_sqrt() is Some(result) {
       return result
     }
-    directed_sqrt(self.lo_, self.precision_, false)
+    directed_sqrt(self.lo_, self.precision(), false)
   }
   let upper = if is_pos_inf(self.hi_) {
-    pos_inf(self.precision_)
+    pos_inf(self.precision())
   } else {
-    directed_sqrt(self.hi_, self.precision_, true)
+    directed_sqrt(self.hi_, self.precision(), true)
   }
   // On the nonnegative part, sqrt is increasing. The lower bound is
   // finite, and rounding outwards preserves the endpoint order.
-  store_ordered_interval(lower, upper, self.precision_)
+  store_rounded_interval(lower, upper, self.precision())
 }
 
 ///|
@@ -1748,7 +1756,7 @@ pub impl Eq for Interval with fn equal(self, other) {
 /// Identical datums (12.3): the same set and the same precision (the type of
 /// the interval at Level 2).
 pub fn Interval::identical(self : Interval, other : Interval) -> Bool {
-  self == other && self.precision_ == other.precision_
+  self == other && self.precision() == other.precision()
 }
 
 ///|
@@ -1823,7 +1831,7 @@ pub fn Interval::disjoint(self : Interval, other : Interval) -> Bool {
 /// Whether the interval is non-empty and bounded (a common interval in the
 /// terms of IEEE 1788-2015).
 pub fn Interval::is_common_interval(self : Interval) -> Bool {
-  !self.empty_ &&
+  !self.is_empty() &&
   self.lo_.classify() == FpClass::Finite &&
   self.hi_.classify() == FpClass::Finite
 }
@@ -1836,7 +1844,7 @@ pub fn Interval::is_singleton(self : Interval) -> Bool {
 
 ///|
 pub fn Interval::intersection(self : Interval, other : Interval) -> Interval {
-  let precision = Int32::max(self.precision_, other.precision_)
+  let precision = Int32::max(self.precision(), other.precision())
   if self.is_empty() || other.is_empty() {
     return empty_interval(precision)
   }
@@ -1851,7 +1859,7 @@ pub fn Interval::intersection(self : Interval, other : Interval) -> Interval {
 
 ///|
 pub fn Interval::convex_hull(self : Interval, other : Interval) -> Interval {
-  let precision = Int32::max(self.precision_, other.precision_)
+  let precision = Int32::max(self.precision(), other.precision())
   if self.is_empty() {
     return other.with_precision(precision)
   }
@@ -1986,7 +1994,7 @@ fn cancel_result(
 
 ///|
 pub fn Interval::cancel_plus(self : Interval, other : Interval) -> Interval {
-  let precision = Int32::max(self.precision_, other.precision_)
+  let precision = Int32::max(self.precision(), other.precision())
   if self.is_empty() {
     return if other.is_empty() || other.is_common_interval() {
       empty_interval(precision)
@@ -2006,7 +2014,7 @@ pub fn Interval::cancel_plus(self : Interval, other : Interval) -> Interval {
 
 ///|
 pub fn Interval::cancel_minus(self : Interval, other : Interval) -> Interval {
-  let precision = Int32::max(self.precision_, other.precision_)
+  let precision = Int32::max(self.precision(), other.precision())
   if self.is_empty() {
     return if other.is_empty() || other.is_common_interval() {
       empty_interval(precision)
@@ -2205,8 +2213,8 @@ pub fn Interval::fma(
   addend : Interval,
 ) -> Interval {
   let precision = Int32::max(
-    self.precision_,
-    Int32::max(multiplier.precision_, addend.precision_),
+    self.precision(),
+    Int32::max(multiplier.precision(), addend.precision()),
   )
   if self.is_empty() || multiplier.is_empty() || addend.is_empty() {
     return empty_interval(precision)

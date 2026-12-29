@@ -180,3 +180,61 @@ test "div encloses a point quotient just below a 256-bit endpoint" {
   let y = Interval::exact(dyadic(d, 0))
   assert_quotient_bounds(x.div(y), dyadic(hi - 1N, -p), dyadic(hi, -p))
 }
+
+///|
+// oracle: B
+// source: For 1/2 <= x/y <= 2 the grid has spacing 2^-p when
+// x < y and 2^(1-p) otherwise. Exact integer division of the
+// scaled numerator, adding y-1 for the ceiling, gives both bounds.
+// shares: BinCoeff::parse and Binary::make convert exact dyadic
+// numbers. Interval::from_bounds, negation and Binary::identical.
+// primitives: independent core BigInt division, addition and shifts.
+test "narrow quotient bounds agree with exact fractions across signs and binades" {
+  for p in [129, 191, 192, 255, 256, 257, 511, 512, 513, 2048] {
+    let h = 1N << p
+    let m = h >> 1
+    let d = m + (h >> 3) + 9N
+    let make = fn(n : @def.BigInt, e : Int32) {
+      @binary.Binary::make(
+        @binary.BinCoeff::parse(n.to_string()).unwrap(),
+        e,
+        p,
+      )
+    }
+    let directed = fn(x : @def.BigInt, y : @def.BigInt, up : Bool) {
+      let s = if x < y { p } else { p - 1 }
+      let add = if up { y - 1N } else { 0N }
+      make(((x << s) + add) / y, 27 - s)
+    }
+    for
+      (a, b, alpha, beta) in [
+        (m, d, 1N, 1N),
+        (d, d, 1N, 1N),
+        (d - 1N, d, 1N, 1N),
+        (d + 1N, d, 1N, 1N),
+        (d, h - 1N, 1N, 1N),
+        (h - 1N, d, 1N, 1N),
+        (h - 1N, m, 1N, 0N),
+        (h - 9N, d, 0N, 1N),
+        (h - 9N, d, 1N, 0N),
+        (m + (h >> 4) + 1N, d, 0N, 0N),
+        (m, d, (h >> 4) + 1N, 1N),
+        (m, d, 1N, 3N),
+      ] {
+      let x = make(a, 17)
+      let xx = make(a + alpha, 17)
+      let y = make(b, -10)
+      let yy = make(b + beta, -10)
+      let pos = Interval::from_bounds(x, xx)
+      let neg = Interval::from_bounds(xx.neg(), x.neg())
+      let div = Interval::from_bounds(y, yy)
+      let opposite = Interval::from_bounds(yy.neg(), y.neg())
+      let lo = directed(a, b + beta, false)
+      let hi = directed(a + alpha, b, true)
+      assert_quotient_bounds(pos.div(div), lo, hi)
+      assert_quotient_bounds(neg.div(opposite), lo, hi)
+      assert_quotient_bounds(neg.div(div), hi.neg(), lo.neg())
+      assert_quotient_bounds(pos.div(opposite), hi.neg(), lo.neg())
+    }
+  }
+}
