@@ -308,6 +308,38 @@ test "decimal exact integer power and reciprocal keep coefficient units" {
 }
 
 ///|
+// oracle: B
+// source: 1 / (256 * 10^2147483644) = 390625 * 10^-2147483652.
+//   This is positive and below half of both 10^-10 and the least
+//   storage quantum, 10^-2147483645. Only rounding away from zero
+//   selects a nonzero magnitude in the two modes below.
+// shares: Decimal::from_string builds a legal input at the top of
+//   the storage range. The private reciprocal is the code under test.
+// primitives: 256 * 390625 = 100000000 and integer exponent addition
+test "decimal reciprocal keeps the exponent wide through the storage floor" {
+  let pos = Decimal::from_string("256E+2147483644").unwrap()
+  for negative in [false, true] {
+    let x = if negative { pos.neg() } else { pos }
+    for
+      (base, unit) in [
+        (DecimalContext::new(precision=6, e_max=6), -10),
+        (DecimalContext::raw(0, -6, 6), -2147483645),
+      ] {
+      for mode in [DecimalRound::HalfEven, Up] {
+        let ctx = base.with_round(mode)
+        let (v, f) = exact_decimal_reciprocal(x, ctx).unwrap()
+        assert_true(v.is_finite() && v.is_sign_minus() == negative)
+        assert_eq(v.coefficient(), if mode == Up { 1N } else { 0N })
+        assert_eq(v.exponent10(), unit)
+        assert_true(
+          f == { ..DecimalFlags::new(), underflow: true, inexact: true, },
+        )
+      }
+    }
+  }
+}
+
+///|
 // oracle: A
 // source: arithmetic: 123456789^2 = 15241578750190521 (checked with Python integers), so its root has coefficient 123456789 and exponent 0; sqrt(1.4400) = 1.20 (coefficient 120, exponent -2: the preferred exponent floor(-4/2), IEEE 754-2019 5.4.1); sqrt(2) is irrational, so None; written out
 // shares: Decimal::from_string (builds the operands) and the coefficient conversions to_bigint and dec_coeff_from_bigint_repr, exact_finite_sqrt (the code under test)

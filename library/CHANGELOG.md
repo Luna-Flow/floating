@@ -8,6 +8,9 @@ notes live in this file.
 
 ### Fixed
 
+- Keep reciprocal exponents wide when a negative integer power reaches
+  the bottom of the stored range. Retain any excess factors when their
+  count reaches the limit of a signed 32-bit integer.
 - Preserve the requested precision on subnormal quotients by powers of
   ten. Cancel the common zeros before rounding once on the final grid.
   Internal exact division now retains all representable digits and

@@ -228,11 +228,13 @@ fn exact_decimal_reciprocal(
     dec_coeff_pow_unit_repr(2, scale - twos),
     dec_coeff_pow_unit_repr(5, scale - fives),
   )
+  // The reciprocal of an in-range operand can have an exponent below
+  // Int32::min_value. Round it on the same grid as an exact quotient.
   Some(
-    normalize_decimal_parts_ctx_repr(
+    finish_exact_decimal_quotient(
       value.is_sign_minus(),
       magnitude,
-      -scale - value.exponent10(),
+      -scale.to_int64() - value.exponent10().to_int64(),
       ctx,
     ),
   )
@@ -295,8 +297,8 @@ fn exact_decimal_division_result(
     dividend.coefficient_repr(),
     divisor.coefficient_repr(),
   )
-  // The gcd divides both coefficients, and by the criterion above the reduced
-  // denominator has only the factors 2 and 5, so the count below leaves 1.
+  // The reduced denominator has only the factors 2 and 5. A cofactor
+  // left after both extractions means the exact scale exceeds Int32.
   let (reduced_denominator, _) = dec_coeff_div_rem_repr(
     divisor.coefficient_repr(),
     gcd,
@@ -304,7 +306,10 @@ fn exact_decimal_division_result(
   let (without_twos, twos) = dec_coeff_count_factor_unit_repr(
     reduced_denominator, 2,
   )
-  let (_, fives) = dec_coeff_count_factor_unit_repr(without_twos, 5)
+  let (rest, fives) = dec_coeff_count_factor_unit_repr(without_twos, 5)
+  guard dec_coeff_compare_repr(rest, dec_coeff_from_int(1)) == 0 else {
+    return Some(not_computed_result(ctx))
+  }
   let (reduced_numerator, _) = dec_coeff_div_rem_repr(
     dividend.coefficient_repr(),
     gcd,
