@@ -6,6 +6,13 @@ notes live in this file.
 
 ## Unreleased
 
+### Performance
+
+- Shorten binary exponential and logarithm series with shared reductions
+  on the native C backend. Rational rotations reduce trigonometric
+  arguments. A fixed-point enclosure can determine the requested result
+  or both directed endpoints when it fits one rounding cell.
+
 ## 0.12.2 - 2026-12-28
 
 ### Highlights

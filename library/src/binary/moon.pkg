@@ -41,6 +41,17 @@ options(
     ],
     "elementary_table_ln_words.mbt": [ "and", "native", [ "not", "llvm" ] ],
     "elementary_rect_ln.mbt": [ "and", "native", [ "not", "llvm" ] ],
+    "elementary_rect_exp.mbt": [ "and", "native", [ "not", "llvm" ] ],
+    "elementary_rect_exp_wbtest.mbt": [ "and", "native", [ "not", "llvm" ] ],
+    "elementary_rotation_words.mbt": [ "and", "native", [ "not", "llvm" ] ],
+    "elementary_rect_trig.mbt": [ "and", "native", [ "not", "llvm" ] ],
+    "elementary_rect_trig_wbtest.mbt": [ "and", "native", [ "not", "llvm" ] ],
+    "elementary_short_native.mbt": [ "and", "native", [ "not", "llvm" ] ],
+    "elementary_short_native_wbtest.mbt": [ "and", "native", [ "not", "llvm" ] ],
+    "elementary_short_other.mbt": [
+      "not",
+      [ "and", "native", [ "not", "llvm" ] ],
+    ],
     "elementary_table_ln_wbtest.mbt": [ "and", "native", [ "not", "llvm" ] ],
     "elementary_table_ln_other.mbt": [
       "not",

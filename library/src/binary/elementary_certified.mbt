@@ -141,10 +141,10 @@ fn binary_inexact_inner_endpoint(
     return endpoint
   }
   // Coefficients are odd, so bit_length counts the significant bits.
-  let coefficient = endpoint.coefficient_()
-  guard coefficient.bit_length() <= context.precision + 1 else {
+  guard endpoint.coefficient_bits() <= context.precision + 1 else {
     return endpoint
   }
+  let coefficient = endpoint.coefficient_()
   // |endpoint| = c * 2^e has its leading bit at t = e + bits(c) - 1, and the
   // breakpoints next to it are at least 2^(t - precision - 1) apart. The offset
   // 2^(e - shift) with shift >= precision + 3 - bits(c) is at most
@@ -348,6 +348,9 @@ fn binary_exp_bounds(
   value : Binary,
   work_precision : Int32,
 ) -> (Binary, Binary)? {
+  if binary_exp_dyadic_bounds(value, work_precision) is Some(bounds) {
+    return Some(bounds)
+  }
   if work_precision <= binary_exp_table_max_precision {
     match binary_exp_bounds_table(value, work_precision) {
       Some(bounds) => return Some(bounds)
@@ -768,6 +771,10 @@ fn binary_ln_bounds(
     binary_ln_unit_bounds_series(normalized, work_precision)
   } else {
     binary_ln_unit_bounds(normalized, work_precision, entry=true)
+  }
+  // In the unit binade the exponent contribution is exactly zero.
+  if value.exponent2() == 1 - coefficient_bits {
+    return unit_bounds
   }
   match (unit_bounds, binary_ln2_bounds(work_precision)) {
     (Some(unit), Some(ln2)) => {
@@ -1579,6 +1586,10 @@ pub fn Binary::try_exp_ctx(
               work,
               context.precision,
             ) {
+        if attempt == 0 &&
+          binary_short_exp_ln(self, context, true) is Some(result) {
+          return Ok(result)
+        }
         match binary_exp_bounds(self, work) {
           Some(bounds) => {
             let (result, unique, flags) = binary_certified_edge_rounding(
@@ -1728,16 +1739,20 @@ fn Binary::directed_pair(
     } else {
       !self.negative() &&
       self.compare(Binary::one_raw(precision=self.precision())) != 0
-    }) &&
-    binary_directed_pair_from_bounds(downward, upward, fn(work) {
-      if is_exp {
-        binary_exp_bounds(self, work)
-      } else {
-        binary_ln_bounds(self, work)
-      }
-    })
-    is Some(pair) {
-    return Ok(pair)
+    }) {
+    if binary_short_directed_pair(self, downward, is_exp) is Some(pair) {
+      return Ok(pair)
+    }
+    if binary_directed_pair_from_bounds(downward, upward, fn(work) {
+        if is_exp {
+          binary_exp_bounds(self, work)
+        } else {
+          binary_ln_bounds(self, work)
+        }
+      })
+      is Some(pair) {
+      return Ok(pair)
+    }
   }
   if is_exp {
     self
@@ -2262,6 +2277,10 @@ pub fn Binary::try_ln_ctx(
               work,
               context.precision,
             ) {
+        if attempt == 0 &&
+          binary_short_exp_ln(self, context, false) is Some(result) {
+          return Ok(result)
+        }
         match binary_ln_bounds(self, work) {
           Some(bounds) => {
             let (result, unique, flags) = binary_certified_inexact_target_rounding(
@@ -5268,6 +5287,9 @@ fn binary_trigonometric_bounds(
 ) -> (Binary, Binary)? {
   if operation != BinaryTrigonometricOperation::Tan {
     let cosine = operation == BinaryTrigonometricOperation::Cos
+    if binary_trig_tapered_bounds(value, cosine, work_precision) is Some(bounds) {
+      return Some(bounds)
+    }
     let bounds = if work_precision >= binary_trig_burst_min_precision {
       binary_trig_bounds_burst(value, cosine, work_precision)
     } else {
@@ -5636,11 +5658,23 @@ fn Binary::try_trigonometric_limited(
       if tiny is Some(result) {
         return Ok(result)
       }
+      let initial = Int32::max(required.to_int(), self.precision() + 16)
+      if initial <= work_limit &&
+        operation != BinaryTrigonometricOperation::Tan &&
+        binary_short_trig(
+          self,
+          context,
+          operation == BinaryTrigonometricOperation::Cos,
+          initial,
+        )
+        is Some(result) {
+        return Ok(result)
+      }
       binary_ziv_round(
         operation.name(),
         context,
         fn(work) { binary_trigonometric_bounds(self, operation, work) },
-        initial=Int32::max(required.to_int(), self.precision() + 16),
+        initial~,
         work_limit~,
         range_if_never=true,
       )

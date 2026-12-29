@@ -15,10 +15,10 @@ class LnWordsTest(unittest.TestCase):
         # This uses neither the atanh argument nor the generator's recurrence.
         text = generator.OUTPUT.read_text(encoding="utf-8")
         words = [int(w, 16) for w in re.findall(r"0x([0-9a-f]{16})UL", text)]
-        self.assertEqual(len(words), 21 * 130)
-        for row in range(21):
-            k = 3 * (1 + row // 7)
-            j = row % 7 + 1
+        self.assertEqual(len(words), 44 * 130)
+        for row in range(44):
+            k = 3 * (1 + row // 7) if row < 21 else row - 11
+            j = row % 7 + 1 if row < 21 else 1
             with self.subTest(k=k, j=j):
                 power = 1 << (8320 + 32)
                 total = 0
