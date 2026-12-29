@@ -580,8 +580,8 @@
    "id": "certified-Y10",
    "family": "certified: tiny argument",
    "file": "library/src/decimal/certified_math.mbt",
-   "site": "    !value.negative,\n    top + 1L,\n    ctx,",
-   "replacement": "    value.negative,\n    top + 1L,\n    ctx,",
+   "site": "    !value.is_sign_minus(),\n    top + 1L,\n    ctx,",
+   "replacement": "    value.is_sign_minus(),\n    top + 1L,\n    ctx,",
    "obligation": "exp(x) of a tiny positive x lies above 1 and of a tiny negative x below 1: the one-sided rounding follows the sign of x",
    "obligation_kind": "rounding",
    "expected_tests": [
@@ -629,8 +629,8 @@
    "id": "certified-Y13",
    "family": "certified: scaled loop",
    "file": "library/src/decimal/elementary_rcp.mbt",
-   "site": "                  { ..endpoint, exponent10: endpoint.exponent10 + shift, }",
-   "replacement": "                  { ..endpoint, exponent10: endpoint.exponent10 - shift, }",
+   "site": "                  endpoint.with_finite_exponent(endpoint.exponent10() + shift)",
+   "replacement": "                  endpoint.with_finite_exponent(endpoint.exponent10() - shift)",
    "obligation": "the scaled loop multiplies the enclosure by 10^shift (an exponent shift) before rounding",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [
@@ -671,8 +671,8 @@
    "id": "certified-Y16",
    "family": "certified: exact rsqrt",
    "file": "library/src/decimal/elementary_rcp.mbt",
-   "site": "  let preferred = -decimal_floor_div64(value.exponent10.to_int64(), 2L)",
-   "replacement": "  let preferred = decimal_floor_div64(value.exponent10.to_int64(), 2L)",
+   "site": "  let preferred = -decimal_floor_div64(value.exponent10().to_int64(), 2L)",
+   "replacement": "  let preferred = decimal_floor_div64(value.exponent10().to_int64(), 2L)",
    "obligation": "Q(rSqrt(x)) is -floor(Q(x) / 2) (IEEE 754-2019 9.2.2)",
    "obligation_kind": "standard conformance",
    "expected_tests": [
@@ -685,8 +685,8 @@
    "id": "certified-Y17",
    "family": "certified: compound tiny argument",
    "file": "library/src/decimal/elementary_rcp.mbt",
-   "site": "      (n > 0) == !self.negative,\n      error_exponent,",
-   "replacement": "      (n > 0) == self.negative,\n      error_exponent,",
+   "site": "      (n > 0) == !self.is_sign_minus(),\n      error_exponent,",
+   "replacement": "      (n > 0) == self.is_sign_minus(),\n      error_exponent,",
    "obligation": "(1 + x)^n - 1 has the sign of n x, so the result is above 1 exactly when n and x have the same sign",
    "obligation_kind": "mathematical correctness",
    "expected_tests": [

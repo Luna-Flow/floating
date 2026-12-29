@@ -29,15 +29,20 @@ fn signed_exponent10_64(exponent : Int64) -> String {
 
 ///|
 fn format_special_gda(value : Decimal) -> String {
-  match value.class {
-    FpClass::Infinity => if value.negative { "-Infinity" } else { "Infinity" }
+  match value.classify() {
+    FpClass::Infinity =>
+      if value.is_sign_minus() {
+        "-Infinity"
+      } else {
+        "Infinity"
+      }
     FpClass::NaN => {
-      let prefix = if value.negative { "-" } else { "" }
-      let kind = if value.signaling_nan { "sNaN" } else { "NaN" }
-      if value.coefficient.is_zero() {
+      let prefix = if value.is_sign_minus() { "-" } else { "" }
+      let kind = if value.is_signaling_nan() { "sNaN" } else { "NaN" }
+      if value.coefficient_repr().is_zero() {
         prefix + kind
       } else {
-        prefix + kind + value.coefficient.to_string()
+        prefix + kind + value.coefficient_repr().to_string()
       }
     }
     FpClass::Finite => abort("format_special_gda expects a special value")
@@ -46,18 +51,18 @@ fn format_special_gda(value : Decimal) -> String {
 
 ///|
 fn format_plain_finite(value : Decimal) -> String {
-  let prefix = if value.negative { "-" } else { "" }
-  if value.coefficient.is_zero() {
-    if value.exponent10 < 0 {
-      return prefix + "0." + zeros(-value.exponent10)
+  let prefix = if value.is_sign_minus() { "-" } else { "" }
+  if value.coefficient_repr().is_zero() {
+    if value.exponent10() < 0 {
+      return prefix + "0." + zeros(-value.exponent10())
     }
-    return prefix + "0" + zeros(value.exponent10)
+    return prefix + "0" + zeros(value.exponent10())
   }
-  let digits = value.coefficient.to_string()
-  if value.exponent10 >= 0 {
-    prefix + digits + zeros(value.exponent10)
+  let digits = value.coefficient_repr().to_string()
+  if value.exponent10() >= 0 {
+    prefix + digits + zeros(value.exponent10())
   } else {
-    let split = digits.length() + value.exponent10
+    let split = digits.length() + value.exponent10()
     if split > 0 {
       prefix + digits[:split].to_owned() + "." + digits[split:].to_owned()
     } else {
@@ -68,18 +73,18 @@ fn format_plain_finite(value : Decimal) -> String {
 
 ///|
 fn format_sci_finite(value : Decimal) -> String {
-  let prefix = if value.negative { "-" } else { "" }
-  if value.coefficient.is_zero() {
-    if value.exponent10 <= 0 && value.exponent10 >= -6 {
+  let prefix = if value.is_sign_minus() { "-" } else { "" }
+  if value.coefficient_repr().is_zero() {
+    if value.exponent10() <= 0 && value.exponent10() >= -6 {
       return format_plain_finite(value)
     }
-    return prefix + "0" + signed_exponent10(value.exponent10)
+    return prefix + "0" + signed_exponent10(value.exponent10())
   }
   let adjusted = adjusted_exponent(value)
-  if value.exponent10 <= 0 && adjusted >= -6 {
+  if value.exponent10() <= 0 && adjusted >= -6 {
     return format_plain_finite(value)
   }
-  let digits = value.coefficient.to_string()
+  let digits = value.coefficient_repr().to_string()
   let significand = if digits.length() == 1 {
     digits
   } else {
@@ -109,14 +114,14 @@ fn ceil_multiple3_64(n : Int64) -> Int64 {
 
 ///|
 fn format_eng_finite(value : Decimal) -> String {
-  if value.coefficient.is_zero() {
-    let exponent10 = value.exponent10.to_int64()
+  if value.coefficient_repr().is_zero() {
+    let exponent10 = value.exponent10().to_int64()
     if exponent10 <= 0L && exponent10 >= -6L {
       return format_plain_finite(value)
     }
     let eng_exp = ceil_multiple3_64(exponent10)
     let zero_count = (eng_exp - exponent10).to_int()
-    let prefix = if value.negative { "-" } else { "" }
+    let prefix = if value.is_sign_minus() { "-" } else { "" }
     if zero_count == 0 {
       prefix + "0" + signed_exponent10_64(eng_exp)
     } else {
@@ -125,12 +130,12 @@ fn format_eng_finite(value : Decimal) -> String {
   } else {
     let adjusted = adjusted_exponent64(value)
     let eng_exp = floor_multiple3_64(adjusted)
-    if adjusted >= -6L && (value.exponent10 <= 0 || eng_exp == 0L) {
+    if adjusted >= -6L && (value.exponent10() <= 0 || eng_exp == 0L) {
       return format_plain_finite(value)
     }
     let int_digits = (adjusted - eng_exp + 1L).to_int()
-    let prefix = if value.negative { "-" } else { "" }
-    let digits = value.coefficient.to_string()
+    let prefix = if value.is_sign_minus() { "-" } else { "" }
+    let digits = value.coefficient_repr().to_string()
     let significand = if int_digits >= digits.length() {
       digits + zeros(int_digits - digits.length())
     } else if int_digits <= 0 {
@@ -146,7 +151,7 @@ fn format_eng_finite(value : Decimal) -> String {
 
 ///|
 fn format_sci_gda(value : Decimal) -> String {
-  match value.class {
+  match value.classify() {
     FpClass::Finite => format_sci_finite(value)
     _ => format_special_gda(value)
   }
@@ -154,7 +159,7 @@ fn format_sci_gda(value : Decimal) -> String {
 
 ///|
 fn format_eng_gda(value : Decimal) -> String {
-  match value.class {
+  match value.classify() {
     FpClass::Finite => format_eng_finite(value)
     _ => format_special_gda(value)
   }
@@ -507,14 +512,14 @@ pub fn Decimal::to_eng_string(self : Decimal) -> String {
 
 ///|
 pub impl Show for Decimal with fn to_string(self) {
-  match self.class {
+  match self.classify() {
     FpClass::NaN => {
-      let prefix = if self.negative { "-" } else { "" }
-      let kind = if self.signaling_nan { "snan" } else { "nan" }
-      if self.coefficient.is_zero() {
+      let prefix = if self.is_sign_minus() { "-" } else { "" }
+      let kind = if self.is_signaling_nan() { "snan" } else { "nan" }
+      if self.coefficient_repr().is_zero() {
         prefix + kind
       } else {
-        prefix + kind + self.coefficient.to_string()
+        prefix + kind + self.coefficient_repr().to_string()
       }
     }
     FpClass::Infinity =>
@@ -524,8 +529,8 @@ pub impl Show for Decimal with fn to_string(self) {
         "inf"
       }
     FpClass::Finite => {
-      let pre = self.coefficient.digits10() + self.exponent10
-      if self.exponent10 > 0 || pre < -5 {
+      let pre = self.coefficient_repr().digits10() + self.exponent10()
+      if self.exponent10() > 0 || pre < -5 {
         format_sci_finite(self)
       } else {
         format_plain_finite(self)

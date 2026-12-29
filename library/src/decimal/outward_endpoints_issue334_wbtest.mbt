@@ -38,8 +38,8 @@ test "outward endpoints enclose the exact expansion" {
         hi.total_order_compare(Decimal::from_string_ctx(hi_max, wide).0) <= 0,
         msg="upper too high \{label} \{hi}",
       )
-      assert_true(digits10(lo.coefficient.to_bigint()) <= digits + 1)
-      assert_true(digits10(hi.coefficient.to_bigint()) <= digits + 1)
+      assert_true(digits10(lo.coefficient_repr().to_bigint()) <= digits + 1)
+      assert_true(digits10(hi.coefficient_repr().to_bigint()) <= digits + 1)
       checked += 1
     }
     assert_true(found)

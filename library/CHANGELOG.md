@@ -18,6 +18,16 @@ notes live in this file.
 
 ### Performance
 
+- Store ordinary decimal values in two words on 64-bit native targets.
+  The arithmetic interface and logical debug fields are unchanged.
+  Rebuild native dependents. Object identity can change across builds.
+- Reuse the integer square root kernel for full-width ordinary decimals
+  when an exact square is ruled out. In both decimal packages, propagate
+  carries through two columns at a time for eligible short shifts on
+  native targets.
+- Reuse the exponent sum in GDA product range checks. When rounding a
+  finite GDA result carries into an extra digit, construct the new
+  power of ten directly.
 - Reuse the output buffer during two balanced Karatsuba levels of a
   short binary product on native x86-64 builds with grouped rows.
 - Store a GDA decimal in two words on 64-bit native targets. Keep

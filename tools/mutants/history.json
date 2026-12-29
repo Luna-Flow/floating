@@ -641,6 +641,84 @@
    "change": "replacement",
    "reason": "The logarithmic cell filter reads the sign and coefficient through accessors. The edit drops only the zero check. Keep the conditional argument for the enclosing calculation and test the filter directly before evaluating either logarithm.",
    "original_obligation": "a cell whose lower boundary is zero (Ceiling, Up results at the smallest subnormal) has no logarithm and falls back to the next stage instead of failing"
+  },
+  {
+   "id": "decimal-A04",
+   "change": "replacement",
+   "reason": "The exponents now come from exponent10(). The mutation still uses the nonzero operand’s exponent even when the zero has a smaller one.",
+   "original_obligation": "a sum with one zero operand moves the other operand towards the smaller of the two exponents (IEEE 754-2019 5.4.1)"
+  },
+  {
+   "id": "decimal-S03",
+   "change": "replacement",
+   "reason": "Use the decoded sign and coefficient. Dropping the coefficient check still makes the square root of negative zero invalid.",
+   "original_obligation": "sqrt(-0) is -0 and only a negative nonzero operand is invalid (IEEE 754-2019 5.4.1, 7.2)"
+  },
+  {
+   "id": "decimal-V03",
+   "change": "replacement",
+   "reason": "The numerator accessor wraps the call across lines. Dividing the numerator by one still omits its reduction by the gcd.",
+   "original_obligation": "the exact quotient is built from the numerator divided by the gcd of the coefficients"
+  },
+  {
+   "id": "decimal-B126",
+   "change": "replacement",
+   "reason": "The quotient exposes its exponent and coefficient through accessors. The mutation still omits the precision cut from the tininess test.",
+   "original_obligation": "an exact quotient is subnormal only when its magnitude is below the normal range, not when its stored exponent is below Etiny"
+  },
+  {
+   "id": "decimal-B52",
+   "change": "replacement",
+   "reason": "Read the sign through is_sign_minus(). The mutation still returns signed infinity on overflow in every rounding direction.",
+   "original_obligation": "scaleb overflow honours the rounding direction: the largest finite value instead of infinity when the mode rounds toward zero (IEEE 754-2019 7.4)"
+  },
+  {
+   "id": "decimal-B118a",
+   "change": "site",
+   "reason": "The coefficient width now comes from coefficient_repr(). The mutation still restricts working precision to the context even for a wider integer part.",
+   "original_obligation": "to_integral never rounds the integral part to the context precision: the working precision is widened to the operand's length"
+  },
+  {
+   "id": "decimal-B93a",
+   "change": "replacement",
+   "reason": "The cosh branch is unchanged. Its replacement must read the sign through is_sign_minus() to reject negative infinity as invalid.",
+   "original_obligation": "cosh(-inf) = +inf (cosh is even), no exception (IEEE 754-2019 9.2.1)"
+  },
+  {
+   "id": "decimal-B55b",
+   "change": "replacement",
+   "reason": "Both the sign and coefficient now use accessors. The mutation still tests the coefficient for a nonzero value inside the zero branch, losing the negative sign.",
+   "original_obligation": "to_binary(-0) is -0: conversions keep the sign of zero (IEEE 754-2019 5.4.2, 6.3)"
+  },
+  {
+   "id": "decimal-B264",
+   "change": "replacement",
+   "reason": "The overflow guard now uses is_sign_minus() for both operands. The mutation still admits cancellation only one adjusted exponent above the limit.",
+   "original_obligation": "Overflow is signaled for the rounded sum, not for the larger operand alone: an opposite-sign addend can pull the sum back below Nmax (IEEE 754-2019 7.4)."
+  },
+  {
+   "id": "decimal-B332",
+   "change": "replacement",
+   "reason": "The result now takes the ordinate sign through with_sign_bit(). The mutation still creates a fresh signed zero, losing the rounded exponent.",
+   "original_obligation": "An atan2 result that rounds to zero keeps the exponent of the rounding (cohort member of least possible exponent, IEEE 754-2019 5.2); only the sign is imposed."
+  },
+  {
+   "id": "decimal-B194",
+   "change": "site",
+   "reason": "The base exponent is read by exponent10(). The mutation still substitutes zero for that exponent when choosing the cohort of the exact power of one.",
+   "original_obligation": "pow(+1, y) is exactly 1 in the cohort of preferred exponent floor(y * Q(x)) (IEEE 754-2019 9.2.2)."
+  },
+  {
+   "id": "decimal-B446",
+   "change": "replacement",
+   "reason": "The exponents now come from exponent10(). The mutation still subtracts them in Int32 before widening, allowing the difference to wrap.",
+   "original_obligation": "The exponent gap of two operands of a sum is taken in Int64: a gap above 2,000,000,000 digits is refused as not computable instead of wrapping."
+  },
+  {
+   "id": "decimal-B806b",
+   "change": "replacement",
+   "reason": "Classification now uses predicates. Checking is_nan() instead of is_infinite() still skips the overflow flags when division rounds to infinity.",
+   "original_obligation": "At the top of the stored range a division by a power of ten that rounds to the infinity of the rounding mode is the overflow of the context, with its flags (IEEE 754-2019 7.4)."
   }
  ]
 }

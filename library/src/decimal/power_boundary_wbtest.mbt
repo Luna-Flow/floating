@@ -18,7 +18,7 @@ test "decimal integer power below the overflow decade" {
     }
   }
   let (z, f) = x.try_pown_ctx(2, ctx).unwrap()
-  assert_true(z.class == FpClass::Infinity)
+  assert_true(z.is_infinite())
   assert_true(f == { ..i, overflow: true, })
 }
 
@@ -110,8 +110,8 @@ test "decimal rational powers retain coefficient exponents below minus a billion
       .with_refinement_limit(Some(1))
     for result in [x.try_pow_ctx(y, ctx), x.try_powr_ctx(y, ctx)] {
       let (z, f) = result.unwrap()
-      assert_eq(z.coefficient.to_bigint(), v)
-      assert_eq(z.exponent10, e)
+      assert_eq(z.coefficient_repr().to_bigint(), v)
+      assert_eq(z.exponent10(), e)
       assert_true(f == g)
     }
   }
@@ -143,8 +143,8 @@ test "decimal exact rational powers retain the nearest available subnormal cohor
     let ctx = DecimalContext::new(precision=p, e_max=emax)
     for result in [x.try_pow_ctx(y, ctx), x.try_powr_ctx(y, ctx)] {
       let (z, f) = result.unwrap()
-      assert_eq(z.coefficient.to_bigint(), c)
-      assert_eq(z.exponent10, q)
+      assert_eq(z.coefficient_repr().to_bigint(), c)
+      assert_eq(z.exponent10(), q)
       assert_true(f == DecimalFlags::new())
     }
   }
@@ -163,8 +163,8 @@ test "decimal integer powers do not require guard digits for exact results" {
   let two = Decimal::from_int(2)
   for (n, c, q) in [(2, 4N, 0), (-3, 125N, -3)] {
     let (z, f) = two.try_pown_ctx(n, ctx).unwrap()
-    assert_eq(z.coefficient.to_bigint(), c)
-    assert_eq(z.exponent10, q)
+    assert_eq(z.coefficient_repr().to_bigint(), c)
+    assert_eq(z.exponent10(), q)
     assert_true(f == DecimalFlags::new())
   }
 }
@@ -189,7 +189,7 @@ test "decimal integer powers distinguish a working limit from overflow" {
   assert_true(g == { ..DecimalFlags::new(), not_computed: true, })
   let n = Decimal::from_string("2147483648").unwrap()
   let (v, f) = Decimal::from_int(99).try_pow_ctx(n, ctx).unwrap()
-  assert_true(v.class == FpClass::Infinity && !v.negative)
+  assert_true(v.is_infinite() && !v.is_sign_minus())
   assert_true(f == { ..DecimalFlags::new(), overflow: true, inexact: true, })
 }
 

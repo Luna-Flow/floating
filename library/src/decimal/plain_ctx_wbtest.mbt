@@ -250,9 +250,9 @@ test "plain sums and products at an exact tie" {
     }
     match answer {
       Some((value, flags)) => {
-        assert_eq(value.coefficient.to_string(), coefficient)
-        assert_eq(value.exponent10, exponent)
-        assert_eq(value.negative, negative)
+        assert_eq(value.coefficient_repr().to_string(), coefficient)
+        assert_eq(value.exponent10(), exponent)
+        assert_eq(value.is_sign_minus(), negative)
         assert_true(flags.inexact && !flags.underflow && !flags.overflow)
       }
       None => fail("the plain path declined \{operation} \{left} \{right}")
@@ -274,7 +274,7 @@ test "one-limb termination and remainder agree with integer arithmetic" {
   let mut terminating = 0
   for row in word_divisor_rows() {
     let (text, divisor, ends, remainder) = row
-    let numerator = Decimal::from_string_ctx(text, wide).0.coefficient
+    let numerator = Decimal::from_string_ctx(text, wide).0.coefficient_repr()
     let finite = has_finite_decimal_expansion_repr(
       numerator,
       dec_coeff_from_int(divisor),
@@ -328,8 +328,8 @@ test "bounded alignment rounds an absorbed unit on either side of a decade" {
       guard decimal_add_plain(high, one, ctx, subtract) is Some((value, flags)) else {
         fail("bounded exact alignment declined")
       }
-      assert_eq(value.coefficient.to_bigint(), expected)
-      assert_eq(value.exponent10, exponent)
+      assert_eq(value.coefficient_repr().to_bigint(), expected)
+      assert_eq(value.exponent10(), exponent)
       assert_true(flags.inexact)
       assert_false(flags.underflow || flags.overflow)
     }
@@ -365,9 +365,9 @@ test "compact 16-digit products preserve exactness at a full-word cut" {
     let lhs = Decimal::from_string_ctx("-" + a, wide).0
     let rhs = Decimal::from_string_ctx(b, wide).0
     let (value, flags) = lhs.mul_ctx(rhs, context)
-    assert_eq(value.coefficient.to_string(), expected)
-    assert_eq(value.exponent10, e)
-    assert_true(value.negative)
+    assert_eq(value.coefficient_repr().to_string(), expected)
+    assert_eq(value.exponent10(), e)
+    assert_true(value.is_sign_minus())
     assert_eq(flags.inexact, inexact)
     assert_true(!flags.underflow && !flags.overflow)
   }

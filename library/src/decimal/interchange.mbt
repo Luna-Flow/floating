@@ -329,7 +329,7 @@ fn decimal_interchange_coefficient_digits(
   value : Decimal,
   precision : Int32,
 ) -> String {
-  let digits = value.coefficient.to_string()
+  let digits = value.coefficient_repr().to_string()
   if digits.length() >= precision {
     digits
   } else {
@@ -536,12 +536,16 @@ fn Decimal::to_interchange_hex_dpd(
   let bias = decimal_interchange_bias(format)
   let sign_shift = total_bits - 1
   let special_prefix_shift = coeff_bits + exp_bits
-  let (applied, flags) = match self.class {
+  let (applied, flags) = match self.classify() {
     FpClass::Finite => self.apply_ctx(ctx)
     FpClass::Infinity | FpClass::NaN => (self, DecimalFlags::new())
   }
-  let sign_bit = if applied.negative { bigint_one() } else { bigint_zero() }
-  let bits = match applied.class {
+  let sign_bit = if applied.is_sign_minus() {
+    bigint_one()
+  } else {
+    bigint_zero()
+  }
+  let bits = match applied.classify() {
     FpClass::Infinity =>
       (sign_bit << sign_shift) +
       (BigInt::from_int(0b11110) << special_prefix_shift)
@@ -553,7 +557,7 @@ fn Decimal::to_interchange_hex_dpd(
       let payload_bits = decimal_interchange_digits_to_coefficient_bits(
         payload_digits,
       )
-      let signal_head = if applied.signaling_nan { 1 } else { 0 }
+      let signal_head = if applied.is_signaling_nan() { 1 } else { 0 }
       let exponent_head = BigInt::from_int(signal_head) << (exp_bits - 1)
       (sign_bit << sign_shift) +
       (BigInt::from_int(0b11111) << special_prefix_shift) +
@@ -564,7 +568,7 @@ fn Decimal::to_interchange_hex_dpd(
       let digits = decimal_interchange_coefficient_digits(applied, precision)
       let msd = digits[0].to_int() - '0'.to_int()
       let continuation = digits[1:].to_owned()
-      let exponent = applied.exponent10 + bias
+      let exponent = applied.exponent10() + bias
       let exp_msb = exponent >> exp_bits
       let exp_continuation = exponent % (1 << exp_bits)
       let combination = if msd >= 8 {
@@ -665,12 +669,16 @@ fn Decimal::to_interchange_hex_bid(
   let large_coeff_bits = small_coeff_bits - 2
   let sign_shift = total_bits - 1
   let special_prefix_shift = coeff_bits + exp_bits
-  let (applied, flags) = match self.class {
+  let (applied, flags) = match self.classify() {
     FpClass::Finite => self.apply_ctx(ctx)
     FpClass::Infinity | FpClass::NaN => (self, DecimalFlags::new())
   }
-  let sign_bit = if applied.negative { bigint_one() } else { bigint_zero() }
-  let bits = match applied.class {
+  let sign_bit = if applied.is_sign_minus() {
+    bigint_one()
+  } else {
+    bigint_zero()
+  }
+  let bits = match applied.classify() {
     FpClass::Infinity =>
       (sign_bit << sign_shift) +
       (BigInt::from_int(0b11110) << special_prefix_shift)
@@ -685,7 +693,7 @@ fn Decimal::to_interchange_hex_bid(
           decimal_interchange_payload_digits(format),
         ),
       )
-      let signal_head = if applied.signaling_nan { 1 } else { 0 }
+      let signal_head = if applied.is_signaling_nan() { 1 } else { 0 }
       let exponent_head = BigInt::from_int(signal_head) << (exp_bits - 1)
       (sign_bit << sign_shift) +
       (BigInt::from_int(0b11111) << special_prefix_shift) +
@@ -693,8 +701,8 @@ fn Decimal::to_interchange_hex_bid(
       payload
     }
     FpClass::Finite => {
-      let coefficient = applied.coefficient.to_bigint()
-      let exponent = applied.exponent10 + bias
+      let coefficient = applied.coefficient_repr().to_bigint()
+      let exponent = applied.exponent10() + bias
       if coefficient < bigint_one() << small_coeff_bits {
         (sign_bit << sign_shift) +
         (BigInt::from_int(exponent) << small_coeff_bits) +

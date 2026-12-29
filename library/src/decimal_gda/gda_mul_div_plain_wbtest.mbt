@@ -180,3 +180,111 @@ test "multiply and divide plain paths, chained contexts" {
     }
   }
 }
+
+///|
+// oracle: E
+// source: the general routes at the public level, comparing the complete outcome at a carry into Emax
+// shares: add_plain_check, mul_div_plain_check, add_ctx, sub_ctx, mul_ctx, div_ctx and complete_decimal_gda
+// underneath: the official decTest corpus is a level A oracle for extended arithmetic without traps. Trap priority and accumulated flags stay level E.
+test "plain rounding at Emax across coefficient storage boundaries" {
+  let half = add_plain_operand("5", -1, false)
+  let one = add_plain_operand("1", 0, false)
+  let three = add_plain_operand("3", 0, false)
+  let ten = add_plain_operand("10", 0, false)
+  let traps = GdaTrapSet::new().with_signal(Rounded).with_signal(Inexact)
+  for precision in [1, 18, 19, 36, 37, 100] {
+    let nines = String::make(precision, '9')
+    let below = add_plain_operand(nines, 0, false)
+    let near = add_plain_operand(nines + "9", -1, false)
+    let third = add_plain_operand("2" + nines, 0, false)
+    let scaled = add_plain_operand(nines, -1, false)
+    for mode in add_plain_modes {
+      let ctx = GdaContext::new(
+        precision~,
+        rounding=mode,
+        e_min=-precision,
+        e_max=precision,
+        traps~,
+      )
+      // 10^p - 1/2, 10^p - 1/10 and 10^p - 1/3 can round to 10^p.
+      // The last product drops only zero digits, so only Rounded traps.
+      add_plain_check(below, half, ctx)
+      add_plain_check(below.neg(), half.neg(), ctx)
+      mul_div_plain_check(near, one, ctx)
+      mul_div_plain_check(near.neg(), one, ctx)
+      mul_div_plain_check(third, three, ctx)
+      mul_div_plain_check(third.neg(), three, ctx)
+      mul_div_plain_check(scaled, ten, ctx)
+    }
+  }
+}
+
+///|
+// oracle: B
+// source: (9 * 10^18 + r) * 10^s times one at precision 1 keeps 9
+//   with exponent s+18, or 1 with exponent s+19. The retained 9 is
+//   odd and never 0 or 5. All rows discard 18 places. A zero tail
+//   traps Rounded alone, a nonzero tail traps Inexact first.
+// shares: finite_with_exponent_repr and gda_context_with_flags build
+//   inputs only. Both the plain lane and public multiply are checked
+//   against the integer expectations, independently of each other.
+// primitives: integer comparisons, exponent addition and flag equality
+test "one-digit plain product transfers a wide carry and preserves old flags" {
+  let traps = GdaTrapSet::new()
+    .with_signal(DivisionByZero)
+    .with_signal(Overflow)
+    .with_signal(Underflow)
+    .with_signal(Inexact)
+    .with_signal(Rounded)
+  let prior = { ..GdaFlags::new(), division_by_zero: true, }
+  let one = finite_with_exponent_repr(false, DecCoeff::Small(1UL), 0, 1)
+  let half = 500000000000000000UL
+  for mode in add_plain_modes {
+    let base = GdaContext::new(precision=1, rounding=mode, traps~)
+    let ctx = gda_context_with_flags(base, prior)
+    // Before rounding the adjusted exponent is Emin, 0 or Emax-1.
+    for s in [-1000000017, -18, 999999980] {
+      for negative in [false, true] {
+        for r in [0UL, half - 1UL, half, half + 1UL, 999999999999999999UL] {
+          let x = finite_with_exponent_repr(
+            negative,
+            DecCoeff::Pair(9UL, r),
+            s,
+            19,
+          )
+          let inexact = r != 0UL
+          let away = match mode {
+            HalfEven | HalfUp => r >= half
+            HalfDown => r > half
+            Ceiling => !negative
+            Floor => negative
+            Up => true
+            Down | ZeroFiveUp => false
+          }
+          let carry = inexact && away
+          let expected = { ..GdaFlags::new(), rounded: true, inexact, }
+          let sticky = { ..expected, division_by_zero: true, }
+          let trap : GdaSignal = if inexact { Inexact } else { Rounded }
+          guard gda_mul_plain(x, one, ctx, s.to_int64()) is Some(plain) else {
+            fail("wide one-digit product missed the plain route")
+          }
+          for result in [plain, multiply(x, one, ctx)] {
+            guard result is Trapped(signal, value, next, raised) else {
+              fail("expected a rounding trap")
+            }
+            guard value.coefficient_repr() is DecCoeff::Small(word) else {
+              fail("expected a single digit")
+            }
+            assert_true(value.is_finite() && value.is_signed() == negative)
+            assert_eq(value.precision(), 1)
+            assert_eq(word, if carry { 1UL } else { 9UL })
+            assert_eq(value.exponent10(), s + (if carry { 19 } else { 18 }))
+            assert_true(signal == trap && raised == expected)
+            assert_true(next.flags() == sticky && next.traps() == traps)
+          }
+          assert_true(ctx.flags() == prior)
+        }
+      }
+    }
+  }
+}

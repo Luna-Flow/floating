@@ -9,18 +9,21 @@ test "decimal parsing preserves coefficient-native finite and NaN payloads" {
     "000" + digits + "E-12",
     ctx,
   )
-  assert_true(finite.class == FpClass::Finite)
-  assert_eq(finite.coefficient.to_string(), digits)
-  assert_eq(finite.exponent10, -12)
+  assert_true(finite.is_finite())
+  assert_eq(finite.coefficient_repr().to_string(), digits)
+  assert_eq(finite.exponent10(), -12)
   assert_false(finite_flags.inexact)
 
   let (nan, nan_flags) = Decimal::from_string_ctx(
     "-sNaN0001234567890123456789012345678901", ctx,
   )
-  assert_true(nan.class == FpClass::NaN)
-  assert_true(nan.negative)
-  assert_true(nan.signaling_nan)
-  assert_eq(nan.coefficient.to_string(), "1234567890123456789012345678901")
+  assert_true(nan.is_nan())
+  assert_true(nan.is_sign_minus())
+  assert_true(nan.is_signaling_nan())
+  assert_eq(
+    nan.coefficient_repr().to_string(),
+    "1234567890123456789012345678901",
+  )
   assert_false(nan_flags.has_error())
 }
 
@@ -33,13 +36,13 @@ test "decimal parsing coefficient-native boundary paths preserve flags" {
   let (overflow, overflow_flags) = Decimal::from_string_ctx(
     "99999999E+100", ctx,
   )
-  assert_true(overflow.class == FpClass::Infinity)
+  assert_true(overflow.is_infinite())
   assert_true(overflow_flags.overflow)
   assert_true(overflow_flags.inexact)
 
   let (tiny, tiny_flags) = Decimal::from_string_ctx("1E-1000", ctx)
-  assert_true(tiny.class == FpClass::Finite)
-  assert_true(tiny.coefficient.is_zero())
+  assert_true(tiny.is_finite())
+  assert_true(tiny.coefficient_repr().is_zero())
   assert_true(tiny_flags.inexact)
   assert_true(tiny_flags.underflow)
 }

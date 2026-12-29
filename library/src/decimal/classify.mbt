@@ -5,8 +5,8 @@ fn quiet_nan_operand(
   value : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  guard value.class == FpClass::NaN else { return (value, DecimalFlags::new()) }
-  let precision = finite_precision_for_coeff(value.coefficient, ctx)
+  guard value.is_nan() else { return (value, DecimalFlags::new()) }
+  let precision = finite_precision_for_coeff(value.coefficient_repr(), ctx)
   // IEEE 754-2019 §3.5.2 and §6.2.3: a propagated payload is one the
   // destination can hold, and an interchange-shaped (clamped) format holds at
   // most p - 1 digits, as `from_string_ctx` already enforces.
@@ -15,18 +15,24 @@ fn quiet_nan_operand(
   } else {
     precision
   }
-  let payload = if value.coefficient.is_zero() {
-    value.coefficient
+  let payload = if value.coefficient_repr().is_zero() {
+    value.coefficient_repr()
   } else if limit == 0 {
     dec_coeff_zero()
-  } else if value.coefficient.digits10() > limit {
-    dec_coeff_mod_repr(value.coefficient, dec_coeff_power10_repr(limit))
+  } else if value.coefficient_repr().digits10() > limit {
+    dec_coeff_mod_repr(value.coefficient_repr(), dec_coeff_power10_repr(limit))
   } else {
-    value.coefficient
+    value.coefficient_repr()
   }
   (
-    make_special_repr(FpClass::NaN, value.negative, payload, precision, false),
-    if value.signaling_nan {
+    make_special_repr(
+      FpClass::NaN,
+      value.is_sign_minus(),
+      payload,
+      precision,
+      false,
+    ),
+    if value.is_signaling_nan() {
       invalid_flags()
     } else {
       DecimalFlags::new()
@@ -110,8 +116,8 @@ fn quiet_nan_pair_plain(lhs : Decimal, rhs : Decimal) -> Decimal? {
     return Some(
       make_special_repr(
         FpClass::NaN,
-        lhs.negative,
-        lhs.coefficient,
+        lhs.is_sign_minus(),
+        lhs.coefficient_repr(),
         precision,
         false,
       ),
@@ -121,8 +127,8 @@ fn quiet_nan_pair_plain(lhs : Decimal, rhs : Decimal) -> Decimal? {
     return Some(
       make_special_repr(
         FpClass::NaN,
-        rhs.negative,
-        rhs.coefficient,
+        rhs.is_sign_minus(),
+        rhs.coefficient_repr(),
         precision,
         false,
       ),
@@ -133,22 +139,35 @@ fn quiet_nan_pair_plain(lhs : Decimal, rhs : Decimal) -> Decimal? {
 
 ///|
 pub fn Decimal::classify(self : Decimal) -> FpClass {
-  self.class
+  if self.is_finite() {
+    FpClass::Finite
+  } else if self.payload is None {
+    FpClass::Infinity
+  } else {
+    FpClass::NaN
+  }
 }
 
 ///|
 pub fn Decimal::precision(self : Decimal) -> Int32 {
-  self.precision_
+  let p = (self.sign_precision & 0x7fff_ffffU).reinterpret_as_int()
+  if p != 0 {
+    p
+  } else if self.detail < 0 {
+    -self.detail
+  } else {
+    self.detail
+  }
 }
 
 ///|
 pub fn Decimal::signum(self : Decimal) -> Sign {
-  match self.class {
+  match self.classify() {
     FpClass::NaN => Sign::Zero
     _ =>
-      if self.coefficient.is_zero() && self.class == FpClass::Finite {
+      if self.coefficient_repr().is_zero() && self.is_finite() {
         Sign::Zero
-      } else if self.negative {
+      } else if self.is_sign_minus() {
         Sign::Negative
       } else {
         Sign::Positive
@@ -158,32 +177,36 @@ pub fn Decimal::signum(self : Decimal) -> Sign {
 
 ///|
 pub fn Decimal::coefficient(self : Decimal) -> BigInt {
-  self.coefficient.to_bigint()
+  self.coefficient_repr().to_bigint()
 }
 
 ///|
 pub fn Decimal::exponent10(self : Decimal) -> Int32 {
-  self.exponent10
+  if self.is_finite() {
+    self.detail
+  } else {
+    0
+  }
 }
 
 ///|
 pub fn Decimal::is_sign_minus(self : Decimal) -> Bool {
-  self.negative
+  self.sign_precision >= 0x8000_0000U
 }
 
 ///|
 pub fn Decimal::is_finite(self : Decimal) -> Bool {
-  self.class == FpClass::Finite
+  (self.sign_precision & 0x7fff_ffffU) != 0U
 }
 
 ///|
 pub fn Decimal::is_infinite(self : Decimal) -> Bool {
-  self.class == FpClass::Infinity
+  self.payload is None
 }
 
 ///|
 pub fn Decimal::is_nan(self : Decimal) -> Bool {
-  self.class == FpClass::NaN
+  !self.is_finite() && self.payload is Some(_)
 }
 
 ///|
@@ -193,28 +216,28 @@ pub fn Decimal::is_canonical(_self : Decimal) -> Bool {
 
 ///|
 pub fn Decimal::is_zero(self : Decimal) -> Bool {
-  self.class == FpClass::Finite && self.coefficient.is_zero()
+  self.is_finite() && self.coefficient_repr().is_zero()
 }
 
 ///|
 pub fn Decimal::is_negative_zero(self : Decimal) -> Bool {
-  self.is_zero() && self.negative
+  self.is_zero() && self.is_sign_minus()
 }
 
 ///|
 pub fn Decimal::is_quiet_nan(self : Decimal) -> Bool {
-  self.class == FpClass::NaN && !self.signaling_nan
+  self.is_nan() && self.detail > 0
 }
 
 ///|
 pub fn Decimal::is_signaling_nan(self : Decimal) -> Bool {
-  self.class == FpClass::NaN && self.signaling_nan
+  !self.is_finite() && self.detail < 0
 }
 
 ///|
 pub fn Decimal::nan_payload(self : Decimal) -> BigInt {
-  if self.class == FpClass::NaN {
-    coeff_bigint(self.coefficient)
+  if self.is_nan() {
+    coeff_bigint(self.coefficient_repr())
   } else {
     bigint_zero()
   }
@@ -223,7 +246,7 @@ pub fn Decimal::nan_payload(self : Decimal) -> BigInt {
 ///|
 pub fn Decimal::get_payload(self : Decimal) -> BigInt {
   // IEEE 754-2019 §9.7 getPayload: -1 when the operand is not a NaN.
-  if self.class == FpClass::NaN {
+  if self.is_nan() {
     self.nan_payload()
   } else {
     BigInt::from_int(-1)
@@ -241,7 +264,7 @@ fn Decimal::payload_result(
   payload : BigInt,
   signaling : Bool,
 ) -> Decimal {
-  let precision = self.precision_
+  let precision = self.precision()
   let coefficient = coeff_from_bigint(payload)
   if payload < BigInt::from_int(0) ||
     (coeff_digits(coefficient) > precision - 1 && !coefficient.is_zero()) {
@@ -249,7 +272,7 @@ fn Decimal::payload_result(
   }
   make_special_repr(
     FpClass::NaN,
-    self.negative,
+    self.is_sign_minus(),
     coefficient,
     precision,
     signaling,
@@ -276,25 +299,25 @@ pub fn Decimal::set_payload_signaling(
 /// two NaNs that differ only in payload are not identical; `==` compares values
 /// and `total_order_compare` orders representations.
 pub fn Decimal::identical(self : Decimal, other : Decimal) -> Bool {
-  self.class == other.class &&
-  self.negative == other.negative &&
-  self.signaling_nan == other.signaling_nan &&
-  self.precision_ == other.precision_ &&
-  self.exponent10 == other.exponent10 &&
-  dec_coeff_compare_repr(self.coefficient, other.coefficient) == 0
+  self.classify() == other.classify() &&
+  self.is_sign_minus() == other.is_sign_minus() &&
+  self.is_signaling_nan() == other.is_signaling_nan() &&
+  self.precision() == other.precision() &&
+  self.exponent10() == other.exponent10() &&
+  dec_coeff_compare_repr(self.coefficient_repr(), other.coefficient_repr()) == 0
 }
 
 ///|
 pub fn Decimal::is_subnormal(self : Decimal, ctx : DecimalContext) -> Bool {
-  self.class == FpClass::Finite &&
-  !self.coefficient.is_zero() &&
+  self.is_finite() &&
+  !self.coefficient_repr().is_zero() &&
   adjusted_exponent(self) < ctx.e_min
 }
 
 ///|
 pub fn Decimal::is_normal(self : Decimal, ctx : DecimalContext) -> Bool {
-  self.class == FpClass::Finite &&
-  !self.coefficient.is_zero() &&
+  self.is_finite() &&
+  !self.coefficient_repr().is_zero() &&
   adjusted_exponent(self) >= ctx.e_min
 }
 
@@ -302,28 +325,33 @@ pub fn Decimal::is_normal(self : Decimal, ctx : DecimalContext) -> Bool {
 /// The ten-valued class of IEEE 754-2019 clause 5.7.2; `class_name` is its
 /// textual form.
 pub fn Decimal::class_of(self : Decimal, ctx : DecimalContext) -> IeeeClass {
-  match self.class {
-    FpClass::NaN => if self.signaling_nan { SignalingNaN } else { QuietNaN }
+  match self.classify() {
+    FpClass::NaN =>
+      if self.is_signaling_nan() {
+        SignalingNaN
+      } else {
+        QuietNaN
+      }
     FpClass::Infinity =>
-      if self.negative {
+      if self.is_sign_minus() {
         NegativeInfinity
       } else {
         PositiveInfinity
       }
     FpClass::Finite =>
-      if self.coefficient.is_zero() {
-        if self.negative {
+      if self.coefficient_repr().is_zero() {
+        if self.is_sign_minus() {
           NegativeZero
         } else {
           PositiveZero
         }
       } else if self.is_subnormal(ctx) {
-        if self.negative {
+        if self.is_sign_minus() {
           NegativeSubnormal
         } else {
           PositiveSubnormal
         }
-      } else if self.negative {
+      } else if self.is_sign_minus() {
         NegativeNormal
       } else {
         PositiveNormal
@@ -333,12 +361,12 @@ pub fn Decimal::class_of(self : Decimal, ctx : DecimalContext) -> IeeeClass {
 
 ///|
 pub fn Decimal::neg(self : Decimal) -> Decimal {
-  { ..self, negative: !self.negative, }
+  self.with_sign_bit(!self.is_sign_minus())
 }
 
 ///|
 pub fn Decimal::abs(self : Decimal) -> Decimal {
-  if self.negative {
+  if self.is_sign_minus() {
     self.neg()
   } else {
     self
@@ -352,5 +380,5 @@ pub fn Decimal::copy(self : Decimal) -> Decimal {
 
 ///|
 pub fn Decimal::copy_sign(self : Decimal, other : Decimal) -> Decimal {
-  { ..self, negative: other.negative, }
+  self.with_sign_bit(other.is_sign_minus())
 }

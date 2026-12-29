@@ -53,8 +53,8 @@ exponent.
 infinity, a quiet NaN or a signaling NaN).
 
 ```mbti
-#derive(@debug.Debug)
 type Decimal
+pub impl @debug.Debug for Decimal
 ```
 
 A finite number keeps its exponent, so `2.50` and `2.5` are distinct members of
@@ -69,8 +69,8 @@ It is the precision of the context or constructor that produced it. GDA
 operations ignore the precision of the value and use the precision of the
 context instead.
 
-The coefficient is stored as a persistent decimal limb array, so a value can
-be shared freely.
+Coefficients of up to 36 digits use one or two decimal words. Larger
+coefficients use a fixed buffer of decimal limbs. Values can be shared freely.
 
 ### `Decimal::zero`, `Decimal::negative_zero`, `Decimal::one`
 

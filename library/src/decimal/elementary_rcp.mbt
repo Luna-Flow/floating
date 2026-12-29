@@ -64,13 +64,12 @@ fn decimal_certified_scaled_loop(
           None
         } else {
           match decimal_certified_endpoints(interval, wide) {
-            (Some(lower), Some(upper)) if lower.class == FpClass::Finite &&
-              upper.class == FpClass::Finite => {
+            (Some(lower), Some(upper)) if lower.is_finite() && upper.is_finite() => {
               let scale = fn(endpoint : Decimal) -> Decimal {
-                if endpoint.coefficient.is_zero() {
+                if endpoint.coefficient_repr().is_zero() {
                   endpoint
                 } else {
-                  { ..endpoint, exponent10: endpoint.exponent10 + shift, }
+                  endpoint.with_finite_exponent(endpoint.exponent10() + shift)
                 }
               }
               let lower_result = decimal_apply_finite_ctx(
@@ -121,8 +120,8 @@ fn decimal_rsqrt_exact_result(
 ) -> (Decimal, DecimalFlags)? {
   let target = decimal_math_target_precision(ctx).to_int64()
   let (coefficient, exponent) = remove_factor10_repr(
-    value.coefficient,
-    value.exponent10,
+    value.coefficient_repr(),
+    value.exponent10(),
   )
   guard exponent % 2 == 0 else { return None }
   // 5^b has ~0.7 b digits and 2^(b/2) ~0.15 b; 2^a ~0.3 a and 5^(a/2) ~0.35 a.
@@ -160,7 +159,7 @@ fn decimal_rsqrt_exact_result(
     return None
   }
   // IEEE 754-2019 9.2.2: Q(rSqrt(x)) is -floor(Q(x)/2).
-  let preferred = -decimal_floor_div64(value.exponent10.to_int64(), 2L)
+  let preferred = -decimal_floor_div64(value.exponent10().to_int64(), 2L)
   Some(
     decimal_exact_constant(
       false,
@@ -179,26 +178,30 @@ pub fn Decimal::try_rsqrt_ctx(
 ) -> Result[(Decimal, DecimalFlags), @def.ArithmeticError] {
   let limited = math_context_is_restricted(ctx) ||
     decimal_math_operand_out_of_range(self)
-  if self.class == FpClass::NaN {
+  if self.is_nan() {
     return Ok(quiet_nan_operand(self, ctx))
   }
-  if self.class == FpClass::Infinity {
+  if self.is_infinite() {
     // 9.2.1: rSqrt(+inf) is +0 with no exception; -inf is outside the domain
     // [0, +inf] (Table 9.1: x < 0 is invalid).
     return Ok(
-      if self.negative {
+      if self.is_sign_minus() {
         decimal_elementary_invalid(ctx)
       } else {
         decimal_elementary_zero(false, ctx)
       },
     )
   }
-  if self.coefficient.is_zero() {
+  if self.coefficient_repr().is_zero() {
     // 9.2.1: rSqrt(+-0) is +-inf and signals divideByZero.
-    let sign = if self.negative { Sign::Negative } else { Sign::Positive }
+    let sign = if self.is_sign_minus() {
+      Sign::Negative
+    } else {
+      Sign::Positive
+    }
     return Ok(decimal_elementary_division_by_zero(sign, ctx))
   }
-  if self.negative {
+  if self.is_sign_minus() {
     return Ok(decimal_elementary_invalid(ctx))
   }
   if limited {
@@ -211,10 +214,9 @@ pub fn Decimal::try_rsqrt_ctx(
   // x = s 10^(2k) with s = x 10^(-2k) in [1, 100): 1/sqrt(x) = 10^-k / sqrt(s).
   let adjusted = adjusted_exponent64(self)
   let even = adjusted - (adjusted % 2L + 2L) % 2L
-  let scaled = {
-    ..self,
-    exponent10: (self.exponent10.to_int64() - even).to_int(),
-  }
+  let scaled = self.with_finite_exponent(
+    (self.exponent10().to_int64() - even).to_int(),
+  )
   decimal_certified_scaled_result(
     scaled,
     (-(even / 2L)).to_int(),
@@ -255,7 +257,7 @@ pub fn Decimal::try_compound_ctx(
   let precision = finite_precision_for_coeff(dec_coeff_zero(), ctx)
   // 9.2: a signaling NaN signals invalid; 9.2.1: "compound(x, 0) is 1 for
   // x >= -1 or quiet NaN", "compound(qNaN, n) is qNaN for n != 0".
-  if self.class == FpClass::NaN {
+  if self.is_nan() {
     if self.is_signaling_nan() || n != 0 {
       return Ok(quiet_nan_operand(self, ctx))
     }
@@ -263,16 +265,13 @@ pub fn Decimal::try_compound_ctx(
   }
   // Table 9.1: the domain is [-1, +inf] x Z; "compound(x, n) is qNaN and
   // signals the invalid operation exception for x < -1" (n = 0 included).
-  if self.negative &&
-    (
-      self.class == FpClass::Infinity ||
-      self.compare(Decimal::from_int(-1, precision=1)) < 0
-    ) {
+  if self.is_sign_minus() &&
+    (self.is_infinite() || self.compare(Decimal::from_int(-1, precision=1)) < 0) {
     return Ok(decimal_elementary_invalid(ctx))
   }
   // Q(compound(x, n)) is floor(n * min(0, Q(x))) (9.2.2); Q(+inf) = +inf.
-  let quantum = if self.class == FpClass::Finite {
-    Int64::min(0L, self.exponent10.to_int64())
+  let quantum = if self.is_finite() {
+    Int64::min(0L, self.exponent10().to_int64())
   } else {
     0L
   }
@@ -280,7 +279,7 @@ pub fn Decimal::try_compound_ctx(
   if n == 0 {
     return Ok(decimal_compound_one(0L, ctx))
   }
-  if self.class == FpClass::Infinity {
+  if self.is_infinite() {
     // "compound(+inf, n) is +inf for n > 0", "+0 for n < 0".
     return Ok(
       if n > 0 {
@@ -290,7 +289,7 @@ pub fn Decimal::try_compound_ctx(
       },
     )
   }
-  if self.coefficient.is_zero() {
+  if self.coefficient_repr().is_zero() {
     // "compound(+-0, n) is 1".
     return Ok(decimal_compound_one(preferred, ctx))
   }
@@ -318,7 +317,7 @@ pub fn Decimal::try_compound_ctx(
   match
     decimal_tiny_argument_result(
       one,
-      (n > 0) == !self.negative,
+      (n > 0) == !self.is_sign_minus(),
       error_exponent,
       ctx,
     ) {
@@ -362,9 +361,9 @@ fn decimal_compound_exact_result(
   // - n > 0 and a < -(target + 2): 1 + x lies in (1, 1 + 10^-(target + 2)),
   //   so c = its coefficient without trailing zeros has more than target + 2
   //   digits and is not 1 (the sum is no power of ten): the same guard fails.
-  if !value.coefficient.is_zero() && n != 0 {
+  if !value.coefficient_repr().is_zero() && n != 0 {
     let a = adjusted_exponent64(value)
-    if value.exponent10 > 0 && a >= target + 2L {
+    if value.exponent10() > 0 && a >= target + 2L {
       return None
     }
     if n > 0 && a < -(target + 2L) {
@@ -376,8 +375,8 @@ fn decimal_compound_exact_result(
       decimal_exact_work_context(),
     ).0
   let (coefficient, exponent) = remove_factor10_repr(
-    sum.coefficient,
-    sum.exponent10,
+    sum.coefficient_repr(),
+    sum.exponent10(),
   )
   let count = n.to_int64() // |n| <= 2^31 as Int64
   let magnitude = count.abs()
@@ -462,8 +461,8 @@ fn decimal_compound_certified(
   // [10^-(|n| B), 10^(|n| B)] cannot be decided by the bracket (which only
   // decides beyond 10^(e_max + 2) or below 10^(etiny - 2)), so the bracket is
   // skipped there: the results are unchanged, the 128-bit log1p is saved.
-  let bound = if value.negative {
-    Int64::max(1L, -Int64::min(value.exponent10.to_int64(), 0L))
+  let bound = if value.is_sign_minus() {
+    Int64::max(1L, -Int64::min(value.exponent10().to_int64(), 0L))
   } else {
     Int64::max(adjusted_exponent64(value), 0L) + 2L
   }
@@ -548,13 +547,12 @@ pub fn Decimal::try_powr_ctx(
       None => ()
     }
   }
-  let x_zero = self.class == FpClass::Finite && self.coefficient.is_zero()
-  let y_zero = exponent.class == FpClass::Finite &&
-    exponent.coefficient.is_zero()
+  let x_zero = self.is_finite() && self.coefficient_repr().is_zero()
+  let y_zero = exponent.is_finite() && exponent.coefficient_repr().is_zero()
   // 9.2.1: "powr(x, y) signals the invalid operation exception for x < 0"
   // (-0 is not below 0). Before the NaN rule: "powr(x, qNaN) is qNaN for
   // x >= 0" leaves x < 0 to the invalid rule [ambiguous, #236 design note].
-  if self.class != FpClass::NaN && self.negative && !x_zero {
+  if !self.is_nan() && self.is_sign_minus() && !x_zero {
     return Ok(decimal_elementary_invalid(ctx))
   }
   // "powr(x, qNaN) is qNaN for x >= 0", "powr(qNaN, y) is qNaN" (also for
@@ -565,10 +563,10 @@ pub fn Decimal::try_powr_ctx(
   }
   // "powr(+-0, +-0)", "powr(+inf, +-0)" and "powr(+1, +-inf)" signal the
   // invalid operation exception.
-  let x_one = self.class == FpClass::Finite && is_finite_decimal_one(self)
+  let x_one = self.is_finite() && is_finite_decimal_one(self)
   if (x_zero && y_zero) ||
-    (self.class == FpClass::Infinity && y_zero) ||
-    (x_one && exponent.class == FpClass::Infinity) {
+    (self.is_infinite() && y_zero) ||
+    (x_one && exponent.is_infinite()) {
     return Ok(decimal_elementary_invalid(ctx))
   }
   // Every remaining pair has x >= 0, and powr agrees with pow there: the
@@ -579,7 +577,7 @@ pub fn Decimal::try_powr_ctx(
   // [ambiguous, #236 design note]; Q(powr) = Q(pow) = floor(y Q(x))
   // (9.2.2). -0 is passed as +0, where pow would apply its odd-integer sign
   // rule.
-  let base = if x_zero { { ..self, negative: false, } } else { self }
+  let base = if x_zero { self.with_sign_bit(false) } else { self }
   decimal_failure_of("powr", base.try_pow_ctx(exponent, ctx))
 }
 

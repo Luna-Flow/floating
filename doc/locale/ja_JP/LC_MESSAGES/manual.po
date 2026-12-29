@@ -15594,8 +15594,8 @@ msgid "A `Decimal` represents a finite value $(-1)^s c\\,10^q$ (including $\\pm 
 msgstr "`Decimal` は有限値 $(-1)^s c\\,10^q$（$\\pm 0$ を含む）、$\\pm\\infty$、または符号と非負整数のペイロードを持つ quiet NaN / signaling NaN を表します。各値は「値の精度」も持ちます。これはコンテキストが持ち得る形式の精度で、`1..=999999999`（`decimal_precision_max`）です。コンテキスト引数のない演算子と変換はこの精度を使います。フィールドは非公開なので、以下のオブザーバーを使ってください。`1.2` と `1.20` のように数学的に同じ値で指数が異なる値は、同じ*コホート*のメンバーです。数値比較では等しいものとして扱いますが、指数の違いは `quantum`、`same_quantum`、`total_order_compare`、書式化、交換エンコーディングで観察できます。"
 
 #: manual/floating/api/decimal.md:73
-msgid "The derived `Debug` implementation is promoted as `Decimal::to_repr`; see [Trait implementations](#trait-implementations)."
-msgstr "導出された `Debug` 実装は `Decimal::to_repr` として公開されています。[トレイト実装](#trait-implementations)を参照してください。"
+msgid "The `Debug` implementation exposes the logical fields through [`Decimal::to_repr`](#show-and-debug-decimalto_string-output-to_repr)."
+msgstr "`Debug` 実装は [`Decimal::to_repr`](#show-and-debug-decimalto_string-output-to_repr) を通じて値の論理フィールドを表示します。"
 
 #: manual/floating/api/decimal.md:78
 msgid "Return parts of the stored representation of a value."
@@ -17044,8 +17044,8 @@ msgid "`Decimal` implements `Show` and `Debug`."
 msgstr "`Decimal` は `Show` と `Debug` を実装します。"
 
 #: manual/floating/api/decimal.md:2513
-msgid "`to_string` formats a value in scientific notation without a context. Finite values use the scientific-string rule of [`to_sci_string`](#decimalto_sci_string-to_eng_string), so trailing zeros and the exponent are visible: `1.20`, `1E+3`, `1.2E-7`. Special values are written in lower case: `inf`, `-inf`, `nan`, `snan`, `-nan12`. `output` writes the same text to a logger. `to_repr` is the derived structural representation used by `debug_inspect` and `assert_eq`."
-msgstr "`to_string` はコンテキストなしで値を科学表記で書式化します。有限値には [`to_sci_string`](#decimalto_sci_string-to_eng_string) の科学表記文字列の規則が使われるため、末尾のゼロと指数が見えます：`1.20`、`1E+3`、`1.2E-7`。特殊値は小文字で書かれます：`inf`、`-inf`、`nan`、`snan`、`-nan12`。`output` は同じテキストをロガーに書き込みます。`to_repr` は `debug_inspect` と `assert_eq` が使う導出された構造的表現です。"
+msgid "`to_string` formats a value in scientific notation without a context. Finite values use the scientific-string rule of [`to_sci_string`](#decimalto_sci_string-to_eng_string), so trailing zeros and the exponent are visible: `1.20`, `1E+3`, `1.2E-7`. Special values are written in lower case: `inf`, `-inf`, `nan`, `snan`, `-nan12`. `output` writes the same text to a logger. `to_repr` reports the class, sign, coefficient, exponent, precision and signaling NaN flag for `debug_inspect` and `assert_eq`."
+msgstr "`to_string` はコンテキストなしで値を科学表記で書式化します。有限値には [`to_sci_string`](#decimalto_sci_string-to_eng_string) の科学表記文字列の規則が使われるため、末尾のゼロと指数が見えます：`1.20`、`1E+3`、`1.2E-7`。特殊値は小文字で書かれます：`inf`、`-inf`、`nan`、`snan`、`-nan12`。`output` は同じテキストをロガーに書き込みます。`to_repr` は `debug_inspect` と `assert_eq` に分類、符号、係数、指数、精度、シグナリング NaN フラグを返します。"
 
 #: manual/floating/api/decimal_checked.md:1
 msgid "decimal_checked API"
@@ -17283,8 +17283,8 @@ msgid "Every value stores a precision, the precision of the value (`precision()`
 msgstr "すべての値は精度、すなわち値の精度（`precision()`）を保持します。これは、その値を生成したコンテキストまたはコンストラクタの精度です。GDA の演算は値の精度を無視し、代わりにコンテキストの精度を使います。"
 
 #: manual/floating/api/decimal_gda.md:72
-msgid "The coefficient is stored as a persistent decimal limb array, so a value can be shared freely."
-msgstr "係数は永続的な十進のリム配列として保持されるため、値は自由に共有できます。"
+msgid "Coefficients of up to 36 digits use one or two decimal words. Larger coefficients use a fixed buffer of decimal limbs. Values can be shared freely."
+msgstr "36 桁までの係数は 1 語または 2 語の十進ワードで保持します。より長い係数は固定長バッファに十進のリムを格納します。値は自由に共有できます。"
 
 #: manual/floating/api/decimal_gda.md:77
 msgid "Return $+0$, $-0$ and $1$, each with exponent 0."

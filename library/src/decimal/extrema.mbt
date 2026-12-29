@@ -5,11 +5,11 @@ fn decimal_selected_extrema_result(
   selected : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
-  if selected.class == FpClass::Finite && selected.coefficient.is_zero() {
+  if selected.is_finite() && selected.coefficient_repr().is_zero() {
     return normalize_decimal_parts_ctx_repr(
-      selected.negative,
-      selected.coefficient,
-      selected.exponent10,
+      selected.is_sign_minus(),
+      selected.coefficient_repr(),
+      selected.exponent10(),
       ctx,
     )
   }

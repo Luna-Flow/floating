@@ -289,10 +289,10 @@ fn decimal_to_binary_directed(
   precision : Int32,
   mode : @binary.BinaryRoundingMode,
 ) -> @binary.Binary? {
-  let e = value.exponent10
+  let e = value.exponent10()
   let magnitude = if e >= 0 { e } else { -e }
   guard magnitude >= decimal_directed_conversion_exponent else { return None }
-  let c = abs_bigint(coeff_bigint(value.coefficient))
+  let c = abs_bigint(coeff_bigint(value.coefficient_repr()))
   let c_bits = c.bit_length()
   // The bounds must be tight enough that the roundings agree almost always:
   // relative error 2^(8 - bits) against a rounding unit of 2^-precision.
@@ -364,23 +364,24 @@ fn decimal_to_binary_parts(
   value : Decimal,
   precision : Int32,
 ) -> (BigInt, Int32) {
-  if value.exponent10 >= 0 {
+  if value.exponent10() >= 0 {
     return (
-      coeff_bigint(value.coefficient) * pow5(value.exponent10),
-      value.exponent10,
+      coeff_bigint(value.coefficient_repr()) * pow5(value.exponent10()),
+      value.exponent10(),
     )
   }
-  let scale = -value.exponent10
+  let scale = -value.exponent10()
   let log2_ten_scale = (scale.to_int64() * decimal_log2_10_ceil_ppm + 999_999L) /
     1_000_000L
   let binary_shift = precision + 3 + log2_ten_scale.to_int()
-  let numerator = abs_bigint(coeff_bigint(value.coefficient)) << binary_shift
+  let numerator = abs_bigint(coeff_bigint(value.coefficient_repr())) <<
+    binary_shift
   let denominator = pow10(scale)
   let truncated = numerator / denominator
   // The quotient is exact only if 10^scale divides `c 2^shift`, which needs
   // 5 | c (the low unit of `c` decides it: 5 divides 10^9); the product that
   // proves exactness is formed only then.
-  let may_be_exact = dec_coeff_limb_at(value.coefficient, 0) % 5U == 0U
+  let may_be_exact = dec_coeff_limb_at(value.coefficient_repr(), 0) % 5U == 0U
   let quotient = if may_be_exact && truncated * denominator == numerator {
     truncated
   } else {
@@ -406,7 +407,7 @@ fn decimal_to_binary_out_of_range(
   let e_min = @binary.binary_value_e_min.to_int64()
   let above = (e_max + 2L) * 30103L / 100000L + 2L
   let below = (e_min - precision.to_int64() - 4L) * 30103L / 100000L - 3L
-  let negative = value.negative
+  let negative = value.is_sign_minus()
   if adjusted > above {
     Some(
       @binary.Binary::make(
@@ -450,14 +451,14 @@ pub fn Decimal::to_binary(
       precision.to_string(),
     )
   }
-  match self.class {
+  match self.classify() {
     FpClass::NaN => @binary.Binary::nan(precision~)
     FpClass::Infinity =>
       @binary.Binary::inf(negative=self.is_sign_minus(), precision~)
     FpClass::Finite => {
       // IEEE 754-2019 §5.4.2 and §6.3: conversions keep the sign of zero.
-      if self.coefficient.is_zero() {
-        return if self.negative {
+      if self.coefficient_repr().is_zero() {
+        return if self.is_sign_minus() {
           @binary.Binary::negative_zero(precision~)
         } else {
           @binary.Binary::zero(precision~)
@@ -490,7 +491,7 @@ fn Decimal::to_binary_bounds(
   self : Decimal,
   precision : Int32,
 ) -> (@binary.Binary, @binary.Binary) {
-  if self.class != FpClass::Finite || self.coefficient.is_zero() {
+  if !self.is_finite() || self.coefficient_repr().is_zero() {
     return (
       self.to_binary(
         precision~,

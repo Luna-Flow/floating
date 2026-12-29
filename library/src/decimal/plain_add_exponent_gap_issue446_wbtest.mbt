@@ -28,7 +28,7 @@ test "issue 446: plain add and sub with an exponent gap above 2^31 - 1 do not pa
   inspect(reversed == a, content="true")
   inspect(difference == a, content="true")
   inspect(negated == a, content="true")
-  inspect(sum.coefficient.digits10() <= 34, content="true")
+  inspect(sum.coefficient_repr().digits10() <= 34, content="true")
   // The negative operand large: -a + b is -a.
   inspect(a.neg() + b == a.neg(), content="true")
   inspect(b - a == a.neg(), content="true")

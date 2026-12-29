@@ -922,6 +922,53 @@ fn dec_coeff_store_sum_limb(
 }
 
 ///|
+#cfg(target="native")
+const DEC_COEFF_PAIRED_COLUMNS = true
+
+///|
+#cfg(not(target="native"))
+const DEC_COEFF_PAIRED_COLUMNS = false
+
+///|
+/// For B = 10^9 let m = carry - 1. Addition uses p = h+x-(B-1),
+/// subtraction p = h-x. Each p lies in [1-B,B-1], so the excess
+/// e = p + m lies in [-B,B-1]. A negative e needs B restored
+/// and passes -1 to the next column. Otherwise it passes zero.
+///
+/// With R = 2^32, V = p1*R + p0 + m fits in Int64 since
+/// |V| <= B*R + B < 2^63. Sign-extend p0 before adding it.
+/// The low signed half of V is e0, and the upper half is
+/// p1 + floor(e0/R) = p1 + (e0 >> 31). Thus the sign of V
+/// supplies the next mask before either digit is normalized.
+/// Both i and i+1 are valid indices in each array. Each aligned
+/// digit x is a quotient below B/f plus a spill at most B-B/f.
+#inline
+fn dec_coeff_store_shifted_columns(
+  high : FixedArray[UInt32],
+  units : FixedArray[UInt32],
+  i : Int32,
+  x0 : Int32,
+  x1 : Int32,
+  subtract : Bool,
+  mask : Int64,
+) -> Int64 {
+  let h0 = high.unsafe_get(i).reinterpret_as_int()
+  let h1 = high.unsafe_get(i + 1).reinterpret_as_int()
+  let p0 = if subtract { h0 - x0 } else { h0 + x0 - (dec_coeff_base - 1) }
+  let p1 = if subtract { h1 - x1 } else { h1 + x1 - (dec_coeff_base - 1) }
+  let partial = p1.to_int64() * 4294967296L + p0.to_int64()
+  let value = partial + mask
+  let e0 = value.to_int()
+  let e1 = (value >> 32).to_int()
+  let next = value >> 63
+  let d0 = e0 + ((e0 >> 31) & dec_coeff_base)
+  let d1 = e1 + (next.to_int() & dec_coeff_base)
+  units.unsafe_set(i, d0.reinterpret_as_uint())
+  units.unsafe_set(i + 1, d1.reinterpret_as_uint())
+  next
+}
+
+///|
 /// Divide the lower-exponent magnitude by f = 10^padding while
 /// accumulating the signed result at the higher exponent. If L = Q f + r,
 /// subtraction with r > 0 keeps H - Q - 1 and discards f - r.
@@ -959,11 +1006,34 @@ fn dec_coeff_sum_at_high_exponent(
   // last. Neither the loop nor the top store reads the output.
   let units = FixedArray::make(n, 0U)
   let last = n - 1
-  for i in 0..<last {
+  let mut i = 0
+  if DEC_COEFF_PAIRED_COLUMNS {
+    let mut mask = carry.to_int64() - 1L
+    // Both shifted digits use the same splits as the scalar loop.
+    // The last input read is i+2 <= last. Reserve the top output.
+    while i + 1 < last {
+      let first = dec_coeff_shift_limb(low.unsafe_get(i + 1), padding)
+      let second = dec_coeff_shift_limb(low.unsafe_get(i + 2), padding)
+      mask = dec_coeff_store_shifted_columns(
+        high,
+        units,
+        i,
+        current + first.spill,
+        first.quotient + second.spill,
+        subtract,
+        mask,
+      )
+      current = second.quotient
+      i += 2
+    }
+    carry = mask.to_int() + 1
+  }
+  while i < last {
     let limb = dec_coeff_shift_limb(low.unsafe_get(i + 1), padding)
     let shifted = current + limb.spill
     current = limb.quotient
     carry = dec_coeff_store_sum_limb(high, units, i, shifted, subtract, carry)
+    i += 1
   }
   // The leading-word bounds keep the rounded result at this width.
   let top = high[last].reinterpret_as_int() + carry

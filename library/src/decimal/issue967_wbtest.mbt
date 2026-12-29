@@ -225,7 +225,7 @@ test "issue 967: the shaped enclosures contain the true value (sign of the corre
           fail("\{name}(\{x_text}): no endpoints")
         }
         let shift = fn(d : Decimal) {
-          { ..d, exponent10: d.exponent10 + k.to_int(), }
+          d.with_finite_exponent(d.exponent10() + k.to_int())
         }
         let value = pm1_exact(truth)
         assert_true(

@@ -14,9 +14,12 @@ fn reference_sqrt_fixed_result(
   // at the nominal context precision and then again in normalization can
   // double-round a tiny square root (for example 1.2E-19 at p=2).
   let root_exponent = Int32::max(etiny(ctx), root_adjusted - precision + 1)
-  let scale = operand.exponent10 - root_exponent * 2
+  let scale = operand.exponent10() - root_exponent * 2
   let (quotient0, inexact, midpoint_cmp) = if scale >= 0 {
-    let radicand = dec_coeff_shift_power10_repr(operand.coefficient, scale)
+    let radicand = dec_coeff_shift_power10_repr(
+      operand.coefficient_repr(),
+      scale,
+    )
     let (root, remainder) = dec_coeff_integer_sqrt_rem_repr(radicand)
     let inexact = !remainder.is_zero()
     let midpoint = dec_coeff_magnitude_add_unit(
@@ -39,9 +42,9 @@ fn reference_sqrt_fixed_result(
     let denominator_digits = -scale
     let odd_scale = denominator_digits % 2 == 1
     let normalized_radicand = if odd_scale {
-      dec_coeff_multiply_by_unit_repr(operand.coefficient, 10)
+      dec_coeff_multiply_by_unit_repr(operand.coefficient_repr(), 10)
     } else {
-      operand.coefficient
+      operand.coefficient_repr()
     }
     let (root, root_remainder) = dec_coeff_integer_sqrt_rem_repr(
       normalized_radicand,
@@ -62,7 +65,7 @@ fn reference_sqrt_fixed_result(
       inexact,
       if inexact {
         dec_coeff_compare_repr(
-          dec_coeff_multiply_by_unit_repr(operand.coefficient, 4),
+          dec_coeff_multiply_by_unit_repr(operand.coefficient_repr(), 4),
           dec_coeff_multiply_repr(dec_coeff_square_repr(midpoint), denominator),
         )
       } else {
@@ -108,22 +111,22 @@ fn reference_sqrt_fixed_result(
 
 ///|
 fn reference_exact_finite_sqrt(value : Decimal, precision : Int32) -> Decimal? {
-  guard value.class == FpClass::Finite else { return None }
-  if value.coefficient.is_zero() {
-    let preferred_exponent = value.exponent10 >> 1
+  guard value.is_finite() else { return None }
+  if value.coefficient_repr().is_zero() {
+    let preferred_exponent = value.exponent10() >> 1
     return Some(
       finite_with_exponent_repr(
-        value.negative,
+        value.is_sign_minus(),
         dec_coeff_zero(),
         preferred_exponent,
         precision,
       ),
     )
   }
-  guard !value.negative else { return None }
+  guard !value.is_sign_minus() else { return None }
   let (normalized_coeff0, normalized_exp) = remove_factor10_repr(
-    value.coefficient,
-    value.exponent10,
+    value.coefficient_repr(),
+    value.exponent10(),
   )
   let (radicand, exponent10) = if (normalized_exp & 1) == 0 {
     (normalized_coeff0, normalized_exp)
@@ -141,19 +144,19 @@ fn reference_exact_finite_sqrt(value : Decimal, precision : Int32) -> Decimal? {
       exponent10 / 2,
       precision,
     )
-    let preferred_exponent = value.exponent10 >> 1
-    let extra_zeros = exact.exponent10 - preferred_exponent
+    let preferred_exponent = value.exponent10() >> 1
+    let extra_zeros = exact.exponent10() - preferred_exponent
     let available_zeros = Int32::max(
       0,
-      precision - exact.coefficient.digits10(),
+      precision - exact.coefficient_repr().digits10(),
     )
     let zeros_to_add = Int32::min(extra_zeros, available_zeros)
     if zeros_to_add > 0 {
       Some(
         finite_with_exponent_repr(
           false,
-          dec_coeff_shift_power10_repr(exact.coefficient, zeros_to_add),
-          exact.exponent10 - zeros_to_add,
+          dec_coeff_shift_power10_repr(exact.coefficient_repr(), zeros_to_add),
+          exact.exponent10() - zeros_to_add,
           precision,
         ),
       )
@@ -171,29 +174,29 @@ fn Decimal::reference_sqrt_ctx(
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags) {
   let precision = finite_precision_for_default(ctx)
-  match self.class {
+  match self.classify() {
     FpClass::NaN => quiet_nan_operand(self, ctx)
     FpClass::Infinity =>
-      if self.negative {
+      if self.is_sign_minus() {
         (Decimal::nan(precision~), invalid_flags())
       } else {
         (Decimal::inf(precision~), DecimalFlags::new())
       }
     FpClass::Finite =>
-      if self.negative && !self.coefficient.is_zero() {
+      if self.is_sign_minus() && !self.coefficient_repr().is_zero() {
         (Decimal::nan(precision~), invalid_flags())
       } else if decimal_sqrt_tiny_result(self, ctx) is Some(tiny) {
         tiny
       } else {
         match reference_exact_finite_sqrt(self, precision) {
           Some(root) =>
-            if root.coefficient.is_zero() {
+            if root.coefficient_repr().is_zero() {
               finalize_finite_ctx(root, DecimalFlags::new(), ctx)
             } else {
               normalize_decimal_parts_ctx_repr(
-                root.negative,
-                root.coefficient,
-                root.exponent10,
+                root.is_sign_minus(),
+                root.coefficient_repr(),
+                root.exponent10(),
                 ctx,
               )
             }

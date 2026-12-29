@@ -84,13 +84,13 @@ test "huge quantize and to-integral shifts round to zero" {
     ctx,
   )
   assert_true(quantized.is_zero())
-  assert_eq(quantized.exponent10, 999_999_999)
+  assert_eq(quantized.exponent10(), 999_999_999)
   assert_true(quantize_flags.inexact)
   assert_false(quantize_flags.invalid_operation)
 
   let (exact, exact_flags) = tiny.to_integral_exact_ctx(ctx)
   assert_true(exact.is_zero())
-  assert_eq(exact.exponent10, 0)
+  assert_eq(exact.exponent10(), 0)
   assert_true(exact_flags.inexact)
   let (silent, silent_flags) = tiny.to_integral_value_ctx(ctx)
   assert_true(silent.is_zero())

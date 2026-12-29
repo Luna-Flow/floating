@@ -257,6 +257,51 @@ test "multiply decides a certain overflow or underflow from the digit counts, bo
 
 ///|
 // oracle: E
+// source: the general product route, which forms the full coefficient before testing the exponent
+// shares: mul_ctx, complete_decimal_gda and add_plain_same_outcome
+// underneath: the official decTest corpus is a level A oracle for extended arithmetic without traps. The trap checks here stay level E.
+test "wide product exponent precheck preserves both range edges and cancellation" {
+  let nines = String::make(100, '9')
+  let wide = add_plain_operand(nines, 0, false).coefficient_repr()
+  let two = DecCoeff::Small(2UL)
+  let traps = GdaTrapSet::new().with_signal(Overflow).with_signal(Underflow)
+  for mode in add_plain_modes {
+    let ctx = GdaContext::new(
+      precision=100,
+      rounding=mode,
+      e_min=-100,
+      e_max=100,
+      traps~,
+    )
+    // Etiny = -199. Include both adjacent outer-band cutoffs, sums
+    // beyond Int32, and opposite exponents with a small exact sum.
+    for
+      (left, right) in [
+        (-202, 0),
+        (-201, 0),
+        (-103, 0),
+        (-102, 0),
+        (98, 0),
+        (99, 0),
+        (100, 0),
+        (101, 0),
+        (-2147483648, -1),
+        (2147483647, 1),
+        (2147483647, -2147483648),
+      ] {
+      for coeff in [DecCoeff::Small(0UL), DecCoeff::Small(1UL), wide] {
+        let lhs = finite_with_exponent_repr(true, coeff, left, 100)
+        let rhs = finite_with_exponent_repr(false, two, right, 100)
+        let (value, flags) = lhs.mul_ctx(rhs, ctx.decimal_context())
+        let expected = complete_decimal_gda(value, ctx, flags)
+        assert_true(add_plain_same_outcome(multiply(lhs, rhs, ctx), expected))
+      }
+    }
+  }
+}
+
+///|
+// oracle: E
 // source: decimal_fma_ctx_impl with precheck=false, the previous behaviour, compared in full
 // shares: complete_decimal_gda, decimal_fma_ctx_impl, the operand builder to_number
 // underneath: the general route (add_ctx, sub_ctx, mul_ctx, fma_ctx, then complete_decimal_gda) has level A oracles on extended arithmetic without traps: the official decTest corpus (gate stage DECIMAL_GDA) and the CPython rows of plain_operator_rows_wbtest.mbt; the subset arithmetic (extended false) is covered by the corpus rows with extended 0 and the hand-derived tests of perf_bundle_oracle_wbtest.mbt; traps and the chaining of the status have no level A oracle, so those inputs stay level E

@@ -15555,7 +15555,7 @@ msgid "A `Decimal` represents a finite value $(-1)^s c\\,10^q$ (including $\\pm 
 msgstr ""
 
 #: manual/floating/api/decimal.md:73
-msgid "The derived `Debug` implementation is promoted as `Decimal::to_repr`; see [Trait implementations](#trait-implementations)."
+msgid "The `Debug` implementation exposes the logical fields through [`Decimal::to_repr`](#show-and-debug-decimalto_string-output-to_repr)."
 msgstr ""
 
 #: manual/floating/api/decimal.md:78
@@ -17003,7 +17003,7 @@ msgid "`Decimal` implements `Show` and `Debug`."
 msgstr ""
 
 #: manual/floating/api/decimal.md:2513
-msgid "`to_string` formats a value in scientific notation without a context. Finite values use the scientific-string rule of [`to_sci_string`](#decimalto_sci_string-to_eng_string), so trailing zeros and the exponent are visible: `1.20`, `1E+3`, `1.2E-7`. Special values are written in lower case: `inf`, `-inf`, `nan`, `snan`, `-nan12`. `output` writes the same text to a logger. `to_repr` is the derived structural representation used by `debug_inspect` and `assert_eq`."
+msgid "`to_string` formats a value in scientific notation without a context. Finite values use the scientific-string rule of [`to_sci_string`](#decimalto_sci_string-to_eng_string), so trailing zeros and the exponent are visible: `1.20`, `1E+3`, `1.2E-7`. Special values are written in lower case: `inf`, `-inf`, `nan`, `snan`, `-nan12`. `output` writes the same text to a logger. `to_repr` reports the class, sign, coefficient, exponent, precision and signaling NaN flag for `debug_inspect` and `assert_eq`."
 msgstr ""
 
 #: manual/floating/api/decimal_checked.md:1
@@ -17242,7 +17242,7 @@ msgid "Every value stores a precision, the precision of the value (`precision()`
 msgstr ""
 
 #: manual/floating/api/decimal_gda.md:72
-msgid "The coefficient is stored as a persistent decimal limb array, so a value can be shared freely."
+msgid "Coefficients of up to 36 digits use one or two decimal words. Larger coefficients use a fixed buffer of decimal limbs. Values can be shared freely."
 msgstr ""
 
 #: manual/floating/api/decimal_gda.md:77

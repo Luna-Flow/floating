@@ -23,10 +23,10 @@ test "compact exponential applies the target direction and cohort" {
       ] {
       let (value, flags) = Decimal::from_int(input).exp_ctx(ctx)
       let expected = if mode == RoundTowardPositive { q + 1N } else { q }
-      assert_eq(value.coefficient.to_bigint(), expected)
-      assert_eq(value.exponent10, exponent)
-      assert_eq(value.precision_, 16)
-      assert_false(value.negative)
+      assert_eq(value.coefficient_repr().to_bigint(), expected)
+      assert_eq(value.exponent10(), exponent)
+      assert_eq(value.precision(), 16)
+      assert_false(value.is_sign_minus())
       assert_true(flags == { ..DecimalFlags::new(), inexact: true, })
     }
   }

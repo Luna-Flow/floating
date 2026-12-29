@@ -15594,8 +15594,8 @@ msgid "A `Decimal` represents a finite value $(-1)^s c\\,10^q$ (including $\\pm 
 msgstr "`Decimal` 表示有限值 $(-1)^s c\\,10^q$（包括 $\\pm 0$）、$\\pm\\infty$，或带符号和非负整数载荷的静默 NaN 或信号 NaN。每个值还带有值精度：上下文可采用的某种格式的精度，范围为 `1..=999999999`（`decimal_precision_max`）。不带上下文参数的普通运算符和转换会使用此精度。字段是私有的；请使用下面的观察函数。数学值相同但指数不同的值（例如 `1.2` 和 `1.20`）属于同一*同值类*。数值比较将它们视为相等；它们不同的指数可通过 `quantum`、`same_quantum`、`total_order_compare`、格式化和交换编码观察到。"
 
 #: manual/floating/api/decimal.md:73
-msgid "The derived `Debug` implementation is promoted as `Decimal::to_repr`; see [Trait implementations](#trait-implementations)."
-msgstr "派生的 `Debug` 实现被提升为 `Decimal::to_repr`；参见 [trait 实现](#trait-implementations)。"
+msgid "The `Debug` implementation exposes the logical fields through [`Decimal::to_repr`](#show-and-debug-decimalto_string-output-to_repr)."
+msgstr "`Debug` 实现通过 [`Decimal::to_repr`](#show-and-debug-decimalto_string-output-to_repr) 展示数值的逻辑字段。"
 
 #: manual/floating/api/decimal.md:78
 msgid "Return parts of the stored representation of a value."
@@ -17044,8 +17044,8 @@ msgid "`Decimal` implements `Show` and `Debug`."
 msgstr "`Decimal` 实现了 `Show` 和 `Debug`。"
 
 #: manual/floating/api/decimal.md:2513
-msgid "`to_string` formats a value in scientific notation without a context. Finite values use the scientific-string rule of [`to_sci_string`](#decimalto_sci_string-to_eng_string), so trailing zeros and the exponent are visible: `1.20`, `1E+3`, `1.2E-7`. Special values are written in lower case: `inf`, `-inf`, `nan`, `snan`, `-nan12`. `output` writes the same text to a logger. `to_repr` is the derived structural representation used by `debug_inspect` and `assert_eq`."
-msgstr "`to_string` 在不带上下文的情况下以科学记数法格式化值。有限值使用 [`to_sci_string`](#decimalto_sci_string-to_eng_string) 的科学记数字符串规则，因此尾随零和指数均可见：`1.20`、`1E+3`、`1.2E-7`。特殊值以小写书写：`inf`、`-inf`、`nan`、`snan`、`-nan12`。`output` 将相同文本写入 logger。`to_repr` 是 `debug_inspect` 和 `assert_eq` 所使用的派生结构表示。"
+msgid "`to_string` formats a value in scientific notation without a context. Finite values use the scientific-string rule of [`to_sci_string`](#decimalto_sci_string-to_eng_string), so trailing zeros and the exponent are visible: `1.20`, `1E+3`, `1.2E-7`. Special values are written in lower case: `inf`, `-inf`, `nan`, `snan`, `-nan12`. `output` writes the same text to a logger. `to_repr` reports the class, sign, coefficient, exponent, precision and signaling NaN flag for `debug_inspect` and `assert_eq`."
+msgstr "`to_string` 在不带上下文的情况下以科学记数法格式化值。有限值使用 [`to_sci_string`](#decimalto_sci_string-to_eng_string) 的科学记数字符串规则，因此尾随零和指数均可见：`1.20`、`1E+3`、`1.2E-7`。特殊值以小写书写：`inf`、`-inf`、`nan`、`snan`、`-nan12`。`output` 将相同文本写入 logger。`to_repr` 为 `debug_inspect` 和 `assert_eq` 提供类别、符号、系数、指数、精度及信号 NaN 标志。"
 
 #: manual/floating/api/decimal_checked.md:1
 msgid "decimal_checked API"
@@ -17283,8 +17283,8 @@ msgid "Every value stores a precision, the precision of the value (`precision()`
 msgstr "每个值都存储一个精度，即值的精度（`precision()`）。它是产生该值的上下文或构造函数的精度。GDA 运算忽略值的精度，改用上下文的精度。"
 
 #: manual/floating/api/decimal_gda.md:72
-msgid "The coefficient is stored as a persistent decimal limb array, so a value can be shared freely."
-msgstr "系数以持久的十进制肢数组存储，因此值可以自由共享。"
+msgid "Coefficients of up to 36 digits use one or two decimal words. Larger coefficients use a fixed buffer of decimal limbs. Values can be shared freely."
+msgstr "不超过 36 位的系数用一个或两个十进制字存储。更长的系数用固定长度的缓冲区存储十进制分块。数值可以自由共享。"
 
 #: manual/floating/api/decimal_gda.md:77
 msgid "Return $+0$, $-0$ and $1$, each with exponent 0."

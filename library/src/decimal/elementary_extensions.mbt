@@ -134,13 +134,13 @@ fn decimal_certified_saturated_unary_result(
   }
   let saturates = match operation {
     Tanh => true
-    Expm1 => value.negative
+    Expm1 => value.is_sign_minus()
     _ => false
   }
   if !saturates {
     return None
   }
-  let magnitude = { ..value, negative: false, }
+  let magnitude = value.with_sign_bit(false)
   let threshold = decimal_pm1_integer(ctx.precision.to_int64() * 6L)
   if magnitude.compare(threshold) < 0 {
     return None
@@ -153,7 +153,7 @@ fn decimal_certified_saturated_unary_result(
   let coefficient = dec_coeff_magnitude_sub_unit(power, 1)
   Some(
     normalize_decimal_parts_math_ctx_repr(
-      value.negative,
+      value.is_sign_minus(),
       coefficient,
       -scale,
       ctx,
@@ -169,22 +169,22 @@ fn decimal_tiny_unary_result(
   operation : DecimalUnaryElementary,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard value.class == FpClass::Finite && !value.coefficient.is_zero() else {
+  guard value.is_finite() && !value.coefficient_repr().is_zero() else {
     return None
   }
-  let magnitude = { ..value, negative: false, }
+  let magnitude = value.with_sign_bit(false)
   guard magnitude.compare(decimal_half_constant) < 0 else { return None }
-  let top = value.exponent10.to_int64() +
-    value.coefficient.digits10().to_int64()
+  let top = value.exponent10().to_int64() +
+    value.coefficient_repr().digits10().to_int64()
   let (anchor, above, order) = match operation {
-    Sin => (value, value.negative, 3L)
-    Tan => (value, !value.negative, 3L)
-    Atan => (value, value.negative, 3L)
-    Asin => (value, !value.negative, 3L)
-    Sinh => (value, !value.negative, 3L)
-    Tanh => (value, value.negative, 3L)
-    Asinh => (value, value.negative, 3L)
-    Atanh => (value, !value.negative, 3L)
+    Sin => (value, value.is_sign_minus(), 3L)
+    Tan => (value, !value.is_sign_minus(), 3L)
+    Atan => (value, value.is_sign_minus(), 3L)
+    Asin => (value, !value.is_sign_minus(), 3L)
+    Sinh => (value, !value.is_sign_minus(), 3L)
+    Tanh => (value, value.is_sign_minus(), 3L)
+    Asinh => (value, value.is_sign_minus(), 3L)
+    Atanh => (value, !value.is_sign_minus(), 3L)
     // expm1(x) - x = x^2 / 2 + x^3 / 6 + ... > 0 and x - log1p(x) = x^2 / 2 -
     // x^3 / 3 + ... > 0, both below x^2 < 10^(2 top) for 0 < |x| < 1/2: expm1
     // lies above x and log1p below it, for either sign of x.
@@ -213,19 +213,20 @@ fn decimal_tiny_unary_result(
 /// (mod 4), so only the low limb of the coefficient is read. `None` when
 /// `value` is not an integer that the exact expansion can decide.
 fn decimal_elementary_integer_mod4(value : Decimal) -> Int32? {
-  if value.class == FpClass::Finite &&
-    value.exponent10 >= 0 &&
-    !value.coefficient.is_zero() {
-    let low = dec_coeff_limb_at(value.coefficient, 0).reinterpret_as_int() % 4
-    let residue = if value.exponent10 >= 2 {
+  if value.is_finite() &&
+    value.exponent10() >= 0 &&
+    !value.coefficient_repr().is_zero() {
+    let low = dec_coeff_limb_at(value.coefficient_repr(), 0).reinterpret_as_int() %
+      4
+    let residue = if value.exponent10() >= 2 {
       0
-    } else if value.exponent10 == 1 {
+    } else if value.exponent10() == 1 {
       low % 2 * 2
     } else {
       low
     }
     return Some(
-      if value.negative && residue != 0 {
+      if value.is_sign_minus() && residue != 0 {
         4 - residue
       } else {
         residue
@@ -259,7 +260,7 @@ fn decimal_pi_scaled_exact(
   match decimal_elementary_integer_mod4(value) {
     Some(_) if listed_only && operation == CosPi => return None
     Some(residue) => {
-      let sine = decimal_elementary_zero(value.negative, ctx).0
+      let sine = decimal_elementary_zero(value.is_sign_minus(), ctx).0
       let cosine = Decimal::from_int(
         if residue % 2 == 0 {
           1
@@ -273,7 +274,7 @@ fn decimal_pi_scaled_exact(
       let tangent = if residue % 2 == 0 {
         sine
       } else {
-        decimal_elementary_zero(!value.negative, ctx).0
+        decimal_elementary_zero(!value.is_sign_minus(), ctx).0
       }
       return Some(
         (
@@ -290,10 +291,10 @@ fn decimal_pi_scaled_exact(
     None => ()
   }
   let doubled = finite_with_exponent_repr(
-    value.negative,
-    dec_coeff_multiply_by_unit_repr(value.coefficient, 2),
-    value.exponent10,
-    Int32::max(value.precision_, value.coefficient.digits10() + 1),
+    value.is_sign_minus(),
+    dec_coeff_multiply_by_unit_repr(value.coefficient_repr(), 2),
+    value.exponent10(),
+    Int32::max(value.precision(), value.coefficient_repr().digits10() + 1),
   )
   match decimal_elementary_integer_mod4(doubled) {
     Some(_) if listed_only && operation == SinPi => None
@@ -375,15 +376,15 @@ fn Decimal::try_unary_elementary_ctx(
   let limited = math_context_is_restricted(ctx) ||
     decimal_math_operand_out_of_range(self)
   let precision = finite_precision_for_coeff(dec_coeff_zero(), ctx)
-  if self.class == FpClass::NaN {
+  if self.is_nan() {
     return Ok(quiet_nan_operand(self, ctx))
   }
-  if self.class == FpClass::Infinity {
+  if self.is_infinite() {
     let result = match operation {
       Exp2 | Exp10 =>
         Ok(
           (
-            if self.negative {
+            if self.is_sign_minus() {
               Decimal::zero(precision~)
             } else {
               Decimal::inf(precision~)
@@ -394,7 +395,7 @@ fn Decimal::try_unary_elementary_ctx(
       Expm1 =>
         Ok(
           (
-            if self.negative {
+            if self.is_sign_minus() {
               Decimal::from_int(-1, precision~)
             } else {
               Decimal::inf(precision~)
@@ -404,7 +405,7 @@ fn Decimal::try_unary_elementary_ctx(
         )
       Log2 | Log1p =>
         Ok(
-          if self.negative {
+          if self.is_sign_minus() {
             decimal_elementary_invalid(ctx)
           } else {
             (Decimal::inf(precision~), DecimalFlags::new())
@@ -412,7 +413,7 @@ fn Decimal::try_unary_elementary_ctx(
         )
       Asin | Acos | Atanh | Sin | Cos | Tan | SinPi | CosPi | TanPi =>
         Ok(decimal_elementary_invalid(ctx))
-      Atan => decimal_certified_atan_infinity(self.negative, ctx)
+      Atan => decimal_certified_atan_infinity(self.is_sign_minus(), ctx)
       Sinh | Asinh =>
         Ok(
           (
@@ -423,7 +424,7 @@ fn Decimal::try_unary_elementary_ctx(
       Cosh => Ok((Decimal::inf(precision~), DecimalFlags::new()))
       Acosh =>
         Ok(
-          if self.negative {
+          if self.is_sign_minus() {
             decimal_elementary_invalid(ctx)
           } else {
             (Decimal::inf(precision~), DecimalFlags::new())
@@ -432,19 +433,31 @@ fn Decimal::try_unary_elementary_ctx(
       Tanh =>
         Ok(
           (
-            Decimal::from_int(if self.negative { -1 } else { 1 }, precision~),
+            Decimal::from_int(
+              if self.is_sign_minus() {
+                -1
+              } else {
+                1
+              },
+              precision~,
+            ),
             DecimalFlags::new(),
           ),
         )
       Rootn(degree) =>
-        if degree == 0 || (self.negative && degree % 2 == 0) {
+        if degree == 0 || (self.is_sign_minus() && degree % 2 == 0) {
           Ok(decimal_elementary_invalid(ctx))
         } else if degree < 0 {
-          Ok(decimal_elementary_zero(self.negative && degree % 2 != 0, ctx))
+          Ok(
+            decimal_elementary_zero(
+              self.is_sign_minus() && degree % 2 != 0,
+              ctx,
+            ),
+          )
         } else {
           Ok(
             (
-              Decimal::inf(negative=self.negative, precision~),
+              Decimal::inf(negative=self.is_sign_minus(), precision~),
               DecimalFlags::new(),
             ),
           )
@@ -452,10 +465,10 @@ fn Decimal::try_unary_elementary_ctx(
     }
     return result
   }
-  let zero = Decimal::zero(precision=self.precision_)
-  let one = Decimal::one(precision=self.precision_)
-  let minus_one = Decimal::from_int(-1, precision=self.precision_)
-  if self.coefficient.is_zero() {
+  let zero = Decimal::zero(precision=self.precision())
+  let one = Decimal::one(precision=self.precision())
+  let minus_one = Decimal::from_int(-1, precision=self.precision())
+  if self.coefficient_repr().is_zero() {
     let exact = match operation {
       Exp2 | Exp10 | Cos | CosPi | Cosh =>
         Some((Decimal::one(precision~), DecimalFlags::new()))
@@ -470,14 +483,14 @@ fn Decimal::try_unary_elementary_ctx(
       | Sinh
       | Tanh
       | Asinh
-      | Atanh => Some(decimal_elementary_zero(self.negative, ctx))
+      | Atanh => Some(decimal_elementary_zero(self.is_sign_minus(), ctx))
       Log2 => Some(decimal_elementary_division_by_zero(Sign::Negative, ctx))
       Acosh => Some(decimal_elementary_invalid(ctx))
       Rootn(degree) if degree == 0 => Some(decimal_elementary_invalid(ctx))
       Rootn(degree) if degree < 0 =>
         Some(
           decimal_elementary_division_by_zero(
-            if self.negative && degree % 2 != 0 {
+            if self.is_sign_minus() && degree % 2 != 0 {
               Sign::Negative
             } else {
               Sign::Positive
@@ -491,8 +504,8 @@ fn Decimal::try_unary_elementary_ctx(
       Rootn(degree) =>
         Some(
           decimal_zero_at_preferred(
-            self.negative && degree % 2 != 0,
-            decimal_floor_div64(self.exponent10.to_int64(), degree.to_int64()),
+            self.is_sign_minus() && degree % 2 != 0,
+            decimal_floor_div64(self.exponent10().to_int64(), degree.to_int64()),
             ctx,
           ),
         )
@@ -513,7 +526,7 @@ fn Decimal::try_unary_elementary_ctx(
     Asin | Acos => self.abs_ctx(decimal_exact_work_context()).0.compare(one) > 0
     Acosh => self.compare(one) < 0
     Atanh => self.abs_ctx(decimal_exact_work_context()).0.compare(one) > 0
-    Rootn(degree) => degree == 0 || (self.negative && degree % 2 == 0)
+    Rootn(degree) => degree == 0 || (self.is_sign_minus() && degree % 2 == 0)
     _ => false
   }
   if invalid_domain {
@@ -607,18 +620,18 @@ fn Decimal::try_unary_elementary_ctx(
       Exp2 => return decimal_scaled_exp_unary(self, ctx, "exp2", 2)
       Exp10 => return decimal_scaled_exp_unary(self, ctx, "exp10", 10)
       Expm1 =>
-        if !self.negative {
+        if !self.is_sign_minus() {
           return decimal_scaled_exp_unary(self, ctx, "expm1", 0, shape=Minus1)
         }
       Sinh | Cosh => {
-        let magnitude = { ..self, negative: false, }
+        let magnitude = self.with_sign_bit(false)
         return decimal_scaled_exp_unary(
           magnitude,
           ctx,
           operation.name(),
           0,
           shape=if operation == Sinh { HalfMinus } else { HalfPlus },
-          negate=operation == Sinh && self.negative,
+          negate=operation == Sinh && self.is_sign_minus(),
         )
       }
       _ => ()
@@ -632,13 +645,13 @@ fn Decimal::try_unary_elementary_ctx(
   // fractional part is not a dyadic rational: its ball precision starts at its
   // binary magnitude plus the target instead.
   let huge = match operation {
-    Sin | Cos | Tan if self.class == FpClass::Finite =>
-      adjusted_exponent64(self) >= 32L
+    Sin | Cos | Tan if self.is_finite() => adjusted_exponent64(self) >= 32L
     _ => false
   }
-  let exact_evaluate = if huge && self.exponent10 >= 0 {
+  let exact_evaluate = if huge && self.exponent10() >= 0 {
     let bits = ((
-      self.coefficient.digits10().to_int64() + self.exponent10.to_int64()
+      self.coefficient_repr().digits10().to_int64() +
+      self.exponent10().to_int64()
     ) *
     3_321_929L /
     1_000_000L +
@@ -1078,7 +1091,7 @@ fn decimal_rootn_exact_result(
   degree : Int32,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  guard value.class == FpClass::Finite && !value.coefficient.is_zero() else {
+  guard value.is_finite() && !value.coefficient_repr().is_zero() else {
     return None
   }
   guard degree != 0 else { return None }
@@ -1089,10 +1102,10 @@ fn decimal_rootn_exact_result(
   if degree == -1 {
     return exact_decimal_reciprocal(value, ctx)
   }
-  guard !value.negative || degree % 2 != 0 else { return None }
+  guard !value.is_sign_minus() || degree % 2 != 0 else { return None }
   let (coefficient, exponent) = remove_factor10_repr(
-    value.coefficient,
-    value.exponent10,
+    value.coefficient_repr(),
+    value.exponent10(),
   )
   // An n-th power of a coefficient with no trailing zeros still has
   // none. Only divisibility matters. Adding n to a positive remainder
@@ -1128,11 +1141,11 @@ fn decimal_rootn_exact_result(
     let preferred = if ctx.precision == 0 {
       root_exponent.to_int64()
     } else {
-      decimal_floor_div64(value.exponent10.to_int64(), n)
+      decimal_floor_div64(value.exponent10().to_int64(), n)
     }
     Some(
       decimal_exact_constant(
-        value.negative,
+        value.is_sign_minus(),
         root,
         root_exponent,
         preferred,
@@ -1141,7 +1154,7 @@ fn decimal_rootn_exact_result(
     )
   } else {
     let exact = finite_with_exponent_repr(
-      value.negative,
+      value.is_sign_minus(),
       root,
       root_exponent,
       root.digits10(),
@@ -1158,14 +1171,14 @@ fn decimal_hypot_finite_result(
   right : Decimal,
   ctx : DecimalContext,
 ) -> (Decimal, DecimalFlags)? {
-  if left.coefficient.is_zero() || right.coefficient.is_zero() {
-    let other = if left.coefficient.is_zero() { right } else { left }
+  if left.coefficient_repr().is_zero() || right.coefficient_repr().is_zero() {
+    let other = if left.coefficient_repr().is_zero() { right } else { left }
     return Some(
       decimal_exact_constant(
         false,
-        other.coefficient,
-        other.exponent10,
-        Int32::min(left.exponent10, right.exponent10).to_int64(),
+        other.coefficient_repr(),
+        other.exponent10(),
+        Int32::min(left.exponent10(), right.exponent10()).to_int64(),
         ctx,
       ),
     )
@@ -1180,7 +1193,7 @@ fn decimal_hypot_finite_result(
     // by the input lengths and the precision, independent of range.
     match
       decimal_tiny_argument_result(
-        { ..large, negative: false, },
+        large.with_sign_bit(false),
         true,
         2L * (low + 1L) - high,
         ctx,
@@ -1192,16 +1205,16 @@ fn decimal_hypot_finite_result(
     // Preserve the default 34-digit exact search for internal contexts.
     return None
   }
-  let left_square_exponent = 2 * left.exponent10
-  let right_square_exponent = 2 * right.exponent10
+  let left_square_exponent = 2 * left.exponent10()
+  let right_square_exponent = 2 * right.exponent10()
   let exponent = Int32::min(left_square_exponent, right_square_exponent)
   let sum = dec_coeff_magnitude_add_repr(
     dec_coeff_shift_power10_repr(
-      dec_coeff_square_repr(left.coefficient),
+      dec_coeff_square_repr(left.coefficient_repr()),
       left_square_exponent - exponent,
     ),
     dec_coeff_shift_power10_repr(
-      dec_coeff_square_repr(right.coefficient),
+      dec_coeff_square_repr(right.coefficient_repr()),
       right_square_exponent - exponent,
     ),
   )
@@ -1213,7 +1226,8 @@ fn decimal_hypot_finite_result(
   }
   let target = decimal_math_target_precision(ctx)
   match exact_finite_sqrt(square, target) {
-    Some(root) if ctx.precision > 0 || root.coefficient.digits10() <= target =>
+    Some(root) if ctx.precision > 0 ||
+      root.coefficient_repr().digits10() <= target =>
       Some(apply_finite_ctx(root, ctx))
     _ => None
   }
@@ -1231,7 +1245,7 @@ pub fn Decimal::try_hypot_ctx(
     decimal_math_operand_out_of_range(other)
   let precision = finite_precision_for_coeff(dec_coeff_zero(), ctx)
   let nan_result = quiet_nan_pair(self, other, ctx)
-  if self.class == FpClass::Infinity || other.class == FpClass::Infinity {
+  if self.is_infinite() || other.is_infinite() {
     // hypot(+-inf, y) is +inf for every y, even a quiet NaN. A signaling NaN
     // is not exempt: it signals invalid and the result is a quiet NaN
     // (IEEE 754-2019 6.2, 7.2, 9.2.1).
@@ -1251,12 +1265,12 @@ pub fn Decimal::try_hypot_ctx(
     Some(result) => return Ok(result)
     None => ()
   }
-  if self.coefficient.is_zero() && other.coefficient.is_zero() {
+  if self.coefficient_repr().is_zero() && other.coefficient_repr().is_zero() {
     // hypot(+-0, +-0) is +0 at the preferred exponent min(Q(x), Q(y)) (9.2.2).
     return Ok(
       decimal_zero_at_preferred(
         false,
-        Int32::min(self.exponent10, other.exponent10).to_int64(),
+        Int32::min(self.exponent10(), other.exponent10()).to_int64(),
         ctx,
       ),
     )
@@ -1302,20 +1316,18 @@ pub fn Decimal::try_atan2_ctx(
   }
   // IEEE 754-2019 9.2.1: a zero or infinite operand selects an exact zero
   // or a multiple of pi/4 whose sign is that of the ordinate.
-  let ordinate_zero = self.class == FpClass::Finite &&
-    self.coefficient.is_zero()
-  let x_zero = abscissa.class == FpClass::Finite &&
-    abscissa.coefficient.is_zero()
-  let quarters = if self.class == FpClass::Infinity {
-    if abscissa.class == FpClass::Infinity {
-      Some(if abscissa.negative { 3 } else { 1 })
+  let ordinate_zero = self.is_finite() && self.coefficient_repr().is_zero()
+  let x_zero = abscissa.is_finite() && abscissa.coefficient_repr().is_zero()
+  let quarters = if self.is_infinite() {
+    if abscissa.is_infinite() {
+      Some(if abscissa.is_sign_minus() { 3 } else { 1 })
     } else {
       Some(2)
     }
-  } else if ordinate_zero || abscissa.class == FpClass::Infinity {
+  } else if ordinate_zero || abscissa.is_infinite() {
     // atan2(+-0, x) and atan2(y, +-inf) for finite y: the ordinate is
     // negligible against the abscissa, so only the abscissa's sign matters.
-    Some(if abscissa.negative { 4 } else { 0 })
+    Some(if abscissa.is_sign_minus() { 4 } else { 0 })
   } else if x_zero {
     Some(2)
   } else {
@@ -1324,12 +1336,15 @@ pub fn Decimal::try_atan2_ctx(
   match quarters {
     Some(0) =>
       return Ok(
-        (decimal_elementary_zero(self.negative, ctx).0, DecimalFlags::new()),
+        (
+          decimal_elementary_zero(self.is_sign_minus(), ctx).0,
+          DecimalFlags::new(),
+        ),
       )
     Some(count) =>
       return decimal_certified_quarter_pi_multiple(
         count,
-        self.negative,
+        self.is_sign_minus(),
         ctx,
         "atan2",
       )
@@ -1342,9 +1357,9 @@ pub fn Decimal::try_atan2_ctx(
   // 3*(a+1) <= a-p-1. Since a >= adjusted(y)-adjusted(x)-1,
   // 2*(adjusted(y)-adjusted(x)) <= -p-2 is necessary.
   let distance = adjusted_exponent64(self) - adjusted_exponent64(abscissa)
-  if !abscissa.negative &&
-    !self.coefficient.is_zero() &&
-    !abscissa.coefficient.is_zero() &&
+  if !abscissa.is_sign_minus() &&
+    !self.coefficient_repr().is_zero() &&
+    !abscissa.coefficient_repr().is_zero() &&
     2L * distance <= -ctx.precision.to_int64() - 2L {
     match
       exact_decimal_division_result(
@@ -1353,12 +1368,17 @@ pub fn Decimal::try_atan2_ctx(
         decimal_exact_work_context(),
       ) {
       Some((ratio, _)) => {
-        let magnitude = { ..ratio, negative: false, }
+        let magnitude = ratio.with_sign_bit(false)
         if magnitude.compare(decimal_half_constant) < 0 {
-          let top = ratio.exponent10.to_int64() +
-            ratio.coefficient.digits10().to_int64()
+          let top = ratio.exponent10().to_int64() +
+            ratio.coefficient_repr().digits10().to_int64()
           match
-            decimal_tiny_argument_result(ratio, ratio.negative, 3L * top, ctx) {
+            decimal_tiny_argument_result(
+              ratio,
+              ratio.is_sign_minus(),
+              3L * top,
+              ctx,
+            ) {
             Some(result) => return Ok(result)
             None => ()
           }
@@ -1377,7 +1397,7 @@ pub fn Decimal::try_atan2_ctx(
     // cohort member of least possible exponent, IEEE 754-2019 5.2, as for
     // every other function); only the sign of the ordinate is imposed (#332).
     let value = if result.0.is_zero() {
-      { ..result.0, negative: self.negative, }
+      result.0.with_sign_bit(self.is_sign_minus())
     } else {
       result.0
     }
