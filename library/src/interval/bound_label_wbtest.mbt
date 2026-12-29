@@ -207,3 +207,22 @@ test "labels of the bounds: written-out cases" {
   assert_true(a == b)
   assert_true(a.identical(b))
 }
+
+///|
+// oracle: A
+// source: The nonnegative part of the entire line has square root [0, +inf). The image of [4, +inf) starts at 2 and is also unbounded above. Both finite bounds are exact at 24 bits. IEEE 1788-2015 12.12.8 returns a zero lower bound as -0.
+// shares: Interval::entire and Interval::from_bounds build the inputs. Binary::identical checks the endpoint representation.
+test "square root keeps an unbounded upper endpoint" {
+  let all = Interval::entire(precision=24)
+  let clipped = all.sqrt()
+  assert_true(
+    clipped.lower_bound().identical(@binary.Binary::negative_zero(precision=24)),
+  )
+  assert_true(clipped.upper_bound().identical(all.upper_bound()))
+  let four = @binary.Binary::from_int(4, precision=24)
+  let ray = Interval::from_bounds(four, all.upper_bound(), precision=24).sqrt()
+  assert_true(
+    ray.lower_bound().identical(@binary.Binary::from_int(2, precision=24)),
+  )
+  assert_true(ray.upper_bound().identical(all.upper_bound()))
+}

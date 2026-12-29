@@ -539,6 +539,30 @@
    "change": "replacement",
    "reason": "Square root reads the lower sign once. Accepting only Negative bypasses the explicit zero endpoint. The signed-zero test detects the resulting change in storage.",
    "original_obligation": "Q2: a zero lower end gives the lower bound 0."
+  },
+  {
+   "id": "interval-N06",
+   "change": "replacement",
+   "reason": "The precision now comes from the endpoint. The logarithm mutation still substitutes zero for the negative infinity at the lower bound.",
+   "original_obligation": "N3: the lower bound of ln([l, h]) with l <= 0 < h is -inf."
+  },
+  {
+   "id": "interval-T01",
+   "change": "site",
+   "reason": "The unit interval now reads the precision through the accessor. The mutation still returns the unbounded input unchanged in the sine branch.",
+   "original_obligation": "T1: sin of an unbounded interval is [-1, 1]."
+  },
+  {
+   "id": "interval-T23",
+   "change": "replacement",
+   "reason": "The lower endpoint now supplies the precision through the accessor. Skip canonicalization of the lower zero only.",
+   "original_obligation": "A zero endpoint of an elementary result is +0 (set-based endpoints identify the signed zeros)."
+  },
+  {
+   "id": "interval-T24",
+   "change": "replacement",
+   "reason": "The upper canonicalization now calls the precision accessor. Bypass it on the upper zero only.",
+   "original_obligation": "A zero endpoint of an elementary result is +0."
   }
  ]
 }
