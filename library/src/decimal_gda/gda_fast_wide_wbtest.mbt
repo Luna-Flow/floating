@@ -124,7 +124,7 @@ fn gda_wide_run(seed : UInt64, near : Bool) -> Array[Int32] raise {
       // the opposite of the first operand with its last digits changed: cancellation
       let units = match lhs.coefficient_repr() {
         DecCoeff::Pair(_, _) => dec_coeff_copy_limbs(lhs.coefficient_repr())
-        DecCoeff::Limbs(units, _) => units.copy()
+        DecCoeff::Limbs(units, _) => Array::from_fixed_array(units)
         DecCoeff::Small(small) =>
           [(small % 1000000000UL).to_uint(), (small / 1000000000UL).to_uint()]
       }

@@ -286,17 +286,17 @@ fn decimal_exact_aligned_sum_result(
   } else {
     (rhs, lhs)
   }
-  let low_units = match low.coefficient_repr() {
+  let low_units : ArrayView[UInt32] = match low.coefficient_repr() {
     DecCoeff::Small(_) | DecCoeff::Pair(_, _) =>
-      dec_coeff_copy_limbs(low.coefficient_repr())
-    DecCoeff::Limbs(units, _) => units
+      dec_coeff_copy_limbs(low.coefficient_repr())[:]
+    DecCoeff::Limbs(units, _) => units[:]
   }
   let low_unit_len = dec_coeff_unit_len(low.coefficient_repr())
 
-  let high_units = match high.coefficient_repr() {
+  let high_units : ArrayView[UInt32] = match high.coefficient_repr() {
     DecCoeff::Small(_) | DecCoeff::Pair(_, _) =>
-      dec_coeff_copy_limbs(high.coefficient_repr())
-    DecCoeff::Limbs(units, _) => units
+      dec_coeff_copy_limbs(high.coefficient_repr())[:]
+    DecCoeff::Limbs(units, _) => units[:]
   }
   let high_unit_len = dec_coeff_unit_len(high.coefficient_repr())
   let padding = high.exponent10() - low.exponent10()

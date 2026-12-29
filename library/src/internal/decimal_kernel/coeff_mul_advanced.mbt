@@ -282,7 +282,7 @@ fn dec_coeff_mul_inline(left : DecCoeff, right : DecCoeff) -> DecCoeff {
 /// loop at every length measured (5 to 112 limbs) and its groups hold 16
 /// cross products at all sizes.
 fn dec_coeff_square_columns(
-  value : Array[UInt32],
+  value : FixedArray[UInt32],
   len : Int32,
   result : Array[UInt32],
 ) -> Unit {
@@ -888,12 +888,15 @@ pub fn dec_coeff_product_rounded(
       let len = dec_coeff_trim_units(units, units.length())
       let digits = (len - 1) * dec_coeff_dpun +
         dec_coeff_small_digits(units[len - 1].to_uint64())
-      units.truncate(len)
       if digits <= precision {
-        return { magnitude: Limbs(units, digits), digits, inexact: false, }
+        return {
+          magnitude: dec_coeff_stored_units(units[:len], digits),
+          digits,
+          inexact: false,
+        }
       }
       return dec_coeff_round_nontrivial_owned(
-        units,
+        units.mut_view(end=len),
         digits,
         digits - precision,
         negative,

@@ -426,7 +426,7 @@ fn dec_sqrt_rec(
     dividend.unsafe_set(dividend_len, carry)
     rem
   }
-  let quotient : Array[UInt32] = Array::make(block + 1, 0U)
+  let quotient = FixedArray::make(block + 1, 0U)
   dec_coeff_knuth_core(dividend, dividend_len, divisor, high_roots, quotient)
   // the remainder of floor(D / 2) by s', denormalized
   if unit != 1UL {
@@ -555,8 +555,11 @@ fn dec_sqrt_to_coeff(limbs : FixedArray[UInt64], count : Int32) -> DecCoeff {
   if length == 0 {
     return dec_coeff_zero()
   }
-  let units = Array::makei(length, i => limbs.unsafe_get(i).to_uint())
-  dec_coeff_from_unit_accumulator(units, length)
+  // The scan has already removed every leading zero limb.
+  let units = FixedArray::makei(length, i => limbs.unsafe_get(i).to_uint())
+  let digits = (length - 1) * dec_coeff_dpun +
+    dec_coeff_small_digits(limbs.unsafe_get(length - 1))
+  dec_coeff_fixed_units(units, digits)
 }
 
 ///|
