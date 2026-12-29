@@ -239,6 +239,38 @@ fn exact_decimal_reciprocal(
 }
 
 ///|
+/// An internal exact context keeps every coefficient digit. It still has
+/// to round at the floor of the stored range. Give it the coefficient's
+/// full precision and choose Emin so that Etiny is the storage floor.
+/// Only the original context decides whether the inexact result was tiny.
+fn finish_exact_decimal_quotient(
+  negative : Bool,
+  magnitude : DecCoeff,
+  exponent : Int64,
+  ctx : DecimalContext,
+) -> (Decimal, DecimalFlags) {
+  if ctx.precision > 0 || exponent >= decimal_value_e_tiny.to_int64() {
+    return normalize_decimal_parts_ctx_wide_repr(
+      negative, magnitude, exponent, ctx,
+    )
+  }
+  let precision = magnitude.digits10()
+  let target = {
+    ..ctx,
+    precision,
+    e_min: decimal_value_e_tiny + (precision - 1),
+  }
+  let (value, flags) = normalize_decimal_parts_ctx_wide_repr(
+    negative, magnitude, exponent, target,
+  )
+  let adjusted = exponent + (precision - 1).to_int64()
+  (
+    value,
+    { ..flags, underflow: flags.inexact && tiny_for_underflow(ctx, adjusted), },
+  )
+}
+
+///|
 fn exact_decimal_division_result(
   dividend : Decimal,
   divisor : Decimal,
@@ -289,7 +321,7 @@ fn exact_decimal_division_result(
   // 64-bit exponent: the difference of two stored exponents can leave `Int`
   // (issue 676).
   Some(
-    normalize_decimal_parts_ctx_wide_repr(
+    finish_exact_decimal_quotient(
       dividend.is_sign_minus() != divisor.is_sign_minus(),
       magnitude,
       dividend.exponent10().to_int64() -
@@ -399,66 +431,25 @@ fn exact_division_by_power_of_ten_result(
     Some(value) => value
     None => return None
   }
-  let precision = finite_precision_for(bigint_one(), ctx)
   let negative = dividend.is_sign_minus() != divisor.is_sign_minus()
-  let lower_adjusted = adjusted_exponent64(dividend) -
-    adjusted_exponent64(divisor)
+  let lower_adjusted = adjusted_exponent64(dividend) - power.to_int64()
   if lower_adjusted > ctx.e_max.to_int64() {
     return Some(decimal_overflow_result(negative, ctx))
   }
-  // The exponent arithmetic below is in `Int`; operands whose exponents leave
-  // it are left to the general route, which forms its exponents in 64 bits.
-  let preferred64 = dividend.exponent10().to_int64() -
-    divisor.exponent10().to_int64()
-  let shifted64 = dividend.exponent10().to_int64() - power.to_int64()
-  if preferred64 < -2147483648L ||
-    preferred64 > 2147483647L ||
-    shifted64 < -2147483648L ||
-    shifted64 > 2147483647L {
-    return None
-  }
-  let preferred_exponent = dividend.exponent10() - divisor.exponent10()
-  let exact_unrounded = normalize_decimal_parts_gda_repr(
-    negative,
+  // If the divisor coefficient is 10^s, cancel at most s zeros of
+  // the dividend. This is precisely the gcd reduction of the general
+  // exact path. It reaches the preferred exponent whenever possible
+  // and preserves any remaining zeros. Round the exact coefficient
+  // once, including when the final grid is Etiny.
+  let (magnitude, _, cancelled) = trim_trailing_decimal_zeros_repr(
     dividend.coefficient_repr(),
-    dividend.exponent10() - power,
-    dividend.coefficient_repr().digits10(),
-    ctx.decimal_rounding,
+    0,
+    max_drop=power - divisor.exponent10(),
   )
-  let (exact_discards, exact_rounding) = exact_result_rounding_flags(
-    exact_unrounded, preferred_exponent, ctx,
-  )
-  let rounded_value = normalize_decimal_parts_gda_repr(
-    negative,
-    dividend.coefficient_repr(),
-    dividend.exponent10() - power,
-    precision,
-    ctx.decimal_rounding,
-  )
-  // At the top of the stored range (`e_max` = `decimal_value_e_max`) the
-  // rounding above overflows by itself and returns the infinity of the
-  // rounding mode with no flag; the result is the overflow of the context.
-  if rounded_value.is_infinite() {
-    return Some(decimal_overflow_result(negative, ctx))
-  }
-  if exact_discards {
-    let prefinal = if exact_result_is_subnormal(exact_unrounded, precision, ctx) {
-      exact_unrounded
-    } else if !exact_rounding.inexact {
-      expand_rounded_exact_cohort_toward_preferred_exponent(
-        rounded_value, preferred_exponent, ctx,
-      )
-    } else {
-      expand_inexact_division_cohort(rounded_value, ctx, pad_precision=true)
-    }
-    let (value, flags) = finalize_finite_ctx(prefinal, exact_rounding, ctx)
-    Some((value, with_underflow_for_inexact_subnormal(value, flags, ctx)))
-  } else {
-    let exact_value = expand_exact_cohort_toward_preferred_exponent(
-      rounded_value, preferred_exponent, ctx,
-    )
-    Some(finalize_finite_ctx(exact_value, DecimalFlags::new(), ctx))
-  }
+  let exponent = dividend.exponent10().to_int64() -
+    power.to_int64() +
+    cancelled.to_int64()
+  Some(finish_exact_decimal_quotient(negative, magnitude, exponent, ctx))
 }
 
 ///|

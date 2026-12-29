@@ -1165,8 +1165,8 @@
    "id": "decimal-B126",
    "family": "exponent and precision: exact division by a power of ten",
    "file": "library/src/decimal/decimal.mbt",
-   "site": "value.exponent10() +\n  Int32::max(0, value.coefficient_repr().digits10() - precision) <\n  etiny(ctx)",
-   "replacement": "value.exponent10() + 0 * precision <\n  etiny(ctx)",
+   "site": "    return normalize_decimal_parts_ctx_wide_repr(\n      negative, magnitude, exponent, ctx,\n    )",
+   "replacement": "    if ctx.precision > 0 && exponent >= -2147483648L && exponent < etiny(ctx).to_int64() {\n      return finalize_finite_ctx(\n        finite_with_exponent_repr(negative, magnitude, exponent.to_int(), ctx.precision),\n        DecimalFlags::new(),\n        ctx,\n      )\n    }\n    return normalize_decimal_parts_ctx_wide_repr(\n      negative, magnitude, exponent, ctx,\n    )",
    "obligation": "an exact quotient is subnormal only when its magnitude is below the normal range, not when its stored exponent is below Etiny",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
@@ -1226,7 +1226,8 @@
    "obligation": "the guarded quotient is rounded with ZeroFiveUp so a nonzero remainder never manufactures an exact tie (single rounding)",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
-    "library/src/decimal/division_double_rounding_wbtest.mbt::decimal division rounds once near a manufactured midpoint"
+    "library/src/decimal/division_double_rounding_wbtest.mbt::decimal division rounds once near a manufactured midpoint",
+    "library/src/decimal/division_double_rounding_wbtest.mbt::an inexact subnormal quotient keeps the side of a midpoint or grid point"
    ],
    "validity": "rounding the guarded quotient with the target mode creates a tie that the final half-even rounding resolves wrongly",
    "source": "bug #50, fix PR #67 reversed"
@@ -1755,14 +1756,14 @@
    "id": "decimal-B806b",
    "family": "regression",
    "file": "library/src/decimal/decimal.mbt",
-   "site": "if rounded_value.is_infinite() {\n    return Some(decimal_overflow_result(negative, ctx))",
-   "replacement": "if rounded_value.is_nan() {\n    return Some(decimal_overflow_result(negative, ctx))",
+   "site": "  Some(finish_exact_decimal_quotient(negative, magnitude, exponent, ctx))",
+   "replacement": "  let (rounded, flags) = finish_exact_decimal_quotient(negative, magnitude, exponent, ctx)\n  Some((rounded, if rounded.is_infinite() { DecimalFlags::new() } else { flags }))",
    "obligation": "At the top of the stored range a division by a power of ten that rounds to the infinity of the rounding mode is the overflow of the context, with its flags (IEEE 754-2019 7.4).",
    "obligation_kind": "regression of a named issue",
    "expected_tests": [
     "library/src/decimal/ctx_limit_wbtest.mbt"
    ],
-   "validity": "The guard becomes unreachable; a quotient that overflows by rounding at e_max = decimal_value_e_max returns an infinity with no Overflow flag.",
+   "validity": "A power-of-ten quotient carried to infinity at e_max = decimal_value_e_max loses the Overflow and Inexact flags.",
    "source": "bug #806, fix PR #817 reversed"
   },
   {

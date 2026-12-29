@@ -8,6 +8,11 @@ notes live in this file.
 
 ### Fixed
 
+- Preserve the requested precision on subnormal quotients by powers of
+  ten. Cancel the common zeros before rounding once on the final grid.
+  Internal exact division now retains all representable digits and
+  respects the lower storage bound. Exact zero quotients keep their
+  sign and the closest representable exponent.
 - Keep the exponent of a repeating decimal quotient in 64 bits until
   rounding. Internal precision-zero contexts could wrap a guard exponent
   near the storage floor or return a tiny surrogate as an exact value.

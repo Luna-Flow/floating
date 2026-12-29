@@ -591,9 +591,15 @@ fn Decimal::decimal_div_ctx_general(
         finite_with_exponent(
           self.is_sign_minus() != other.is_sign_minus(),
           bigint_zero(),
-          scaleb_int64_to_int(
-            self.exponent10().to_int64() - other.exponent10().to_int64(),
-          ),
+          // Zero is exact even if its preferred exponent leaves storage.
+          // A bounded context can narrow the range further in finalize.
+          Int64::max(
+            decimal_value_e_tiny.to_int64(),
+            Int64::min(
+              decimal_value_e_max.to_int64(),
+              self.exponent10().to_int64() - other.exponent10().to_int64(),
+            ),
+          ).to_int(),
           precision,
         ),
         DecimalFlags::new(),

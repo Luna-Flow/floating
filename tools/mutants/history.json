@@ -749,6 +749,18 @@
    "change": "replacement",
    "reason": "The flags are set after both precision paths converge. Suppress the same Underflow signal at that point, including on a result which rounds up to the least normal number.",
    "original_obligation": "the flags of the guarded quotient keep the underflow of the exact quotient (a tiny quotient rounding up to the smallest normal still underflows)"
+  },
+  {
+   "id": "decimal-B806b",
+   "change": "replacement",
+   "reason": "Power-of-ten division now normalizes the exact quotient once. Suppress only the flags of a result rounded to infinity on this path, reproducing the previous missed overflow after the early range check.",
+   "original_obligation": "At the top of the stored range a division by a power of ten that rounds to the infinity of the rounding mode is the overflow of the context, with its flags (IEEE 754-2019 7.4)."
+  },
+  {
+   "id": "decimal-B126",
+   "change": "replacement",
+   "reason": "Power-of-ten division now uses the shared exact quotient normalizer. Reintroduce the original exponent-only shortcut before that call, incorrectly rounding a normal quotient to Etiny instead of limiting its precision.",
+   "original_obligation": "an exact quotient is subnormal only when its magnitude is below the normal range, not when its stored exponent is below Etiny"
   }
  ]
 }
