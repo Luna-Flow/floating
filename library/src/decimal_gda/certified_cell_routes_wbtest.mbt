@@ -66,6 +66,15 @@ test "a zero lower endpoint leaves logarithmic certification undecided" {
     }
     assert_true(lo.is_zero() && !lo.is_signed())
     assert_eq(hi.compare(d("1E-5")), 0)
+    // Reject the first cell before either logarithm. Its successor
+    // has two positive endpoints and remains eligible.
+    assert_true(decimal_power_log_cell(candidate, d("1E-5"), ctx) is None)
+    guard decimal_power_log_cell(d("1.5E-5"), d("2E-5"), ctx)
+      is Some((next_lo, next_hi)) else {
+      fail("the second positive subnormal has a logarithmic cell")
+    }
+    assert_eq(next_lo.compare(d("1E-5")), 0)
+    assert_eq(next_hi.compare(d("2E-5")), 0)
     let lower = decimal_bounded_ball(lo, 104).unwrap()
     let upper = decimal_bounded_ball(hi, 104).unwrap()
     guard lower.try_ln() is Ok(lower_log) else {

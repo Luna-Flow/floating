@@ -908,6 +908,27 @@ fn decimal_power_rounding_cell(
 }
 
 ///|
+/// Both endpoints of a logarithmic cell must be positive. At the
+/// smallest subnormal, Up and Ceiling can give a lower bound of zero.
+/// Defer this cell before evaluating either endpoint logarithm.
+#inline
+fn decimal_power_log_cell(
+  candidate : Decimal,
+  rounded : Decimal,
+  target_ctx : DecimalContext,
+) -> (Decimal, Decimal)? {
+  let rounding_cell = decimal_power_rounding_cell(
+    candidate, rounded, target_ctx,
+  )
+  guard rounding_cell is Some((lower_boundary, _)) &&
+    !lower_boundary.is_signed() &&
+    !lower_boundary.coefficient_repr().is_zero() else {
+    return None
+  }
+  rounding_cell
+}
+
+///|
 fn decimal_certified_power_log_candidate(
   base : Decimal,
   exponent : Decimal,
@@ -992,12 +1013,8 @@ fn decimal_certified_power_log_candidate(
     }
     return Ok(None)
   }
-  let rounding_cell = decimal_power_rounding_cell(
-    candidate, rounded, target_ctx,
-  )
-  guard rounding_cell is Some((lower_boundary, upper_boundary)) &&
-    !lower_boundary.is_signed() &&
-    !lower_boundary.coefficient_repr().is_zero() else {
+  guard decimal_power_log_cell(candidate, rounded, target_ctx)
+    is Some((lower_boundary, upper_boundary)) else {
     return Ok(None)
   }
   let lower_ball = decimal_bounded_ball(lower_boundary, boundary_precision)

@@ -563,6 +563,84 @@
    "change": "replacement",
    "reason": "The upper canonicalization now calls the precision accessor. Bypass it on the upper zero only.",
    "original_obligation": "A zero endpoint of an elementary result is +0."
+  },
+  {
+   "id": "decimal_gda-R12",
+   "change": "replacement",
+   "reason": "The sign now comes from is_signed(). The replacement still ignores the sign in identical while retaining the signalling comparison.",
+   "original_obligation": "identical(x, y) is the same datum: sign, class, signaling bit, coefficient, exponent and precision attribute (IEEE 754-2019 5.7.2 totalOrder equality of representation)"
+  },
+  {
+   "id": "decimal_gda-R13",
+   "change": "replacement",
+   "reason": "The signalling state is now read by is_snan(). The replacement still equates quiet and signalling NaNs when their other fields match.",
+   "original_obligation": "identical distinguishes a quiet from a signaling NaN of the same payload"
+  },
+  {
+   "id": "decimal_gda-R14",
+   "change": "site",
+   "reason": "The precision attribute is decoded by precision(). Replacing its equality test with true still allows identical to ignore the precision.",
+   "original_obligation": "the precision attribute is part of the datum: identical(x, y) implies the same result of every function (the plain operators round to the larger attribute)"
+  },
+  {
+   "id": "decimal_gda-B58a",
+   "change": "site",
+   "reason": "Unary plus reads the operand sign with is_signed(). The edit still forces a positive zero when rounding negative zero toward negative infinity.",
+   "original_obligation": "plus(-0) is add(0, -0): -0 under round-toward-negative, +0 otherwise (IEEE 754-2019 6.3)"
+  },
+  {
+   "id": "decimal_gda-B58b",
+   "change": "site",
+   "reason": "Unary minus reads the operand sign with is_signed(). The edit still forces a positive zero when negating positive zero toward negative infinity.",
+   "original_obligation": "minus(+0) is subtract(0, +0): -0 under round-toward-negative, +0 otherwise"
+  },
+  {
+   "id": "decimal_gda-B121b",
+   "change": "replacement",
+   "reason": "The exact quotient now exposes its coefficient and exponent through accessors. The edit still omits the digits removed by the precision cut when testing tininess.",
+   "original_obligation": "an exact quotient is subnormal only when its magnitude is below the normal range"
+  },
+  {
+   "id": "decimal_gda-B122a",
+   "change": "replacement",
+   "reason": "Overflow dispatch reads the sign through is_signed(). The replacement still returns infinity unconditionally, including modes that require the largest finite result.",
+   "original_obligation": "scaleb overflow honours the rounding direction (IEEE 754-2019 7.4)"
+  },
+  {
+   "id": "decimal_gda-B109a",
+   "change": "site",
+   "reason": "The coefficient width is read through coefficient_repr(). The edit still limits the working precision to the context even when the integer part is longer.",
+   "original_obligation": "to_integral never rounds the integral part to the context precision: the working precision is widened to the operand's length"
+  },
+  {
+   "id": "decimal_gda-B109b",
+   "change": "replacement",
+   "reason": "The operand width check spans multiple lines after the accessor change. The edit still admits operands up to one million digits wider than the context into the precision-limited route.",
+   "original_obligation": "an integer operand longer than the precision is returned unchanged, not rounded"
+  },
+  {
+   "id": "decimal_gda-B283",
+   "change": "replacement",
+   "reason": "The finite reciprocal guard now uses is_finite(). Replacing it with a non-NaN test still lets an infinite reciprocal bypass signed overflow handling.",
+   "original_obligation": "A tiny power taken as a reciprocal in a subset context whose reciprocal overflows the work range is the overflow of the result with the sign of x^n (GDA Overflow)."
+  },
+  {
+   "id": "decimal_gda-B264",
+   "change": "replacement",
+   "reason": "The overflow decision now reads both signs through is_signed(). The replacement still recognizes only the adjacent exponent exception and loses the wider cancellation case.",
+   "original_obligation": "Overflow is judged on the adjusted exponent of the rounded sum, not of the larger operand alone (GDA Overflow)."
+  },
+  {
+   "id": "decimal_gda-B446",
+   "change": "replacement",
+   "reason": "The exponents are now read by exponent10(). The replacement still subtracts in Int32 before widening, so an extreme exponent gap can wrap.",
+   "original_obligation": "The exponent gap of two operands of a sum is taken in Int64: a gap above 2,000,000,000 digits is refused as not computable instead of wrapping."
+  },
+  {
+   "id": "certified-Z22",
+   "change": "replacement",
+   "reason": "The logarithmic cell filter reads the sign and coefficient through accessors. The edit drops only the zero check. Keep the conditional argument for the enclosing calculation and test the filter directly before evaluating either logarithm.",
+   "original_obligation": "a cell whose lower boundary is zero (Ceiling, Up results at the smallest subnormal) has no logarithm and falls back to the next stage instead of failing"
   }
  ]
 }
