@@ -11,6 +11,8 @@ module goes here (see `CONTRIBUTING.md`, "Release Checklist").
 
 ### Tests
 
+- Check that two decompositions of a 53-bit midpoint give the same
+  nearest-even sum, inexact status and outward interval bounds.
 - Check outward interval addition, subtraction, multiplication, division
   and square root on adjacent dyadics from 53 to 8,192 bits. The expected
   endpoints follow from exact grid spacings, including the step change
