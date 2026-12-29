@@ -9,7 +9,7 @@
 // shares: Decimal::from_string, div_ctx and DecimalFlags (the code under test)
 test "division reports the underflow flags of the quotient" {
   let d = fn(s : String) { Decimal::from_string(s).unwrap() }
-  // Tiny under both rules: 9.99999899...E-96 rounds to 9.999999E-96 at p = 7.
+  // Tiny before rounding. The delivered decimal32 value is 1.000000E-95.
   let (v1, f1) = d("9.999998E-96").div_ctx(
     d("0.9999999"),
     DecimalContext::decimal32(),

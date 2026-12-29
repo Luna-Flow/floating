@@ -437,9 +437,9 @@ fn exact_division_by_power_of_ten_result(
     return Some(decimal_overflow_result(negative, ctx))
   }
   // If the divisor coefficient is 10^s, cancel at most s zeros of
-  // the dividend. This is precisely the gcd reduction of the general
-  // exact path. It reaches the preferred exponent whenever possible
-  // and preserves any remaining zeros. Round the exact coefficient
+  // the dividend. This gives the same coefficient as reducing by
+  // the gcd and balancing the remaining factors of two and five.
+  // Preserve zeros beyond the preferred exponent. Round the result
   // once, including when the final grid is Etiny.
   let (magnitude, _, cancelled) = trim_trailing_decimal_zeros_repr(
     dividend.coefficient_repr(),

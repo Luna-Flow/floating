@@ -586,8 +586,8 @@
    "id": "decimal-V08",
    "family": "exponent and precision: guarded quotient digits",
    "file": "library/src/decimal/arithmetic_ctx.mbt",
-   "site": "      let width = precision.to_int64() + 1L + denominator.digits10().to_int64()",
-   "replacement": "      let width = precision.to_int64() + denominator.digits10().to_int64()",
+   "site": "  let width = precision.to_int64() + 1L + b.to_int64()",
+   "replacement": "  let width = precision.to_int64() + b.to_int64()",
    "obligation": "The repeating quotient must keep a guard digit below the last retained digit. ZeroFiveUp must encode any nonzero tail before the final rounding.",
    "obligation_kind": "rounding",
    "expected_tests": [

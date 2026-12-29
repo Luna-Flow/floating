@@ -164,3 +164,66 @@ test "one discarded digit preserves both sides of every rounding boundary" {
     }
   }
 }
+
+///|
+// oracle: B
+// source: At precision 2 with Emax 6 the last grid step is 10^-6.
+//   The exact result 10^-8 costs no scaling when the upper bound
+//   on its adjusted exponent reaches Etiny-2. One exponent higher
+//   the coarse bound can no longer authorize the shortcut.
+// shares: The range helper is the code under test. The parser and
+//   public context constructors supply its arguments.
+// primitives: integer exponent subtraction and nearest rounding
+test "division discharges the last tiny range case before scaling" {
+  let ctx = DecimalContext::new(precision=2, e_max=6)
+  let one = Decimal::from_string("1").unwrap()
+  let x = Decimal::from_string("1E-8").unwrap()
+  let y = Decimal::from_string("1E-7").unwrap()
+  let (v, flags) = division_beyond_exponent_range(x, one, ctx).unwrap()
+  assert_true(v.is_zero() && !v.is_sign_minus())
+  assert_eq(v.exponent10(), -6)
+  assert_true(
+    flags == { ..DecimalFlags::new(), underflow: true, inexact: true, },
+  )
+  assert_true(division_beyond_exponent_range(y, one, ctx) is None)
+  let work = DecimalContext::raw(0, -6, 6)
+  assert_true(division_beyond_exponent_range(x, one, work) is None)
+}
+
+///|
+// oracle: B
+// source: The coefficient can contain 2^31-1 digits. With p=1,
+//   a divisor width of 2^31-3 just fits the guard and leading digit.
+//   Check both sides of this allocation boundary using counts alone.
+// shares: decimal_quotient_padding is the code under test.
+// primitives: integer addition and subtraction
+test "guard width accepts the largest coefficient and rejects its successor" {
+  assert_eq(decimal_quotient_padding(1, 2147483645, 1), Some(2147483646))
+  assert_eq(decimal_quotient_padding(2147483647, 2147483645, 1), Some(0))
+  assert_eq(decimal_quotient_padding(2147483647, 2147483646, 1), None)
+  assert_eq(decimal_quotient_padding(3, 2147483647, 2147483647), None)
+  assert_eq(decimal_quotient_padding(10, 3, 5), Some(0))
+  assert_eq(decimal_quotient_padding(8, 3, 5), Some(1))
+}
+
+///|
+// oracle: B
+// source: In units of 10^-6 the exact quotients are 29/30 and 31/30.
+//   Both round to 1 with a single significant digit. Only 29/30
+//   is tiny before rounding in the precision-zero working context.
+// shares: Decimal::from_string and DecimalContext::raw build the inputs.
+// primitives: integer comparison with 30 and distance to the nearest grid point
+test "repeating division in an exact work context flags tininess before a carry" {
+  let ctx = DecimalContext::raw(0, -6, 6)
+  let b = Decimal::from_string("3").unwrap()
+  for n in [29, 31] {
+    let a = Decimal::from_string(n.to_string() + "E-7").unwrap()
+    let (v, flags) = a.div_ctx(b, ctx)
+    assert_eq(v.coefficient(), 1N)
+    assert_eq(v.exponent10(), -6)
+    assert_eq(v.precision(), 1)
+    assert_true(
+      flags == { ..DecimalFlags::new(), inexact: true, underflow: n < 30, },
+    )
+  }
+}

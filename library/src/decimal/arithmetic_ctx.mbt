@@ -519,6 +519,17 @@ fn division_beyond_exponent_range(
 }
 
 ///|
+/// For a and b coefficient digits, A*10^k/B > 10^(a-1+k-b).
+/// A scaled width of at least p+1+b leaves at least one digit below
+/// the p-digit grid. Check the width before allocating the coefficient.
+#inline
+fn decimal_quotient_padding(a : Int32, b : Int32, precision : Int32) -> Int32? {
+  let width = precision.to_int64() + 1L + b.to_int64()
+  guard width <= 2147483647L else { return None }
+  Some(Int32::max(0, width.to_int() - a))
+}
+
+///|
 fn Decimal::decimal_div_ctx_impl(
   self : Decimal,
   other : Decimal,
@@ -622,15 +633,16 @@ fn Decimal::decimal_div_ctx_general(
         Some(result) => return result
         None => ()
       }
-      // A/B has a repeating expansion. For a and b coefficient digits,
-      // A*10^k/B > 10^(a-1+k-b). A numerator at least p+1+b digits
-      // wide therefore leaves at least one digit below the p-digit grid.
-      // Count the digits already present before padding the numerator.
       let dividend = self.coefficient_repr()
       let denominator = other.coefficient_repr()
-      let width = precision.to_int64() + 1L + denominator.digits10().to_int64()
-      guard width <= 2147483647L else { return not_computed_result(ctx) }
-      let extra = Int32::max(0, width.to_int() - dividend.digits10())
+      guard decimal_quotient_padding(
+          dividend.digits10(),
+          denominator.digits10(),
+          precision,
+        )
+        is Some(extra) else {
+        return not_computed_result(ctx)
+      }
       let numerator = dec_coeff_shift_power10_repr(dividend, extra)
       let negative = self.is_sign_minus() != other.is_sign_minus()
       // With a remainder, ZeroFiveUp changes a last 0 to 1 and a last
